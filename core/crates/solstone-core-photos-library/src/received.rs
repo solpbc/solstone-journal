@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Durable, privacy-minimal record of photo library assets the journal has
-//! received (or had trashed by the owner), keyed by opaque SHA-256 hashes of
-//! `asset_id` (and `cloud_id` when present) under `config/photos/received/`.
+//! Durable, privacy-minimal record of photo assets the journal has received
+//! (or had trashed by the owner), backed by
+//! [`solstone_core_segment::photo_receipt::JournalPhotoReceiptStore`] under
+//! `config/photos/received/`.
 //!
 //! Mirrors `config/screenshots/received/`:
 //! - Lives outside `config/photos-library/` so `turn off photos` deletes the
@@ -19,15 +20,22 @@
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
 use solstone_core_segment::photo_observation::read_photo_observation;
+use solstone_core_segment::photo_receipt::{
+    JournalPhotoReceiptStore, PHOTO_RECEIPT_SCHEMA_V1, PhotoReceiptError, PhotoReceiptLookup,
+    PhotoReceiptMatch, PhotoReceiptRecord, PhotoReceiptStore, PhotoSegmentCoordinate,
+    PhotoSuppressionTarget, ReceiptAliasKey,
+};
 
-const RECEIVED_DIR: &str = "config/photos/received";
-const PRIVATE_DIR_MODE: u32 = 0o700;
-const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
+/// Construct the shared durable [`PhotoReceiptStore`] rooted at `journal`.
+#[must_use]
+pub fn default_photo_receipt_store(journal: &Path) -> Arc<dyn PhotoReceiptStore + Send + Sync> {
+    Arc::new(JournalPhotoReceiptStore::new(journal))
+}
 
 /// Where the photos source first kept a library asset.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
@@ -49,7 +57,87 @@ pub struct PhotoReceipt {
 }
 
 const fn default_schema() -> u32 {
-    1
+    PHOTO_RECEIPT_SCHEMA_V1
+}
+
+impl From<PhotoReceiptRecord> for PhotoReceipt {
+    fn from(rec: PhotoReceiptRecord) -> Self {
+        Self {
+            schema: rec.schema,
+            day: rec.day,
+            stream: rec.stream,
+            segment: rec.segment,
+            received_at: rec.received_at,
+            receipt_id: rec.receipt_id,
+            source_sha256: rec.source_sha256,
+            source_bytes: rec.source_bytes,
+            owner_suppressed: rec.owner_suppressed,
+        }
+    }
+}
+
+impl From<&PhotoReceiptRecord> for PhotoReceipt {
+    fn from(rec: &PhotoReceiptRecord) -> Self {
+        Self {
+            schema: rec.schema,
+            day: rec.day.clone(),
+            stream: rec.stream.clone(),
+            segment: rec.segment.clone(),
+            received_at: rec.received_at.clone(),
+            receipt_id: rec.receipt_id.clone(),
+            source_sha256: rec.source_sha256.clone(),
+            source_bytes: rec.source_bytes,
+            owner_suppressed: rec.owner_suppressed,
+        }
+    }
+}
+
+impl PhotoReceipt {
+    /// Whether two receipts refer to the same asset reservation, ignoring
+    /// storage schema upgrades (`schema: 1` vs `schema: 2`).
+    #[must_use]
+    pub fn same_receipt(&self, other: &Self) -> bool {
+        self.day == other.day
+            && self.stream == other.stream
+            && self.segment == other.segment
+            && self.received_at == other.received_at
+            && self.receipt_id == other.receipt_id
+            && self.source_sha256 == other.source_sha256
+            && self.source_bytes == other.source_bytes
+            && self.owner_suppressed == other.owner_suppressed
+    }
+
+    /// Convert this library receipt into a [`PhotoReceiptRecord`].
+    #[must_use]
+    pub fn to_record(&self) -> PhotoReceiptRecord {
+        PhotoReceiptRecord {
+            schema: self.schema,
+            day: self.day.clone(),
+            stream: self.stream.clone(),
+            segment: self.segment.clone(),
+            received_at: self.received_at.clone(),
+            receipt_id: self.receipt_id.clone(),
+            source_sha256: self.source_sha256.clone(),
+            source_bytes: self.source_bytes,
+            owner_suppressed: self.owner_suppressed,
+            collection_hash: None,
+            rendition: None,
+            digests: None,
+            source_refs: Vec::new(),
+        }
+    }
+}
+
+fn map_store_error(err: PhotoReceiptError) -> io::Error {
+    match err {
+        PhotoReceiptError::LedgerUnavailable(msg) => {
+            io::Error::new(io::ErrorKind::InvalidData, msg)
+        }
+        PhotoReceiptError::InvalidInput(msg) | PhotoReceiptError::UntrustedDigest(msg) => {
+            io::Error::new(io::ErrorKind::InvalidInput, msg)
+        }
+        PhotoReceiptError::WriteFailed(msg) => io::Error::other(msg),
+    }
 }
 
 /// Deterministic opaque hex key for a local or cloud photo asset identifier.
@@ -62,49 +150,6 @@ pub fn id_hash(namespace: &str, id: &str) -> String {
     format!("{:x}", h.finalize())
 }
 
-fn receipt_path(journal: &Path, hash: &str) -> PathBuf {
-    journal
-        .join(RECEIVED_DIR)
-        .join(&hash[..2])
-        .join(format!("{hash}.json"))
-}
-
-fn lookup_hash(journal: &Path, hash: &str) -> io::Result<Option<PhotoReceipt>> {
-    match std::fs::read(receipt_path(journal, hash)) {
-        Ok(bytes) => serde_json::from_slice(&bytes)
-            .map(Some)
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            match std::fs::symlink_metadata(journal.join(RECEIVED_DIR)) {
-                Ok(meta) if meta.is_dir() => Ok(None),
-                Ok(_) => Err(io::Error::other(
-                    "photos received ledger is not a directory",
-                )),
-                Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(None),
-                Err(err) => Err(err),
-            }
-        }
-        Err(error) => Err(error),
-    }
-}
-
-fn write_hash(journal: &Path, hash: &str, receipt: &PhotoReceipt) -> io::Result<()> {
-    let path = receipt_path(journal, hash);
-    if let Some(parent) = path.parent() {
-        let root_dir = journal.join("config");
-        create_directory_with_mode(&root_dir, PRIVATE_DIR_MODE).map_err(io::Error::other)?;
-        let photos_dir = root_dir.join("photos");
-        create_directory_with_mode(&photos_dir, PRIVATE_DIR_MODE).map_err(io::Error::other)?;
-        let received_dir = journal.join(RECEIVED_DIR);
-        create_directory_with_mode(&received_dir, PRIVATE_DIR_MODE).map_err(io::Error::other)?;
-        create_directory_with_mode(parent, PRIVATE_DIR_MODE).map_err(io::Error::other)?;
-    }
-    let mut bytes = serde_json::to_vec(receipt).map_err(io::Error::other)?;
-    bytes.push(b'\n');
-    atomic_replace(&path, &bytes, PRIVATE_FILE).map_err(io::Error::other)?;
-    Ok(())
-}
-
 /// Fail-closed raw lookup by `asset_id` and optional `cloud_id` without
 /// filtering through `ledger_suppresses`. Returns `(asset_receipt, cloud_receipt)`
 /// so callers can distinguish damaged post-rollout copies and two-device
@@ -114,9 +159,20 @@ pub(crate) fn lookup_raw_receipts(
     asset_id: &str,
     cloud_id: Option<&str>,
 ) -> io::Result<(Option<PhotoReceipt>, Option<PhotoReceipt>)> {
-    let asset_rec = lookup_hash(journal, &id_hash("asset", asset_id))?;
+    let store = JournalPhotoReceiptStore::new(journal);
+    let asset_rec = store
+        .lookup_raw_alias(&ReceiptAliasKey::LegacyLibraryAsset {
+            local_id: asset_id.to_owned(),
+        })
+        .map_err(map_store_error)?
+        .map(PhotoReceipt::from);
     let cloud_rec = match cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
-        Some(cid) => lookup_hash(journal, &id_hash("cloud", cid))?,
+        Some(cid) => store
+            .lookup_raw_alias(&ReceiptAliasKey::AppleCloud {
+                cloud_id: cid.to_owned(),
+            })
+            .map_err(map_store_error)?
+            .map(PhotoReceipt::from),
         None => None,
     };
     Ok((asset_rec, cloud_rec))
@@ -131,21 +187,32 @@ pub fn lookup_received(
     asset_id: &str,
     cloud_id: Option<&str>,
 ) -> io::Result<Option<PhotoReceipt>> {
-    let asset_hash = id_hash("asset", asset_id);
-    if let Some(rec) = lookup_hash(journal, &asset_hash)?
-        && crate::raw::ledger_suppresses(journal, &rec)
-    {
-        return Ok(Some(rec));
-    }
+    let store = JournalPhotoReceiptStore::new(journal);
+    let mut aliases = vec![ReceiptAliasKey::LegacyLibraryAsset {
+        local_id: asset_id.to_owned(),
+    }];
     if let Some(cid) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
-        let cloud_hash = id_hash("cloud", cid);
-        if let Some(rec) = lookup_hash(journal, &cloud_hash)?
-            && crate::raw::ledger_suppresses(journal, &rec)
-        {
-            return Ok(Some(rec));
-        }
+        aliases.push(ReceiptAliasKey::AppleCloud {
+            cloud_id: cid.to_owned(),
+        });
     }
-    Ok(None)
+    let lookup = PhotoReceiptLookup {
+        aliases,
+        original_digest: None,
+        preview_sha256: None,
+    };
+    match store
+        .lookup_photo_receipt(&lookup, &|rec| {
+            crate::raw::ledger_suppresses_record(journal, rec)
+        })
+        .map_err(map_store_error)?
+    {
+        PhotoReceiptMatch::Live { record, .. }
+        | PhotoReceiptMatch::OwnerSuppressed { record, .. } => Ok(Some(PhotoReceipt::from(record))),
+        PhotoReceiptMatch::None
+        | PhotoReceiptMatch::UnresolvedPreviewOnly { .. }
+        | PhotoReceiptMatch::AdvisoryOriginalOverlap { .. } => Ok(None),
+    }
 }
 
 /// Record that `asset_id` (and optional `cloud_id`) has been received into the
@@ -156,21 +223,33 @@ pub fn record_received(
     cloud_id: Option<&str>,
     receipt: &PhotoReceipt,
 ) -> io::Result<()> {
-    write_hash(journal, &id_hash("asset", asset_id), receipt)?;
-    if let Some(cid) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
-        write_hash(journal, &id_hash("cloud", cid), receipt)?;
-    }
-    Ok(())
+    let store = JournalPhotoReceiptStore::new(journal);
+    store
+        .upsert_legacy_library_receipt(asset_id, cloud_id, &receipt.to_record())
+        .map_err(map_store_error)
 }
 
-/// Record suppression for a `photos` segment about to be trashed (defense in
-/// depth in case a segment was trashed via transcripts or another surface).
+/// Record suppression for a `photos` segment via the shared durable receipt store
+/// (with legacy fallback for pre-upgrade segments without indexed receipts).
 pub fn record_suppression_for_segment(
     journal: &Path,
     day: &str,
     stream: &str,
     segment: &str,
 ) -> io::Result<()> {
+    let store = JournalPhotoReceiptStore::new(journal);
+    let coord = PhotoSegmentCoordinate {
+        day: day.to_owned(),
+        stream: stream.to_owned(),
+        segment: segment.to_owned(),
+    };
+    let updated = store
+        .mark_owner_suppressed(&PhotoSuppressionTarget::Segment(coord.clone()))
+        .map_err(map_store_error)?;
+    if updated > 0 {
+        return Ok(());
+    }
+
     let seg_dir = journal
         .join("chronicle")
         .join(day)
@@ -178,6 +257,7 @@ pub fn record_suppression_for_segment(
         .join(segment);
     let mut asset_id: Option<String> = None;
     let mut cloud_id: Option<String> = None;
+    let mut is_non_default_collection = false;
 
     if let Some(obs) = read_photo_observation(&seg_dir)
         && let Some(aid) = obs.source.asset_id.filter(|s| !s.trim().is_empty())
@@ -187,7 +267,14 @@ pub fn record_suppression_for_segment(
     if let Ok(bytes) = std::fs::read(seg_dir.join("image_meta.json"))
         && let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes)
     {
-        if asset_id.is_none() {
+        if val
+            .get("collection_hash")
+            .and_then(serde_json::Value::as_str)
+            .is_some()
+        {
+            is_non_default_collection = true;
+        }
+        if asset_id.is_none() && !is_non_default_collection {
             asset_id = val
                 .get("asset_id")
                 .or_else(|| val.get("source_asset_id"))
@@ -204,21 +291,18 @@ pub fn record_suppression_for_segment(
             .map(str::to_owned);
     }
 
-    if let Some(aid) = asset_id {
-        let mut receipt =
-            lookup_received(journal, &aid, cloud_id.as_deref())?.unwrap_or_else(|| PhotoReceipt {
-                schema: 1,
-                day: day.to_owned(),
-                stream: stream.to_owned(),
-                segment: segment.to_owned(),
-                received_at: solstone_core_time::utc_rfc3339(jiff::Timestamp::now()),
-                receipt_id: None,
-                source_sha256: None,
-                source_bytes: None,
-                owner_suppressed: true,
-            });
-        receipt.owner_suppressed = true;
-        record_received(journal, &aid, cloud_id.as_deref(), &receipt)?;
+    let mut aliases = Vec::new();
+    if !is_non_default_collection && let Some(aid) = asset_id {
+        aliases.push(ReceiptAliasKey::LegacyLibraryAsset { local_id: aid });
+    }
+    if let Some(cid) = cloud_id {
+        aliases.push(ReceiptAliasKey::AppleCloud { cloud_id: cid });
+    }
+    if !aliases.is_empty() {
+        let now = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
+        store
+            .suppress_legacy_segment_identities(&coord, &aliases, None, &now)
+            .map_err(map_store_error)?;
     }
     Ok(())
 }
@@ -239,61 +323,22 @@ pub fn is_segment_live(journal: &Path, receipt: &PhotoReceipt) -> bool {
 /// Point-in-time directory index of `config/photos/received/` for bulk lookups
 /// (`dashboard_state`, `lease_wanted`).
 ///
-/// Enumerates the two-hex-prefix shards once so checking tens of thousands of
-/// scanned assets against `0..N` received receipts avoids tens of thousands of
-/// `ENOENT` syscalls (and avoids SHA-256 hashing altogether when empty), while
-/// preserving the fail-closed semantics of [`lookup_received`]:
-/// - A non-directory `config/photos/received` or unreadable/non-directory shard
-///   returns an error.
-/// - Any matched hash reads and parses its receipt JSON and returns an error on
-///   malformed JSON or I/O failure.
+/// Enumerates the two-hex-prefix shards once via [`JournalPhotoReceiptStore`]
+/// so checking tens of thousands of scanned assets against `0..N` received
+/// receipts avoids tens of thousands of `ENOENT` syscalls while preserving the
+/// fail-closed semantics of [`lookup_received`].
 pub struct ReceivedLedgerSnapshot {
     journal: PathBuf,
     present_hashes: HashSet<String>,
-    parsed: HashMap<String, PhotoReceipt>,
+    parsed: HashMap<String, PhotoReceiptRecord>,
     live_cache: HashMap<(String, String, String), bool>,
 }
 
 impl ReceivedLedgerSnapshot {
     /// Load the set of existing receipt hashes under `config/photos/received/`.
     pub fn load(journal: &Path) -> io::Result<Self> {
-        let received_dir = journal.join(RECEIVED_DIR);
-        match std::fs::symlink_metadata(&received_dir) {
-            Ok(meta) if meta.is_dir() => {}
-            Ok(_) => {
-                return Err(io::Error::other(
-                    "photos received ledger is not a directory",
-                ));
-            }
-            Err(err) if err.kind() == io::ErrorKind::NotFound => {
-                return Ok(Self::empty(journal));
-            }
-            Err(err) => return Err(err),
-        }
-
-        let mut present_hashes = HashSet::new();
-        for shard_entry in std::fs::read_dir(&received_dir)? {
-            let shard_entry = shard_entry?;
-            let shard_name = shard_entry.file_name();
-            let Some(shard_str) = shard_name.to_str() else {
-                continue;
-            };
-            if shard_str.len() != 2 || !shard_str.bytes().all(|b| b.is_ascii_hexdigit()) {
-                continue;
-            }
-            let shard_type = shard_entry.file_type()?;
-            if !shard_type.is_dir() {
-                return Err(io::Error::other("photos received shard is not a directory"));
-            }
-            for item_entry in std::fs::read_dir(shard_entry.path())? {
-                let item_entry = item_entry?;
-                let item_name = item_entry.file_name();
-                if let Some(stem) = item_name.to_str().and_then(|s| s.strip_suffix(".json")) {
-                    present_hashes.insert(stem.to_owned());
-                }
-            }
-        }
-
+        let store = JournalPhotoReceiptStore::new(journal);
+        let present_hashes = store.read_present_shard_hashes().map_err(map_store_error)?;
         Ok(Self {
             journal: journal.to_path_buf(),
             present_hashes,
@@ -317,13 +362,15 @@ impl ReceivedLedgerSnapshot {
         self.present_hashes.is_empty()
     }
 
-    fn read_cached_hash(&mut self, hash: &str) -> io::Result<PhotoReceipt> {
+    fn read_cached_hash(&mut self, hash: &str) -> io::Result<PhotoReceiptRecord> {
         if let Some(rec) = self.parsed.get(hash) {
             return Ok(rec.clone());
         }
-        let bytes = std::fs::read(receipt_path(&self.journal, hash))?;
-        let rec: PhotoReceipt = serde_json::from_slice(&bytes)
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        let store = JournalPhotoReceiptStore::new(&self.journal);
+        let rec = store
+            .read_shard_by_hash(hash)
+            .map_err(map_store_error)?
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "receipt shard missing"))?;
         self.parsed.insert(hash.to_owned(), rec.clone());
         Ok(rec)
     }
@@ -337,14 +384,33 @@ impl ReceivedLedgerSnapshot {
         let cloud_hash = id_hash("cloud", cloud);
         if self.present_hashes.contains(&cloud_hash) {
             let prior = self.read_cached_hash(&cloud_hash)?;
-            if crate::raw::ledger_suppresses(&self.journal, &prior) {
+            if crate::raw::ledger_suppresses_record(&self.journal, &prior) {
                 return Ok(());
             }
         }
-        if let Some(receipt) = self.lookup(asset, None)? {
-            write_hash(&self.journal, &cloud_hash, &receipt)?;
-            self.parsed.insert(cloud_hash.clone(), receipt);
-            self.present_hashes.insert(cloud_hash);
+        let asset_hash = id_hash("asset", asset);
+        if self.present_hashes.contains(&asset_hash) {
+            let existing = self.read_cached_hash(&asset_hash)?;
+            if crate::raw::ledger_suppresses_record(&self.journal, &existing) {
+                let store = JournalPhotoReceiptStore::new(&self.journal);
+                let _ = store
+                    .attach_photo_alias(
+                        &ReceiptAliasKey::LegacyLibraryAsset {
+                            local_id: asset.to_owned(),
+                        },
+                        &ReceiptAliasKey::AppleCloud {
+                            cloud_id: cloud.to_owned(),
+                        },
+                    )
+                    .map_err(map_store_error)?;
+                if let Some(updated) = store
+                    .read_shard_by_hash(&cloud_hash)
+                    .map_err(map_store_error)?
+                {
+                    self.parsed.insert(cloud_hash.clone(), updated);
+                    self.present_hashes.insert(cloud_hash);
+                }
+            }
         }
         Ok(())
     }
@@ -352,7 +418,9 @@ impl ReceivedLedgerSnapshot {
     pub(crate) fn local_receipt(&mut self, asset_id: &str) -> io::Result<Option<PhotoReceipt>> {
         let hash = id_hash("asset", asset_id);
         if self.present_hashes.contains(&hash) {
-            return self.read_cached_hash(&hash).map(Some);
+            return self
+                .read_cached_hash(&hash)
+                .map(|r| Some(PhotoReceipt::from(r)));
         }
         Ok(None)
     }
@@ -367,22 +435,31 @@ impl ReceivedLedgerSnapshot {
             return Ok(None);
         }
         let asset_hash = id_hash("asset", asset_id);
+        let mut live_match: Option<PhotoReceiptRecord> = None;
         if self.present_hashes.contains(&asset_hash) {
             let receipt = self.read_cached_hash(&asset_hash)?;
-            if crate::raw::ledger_suppresses(&self.journal, &receipt) {
-                return Ok(Some(receipt));
+            if receipt.owner_suppressed {
+                return Ok(Some(PhotoReceipt::from(receipt)));
+            }
+            if crate::raw::ledger_suppresses_record(&self.journal, &receipt) {
+                live_match = Some(receipt);
             }
         }
         if let Some(cid) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
             let cloud_hash = id_hash("cloud", cid);
             if self.present_hashes.contains(&cloud_hash) {
                 let receipt = self.read_cached_hash(&cloud_hash)?;
-                if crate::raw::ledger_suppresses(&self.journal, &receipt) {
-                    return Ok(Some(receipt));
+                if receipt.owner_suppressed {
+                    return Ok(Some(PhotoReceipt::from(receipt)));
+                }
+                if live_match.is_none()
+                    && crate::raw::ledger_suppresses_record(&self.journal, &receipt)
+                {
+                    live_match = Some(receipt);
                 }
             }
         }
-        Ok(None)
+        Ok(live_match.map(PhotoReceipt::from))
     }
 
     /// Cached check of [`is_segment_live`] for a receipt returned by this snapshot.

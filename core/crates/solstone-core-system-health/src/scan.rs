@@ -867,6 +867,9 @@ pub fn newest_segment_input_ms(segment_path: &Path) -> Result<Option<i64>, Healt
                         && name != solstone_core_format::content::LIBRARY_PHOTO_INPUT
                         && name != solstone_core_format::content::LIBRARY_PHOTO_READ
                         && name != solstone_core_format::content::LIBRARY_PHOTO_RAW
+                        && !solstone_core_segment::photo_observation::is_library_photo_original_filename(
+                            name,
+                        )
                         && name != solstone_core_format::content::PHOTO_OBSERVATION_FILENAME
                         && name != solstone_core_format::content::IMAGE_META_FILENAME
                         && name != solstone_core_format::content::IMPORT_KIND_FILENAME

@@ -137,6 +137,8 @@ fn write_photo(
             asset_id: None,
             import_id: None,
             original_filename: Some("IMG_1001.jpg".to_owned()),
+            retained_original_selector: None,
+            retained_original_sha256: None,
         },
         width: Some(100),
         height: Some(100),

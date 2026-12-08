@@ -291,6 +291,10 @@ pub fn run_native_producer(
             // Step 3: Source heavy processing OUTSIDE publication lock
             enum PreparedSource {
                 Image(Box<image::PreparedImage>),
+                AttachedPhoto(
+                    Box<image::PreparedPhotoAttachment>,
+                    image::ImageImportOptions,
+                ),
                 Document(document::PreparedDocumentImport),
             }
 
@@ -314,15 +318,56 @@ pub fn run_native_producer(
                         original_filename: str_field("original_filename"),
                         ..Default::default()
                     };
-                    match image::prepare_manual_image_with_options(
+                    match image::find_matching_live_photo_for_direct_import(
+                        request.journal_root,
                         request.source_path,
-                        wire,
-                        &solstone_core_journal_config::owner_zone(request.journal_root),
-                        request.owner_timestamp,
-                        request.fallback_timestamp,
-                        options,
+                        &options,
                     ) {
-                        Ok(prep) => PreparedSource::Image(Box::new(prep)),
+                        Ok(Some(attachment)) => {
+                            PreparedSource::AttachedPhoto(Box::new(attachment), options)
+                        }
+                        Ok(None) => match image::prepare_manual_image_with_options(
+                            request.source_path,
+                            wire,
+                            &solstone_core_journal_config::owner_zone(request.journal_root),
+                            request.owner_timestamp,
+                            request.fallback_timestamp,
+                            options,
+                        ) {
+                            Ok(prep) => PreparedSource::Image(Box::new(prep)),
+                            Err(err) => {
+                                let finished_at_ms = SystemTime::now()
+                                    .duration_since(UNIX_EPOCH)
+                                    .unwrap_or_default()
+                                    .as_millis()
+                                    as u64;
+                                let duration_ms = finished_at_ms.saturating_sub(started_at_ms);
+                                let _ = record_unconfirmed_attempt(
+                                    request.journal_root,
+                                    request.import_id,
+                                    generation,
+                                    finished_at_ms,
+                                    Some(IMPORT_FAILED_REASON.to_owned()),
+                                );
+                                return heartbeat.finish_then(|| {
+                                    emit_importer_error(
+                                        &emitter,
+                                        &ImporterError {
+                                            import_id: request.import_id.to_owned(),
+                                            stage: "execution".to_owned(),
+                                            error: "import failed".to_owned(),
+                                            duration_ms,
+                                            partial_outputs: vec![],
+                                            generation: Some(generation),
+                                            attempt_id: Some(attempt_id.clone()),
+                                        },
+                                    );
+                                    Err(NativeProducerError::SourceFailed {
+                                        detail: err.to_string(),
+                                    })
+                                });
+                            }
+                        },
                         Err(err) => {
                             let finished_at_ms = SystemTime::now()
                                 .duration_since(UNIX_EPOCH)
@@ -414,7 +459,7 @@ pub fn run_native_producer(
             }
 
             // Step 4: Publication Critical Section under hold_import_lock
-            let _lock = solstone_core_import::metadata::hold_import_lock(
+            let mut lock = solstone_core_import::metadata::hold_import_lock(
                 request.journal_root,
                 request.import_id,
             )
@@ -451,14 +496,131 @@ pub fn run_native_producer(
             }
 
             match prepared_source {
-                PreparedSource::Image(prep_img) => {
-                    let image_outcome = match image::install_and_publish_image(
-                        &prep_img,
-                        request.journal_root,
-                        request.import_id,
-                        publication,
-                        None,
-                    ) {
+                PreparedSource::Image(_) | PreparedSource::AttachedPhoto(_, _) => {
+                    let image_result: Result<image::ImageImportResult, image::ImageImportError> =
+                        match prepared_source {
+                            PreparedSource::Image(prep_img) => image::install_and_publish_image(
+                                &prep_img,
+                                request.journal_root,
+                                request.import_id,
+                                publication,
+                                None,
+                            ),
+                            PreparedSource::AttachedPhoto(att, fallback_options) => {
+                                match image::attach_direct_import_to_existing_photo(
+                                    &att,
+                                    request.journal_root,
+                                    request.import_id,
+                                    None,
+                                ) {
+                                    Ok(Some(attached)) => Ok(attached),
+                                    Ok(None) => {
+                                        // Matched segment vanished before Step 4: release the
+                                        // import publication lock BEFORE invoking vision inference,
+                                        // then re-acquire and re-check generation before publish.
+                                        drop(lock);
+                                        let prepared =
+                                            match image::prepare_manual_image_with_options(
+                                                request.source_path,
+                                                wire,
+                                                &solstone_core_journal_config::owner_zone(
+                                                    request.journal_root,
+                                                ),
+                                                request.owner_timestamp,
+                                                request.fallback_timestamp,
+                                                fallback_options,
+                                            ) {
+                                                Ok(prep) => prep,
+                                                Err(err) => {
+                                                    let finished_at_ms = SystemTime::now()
+                                                        .duration_since(UNIX_EPOCH)
+                                                        .unwrap_or_default()
+                                                        .as_millis()
+                                                        as u64;
+                                                    let duration_ms = finished_at_ms
+                                                        .saturating_sub(started_at_ms);
+                                                    let _ = record_unconfirmed_attempt(
+                                                        request.journal_root,
+                                                        request.import_id,
+                                                        generation,
+                                                        finished_at_ms,
+                                                        Some(IMPORT_FAILED_REASON.to_owned()),
+                                                    );
+                                                    return heartbeat.finish_then(|| {
+                                                        emit_importer_error(
+                                                            &emitter,
+                                                            &ImporterError {
+                                                                import_id: request
+                                                                    .import_id
+                                                                    .to_owned(),
+                                                                stage: "execution".to_owned(),
+                                                                error: "import failed".to_owned(),
+                                                                duration_ms,
+                                                                partial_outputs: vec![],
+                                                                generation: Some(generation),
+                                                                attempt_id: Some(
+                                                                    attempt_id.clone(),
+                                                                ),
+                                                            },
+                                                        );
+                                                        Err(NativeProducerError::SourceFailed {
+                                                            detail: err.to_string(),
+                                                        })
+                                                    });
+                                                }
+                                            };
+                                        lock = solstone_core_import::metadata::hold_import_lock(
+                                            request.journal_root,
+                                            request.import_id,
+                                        )
+                                        .map_err(
+                                            |error| NativeProducerError::PublicationFailed {
+                                                detail: format!("the import is busy: {error}"),
+                                            },
+                                        )?;
+                                        let rechecked = read_provenance(
+                                            request.journal_root,
+                                            request.import_id,
+                                        )
+                                        .ok()
+                                        .flatten()
+                                        .and_then(|m| get_attempt_facts(&m));
+                                        if rechecked.as_ref().map(|f| (f.generation, f.state))
+                                            != Some((generation, AttemptState::Running))
+                                        {
+                                            return heartbeat.finish_then(|| {
+                                                emit_importer_error(
+                                                    &emitter,
+                                                    &ImporterError {
+                                                        import_id: request.import_id.to_owned(),
+                                                        stage: "publication".to_owned(),
+                                                        error: "this import couldn't be confirmed as finished.".to_owned(),
+                                                        duration_ms: 0,
+                                                        partial_outputs: vec![],
+                                                        generation: Some(generation),
+                                                        attempt_id: Some(attempt_id.clone()),
+                                                    },
+                                                );
+                                                Err(NativeProducerError::PublicationFailed {
+                                                    detail: "this import couldn't be confirmed as finished.".to_owned(),
+                                                })
+                                            });
+                                        }
+                                        image::install_and_publish_image(
+                                            &prepared,
+                                            request.journal_root,
+                                            request.import_id,
+                                            publication,
+                                            None,
+                                        )
+                                    }
+                                    Err(err) => Err(err),
+                                }
+                            }
+                            PreparedSource::Document(_) => unreachable!(),
+                        };
+                    let _lock_guard = &lock;
+                    let image_outcome = match image_result {
                         Ok(out) => out,
                         Err(err) => {
                             let finished_at_ms = SystemTime::now()
@@ -513,7 +675,18 @@ pub fn run_native_producer(
                             .map(|f| f.generation == generation)
                             .unwrap_or(false)
                     };
-                    let segments = [image_outcome.created_segment.clone()];
+                    let attached_to_photos = image_outcome.created_segment.stream
+                        == solstone_core_segment::PHOTOS_SOURCE;
+                    let owned_segments = if attached_to_photos {
+                        Vec::new()
+                    } else {
+                        vec![image_outcome.created_segment.clone()]
+                    };
+                    let emitted_stream = if attached_to_photos {
+                        image_outcome.created_segment.stream.clone()
+                    } else {
+                        stream
+                    };
                     let pub_rec_res = publish_with_operations(
                         PublicationInput {
                             journal: request.journal_root,
@@ -521,7 +694,7 @@ pub fn run_native_producer(
                             import_id: request.import_id,
                             importer: "image",
                             revision: request.revision,
-                            segments: &segments,
+                            segments: &owned_segments,
                             files_created: &image_outcome.files_created,
                             index_only: &[],
                             may_write_record: Some(&may_write),
@@ -615,7 +788,7 @@ pub fn run_native_producer(
                                             "publication".to_owned(),
                                         ],
                                         segments: vec![image_outcome.created_segment.segment],
-                                        stream,
+                                        stream: emitted_stream,
                                         source_type: Some("image".to_owned()),
                                         source_display: Some("Image".to_owned()),
                                         entries_written: 1,
@@ -3134,5 +3307,446 @@ mod heartbeat_wire {
             assert_eq!(status_events.len(), 0, "zero status events when off");
             assert_eq!(completed_events.len(), 1, "exactly one completed event");
         }
+
+        #[test]
+        fn test_attached_photo_emits_photos_stream_completed_event() {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            fs::create_dir_all(root.join("health")).unwrap();
+            let sock_path = root.join("health/callosum.sock");
+            let stop_flag = Arc::new(AtomicBool::new(false));
+            let events = Arc::new(Mutex::new(Vec::new()));
+            start_callosum_listener(sock_path, Arc::clone(&stop_flag), Arc::clone(&events));
+
+            let (png, jpg, png_sha) = super::super::photo_attach_tests::make_photo_pair();
+            super::super::photo_attach_tests::seed_live_photos_preview_segment(
+                root,
+                "20261206",
+                "100000_0",
+                &jpg,
+                &png_sha,
+                png.len() as u64,
+            );
+            let img_path = root.join("upload_attach_wire.png");
+            fs::write(&img_path, &png).unwrap();
+
+            let win_id = "20261206_110150";
+            let outcome = run_native_producer(
+                NativeProducerRequest {
+                    journal_root: root,
+                    source_path: &img_path,
+                    import_id: win_id,
+                    source: RegistrySource::Image,
+                    revision: None,
+                    password: None,
+                    owner_timestamp: None,
+                    fallback_timestamp: Some(win_id),
+                    force: false,
+                    expected_generation: None,
+                    heartbeat_interval: None,
+                    before_publication: None,
+                },
+                &super::super::photo_attach_tests::PanicWireClient,
+                &NullPdfWorker,
+                &crate::NullDocumentModelClient,
+                &solstone_core_import::NativePublicationOperations,
+            )
+            .expect("winning attach succeeds with zero vision calls");
+            assert_eq!(outcome.entries_written, 1);
+
+            std::thread::sleep(Duration::from_millis(50));
+            stop_flag.store(true, Ordering::Relaxed);
+            let completed = events
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|e| {
+                    e["tract"] == "importer"
+                        && e["event"] == "completed"
+                        && e["import_id"] == win_id
+                })
+                .cloned()
+                .expect("completed event for attached import");
+            assert_eq!(completed["stream"].as_str(), Some("photos"));
+        }
+    }
+}
+
+#[cfg(test)]
+mod photo_attach_tests {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    use serde_json::Value;
+
+    use super::*;
+
+    pub(super) fn make_photo_pair() -> (Vec<u8>, Vec<u8>, String) {
+        use ::image::{ColorType, DynamicImage, ImageBuffer, ImageEncoder, Rgb};
+        use sha2::{Digest, Sha256};
+
+        let pixels = ImageBuffer::from_fn(64, 48, |x, y| {
+            Rgb([
+                (x as u8).wrapping_mul(3).wrapping_add(20),
+                (y as u8).wrapping_mul(5).wrapping_add(40),
+                90,
+            ])
+        });
+        let mut png = Vec::new();
+        ::image::codecs::png::PngEncoder::new(&mut png)
+            .write_image(pixels.as_raw(), 64, 48, ColorType::Rgb8.into())
+            .unwrap();
+        let mut jpg = Vec::new();
+        ::image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpg, 85)
+            .encode_image(&DynamicImage::ImageRgb8(pixels))
+            .unwrap();
+        let png_sha = format!("{:x}", Sha256::digest(&png));
+        (png, jpg, png_sha)
+    }
+
+    pub(super) fn seed_live_photos_preview_segment(
+        root: &Path,
+        day: &str,
+        seg: &str,
+        preview_jpg: &[u8],
+        sender_orig_sha: &str,
+        orig_len: u64,
+    ) {
+        use sha2::{Digest, Sha256};
+        use solstone_core_format::photo_collection::{
+            DigestEvidence, DigestTrust, IdentityResolutionState, OriginalDigest,
+            OriginalDigestTrust, PhotoSegmentCoordinate, RenditionIdentity, RenditionKind,
+            TypedDigest,
+        };
+        use solstone_core_segment::photo_observation::{
+            AttributedText, PhotoObservation, PhotoObservationSource, PhotoObservationState,
+            PhotoObservationTime, PhotoTimePrecision, PhotoTimeProvenance, write_photo_observation,
+        };
+        use solstone_core_segment::photo_receipt::{
+            JournalPhotoReceiptStore, PhotoReceiptRequest, PhotoReceiptStore, PhotoSourceRef,
+            ReceiptAliasKey,
+        };
+
+        let seg_dir = root.join("chronicle").join(day).join("photos").join(seg);
+        fs::create_dir_all(&seg_dir).unwrap();
+        fs::write(seg_dir.join("original.jpg"), preview_jpg).unwrap();
+        fs::write(
+            seg_dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"kept","receipt_id":"rcpt-seed"}"#,
+        )
+        .unwrap();
+        let prev_sha = format!("{:x}", Sha256::digest(preview_jpg));
+        let obs = PhotoObservation {
+            schema: 1,
+            observation_revision: 1,
+            source: PhotoObservationSource {
+                day: day.to_owned(),
+                stream: "photos".to_owned(),
+                segment: seg.to_owned(),
+                artifact_selector: "original.jpg".to_owned(),
+                source_sha256: Some(prev_sha.clone()),
+                original_filename: Some("seed.jpg".to_owned()),
+                asset_id: None,
+                import_id: None,
+                retained_original_selector: None,
+                retained_original_sha256: None,
+            },
+            width: Some(64),
+            height: Some(48),
+            format: Some("JPEG".to_owned()),
+            time: PhotoObservationTime {
+                captured_at: Some("2026-12-06T10:00:00Z".to_owned()),
+                placed_at: "2026-12-06T10:00:00Z".to_owned(),
+                utc_offset_seconds: Some(0),
+                tz: Some("UTC".to_owned()),
+                precision: PhotoTimePrecision::Second,
+                provenance: PhotoTimeProvenance::Exif,
+                time_source: "capture".to_owned(),
+            },
+            state: PhotoObservationState::Ready,
+            state_reason: None,
+            retry_count: 0,
+            owner_caption: None,
+            description: Some(AttributedText::model("Seeded trail photo")),
+            visible_text: None,
+            belonging_class: None,
+            faces: Vec::new(),
+            faces_checked: true,
+            updated_at: "2026-12-06T10:00:00Z".to_owned(),
+        };
+        write_photo_observation(&seg_dir, &obs).unwrap();
+
+        let store = JournalPhotoReceiptStore::new(root);
+        store
+            .record_photo_receipt(
+                &PhotoReceiptRequest {
+                    source_ref: PhotoSourceRef {
+                        alias: ReceiptAliasKey::FolderItem {
+                            device_cid: "cid-seed".to_owned(),
+                            folder_id: "folder-seed".to_owned(),
+                            item_id: "cand-seed".to_owned(),
+                        },
+                        collection: None,
+                        coordinate: PhotoSegmentCoordinate {
+                            day: day.to_owned(),
+                            stream: "photos".to_owned(),
+                            segment: seg.to_owned(),
+                        },
+                        facet: None,
+                        folder_event: None,
+                    },
+                    additional_aliases: Vec::new(),
+                    received_at: "2026-12-06T10:00:00Z".to_owned(),
+                    receipt_id: Some("rcpt-seed".to_owned()),
+                    rendition: RenditionIdentity {
+                        rendition_kind: RenditionKind::Preview,
+                        revision: None,
+                        edit_id: None,
+                        parent_original_sha256: None,
+                        transform_reason: None,
+                    },
+                    digests: DigestEvidence {
+                        original: Some(OriginalDigest {
+                            sha256: sender_orig_sha.to_owned(),
+                            bytes: Some(orig_len),
+                            trust: OriginalDigestTrust::SenderReportedOriginal,
+                        }),
+                        rendition: None,
+                        preview: Some(TypedDigest {
+                            sha256: prev_sha,
+                            bytes: Some(preview_jpg.len() as u64),
+                            trust: DigestTrust::JournalVerifiedPreview,
+                        }),
+                        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+                    },
+                },
+                &|_| true,
+            )
+            .unwrap();
+    }
+
+    pub(super) struct PanicWireClient;
+    impl image::WireClient for PanicWireClient {
+        fn execute(
+            &self,
+            _request: &solstone_core_generate::GenerateRequest,
+        ) -> Result<solstone_core_generate::GenerateResponse, solstone_core_generate::ClientError>
+        {
+            panic!("vision must not run when attaching to an existing live photos segment");
+        }
+    }
+
+    #[test]
+    fn producer_image_attaches_to_live_photos_and_respects_superseded_generation() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+
+        let (png, jpg, png_sha) = make_photo_pair();
+        seed_live_photos_preview_segment(
+            root,
+            "20261206",
+            "100000_0",
+            &jpg,
+            &png_sha,
+            png.len() as u64,
+        );
+        let seg_dir = root.join("chronicle/20261206/photos/100000_0");
+        let img_path = root.join("upload_attach.png");
+        fs::write(&img_path, &png).unwrap();
+
+        // 1. Superseded attempt before Step 4 generation check leaves photos segment
+        // and JournalPhotoReceiptStore completely untouched!
+        let superseded_id = "20261206_110000";
+        let root_for_hook = root.to_path_buf();
+        let before_pub = move || {
+            let _ = solstone_core_import::metadata::record_running_attempt(
+                &root_for_hook,
+                superseded_id,
+                1_765_000_000_000,
+            )
+            .expect("supersede generation 1 with generation 2");
+        };
+        let sup_err = run_native_producer(
+            NativeProducerRequest {
+                journal_root: root,
+                source_path: &img_path,
+                import_id: superseded_id,
+                source: RegistrySource::Image,
+                revision: None,
+                password: None,
+                owner_timestamp: None,
+                fallback_timestamp: Some(superseded_id),
+                force: false,
+                expected_generation: None,
+                heartbeat_interval: None,
+                before_publication: Some(Arc::new(before_pub)),
+            },
+            &PanicWireClient,
+            &NullPdfWorker,
+            &crate::NullDocumentModelClient,
+            &solstone_core_import::NativePublicationOperations,
+        )
+        .unwrap_err();
+        assert!(
+            matches!(sup_err, NativeProducerError::PublicationFailed { .. }),
+            "expected PublicationFailed (superseded), got {sup_err:?}"
+        );
+        assert!(
+            !seg_dir.join("retained_original.png").exists(),
+            "superseded attempt must not mutate live photos segment"
+        );
+        let store = solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(root);
+        let seed_rec = store
+            .lookup_raw_alias(
+                &solstone_core_segment::photo_receipt::ReceiptAliasKey::FolderItem {
+                    device_cid: "cid-seed".to_owned(),
+                    folder_id: "folder-seed".to_owned(),
+                    item_id: "cand-seed".to_owned(),
+                },
+            )
+            .unwrap()
+            .unwrap();
+        assert!(
+            seed_rec.verified_original_sha256().is_none(),
+            "superseded attempt must not promote receipt store"
+        );
+
+        // 2. Winning attempt attaches with zero vision calls, emits stream == "photos",
+        // does NOT create streams/photos.json, and retains untouched retained_original.png!
+        let win_id = "20261206_110100";
+        let outcome = run_native_producer(
+            NativeProducerRequest {
+                journal_root: root,
+                source_path: &img_path,
+                import_id: win_id,
+                source: RegistrySource::Image,
+                revision: None,
+                password: None,
+                owner_timestamp: None,
+                fallback_timestamp: Some(win_id),
+                force: false,
+                expected_generation: None,
+                heartbeat_interval: None,
+                before_publication: None,
+            },
+            &PanicWireClient,
+            &NullPdfWorker,
+            &crate::NullDocumentModelClient,
+            &solstone_core_import::NativePublicationOperations,
+        )
+        .expect("winning attach succeeds with zero vision calls");
+        assert_eq!(outcome.entries_written, 1);
+        assert_eq!(
+            fs::read(seg_dir.join("retained_original.png")).unwrap(),
+            png
+        );
+        assert_eq!(fs::read(seg_dir.join("original.jpg")).unwrap(), jpg);
+        assert!(
+            !root.join("streams/photos.json").exists(),
+            "attaching to photos must never advance unbound streams/photos.json"
+        );
+        let imported_json: Value = serde_json::from_slice(
+            &fs::read(root.join("imports").join(win_id).join("imported.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(imported_json["segments"].as_array().unwrap().len(), 0);
+    }
+
+    struct LockCheckingWireClient {
+        journal_root: PathBuf,
+        lock_was_free: Arc<AtomicBool>,
+    }
+
+    impl image::WireClient for LockCheckingWireClient {
+        fn execute(
+            &self,
+            _request: &solstone_core_generate::GenerateRequest,
+        ) -> Result<solstone_core_generate::GenerateResponse, solstone_core_generate::ClientError>
+        {
+            let opts = solstone_core_journal_io::locking::LockOptions {
+                timeout: Duration::from_millis(50),
+                ..Default::default()
+            };
+            if let Ok(_guard) = solstone_core_journal_io::locking::hold_lock(
+                self.journal_root.join("imports/.lock"),
+                opts,
+            ) {
+                self.lock_was_free.store(true, Ordering::SeqCst);
+            }
+            Ok(solstone_core_generate::GenerateResponse::Generated(Box::new(
+                solstone_core_generate::GeneratedResponse {
+                    id: None,
+                    text: r#"{"description":"Fallback photo.","visible_text":null,"belonging_class":"lived_moment"}"#.to_owned(),
+                    model: "test".to_owned(),
+                    usage: serde_json::json!({}),
+                    finish_reason: "stop".to_owned(),
+                    thinking: None,
+                    schema_validation: None,
+                    input_budget: None,
+                    request_budget: None,
+                    inference: None,
+                    hints_applied: Vec::new(),
+                },
+            )))
+        }
+    }
+
+    #[test]
+    fn producer_image_vanished_match_fallback_drops_import_lock_before_vision() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let (png, jpg, png_sha) = make_photo_pair();
+        seed_live_photos_preview_segment(
+            root,
+            "20261206",
+            "120000_0",
+            &jpg,
+            &png_sha,
+            png.len() as u64,
+        );
+        let seg_dir = root.join("chronicle/20261206/photos/120000_0");
+        let img_path = root.join("upload_vanish.png");
+        fs::write(&img_path, &png).unwrap();
+
+        let seg_for_hook = seg_dir.clone();
+        let vanish_before_step4 = move || {
+            fs::write(seg_for_hook.join("tombstone.json"), br#"{"deleted":true}"#).unwrap();
+        };
+
+        let lock_was_free = Arc::new(AtomicBool::new(false));
+        let wire = LockCheckingWireClient {
+            journal_root: root.to_path_buf(),
+            lock_was_free: Arc::clone(&lock_was_free),
+        };
+        let id = "20261206_120100";
+        let outcome = run_native_producer(
+            NativeProducerRequest {
+                journal_root: root,
+                source_path: &img_path,
+                import_id: id,
+                source: RegistrySource::Image,
+                revision: None,
+                password: None,
+                owner_timestamp: None,
+                fallback_timestamp: Some(id),
+                force: false,
+                expected_generation: None,
+                heartbeat_interval: None,
+                before_publication: Some(Arc::new(vanish_before_step4)),
+            },
+            &wire,
+            &NullPdfWorker,
+            &crate::NullDocumentModelClient,
+            &solstone_core_import::NativePublicationOperations,
+        )
+        .expect("vanished match fallback succeeds");
+        assert_eq!(outcome.entries_written, 1);
+        assert!(
+            lock_was_free.load(Ordering::SeqCst),
+            "imports/.lock MUST be dropped before calling wire.execute on vanished-segment fallback!"
+        );
     }
 }

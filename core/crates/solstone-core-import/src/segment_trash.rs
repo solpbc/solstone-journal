@@ -61,6 +61,11 @@ pub fn listing(journal: &Path) -> BTreeMap<String, BTreeSet<String>> {
             continue;
         }
         for segment in import_trash::listed_segments(journal, &id, &source) {
+            if solstone_core_retention::layout::parse_segment_rel(&segment)
+                .is_some_and(|(_, stream, _)| stream == solstone_core_segment::PHOTOS_SOURCE)
+            {
+                continue;
+            }
             by_segment.entry(segment).or_default().insert(id.clone());
         }
     }
@@ -463,6 +468,12 @@ impl Kind for ImportSegments<'_> {
         let rel = solstone_core_retention::layout::segment_rel(day, stream, segment);
         let held =
             solstone_core_trash::held_file(journal, &item.id, &rel).map_err(|e| e.to_string())?;
+        let coord = solstone_core_segment::photo_receipt::PhotoSegmentCoordinate {
+            day: day.clone(),
+            stream: stream.clone(),
+            segment: segment.clone(),
+        };
+        crate::made_from::suppress_segment_photo_receipts(journal, &coord, Some(&held))?;
         crate::folder_erasure::prepare_permanent(journal, item, &held)
     }
 

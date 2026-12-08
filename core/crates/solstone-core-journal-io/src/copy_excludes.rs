@@ -109,6 +109,7 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "config/photos-library/.stage",
     "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/.library-photo-*",
     "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo.jpg",
+    "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo_original.*",
     "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo_input.json",
     "chronicle/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/photos/*/library_photo_read.json",
     // Rebuildable SQLite query cache inside the Photos Library holding area.

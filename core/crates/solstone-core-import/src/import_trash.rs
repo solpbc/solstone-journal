@@ -84,18 +84,35 @@ pub fn import_label(journal: &Path, id: &str) -> Option<String> {
 /// How many original files the import kept: what it was given, kept in its
 /// record, and the originals in its own segments.
 pub fn kept_originals(journal: &Path, things: &ImportThings) -> usize {
-    let in_segments = things
+    let in_segments: usize = things
         .segments
         .iter()
-        .filter_map(|segment| std::fs::read_dir(journal.join(segment)).ok())
-        .flat_map(|listing| listing.flatten())
-        .filter(|entry| {
-            entry.file_name().to_str().is_some_and(|name| {
-                (name.starts_with("original.") || name.starts_with("imported_audio."))
-                    && !name.ends_with(".lock")
-            })
+        .map(|segment| {
+            let Ok(listing) = std::fs::read_dir(journal.join(segment)) else {
+                return 0;
+            };
+            let mut has_photo_original = false;
+            let mut other_originals = 0usize;
+            for entry in listing.flatten() {
+                let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+                    continue;
+                };
+                if name.ends_with(".lock") {
+                    continue;
+                }
+                if name.starts_with("original.")
+                    || solstone_core_segment::photo_observation::is_retained_original_filename(
+                        &name,
+                    )
+                {
+                    has_photo_original = true;
+                } else if name.starts_with("imported_audio.") {
+                    other_originals += 1;
+                }
+            }
+            usize::from(has_photo_original) + other_originals
         })
-        .count();
+        .sum();
     kept_uploads(journal, things) + in_segments
 }
 
@@ -307,6 +324,12 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
     };
     for segment in mine {
         if !live_segment(journal, &segment) {
+            continue;
+        }
+        if parse_segment_rel(&segment)
+            .is_some_and(|(_, seg_stream, _)| seg_stream == solstone_core_segment::PHOTOS_SOURCE)
+        {
+            things.shared.push(segment);
             continue;
         }
         if !others.contains_key(&segment) {
@@ -1257,6 +1280,21 @@ impl Kind for Imports<'_> {
         }
         self.made
             .recordings_changed(journal, item, change, &targets_of(item))
+    }
+
+    fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        for target in targets_of(item) {
+            let rel = segment_rel(&target.day, &target.stream, &target.dir);
+            let held = solstone_core_trash::held_file(journal, &item.id, &rel)
+                .map_err(|e| e.to_string())?;
+            let coord = solstone_core_segment::photo_receipt::PhotoSegmentCoordinate {
+                day: target.day,
+                stream: target.stream,
+                segment: target.dir,
+            };
+            crate::made_from::suppress_segment_photo_receipts(journal, &coord, Some(&held))?;
+        }
+        Ok(())
     }
 
     fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {

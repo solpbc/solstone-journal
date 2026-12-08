@@ -3,7 +3,7 @@
 
 //! Receipt of library stills and the matching media Sense operation.
 use std::fs;
-use std::io;
+use std::io::{self, Cursor};
 use std::path::{Path, PathBuf};
 
 use crate::holding::{
@@ -14,7 +14,8 @@ use crate::keep::{
     CopyIngestOutcome, CopyMetadataOverride, read_device_name, update_device_last_upload,
     validate_jpeg,
 };
-use crate::received::{PhotoReceipt, id_hash, lookup_received, record_received};
+use crate::received::{PhotoReceipt, id_hash, lookup_received};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, metadata::Orientation};
 use jiff::{SignedDuration, Timestamp, civil::DateTime, tz::TimeZone};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use sha2::{Digest, Sha256};
@@ -24,12 +25,26 @@ use solstone_core_callosum::{
 use solstone_core_format::content::{
     LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ as READING, LIBRARY_PHOTO_RESULT,
 };
+use solstone_core_format::photo_collection::{
+    DeliveryMode, DigestEvidence, DigestTrust, IdentityResolutionState, ORIGINAL_MAX_BYTES,
+    OriginalDigest, OriginalDigestTrust, PIXEL_RECEIPT_ACK_KIND, PREVIEW_512_MAX_BYTES,
+    PREVIEW_512_MAX_EDGE, PhotoCollectionRef, PhotoSegmentCoordinate, PixelReceiptAck,
+    PixelReceiptClientClass, RenditionIdentity, RenditionKind, TypedDigest, is_sha256_hex,
+};
 use solstone_core_import_sources::image::PhotoVisionOutcome;
 use solstone_core_journal_io::locking::LockOptions;
 use solstone_core_journal_io::{
     AtomicWriteOptions, atomic_replace, create_directory_with_mode, entry,
 };
-use solstone_core_segment::photo_observation::library_photo_is_private;
+use solstone_core_segment::photo_observation::{
+    PhotoTimeProvenance, find_photo_original_name, is_library_photo_original_filename,
+    is_safe_photo_selector, library_photo_is_private,
+};
+use solstone_core_segment::photo_receipt::{
+    FolderEventLink, JournalPhotoReceiptStore, PhotoReceiptError, PhotoReceiptLookup,
+    PhotoReceiptMatch, PhotoReceiptOutcome, PhotoReceiptRecord, PhotoReceiptRequest,
+    PhotoReceiptStore, PhotoSourceRef, ReceiptAliasKey, ReceiptMatchKind, collection_ref_hash,
+};
 use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 
 mod sense;
@@ -41,7 +56,167 @@ pub use sense::{
 };
 
 const FILE_MODE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
-const MAX_JPEG_BYTES: u64 = 2 * 1024 * 1024;
+const MAX_JPEG_BYTES: u64 = PREVIEW_512_MAX_BYTES;
+const MAX_ORIGINAL_PIXELS: u64 = 100_000_000;
+const DERIVED_PREVIEW_JPEG_QUALITY: u8 = 85;
+const PHOTO_ORIGINAL_EXTENSIONS: [&str; 5] = ["jpg", "jpeg", "png", "webp", "gif"];
+
+/// Source metadata persisted on `library_photo_input.json` for collection-scoped
+/// deliveries (watched folders and scoped libraries).
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+pub(super) struct CollectionInputSource {
+    pub collection: PhotoCollectionRef,
+    pub collection_hash: String,
+    pub primary_alias: ReceiptAliasKey,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub additional_aliases: Vec<ReceiptAliasKey>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wanted_revision: Option<String>,
+    pub delivery_mode: DeliveryMode,
+    pub rendition: RenditionIdentity,
+    pub digests: DigestEvidence,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facet: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked_folder_event_hash: Option<String>,
+    #[serde(default)]
+    pub is_default_apple_library: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_provenance: Option<PhotoTimeProvenance>,
+}
+
+/// Request to receive one selected photo copy or original from a watched folder
+/// or scoped library into the shared `photos` stream and [`PhotoReceiptStore`].
+#[derive(Clone, Debug)]
+pub struct CollectionCopyRequest<'a> {
+    pub collection: &'a PhotoCollectionRef,
+    pub submitter_cid: &'a str,
+    pub device_name: Option<&'a str>,
+    pub candidate_id: &'a str,
+    pub submitter_local_id: Option<&'a str>,
+    pub cloud_id: Option<&'a str>,
+    pub wanted_revision: Option<&'a str>,
+    pub delivery_mode: DeliveryMode,
+    pub rendition: RenditionIdentity,
+    /// Optional sender-reported original SHA-256 (advisory only; never trusted
+    /// for cross-source suppression unless verified over original bytes).
+    pub sender_original_sha256: Option<&'a str>,
+    pub facet: Option<&'a str>,
+    pub folder_event_link: Option<FolderEventLink>,
+    pub conditional_face_check: bool,
+    pub bytes: &'a [u8],
+    pub submitted_filename: &'a str,
+}
+
+/// Capture and presentation metadata resolved by the collection coordinator
+/// before calling [`receive_collection_photo`].
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+pub struct CollectionPhotoMetadata {
+    pub captured_at: Option<String>,
+    pub local_iso: Option<String>,
+    pub timezone: Option<String>,
+    pub time_provenance: Option<PhotoTimeProvenance>,
+    pub caption: Option<String>,
+    pub original_filename: Option<String>,
+    pub camera: Option<String>,
+    pub latitude: Option<f64>,
+    pub longitude: Option<f64>,
+    pub horizontal_accuracy_m: Option<f64>,
+}
+
+/// Structured result of [`receive_collection_photo`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CollectionPhotoReceiptOutcome {
+    /// Newly received into a fresh `photos` segment; pending Sense processing.
+    Received {
+        coordinate: PhotoSegmentCoordinate,
+        receipt_id: String,
+        digests: DigestEvidence,
+        rendition: RenditionIdentity,
+        duplicate: bool,
+        linked_existing: bool,
+    },
+    /// Already received or linked onto an existing live observation (one retained
+    /// rendition, zero second processing job).
+    AlreadyReceived {
+        coordinate: PhotoSegmentCoordinate,
+        receipt_id: Option<String>,
+        digests: DigestEvidence,
+        rendition: RenditionIdentity,
+        linked_existing: bool,
+    },
+    /// Suppressed because the owner trashed/erased a proven alias or
+    /// journal-verified original copy.
+    SuppressedByOwner {
+        coordinate: PhotoSegmentCoordinate,
+        match_kind: ReceiptMatchKind,
+        digests: DigestEvidence,
+    },
+}
+
+impl CollectionPhotoReceiptOutcome {
+    /// Build a contract-valid [`PixelReceiptAck`] for this outcome.
+    #[must_use]
+    pub fn to_pixel_receipt_ack(
+        &self,
+        collection: PhotoCollectionRef,
+        candidate_id: &str,
+        wanted_revision: &str,
+        fallback_rendition: &RenditionIdentity,
+    ) -> PixelReceiptAck {
+        match self {
+            Self::Received {
+                coordinate,
+                receipt_id,
+                digests,
+                rendition,
+                ..
+            } => PixelReceiptAck {
+                ack_kind: PIXEL_RECEIPT_ACK_KIND.to_owned(),
+                collection,
+                candidate_id: candidate_id.to_owned(),
+                wanted_revision: wanted_revision.to_owned(),
+                rendition: rendition.clone(),
+                receipt_id: Some(receipt_id.clone()),
+                coordinate: Some(coordinate.clone()),
+                digests: Some(digests.clone()),
+                client_class: PixelReceiptClientClass::Delivered,
+            },
+            Self::AlreadyReceived {
+                coordinate,
+                receipt_id,
+                digests,
+                rendition,
+                ..
+            } => PixelReceiptAck {
+                ack_kind: PIXEL_RECEIPT_ACK_KIND.to_owned(),
+                collection,
+                candidate_id: candidate_id.to_owned(),
+                wanted_revision: wanted_revision.to_owned(),
+                rendition: rendition.clone(),
+                receipt_id: receipt_id.clone(),
+                coordinate: Some(coordinate.clone()),
+                digests: Some(digests.clone()),
+                client_class: PixelReceiptClientClass::Delivered,
+            },
+            Self::SuppressedByOwner {
+                coordinate,
+                digests,
+                ..
+            } => PixelReceiptAck {
+                ack_kind: PIXEL_RECEIPT_ACK_KIND.to_owned(),
+                collection,
+                candidate_id: candidate_id.to_owned(),
+                wanted_revision: wanted_revision.to_owned(),
+                rendition: fallback_rendition.clone(),
+                receipt_id: None,
+                coordinate: Some(coordinate.clone()),
+                digests: Some(digests.clone()),
+                client_class: PixelReceiptClientClass::NotWanted,
+            },
+        }
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 struct SavedRead {
@@ -93,6 +268,40 @@ struct Input {
     receipt: PhotoReceipt,
     metadata: CopyAssetLookup,
     overrides: Option<CopyMetadataOverride>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    retained_source_file: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    retained_source_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    retained_source_bytes: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    collection_source: Option<CollectionInputSource>,
+}
+
+impl Input {
+    fn expected_kept_sha256(&self) -> &str {
+        self.retained_source_sha256
+            .as_deref()
+            .unwrap_or(self.sha256.as_str())
+    }
+
+    fn expected_kept_bytes(&self) -> u64 {
+        self.retained_source_bytes.unwrap_or(self.bytes)
+    }
+
+    fn pixel_source_path(&self, dir: &Path) -> PathBuf {
+        self.retained_source_file
+            .as_deref()
+            .filter(|f| is_safe_photo_selector(f) && is_library_photo_original_filename(f))
+            .map(|f| dir.join(f))
+            .unwrap_or_else(|| dir.join(LIBRARY_PHOTO_RAW))
+    }
+
+    fn is_default_apple_library(&self) -> bool {
+        self.collection_source
+            .as_ref()
+            .is_none_or(|c| c.is_default_apple_library)
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -116,6 +325,18 @@ fn write_json<T: Serialize>(dir: &Path, name: &str, value: &T) -> Result<(), Str
     atomic_replace(dir.join(name), &bytes, FILE_MODE).map_err(|e| e.to_string())
 }
 
+fn kept_selector_for_dir(dir: &Path) -> String {
+    solstone_core_segment::photo_observation::read_photo_observation(dir)
+        .map(|obs| obs.source.artifact_selector)
+        .filter(|sel| is_safe_photo_selector(sel))
+        .or_else(|| {
+            find_photo_original_name(dir).filter(|name| {
+                !name.starts_with("original.screenshot.") && name != "image_source.json"
+            })
+        })
+        .unwrap_or_else(|| "original.jpg".to_owned())
+}
+
 fn write_result(dir: &Path, input: &Input, result: &Disposition) -> Result<(), String> {
     let mut proof = serde_json::to_value(result).map_err(|e| e.to_string())?;
     // The standard device_ingest contains the fingerprint. Its receipt instant
@@ -125,9 +346,11 @@ fn write_result(dir: &Path, input: &Input, result: &Disposition) -> Result<(), S
     // up. Its original sending-device identity is needed to repair that event.
     proof["ingest_cid"] = serde_json::Value::String(input.cid.clone());
     if matches!(result, Disposition::Kept { .. }) {
-        let stamp = crate::holding::file_fingerprint(&dir.join("original.jpg"))
+        let selector = kept_selector_for_dir(dir);
+        let stamp = crate::holding::file_fingerprint(&dir.join(&selector))
             .map_err(|e| e.to_string())?
             .ok_or("missing kept pixels")?;
+        proof["artifact_selector"] = serde_json::Value::String(selector);
         proof["original_file"] = serde_json::to_value(stamp).map_err(|e| e.to_string())?;
     }
     proof["input_received_at"] = serde_json::Value::String(input.receipt.received_at.clone());
@@ -176,7 +399,7 @@ fn eligible_directory(dir: &Path) -> bool {
 pub(crate) fn listed_photo_dir(dir: &Path) -> bool {
     eligible_directory(dir)
         && !library_photo_is_private(dir)
-        && (dir.join("original.jpg").is_file() || dir.join("photo_observation.json").is_file())
+        && (find_photo_original_name(dir).is_some() || dir.join("photo_observation.json").is_file())
 }
 
 // Normal wanted scans compare the committed file stamp, without reading JPEG
@@ -240,6 +463,26 @@ fn append_photo_ingest(
     bytes: u64,
     sha256: &str,
 ) -> Result<(), String> {
+    append_photo_ingest_files(
+        dir,
+        receipt,
+        cid,
+        vec![FileDescriptor {
+            submitted: LIBRARY_PHOTO_RAW.into(),
+            written: LIBRARY_PHOTO_RAW.into(),
+            size: bytes,
+            sha256: sha256.to_owned(),
+            extra: Default::default(),
+        }],
+    )
+}
+
+fn append_photo_ingest_files(
+    dir: &Path,
+    receipt: &PhotoReceipt,
+    cid: &str,
+    files: Vec<FileDescriptor>,
+) -> Result<(), String> {
     let ingest = DeviceIngestEvent {
         record_type: "device_ingest".into(),
         record_version: 1,
@@ -255,20 +498,14 @@ fn append_photo_ingest(
             serde_json::json!(receipt.receipt_id),
         )]),
         extra: Default::default(),
-        files: vec![FileDescriptor {
-            submitted: LIBRARY_PHOTO_RAW.into(),
-            written: LIBRARY_PHOTO_RAW.into(),
-            size: bytes,
-            sha256: sha256.to_owned(),
-            extra: Default::default(),
-        }],
+        files,
     };
     append_durable_event(dir, &DurableEvent::DeviceIngest(ingest)).map_err(|e| e.to_string())?;
     Ok(())
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum CustodyMode {
+pub(crate) enum CustodyMode {
     /// Require an existing `library_photo_result.json`; use cached pixel checks.
     CachedStrict,
     /// Require an existing `library_photo_result.json`; re-hash pixels and verify events.
@@ -356,8 +593,17 @@ pub(super) fn matching_ingest_cid(
     }
     let mut matched_cid: Option<String> = None;
     for e in &events.records {
+        let has_original_file = e
+            .files
+            .iter()
+            .any(|f| is_library_photo_original_filename(&f.written));
         for f in &e.files {
-            if f.written != LIBRARY_PHOTO_RAW {
+            let is_primary = if has_original_file {
+                is_library_photo_original_filename(&f.written)
+            } else {
+                f.written == LIBRARY_PHOTO_RAW
+            };
+            if !is_primary {
                 continue;
             }
             if e.day != receipt.day
@@ -416,13 +662,14 @@ pub(super) fn finished_keep_matches(
     if obs.source.day != receipt.day
         || obs.source.stream != receipt.stream
         || obs.source.segment != receipt.segment
-        || obs.source.artifact_selector != "original.jpg"
+        || !is_safe_photo_selector(&obs.source.artifact_selector)
+        || obs.source.artifact_selector == "image_source.json"
         || obs.source.source_sha256 != receipt.source_sha256
     {
         return Ok(false);
     }
     kept_pixels_match(
-        &dir.join("original.jpg"),
+        &dir.join(&obs.source.artifact_selector),
         &serde_json::Value::Null,
         receipt,
         force_hash,
@@ -507,7 +754,12 @@ pub(super) fn rebuild_kept_result_if_absent(
         .source_sha256
         .as_deref()
         .ok_or_else(|| RebuildError::Provenance("missing photo fingerprint".into()))?;
-    let Some(stamp) = crate::holding::file_fingerprint(&dir.join("original.jpg"))
+    let selector = if is_safe_photo_selector(&obs.source.artifact_selector) {
+        obs.source.artifact_selector.clone()
+    } else {
+        "original.jpg".to_owned()
+    };
+    let Some(stamp) = crate::holding::file_fingerprint(&dir.join(&selector))
         .map_err(|e| RebuildError::Transient(e.to_string()))?
     else {
         return Ok(RebuildOutcome::NotFinished);
@@ -517,6 +769,7 @@ pub(super) fn rebuild_kept_result_if_absent(
         serde_json::to_value(&disposition).map_err(|e| RebuildError::Transient(e.to_string()))?;
     proof["receipt_id"] = serde_json::json!(receipt.receipt_id);
     proof["ingest_cid"] = serde_json::Value::String(cid.clone());
+    proof["artifact_selector"] = serde_json::Value::String(selector);
     proof["original_file"] =
         serde_json::to_value(stamp).map_err(|e| RebuildError::Transient(e.to_string()))?;
     proof["input_received_at"] = serde_json::Value::String(receipt.received_at.clone());
@@ -565,7 +818,7 @@ pub(super) fn retire_missing_result_keep(
     retire_missing_result_keep_locked(&coordinate, dir, receipt_id)
 }
 
-pub(super) fn custody_present(
+pub(crate) fn custody_present(
     journal: &Path,
     receipt: &PhotoReceipt,
     mode: CustodyMode,
@@ -600,9 +853,14 @@ pub(super) fn custody_present(
                 return Ok(false);
             };
             let pixel = dir.join(LIBRARY_PHOTO_RAW);
-            if input.receipt != *receipt
-                || receipt.source_sha256.as_ref() != Some(&input.sha256)
+            let source_pixel = input.pixel_source_path(&dir);
+            if !input.receipt.same_receipt(receipt)
+                || receipt.source_sha256.as_deref() != Some(input.expected_kept_sha256())
+                || receipt
+                    .source_bytes
+                    .is_some_and(|n| n != input.expected_kept_bytes())
                 || !pixel.is_file()
+                || !source_pixel.is_file()
             {
                 return Ok(false);
             }
@@ -610,24 +868,30 @@ pub(super) fn custody_present(
                 sense::verify_revision(&pixel, &input)?;
             }
         }
-        Some("kept" | "left_out")
+        Some("kept")
             if proof["receipt_id"].as_str() == receipt.receipt_id.as_deref()
                 && receipt.receipt_id.is_some() =>
         {
-            if proof["status"] == "kept" {
-                let pixel = dir.join("original.jpg");
-                let Some(obs) =
-                    solstone_core_segment::photo_observation::read_photo_observation(&dir)
-                else {
-                    return Ok(false);
-                };
-                if obs.source.source_sha256 != receipt.source_sha256
-                    || !kept_pixels_match(&pixel, &proof, receipt, verify_bytes)?
-                {
-                    return Ok(false);
-                }
+            let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(&dir)
+            else {
+                return Ok(false);
+            };
+            if !is_safe_photo_selector(&obs.source.artifact_selector)
+                || obs.source.artifact_selector == "image_source.json"
+            {
+                return Ok(false);
+            }
+            let pixel = dir.join(&obs.source.artifact_selector);
+            if obs.source.source_sha256 != receipt.source_sha256
+                || !kept_pixels_match(&pixel, &proof, receipt, verify_bytes)?
+            {
+                return Ok(false);
             }
         }
+        Some("left_out")
+            if matches!(mode, CustodyMode::CachedStrict | CustodyMode::VerifyStrict)
+                && proof["receipt_id"].as_str() == receipt.receipt_id.as_deref()
+                && receipt.receipt_id.is_some() => {}
         _ => return Ok(false),
     }
     if verify_bytes && !has_ingest_event(&dir, receipt)? {
@@ -708,7 +972,7 @@ pub(crate) fn retire_unavailable_keep(
                 || !solstone_core_segment::photo_observation::library_photo_processing_files_absent(
                     &dir,
                 )
-                || !(dir.join("original.jpg").is_file()
+                || !(find_photo_original_name(&dir).is_some()
                     || dir
                         .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
                         .is_file())
@@ -756,11 +1020,63 @@ pub(crate) fn retire_unavailable_keep(
     Ok(())
 }
 pub(crate) fn ledger_suppresses(journal: &Path, receipt: &PhotoReceipt) -> bool {
+    if receipt.owner_suppressed {
+        return true;
+    }
+    if receipt.stream != PHOTOS_SOURCE {
+        return non_photos_stream_suppresses(
+            journal,
+            &receipt.day,
+            &receipt.stream,
+            &receipt.segment,
+        );
+    }
     receipt.receipt_id.is_none()
-        || receipt.owner_suppressed
         || removed_by_owner(journal, receipt)
         || custody_present(journal, receipt, CustodyMode::CachedLedgerKeep).unwrap_or(false)
 }
+
+pub(crate) fn ledger_suppresses_record(journal: &Path, rec: &PhotoReceiptRecord) -> bool {
+    if rec.owner_suppressed {
+        return true;
+    }
+    if rec.stream != PHOTOS_SOURCE {
+        return non_photos_stream_suppresses(journal, &rec.day, &rec.stream, &rec.segment);
+    }
+    let receipt = PhotoReceipt::from(rec);
+    ledger_suppresses(journal, &receipt)
+}
+
+fn non_photos_stream_suppresses(journal: &Path, day: &str, stream: &str, segment: &str) -> bool {
+    let Ok(resolved) = SegmentDir::resolve(journal, day, segment, stream) else {
+        return false;
+    };
+    let dir = resolved.path();
+    if !dir.is_dir() {
+        return false;
+    }
+    match solstone_core_segment::owner_deletion_state(dir) {
+        Ok(solstone_core_segment::OwnerDeletionState::Live) => {
+            if solstone_core_segment::photo_observation::read_photo_observation(dir).is_some()
+                || find_photo_original_name(dir).is_some()
+            {
+                return true;
+            }
+            // Legacy inline folder photo segments store `photo_<hash>.<ext>` files.
+            fs::read_dir(dir).ok().is_some_and(|entries| {
+                entries.flatten().any(|entry| {
+                    entry.file_name().to_str().is_some_and(|name| {
+                        let lower = name.to_ascii_lowercase();
+                        lower.starts_with("photo_") && entry.path().is_file()
+                    })
+                })
+            })
+        }
+        Ok(_) => true,
+        Err(_) => false,
+    }
+}
+
 pub(crate) fn removed_by_owner(journal: &Path, receipt: &PhotoReceipt) -> bool {
     segment_dir(journal, receipt).ok().is_none_or(|dir| {
         !matches!(
@@ -818,11 +1134,19 @@ fn sync_segment_ancestors(journal: &Path, dir: &Path) -> Result<(), String> {
     Err("photo stream is outside the journal".into())
 }
 
+fn unlink_pending_originals(dir: &Path) -> Result<(), String> {
+    for ext in PHOTO_ORIGINAL_EXTENSIONS {
+        unlink(dir, &format!("library_photo_original.{ext}"))?;
+    }
+    Ok(())
+}
+
 /// Only release artifacts owned by this unresolved photo.
 fn cleanup_raw(dir: &Path) -> Result<(), String> {
     if !dir.is_dir() {
         return Ok(());
     }
+    unlink_pending_originals(dir)?;
     for name in [READING, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_INPUT] {
         unlink(dir, name)?;
     }
@@ -832,8 +1156,18 @@ fn cleanup_raw(dir: &Path) -> Result<(), String> {
 fn rollback_publication(journal: &Path, dir: &Path, receipt: &PhotoReceipt) -> Result<(), String> {
     // This branch is possible only after the importer began materializing a
     // positive read in this newly allocated segment. Leave independent media.
+    for ext in PHOTO_ORIGINAL_EXTENSIONS {
+        let orig_name = format!("original.{ext}");
+        unlink(dir, &orig_name)?;
+        let crops = dir.join(format!(
+            "{}-crops",
+            solstone_core_entity::faceprints::accumulation::source_prefix(&orig_name)
+        ));
+        if crops.try_exists().map_err(|e| e.to_string())? {
+            fs::remove_dir_all(crops).map_err(|e| e.to_string())?;
+        }
+    }
     for name in [
-        "original.jpg",
         "image_meta.json",
         "image_transcript.md",
         "photo_observation.json",
@@ -852,13 +1186,6 @@ fn rollback_publication(journal: &Path, dir: &Path, receipt: &PhotoReceipt) -> R
     {
         unlink(dir, "location.jsonl")?;
     }
-    let crops = dir.join(format!(
-        "{}-crops",
-        solstone_core_entity::faceprints::accumulation::source_prefix("original.jpg")
-    ));
-    if crops.try_exists().map_err(|e| e.to_string())? {
-        fs::remove_dir_all(crops).map_err(|e| e.to_string())?;
-    }
     solstone_core_entity::faceprints::remove_photo_rows(
         journal,
         &format!(
@@ -867,6 +1194,158 @@ fn rollback_publication(journal: &Path, dir: &Path, receipt: &PhotoReceipt) -> R
         ),
     )?;
     Ok(())
+}
+
+fn record_kept_receipt_atomic(
+    journal: &Path,
+    input: &Input,
+) -> Result<PhotoReceiptOutcome, String> {
+    let store = JournalPhotoReceiptStore::new(journal);
+    let coord = PhotoSegmentCoordinate {
+        day: input.receipt.day.clone(),
+        stream: input.receipt.stream.clone(),
+        segment: input.receipt.segment.clone(),
+    };
+    let req = if let Some(cs) = &input.collection_source {
+        PhotoReceiptRequest {
+            source_ref: PhotoSourceRef {
+                alias: cs.primary_alias.clone(),
+                collection: Some(cs.collection.clone()),
+                coordinate: coord,
+                facet: cs.facet.clone(),
+                folder_event: None,
+            },
+            additional_aliases: cs.additional_aliases.clone(),
+            received_at: input.receipt.received_at.clone(),
+            receipt_id: input.receipt.receipt_id.clone(),
+            rendition: cs.rendition.clone(),
+            digests: cs.digests.clone(),
+        }
+    } else {
+        let default_collection = PhotoCollectionRef::default_apple_library();
+        let mut additional_aliases = vec![ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id:
+                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                    .to_owned(),
+            submitter_cid: input.cid.clone(),
+            local_id: input.asset_id.clone(),
+        }];
+        if let Some(cid) = input
+            .cloud_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            additional_aliases.push(ReceiptAliasKey::AppleCloud {
+                cloud_id: cid.to_owned(),
+            });
+        }
+        let preview_digest = input
+            .receipt
+            .source_sha256
+            .as_ref()
+            .filter(|s| is_sha256_hex(s))
+            .map(|sha256| TypedDigest {
+                sha256: sha256.clone(),
+                bytes: input.receipt.source_bytes,
+                trust: DigestTrust::JournalVerifiedPreview,
+            });
+        let resolution_state = if preview_digest.is_some() {
+            IdentityResolutionState::UnresolvedPreviewOnly
+        } else {
+            IdentityResolutionState::ResolvedBySourceAlias
+        };
+        PhotoReceiptRequest {
+            source_ref: PhotoSourceRef {
+                alias: ReceiptAliasKey::LegacyLibraryAsset {
+                    local_id: input.asset_id.clone(),
+                },
+                collection: Some(default_collection),
+                coordinate: coord,
+                facet: None,
+                folder_event: None,
+            },
+            additional_aliases,
+            received_at: input.receipt.received_at.clone(),
+            receipt_id: input.receipt.receipt_id.clone(),
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Preview,
+                revision: None,
+                edit_id: None,
+                parent_original_sha256: None,
+                transform_reason: None,
+            },
+            digests: DigestEvidence {
+                original: None,
+                rendition: None,
+                preview: preview_digest,
+                resolution_state,
+            },
+        }
+    };
+    store
+        .record_photo_receipt(&req, &|rec| ledger_suppresses_record(journal, rec))
+        .map_err(|e| e.to_string())
+}
+
+/// Cancel a pending collection-scoped raw photo revision (for example on folder
+/// `turn_off`, candidate removal, or corrupt raw input) under `SegmentMutation`.
+pub fn cancel_collection_revision(
+    journal: &Path,
+    coord: &PhotoSegmentCoordinate,
+    receipt_id: &str,
+    primary_alias: &ReceiptAliasKey,
+    reason: &str,
+) -> Result<(), String> {
+    if coord.stream != PHOTOS_SOURCE {
+        return Err("unexpected photo stream".into());
+    }
+    let resolved = SegmentDir::resolve(journal, &coord.day, &coord.segment, PHOTOS_SOURCE)
+        .map_err(|e| e.to_string())?;
+    let dir = resolved.path().to_owned();
+    if !dir.try_exists().map_err(|e| e.to_string())? {
+        return Ok(());
+    }
+    let _coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        &dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    if !eligible_directory(&dir) {
+        return Ok(());
+    }
+    let Some(input) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
+        return Ok(());
+    };
+    let alias_matches = input
+        .collection_source
+        .as_ref()
+        .is_some_and(|cs| cs.primary_alias == *primary_alias);
+    if !alias_matches || input.receipt.receipt_id.as_deref() != Some(receipt_id) {
+        return Ok(());
+    }
+    match read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT)? {
+        Some(Disposition::Kept { .. })
+            if custody_present(journal, &input.receipt, CustodyMode::CachedStrict)? =>
+        {
+            let _ = record_kept_receipt_atomic(journal, &input)?;
+        }
+        Some(Disposition::LeftOut { .. }) => {}
+        _ => {
+            if read_json::<SavedRead>(&dir, READING)?.is_some_and(|r| r.publishing) {
+                rollback_publication(journal, &dir, &input.receipt)?;
+            }
+            let result = if matches!(reason, "copy_missing" | "copy_corrupt") {
+                Disposition::CopyUnavailable
+            } else {
+                Disposition::LeftOut {
+                    reason: reason.to_owned(),
+                }
+            };
+            write_result(&dir, &input, &result)?;
+        }
+    }
+    cleanup_raw(&dir)
 }
 
 /// Caller holds the Photos source lock. During removal of the source or
@@ -898,15 +1377,14 @@ pub(crate) fn cancel_revision(
     let Some(input) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
         return Ok(());
     };
-    if input.receipt != *receipt || input.asset_id != asset {
+    if !input.receipt.same_receipt(receipt) || input.asset_id != asset {
         return Ok(());
     }
     match read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT)? {
         Some(Disposition::Kept { .. })
             if custody_present(journal, receipt, CustodyMode::CachedStrict)? =>
         {
-            record_received(journal, asset, input.cloud_id.as_deref(), receipt)
-                .map_err(|e| e.to_string())?;
+            let _ = record_kept_receipt_atomic(journal, &input)?;
         }
         Some(Disposition::LeftOut { .. }) => {}
         _ => {
@@ -945,7 +1423,7 @@ pub(crate) fn reconcile_revision(
     let Some(mut input) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
         return Ok(());
     };
-    if input.receipt != receipt {
+    if !input.receipt.same_receipt(&receipt) {
         // The previous reservation no longer owns this coordinate.
         wanted.remove(asset);
         return Ok(());
@@ -962,8 +1440,7 @@ pub(crate) fn reconcile_revision(
             }
             match result {
                 Disposition::Kept { .. } => {
-                    record_received(journal, asset, input.cloud_id.as_deref(), &receipt)
-                        .map_err(|e| e.to_string())?
+                    let _ = record_kept_receipt_atomic(journal, &input)?;
                 }
                 Disposition::LeftOut { .. } => {
                     wanted.set(
@@ -1007,7 +1484,7 @@ pub(crate) fn reconcile_revision(
         let already = lookup_received(journal, asset, Some(cloud))
             .map_err(|e| e.to_string())?
             .is_some()
-            || matches!(wanted.status(asset,Some(cloud)),Some(WantedAssetStatus::Received{receipt:owner,..}) if *owner!=receipt && owner.received_at<=receipt.received_at);
+            || matches!(wanted.status(asset,Some(cloud)),Some(WantedAssetStatus::Received{receipt:owner,..}) if !owner.same_receipt(&receipt) && owner.received_at<=receipt.received_at);
         if already {
             cancel_revision(journal, asset, &receipt, "duplicate")?;
             wanted.remove(asset);
@@ -1307,6 +1784,10 @@ pub fn receive_photo_copy(
         receipt: receipt.clone(),
         metadata,
         overrides: overrides.cloned(),
+        retained_source_file: None,
+        retained_source_sha256: None,
+        retained_source_bytes: None,
+        collection_source: None,
     };
     let parent = dir.parent().ok_or("missing photo stream")?;
     create_directory_with_mode(parent, 0o700).map_err(|e| e.to_string())?;
@@ -1355,6 +1836,780 @@ pub fn receive_photo_copy(
     sync_segment_ancestors(journal, &dir)?;
     update_device_last_upload(journal, cid, &receipt.received_at);
     Ok(received(&receipt, false, None))
+}
+
+fn format_extension_for_original(format: ImageFormat) -> Option<&'static str> {
+    match format {
+        ImageFormat::Jpeg => Some(".jpg"),
+        ImageFormat::Png => Some(".png"),
+        ImageFormat::WebP => Some(".webp"),
+        ImageFormat::Gif => Some(".gif"),
+        _ => None,
+    }
+}
+
+fn derive_preview_512_jpeg(
+    image: &DynamicImage,
+    orientation: Orientation,
+) -> Result<Vec<u8>, PhotoCopyError> {
+    let mut upright = image.clone();
+    upright.apply_orientation(orientation);
+    if upright.width().max(upright.height()) > PREVIEW_512_MAX_EDGE {
+        upright = upright.resize(
+            PREVIEW_512_MAX_EDGE,
+            PREVIEW_512_MAX_EDGE,
+            image::imageops::FilterType::Triangle,
+        );
+    }
+    let rgb = upright.to_rgb8();
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, DERIVED_PREVIEW_JPEG_QUALITY)
+        .encode_image(&rgb)
+        .map_err(|e| PhotoCopyError::Invalid(format!("cannot derive 512 px preview JPEG: {e}")))?;
+    if jpeg.len() as u64 > PREVIEW_512_MAX_BYTES {
+        return Err(PhotoCopyError::Invalid(
+            "derived 512 px preview exceeds 2 MiB limit".into(),
+        ));
+    }
+    Ok(jpeg)
+}
+
+fn derive_collection_aliases(
+    req: &CollectionCopyRequest<'_>,
+) -> Result<(ReceiptAliasKey, Vec<ReceiptAliasKey>, bool), PhotoCopyError> {
+    let local_id = req
+        .submitter_local_id
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| req.candidate_id.trim());
+    if local_id.is_empty() {
+        return Err(PhotoCopyError::Invalid(
+            "candidate_id / submitter_local_id must not be empty".into(),
+        ));
+    }
+    match req.collection {
+        PhotoCollectionRef::Folder {
+            device_cid,
+            folder_id,
+        } => {
+            if device_cid != req.submitter_cid {
+                return Err(PhotoCopyError::Invalid(
+                    "folder device_cid does not match submitter_cid".into(),
+                ));
+            }
+            let primary = ReceiptAliasKey::FolderItem {
+                device_cid: device_cid.clone(),
+                folder_id: folder_id.clone(),
+                item_id: local_id.to_owned(),
+            };
+            Ok((primary, Vec::new(), false))
+        }
+        PhotoCollectionRef::Library { collection_id, .. } => {
+            let is_default = *req.collection == PhotoCollectionRef::default_apple_library();
+            let primary = ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id: collection_id.clone(),
+                submitter_cid: req.submitter_cid.to_owned(),
+                local_id: local_id.to_owned(),
+            };
+            let mut extra = Vec::new();
+            if is_default {
+                extra.push(ReceiptAliasKey::LegacyLibraryAsset {
+                    local_id: local_id.to_owned(),
+                });
+            }
+            if let Some(cid) = req.cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
+                extra.push(ReceiptAliasKey::AppleCloud {
+                    cloud_id: cid.to_owned(),
+                });
+            }
+            Ok((primary, extra, is_default))
+        }
+    }
+}
+
+fn parse_collection_capture_datetime(
+    metadata: &CollectionPhotoMetadata,
+    now: Timestamp,
+    zone: &TimeZone,
+) -> DateTime {
+    let raw = metadata
+        .local_iso
+        .as_deref()
+        .or(metadata.captured_at.as_deref())
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    if let Some(s) = raw {
+        if let Some(m) = solstone_core_import::parse_client_captured_at(s, zone)
+            && let Ok(dt) = DateTime::strptime("%Y%m%d_%H%M%S", m.stamp.as_str())
+        {
+            return dt;
+        }
+        if s.len() == 16
+            && let Ok(dt) = DateTime::strptime("%Y-%m-%dT%H:%M", s)
+        {
+            return dt;
+        }
+        if s.len() == 10
+            && let Ok(dt) = DateTime::strptime("%Y-%m-%d", s)
+        {
+            return dt;
+        }
+    }
+    now.to_zoned_datetime(zone.clone()).datetime()
+}
+
+fn allocate_collection_segment(
+    journal: &Path,
+    start: DateTime,
+    at: Timestamp,
+    start_offset: i64,
+) -> Result<(PhotoReceipt, PathBuf, i64), String> {
+    let day = start.strftime("%Y%m%d").to_string();
+    for offset in start_offset..86400i64 {
+        let step = if i64::from(start.hour()) * 3600
+            + i64::from(start.minute()) * 60
+            + i64::from(start.second())
+            + offset
+            < 86400
+        {
+            offset
+        } else {
+            offset - 86400
+        };
+        let candidate = start
+            .checked_add(SignedDuration::from_secs(step))
+            .map_err(|e| e.to_string())?;
+        let segment = format!("{}_0", candidate.strftime("%H%M%S"));
+        let receipt = PhotoReceipt {
+            schema: 2,
+            day: day.clone(),
+            stream: PHOTOS_SOURCE.to_owned(),
+            segment,
+            received_at: solstone_core_time::utc_rfc3339(at),
+            receipt_id: None,
+            source_sha256: None,
+            source_bytes: None,
+            owner_suppressed: false,
+        };
+        let dir = segment_dir(journal, &receipt)?;
+        let removing = dir.with_file_name(format!(".removing_{}", receipt.segment));
+        if !dir.try_exists().map_err(|e| e.to_string())?
+            && !removing.try_exists().map_err(|e| e.to_string())?
+        {
+            return Ok((receipt, dir, offset));
+        }
+    }
+    Err("no free photo segment on the capture day".into())
+}
+
+fn map_photo_receipt_error(err: PhotoReceiptError) -> PhotoCopyError {
+    match err {
+        PhotoReceiptError::InvalidInput(msg) | PhotoReceiptError::UntrustedDigest(msg) => {
+            PhotoCopyError::Invalid(msg)
+        }
+        PhotoReceiptError::LedgerUnavailable(msg) | PhotoReceiptError::WriteFailed(msg) => {
+            PhotoCopyError::Retry(msg)
+        }
+    }
+}
+
+/// Durably receive one selected photo delivery (preview, original, edited
+fn validate_submitted_filename(
+    submitted_filename: &str,
+    delivery_mode: DeliveryMode,
+) -> Result<(), PhotoCopyError> {
+    if submitted_filename.is_empty()
+        || submitted_filename.contains('/')
+        || submitted_filename.contains('\\')
+        || submitted_filename.contains('\0')
+        || submitted_filename.contains("..")
+    {
+        return Err(PhotoCopyError::Invalid("invalid submitted_filename".into()));
+    }
+    match delivery_mode {
+        DeliveryMode::Preview512 => {
+            if submitted_filename != "library_photo.jpg" {
+                return Err(PhotoCopyError::Invalid(
+                    "delivery_mode=preview_512 requires submitted_filename=\"library_photo.jpg\""
+                        .into(),
+                ));
+            }
+        }
+        DeliveryMode::Original => {
+            let valid_original = submitted_filename == "library_photo.jpg"
+                || submitted_filename
+                    .strip_prefix("photo_original.")
+                    .is_some_and(|ext| PHOTO_ORIGINAL_EXTENSIONS.contains(&ext));
+            if !valid_original {
+                return Err(PhotoCopyError::Invalid(
+                    "delivery_mode=original requires submitted_filename \"library_photo.jpg\" or \"photo_original.<ext>\" (jpg|jpeg|png|webp|gif)"
+                        .into(),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Receive one photo copy or original (reduced preview, full-resolution
+/// original, edited rendition, or provider-transformed payload) for a watched
+/// folder or scoped library into the shared `photos` stream and
+/// [`PhotoReceiptStore`].
+///
+/// Guarantees:
+/// - Fail-closed on unavailable/corrupt receipt ledger.
+/// - Atomic check-and-record serialized across concurrent submitters and direct
+///   image imports; strictly one retained rendition and one Sense processing job
+///   for matched arrivals.
+/// - Holds `SegmentMutation` across `publish_durable_directory` and
+///   `store.record_photo_receipt` (strict leaf lock below `SegmentMutation`),
+///   rolling back any losing or suppressed private segment before releasing it.
+pub fn receive_collection_photo(
+    journal: &Path,
+    req: &CollectionCopyRequest<'_>,
+    metadata: &CollectionPhotoMetadata,
+    store: &dyn PhotoReceiptStore,
+) -> Result<CollectionPhotoReceiptOutcome, PhotoCopyError> {
+    req.collection
+        .validate()
+        .map_err(|e| PhotoCopyError::Invalid(e.to_string()))?;
+    req.rendition
+        .validate()
+        .map_err(|e| PhotoCopyError::Invalid(e.to_string()))?;
+    validate_submitted_filename(req.submitted_filename, req.delivery_mode)?;
+    if req.submitter_cid.trim().is_empty() {
+        return Err(PhotoCopyError::Invalid(
+            "submitter_cid must not be empty".into(),
+        ));
+    }
+    if req.bytes.is_empty() {
+        return Err(PhotoCopyError::Invalid("empty photo payload".into()));
+    }
+    if let Some(claimed) = req.sender_original_sha256
+        && !is_sha256_hex(claimed)
+    {
+        return Err(PhotoCopyError::Invalid(
+            "sender_original_sha256 must be 64 lowercase hexadecimal characters".into(),
+        ));
+    }
+
+    let (primary_alias, additional_aliases, is_default_apple_library) =
+        derive_collection_aliases(req)?;
+    let payload_sha256 = format!("{:x}", Sha256::digest(req.bytes));
+    let payload_bytes = req.bytes.len() as u64;
+
+    let (preview_jpeg, preview_sha256, preview_bytes, retained_original, digests) = match req
+        .delivery_mode
+    {
+        DeliveryMode::Preview512 => {
+            let (w, h) = validate_jpeg(req.bytes).map_err(PhotoCopyError::Invalid)?;
+            if w.max(h) > PREVIEW_512_MAX_EDGE || payload_bytes > PREVIEW_512_MAX_BYTES {
+                return Err(PhotoCopyError::Invalid("invalid reduced photo copy".into()));
+            }
+            if !solstone_core_import_sources::image::reduced_library_jpeg_is_raster_only(req.bytes)
+            {
+                return Err(PhotoCopyError::Invalid(
+                    "photo copy must be a complete reduced JPEG without embedded capture metadata"
+                        .into(),
+                ));
+            }
+            image::load_from_memory_with_format(req.bytes, ImageFormat::Jpeg)
+                .map_err(|e| PhotoCopyError::Invalid(format!("invalid photo JPEG: {e}")))?;
+
+            let digests = match req.rendition.rendition_kind {
+                RenditionKind::ProviderTransformed => DigestEvidence {
+                    original: None,
+                    rendition: Some(TypedDigest {
+                        sha256: payload_sha256.clone(),
+                        bytes: Some(payload_bytes),
+                        trust: DigestTrust::JournalVerifiedTransformedPayload,
+                    }),
+                    preview: None,
+                    resolution_state: IdentityResolutionState::UnresolvedTransformedPayload,
+                },
+                RenditionKind::Edited => DigestEvidence {
+                    original: None,
+                    rendition: Some(TypedDigest {
+                        sha256: payload_sha256.clone(),
+                        bytes: Some(payload_bytes),
+                        trust: DigestTrust::JournalVerifiedRendition,
+                    }),
+                    preview: Some(TypedDigest {
+                        sha256: payload_sha256.clone(),
+                        bytes: Some(payload_bytes),
+                        trust: DigestTrust::JournalVerifiedPreview,
+                    }),
+                    resolution_state: IdentityResolutionState::ResolvedBySourceAlias,
+                },
+                RenditionKind::Preview | RenditionKind::Original => DigestEvidence {
+                    original: req.sender_original_sha256.map(|sha| OriginalDigest {
+                        sha256: sha.to_owned(),
+                        bytes: None,
+                        trust: OriginalDigestTrust::SenderReportedOriginal,
+                    }),
+                    rendition: None,
+                    preview: Some(TypedDigest {
+                        sha256: payload_sha256.clone(),
+                        bytes: Some(payload_bytes),
+                        trust: DigestTrust::JournalVerifiedPreview,
+                    }),
+                    resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+                },
+            };
+            (
+                req.bytes.to_vec(),
+                payload_sha256.clone(),
+                payload_bytes,
+                None,
+                digests,
+            )
+        }
+        DeliveryMode::Original => {
+            if payload_bytes > ORIGINAL_MAX_BYTES {
+                return Err(PhotoCopyError::Invalid(
+                    "original photo exceeds 64 MiB limit".into(),
+                ));
+            }
+            if req.rendition.rendition_kind == RenditionKind::Preview {
+                return Err(PhotoCopyError::Invalid(
+                    "delivery_mode=original cannot use rendition_kind=preview".into(),
+                ));
+            }
+            let format = image::guess_format(req.bytes).map_err(|e| {
+                PhotoCopyError::Invalid(format!("unsupported original photo format: {e}"))
+            })?;
+            let ext = format_extension_for_original(format).ok_or_else(|| {
+                PhotoCopyError::Invalid(format!("unsupported original photo format: {format:?}"))
+            })?;
+            let mut decoder = ImageReader::with_format(Cursor::new(req.bytes), format)
+                .into_decoder()
+                .map_err(|e| PhotoCopyError::Invalid(format!("undecodable original photo: {e}")))?;
+            let (w, h) = decoder.dimensions();
+            if w == 0 || h == 0 || u64::from(w) * u64::from(h) > MAX_ORIGINAL_PIXELS {
+                return Err(PhotoCopyError::Invalid(format!(
+                    "invalid original photo dimensions {w}x{h}"
+                )));
+            }
+            let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+            let decoded = DynamicImage::from_decoder(decoder)
+                .map_err(|e| PhotoCopyError::Invalid(format!("undecodable original photo: {e}")))?;
+            let preview_jpeg = derive_preview_512_jpeg(&decoded, orientation)?;
+            let preview_sha = format!("{:x}", Sha256::digest(&preview_jpeg));
+            let preview_len = preview_jpeg.len() as u64;
+
+            let digests = match req.rendition.rendition_kind {
+                RenditionKind::Original => {
+                    if let Some(claimed) = req.sender_original_sha256
+                        && claimed != payload_sha256
+                    {
+                        return Err(PhotoCopyError::Invalid(
+                            "uploaded original bytes do not match sender_original_sha256".into(),
+                        ));
+                    }
+                    DigestEvidence {
+                        original: Some(OriginalDigest {
+                            sha256: payload_sha256.clone(),
+                            bytes: Some(payload_bytes),
+                            trust: OriginalDigestTrust::JournalVerifiedOriginal,
+                        }),
+                        rendition: None,
+                        preview: Some(TypedDigest {
+                            sha256: preview_sha.clone(),
+                            bytes: Some(preview_len),
+                            trust: DigestTrust::JournalVerifiedPreview,
+                        }),
+                        resolution_state: IdentityResolutionState::ResolvedByOriginal,
+                    }
+                }
+                RenditionKind::Edited => DigestEvidence {
+                    original: None,
+                    rendition: Some(TypedDigest {
+                        sha256: payload_sha256.clone(),
+                        bytes: Some(payload_bytes),
+                        trust: DigestTrust::JournalVerifiedRendition,
+                    }),
+                    preview: Some(TypedDigest {
+                        sha256: preview_sha.clone(),
+                        bytes: Some(preview_len),
+                        trust: DigestTrust::JournalVerifiedPreview,
+                    }),
+                    resolution_state: IdentityResolutionState::ResolvedBySourceAlias,
+                },
+                RenditionKind::ProviderTransformed => DigestEvidence {
+                    original: None,
+                    rendition: Some(TypedDigest {
+                        sha256: payload_sha256.clone(),
+                        bytes: Some(payload_bytes),
+                        trust: DigestTrust::JournalVerifiedTransformedPayload,
+                    }),
+                    preview: None,
+                    resolution_state: IdentityResolutionState::UnresolvedTransformedPayload,
+                },
+                RenditionKind::Preview => unreachable!(),
+            };
+            (
+                preview_jpeg,
+                preview_sha,
+                preview_len,
+                Some((
+                    format!("library_photo_original{ext}"),
+                    payload_sha256.clone(),
+                    payload_bytes,
+                )),
+                digests,
+            )
+        }
+    };
+
+    let lookup_aliases: Vec<ReceiptAliasKey> = std::iter::once(primary_alias.clone())
+        .chain(additional_aliases.iter().cloned())
+        .collect();
+    let lookup_original = if !matches!(
+        req.rendition.rendition_kind,
+        RenditionKind::Edited | RenditionKind::ProviderTransformed
+    ) {
+        digests.original.clone()
+    } else {
+        None
+    };
+    let lookup = PhotoReceiptLookup {
+        aliases: lookup_aliases,
+        original_digest: lookup_original,
+        preview_sha256: None,
+    };
+    let pending_suppresses = |rec: &PhotoReceiptRecord| ledger_suppresses_record(journal, rec);
+
+    // 1. Fast-path fail-closed lookup before allocating any segment directory.
+    match store
+        .lookup_photo_receipt(&lookup, &pending_suppresses)
+        .map_err(map_photo_receipt_error)?
+    {
+        PhotoReceiptMatch::OwnerSuppressed { match_kind, record } => {
+            return Ok(CollectionPhotoReceiptOutcome::SuppressedByOwner {
+                coordinate: record.coordinate(),
+                match_kind,
+                digests: record.digests.unwrap_or(digests),
+            });
+        }
+        PhotoReceiptMatch::Live { record, .. } => {
+            let existing_coord = record.coordinate();
+            let link_req = PhotoReceiptRequest {
+                source_ref: PhotoSourceRef {
+                    alias: primary_alias.clone(),
+                    collection: Some(req.collection.clone()),
+                    coordinate: existing_coord.clone(),
+                    facet: req.facet.map(str::to_owned),
+                    folder_event: req.folder_event_link.clone(),
+                },
+                additional_aliases: additional_aliases.clone(),
+                received_at: solstone_core_time::utc_rfc3339(Timestamp::now()),
+                receipt_id: record.receipt_id.clone(),
+                rendition: req.rendition.clone(),
+                digests: digests.clone(),
+            };
+            match store
+                .link_existing_live_receipt(&link_req, &pending_suppresses)
+                .map_err(map_photo_receipt_error)?
+            {
+                Some(PhotoReceiptOutcome::SuppressedByOwner { match_kind, record }) => {
+                    return Ok(CollectionPhotoReceiptOutcome::SuppressedByOwner {
+                        coordinate: record.coordinate(),
+                        match_kind,
+                        digests: record.digests.unwrap_or(digests),
+                    });
+                }
+                Some(
+                    PhotoReceiptOutcome::LinkedExisting { record, .. }
+                    | PhotoReceiptOutcome::Recorded(record)
+                    | PhotoReceiptOutcome::AlreadySettledLeftOut(record),
+                ) => {
+                    return Ok(CollectionPhotoReceiptOutcome::AlreadyReceived {
+                        coordinate: record.coordinate(),
+                        receipt_id: record.receipt_id,
+                        digests: record.digests.unwrap_or(digests),
+                        rendition: record.rendition.unwrap_or_else(|| req.rendition.clone()),
+                        linked_existing: true,
+                    });
+                }
+                None => {
+                    // The matched segment settled LeftOut or vanished before
+                    // the link lock was acquired; fall through cleanly to Step 2
+                    // fresh arrival rather than writing a phantom receipt.
+                }
+            }
+        }
+        PhotoReceiptMatch::None
+        | PhotoReceiptMatch::UnresolvedPreviewOnly { .. }
+        | PhotoReceiptMatch::AdvisoryOriginalOverlap { .. } => {}
+    }
+
+    // 2. Fresh arrival: allocate free coordinate, stage files, hold SegmentMutation
+    //    across publish + atomic record_photo_receipt, retrying on coordinate races.
+    let now = Timestamp::now();
+    let zone = metadata
+        .timezone
+        .as_deref()
+        .and_then(|s| TimeZone::get(s).ok())
+        .unwrap_or(TimeZone::UTC);
+    let start = parse_collection_capture_datetime(metadata, now, &zone);
+    let primary_alias_hash = primary_alias.alias_key_hash();
+    let col_hash = collection_ref_hash(req.collection);
+    let decision = if req.conditional_face_check {
+        Some(crate::types::DecisionKind::StageOthersFaceCheck)
+    } else {
+        Some(crate::types::DecisionKind::Keep)
+    };
+    let lookup_meta = CopyAssetLookup {
+        decision,
+        cloud_id: req.cloud_id.map(str::to_owned),
+        timezone: metadata.timezone.clone(),
+        local_iso: metadata.local_iso.clone(),
+        captured_at: metadata.captured_at.clone(),
+        caption: metadata.caption.clone(),
+        original_filename: metadata.original_filename.clone(),
+        camera: metadata.camera.clone(),
+        latitude: metadata.latitude,
+        longitude: metadata.longitude,
+        horizontal_accuracy_m: metadata.horizontal_accuracy_m,
+    };
+
+    let mut next_offset = 0i64;
+    for _attempt in 0..256 {
+        let (mut receipt, dir, used_offset) =
+            allocate_collection_segment(journal, start, now, next_offset)
+                .map_err(PhotoCopyError::Retry)?;
+        next_offset = used_offset + 1;
+
+        let kept_sha = retained_original
+            .as_ref()
+            .map(|(_, sha, _)| sha.clone())
+            .unwrap_or_else(|| preview_sha256.clone());
+        let kept_bytes = retained_original
+            .as_ref()
+            .map(|(_, _, len)| *len)
+            .unwrap_or(preview_bytes);
+        receipt.source_sha256 = Some(kept_sha.clone());
+        receipt.source_bytes = Some(kept_bytes);
+        let receipt_id = id_hash(
+            "raw-receipt",
+            &format!(
+                "{}:{}:{}:{}:{}:{}:{}",
+                primary_alias_hash,
+                receipt.day,
+                receipt.stream,
+                receipt.segment,
+                receipt.received_at,
+                kept_sha,
+                used_offset
+            ),
+        );
+        receipt.receipt_id = Some(receipt_id.clone());
+
+        let coord = PhotoSegmentCoordinate {
+            day: receipt.day.clone(),
+            stream: receipt.stream.clone(),
+            segment: receipt.segment.clone(),
+        };
+        let collection_source = CollectionInputSource {
+            collection: req.collection.clone(),
+            collection_hash: col_hash.clone(),
+            primary_alias: primary_alias.clone(),
+            additional_aliases: additional_aliases.clone(),
+            wanted_revision: req.wanted_revision.map(str::to_owned),
+            delivery_mode: req.delivery_mode,
+            rendition: req.rendition.clone(),
+            digests: digests.clone(),
+            facet: req.facet.map(str::to_owned),
+            linked_folder_event_hash: req
+                .folder_event_link
+                .as_ref()
+                .map(FolderEventLink::opaque_hash),
+            is_default_apple_library,
+            time_provenance: metadata.time_provenance,
+        };
+        let input = Input {
+            asset_id: if is_default_apple_library {
+                req.submitter_local_id
+                    .unwrap_or(req.candidate_id)
+                    .trim()
+                    .to_owned()
+            } else {
+                String::new()
+            },
+            cloud_id: req
+                .cloud_id
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
+            cid: req.submitter_cid.to_owned(),
+            device: req
+                .device_name
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
+            sha256: preview_sha256.clone(),
+            bytes: preview_bytes,
+            receipt: receipt.clone(),
+            metadata: lookup_meta.clone(),
+            overrides: None,
+            retained_source_file: retained_original.as_ref().map(|(f, _, _)| f.clone()),
+            retained_source_sha256: retained_original.as_ref().map(|(_, sha, _)| sha.clone()),
+            retained_source_bytes: retained_original.as_ref().map(|(_, _, len)| *len),
+            collection_source: Some(collection_source),
+        };
+
+        let parent = dir.parent().ok_or("missing photo stream")?;
+        create_directory_with_mode(parent, 0o700)
+            .map_err(|e| PhotoCopyError::Retry(e.to_string()))?;
+        let stage = dir.with_file_name(format!(
+            ".library-photo-{}-{}",
+            &primary_alias_hash[..16],
+            &receipt_id[..16]
+        ));
+        if stage.try_exists().map_err(|e| e.to_string())? {
+            fs::remove_dir_all(&stage).map_err(|e| e.to_string())?;
+        }
+        create_directory_with_mode(&stage, 0o700).map_err(|e| e.to_string())?;
+        write_json(&stage, LIBRARY_PHOTO_INPUT, &input)?;
+        atomic_replace(
+            stage.join(LIBRARY_PHOTO_RESULT),
+            solstone_core_journal_io::copy_excludes::PENDING_LIBRARY_PHOTO_TAG.as_bytes(),
+            FILE_MODE,
+        )
+        .map_err(|e| e.to_string())?;
+        atomic_replace(stage.join(LIBRARY_PHOTO_RAW), &preview_jpeg, FILE_MODE)
+            .map_err(|e| e.to_string())?;
+        let mut ingest_files = vec![FileDescriptor {
+            submitted: if retained_original.is_none() {
+                req.submitted_filename.to_owned()
+            } else {
+                LIBRARY_PHOTO_RAW.into()
+            },
+            written: LIBRARY_PHOTO_RAW.into(),
+            size: preview_bytes,
+            sha256: preview_sha256.clone(),
+            extra: Default::default(),
+        }];
+        if let Some((ref orig_file, ref orig_sha, orig_len)) = retained_original {
+            atomic_replace(stage.join(orig_file), req.bytes, FILE_MODE)
+                .map_err(|e| e.to_string())?;
+            ingest_files.push(FileDescriptor {
+                submitted: req.submitted_filename.to_owned(),
+                written: orig_file.clone(),
+                size: orig_len,
+                sha256: orig_sha.clone(),
+                extra: Default::default(),
+            });
+        }
+        append_photo_ingest_files(&stage, &receipt, req.submitter_cid, ingest_files)?;
+        sync_directory(&stage)?;
+
+        // Hold SegmentMutation across publish_durable_directory + atomic
+        // record_photo_receipt so Sense cannot race pre-receipt and a race loser
+        // cleans up its private directory before releasing the coordinate.
+        let coordinate_lock = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+            &dir,
+            LockOptions::default(),
+        )
+        .map_err(|e| PhotoCopyError::Retry(e.to_string()))?;
+        if dir.try_exists().map_err(|e| e.to_string())? {
+            let _ = fs::remove_dir_all(&stage);
+            drop(coordinate_lock);
+            continue;
+        }
+        solstone_core_journal_io::staged::publish_durable_directory(&stage, &dir)
+            .map_err(|e| PhotoCopyError::Retry(e.to_string()))?;
+
+        #[cfg(test)]
+        AFTER_COLLECTION_PUBLISH.with(|hook| {
+            if let Some(hook) = hook.borrow_mut().as_mut() {
+                hook(&dir);
+            }
+        });
+
+        let receipt_req = PhotoReceiptRequest {
+            source_ref: PhotoSourceRef {
+                alias: primary_alias.clone(),
+                collection: Some(req.collection.clone()),
+                coordinate: coord.clone(),
+                facet: req.facet.map(str::to_owned),
+                folder_event: req.folder_event_link.clone(),
+            },
+            additional_aliases: additional_aliases.clone(),
+            received_at: receipt.received_at.clone(),
+            receipt_id: Some(receipt_id.clone()),
+            rendition: req.rendition.clone(),
+            digests: digests.clone(),
+        };
+        let recorded = store.record_photo_receipt(&receipt_req, &pending_suppresses);
+        match recorded {
+            Ok(PhotoReceiptOutcome::Recorded(_)) => {
+                drop(coordinate_lock);
+                sync_segment_ancestors(journal, &dir)?;
+                return Ok(CollectionPhotoReceiptOutcome::Received {
+                    coordinate: coord,
+                    receipt_id,
+                    digests,
+                    rendition: req.rendition.clone(),
+                    duplicate: false,
+                    linked_existing: false,
+                });
+            }
+            Ok(PhotoReceiptOutcome::LinkedExisting { record, .. }) => {
+                if record.coordinate() != coord {
+                    let _ = fs::remove_dir_all(&dir);
+                }
+                drop(coordinate_lock);
+                return Ok(CollectionPhotoReceiptOutcome::AlreadyReceived {
+                    coordinate: record.coordinate(),
+                    receipt_id: record.receipt_id,
+                    digests: record.digests.unwrap_or(digests),
+                    rendition: record.rendition.unwrap_or_else(|| req.rendition.clone()),
+                    linked_existing: true,
+                });
+            }
+            Ok(PhotoReceiptOutcome::SuppressedByOwner { match_kind, record }) => {
+                let _ = fs::remove_dir_all(&dir);
+                drop(coordinate_lock);
+                return Ok(CollectionPhotoReceiptOutcome::SuppressedByOwner {
+                    coordinate: record.coordinate(),
+                    match_kind,
+                    digests: record.digests.unwrap_or(digests),
+                });
+            }
+            Ok(PhotoReceiptOutcome::AlreadySettledLeftOut(record)) => {
+                let _ = fs::remove_dir_all(&dir);
+                drop(coordinate_lock);
+                return Ok(CollectionPhotoReceiptOutcome::AlreadyReceived {
+                    coordinate: record.coordinate(),
+                    receipt_id: record.receipt_id,
+                    digests: record.digests.unwrap_or(digests),
+                    rendition: record.rendition.unwrap_or_else(|| req.rendition.clone()),
+                    linked_existing: false,
+                });
+            }
+            Err(err) => {
+                let _ = fs::remove_dir_all(&dir);
+                drop(coordinate_lock);
+                return Err(map_photo_receipt_error(err));
+            }
+        }
+    }
+
+    Err(PhotoCopyError::Retry(
+        "could not allocate a free photo segment after retries".into(),
+    ))
+}
+
+#[cfg(test)]
+type CollectionPublishHook = Box<dyn FnMut(&Path)>;
+
+#[cfg(test)]
+thread_local! {
+    /// Runs while `receive_collection_photo` holds `SegmentMutation` right after
+    /// `publish_durable_directory` and before `store.record_photo_receipt`.
+    pub(crate) static AFTER_COLLECTION_PUBLISH: std::cell::RefCell<Option<CollectionPublishHook>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 #[cfg(test)]

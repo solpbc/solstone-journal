@@ -391,6 +391,7 @@ fn place_image_moment(
     fallback_timestamp: Option<&str>,
     extra_exif: Option<&[u8]>,
     client_captured_at: Option<&str>,
+    prefer_client_captured_at: bool,
 ) -> Result<PlacedImageMoment, ImageImportError> {
     if let Some(owner) = owner_timestamp
         && let Ok(ts) = solstone_core_import::validate_timestamp(owner)
@@ -403,6 +404,18 @@ fn place_image_moment(
             time_provenance: PhotoTimeProvenance::Owner,
         });
     }
+    if prefer_client_captured_at
+        && let Some(raw) = client_captured_at
+        && let Some(moment) = solstone_core_import::parse_client_captured_at(raw, zone)
+    {
+        return Ok(PlacedImageMoment {
+            stamp: moment.stamp,
+            utc_offset_seconds: moment.utc_offset_seconds,
+            tz: moment.tz,
+            time_source: PhotoTimeSource::Capture,
+            time_provenance: PhotoTimeProvenance::ClientCapturedAt,
+        });
+    }
     if let Some(moment) = solstone_core_import::detect_photo_capture_moment(path, zone, extra_exif)
     {
         return Ok(PlacedImageMoment {
@@ -413,7 +426,8 @@ fn place_image_moment(
             time_provenance: PhotoTimeProvenance::Exif,
         });
     }
-    if let Some(raw) = client_captured_at
+    if !prefer_client_captured_at
+        && let Some(raw) = client_captured_at
         && let Some(moment) = solstone_core_import::parse_client_captured_at(raw, zone)
     {
         return Ok(PlacedImageMoment {
@@ -498,6 +512,7 @@ pub fn preview(
         fallback_timestamp,
         exif.as_deref(),
         None,
+        false,
     ) else {
         return degenerate_preview();
     };
@@ -563,6 +578,7 @@ pub fn preview_size(
         fallback_timestamp,
         exif.as_deref(),
         client_captured_at.as_deref(),
+        false,
     )?;
     let final_stamp =
         solstone_core_import::source_timestamp_for_preview(journal, &placed.stamp, path)
@@ -715,6 +731,7 @@ pub fn prepare_library_photo(
         None,
         Some(fallback_timestamp),
         false,
+        true,
         options,
         reading,
     )
@@ -736,6 +753,7 @@ fn prepare(
         owner_timestamp,
         fallback_timestamp,
         manual,
+        false,
         options,
         None,
     )
@@ -749,6 +767,7 @@ fn prepare_with_reading(
     owner_timestamp: Option<&str>,
     fallback_timestamp: Option<&str>,
     manual: bool,
+    prefer_options_metadata: bool,
     options: ImageImportOptions,
     reading: Option<PhotoVisionOutcome>,
 ) -> Result<PreparedImage, ImageImportError> {
@@ -765,6 +784,7 @@ fn prepare_with_reading(
         fallback_timestamp,
         exif.as_deref(),
         options.client_captured_at.as_deref(),
+        prefer_options_metadata,
     )?;
     let naive = DateTime::strptime("%Y%m%d_%H%M%S", placed.stamp.as_str()).map_err(|error| {
         ImageImportError::UndecodableSource {
@@ -840,8 +860,12 @@ fn prepare_with_reading(
             .as_ref()
             .is_some_and(|t| t.verdict.kind == ContentKind::Screen))
     .then(|| {
-        solstone_core_import::detect_photo_capture_location(path, exif.as_deref())
-            .or(options.capture_location)
+        if prefer_options_metadata {
+            options.capture_location
+        } else {
+            solstone_core_import::detect_photo_capture_location(path, exif.as_deref())
+                .or(options.capture_location)
+        }
     })
     .flatten();
 
@@ -1607,6 +1631,8 @@ fn build_photo_observation(
             asset_id: prepared.asset_id.clone(),
             import_id: import_id.map(ToOwned::to_owned),
             original_filename: prepared.original_filename.clone(),
+            retained_original_selector: None,
+            retained_original_sha256: None,
         },
         width: Some(prepared.image.width()),
         height: Some(prepared.image.height()),
@@ -1750,6 +1776,976 @@ fn write_photo_sighting_location(
     Ok(path)
 }
 
+/// Maximum mean absolute RGB channel difference (0..255) permitted when
+/// verifying that a full-resolution original matches a stored 512 px preview.
+const PREVIEW_MATCH_MAX_MEAN_ABS_DIFF: f32 = 12.0;
+
+/// Read-only candidate match allowing a direct image import to retain its
+/// untouched original on an existing live `photos` observation without running
+/// a second vision or face processing job.
+#[derive(Debug, Clone)]
+pub struct PreparedPhotoAttachment {
+    pub path: PathBuf,
+    pub extension: String,
+    pub source_sha256: String,
+    pub source_bytes: u64,
+    pub target: solstone_core_segment::photo_receipt::PhotoSegmentCoordinate,
+    pub requires_pixel_verify: bool,
+    pub target_is_pending: bool,
+    pub caption: Option<String>,
+    pub original_filename: Option<String>,
+}
+
+fn format_extension(format: ImageFormat) -> &'static str {
+    match format {
+        ImageFormat::Gif => ".gif",
+        ImageFormat::Jpeg => ".jpg",
+        ImageFormat::Png => ".png",
+        ImageFormat::WebP => ".webp",
+        _ => ".jpg",
+    }
+}
+
+fn mean_abs_rgb_diff(a: &image::RgbImage, b: &image::RgbImage) -> f32 {
+    if a.dimensions() != b.dimensions() {
+        return f32::MAX;
+    }
+    let a_raw = a.as_raw();
+    let b_raw = b.as_raw();
+    if a_raw.is_empty() {
+        return f32::MAX;
+    }
+    let sum: u64 = a_raw
+        .iter()
+        .zip(b_raw.iter())
+        .map(|(&x, &y)| u64::from(x.abs_diff(y)))
+        .sum();
+    sum as f32 / a_raw.len() as f32
+}
+
+fn composite_rgba_on(rgba: &image::RgbaImage, bg: u8) -> image::RgbImage {
+    let mut out = image::RgbImage::new(rgba.width(), rgba.height());
+    for (x, y, px) in rgba.enumerate_pixels() {
+        let alpha = u16::from(px[3]);
+        let inv = 255u16 - alpha;
+        let blend =
+            |c: u8| -> u8 { ((u16::from(c) * alpha + u16::from(bg) * inv + 127) / 255) as u8 };
+        out.put_pixel(x, y, image::Rgb([blend(px[0]), blend(px[1]), blend(px[2])]));
+    }
+    out
+}
+
+/// Deterministically verify that an imported original matches a stored reduced
+/// preview (`original.jpg`) in aspect/dimensions and pixel content.
+pub fn verify_original_matches_preview(
+    original_img: &DynamicImage,
+    orientation: Orientation,
+    preview_path: &Path,
+) -> Result<bool, ImageImportError> {
+    let (preview_img, _, _, preview_orientation, _, _) = read_image(preview_path, false)?;
+    let mut preview_upright = preview_img;
+    preview_upright.apply_orientation(preview_orientation);
+    let (pw, ph) = (preview_upright.width(), preview_upright.height());
+    let mut upright = original_img.clone();
+    upright.apply_orientation(orientation);
+    let (ow, oh) = (upright.width(), upright.height());
+    if ow == 0 || oh == 0 || pw == 0 || ph == 0 {
+        return Ok(false);
+    }
+    if ow.max(oh) <= 512 && (pw > ow || ph > oh) {
+        return Ok(false);
+    }
+    let max_edge = pw.max(ph);
+    let expected = upright.resize(max_edge, max_edge, image::imageops::FilterType::Triangle);
+    if pw.abs_diff(expected.width()) > 2 || ph.abs_diff(expected.height()) > 2 {
+        return Ok(false);
+    }
+    let resized = upright.resize_exact(pw, ph, image::imageops::FilterType::Triangle);
+    let preview_rgb = preview_upright.to_rgb8();
+    if mean_abs_rgb_diff(&resized.to_rgb8(), &preview_rgb) <= PREVIEW_MATCH_MAX_MEAN_ABS_DIFF {
+        return Ok(true);
+    }
+    if upright.color().has_alpha() {
+        let rgba = resized.to_rgba8();
+        if mean_abs_rgb_diff(&composite_rgba_on(&rgba, 255), &preview_rgb)
+            <= PREVIEW_MATCH_MAX_MEAN_ABS_DIFF
+            || mean_abs_rgb_diff(&composite_rgba_on(&rgba, 0), &preview_rgb)
+                <= PREVIEW_MATCH_MAX_MEAN_ABS_DIFF
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn photo_receipt_segment_live_or_pending(
+    journal_root: &Path,
+    rec: &solstone_core_segment::photo_receipt::PhotoReceiptRecord,
+) -> bool {
+    let Ok(dir) = contained_path(
+        journal_root,
+        &format!("chronicle/{}/{}/{}", rec.day, rec.stream, rec.segment),
+    ) else {
+        return false;
+    };
+    if !dir.is_dir() {
+        return false;
+    }
+    if !matches!(
+        solstone_core_segment::owner_deletion_state(&dir),
+        Ok(solstone_core_segment::OwnerDeletionState::Live)
+    ) {
+        return false;
+    }
+    if rec.stream == solstone_core_segment::PHOTOS_SOURCE {
+        if solstone_core_segment::photo_observation::library_photo_is_raw_pending(&dir) {
+            return true;
+        }
+        return !solstone_core_segment::photo_observation::library_photo_is_private(&dir)
+            && solstone_core_segment::photo_observation::read_photo_observation(&dir).is_some();
+    }
+    solstone_core_segment::photo_observation::read_photo_observation(&dir).is_some()
+        || solstone_core_segment::photo_observation::find_photo_original_name(&dir).is_some()
+}
+
+fn map_receipt_error(
+    journal_root: &Path,
+    error: solstone_core_segment::photo_receipt::PhotoReceiptError,
+) -> ImageImportError {
+    ImageImportError::JournalIo {
+        path: journal_root.join("config/photos/received"),
+        detail: error.to_string(),
+    }
+}
+
+/// Read-only lookup for an existing live or pending `photos` observation that
+/// matches a direct image import so callers can skip a second vision call.
+///
+/// Fails closed with [`ImageImportError::JournalIo`] when the photo receipt
+/// ledger is unavailable or corrupt.
+pub fn find_matching_live_photo_for_direct_import(
+    journal_root: &Path,
+    path: &Path,
+    options: &ImageImportOptions,
+) -> Result<Option<PreparedPhotoAttachment>, ImageImportError> {
+    use solstone_core_segment::photo_receipt::{
+        JournalPhotoReceiptStore, OriginalDigest, OriginalDigestTrust, PhotoReceiptLookup,
+        PhotoReceiptMatch, PhotoReceiptStore, ReceiptMatchKind,
+    };
+
+    let (image, format, _, orientation, _, triage) = read_image(path, true)?;
+    if format_details(format).is_none() {
+        return Err(ImageImportError::UndecodableSource {
+            path: path.to_path_buf(),
+            detail: format!("unsupported image format {format:?}"),
+        });
+    }
+    if triage
+        .as_ref()
+        .is_some_and(|t| t.verdict.kind == ContentKind::Screen)
+    {
+        return Ok(None);
+    }
+    let source_bytes = fs::metadata(path)
+        .map_err(|error| ImageImportError::JournalIo {
+            path: path.to_path_buf(),
+            detail: error.to_string(),
+        })?
+        .len();
+    let source_sha256 = match triage.as_ref() {
+        Some(t) => t.source_hash.as_str().to_owned(),
+        None => hash_source(path)
+            .map_err(|error| ImageImportError::JournalIo {
+                path: path.to_path_buf(),
+                detail: error.to_string(),
+            })?
+            .as_str()
+            .to_owned(),
+    };
+    if source_sha256.len() != 64 {
+        return Ok(None);
+    }
+
+    let extension = path
+        .extension()
+        .map(|v| format!(".{}", v.to_string_lossy().to_ascii_lowercase()))
+        .filter(|ext| matches!(ext.as_str(), ".jpg" | ".jpeg" | ".png" | ".webp" | ".gif"))
+        .unwrap_or_else(|| format_extension(format).to_owned());
+    let caption = options
+        .caption
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned);
+    let original_filename = options
+        .original_filename
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(ToOwned::to_owned)
+        .or_else(|| {
+            path.file_name()
+                .map(|v| v.to_string_lossy().into_owned())
+                .filter(|s| !s.is_empty())
+        });
+
+    let store = JournalPhotoReceiptStore::new(journal_root);
+    let lookup = PhotoReceiptLookup {
+        aliases: Vec::new(),
+        original_digest: Some(OriginalDigest {
+            sha256: source_sha256.clone(),
+            bytes: Some(source_bytes),
+            trust: OriginalDigestTrust::JournalVerifiedOriginal,
+        }),
+        preview_sha256: None,
+    };
+    let found = store
+        .lookup_photo_receipt(&lookup, &|rec| {
+            photo_receipt_segment_live_or_pending(journal_root, rec)
+        })
+        .map_err(|e| map_receipt_error(journal_root, e))?;
+
+    match found {
+        PhotoReceiptMatch::Live {
+            match_kind: ReceiptMatchKind::JournalVerifiedOriginal,
+            record,
+        } if record.stream == solstone_core_segment::PHOTOS_SOURCE => {
+            let Ok(seg_dir) = contained_path(
+                journal_root,
+                &format!(
+                    "chronicle/{}/{}/{}",
+                    record.day, record.stream, record.segment
+                ),
+            ) else {
+                return Ok(None);
+            };
+            if !seg_dir.is_dir()
+                || !matches!(
+                    solstone_core_segment::owner_deletion_state(&seg_dir),
+                    Ok(solstone_core_segment::OwnerDeletionState::Live)
+                )
+            {
+                return Ok(None);
+            }
+            if solstone_core_segment::photo_observation::library_photo_is_raw_pending(&seg_dir) {
+                return Ok(Some(PreparedPhotoAttachment {
+                    path: path.to_path_buf(),
+                    extension,
+                    source_sha256,
+                    source_bytes,
+                    target: record.coordinate(),
+                    requires_pixel_verify: false,
+                    target_is_pending: true,
+                    caption,
+                    original_filename,
+                }));
+            }
+            if !solstone_core_segment::photo_observation::library_photo_is_private(&seg_dir)
+                && solstone_core_segment::photo_observation::read_photo_observation(&seg_dir)
+                    .is_some()
+            {
+                return Ok(Some(PreparedPhotoAttachment {
+                    path: path.to_path_buf(),
+                    extension,
+                    source_sha256,
+                    source_bytes,
+                    target: record.coordinate(),
+                    requires_pixel_verify: false,
+                    target_is_pending: false,
+                    caption,
+                    original_filename,
+                }));
+            }
+            Ok(None)
+        }
+        PhotoReceiptMatch::AdvisoryOriginalOverlap { record }
+            if record.stream == solstone_core_segment::PHOTOS_SOURCE
+                && !record.owner_suppressed =>
+        {
+            let Ok(seg_dir) = contained_path(
+                journal_root,
+                &format!(
+                    "chronicle/{}/{}/{}",
+                    record.day, record.stream, record.segment
+                ),
+            ) else {
+                return Ok(None);
+            };
+            if !seg_dir.is_dir()
+                || !matches!(
+                    solstone_core_segment::owner_deletion_state(&seg_dir),
+                    Ok(solstone_core_segment::OwnerDeletionState::Live)
+                )
+                || solstone_core_segment::photo_observation::library_photo_is_private(&seg_dir)
+            {
+                return Ok(None);
+            }
+            let Some(obs) =
+                solstone_core_segment::photo_observation::read_photo_observation(&seg_dir)
+            else {
+                return Ok(None);
+            };
+            if !solstone_core_segment::photo_observation::is_safe_photo_selector(
+                &obs.source.artifact_selector,
+            ) {
+                return Ok(None);
+            }
+            let preview_path = seg_dir.join(&obs.source.artifact_selector);
+            if !preview_path.is_file() {
+                return Ok(None);
+            }
+            if verify_original_matches_preview(&image, orientation, &preview_path)? {
+                return Ok(Some(PreparedPhotoAttachment {
+                    path: path.to_path_buf(),
+                    extension,
+                    source_sha256,
+                    source_bytes,
+                    target: record.coordinate(),
+                    requires_pixel_verify: true,
+                    target_is_pending: false,
+                    caption,
+                    original_filename,
+                }));
+            }
+            Ok(None)
+        }
+        _ => Ok(None),
+    }
+}
+
+fn description_from_observation(obs: &PhotoObservation) -> DescriptionOutcome {
+    if let Some(desc) = obs
+        .description
+        .as_ref()
+        .map(|d| d.text.trim())
+        .filter(|s| !s.is_empty())
+    {
+        DescriptionOutcome::Generated(desc.to_owned())
+    } else {
+        DescriptionOutcome::Unavailable {
+            reason: obs
+                .state_reason
+                .clone()
+                .unwrap_or_else(|| format!("{:?}", obs.state)),
+        }
+    }
+}
+
+/// Attach a direct image import's untouched original file and `ImportRecord`
+/// linkage onto an existing live or pending `photos` segment under
+/// `SegmentMutation`, preserving `original.jpg` and existing references without
+/// running a second vision or face job.
+///
+/// Returns `Ok(None)` if the matched segment vanished or ceased to match so the
+/// caller can fall back cleanly (after releasing any import lock before model
+/// inference).
+pub fn attach_direct_import_to_existing_photo<'p>(
+    attachment: &PreparedPhotoAttachment,
+    journal_root: &Path,
+    import_id: &str,
+    mut progress: Option<&mut (dyn FnMut(&ProgressUpdate) + 'p)>,
+) -> Result<Option<ImageImportResult>, ImageImportError> {
+    use solstone_core_segment::photo_receipt::{
+        JournalPhotoReceiptStore, OriginalDigest, OriginalDigestTrust, PhotoSourceRef,
+        ReceiptAliasKey,
+    };
+
+    if !solstone_core_import::work_continues() {
+        return Err(ImageImportError::Stopped);
+    }
+    let provenance = solstone_core_import::read_provenance(journal_root, import_id)
+        .ok()
+        .flatten();
+    let effective_caption = attachment.caption.clone().or_else(|| {
+        provenance
+            .as_ref()
+            .and_then(|m| m.get("caption"))
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+    });
+    let effective_filename = attachment.original_filename.clone().or_else(|| {
+        provenance
+            .as_ref()
+            .and_then(|m| m.get("original_filename"))
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToOwned::to_owned)
+    });
+
+    let live_hash = hash_source(&attachment.path).map_err(|error| ImageImportError::Install {
+        path: attachment.path.clone(),
+        detail: error.to_string(),
+    })?;
+    if live_hash.as_str() != attachment.source_sha256 {
+        return Ok(None);
+    }
+
+    let resolved = SegmentDir::resolve(
+        journal_root,
+        &attachment.target.day,
+        &attachment.target.segment,
+        &attachment.target.stream,
+    )
+    .map_err(|error| ImageImportError::JournalIo {
+        path: journal_root.to_path_buf(),
+        detail: error.to_string(),
+    })?;
+    let seg_dir = resolved.path().to_path_buf();
+    if !seg_dir.is_dir()
+        || !matches!(
+            solstone_core_segment::owner_deletion_state(&seg_dir),
+            Ok(solstone_core_segment::OwnerDeletionState::Live)
+        )
+    {
+        return Ok(None);
+    }
+
+    let seg_guard = match solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        &seg_dir,
+        solstone_core_journal_io::LockOptions::default(),
+    ) {
+        Ok(guard) => guard,
+        Err(error) => {
+            if !seg_dir.is_dir()
+                || !matches!(
+                    solstone_core_segment::owner_deletion_state(&seg_dir),
+                    Ok(solstone_core_segment::OwnerDeletionState::Live)
+                )
+            {
+                return Ok(None);
+            }
+            return Err(ImageImportError::JournalIo {
+                path: seg_dir.clone(),
+                detail: error.to_string(),
+            });
+        }
+    };
+    if !matches!(
+        solstone_core_segment::owner_deletion_state(&seg_dir),
+        Ok(solstone_core_segment::OwnerDeletionState::Live)
+    ) {
+        return Ok(None);
+    }
+
+    let member_path = effective_filename
+        .clone()
+        .unwrap_or_else(|| format!("original{}", attachment.extension));
+    let import_ref = PhotoSourceRef {
+        alias: ReceiptAliasKey::ImportRecord {
+            import_id: import_id.to_owned(),
+            member_path,
+        },
+        collection: None,
+        coordinate: attachment.target.clone(),
+        facet: None,
+        folder_event: None,
+    };
+    let original_digest = OriginalDigest {
+        sha256: attachment.source_sha256.clone(),
+        bytes: Some(attachment.source_bytes),
+        trust: OriginalDigestTrust::JournalVerifiedOriginal,
+    };
+    let now_iso = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
+    let store = JournalPhotoReceiptStore::new(journal_root);
+
+    // Case A: Matched `photos` segment is still pending Sense (already holds verified original).
+    if solstone_core_segment::photo_observation::library_photo_is_raw_pending(&seg_dir) {
+        let receipts = store
+            .lookup_segment_receipts(&attachment.target)
+            .map_err(|e| map_receipt_error(journal_root, e))?;
+        let matches_pending_verified = receipts.iter().any(|r| {
+            !r.owner_suppressed
+                && r.verified_original_sha256() == Some(attachment.source_sha256.as_str())
+        });
+        if !matches_pending_verified {
+            return Ok(None);
+        }
+        let upgraded = store
+            .upgrade_receipt_with_verified_original(
+                &attachment.target,
+                &original_digest,
+                &import_ref,
+                &now_iso,
+            )
+            .map_err(|e| map_receipt_error(journal_root, e))?;
+        if upgraded.is_none() {
+            return Ok(None);
+        }
+        if let Some(cap) = effective_caption.as_deref() {
+            let input_path = seg_dir.join(solstone_core_format::content::LIBRARY_PHOTO_INPUT);
+            if let Ok(raw) = fs::read(&input_path)
+                && let Ok(mut val) = serde_json::from_slice::<serde_json::Value>(&raw)
+                && let Some(obj) = val.as_object_mut()
+            {
+                let has_meta_caption = obj
+                    .get("metadata")
+                    .and_then(|m| m.get("caption"))
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(|s| !s.trim().is_empty());
+                let has_override_caption = obj
+                    .get("overrides")
+                    .and_then(|o| o.get("caption"))
+                    .and_then(serde_json::Value::as_str)
+                    .is_some_and(|s| !s.trim().is_empty());
+                if !has_meta_caption && !has_override_caption {
+                    let overrides = obj
+                        .entry("overrides")
+                        .or_insert_with(|| serde_json::Value::Object(Default::default()));
+                    if !overrides.is_object() {
+                        *overrides = serde_json::Value::Object(Default::default());
+                    }
+                    if let Some(ov_obj) = overrides.as_object_mut() {
+                        ov_obj.insert(
+                            "caption".to_owned(),
+                            serde_json::Value::String(cap.to_owned()),
+                        );
+                    }
+                    if let Ok(bytes) = serde_json::to_vec(&val) {
+                        atomic_replace(
+                            &input_path,
+                            &bytes,
+                            AtomicWriteOptions {
+                                mode: Some(PRIVATE_IMPORT_FILE_MODE),
+                            },
+                        )
+                        .map_err(|error| ImageImportError::JournalIo {
+                            path: input_path.clone(),
+                            detail: error.to_string(),
+                        })?;
+                    }
+                }
+            }
+        }
+        drop(seg_guard);
+        let days_affected = vec![attachment.target.day.clone()];
+        let files_created = Vec::new();
+        let source_hash = SourceHash::new(attachment.source_sha256.clone());
+        write_import_manifest(
+            &attachment.path,
+            journal_root,
+            import_id,
+            &days_affected,
+            &files_created,
+            Some(&source_hash),
+        )?;
+        if let Some(callback) = progress.as_mut() {
+            callback(&ProgressUpdate {
+                current: 1,
+                total: 1,
+                earliest_date: attachment.target.day.clone(),
+                latest_date: attachment.target.day.clone(),
+                entities_found: 0,
+            });
+        }
+        return Ok(Some(ImageImportResult {
+            files_created,
+            created_segment: CreatedSegment {
+                day: attachment.target.day.clone(),
+                segment: attachment.target.segment.clone(),
+                stream: attachment.target.stream.clone(),
+                hints: Default::default(),
+            },
+            days_affected,
+            description: DescriptionOutcome::Unavailable {
+                reason: "pending".to_owned(),
+            },
+            observation: None,
+        }));
+    }
+
+    // Case B: Matched live settled `photos` observation.
+    if solstone_core_segment::photo_observation::library_photo_is_private(&seg_dir) {
+        return Ok(None);
+    }
+    let Some(mut obs) = solstone_core_segment::photo_observation::read_photo_observation(&seg_dir)
+    else {
+        return Ok(None);
+    };
+    if !solstone_core_segment::photo_observation::is_safe_photo_selector(
+        &obs.source.artifact_selector,
+    ) {
+        return Ok(None);
+    }
+    let primary_path = seg_dir.join(&obs.source.artifact_selector);
+    if !primary_path.is_file() {
+        return Ok(None);
+    }
+    if attachment.requires_pixel_verify {
+        let (orig_img, _, _, orientation, _, _) = read_image(&attachment.path, false)?;
+        if !verify_original_matches_preview(&orig_img, orientation, &primary_path)? {
+            return Ok(None);
+        }
+    }
+
+    // Pre-check receipt eligibility under SegmentMutation before mutating any
+    // segment files so suppressed/edited/missing/corrupt ledgers fail cleanly
+    // without leaving orphaned retained_original.* or image_meta.json edits.
+    let seg_receipts = store
+        .lookup_segment_receipts(&attachment.target)
+        .map_err(|e| map_receipt_error(journal_root, e))?;
+    let receipt_allows_upgrade = !seg_receipts.is_empty()
+        && !seg_receipts.iter().any(|r| r.owner_suppressed)
+        && !seg_receipts.iter().any(|r| {
+            matches!(
+                r.rendition.as_ref().map(|rend| rend.rendition_kind),
+                Some(
+                    solstone_core_segment::photo_receipt::RenditionKind::Edited
+                        | solstone_core_segment::photo_receipt::RenditionKind::ProviderTransformed
+                )
+            )
+        });
+    if !receipt_allows_upgrade {
+        return Ok(None);
+    }
+
+    let mut files_created = Vec::new();
+    let mut obs_changed = false;
+    let mut transcript_updated = false;
+    let mut newly_retained_name: Option<String> = None;
+
+    let primary_matches_original = obs.source.source_sha256.as_deref()
+        == Some(attachment.source_sha256.as_str())
+        && hash_source(&primary_path)
+            .ok()
+            .is_some_and(|h| h.as_str() == attachment.source_sha256);
+
+    if !primary_matches_original {
+        let existing_retained_matches = obs
+            .source
+            .retained_original_selector
+            .as_deref()
+            .filter(|sel| {
+                solstone_core_segment::photo_observation::is_safe_photo_selector(sel)
+                    && solstone_core_segment::photo_observation::is_retained_original_filename(sel)
+            })
+            .is_some_and(|sel| {
+                let p = seg_dir.join(sel);
+                p.is_file()
+                    && hash_source(&p)
+                        .ok()
+                        .is_some_and(|h| h.as_str() == attachment.source_sha256)
+            });
+        if !existing_retained_matches {
+            let retained_name = format!("retained_original{}", attachment.extension);
+            let retained_path = seg_dir.join(&retained_name);
+            let raw_bytes =
+                fs::read(&attachment.path).map_err(|error| ImageImportError::Install {
+                    path: attachment.path.clone(),
+                    detail: error.to_string(),
+                })?;
+            atomic_replace(
+                &retained_path,
+                &raw_bytes,
+                AtomicWriteOptions {
+                    mode: Some(PRIVATE_IMPORT_FILE_MODE),
+                },
+            )
+            .map_err(|error| ImageImportError::JournalIo {
+                path: retained_path.clone(),
+                detail: error.to_string(),
+            })?;
+            obs.source.retained_original_selector = Some(retained_name.clone());
+            obs.source.retained_original_sha256 = Some(attachment.source_sha256.clone());
+            obs_changed = true;
+            newly_retained_name = Some(retained_name);
+            files_created.push(retained_path);
+        }
+    }
+
+    if obs.owner_caption.is_none()
+        && let Some(cap) = effective_caption.as_deref()
+    {
+        obs.owner_caption = Some(AttributedText::owner(cap));
+        obs_changed = true;
+        let transcript_path = seg_dir.join(TRANSCRIPT_FILENAME);
+        let existing_title = fs::read_to_string(&transcript_path).ok().and_then(|raw| {
+            raw.lines()
+                .next()
+                .and_then(|line| line.strip_prefix("# "))
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+        });
+        let title = existing_title.as_deref().unwrap_or_else(|| {
+            obs.source
+                .original_filename
+                .as_deref()
+                .and_then(|name| Path::new(name).file_stem().and_then(|s| s.to_str()))
+                .unwrap_or("photo")
+        });
+        let transcript_date = if attachment.target.day.len() == 8 {
+            format!(
+                "{}-{}-{}",
+                &attachment.target.day[0..4],
+                &attachment.target.day[4..6],
+                &attachment.target.day[6..8]
+            )
+        } else {
+            attachment.target.day.clone()
+        };
+        let desc_outcome = description_from_observation(&obs);
+        let transcript = render_image_document(
+            title,
+            obs.format.as_deref().unwrap_or("JPEG"),
+            obs.width.unwrap_or(0),
+            obs.height.unwrap_or(0),
+            &transcript_date,
+            Some(cap),
+            &desc_outcome,
+            obs.visible_text.as_ref().map(|v| v.text.as_str()),
+        );
+        let _ = solstone_core_format::stored_markdown::remove_display_receipt(&transcript_path);
+        write_text(
+            &transcript_path,
+            &transcript,
+            AtomicWriteOptions {
+                mode: Some(PRIVATE_IMPORT_FILE_MODE),
+            },
+        )
+        .map_err(|error| ImageImportError::JournalIo {
+            path: transcript_path.clone(),
+            detail: error.to_string(),
+        })?;
+        let _ = transcript.save_display_receipt_private(&transcript_path);
+        transcript_updated = true;
+        files_created.push(transcript_path);
+    }
+
+    if obs_changed {
+        obs.observation_revision = obs.observation_revision.saturating_add(1);
+        obs.updated_at = now_iso.clone();
+        write_photo_observation(&seg_dir, &obs).map_err(|error| ImageImportError::JournalIo {
+            path: seg_dir.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            detail: error.to_string(),
+        })?;
+    }
+
+    // Update image_meta.json additively with import_ids and retained_original info.
+    let meta_path = seg_dir.join(IMAGE_META_FILENAME);
+    let mut meta_map = fs::read(&meta_path)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    if let Some(ref ret_name) = newly_retained_name {
+        meta_map.insert(
+            "retained_original".to_owned(),
+            serde_json::Value::String(ret_name.clone()),
+        );
+        meta_map.insert(
+            "retained_original_sha256".to_owned(),
+            serde_json::Value::String(attachment.source_sha256.clone()),
+        );
+    }
+    let mut import_ids: Vec<String> = meta_map
+        .get("import_ids")
+        .and_then(serde_json::Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .filter_map(serde_json::Value::as_str)
+                .map(ToOwned::to_owned)
+                .collect()
+        })
+        .unwrap_or_default();
+    if !import_ids.iter().any(|id| id == import_id) {
+        import_ids.push(import_id.to_owned());
+    }
+    meta_map.insert(
+        "import_ids".to_owned(),
+        serde_json::Value::Array(
+            import_ids
+                .into_iter()
+                .map(serde_json::Value::String)
+                .collect(),
+        ),
+    );
+    let mut meta_bytes = serde_json::to_vec(&serde_json::Value::Object(meta_map)).map_err(|e| {
+        ImageImportError::JournalIo {
+            path: meta_path.clone(),
+            detail: e.to_string(),
+        }
+    })?;
+    meta_bytes.push(b'\n');
+    atomic_replace(
+        &meta_path,
+        &meta_bytes,
+        AtomicWriteOptions {
+            mode: Some(PRIVATE_IMPORT_FILE_MODE),
+        },
+    )
+    .map_err(|error| ImageImportError::JournalIo {
+        path: meta_path,
+        detail: error.to_string(),
+    })?;
+
+    let upgraded = store
+        .upgrade_receipt_with_verified_original(
+            &attachment.target,
+            &original_digest,
+            &import_ref,
+            &now_iso,
+        )
+        .map_err(|e| map_receipt_error(journal_root, e))?;
+    if upgraded.is_none() {
+        return Ok(None);
+    }
+
+    drop(seg_guard);
+
+    if transcript_updated {
+        solstone_core_journal_io::bump_stream_marker(journal_root, &attachment.target.day)
+            .map_err(|error| ImageImportError::StreamMarker {
+                day: attachment.target.day.clone(),
+                detail: error.to_string(),
+            })?;
+    }
+
+    let days_affected = vec![attachment.target.day.clone()];
+    let source_hash = SourceHash::new(attachment.source_sha256.clone());
+    write_import_manifest(
+        &attachment.path,
+        journal_root,
+        import_id,
+        &days_affected,
+        &files_created,
+        Some(&source_hash),
+    )?;
+    if let Some(callback) = progress.as_mut() {
+        callback(&ProgressUpdate {
+            current: 1,
+            total: 1,
+            earliest_date: attachment.target.day.clone(),
+            latest_date: attachment.target.day.clone(),
+            entities_found: 0,
+        });
+    }
+    let description = description_from_observation(&obs);
+    Ok(Some(ImageImportResult {
+        files_created,
+        created_segment: CreatedSegment {
+            day: attachment.target.day.clone(),
+            segment: attachment.target.segment.clone(),
+            stream: attachment.target.stream.clone(),
+            hints: Default::default(),
+        },
+        days_affected,
+        description,
+        observation: Some(obs),
+    }))
+}
+
+fn record_direct_import_photo_receipt(
+    journal_root: &Path,
+    import_id: &str,
+    prepared: &PreparedImage,
+    result: &ImageImportResult,
+) -> Result<(), ImageImportError> {
+    use solstone_core_segment::photo_receipt::{
+        DigestEvidence, IdentityResolutionState, JournalPhotoReceiptStore, OriginalDigest,
+        OriginalDigestTrust, PhotoReceiptOutcome, PhotoReceiptRequest, PhotoReceiptStore,
+        PhotoSegmentCoordinate, PhotoSourceRef, ReceiptAliasKey, RenditionIdentity, RenditionKind,
+    };
+
+    if result.observation.is_none() {
+        return Ok(());
+    }
+    let source_bytes = fs::metadata(&prepared.path)
+        .map_err(|error| ImageImportError::JournalIo {
+            path: prepared.path.clone(),
+            detail: error.to_string(),
+        })?
+        .len();
+    let source_sha256 = match prepared
+        .triage
+        .as_ref()
+        .map(|t| t.source_hash.as_str().to_owned())
+        .or_else(|| {
+            result
+                .observation
+                .as_ref()
+                .and_then(|o| o.source.source_sha256.clone())
+        }) {
+        Some(hash) => hash,
+        None => hash_source(&prepared.path)
+            .map_err(|error| ImageImportError::JournalIo {
+                path: prepared.path.clone(),
+                detail: error.to_string(),
+            })?
+            .as_str()
+            .to_owned(),
+    };
+    if source_sha256.len() != 64 {
+        return Ok(());
+    }
+    let member_path = prepared
+        .original_filename
+        .clone()
+        .or_else(|| {
+            prepared
+                .path
+                .file_name()
+                .map(|v| v.to_string_lossy().into_owned())
+                .filter(|s| !s.is_empty())
+        })
+        .unwrap_or_else(|| format!("original{}", prepared.extension));
+    let coord = PhotoSegmentCoordinate {
+        day: result.created_segment.day.clone(),
+        stream: result.created_segment.stream.clone(),
+        segment: result.created_segment.segment.clone(),
+    };
+    let req = PhotoReceiptRequest {
+        source_ref: PhotoSourceRef {
+            alias: ReceiptAliasKey::ImportRecord {
+                import_id: import_id.to_owned(),
+                member_path,
+            },
+            collection: None,
+            coordinate: coord,
+            facet: None,
+            folder_event: None,
+        },
+        additional_aliases: Vec::new(),
+        received_at: solstone_core_time::utc_rfc3339(jiff::Timestamp::now()),
+        receipt_id: None,
+        rendition: RenditionIdentity {
+            rendition_kind: RenditionKind::Original,
+            revision: None,
+            edit_id: None,
+            parent_original_sha256: None,
+            transform_reason: None,
+        },
+        digests: DigestEvidence {
+            original: Some(OriginalDigest {
+                sha256: source_sha256,
+                bytes: Some(source_bytes),
+                trust: OriginalDigestTrust::JournalVerifiedOriginal,
+            }),
+            rendition: None,
+            preview: None,
+            resolution_state: IdentityResolutionState::ResolvedByOriginal,
+        },
+    };
+    let store = JournalPhotoReceiptStore::new(journal_root);
+    match store
+        .record_photo_receipt(&req, &|rec| {
+            photo_receipt_segment_live_or_pending(journal_root, rec)
+        })
+        .map_err(|e| map_receipt_error(journal_root, e))?
+    {
+        PhotoReceiptOutcome::Recorded(_) | PhotoReceiptOutcome::LinkedExisting { .. } => Ok(()),
+        PhotoReceiptOutcome::SuppressedByOwner { .. } => {
+            store
+                .explicit_reimport_record(&req)
+                .map_err(|e| map_receipt_error(journal_root, e))?;
+            Ok(())
+        }
+        PhotoReceiptOutcome::AlreadySettledLeftOut(_) => Ok(()),
+    }
+}
+
 /// Install original, transcript, and manifest for a prepared image.
 pub fn install_and_publish_image(
     prepared: &PreparedImage,
@@ -1801,6 +2797,30 @@ pub fn install_and_publish_image(
                 .map(ToOwned::to_owned);
         }
     }
+    // Fail-closed check for a concurrent `photos` segment that landed while
+    // this image was being prepared, avoiding a duplicate `import.image` copy.
+    let is_screenshot = effective_prepared
+        .triage
+        .as_ref()
+        .is_some_and(|t| t.verdict.kind == ContentKind::Screen);
+    if !is_screenshot {
+        let opts = ImageImportOptions {
+            caption: effective_prepared.caption.clone(),
+            original_filename: effective_prepared.original_filename.clone(),
+            ..Default::default()
+        };
+        if let Some(attachment) =
+            find_matching_live_photo_for_direct_import(journal_root, &prepared.path, &opts)?
+            && let Some(attached) = attach_direct_import_to_existing_photo(
+                &attachment,
+                journal_root,
+                import_id,
+                progress.as_deref_mut(),
+            )?
+        {
+            return Ok(attached);
+        }
+    }
     let result = install_photo_in_stream_with_faces(
         &effective_prepared,
         journal_root,
@@ -1811,6 +2831,9 @@ pub fn install_and_publish_image(
         Some(import_id),
         &crate::photo_faces::SystemPhotoFaceDetector,
     )?;
+    if !is_screenshot {
+        record_direct_import_photo_receipt(journal_root, import_id, &effective_prepared, &result)?;
+    }
     write_import_manifest(
         &prepared.path,
         journal_root,
@@ -1837,10 +2860,22 @@ pub fn import_image(
     path: &Path,
     journal_root: &Path,
     import_id: &str,
-    progress: Option<&mut dyn FnMut(&ProgressUpdate)>,
+    mut progress: Option<&mut dyn FnMut(&ProgressUpdate)>,
     publication: &dyn PublicationOperations,
     wire: &dyn WireClient,
 ) -> Result<ImageImportResult, ImageImportError> {
+    if let Some(attachment) = find_matching_live_photo_for_direct_import(
+        journal_root,
+        path,
+        &ImageImportOptions::default(),
+    )? && let Some(attached) = attach_direct_import_to_existing_photo(
+        &attachment,
+        journal_root,
+        import_id,
+        progress.as_deref_mut(),
+    )? {
+        return Ok(attached);
+    }
     let zone = solstone_core_journal_config::owner_zone(journal_root);
     let prepared = prepare_manual_image(path, wire, &zone, None, None)?;
     install_and_publish_image(&prepared, journal_root, import_id, publication, progress)

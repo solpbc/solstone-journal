@@ -3,17 +3,18 @@
 
 //! Common media Sense handler for received library stills.
 use super::{
-    CustodyMode, Disposition, Input, RebuildError, RebuildOutcome, SavedRead, cancel_revision,
-    eligible_directory, finished_keep_matches, matching_ingest_cid, read_image_meta_optional,
-    read_json, rebuild_kept_result_if_absent, retire_missing_result_keep, rollback_publication,
-    segment_dir, sync_directory, unlink, write_json, write_result,
+    CustodyMode, Disposition, Input, RebuildError, RebuildOutcome, SavedRead,
+    cancel_collection_revision, cancel_revision, eligible_directory, finished_keep_matches,
+    matching_ingest_cid, read_image_meta_optional, read_json, rebuild_kept_result_if_absent,
+    record_kept_receipt_atomic, retire_missing_result_keep, rollback_publication, segment_dir,
+    sync_directory, unlink, unlink_pending_originals, write_json, write_result,
 };
 use crate::holding::{
     WantedAssetStatus, load_holding_state, load_wanted_state, lock_holding, lookup_asset_for_copy,
     save_wanted_state,
 };
 use crate::keep::{enrich_image_meta, photo_options};
-use crate::received::{id_hash, record_received};
+use crate::received::{PhotoReceipt, id_hash};
 use crate::types::DecisionKind;
 use jiff::{Timestamp, tz::TimeZone};
 use sha2::{Digest, Sha256};
@@ -27,6 +28,7 @@ use solstone_core_entity::faceprints::{
 use solstone_core_format::content::{
     LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ as READING, LIBRARY_PHOTO_RESULT,
 };
+use solstone_core_format::photo_collection::PhotoSegmentCoordinate;
 use solstone_core_import::publish::{NativePublicationOperations, PublicationOperations};
 use solstone_core_import_sources::image::{
     ImageImportError, SystemWireClient, WireClient, finish_library_photo, prepare_library_photo,
@@ -40,8 +42,12 @@ use solstone_core_journal_io::{contained_path, create_directory_with_mode, same_
 use solstone_core_segment::photo_observation::{
     BelongingClass, MAX_PHOTO_OBSERVATION_RETRIES, PhotoObservationResolution,
     PhotoObservationState, THINKING_OFF_RETRY_DELAY_SECS, has_retryable_pixel_file,
+    is_library_photo_original_filename, is_safe_photo_selector,
     library_photo_processing_files_absent, photo_observation_needs_retry_at,
     photo_observation_retry_delay_secs, resolve_photo_observation,
+};
+use solstone_core_segment::photo_receipt::{
+    JournalPhotoReceiptStore, PhotoReceiptOutcome, ReceiptAliasKey,
 };
 use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 use std::collections::HashMap;
@@ -49,6 +55,27 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
+
+/// Collection-level pause gate checked by Sense for collection-scoped photos.
+/// Isolates watched-folder and scoped-library work from Apple Photos holding pause.
+pub(crate) fn collection_photo_paused(
+    _journal: &Path,
+    _collection_hash: Option<&str>,
+) -> Result<bool, String> {
+    Ok(false)
+}
+
+/// Collection-level settlement hook invoked after Sense finishes a collection
+/// photo revision (`Kept` or `LeftOut`).
+pub(crate) fn collection_photo_settled(
+    _journal: &Path,
+    _collection_hash: &str,
+    _primary_alias: &ReceiptAliasKey,
+    _receipt_id: Option<&str>,
+    _result: &Disposition,
+) -> Result<(), String> {
+    Ok(())
+}
 
 /// Longest wait for the entity trust lock while holding the Photos lock, which
 /// receipts and leases also take. A longer hold defers the photo to a later pass.
@@ -169,9 +196,9 @@ pub fn process_raw_photo_batch_with_admission(
                 break;
             }
             match should_batch_faces(journal, path, wire, cancelled) {
-                Ok(Some(revision)) => {
-                    revisions.insert(path.clone(), revision);
-                    candidates.push(path.clone());
+                Ok(Some((pixel_source, revision))) => {
+                    revisions.insert(pixel_source.clone(), revision);
+                    candidates.push(pixel_source);
                 }
                 Ok(None) => {}
                 Err(e) => {
@@ -242,7 +269,7 @@ fn should_batch_faces(
     path: &Path,
     wire: &dyn WireClient,
     cancelled: &(dyn Fn() -> bool + Send + Sync),
-) -> Result<Option<String>, String> {
+) -> Result<Option<(PathBuf, String)>, String> {
     let dir = path.parent().ok_or("missing raw photo directory")?;
     let Some(input) = read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)? else {
         return Ok(None);
@@ -252,11 +279,20 @@ fn should_batch_faces(
     {
         return Err("photo segment identity changed".into());
     }
-    let _job = job_lock(journal, &input.asset_id)?;
+    let is_collection = input.collection_source.is_some();
+    let job_key = match &input.collection_source {
+        Some(cs) => cs.primary_alias.alias_key_hash(),
+        None => input.asset_id.clone(),
+    };
+    let _job = job_lock(journal, &job_key)?;
     {
-        let _holding = lock_holding(journal)?;
+        let _holding = if is_collection {
+            None
+        } else {
+            Some(lock_holding(journal)?)
+        };
         if cancelled()
-            || !authorized(journal, &input)?
+            || !input_authorized(journal, dir, &input)?
             || !eligible_directory(dir)
             || !path.is_file()
         {
@@ -264,28 +300,53 @@ fn should_batch_faces(
         }
     }
     verify_or_request_replacement(journal, path, &input)?;
+    let pixel_source = input.pixel_source_path(dir);
+    let expected_sha = input.expected_kept_sha256().to_owned();
     if input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck) {
-        return Ok(Some(input.sha256));
+        return Ok(Some((pixel_source, expected_sha)));
     }
     if let Some(SavedRead { reading, .. }) = read_json::<SavedRead>(dir, READING)? {
-        return Ok((reading.reading().and_then(|r| r.belonging_class)
-            != Some(BelongingClass::NoiseOrAccidental))
-        .then_some(input.sha256));
+        let keep = reading.reading().and_then(|r| r.belonging_class)
+            != Some(BelongingClass::NoiseOrAccidental)
+            || has_explicit_import_attachment(journal, &input.receipt)?;
+        return Ok(keep.then_some((pixel_source, expected_sha)));
     }
     let (zone, opts) = photo_options(
-        &input.asset_id,
+        input
+            .is_default_apple_library()
+            .then_some(input.asset_id.as_str()),
         &Some(input.metadata.clone()),
         input.overrides.as_ref(),
+        input
+            .collection_source
+            .as_ref()
+            .and_then(|c| c.time_provenance),
     );
-    let p = prepare_library_photo(path, wire, &zone, &fallback_stamp(&input), opts, None)
-        .map_err(|e| e.to_string())?;
-    let _holding = lock_holding(journal)?;
-    if cancelled() || !authorized(journal, &input)? || !eligible_directory(dir) || !path.is_file() {
+    let p = prepare_library_photo(
+        &pixel_source,
+        wire,
+        &zone,
+        &fallback_stamp(&input),
+        opts,
+        None,
+    )
+    .map_err(|e| e.to_string())?;
+    let _holding = if is_collection {
+        None
+    } else {
+        Some(lock_holding(journal)?)
+    };
+    if cancelled()
+        || !input_authorized(journal, dir, &input)?
+        || !eligible_directory(dir)
+        || !path.is_file()
+    {
         return Ok(None);
     }
     verify_revision(path, &input)?;
     let keep = p.vision.reading().and_then(|r| r.belonging_class)
-        != Some(BelongingClass::NoiseOrAccidental);
+        != Some(BelongingClass::NoiseOrAccidental)
+        || has_explicit_import_attachment(journal, &input.receipt)?;
     write_json(
         dir,
         READING,
@@ -294,7 +355,7 @@ fn should_batch_faces(
             publishing: false,
         },
     )?;
-    Ok(keep.then_some(input.sha256))
+    Ok(keep.then_some((pixel_source, expected_sha)))
 }
 
 fn revision_matches(path: &Path, input: &Input) -> Result<bool, String> {
@@ -303,7 +364,36 @@ fn revision_matches(path: &Path, input: &Input) -> Result<bool, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
         Err(e) => return Err(e.to_string()),
     };
-    Ok(input.bytes == bytes.len() as u64 && input.sha256 == format!("{:x}", Sha256::digest(bytes)))
+    if input.bytes != bytes.len() as u64 || input.sha256 != format!("{:x}", Sha256::digest(bytes)) {
+        return Ok(false);
+    }
+    if let Some(retained_name) = input.retained_source_file.as_deref() {
+        if !is_safe_photo_selector(retained_name)
+            || !is_library_photo_original_filename(retained_name)
+        {
+            return Ok(false);
+        }
+        let (Some(expected_sha), Some(expected_bytes)) = (
+            input.retained_source_sha256.as_deref(),
+            input.retained_source_bytes,
+        ) else {
+            return Ok(false);
+        };
+        let Some(dir) = path.parent() else {
+            return Ok(false);
+        };
+        let retained_bytes = match fs::read(dir.join(retained_name)) {
+            Ok(bytes) => bytes,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+            Err(e) => return Err(e.to_string()),
+        };
+        if expected_bytes != retained_bytes.len() as u64
+            || expected_sha != format!("{:x}", Sha256::digest(retained_bytes))
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 pub(super) fn verify_revision(path: &Path, input: &Input) -> Result<(), String> {
@@ -318,9 +408,29 @@ fn verify_or_request_replacement(journal: &Path, path: &Path, input: &Input) -> 
     if revision_matches(path, input)? {
         return Ok(());
     }
+    if let Some(cs) = &input.collection_source {
+        if !revision_matches(path, input)?
+            && !super::removed_by_owner(journal, &input.receipt)
+            && let Some(receipt_id) = input.receipt.receipt_id.as_deref()
+        {
+            let coord = PhotoSegmentCoordinate {
+                day: input.receipt.day.clone(),
+                stream: input.receipt.stream.clone(),
+                segment: input.receipt.segment.clone(),
+            };
+            cancel_collection_revision(
+                journal,
+                &coord,
+                receipt_id,
+                &cs.primary_alias,
+                "copy_corrupt",
+            )?;
+        }
+        return Err("photo copy is unavailable; another copy is needed".into());
+    }
     let _holding = lock_holding(journal)?;
     let mut wanted = load_wanted_state(journal)?;
-    if matches!(wanted.assets.get(&input.asset_id),Some(WantedAssetStatus::Received{receipt,..}) if *receipt==input.receipt)
+    if matches!(wanted.assets.get(&input.asset_id),Some(WantedAssetStatus::Received{receipt,..}) if receipt.same_receipt(&input.receipt))
         && !revision_matches(path, input)?
         && !super::removed_by_owner(journal, &input.receipt)
     {
@@ -364,14 +474,158 @@ struct Detection<'a> {
 impl PhotoFaceDetector for Detection<'_> {
     fn detect_photo(
         &self,
-        _image: &Path,
+        image: &Path,
         journal: Option<&Path>,
         _crops: bool,
     ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
         self.result
-            .get_or_init(|| self.detector.detect_photo(self.path, journal, true))
+            .get_or_init(|| {
+                let target = if self.path.is_file() {
+                    self.path
+                } else {
+                    image
+                };
+                self.detector.detect_photo(target, journal, true)
+            })
             .clone()
     }
+}
+
+fn has_explicit_import_attachment(journal: &Path, receipt: &PhotoReceipt) -> Result<bool, String> {
+    let coord = PhotoSegmentCoordinate {
+        day: receipt.day.clone(),
+        stream: receipt.stream.clone(),
+        segment: receipt.segment.clone(),
+    };
+    let receipts = JournalPhotoReceiptStore::new(journal)
+        .lookup_segment_receipts(&coord)
+        .map_err(|e| e.to_string())?;
+    Ok(receipts.iter().any(|rec| {
+        !rec.owner_suppressed
+            && rec
+                .source_refs
+                .iter()
+                .any(|sr| sr.alias_namespace == "import")
+    }))
+}
+
+fn input_authorized(journal: &Path, dir: &Path, input: &Input) -> Result<bool, String> {
+    if input.collection_source.is_some() {
+        collection_photo_authorized(journal, dir, input)
+    } else {
+        authorized(journal, input)
+    }
+}
+
+fn collection_photo_authorized(journal: &Path, dir: &Path, input: &Input) -> Result<bool, String> {
+    let Some(cs) = input.collection_source.as_ref() else {
+        return Ok(false);
+    };
+    if collection_photo_paused(journal, Some(&cs.collection_hash))? {
+        return Ok(false);
+    }
+    let Some(live) = read_json::<Input>(dir, LIBRARY_PHOTO_INPUT)? else {
+        return Ok(false);
+    };
+    if !live.receipt.same_receipt(&input.receipt)
+        || live.metadata != input.metadata
+        || live.cloud_id != input.cloud_id
+        || live.collection_source != input.collection_source
+        || live.retained_source_file != input.retained_source_file
+        || live.retained_source_sha256 != input.retained_source_sha256
+        || live.retained_source_bytes != input.retained_source_bytes
+    {
+        return Ok(false);
+    }
+    let coord = PhotoSegmentCoordinate {
+        day: input.receipt.day.clone(),
+        stream: input.receipt.stream.clone(),
+        segment: input.receipt.segment.clone(),
+    };
+    let store = JournalPhotoReceiptStore::new(journal);
+    let rec = match store
+        .lookup_raw_alias(&cs.primary_alias)
+        .map_err(|e| e.to_string())?
+    {
+        Some(rec) => Some(rec),
+        None => {
+            // Re-check inside SegmentMutation so a concurrent in-flight
+            // receive_collection_photo that just published the directory and is
+            // writing its receipt is never retired as an orphan.
+            let _coord_guard = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+                dir,
+                LockOptions::default(),
+            )
+            .map_err(|e| e.to_string())?;
+            if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
+                return Ok(false);
+            }
+            match store
+                .lookup_raw_alias(&cs.primary_alias)
+                .map_err(|e| e.to_string())?
+            {
+                Some(rec) => Some(rec),
+                None => {
+                    if read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing) {
+                        rollback_publication(journal, dir, &input.receipt)?;
+                    }
+                    write_result(dir, input, &Disposition::CopyUnavailable)?;
+                    super::cleanup_raw(dir)?;
+                    return Ok(false);
+                }
+            }
+        }
+    };
+    let Some(rec) = rec else {
+        return Ok(false);
+    };
+    if rec.owner_suppressed {
+        if let Some(receipt_id) = input.receipt.receipt_id.as_deref() {
+            cancel_collection_revision(
+                journal,
+                &coord,
+                receipt_id,
+                &cs.primary_alias,
+                "owner_suppressed",
+            )?;
+        }
+        return Ok(false);
+    }
+    if rec.coordinate() != coord {
+        if let Some(receipt_id) = input.receipt.receipt_id.as_deref() {
+            cancel_collection_revision(
+                journal,
+                &coord,
+                receipt_id,
+                &cs.primary_alias,
+                "duplicate",
+            )?;
+        }
+        return Ok(false);
+    }
+    if rec.receipt_id.is_some() && rec.receipt_id != input.receipt.receipt_id {
+        return Ok(false);
+    }
+    if input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck)
+        && !photo_faces_active(journal)?
+        && !has_explicit_import_attachment(journal, &input.receipt)?
+    {
+        if let Some(receipt_id) = input.receipt.receipt_id.as_deref() {
+            cancel_collection_revision(
+                journal,
+                &coord,
+                receipt_id,
+                &cs.primary_alias,
+                "face_check_off",
+            )?;
+        }
+        return Ok(false);
+    }
+    let historical = input.receipt.day != jiff::ZonedDateTime::now().strftime("%Y%m%d").to_string();
+    if historical && crate::holding::read_thinking_and_band4(journal).1 {
+        return Ok(false);
+    }
+    Ok(true)
 }
 
 fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
@@ -386,7 +640,7 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     }
     let mut wanted = load_wanted_state(journal)?;
     crate::holding::reconcile_selection(journal, &mut wanted)?;
-    if !matches!(wanted.assets.get(&input.asset_id),Some(WantedAssetStatus::Received{receipt,..}) if *receipt==input.receipt)
+    if !matches!(wanted.assets.get(&input.asset_id),Some(WantedAssetStatus::Received{receipt,..}) if receipt.same_receipt(&input.receipt))
     {
         return Ok(false);
     }
@@ -402,7 +656,7 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     let Some(live) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
         return Ok(false);
     };
-    if live.receipt != input.receipt
+    if !live.receipt.same_receipt(&input.receipt)
         || live.metadata != input.metadata
         || live.cloud_id != input.cloud_id
     {
@@ -410,7 +664,7 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     }
     if let Some(other) = crate::lookup_received(journal, &input.asset_id, input.cloud_id.as_deref())
         .map_err(|e| e.to_string())?
-        && other != input.receipt
+        && !other.same_receipt(&input.receipt)
     {
         cancel_revision(journal, &input.asset_id, &input.receipt, "duplicate")?;
         wanted.remove(&input.asset_id);
@@ -439,19 +693,54 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
 }
 
 fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Result<(), String> {
+    if let Some(cs) = &input.collection_source {
+        match result {
+            Disposition::Pending | Disposition::CopyUnavailable => {
+                return Err("photo decision incomplete".into());
+            }
+            Disposition::Kept { .. } => {
+                let _ = record_kept_receipt_atomic(journal, input)?;
+                let now_ms = jiff::Timestamp::now().as_millisecond();
+                for target_day in solstone_core_segment::visual_still::affected_days_for_segment(
+                    &input.receipt.day,
+                    &input.receipt.segment,
+                ) {
+                    let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                        journal,
+                        &target_day,
+                        now_ms,
+                        true,
+                        "photo_kept",
+                    );
+                }
+            }
+            Disposition::LeftOut { .. } => {}
+        }
+        unlink_pending_originals(dir)?;
+        for name in [READING, LIBRARY_PHOTO_RAW] {
+            unlink(dir, name)?;
+        }
+        sync_directory(dir)?;
+        collection_photo_settled(
+            journal,
+            &cs.collection_hash,
+            &cs.primary_alias,
+            input.receipt.receipt_id.as_deref(),
+            result,
+        )?;
+        unlink(dir, LIBRARY_PHOTO_INPUT)?;
+        sync_directory(dir)?;
+        solstone_core_journal_io::bump_stream_marker(journal, &input.receipt.day)
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
     let mut wanted = load_wanted_state(journal)?;
     let status = match result {
         Disposition::Pending | Disposition::CopyUnavailable => {
             return Err("photo decision incomplete".into());
         }
         Disposition::Kept { .. } => {
-            record_received(
-                journal,
-                &input.asset_id,
-                input.cloud_id.as_deref(),
-                &input.receipt,
-            )
-            .map_err(|e| e.to_string())?;
+            let _ = record_kept_receipt_atomic(journal, input)?;
             let now_ms = jiff::Timestamp::now().as_millisecond();
             for target_day in solstone_core_segment::visual_still::affected_days_for_segment(
                 &input.receipt.day,
@@ -486,11 +775,12 @@ fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Re
     };
     // Keep the intent until raw cleanup is durable. A crash or a concurrent
     // source-off must never strand pixels under an already terminal wanted row.
+    unlink_pending_originals(dir)?;
     for name in [READING, LIBRARY_PHOTO_RAW] {
         unlink(dir, name)?;
     }
     sync_directory(dir)?;
-    if matches!(wanted.assets.get(&input.asset_id), Some(WantedAssetStatus::Received { receipt, .. }) if *receipt == input.receipt)
+    if matches!(wanted.assets.get(&input.asset_id), Some(WantedAssetStatus::Received { receipt, .. }) if receipt.same_receipt(&input.receipt))
     {
         wanted.set(input.asset_id.clone(), status);
         save_wanted_state(journal, &wanted)?;
@@ -600,15 +890,62 @@ fn write_kept_result_checked(
     result["receipt_id"] = previous["receipt_id"].clone();
     result["ingest_cid"] = previous["ingest_cid"].clone();
     result["original_file"] = previous["original_file"].clone();
+    if !previous["artifact_selector"].is_null() {
+        result["artifact_selector"] = previous["artifact_selector"].clone();
+    }
     result["input_received_at"] = previous["input_received_at"].clone();
     write_json(dir, LIBRARY_PHOTO_RESULT, &result)?;
     drop(guard);
     Ok(true)
 }
 
+fn collection_hash_for_repair(
+    journal: &Path,
+    dir: &Path,
+    obs: &solstone_core_segment::photo_observation::PhotoObservation,
+) -> Result<Option<String>, String> {
+    match read_image_meta_optional(dir) {
+        Ok(Some(meta)) => {
+            if let Some(chash) = meta
+                .get("collection_hash")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                return Ok(Some(chash.to_owned()));
+            }
+        }
+        Ok(None) | Err(RebuildError::Provenance(_)) => {}
+        Err(RebuildError::Transient(detail)) => return Err(detail),
+    }
+    if obs.source.asset_id.is_none() {
+        let coord = PhotoSegmentCoordinate {
+            day: obs.source.day.clone(),
+            stream: PHOTOS_SOURCE.to_owned(),
+            segment: obs.source.segment.clone(),
+        };
+        let receipts = JournalPhotoReceiptStore::new(journal)
+            .lookup_segment_receipts(&coord)
+            .map_err(|e| e.to_string())?;
+        if let Some(chash) = receipts.iter().find_map(|r| r.collection_hash.clone()) {
+            return Ok(Some(chash));
+        }
+    }
+    Ok(None)
+}
+
+fn repair_paused(journal: &Path, collection_hash: Option<&str>) -> Result<bool, String> {
+    if let Some(chash) = collection_hash {
+        collection_photo_paused(journal, Some(chash))
+    } else {
+        Ok(load_holding_state(journal)?.paused)
+    }
+}
+
 fn repair_legacy_photo(
     journal: &Path,
     dir: &Path,
+    collection_hash: Option<&str>,
     wire: &dyn WireClient,
     detector: &dyn PhotoFaceDetector,
     cancelled: &(dyn Fn() -> bool + Send + Sync),
@@ -624,7 +961,7 @@ fn repair_legacy_photo(
         PhotoObservationState::Pending | PhotoObservationState::TransientFailure
     ) && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
     {
-        if cancelled() || load_holding_state(journal)?.paused {
+        if cancelled() || repair_paused(journal, collection_hash)? {
             return Ok(false);
         }
         let settled = solstone_core_import_sources::image::settle_exhausted_photo_observation(
@@ -644,7 +981,7 @@ fn repair_legacy_photo(
     {
         return Ok(true);
     }
-    if cancelled() || load_holding_state(journal)?.paused {
+    if cancelled() || repair_paused(journal, collection_hash)? {
         return Ok(false);
     }
     match solstone_core_import_sources::image::retry_photo_observation_checked(
@@ -754,14 +1091,15 @@ fn repair_kept(
     if !same_directory(segment.path(), dir).map_err(|e| e.to_string())? {
         return Err("photo repair identity changed".into());
     }
+    let col_hash = collection_hash_for_repair(journal, dir, &obs)?;
     let initial_result = read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?;
-    let lock_key = match (&obs.source.asset_id, &initial_result) {
-        (Some(id), _) => id.clone(),
-        (None, None) => format!(
+    let lock_key = match (&obs.source.asset_id, &col_hash, &initial_result) {
+        (Some(id), None, _) => id.clone(),
+        (_, Some(_), _) | (None, None, None) => format!(
             "coord:{}:{}:{}",
             obs.source.day, PHOTOS_SOURCE, obs.source.segment
         ),
-        (None, Some(_)) => return Err("missing library photo id".into()),
+        (None, None, Some(_)) => return Err("missing library photo id".into()),
     };
     let _job = job_lock(journal, &lock_key)?;
     let mut disposition = read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?;
@@ -773,58 +1111,75 @@ fn repair_kept(
         else {
             return Ok(false);
         };
-        let (asset_rec, cloud_rec) = if let Some(asset_id) = live_obs.source.asset_id.as_deref() {
-            let cloud_id = match read_image_meta_optional(dir) {
-                Ok(Some(meta)) => meta
-                    .get("cloud_id")
-                    .and_then(|v| v.as_str())
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(ToOwned::to_owned),
-                Ok(None) => None,
-                Err(RebuildError::Provenance(detail)) => {
-                    log::warn!(
-                        "ignoring malformed image_meta.json during cloud alias lookup: day={} segment={} detail={detail}",
-                        live_obs.source.day,
-                        live_obs.source.segment
-                    );
-                    None
-                }
-                Err(RebuildError::Transient(detail)) => return Err(detail),
-            };
-            crate::received::lookup_raw_receipts(journal, asset_id, cloud_id.as_deref())
-                .map_err(|e| e.to_string())?
-        } else {
-            (None, None)
-        };
-        let same_coord = |rec: &crate::received::PhotoReceipt| {
+        let same_coord = |rec: &PhotoReceipt| {
             rec.day == live_obs.source.day
                 && rec.stream == PHOTOS_SOURCE
                 && rec.segment == live_obs.source.segment
         };
-        let cloud_superseded = cloud_rec.as_ref().is_some_and(|cloud| {
-            cloud.receipt_id.is_some()
-                && !same_coord(cloud)
-                && asset_rec
-                    .as_ref()
-                    .is_none_or(|a| a.receipt_id.is_some() && a.receipt_id != cloud.receipt_id)
-                && (cloud.owner_suppressed
-                    || super::custody_present(journal, cloud, CustodyMode::CachedLedgerKeep)
-                        .unwrap_or(false)
-                    || asset_rec
+        let matched_receipt = if col_hash.is_some() {
+            let coord = PhotoSegmentCoordinate {
+                day: live_obs.source.day.clone(),
+                stream: PHOTOS_SOURCE.to_owned(),
+                segment: live_obs.source.segment.clone(),
+            };
+            let records = JournalPhotoReceiptStore::new(journal)
+                .lookup_segment_receipts(&coord)
+                .map_err(|e| e.to_string())?;
+            records
+                .into_iter()
+                .map(PhotoReceipt::from)
+                .find(|r| r.receipt_id.is_some())
+        } else {
+            let (asset_rec, cloud_rec) = if let Some(asset_id) = live_obs.source.asset_id.as_deref()
+            {
+                let cloud_id = match read_image_meta_optional(dir) {
+                    Ok(Some(meta)) => meta
+                        .get("cloud_id")
+                        .and_then(|v| v.as_str())
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToOwned::to_owned),
+                    Ok(None) => None,
+                    Err(RebuildError::Provenance(detail)) => {
+                        log::warn!(
+                            "ignoring malformed image_meta.json during cloud alias lookup: day={} segment={} detail={detail}",
+                            live_obs.source.day,
+                            live_obs.source.segment
+                        );
+                        None
+                    }
+                    Err(RebuildError::Transient(detail)) => return Err(detail),
+                };
+                crate::received::lookup_raw_receipts(journal, asset_id, cloud_id.as_deref())
+                    .map_err(|e| e.to_string())?
+            } else {
+                (None, None)
+            };
+            let cloud_superseded = cloud_rec.as_ref().is_some_and(|cloud| {
+                cloud.receipt_id.is_some()
+                    && !same_coord(cloud)
+                    && asset_rec
                         .as_ref()
-                        .is_none_or(|a| a.received_at <= cloud.received_at))
-        });
-        if cloud_superseded {
-            if cancelled() || load_holding_state(journal)?.paused {
+                        .is_none_or(|a| a.receipt_id.is_some() && a.receipt_id != cloud.receipt_id)
+                    && (cloud.owner_suppressed
+                        || super::custody_present(journal, cloud, CustodyMode::CachedLedgerKeep)
+                            .unwrap_or(false)
+                        || asset_rec
+                            .as_ref()
+                            .is_none_or(|a| a.received_at <= cloud.received_at))
+            });
+            if cloud_superseded {
+                if cancelled() || repair_paused(journal, col_hash.as_deref())? {
+                    return Ok(false);
+                }
+                retire_missing_result_keep(dir, None)?;
                 return Ok(false);
             }
-            retire_missing_result_keep(dir, None)?;
-            return Ok(false);
-        }
-        match asset_rec.or(cloud_rec).filter(|r| r.receipt_id.is_some()) {
+            asset_rec.or(cloud_rec).filter(|r| r.receipt_id.is_some())
+        };
+        match matched_receipt {
             Some(rec) => {
-                if cancelled() || load_holding_state(journal)?.paused {
+                if cancelled() || repair_paused(journal, col_hash.as_deref())? {
                     return Ok(false);
                 }
                 if !same_coord(&rec) {
@@ -867,7 +1222,16 @@ fn repair_kept(
                     Err(RebuildError::Transient(detail)) => return Err(detail),
                 }
             }
-            None => return repair_legacy_photo(journal, dir, wire, detector, cancelled),
+            None => {
+                return repair_legacy_photo(
+                    journal,
+                    dir,
+                    col_hash.as_deref(),
+                    wire,
+                    detector,
+                    cancelled,
+                );
+            }
         }
     }
     let (at, retry_faces) = match disposition {
@@ -886,7 +1250,7 @@ fn repair_kept(
                 )
                 && live_obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
             {
-                if cancelled() || load_holding_state(journal)?.paused {
+                if cancelled() || repair_paused(journal, col_hash.as_deref())? {
                     return Ok(false);
                 }
                 let settled =
@@ -910,7 +1274,7 @@ fn repair_kept(
     if Timestamp::now().as_second() < at {
         return Ok(true);
     }
-    if cancelled() || load_holding_state(journal)?.paused {
+    if cancelled() || repair_paused(journal, col_hash.as_deref())? {
         return Ok(false);
     }
     let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
@@ -1163,9 +1527,18 @@ fn process_with_index(
     }
     // The job lock lives outside the segment so resuming after an owner removal
     // cannot create directories or write anything to the removed coordinate.
-    let _job = job_lock(journal, &input.asset_id)?;
+    let is_collection = input.collection_source.is_some();
+    let job_key = match &input.collection_source {
+        Some(cs) => cs.primary_alias.alias_key_hash(),
+        None => input.asset_id.clone(),
+    };
+    let _job = job_lock(journal, &job_key)?;
     {
-        let _holding = lock_holding(journal)?;
+        let _holding = if is_collection {
+            None
+        } else {
+            Some(lock_holding(journal)?)
+        };
         if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
             return Ok(false);
         }
@@ -1186,17 +1559,20 @@ fn process_with_index(
             finish(journal, dir, &input, &result)?;
             return Ok(true);
         }
-        if cancelled() || !authorized(journal, &input)? {
+        if cancelled() || !input_authorized(journal, dir, &input)? {
             return Ok(false);
         }
     }
     verify_or_request_replacement(journal, path, &input)?;
+    let pixel_source = input.pixel_source_path(dir);
     let detector = Detection {
         detector,
-        path,
+        path: &pixel_source,
         result: OnceLock::new(),
     };
-    let conditional = input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck);
+    let explicit_import_attached = has_explicit_import_attachment(journal, &input.receipt)?;
+    let conditional = !explicit_import_attached
+        && input.metadata.decision == Some(DecisionKind::StageOthersFaceCheck);
     let single_index;
     let index = if batch_index.is_some() {
         batch_index
@@ -1215,21 +1591,27 @@ fn process_with_index(
         if !photo_faces_active(journal)? {
             return Ok(false);
         }
-        let faces = detector.detect_photo(path, Some(journal), false)?;
+        let faces = detector.detect_photo(&pixel_source, Some(journal), false)?;
         !match_detected_photo_faces(index, &faces)?.is_empty()
     } else {
         true
     };
     let (zone, options) = photo_options(
-        &input.asset_id,
+        input
+            .is_default_apple_library()
+            .then_some(input.asset_id.as_str()),
         &Some(input.metadata.clone()),
         input.overrides.as_ref(),
+        input
+            .collection_source
+            .as_ref()
+            .and_then(|c| c.time_provenance),
     );
     let fallback = fallback_stamp(&input);
     let prepared = if matched {
         let reading = read_json::<SavedRead>(dir, READING)?.map(|r| r.reading);
         Some(
-            prepare_library_photo(path, wire, &zone, &fallback, options, reading)
+            prepare_library_photo(&pixel_source, wire, &zone, &fallback, options, reading)
                 .map_err(|e| e.to_string())?,
         )
     } else {
@@ -1238,28 +1620,35 @@ fn process_with_index(
     // Warm the optional detections outside the Photos lock as well. Errors for
     // the optional pass do not discard an otherwise accepted photo.
     if prepared.as_ref().is_some_and(|p| {
-        p.vision.reading().and_then(|r| r.belonging_class)
-            != Some(BelongingClass::NoiseOrAccidental)
+        explicit_import_attached
+            || p.vision.reading().and_then(|r| r.belonging_class)
+                != Some(BelongingClass::NoiseOrAccidental)
     }) && index.is_some()
         && photo_faces_active(journal)?
     {
-        let _ = detector.detect_photo(path, Some(journal), true);
+        let _ = detector.detect_photo(&pixel_source, Some(journal), true);
     } else {
         let _ = detector
             .result
             .set(Err("photo face analysis inactive".into()));
     }
-    let holding = lock_holding(journal)?;
+    let holding = if is_collection {
+        None
+    } else {
+        Some(lock_holding(journal)?)
+    };
     if cancelled()
         || !eligible_directory(dir)
         || !dir.join(LIBRARY_PHOTO_INPUT).is_file()
-        || !authorized(journal, &input)?
+        || !input_authorized(journal, dir, &input)?
     {
         return Ok(false);
     }
     verify_revision(path, &input)?;
-    if conditional {
-        match same_face_decision(journal, path, &detector, matched)? {
+    let explicit_import_now =
+        explicit_import_attached || has_explicit_import_attachment(journal, &input.receipt)?;
+    if conditional && !explicit_import_now {
+        match same_face_decision(journal, &pixel_source, &detector, matched)? {
             FaceDecision::Same => {}
             FaceDecision::Changed => return Ok(false),
             FaceDecision::TrustBusy => {
@@ -1280,6 +1669,12 @@ fn process_with_index(
         }
     }
     let result = match prepared {
+        None if explicit_import_now => {
+            // An explicit direct import attached while we skipped vision on a
+            // conditional photo; defer so the next pass reads and keeps it.
+            drop(holding);
+            return Ok(false);
+        }
         None => {
             drop(holding);
             Disposition::LeftOut {
@@ -1287,8 +1682,9 @@ fn process_with_index(
             }
         }
         Some(p)
-            if p.vision.reading().and_then(|r| r.belonging_class)
-                == Some(BelongingClass::NoiseOrAccidental) =>
+            if !explicit_import_now
+                && p.vision.reading().and_then(|r| r.belonging_class)
+                    == Some(BelongingClass::NoiseOrAccidental) =>
         {
             drop(holding);
             Disposition::LeftOut {
@@ -1316,9 +1712,12 @@ fn process_with_index(
                         .ok()
                         .flatten()
                         .is_some_and(|live| {
-                            live.receipt == input.receipt
+                            live.receipt.same_receipt(&input.receipt)
                                 && live.metadata == input.metadata
                                 && live.cloud_id == input.cloud_id
+                                && live.collection_source == input.collection_source
+                                && live.retained_source_file == input.retained_source_file
+                                && live.retained_source_sha256 == input.retained_source_sha256
                         })
                     && read_json::<SavedRead>(dir, READING)
                         .ok()
@@ -1344,8 +1743,12 @@ fn process_with_index(
             )
         }
     };
-    let _holding = lock_holding(journal)?;
-    if cancelled() || !authorized(journal, &input)? {
+    let _holding = if is_collection {
+        None
+    } else {
+        Some(lock_holding(journal)?)
+    };
+    if cancelled() || !input_authorized(journal, dir, &input)? {
         return Ok(false);
     }
     let _coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
@@ -1357,11 +1760,16 @@ fn process_with_index(
         return Ok(false);
     }
     verify_revision(path, &input)?;
+    let explicit_import_final =
+        explicit_import_now || has_explicit_import_attachment(journal, &input.receipt)?;
+    if matches!(result, Disposition::LeftOut { .. }) && explicit_import_final {
+        return Ok(false);
+    }
     // Entity changes synchronize on this guard. A conditional photo cannot
     // cross the final publication boundary on an earlier meeting match.
     // A busy trust lock leaves an installed photo private (its result is
     // still pending) for the next pass to resume.
-    let _trust = if conditional {
+    let _trust = if conditional && !explicit_import_final {
         match solstone_core_entity::try_hold_entity_trust_lock(journal, TRUST_WAIT_UNDER_HOLDING) {
             Ok(trust) => Some(trust),
             Err(TrustLockError::Busy) => {
@@ -1374,8 +1782,8 @@ fn process_with_index(
     } else {
         None
     };
-    if conditional {
-        match same_face_decision(journal, path, &detector, matched)? {
+    if conditional && !explicit_import_final {
+        match same_face_decision(journal, &pixel_source, &detector, matched)? {
             FaceDecision::Same => {}
             FaceDecision::Changed => {
                 if read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing) {
@@ -1393,6 +1801,37 @@ fn process_with_index(
             }
         }
     }
+    let mut result = result;
+    if matches!(result, Disposition::Kept { .. }) {
+        let this_coord = PhotoSegmentCoordinate {
+            day: input.receipt.day.clone(),
+            stream: input.receipt.stream.clone(),
+            segment: input.receipt.segment.clone(),
+        };
+        match record_kept_receipt_atomic(journal, &input)? {
+            PhotoReceiptOutcome::Recorded(_) => {}
+            PhotoReceiptOutcome::LinkedExisting { record, .. }
+                if record.coordinate() == this_coord => {}
+            PhotoReceiptOutcome::LinkedExisting { .. } => {
+                rollback_publication(journal, dir, &input.receipt)?;
+                result = Disposition::LeftOut {
+                    reason: "duplicate".into(),
+                };
+            }
+            PhotoReceiptOutcome::SuppressedByOwner { .. } => {
+                rollback_publication(journal, dir, &input.receipt)?;
+                result = Disposition::LeftOut {
+                    reason: "owner_suppressed".into(),
+                };
+            }
+            PhotoReceiptOutcome::AlreadySettledLeftOut(_) => {
+                rollback_publication(journal, dir, &input.receipt)?;
+                result = Disposition::LeftOut {
+                    reason: "left_out".into(),
+                };
+            }
+        }
+    }
     if matches!(result, Disposition::LeftOut { .. })
         && read_json::<SavedRead>(dir, READING)?.is_some_and(|r| r.publishing)
     {
@@ -1401,8 +1840,14 @@ fn process_with_index(
     if matches!(result, Disposition::Kept { .. }) {
         enrich_image_meta(
             dir,
-            &input.asset_id,
+            input
+                .is_default_apple_library()
+                .then_some(input.asset_id.as_str()),
             input.cloud_id.as_deref(),
+            input
+                .collection_source
+                .as_ref()
+                .map(|c| c.collection_hash.as_str()),
             &input.cid,
             input.device.as_deref(),
         )?;

@@ -22,7 +22,6 @@ use solstone_core_segment::PHOTOS_SOURCE;
 use solstone_core_segment::photo_observation::PhotoTimeProvenance;
 
 use crate::holding::holding_root;
-use crate::received::record_suppression_for_segment;
 use crate::types::DeviceState;
 
 const MAX_COPY_PIXELS: u64 = 25_000_000;
@@ -162,9 +161,10 @@ pub fn ingest_photo_copy_with(
 
 /// Reconstruct the importer's metadata from the accepted revision.
 pub(crate) fn photo_options(
-    asset_id: &str,
+    asset_id: Option<&str>,
     lookup: &Option<crate::holding::CopyAssetLookup>,
     metadata_override: Option<&CopyMetadataOverride>,
+    time_provenance: Option<PhotoTimeProvenance>,
 ) -> (TimeZone, ImageImportOptions) {
     // 4. Prepare Part A observation (JPEG vision read + belonging class).
     let tz_name = lookup
@@ -223,8 +223,8 @@ pub(crate) fn photo_options(
         caption,
         client_captured_at,
         original_filename,
-        asset_id: Some(asset_id.to_owned()),
-        time_provenance: Some(PhotoTimeProvenance::LibraryMetadata),
+        asset_id: asset_id.map(str::to_owned),
+        time_provenance: Some(time_provenance.unwrap_or(PhotoTimeProvenance::LibraryMetadata)),
         capture_location,
         tz: Some(tz_name),
     };
@@ -234,8 +234,9 @@ pub(crate) fn photo_options(
 
 pub(crate) fn enrich_image_meta(
     seg_dir: &Path,
-    asset_id: &str,
+    asset_id: Option<&str>,
     cloud_id: Option<&str>,
+    collection_hash: Option<&str>,
     cid: &str,
     device_name: Option<&str>,
 ) -> Result<(), String> {
@@ -243,14 +244,22 @@ pub(crate) fn enrich_image_meta(
     let bytes = fs::read(&meta_path).map_err(|e| e.to_string())?;
     let mut map: serde_json::Map<String, serde_json::Value> =
         serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-    map.insert(
-        "asset_id".to_owned(),
-        serde_json::Value::String(asset_id.to_owned()),
-    );
+    if let Some(aid) = asset_id.map(str::trim).filter(|s| !s.is_empty()) {
+        map.insert(
+            "asset_id".to_owned(),
+            serde_json::Value::String(aid.to_owned()),
+        );
+    }
     if let Some(cloud) = cloud_id {
         map.insert(
             "cloud_id".to_owned(),
             serde_json::Value::String(cloud.to_owned()),
+        );
+    }
+    if let Some(chash) = collection_hash.map(str::trim).filter(|s| !s.is_empty()) {
+        map.insert(
+            "collection_hash".to_owned(),
+            serde_json::Value::String(chash.to_owned()),
         );
     }
     map.insert(
@@ -358,9 +367,6 @@ pub fn trash_chosen_photos(
             failed += 1;
             continue;
         }
-        // Record durable suppression by asset_id before detaching into trash.
-        record_suppression_for_segment(journal, &seg.day, &seg.stream, &seg.segment)
-            .map_err(|e| e.to_string())?;
         chosen.push(solstone_core_trash::Chosen {
             unit: Unit::Segment {
                 day: seg.day.clone(),

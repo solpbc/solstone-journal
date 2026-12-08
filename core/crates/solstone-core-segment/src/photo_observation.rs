@@ -44,6 +44,26 @@ fn is_photos_stream_dir(dir: &Path) -> bool {
         .is_some_and(|name| name == crate::PHOTOS_SOURCE)
 }
 
+/// Whether a filename is an unpublished pending original still (`library_photo_original.<ext>`).
+#[must_use]
+pub fn is_library_photo_original_filename(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    let Some(ext) = lower.strip_prefix("library_photo_original.") else {
+        return false;
+    };
+    PHOTO_ORIGINAL_EXTENSIONS.contains(&ext)
+}
+
+/// Whether a filename is a companion retained original file (`retained_original.<ext>`).
+#[must_use]
+pub fn is_retained_original_filename(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    let Some(ext) = lower.strip_prefix("retained_original.") else {
+        return false;
+    };
+    PHOTO_ORIGINAL_EXTENSIONS.contains(&ext)
+}
+
 /// Whether all processing-only library-photo sidecars are absent (fail-closed
 /// on I/O errors so a transient lookup failure never treats work as finished).
 #[must_use]
@@ -51,6 +71,13 @@ pub fn library_photo_processing_files_absent(dir: &Path) -> bool {
     matches!(dir.join(LIBRARY_PHOTO_INPUT).try_exists(), Ok(false))
         && matches!(dir.join(LIBRARY_PHOTO_RAW).try_exists(), Ok(false))
         && matches!(dir.join(LIBRARY_PHOTO_READ).try_exists(), Ok(false))
+        && PHOTO_ORIGINAL_EXTENSIONS.iter().all(|ext| {
+            matches!(
+                dir.join(format!("library_photo_original.{ext}"))
+                    .try_exists(),
+                Ok(false)
+            )
+        })
 }
 
 /// Whether a pixel filename selector is a safe single filename inside a segment.
@@ -124,6 +151,32 @@ pub fn library_photo_is_private(dir: &Path) -> bool {
             !library_photo_processing_files_absent(dir)
         }
         Err(_) => true,
+    }
+}
+
+/// True strictly when a library or folder photo segment is still awaiting its
+/// initial Sense pass (`library_photo_input.json` present and
+/// `library_photo_result.json` absent or `status == "pending"`).
+///
+/// Unlike [`library_photo_is_pending`], this never returns `true` for a
+/// settled `status == "kept"` observation that happens to have a due vision or
+/// face retry, nor for a `left_out` segment mid-cleanup.
+#[must_use]
+pub fn library_photo_is_raw_pending(dir: &Path) -> bool {
+    if !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
+        return false;
+    }
+    match std::fs::read(dir.join(LIBRARY_PHOTO_RESULT)) {
+        Ok(bytes) => serde_json::from_slice::<serde_json::Value>(&bytes)
+            .ok()
+            .and_then(|v| {
+                v.get("status")
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned)
+            })
+            .is_none_or(|status| status == "pending"),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => true,
+        Err(_) => false,
     }
 }
 
@@ -211,6 +264,12 @@ pub struct PhotoObservationSource {
     /// Original filename supplied by the source, if any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub original_filename: Option<String>,
+    /// Optional retained original file beside a reduced preview (`retained_original.<ext>`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retained_original_selector: Option<String>,
+    /// SHA-256 hex of `retained_original_selector` when retained beside a preview.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retained_original_sha256: Option<String>,
 }
 
 /// Resolution of a photo's timestamp.
@@ -710,6 +769,8 @@ fn project_legacy_photo_observation(
             asset_id: None,
             import_id: None,
             original_filename,
+            retained_original_selector: None,
+            retained_original_sha256: None,
         },
         width: None,
         height: None,
@@ -829,6 +890,8 @@ mod tests {
                 asset_id: None,
                 import_id: Some("imp_1".to_owned()),
                 original_filename: Some("IMG_0001.JPG".to_owned()),
+                retained_original_selector: None,
+                retained_original_sha256: None,
             },
             width: Some(1024),
             height: Some(768),

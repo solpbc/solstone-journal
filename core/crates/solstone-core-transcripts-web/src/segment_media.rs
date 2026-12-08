@@ -64,6 +64,16 @@ pub(crate) fn discover(
         if (private_still && !independent_recording(&path)) || !path.is_file() {
             continue;
         }
+        if path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|name| {
+                solstone_core_segment::photo_observation::is_library_photo_original_filename(name)
+                    || solstone_core_segment::photo_observation::is_retained_original_filename(name)
+            })
+        {
+            continue;
+        }
         if is_email
             && path.file_name().and_then(|n| n.to_str()).is_some_and(
                 solstone_core_format::content::segment_items::is_raw_attachment_name_ci,

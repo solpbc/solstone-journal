@@ -195,6 +195,7 @@ fn is_internal_library_photo_file(name: &str) -> bool {
     INTERNAL_LIBRARY_PHOTO_FILES
         .iter()
         .any(|internal| name.eq_ignore_ascii_case(internal))
+        || solstone_core_segment::photo_observation::is_library_photo_original_filename(name)
 }
 
 fn is_valid_import_id(raw: &str) -> bool {
@@ -865,6 +866,9 @@ fn load_imports(
         };
 
         for coord in segments {
+            if coord.1 == solstone_core_segment::PHOTOS_SOURCE {
+                continue;
+            }
             import_by_segment.insert(coord, ts.clone());
         }
         imports_by_id.insert(
@@ -2070,6 +2074,14 @@ fn list_segment_images(seg_dir: &Path) -> Vec<String> {
         if is_image_file(&name) && is_regular_file(&entry.path()) {
             files.push(name);
         }
+    }
+    let has_primary_original = files
+        .iter()
+        .any(|name| name.to_ascii_lowercase().starts_with("original."));
+    if has_primary_original {
+        files.retain(|name| {
+            !solstone_core_segment::photo_observation::is_retained_original_filename(name)
+        });
     }
     files.sort();
     files
@@ -4315,5 +4327,75 @@ mod tests {
         assert_eq!(st, StatusCode::OK);
         assert_eq!(count_body["total_all"], 1);
         assert_eq!(count_body["items"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn attached_retained_original_photos_segment_lists_single_row_without_import_attribution()
+    {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let now: jiff::Timestamp = "2026-12-07T12:00:00Z".parse().unwrap();
+
+        let seg = root.join("chronicle/20261206/photos/150000_0");
+        fs::create_dir_all(&seg).unwrap();
+        fs::write(seg.join("original.jpg"), b"\xff\xd8\xff\xe0preview").unwrap();
+        fs::write(seg.join("retained_original.png"), b"\x89PNG\r\n\x1a\nfull").unwrap();
+        fs::write(
+            seg.join("library_photo_original.png"),
+            b"\x89PNG\r\n\x1a\nraw",
+        )
+        .unwrap();
+        fs::write(
+            seg.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"kept"}"#,
+        )
+        .unwrap();
+        fs::write(
+            seg.join("image_meta.json"),
+            serde_json::to_vec(&json!({
+                "schema": 1,
+                "original_filename": "trail.png"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        // Simulate an import record referencing this photos segment (e.g. from attached direct import).
+        let imp = root.join("imports/imp-attached");
+        fs::create_dir_all(&imp).unwrap();
+        fs::write(
+            imp.join("import.json"),
+            serde_json::to_vec(&json!({
+                "import_id": "imp-attached",
+                "source_type": "image",
+                "status": "completed",
+                "filename": "trail.png"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            imp.join("imported.json"),
+            serde_json::to_vec(&json!({
+                "segments": [{"day": "20261206", "stream": "photos", "segment": "150000_0"}],
+                "all_created_files": []
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (st, body) = get_json(root, "/app/items/api/list", None, Some(now)).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(
+            body["total_all"], 1,
+            "segment with original.jpg + retained_original.png + library_photo_original.png must list strictly 1 photo row"
+        );
+        let item = &body["items"][0];
+        assert_eq!(item["kind"], "photos");
+        assert_eq!(item["stream"], "photos");
+        assert_ne!(
+            item["source_kind"], "import",
+            "photos segment must not be attributed to an attached direct import"
+        );
     }
 }

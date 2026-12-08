@@ -5160,6 +5160,8 @@ mod tests {
                 original_filename: Some("IMG_1001.HEIC".to_owned()),
                 asset_id: Some("asset-1".to_owned()),
                 import_id: None,
+                retained_original_selector: None,
+                retained_original_sha256: None,
             },
             width: Some(512),
             height: Some(384),

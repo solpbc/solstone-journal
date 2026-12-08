@@ -27,6 +27,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_retention::made_from::MadeFrom;
 use solstone_core_retention::receipt::Target;
+use solstone_core_segment::photo_receipt::PhotoReceiptStore;
 use solstone_core_system::activity_state::{Rederived, rederive_with_facet};
 use solstone_core_system::owner_ask::{self, AskedActivity, AskedExperience};
 use solstone_core_trash::{Change, Item};
@@ -1033,6 +1034,20 @@ impl MadeFrom for MadeFromIt {
             }
             Err(error) => failed.push(format!("media scrub: {error}")),
         }
+        let receipt_store =
+            solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(journal);
+        for target in segments {
+            let coord = solstone_core_segment::photo_receipt::PhotoSegmentCoordinate {
+                day: target.day.clone(),
+                stream: target.stream.clone(),
+                segment: target.dir.clone(),
+            };
+            if let Err(error) = receipt_store.mark_owner_suppressed(
+                &solstone_core_segment::photo_receipt::PhotoSuppressionTarget::Segment(coord),
+            ) {
+                failed.push(format!("photo receipt suppression: {error}"));
+            }
+        }
         let Some(before) = item.trashed_at() else {
             return if failed.is_empty() {
                 Ok(())
@@ -1106,8 +1121,49 @@ impl MadeFrom for MadeFromIt {
         segments: &[Target],
     ) -> Result<(), String> {
         match change {
-            Change::Detached => crate::folder_erasure::remember(journal, item, segments)?,
-            Change::Attached => crate::folder_erasure::recover(journal, item)?,
+            Change::Detached => {
+                crate::folder_erasure::remember(journal, item, segments)?;
+                for target in segments {
+                    let rel = solstone_core_retention::layout::segment_rel(
+                        &target.day,
+                        &target.stream,
+                        &target.dir,
+                    );
+                    let held = solstone_core_trash::held_file(journal, &item.id, &rel).ok();
+                    let coord = solstone_core_segment::photo_receipt::PhotoSegmentCoordinate {
+                        day: target.day.clone(),
+                        stream: target.stream.clone(),
+                        segment: target.dir.clone(),
+                    };
+                    suppress_segment_photo_receipts(journal, &coord, held.as_deref())?;
+                }
+            }
+            Change::Attached => {
+                crate::folder_erasure::recover(journal, item)?;
+                let receipt_store =
+                    solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(journal);
+                for target in segments {
+                    let rel = solstone_core_retention::layout::segment_rel(
+                        &target.day,
+                        &target.stream,
+                        &target.dir,
+                    );
+                    let live_dir = journal.join(&rel);
+                    if matches!(
+                        solstone_core_segment::owner_deletion_state(&live_dir),
+                        Ok(solstone_core_segment::OwnerDeletionState::Live)
+                    ) {
+                        let coord = solstone_core_segment::photo_receipt::PhotoSegmentCoordinate {
+                            day: target.day.clone(),
+                            stream: target.stream.clone(),
+                            segment: target.dir.clone(),
+                        };
+                        receipt_store
+                            .clear_owner_suppressed_for_recovered_segment(&coord)
+                            .map_err(|error| error.to_string())?;
+                    }
+                }
+            }
         }
         // An agent's memory: the names found in it leave with it and come
         // back on recover, as any recording's do. Nothing else made from it
@@ -1415,6 +1471,174 @@ impl MadeFrom for MadeFromIt {
         }
         Ok(())
     }
+}
+
+/// Mark durable photo receipts for `coord` as owner-suppressed, falling back
+/// to extracting legacy pre-upgrade aliases or verified original bytes from
+/// `held_dir` when no receipt was indexed yet.
+pub(crate) fn suppress_segment_photo_receipts(
+    journal: &Path,
+    coord: &solstone_core_segment::photo_receipt::PhotoSegmentCoordinate,
+    held_dir: Option<&Path>,
+) -> Result<(), String> {
+    use solstone_core_segment::photo_receipt::{
+        JournalPhotoReceiptStore, PhotoReceiptStore, PhotoSuppressionTarget, ReceiptAliasKey,
+    };
+
+    let store = JournalPhotoReceiptStore::new(journal);
+    let updated = store
+        .mark_owner_suppressed(&PhotoSuppressionTarget::Segment(coord.clone()))
+        .map_err(|error| error.to_string())?;
+    if updated > 0 {
+        return Ok(());
+    }
+    let Some(dir) = held_dir.filter(|path| path.is_dir()) else {
+        return Ok(());
+    };
+
+    let mut aliases = Vec::new();
+    let mut asset_id: Option<String> = None;
+    let mut cloud_id: Option<String> = None;
+    let mut is_non_default_collection = false;
+
+    let obs = solstone_core_segment::photo_observation::read_photo_observation(dir);
+    if let Some(ref obs) = obs
+        && let Some(aid) = obs
+            .source
+            .asset_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+    {
+        asset_id = Some(aid.to_owned());
+    }
+    if let Ok(bytes) = std::fs::read(dir.join(solstone_core_format::content::IMAGE_META_FILENAME))
+        && let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes)
+    {
+        if val
+            .get("collection_hash")
+            .and_then(serde_json::Value::as_str)
+            .is_some()
+        {
+            is_non_default_collection = true;
+        }
+        if asset_id.is_none() && !is_non_default_collection {
+            asset_id = val
+                .get("asset_id")
+                .or_else(|| val.get("source_asset_id"))
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned);
+        }
+        cloud_id = val
+            .get("cloud_id")
+            .and_then(serde_json::Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+    }
+
+    if !is_non_default_collection && let Some(aid) = asset_id {
+        aliases.push(ReceiptAliasKey::LegacyLibraryAsset { local_id: aid });
+    }
+    if let Some(cid) = cloud_id {
+        aliases.push(ReceiptAliasKey::AppleCloud { cloud_id: cid });
+    }
+
+    let verified_originals = legacy_verified_originals_in_dir(coord, dir, obs.as_ref())?;
+    if aliases.is_empty() && verified_originals.is_empty() {
+        return Ok(());
+    }
+    let now = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
+    if verified_originals.is_empty() {
+        store
+            .suppress_legacy_segment_identities(coord, &aliases, None, &now)
+            .map(|_| ())
+            .map_err(|error| error.to_string())?;
+    } else {
+        for (idx, orig) in verified_originals.iter().enumerate() {
+            let alias_slice: &[ReceiptAliasKey] = if idx == 0 { &aliases } else { &[] };
+            store
+                .suppress_legacy_segment_identities(coord, alias_slice, Some(orig), &now)
+                .map(|_| ())
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+fn legacy_verified_originals_in_dir(
+    coord: &solstone_core_segment::photo_receipt::PhotoSegmentCoordinate,
+    dir: &Path,
+    obs: Option<&solstone_core_segment::photo_observation::PhotoObservation>,
+) -> Result<Vec<solstone_core_segment::photo_receipt::OriginalDigest>, String> {
+    use sha2::{Digest, Sha256};
+    use solstone_core_segment::photo_observation::{
+        find_photo_original_name, is_retained_original_filename, is_safe_photo_selector,
+    };
+    use solstone_core_segment::photo_receipt::{OriginalDigest, OriginalDigestTrust};
+
+    let mut candidate_names = Vec::new();
+    if let Some(sel) = obs
+        .and_then(|o| o.source.retained_original_selector.as_deref())
+        .filter(|s| is_safe_photo_selector(s) && is_retained_original_filename(s))
+        && dir.join(sel).is_file()
+    {
+        candidate_names.push(sel.to_owned());
+    } else {
+        let mut found_retained = None;
+        for entry in std::fs::read_dir(dir).map_err(|error| error.to_string())? {
+            let entry = entry.map_err(|error| error.to_string())?;
+            if let Some(name) = entry.file_name().to_str()
+                && is_retained_original_filename(name)
+                && entry.path().is_file()
+            {
+                found_retained = Some(name.to_owned());
+                break;
+            }
+        }
+        if let Some(retained) = found_retained {
+            candidate_names.push(retained);
+        } else if coord.stream == "import.image" {
+            if let Some(name) = find_photo_original_name(dir).filter(|name| {
+                !name.starts_with("original.screenshot.") && name != "image_source.json"
+            }) {
+                candidate_names.push(name);
+            }
+        } else if solstone_core_format::folder::is_folder_source_name(&coord.stream) {
+            let mut folder_photos: Vec<String> = Vec::new();
+            for entry in std::fs::read_dir(dir).map_err(|error| error.to_string())? {
+                let entry = entry.map_err(|error| error.to_string())?;
+                if let Some(name) = entry.file_name().to_str() {
+                    let lower = name.to_ascii_lowercase();
+                    let is_photo_ext = lower.rsplit_once('.').is_some_and(|(_, ext)| {
+                        matches!(
+                            ext,
+                            "jpg" | "jpeg" | "png" | "webp" | "gif" | "heic" | "heif"
+                        )
+                    });
+                    if lower.starts_with("photo_") && is_photo_ext && entry.path().is_file() {
+                        folder_photos.push(name.to_owned());
+                    }
+                }
+            }
+            folder_photos.sort();
+            candidate_names.extend(folder_photos);
+        }
+    }
+
+    let mut digests = Vec::with_capacity(candidate_names.len());
+    for filename in candidate_names {
+        let bytes = std::fs::read(dir.join(&filename)).map_err(|error| error.to_string())?;
+        let sha256 = format!("{:x}", Sha256::digest(&bytes));
+        digests.push(OriginalDigest {
+            sha256,
+            bytes: Some(bytes.len() as u64),
+            trust: OriginalDigestTrust::JournalVerifiedOriginal,
+        });
+    }
+    Ok(digests)
 }
 
 #[cfg(test)]

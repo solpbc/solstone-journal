@@ -12,8 +12,10 @@ pub mod holding;
 pub mod keep;
 mod raw;
 pub use raw::{
-    PhotoCopyError, process_raw_photo, process_raw_photo_batch, process_raw_photo_batch_with,
-    process_raw_photo_batch_with_admission, process_raw_photo_with, receive_photo_copy,
+    CollectionCopyRequest, CollectionPhotoMetadata, CollectionPhotoReceiptOutcome, PhotoCopyError,
+    cancel_collection_revision, process_raw_photo, process_raw_photo_batch,
+    process_raw_photo_batch_with, process_raw_photo_batch_with_admission, process_raw_photo_with,
+    receive_collection_photo, receive_photo_copy,
 };
 pub mod received;
 pub mod selection;
@@ -48,8 +50,8 @@ pub use keep::{
 #[cfg(test)]
 use raw::settled_photo_copy;
 pub use received::{
-    PhotoReceipt, ReceivedLedgerSnapshot, is_segment_live, lookup_received, record_received,
-    record_suppression_for_segment,
+    PhotoReceipt, ReceivedLedgerSnapshot, default_photo_receipt_store, is_segment_live,
+    lookup_received, record_received, record_suppression_for_segment,
 };
 pub use selection::{
     CandidateCaptureTime, PhotoDecision, PhotoSelectionOutput, SelectionCandidate, UndatedPolicy,
@@ -88,6 +90,7 @@ mod tests {
     mod contention;
     mod photo_collections;
     mod receipt;
+    mod shared_receipts;
     use crate::types::{
         ALBUM_CLOUD_SHARED, ALBUM_REGULAR, AssetAlbumRef, AssetExtended, AssetLocation,
         DecisionKind, OwnerCorrections, RangeSpec, SMART_CAPTURED_BY_ME, SMART_HIDDEN,

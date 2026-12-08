@@ -103,7 +103,12 @@ pub(crate) async fn serve_file(
                         solstone_core_format::content::LIBRARY_PHOTO_INPUT,
                         solstone_core_format::content::LIBRARY_PHOTO_READ,
                         solstone_core_format::content::LIBRARY_PHOTO_RESULT,
-                    ].iter().any(|private| part.eq_ignore_ascii_case(std::ffi::OsStr::new(private)))
+                    ]
+                    .iter()
+                    .any(|private| part.eq_ignore_ascii_case(std::ffi::OsStr::new(private)))
+                        || part.to_str().is_some_and(
+                            solstone_core_segment::photo_observation::is_library_photo_original_filename,
+                        )
                 });
                 internal || segment.to_string_lossy().starts_with(".library-photo-")
                     || (!crate::segment_media::independent_recording(relative) && solstone_core_segment::photo_observation::library_photo_is_private(
@@ -352,5 +357,68 @@ mod scope_e_tests {
         )
         .await;
         assert_eq!(stg.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn serve_file_blocks_library_photo_original_files_even_on_kept_segment() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("chronicle/20261206/photos/100500_1");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("original.jpg"), b"\xff\xd8\xff\xe0kept").unwrap();
+        fs::write(dir.join("retained_original.png"), b"\x89PNG\r\n\x1a\nkept").unwrap();
+        fs::write(
+            dir.join("library_photo_original.jpg"),
+            b"\xff\xd8\xff\xe0raw",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("library_photo_original.png"),
+            b"\x89PNG\r\n\x1a\nraw",
+        )
+        .unwrap();
+        fs::write(dir.join("LIBRARY_PHOTO_ORIGINAL.WEBP"), b"RIFFraw").unwrap();
+        fs::write(
+            dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"kept"}"#,
+        )
+        .unwrap();
+
+        let state = Arc::new(AppState {
+            journal_root: Arc::new(tmp.path().to_path_buf()),
+            clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
+            shared_shell: || StatusCode::OK.into_response(),
+            sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+        });
+
+        // Public kept pixel & retained original remain readable.
+        for allowed in [
+            "photos/100500_1/original.jpg",
+            "photos/100500_1/retained_original.png",
+        ] {
+            let resp = serve_file(
+                None,
+                State(state.clone()),
+                RoutePath(("20261206".into(), allowed.into())),
+                HeaderMap::new(),
+            )
+            .await;
+            assert_eq!(resp.status(), StatusCode::OK, "must allow {allowed}");
+        }
+
+        // Pending original staging files are never served even if left on disk.
+        for blocked in [
+            "photos/100500_1/library_photo_original.jpg",
+            "photos/100500_1/library_photo_original.png",
+            "photos/100500_1/LIBRARY_PHOTO_ORIGINAL.WEBP",
+        ] {
+            let resp = serve_file(
+                None,
+                State(state.clone()),
+                RoutePath(("20261206".into(), blocked.into())),
+                HeaderMap::new(),
+            )
+            .await;
+            assert_eq!(resp.status(), StatusCode::NOT_FOUND, "must block {blocked}");
+        }
     }
 }
