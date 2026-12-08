@@ -23694,7 +23694,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6761726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6772616e6f6c612e64657363 = notes et transcriptions de réunion Granola
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = photos choisies par ton journal dans Photos sur iphone ou ipad
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = photos your journal picks from your Photos library
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e706c6175642e64657363 = enregistrements vocaux de Plaud
 
@@ -24760,23 +24760,27 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e74757
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e776964656e = élargir la période
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = l’accès aux photos sur { $device } est limité ou désactivé. aucune nouvelle photo ne peut arriver. autorise l’accès complet dans Réglages sur { $device }. les photos déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or turned off, so no new photos come in from it. allow full access in Settings on { $device }. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = l’accès aux photos sur ton iphone ou ton ipad est limité ou désactivé. aucune nouvelle photo ne peut arriver. autorise l’accès complet dans Réglages sur ton iphone ou ton ipad. les photos déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or turned off on one of your devices, so no new photos come in from it. allow photo access for the solstone app in that device's settings. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d = ton journal n’a pas pu confirmer quelles photos tu as prises sur { $device }. la synchronisation s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d2e6e6f646576696365 = ton journal n’a pas pu confirmer quelles photos tu as prises. la synchronisation des photos s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = une restriction désactive l’accès aux photos sur { $device }. aucune nouvelle photo ne peut arriver. les photos déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = photo access on { $device } is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = une restriction désactive l’accès aux photos sur ton iphone ou ton ipad. aucune nouvelle photo ne peut arriver. les photos déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = photo access on one of your devices is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = une photo déjà dans ton journal y reste si tu la supprimes de Photos.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = réception des photos choisies
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479 = les photos arrivent dans ton journal quand l’app solstone est ouverte. les grands ensembles arrivent donc au fur et à mesure que tu ouvres l’app.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e69636c6f7564 = { $i18nCategory ->
     [one] { $count } photo attend son téléchargement depuis iCloud sur { $device }.
@@ -24804,7 +24808,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e = ton journal cesse de demander des photos à { $device } pendant la pause. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = ton journal cesse de demander des photos à ton iphone ou ton ipad pendant la pause. les photos déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = pausing stops asking your devices for photos until you resume. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
     [one] { $done } sur { $total } photo vérifiée depuis { $device }.
@@ -24844,9 +24848,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c706572 = après le démarrage, les nouvelles photos qui correspondent arrivent quand tu ouvres l’app solstone. tu peux élargir cette période plus tard.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = 0 photo plus ancienne
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573 = ton journal choisit les photos que tu as prises, celles que tu as marquées (favoris, retouches ou albums à toi) et, si les suggestions de photos de profil sont activées, celles que d’autres ont prises près de tes moments et qui montrent des personnes que ton journal reconnaît d’après les réunions. les originaux restent dans ta photothèque. ton journal ne demande que de petites copies pour la période choisie.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d617279 = { $total } éléments analysés sur { $device } en remontant jusqu’à { $earliest }. aucune photo n’arrive avant ton choix.
 
@@ -24856,7 +24864,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d6172792e6e6f6561726c69657374 = { $total } éléments analysés sur { $device }. aucune photo n’arrive avant ton choix.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e646576696365732e6d756c7469 = { $devices } · doublons ignorés automatiquement
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e646576696365732e6d756c7469 = { $devices }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6572726f722e616374696f6e = l’action n’a pas abouti. réessaie.
 
@@ -24958,7 +24966,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e6e6f74652e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e747279 = pour réactiver la source, ouvre les photos dans l’app solstone sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app on an iphone or ipad.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
     [one] pause à { $done } sur { $total } photo vérifiée. aucune autre photo n’arrive avant la reprise.
@@ -24998,7 +25006,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6f706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e73656c6563742e61726961 = sélectionner la photo de { $when }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app on an iphone or ipad to scan your library. no photos come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app to scan your library. no photos come in until you come back here and choose how far back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos come in until you come back here and choose how far back.
 
@@ -25016,9 +25024,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e73637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e766964656f73 = vidéos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = l’accès aux photos sur { $device } est limité ou désactivé. aucune nouvelle photo n’arrive.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or off. nothing new is coming in from it.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = l’accès aux photos sur ton iphone ou ton ipad est limité ou désactivé. aucune nouvelle photo n’arrive.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or off on one of your devices. nothing new is coming in from it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616c62756d = ton journal n’a pas pu confirmer quelles photos tu as prises. la synchronisation s’est arrêtée. vérifie si une mise à jour de solstone est disponible.
 
@@ -25064,7 +25074,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = en pause. aucune photo n’est reçue.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app on an iphone or ipad to scan your library.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app to scan your library.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e72656164792e646576696365 = active les photos dans l’app solstone sur ton { $device_kind } pour analyser ta photothèque.
 
@@ -25078,7 +25088,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e706175736564 = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone sur { $device } pour analyser de nouveau ta photothèque.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone sur ton iphone ou ton ipad pour analyser de nouveau ta photothèque.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = analyse de ta photothèque : { $checked } éléments vérifiés sur { $total }. aucune photo reçue pour l’instant.
 
@@ -25098,9 +25108,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e706175736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d707479 = analyse en pause. rouvre l’app solstone sur { $device } pour analyser de nouveau ta photothèque.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = analyse en pause. rouvre l’app solstone sur ton iphone ou ton ipad pour analyser de nouveau ta photothèque.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = scan paused. reopen the solstone app to scan your library again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone sur ton iphone ou ton ipad pour analyser de nouveau ta photothèque.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e70726f6772657373 = sur { $device }, { $checked } éléments vérifiés sur { $total }
 

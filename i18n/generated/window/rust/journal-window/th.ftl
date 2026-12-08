@@ -21170,7 +21170,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6761726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6772616e6f6c612e64657363 = โน้ตการประชุมและข้อความถอดเสียงจาก Granola
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = รูปภาพที่ journal เลือกจากคลังรูปภาพบน iphone หรือ ipad
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = photos your journal picks from your Photos library
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e706c6175642e64657363 = ไฟล์เสียงบันทึกจาก Plaud
 
@@ -22198,23 +22198,27 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e74757
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e776964656e = ขยายช่วง
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาต "การเข้าถึงแบบเต็ม" ในการตั้งค่าบน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or turned off, so no new photos come in from it. allow full access in Settings on { $device }. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาต "การเข้าถึงแบบเต็ม" ในการตั้งค่าบน iphone หรือ ipad ของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or turned off on one of your devices, so no new photos come in from it. allow photo access for the solstone app in that device's settings. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใดบน { $device } จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d2e6e6f646576696365 = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใด จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = ข้อจำกัดของอุปกรณ์ปิดสิทธิ์เข้าถึงรูปภาพบน { $device } จึงนำเข้ารูปใหม่ไม่ได้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = photo access on { $device } is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = ข้อจำกัดของอุปกรณ์ปิดสิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณ จึงนำเข้ารูปใหม่ไม่ได้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = photo access on one of your devices is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่หากคุณลบจากแอปรูปภาพ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = กำลังนำเข้ารูปภาพที่คุณเลือก
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479 = รูปภาพจะเข้ามาใน journal ของคุณขณะเปิดแอป solstone รูปภาพชุดใหญ่จึงทยอยเข้ามาเมื่อคุณเปิดแอป
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e69636c6f7564 = { $i18nCategory ->
    *[other] รูปภาพ { $count } รูปรอดาวน์โหลดจาก iCloud บน { $device }
@@ -22234,7 +22238,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e = การพักจะหยุดขอรูปภาพจาก { $device } จนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = การพักจะหยุดขอรูปภาพจาก iphone หรือ ipad ของคุณจนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = pausing stops asking your devices for photos until you resume. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
    *[other] ตรวจสอบแล้ว { $done } จาก { $total } รูปจาก { $device }
@@ -22266,9 +22270,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c706572 = หลังเริ่มแล้ว รูปใหม่ที่ตรงเงื่อนไขจะเข้ามาเมื่อคุณเปิดแอป solstone คุณขยายช่วงย้อนหลังได้ภายหลัง
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = รูปภาพเก่า 0 รูป
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573 = journal ของคุณเลือกรูปที่คุณถ่าย รูปที่คุณทำเครื่องหมาย (เช่น รายการโปรด รูปที่แก้ไข หรืออัลบั้มของคุณเอง) และเมื่อเปิดการแนะนำรูปโปรไฟล์ จะเลือกรูปที่คนอื่นถ่ายใกล้ช่วงเวลาของคุณและมีคนที่ journal รู้จักจากการประชุม ต้นฉบับจะอยู่ในคลังรูปภาพของคุณ journal จะขอเฉพาะสำเนาขนาดเล็กจากช่วงที่คุณเลือก
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d617279 = สแกน { $total } รายการบน { $device } ย้อนไปถึง { $earliest } แล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
 
@@ -22278,7 +22286,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d6172792e6e6f6561726c69657374 = สแกน { $total } รายการบน { $device } แล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e646576696365732e6d756c7469 = { $devices } · ข้ามรายการซ้ำโดยอัตโนมัติ
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e646576696365732e6d756c7469 = { $devices }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6572726f722e616374696f6e = ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
 
@@ -22366,7 +22374,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e6e6f74652e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e747279 = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน { $device }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app on an iphone or ipad.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
    *[other] พักอยู่ที่ตรวจสอบ { $done } จาก { $total } รูป จะไม่นำเข้ารูปเพิ่มจนกว่าคุณจะทำต่อ
@@ -22402,7 +22410,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6f706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e73656c6563742e61726961 = เลือกรูปภาพจาก { $when }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app on an iphone or ipad to scan your library. no photos come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app to scan your library. no photos come in until you come back here and choose how far back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos come in until you come back here and choose how far back.
 
@@ -22420,9 +22428,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e73637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e766964656f73 = วิดีโอ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงไม่มีรูปใหม่เข้ามา
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or off. nothing new is coming in from it.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงไม่มีรูปใหม่เข้ามา
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or off on one of your devices. nothing new is coming in from it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616c62756d = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใด จึงหยุดซิงก์รูปภาพ ตรวจสอบการอัปเดต solstone
 
@@ -22460,7 +22470,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = พักอยู่ ไม่มีรูปภาพเข้ามา
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app on an iphone or ipad to scan your library.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app to scan your library.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e72656164792e646576696365 = เปิดรูปภาพในแอป solstone บน { $device_kind } ของคุณเพื่อสแกนคลังรูปภาพ
 
@@ -22472,7 +22482,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e706175736564 = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = กำลังสแกนคลังรูปภาพ: ตรวจสอบแล้ว { $checked } จาก { $total } รายการ ยังไม่ได้นำเข้ารูปภาพ
 
@@ -22492,9 +22502,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e706175736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d707479 = พักการสแกนอยู่ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = พักการสแกนอยู่ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = scan paused. reopen the solstone app to scan your library again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e70726f6772657373 = ตรวจสอบแล้ว { $checked } จาก { $total } รายการบน { $device }
 

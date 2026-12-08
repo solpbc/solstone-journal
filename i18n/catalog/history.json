@@ -180653,6 +180653,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.photos.attention.access.mac",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163",
+      "namespace": "journal.window.sources.photos.attention.access",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.photos.attention.access.nodevice",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365",
       "namespace": "journal.window.sources.photos.attention.access",
@@ -180756,6 +180776,18 @@
       "id": "journal.window.sources.photos.bringing.honesty",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479",
       "namespace": "journal.window.sources.photos.bringing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.photos.bringing.honesty.mac",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163",
+      "namespace": "journal.window.sources.photos.bringing.honesty",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -181180,6 +181212,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.photos.choose.range.helper.mac",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163",
+      "namespace": "journal.window.sources.photos.choose.range.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.photos.choose.range.none.count",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74",
       "namespace": "journal.window.sources.photos.choose.range.none",
@@ -181195,6 +181239,18 @@
       "id": "journal.window.sources.photos.choose.rules",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573",
       "namespace": "journal.window.sources.photos.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.photos.choose.rules.imports",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473",
+      "namespace": "journal.window.sources.photos.choose.rules",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -182293,6 +182349,26 @@
       "id": "journal.window.sources.photos.row.attention.access",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373",
       "namespace": "journal.window.sources.photos.row.attention",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.photos.row.attention.access.mac",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163",
+      "namespace": "journal.window.sources.photos.row.attention.access",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

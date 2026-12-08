@@ -758,5 +758,208 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     }
   });
 
+  await test('M4 Mac dashboard copy branches: ready, choose, bringing_in, multi-device nodevice, and per-device attention', async () => {
+    // 1. Single capable `mac` uses ready.lede.device with mac kind label; `['iphone', 'mac']` falls back to neutral.
+    const hMacReady = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'ready_to_set_up',
+          substate: 'never_set_up',
+          devices: [],
+          capable_device_kinds: ['mac'],
+          progress: { chosen_total: 0, arrived: 0, in_journal: 0, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+        }),
+      },
+    });
+    await settle();
+    assert.strictEqual(
+      hMacReady.root.querySelector('.ss-detail-lede').textContent,
+      hMacReady.i18n.render('journal.window.sources.photos.ready.lede.device', [
+        ['device_kind', hMacReady.i18n.render('journal.window.sources.devices.kind.label', [['kind', 'mac']])],
+      ])
+    );
+    hMacReady.dispose();
+
+    const hBothReady = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'ready_to_set_up',
+          substate: 'never_set_up',
+          devices: [],
+          capable_device_kinds: ['iphone', 'mac'],
+          progress: { chosen_total: 0, arrived: 0, in_journal: 0, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+        }),
+      },
+    });
+    await settle();
+    assert.strictEqual(
+      hBothReady.root.querySelector('.ss-detail-lede').textContent,
+      hBothReady.i18n.render('journal.window.sources.photos.ready.lede')
+    );
+    assert.strictEqual(hBothReady.root.textContent.includes('iphone or ipad'), false);
+    hBothReady.dispose();
+
+    // 2. Choose state: iPhone-only omits choose.rules.imports; Mac adds choose.rules.imports + choose.range.helper.mac.
+    const hPhoneChoose = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'setting_up',
+          substate: 'choose',
+          capable_device_kinds: ['iphone'],
+          devices: [{ cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 }],
+        }),
+      },
+    });
+    await settle();
+    assert.strictEqual(
+      hPhoneChoose.root.textContent.includes(hPhoneChoose.i18n.render('journal.window.sources.photos.choose.rules.imports')),
+      false
+    );
+    assert.ok(hPhoneChoose.root.textContent.includes(hPhoneChoose.i18n.render('journal.window.sources.photos.choose.range.helper')));
+    hPhoneChoose.dispose();
+
+    const hMacChoose = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'setting_up',
+          substate: 'choose',
+          capable_device_kinds: ['iphone', 'mac'],
+          devices: [
+            { cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+            { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+          ],
+        }),
+      },
+    });
+    await settle();
+    assert.strictEqual(hMacChoose.root.querySelector('.ss-detail-sub').textContent, 'Test Phone, Studio Mac');
+    assert.strictEqual(hMacChoose.root.textContent.includes('duplicates skipped automatically'), false);
+    const chooseTxt = hMacChoose.root.textContent;
+    const rulesIdx = chooseTxt.indexOf(hMacChoose.i18n.render('journal.window.sources.photos.choose.rules'));
+    const importsIdx = chooseTxt.indexOf(hMacChoose.i18n.render('journal.window.sources.photos.choose.rules.imports'));
+    assert.ok(rulesIdx >= 0 && importsIdx > rulesIdx, 'choose.rules.imports renders after choose.rules');
+    assert.ok(chooseTxt.includes(hMacChoose.i18n.render('journal.window.sources.photos.choose.range.helper.mac')));
+    hMacChoose.dispose();
+
+    // 3. Bringing in with Mac + iPhone uses bringing.honesty.mac, neutral pause caption, and neutral turnoff modal.
+    const hBringingMulti = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'on',
+          substate: 'bringing_in',
+          capable_device_kinds: ['iphone', 'mac'],
+          devices: [
+            { cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+            { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+          ],
+          choice: { range: '1y', range_start_at: '2025-11-26T00:00:00Z', can_widen: true },
+          progress: { chosen_total: 40, arrived: 10, in_journal: 10, waiting_on_phone: 30, moved_to_trash_by_owner: 0 },
+        }),
+      },
+    });
+    await settle();
+    assert.ok(hBringingMulti.root.textContent.includes(hBringingMulti.i18n.render('journal.window.sources.photos.bringing.honesty.mac')));
+    assert.ok(hBringingMulti.root.textContent.includes(hBringingMulti.i18n.render('journal.window.sources.photos.bringing.pause.caption.nodevice')));
+    hBringingMulti.root.querySelector('[data-action="turn-off"]').click();
+    assert.ok(
+      hBringingMulti.root.querySelector('[data-modal="turn-off-photos"]').textContent.includes(
+        hBringingMulti.i18n.render('journal.window.sources.photos.turnoff.modal.body.nodevice')
+      )
+    );
+    hBringingMulti.dispose();
+
+    // 4. Off state with two named devices uses neutral off.reentry.nodevice.
+    const hOffMulti = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'off',
+          substate: 'off',
+          devices: [
+            { cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+            { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'authorized', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+          ],
+        }),
+      },
+    });
+    await settle();
+    assert.ok(hOffMulti.root.textContent.includes(hOffMulti.i18n.render('journal.window.sources.photos.off.reentry.nodevice')));
+    hOffMulti.dispose();
+
+    // 5. Per-device attention: denied Mac beside healthy iPhone uses attention.access.mac (System Settings, no "limited").
+    const hMacAttn = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'needs_attention',
+          substate: 'access_off',
+          attention_reason: 'access_off',
+          devices: [
+            { cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'authorized', attention_reason: null, last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+            { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'denied', attention_reason: 'access_off', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+          ],
+        }),
+      },
+    });
+    await settle();
+    const macErr = hMacAttn.root.querySelector('.ss-notice.err').textContent;
+    assert.strictEqual(
+      macErr,
+      hMacAttn.i18n.render('journal.window.sources.photos.attention.access.mac', [['device', 'Studio Mac']])
+    );
+    assert.ok(macErr.includes('System Settings'));
+    assert.strictEqual(macErr.includes('limited'), false);
+    hMacAttn.dispose();
+
+    // 6. Both iPhone and Mac denied -> neutral attention.access.nodevice.
+    const hBothAttn = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'needs_attention',
+          substate: 'access_off',
+          attention_reason: 'access_off',
+          devices: [
+            { cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'denied', attention_reason: 'access_off', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+            { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'denied', attention_reason: 'access_off', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+          ],
+        }),
+      },
+    });
+    await settle();
+    assert.strictEqual(
+      hBothAttn.root.querySelector('.ss-notice.err').textContent,
+      hBothAttn.i18n.render('journal.window.sources.photos.attention.access.nodevice')
+    );
+    hBothAttn.dispose();
+
+    // 7. Album contract error on Mac only beside healthy iPhone names only Studio Mac.
+    const hMacAlbum = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: baseState({
+          state: 'needs_attention',
+          substate: 'album_contract_error',
+          attention_reason: 'smart_album_contract_failed',
+          devices: [
+            { cid: 'p1', name: 'Test Phone', kind: 'iphone', connected: true, access_state: 'authorized', attention_reason: null, last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+            { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'authorized', attention_reason: 'smart_album_contract_failed', last_scan_at: null, last_upload_at: null, icloud_waiting_count: 0 },
+          ],
+        }),
+      },
+    });
+    await settle();
+    assert.strictEqual(
+      hMacAlbum.root.querySelector('.ss-notice.err').textContent,
+      hMacAlbum.i18n.render('journal.window.sources.photos.attention.album', [['device', 'Studio Mac']])
+    );
+    hMacAlbum.dispose();
+  });
+
   return cases;
 };

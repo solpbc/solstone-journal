@@ -422,6 +422,9 @@ fn build_syncs(
             "pictures",
             "icloud",
             "library",
+            "photo library",
+            "mac photos",
+            "photos app",
         ],
         &mapped_photos,
     ));

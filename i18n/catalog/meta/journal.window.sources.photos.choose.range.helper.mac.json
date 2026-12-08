@@ -1,0 +1,16 @@
+{
+  "description": "Helper note beneath the five-range chooser when any capable or active device is a Mac.",
+  "context": "Journal window, /app/sources/photos range chooser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e761c3208dffef3979ba60d1e5eba7507c38f2e2a4e1ab52021523f8613cf043",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1205,6 +1205,103 @@ test('photos sync row stays visible across empty, folder/import, legacy, disable
   assert.strictEqual(multiCapableSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready'), true);
   assert.strictEqual(multiCapableSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), false);
 
+  // 5b. Single capable Mac -> row.ready.device with kind=mac; Mac + iPhone -> neutral row.ready;
+  //     per-device Mac access_off beside healthy iPhone -> row.attention.access.mac (no "limited").
+  const capableMacSpy = spyRender({
+    clients: ok([]),
+    photos: {
+      status: 200,
+      body: {
+        source: 'photos',
+        state: 'ready_to_set_up',
+        substate: 'never_set_up',
+        capable_device_kinds: ['mac'],
+        devices: [],
+        scan: {},
+        ranges: {},
+        left_out: { total: 0, reasons: {} },
+        progress: {},
+      },
+    },
+  });
+  assert.strictEqual(capableMacSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), true);
+  assert.strictEqual(
+    capableMacSpy.calls.some(([k, a]) => k === 'journal.window.sources.devices.kind.label' && a.some(([ak, av]) => ak === 'kind' && av === 'mac')),
+    true
+  );
+  const macAndPhoneSpy = spyRender({
+    clients: ok([]),
+    photos: {
+      status: 200,
+      body: {
+        source: 'photos',
+        state: 'ready_to_set_up',
+        substate: 'never_set_up',
+        capable_device_kinds: ['iphone', 'mac'],
+        devices: [],
+        scan: {},
+        ranges: {},
+        left_out: { total: 0, reasons: {} },
+        progress: {},
+      },
+    },
+  });
+  assert.strictEqual(macAndPhoneSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready'), true);
+  assert.strictEqual(macAndPhoneSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), false);
+
+  const macAttnRow = render({
+    clients: ok([]),
+    photos: {
+      status: 200,
+      body: {
+        source: 'photos',
+        state: 'needs_attention',
+        substate: 'access_off',
+        attention_reason: 'access_off',
+        capable_device_kinds: ['iphone', 'mac'],
+        devices: [
+          { cid: 'p1', name: 'My Phone', kind: 'iphone', connected: true, access_state: 'authorized', attention_reason: null },
+          { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'denied', attention_reason: 'access_off' },
+        ],
+        scan: {},
+        ranges: {},
+        left_out: { total: 0, reasons: {} },
+        progress: {},
+      },
+    },
+  }).querySelector('[data-sync="photos"]');
+  assert.strictEqual(
+    macAttnRow.querySelector('.sources-sync-status').textContent,
+    realI18n.render('journal.window.sources.photos.row.attention.access.mac', [['device', 'Studio Mac']])
+  );
+  assert.strictEqual(macAttnRow.querySelector('.sources-sync-status').textContent.includes('limited'), false);
+
+  const bothAttnRow = render({
+    clients: ok([]),
+    photos: {
+      status: 200,
+      body: {
+        source: 'photos',
+        state: 'needs_attention',
+        substate: 'access_off',
+        attention_reason: 'access_off',
+        capable_device_kinds: ['iphone', 'mac'],
+        devices: [
+          { cid: 'p1', name: 'My Phone', kind: 'iphone', connected: true, access_state: 'denied', attention_reason: 'access_off' },
+          { cid: 'm1', name: 'Studio Mac', kind: 'mac', connected: true, access_state: 'denied', attention_reason: 'access_off' },
+        ],
+        scan: {},
+        ranges: {},
+        left_out: { total: 0, reasons: {} },
+        progress: {},
+      },
+    },
+  }).querySelector('[data-sync="photos"]');
+  assert.strictEqual(
+    bothAttnRow.querySelector('.sources-sync-status').textContent,
+    realI18n.render('journal.window.sources.photos.row.attention.access.nodevice')
+  );
+
   // 6. Explicit photos_library_disabled (404 + reason_code) renders off row (not hidden, not unavailable).
   const disabled = render({
     clients: ok([]),

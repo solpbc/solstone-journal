@@ -26173,9 +26173,9 @@ journal.window.sources.source.or.date.unit.label.photos = photos
 
 journal.window.sources.photos.title = photos
 
-journal.window.sources.photos.devices.multi = { $devices } · duplicates skipped automatically
+journal.window.sources.photos.devices.multi = { $devices }
 
-journal.window.sources.photos.row.ready = turn on photos in the solstone app on an iphone or ipad to scan your library.
+journal.window.sources.photos.row.ready = turn on photos in the solstone app to scan your library.
 
 journal.window.sources.photos.row.ready.device = turn on photos in the solstone app on your { $device_kind } to scan your library.
 
@@ -26185,7 +26185,7 @@ journal.window.sources.photos.row.scanning.empty = scanning your library. no pho
 
 journal.window.sources.photos.row.scan.paused = scan paused at { $checked } of { $total } items. reopen the solstone app on { $device } to scan your library again.
 
-journal.window.sources.photos.row.scan.paused.nodevice = scan paused at { $checked } of { $total } items. reopen the solstone app on your iphone or ipad to scan your library again.
+journal.window.sources.photos.row.scan.paused.nodevice = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 journal.window.sources.photos.row.scan.done = { $quantity ->
         [one] scan done. 1 photo ready in the last year. choose what comes in.
@@ -26219,9 +26219,11 @@ journal.window.sources.photos.row.left.out.summary = { $count } left out
 
 journal.window.sources.photos.row.left.out.note = no photo content is kept for anything left out.
 
-journal.window.sources.photos.row.attention.access = photo access on { $device } is limited or off. nothing new is coming in.
+journal.window.sources.photos.row.attention.access = photo access on { $device } is limited or off. nothing new is coming in from it.
 
-journal.window.sources.photos.row.attention.access.nodevice = photo access on your iphone or ipad is limited or off. nothing new is coming in.
+journal.window.sources.photos.row.attention.access.mac = photo access on { $device } is off. nothing new is coming in from it.
+
+journal.window.sources.photos.row.attention.access.nodevice = photo access is limited or off on one of your devices. nothing new is coming in from it.
 
 journal.window.sources.photos.row.attention.album = your journal couldn't confirm which photos you took, so photo sync stopped. check for a solstone update.
 
@@ -26238,7 +26240,7 @@ journal.window.sources.photos.row.choose = choose what comes in
 
 journal.window.sources.photos.row.manage = manage photos
 
-journal.window.sources.photos.ready.lede = turn on photos in the solstone app on an iphone or ipad to scan your library. no photos come in until you come back here and choose how far back.
+journal.window.sources.photos.ready.lede = turn on photos in the solstone app to scan your library. no photos come in until you come back here and choose how far back.
 
 journal.window.sources.photos.ready.lede.device = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos come in until you come back here and choose how far back.
 
@@ -26268,7 +26270,7 @@ journal.window.sources.photos.scan.note = hidden photos are never read. you can 
 
 journal.window.sources.photos.scan.paused = scan paused at { $checked } of { $total } items. reopen the solstone app on { $device } to scan your library again.
 
-journal.window.sources.photos.scan.paused.nodevice = scan paused at { $checked } of { $total } items. reopen the solstone app on your iphone or ipad to scan your library again.
+journal.window.sources.photos.scan.paused.nodevice = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 journal.window.sources.photos.choose.heading = choose what comes in
 
@@ -26282,6 +26284,8 @@ journal.window.sources.photos.choose.summary.bare = scan finished. no photos com
 
 journal.window.sources.photos.choose.rules = your journal picks the photos you took, photos you marked (like favorites, edits, or your own albums), and, when profile pic suggestions are on, photos others took near your moments that show people your journal recognizes from meetings. originals stay in your photo library; your journal asks only for small copies from the range you choose.
 
+journal.window.sources.photos.choose.rules.imports = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
+
 journal.window.sources.photos.choose.range.count = { $quantity ->
         [one] 1 photo
        *[other] { $count } photos
@@ -26290,6 +26294,8 @@ journal.window.sources.photos.choose.range.count = { $quantity ->
 journal.window.sources.photos.choose.range.none.count = 0 older photos
 
 journal.window.sources.photos.choose.range.helper = new photos that match come in when you open the solstone app after you start. you can widen this range later.
+
+journal.window.sources.photos.choose.range.helper.mac = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
 
 journal.window.sources.photos.estimate.photos = { $quantity ->
         [one] 1 photo
@@ -26387,6 +26393,8 @@ journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.honesty = photos reach your journal while the solstone app is open, so large sets arrive as you open the app.
 
+journal.window.sources.photos.bringing.honesty.mac = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
+
 journal.window.sources.photos.bringing.offline = { $quantity ->
         [one] waiting for { $device } to reconnect. 1 photo is still waiting there.
        *[other] waiting for { $device } to reconnect. { $waiting } photos are still waiting there.
@@ -26409,7 +26417,7 @@ journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.pause.caption = pausing stops asking { $device } for photos until you resume. photos already in your journal stay.
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = pausing stops asking your iphone or ipad for photos until you resume. photos already in your journal stay.
+journal.window.sources.photos.bringing.pause.caption.nodevice = pausing stops asking your devices for photos until you resume. photos already in your journal stay.
 
 journal.window.sources.photos.bringing.status.active = processing older days runs behind recent days.
 
@@ -26542,15 +26550,17 @@ journal.window.sources.photos.off.note.none = photos is off and its scanned libr
 
 journal.window.sources.photos.off.reentry = to turn it back on, open photos in the solstone app on { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = to turn it back on, open photos in the solstone app on an iphone or ipad.
+journal.window.sources.photos.off.reentry.nodevice = to turn it back on, open photos in the solstone app.
 
-journal.window.sources.photos.attention.access = photo access on { $device } is limited or turned off, so no new photos can come in. allow full access in Settings on { $device }. photos already in your journal stay.
+journal.window.sources.photos.attention.access = photo access on { $device } is limited or turned off, so no new photos come in from it. allow full access in Settings on { $device }. photos already in your journal stay.
 
-journal.window.sources.photos.attention.access.nodevice = photo access on your iphone or ipad is limited or turned off, so no new photos can come in. allow full access in Settings on your iphone or ipad. photos already in your journal stay.
+journal.window.sources.photos.attention.access.mac = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
 
-journal.window.sources.photos.attention.restricted = photo access on { $device } is turned off by a device restriction, so no new photos can come in. photos already in your journal stay.
+journal.window.sources.photos.attention.access.nodevice = photo access is limited or turned off on one of your devices, so no new photos come in from it. allow photo access for the solstone app in that device's settings. photos already in your journal stay.
 
-journal.window.sources.photos.attention.restricted.nodevice = photo access on your iphone or ipad is turned off by a device restriction, so no new photos can come in. photos already in your journal stay.
+journal.window.sources.photos.attention.restricted = photo access on { $device } is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
+
+journal.window.sources.photos.attention.restricted.nodevice = photo access on one of your devices is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
 journal.window.sources.photos.attention.album = your journal couldn't confirm which photos you took on { $device }, so photo sync stopped rather than miss your photos. check for a solstone update.
 
@@ -26568,7 +26578,7 @@ journal.window.sources.photos.scan.note.rescan = hidden photos are never read. y
 
 journal.window.sources.photos.scan.paused.empty = scan paused. reopen the solstone app on { $device } to scan your library again.
 
-journal.window.sources.photos.scan.paused.empty.nodevice = scan paused. reopen the solstone app on your iphone or ipad to scan your library again.
+journal.window.sources.photos.scan.paused.empty.nodevice = scan paused. reopen the solstone app to scan your library again.
 
 journal.window.view.export.label = export
 
@@ -28541,7 +28551,7 @@ journal.window.sources.catalog.category.all = all
 
 journal.window.sources.catalog.sync.email.desc = Gmail or IMAP email
 
-journal.window.sources.catalog.sync.photos.desc = photos your journal picks from your Photos library on iphone or ipad
+journal.window.sources.catalog.sync.photos.desc = photos your journal picks from your Photos library
 
 journal.window.sources.catalog.sync.granola.desc = meeting notes and transcripts from Granola
 

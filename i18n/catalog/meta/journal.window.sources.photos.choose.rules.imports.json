@@ -1,0 +1,16 @@
+{
+  "description": "Supplemental rule note rendered below choose.rules when a Mac is paired, explaining camera and memory card imports.",
+  "context": "Journal window, /app/sources/photos choose state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0ad7e4091f7f648fc9ce89de642dd86f593ffd23caab99f4fc55c872dcc92e8a",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -494,6 +494,19 @@
     return gb.toFixed(gb < 10 ? 2 : 1) + ' GB';
   }
 
+  const KNOWN_CAPABLE_DEVICE_KINDS = { iphone: true, ipad: true, mac: true };
+
+  // Return the single normalized capable device kind (`iphone`, `ipad`, `mac`)
+  // when `data.capable_device_kinds` names strictly one known kind; otherwise null.
+  function singleCapableDeviceKind(data) {
+    const capable = data && Array.isArray(data.capable_device_kinds)
+      ? data.capable_device_kinds
+      : [];
+    if (capable.length !== 1) return null;
+    const kind = typeof capable[0] === 'string' ? capable[0].trim().toLowerCase() : '';
+    return Object.prototype.hasOwnProperty.call(KNOWN_CAPABLE_DEVICE_KINDS, kind) ? kind : null;
+  }
+
   function notifyBadgesRefresh() {
     if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
       try {
@@ -516,6 +529,7 @@
     formatDayKey,
     formatBytes,
     relativeTime,
+    singleCapableDeviceKind,
     notifyBadgesRefresh,
     el,
     text,

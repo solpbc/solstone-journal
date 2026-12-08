@@ -477,22 +477,46 @@
     return seen.join(', ');
   }
 
-  function attentionPhotosDevice(devices) {
-    if (!Array.isArray(devices) || devices.length === 0) return '';
+  function attentionPhotosDevices(devices, isAlbum) {
+    if (!Array.isArray(devices) || devices.length === 0) return [];
+    const byReason = devices.filter((d) => {
+      const reason = d && typeof d.attention_reason === 'string' ? d.attention_reason.trim() : '';
+      if (!reason) return false;
+      return isAlbum
+        ? reason === 'smart_album_contract_failed'
+        : (reason === 'access_limited' || reason === 'access_off' || reason === 'access_restricted');
+    });
+    if (byReason.length > 0) return byReason;
+    if (isAlbum) return devices;
     const bad = devices.filter((d) => {
       const acc = d && d.access_state ? String(d.access_state) : '';
       return acc === 'limited' || acc === 'denied' || acc === 'restricted';
     });
-    return photosDeviceSummary(bad.length > 0 ? bad : devices);
+    return bad.length > 0 ? bad : devices;
   }
 
   function photosAttentionText(data) {
     const substate = (data && data.substate) || '';
     const isAlbum = substate === 'album_contract_error'
       || (data && data.attention_reason === 'smart_album_contract_failed');
-    const attnDev = attentionPhotosDevice(data && data.devices);
     if (isAlbum) return t('journal.window.sources.photos.row.attention.album');
-    if (attnDev) return t('journal.window.sources.photos.row.attention.access', [['device', attnDev]]);
+    const attnDevices = attentionPhotosDevices(data && data.devices, false);
+    const named = [];
+    attnDevices.forEach((d) => {
+      const n = d && typeof d.name === 'string' ? d.name.trim() : '';
+      if (n && named.indexOf(n) === -1) named.push(n);
+    });
+    if (attnDevices.length === 1 && named.length === 1) {
+      const isMac = attnDevices[0]
+        && typeof attnDevices[0].kind === 'string'
+        && attnDevices[0].kind.trim().toLowerCase() === 'mac';
+      return t(
+        isMac
+          ? 'journal.window.sources.photos.row.attention.access.mac'
+          : 'journal.window.sources.photos.row.attention.access',
+        [['device', named[0]]],
+      );
+    }
     return t('journal.window.sources.photos.row.attention.access.nodevice');
   }
 
@@ -1034,15 +1058,12 @@
     return best;
   }
 
-  const KNOWN_CAPABLE_PHOTO_KINDS = { iphone: true, ipad: true, mac: true };
-
   function readyPhotosDeviceKind(photosData) {
-    const capable = photosData && Array.isArray(photosData.capable_device_kinds)
-      ? photosData.capable_device_kinds
-      : [];
-    if (capable.length !== 1) return null;
-    const kind = typeof capable[0] === 'string' ? capable[0].trim().toLowerCase() : '';
-    return Object.prototype.hasOwnProperty.call(KNOWN_CAPABLE_PHOTO_KINDS, kind) ? kind : null;
+    const f = frame || global.SolSelectiveSync;
+    if (f && typeof f.singleCapableDeviceKind === 'function') {
+      return f.singleCapableDeviceKind(photosData);
+    }
+    return null;
   }
 
   function paintPhotosRow(doc, photosEntry, opts) {

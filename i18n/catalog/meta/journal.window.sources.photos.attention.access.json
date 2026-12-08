@@ -11,8 +11,8 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "b081078f9468b1a191169e09ba3ba3a70d5dd4270e0742322f288fc97d20e6d1",
-  "max_length": 290,
+  "source_revision": "6673ef8618584510b94f6113d5f3bb1004d04d5ba0b85ef10ae65f1e45c03840",
+  "max_length": 301,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

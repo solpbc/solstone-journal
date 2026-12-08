@@ -22343,7 +22343,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6761726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6772616e6f6c612e64657363 = Granola से मीटिंग के नोट और बातचीत का टेक्स्ट
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = वे फ़ोटो जिन्हें आपका जर्नल iPhone या iPad की फ़ोटो लाइब्रेरी से चुनता है
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = photos your journal picks from your Photos library
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e706c6175642e64657363 = Plaud से वॉइस रिकॉर्डिंग
 
@@ -23390,23 +23390,27 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e74757
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e776964656e = अवधि बढ़ाएँ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = { $device } पर फ़ोटो की पहुँच सीमित या बंद है। इसलिए नई फ़ोटो नहीं आ सकतीं। { $device } की सेटिंग्स में पूरी पहुँच दें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or turned off, so no new photos come in from it. allow full access in Settings on { $device }. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = आपके iphone या ipad पर फ़ोटो की पहुँच सीमित या बंद है। इसलिए नई फ़ोटो नहीं आ सकतीं। अपने iphone या ipad की सेटिंग्स में पूरी पहुँच दें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or turned off on one of your devices, so no new photos come in from it. allow photo access for the solstone app in that device's settings. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d = आपका जर्नल पुष्टि नहीं कर सका कि { $device } पर कौन-सी फ़ोटो आपने लीं। आपकी फ़ोटो छूट न जाएँ, इसलिए सिंक रुक गया। solstone अपडेट की जाँच करें।
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d2e6e6f646576696365 = आपका जर्नल पुष्टि नहीं कर सका कि कौन-सी फ़ोटो आपने ली थीं, इसलिए आपकी फ़ोटो छूटने से बचाने के लिए फ़ोटो सिंक रुक गया। solstone के अपडेट की जाँच करें।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = डिवाइस की पाबंदी के कारण { $device } पर फ़ोटो की पहुँच बंद है, इसलिए नई फ़ोटो नहीं आ सकतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = photo access on { $device } is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = डिवाइस की पाबंदी के कारण आपके iphone या ipad पर फ़ोटो की पहुँच बंद है, इसलिए नई फ़ोटो नहीं आ सकतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = photo access on one of your devices is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = फ़ोटो ऐप में कोई फ़ोटो मिटाने पर वह जर्नल में बनी रहती है, अगर वह पहले से वहाँ है।
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = आपकी चुनी फ़ोटो आ रही हैं
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479 = solstone ऐप खुला रहने पर फ़ोटो आपके जर्नल तक पहुँचती हैं। ज़्यादा फ़ोटो ऐप खोलने पर धीरे-धीरे आती हैं।
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e69636c6f7564 = { $i18nCategory ->
     [one] { $device } पर 1 फ़ोटो iCloud से डाउनलोड होने की प्रतीक्षा में है।
@@ -23430,7 +23434,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e = रोकने पर, आपके फिर शुरू करने तक { $device } से फ़ोटो नहीं माँगी जातीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = रोकने पर, आपके फिर शुरू करने तक आपके iphone या ipad से फ़ोटो नहीं माँगी जातीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = pausing stops asking your devices for photos until you resume. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
     [one] { $device } से 1 में से { $done } फ़ोटो जाँची गई।
@@ -23466,9 +23470,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c706572 = शुरू करने के बाद solstone ऐप खोलने पर मेल खाने वाली नई फ़ोटो आती हैं। यह अवधि बाद में बढ़ा सकते हैं।
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = 0 पुरानी फ़ोटो
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573 = जर्नल आपकी खींची और चिह्नित फ़ोटो चुनता है, जैसे पसंदीदा, बदली गईं या आपके अपने एल्बम की फ़ोटो। प्रोफ़ाइल फ़ोटो के सुझाव चालू हों, तो यह आपके पलों के आस-पास दूसरों की खींची वे फ़ोटो भी चुनता है जिनमें मीटिंग से पहचाने हुए लोग हैं। मूल फ़ोटो आपकी लाइब्रेरी में रहती हैं। जर्नल आपकी चुनी अवधि से सिर्फ़ छोटी प्रतियाँ माँगता है।
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d617279 = { $device } पर { $earliest } तक पीछे जाकर { $total } आइटम स्कैन किए गए। आपके चुनाव तक कोई फ़ोटो नहीं आती।
 
@@ -23478,7 +23486,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d6172792e6e6f6561726c69657374 = { $device } पर { $total } आइटम स्कैन किए गए। आपके चुनाव तक कोई फ़ोटो नहीं आती।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e646576696365732e6d756c7469 = { $devices } · दोहराई गई फ़ोटो अपने आप छोड़ दी जाती हैं
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e646576696365732e6d756c7469 = { $devices }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6572726f722e616374696f6e = वह काम पूरा नहीं हुआ। फिर कोशिश करें।
 
@@ -23573,7 +23581,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e6e6f74652e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e747279 = इसे फिर चालू करने के लिए { $device } पर solstone ऐप में फ़ोटो खोलें।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app on an iphone or ipad.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
     [one] 1 में से { $done } फ़ोटो की जाँच पर रुका। जब तक आप फिर शुरू नहीं करते, और फ़ोटो नहीं आएँगी।
@@ -23611,7 +23619,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6f706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e73656c6563742e61726961 = { $when } की फ़ोटो चुनें
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app on an iphone or ipad to scan your library. no photos come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app to scan your library. no photos come in until you come back here and choose how far back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos come in until you come back here and choose how far back.
 
@@ -23629,9 +23637,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e73637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e766964656f73 = वीडियो
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = { $device } पर फ़ोटो की पहुँच सीमित या बंद है। नया कुछ नहीं आ रहा है।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or off. nothing new is coming in from it.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = आपके iphone या ipad पर फ़ोटो की पहुँच सीमित या बंद है। नया कुछ नहीं आ रहा है।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or off on one of your devices. nothing new is coming in from it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616c62756d = आपका जर्नल पुष्टि नहीं कर सका कि कौन-सी फ़ोटो आपने लीं, इसलिए फ़ोटो का सिंक रुक गया। solstone अपडेट की जाँच करें।
 
@@ -23673,7 +23683,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = रुका है। कोई फ़ोटो नहीं आ रही है।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app on an iphone or ipad to scan your library.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app to scan your library.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e72656164792e646576696365 = लाइब्रेरी स्कैन करने के लिए अपने { $device_kind } पर solstone ऐप में फ़ोटो चालू करें।
 
@@ -23686,7 +23696,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e706175736564 = स्कैन { $total } में से { $checked } आइटम पर रुका। लाइब्रेरी फिर स्कैन करने के लिए { $device } पर solstone ऐप फिर खोलें।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = स्कैन { $total } में से { $checked } आइटम पर रुका। लाइब्रेरी फिर स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप फिर खोलें।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = आपकी लाइब्रेरी स्कैन हो रही है: { $total } में से { $checked } आइटम जाँचे गए। अभी कोई फ़ोटो नहीं लाई गई है।
 
@@ -23706,9 +23716,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e706175736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d707479 = स्कैन रुका। लाइब्रेरी फिर स्कैन करने के लिए { $device } पर solstone ऐप फिर खोलें।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = स्कैन रुका। लाइब्रेरी फिर स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप फिर खोलें।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = scan paused. reopen the solstone app to scan your library again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = स्कैन { $total } में से { $checked } आइटम पर रुका। लाइब्रेरी फिर स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप फिर खोलें।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e70726f6772657373 = { $device } पर { $total } में से { $checked } आइटम जाँचे गए
 

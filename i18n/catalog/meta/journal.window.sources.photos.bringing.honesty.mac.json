@@ -1,0 +1,16 @@
+{
+  "description": "Arrival honesty line while bringing in photos when any capable or active device is a Mac.",
+  "context": "Journal window, /app/sources/photos bringing-in state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1f604682e53b2fd2c6a08b15c3da7b59dff067fd723483f0c761d482fc6db77d",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

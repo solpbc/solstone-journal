@@ -1,0 +1,21 @@
+{
+  "description": "Sync row sub-line when macOS photo access is turned off on a named Mac.",
+  "context": "Journal window, /app/sources/ photos row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b58bdacaf9e01e8029604cb01ee48136134a0d55321a3e5d8825a4c4e1752acd",
+  "max_length": 192,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

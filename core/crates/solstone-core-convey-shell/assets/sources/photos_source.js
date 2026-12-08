@@ -185,14 +185,43 @@
     return names.length > 0 ? names.join(', ') : '';
   }
 
-  function attentionDevice(devices) {
-    if (!Array.isArray(devices) || devices.length === 0) return '';
+  function singleDeviceName(devices) {
+    const names = deviceNames(devices);
+    return names.length === 1 ? names[0] : '';
+  }
+
+  function hasMacDevice(snap) {
+    if (!snap || typeof snap !== 'object') return false;
+    if (Array.isArray(snap.capable_device_kinds) && snap.capable_device_kinds.some(
+      (k) => typeof k === 'string' && k.trim().toLowerCase() === 'mac',
+    )) {
+      return true;
+    }
+    if (Array.isArray(snap.devices) && snap.devices.some(
+      (d) => d && typeof d.kind === 'string' && d.kind.trim().toLowerCase() === 'mac',
+    )) {
+      return true;
+    }
+    return false;
+  }
+
+  function attentionDevices(devices, mode) {
+    if (!Array.isArray(devices) || devices.length === 0) return [];
+    const byReason = devices.filter((d) => {
+      const reason = d && typeof d.attention_reason === 'string' ? d.attention_reason.trim() : '';
+      if (!reason) return false;
+      if (mode === 'album') return reason === 'smart_album_contract_failed';
+      if (mode === 'restricted') return reason === 'access_restricted' || (reason === 'access_off' && d.access_state === 'restricted');
+      return reason === 'access_limited' || reason === 'access_off';
+    });
+    if (byReason.length > 0) return byReason;
+    if (mode === 'album') return devices;
     const bad = devices.filter((d) => {
       const acc = d && d.access_state ? String(d.access_state) : '';
+      if (mode === 'restricted') return acc === 'restricted';
       return acc === 'limited' || acc === 'denied' || acc === 'restricted';
     });
-    const names = deviceNames(bad.length > 0 ? bad : devices);
-    return names.length > 0 ? names.join(', ') : '';
+    return bad.length > 0 ? bad : devices;
   }
 
   function latestDeviceTime(devices, field) {
@@ -470,7 +499,7 @@
 
     function askTurnOff() {
       closeModal();
-      const dev = primaryDevice(state.snap && state.snap.devices);
+      const dev = singleDeviceName(state.snap && state.snap.devices);
       const bodyText = dev
         ? t('journal.window.sources.photos.turnoff.modal.body', [['device', dev]])
         : t('journal.window.sources.photos.turnoff.modal.body.nodevice');
@@ -842,19 +871,10 @@
 
     // ---- State renderers ----
 
-    const KNOWN_CAPABLE_KINDS = { iphone: true, ipad: true, mac: true };
-
-    function singleCapableDeviceKind(snap) {
-      const capable = snap && Array.isArray(snap.capable_device_kinds)
-        ? snap.capable_device_kinds
-        : [];
-      if (capable.length !== 1) return null;
-      const kind = typeof capable[0] === 'string' ? capable[0].trim().toLowerCase() : '';
-      return Object.prototype.hasOwnProperty.call(KNOWN_CAPABLE_KINDS, kind) ? kind : null;
-    }
-
     function paintReady(body, snap) {
-      const kind = singleCapableDeviceKind(snap);
+      const kind = typeof frame.singleCapableDeviceKind === 'function'
+        ? frame.singleCapableDeviceKind(snap)
+        : null;
       const lede = kind
         ? t('journal.window.sources.photos.ready.lede.device', [
           ['device_kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])],
@@ -988,6 +1008,10 @@
       }
       body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', summaryLine));
       body.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.photos.choose.rules')));
+      const withMac = hasMacDevice(snap);
+      if (withMac) {
+        body.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.photos.choose.rules.imports')));
+      }
 
       const hasExisting = Number((snap.progress && snap.progress.in_journal) || 0) > 0
         || Number((snap.progress && snap.progress.moved_to_trash_by_owner) || 0) > 0;
@@ -1020,7 +1044,11 @@
         name: 'photos-choose-range',
         selected: state.selectedRange,
         options: options,
-        helperNote: t('journal.window.sources.photos.choose.range.helper'),
+        helperNote: t(
+          withMac
+            ? 'journal.window.sources.photos.choose.range.helper.mac'
+            : 'journal.window.sources.photos.choose.range.helper',
+        ),
         onChange: (val) => {
           state.selectedRange = val;
           paint();
@@ -1169,7 +1197,11 @@
           ]);
         body.appendChild(frame.renderNotice(doc, { tone: 'warn', text: offlineText }));
       } else {
-        body.appendChild(frame.text(doc, 'p', 'ss-helper-note', t('journal.window.sources.photos.bringing.honesty')));
+        body.appendChild(frame.text(doc, 'p', 'ss-helper-note', t(
+          hasMacDevice(snap)
+            ? 'journal.window.sources.photos.bringing.honesty.mac'
+            : 'journal.window.sources.photos.bringing.honesty',
+        )));
       }
 
       if (icloud > 0) {
@@ -1235,8 +1267,9 @@
       actRow.appendChild(turnOffBtn);
       body.appendChild(actRow);
 
-      const pauseCap = dev
-        ? t('journal.window.sources.photos.bringing.pause.caption', [['device', dev]])
+      const pauseDev = singleDeviceName(snap.devices);
+      const pauseCap = pauseDev
+        ? t('journal.window.sources.photos.bringing.pause.caption', [['device', pauseDev]])
         : t('journal.window.sources.photos.bringing.pause.caption.nodevice');
       body.appendChild(frame.text(doc, 'p', 'ss-act-hint', pauseCap));
     }
@@ -1448,8 +1481,6 @@
     }
 
     function paintNeedsAttention(body, snap) {
-      const dev = primaryDevice(snap.devices);
-      const attnDev = attentionDevice(snap.devices);
       const isAlbum = snap.substate === 'album_contract_error'
         || snap.attention_reason === 'smart_album_contract_failed';
       const isRestricted = !isAlbum
@@ -1457,17 +1488,33 @@
           || (snap.attention_reason === 'access_off' && isRestrictedOnly(snap.devices)));
       let alertMsg;
       if (isAlbum) {
-        alertMsg = dev
-          ? t('journal.window.sources.photos.attention.album', [['device', dev]])
+        const albumDevs = attentionDevices(snap.devices, 'album');
+        const albumName = singleDeviceName(albumDevs);
+        alertMsg = albumName
+          ? t('journal.window.sources.photos.attention.album', [['device', albumName]])
           : t('journal.window.sources.photos.attention.album.nodevice');
       } else if (isRestricted) {
-        alertMsg = attnDev
-          ? t('journal.window.sources.photos.attention.restricted', [['device', attnDev]])
+        const restrictedDevs = attentionDevices(snap.devices, 'restricted');
+        const restrictedName = singleDeviceName(restrictedDevs);
+        alertMsg = restrictedName
+          ? t('journal.window.sources.photos.attention.restricted', [['device', restrictedName]])
           : t('journal.window.sources.photos.attention.restricted.nodevice');
       } else {
-        alertMsg = attnDev
-          ? t('journal.window.sources.photos.attention.access', [['device', attnDev]])
-          : t('journal.window.sources.photos.attention.access.nodevice');
+        const accessDevs = attentionDevices(snap.devices, 'access');
+        const accessName = accessDevs.length === 1 ? singleDeviceName(accessDevs) : '';
+        if (accessName) {
+          const isMac = accessDevs[0]
+            && typeof accessDevs[0].kind === 'string'
+            && accessDevs[0].kind.trim().toLowerCase() === 'mac';
+          alertMsg = t(
+            isMac
+              ? 'journal.window.sources.photos.attention.access.mac'
+              : 'journal.window.sources.photos.attention.access',
+            [['device', accessName]],
+          );
+        } else {
+          alertMsg = t('journal.window.sources.photos.attention.access.nodevice');
+        }
       }
       body.appendChild(frame.renderNotice(doc, { tone: 'err', text: alertMsg }));
 
@@ -1521,7 +1568,7 @@
 
     function paintOff(body, snap) {
       const inJournal = Number((snap.progress && snap.progress.in_journal) || 0);
-      const dev = primaryDevice(snap.devices);
+      const dev = singleDeviceName(snap.devices);
       const note = inJournal > 0
         ? t('journal.window.sources.photos.off.note.stay', [
           ['quantity', inJournal],
