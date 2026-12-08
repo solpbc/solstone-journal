@@ -236,6 +236,8 @@ fn error_type_name(error: &TranscribeError) -> &'static str {
         TranscribeError::ParakeetCoremlFailure { .. } => "ParakeetCoremlFailure",
         TranscribeError::ConfidentialDeferred { .. } => "ConfidentialDeferred",
         TranscribeError::OwnerVoiceUnavailable { .. } => "OwnerVoiceUnavailable",
+        TranscribeError::SpeechPrerequisiteDeferred { .. } => "SpeechPrerequisiteDeferred",
+        TranscribeError::AdditionalSpeechFailure { .. } => "AdditionalSpeechFailure",
         TranscribeError::SpeakerAnalysis(_) => "SpeakerAnalyzeError",
         TranscribeError::Decode { .. } => "Decode",
         TranscribeError::BackendNotImplemented { .. } => "BackendNotImplemented",

@@ -74,11 +74,20 @@ pub(crate) async fn segment_content(
     let locale = response_locale(selected_locale);
     let now = state.clock.now();
     let journal_root = state.journal_root.clone();
+    let speech = Arc::clone(&state.speech);
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsSegment,
         move || match (
             in_trash(&journal_root, &day, &stream, &key),
-            prepare_segment_localized(locale, &journal_root, &day, &stream, &key, now),
+            prepare_segment_localized_with(
+                locale,
+                &journal_root,
+                &day,
+                &stream,
+                &key,
+                now,
+                &speech,
+            ),
         ) {
             // In the trash: what waits there, not an empty segment.
             (Some(trash), _) => Json(serde_json::json!({ "trash": trash })).into_response(),
@@ -137,6 +146,7 @@ fn prepare_segment(
     prepare_segment_localized(ENGLISH, root, day, stream, key, now)
 }
 
+#[cfg(test)]
 #[allow(clippy::result_large_err)]
 fn prepare_segment_localized(
     locale: &str,
@@ -145,6 +155,27 @@ fn prepare_segment_localized(
     stream: &str,
     key: &str,
     now: Timestamp,
+) -> Result<Value, Response> {
+    prepare_segment_localized_with(
+        locale,
+        root,
+        day,
+        stream,
+        key,
+        now,
+        &crate::audio_speech::SpeechWebDeps::dark_production(root),
+    )
+}
+
+#[allow(clippy::result_large_err)]
+fn prepare_segment_localized_with(
+    locale: &str,
+    root: &Path,
+    day: &str,
+    stream: &str,
+    key: &str,
+    now: Timestamp,
+    speech: &crate::audio_speech::SpeechWebDeps,
 ) -> Result<Value, Response> {
     if !valid_day(day) {
         return Err(legacy_error_response(
@@ -790,6 +821,18 @@ fn prepare_segment_localized(
             }
         }
         obj.insert("folder_activity".to_owned(), folder_activity);
+    }
+    if let Some(audio_speech) = crate::audio_speech::build_segment_audio_speech(
+        root,
+        &dir,
+        day,
+        stream,
+        key,
+        markdown_only,
+        speech,
+    ) && let Some(obj) = payload.as_object_mut()
+    {
+        obj.insert("audio_speech".to_owned(), audio_speech);
     }
     Ok(payload)
 }

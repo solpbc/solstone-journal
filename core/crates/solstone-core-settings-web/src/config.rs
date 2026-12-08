@@ -195,28 +195,106 @@ fn normalize_identity_language(value: &Value, packaged: &[&'static str]) -> Opti
         .map(|tag| Value::String(tag.to_owned()))
 }
 
+enum NormalizedTranscribeLanguage {
+    Clear,
+    Set(String),
+}
+
+fn normalize_transcribe_language_with(
+    value: &Value,
+    catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
+    os: &str,
+    arch: &str,
+    active_lane: solstone_core_journal_config::speech_language::ActiveSpeechLane,
+    hosted_caps: &solstone_core_system::speech_routing::HostedSpeechCapabilities,
+) -> Result<NormalizedTranscribeLanguage, ()> {
+    use solstone_core_journal_config::speech_language::{
+        CanonicalizeOutcome, canonicalize_speech_language,
+    };
+    match value {
+        Value::Null => Ok(NormalizedTranscribeLanguage::Clear),
+        Value::String(raw) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                return Ok(NormalizedTranscribeLanguage::Clear);
+            }
+            let CanonicalizeOutcome::Known { canonical, .. } =
+                canonicalize_speech_language(trimmed)
+            else {
+                return Err(());
+            };
+            let hosted_admits = solstone_core_system::speech_routing::hosted_admits_catalog_tag(
+                catalog,
+                hosted_caps,
+                canonical,
+            );
+            let Some(availability) =
+                catalog.evaluate(canonical, os, arch, active_lane, hosted_admits)
+            else {
+                return Err(());
+            };
+            if !availability.is_selectable() {
+                return Err(());
+            }
+            Ok(NormalizedTranscribeLanguage::Set(canonical.to_owned()))
+        }
+        _ => Err(()),
+    }
+}
+
 pub async fn update(
     locale: &str,
     journal_root: PathBuf,
     lock_options: LockOptions,
     body: Bytes,
 ) -> Response {
-    update_with_packaged(
+    update_with_packaged_and_speech(
         locale,
         journal_root,
         lock_options,
         body,
         solstone_core_journal_config::packaged_locales(),
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
     )
     .await
 }
 
+#[cfg(test)]
 async fn update_with_packaged(
     locale: &str,
     journal_root: PathBuf,
     lock_options: LockOptions,
     body: Bytes,
     packaged: &[&'static str],
+) -> Response {
+    update_with_packaged_and_speech(
+        locale,
+        journal_root,
+        lock_options,
+        body,
+        packaged,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn update_with_packaged_and_speech(
+    locale: &str,
+    journal_root: PathBuf,
+    lock_options: LockOptions,
+    body: Bytes,
+    packaged: &[&'static str],
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    hosted_caps: solstone_core_system::speech_routing::HostedSpeechCapabilities,
+    os: &'static str,
+    arch: &'static str,
 ) -> Response {
     let JsonBody::Value(request) = json_body(body) else {
         return missing_request_body(locale);
@@ -284,6 +362,8 @@ async fn update_with_packaged(
             "preserve_all",
             "confidential_audio",
             "owner_voice_only",
+            solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY,
+            solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY,
         ],
         "env" => &["PLAUD_ACCESS_TOKEN"],
         // Photo suggestions for people, from faces in meetings.
@@ -338,6 +418,36 @@ async fn update_with_packaged(
                         [("field", &format!("transcribe.{key}"))],
                     ),
                 );
+            }
+        }
+        if let Some(speech_packs) =
+            data.get(solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY)
+        {
+            let Some(obj) = speech_packs.as_object() else {
+                return invalid_config_value(
+                    locale,
+                    text(
+                        locale,
+                        "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                    ),
+                );
+            };
+            // Only `auto_download` is writable via generic Settings config PUT; per-language
+            // opt-out changes must go through explicit speech-pack install/cancel/remove actions
+            // so switching settings can never silently lift an opt-out.
+            for (k, v) in obj {
+                if k
+                    != solstone_core_journal_config::speech_language::SPEECH_PACKS_AUTO_DOWNLOAD_KEY
+                    || !v.is_boolean()
+                {
+                    return invalid_config_value(
+                        locale,
+                        text(
+                            locale,
+                            "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                        ),
+                    );
+                }
             }
         }
     }
@@ -478,6 +588,50 @@ async fn update_with_packaged(
     }
     let section_for_write = section.clone();
     let result = mutate_journal_config(&journal_root, lock_options, move |config| {
+        let transcribe_language_change = if section_for_write == "transcribe"
+            && let Some(raw_lang) = data_for_write
+                .get(solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY)
+        {
+            let mut effective_config = config.clone();
+            {
+                let transcribe_obj = effective_config
+                    .entry("transcribe".to_owned())
+                    .or_insert_with(|| Value::Object(Map::new()));
+                if let Some(obj) = transcribe_obj.as_object_mut() {
+                    for key in ["backend", "confidential_audio"] {
+                        if let Some(value) = data_for_write.get(key) {
+                            obj.insert(key.to_owned(), value.clone());
+                        }
+                    }
+                }
+            }
+            let active_lane = solstone_core_system::speech_routing::active_speech_lane_from_config(
+                Some(&effective_config),
+                os,
+                arch,
+            );
+            match normalize_transcribe_language_with(
+                raw_lang,
+                &speech_catalog,
+                os,
+                arch,
+                active_lane,
+                &hosted_caps,
+            ) {
+                Ok(change) => Some(change),
+                Err(()) => {
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: Err(text(
+                            locale,
+                            "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                        )),
+                    };
+                }
+            }
+        } else {
+            None
+        };
         let target = config
             .entry(section_for_write.clone())
             .or_insert_with(|| Value::Object(Map::new()));
@@ -526,6 +680,69 @@ async fn update_with_packaged(
             }
         } else {
             for key in allowed {
+                if section_for_write == "transcribe"
+                    && *key
+                        == solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY
+                {
+                    if let Some(change) = transcribe_language_change.as_ref() {
+                        match change {
+                            NormalizedTranscribeLanguage::Clear => {
+                                if let Some(old) = target.remove(*key) {
+                                    changed_fields.insert(
+                                        (*key).to_owned(),
+                                        json!({"old": old, "new": null}),
+                                    );
+                                    changed = true;
+                                }
+                            }
+                            NormalizedTranscribeLanguage::Set(canonical) => {
+                                let new_value = Value::String(canonical.clone());
+                                let old = target.get(*key).cloned();
+                                if old.as_ref() != Some(&new_value) {
+                                    changed_fields.insert(
+                                        (*key).to_owned(),
+                                        json!({"old": old, "new": new_value}),
+                                    );
+                                    changed = true;
+                                }
+                                target.insert((*key).to_owned(), new_value);
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if section_for_write == "transcribe"
+                    && *key
+                        == solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY
+                {
+                    if let Some(auto_download) = data_for_write
+                        .get(*key)
+                        .and_then(Value::as_object)
+                        .and_then(|obj| {
+                            obj.get(
+                                solstone_core_journal_config::speech_language::SPEECH_PACKS_AUTO_DOWNLOAD_KEY,
+                            )
+                        })
+                        .and_then(Value::as_bool)
+                    {
+                        let old = target.get(*key).cloned();
+                        let mut policy = solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(
+                            &Map::from_iter([("transcribe".to_owned(), Value::Object(target.clone()))]),
+                        );
+                        policy.auto_download = auto_download;
+                        if solstone_core_journal_config::speech_language::apply_journal_speech_pack_policy(
+                            target,
+                            &policy,
+                        ) {
+                            changed_fields.insert(
+                                (*key).to_owned(),
+                                json!({"old": old, "new": target.get(*key).cloned()}),
+                            );
+                            changed = true;
+                        }
+                    }
+                    continue;
+                }
                 if let Some(value) = data_for_write.get(*key) {
                     let old = target.get(*key).cloned();
                     if old.as_ref() != Some(value) {
@@ -826,6 +1043,35 @@ fn project_transcribe_on(
                 if !value.is_object() =>
             {
                 projected.insert(key.clone(), value.clone());
+            }
+            // Preserve any stored explicit spoken-language tag verbatim on read without
+            // silently coercing to English; omit when absent or blank so frozen corpus digests
+            // stay byte-identical.
+            k if k == solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY => {
+                if let Some(raw) = value.as_str()
+                    && !raw.trim().is_empty()
+                {
+                    projected.insert(key.clone(), Value::String(raw.to_owned()));
+                }
+            }
+            // Project portable speech_packs policy ONLY when non-default so frozen corpus digests
+            // for legacy/default journals stay byte-identical.
+            k if k
+                == solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY =>
+            {
+                let policy =
+                    solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(
+                        &Map::from_iter([("transcribe".to_owned(), Value::Object(values.clone()))]),
+                    );
+                if !policy.is_default() {
+                    projected.insert(
+                        key.clone(),
+                        json!({
+                            "auto_download": policy.auto_download,
+                            "suppressed_languages": policy.suppressed_list(),
+                        }),
+                    );
+                }
             }
             // Only a JSON `true` is on, as the transcriber reads it.
             "owner_voice_only" => {
@@ -2331,5 +2577,227 @@ mod tests {
         }
         assert_eq!(on_disk["identity"]["preferred"], "Augusta");
         assert_eq!(on_disk["identity"]["bio"], "analyst");
+    }
+
+    #[tokio::test]
+    async fn transcribe_language_dark_refuses_additional_and_pilot_clears_key_without_null() {
+        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+        use solstone_core_system::speech_routing::HostedSpeechCapabilities;
+
+        let root = crate::test_support::established_root();
+        let config_path = root.path().join("config/journal.json");
+        let before = std::fs::read(&config_path).expect("initial config");
+
+        // Dark catalog refuses additional spoken language with 400 and zero disk mutation.
+        let dark_resp = super::update_with_packaged_and_speech(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            root.path().to_path_buf(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            axum::body::Bytes::from(
+                json!({"section": "transcribe", "data": {"language": "te"}}).to_string(),
+            ),
+            &["en-US"],
+            ReleaseCatalog::default(),
+            HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .await;
+        assert_eq!(dark_resp.status(), axum::http::StatusCode::BAD_REQUEST);
+        assert_eq!(
+            std::fs::read(&config_path).expect("unchanged config"),
+            before
+        );
+
+        // Pilot-enabled local catalog accepts canonicalized alias "te-IN" -> "te".
+        let pilot_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let set_resp = super::update_with_packaged_and_speech(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            root.path().to_path_buf(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            axum::body::Bytes::from(
+                json!({"section": "transcribe", "data": {"language": "te-IN"}}).to_string(),
+            ),
+            &["en-US"],
+            pilot_catalog.clone(),
+            HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .await;
+        assert_eq!(set_resp.status(), axum::http::StatusCode::OK);
+        let stored: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(stored["transcribe"]["language"], "te");
+
+        // Clearing via null or "" removes the key completely (never writes Value::Null).
+        let clear_resp = super::update_with_packaged_and_speech(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            root.path().to_path_buf(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            axum::body::Bytes::from(
+                json!({"section": "transcribe", "data": {"language": null}}).to_string(),
+            ),
+            &["en-US"],
+            pilot_catalog,
+            HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .await;
+        assert_eq!(clear_resp.status(), axum::http::StatusCode::OK);
+        let cleared: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert!(
+            cleared["transcribe"]
+                .as_object()
+                .unwrap()
+                .get("language")
+                .is_none(),
+            "clearing transcribe.language must remove key instead of writing null"
+        );
+        let projected_cleared = super::project_transcribe(cleared["transcribe"].clone(), true);
+        assert!(
+            projected_cleared
+                .as_object()
+                .unwrap()
+                .get("language")
+                .is_none()
+        );
+
+        // Imported/migrated unsupported tag is preserved verbatim on read without coercion.
+        let projected_imported = super::project_transcribe(json!({"language": "ja"}), true);
+        assert_eq!(projected_imported["language"], "ja");
+
+        // Portable speech_packs.auto_download persists sibling-preservingly; changing language NEVER
+        // clears suppressed_languages; generic config PUT refuses writing suppressed_languages.
+        solstone_core_system::speech_routing::suppress_journal_speech_language(
+            root.path(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            "te",
+        )
+        .expect("record opt-out");
+
+        // Generic PUT cannot clear or edit suppressed_languages directly.
+        let bad_sp = super::update_with_packaged_and_speech(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            root.path().to_path_buf(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            axum::body::Bytes::from(
+                json!({
+                    "section": "transcribe",
+                    "data": {"speech_packs": {"suppressed_languages": []}}
+                })
+                .to_string(),
+            ),
+            &["en-US"],
+            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .await;
+        assert_eq!(bad_sp.status(), axum::http::StatusCode::BAD_REQUEST);
+
+        // Toggling auto_download to false and switching language to te preserves suppressed_languages:["te"].
+        let sp_resp = super::update_with_packaged_and_speech(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            root.path().to_path_buf(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            axum::body::Bytes::from(
+                json!({
+                    "section": "transcribe",
+                    "data": {
+                        "language": "te",
+                        "speech_packs": {"auto_download": false}
+                    }
+                })
+                .to_string(),
+            ),
+            &["en-US"],
+            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .await;
+        assert_eq!(sp_resp.status(), axum::http::StatusCode::OK);
+        let after_sp: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_sp["transcribe"]["language"], "te");
+        assert_eq!(
+            after_sp["transcribe"]["speech_packs"]["auto_download"],
+            false
+        );
+        assert_eq!(
+            after_sp["transcribe"]["speech_packs"]["suppressed_languages"],
+            json!(["te"])
+        );
+
+        // Switching spoken language back to en-US and then to te again still NEVER clears opt-out!
+        for lang in ["en-US", "de", "te"] {
+            let switch_resp = super::update_with_packaged_and_speech(
+                solstone_core_convey_http::window_catalog::ENGLISH,
+                root.path().to_path_buf(),
+                solstone_core_journal_config_write::LockOptions::default(),
+                axum::body::Bytes::from(
+                    json!({"section": "transcribe", "data": {"language": lang}}).to_string(),
+                ),
+                &["en-US"],
+                ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+                HostedSpeechCapabilities::production_default(),
+                "linux",
+                "x86_64",
+            )
+            .await;
+            assert_eq!(switch_resp.status(), axum::http::StatusCode::OK);
+        }
+        let after_switches: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(
+            after_switches["transcribe"]["speech_packs"]["suppressed_languages"],
+            json!(["te"])
+        );
+        assert_eq!(
+            after_switches["transcribe"]["speech_packs"]["auto_download"],
+            false
+        );
+
+        // Explicit install lifts opt-out; setting auto_download back to true prunes speech_packs.
+        solstone_core_system::speech_routing::clear_journal_speech_language_suppression(
+            root.path(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            "te",
+        )
+        .expect("explicit install lifts opt-out");
+        let reset_auto = super::update_with_packaged_and_speech(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            root.path().to_path_buf(),
+            solstone_core_journal_config_write::LockOptions::default(),
+            axum::body::Bytes::from(
+                json!({
+                    "section": "transcribe",
+                    "data": {"speech_packs": {"auto_download": true}}
+                })
+                .to_string(),
+            ),
+            &["en-US"],
+            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .await;
+        assert_eq!(reset_auto.status(), axum::http::StatusCode::OK);
+        let pruned: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert!(
+            pruned["transcribe"]
+                .as_object()
+                .unwrap()
+                .get("speech_packs")
+                .is_none(),
+            "returning to default policy must omit speech_packs"
+        );
     }
 }

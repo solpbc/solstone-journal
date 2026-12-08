@@ -419,6 +419,26 @@ pub fn retry_attempt_from_environment() -> Result<Option<Attempt>, String> {
     }
 }
 
+/// Release an uncommitted raw retry attempt (explicit context or desktop env)
+/// when transcription deferred or aborted before writing any output.
+pub fn release_uncommitted_for_output_checked(
+    journal: &Path,
+    output: &Path,
+    handler: &str,
+    context_attempt: Option<&Attempt>,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    let attempt = match context_attempt {
+        Some(attempt) => attempt.clone(),
+        None => match retry_attempt_from_environment()? {
+            Some(attempt) => attempt,
+            None => return Ok(()),
+        },
+    };
+    let unit = unit_for_output(journal, output, handler)?;
+    super::release_uncommitted_attempt_checked(journal, &unit, &attempt, checkpoint)
+}
+
 /// Called by the owning native publication writer before saving its failed
 /// processing record, while its existing input observation still protects it.
 pub fn stamp_failed_input(record: &mut Value, input: &Path) -> Result<(), String> {

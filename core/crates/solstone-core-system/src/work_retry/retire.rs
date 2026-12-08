@@ -433,6 +433,8 @@ fn has_inert_base_shape(record: &Record) -> bool {
         && !record.held
         && record.owner.is_none()
         && record.attempt.is_none()
+        && record.attempt_added_causes.is_empty()
+        && record.attempt_prior_input.is_none()
         && record.consumed.len() == 1
         && record.consumed.contains(&input_cause(&record.input))
 }
@@ -688,6 +690,8 @@ mod tests {
             owner: None,
             consumed: BTreeSet::from([input_cause("input-a")]),
             attempt: None,
+            attempt_added_causes: Vec::new(),
+            attempt_prior_input: None,
             failure_count,
             first_failure_ms,
         }
@@ -1703,5 +1707,53 @@ mod tests {
             })
             .collect();
         assert!(stray_temps.is_empty(), "stray temp files: {stray_temps:?}");
+    }
+
+    #[test]
+    fn retirement_cannot_delete_active_attempt_or_uncommitted_attempt_metadata() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+
+        // 1. Live consumed owner-retry attempt on a documents unit (even if later unheld).
+        let live_unit = docs_unit("20260116", "desktop", "100000_60", false);
+        let live_id = live_unit.id().unwrap();
+        super::super::observe_held(journal, &live_unit, "floor_failed", "input-a").unwrap();
+        super::super::request(journal, &live_unit).unwrap();
+        let grant = read(journal, &live_id)
+            .unwrap()
+            .unwrap()
+            .permission("input-b", &[])
+            .unwrap();
+        super::super::consume(journal, &live_unit, &grant, "floor_failed", "input-b", &[]).unwrap();
+        let live_path = super::super::path(journal, &live_id).unwrap();
+
+        // 2. Unheld documents record carrying an active attempt with no owner.
+        let unheld_active_unit = docs_unit("20260116", "desktop", "100001_60", false);
+        let mut unheld_active = make_record(unheld_active_unit, false, "floor_failed", 0, None);
+        unheld_active.attempt = Some(Attempt {
+            cause: input_cause("input-a"),
+            input: "input-a".into(),
+            reason: "floor_failed".into(),
+        });
+        let unheld_active_path = write_record(journal, &unheld_active);
+
+        // 3. Unheld documents record whose rollback metadata is non-empty.
+        let with_added_unit = docs_unit("20260116", "desktop", "100002_60", false);
+        let mut with_added = make_record(with_added_unit, false, "floor_failed", 0, None);
+        with_added.attempt_added_causes = vec!["owner:pending".into()];
+        let with_added_path = write_record(journal, &with_added);
+
+        let with_prior_unit = docs_unit("20260116", "desktop", "100003_60", false);
+        let mut with_prior = make_record(with_prior_unit, false, "floor_failed", 0, None);
+        with_prior.attempt_prior_input = Some("input-old".into());
+        let with_prior_path = write_record(journal, &with_prior);
+
+        let report = retire_inert_at_checked(journal, BASE_NOW_MS, &|| Ok(())).unwrap();
+        assert_eq!(report.records_removed, 0);
+        assert_eq!(report.remove_errors, 0);
+        assert!(live_path.is_file());
+        assert!(unheld_active_path.is_file());
+        assert!(with_added_path.is_file());
+        assert!(with_prior_path.is_file());
     }
 }

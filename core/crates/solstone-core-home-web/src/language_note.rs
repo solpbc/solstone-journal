@@ -19,33 +19,52 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_json::{Map, Value, json};
-use solstone_core_journal_config::{configured_language_from_config, read_journal_config};
+use solstone_core_journal_config::read_journal_config;
+use solstone_core_journal_config::speech_language::{
+    ActiveSpeechLane, LanguageNoteDecision, LanguageNoteKind, ReleaseCatalog,
+    desktop_local_target_supported, raw_identity_language,
+};
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 use solstone_core_journal_io::LockOptions;
 
 const SEEN_KEY: &str = "language_note_seen";
 
-/// Interface languages the speech model can't transcribe, each with its own
-/// name in its own script. The note names the language this way in every
-/// interface language.
-const UNTRANSCRIBED: [(&str, &str); 5] = [
-    ("zh-Hans", "中文"),
-    ("hi", "हिन्दी"),
-    ("th", "ไทย"),
-    ("te", "తెలుగు"),
-    ("my", "မြန်မာ"),
-];
-
-fn untranscribed(locale: &str) -> Option<(&'static str, &'static str)> {
-    UNTRANSCRIBED
-        .iter()
-        .copied()
-        .find(|(tag, _)| *tag == locale)
-}
-
-/// The journal's own language, resolved through the packaged locales.
-fn journal_language(config: &Map<String, Value>) -> Option<&'static str> {
-    configured_language_from_config(config)
+fn active_lane_for_home_note(
+    config: Option<&Map<String, Value>>,
+    os: &str,
+    arch: &str,
+) -> ActiveSpeechLane {
+    let transcribe = config
+        .and_then(|c| c.get("transcribe"))
+        .and_then(Value::as_object);
+    let explicit_backend = transcribe
+        .and_then(|t| t.get("backend"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let confidential_audio = transcribe
+        .and_then(|t| t.get("confidential_audio"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let has_confidential = config
+        .and_then(|c| c.get("services"))
+        .and_then(Value::as_object)
+        .and_then(|s| s.get("confidential"))
+        .and_then(Value::as_object)
+        .is_some();
+    if explicit_backend == Some("confidential")
+        || (explicit_backend.is_none() && has_confidential && confidential_audio)
+    {
+        ActiveSpeechLane::Confidential
+    } else if matches!(explicit_backend, Some("parakeet" | "parakeet-cpp"))
+        || desktop_local_target_supported(os, arch)
+    {
+        ActiveSpeechLane::Local
+    } else if has_confidential && confidential_audio {
+        ActiveSpeechLane::Confidential
+    } else {
+        ActiveSpeechLane::Disabled
+    }
 }
 
 fn seen(config: &Map<String, Value>) -> bool {
@@ -56,29 +75,107 @@ fn seen(config: &Map<String, Value>) -> bool {
         .unwrap_or(false)
 }
 
-/// Pure decision: the language the note names, or `None` when it stays away.
-/// The journal's language wins over the viewer's interface language.
+/// Pure decision driven by [`ReleaseCatalog`]: journal raw `identity.language` wins over the
+/// viewer's interface language without silently passing through UI locale negotiation.
+pub(crate) fn note_decision_with(
+    config: Option<&Map<String, Value>>,
+    interface_locale: &str,
+    catalog: &ReleaseCatalog,
+    hosted_admits_language: impl Fn(&str) -> bool,
+    os: &str,
+    arch: &str,
+) -> Option<LanguageNoteDecision> {
+    if config.is_some_and(seen) {
+        return None;
+    }
+    let active_lane = active_lane_for_home_note(config, os, arch);
+    let from_journal = config.and_then(raw_identity_language).and_then(|raw| {
+        catalog.language_note_for(raw, os, arch, active_lane, hosted_admits_language(raw))
+    });
+    from_journal.or_else(|| {
+        catalog.language_note_for(
+            interface_locale,
+            os,
+            arch,
+            active_lane,
+            hosted_admits_language(interface_locale),
+        )
+    })
+}
+
+/// Pure decision: the language the note names on the default release catalog, or `None` when it
+/// stays away.
+#[cfg(test)]
 pub(crate) fn note_language(
     config: Option<&Map<String, Value>>,
     interface_locale: &str,
 ) -> Option<(&'static str, &'static str)> {
-    if config.is_some_and(seen) {
-        return None;
+    let decision = note_decision_with(
+        config,
+        interface_locale,
+        &ReleaseCatalog::default(),
+        |_| false,
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+    )?;
+    Some((decision.tag, decision.name))
+}
+
+/// Serialize the Today Note A value for a given catalog and optional complete transfer size.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn language_note_value_with(
+    config: Option<&Map<String, Value>>,
+    interface_locale: &str,
+    catalog: &ReleaseCatalog,
+    hosted_admits_language: impl Fn(&str) -> bool,
+    complete_incremental_bytes: Option<u64>,
+    os: &str,
+    arch: &str,
+) -> Value {
+    let Some(decision) = note_decision_with(
+        config,
+        interface_locale,
+        catalog,
+        hosted_admits_language,
+        os,
+        arch,
+    ) else {
+        return Value::Null;
+    };
+    match decision.kind {
+        LanguageNoteKind::Unsupported => json!({
+            "tag": decision.tag,
+            "name": decision.name,
+        }),
+        LanguageNoteKind::LocalPilot | LanguageNoteKind::HostedUnavailableLocalPilot => {
+            json!({
+                "tag": decision.tag,
+                "name": decision.name,
+                "kind": decision.kind.as_str(),
+                "offer_state": decision.offer_state.as_str(),
+                "active_lane": decision.active_lane.as_str(),
+                "model_bytes": decision.model_bytes,
+                "incremental_bytes": complete_incremental_bytes,
+                "total_bytes_complete": complete_incremental_bytes.is_some(),
+                "settings_href": "/app/settings/#transcription",
+            })
+        }
     }
-    config
-        .and_then(journal_language)
-        .and_then(untranscribed)
-        .or_else(|| untranscribed(interface_locale))
 }
 
 /// The value the pulse payload carries as `language_note`.
 pub(crate) fn pulse_value(journal_root: &Path, interface_locale: &str) -> Value {
     let read = read_journal_config(journal_root).ok();
     let config = read.as_ref().and_then(|read| read.config.as_ref());
-    match note_language(config, interface_locale) {
-        Some((tag, name)) => json!({ "tag": tag, "name": name }),
-        None => Value::Null,
-    }
+    language_note_value_with(
+        config,
+        interface_locale,
+        &ReleaseCatalog::default(),
+        |_| false,
+        None,
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+    )
 }
 
 fn mark_seen(config: &mut Map<String, Value>) -> Result<bool, ()> {
@@ -189,5 +286,59 @@ mod tests {
                 Some("hi")
             );
         }
+    }
+
+    #[test]
+    fn raw_identity_language_and_pilot_catalog_drive_today_note_shape() {
+        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+
+        let stored_te = config(json!({ "identity": { "language": "te" } }));
+        let dark_val = super::language_note_value_with(
+            Some(&stored_te),
+            "en-US",
+            &ReleaseCatalog::default(),
+            |_| false,
+            None,
+            "macos",
+            "aarch64",
+        );
+        assert_eq!(dark_val, json!({ "tag": "te", "name": "తెలుగు" }));
+
+        let pilot_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let pilot_local = super::language_note_value_with(
+            Some(&stored_te),
+            "en-US",
+            &pilot_catalog,
+            |_| false,
+            None,
+            "macos",
+            "aarch64",
+        );
+        assert_eq!(pilot_local["tag"], "te");
+        assert_eq!(pilot_local["name"], "తెలుగు");
+        assert_eq!(pilot_local["kind"], "local_pilot");
+        assert_eq!(pilot_local["offer_state"], "pilot_enrolled");
+        assert_eq!(pilot_local["active_lane"], "local");
+        assert_eq!(pilot_local["model_bytes"], 660_678_093);
+        assert!(pilot_local["incremental_bytes"].is_null());
+        assert_eq!(pilot_local["total_bytes_complete"], false);
+        assert_eq!(pilot_local["settings_href"], "/app/settings/#transcription");
+
+        let stored_conf = config(json!({
+            "identity": { "language": "te" },
+            "transcribe": { "confidential_audio": true },
+            "services": { "confidential": { "device": "abc" } }
+        }));
+        let pilot_hosted = super::language_note_value_with(
+            Some(&stored_conf),
+            "en-US",
+            &pilot_catalog,
+            |_| false,
+            None,
+            "macos",
+            "aarch64",
+        );
+        assert_eq!(pilot_hosted["kind"], "hosted_unavailable_local_pilot");
+        assert_eq!(pilot_hosted["active_lane"], "confidential");
     }
 }

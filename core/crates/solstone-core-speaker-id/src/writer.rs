@@ -783,6 +783,17 @@ fn build_header(value: &Value) -> Result<Value, SpeakerTranscriptWriteError> {
             header.insert(key.to_owned(), value.clone());
         }
     }
+    if let Some(value) = input.get("speech_provenance") {
+        if let Some(obj) = value.as_object() {
+            if !obj.is_empty() {
+                header.insert("speech_provenance".to_owned(), Value::Object(obj.clone()));
+            }
+        } else if !value.is_null() {
+            return Err(SpeakerTranscriptWriteError::InvalidHeader {
+                detail: "header.speech_provenance must be an object".into(),
+            });
+        }
+    }
     Ok(Value::Object(header))
 }
 
@@ -2353,6 +2364,63 @@ mod staged_line_tests {
         )
         .unwrap();
         assert_eq!(String::from_utf8(actual).unwrap(), expected);
+    }
+
+    #[test]
+    fn speech_provenance_object_passes_through_and_invalid_type_fails_closed() {
+        let base_header = serde_json::json!({
+            "raw": "mic_audio.wav",
+            "backend": "additional-local:indic-600m-ext2-r1-te",
+            "model": "indic-conformer-600m",
+            "device": "cpu",
+            "speech_provenance": {
+                "spoken_tag": "te",
+                "timing_precision": "token_starts",
+                "profile_id": "indic-600m-ext2-r1-te"
+            }
+        });
+        let built = build_header(&base_header).expect("valid provenance object passes");
+        assert_eq!(
+            built.get("speech_provenance"),
+            Some(&serde_json::json!({
+                "spoken_tag": "te",
+                "timing_precision": "token_starts",
+                "profile_id": "indic-600m-ext2-r1-te"
+            }))
+        );
+
+        let baseline_header = serde_json::json!({
+            "raw": "mic_audio.wav",
+            "backend": "parakeet",
+            "model": "parakeet-tdt-0.6b-v3",
+            "device": "cpu"
+        });
+        let built_baseline = build_header(&baseline_header).expect("baseline header passes");
+        assert!(built_baseline.get("speech_provenance").is_none());
+
+        let null_header = serde_json::json!({
+            "raw": "mic_audio.wav",
+            "speech_provenance": null
+        });
+        let built_null = build_header(&null_header).expect("null provenance omitted");
+        assert!(built_null.get("speech_provenance").is_none());
+
+        for bad in [
+            serde_json::json!("te"),
+            serde_json::json!(42),
+            serde_json::json!(["te"]),
+            serde_json::json!(true),
+        ] {
+            let err = build_header(&serde_json::json!({
+                "raw": "mic_audio.wav",
+                "speech_provenance": bad
+            }))
+            .expect_err("non-object speech_provenance must fail closed");
+            assert!(matches!(
+                err,
+                SpeakerTranscriptWriteError::InvalidHeader { .. }
+            ));
+        }
     }
 }
 

@@ -273,6 +273,10 @@ pub struct Record {
     pub owner: Option<String>,
     pub consumed: BTreeSet<String>,
     pub attempt: Option<Attempt>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    attempt_added_causes: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    attempt_prior_input: Option<String>,
     #[serde(default)]
     failure_count: u32,
     #[serde(default)]
@@ -577,6 +581,8 @@ fn observe_held_checked_in(
                     owner: None,
                     consumed: BTreeSet::from([input_cause(input)]),
                     attempt: None,
+                    attempt_added_causes: Vec::new(),
+                    attempt_prior_input: None,
                     failure_count: 0,
                     first_failure_ms: None,
                 });
@@ -855,18 +861,27 @@ fn consume_checked_in(
                     &[],
                 ));
             }
-            record.consumed.insert(selected.cause.clone());
+            let mut added_causes = Vec::new();
+            let mut record_cause = |cause: String| {
+                if record.consumed.insert(cause.clone()) {
+                    added_causes.push(cause);
+                }
+            };
+            record_cause(selected.cause.clone());
             // One attempt satisfies all currently available causes for these
             // inputs. Otherwise an owner ask plus changed input could run twice.
-            record.consumed.insert(input_cause(input));
+            record_cause(input_cause(input));
             for fix in fixes
                 .iter()
                 .filter(|fix| fix.applies_to(&record.unit, reason))
             {
-                record.consumed.insert(format!("fix:{}", fix.id));
+                record_cause(format!("fix:{}", fix.id));
             }
+            let prior_input = (record.input != input).then(|| record.input.clone());
             record.input = input.into();
             record.attempt = Some(selected.clone());
+            record.attempt_added_causes = added_causes;
+            record.attempt_prior_input = prior_input;
             Ok(())
         },
         locale,
@@ -897,6 +912,8 @@ pub fn finish_checked(
             return Ok(());
         }
         record.attempt = None;
+        record.attempt_added_causes.clear();
+        record.attempt_prior_input = None;
         if record
             .owner
             .as_ref()
@@ -908,6 +925,38 @@ pub fn finish_checked(
         if let Some(reason) = remaining_reason {
             record.reason = reason.into();
         }
+        Ok(())
+    })
+}
+
+/// Release an uncommitted retry attempt when work deferred before publishing
+/// any output (for example a missing speech prerequisite, post-attestation
+/// capability mismatch, or superseded mid-flight language correction).
+///
+/// Restores only the causes added by this uncommitted attempt so the next wake
+/// can re-enter without stranding or burning the retry grant.
+pub fn release_uncommitted_attempt_checked(
+    journal: &Path,
+    unit: &Unit,
+    attempt: &Attempt,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    update_checked(journal, unit, checkpoint, |slot| {
+        let Some(record) = slot.as_mut() else {
+            return Ok(());
+        };
+        if record.attempt.as_ref() != Some(attempt) {
+            return Ok(());
+        }
+        record.attempt = None;
+        for cause in record.attempt_added_causes.drain(..) {
+            record.consumed.remove(&cause);
+        }
+        if let Some(prior_input) = record.attempt_prior_input.take() {
+            record.input = prior_input;
+        }
+        // Preserve the invariant that `record.consumed` always records `record.input`.
+        record.consumed.insert(input_cause(&record.input));
         Ok(())
     })
 }
@@ -931,6 +980,8 @@ pub fn reconcile_accepted_checked(
         if let Some(record) = slot {
             record.held = false;
             record.attempt = None;
+            record.attempt_added_causes.clear();
+            record.attempt_prior_input = None;
             if record
                 .owner
                 .as_ref()
@@ -988,6 +1039,8 @@ pub fn record_floor_outcome_checked(
                     owner: None,
                     consumed: BTreeSet::from([input_cause(input)]),
                     attempt: None,
+                    attempt_added_causes: Vec::new(),
+                    attempt_prior_input: None,
                     failure_count: 0,
                     first_failure_ms: None,
                 });
@@ -1953,6 +2006,106 @@ mod tests {
                 .unwrap()
                 .count(),
             0
+        );
+    }
+
+    #[test]
+    fn deferred_release_then_wake_preserves_owner_retry_across_same_and_changed_input() {
+        // 1. Same input: owner retry consumed, deferred before publication, then woken.
+        let root = tempfile::tempdir().unwrap();
+        let unit_same = Unit::Raw {
+            day: "20260812".into(),
+            stream: "field".into(),
+            segment: "120000_60".into(),
+            handler: "transcribe".into(),
+            output: "mic_audio.jsonl".into(),
+            direct: false,
+        };
+        let id_same = unit_same.id().unwrap();
+        observe_held(root.path(), &unit_same, "decode_failed", "input-a").unwrap();
+        let owner_same = request(root.path(), &unit_same).unwrap();
+        let grant_same = read(root.path(), &id_same)
+            .unwrap()
+            .unwrap()
+            .permission("input-a", &[])
+            .unwrap();
+        assert_eq!(grant_same.cause, format!("owner:{owner_same}"));
+        consume(
+            root.path(),
+            &unit_same,
+            &grant_same,
+            "decode_failed",
+            "input-a",
+            &[],
+        )
+        .unwrap();
+
+        release_uncommitted_attempt_checked(root.path(), &unit_same, &grant_same, &|| Ok(()))
+            .unwrap();
+        let after_release = read(root.path(), &id_same).unwrap().unwrap();
+        assert!(after_release.held);
+        assert_eq!(after_release.attempt, None);
+        assert_eq!(after_release.owner.as_deref(), Some(owner_same.as_str()));
+        assert_eq!(
+            after_release.permission("input-a", &[]),
+            Some(grant_same.clone()),
+            "deferred release must preserve the owner retry grant for the next wake"
+        );
+
+        // Next wake re-consumes and finishes cleanly, clearing the owner grant.
+        consume(
+            root.path(),
+            &unit_same,
+            &grant_same,
+            "decode_failed",
+            "input-a",
+            &[],
+        )
+        .unwrap();
+        finish(root.path(), &unit_same, &grant_same, None).unwrap();
+        let finished = read(root.path(), &id_same).unwrap().unwrap();
+        assert!(!finished.held);
+        assert_eq!(finished.attempt, None);
+        assert_eq!(finished.owner, None);
+
+        // 2. Changed input: rollback restores prior input and keeps owner retry grant alive.
+        let unit_changed = Unit::Raw {
+            day: "20260812".into(),
+            stream: "field".into(),
+            segment: "120100_60".into(),
+            handler: "transcribe".into(),
+            output: "mic_audio.jsonl".into(),
+            direct: false,
+        };
+        let id_changed = unit_changed.id().unwrap();
+        observe_held(root.path(), &unit_changed, "decode_failed", "input-a").unwrap();
+        let owner_changed = request(root.path(), &unit_changed).unwrap();
+        let grant_changed = read(root.path(), &id_changed)
+            .unwrap()
+            .unwrap()
+            .permission("input-b", &[])
+            .unwrap();
+        assert_eq!(grant_changed.cause, format!("owner:{owner_changed}"));
+        consume(
+            root.path(),
+            &unit_changed,
+            &grant_changed,
+            "decode_failed",
+            "input-b",
+            &[],
+        )
+        .unwrap();
+
+        release_uncommitted_attempt_checked(root.path(), &unit_changed, &grant_changed, &|| Ok(()))
+            .unwrap();
+        let after_changed = read(root.path(), &id_changed).unwrap().unwrap();
+        assert!(after_changed.held);
+        assert_eq!(after_changed.attempt, None);
+        assert_eq!(after_changed.input, "input-a");
+        assert_eq!(after_changed.owner.as_deref(), Some(owner_changed.as_str()));
+        assert_eq!(
+            after_changed.permission("input-b", &[]),
+            Some(grant_changed)
         );
     }
 }

@@ -13,7 +13,32 @@ use solstone_core_system::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
 use crate::{config, http::json_response};
 
 pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
-    let config_value = solstone_core_journal_config::read_journal_config(&journal_root)
+    let available = SystemMemoryProbe.available_bytes();
+    let response = get_payload_with_speech(
+        locale,
+        &journal_root,
+        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+        &solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        available,
+    );
+    json_response(response)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn get_payload_with_speech(
+    locale: &str,
+    journal_root: &std::path::Path,
+    catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: &dyn solstone_core_system::speech_routing::HostSpeechReadiness,
+    hosted_caps: &solstone_core_system::speech_routing::HostedSpeechCapabilities,
+    os: &str,
+    arch: &str,
+    available: Option<u64>,
+) -> serde_json::Value {
+    let config_value = solstone_core_journal_config::read_journal_config(journal_root)
         .expect("session gate handled corrupt config")
         .config
         .unwrap_or_default();
@@ -21,30 +46,42 @@ pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
         config_value.get("transcribe").cloned().unwrap_or(json!({})),
         true,
     );
-    let available = SystemMemoryProbe.available_bytes();
     let mut response = json!({
-        "backends": backend_metadata(locale, std::env::consts::OS, std::env::consts::ARCH),
+        "backends": backend_metadata(locale, os, arch),
         "api_keys": {"parakeet": true, "parakeet-cpp": true},
         "config": transcribe,
-        "runtime_label": runtime_label(locale, std::env::consts::OS, std::env::consts::ARCH),
-        "parakeet_uses_cpp": parakeet_uses_cpp(std::env::consts::OS, std::env::consts::ARCH),
-        "resource": transcribe_resource(locale, std::env::consts::OS, std::env::consts::ARCH, available),
+        "runtime_label": runtime_label(locale, os, arch),
+        "parakeet_uses_cpp": parakeet_uses_cpp(os, arch),
+        "resource": transcribe_resource(locale, os, arch, available),
     });
-    if parakeet_embedded(std::env::consts::OS, std::env::consts::ARCH) {
+    if parakeet_embedded(os, arch) {
         response["parakeet_embedded"] = json!(true);
     }
     // A mac cannot host the parakeet.cpp server, so the page stops offering that
     // backend there. On Windows the server and model come with the journal and
     // run on the CPU, so there is nothing to install and no device to pick.
-    if !parakeet_uses_cpp(std::env::consts::OS, std::env::consts::ARCH) {
+    if !parakeet_uses_cpp(os, arch) {
         response["parakeet_cpp_unavailable"] = json!(true);
     }
-    if parakeet_uses_cpp(std::env::consts::OS, std::env::consts::ARCH)
-        && parakeet_cpp_bundled_on(std::env::consts::OS)
-    {
+    if parakeet_uses_cpp(os, arch) && parakeet_cpp_bundled_on(os) {
         response["parakeet_cpp_bundled"] = json!(true);
     }
-    json_response(response)
+    let speech_projections = solstone_core_system::speech_routing::read_settings_speech_projections(
+        journal_root,
+        Some(&config_value),
+        catalog,
+        readiness,
+        hosted_caps,
+        os,
+        arch,
+    );
+    if let Some(speech_language) = speech_projections.speech_language {
+        response["speech_language"] = speech_language;
+    }
+    if let Some(speech_packs) = speech_projections.speech_packs {
+        response["speech_packs"] = speech_packs;
+    }
+    response
 }
 
 /// Whether the parakeet.cpp server and its model ship inside the journal
@@ -270,5 +307,136 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn dark_transcribe_omits_speech_language_and_pilot_matches_wire_contract() {
+        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+        use solstone_core_system::speech_routing::{
+            DarkHostSpeechReadiness, GenerationLease, HostPackReadinessState, HostPackSnapshot,
+            HostSpeechReadiness, HostedSpeechCapabilities, MeteredConnectionState, PackDemand,
+            PackTransferEstimate, PackUpdateStatus,
+        };
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        struct RecordingReadiness {
+            ensure_calls: AtomicUsize,
+        }
+        impl HostSpeechReadiness for RecordingReadiness {
+            fn probe(&self, _demand: &PackDemand) -> HostPackSnapshot {
+                HostPackSnapshot {
+                    state: HostPackReadinessState::NotInstalledAuto,
+                    usable_generation: None,
+                    predecessor_usable: false,
+                    update_status: PackUpdateStatus::None,
+                    upgrade_error_code: None,
+                    metered_connection: MeteredConnectionState::Unmetered,
+                    metered_detection_supported: true,
+                    transfer: PackTransferEstimate::partial_model_only(Some(660_678_093)),
+                    disk_used_bytes: 0,
+                    reclaimable_bytes: 0,
+                    peak_install_bytes: Some(1_400_000_000),
+                    shared_with_other_journals: false,
+                    rollback_available: false,
+                    notices_available: false,
+                    operation_id: None,
+                    reason_code: None,
+                }
+            }
+            fn ensure_demand(&self, demand: &PackDemand, _claimant_id: &str) -> HostPackSnapshot {
+                self.ensure_calls.fetch_add(1, Ordering::SeqCst);
+                self.probe(demand)
+            }
+            fn withdraw_demand(&self, _demand: &PackDemand, _claimant_id: &str) {}
+            fn acquire_generation_lease(
+                &self,
+                demand: &PackDemand,
+            ) -> Result<GenerationLease, HostPackSnapshot> {
+                Err(self.probe(demand))
+            }
+        }
+
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("config")).unwrap();
+        std::fs::write(
+            tmp.path().join("config/journal.json"),
+            serde_json::json!({"identity": {"language": "te"}}).to_string(),
+        )
+        .unwrap();
+
+        // Dark build with unset transcribe.language and zero intents omits speech_language & speech_packs.
+        let dark = super::get_payload_with_speech(
+            ENGLISH,
+            tmp.path(),
+            &ReleaseCatalog::default(),
+            &DarkHostSpeechReadiness,
+            &HostedSpeechCapabilities::production_default(),
+            "macos",
+            "aarch64",
+            None,
+        );
+        assert!(dark.get("speech_language").is_none());
+        assert!(dark.get("speech_packs").is_none());
+
+        // Active Telugu pilot matches canonical wire contract and never calls ensure_demand.
+        let readiness = RecordingReadiness {
+            ensure_calls: AtomicUsize::new(0),
+        };
+        let pilot = super::get_payload_with_speech(
+            ENGLISH,
+            tmp.path(),
+            &ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            &readiness,
+            &HostedSpeechCapabilities::production_default(),
+            "macos",
+            "aarch64",
+            None,
+        );
+        assert_eq!(readiness.ensure_calls.load(Ordering::SeqCst), 0);
+        let sl = &pilot["speech_language"];
+        assert_eq!(sl["schema_version"], 1);
+        assert_eq!(sl["configured_mode"], "follow");
+        assert_eq!(sl["effective_tag"], "te");
+        assert_eq!(sl["offer_state"], "pilot_enrolled");
+        assert_eq!(sl["route_tier"], "local_pilot");
+        assert_eq!(sl["readiness"]["auto_download"], true);
+        assert_eq!(
+            sl["readiness"]["family"]["shared_with_offered_tags"],
+            serde_json::json!(["te"])
+        );
+        assert!(sl["readiness"]["transfer"]["incremental_bytes"].is_null());
+        assert!(sl["readiness"]["transfer"]["bytes_total"].is_null());
+        assert_eq!(sl["readiness"]["transfer"]["total_bytes_complete"], false);
+        assert!(sl.get("host_surface_hint").is_none());
+        let option_tags: Vec<&str> = sl["options"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|o| o["tag"].as_str().unwrap())
+            .collect();
+        assert_eq!(option_tags, vec!["en-US", "de", "es-419", "fr", "it", "te"]);
+        let te_opt = sl["options"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|o| o["tag"] == "te")
+            .expect("te option");
+        assert_eq!(te_opt["shared_with_offered_tags"], serde_json::json!([]));
+        assert_eq!(te_opt["suppressed"], false);
+
+        let sp = &pilot["speech_packs"];
+        assert_eq!(sp["schema_version"], 1);
+        assert_eq!(sp["auto_download"], true);
+        assert_eq!(sp["suppressed_languages"], serde_json::json!([]));
+        assert_eq!(sp["metered_connection"], "unmetered");
+        assert_eq!(sp["metered_detection_supported"], true);
+        assert_eq!(sp["total_disk_used_bytes"], 0);
+        assert_eq!(sp["packs"].as_array().unwrap().len(), 1);
+        assert_eq!(sp["packs"][0]["tag"], "te");
+        assert_eq!(sp["packs"][0]["state"], "not_installed_auto");
+        assert_eq!(
+            sp["packs"][0]["shared_with_offered_tags"],
+            serde_json::json!([])
+        );
     }
 }

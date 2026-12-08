@@ -84,12 +84,21 @@ pub(crate) fn restore_statement_timestamps(
 pub(crate) fn write_full_transcript(
     request: FullTranscriptWrite<'_>,
 ) -> Result<WriteResponse, TranscribeError> {
+    write_full_transcript_with_provenance(request, None)
+}
+
+/// Publish a full transcript with optional additional-language `speech_provenance` metadata,
+/// keeping [`FullTranscriptWrite`] byte-compatible for all baseline and embedded callers.
+pub(crate) fn write_full_transcript_with_provenance(
+    request: FullTranscriptWrite<'_>,
+    speech_provenance: Option<&Value>,
+) -> Result<WriteResponse, TranscribeError> {
     let payload = prepare_payload(
         request.speaker_result.embedding_payload.as_ref(),
         request.jsonl_path,
     )?;
     let result = (|| {
-        let bytes = build_full_request(&request, &payload)?;
+        let bytes = build_full_request(&request, &payload, speech_provenance)?;
         // Keep retry cleanup immediately adjacent to every publication attempt.
         remove_orphan_npz(request.jsonl_path, request.npz_path)?;
         write_request(&bytes).map_err(TranscribeError::from)
@@ -199,6 +208,7 @@ fn remove_payload(path: &Path) -> Result<(), TranscribeError> {
 fn build_full_request(
     request: &FullTranscriptWrite<'_>,
     payload: &PreparedPayload,
+    speech_provenance: Option<&Value>,
 ) -> Result<Vec<u8>, TranscribeError> {
     let statements = request
         .speaker_result
@@ -206,7 +216,7 @@ fn build_full_request(
         .iter()
         .map(native_statement)
         .collect::<Result<Vec<_>, _>>()?;
-    let header = build_header(request);
+    let header = build_header_with_provenance(request, speech_provenance);
     serde_json::to_vec(&json!({
         "schema": REQUEST_SCHEMA,
         "output": {
@@ -301,6 +311,13 @@ fn invalid_statement(field: &str) -> TranscribeError {
 }
 
 pub(crate) fn build_header(request: &FullTranscriptWrite<'_>) -> Value {
+    build_header_with_provenance(request, None)
+}
+
+pub(crate) fn build_header_with_provenance(
+    request: &FullTranscriptWrite<'_>,
+    speech_provenance: Option<&Value>,
+) -> Value {
     let mut header = Map::from_iter([
         (
             "raw".to_owned(),
@@ -398,6 +415,9 @@ pub(crate) fn build_header(request: &FullTranscriptWrite<'_>) -> Value {
         && let Ok(val) = serde_json::to_value(sound_tag_status)
     {
         header.insert("sound_tag_status".to_owned(), val);
+    }
+    if let Some(provenance) = speech_provenance.filter(|value| !value.is_null()) {
+        header.insert("speech_provenance".to_owned(), provenance.clone());
     }
     Value::Object(header)
 }

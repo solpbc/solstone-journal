@@ -1947,6 +1947,22 @@ fn confidential_audio(config: &Map<String, Value>) -> bool {
 }
 
 fn confidential_fallback_preview(config: &Map<String, Value>, os: &str, arch: &str) -> Value {
+    confidential_fallback_preview_with(
+        config,
+        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+        os,
+        arch,
+    )
+}
+
+fn confidential_fallback_preview_with(
+    config: &Map<String, Value>,
+    catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: &dyn solstone_core_system::speech_routing::HostSpeechReadiness,
+    os: &str,
+    arch: &str,
+) -> Value {
     let confidential = config
         .get("services")
         .and_then(Value::as_object)
@@ -1965,11 +1981,23 @@ fn confidential_fallback_preview(config: &Map<String, Value>, os: &str, arch: &s
         .and_then(|ep| ep.get("endpoint_url"))
         .and_then(Value::as_str)
         .is_some_and(|s| !s.trim().is_empty());
-    let local_speech_available = stt_host_policy(os, arch).runtime_kind.is_some();
+    let speech = solstone_core_system::speech_routing::read_thinking_speech_fallback(
+        config, catalog, readiness, os, arch,
+    );
     json!({
         "prior_provider": prior_provider,
         "prior_local_endpoint_set": prior_local_endpoint_set,
-        "local_speech_available": local_speech_available,
+        "local_speech_available": speech.local_speech_available,
+        "local_speech_usable_now": speech.local_speech_usable_now,
+        "local_speech_predecessor_usable": speech.local_speech_predecessor_usable,
+        "local_speech_update_status": speech.local_speech_update_status,
+        "local_speech_upgrade_error_code": speech.local_speech_upgrade_error_code,
+        "local_speech_state": speech.local_speech_state,
+        "local_speech_language_tag": speech.local_speech_language_tag,
+        "local_speech_language_autonym": speech.local_speech_language_autonym,
+        "local_speech_model_bytes": speech.local_speech_model_bytes,
+        "local_speech_download_bytes": speech.local_speech_download_bytes,
+        "local_speech_total_bytes_complete": speech.local_speech_total_bytes_complete,
     })
 }
 
@@ -5498,6 +5526,123 @@ mod tests {
                 .store(true, std::sync::atomic::Ordering::SeqCst);
             self.models.clone()
         }
+    }
+
+    #[test]
+    fn confidential_fallback_preview_is_conservative_until_usable_generation_exists() {
+        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+        use solstone_core_system::speech_routing::{
+            GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
+            InstalledPackGeneration, MeteredConnectionState, PackDemand, PackTransferEstimate,
+            PackUpdateStatus,
+        };
+
+        struct FixedReadiness(HostPackSnapshot);
+        impl HostSpeechReadiness for FixedReadiness {
+            fn probe(&self, _demand: &PackDemand) -> HostPackSnapshot {
+                self.0.clone()
+            }
+            fn ensure_demand(&self, _demand: &PackDemand, _claimant_id: &str) -> HostPackSnapshot {
+                self.0.clone()
+            }
+            fn withdraw_demand(&self, _demand: &PackDemand, _claimant_id: &str) {}
+            fn acquire_generation_lease(
+                &self,
+                _demand: &PackDemand,
+            ) -> Result<GenerationLease, HostPackSnapshot> {
+                Err(self.0.clone())
+            }
+        }
+
+        let cfg: serde_json::Map<String, Value> = serde_json::from_value(json!({
+            "identity": { "language": "te" },
+            "services": {
+                "confidential": {
+                    "prior_active": { "provider": "local" }
+                }
+            }
+        }))
+        .unwrap();
+        let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+
+        // 1. NotInstalledAuto: local_speech_available MUST stay false until usable_generation exists.
+        let not_installed = FixedReadiness(HostPackSnapshot {
+            state: HostPackReadinessState::NotInstalledAuto,
+            usable_generation: None,
+            predecessor_usable: false,
+            update_status: PackUpdateStatus::None,
+            upgrade_error_code: None,
+            metered_connection: MeteredConnectionState::Unmetered,
+            metered_detection_supported: true,
+            transfer: PackTransferEstimate::partial_model_only(Some(660_678_093)),
+            disk_used_bytes: 0,
+            reclaimable_bytes: 0,
+            peak_install_bytes: None,
+            shared_with_other_journals: false,
+            rollback_available: false,
+            notices_available: false,
+            operation_id: None,
+            reason_code: None,
+        });
+        let preview_wait = super::confidential_fallback_preview_with(
+            &cfg,
+            &pilot,
+            &not_installed,
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(preview_wait["local_speech_available"], false);
+        assert_eq!(preview_wait["local_speech_usable_now"], false);
+        assert_eq!(preview_wait["local_speech_predecessor_usable"], false);
+        assert_eq!(
+            preview_wait["local_speech_state"],
+            "will_download_on_first_recording"
+        );
+        assert_eq!(preview_wait["local_speech_language_tag"], "te");
+        assert_eq!(preview_wait["local_speech_model_bytes"], 660_678_093);
+        assert!(preview_wait["local_speech_download_bytes"].is_null());
+        assert_eq!(preview_wait["local_speech_total_bytes_complete"], false);
+
+        // 2. Usable predecessor with failed upgrade: local_speech_available stays true!
+        let predecessor_ok = FixedReadiness(HostPackSnapshot {
+            state: HostPackReadinessState::Ready,
+            usable_generation: Some(InstalledPackGeneration {
+                generation_id: "gen-prev".to_owned(),
+                family_id: "indic-600m-ext2".to_owned(),
+                profile_id: "indic-600m-ext2-r1-te".to_owned(),
+                host_bundle_path: None,
+            }),
+            predecessor_usable: true,
+            update_status: PackUpdateStatus::Failed,
+            upgrade_error_code: Some("hash_mismatch".to_owned()),
+            metered_connection: MeteredConnectionState::Unmetered,
+            metered_detection_supported: true,
+            transfer: PackTransferEstimate::partial_model_only(Some(660_678_093)),
+            disk_used_bytes: 660_678_093,
+            reclaimable_bytes: 660_678_093,
+            peak_install_bytes: None,
+            shared_with_other_journals: false,
+            rollback_available: true,
+            notices_available: true,
+            operation_id: None,
+            reason_code: None,
+        });
+        let preview_ready = super::confidential_fallback_preview_with(
+            &cfg,
+            &pilot,
+            &predecessor_ok,
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(preview_ready["local_speech_available"], true);
+        assert_eq!(preview_ready["local_speech_usable_now"], true);
+        assert_eq!(preview_ready["local_speech_predecessor_usable"], true);
+        assert_eq!(preview_ready["local_speech_update_status"], "failed");
+        assert_eq!(
+            preview_ready["local_speech_upgrade_error_code"],
+            "hash_mismatch"
+        );
+        assert_eq!(preview_ready["local_speech_state"], "ready");
     }
 }
 

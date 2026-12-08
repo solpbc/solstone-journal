@@ -12,11 +12,24 @@ pub enum ConfidentialIoPhase {
     ResponseFinished,
 }
 
+/// Exact post-attestation `(language_tag, profile_id, protocol_version)` guard enforced
+/// after real RA-TLS attestation succeeds and before any admission probe or audio bytes leave.
+#[derive(Clone, Copy)]
+pub(crate) struct HostedLanguageGuard<'a> {
+    pub(crate) language_tag: &'a str,
+    pub(crate) profile_id: &'a str,
+    pub(crate) protocol_version: u16,
+    pub(crate) hosted_caps: &'a solstone_core_system::speech_routing::HostedSpeechCapabilities,
+}
+
 struct TranscribeControl<'a> {
     locale: &'a str,
     observation: Option<&'a solstone_core_brain::BrainObservationSink>,
     checkpoint: &'a dyn Fn() -> Result<(), TranscribeError>,
     service_io: &'a dyn Fn(ConfidentialIoPhase),
+    /// Optional spoken-language capability guard evaluated strictly AFTER real RA-TLS
+    /// attestation succeeds and BEFORE any admission probe or audio bytes are transmitted.
+    language_guard: Option<HostedLanguageGuard<'a>>,
 }
 
 struct ResponseObservation<'a>(&'a dyn Fn(ConfidentialIoPhase));
@@ -182,6 +195,44 @@ where
             observation: None,
             checkpoint: &|| Ok(()),
             service_io: &|_| {},
+            language_guard: None,
+        },
+    )
+}
+
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn transcribe_with_language_guard<R, E, S>(
+    audio: &[f32],
+    journal_path: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    language_guard: HostedLanguageGuard<'_>,
+    readiness: R,
+    establish: E,
+) -> Result<(Recognition, ModelInfo), TranscribeError>
+where
+    R: FnOnce(&Path) -> NvattestEnsureStatus,
+    S: AttestedIo,
+    E: FnOnce(
+        &solstone_core_spp_ratls::RatlsEndpoint,
+        &Path,
+        Duration,
+    ) -> Result<(solstone_core_spp_ratls::CompositeVerdict, S), &'static str>,
+{
+    transcribe_with_checkpoint(
+        audio,
+        journal_path,
+        config,
+        state,
+        readiness,
+        establish,
+        TranscribeControl {
+            locale: solstone_core_cli_copy::ENGLISH,
+            observation: None,
+            checkpoint: &|| Ok(()),
+            service_io: &|_| {},
+            language_guard: Some(language_guard),
         },
     )
 }
@@ -264,6 +315,26 @@ where
         deferred_from_attestation(state, now)
     })?;
     (control.checkpoint)()?;
+    if let Some(guard) = control.language_guard {
+        let attested_pin = channel.session.verdict.cpu.pcr_sha256.as_str();
+        if !channel.session.verdict.verified
+            || !guard.hosted_caps.is_admitted_by_attested_image(
+                attested_pin,
+                guard.language_tag,
+                guard.profile_id,
+                guard.protocol_version,
+            )
+        {
+            return Err(TranscribeError::SpeechPrerequisiteDeferred {
+                reason: "hosted_profile_not_attested".to_owned(),
+                detail: format!(
+                    "attested confidential image does not admit profile '{}' (v{}) for spoken language '{}'",
+                    guard.profile_id, guard.protocol_version, guard.language_tag
+                )
+                .into(),
+            });
+        }
+    }
     if let Err(error) = solstone_core_brain::clear_transcription_verification(journal_path) {
         log::warn!(
             "{}",
@@ -309,7 +380,20 @@ pub(crate) fn transcribe(
     config: &JournalConfigRead,
     state: &AttestationStateStore,
 ) -> Result<(Recognition, ModelInfo), TranscribeError> {
-    transcribe_cancellable(
+    transcribe_for_language(locale, audio, journal_path, config, state, None)
+}
+
+/// Send one hosted transcription over a freshly attested channel with an optional
+/// post-attestation spoken-language profile/protocol capability check.
+pub(crate) fn transcribe_for_language(
+    locale: &str,
+    audio: &[f32],
+    journal_path: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    language_guard: Option<HostedLanguageGuard<'_>>,
+) -> Result<(Recognition, ModelInfo), TranscribeError> {
+    transcribe_cancellable_with_language(
         locale,
         audio,
         journal_path,
@@ -318,6 +402,7 @@ pub(crate) fn transcribe(
         &|| Ok(()),
         &|_| {},
         None,
+        language_guard,
     )
 }
 
@@ -331,6 +416,31 @@ pub(crate) fn transcribe_cancellable(
     checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
     service_io: &dyn Fn(ConfidentialIoPhase),
     observation: Option<&solstone_core_brain::BrainObservationSink>,
+) -> Result<(Recognition, ModelInfo), TranscribeError> {
+    transcribe_cancellable_with_language(
+        locale,
+        audio,
+        journal_path,
+        config,
+        state,
+        checkpoint,
+        service_io,
+        observation,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn transcribe_cancellable_with_language(
+    locale: &str,
+    audio: &[f32],
+    journal_path: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
+    service_io: &dyn Fn(ConfidentialIoPhase),
+    observation: Option<&solstone_core_brain::BrainObservationSink>,
+    language_guard: Option<HostedLanguageGuard<'_>>,
 ) -> Result<(Recognition, ModelInfo), TranscribeError> {
     #[cfg(all(test, feature = "full-tests"))]
     if CONFIDENTIAL_SEND_HOOK.with(|cell| cell.get()) {
@@ -375,6 +485,7 @@ pub(crate) fn transcribe_cancellable(
             observation,
             checkpoint,
             service_io,
+            language_guard,
         },
     )
 }
@@ -857,6 +968,7 @@ mod tests {
                 observation: Some(&sink),
                 checkpoint: &|| Ok(()),
                 service_io: &|_| panic!("refusal must not send audio"),
+                language_guard: None,
             },
         )
         .unwrap_err();
@@ -916,6 +1028,7 @@ mod tests {
                     }
                 },
                 service_io: &|_| panic!("cancelled request must have no service I/O"),
+                language_guard: None,
             },
         )
         .unwrap_err();
@@ -2610,5 +2723,126 @@ mod tests {
                 .windows(4)
                 .any(|w| w == b"RIFF" || w == b"WAVE")
         );
+    }
+
+    #[test]
+    fn post_attestation_language_guard_refuses_legacy_image_with_zero_bytes_written() {
+        use solstone_core_system::speech_routing::{
+            HOSTED_SPEECH_V2_PROTOCOL, HostedSpeechCapabilities,
+        };
+
+        let store = AttestationStateStore::new();
+        let active = active_config();
+        let audio = [0.0_f32; 160];
+        let written = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let written_clone = written.clone();
+
+        let make_stream =
+            |responses: Vec<Vec<u8>>, written_buf: std::sync::Arc<std::sync::Mutex<Vec<u8>>>| {
+                MockAttestedStream::with_responses(
+                    responses,
+                    written_buf,
+                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                )
+            };
+
+        // Production default admits zero additional languages on any legacy image PCR.
+        let dark_caps = HostedSpeechCapabilities::production_default();
+        let error = super::transcribe_with_language_guard(
+            &audio,
+            Path::new("/unused"),
+            &active,
+            &store,
+            super::HostedLanguageGuard {
+                language_tag: "te",
+                profile_id: "indic-600m-ext2-r1-te",
+                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                hosted_caps: &dark_caps,
+            },
+            |_| NvattestEnsureStatus::AlreadyInstalled,
+            move |_, _, _| {
+                let stream = make_stream(
+                    vec![b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}".to_vec()],
+                    written_clone,
+                );
+                Ok((verdict(), stream))
+            },
+        )
+        .unwrap_err();
+
+        assert_eq!(error.exit_code(), 69);
+        assert!(matches!(
+            error,
+            TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                if reason == "hosted_profile_not_attested"
+        ));
+        // Neither admission probe nor multipart audio bytes were written on the channel.
+        assert!(written.lock().unwrap().is_empty());
+
+        // Wrong profile on an admitted PCR (sibling Hindi when only Telugu is admitted)
+        // must also be refused with zero bytes written.
+        let pcr = verdict().cpu.pcr_sha256.clone();
+        let te_only_caps = HostedSpeechCapabilities::with_image_profile(
+            &pcr,
+            "te",
+            "indic-600m-ext2-r1-te",
+            HOSTED_SPEECH_V2_PROTOCOL,
+        );
+        let written_hi = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let written_hi_clone = written_hi.clone();
+        let hi_error = super::transcribe_with_language_guard(
+            &audio,
+            Path::new("/unused"),
+            &active,
+            &store,
+            super::HostedLanguageGuard {
+                language_tag: "hi",
+                profile_id: "indic-600m-ext2-r1-hi",
+                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                hosted_caps: &te_only_caps,
+            },
+            |_| NvattestEnsureStatus::AlreadyInstalled,
+            move |_, _, _| {
+                let stream = make_stream(Vec::new(), written_hi_clone);
+                Ok((verdict(), stream))
+            },
+        )
+        .unwrap_err();
+        assert_eq!(hi_error.exit_code(), 69);
+        assert!(written_hi.lock().unwrap().is_empty());
+
+        // Positive twin: exact (pcr, "te", "indic-600m-ext2-r1-te", 2) passes post-attestation
+        // check and transmits on the attested channel.
+        let written_ok = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let written_ok_clone = written_ok.clone();
+        let admission_ok = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}".to_vec();
+        let body = r#"{"text":"hello","words":[{"word":"hello","start":0.0,"end":0.5}]}"#;
+        let transcribe_ok = format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}",
+            body.len(),
+            body
+        )
+        .into_bytes();
+        let (recognition, _) = super::transcribe_with_language_guard(
+            &audio,
+            Path::new("/unused"),
+            &active,
+            &store,
+            super::HostedLanguageGuard {
+                language_tag: "te",
+                profile_id: "indic-600m-ext2-r1-te",
+                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                hosted_caps: &te_only_caps,
+            },
+            |_| NvattestEnsureStatus::AlreadyInstalled,
+            move |_, _, _| {
+                let stream = make_stream(vec![admission_ok, transcribe_ok], written_ok_clone);
+                Ok((verdict(), stream))
+            },
+        )
+        .expect("admitted image/profile/protocol passes post-attestation check");
+        assert_eq!(recognition.text, "hello");
+        assert!(!written_ok.lock().unwrap().is_empty());
     }
 }

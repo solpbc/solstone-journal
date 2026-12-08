@@ -1367,4 +1367,48 @@ mod tests {
             "unreadable"
         );
     }
+
+    #[tokio::test]
+    async fn speech_packs_sibling_endpoint_is_dark_and_leaves_speech_setup_untouched() {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let now = utc(2026, 10, 17, 12, 0, 0);
+        let app = crate::routes_with_clock(root.to_path_buf(), Clock::fixed(now));
+
+        let packs_resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/app/health/api/speech-packs")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(packs_resp.status(), 200);
+        let packs_body: serde_json::Value =
+            serde_json::from_slice(&to_bytes(packs_resp.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        assert_eq!(
+            packs_body,
+            serde_json::json!({
+                "schema_version": 1,
+                "applicable": false,
+                "visible": false,
+                "overall_tone": "ok",
+                "items": [],
+            })
+        );
+
+        let setup_resp = app
+            .oneshot(
+                Request::builder()
+                    .uri("/app/health/api/speech-setup")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(setup_resp.status(), 200);
+    }
 }

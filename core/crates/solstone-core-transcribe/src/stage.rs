@@ -19,6 +19,9 @@ use solstone_core_speaker_id::writer::WriteResponse;
 use solstone_core_spp_ratls::AttestationStateStore;
 
 use crate::TranscribeError;
+use crate::additional_recognizer::{
+    AdditionalRecognizeError, AdditionalSessionRequest, SpeechRuntime,
+};
 use crate::args::should_skip_process_one_processed;
 use crate::audio::{run_vad, tag_audio};
 #[cfg(target_os = "macos")]
@@ -39,8 +42,11 @@ use crate::processing::{
 };
 use crate::speakers::analyze_speakers;
 use crate::terminal::{TerminalWrite, TerminalWriteFailure, write_terminal, write_terminal_with};
+#[cfg(test)]
+use crate::transcript::write_full_transcript;
 use crate::transcript::{
-    FullTranscriptWrite, remove_orphan_npz, restore_statement_timestamps, write_full_transcript,
+    FullTranscriptWrite, remove_orphan_npz, restore_statement_timestamps,
+    write_full_transcript_with_provenance,
 };
 use solstone_core_observe_audio::reduce_audio;
 
@@ -121,9 +127,20 @@ pub(crate) fn commit_input<'a>(
 }
 
 #[cfg(all(test, feature = "full-tests"))]
+type TestSpeakersHook = Box<
+    dyn FnOnce(
+        &[Map<String, Value>],
+    ) -> Result<
+        crate::speakers::SpeakerAnalyzeResult,
+        crate::speakers::SpeakerAnalyzeError,
+    >,
+>;
+
+#[cfg(all(test, feature = "full-tests"))]
 thread_local! {
     static BEFORE_PROCESSING_COMMIT: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) };
     static PROCESSING_TEST_VAD: std::cell::RefCell<Option<solstone_core_observe_audio::VadResult>> = const { std::cell::RefCell::new(None) };
+    static PROCESSING_TEST_SPEAKERS: std::cell::RefCell<Option<TestSpeakersHook>> = const { std::cell::RefCell::new(None) };
     static INPUT_CAPTURE_REACHED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static BEFORE_INPUT_CAPTURE: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
         const { std::cell::RefCell::new(None) };
@@ -426,6 +443,38 @@ pub(crate) fn process_one_with_in(
     #[cfg(all(feature = "embedded", unix))] embedded: Option<&crate::embedded::EmbeddedContext<'_>>,
     retry: Option<&solstone_core_system::work_retry::RetryContext>,
 ) -> Result<ProcessOutcome, TranscribeError> {
+    let dark_runtime = SpeechRuntime::dark_default();
+    process_one_with_speech_runtime(
+        locale,
+        audio_path,
+        journal_path,
+        redo,
+        explicit_backend,
+        config,
+        attestation_state,
+        #[cfg(windows)]
+        generation,
+        #[cfg(all(feature = "embedded", unix))]
+        embedded,
+        retry,
+        &dark_runtime,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn process_one_with_speech_runtime(
+    locale: &str,
+    audio_path: &Path,
+    journal_path: &Path,
+    redo: bool,
+    explicit_backend: Option<&str>,
+    config: &JournalConfigRead,
+    attestation_state: &AttestationStateStore,
+    #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
+    #[cfg(all(feature = "embedded", unix))] embedded: Option<&crate::embedded::EmbeddedContext<'_>>,
+    retry: Option<&solstone_core_system::work_retry::RetryContext>,
+    speech_runtime: &SpeechRuntime<'_>,
+) -> Result<ProcessOutcome, TranscribeError> {
     let checkpoint = || {
         #[cfg(all(feature = "embedded", unix))]
         if let Some(runtime) = embedded {
@@ -600,6 +649,47 @@ pub(crate) fn process_one_with_in(
             },
         )?;
     let started = Instant::now();
+    let is_embedded = {
+        #[cfg(all(feature = "embedded", unix))]
+        {
+            embedded.is_some()
+        }
+        #[cfg(not(all(feature = "embedded", unix)))]
+        {
+            false
+        }
+    };
+    let mut speech_route = if is_embedded {
+        AdmittedSpeechRoute::Baseline {
+            guard: SpeechPublicationGuard::noop(),
+        }
+    } else {
+        match admit_desktop_speech(
+            journal_path,
+            audio_path,
+            &output,
+            &observation,
+            explicit_backend,
+            config,
+            speech_runtime,
+        ) {
+            Ok(admitted) => admitted,
+            Err(error) => {
+                if matches!(error, TranscribeError::SpeechPrerequisiteDeferred { .. })
+                    && resumed_attempt.is_some()
+                {
+                    release_uncommitted_retry_attempt(
+                        journal_path,
+                        &output,
+                        resumed_attempt.as_ref(),
+                        audio_path,
+                        &checkpoint,
+                    )?;
+                }
+                return Err(error);
+            }
+        }
+    };
     let (admitted_retry, context_attempt) = if !redo {
         if let Some(context) = retry {
             // A stop after the attempt was consumed leaves that same attempt
@@ -726,7 +816,30 @@ pub(crate) fn process_one_with_in(
                 runtime.checkpoint()?;
             }
             let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
+            let (commit, intent_lock) = lock_speech_for_commit(
+                speech_route.guard(),
+                journal_path,
+                &output,
+                audio_path,
+                admitted_retry,
+                context_attempt.as_ref(),
+                &checkpoint,
+                &timings,
+                None,
+                None,
+                None,
+                commit,
+            )?;
             let terminal = decode_failure(&facts, redo, &error, context_attempt.as_ref())?;
+            let is_terminal_settled = terminal == TerminalOutcome::Preserved
+                || source_output_is_exhausted_failed(audio_path, facts.input_size);
+            if is_terminal_settled {
+                speech_route
+                    .guard()
+                    .remove_intent_after_publish(journal_path, intent_lock);
+            } else {
+                drop(intent_lock);
+            }
             if terminal == TerminalOutcome::Preserved {
                 drop(observation);
                 finish_voice_only_deletion(
@@ -740,6 +853,11 @@ pub(crate) fn process_one_with_in(
                 );
             }
             drop(commit);
+            if is_terminal_settled {
+                speech_route
+                    .guard()
+                    .withdraw_demand_after_publish(journal_path, speech_runtime);
+            }
             finish_context_output(
                 journal_path,
                 &facts.path.with_extension("jsonl"),
@@ -859,9 +977,37 @@ pub(crate) fn process_one_with_in(
                 Ok(step) => step,
                 Err(crate::owner_voice::FirstPassProblem::HelperOutdated) => {
                     let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
+                    let (commit, intent_lock) = lock_speech_for_commit(
+                        speech_route.guard(),
+                        journal_path,
+                        &output,
+                        audio_path,
+                        admitted_retry,
+                        context_attempt.as_ref(),
+                        &checkpoint,
+                        &timings,
+                        Some(audio_seconds),
+                        None,
+                        Some(&vad),
+                        commit,
+                    )?;
                     let processing = crate::processing::outdated_helper_record(facts.input_size);
                     write_failed_record(&facts, redo, processing, context_attempt.as_ref())?;
+                    let is_exhausted =
+                        source_output_is_exhausted_failed(audio_path, facts.input_size);
+                    if is_exhausted {
+                        speech_route
+                            .guard()
+                            .remove_intent_after_publish(journal_path, intent_lock);
+                    } else {
+                        drop(intent_lock);
+                    }
                     drop(commit);
+                    if is_exhausted {
+                        speech_route
+                            .guard()
+                            .withdraw_demand_after_publish(journal_path, speech_runtime);
+                    }
                     finish_context_output(
                         journal_path,
                         &facts.path.with_extension("jsonl"),
@@ -943,6 +1089,20 @@ pub(crate) fn process_one_with_in(
             runtime.checkpoint()?;
         }
         let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
+        let (commit, intent_lock) = lock_speech_for_commit(
+            speech_route.guard(),
+            journal_path,
+            &output,
+            audio_path,
+            admitted_retry,
+            context_attempt.as_ref(),
+            &checkpoint,
+            &timings,
+            Some(audio_seconds),
+            None,
+            Some(&vad),
+            commit,
+        )?;
         let terminal = vad_no_speech(
             &facts,
             redo,
@@ -950,6 +1110,9 @@ pub(crate) fn process_one_with_in(
             sound_tag_status.as_ref(),
             context_attempt.as_ref(),
         )?;
+        speech_route
+            .guard()
+            .remove_intent_after_publish(journal_path, intent_lock);
         drop(observation);
         finish_voice_only_deletion(
             locale,
@@ -961,6 +1124,9 @@ pub(crate) fn process_one_with_in(
             embedded,
         );
         drop(commit);
+        speech_route
+            .guard()
+            .withdraw_demand_after_publish(journal_path, speech_runtime);
         finish_context_output(
             journal_path,
             &facts.path.with_extension("jsonl"),
@@ -994,36 +1160,48 @@ pub(crate) fn process_one_with_in(
         return Ok(outcome.0);
     }
 
-    let resolve_backend = || {
-        resolve_default_backend(
-            explicit_backend,
-            local_stt_backend(),
-            read_available_bytes(),
-            platform_floor_bytes(),
-            confidential::confidential_channel_plausible(config),
-            confidential_audio_enabled(config),
-        )
-        .map(|resolution| resolution.backend)
+    let backend = match &speech_route {
+        AdmittedSpeechRoute::Baseline { .. } => {
+            let resolve_backend = || {
+                resolve_default_backend(
+                    explicit_backend,
+                    local_stt_backend(),
+                    read_available_bytes(),
+                    platform_floor_bytes(),
+                    confidential::confidential_channel_plausible(config),
+                    confidential_audio_enabled(config),
+                )
+                .map(|resolution| resolution.backend)
+            };
+            #[cfg(all(feature = "embedded", unix))]
+            let backend = crate::embedded::select_backend(
+                resolve_backend(),
+                embedded,
+                explicit_backend,
+                config,
+            );
+            #[cfg(not(all(feature = "embedded", unix)))]
+            let backend = resolve_backend();
+            backend.inspect_err(|error| {
+                emit_backend_error(
+                    BackendErrorContext {
+                        audio_path,
+                        journal_path,
+                        audio_seconds,
+                        reduced_seconds: None,
+                        timings: &timings,
+                        vad: &vad,
+                    },
+                    error,
+                    None,
+                );
+            })?
+        }
+        AdmittedSpeechRoute::AdditionalLocal { profile_id, .. } => {
+            format!("additional-local:{profile_id}")
+        }
+        AdmittedSpeechRoute::HostedAdditional { .. } => "confidential".to_owned(),
     };
-    #[cfg(all(feature = "embedded", unix))]
-    let backend =
-        crate::embedded::select_backend(resolve_backend(), embedded, explicit_backend, config);
-    #[cfg(not(all(feature = "embedded", unix)))]
-    let backend = resolve_backend();
-    let backend = backend.inspect_err(|error| {
-        emit_backend_error(
-            BackendErrorContext {
-                audio_path,
-                journal_path,
-                audio_seconds,
-                reduced_seconds: None,
-                timings: &timings,
-                vad: &vad,
-            },
-            error,
-            None,
-        );
-    })?;
     // Trim long non-speech gaps after owner masking, preserving boundary context.
     // Keep the original masked timeline for diarization and transcript publication.
     let reduce_at = Instant::now();
@@ -1038,38 +1216,134 @@ pub(crate) fn process_one_with_in(
     let reduced_seconds = reduction.as_ref().map(|mapping| mapping.reduced_duration_s);
 
     let mut asr_at = None;
-    let mut parakeet_connection: Option<parakeet_cpp::ParakeetConnection> = None;
-    let dispatch = |samples: &[f32]| {
-        asr_at.get_or_insert_with(Instant::now);
-        #[cfg(all(feature = "embedded", unix))]
-        if let Some(runtime) = embedded.filter(|_| backend != "confidential") {
-            return runtime.transcribe(samples);
+    let dispatched: Result<
+        (
+            crate::speech::Recognition,
+            crate::speech::ModelInfo,
+            Option<Value>,
+        ),
+        TranscribeError,
+    > = match &mut speech_route {
+        AdmittedSpeechRoute::Baseline { .. } => {
+            let mut parakeet_connection: Option<parakeet_cpp::ParakeetConnection> = None;
+            let dispatch = |samples: &[f32]| {
+                asr_at.get_or_insert_with(Instant::now);
+                #[cfg(all(feature = "embedded", unix))]
+                if let Some(runtime) = embedded.filter(|_| backend != "confidential") {
+                    return runtime.transcribe(samples);
+                }
+                if uses_parakeet_cpp(&backend) {
+                    return dispatch_parakeet_cpp_with_connection(
+                        config,
+                        journal_path,
+                        &backend,
+                        samples,
+                        &mut parakeet_connection,
+                    );
+                }
+                dispatch_backend(
+                    locale,
+                    config,
+                    journal_path,
+                    &backend,
+                    samples,
+                    attestation_state,
+                    #[cfg(all(feature = "embedded", unix))]
+                    embedded,
+                )
+            };
+            let result = if backend == "confidential" {
+                // Keep the combined byte admission before any request. Splitting retained
+                // spans must not bypass the existing over-budget retained-raw deferral.
+                dispatch_confidential_with_cap(
+                    statement_audio.len(),
+                    reduced_seconds.unwrap_or(audio_seconds),
+                    || {
+                        transcribe_retained_intervals(
+                            statement_audio,
+                            reduction.as_ref(),
+                            &vad,
+                            dispatch,
+                        )
+                    },
+                )
+            } else {
+                transcribe_retained_intervals(statement_audio, reduction.as_ref(), &vad, dispatch)
+            };
+            result.map(|(recognition, info)| (recognition, info, None))
         }
-        if uses_parakeet_cpp(&backend) {
-            return dispatch_parakeet_cpp_with_connection(
-                config,
-                journal_path,
-                &backend,
-                samples,
-                &mut parakeet_connection,
-            );
+        AdmittedSpeechRoute::AdditionalLocal {
+            language_tag,
+            profile_id,
+            lease,
+            ..
+        } => {
+            // Take the generation lease into this scope so both the recognizer session and
+            // its OS shared lease drop strictly BEFORE `analyze_speakers` runs.
+            let lease_guard = lease.take();
+            let result = match lease_guard.as_ref() {
+                None => Err(TranscribeError::SpeechPrerequisiteDeferred {
+                    reason: "speech_pack_generation_unavailable".to_owned(),
+                    detail: crate::TranscribeDetail::from(
+                        "speech pack generation lease was not held at dispatch",
+                    ),
+                }),
+                Some(active_lease) => {
+                    let mut session = speech_runtime
+                        .recognizer
+                        .open_session(AdditionalSessionRequest {
+                            language_tag,
+                            profile_id,
+                            lease: active_lease,
+                        })
+                        .map_err(map_additional_recognize_error);
+                    match session {
+                        Err(error) => Err(error),
+                        Ok(ref mut active_session) => {
+                            let recognized = transcribe_retained_intervals(
+                                statement_audio,
+                                reduction.as_ref(),
+                                &vad,
+                                |samples| {
+                                    asr_at.get_or_insert_with(Instant::now);
+                                    let recognition = active_session
+                                        .recognize_window(samples, &checkpoint)
+                                        .map_err(map_additional_recognize_error)?;
+                                    Ok((recognition, active_session.model_info()))
+                                },
+                            );
+                            match recognized {
+                                Ok((recognition, info)) => {
+                                    let provenance = active_session.provenance();
+                                    if let Err(detail) =
+                                        provenance.validate_spans(&recognition.spans)
+                                    {
+                                        Err(TranscribeError::AdditionalSpeechFailure {
+                                            reason: "speech_provenance_precision_mismatch"
+                                                .to_owned(),
+                                            detail: crate::TranscribeDetail::from(detail),
+                                        })
+                                    } else {
+                                        Ok((recognition, info, Some(provenance.to_header_value())))
+                                    }
+                                }
+                                Err(error) => Err(error),
+                            }
+                        }
+                    }
+                }
+            };
+            drop(lease_guard);
+            result
         }
-        dispatch_backend(
-            locale,
-            config,
-            journal_path,
-            &backend,
-            samples,
-            attestation_state,
-            #[cfg(all(feature = "embedded", unix))]
-            embedded,
-        )
-    };
-    let dispatch = || {
-        if backend == "confidential" {
-            // Keep the combined byte admission before any request. Splitting retained
-            // spans must not bypass the existing over-budget retained-raw deferral.
-            dispatch_confidential_with_cap(
+        AdmittedSpeechRoute::HostedAdditional {
+            language_tag,
+            profile_id,
+            ..
+        } => {
+            let lang = *language_tag;
+            let profile = *profile_id;
+            let result = dispatch_confidential_with_cap(
                 statement_audio.len(),
                 reduced_seconds.unwrap_or(audio_seconds),
                 || {
@@ -1077,19 +1351,55 @@ pub(crate) fn process_one_with_in(
                         statement_audio,
                         reduction.as_ref(),
                         &vad,
-                        dispatch,
+                        |samples| {
+                            asr_at.get_or_insert_with(Instant::now);
+                            dispatch_after_egress_gate(config, "confidential", || {
+                                confidential::transcribe_for_language(
+                                    locale,
+                                    samples,
+                                    journal_path,
+                                    config,
+                                    attestation_state,
+                                    Some(confidential::HostedLanguageGuard {
+                                        language_tag: lang,
+                                        profile_id: profile,
+                                        protocol_version:
+                                            solstone_core_system::speech_routing::HOSTED_SPEECH_V2_PROTOCOL,
+                                        hosted_caps: speech_runtime.hosted_caps,
+                                    }),
+                                )
+                            })
+                        },
                     )
                 },
-            )
-        } else {
-            transcribe_retained_intervals(statement_audio, reduction.as_ref(), &vad, dispatch)
+            );
+            result.and_then(|(recognition, info)| {
+                let timing_precision = speech_runtime
+                    .catalog
+                    .offer_for(lang)
+                    .map(|offer| offer.timing_precision)
+                    .unwrap_or(
+                        solstone_core_journal_config::speech_language::SpeechTimingPrecision::WordBounds,
+                    );
+                let provenance = crate::additional_recognizer::AdditionalProvenance {
+                    spoken_tag: lang.to_owned(),
+                    timing_precision,
+                    profile_id: profile.to_owned(),
+                };
+                if let Err(detail) = provenance.validate_spans(&recognition.spans) {
+                    return Err(TranscribeError::AdditionalSpeechFailure {
+                        reason: "speech_provenance_precision_mismatch".to_owned(),
+                        detail: crate::TranscribeDetail::from(detail),
+                    });
+                }
+                Ok((recognition, info, Some(provenance.to_header_value())))
+            })
         }
     };
-    let dispatched = dispatch();
     if let Some(asr_at) = asr_at {
         timings.add_ms("asr", elapsed_ms(asr_at));
     }
-    let (transcription, model_info) = match dispatched {
+    let (transcription, model_info, speech_provenance) = match dispatched {
         Ok(result) => result,
         Err(error) => {
             #[cfg(all(feature = "embedded", unix))]
@@ -1099,9 +1409,60 @@ pub(crate) fn process_one_with_in(
             if matches!(error, TranscribeError::Cancelled) {
                 return Err(error);
             }
+            if matches!(error, TranscribeError::SpeechPrerequisiteDeferred { .. }) {
+                if admitted_retry || context_attempt.is_some() {
+                    release_uncommitted_retry_attempt(
+                        journal_path,
+                        &output,
+                        context_attempt.as_ref(),
+                        audio_path,
+                        &checkpoint,
+                    )?;
+                }
+                emit_backend_error(
+                    BackendErrorContext {
+                        audio_path,
+                        journal_path,
+                        audio_seconds,
+                        reduced_seconds,
+                        timings: &timings,
+                        vad: &vad,
+                    },
+                    &error,
+                    Some(&backend),
+                );
+                return Err(error);
+            }
             let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
+            let (commit, intent_lock) = lock_speech_for_commit(
+                speech_route.guard(),
+                journal_path,
+                &output,
+                audio_path,
+                admitted_retry,
+                context_attempt.as_ref(),
+                &checkpoint,
+                &timings,
+                Some(audio_seconds),
+                reduced_seconds,
+                Some(&vad),
+                commit,
+            )?;
             backend_failure(&facts, redo, &error, context_attempt.as_ref())?;
+            let is_exhausted = source_output_is_exhausted_failed(audio_path, facts.input_size);
+            if is_exhausted {
+                speech_route
+                    .guard()
+                    .remove_intent_after_publish(journal_path, intent_lock);
+            } else {
+                drop(intent_lock);
+            }
             drop(commit);
+            if is_exhausted {
+                speech_route
+                    .guard()
+                    .withdraw_demand_after_publish(journal_path, speech_runtime);
+            }
             finish_context_output(
                 journal_path,
                 &facts.path.with_extension("jsonl"),
@@ -1132,6 +1493,20 @@ pub(crate) fn process_one_with_in(
             runtime.checkpoint()?;
         }
         let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
+        let (commit, intent_lock) = lock_speech_for_commit(
+            speech_route.guard(),
+            journal_path,
+            &output,
+            audio_path,
+            admitted_retry,
+            context_attempt.as_ref(),
+            &checkpoint,
+            &timings,
+            Some(audio_seconds),
+            reduced_seconds,
+            Some(&vad),
+            commit,
+        )?;
         let terminal = stt_zero_statements(
             &facts,
             redo,
@@ -1139,6 +1514,9 @@ pub(crate) fn process_one_with_in(
             sound_tag_status.as_ref(),
             context_attempt.as_ref(),
         )?;
+        speech_route
+            .guard()
+            .remove_intent_after_publish(journal_path, intent_lock);
         drop(observation);
         finish_voice_only_deletion(
             locale,
@@ -1150,6 +1528,9 @@ pub(crate) fn process_one_with_in(
             embedded,
         );
         drop(commit);
+        speech_route
+            .guard()
+            .withdraw_demand_after_publish(journal_path, speech_runtime);
         finish_context_output(
             journal_path,
             &facts.path.with_extension("jsonl"),
@@ -1189,44 +1570,58 @@ pub(crate) fn process_one_with_in(
         |mapping| restore_statement_timestamps(&statements, mapping),
     );
     let speakers_at = Instant::now();
-    #[cfg(all(feature = "embedded", unix))]
-    let speaker_analysis = if let Some(runtime) = embedded {
-        runtime.checkpoint()?;
-        crate::speakers::analyze_speakers_embedded(
-            audio_path,
-            &full_audio,
-            statement_audio,
-            reduced_audio.as_deref(),
-            &statements,
-            &restored,
-            runtime.models,
-            runtime.scratch,
-        )
-    } else {
-        analyze_speakers(
-            audio_path,
-            &full_audio,
-            statement_audio,
-            reduced_audio.as_deref(),
-            &statements,
-            &restored,
-            SAMPLE_RATE,
-            crate::speakers::MIN_STATEMENT_DURATION_S,
-        )
+    let compute_speakers = || -> Result<
+        Result<crate::speakers::SpeakerAnalyzeResult, crate::speakers::SpeakerAnalyzeError>,
+        TranscribeError,
+    > {
+        #[cfg(all(feature = "embedded", unix))]
+        {
+            if let Some(runtime) = embedded {
+                runtime.checkpoint()?;
+                return Ok(crate::speakers::analyze_speakers_embedded(
+                    audio_path,
+                    &full_audio,
+                    statement_audio,
+                    reduced_audio.as_deref(),
+                    &statements,
+                    &restored,
+                    runtime.models,
+                    runtime.scratch,
+                ));
+            }
+            Ok(analyze_speakers(
+                audio_path,
+                &full_audio,
+                statement_audio,
+                reduced_audio.as_deref(),
+                &statements,
+                &restored,
+                SAMPLE_RATE,
+                crate::speakers::MIN_STATEMENT_DURATION_S,
+            ))
+        }
+        #[cfg(not(all(feature = "embedded", unix)))]
+        {
+            Ok(analyze_speakers(
+                audio_path,
+                &full_audio,
+                statement_audio,
+                reduced_audio.as_deref(),
+                &statements,
+                &restored,
+                SAMPLE_RATE,
+                crate::speakers::MIN_STATEMENT_DURATION_S,
+                #[cfg(windows)]
+                generation,
+            ))
+        }
     };
-    #[cfg(not(all(feature = "embedded", unix)))]
-    let speaker_analysis = analyze_speakers(
-        audio_path,
-        &full_audio,
-        statement_audio,
-        reduced_audio.as_deref(),
-        &statements,
-        &restored,
-        SAMPLE_RATE,
-        crate::speakers::MIN_STATEMENT_DURATION_S,
-        #[cfg(windows)]
-        generation,
-    );
+    #[cfg(all(test, feature = "full-tests"))]
+    let speaker_analysis = PROCESSING_TEST_SPEAKERS
+        .with(|hook| hook.borrow_mut().take())
+        .map_or_else(compute_speakers, |hook| Ok(hook(&restored)))?;
+    #[cfg(not(all(test, feature = "full-tests")))]
+    let speaker_analysis = compute_speakers()?;
     let speaker_result = match speaker_analysis {
         Ok(result) => result,
         Err(error) => {
@@ -1275,29 +1670,49 @@ pub(crate) fn process_one_with_in(
         runtime.checkpoint()?;
     }
     let commit = commit_input(&observation, &claim, audio_path, &checkpoint)?;
-    write_full_transcript(FullTranscriptWrite {
-        raw_path: audio_path,
-        jsonl_path: &jsonl_path,
-        npz_path: &npz_path,
-        base_time_us_of_day: base_time_us_of_day(audio_path),
-        source: source_from_path(audio_path).as_deref(),
-        speaker_result: &speaker_result,
-        backend: Some(&backend),
-        model: Some(&model_info.model),
-        device: Some(&model_info.device),
-        compute_type: (!model_info.compute_type.is_empty())
-            .then_some(model_info.compute_type.as_str()),
-        observer: std::env::var("OBSERVER_NAME").ok().as_deref(),
-        vad_result: Some(&vad),
-        segment_meta: segment_meta().as_ref(),
-        overlap_detector: Some(OVERLAP_DETECTOR),
-        speaker_evidence_version: SPEAKER_EVIDENCE_VERSION,
-        processing: &processing,
-        sound_tags: sound_tags.as_ref(),
-        sound_tag_status: sound_tag_status.as_ref(),
-        speaker_analysis_producer: Some(SPEAKER_ANALYSIS_PRODUCER),
-        redo,
-    })?;
+    let (commit, intent_lock) = lock_speech_for_commit(
+        speech_route.guard(),
+        journal_path,
+        &output,
+        audio_path,
+        admitted_retry,
+        context_attempt.as_ref(),
+        &checkpoint,
+        &timings,
+        Some(audio_seconds),
+        reduced_seconds,
+        Some(&vad),
+        commit,
+    )?;
+    write_full_transcript_with_provenance(
+        FullTranscriptWrite {
+            raw_path: audio_path,
+            jsonl_path: &jsonl_path,
+            npz_path: &npz_path,
+            base_time_us_of_day: base_time_us_of_day(audio_path),
+            source: source_from_path(audio_path).as_deref(),
+            speaker_result: &speaker_result,
+            backend: Some(&backend),
+            model: Some(&model_info.model),
+            device: Some(&model_info.device),
+            compute_type: (!model_info.compute_type.is_empty())
+                .then_some(model_info.compute_type.as_str()),
+            observer: std::env::var("OBSERVER_NAME").ok().as_deref(),
+            vad_result: Some(&vad),
+            segment_meta: segment_meta().as_ref(),
+            overlap_detector: Some(OVERLAP_DETECTOR),
+            speaker_evidence_version: SPEAKER_EVIDENCE_VERSION,
+            processing: &processing,
+            sound_tags: sound_tags.as_ref(),
+            sound_tag_status: sound_tag_status.as_ref(),
+            speaker_analysis_producer: Some(SPEAKER_ANALYSIS_PRODUCER),
+            redo,
+        },
+        speech_provenance.as_ref(),
+    )?;
+    speech_route
+        .guard()
+        .remove_intent_after_publish(journal_path, intent_lock);
     drop(observation);
     if let Err(error) = solstone_core_indexer_todo::enqueue_path(journal_path, &jsonl_path) {
         log::warn!(
@@ -1316,6 +1731,9 @@ pub(crate) fn process_one_with_in(
         embedded,
     );
     drop(commit);
+    speech_route
+        .guard()
+        .withdraw_demand_after_publish(journal_path, speech_runtime);
     finish_context_output(
         journal_path,
         &jsonl_path,
@@ -1341,6 +1759,630 @@ pub(crate) fn process_one_with_in(
         Some(&vad),
     );
     Ok(ProcessOutcome::Transcribed)
+}
+
+struct SpeechPublicationGuard {
+    unit_id: Option<String>,
+    /// `(correction_revision, language, input_sha256, input_size)` expected at publication.
+    expected_intent: Option<(u64, String, String, u64)>,
+    registered_demand: Option<solstone_core_system::speech_routing::PackDemand>,
+    enforce_intent_lock: bool,
+    input_sha256: String,
+    input_size: u64,
+}
+
+impl SpeechPublicationGuard {
+    fn noop() -> Self {
+        Self {
+            unit_id: None,
+            expected_intent: None,
+            registered_demand: None,
+            enforce_intent_lock: false,
+            input_sha256: String::new(),
+            input_size: 0,
+        }
+    }
+
+    fn lock_and_verify_for_commit(
+        &self,
+        journal_path: &Path,
+        audio_path: &Path,
+    ) -> Result<Option<(solstone_core_journal_io::FileLock, bool)>, TranscribeError> {
+        let Some(unit_id) = self.unit_id.as_deref() else {
+            return Ok(None);
+        };
+        if !self.enforce_intent_lock
+            && self.expected_intent.is_none()
+            && !solstone_core_system::speech_routing::intent_dir_exists(journal_path)
+        {
+            return Ok(None);
+        }
+        let lock =
+            solstone_core_system::speech_routing::hold_intent_shard_lock(journal_path, unit_id)
+                .map_err(|error| TranscribeError::ProcessingClaim {
+                    path: audio_path.to_path_buf(),
+                    detail: error.to_string().into(),
+                })?;
+        let current =
+            solstone_core_system::speech_routing::read_intent_strict(journal_path, unit_id)
+                .map_err(|error| TranscribeError::ProcessingClaim {
+                    path: audio_path.to_path_buf(),
+                    detail: error.to_string().into(),
+                })?;
+        match (&self.expected_intent, current) {
+            (Some((exp_rev, exp_lang, exp_sha, exp_size)), Some(record))
+                if record.correction_revision == *exp_rev
+                    && record.language == *exp_lang
+                    && record.input_sha256 == *exp_sha
+                    && record.input_size == *exp_size =>
+            {
+                Ok(Some((lock, true)))
+            }
+            (Some(_), _) => Err(TranscribeError::SpeechPrerequisiteDeferred {
+                reason: "speech_intent_superseded".to_owned(),
+                detail: crate::TranscribeDetail::from(
+                    "spoken language intent changed before transcript publication",
+                ),
+            }),
+            (None, None) => Ok(Some((lock, false))),
+            (None, Some(record))
+                if record.input_sha256 == self.input_sha256
+                    && record.input_size == self.input_size =>
+            {
+                Err(TranscribeError::SpeechPrerequisiteDeferred {
+                    reason: "speech_intent_superseded".to_owned(),
+                    detail: crate::TranscribeDetail::from(
+                        "spoken language intent was retargeted before transcript publication",
+                    ),
+                })
+            }
+            (None, Some(_stale)) => Ok(Some((lock, true))),
+        }
+    }
+
+    fn remove_intent_after_publish(
+        &self,
+        journal_path: &Path,
+        intent_lock: Option<(solstone_core_journal_io::FileLock, bool)>,
+    ) {
+        let Some((lock, should_remove)) = intent_lock else {
+            return;
+        };
+        if should_remove
+            && let Some(unit_id) = self.unit_id.as_deref()
+            && let Err(error) = solstone_core_system::speech_routing::remove_intent_locked(
+                journal_path,
+                &lock,
+                unit_id,
+            )
+        {
+            log::warn!(
+                target: "solstone::transcribe",
+                "failed to remove published speech intent for {unit_id}: {error}"
+            );
+        }
+        drop(lock);
+    }
+
+    fn withdraw_demand_after_publish(
+        &self,
+        journal_path: &Path,
+        speech_runtime: &SpeechRuntime<'_>,
+    ) {
+        if let (Some(unit_id), Some(demand)) =
+            (self.unit_id.as_deref(), self.registered_demand.as_ref())
+        {
+            let claimant_id =
+                solstone_core_system::speech_routing::claimant_id_for(journal_path, unit_id);
+            speech_runtime
+                .readiness
+                .withdraw_demand(demand, &claimant_id);
+        }
+    }
+}
+
+enum AdmittedSpeechRoute {
+    Baseline {
+        guard: SpeechPublicationGuard,
+    },
+    AdditionalLocal {
+        language_tag: &'static str,
+        profile_id: &'static str,
+        lease: Option<solstone_core_system::speech_routing::GenerationLease>,
+        guard: SpeechPublicationGuard,
+    },
+    HostedAdditional {
+        language_tag: &'static str,
+        profile_id: &'static str,
+        guard: SpeechPublicationGuard,
+    },
+}
+
+impl AdmittedSpeechRoute {
+    fn guard(&self) -> &SpeechPublicationGuard {
+        match self {
+            Self::Baseline { guard }
+            | Self::AdditionalLocal { guard, .. }
+            | Self::HostedAdditional { guard, .. } => guard,
+        }
+    }
+}
+
+fn active_speech_lane_for_stage(
+    explicit_backend: Option<&str>,
+    config: &JournalConfigRead,
+    speech_runtime: &SpeechRuntime<'_>,
+) -> solstone_core_journal_config::speech_language::ActiveSpeechLane {
+    use solstone_core_journal_config::speech_language::ActiveSpeechLane;
+    match explicit_backend {
+        Some("confidential") => ActiveSpeechLane::Confidential,
+        Some("parakeet" | "parakeet-cpp") => ActiveSpeechLane::Local,
+        _ => solstone_core_system::speech_routing::active_speech_lane_from_config(
+            config.config.as_ref(),
+            speech_runtime.os,
+            speech_runtime.arch,
+        ),
+    }
+}
+
+fn admit_desktop_speech(
+    journal_path: &Path,
+    audio_path: &Path,
+    output: &Path,
+    observation: &InputObservation,
+    explicit_backend: Option<&str>,
+    config: &JournalConfigRead,
+    speech_runtime: &SpeechRuntime<'_>,
+) -> Result<AdmittedSpeechRoute, TranscribeError> {
+    use solstone_core_journal_config::speech_language::{
+        ResolvedSpeechLanguage, SpeechSelectionInput, explicit_transcribe_language,
+        raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
+    };
+    use solstone_core_system::speech_routing::{
+        HostPackReadinessState, SpeechRouteDecision, bind_intent_at_admission, claimant_id_for,
+        evaluate_speech_route, hold_intent_shard_lock, intent_dir_exists, pack_demand_for_language,
+        read_intent_strict, remove_intent_locked,
+    };
+
+    let input_sha256 = sha256_hex(observation.input_sha256());
+    let input_size = observation.input_size();
+    let explicit_lang = config
+        .config
+        .as_ref()
+        .and_then(explicit_transcribe_language);
+    let raw_identity_lang = config.config.as_ref().and_then(raw_identity_language);
+    let has_intent_dir = intent_dir_exists(journal_path);
+    let unit_opt = solstone_core_system::work_retry::raw::unit_for_output(
+        journal_path,
+        output,
+        solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE,
+    )
+    .ok();
+    let unit_id_opt = unit_opt.as_ref().and_then(|unit| unit.id().ok());
+    let enforce_intent_lock = speech_runtime.catalog.has_any_additional_offer() || has_intent_dir;
+
+    // Zero-byte raw files never bind a speech intent or request a pack download.
+    if input_size == 0 {
+        return Ok(AdmittedSpeechRoute::Baseline {
+            guard: SpeechPublicationGuard {
+                unit_id: unit_id_opt,
+                expected_intent: None,
+                registered_demand: None,
+                enforce_intent_lock,
+                input_sha256,
+                input_size,
+            },
+        });
+    }
+
+    // Strict zero-footprint fast path on dark builds when no explicit speech setting and no
+    // speech-intent directory exist: creates zero directories/locks and never touches readiness.
+    if !has_intent_dir
+        && explicit_lang.is_none()
+        && !speech_runtime.catalog.has_any_additional_offer()
+    {
+        return Ok(AdmittedSpeechRoute::Baseline {
+            guard: SpeechPublicationGuard {
+                unit_id: unit_id_opt,
+                expected_intent: None,
+                registered_demand: None,
+                enforce_intent_lock: false,
+                input_sha256,
+                input_size,
+            },
+        });
+    }
+
+    // Read any existing intent record strictly under the bounded shard lock.
+    let (existing_matching, existing_stale) =
+        if has_intent_dir && let Some(unit_id) = unit_id_opt.as_deref() {
+            let lock = hold_intent_shard_lock(journal_path, unit_id).map_err(|error| {
+                TranscribeError::ProcessingClaim {
+                    path: audio_path.to_path_buf(),
+                    detail: error.to_string().into(),
+                }
+            })?;
+            let existing = read_intent_strict(journal_path, unit_id).map_err(|error| {
+                TranscribeError::ProcessingClaim {
+                    path: audio_path.to_path_buf(),
+                    detail: error.to_string().into(),
+                }
+            })?;
+            drop(lock);
+            match existing {
+                Some(record)
+                    if record.input_sha256 == input_sha256 && record.input_size == input_size =>
+                {
+                    (Some(record), None)
+                }
+                other => (None, other),
+            }
+        } else {
+            (None, None)
+        };
+
+    if let (Some(stale), Some(unit_id)) = (existing_stale.as_ref(), unit_id_opt.as_deref())
+        && let Some(stale_demand) =
+            pack_demand_for_language(speech_runtime.catalog, &stale.language)
+    {
+        let claimant_id = claimant_id_for(journal_path, unit_id);
+        speech_runtime
+            .readiness
+            .withdraw_demand(&stale_demand, &claimant_id);
+    }
+
+    let active_lane = active_speech_lane_for_stage(explicit_backend, config, speech_runtime);
+    let policy = config
+        .config
+        .as_ref()
+        .map(read_journal_speech_pack_policy)
+        .unwrap_or_default();
+    let mut bound_record = existing_matching;
+
+    let mut resolved = resolve_speech_language(SpeechSelectionInput {
+        existing_bound_intent: bound_record
+            .as_ref()
+            .map(|record| (record.language.as_str(), record.origin)),
+        explicit_transcribe_language: explicit_lang,
+        raw_configured_journal_language: raw_identity_lang,
+        ..Default::default()
+    });
+    let mut decision = evaluate_speech_route(
+        speech_runtime.catalog,
+        &resolved,
+        active_lane,
+        speech_runtime.os,
+        speech_runtime.arch,
+        &policy,
+        speech_runtime.readiness,
+        speech_runtime.hosted_caps,
+        bound_record.is_some(),
+    );
+
+    // Persist an initial portable per-source intent for non-baseline non-dark-follow recordings.
+    let should_bind_intent = bound_record.is_none()
+        && !resolved.is_baseline()
+        && !speech_runtime
+            .catalog
+            .keeps_legacy_dark_follow_mode(&resolved);
+    if should_bind_intent
+        && let (Some(unit), Some(raw_name)) = (
+            unit_opt.as_ref(),
+            audio_path.file_name().and_then(|name| name.to_str()),
+        )
+    {
+        let bind_target = match &resolved {
+            ResolvedSpeechLanguage::Known { tag, origin, .. } => Some((*tag, *origin)),
+            ResolvedSpeechLanguage::Unsupported { raw, origin }
+                if !raw.is_empty() && !raw.eq_ignore_ascii_case("follow") =>
+            {
+                Some((raw.as_str(), *origin))
+            }
+            _ => None,
+        };
+        if let Some((bind_lang, bind_origin)) = bind_target {
+            let (persisted, _) = bind_intent_at_admission(
+                journal_path,
+                unit,
+                raw_name,
+                &input_sha256,
+                input_size,
+                bind_lang,
+                bind_origin,
+            )
+            .map_err(|error| TranscribeError::ProcessingClaim {
+                path: audio_path.to_path_buf(),
+                detail: error.to_string().into(),
+            })?;
+            let changed_by_race = persisted.language != bind_lang;
+            bound_record = Some(persisted);
+            if changed_by_race {
+                resolved = resolve_speech_language(SpeechSelectionInput {
+                    existing_bound_intent: bound_record
+                        .as_ref()
+                        .map(|record| (record.language.as_str(), record.origin)),
+                    explicit_transcribe_language: explicit_lang,
+                    raw_configured_journal_language: raw_identity_lang,
+                    ..Default::default()
+                });
+                decision = evaluate_speech_route(
+                    speech_runtime.catalog,
+                    &resolved,
+                    active_lane,
+                    speech_runtime.os,
+                    speech_runtime.arch,
+                    &policy,
+                    speech_runtime.readiness,
+                    speech_runtime.hosted_caps,
+                    true,
+                );
+            }
+        }
+    } else if bound_record.is_none()
+        && existing_stale.is_some()
+        && let Some(unit_id) = unit_id_opt.as_deref()
+        && let Ok(lock) = hold_intent_shard_lock(journal_path, unit_id)
+        && let Ok(Some(current)) = read_intent_strict(journal_path, unit_id)
+        && (current.input_sha256 != input_sha256 || current.input_size != input_size)
+    {
+        let _ = remove_intent_locked(journal_path, &lock, unit_id);
+    }
+
+    let expected_intent = bound_record.as_ref().map(|record| {
+        (
+            record.correction_revision,
+            record.language.clone(),
+            record.input_sha256.clone(),
+            record.input_size,
+        )
+    });
+    let enforce_lock_now = enforce_intent_lock || bound_record.is_some();
+
+    match decision {
+        SpeechRouteDecision::BaselineLocal | SpeechRouteDecision::BaselineConfidential => {
+            Ok(AdmittedSpeechRoute::Baseline {
+                guard: SpeechPublicationGuard {
+                    unit_id: unit_id_opt,
+                    expected_intent,
+                    registered_demand: None,
+                    enforce_intent_lock: enforce_lock_now,
+                    input_sha256,
+                    input_size,
+                },
+            })
+        }
+        SpeechRouteDecision::Wait(wait)
+            if resolved.is_baseline() && wait.state == HostPackReadinessState::LaneDisabled =>
+        {
+            // Baseline European speech with disabled local lane flows into existing
+            // `resolve_default_backend` so existing `SttSurface` / memory-hold behavior holds.
+            Ok(AdmittedSpeechRoute::Baseline {
+                guard: SpeechPublicationGuard {
+                    unit_id: unit_id_opt,
+                    expected_intent,
+                    registered_demand: None,
+                    enforce_intent_lock: enforce_lock_now,
+                    input_sha256,
+                    input_size,
+                },
+            })
+        }
+        SpeechRouteDecision::AdditionalLocal {
+            language_tag,
+            profile_id,
+            demand,
+            generation,
+        } => match speech_runtime.readiness.acquire_generation_lease(&demand) {
+            Ok(lease) => Ok(AdmittedSpeechRoute::AdditionalLocal {
+                language_tag,
+                profile_id,
+                lease: Some(lease),
+                guard: SpeechPublicationGuard {
+                    unit_id: unit_id_opt,
+                    expected_intent,
+                    registered_demand: Some(demand),
+                    enforce_intent_lock: true,
+                    input_sha256,
+                    input_size,
+                },
+            }),
+            Err(_snapshot) => {
+                if policy.auto_download
+                    && !policy.is_suppressed(language_tag)
+                    && let Some(unit_id) = unit_id_opt.as_deref()
+                {
+                    let claimant_id = claimant_id_for(journal_path, unit_id);
+                    let _ = speech_runtime
+                        .readiness
+                        .ensure_demand(&demand, &claimant_id);
+                }
+                let error = TranscribeError::SpeechPrerequisiteDeferred {
+                    reason: "speech_pack_generation_unavailable".to_owned(),
+                    detail: crate::TranscribeDetail::from(format!(
+                        "speech pack generation '{}' was unavailable for leasing",
+                        generation.generation_id
+                    )),
+                };
+                emit_event(
+                    audio_path,
+                    journal_path,
+                    TranscribedOutcome::Deferred,
+                    Some("speech_pack_generation_unavailable"),
+                    Some("SpeechPrerequisiteDeferred"),
+                    Some(&error),
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                    &Timings::default(),
+                    None,
+                );
+                Err(error)
+            }
+        },
+        SpeechRouteDecision::HostedAdditional {
+            language_tag,
+            profile_id,
+        } => Ok(AdmittedSpeechRoute::HostedAdditional {
+            language_tag,
+            profile_id,
+            guard: SpeechPublicationGuard {
+                unit_id: unit_id_opt,
+                expected_intent,
+                registered_demand: None,
+                enforce_intent_lock: true,
+                input_sha256,
+                input_size,
+            },
+        }),
+        SpeechRouteDecision::Wait(wait) => {
+            if wait.eligible_for_local_demand
+                && let (Some(unit_id), Some(demand)) =
+                    (unit_id_opt.as_deref(), wait.demand.as_ref())
+            {
+                let claimant_id = claimant_id_for(journal_path, unit_id);
+                let _ = speech_runtime.readiness.ensure_demand(demand, &claimant_id);
+            }
+            let error = TranscribeError::SpeechPrerequisiteDeferred {
+                reason: wait.reason_code.to_owned(),
+                detail: crate::TranscribeDetail::from(format!(
+                    "speech prerequisite wait: {}",
+                    wait.reason_code
+                )),
+            };
+            emit_event(
+                audio_path,
+                journal_path,
+                TranscribedOutcome::Deferred,
+                Some(wait.reason_code),
+                Some("SpeechPrerequisiteDeferred"),
+                Some(&error),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                &Timings::default(),
+                None,
+            );
+            Err(error)
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn lock_speech_for_commit<'a>(
+    guard: &SpeechPublicationGuard,
+    journal_path: &Path,
+    output: &Path,
+    audio_path: &Path,
+    admitted_retry: bool,
+    context_attempt: Option<&solstone_core_system::work_retry::Attempt>,
+    checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
+    timings: &Timings,
+    audio_seconds: Option<f64>,
+    reduced_seconds: Option<f64>,
+    vad: Option<&solstone_core_observe_audio::VadResult>,
+    commit: solstone_core_segment::output_attempt::SegmentCommit<'a>,
+) -> Result<
+    (
+        solstone_core_segment::output_attempt::SegmentCommit<'a>,
+        Option<(solstone_core_journal_io::FileLock, bool)>,
+    ),
+    TranscribeError,
+> {
+    match guard.lock_and_verify_for_commit(journal_path, audio_path) {
+        Ok(intent_lock) => Ok((commit, intent_lock)),
+        Err(error @ TranscribeError::SpeechPrerequisiteDeferred { .. }) => {
+            drop(commit);
+            if admitted_retry || context_attempt.is_some() {
+                release_uncommitted_retry_attempt(
+                    journal_path,
+                    output,
+                    context_attempt,
+                    audio_path,
+                    checkpoint,
+                )?;
+            }
+            emit_event(
+                audio_path,
+                journal_path,
+                TranscribedOutcome::Deferred,
+                Some(backend_error_reason(&error)),
+                Some("SpeechPrerequisiteDeferred"),
+                Some(&error),
+                None,
+                None,
+                None,
+                audio_seconds,
+                reduced_seconds,
+                None,
+                timings,
+                vad,
+            );
+            Err(error)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn release_uncommitted_retry_attempt(
+    journal_path: &Path,
+    output: &Path,
+    context_attempt: Option<&solstone_core_system::work_retry::Attempt>,
+    audio_path: &Path,
+    checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
+) -> Result<(), TranscribeError> {
+    solstone_core_system::work_retry::raw::release_uncommitted_for_output_checked(
+        journal_path,
+        output,
+        solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE,
+        context_attempt,
+        &|| checkpoint().map_err(|error| error.to_string()),
+    )
+    .map_err(|detail| {
+        checkpoint()
+            .err()
+            .unwrap_or_else(|| TranscribeError::ProcessingClaim {
+                path: audio_path.to_path_buf(),
+                detail: detail.into(),
+            })
+    })
+}
+
+fn source_output_is_exhausted_failed(audio_path: &Path, input_size: u64) -> bool {
+    let Some(segment_dir) = audio_path.parent() else {
+        return false;
+    };
+    let Some(raw_name) = audio_path.file_name().and_then(|name| name.to_str()) else {
+        return false;
+    };
+    solstone_core_system::speech_routing::source_is_exhausted_failed(
+        segment_dir,
+        raw_name,
+        input_size,
+    )
+}
+
+fn map_additional_recognize_error(error: AdditionalRecognizeError) -> TranscribeError {
+    match error {
+        AdditionalRecognizeError::PrerequisiteUnavailable { reason, detail } => {
+            TranscribeError::SpeechPrerequisiteDeferred {
+                reason: reason.to_owned(),
+                detail: crate::TranscribeDetail::from(detail),
+            }
+        }
+        AdditionalRecognizeError::Cancelled => TranscribeError::Cancelled,
+        AdditionalRecognizeError::DecodeFailed { reason, detail } => {
+            TranscribeError::AdditionalSpeechFailure {
+                reason: reason.to_owned(),
+                detail: crate::TranscribeDetail::from(detail),
+            }
+        }
+    }
 }
 
 /// The voice-only first pass: the ordinary speaker analysis over the unmasked audio, with
@@ -1686,7 +2728,9 @@ fn backend_error_reason(error: &TranscribeError) -> &str {
         | TranscribeError::ParakeetCppFailure { reason, .. }
         | TranscribeError::ParakeetCoremlDeferred { reason, .. }
         | TranscribeError::ParakeetCoremlFailure { reason, .. }
-        | TranscribeError::ConfidentialDeferred { reason, .. } => reason,
+        | TranscribeError::ConfidentialDeferred { reason, .. }
+        | TranscribeError::SpeechPrerequisiteDeferred { reason, .. }
+        | TranscribeError::AdditionalSpeechFailure { reason, .. } => reason,
         TranscribeError::SttSurface { .. } => "stt_surface",
         TranscribeError::BackendNotImplemented { .. } => "backend_not_implemented",
         TranscribeError::OwnerVoiceUnavailable { .. } => "owner_voice_unavailable",
@@ -5466,5 +6510,1097 @@ mod tests {
             .unwrap()
             .is_none()
         );
+    }
+
+    #[cfg(feature = "full-tests")]
+    mod speech_routing_stage_tests {
+        use std::fs;
+        use std::path::{Path, PathBuf};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, Mutex};
+
+        use serde_json::{Value, json};
+        use solstone_core_journal_config::JournalConfigRead;
+        use solstone_core_journal_config::speech_language::{
+            ActiveSpeechLane, PilotAdmission, ReleaseCatalog, SpeechTimingPrecision,
+        };
+        use solstone_core_observe_audio::{VadResult, audio_to_wav_bytes};
+        use solstone_core_processing_record::vocab;
+        use solstone_core_spp_ratls::AttestationStateStore;
+        use solstone_core_system::speech_routing::{
+            GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
+            HostedSpeechCapabilities, InstalledPackGeneration, MeteredConnectionState, PackDemand,
+            PackTransferEstimate, PackUpdateStatus, RetargetRequest, hash_raw_file, intent_dir,
+            intent_dir_exists, intent_path, retarget_pending_source, unit_for_segment_raw,
+        };
+        use solstone_core_system::work_retry;
+
+        use crate::TranscribeError;
+        use crate::additional_recognizer::{
+            AdditionalProvenance, AdditionalRecognizeError, AdditionalSessionRequest,
+            AdditionalSpeechRecognizer, AdditionalSpeechSession, SpeechRuntime,
+            UnavailableAdditionalRecognizer,
+        };
+        use crate::speech::{ModelInfo, Precision, Recognition, SpeechSpan};
+        use crate::stage::{
+            PROCESSING_TEST_SPEAKERS, PROCESSING_TEST_VAD, ProcessOutcome,
+            process_one_with_speech_runtime, set_before_processing_commit,
+        };
+
+        fn read_jsonl_lines(path: &Path) -> Vec<Value> {
+            fs::read_to_string(path)
+                .unwrap()
+                .lines()
+                .map(|line| serde_json::from_str::<Value>(line).unwrap())
+                .collect()
+        }
+
+        fn config_read(value: Value) -> JournalConfigRead {
+            JournalConfigRead {
+                present: true,
+                sha256: None,
+                config: value.as_object().cloned(),
+            }
+        }
+
+        fn write_wav(path: &Path, seconds: usize) {
+            let samples = vec![0.05_f32; 16_000 * seconds];
+            fs::write(path, audio_to_wav_bytes(&samples, 16_000).unwrap()).unwrap();
+        }
+
+        fn install_vad(vad: VadResult) {
+            PROCESSING_TEST_VAD.with(|cell| *cell.borrow_mut() = Some(vad));
+        }
+
+        fn install_passthrough_speakers(on_enter: impl FnOnce() + 'static) {
+            PROCESSING_TEST_SPEAKERS.with(|cell| {
+                *cell.borrow_mut() = Some(Box::new(move |restored| {
+                    on_enter();
+                    Ok(crate::speakers::SpeakerAnalyzeResult {
+                        statements: restored.to_vec(),
+                        embedding_payload: None,
+                        speaker_evidence: "none".to_owned(),
+                        speaker_evidence_multi_fraction: 0.0,
+                        overlap_fraction: 0.0,
+                        statement_labels: None,
+                        turn_ranges: None,
+                        overlap_ranges: None,
+                    })
+                }));
+            });
+        }
+
+        fn run_stage(
+            audio_path: &Path,
+            journal_path: &Path,
+            explicit_backend: Option<&str>,
+            config: &JournalConfigRead,
+            retry: Option<&work_retry::RetryContext>,
+            runtime: &SpeechRuntime<'_>,
+        ) -> Result<ProcessOutcome, TranscribeError> {
+            let attestation = AttestationStateStore::new();
+            process_one_with_speech_runtime(
+                solstone_core_cli_copy::ENGLISH,
+                audio_path,
+                journal_path,
+                false,
+                explicit_backend,
+                config,
+                &attestation,
+                #[cfg(windows)]
+                &solstone_core_system::process::ChildLaunchContext::default(),
+                #[cfg(all(feature = "embedded", unix))]
+                None,
+                retry,
+                runtime,
+            )
+        }
+
+        struct LeaseDropCounter(Arc<AtomicUsize>);
+        impl Drop for LeaseDropCounter {
+            fn drop(&mut self) {
+                self.0.fetch_sub(1, Ordering::SeqCst);
+            }
+        }
+
+        struct FakeReadiness {
+            state: Mutex<HostPackReadinessState>,
+            generation_id: Mutex<Option<String>>,
+            probe_calls: AtomicUsize,
+            ensure_calls: Mutex<Vec<(String, PackDemand)>>,
+            withdraw_calls: Mutex<Vec<(String, PackDemand)>>,
+            active_leases: Arc<AtomicUsize>,
+        }
+
+        impl FakeReadiness {
+            fn new(state: HostPackReadinessState, generation_id: Option<&str>) -> Self {
+                Self {
+                    state: Mutex::new(state),
+                    generation_id: Mutex::new(generation_id.map(str::to_owned)),
+                    probe_calls: AtomicUsize::new(0),
+                    ensure_calls: Mutex::new(Vec::new()),
+                    withdraw_calls: Mutex::new(Vec::new()),
+                    active_leases: Arc::new(AtomicUsize::new(0)),
+                }
+            }
+
+            fn set_ready(&self, generation_id: &str) {
+                *self.state.lock().unwrap() = HostPackReadinessState::Ready;
+                *self.generation_id.lock().unwrap() = Some(generation_id.to_owned());
+            }
+        }
+
+        impl HostSpeechReadiness for FakeReadiness {
+            fn probe(&self, demand: &PackDemand) -> HostPackSnapshot {
+                self.probe_calls.fetch_add(1, Ordering::SeqCst);
+                let state = *self.state.lock().unwrap();
+                let usable_generation = if state == HostPackReadinessState::Ready {
+                    self.generation_id
+                        .lock()
+                        .unwrap()
+                        .clone()
+                        .map(|generation_id| InstalledPackGeneration {
+                            generation_id,
+                            family_id: demand.family_id.clone(),
+                            profile_id: demand.profile_id.clone(),
+                            host_bundle_path: Some(PathBuf::from("/fake/host/bundle/indic")),
+                        })
+                } else {
+                    None
+                };
+                HostPackSnapshot {
+                    state,
+                    usable_generation,
+                    predecessor_usable: false,
+                    update_status: PackUpdateStatus::None,
+                    upgrade_error_code: None,
+                    metered_connection: MeteredConnectionState::Unmetered,
+                    metered_detection_supported: true,
+                    transfer: PackTransferEstimate::partial_model_only(Some(660_678_093)),
+                    disk_used_bytes: if state == HostPackReadinessState::Ready {
+                        660_678_093
+                    } else {
+                        0
+                    },
+                    reclaimable_bytes: if state == HostPackReadinessState::Ready {
+                        660_678_093
+                    } else {
+                        0
+                    },
+                    peak_install_bytes: Some(1_400_000_000),
+                    shared_with_other_journals: false,
+                    rollback_available: false,
+                    notices_available: state == HostPackReadinessState::Ready,
+                    operation_id: None,
+                    reason_code: None,
+                }
+            }
+
+            fn ensure_demand(&self, demand: &PackDemand, claimant_id: &str) -> HostPackSnapshot {
+                self.ensure_calls
+                    .lock()
+                    .unwrap()
+                    .push((claimant_id.to_owned(), demand.clone()));
+                self.probe(demand)
+            }
+
+            fn withdraw_demand(&self, demand: &PackDemand, claimant_id: &str) {
+                self.withdraw_calls
+                    .lock()
+                    .unwrap()
+                    .push((claimant_id.to_owned(), demand.clone()));
+            }
+
+            fn acquire_generation_lease(
+                &self,
+                demand: &PackDemand,
+            ) -> Result<GenerationLease, HostPackSnapshot> {
+                let snap = self.probe(demand);
+                let Some(generation) = snap.usable_generation.clone() else {
+                    return Err(snap);
+                };
+                self.active_leases.fetch_add(1, Ordering::SeqCst);
+                let guard = Arc::new(LeaseDropCounter(Arc::clone(&self.active_leases)));
+                Ok(GenerationLease::new(generation, guard))
+            }
+        }
+
+        #[derive(Clone, Copy)]
+        enum FakeRecognizerMode {
+            TokenStarts,
+            PrecisionMismatch,
+            PrerequisiteUnavailable,
+        }
+
+        struct FakeRecognizer {
+            mode: FakeRecognizerMode,
+            open_calls: Arc<AtomicUsize>,
+            window_calls: Arc<AtomicUsize>,
+            active_leases: Arc<AtomicUsize>,
+            observed_leases_in_window: Arc<Mutex<Vec<usize>>>,
+        }
+
+        struct FakeSession {
+            mode: FakeRecognizerMode,
+            language_tag: String,
+            profile_id: String,
+            window_calls: Arc<AtomicUsize>,
+            active_leases: Arc<AtomicUsize>,
+            observed_leases_in_window: Arc<Mutex<Vec<usize>>>,
+        }
+
+        impl AdditionalSpeechSession for FakeSession {
+            fn recognize_window(
+                &mut self,
+                _pcm_16k_mono: &[f32],
+                _checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
+            ) -> Result<Recognition, AdditionalRecognizeError> {
+                self.window_calls.fetch_add(1, Ordering::SeqCst);
+                self.observed_leases_in_window
+                    .lock()
+                    .unwrap()
+                    .push(self.active_leases.load(Ordering::SeqCst));
+                match self.mode {
+                    FakeRecognizerMode::PrerequisiteUnavailable => {
+                        Err(AdditionalRecognizeError::PrerequisiteUnavailable {
+                            reason: "speech_pack_failed_runtime",
+                            detail: "simulated mid-attempt runtime disappearance".to_owned(),
+                        })
+                    }
+                    FakeRecognizerMode::TokenStarts => Ok(Recognition {
+                        text: "నమస్కారం".to_owned(),
+                        spans: vec![
+                            SpeechSpan {
+                                precision: Precision::Token,
+                                text: "నమ".to_owned(),
+                                start: 0.0,
+                                end: 0.0,
+                                probability: None,
+                            },
+                            SpeechSpan {
+                                precision: Precision::Token,
+                                text: "స్కారం".to_owned(),
+                                start: 0.12,
+                                end: 0.12,
+                                probability: None,
+                            },
+                        ],
+                    }),
+                    FakeRecognizerMode::PrecisionMismatch => Ok(Recognition {
+                        text: "mismatched".to_owned(),
+                        spans: vec![SpeechSpan {
+                            precision: Precision::Word,
+                            text: "mismatched".to_owned(),
+                            start: 0.0,
+                            end: 0.3,
+                            probability: None,
+                        }],
+                    }),
+                }
+            }
+
+            fn model_info(&self) -> ModelInfo {
+                ModelInfo {
+                    model: "indic-conformer-600m".to_owned(),
+                    device: "cpu".to_owned(),
+                    compute_type: "int8".to_owned(),
+                }
+            }
+
+            fn provenance(&self) -> AdditionalProvenance {
+                AdditionalProvenance {
+                    spoken_tag: self.language_tag.clone(),
+                    timing_precision: SpeechTimingPrecision::TokenStarts,
+                    profile_id: self.profile_id.clone(),
+                }
+            }
+        }
+
+        impl AdditionalSpeechRecognizer for FakeRecognizer {
+            fn open_session<'a>(
+                &self,
+                request: AdditionalSessionRequest<'a>,
+            ) -> Result<Box<dyn AdditionalSpeechSession + 'a>, AdditionalRecognizeError>
+            {
+                self.open_calls.fetch_add(1, Ordering::SeqCst);
+                Ok(Box::new(FakeSession {
+                    mode: self.mode,
+                    language_tag: request.language_tag.to_owned(),
+                    profile_id: request.profile_id.to_owned(),
+                    window_calls: Arc::clone(&self.window_calls),
+                    active_leases: Arc::clone(&self.active_leases),
+                    observed_leases_in_window: Arc::clone(&self.observed_leases_in_window),
+                }))
+            }
+        }
+
+        #[test]
+        fn dark_baseline_and_dark_follow_mode_create_zero_intent_state_and_touch_zero_readiness() {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("120000_60");
+            fs::create_dir_all(&seg).unwrap();
+            let wav = seg.join("mic_audio.wav");
+            write_wav(&wav, 1);
+
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let dark_catalog = ReleaseCatalog::default();
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let runtime = SpeechRuntime {
+                catalog: &dark_catalog,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+
+            // 1. Dark European journal: silent VAD publishes baseline empty terminal with zero
+            //    config/speech-intent directory and zero readiness calls.
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.0,
+                speech_segments: Vec::new(),
+                has_speech: false,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let cfg_en = config_read(json!({"identity": {"language": "en-US"}}));
+            let outcome = run_stage(&wav, root, Some("parakeet"), &cfg_en, None, &runtime).unwrap();
+            assert_eq!(outcome, ProcessOutcome::Preserved);
+            assert!(!intent_dir_exists(root));
+            assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0);
+            assert!(readiness.ensure_calls.lock().unwrap().is_empty());
+            let header = &read_jsonl_lines(&wav.with_extension("jsonl"))[0];
+            assert!(header.get("speech_provenance").is_none());
+
+            // 2. Dark follow-mode with identity.language = "te" and unset transcribe.language
+            //    preserves legacy baseline behavior instead of trapping in waits.
+            let wav2 = seg.join("mic2_audio.wav");
+            write_wav(&wav2, 1);
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.0,
+                speech_segments: Vec::new(),
+                has_speech: false,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let cfg_te_follow = config_read(json!({"identity": {"language": "te"}}));
+            let outcome2 = run_stage(
+                &wav2,
+                root,
+                Some("parakeet"),
+                &cfg_te_follow,
+                None,
+                &runtime,
+            )
+            .unwrap();
+            assert_eq!(outcome2, ProcessOutcome::Preserved);
+            assert!(!intent_dir_exists(root));
+            assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0);
+
+            // 3. Explicit transcribe.language = "te" on dark build waits visibly (exit 69),
+            //    never silently coercing to English.
+            let wav3 = seg.join("mic3_audio.wav");
+            write_wav(&wav3, 1);
+            let cfg_te_explicit = config_read(json!({"transcribe": {"language": "te"}}));
+            let err = run_stage(
+                &wav3,
+                root,
+                Some("parakeet"),
+                &cfg_te_explicit,
+                None,
+                &runtime,
+            )
+            .unwrap_err();
+            assert_eq!(err.exit_code(), 69);
+            assert!(!wav3.with_extension("jsonl").exists());
+        }
+
+        #[test]
+        fn relocated_journal_portability_single_session_reuse_lease_drop_and_provenance_write() {
+            let src_tmp = tempfile::tempdir().unwrap();
+            let src_root = src_tmp.path();
+            let seg = src_root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("120000_60");
+            fs::create_dir_all(&seg).unwrap();
+            let wav = seg.join("mic_audio.wav");
+            write_wav(&wav, 2);
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let open_calls = Arc::new(AtomicUsize::new(0));
+            let window_calls = Arc::new(AtomicUsize::new(0));
+            let observed_leases = Arc::new(Mutex::new(Vec::new()));
+            let recognizer = FakeRecognizer {
+                mode: FakeRecognizerMode::TokenStarts,
+                open_calls: Arc::clone(&open_calls),
+                window_calls: Arc::clone(&window_calls),
+                active_leases: Arc::clone(&readiness.active_leases),
+                observed_leases_in_window: Arc::clone(&observed_leases),
+            };
+            let runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &recognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+
+            let cfg = config_read(json!({"transcribe": {"language": "te"}}));
+            // 1. First attempt while pack is NotInstalledAuto: defers (69), persists portable
+            //    intent under config/speech-intent/, registers demand, calls open_session 0 times.
+            let wait_err =
+                run_stage(&wav, src_root, Some("parakeet"), &cfg, None, &runtime).unwrap_err();
+            assert_eq!(wait_err.exit_code(), 69);
+            assert_eq!(open_calls.load(Ordering::SeqCst), 0);
+            assert_eq!(readiness.ensure_calls.lock().unwrap().len(), 1);
+            assert!(!wav.with_extension("jsonl").exists());
+
+            let unit =
+                unit_for_segment_raw("20260812", "field", "120000_60", "mic_audio.wav", false)
+                    .unwrap();
+            let unit_id = unit.id().unwrap();
+            let intent_file = intent_path(src_root, &unit_id);
+            let intent_text = fs::read_to_string(&intent_file).unwrap();
+            // Portable contract: zero host paths, URLs, tokens, or processing lane fields.
+            assert!(!intent_text.contains("/fake/host/bundle"));
+            assert!(!intent_text.contains("host_bundle"));
+            assert!(!intent_text.contains("http://"));
+            assert!(!intent_text.contains("https://"));
+            assert!(!intent_text.contains("active_lane"));
+
+            // 2. Relocate ONLY config/ and chronicle/ to a brand-new directory (wiping health/).
+            let dst_tmp = tempfile::tempdir().unwrap();
+            let dst_root = dst_tmp.path();
+            let dst_seg = dst_root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("120000_60");
+            fs::create_dir_all(&dst_seg).unwrap();
+            fs::create_dir_all(intent_dir(dst_root)).unwrap();
+            fs::copy(&wav, dst_seg.join("mic_audio.wav")).unwrap();
+            fs::copy(&intent_file, intent_path(dst_root, &unit_id)).unwrap();
+            let dst_wav = dst_seg.join("mic_audio.wav");
+
+            // 3. Flip pack to Ready with 2 distinct VAD speech intervals; prove ONE session is
+            //    opened across both intervals, GenerationLease is held during both windows and
+            //    DROPPED before speakers-analyze runs, provenance is written via speaker-id, and
+            //    intent is deleted after durable write.
+            readiness.set_ready("gen-indic-sha256-test");
+            install_vad(VadResult {
+                duration_s: 2.0,
+                speech_duration_s: 0.8,
+                speech_segments: vec![(0.0, 0.4), (1.2, 1.6)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let leases_at_speakers = Arc::new(AtomicUsize::new(99));
+            let leases_at_speakers_cb = Arc::clone(&leases_at_speakers);
+            let active_leases_cb = Arc::clone(&readiness.active_leases);
+            install_passthrough_speakers(move || {
+                leases_at_speakers_cb
+                    .store(active_leases_cb.load(Ordering::SeqCst), Ordering::SeqCst);
+            });
+
+            // Journal config no longer even needs transcribe.language because the bound intent travels!
+            let dst_cfg = config_read(json!({"identity": {"language": "en-US"}}));
+            let outcome = run_stage(
+                &dst_wav,
+                dst_root,
+                Some("parakeet"),
+                &dst_cfg,
+                None,
+                &runtime,
+            )
+            .unwrap();
+            assert_eq!(outcome, ProcessOutcome::Transcribed);
+            assert_eq!(open_calls.load(Ordering::SeqCst), 1);
+            assert_eq!(window_calls.load(Ordering::SeqCst), 2);
+            assert_eq!(*observed_leases.lock().unwrap(), vec![1, 1]);
+            assert_eq!(
+                leases_at_speakers.load(Ordering::SeqCst),
+                0,
+                "GenerationLease must be dropped BEFORE speakers-analyze runs"
+            );
+            assert_eq!(readiness.active_leases.load(Ordering::SeqCst), 0);
+            assert!(!intent_path(dst_root, &unit_id).exists());
+            assert_eq!(readiness.withdraw_calls.lock().unwrap().len(), 1);
+
+            let lines = read_jsonl_lines(&dst_wav.with_extension("jsonl"));
+            assert_eq!(
+                lines[0]["speech_provenance"],
+                json!({
+                    "spoken_tag": "te",
+                    "timing_precision": "token_starts",
+                    "profile_id": "indic-600m-ext2-r1-te"
+                })
+            );
+            assert_eq!(lines[1]["timing_granularity"], "token");
+        }
+
+        #[test]
+        fn silent_corrupt_and_zero_byte_audio_never_open_recognizer_or_leak_demand() {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("130000_60");
+            fs::create_dir_all(&seg).unwrap();
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-1"));
+            let open_calls = Arc::new(AtomicUsize::new(0));
+            let recognizer = FakeRecognizer {
+                mode: FakeRecognizerMode::TokenStarts,
+                open_calls: Arc::clone(&open_calls),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&readiness.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &recognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let cfg = config_read(json!({"transcribe": {"language": "te"}}));
+
+            // 1. Silent audio with ready pack: 0 open_session calls, ordinary empty/no_speech.
+            let silent = seg.join("silent_audio.wav");
+            write_wav(&silent, 1);
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.0,
+                speech_segments: Vec::new(),
+                has_speech: false,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let out_silent =
+                run_stage(&silent, root, Some("parakeet"), &cfg, None, &runtime).unwrap();
+            assert_eq!(out_silent, ProcessOutcome::Preserved);
+            assert_eq!(open_calls.load(Ordering::SeqCst), 0);
+            assert_eq!(readiness.active_leases.load(Ordering::SeqCst), 0);
+
+            // 2. Corrupt audio with ready pack: 0 open_session calls, ordinary failed/corrupt_input.
+            let corrupt = seg.join("corrupt_audio.wav");
+            fs::write(&corrupt, b"not-a-valid-wav-file-at-all").unwrap();
+            let out_corrupt =
+                run_stage(&corrupt, root, Some("parakeet"), &cfg, None, &runtime).unwrap();
+            assert_eq!(out_corrupt, ProcessOutcome::Failed);
+            assert_eq!(open_calls.load(Ordering::SeqCst), 0);
+            assert_eq!(readiness.active_leases.load(Ordering::SeqCst), 0);
+
+            // 3. Zero-byte raw file: never binds intent and never calls ensure_demand.
+            let zero_readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let zero_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &zero_readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let zero_file = seg.join("zero_audio.wav");
+            fs::write(&zero_file, b"").unwrap();
+            let out_zero = run_stage(
+                &zero_file,
+                root,
+                Some("parakeet"),
+                &cfg,
+                None,
+                &zero_runtime,
+            )
+            .unwrap();
+            assert_eq!(out_zero, ProcessOutcome::Preserved);
+            assert!(zero_readiness.ensure_calls.lock().unwrap().is_empty());
+            let zero_unit =
+                unit_for_segment_raw("20260812", "field", "130000_60", "zero_audio.wav", false)
+                    .unwrap();
+            assert!(!intent_path(root, &zero_unit.id().unwrap()).exists());
+        }
+
+        #[test]
+        fn live_mid_flight_retarget_does_not_deadlock_aborts_stale_publish_and_releases_retry() {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let (facts, jsonl, _retry_ctx, _unit, input_hash) = super::setup_retry_fixture(
+                root,
+                "140000_60",
+                "mic_audio.wav",
+                3,
+                "analysis_failed",
+            );
+            // Replace fixture bytes with a valid 1-second WAV and re-seed retry for the new bytes.
+            write_wav(&facts.path, 1);
+            let wav_size = fs::metadata(&facts.path).unwrap().len();
+            let prior_failed = json!({
+                "raw": "mic_audio.wav",
+                "_solstone_processing": {
+                    "schema": vocab::SCHEMA,
+                    "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_FAILED,
+                    "reason_code": "analysis_failed",
+                    "attempts": 3,
+                    "input_size": wav_size,
+                    "attempted_at": "2026-08-12T14:00:05Z"
+                }
+            });
+            fs::write(&jsonl, format!("{prior_failed}\n")).unwrap();
+            let evidence = work_retry::raw::inspect_output(root, &jsonl)
+                .unwrap()
+                .expect("exhausted failed evidence");
+            work_retry::raw::observe(root, &evidence).unwrap();
+            let _ = work_retry::request(root, &evidence.unit).unwrap();
+            let retry_ctx =
+                work_retry::raw::context_for_output(root, &jsonl, vocab::HANDLER_TRANSCRIBE)
+                    .unwrap()
+                    .expect("retry context");
+            let _ = input_hash;
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-live"));
+            let recognizer = FakeRecognizer {
+                mode: FakeRecognizerMode::TokenStarts,
+                open_calls: Arc::new(AtomicUsize::new(0)),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&readiness.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &recognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.5,
+                speech_segments: vec![(0.0, 0.5)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            install_passthrough_speakers(|| {});
+
+            // While OutputClaims is held by stage.rs, invoke production `retarget_pending_source`
+            // from another thread right before publication commit!
+            let root_for_hook = root.to_path_buf();
+            let wav_for_hook = facts.path.clone();
+            let pilot_for_hook = pilot.clone();
+            let work_retry::Unit::Raw {
+                day: unit_day,
+                stream: unit_stream,
+                segment: unit_segment,
+                direct: unit_direct,
+                ..
+            } = evidence.unit.clone()
+            else {
+                panic!("expected Unit::Raw from retry fixture");
+            };
+            let unit_id_for_hook = evidence.unit.id().unwrap();
+            set_before_processing_commit(Some(Box::new(move || {
+                let handle = std::thread::spawn(move || {
+                    let digest = hash_raw_file(&wav_for_hook).unwrap();
+                    let rev0 = solstone_core_system::speech_routing::format_cas_revision(
+                        &unit_id_for_hook,
+                        0,
+                        &digest.sha256,
+                    );
+                    // Reset jsonl to pending (no exhausted header) simulating live pending retarget.
+                    let _ = fs::remove_file(wav_for_hook.with_extension("jsonl"));
+                    let outcome = retarget_pending_source(
+                        &root_for_hook,
+                        &pilot_for_hook,
+                        RetargetRequest {
+                            day: &unit_day,
+                            stream: &unit_stream,
+                            segment: &unit_segment,
+                            raw_name: "mic_audio.wav",
+                            direct: unit_direct,
+                            requested_language: "en-US",
+                            expected_revision: &rev0,
+                            os: "linux",
+                            arch: "x86_64",
+                            active_lane: ActiveSpeechLane::Local,
+                            hosted_admits_language: true,
+                        },
+                    )
+                    .expect("mid-flight retarget must succeed without OutputClaims deadlock");
+                    assert_eq!(outcome.record().correction_revision, 1);
+                    assert_eq!(outcome.record().language, "en-US");
+                });
+                handle.join().unwrap();
+            })));
+
+            let cfg = config_read(json!({"transcribe": {"language": "te"}}));
+            let err = run_stage(
+                &facts.path,
+                root,
+                Some("parakeet"),
+                &cfg,
+                Some(&retry_ctx),
+                &runtime,
+            )
+            .unwrap_err();
+            assert_eq!(err.exit_code(), 69);
+            assert!(matches!(
+                err,
+                TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                    if reason == "speech_intent_superseded"
+            ));
+            // Stale Telugu transcript was NEVER written!
+            assert!(!jsonl.exists());
+            // Uncommitted work_retry attempt was released cleanly back to available!
+            let retry_after = work_retry::read(root, &retry_ctx.unit_id).unwrap().unwrap();
+            assert_eq!(retry_after.attempt, None);
+            assert!(retry_after.permission(&evidence.input, &[]).is_some());
+        }
+
+        #[test]
+        fn all_wait_states_mid_attempt_unavailability_held_hosted_and_precision_mismatch() {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("150000_60");
+            fs::create_dir_all(&seg).unwrap();
+            let wav = seg.join("mic_audio.wav");
+            write_wav(&wav, 1);
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let cfg_te = config_read(json!({"transcribe": {"language": "te"}}));
+
+            // 1. Every non-ready HostPackReadinessState defers with exit 69 and writes no .jsonl.
+            for state in [
+                HostPackReadinessState::NotInstalledAuto,
+                HostPackReadinessState::NotInstalledManual,
+                HostPackReadinessState::MeteredHold,
+                HostPackReadinessState::Suppressed,
+                HostPackReadinessState::LowDisk,
+                HostPackReadinessState::OfflineRetrying,
+                HostPackReadinessState::TargetUnsupported,
+                HostPackReadinessState::FailedIntegrity,
+                HostPackReadinessState::FailedRuntime,
+            ] {
+                let readiness = FakeReadiness::new(state, None);
+                let runtime = SpeechRuntime {
+                    catalog: &pilot,
+                    readiness: &readiness,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &UnavailableAdditionalRecognizer,
+                    os: "linux",
+                    arch: "x86_64",
+                };
+                let err =
+                    run_stage(&wav, root, Some("parakeet"), &cfg_te, None, &runtime).unwrap_err();
+                assert_eq!(
+                    err.exit_code(),
+                    69,
+                    "wait state {state:?} must return exit 69"
+                );
+                assert!(!wav.with_extension("jsonl").exists());
+            }
+
+            // 2. Mid-attempt AdditionalRecognizeError::PrerequisiteUnavailable returns exit 69,
+            //    writes no failed header, and preserves OutputClaims cleanliness.
+            let ready_for_mid = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-mid"));
+            let mid_fail_rec = FakeRecognizer {
+                mode: FakeRecognizerMode::PrerequisiteUnavailable,
+                open_calls: Arc::new(AtomicUsize::new(0)),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&ready_for_mid.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let mid_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &ready_for_mid,
+                hosted_caps: &hosted_caps,
+                recognizer: &mid_fail_rec,
+                os: "linux",
+                arch: "x86_64",
+            };
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.4,
+                speech_segments: vec![(0.0, 0.4)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let mid_err =
+                run_stage(&wav, root, Some("parakeet"), &cfg_te, None, &mid_runtime).unwrap_err();
+            assert_eq!(mid_err.exit_code(), 69);
+            assert!(!wav.with_extension("jsonl").exists());
+            assert_eq!(ready_for_mid.active_leases.load(Ordering::SeqCst), 0);
+
+            // 3. Held hosted language: zero egress, zero local demand, exit 69.
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+            let hosted_readiness =
+                FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let hosted_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &hosted_readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let cfg_conf = config_read(json!({
+                "transcribe": {"language": "te", "confidential_audio": true},
+                "services": {
+                    "confidential": {
+                        "device": "abc",
+                        "endpoint_url": "https://endpoint",
+                        "served_model_id": "served"
+                    }
+                }
+            }));
+            let hosted_err = run_stage(
+                &wav,
+                root,
+                Some("confidential"),
+                &cfg_conf,
+                None,
+                &hosted_runtime,
+            )
+            .unwrap_err();
+            let sends = crate::backend::confidential::take_confidential_sends();
+            crate::backend::confidential::set_confidential_send_hook(false);
+            assert_eq!(hosted_err.exit_code(), 69);
+            assert!(sends.is_empty(), "held hosted language must emit 0 bytes");
+            assert!(hosted_readiness.ensure_calls.lock().unwrap().is_empty());
+
+            // 4. Provenance/span precision mismatch refuses publication cleanly.
+            let mismatch_wav = seg.join("mismatch_audio.wav");
+            write_wav(&mismatch_wav, 1);
+            let mismatch_readiness =
+                FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-mis"));
+            let mismatch_rec = FakeRecognizer {
+                mode: FakeRecognizerMode::PrecisionMismatch,
+                open_calls: Arc::new(AtomicUsize::new(0)),
+                window_calls: Arc::new(AtomicUsize::new(0)),
+                active_leases: Arc::clone(&mismatch_readiness.active_leases),
+                observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+            };
+            let mismatch_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &mismatch_readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &mismatch_rec,
+                os: "linux",
+                arch: "x86_64",
+            };
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.4,
+                speech_segments: vec![(0.0, 0.4)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let mismatch_err = run_stage(
+                &mismatch_wav,
+                root,
+                Some("parakeet"),
+                &cfg_te,
+                None,
+                &mismatch_runtime,
+            )
+            .unwrap_err();
+            assert!(matches!(
+                mismatch_err,
+                TranscribeError::AdditionalSpeechFailure { ref reason, .. }
+                    if reason == "speech_provenance_precision_mismatch"
+            ));
+            let header = &read_jsonl_lines(&mismatch_wav.with_extension("jsonl"))[0];
+            assert_eq!(header["_solstone_processing"]["state"], "failed");
+            assert_eq!(
+                header["_solstone_processing"]["reason_code"],
+                "speech_provenance_precision_mismatch"
+            );
+        }
+
+        #[test]
+        fn relocated_journal_portable_manual_mode_and_opt_out_prevent_auto_demand_and_decode() {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("160000_60");
+            fs::create_dir_all(&seg).unwrap();
+            let wav = seg.join("audio.wav");
+            write_wav(&wav, 1);
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+
+            // 1. Relocated journal with auto_download:false on an uninstalled host defers with
+            //    exit 69 and issues ZERO ensure_demand calls.
+            let auto_host = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let runtime_uninstalled = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &auto_host,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let cfg_manual = config_read(json!({
+                "transcribe": {
+                    "language": "te",
+                    "speech_packs": { "auto_download": false, "suppressed_languages": [] }
+                }
+            }));
+            let manual_err = run_stage(
+                &wav,
+                root,
+                Some("parakeet"),
+                &cfg_manual,
+                None,
+                &runtime_uninstalled,
+            )
+            .unwrap_err();
+            assert_eq!(manual_err.exit_code(), 69);
+            assert!(
+                auto_host.ensure_calls.lock().unwrap().is_empty(),
+                "manual mode must never trigger automatic ensure_demand"
+            );
+
+            // 2. Relocated journal with suppressed_languages:["te"] defers with exit 69 and ZERO
+            //    ensure_demand calls even when the host already has the pack installed for another journal!
+            let ready_host = FakeReadiness::new(HostPackReadinessState::Ready, Some("gen-other"));
+            let runtime_ready = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &ready_host,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let cfg_suppressed = config_read(json!({
+                "transcribe": {
+                    "language": "te",
+                    "speech_packs": { "auto_download": true, "suppressed_languages": ["te"] }
+                }
+            }));
+            let sup_err = run_stage(
+                &wav,
+                root,
+                Some("parakeet"),
+                &cfg_suppressed,
+                None,
+                &runtime_ready,
+            )
+            .unwrap_err();
+            assert_eq!(sup_err.exit_code(), 69);
+            assert!(
+                ready_host.ensure_calls.lock().unwrap().is_empty(),
+                "opted-out journal must never demand or decode on suppressed language"
+            );
+            assert!(!wav.with_extension("jsonl").exists());
+
+            // 3. Concurrent removal race between probe() and acquire_generation_lease() under
+            //    manual mode (auto_download:false) must defer cleanly with ZERO ensure_demand calls.
+            struct LeaseRaceReadiness {
+                ensure_calls: Mutex<Vec<String>>,
+            }
+            impl HostSpeechReadiness for LeaseRaceReadiness {
+                fn probe(&self, demand: &PackDemand) -> HostPackSnapshot {
+                    HostPackSnapshot::ready(
+                        InstalledPackGeneration {
+                            generation_id: "gen-evicted".to_owned(),
+                            family_id: demand.family_id.clone(),
+                            profile_id: demand.profile_id.clone(),
+                            host_bundle_path: None,
+                        },
+                        PackTransferEstimate::partial_model_only(Some(660_678_093)),
+                    )
+                }
+                fn ensure_demand(
+                    &self,
+                    demand: &PackDemand,
+                    claimant_id: &str,
+                ) -> HostPackSnapshot {
+                    self.ensure_calls
+                        .lock()
+                        .unwrap()
+                        .push(claimant_id.to_owned());
+                    self.probe(demand)
+                }
+                fn acquire_generation_lease(
+                    &self,
+                    _demand: &PackDemand,
+                ) -> Result<GenerationLease, HostPackSnapshot> {
+                    Err(HostPackSnapshot::dark_unsupported(None))
+                }
+            }
+            let race_host = LeaseRaceReadiness {
+                ensure_calls: Mutex::new(Vec::new()),
+            };
+            let runtime_race = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &race_host,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let race_err = run_stage(
+                &wav,
+                root,
+                Some("parakeet"),
+                &cfg_manual,
+                None,
+                &runtime_race,
+            )
+            .unwrap_err();
+            assert_eq!(race_err.exit_code(), 69);
+            assert!(
+                race_host.ensure_calls.lock().unwrap().is_empty(),
+                "lease eviction race in manual mode must never trigger automatic ensure_demand"
+            );
+        }
     }
 }

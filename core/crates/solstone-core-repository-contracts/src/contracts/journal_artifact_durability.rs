@@ -80,6 +80,7 @@ fn artifact_paths_are_unique_and_strict_artifacts_preserve_irreplaceable_evidenc
             "solstone/apps/body/hidden-days.json",
             "facets/*/hidden-names.json",
             "tiles/registry.json",
+            "config/speech-intent/*.json",
             "health/parent-loss/generations/*/census-obligation.json",
             "health/parent-loss/generations/*/census-started.json",
             "health/parent-loss/generations/*/census-refusal.json",

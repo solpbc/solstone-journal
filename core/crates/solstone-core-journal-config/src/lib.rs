@@ -20,6 +20,7 @@ pub mod parakeet_coreml;
 mod path;
 pub mod processing;
 mod read;
+pub mod speech_language;
 pub mod work_priority;
 mod zone;
 

@@ -277,6 +277,9 @@ mod scope_e_tests {
             clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
             shared_shell: || StatusCode::OK.into_response(),
             sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+            speech: Arc::new(crate::audio_speech::SpeechWebDeps::dark_production(
+                tmp.path(),
+            )),
         });
         let upper_id = "AB".repeat(32);
         for rel in [
@@ -329,6 +332,9 @@ mod scope_e_tests {
             clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
             shared_shell: || StatusCode::OK.into_response(),
             sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+            speech: Arc::new(crate::audio_speech::SpeechWebDeps::dark_production(
+                tmp.path(),
+            )),
         });
 
         let ok = serve_file(
@@ -388,6 +394,9 @@ mod scope_e_tests {
             clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
             shared_shell: || StatusCode::OK.into_response(),
             sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+            speech: Arc::new(crate::audio_speech::SpeechWebDeps::dark_production(
+                tmp.path(),
+            )),
         });
 
         // Public kept pixel & retained original remain readable.

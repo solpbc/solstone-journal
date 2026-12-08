@@ -18,6 +18,7 @@ use jiff::Timestamp;
 mod assemble;
 mod attach;
 mod audio_capture;
+mod audio_speech;
 mod calendar;
 mod capture_zone;
 mod counts_flight;
@@ -120,8 +121,29 @@ fn router_with_dependencies(
     journal_root: PathBuf,
     clock: Clock,
     shared_shell: fn() -> Response,
+    delete_window: Duration,
+    sense_spawner: Arc<dyn reprocess::SenseSpawner>,
+    sweep_on_start: bool,
+) -> Router {
+    let speech = Arc::new(audio_speech::SpeechWebDeps::dark_production(&journal_root));
+    router_with_dependencies_and_speech(
+        journal_root,
+        clock,
+        shared_shell,
+        delete_window,
+        sense_spawner,
+        speech,
+        sweep_on_start,
+    )
+}
+
+fn router_with_dependencies_and_speech(
+    journal_root: PathBuf,
+    clock: Clock,
+    shared_shell: fn() -> Response,
     _delete_window: Duration,
     sense_spawner: Arc<dyn reprocess::SenseSpawner>,
+    speech: Arc<audio_speech::SpeechWebDeps>,
     sweep_on_start: bool,
 ) -> Router {
     if sweep_on_start {
@@ -192,7 +214,27 @@ fn router_with_dependencies(
             clock,
             shared_shell,
             sense_spawner,
+            speech,
         }))
+}
+
+#[cfg(test)]
+pub(crate) fn router_with_speech_deps(
+    journal_root: PathBuf,
+    clock: Clock,
+    shared_shell: fn() -> Response,
+    sense_spawner: Arc<dyn reprocess::SenseSpawner>,
+    speech: Arc<audio_speech::SpeechWebDeps>,
+) -> Router {
+    router_with_dependencies_and_speech(
+        journal_root,
+        clock,
+        shared_shell,
+        Duration::from_secs(10),
+        sense_spawner,
+        speech,
+        false,
+    )
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -218,6 +260,7 @@ struct AppState {
     clock: Clock,
     shared_shell: fn() -> Response,
     sense_spawner: Arc<dyn reprocess::SenseSpawner>,
+    speech: Arc<audio_speech::SpeechWebDeps>,
 }
 
 struct EmbeddedAsset {

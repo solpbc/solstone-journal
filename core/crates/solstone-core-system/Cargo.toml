@@ -54,6 +54,7 @@ log = { workspace = true }
 # `feature` enables sysconf/SysconfVar for Linux process start-time identity.
 # `fs` is already unified from the workspace; name it here for lifecycle fd APIs.
 nix = { workspace = true, features = ["event", "feature", "fs", "hostname", "mount", "process", "signal"] }
+solstone-core-installation-identity = { workspace = true, features = ["cli-copy"] }
 solstone-core-journal-config = { workspace = true }
 solstone-core-brain = { workspace = true }
 solstone-core-local = { workspace = true }

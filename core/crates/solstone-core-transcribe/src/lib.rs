@@ -25,6 +25,7 @@ macro_rules! reinstall_repair {
 }
 
 // Config extraction is implemented before the stage machine that consumes it.
+pub(crate) mod additional_recognizer;
 #[allow(dead_code)]
 mod args;
 mod audio;
@@ -849,6 +850,17 @@ pub enum TranscribeError {
     },
     /// Voice-only transcription applies but no saved owner voice is usable; the input waits.
     OwnerVoiceUnavailable { detail: TranscribeDetail },
+    /// Spoken-language prerequisite (pack, target, hosted image, or superseded mid-flight
+    /// retarget) requires waiting without spending decode attempts.
+    SpeechPrerequisiteDeferred {
+        reason: String,
+        detail: TranscribeDetail,
+    },
+    /// Optional additional-language speech recognition or provenance validation failed.
+    AdditionalSpeechFailure {
+        reason: String,
+        detail: TranscribeDetail,
+    },
     /// The native speaker-analysis helper could not produce a usable result.
     SpeakerAnalysis(SpeakerAnalyzeError),
     /// Audio decoding failed before a terminal failure record was written.
@@ -911,6 +923,8 @@ impl TranscribeError {
             Self::ParakeetCoremlFailure { .. } => 1,
             Self::ConfidentialDeferred { .. } => 69,
             Self::OwnerVoiceUnavailable { .. } => 69,
+            Self::SpeechPrerequisiteDeferred { .. } => 69,
+            Self::AdditionalSpeechFailure { .. } => 1,
             Self::SpeakerAnalysis(_) => 1,
             Self::Decode { .. } | Self::BackendNotImplemented { .. } => 1,
         }
@@ -1123,6 +1137,10 @@ impl TranscribeError {
                 "journal.cli.transcribe.error.voice.wait",
                 [("detail", &(detail.render_for_output(requested)))],
             ),
+            Self::SpeechPrerequisiteDeferred { reason, detail }
+            | Self::AdditionalSpeechFailure { reason, detail } => {
+                format!("{reason}: {}", detail.render_for_output(requested))
+            }
             Self::BackendNotImplemented { backend } => solstone_core_cli_copy::display_for(
                 locale,
                 "journal.cli.transcribe.error.backend.platform",
@@ -1163,7 +1181,9 @@ impl std::error::Error for TranscribeError {
             | Self::ParakeetCoremlDeferred { .. }
             | Self::ParakeetCoremlFailure { .. }
             | Self::ConfidentialDeferred { .. }
-            | Self::OwnerVoiceUnavailable { .. } => None,
+            | Self::OwnerVoiceUnavailable { .. }
+            | Self::SpeechPrerequisiteDeferred { .. }
+            | Self::AdditionalSpeechFailure { .. } => None,
             Self::Decode { .. } | Self::BackendNotImplemented { .. } => None,
         }
     }

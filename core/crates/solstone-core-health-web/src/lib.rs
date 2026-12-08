@@ -69,6 +69,7 @@ pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
     let pause_backfill_root = journal_root.clone();
     let speech_root = journal_root.clone();
     let speech_clock = clock.clone();
+    let speech_packs_root = journal_root.clone();
     let router = Router::new();
     #[cfg(any(unix, windows))]
     let router = router.merge(storage_privacy::routes(journal_root.clone()));
@@ -109,6 +110,10 @@ pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
         .route(
             "/app/health/api/speech-setup",
             get(move || speech_setup(speech_root.clone(), speech_clock.clone())),
+        )
+        .route(
+            "/app/health/api/speech-packs",
+            get(move || speech_packs(speech_packs_root.clone())),
         )
         .route(
             "/app/health/api/brain/check",
@@ -153,6 +158,25 @@ async fn speech_setup(root: PathBuf, clock: Clock) -> Response {
             clock.now(),
         );
         Json(presentation).into_response()
+    })
+    .await
+}
+
+async fn speech_packs(root: PathBuf) -> Response {
+    spawn_blocking_response(OwnerReadRole::HealthSpeechPacks, move || {
+        let config = solstone_core_journal_config::read_journal_config(&root)
+            .ok()
+            .and_then(|read| read.config);
+        let payload = solstone_core_system::speech_routing::read_speech_packs_projection(
+            &root,
+            config.as_ref(),
+            &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+            &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+            &solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+        );
+        Json(payload).into_response()
     })
     .await
 }

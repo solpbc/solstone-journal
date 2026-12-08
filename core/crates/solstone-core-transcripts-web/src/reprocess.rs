@@ -226,14 +226,54 @@ pub(crate) async fn reprocess_segment(
             StatusCode::FORBIDDEN,
         );
     }
-    let modality = serde_json::from_slice::<Value>(&body)
+    let parsed_body = serde_json::from_slice::<Value>(&body)
         .ok()
-        .and_then(|value| {
-            value
-                .get("modality")
-                .and_then(Value::as_str)
-                .map(str::to_owned)
-        });
+        .and_then(|value| value.as_object().cloned());
+    let modality = parsed_body
+        .as_ref()
+        .and_then(|value| value.get("modality"))
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    if let Some(body_obj) = parsed_body.as_ref()
+        && let Some(raw_intent) = body_obj.get("intent")
+    {
+        if raw_intent.as_str() == Some("retarget_pending_language") {
+            let Some(modality_value) = modality else {
+                return legacy_error_response(
+                    "invalid_request_value",
+                    text(
+                        locale,
+                        "journal.window.transcripts.response.error.one.of.those.values.couldn.t",
+                    ),
+                    text(
+                        locale,
+                        "journal.window.transcripts.response.detail.modality.must.be.audio.screen.or",
+                    ),
+                    StatusCode::BAD_REQUEST,
+                );
+            };
+            return crate::audio_speech::handle_retarget_pending_language(
+                state.journal_root.as_ref().clone(),
+                segment_dir,
+                day,
+                stream,
+                key,
+                modality_value,
+                body_obj.clone(),
+                Arc::clone(&state.speech),
+            )
+            .await;
+        }
+        return legacy_error_response(
+            "invalid_request_value",
+            text(
+                locale,
+                "journal.window.transcripts.response.error.one.of.those.values.couldn.t",
+            ),
+            "unsupported reprocess intent",
+            StatusCode::BAD_REQUEST,
+        );
+    }
     let Some(modality) =
         modality.filter(|value| matches!(value.as_str(), "audio" | "screen" | "image"))
     else {

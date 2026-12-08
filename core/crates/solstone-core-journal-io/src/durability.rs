@@ -120,6 +120,7 @@ pub enum ArtifactId {
     FacetExperiences,
     ExperienceCandidates,
     TilesRegistry,
+    SpeechIntent,
     ActivityMediaPending,
 }
 
@@ -227,6 +228,13 @@ pub const JOURNAL_ARTIFACTS: &[DurableArtifact] = &[
         class: DurabilityClass::MustBeValid,
         parser: ParserKind::WholeJson,
         rationale: "the owner's installed, pinned, and suggested tiles registry, written under tiles/registry.json.lock with atomic replace and read strictly without following symlinks; a damaged, empty, or symlinked file is kept untouched and tile mutations refuse",
+    },
+    DurableArtifact {
+        id: ArtifactId::SpeechIntent,
+        path: "config/speech-intent/*.json",
+        class: DurabilityClass::MustBeValid,
+        parser: ParserKind::WholeJson,
+        rationale: "portable per-raw-source spoken-language binding and owner corrections, written under bounded shard locks with atomic 0600 replace and read strictly; a damaged or empty intent record is kept untouched and admission/retarget fail closed rather than silently substituting English",
     },
     // Healable
     DurableArtifact {
@@ -1348,6 +1356,8 @@ mod tests {
                 // Names the owner hid in a facet.
                 "facets/*/hidden-names.json",
                 "tiles/registry.json",
+                // Portable per-source spoken-language bindings.
+                "config/speech-intent/*.json",
                 "health/parent-loss/generations/*/census-obligation.json",
                 "health/parent-loss/generations/*/census-started.json",
                 "health/parent-loss/generations/*/census-refusal.json",

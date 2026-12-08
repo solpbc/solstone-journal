@@ -347,6 +347,10 @@ fn owner_read_role_classification_table_exhaustiveness() {
             RouteClassification::Moved(OwnerReadRole::HealthSpeechSetup),
         ),
         (
+            "/app/health/api/speech-packs",
+            RouteClassification::Moved(OwnerReadRole::HealthSpeechPacks),
+        ),
+        (
             "/api/health/summary",
             RouteClassification::Moved(OwnerReadRole::HealthSummary),
         ),
@@ -505,7 +509,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         ),
     ];
 
-    assert_eq!(table.len(), 117, "Must classify all 117 live GET routes");
+    assert_eq!(table.len(), 118, "Must classify all 118 live GET routes");
 
     let mut distinct_paths = BTreeSet::new();
     for (path, _) in table {
@@ -528,7 +532,7 @@ fn owner_read_role_classification_table_exhaustiveness() {
         moved_roles, all_roles,
         "Moved roles must equal OwnerReadRole::ALL exactly"
     );
-    assert_eq!(moved_roles.len(), 67);
+    assert_eq!(moved_roles.len(), 68);
 
     let ten_measured = [
         OwnerReadRole::SpeakersKnown,
