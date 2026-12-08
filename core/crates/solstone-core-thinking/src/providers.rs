@@ -88,10 +88,29 @@ pub fn payload_in(
     confidential_operation: Value,
     locale: &str,
 ) -> Value {
+    payload_at(
+        journal,
+        config,
+        local_model,
+        confidential_operation,
+        locale,
+        jiff::Timestamp::now(),
+    )
+}
+
+/// The same payload with its brain evidence judged at `now`.
+pub fn payload_at(
+    journal: &Path,
+    config: &Map<String, Value>,
+    local_model: &str,
+    confidential_operation: Value,
+    locale: &str,
+    now: jiff::Timestamp,
+) -> Value {
     let endpoint = resolve_local_endpoint(config);
     let spp_configured =
         matches!(&endpoint, LocalEndpointResolution::Byo(value) if value.is_confidential);
-    let brain_view = brain::presentation_in(journal, config, spp_configured, locale);
+    let brain_view = brain::presentation_at(journal, config, spp_configured, locale, now);
     let active = active(config);
     let selected = active["provider"] == "local";
     let local_status = local_status(journal, &brain_view, selected, &endpoint);

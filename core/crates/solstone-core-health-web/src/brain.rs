@@ -7,9 +7,15 @@ use solstone_core_convey_http::window_catalog::text;
 use std::time::Duration;
 
 pub fn snapshot(root: &std::path::Path, locale: &str) -> Value {
+    snapshot_at(root, locale, jiff::Timestamp::now())
+}
+
+/// The brain snapshot judged at `now`, the health page's own clock.
+pub fn snapshot_at(root: &std::path::Path, locale: &str, now: jiff::Timestamp) -> Value {
     match solstone_core_thinking::read_config(root) {
-        Ok(config) => solstone_core_thinking::brain::presentation_in(root, &config, false, locale)
-            ["brain"]
+        Ok(config) => solstone_core_thinking::brain::presentation_at(
+            root, &config, false, locale, now,
+        )["brain"]
             .clone(),
         Err(_) => fallback(locale),
     }

@@ -442,7 +442,10 @@ async fn patch_label(
     }
 }
 
-async fn list(Extension(root): Extension<Arc<JournalRoot>>) -> Response {
+async fn list(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    fixed_clock: Option<Extension<crate::FixedClock>>,
+) -> Response {
     let descriptions = match read_descriptions(&root.0) {
         Ok(descriptions) => descriptions,
         Err(_) => {
@@ -453,7 +456,12 @@ async fn list(Extension(root): Extension<Arc<JournalRoot>>) -> Response {
             );
         }
     };
-    match inspect_clients_at(&root.0, now_ms()) {
+    // A read-only journal served at a fixed clock judges device freshness
+    // at that clock, like every other age on its pages.
+    let now = fixed_clock
+        .and_then(|Extension(clock)| clock.0)
+        .map_or_else(now_ms, |at| at.as_millisecond());
+    match inspect_clients_at(&root.0, now) {
         ClientInspection::Empty { clients, activity }
         | ClientInspection::Ready { clients, activity } => Json(json!({
             "clients": clients
@@ -1183,6 +1191,92 @@ mod tests {
         // No receipt for that segment on disk: nothing is claimed.
         assert_eq!(delivery[""]["carried"], json!([]));
         assert!(delivery["browser"].get("carried").is_none());
+    }
+
+    fn journal_with_a_device_seen_before(at: &str) -> EstablishedJournal {
+        let cid = "sha256:cccccccccccccccccccccccccccccccc";
+        let journal = EstablishedJournal::new();
+        journal.write_ledger(json!([client(cid, "phone")]));
+        journal.write_activity(json!({
+            cid: {"last_seen_at": at, "last_accepted_ingest_at": at}
+        }));
+        journal
+    }
+
+    async fn read_only_get(
+        journal: &EstablishedJournal,
+        fixed_now: Option<jiff::Timestamp>,
+        uri: &str,
+    ) -> Value {
+        let app = crate::read_only_router(journal.0.path().to_path_buf(), fixed_now, vec![]);
+        let (status, body) = request(
+            app,
+            Request::get(uri)
+                .header(header::HOST, "localhost")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{uri}: {body}");
+        body
+    }
+
+    #[tokio::test]
+    async fn read_only_fixed_clock_judges_device_freshness_at_that_clock() {
+        // Five minutes before the reader's clock, and long before the wall clock.
+        let journal = journal_with_a_device_seen_before("2025-12-31T21:55:00Z");
+        let fixed: jiff::Timestamp = "2025-12-31T22:00:00Z".parse().unwrap();
+
+        let at_fixed = read_only_get(&journal, Some(fixed), "/app/network/api/clients").await;
+        let row = &at_fixed["clients"][0];
+        assert_eq!(row["capture_state"], "active", "{row}");
+        assert_eq!(row["capture_elapsed_ms"], 300_000, "{row}");
+
+        // FixedClock(None), the owner's path, still judges at the wall clock.
+        let at_wall = read_only_get(&journal, None, "/app/network/api/clients").await;
+        assert_eq!(at_wall["clients"][0]["capture_state"], "offline");
+    }
+
+    #[tokio::test]
+    async fn read_only_fixed_clock_judges_the_status_capture_rollup_at_that_clock() {
+        let journal = journal_with_a_device_seen_before("2025-12-31T21:55:00Z");
+        let fixed: jiff::Timestamp = "2025-12-31T22:00:00Z".parse().unwrap();
+        let at_fixed = read_only_get(&journal, Some(fixed), "/api/system/status").await;
+        let at_wall = read_only_get(&journal, None, "/api/system/status").await;
+        assert_ne!(
+            at_fixed["capture"], at_wall["capture"],
+            "{}",
+            at_fixed["capture"]
+        );
+        assert_eq!(
+            at_fixed["capture"]["status"], "active",
+            "{}",
+            at_fixed["capture"]
+        );
+    }
+
+    #[tokio::test]
+    async fn read_only_fixed_clock_ages_the_brain_evidence_from_that_clock() {
+        let journal = EstablishedJournal::new();
+        let observed: jiff::Timestamp = "2025-12-31T21:55:00Z".parse().unwrap();
+        solstone_core_brain::begin_refresh(journal.0.path(), observed, None, None, false, None)
+            .expect("brain record");
+        let fixed: jiff::Timestamp = "2025-12-31T22:00:00Z".parse().unwrap();
+        for uri in ["/app/health/api/info", "/app/thinking/api/providers"] {
+            let at_fixed = read_only_get(&journal, Some(fixed), uri).await;
+            assert_eq!(
+                at_fixed["brain"]["evidence"]["age_seconds"], 300,
+                "{uri}: {at_fixed}"
+            );
+            let at_wall = read_only_get(&journal, None, uri).await;
+            assert!(
+                at_wall["brain"]["evidence"]["age_seconds"]
+                    .as_i64()
+                    .unwrap()
+                    > 300,
+                "{uri}: {at_wall}"
+            );
+        }
     }
 
     #[tokio::test]

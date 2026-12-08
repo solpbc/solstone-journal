@@ -55,12 +55,25 @@ pub fn presentation_in(
     spp_configured: bool,
     locale: &str,
 ) -> Value {
+    presentation_at(journal, config, spp_configured, locale, Timestamp::now())
+}
+
+/// The same presentation judged at `now`. A read-only journal served at a
+/// fixed clock ages its brain evidence from that clock.
+pub fn presentation_at(
+    journal: &Path,
+    config: &Map<String, Value>,
+    spp_configured: bool,
+    locale: &str,
+    now: Timestamp,
+) -> Value {
     presentation_on(
         journal,
         config,
         spp_configured,
         crate::confidential::offered_on_this_platform(),
         locale,
+        now,
     )
 }
 
@@ -70,8 +83,8 @@ fn presentation_on(
     spp_configured: bool,
     verifier_on_platform: bool,
     locale: &str,
+    now: Timestamp,
 ) -> Value {
-    let now = Timestamp::now();
     let inspection = inspect_brain_state(journal, config, now);
     let view = present_brain_inspection_in(&inspection, now, locale);
     let record = inspection.record.as_ref();
@@ -486,7 +499,14 @@ mod tests {
     #[test]
     fn with_no_hardware_check_confidential_processing_reads_not_on_platform() {
         let (journal, config) = journal_with(&json!({}));
-        let unconfigured = presentation_on(journal.path(), &config, false, false, ENGLISH);
+        let unconfigured = presentation_on(
+            journal.path(),
+            &config,
+            false,
+            false,
+            ENGLISH,
+            Timestamp::now(),
+        );
         assert_eq!(
             unconfigured["confidential_attestation"],
             not_on_platform_attestation()
@@ -499,15 +519,44 @@ mod tests {
             &config,
             "nvattest_platform_unsupported",
         );
-        let configured = presentation_on(journal.path(), &config, true, false, ENGLISH);
+        let configured = presentation_on(
+            journal.path(),
+            &config,
+            true,
+            false,
+            ENGLISH,
+            Timestamp::now(),
+        );
         assert_eq!(
             configured["confidential_attestation"],
             not_on_platform_attestation()
         );
-        let offered = presentation_on(journal.path(), &config, true, true, ENGLISH);
+        let offered = presentation_on(
+            journal.path(),
+            &config,
+            true,
+            true,
+            ENGLISH,
+            Timestamp::now(),
+        );
         assert_ne!(
             offered["confidential_attestation"]["state"],
             "not_on_platform"
+        );
+    }
+
+    #[test]
+    fn evidence_age_is_judged_at_the_given_clock() {
+        let (journal, config) = journal_with(&json!({}));
+        let observed: Timestamp = "2025-12-31T21:55:00Z".parse().unwrap();
+        solstone_core_brain::begin_refresh(journal.path(), observed, None, None, false, None)
+            .expect("initial brain record");
+        let fixed: Timestamp = "2025-12-31T22:00:00Z".parse().unwrap();
+        let view = presentation_at(journal.path(), &config, false, ENGLISH, fixed);
+        assert_eq!(
+            view["brain"]["evidence"]["age_seconds"],
+            json!(300),
+            "{view}"
         );
     }
 

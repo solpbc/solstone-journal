@@ -220,6 +220,7 @@ pub async fn status(
     #[cfg(feature = "tiles-dev")] tiles_pins: std::sync::Arc<
         std::sync::Mutex<solstone_core_tiles::pins::PinRevisionCache>,
     >,
+    fixed_now: Option<Timestamp>,
 ) -> Response {
     let registry_root = journal_root.clone();
     let integrity_root = journal_root.clone();
@@ -259,7 +260,8 @@ pub async fn status(
     });
     let photos_library = solstone_core_photos_library::photos_library_enabled(&journal_root);
     let folder_photos = solstone_core_photos_library::folder_photos_enabled(&journal_root);
-    let context = HomeContext::new(journal_root, Timestamp::now());
+    // A read-only journal served at a fixed clock judges its devices there.
+    let context = HomeContext::new(journal_root, fixed_now.unwrap_or_else(Timestamp::now));
     let capture = get_capture_health(&context);
     #[cfg(target_os = "linux")]
     {
@@ -1086,6 +1088,7 @@ mod tests {
                             revs,
                             #[cfg(feature = "tiles-dev")]
                             pins,
+                            None,
                         )
                         .await
                     }

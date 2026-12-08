@@ -62,6 +62,7 @@ pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
     let media_clock = clock.clone();
     let log_root = journal_root.clone();
     let info_root = journal_root.clone();
+    let info_clock = clock.clone();
     let brain_root = journal_root.clone();
     let retry_root = journal_root.clone();
     let work_retry_root = journal_root.clone();
@@ -103,7 +104,7 @@ pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
         )
         .route(
             "/app/health/api/info",
-            get(move |basis, locale| info(info_root.clone(), basis, locale)),
+            get(move |basis, locale| info(info_root.clone(), info_clock.clone(), basis, locale)),
         )
         .route(
             "/app/health/api/speech-setup",
@@ -318,13 +319,14 @@ fn errors_today_label(count: usize, ok: bool, locale: &str) -> String {
 }
 async fn info(
     root: PathBuf,
+    clock: Clock,
     basis: Option<Extension<solstone_core_convey_http::identity::AccessBasis>>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     let locale = response_locale(locale);
     spawn_blocking_response(OwnerReadRole::HealthInfo, move || {
         Json(
-            json!({"hostname":host::hostname(),"brain":brain::snapshot(&root, locale),
+            json!({"hostname":host::hostname(),"brain":brain::snapshot_at(&root, locale, clock.now()),
             "local_tcp_programs": cfg!(any(target_os = "linux", target_os = "macos"))
                 && matches!(basis, Some(Extension(solstone_core_convey_http::identity::AccessBasis::Localhost))),
             "host_capabilities": solstone_core_system::owner_host::capabilities()}),

@@ -2209,12 +2209,13 @@ fn router_with_roots_and_options(
                 let revisions = std::sync::Arc::new(std::sync::Mutex::new(Default::default()));
                 #[cfg(feature = "tiles-dev")]
                 let tiles_pins = tiles_pins.clone();
-                move || {
+                move |fixed_clock: Option<axum::Extension<FixedClock>>| {
                     system::status(
                         journal_root.clone(),
                         revisions.clone(),
                         #[cfg(feature = "tiles-dev")]
                         tiles_pins.clone(),
+                        fixed_clock.and_then(|axum::Extension(clock)| clock.0),
                     )
                 }
             }),

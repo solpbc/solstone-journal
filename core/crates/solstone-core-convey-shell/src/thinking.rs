@@ -578,6 +578,7 @@ async fn background_not_found() -> Response {
     not_found_response()
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn state(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
@@ -586,8 +587,12 @@ async fn state(
     override_runtime: Option<Extension<ConfidentialRuntimeOverride>>,
     access_client: Option<Extension<AccessClientHandle>>,
     locale: Option<Extension<ResponseLocale>>,
+    fixed_clock: Option<Extension<crate::FixedClock>>,
 ) -> Response {
     let locale = response_locale(locale);
+    let now = fixed_clock
+        .and_then(|Extension(clock)| clock.0)
+        .unwrap_or_else(jiff::Timestamp::now);
     let journal = journal.as_ref();
     match config(&journal.0) {
         Ok(config) => {
@@ -616,7 +621,7 @@ async fn state(
             };
             let portal_language =
                 solstone_core_journal_config::configured_language_from_config(&config);
-            let providers_payload = solstone_core_thinking::providers::payload_in(
+            let providers_payload = solstone_core_thinking::providers::payload_at(
                 &journal.0,
                 &config,
                 solstone_core_thinking::local::default_model(),
@@ -626,6 +631,7 @@ async fn state(
                     portal_language,
                 ),
                 locale,
+                now,
             );
             let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
             let mut state_json = json!({
@@ -886,9 +892,13 @@ async fn providers(
     locale: Option<Extension<ResponseLocale>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
+    fixed_clock: Option<Extension<crate::FixedClock>>,
     Query(query): Query<HashMap<String, String>>,
 ) -> Response {
     let locale = response_locale(locale);
+    let now = fixed_clock
+        .and_then(|Extension(clock)| clock.0)
+        .unwrap_or_else(jiff::Timestamp::now);
     let journal = journal.as_ref();
     let Some(model) =
         solstone_core_thinking::local::accepted_model(query.get("local_model").map(String::as_str))
@@ -901,7 +911,7 @@ async fn providers(
         ));
     };
     match config(&journal.0) {
-        Ok(config) => json_response(solstone_core_thinking::providers::payload_in(
+        Ok(config) => json_response(solstone_core_thinking::providers::payload_at(
             &journal.0,
             &config,
             model,
@@ -911,6 +921,7 @@ async fn providers(
                 solstone_core_journal_config::configured_language_from_config(&config),
             ),
             locale,
+            now,
         )),
         Err(response) => *response,
     }
