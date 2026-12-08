@@ -1301,3 +1301,1065 @@ fn shared_apple_library_and_folder_collection_stay_isolated() {
         1
     );
 }
+
+#[test]
+fn colliding_local_ids_both_upload_orders_produce_independent_receipts_and_digests() {
+    use sha2::{Digest, Sha256};
+
+    let adv_ios = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let adv_mac = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+    for mac_first in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid_ios = "sha256:iphone-collide";
+        let cid_mac = "sha256:mac-collide";
+        write_authorized_clients(journal, &[cid_ios, cid_mac]);
+
+        finish_device_scan(
+            journal,
+            cid_ios,
+            "iPhone",
+            "iphone",
+            Some(27),
+            Some("ios"),
+            std_catalog(),
+            vec![row_with_cloud(
+                "DUP-LOCAL",
+                None,
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        finish_device_scan(
+            journal,
+            cid_mac,
+            "Mac",
+            "mac",
+            Some(27),
+            Some("macos"),
+            std_catalog(),
+            vec![row_with_cloud(
+                "DUP-LOCAL",
+                None,
+                "2026-12-04T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+
+        let jpg_ios = distinct_jpeg(41);
+        let jpg_mac = distinct_jpeg(42);
+        let sha_ios = format!("{:x}", Sha256::digest(&jpg_ios));
+        let sha_mac = format!("{:x}", Sha256::digest(&jpg_mac));
+        assert_ne!(sha_ios, sha_mac);
+
+        let upload = |cid: &str, bytes: &[u8], adv: &str| {
+            receive_photo_copy_with_advisory_original(
+                journal,
+                cid,
+                "DUP-LOCAL",
+                None,
+                bytes,
+                None,
+                Some(adv),
+            )
+            .unwrap()
+        };
+
+        let (out_mac, out_ios) = if mac_first {
+            let m = upload(cid_mac, &jpg_mac, adv_mac);
+            let i = upload(cid_ios, &jpg_ios, adv_ios);
+            (m, i)
+        } else {
+            let i = upload(cid_ios, &jpg_ios, adv_ios);
+            let m = upload(cid_mac, &jpg_mac, adv_mac);
+            (m, i)
+        };
+
+        let (day_m, stream_m, seg_m, id_m) = match out_mac {
+            CopyIngestOutcome::Received {
+                day,
+                stream,
+                segment,
+                receipt_id,
+                duplicate: false,
+                ..
+            } => (day, stream, segment, receipt_id),
+            other => panic!("mac_first={mac_first}: expected fresh Mac receipt, got {other:?}"),
+        };
+        let (day_i, stream_i, seg_i, id_i) = match out_ios {
+            CopyIngestOutcome::Received {
+                day,
+                stream,
+                segment,
+                receipt_id,
+                duplicate: false,
+                ..
+            } => (day, stream, segment, receipt_id),
+            other => panic!("mac_first={mac_first}: expected fresh iPhone receipt, got {other:?}"),
+        };
+        assert_ne!(id_m, id_i, "mac_first={mac_first}: receipt IDs collided");
+        assert_ne!(
+            (&day_m, &seg_m),
+            (&day_i, &seg_i),
+            "mac_first={mac_first}: coordinates collided"
+        );
+
+        // Settle both copies via Sense.
+        let detector = StubDetector {
+            encoder: seed_meeting_person(journal, "p-col", "Person", 0),
+            faces: vec![],
+        };
+        for (day, stream, seg) in [(&day_m, &stream_m, &seg_m), (&day_i, &stream_i, &seg_i)] {
+            let raw_path = journal
+                .join("chronicle")
+                .join(day)
+                .join(stream)
+                .join(seg)
+                .join(LIBRARY_PHOTO_RAW);
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &raw_path,
+                    &SeqWire::new(vec![]),
+                    &detector,
+                    &|| false,
+                )
+                .unwrap(),
+                "mac_first={mac_first}: expected Sense keep for {day}/{seg}"
+            );
+            assert!(
+                !journal
+                    .join("chronicle")
+                    .join(day)
+                    .join(stream)
+                    .join(seg)
+                    .join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)
+                    .exists()
+            );
+        }
+
+        // Settled digest lookup must return EACH device's exact preview & advisory original hash!
+        let dig_m = persisted_default_apple_photo_digests(
+            journal,
+            cid_mac,
+            &day_m,
+            &stream_m,
+            &seg_m,
+            "DUP-LOCAL",
+            None,
+        )
+        .expect("mac settled digests");
+        assert_eq!(
+            dig_m.preview.as_ref().unwrap().sha256,
+            sha_mac,
+            "mac_first={mac_first}: wrong preview hash for Mac settled coordinate"
+        );
+        assert_eq!(dig_m.original.as_ref().unwrap().sha256, adv_mac);
+
+        let dig_i = persisted_default_apple_photo_digests(
+            journal,
+            cid_ios,
+            &day_i,
+            &stream_i,
+            &seg_i,
+            "DUP-LOCAL",
+            None,
+        )
+        .expect("ios settled digests");
+        assert_eq!(
+            dig_i.preview.as_ref().unwrap().sha256,
+            sha_ios,
+            "mac_first={mac_first}: wrong preview hash for iPhone settled coordinate"
+        );
+        assert_eq!(dig_i.original.as_ref().unwrap().sha256, adv_ios);
+
+        // Replaying with different bytes still resolves to each device's OWN receipt & coordinate.
+        let junk_jpg = distinct_jpeg(99);
+        match upload(cid_mac, &junk_jpg, adv_ios) {
+            CopyIngestOutcome::Received {
+                day,
+                segment,
+                receipt_id,
+                duplicate: true,
+                ..
+            } => {
+                assert_eq!(
+                    (day, segment, receipt_id),
+                    (day_m.clone(), seg_m.clone(), id_m.clone())
+                );
+            }
+            other => panic!("mac_first={mac_first}: expected Mac duplicate, got {other:?}"),
+        }
+        match upload(cid_ios, &junk_jpg, adv_mac) {
+            CopyIngestOutcome::Received {
+                day,
+                segment,
+                receipt_id,
+                duplicate: true,
+                ..
+            } => {
+                assert_eq!(
+                    (day, segment, receipt_id),
+                    (day_i.clone(), seg_i.clone(), id_i.clone())
+                );
+            }
+            other => panic!("mac_first={mac_first}: expected iPhone duplicate, got {other:?}"),
+        }
+
+        // Unpairing iPhone must keep Mac's disambiguated `dev:` canonical ID & settled receipt intact.
+        write_authorized_clients(journal, &[cid_mac]);
+        assert!(remove_unpaired_holding_device(journal, cid_ios).unwrap());
+        let decisions = load_decisions(journal).unwrap();
+        assert_eq!(decisions.len(), 1);
+        assert!(decisions[0].id.starts_with("dev:"));
+        assert!(
+            lease_wanted(journal, cid_mac, 5, None)
+                .unwrap()
+                .wanted
+                .is_empty(),
+            "mac_first={mac_first}: settled Mac photo must not be re-leased after iPhone unpairs"
+        );
+    }
+
+    // Surviving Mac that had NOT yet uploaded `DUP-LOCAL` before iPhone settled & unpaired
+    // MUST still retain its `dev:` canonical ID, get leased `DUP-LOCAL`, upload & settle
+    // independently, and read its own settled preview + advisory original digests!
+    {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid_ios = "sha256:iphone-unpair-surv";
+        let cid_mac = "sha256:mac-unpair-surv";
+        write_authorized_clients(journal, &[cid_ios, cid_mac]);
+
+        finish_device_scan(
+            journal,
+            cid_ios,
+            "iPhone",
+            "iphone",
+            Some(27),
+            Some("ios"),
+            std_catalog(),
+            vec![row_with_cloud(
+                "DUP-LOCAL",
+                None,
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        finish_device_scan(
+            journal,
+            cid_mac,
+            "Mac",
+            "mac",
+            Some(27),
+            Some("macos"),
+            std_catalog(),
+            vec![row_with_cloud(
+                "DUP-LOCAL",
+                None,
+                "2026-12-03T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+
+        let jpg_ios = distinct_jpeg(43);
+        let jpg_mac = distinct_jpeg(44);
+        let sha_mac = format!("{:x}", Sha256::digest(&jpg_mac));
+        let CopyIngestOutcome::Received {
+            day: di,
+            stream: sti,
+            segment: si,
+            ..
+        } = receive_photo_copy_with_advisory_original(
+            journal,
+            cid_ios,
+            "DUP-LOCAL",
+            None,
+            &jpg_ios,
+            None,
+            Some(adv_ios),
+        )
+        .unwrap()
+        else {
+            panic!("expected iPhone receipt");
+        };
+        let detector = StubDetector {
+            encoder: seed_meeting_person(journal, "p-surv", "Person", 0),
+            faces: vec![],
+        };
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &journal
+                    .join("chronicle")
+                    .join(&di)
+                    .join(&sti)
+                    .join(&si)
+                    .join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+
+        // Now unpair iPhone BEFORE Mac uploads its `DUP-LOCAL`.
+        write_authorized_clients(journal, &[cid_mac]);
+        assert!(remove_unpaired_holding_device(journal, cid_ios).unwrap());
+        let decisions = load_decisions(journal).unwrap();
+        assert_eq!(decisions.len(), 1);
+        assert!(decisions[0].id.starts_with("dev:"));
+
+        let mac_lease = lease_wanted(journal, cid_mac, 5, None).unwrap();
+        assert_eq!(mac_lease.wanted.len(), 1);
+        assert_eq!(mac_lease.wanted[0].asset_id, "DUP-LOCAL");
+        assert!(mac_lease.wanted[0].can_report_gone);
+
+        let CopyIngestOutcome::Received {
+            day: dm,
+            stream: stm,
+            segment: sm,
+            duplicate: false,
+            ..
+        } = receive_photo_copy_with_advisory_original(
+            journal,
+            cid_mac,
+            "DUP-LOCAL",
+            None,
+            &jpg_mac,
+            None,
+            Some(adv_mac),
+        )
+        .unwrap()
+        else {
+            panic!("surviving Mac must receive fresh receipt for its own DUP-LOCAL");
+        };
+        assert_ne!((&dm, &sm), (&di, &si));
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &journal
+                    .join("chronicle")
+                    .join(&dm)
+                    .join(&stm)
+                    .join(&sm)
+                    .join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        let dig_m = persisted_default_apple_photo_digests(
+            journal,
+            cid_mac,
+            &dm,
+            &stm,
+            &sm,
+            "DUP-LOCAL",
+            None,
+        )
+        .expect("surviving Mac digests");
+        assert_eq!(dig_m.preview.as_ref().unwrap().sha256, sha_mac);
+        assert_eq!(dig_m.original.as_ref().unwrap().sha256, adv_mac);
+    }
+}
+
+#[test]
+fn learn_cloud_alias_never_binds_across_colliding_bare_local_id() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid_ios = "sha256:iphone-alias";
+    let cid_mac = "sha256:mac-alias";
+    write_authorized_clients(journal, &[cid_ios, cid_mac]);
+
+    // iPhone settles bare `DUP-LOCAL` (no cloud_id).
+    finish_device_scan(
+        journal,
+        cid_ios,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "DUP-LOCAL",
+            None,
+            "2026-12-01T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+    let CopyIngestOutcome::Received {
+        day: ios_day,
+        stream: ios_stream,
+        segment: ios_seg,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_ios,
+        "DUP-LOCAL",
+        None,
+        &distinct_jpeg(51),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected iPhone receipt");
+    };
+    let detector = StubDetector {
+        encoder: seed_meeting_person(journal, "p-al", "Person", 0),
+        faces: vec![],
+    };
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &journal
+                .join("chronicle")
+                .join(&ios_day)
+                .join(&ios_stream)
+                .join(&ios_seg)
+                .join(LIBRARY_PHOTO_RAW),
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+
+    // Mac joins with colliding `DUP-LOCAL` that carries `cloud_id: Some("C-MAC-ONLY")`,
+    // plus Mac's own `MAC-OWN` (initially no cloud_id).
+    finish_device_scan(
+        journal,
+        cid_mac,
+        "Mac",
+        "mac",
+        Some(27),
+        Some("macos"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "DUP-LOCAL",
+                Some("C-MAC-ONLY"),
+                "2026-12-03T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "MAC-OWN",
+                None,
+                "2026-12-04T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+
+    // `C-MAC-ONLY` MUST NOT be bound to iPhone's `DUP-LOCAL` receipt!
+    assert!(
+        lookup_received(journal, "nonexistent", Some("C-MAC-ONLY"))
+            .unwrap()
+            .is_none(),
+        "C-MAC-ONLY must never bind to iPhone's colliding DUP-LOCAL receipt"
+    );
+
+    // Mac is still asked for `DUP-LOCAL` (C-MAC-ONLY) and `MAC-OWN`.
+    let mac_lease = lease_wanted(journal, cid_mac, 10, None).unwrap();
+    let mac_ids: Vec<&str> = mac_lease
+        .wanted
+        .iter()
+        .map(|w| w.asset_id.as_str())
+        .collect();
+    assert_eq!(mac_ids, vec!["MAC-OWN", "DUP-LOCAL"]);
+
+    // Even after owner suppresses iPhone's `DUP-LOCAL`, Mac's `C-MAC-ONLY` still uploads cleanly!
+    record_suppression_for_segment(journal, &ios_day, &ios_stream, &ios_seg).unwrap();
+    let mac_out = receive_photo_copy(
+        journal,
+        cid_mac,
+        "DUP-LOCAL",
+        Some("C-MAC-ONLY"),
+        &distinct_jpeg(52),
+        None,
+    )
+    .unwrap();
+    assert!(matches!(
+        mac_out,
+        CopyIngestOutcome::Received {
+            duplicate: false,
+            ..
+        }
+    ));
+
+    // Positive control: Mac settles `MAC-OWN` (cloud_id: None), then later learns `C-MAC-LEARNED`
+    // -> `C-MAC-LEARNED` MUST bind to Mac's own receipt!
+    let CopyIngestOutcome::Received {
+        day: mo_day,
+        stream: mo_stream,
+        segment: mo_seg,
+        ..
+    } = receive_photo_copy(journal, cid_mac, "MAC-OWN", None, &distinct_jpeg(53), None).unwrap()
+    else {
+        panic!("expected MAC-OWN receipt");
+    };
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &journal
+                .join("chronicle")
+                .join(&mo_day)
+                .join(&mo_stream)
+                .join(&mo_seg)
+                .join(LIBRARY_PHOTO_RAW),
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+    finish_device_scan(
+        journal,
+        cid_mac,
+        "Mac",
+        "mac",
+        Some(27),
+        Some("macos"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "DUP-LOCAL",
+                Some("C-MAC-ONLY"),
+                "2026-12-03T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "MAC-OWN",
+                Some("C-MAC-LEARNED"),
+                "2026-12-04T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+    let learned = lookup_received(journal, "unrelated", Some("C-MAC-LEARNED"))
+        .unwrap()
+        .expect("Mac's own learned cloud alias must bind");
+    assert_eq!((learned.day, learned.segment), (mo_day, mo_seg));
+}
+
+#[test]
+fn unpairing_last_scanned_device_clears_stale_requests_preserving_range_and_queued_uploads() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid_phone = "sha256:sole-phone";
+    let cid_unscanned_ipad = "sha256:unscanned-ipad";
+    write_authorized_clients(journal, &[cid_phone, cid_unscanned_ipad]);
+
+    finish_device_scan(
+        journal,
+        cid_phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "p-landed",
+                Some("C-L"),
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-queued",
+                Some("C-Q"),
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-unuploaded",
+                Some("C-U"),
+                "2026-12-03T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    // Land p-landed via Sense.
+    let CopyIngestOutcome::Received {
+        day: ld,
+        stream: ls,
+        segment: lseg,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-landed",
+        Some("C-L"),
+        &distinct_jpeg(61),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-landed");
+    };
+    let detector = StubDetector {
+        encoder: seed_meeting_person(journal, "p-last", "Person", 0),
+        faces: vec![],
+    };
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &journal
+                .join("chronicle")
+                .join(&ld)
+                .join(&ls)
+                .join(&lseg)
+                .join(LIBRARY_PHOTO_RAW),
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+
+    // Queue p-queued (pending Sense).
+    let CopyIngestOutcome::Received {
+        day: qd,
+        stream: qs,
+        segment: qseg,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-queued",
+        Some("C-Q"),
+        &distinct_jpeg(62),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-queued");
+    };
+
+    // Lease p-unuploaded so an active stale lease also exists before unpair.
+    let leased = lease_wanted(journal, cid_phone, 10, None).unwrap();
+    assert_eq!(leased.wanted.len(), 1);
+    assert_eq!(leased.wanted[0].asset_id, "p-unuploaded");
+
+    // Unpair the LAST scanned device!
+    write_authorized_clients(journal, &[cid_unscanned_ipad]);
+    assert!(remove_unpaired_holding_device(journal, cid_phone).unwrap());
+
+    // Zero stale decisions, zero stale requests to unscanned peer, zero waiting count!
+    assert!(load_decisions(journal).unwrap().is_empty());
+    let ipad_lease = lease_wanted(journal, cid_unscanned_ipad, 10, None).unwrap();
+    assert!(ipad_lease.wanted.is_empty());
+    assert_eq!(ipad_lease.remaining, 0);
+    assert_eq!(ipad_lease.range.as_deref(), Some("all"));
+
+    let dash = dashboard_state(journal).unwrap();
+    assert_eq!(dash.progress.waiting_on_phone, 0);
+    assert_eq!(dash.choice.range.as_deref(), Some("all"));
+    assert_eq!(dash.progress.in_journal, 1);
+
+    // Queued raw segment + Received wanted status are preserved; stale lease removed!
+    let queued_raw = journal
+        .join("chronicle")
+        .join(&qd)
+        .join(&qs)
+        .join(&qseg)
+        .join(LIBRARY_PHOTO_RAW);
+    assert!(
+        queued_raw.is_file(),
+        "queued upload must not be destroyed on unpair"
+    );
+    let ws = load_wanted_state(journal).unwrap();
+    assert!(matches!(
+        ws.assets.get("p-queued"),
+        Some(WantedAssetStatus::Received { .. })
+    ));
+    assert!(!ws.assets.contains_key("p-unuploaded"));
+
+    // Owner's chosen range stays intact when the iPad later completes its own scan (never re-asked).
+    finish_device_scan(
+        journal,
+        cid_unscanned_ipad,
+        "iPad",
+        "ipad",
+        Some(27),
+        Some("ipados"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "ipad-1",
+            Some("C-Q"),
+            "2026-12-02T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    let dash_after = dashboard_state(journal).unwrap();
+    assert_eq!(dash_after.choice.range.as_deref(), Some("all"));
+    assert_eq!(dash_after.state, "on");
+    // Queued p-queued can now settle cleanly via Sense without re-uploading C-Q!
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &queued_raw,
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+}
+
+#[test]
+fn partial_legacy_flat_scan_never_attributed_to_previous_scanner_while_completed_preserved() {
+    // Part A: Active partial pre-M1 flat scan owned by `cid_mac` while `last_valid_scan_cid = cid_phone`,
+    // with a genuine pending `WantedAssetStatus::Received` receipt from `cid_phone` already on disk.
+    {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid_phone = "sha256:prev-phone";
+        let cid_mac = "sha256:active-mac";
+        write_authorized_clients(journal, &[cid_phone, cid_mac]);
+
+        // First establish a genuine prior scan + range + durable pending raw upload from `cid_phone`.
+        finish_device_scan(
+            journal,
+            cid_phone,
+            "iPhone",
+            "iphone",
+            Some(27),
+            Some("ios"),
+            std_catalog(),
+            vec![row_with_cloud(
+                "phone-prev-0",
+                Some("C-PART-0"),
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        let CopyIngestOutcome::Received {
+            day: pd,
+            stream: ps,
+            segment: pseg,
+            ..
+        } = receive_photo_copy(
+            journal,
+            cid_phone,
+            "phone-prev-0",
+            Some("C-PART-0"),
+            &distinct_jpeg(81),
+            None,
+        )
+        .unwrap()
+        else {
+            panic!("expected genuine pending receipt");
+        };
+        let pending_dir = journal.join("chronicle").join(&pd).join(&ps).join(&pseg);
+        assert!(pending_dir.join(LIBRARY_PHOTO_RAW).is_file());
+
+        // Now convert holding area to the exact pre-M1 on-disk state where `cid_mac` had wiped
+        // flat `scan/` on `scan_start` and uploaded partial batch 0 before the journal upgraded!
+        let root = holding_root(journal);
+        fs::remove_dir_all(root.join("scan")).unwrap();
+        let _ = fs::remove_file(root.join("selection/aliases.json"));
+        let scan_dir = root.join("scan");
+        fs::create_dir_all(&scan_dir).unwrap();
+        fs::write(
+            scan_dir.join("smart_albums.json"),
+            serde_json::to_vec(&std_catalog()).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            scan_dir.join("batch-000000.json"),
+            serde_json::to_vec(&json!({
+                "batch_index": 0,
+                "rows": [row_with_cloud(
+                    "mac-partial-0",
+                    Some("C-PART-0"),
+                    "2026-12-01T10:00:00Z",
+                    &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+                )]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            root.join("devices.json"),
+            serde_json::to_vec(&json!({
+                "schema": 1,
+                "devices": {
+                    cid_phone: {
+                        "cid": cid_phone,
+                        "name": "iPhone",
+                        "kind": "iphone",
+                        "connected": true,
+                        "access_state": "authorized",
+                        "last_scan_at": "2026-12-01T09:00:00Z",
+                        "os_major": 27,
+                        "client_platform": "ios"
+                    },
+                    cid_mac: {
+                        "cid": cid_mac,
+                        "name": "Mac",
+                        "kind": "mac",
+                        "connected": true,
+                        "access_state": "authorized",
+                        "os_major": 27,
+                        "client_platform": "macos"
+                    }
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            root.join("state.json"),
+            serde_json::to_vec(&json!({
+                "schema": 1,
+                "paused": false,
+                "scan_active": true,
+                "scan_complete": true,
+                "scan_paused": false,
+                "scan_items_checked": 1,
+                "scan_items_total": 2,
+                "chosen_range": "all",
+                "last_valid_scan_cid": cid_phone,
+                "last_valid_scan_mode": "captured_by_me",
+                "scan_os_major": 27,
+                "scan_client_platform": "macos",
+                "scan_owner": {
+                    "cid": cid_mac,
+                    "scan_id": "pre-m1-scan-1",
+                    "last_batch_at": "2026-12-08T01:00:00Z"
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        // Mac continues batch 1 and finishes after upgrade -> attributed strictly to Mac, NEVER iPhone!
+        scan_batch_for_attempt(
+            journal,
+            cid_mac,
+            1,
+            vec![row_with_cloud(
+                "mac-partial-1",
+                Some("C-PART-1"),
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+            Some(2),
+            Some("pre-m1-scan-1"),
+        )
+        .unwrap();
+        assert!(
+            !device_scan_dir(journal, cid_phone).exists(),
+            "partial legacy flat scan must NEVER be migrated into previous scanner iPhone's dir"
+        );
+        let summary = scan_finish_for_attempt(
+            journal,
+            cid_mac,
+            Some(2),
+            None,
+            Some("authorized"),
+            Some(0),
+            Some("pre-m1-scan-1"),
+        )
+        .unwrap();
+        assert_eq!(summary.total_assets, 2);
+        assert!(!device_scan_dir(journal, cid_phone).exists());
+        assert!(
+            device_scan_dir(journal, cid_mac)
+                .join("meta.json")
+                .is_file()
+        );
+        assert_eq!(
+            dashboard_state(journal).unwrap().choice.range.as_deref(),
+            Some("all")
+        );
+        assert!(pending_dir.join(LIBRARY_PHOTO_RAW).is_file());
+        assert!(matches!(
+            load_wanted_state(journal)
+                .unwrap()
+                .assets
+                .get("phone-prev-0"),
+            Some(WantedAssetStatus::Received { .. })
+        ));
+    }
+
+    // Part B: Abandoned partial legacy flat scan taken over by `cid_phone` must NOT keep partial rows.
+    {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let cid_phone = "sha256:takeover-phone";
+        let cid_mac = "sha256:stalled-mac";
+        write_authorized_clients(journal, &[cid_phone, cid_mac]);
+
+        let root = holding_root(journal);
+        let scan_dir = root.join("scan");
+        fs::create_dir_all(&scan_dir).unwrap();
+        fs::create_dir_all(root.join("selection")).unwrap();
+        fs::create_dir_all(root.join("wanted")).unwrap();
+        fs::write(
+            scan_dir.join("smart_albums.json"),
+            serde_json::to_vec(&std_catalog()).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            scan_dir.join("batch-000000.json"),
+            serde_json::to_vec(&json!({
+                "batch_index": 0,
+                "rows": [row_with_cloud(
+                    "mac-stale-partial",
+                    Some("C-STALE"),
+                    "2026-12-01T10:00:00Z",
+                    &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+                )]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            root.join("state.json"),
+            serde_json::to_vec(&json!({
+                "schema": 1,
+                "paused": false,
+                "scan_active": true,
+                "scan_complete": true,
+                "scan_paused": true,
+                "scan_items_checked": 1,
+                "scan_items_total": 5,
+                "chosen_range": "all",
+                "last_valid_scan_cid": cid_phone,
+                "last_valid_scan_mode": "captured_by_me",
+                "scan_owner": {
+                    "cid": cid_mac,
+                    "last_batch_at": "2020-01-01T00:00:00Z"
+                }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let summary = finish_device_scan(
+            journal,
+            cid_phone,
+            "iPhone",
+            "iphone",
+            Some(27),
+            Some("ios"),
+            std_catalog(),
+            vec![row_with_cloud(
+                "phone-fresh",
+                Some("C-FRESH"),
+                "2026-12-05T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+        );
+        assert_eq!(summary.total_assets, 1);
+        assert!(!device_scan_dir(journal, cid_mac).exists());
+        assert_eq!(load_decisions(journal).unwrap()[0].id, "phone-fresh");
+        assert_eq!(
+            dashboard_state(journal).unwrap().choice.range.as_deref(),
+            Some("all")
+        );
+    }
+}
+
+#[test]
+fn persisted_digests_returns_none_after_sense_leaves_photo_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid_phone = "sha256:phone-leftout";
+    write_authorized_clients(journal, &[cid_phone]);
+
+    finish_device_scan(
+        journal,
+        cid_phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "noisy-1",
+            None,
+            "2026-12-01T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    let orig_jpg = distinct_jpeg(71);
+    let CopyIngestOutcome::Received {
+        day,
+        stream,
+        segment,
+        receipt_id,
+        ..
+    } = receive_photo_copy(journal, cid_phone, "noisy-1", None, &orig_jpg, None).unwrap()
+    else {
+        panic!("expected raw receipt");
+    };
+    let seg_dir = journal
+        .join("chronicle")
+        .join(&day)
+        .join(&stream)
+        .join(&segment);
+    // Simulate durable negative Sense verdict (`left_out` / `noise`) and finish cleanup.
+    fs::write(
+        seg_dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+        serde_json::to_vec(&json!({
+            "status": "left_out",
+            "reason": "noise",
+            "receipt_id": receipt_id,
+            "ingest_cid": cid_phone,
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let detector = StubDetector {
+        encoder: seed_meeting_person(journal, "p-lo", "Person", 0),
+        faces: vec![],
+    };
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &seg_dir.join(LIBRARY_PHOTO_RAW),
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+    assert!(read_photo_observation(&seg_dir).is_none());
+    assert!(
+        !seg_dir
+            .join(solstone_core_format::content::LIBRARY_PHOTO_INPUT)
+            .exists()
+    );
+
+    // Retry with completely different bytes yields duplicate LeftOut; digest helper MUST return None!
+    let retry_jpg = distinct_jpeg(72);
+    let replay = receive_photo_copy(journal, cid_phone, "noisy-1", None, &retry_jpg, None).unwrap();
+    assert!(matches!(
+        replay,
+        CopyIngestOutcome::Received {
+            duplicate: true,
+            settled: Some(ref s),
+            ..
+        } if matches!(s.as_ref(), CopyIngestOutcome::LeftOut { .. })
+    ));
+    assert!(
+        persisted_default_apple_photo_digests(
+            journal, cid_phone, &day, &stream, &segment, "noisy-1", None
+        )
+        .is_none(),
+        "must never fabricate digest from unpersisted retry bytes after Sense leaves photo out"
+    );
+}

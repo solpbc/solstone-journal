@@ -781,6 +781,37 @@ impl WantedStateFile {
         });
         dirty
     }
+
+    /// Drop stale un-uploaded request states (`Leased`, `IcloudWaiting`, `Gone`,
+    /// `not_present_on`, `icloud_waits`) once zero scanned devices remain, while
+    /// preserving durable `Received`, `Landed`, `NoiseDropped`, and `OthersNoFaceMatch`
+    /// records so queued uploads and negative verdicts are never lost.
+    fn prune_stale_requests_on_empty_inventory(&mut self) -> bool {
+        let mut dirty = false;
+        let stale_ids: Vec<String> = self
+            .assets
+            .iter()
+            .filter_map(|(id, st)| match st {
+                WantedAssetStatus::Leased { .. }
+                | WantedAssetStatus::IcloudWaiting { .. }
+                | WantedAssetStatus::Gone { .. } => Some(id.clone()),
+                _ => None,
+            })
+            .collect();
+        for id in stale_ids {
+            self.remove(&id);
+            dirty = true;
+        }
+        if !self.not_present_on.is_empty() {
+            self.not_present_on.clear();
+            dirty = true;
+        }
+        if !self.icloud_waits.is_empty() {
+            self.icloud_waits.clear();
+            dirty = true;
+        }
+        dirty
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -1251,15 +1282,64 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                     return Ok(Some(hit));
                 }
             }
-            let by_id = conn
-                .query_row(
+            let allow_direct_id = match cid {
+                None => true,
+                Some(device_cid) => {
+                    let caller_is_scanned = device_scan_dir(journal, device_cid)
+                        .join("meta.json")
+                        .is_file()
+                        || conn
+                            .query_row(
+                                "SELECT 1 FROM asset_aliases WHERE cid = ?1 LIMIT 1",
+                                params![device_cid],
+                                |_| Ok(()),
+                            )
+                            .optional()
+                            .ok()
+                            .flatten()
+                            .is_some();
+                    if !caller_is_scanned {
+                        true
+                    } else {
+                        let any_owner = conn
+                            .query_row(
+                                "SELECT 1 FROM asset_aliases WHERE canonical_id = ?1 LIMIT 1",
+                                params![asset_id],
+                                |_| Ok(()),
+                            )
+                            .optional()
+                            .ok()
+                            .flatten()
+                            .is_some();
+                        if !any_owner {
+                            true
+                        } else {
+                            conn.query_row(
+                                "SELECT 1 FROM asset_aliases \
+                                 WHERE canonical_id = ?1 AND (cid = ?2 OR cid = ?3) LIMIT 1",
+                                params![asset_id, device_cid, LEGACY_FLAT_OWNER_CID],
+                                |_| Ok(()),
+                            )
+                            .optional()
+                            .ok()
+                            .flatten()
+                            .is_some()
+                        }
+                    }
+                }
+            };
+            let by_id = if allow_direct_id {
+                conn.query_row(
                     "SELECT id, decision, cloud_id, timezone, local_iso, captured_at_utc, \
                      caption, original_filename, camera, latitude, longitude, horizontal_accuracy_m \
                      FROM assets WHERE id = ?1",
                     params![asset_id],
                     query_copy_lookup_row,
                 )
-                .optional();
+                .optional()
+            } else {
+                Ok(None)
+            };
             if let Ok(Some(hit)) = by_id {
                 return Ok(Some(hit));
             }
@@ -1293,6 +1373,27 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
         ) {
             log::warn!("photos selection sqlite cache refresh skipped: {err}");
         }
+        let allow_direct_id = match (cid, aliases.as_ref()) {
+            (Some(device_cid), Some(alias_file)) => {
+                let caller_is_scanned = device_scan_dir(journal, device_cid)
+                    .join("meta.json")
+                    .is_file()
+                    || alias_file
+                        .assets
+                        .values()
+                        .any(|e| e.device_local_ids.contains_key(device_cid));
+                if !caller_is_scanned {
+                    true
+                } else if let Some(entry) = alias_file.assets.get(asset_id) {
+                    entry.device_local_ids.is_empty()
+                        || entry.device_local_ids.contains_key(device_cid)
+                        || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
+                } else {
+                    true
+                }
+            }
+            _ => true,
+        };
         let resolved_id: Option<&str> = cid
             .and_then(|c| {
                 aliases
@@ -1300,10 +1401,14 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                     .and_then(|a| a.canonical_for_device_local(c, asset_id))
             })
             .or_else(|| {
-                decisions
-                    .iter()
-                    .find(|d| d.id == asset_id)
-                    .map(|d| d.id.as_str())
+                allow_direct_id
+                    .then(|| {
+                        decisions
+                            .iter()
+                            .find(|d| d.id == asset_id)
+                            .map(|d| d.id.as_str())
+                    })
+                    .flatten()
             })
             .or_else(|| {
                 opaque_cloud.and_then(|cl| {
@@ -1314,7 +1419,9 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                         .min()
                 })
             });
-        let target_id = resolved_id.unwrap_or(asset_id);
+        let Some(target_id) = resolved_id else {
+            return Ok(None);
+        };
         let decision = decisions.iter().find(|d| d.id == target_id);
         let scan_row = scan_rows.iter().find(|r| r.id == target_id);
         return Ok(
@@ -1883,12 +1990,17 @@ fn remove_legacy_flat_scan_files(journal: &Path) {
     }
 }
 
-fn legacy_flat_owner_cid(state: &HoldingState, devices: &DevicesFile) -> String {
+fn has_completed_legacy_flat_scan(journal: &Path, state: &HoldingState) -> bool {
+    has_legacy_flat_scan(journal) && !state.scan_active && state.scan_complete
+}
+
+fn has_partial_legacy_flat_scan(journal: &Path, state: &HoldingState) -> bool {
+    has_legacy_flat_scan(journal) && (state.scan_active || !state.scan_complete)
+}
+
+fn legacy_flat_completed_owner_cid(state: &HoldingState, devices: &DevicesFile) -> String {
     if let Some(cid) = state.last_valid_scan_cid.as_deref() {
         return cid.to_owned();
-    }
-    if let Some(owner) = state.scan_owner.as_ref() {
-        return owner.cid.clone();
     }
     let mut scanners = devices
         .devices
@@ -1934,7 +2046,14 @@ fn write_canonical_batches(dir: &Path, rows: &[ScanAssetRow]) -> Result<(), Stri
 }
 
 /// Migrate a pre-M1 flat `config/photos-library/scan/{batch-*.json,smart_albums.json}`
-/// layout into `scan/devices/<sha256(owner_cid)>/` without dropping or rescanning rows.
+/// layout into per-device storage:
+/// - Completed scans (`!scan_active && scan_complete`) move into committed
+///   `scan/devices/<sha256(owner_cid)>/` without dropping or rescanning rows.
+/// - Active partial scans (`scan_active` with `scan_owner`) move into **staging**
+///   `scan/devices/<sha256(scan_owner.cid)>.staging/` so they are NEVER attributed
+///   to `last_valid_scan_cid` (the previous scanner whose flat files pre-M1 `scan_start`
+///   had already overwritten) and never treated as committed until `scan_finish`.
+/// - Unowned / abandoned partial scans are removed rather than promoted as committed.
 fn migrate_legacy_flat_scan_if_needed(
     journal: &Path,
     state: &HoldingState,
@@ -1943,14 +2062,80 @@ fn migrate_legacy_flat_scan_if_needed(
     if !has_legacy_flat_scan(journal) {
         return Ok(());
     }
-    let owner_cid = legacy_flat_owner_cid(state, devices);
+    let scan_dir = holding_root(journal).join("scan");
+    if has_partial_legacy_flat_scan(journal, state) {
+        let Some(owner) = state
+            .scan_active
+            .then_some(state.scan_owner.as_ref())
+            .flatten()
+        else {
+            remove_legacy_flat_scan_files(journal);
+            return Ok(());
+        };
+        let target_staging = device_staging_dir(journal, &owner.cid);
+        if target_staging.is_dir() && target_staging.join("meta.json").is_file() {
+            remove_legacy_flat_scan_files(journal);
+            return Ok(());
+        }
+        let tmp = device_staging_dir(journal, &format!("migrate-partial-{}", owner.cid));
+        if tmp.exists() {
+            let _ = fs::remove_dir_all(&tmp);
+        }
+        create_directory_with_mode(&tmp, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+        let mut rows_count = 0usize;
+        for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+            let entry = entry.map_err(|e| e.to_string())?;
+            let name = entry.file_name();
+            let Some(name_str) = name.to_str() else {
+                continue;
+            };
+            if name_str == "smart_albums.json"
+                || (name_str.starts_with("batch-") && name_str.ends_with(".json"))
+            {
+                let bytes = fs::read(entry.path()).map_err(|e| e.to_string())?;
+                if name_str.starts_with("batch-")
+                    && let Ok(batch) = serde_json::from_slice::<ScanBatchFile>(&bytes)
+                {
+                    rows_count += batch.rows.len();
+                }
+                atomic_replace(tmp.join(name_str), &bytes, PRIVATE_FILE)
+                    .map_err(|e| e.to_string())?;
+            }
+        }
+        let dev = devices.devices.get(&owner.cid);
+        let meta = DeviceScanMeta {
+            schema: 1,
+            cid: owner.cid.clone(),
+            os_major: state.scan_os_major.or_else(|| dev.and_then(|d| d.os_major)),
+            client_platform: state
+                .scan_client_platform
+                .clone()
+                .or_else(|| dev.and_then(|d| d.client_platform.clone())),
+            mode: None,
+            earliest_item_at: state.scan_earliest_item_at.clone(),
+            items_checked: state.scan_items_checked.max(rows_count),
+            items_total: state.scan_items_total.max(rows_count),
+            last_scan_at: None,
+        };
+        write_json_private(&tmp.join("meta.json"), &meta)?;
+        if let Some(parent) = target_staging.parent() {
+            create_directory_with_mode(parent, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+        }
+        if target_staging.exists() {
+            let _ = fs::remove_dir_all(&target_staging);
+        }
+        fs::rename(&tmp, &target_staging).map_err(|e| e.to_string())?;
+        remove_legacy_flat_scan_files(journal);
+        return Ok(());
+    }
+
+    let owner_cid = legacy_flat_completed_owner_cid(state, devices);
     let target_dir = device_scan_dir(journal, &owner_cid);
     if target_dir.is_dir() && target_dir.join("meta.json").is_file() {
         // Already migrated; drop stale flat copies if a prior crash left them behind.
         remove_legacy_flat_scan_files(journal);
         return Ok(());
     }
-    let scan_dir = holding_root(journal).join("scan");
     let staging = device_staging_dir(journal, &format!("migrate-{owner_cid}"));
     if staging.exists() {
         let _ = fs::remove_dir_all(&staging);
@@ -2115,7 +2300,16 @@ fn load_device_smart_catalog(
     if let Some(cat) = read_json_optional(&committed)? {
         return Ok(Some(cat));
     }
-    if has_legacy_flat_scan(journal) && legacy_flat_owner_cid(state, devices) == cid {
+    if include_staging
+        && has_partial_legacy_flat_scan(journal, state)
+        && state.scan_active
+        && state.scan_owner.as_ref().is_some_and(|o| o.cid == cid)
+    {
+        return read_json_optional(&holding_root(journal).join("scan/smart_albums.json"));
+    }
+    if has_completed_legacy_flat_scan(journal, state)
+        && legacy_flat_completed_owner_cid(state, devices) == cid
+    {
         return read_json_optional(&holding_root(journal).join("scan/smart_albums.json"));
     }
     Ok(None)
@@ -2135,9 +2329,8 @@ fn has_committed_device_scan(
     {
         return true;
     }
-    has_legacy_flat_scan(journal)
-        && state.scan_complete
-        && legacy_flat_owner_cid(state, devices) == cid
+    has_completed_legacy_flat_scan(journal, state)
+        && legacy_flat_completed_owner_cid(state, devices) == cid
 }
 
 fn committed_device_cids(
@@ -2155,8 +2348,8 @@ fn committed_device_cids(
             out.insert(meta.cid);
         }
     }
-    if has_legacy_flat_scan(journal) {
-        let owner = legacy_flat_owner_cid(state, devices);
+    if has_completed_legacy_flat_scan(journal, state) {
+        let owner = legacy_flat_completed_owner_cid(state, devices);
         if !device_scan_dir(journal, &owner).join("meta.json").is_file()
             && (owner == LEGACY_FLAT_OWNER_CID || is_client_authorized(authorized.as_ref(), &owner))
         {
@@ -2243,9 +2436,10 @@ fn load_committed_device_scans(
         }
     }
 
-    // Legacy pre-M1 flat `scan/batch-*.json` + `scan/smart_albums.json` upgrade compatibility.
-    if has_legacy_flat_scan(journal) {
-        let owner_cid = legacy_flat_owner_cid(state, devices);
+    // Legacy pre-M1 flat `scan/batch-*.json` + `scan/smart_albums.json` upgrade compatibility
+    // (completed scans only — never treat an in-progress partial flat scan as committed).
+    if has_completed_legacy_flat_scan(journal, state) {
+        let owner_cid = legacy_flat_completed_owner_cid(state, devices);
         if !scans.contains_key(&owner_cid)
             && (owner_cid == LEGACY_FLAT_OWNER_CID
                 || is_client_authorized(authorized.as_ref(), &owner_cid))
@@ -2446,21 +2640,52 @@ pub(crate) fn reconcile_selection(
     let mut ledger = ReceivedLedgerSnapshot::load(journal).map_err(|e| e.to_string())?;
     if !ledger.is_empty() || !wanted.assets.is_empty() {
         let aliases = load_aliases(journal)?;
-        for row in &load_cached_decisions(journal)?.all {
+        let cached = load_cached_decisions(journal)?;
+        let mut bare_id_canonical_count: std::collections::HashMap<&str, usize> =
+            std::collections::HashMap::new();
+        if let Some(ref alias_file) = aliases {
+            for (canonical_id, entry) in &alias_file.assets {
+                let mut seen_local: std::collections::HashSet<&str> =
+                    std::collections::HashSet::new();
+                seen_local.insert(canonical_id.as_str());
+                for local_id in entry.device_local_ids.values() {
+                    seen_local.insert(local_id.as_str());
+                }
+                for id in seen_local {
+                    *bare_id_canonical_count.entry(id).or_insert(0) += 1;
+                }
+            }
+        }
+        for row in &cached.all {
             let Some(cloud) = row.cloud_id.as_deref() else {
                 continue;
             };
-            ledger
-                .learn_cloud_alias(&row.id, cloud)
-                .map_err(|e| e.to_string())?;
             if let Some(entry) = aliases.as_ref().and_then(|a| a.assets.get(&row.id)) {
-                for local_id in entry.device_local_ids.values() {
-                    if local_id != &row.id {
-                        ledger
-                            .learn_cloud_alias(local_id, cloud)
-                            .map_err(|e| e.to_string())?;
-                    }
+                if row.id.starts_with("dev:") {
+                    ledger
+                        .learn_cloud_alias(&row.id, cloud)
+                        .map_err(|e| e.to_string())?;
                 }
+                for (device_cid, local_id) in &entry.device_local_ids {
+                    let allow_unproven_legacy_bare = local_id == &row.id
+                        && bare_id_canonical_count
+                            .get(local_id.as_str())
+                            .copied()
+                            .unwrap_or(0)
+                            == 1;
+                    ledger
+                        .learn_cloud_alias_for_device(
+                            device_cid,
+                            local_id,
+                            cloud,
+                            allow_unproven_legacy_bare,
+                        )
+                        .map_err(|e| e.to_string())?;
+                }
+            } else if aliases.is_none() {
+                ledger
+                    .learn_cloud_alias(&row.id, cloud)
+                    .map_err(|e| e.to_string())?;
             }
             if let Some(mut status) = wanted.assets.get(&row.id).cloned() {
                 match &mut status {
@@ -2628,37 +2853,42 @@ fn other_device_valid_scan_mode(
     }
 
     // 3. Legacy flat scan fallback (pre-M1 `scan/smart_albums.json`).
-    if has_legacy_flat_scan(journal) {
-        let owner = legacy_flat_owner_cid(state, devices);
-        if owner != cid
-            && (owner == LEGACY_FLAT_OWNER_CID || is_client_authorized(authorized.as_ref(), &owner))
+    let legacy_owner_opt = if has_completed_legacy_flat_scan(journal, state) {
+        Some(legacy_flat_completed_owner_cid(state, devices))
+    } else if has_partial_legacy_flat_scan(journal, state) && state.scan_active {
+        state.scan_owner.as_ref().map(|o| o.cid.clone())
+    } else {
+        None
+    };
+    if let Some(owner) = legacy_owner_opt
+        && owner != cid
+        && (owner == LEGACY_FLAT_OWNER_CID || is_client_authorized(authorized.as_ref(), &owner))
+    {
+        let opts = SmartAlbumContractOptions {
+            os_major: state.scan_os_major,
+            client_platform: state.scan_client_platform.clone(),
+            require_captured_by_me: false,
+            require_recently_saved: false,
+        };
+        if let Some(catalog) = read_json_optional::<Vec<SmartAlbumCatalogEntry>>(
+            &holding_root(journal).join("scan/smart_albums.json"),
+        )? && let Ok(cat_mode) = resolve_smart_album_mode(&[], Some(&catalog), &opts)
         {
-            let opts = SmartAlbumContractOptions {
-                os_major: state.scan_os_major,
-                client_platform: state.scan_client_platform.clone(),
-                require_captured_by_me: false,
-                require_recently_saved: false,
-            };
-            if let Some(catalog) = read_json_optional::<Vec<SmartAlbumCatalogEntry>>(
-                &holding_root(journal).join("scan/smart_albums.json"),
-            )? && let Ok(cat_mode) = resolve_smart_album_mode(&[], Some(&catalog), &opts)
-            {
-                let legacy_active = state
-                    .last_valid_scan_cid
-                    .as_deref()
-                    .is_some_and(|v| v != cid && is_client_authorized(authorized.as_ref(), v))
-                    || state.scan_owner.as_ref().is_some_and(|o| {
-                        o.cid != cid && is_client_authorized(authorized.as_ref(), &o.cid)
-                    })
-                    || ((state.scan_complete || state.chosen_range.is_some())
-                        && devices.devices.iter().any(|(other, dev)| {
-                            other != cid
-                                && dev.last_scan_at.is_some()
-                                && is_client_authorized(authorized.as_ref(), other)
-                        }));
-                if legacy_active {
-                    best = best.max(state.last_valid_scan_mode.max(Some(cat_mode)));
-                }
+            let legacy_active = state
+                .last_valid_scan_cid
+                .as_deref()
+                .is_some_and(|v| v != cid && is_client_authorized(authorized.as_ref(), v))
+                || state.scan_owner.as_ref().is_some_and(|o| {
+                    o.cid != cid && is_client_authorized(authorized.as_ref(), &o.cid)
+                })
+                || ((state.scan_complete || state.chosen_range.is_some())
+                    && devices.devices.iter().any(|(other, dev)| {
+                        other != cid
+                            && dev.last_scan_at.is_some()
+                            && is_client_authorized(authorized.as_ref(), other)
+                    }));
+            if legacy_active {
+                best = best.max(state.last_valid_scan_mode.max(Some(cat_mode)));
             }
         }
     }
@@ -2947,9 +3177,59 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
     state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
     save_holding_state(journal, &state)?;
 
+    if devices.devices.is_empty() {
+        let legacy_dir = device_scan_dir(journal, LEGACY_FLAT_OWNER_CID);
+        if legacy_dir.exists() {
+            let _ = fs::remove_dir_all(&legacy_dir);
+        }
+    }
+
     let remaining_scans = load_committed_device_scans(journal, &state, &devices, None, None)?;
-    if !remaining_scans.is_empty() && !state.scan_active {
-        let _ = rebuild_locked_multi(journal, &SelectionConfig::v2(), None, None)?;
+    if !remaining_scans.is_empty() {
+        if !state.scan_active {
+            let _ = rebuild_locked_multi(journal, &SelectionConfig::v2(), None, None)?;
+        }
+    } else {
+        // Last committed scanner unpaired: clear stale selection rows and un-uploaded
+        // request states while preserving `chosen_range`, landed `chronicle/` photos,
+        // `config/photos/received/` suppression, and any already-accepted durable
+        // `Received` raw uploads awaiting Sense.
+        let empty = select_multi_device_library_rows(
+            &[],
+            &SelectionConfig::v2(),
+            &OwnerCorrections::default(),
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+            device_scan_key,
+            GeoResolver::shared(),
+        )
+        .map_err(|(_, err)| err.0)?;
+        let empty_aliases = AssetAliasesFile::default();
+        write_selection_outputs_with_aliases(
+            journal,
+            &empty.merged_rows,
+            &empty.output,
+            Some(&empty_aliases),
+        )?;
+        let new_fp = file_fingerprint(&holding_root(journal).join("selection/decisions.json"))
+            .map_err(|e| e.to_string())?;
+        let mut wanted = load_wanted_state(journal)?;
+        let _ = wanted.prune_stale_requests_on_empty_inventory();
+        wanted.selection_version = new_fp;
+        save_wanted_state(journal, &wanted)?;
+
+        state.scan_complete = false;
+        state.last_valid_scan_cid = None;
+        state.last_valid_scan_mode = None;
+        if !state.scan_active {
+            state.scan_items_checked = 0;
+            state.scan_items_total = 0;
+            state.scan_earliest_item_at = None;
+            state.scan_os_major = None;
+            state.scan_client_platform = None;
+        }
+        state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
+        save_holding_state(journal, &state)?;
     }
     Ok(true)
 }
@@ -3277,6 +3557,8 @@ pub fn scan_batch_for_attempt(
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     state.require_scan_owner(cid, scan_id)?.last_batch_at = now.clone();
     let _root = ensure_holding_dirs(journal)?;
+    let devices_for_migrate = load_devices(journal)?;
+    migrate_legacy_flat_scan_if_needed(journal, &state, &devices_for_migrate)?;
     let staging = device_staging_dir(journal, cid);
     if !staging.is_dir() {
         return Err(SCAN_RESTART.to_owned());
@@ -3383,12 +3665,13 @@ pub fn scan_finish_for_attempt(
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut state = load_holding_state(journal)?;
     state.require_scan_owner(cid, scan_id)?;
+    let mut devices = load_devices(journal)?;
+    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
     let staging = device_staging_dir(journal, cid);
     if !staging.is_dir() {
         return Err(SCAN_RESTART.to_owned());
     }
 
-    let mut devices = load_devices(journal)?;
     let mut meta: DeviceScanMeta =
         read_json_optional(&staging.join("meta.json"))?.unwrap_or(DeviceScanMeta {
             schema: 1,
@@ -3474,7 +3757,6 @@ pub fn scan_finish_for_attempt(
     meta.last_scan_at = Some(now.clone());
     write_json_private(&staging.join("meta.json"), &meta)?;
 
-    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
     promote_staging_to_committed(journal, cid)?;
 
     state.scan_owner = None;
@@ -3747,7 +4029,9 @@ pub fn scan_changes_with_client(
             && (device_dir.join("meta.json").is_file() || dir_has_batch_files(&device_dir))
         {
             load_scan_rows_from_dir(&device_dir)
-        } else if has_legacy_flat_scan(journal) && legacy_flat_owner_cid(&state, &devices) == cid {
+        } else if has_completed_legacy_flat_scan(journal, &state)
+            && legacy_flat_completed_owner_cid(&state, &devices) == cid
+        {
             load_scan_rows_from_dir(&holding_root(journal).join("scan"))
         } else {
             Ok(Vec::new())

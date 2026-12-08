@@ -178,6 +178,71 @@ pub(crate) fn lookup_raw_receipts(
     Ok((asset_rec, cloud_rec))
 }
 
+/// Fail-closed lookup strictly by device-scoped `(submitter_cid, local_id)` on
+/// the default Apple library collection. Never matches a different device's bare
+/// `LegacyLibraryAsset` shard.
+pub(crate) fn lookup_scoped_local(
+    journal: &Path,
+    submitter_cid: &str,
+    local_id: &str,
+) -> io::Result<Option<PhotoReceipt>> {
+    let store = JournalPhotoReceiptStore::new(journal);
+    let lookup = PhotoReceiptLookup {
+        aliases: vec![ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id:
+                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                    .to_owned(),
+            submitter_cid: submitter_cid.to_owned(),
+            local_id: local_id.to_owned(),
+        }],
+        original_digest: None,
+        preview_sha256: None,
+    };
+    match store
+        .lookup_photo_receipt(&lookup, &|rec| {
+            crate::raw::ledger_suppresses_record(journal, rec)
+        })
+        .map_err(map_store_error)?
+    {
+        PhotoReceiptMatch::Live { record, .. }
+        | PhotoReceiptMatch::OwnerSuppressed { record, .. } => Ok(Some(PhotoReceipt::from(record))),
+        PhotoReceiptMatch::None
+        | PhotoReceiptMatch::UnresolvedPreviewOnly { .. }
+        | PhotoReceiptMatch::AdvisoryOriginalOverlap { .. } => Ok(None),
+    }
+}
+
+/// Fail-closed lookup strictly by exact opaque `AppleCloud` identifier.
+pub(crate) fn lookup_cloud_only(
+    journal: &Path,
+    cloud_id: &str,
+) -> io::Result<Option<PhotoReceipt>> {
+    let cl = cloud_id.trim();
+    if cl.is_empty() {
+        return Ok(None);
+    }
+    let store = JournalPhotoReceiptStore::new(journal);
+    let lookup = PhotoReceiptLookup {
+        aliases: vec![ReceiptAliasKey::AppleCloud {
+            cloud_id: cl.to_owned(),
+        }],
+        original_digest: None,
+        preview_sha256: None,
+    };
+    match store
+        .lookup_photo_receipt(&lookup, &|rec| {
+            crate::raw::ledger_suppresses_record(journal, rec)
+        })
+        .map_err(map_store_error)?
+    {
+        PhotoReceiptMatch::Live { record, .. }
+        | PhotoReceiptMatch::OwnerSuppressed { record, .. } => Ok(Some(PhotoReceipt::from(record))),
+        PhotoReceiptMatch::None
+        | PhotoReceiptMatch::UnresolvedPreviewOnly { .. }
+        | PhotoReceiptMatch::AdvisoryOriginalOverlap { .. } => Ok(None),
+    }
+}
+
 /// Fail-closed lookup by `asset_id` and optional `cloud_id`.
 ///
 /// Returns `Ok(Some(receipt))` if either identifier was previously received
@@ -373,6 +438,117 @@ impl ReceivedLedgerSnapshot {
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "receipt shard missing"))?;
         self.parsed.insert(hash.to_owned(), rec.clone());
         Ok(rec)
+    }
+
+    /// Bind an already kept (including owner-suppressed) local identity belonging
+    /// to `device_cid` to a cloud ID learned on a later metadata scan.
+    ///
+    /// Checks the device-scoped `LibraryInventoryAsset` alias first. Only falls back
+    /// to the bare `LegacyLibraryAsset` shard when segment files prove `device_cid`
+    /// submitted it, OR when it is a pure pre-C v1 shard with zero `lib_asset`
+    /// source refs and the caller confirmed `local_id` is uniquely owned (`allow_unproven_legacy_bare`).
+    pub(crate) fn learn_cloud_alias_for_device(
+        &mut self,
+        device_cid: &str,
+        local_id: &str,
+        cloud: &str,
+        allow_unproven_legacy_bare: bool,
+    ) -> io::Result<()> {
+        if self.is_empty() {
+            return Ok(());
+        }
+        let cloud_hash = id_hash("cloud", cloud);
+        if self.present_hashes.contains(&cloud_hash) {
+            let prior = self.read_cached_hash(&cloud_hash)?;
+            if crate::raw::ledger_suppresses_record(&self.journal, &prior) {
+                return Ok(());
+            }
+        }
+        let scoped = ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id:
+                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                    .to_owned(),
+            submitter_cid: device_cid.to_owned(),
+            local_id: local_id.to_owned(),
+        };
+        let scoped_hash = scoped.alias_key_hash();
+        let store = JournalPhotoReceiptStore::new(&self.journal);
+        if self.present_hashes.contains(&scoped_hash) {
+            let existing = self.read_cached_hash(&scoped_hash)?;
+            if crate::raw::ledger_suppresses_record(&self.journal, &existing) {
+                let _ = store
+                    .attach_photo_alias(
+                        &scoped,
+                        &ReceiptAliasKey::AppleCloud {
+                            cloud_id: cloud.to_owned(),
+                        },
+                    )
+                    .map_err(map_store_error)?;
+                if let Some(updated) = store
+                    .read_shard_by_hash(&cloud_hash)
+                    .map_err(map_store_error)?
+                {
+                    self.parsed.insert(cloud_hash.clone(), updated);
+                    self.present_hashes.insert(cloud_hash);
+                }
+                return Ok(());
+            }
+        }
+
+        let asset_hash = id_hash("asset", local_id);
+        if !self.present_hashes.contains(&asset_hash) {
+            return Ok(());
+        }
+        let existing = self.read_cached_hash(&asset_hash)?;
+        if !crate::raw::ledger_suppresses_record(&self.journal, &existing) {
+            return Ok(());
+        }
+        let can_attach = match crate::raw::receipt_owner_cid(
+            &self.journal,
+            &PhotoReceipt::from(existing.clone()),
+        ) {
+            Some(owner) => owner == device_cid,
+            None => {
+                if !allow_unproven_legacy_bare
+                    || existing.schema > PHOTO_RECEIPT_SCHEMA_V1
+                    || existing.collection_hash.is_some()
+                {
+                    false
+                } else {
+                    let lib_ns = scoped.namespace();
+                    let has_scoped_ref = existing
+                        .source_refs
+                        .iter()
+                        .any(|r| r.alias_namespace == lib_ns)
+                        || store
+                            .lookup_segment_receipts(&existing.coordinate())
+                            .map_err(map_store_error)?
+                            .iter()
+                            .any(|rec| rec.source_refs.iter().any(|r| r.alias_namespace == lib_ns));
+                    !has_scoped_ref
+                }
+            }
+        };
+        if can_attach {
+            let _ = store
+                .attach_photo_alias(
+                    &ReceiptAliasKey::LegacyLibraryAsset {
+                        local_id: local_id.to_owned(),
+                    },
+                    &ReceiptAliasKey::AppleCloud {
+                        cloud_id: cloud.to_owned(),
+                    },
+                )
+                .map_err(map_store_error)?;
+            if let Some(updated) = store
+                .read_shard_by_hash(&cloud_hash)
+                .map_err(map_store_error)?
+            {
+                self.parsed.insert(cloud_hash.clone(), updated);
+                self.present_hashes.insert(cloud_hash);
+            }
+        }
+        Ok(())
     }
 
     /// Bind an already kept (including owner-suppressed) local identity to a

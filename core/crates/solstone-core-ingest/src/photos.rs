@@ -532,8 +532,11 @@ fn write_scoped_default_apple_photo(
         Ok(CopyIngestOutcome::Received { receipt_id, .. }) => Some(receipt_id.clone()),
         _ => None,
     };
-    let sha = format!("{:x}", Sha256::digest(bytes));
     let persisted_digests = match &result {
+        Ok(CopyIngestOutcome::Received {
+            settled: Some(settled),
+            ..
+        }) if matches!(settled.as_ref(), CopyIngestOutcome::LeftOut { .. }) => None,
         Ok(
             CopyIngestOutcome::Received {
                 day,
@@ -551,7 +554,7 @@ fn write_scoped_default_apple_photo(
                 stream,
                 segment,
             },
-        ) => Some(persisted_default_apple_photo_digests(
+        ) => persisted_default_apple_photo_digests(
             &state.journal_root,
             cid,
             day,
@@ -559,9 +562,7 @@ fn write_scoped_default_apple_photo(
             segment,
             &photo.asset_id,
             photo.cloud_id.as_deref(),
-            &sha,
-            bytes.len() as u64,
-        )),
+        ),
         Ok(CopyIngestOutcome::LeftOut { .. }) | Err(_) => None,
     };
     let answer = photos_answer(result);

@@ -893,37 +893,44 @@ where
     }
     if slices.len() == 1 {
         let slice = &slices[0];
-        let (output, mode) = select_library_rows_with_options(
-            slice.rows,
-            config,
-            corrections,
-            slice.smart_catalog,
-            slice.opts,
-            resolver,
-        )
-        .map_err(|err| (slice.cid.to_owned(), err))?;
-        let mut aliases = BTreeMap::new();
-        for row in slice.rows {
-            let mut device_local_ids = BTreeMap::new();
-            device_local_ids.insert(slice.cid.to_owned(), row.id.clone());
-            aliases.insert(
-                row.id.clone(),
-                MergedAssetAlias {
-                    canonical_id: row.id.clone(),
-                    cloud_id: row.cloud_id.clone(),
-                    device_local_ids,
-                },
-            );
-        }
-        let mut device_modes = BTreeMap::new();
-        device_modes.insert(slice.cid.to_owned(), mode);
-        return Ok(MergedLibrarySelection {
-            output,
-            merged_rows: slice.rows.to_vec(),
-            aliases,
-            device_modes,
-            highest_mode: mode,
+        let has_prior_disambiguation = slice.rows.iter().any(|r| {
+            existing_canonical_by_device_local
+                .get(&(slice.cid.to_owned(), r.id.clone()))
+                .is_some_and(|existing| existing.starts_with("dev:"))
         });
+        if !has_prior_disambiguation {
+            let (output, mode) = select_library_rows_with_options(
+                slice.rows,
+                config,
+                corrections,
+                slice.smart_catalog,
+                slice.opts,
+                resolver,
+            )
+            .map_err(|err| (slice.cid.to_owned(), err))?;
+            let mut aliases = BTreeMap::new();
+            for row in slice.rows {
+                let mut device_local_ids = BTreeMap::new();
+                device_local_ids.insert(slice.cid.to_owned(), row.id.clone());
+                aliases.insert(
+                    row.id.clone(),
+                    MergedAssetAlias {
+                        canonical_id: row.id.clone(),
+                        cloud_id: row.cloud_id.clone(),
+                        device_local_ids,
+                    },
+                );
+            }
+            let mut device_modes = BTreeMap::new();
+            device_modes.insert(slice.cid.to_owned(), mode);
+            return Ok(MergedLibrarySelection {
+                output,
+                merged_rows: slice.rows.to_vec(),
+                aliases,
+                device_modes,
+                highest_mode: mode,
+            });
+        }
     }
 
     struct MergedSlot {
@@ -1040,7 +1047,12 @@ where
     let mut canonical_ids = vec![String::new(); slots.len()];
     for idx in assign_order {
         let desired = &slots[idx].row.id;
-        let assigned = if !used_ids.contains(desired) {
+        let existing_dev = existing_canonical_by_device_local
+            .get(&(slots[idx].winner_cid.clone(), desired.clone()))
+            .filter(|id| id.starts_with("dev:") && !used_ids.contains(id.as_str()));
+        let assigned = if let Some(prev_dev) = existing_dev {
+            prev_dev.clone()
+        } else if !used_ids.contains(desired) {
             desired.clone()
         } else {
             disambiguate_local_id(&cid_key_fn(&slots[idx].winner_cid), desired, &used_ids)

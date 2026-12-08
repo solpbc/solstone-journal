@@ -272,6 +272,8 @@ struct Input {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     sender_original_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    submitter_local_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     retained_source_file: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     retained_source_sha256: Option<String>,
@@ -1233,6 +1235,20 @@ fn record_kept_receipt_atomic(
             submitter_cid: input.cid.clone(),
             local_id: input.asset_id.clone(),
         }];
+        if let Some(local_id) = input
+            .submitter_local_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && *s != input.asset_id)
+        {
+            additional_aliases.push(ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id:
+                    solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                        .to_owned(),
+                submitter_cid: input.cid.clone(),
+                local_id: local_id.to_owned(),
+            });
+        }
         if let Some(cid) = input
             .cloud_id
             .as_deref()
@@ -1588,6 +1604,110 @@ fn received(
     }
 }
 
+/// Best-effort submitting device `cid` proven by segment files on disk
+/// (`library_photo_input.json`, `library_photo_result.json`, or `device_ingest`).
+pub(crate) fn receipt_owner_cid(journal: &Path, receipt: &PhotoReceipt) -> Option<String> {
+    let dir = segment_dir(journal, receipt).ok()?;
+    if let Ok(Some(input)) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)
+        && input.receipt.same_receipt(receipt)
+        && !input.cid.trim().is_empty()
+    {
+        return Some(input.cid);
+    }
+    if let Ok(Some(proof)) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT) {
+        let proof_matches = receipt.receipt_id.is_none()
+            || proof.get("receipt_id").and_then(|v| v.as_str()) == receipt.receipt_id.as_deref();
+        if proof_matches
+            && let Some(cid) = proof
+                .get("ingest_cid")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+        {
+            return Some(cid.to_owned());
+        }
+    }
+    matching_ingest_cid(&dir, receipt).ok().flatten()
+}
+
+fn format_prior_receipt(
+    journal: &Path,
+    receipt: PhotoReceipt,
+) -> Result<Option<CopyIngestOutcome>, String> {
+    let prior = CopyIngestOutcome::AlreadyReceived {
+        day: receipt.day.clone(),
+        stream: receipt.stream.clone(),
+        segment: receipt.segment.clone(),
+    };
+    if receipt.receipt_id.is_some() {
+        if !receipt.owner_suppressed
+            && !removed_by_owner(journal, &receipt)
+            && !custody_present(journal, &receipt, CustodyMode::VerifyAndRebuildLedgerKeep)?
+        {
+            return Ok(None);
+        }
+        return Ok(Some(received(&receipt, true, Some(prior))));
+    }
+    Ok(Some(prior))
+}
+
+fn received_before_scoped_local(
+    journal: &Path,
+    cid: &str,
+    asset: &str,
+    wanted: &WantedStateFile,
+) -> Result<Option<CopyIngestOutcome>, String> {
+    if let Some(receipt) =
+        crate::received::lookup_scoped_local(journal, cid, asset).map_err(|e| e.to_string())?
+        && let Some(outcome) = format_prior_receipt(journal, receipt)?
+    {
+        return Ok(Some(outcome));
+    }
+    if let Some(receipt) = lookup_received(journal, asset, None).map_err(|e| e.to_string())?
+        && receipt_owner_cid(journal, &receipt).as_deref() == Some(cid)
+        && let Some(outcome) = format_prior_receipt(journal, receipt)?
+    {
+        return Ok(Some(outcome));
+    }
+    if let Some(status) = wanted.assets.get(asset) {
+        match status {
+            WantedAssetStatus::Received { receipt, .. }
+                if receipt_owner_cid(journal, receipt).as_deref() == Some(cid)
+                    && custody_present(journal, receipt, CustodyMode::VerifyStrict)? =>
+            {
+                return Ok(Some(received(receipt, true, None)));
+            }
+            WantedAssetStatus::NoiseDropped {
+                receipt: Some(receipt),
+                ..
+            }
+            | WantedAssetStatus::OthersNoFaceMatch {
+                receipt: Some(receipt),
+                ..
+            } if receipt_owner_cid(journal, receipt).as_deref() == Some(cid) => {
+                if !custody_present(journal, receipt, CustodyMode::VerifyStrict)? {
+                    return Err("the negative photo receipt cannot be verified".into());
+                }
+                let reason = match status {
+                    WantedAssetStatus::OthersNoFaceMatch { reason, .. } => {
+                        reason.as_deref().unwrap_or("others_no_face_match")
+                    }
+                    _ => "noise",
+                };
+                return Ok(Some(received(
+                    receipt,
+                    true,
+                    Some(CopyIngestOutcome::LeftOut {
+                        reason: reason.into(),
+                    }),
+                )));
+            }
+            _ => {}
+        }
+    }
+    Ok(None)
+}
+
 fn received_before(
     journal: &Path,
     asset: &str,
@@ -1595,21 +1715,7 @@ fn received_before(
     wanted: &WantedStateFile,
 ) -> Result<Option<CopyIngestOutcome>, String> {
     if let Some(receipt) = lookup_received(journal, asset, cloud).map_err(|e| e.to_string())? {
-        let prior = CopyIngestOutcome::AlreadyReceived {
-            day: receipt.day.clone(),
-            stream: receipt.stream.clone(),
-            segment: receipt.segment.clone(),
-        };
-        if receipt.receipt_id.is_some() {
-            if !receipt.owner_suppressed
-                && !removed_by_owner(journal, &receipt)
-                && !custody_present(journal, &receipt, CustodyMode::VerifyAndRebuildLedgerKeep)?
-            {
-                return Ok(None);
-            }
-            return Ok(Some(received(&receipt, true, Some(prior))));
-        }
-        return Ok(Some(prior));
+        return format_prior_receipt(journal, receipt);
     }
     if let Some(status) = wanted.status(asset, cloud) {
         match status {
@@ -1789,13 +1895,40 @@ pub fn receive_photo_copy_with_advisory_original(
     // The receipt touches only its own asset. Selection changes reach other
     // pending photos through the lease and through Sense before it decides.
     let mut wanted = load_wanted_state(journal)?;
-    if let Some(prior) = received_before(journal, canonical, cloud.as_deref(), &wanted)? {
-        return Ok(prior);
-    }
-    if canonical != asset
-        && let Some(prior) = received_before(journal, asset, cloud.as_deref(), &wanted)?
-    {
-        return Ok(prior);
+    if lookup_pair.is_some() {
+        if let Some(prior) = received_before(journal, canonical, cloud.as_deref(), &wanted)? {
+            return Ok(prior);
+        }
+        if canonical != asset
+            && let Some(prior) = received_before_scoped_local(journal, cid, asset, &wanted)?
+        {
+            return Ok(prior);
+        }
+    } else {
+        if let Some(prior) = received_before_scoped_local(journal, cid, asset, &wanted)? {
+            return Ok(prior);
+        }
+        let caller_has_own_scan = crate::holding::device_scan_dir(journal, cid)
+            .join("meta.json")
+            .is_file();
+        if !caller_has_own_scan {
+            if let Some(prior) = received_before(journal, asset, cloud.as_deref(), &wanted)? {
+                return Ok(prior);
+            }
+        } else if let Some(ref cl) = cloud {
+            if let Some(receipt) =
+                crate::received::lookup_cloud_only(journal, cl).map_err(|e| e.to_string())?
+                && let Some(prior) = format_prior_receipt(journal, receipt)?
+            {
+                return Ok(prior);
+            }
+            if let Some(status) = wanted.status("", Some(cl.as_str()))
+                && let WantedAssetStatus::Received { receipt, .. } = status
+                && custody_present(journal, receipt, CustodyMode::VerifyStrict)?
+            {
+                return Ok(received(receipt, true, None));
+            }
+        }
     }
     receipt_allowed_for_device(journal, Some(cid), metadata.as_ref())?;
     let metadata = metadata.ok_or("missing selected photo")?;
@@ -1842,6 +1975,7 @@ pub fn receive_photo_copy_with_advisory_original(
         metadata,
         overrides: overrides.cloned(),
         sender_original_sha256: sender_original_sha256.map(str::to_owned),
+        submitter_local_id: (canonical != asset).then(|| asset.to_owned()),
         retained_source_file: None,
         retained_source_sha256: None,
         retained_source_bytes: None,
@@ -1896,9 +2030,33 @@ pub fn receive_photo_copy_with_advisory_original(
     Ok(received(&receipt, false, None))
 }
 
+fn digests_from_receipt_record(rec: &PhotoReceiptRecord) -> Option<DigestEvidence> {
+    if let Some(digests) = rec.digests.clone() {
+        return Some(digests);
+    }
+    rec.source_sha256
+        .as_ref()
+        .filter(|s| is_sha256_hex(s))
+        .map(|sha256| DigestEvidence {
+            original: None,
+            rendition: None,
+            preview: Some(TypedDigest {
+                sha256: sha256.clone(),
+                bytes: rec.source_bytes,
+                trust: DigestTrust::JournalVerifiedPreview,
+            }),
+            resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+        })
+}
+
 /// Read the persisted [`DigestEvidence`] for an accepted default Apple library photo
-/// from its pending `library_photo_input.json` or its settled [`JournalPhotoReceiptStore`]
-/// record so scoped ACKs reflect evidence actually on disk (including across retries).
+/// strictly for the given coordinate `(day, stream, segment)` from its pending
+/// `library_photo_input.json` or its settled [`JournalPhotoReceiptStore`] record.
+///
+/// Returns `None` when Sense left the photo out (`LeftOut` / `CopyUnavailable`) or
+/// when no persisted digest record exists on disk for `coord`, so scoped ACKs never
+/// borrow another device's colliding local-ID receipt or fabricate a digest from
+/// unaccepted retry bytes.
 #[must_use]
 #[allow(clippy::too_many_arguments)]
 pub fn persisted_default_apple_photo_digests(
@@ -1909,29 +2067,18 @@ pub fn persisted_default_apple_photo_digests(
     segment: &str,
     asset_id: &str,
     cloud_id: Option<&str>,
-    fallback_preview_sha: &str,
-    fallback_preview_bytes: u64,
-) -> DigestEvidence {
-    let fallback_preview = TypedDigest {
-        sha256: fallback_preview_sha.to_owned(),
-        bytes: Some(fallback_preview_bytes),
-        trust: DigestTrust::JournalVerifiedPreview,
-    };
+) -> Option<DigestEvidence> {
     let dir = journal
         .join("chronicle")
         .join(day)
         .join(stream)
         .join(segment);
     if let Ok(Some(input)) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT) {
-        let preview = if is_sha256_hex(&input.sha256) {
-            TypedDigest {
-                sha256: input.sha256,
-                bytes: Some(input.bytes),
-                trust: DigestTrust::JournalVerifiedPreview,
-            }
-        } else {
-            fallback_preview
-        };
+        let preview = is_sha256_hex(&input.sha256).then_some(TypedDigest {
+            sha256: input.sha256,
+            bytes: Some(input.bytes),
+            trust: DigestTrust::JournalVerifiedPreview,
+        });
         let original = input
             .sender_original_sha256
             .filter(|s| is_sha256_hex(s))
@@ -1940,27 +2087,89 @@ pub fn persisted_default_apple_photo_digests(
                 bytes: None,
                 trust: OriginalDigestTrust::SenderReportedOriginal,
             });
-        return DigestEvidence {
-            original,
-            rendition: None,
-            preview: Some(preview),
-            resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
-        };
+        if preview.is_some() || original.is_some() {
+            return Some(DigestEvidence {
+                original,
+                rendition: None,
+                preview,
+                resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+            });
+        }
+        return None;
     }
 
+    if matches!(
+        read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT),
+        Ok(Some(
+            Disposition::LeftOut { .. } | Disposition::CopyUnavailable
+        ))
+    ) {
+        return None;
+    }
+
+    let coord = PhotoSegmentCoordinate {
+        day: day.to_owned(),
+        stream: stream.to_owned(),
+        segment: segment.to_owned(),
+    };
     let store = JournalPhotoReceiptStore::new(journal);
-    let mut keys = vec![
-        ReceiptAliasKey::LegacyLibraryAsset {
+    if let Ok(mut records) = store.lookup_segment_receipts(&coord) {
+        records.retain(|rec| rec.coordinate() == coord);
+        records.sort_by(|a, b| {
+            let rank = |r: &PhotoReceiptRecord| {
+                (
+                    r.digests.is_some(),
+                    r.digests.as_ref().is_some_and(|d| d.original.is_some()),
+                    r.digests.as_ref().is_some_and(|d| d.preview.is_some()),
+                    r.source_sha256.is_some(),
+                )
+            };
+            rank(b)
+                .cmp(&rank(a))
+                .then_with(|| a.receipt_id.cmp(&b.receipt_id))
+        });
+        for rec in &records {
+            if let Some(digests) = digests_from_receipt_record(rec) {
+                return Some(digests);
+            }
+        }
+    }
+
+    // Legacy fallback when the reverse segment index is absent (pre-C shard):
+    // strictly require `rec.coordinate() == coord` so a colliding bare local_id
+    // can never return another device's receipt.
+    let canonical = lock_holding(journal)
+        .ok()
+        .and_then(|_lock| {
+            lookup_asset_for_copy_with_alias(journal, Some(cid), asset_id, cloud_id)
+                .ok()
+                .flatten()
+        })
+        .map(|(id, _)| id);
+    let mut keys = vec![ReceiptAliasKey::LibraryInventoryAsset {
+        collection_id: solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+            .to_owned(),
+        submitter_cid: cid.to_owned(),
+        local_id: asset_id.to_owned(),
+    }];
+    if let Some(ref can) = canonical {
+        if can != asset_id {
+            keys.push(ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id:
+                    solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                        .to_owned(),
+                submitter_cid: cid.to_owned(),
+                local_id: can.clone(),
+            });
+        }
+        keys.push(ReceiptAliasKey::LegacyLibraryAsset {
+            local_id: can.clone(),
+        });
+    } else {
+        keys.push(ReceiptAliasKey::LegacyLibraryAsset {
             local_id: asset_id.to_owned(),
-        },
-        ReceiptAliasKey::LibraryInventoryAsset {
-            collection_id:
-                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
-                    .to_owned(),
-            submitter_cid: cid.to_owned(),
-            local_id: asset_id.to_owned(),
-        },
-    ];
+        });
+    }
     if let Some(cl) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
         keys.push(ReceiptAliasKey::AppleCloud {
             cloud_id: cl.to_owned(),
@@ -1968,29 +2177,14 @@ pub fn persisted_default_apple_photo_digests(
     }
     for key in keys {
         if let Ok(Some(rec)) = store.lookup_raw_alias(&key)
-            && let Some(digests) = rec.digests
+            && rec.coordinate() == coord
+            && let Some(digests) = digests_from_receipt_record(&rec)
         {
-            return digests;
+            return Some(digests);
         }
     }
-    if let Ok(_lock) = lock_holding(journal)
-        && let Ok(Some((canonical, _))) =
-            lookup_asset_for_copy_with_alias(journal, Some(cid), asset_id, cloud_id)
-        && canonical != asset_id
-        && let Ok(Some(rec)) = store.lookup_raw_alias(&ReceiptAliasKey::LegacyLibraryAsset {
-            local_id: canonical,
-        })
-        && let Some(digests) = rec.digests
-    {
-        return digests;
-    }
 
-    DigestEvidence {
-        original: None,
-        rendition: None,
-        preview: Some(fallback_preview),
-        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
-    }
+    None
 }
 
 fn format_extension_for_original(format: ImageFormat) -> Option<&'static str> {
@@ -2905,6 +3099,7 @@ pub fn receive_collection_photo(
             metadata: lookup_meta.clone(),
             overrides: None,
             sender_original_sha256: None,
+            submitter_local_id: None,
             retained_source_file: retained_original.as_ref().map(|(f, _, _)| f.clone()),
             retained_source_sha256: retained_original.as_ref().map(|(_, sha, _)| sha.clone()),
             retained_source_bytes: retained_original.as_ref().map(|(_, _, len)| *len),

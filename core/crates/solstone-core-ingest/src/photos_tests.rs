@@ -1221,3 +1221,305 @@ async fn advisory_sender_original_sha256_persists_across_both_default_apple_http
         assert!(!journal.root.join("chronicle").exists());
     }
 }
+
+#[tokio::test]
+async fn scoped_default_apple_retry_after_left_out_never_echoes_retry_bytes_and_colliding_ids_stay_distinct()
+ {
+    use solstone_core_format::photo_collection::{PhotoCollectionRef, PixelReceiptAck};
+    use solstone_core_photos_library::types::{
+        AssetAlbumRef, RangeSpec, SMART_CAPTURED_BY_ME, SMART_RECENTLY_SAVED, SMART_RECENTS,
+        ScanAssetRow, SmartAlbumCatalogEntry,
+    };
+    use solstone_core_photos_library::{choose_range, scan_batch, scan_finish, scan_start};
+
+    let default_col = serde_json::to_value(PhotoCollectionRef::default_apple_library()).unwrap();
+
+    // Create a second distinct valid raster-only JPEG (1x1 vs solid 2x2).
+    let make_jpeg = |r: u8, g: u8, b: u8| -> Vec<u8> {
+        let img = image::RgbImage::from_pixel(2, 2, image::Rgb([r, g, b]));
+        let mut out = Vec::new();
+        let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85);
+        enc.encode_image(&img).unwrap();
+        out
+    };
+    let jpg_a = make_jpeg(10, 40, 200);
+    let jpg_b = make_jpeg(210, 60, 20);
+    let sha_a = format!("{:x}", Sha256::digest(&jpg_a));
+    let sha_b = format!("{:x}", Sha256::digest(&jpg_b));
+    assert_ne!(sha_a, sha_b);
+
+    // 1. After Sense leaves a photo out (`face_check_off`), retrying over scoped HTTP with
+    //    DIFFERENT bytes must omit `pixel_receipt_ack.digests` (never echoing `sha_b`).
+    {
+        let journal = chosen();
+        let mut env = photo("saved");
+        env["meta"]["photo"]["collection"] = default_col.clone();
+        env["meta"]["photo"]["wanted_revision"] = json!("rev-lo");
+        let (st1, body1) = journal
+            .send_parts(env.clone(), &[("library_photo.jpg", &jpg_a)])
+            .await;
+        assert_eq!(st1, StatusCode::OK, "{body1}");
+        journal.config(r#"{"faces":{"photo_match_enabled":false}}"#);
+        assert!(
+            !solstone_core_photos_library::process_raw_photo(
+                &journal.root,
+                &journal.segment_dir().join("library_photo.jpg"),
+            )
+            .unwrap()
+        );
+        let (st2, body2) = journal
+            .send_parts(env, &[("library_photo.jpg", &jpg_b)])
+            .await;
+        assert_eq!(st2, StatusCode::OK, "{body2}");
+        assert_eq!(body2["status"], "duplicate");
+        let ack: PixelReceiptAck =
+            serde_json::from_value(body2["pixel_receipt_ack"].clone()).unwrap();
+        ack.validate().unwrap();
+        assert!(
+            ack.digests.is_none(),
+            "scoped ACK after LeftOut must not echo retry bytes: {body2}"
+        );
+    }
+
+    // 2. Two paired devices (iPhone + Mac) with separate libraries sharing bare `DUP-LOCAL`
+    //    uploading in BOTH orders produce distinct coordinates and exact per-device ACKs after Sense.
+    const MAC_CID: &str = "sha256:3333333333333333333333333333333333333333333333333333333333333333";
+    let adv_phone = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+    let adv_mac = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+    let catalog = vec![
+        SmartAlbumCatalogEntry {
+            id: "sa-rec".into(),
+            subtype: SMART_RECENTS,
+            title: Some("Recents".into()),
+            count: 1,
+        },
+        SmartAlbumCatalogEntry {
+            id: "sa-cbm".into(),
+            subtype: SMART_CAPTURED_BY_ME,
+            title: Some("Captured by Me".into()),
+            count: 1,
+        },
+        SmartAlbumCatalogEntry {
+            id: "sa-saved".into(),
+            subtype: SMART_RECENTLY_SAVED,
+            title: Some("Recently Saved".into()),
+            count: 0,
+        },
+    ];
+    let make_scan_row = |captured: &str| ScanAssetRow {
+        id: "DUP-LOCAL".into(),
+        cloud_id: None,
+        captured_at: Some(captured.into()),
+        media_type: "photo".into(),
+        favorite: true,
+        albums: vec![
+            AssetAlbumRef {
+                id: "sa-rec".into(),
+                kind: "smart".into(),
+                subtype: SMART_RECENTS,
+                title: Some("Recents".into()),
+            },
+            AssetAlbumRef {
+                id: "sa-cbm".into(),
+                kind: "smart".into(),
+                subtype: SMART_CAPTURED_BY_ME,
+                title: Some("Captured by Me".into()),
+            },
+        ],
+        ..ScanAssetRow::default()
+    };
+
+    for phone_first in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let mut ledger = AuthorizationLedger::new(&root);
+        for (cid, label, inst) in [(PHONE, "iPhone", "ios-1"), (MAC_CID, "Mac", "mac-1")] {
+            ledger
+                .add(ClientEntry::new(
+                    cid,
+                    label,
+                    "2026-01-01T00:00:00Z",
+                    inst,
+                    ClientRole::Roleless,
+                ))
+                .unwrap();
+        }
+        scan_start(
+            &root,
+            PHONE,
+            "iPhone",
+            "iphone",
+            "authorized",
+            1,
+            catalog.clone(),
+        )
+        .unwrap();
+        scan_batch(
+            &root,
+            PHONE,
+            0,
+            vec![make_scan_row("2026-12-01T10:00:00Z")],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(&root, PHONE, Some(1), None, Some("authorized"), Some(0)).unwrap();
+        choose_range(&root, &RangeSpec::Preset("all".into())).unwrap();
+
+        scan_start(
+            &root,
+            MAC_CID,
+            "Mac",
+            "mac",
+            "authorized",
+            1,
+            catalog.clone(),
+        )
+        .unwrap();
+        scan_batch(
+            &root,
+            MAC_CID,
+            0,
+            vec![make_scan_row("2026-12-02T10:00:00Z")],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(&root, MAC_CID, Some(1), None, Some("authorized"), Some(0)).unwrap();
+
+        let post_as = |cid: &str, bytes: &[u8], adv: &str| {
+            let root = root.clone();
+            let cid = cid.to_owned();
+            let bytes = bytes.to_vec();
+            let mut env = photo("DUP-LOCAL");
+            env["meta"]["photo"]["collection"] = default_col.clone();
+            env["meta"]["photo"]["wanted_revision"] = json!("rev-col");
+            env["meta"]["photo"]["sender_original_sha256"] = json!(adv);
+            async move {
+                let spy = Arc::new(Spy::default());
+                let app = api_router_with_pdf(
+                    &root,
+                    spy,
+                    Arc::new(|| NOW_MS),
+                    Arc::new(crate::folder::SystemFolderPdfReader),
+                );
+                let (content_type, payload) = multipart(&env, &[("library_photo.jpg", &bytes)]);
+                let mut req = Request::builder()
+                    .method("POST")
+                    .uri("/app/devices/ingest")
+                    .header(header::CONTENT_TYPE, content_type)
+                    .header(PROTOCOL_HEADER, "3")
+                    .body(Body::from(payload))
+                    .unwrap();
+                req.extensions_mut().insert(AccessBasis::LinkedDevice {
+                    carrier: Carrier::Direct,
+                    cid: LinkedDeviceCid::try_from(cid.as_str()).unwrap(),
+                    leaf_spki: vec![0x30, 0x00],
+                });
+                let resp = app.oneshot(req).await.unwrap();
+                let st = resp.status();
+                let raw = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+                (st, serde_json::from_slice::<Value>(&raw).unwrap())
+            }
+        };
+
+        let ((st_p, body_p), (st_m, body_m)) = if phone_first {
+            let p = post_as(PHONE, &jpg_a, adv_phone).await;
+            let m = post_as(MAC_CID, &jpg_b, adv_mac).await;
+            (p, m)
+        } else {
+            let m = post_as(MAC_CID, &jpg_b, adv_mac).await;
+            let p = post_as(PHONE, &jpg_a, adv_phone).await;
+            (p, m)
+        };
+        assert_eq!(st_p, StatusCode::OK, "phone_first={phone_first}: {body_p}");
+        assert_eq!(st_m, StatusCode::OK, "phone_first={phone_first}: {body_m}");
+        assert_eq!(
+            body_p["status"], "ok",
+            "phone_first={phone_first}: {body_p}"
+        );
+        assert_eq!(
+            body_m["status"], "ok",
+            "phone_first={phone_first}: {body_m}"
+        );
+        let (dp, sp) = (
+            body_p["day"].as_str().unwrap().to_owned(),
+            body_p["segment"].as_str().unwrap().to_owned(),
+        );
+        let (dm, sm) = (
+            body_m["day"].as_str().unwrap().to_owned(),
+            body_m["segment"].as_str().unwrap().to_owned(),
+        );
+        assert_ne!((&dp, &sp), (&dm, &sm));
+
+        // Run Sense on both segments.
+        for (d, s) in [(&dp, &sp), (&dm, &sm)] {
+            assert!(
+                solstone_core_photos_library::process_raw_photo(
+                    &root,
+                    &root
+                        .join("chronicle")
+                        .join(d)
+                        .join("photos")
+                        .join(s)
+                        .join("library_photo.jpg"),
+                )
+                .unwrap()
+            );
+        }
+
+        // Replay both over fresh routers with swapped bytes -> must return each device's OWN settled digests!
+        let (st_rp, body_rp) = post_as(PHONE, &jpg_b, adv_mac).await;
+        let (st_rm, body_rm) = post_as(MAC_CID, &jpg_a, adv_phone).await;
+        assert_eq!(st_rp, StatusCode::OK, "{body_rp}");
+        assert_eq!(st_rm, StatusCode::OK, "{body_rm}");
+        assert_eq!(body_rp["status"], "duplicate");
+        assert_eq!(body_rm["status"], "duplicate");
+        let ack_p: PixelReceiptAck =
+            serde_json::from_value(body_rp["pixel_receipt_ack"].clone()).unwrap();
+        let ack_m: PixelReceiptAck =
+            serde_json::from_value(body_rm["pixel_receipt_ack"].clone()).unwrap();
+        assert_eq!(
+            ack_p
+                .digests
+                .as_ref()
+                .unwrap()
+                .preview
+                .as_ref()
+                .unwrap()
+                .sha256,
+            sha_a
+        );
+        assert_eq!(
+            ack_p
+                .digests
+                .as_ref()
+                .unwrap()
+                .original
+                .as_ref()
+                .unwrap()
+                .sha256,
+            adv_phone
+        );
+        assert_eq!(
+            ack_m
+                .digests
+                .as_ref()
+                .unwrap()
+                .preview
+                .as_ref()
+                .unwrap()
+                .sha256,
+            sha_b
+        );
+        assert_eq!(
+            ack_m
+                .digests
+                .as_ref()
+                .unwrap()
+                .original
+                .as_ref()
+                .unwrap()
+                .sha256,
+            adv_mac
+        );
+    }
+}
