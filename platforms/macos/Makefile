@@ -665,7 +665,9 @@ verify-ja1r-gate-journal: ja1r-gate-clean-tree
 		--journal-target-version '$(JOURNAL_DIST_VERSION)' \
 		--journal-target-build '$(JOURNAL_DIST_BUILD)' \
 		--journal-baseline-version '$(JA1R_GATE_JOURNAL_BASELINE_VERSION)' \
-		--journal-baseline-build '$(JA1R_GATE_JOURNAL_BASELINE_BUILD)'
+		--journal-baseline-build '$(JA1R_GATE_JOURNAL_BASELINE_BUILD)' \
+		--fresh-use-journal-handoff '$(or $(JA1R_GATE_FRESH_USE_JOURNAL_HANDOFF),staging)' \
+		$(if $(JOURNAL_BASELINE_DMG_NAME),--journal-baseline-dmg '$(JOURNAL_BASELINE_DMG_NAME)')
 
 # Production publishes are gated. Staging is NOT — it must stay runnable before
 # the rig has produced any evidence at all. The appcast and GitHub helpers are
