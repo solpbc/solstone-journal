@@ -90,8 +90,12 @@ target = "x86_64-pc-windows-msvc"
 # (154/147 -> 155/148). It depends on ring (and aws-lc-sys via
 # solstone-core-oauth), so native Windows CI covers it alongside ring's other
 # dependents.
-workspace_packages = 155
-library_packages = 148
+# Re-derived on 2026-12-08 with the same metadata join: solstone-core-win-sid
+# adds one member and one library (155/148 -> 156/149). Its crate root is
+# cfg(windows) over windows-sys alone, with no ring, libsqlite3-sys,
+# ffmpeg-sys-next or aws-lc-sys, so it compiles under the Linux cross-check.
+workspace_packages = 156
+library_packages = 149
 
 [[exclusions]]
 package = "ring"
