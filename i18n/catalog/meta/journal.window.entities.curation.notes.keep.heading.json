@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: heading for keeping a multi-facet note in one facet.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c5293ebb6e2de8a5703660bcddc3525573089845040fff1813857f95e142415",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

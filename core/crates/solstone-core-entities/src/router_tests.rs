@@ -10373,3 +10373,327 @@ async fn owner_observation_curation_routes_edit_hide_unhide_move_and_update_clue
     assert_eq!(status, 200, "{after_entity}");
     assert_eq!(after_entity["entity"]["clue_facet"], "home");
 }
+
+#[tokio::test]
+async fn journal_moments_report_full_store_facet_counts_and_filter_server_side() {
+    let j = Journal::new();
+    let root = j.path();
+    seed_entity(root, "ada", "Ada");
+    write(
+        root,
+        "facets/zeta/facet.json",
+        json!({"title":"zeta","color":"#111111"}),
+    );
+    write(
+        root,
+        "facets/beta/facet.json",
+        json!({"title":"Alpha","color":"#222222"}),
+    );
+    write(
+        root,
+        "facets/alpha/facet.json",
+        json!({"title":"alpha","color":"#333333"}),
+    );
+    write(
+        root,
+        "facets/retired_only/facet.json",
+        json!({"title":"Retired","color":"#444444"}),
+    );
+    write(
+        root,
+        "facets/muted/facet.json",
+        json!({"title":"Muted","color":"#555555","muted":true}),
+    );
+    write(
+        root,
+        "facets/detached/facet.json",
+        json!({"title":"Detached","color":"#666666"}),
+    );
+    for facet in ["zeta", "beta", "alpha", "retired_only", "muted"] {
+        seed_facet_entity(root, facet, "ada");
+    }
+    write(
+        root,
+        "facets/detached/entities/ada/entity.json",
+        json!({"entity_id":"ada","detached":true}),
+    );
+    seed_facet_entity(root, "undeclared", "ada");
+
+    seed_moments(
+        root,
+        "zeta",
+        "ada",
+        &[
+            (1, "zeta newest", "20260110"),
+            (2, "zeta older", "20260108"),
+        ],
+    );
+    seed_moments(root, "beta", "ada", &[(1, "beta note", "20260109")]);
+    seed_moments(root, "alpha", "ada", &[(1, "alpha note", "20260107")]);
+    seed_moments(
+        root,
+        "retired_only",
+        "ada",
+        &[(1, "hidden note", "20260106")],
+    );
+    seed_moments(root, "muted", "ada", &[(1, "muted note", "20260111")]);
+    seed_moments(root, "detached", "ada", &[(1, "detached note", "20260111")]);
+    seed_moments(
+        root,
+        "undeclared",
+        "ada",
+        &[(1, "undeclared note", "20260111")],
+    );
+
+    let (status, _) = post(
+        root,
+        "/app/entities/api/retired_only/entity/ada/observations/1/hide",
+        json!({}),
+    )
+    .await;
+    assert_eq!(status, 200);
+
+    // limit=1 still reports full-store facet_counts and all_count, ordered by
+    // count DESC, case-insensitive title ASC, facet slug ASC.
+    let (status, body) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?limit=1",
+    )
+    .await;
+    assert_eq!(status, 200, "{body}");
+    assert_eq!(body["total"], 4);
+    assert_eq!(body["all_count"], 4);
+    assert_eq!(body["has_more"], true);
+    assert_eq!(body["items"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        body["facet_counts"],
+        json!([
+            {"facet":"zeta","title":"zeta","color":"#111111","count":2},
+            {"facet":"alpha","title":"alpha","color":"#333333","count":1},
+            {"facet":"beta","title":"Alpha","color":"#222222","count":1}
+        ])
+    );
+
+    // Single-facet filtering pages cleanly against that facet's total while
+    // keeping all_count and facet_counts intact.
+    let (status, page0) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?facet=%20zeta%20&offset=0&limit=1",
+    )
+    .await;
+    assert_eq!(status, 200, "{page0}");
+    assert_eq!(page0["total"], 2);
+    assert_eq!(page0["all_count"], 4);
+    assert_eq!(page0["has_more"], true);
+    assert_eq!(moment_keys(&page0), [("zeta".to_owned(), 1)]);
+    assert_eq!(page0["facet_counts"].as_array().unwrap().len(), 3);
+
+    let (status, page1) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?facet=zeta&offset=1&limit=1",
+    )
+    .await;
+    assert_eq!(status, 200, "{page1}");
+    assert_eq!(page1["total"], 2);
+    assert_eq!(page1["has_more"], false);
+    assert_eq!(moment_keys(&page1), [("zeta".to_owned(), 2)]);
+
+    // Empty and "all" facet parameters behave identically to unfiltered all view.
+    for query in ["facet=", "facet=all", "facet=ALL"] {
+        let (status, all_resp) = call(
+            root,
+            &format!("/app/entities/api/journal/entity/ada/observations?{query}"),
+        )
+        .await;
+        assert_eq!(status, 200, "{query}: {all_resp}");
+        assert_eq!(all_resp["total"], 4, "{query}");
+        assert_eq!(all_resp["all_count"], 4, "{query}");
+    }
+
+    // Muted, detached, retired-only, or unknown facet filter returns 200 empty
+    // items with accurate active all_count, facet_counts, and hidden_items.
+    for ignored in ["muted", "detached", "retired_only", "unknown"] {
+        let (status, empty) = call(
+            root,
+            &format!(
+                "/app/entities/api/journal/entity/ada/observations?facet={ignored}&include_hidden=true"
+            ),
+        )
+        .await;
+        assert_eq!(status, 200, "{ignored}: {empty}");
+        assert_eq!(empty["total"], 0, "{ignored}");
+        assert_eq!(empty["has_more"], false, "{ignored}");
+        assert!(empty["items"].as_array().unwrap().is_empty(), "{ignored}");
+        assert_eq!(empty["all_count"], 4, "{ignored}");
+        assert_eq!(
+            empty["facet_counts"].as_array().unwrap().len(),
+            3,
+            "{ignored}"
+        );
+        assert_eq!(empty["hidden_count"], 1, "{ignored}");
+        assert_eq!(
+            empty["hidden_items"][0]["facet"], "retired_only",
+            "{ignored}"
+        );
+    }
+
+    // Hidden entity returns empty counts and facet_counts.
+    write(
+        root,
+        "entities/ada/entity.json",
+        json!({"id":"ada","name":"Ada","type":"Person","blocked":true}),
+    );
+    let (status, hidden_entity) =
+        call(root, "/app/entities/api/journal/entity/ada/observations").await;
+    assert_eq!(status, 200, "{hidden_entity}");
+    assert_eq!(hidden_entity["total"], 0);
+    assert_eq!(hidden_entity["all_count"], 0);
+    assert_eq!(hidden_entity["facet_counts"], json!([]));
+    assert_eq!(hidden_entity["has_more"], false);
+}
+
+#[tokio::test]
+async fn journal_moments_fold_cross_facet_duplicates_in_all_view_only_and_page_after_folding() {
+    let j = Journal::new();
+    let root = j.path();
+    seed_entity(root, "ada", "Ada");
+    write(
+        root,
+        "facets/work/facet.json",
+        json!({"title":"Work","color":"#2f6fdd"}),
+    );
+    write(
+        root,
+        "facets/home/facet.json",
+        json!({"title":"Home","color":"#3a7a42"}),
+    );
+    seed_facet_entity(root, "work", "ada");
+    seed_facet_entity(root, "home", "ada");
+
+    // Seed cross-facet duplicate differing in case, whitespace, and trailing
+    // punctuation; older home copy is edited while newer work copy is unedited;
+    // plus a same-facet duplicate in work and two punctuation-only rows.
+    fs::write(
+        root.join("facets/work/entities/ada/observations.jsonl"),
+        [
+            json!({"id":1,"content":"Newest single work note","observed_at":1700000005,"source_day":"20260110"}),
+            json!({"id":2,"content":"Prefers async.","observed_at":1700000004,"source_day":"20260109"}),
+            json!({"id":3,"content":"Same facet repeat","observed_at":1700000003,"source_day":"20260107"}),
+            json!({"id":4,"content":"Same facet repeat","observed_at":1700000002,"source_day":"20260106"}),
+            json!({"id":5,"content":"...","observed_at":1700000001,"source_day":"20260105"}),
+        ]
+        .iter()
+        .map(Value::to_string)
+        .collect::<Vec<_>>()
+        .join("\n")
+            + "\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("facets/home/entities/ada/observations.jsonl"),
+        [
+            json!({
+                "id":1,
+                "content":"  prefers   async! ",
+                "observed_at":1700000000,
+                "source_day":"20260104",
+                "by":"owner",
+                "history":[{"content":"old","observed_at":1699999999,"source_day":"20260103"}]
+            }),
+            json!({"id":2,"content":"...","observed_at":1699999998,"source_day":"20260102"}),
+        ]
+        .iter()
+        .map(Value::to_string)
+        .collect::<Vec<_>>()
+        .join("\n")
+            + "\n",
+    )
+    .unwrap();
+
+    // 7 raw rows -> 6 folded groups (only "Prefers async." / "  prefers   async! " folds).
+    // Paging at offset=1&limit=1 slices AFTER folding so the folded item lands at index 1.
+    let (status, paged) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?offset=1&limit=1",
+    )
+    .await;
+    assert_eq!(status, 200, "{paged}");
+    assert_eq!(paged["total"], 6);
+    assert_eq!(paged["all_count"], 6);
+    assert_eq!(paged["has_more"], true);
+    assert_eq!(
+        paged["facet_counts"],
+        json!([
+            {"facet":"work","title":"Work","color":"#2f6fdd","count":5},
+            {"facet":"home","title":"Home","color":"#3a7a42","count":2}
+        ])
+    );
+
+    let folded = &paged["items"][0];
+    assert_eq!(folded["facet"], "work");
+    assert_eq!(folded["id"], 2);
+    assert_eq!(folded["content"], "Prefers async.");
+    assert_eq!(folded["source_day"], "20260109");
+    assert_eq!(
+        folded["edited"], true,
+        "edited ORs across older edited copy"
+    );
+    let copies = folded["copies"]
+        .as_array()
+        .expect("folded row carries copies");
+    assert_eq!(copies.len(), 2);
+    assert_eq!(copies[0]["facet"], "work");
+    assert_eq!(copies[0]["id"], 2);
+    assert_eq!(copies[0]["edited"], false);
+    assert_eq!(copies[1]["facet"], "home");
+    assert_eq!(copies[1]["id"], 1);
+    assert_eq!(copies[1]["source_day"], "20260104");
+    assert_eq!(copies[1]["edited"], true);
+
+    // Full all-view read verifies single-facet items omit copies, same-facet repeats stay
+    // distinct, and empty normalized texts ("...") do not fold across facets.
+    let (status, all_items) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?facet=all",
+    )
+    .await;
+    assert_eq!(status, 200, "{all_items}");
+    let items = all_items["items"].as_array().unwrap();
+    assert_eq!(items.len(), 6);
+    assert!(
+        items[0].get("copies").is_none(),
+        "single-facet row omits copies"
+    );
+    assert!(
+        items[1].get("copies").is_some(),
+        "cross-facet duplicate folds"
+    );
+    assert_eq!(items[2]["content"], "Same facet repeat");
+    assert!(items[2].get("copies").is_none());
+    assert_eq!(items[3]["content"], "Same facet repeat");
+    assert!(items[3].get("copies").is_none());
+    assert_eq!(items[4]["content"], "...");
+    assert!(
+        items[4].get("copies").is_none(),
+        "empty normalized text never folds"
+    );
+    assert_eq!(items[5]["content"], "...");
+    assert!(items[5].get("copies").is_none());
+
+    // Single-facet view returns unfolded rows for home with home's raw count (2)
+    // while keeping folded all_count (6).
+    let (status, home_only) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?facet=home",
+    )
+    .await;
+    assert_eq!(status, 200, "{home_only}");
+    assert_eq!(home_only["total"], 2);
+    assert_eq!(home_only["all_count"], 6);
+    assert_eq!(home_only["has_more"], false);
+    let home_items = home_only["items"].as_array().unwrap();
+    assert_eq!(home_items.len(), 2);
+    assert!(home_items.iter().all(|item| item.get("copies").is_none()));
+    assert_eq!(home_items[0]["id"], 1);
+    assert_eq!(home_items[0]["facet"], "home");
+}

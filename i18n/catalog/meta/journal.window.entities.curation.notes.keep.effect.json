@@ -1,0 +1,25 @@
+{
+  "description": "Journal window, entities view. entity curation: helper explaining which facet keeps a note and which hide it.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "keep_facet",
+      "type": "string"
+    },
+    {
+      "name": "other_facets",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0ce3279bb4de649b99ffcd0c95e60372825fc14610dada3e0118ec6643dbd74a",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -19,6 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when viewing a person or thing across all facets on the entities page, identical notes held in more than one facet now fold into a single row showing each facet and day. choosing a single facet still shows every note in that facet as stored. in the all-facets view, editing updates every copy, "hide note" hides it from every facet with undo, and "keep in one facet…" keeps it in the facet you choose and hides it from the others with undo.
 - sources now always shows the photos row and opens its page on every journal, even before an iphone or ipad is paired, or when photo sync is turned off in your journal config. until an updated solstone app on a paired iphone or ipad connects, the row and page no longer assume you have one paired.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
@@ -26,6 +27,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- filtering notes by facet on the entities page previously counted only the notes already loaded and didn't load older ones when a facet was chosen. the facet filters now show full per-facet counts, and "show more" loads older notes within the facet you chose.
 - your journal now starts a new sentence in a transcript after punctuation such as 。, । or ။.
 - when your journal is stopped, local `solstone` commands now tell you to start it with `solstone journal up` again instead of asking you to set `SOLSTONE_CONVEY_PORT`. if a different journal is running or `SOLSTONE_JOURNAL` points to another folder that can't be verified, local commands still stop without sending the request.
 - photos from your Photos library whose descriptions couldn't finish, including earlier copies, now show that they couldn't be described after six failed retries instead of leaving the description blank. retries for a photo also stop right away when the model returns an incomplete reply that can't be retried. thumbnails on the photos page in sources now load, and photos awaiting your journal's decision or left out stay hidden from experiences, including shared ones. a kept photo missing only its saved decision record is still recognized without bringing in a second copy.

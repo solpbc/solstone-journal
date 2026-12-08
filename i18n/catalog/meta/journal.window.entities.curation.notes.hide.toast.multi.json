@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: undo toast naming every facet a multi-facet note was hidden from.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facets",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5c43bafe8fa89af3b0e5ce6ceeb40b758bdb4f803be73759ca5eb37c4d86323c",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

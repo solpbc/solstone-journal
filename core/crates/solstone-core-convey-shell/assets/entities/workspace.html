@@ -2301,6 +2301,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 }
 .notes-filter-pills[hidden] { display: none; }
 .notes-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.22rem 0.65rem;
   border-radius: 999px;
   border: 1px solid var(--hairline-2);
@@ -2314,6 +2317,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   background: var(--ink);
   color: var(--paper);
   border-color: var(--ink);
+}
+.observation-facet-provenance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
 }
 .notes-composer {
   border: 1px solid var(--hairline-2);
@@ -2491,6 +2500,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 @media (max-width: 480px) {
   .journal-row-tick { min-width: var(--touch-min); min-height: var(--touch-min); }
   .journal-sort-select { min-height: var(--touch-min); }
+  .notes-filter-pill { min-height: var(--touch-min); }
+  .note-menu-btn { min-width: var(--touch-min); min-height: var(--touch-min); }
   .trash-bar-actions button, .ent-select-btn { min-height: 44px; }
   .journal-row-tick input, .trash-all input, .entity-card-tick input { width: 20px; height: 20px; }
   .btn, .entity-observation-show-all { min-height: var(--touch-min); }
@@ -3856,17 +3867,35 @@ function observationsForDetailState() {
   return observations;
 }
 
-/// One moment. With `facet`, the facet it was noted in leads its line, as on
-/// the journal-wide page, where moments from every facet sit together.
-/// With `curatable`, renders an inline action menu (edit, move to another facet,
-/// hide note) without altering `.observation-meta`'s trailing day link.
+function formatFacetTitleList(titles) {
+  const list = (Array.isArray(titles) ? titles : []).filter(Boolean).map(String);
+  if (list.length <= 1) return list[0] || '';
+  try {
+    const locale = (typeof window !== 'undefined' && window.JournalI18n?.locale) || 'en-US';
+    if (typeof Intl !== 'undefined' && typeof Intl.ListFormat === 'function') {
+      return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(list);
+    }
+  } catch (_) {}
+  if (list.length === 2) return `${list[0]} and ${list[1]}`;
+  return `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
+}
+
+/// Render one observation item. With `facet`, prefixes the meta line with a
+/// colored facet dot and title — used on the journal-wide page, where moments
+/// from every facet sit together. Folded multi-facet rows (`row.copies.length > 1`)
+/// show all copies' provenance and apply curation actions across those copies.
+/// With `curatable`, renders an inline action menu without altering single-facet
+/// `.observation-meta`'s trailing day link.
 function renderObservationItem(obs, { facet = false, curatable = false, entity = null, onMutated = null } = {}) {
   const row = obs && typeof obs === 'object' ? obs : {};
+  const copies = Array.isArray(row.copies) && row.copies.length > 1 ? row.copies : [row];
+  const isFolded = Boolean(facet && copies.length > 1);
   const canCurate = Boolean(curatable && row.id != null && row.facet && entity?.id);
   const item = document.createElement('div');
   item.className = canCurate ? 'observation-item observation-item--curatable' : 'observation-item';
   if (row.id != null) item.dataset.observationId = String(row.id);
   if (row.facet) item.dataset.observationFacet = String(row.facet);
+  if (isFolded) item.dataset.foldedCopies = String(copies.length);
 
   const content = document.createElement('div');
   content.className = 'observation-content';
@@ -3890,41 +3919,93 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     item.appendChild(content);
   }
 
-  const meta = document.createElement('div');
-  meta.className = 'observation-meta';
-  if (facet && row.facet) {
+  const createFacetBadge = (entry) => {
     const where = document.createElement('span');
     where.className = 'observation-facet';
-    where.dataset.facet = row.facet;
+    where.dataset.facet = entry.facet;
     const dot = document.createElement('span');
     dot.className = 'entity-facet-dot';
     dot.setAttribute('aria-hidden', 'true');
-    dot.style.backgroundColor = row.facet_color || 'var(--ink-faint)';
-    where.append(dot, document.createTextNode(row.facet_title || row.facet));
-    meta.appendChild(where);
-  }
-  if (row.edited === true) {
-    if (meta.childNodes.length > 0) {
-      meta.appendChild(document.createTextNode(' · '));
-    }
-    const edited = document.createElement('span');
-    edited.className = 'note-edited-tag';
-    edited.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edited.tag');
-    meta.appendChild(edited);
-  }
-  if (row.source_day) {
-    if (meta.childNodes.length > 0) {
-      meta.appendChild(document.createTextNode(' · '));
-    }
-    if (/^\d{8}$/.test(row.source_day)) {
+    dot.style.backgroundColor = entry.facet_color || 'var(--ink-faint)';
+    where.append(dot, document.createTextNode(entry.facet_title || entry.facet));
+    return where;
+  };
+
+  const createDayNode = (sourceDay) => {
+    if (!sourceDay) return null;
+    if (/^\d{8}$/.test(sourceDay)) {
       // A moment keeps the day it came up, not the recording: the day opens.
       const dayLink = document.createElement('a');
-      dayLink.href = transcriptsHref(row.source_day);
+      dayLink.href = transcriptsHref(sourceDay);
       dayLink.title = ENT_COPY.ENT_OBS_SOURCE_LINK_TITLE || '';
-      dayLink.textContent = formatDateShort(row.source_day);
-      meta.appendChild(dayLink);
+      dayLink.textContent = formatDateShort(sourceDay);
+      return dayLink;
+    }
+    return document.createTextNode(formatDateShort(sourceDay) || sourceDay);
+  };
+
+  const meta = document.createElement('div');
+  meta.className = 'observation-meta';
+  if (isFolded) {
+    const firstDay = copies[0]?.source_day || null;
+    const sameDay = copies.every((entry) => (entry?.source_day || null) === firstDay);
+    if (sameDay) {
+      copies.forEach((entry, idx) => {
+        if (idx > 0) meta.appendChild(document.createTextNode(' · '));
+        meta.appendChild(createFacetBadge(entry));
+      });
+      if (row.edited === true) {
+        if (meta.childNodes.length > 0) meta.appendChild(document.createTextNode(' · '));
+        const edited = document.createElement('span');
+        edited.className = 'note-edited-tag';
+        edited.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edited.tag');
+        meta.appendChild(edited);
+      }
+      const dayNode = createDayNode(firstDay);
+      if (dayNode) {
+        if (meta.childNodes.length > 0) meta.appendChild(document.createTextNode(' · '));
+        meta.appendChild(dayNode);
+      }
     } else {
-      meta.appendChild(document.createTextNode(formatDateShort(row.source_day) || row.source_day));
+      copies.forEach((entry, idx) => {
+        if (idx > 0) meta.appendChild(document.createTextNode(' · '));
+        const pair = document.createElement('span');
+        pair.className = 'observation-facet-provenance';
+        pair.appendChild(createFacetBadge(entry));
+        const dayNode = createDayNode(entry?.source_day || null);
+        if (dayNode) {
+          pair.appendChild(document.createTextNode(' · '));
+          pair.appendChild(dayNode);
+        }
+        meta.appendChild(pair);
+      });
+      if (row.edited === true) {
+        if (meta.childNodes.length > 0) meta.appendChild(document.createTextNode(' · '));
+        const edited = document.createElement('span');
+        edited.className = 'note-edited-tag';
+        edited.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edited.tag');
+        meta.appendChild(edited);
+      }
+    }
+  } else {
+    if (facet && row.facet) {
+      meta.appendChild(createFacetBadge(row));
+    }
+    if (row.edited === true) {
+      if (meta.childNodes.length > 0) {
+        meta.appendChild(document.createTextNode(' · '));
+      }
+      const edited = document.createElement('span');
+      edited.className = 'note-edited-tag';
+      edited.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edited.tag');
+      meta.appendChild(edited);
+    }
+    const dayNode = createDayNode(row.source_day);
+    if (dayNode) {
+      if (meta.childNodes.length > 0) {
+        meta.appendChild(document.createTextNode(' · '));
+      }
+      meta.appendChild(dayNode);
     }
   }
   // No time: `observed_at` is when the journal wrote the moment down, which
@@ -3941,6 +4022,36 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     const notifyMutated = async (info) => {
       if (typeof onMutated === 'function') await onMutated(info);
     };
+    const showNoteErrorToast = (key) => {
+      window.AppServices?.notifications?.show({
+        app: 'entities',
+        icon: 'triangle-alert',
+        title: window.JournalI18n.render(key),
+        dismissible: true,
+      });
+    };
+    const restoreCopiesSequentially = async (targetCopies) => {
+      let restored = 0;
+      let failed = false;
+      for (const copy of targetCopies) {
+        try {
+          const undoResp = await fetch(`/app/entities/api/${encodeURIComponent(copy.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(copy.id)}/unhide`, {
+            method: 'POST',
+          });
+          if (!undoResp.ok) throw new Error('restore failed');
+          restored += 1;
+        } catch (_) {
+          failed = true;
+          break;
+        }
+      }
+      if (restored > 0) {
+        await notifyMutated({ kind: 'restore', row });
+      }
+      if (failed) {
+        showNoteErrorToast('journal.window.entities.curation.notes.error.restore');
+      }
+    };
 
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
@@ -3956,7 +4067,11 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       textarea.value = row.content || '';
       const helper = document.createElement('p');
       helper.className = 'note-edit-helper';
-      helper.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.helper');
+      helper.textContent = isFolded
+        ? window.JournalI18n.render('journal.window.entities.curation.notes.edit.helper.multi', [
+            ['facets', formatFacetTitleList(copies.map((c) => c.facet_title || c.facet))],
+          ])
+        : window.JournalI18n.render('journal.window.entities.curation.notes.edit.helper');
       const errBox = document.createElement('div');
       errBox.className = 'error-message';
       errBox.hidden = true;
@@ -3976,16 +4091,30 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         if (!nextText) return;
         saveBtn.disabled = true;
         errBox.hidden = true;
-        try {
-          const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ content: nextText }),
-          });
-          if (!resp.ok) throw new Error('save failed');
+        let succeeded = 0;
+        let failed = false;
+        for (const copy of copies) {
+          try {
+            const resp = await fetch(`/app/entities/api/${encodeURIComponent(copy.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(copy.id)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ content: nextText }),
+            });
+            if (!resp.ok) throw new Error('save failed');
+            succeeded += 1;
+          } catch (_) {
+            failed = true;
+            break;
+          }
+        }
+        if (!failed) {
           editorSlot.replaceChildren();
           await notifyMutated({ kind: 'edit', row });
-        } catch (_) {
+        } else if (succeeded > 0) {
+          editorSlot.replaceChildren();
+          await notifyMutated({ kind: 'edit', row });
+          showNoteErrorToast('journal.window.entities.curation.notes.error.save');
+        } else {
           errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.save');
           errBox.hidden = false;
           saveBtn.disabled = false;
@@ -3998,27 +4127,26 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     };
     tray.appendChild(editBtn);
 
-    const otherActiveFacets = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted && f.name !== row.facet);
-    if (otherActiveFacets.length > 0) {
-      const moveBtn = document.createElement('button');
-      moveBtn.type = 'button';
-      moveBtn.className = 'facet-rel-btn';
-      moveBtn.dataset.noteAction = 'move';
-      moveBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.move');
-      moveBtn.onclick = () => {
+    if (isFolded) {
+      const keepBtn = document.createElement('button');
+      keepBtn.type = 'button';
+      keepBtn.className = 'facet-rel-btn';
+      keepBtn.dataset.noteAction = 'keep';
+      keepBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.keep');
+      keepBtn.onclick = () => {
         editorSlot.replaceChildren();
         const panel = document.createElement('div');
         panel.className = 'note-move-panel';
         const label = document.createElement('label');
-        label.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.move.heading');
+        label.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.keep.heading');
         const select = document.createElement('select');
-        otherActiveFacets.forEach((dest) => {
+        copies.forEach((copy) => {
           const opt = document.createElement('option');
-          opt.value = dest.name;
-          opt.textContent = dest.title || dest.name;
+          opt.value = copy.facet;
+          opt.textContent = copy.facet_title || copy.facet;
           select.appendChild(opt);
         });
-        select.value = otherActiveFacets[0].name;
+        select.value = copies[0].facet;
         const effect = document.createElement('p');
         effect.className = 'note-edit-helper';
         const errBox = document.createElement('div');
@@ -4034,33 +4162,69 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         cancelBtn.className = 'btn btn-secondary btn-sm';
         cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
         cancelBtn.onclick = () => editorSlot.replaceChildren();
-        const syncMoveCopy = () => {
-          const toSlug = select.value;
-          const toTitle = otherActiveFacets.find((d) => d.name === toSlug)?.title || toSlug;
-          effect.textContent = entityWindowText('journal.window.entities.curation.notes.move.effect', {
-            to_facet: toTitle,
-            entity_name: entity.name || '',
-          });
-          submitBtn.textContent = window.JournalI18n.render('journal.window.settings.clues.move.submit', [['to_facet', String(toTitle)]]);
+        const describeKeep = () => {
+          const keepSlug = select.value;
+          const keepCopy = copies.find((c) => c.facet === keepSlug) || copies[0];
+          const keepTitle = keepCopy.facet_title || keepCopy.facet;
+          const otherCopies = copies.filter((c) => c.facet !== keepSlug);
+          const otherTitles = formatFacetTitleList(otherCopies.map((c) => c.facet_title || c.facet));
+          return { keepSlug, keepTitle, otherCopies, otherTitles };
         };
-        select.onchange = syncMoveCopy;
-        syncMoveCopy();
+        const syncKeepCopy = () => {
+          const { keepTitle, otherTitles } = describeKeep();
+          effect.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.keep.effect', [
+            ['keep_facet', String(keepTitle)],
+            ['other_facets', String(otherTitles)],
+          ]);
+          submitBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.keep.submit', [
+            ['keep_facet', String(keepTitle)],
+          ]);
+        };
+        select.onchange = syncKeepCopy;
+        syncKeepCopy();
         submitBtn.onclick = async () => {
-          const toFacet = select.value;
-          if (!toFacet) return;
+          const { keepSlug, keepTitle, otherCopies, otherTitles } = describeKeep();
+          if (!keepSlug || otherCopies.length === 0) return;
           submitBtn.disabled = true;
           errBox.hidden = true;
-          try {
-            const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ to_facet: toFacet }),
-            });
-            if (!resp.ok) throw new Error('move failed');
+          const hiddenCopies = [];
+          let failed = false;
+          for (const copy of otherCopies) {
+            try {
+              const resp = await fetch(`/app/entities/api/${encodeURIComponent(copy.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(copy.id)}/hide`, {
+                method: 'POST',
+              });
+              if (!resp.ok) throw new Error('keep failed');
+              hiddenCopies.push(copy);
+            } catch (_) {
+              failed = true;
+              break;
+            }
+          }
+          if (!failed) {
             editorSlot.replaceChildren();
-            await notifyMutated({ kind: 'move', row, toFacet });
-          } catch (_) {
-            errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.move');
+            await notifyMutated({ kind: 'keep', row, keepFacet: keepSlug });
+            window.AppServices?.notifications?.show({
+              app: 'entities',
+              icon: 'eye-off',
+              title: window.JournalI18n.render('journal.window.entities.curation.notes.keep.toast', [
+                ['keep_facet', String(keepTitle)],
+                ['other_facets', String(otherTitles)],
+              ]),
+              dismissible: true,
+              autoDismiss: 8000,
+              buttons: [{
+                label: window.JournalI18n.render('journal.window.entities.curation.notes.hide.undo'),
+                dismiss: true,
+                onClick: () => restoreCopiesSequentially(hiddenCopies),
+              }],
+            });
+          } else if (hiddenCopies.length > 0) {
+            editorSlot.replaceChildren();
+            await notifyMutated({ kind: 'keep', row, keepFacet: keepSlug });
+            showNoteErrorToast('journal.window.entities.curation.notes.error.hide');
+          } else {
+            errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.hide');
             errBox.hidden = false;
             submitBtn.disabled = false;
           }
@@ -4069,7 +4233,81 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         panel.append(label, select, effect, errBox, actions);
         editorSlot.appendChild(panel);
       };
-      tray.appendChild(moveBtn);
+      tray.appendChild(keepBtn);
+    } else {
+      const otherActiveFacets = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted && f.name !== row.facet);
+      if (otherActiveFacets.length > 0) {
+        const moveBtn = document.createElement('button');
+        moveBtn.type = 'button';
+        moveBtn.className = 'facet-rel-btn';
+        moveBtn.dataset.noteAction = 'move';
+        moveBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.move');
+        moveBtn.onclick = () => {
+          editorSlot.replaceChildren();
+          const panel = document.createElement('div');
+          panel.className = 'note-move-panel';
+          const label = document.createElement('label');
+          label.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.move.heading');
+          const select = document.createElement('select');
+          otherActiveFacets.forEach((dest) => {
+            const opt = document.createElement('option');
+            opt.value = dest.name;
+            opt.textContent = dest.title || dest.name;
+            select.appendChild(opt);
+          });
+          select.value = otherActiveFacets[0].name;
+          const effect = document.createElement('p');
+          effect.className = 'note-edit-helper';
+          const errBox = document.createElement('div');
+          errBox.className = 'error-message';
+          errBox.hidden = true;
+          const actions = document.createElement('div');
+          actions.className = 'facet-rel-inline-actions';
+          const submitBtn = document.createElement('button');
+          submitBtn.type = 'button';
+          submitBtn.className = 'btn btn-primary btn-sm';
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'btn btn-secondary btn-sm';
+          cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
+          cancelBtn.onclick = () => editorSlot.replaceChildren();
+          const syncMoveCopy = () => {
+            const toSlug = select.value;
+            const toTitle = otherActiveFacets.find((d) => d.name === toSlug)?.title || toSlug;
+            effect.textContent = entityWindowText('journal.window.entities.curation.notes.move.effect', {
+              to_facet: toTitle,
+              entity_name: entity.name || '',
+            });
+            submitBtn.textContent = window.JournalI18n.render('journal.window.settings.clues.move.submit', [['to_facet', String(toTitle)]]);
+          };
+          select.onchange = syncMoveCopy;
+          syncMoveCopy();
+          submitBtn.onclick = async () => {
+            const toFacet = select.value;
+            if (!toFacet) return;
+            submitBtn.disabled = true;
+            errBox.hidden = true;
+            try {
+              const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ to_facet: toFacet }),
+              });
+              if (!resp.ok) throw new Error('move failed');
+              editorSlot.replaceChildren();
+              await notifyMutated({ kind: 'move', row, toFacet });
+            } catch (_) {
+              errBox.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.error.move');
+              errBox.hidden = false;
+              submitBtn.disabled = false;
+            }
+          };
+          actions.append(submitBtn, cancelBtn);
+          panel.append(label, select, effect, errBox, actions);
+          editorSlot.appendChild(panel);
+        };
+        tray.appendChild(moveBtn);
+      }
     }
 
     const hideBtn = document.createElement('button');
@@ -4079,47 +4317,45 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
     hideBtn.onclick = async () => {
       hideBtn.disabled = true;
-      try {
-        const resp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/hide`, {
-          method: 'POST',
-        });
-        if (!resp.ok) throw new Error('hide failed');
+      const hiddenCopies = [];
+      let failed = false;
+      for (const copy of copies) {
+        try {
+          const resp = await fetch(`/app/entities/api/${encodeURIComponent(copy.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(copy.id)}/hide`, {
+            method: 'POST',
+          });
+          if (!resp.ok) throw new Error('hide failed');
+          hiddenCopies.push(copy);
+        } catch (_) {
+          failed = true;
+          break;
+        }
+      }
+      if (!failed) {
         await notifyMutated({ kind: 'hide', row });
+        const toastTitle = isFolded
+          ? window.JournalI18n.render('journal.window.entities.curation.notes.hide.toast.multi', [
+              ['facets', formatFacetTitleList(copies.map((c) => c.facet_title || c.facet))],
+            ])
+          : window.JournalI18n.render('journal.window.entities.curation.notes.hide.toast');
         window.AppServices?.notifications?.show({
           app: 'entities',
           icon: 'eye-off',
-          title: window.JournalI18n.render('journal.window.entities.curation.notes.hide.toast'),
+          title: toastTitle,
           dismissible: true,
           autoDismiss: 8000,
           buttons: [{
             label: window.JournalI18n.render('journal.window.entities.curation.notes.hide.undo'),
             dismiss: true,
-            onClick: async () => {
-              try {
-                const undoResp = await fetch(`/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/unhide`, {
-                  method: 'POST',
-                });
-                if (!undoResp.ok) throw new Error('restore failed');
-                await notifyMutated({ kind: 'restore', row });
-              } catch (_) {
-                window.AppServices?.notifications?.show({
-                  app: 'entities',
-                  icon: 'triangle-alert',
-                  title: window.JournalI18n.render('journal.window.entities.curation.notes.error.restore'),
-                  dismissible: true,
-                });
-              }
-            },
+            onClick: () => restoreCopiesSequentially(hiddenCopies),
           }],
         });
-      } catch (_) {
+      } else if (hiddenCopies.length > 0) {
+        await notifyMutated({ kind: 'hide', row });
+        showNoteErrorToast('journal.window.entities.curation.notes.error.hide');
+      } else {
         hideBtn.disabled = false;
-        window.AppServices?.notifications?.show({
-          app: 'entities',
-          icon: 'triangle-alert',
-          title: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
-          dismissible: true,
-        });
+        showNoteErrorToast('journal.window.entities.curation.notes.error.hide');
       }
     };
     tray.appendChild(hideBtn);
@@ -4216,12 +4452,28 @@ function renderDetailObservationsForState() {
 // newest day first, a page at a time, plus owner curation (add, filter, edit,
 // move, hide, restore hidden).
 const JOURNAL_MOMENTS_PAGE_SIZE = 50;
-let journalMoments = { token: 0, items: [], hiddenItems: [], total: 0, loading: false, filterFacet: 'all' };
+function makeJournalMomentsState(token = 0, filterFacet = 'all') {
+  return {
+    token,
+    items: [],
+    hiddenItems: [],
+    total: 0,
+    allCount: 0,
+    facetCounts: [],
+    hasServerFacetCounts: false,
+    loading: false,
+    loadingMore: false,
+    requestSeq: 0,
+    filterFacet: filterFacet || 'all',
+  };
+}
+let journalMoments = makeJournalMomentsState();
 
 function reloadCurrentJournalEntity() {
   const id = currentDetailEntity?.id;
   if (!id) return;
-  showJournalDetailView(id);
+  const preserveFilterFacet = journalMoments.hasServerFacetCounts ? journalMoments.filterFacet : 'all';
+  showJournalDetailView(id, { preserveFilterFacet });
   if (typeof refreshEntitiesAfterMutation === 'function') {
     refreshEntitiesAfterMutation();
   }
@@ -4321,14 +4573,14 @@ function setupJournalNoteComposer(entity) {
   };
 }
 
-function loadJournalMoments(entity, token, { more = false } = {}) {
+function loadJournalMoments(entity, token, { more = false, facet = undefined, keepFilters = false } = {}) {
   const section = document.getElementById('journal-detail-moments-section');
   const container = document.getElementById('journal-detail-moments');
   const filtersEl = document.getElementById('journal-notes-filters');
   const hiddenEl = document.getElementById('journal-hidden-notes');
   if (!section || !container || !entity?.id) return Promise.resolve();
-  if (!more) {
-    journalMoments = { token, items: [], hiddenItems: [], total: 0, loading: false, filterFacet: 'all' };
+  if (!more && !keepFilters) {
+    journalMoments = makeJournalMomentsState(token, facet || 'all');
     document.getElementById('journal-detail-moments-heading').textContent = ENT_COPY.ENT_OBS_HEADING || '';
     if (filtersEl) { filtersEl.hidden = true; filtersEl.replaceChildren(); }
     if (hiddenEl) hiddenEl.replaceChildren();
@@ -4340,16 +4592,46 @@ function loadJournalMoments(entity, token, { more = false } = {}) {
       return Promise.resolve();
     }
     container.innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
+  } else if (!more && keepFilters) {
+    if (facet !== undefined) {
+      journalMoments.filterFacet = facet || 'all';
+    }
+    journalMoments.items = [];
+    journalMoments.total = 0;
+    journalMoments.loadingMore = false;
+  } else if (more && journalMoments.loadingMore) {
+    return Promise.resolve();
   }
-  if (journalMoments.loading) return Promise.resolve();
   const state = journalMoments;
+  const reqSeq = state.requestSeq + 1;
+  state.requestSeq = reqSeq;
   state.loading = true;
-  const offset = state.items.length;
-  const url = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/observations?offset=${offset}&limit=${JOURNAL_MOMENTS_PAGE_SIZE}&include_hidden=true`;
-  const current = () => journalMoments === state && detailObservationTokenCurrent(token);
+  state.loadingMore = Boolean(more);
+  const offset = more ? state.items.length : 0;
+  const activeFacet = state.filterFacet || 'all';
+  const facetQuery = activeFacet !== 'all' ? `&facet=${encodeURIComponent(activeFacet)}` : '';
+  const url = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/observations?offset=${offset}&limit=${JOURNAL_MOMENTS_PAGE_SIZE}&include_hidden=true${facetQuery}`;
+  const current = () => journalMoments === state && detailObservationTokenCurrent(token) && state.requestSeq === reqSeq;
   return apiJson(url).then((page) => {
     if (!current()) return;
     state.loading = false;
+    state.loadingMore = false;
+    if (Array.isArray(page?.facet_counts)) {
+      state.hasServerFacetCounts = true;
+      state.facetCounts = page.facet_counts;
+      state.allCount = Number.isFinite(Number(page?.all_count))
+        ? Number(page.all_count)
+        : (Number(page?.total) || 0);
+      if (
+        state.filterFacet !== 'all'
+        && (state.facetCounts.length < 2 || !state.facetCounts.some((f) => f && f.facet === state.filterFacet))
+      ) {
+        return loadJournalMoments(entity, token, { more: false, facet: 'all', keepFilters: true });
+      }
+    }
+    if (!more) {
+      state.items = [];
+    }
     const seen = new Set(state.items.map(journalMomentKey));
     let added = 0;
     for (const row of Array.isArray(page?.items) ? page.items : []) {
@@ -4368,6 +4650,7 @@ function loadJournalMoments(entity, token, { more = false } = {}) {
   }, (error) => {
     if (!current()) return;
     state.loading = false;
+    state.loadingMore = false;
     console.error('Error loading moments:', error);
     renderJournalMomentsFailed(entity, token, more);
   });
@@ -4390,36 +4673,104 @@ function renderJournalMoments(entity, token) {
   const filtersEl = document.getElementById('journal-notes-filters');
   const hiddenEl = document.getElementById('journal-hidden-notes');
   if (!container) return;
-  const { items, hiddenItems, total } = journalMoments;
+  const { items, hiddenItems, total, hasServerFacetCounts, facetCounts, allCount } = journalMoments;
 
   if (filtersEl) {
-    const byFacet = new Map();
-    items.forEach((row) => {
-      if (!row?.facet) return;
-      const entry = byFacet.get(row.facet) || { slug: row.facet, title: row.facet_title || row.facet, count: 0 };
-      entry.count += 1;
-      byFacet.set(row.facet, entry);
-    });
-    if (byFacet.size >= 2) {
-      if (journalMoments.filterFacet !== 'all' && !byFacet.has(journalMoments.filterFacet)) {
+    const focusedFilterSlug = (
+      document.activeElement
+      && filtersEl.contains(document.activeElement)
+      && document.activeElement.dataset?.filterFacet
+    ) || null;
+    const entries = hasServerFacetCounts
+      ? facetCounts.map((f) => ({
+          slug: f.facet,
+          title: f.title || f.facet,
+          color: f.color || '',
+          count: Number(f.count) || 0,
+        }))
+      : (() => {
+          const byFacet = new Map();
+          items.forEach((row) => {
+            if (!row?.facet) return;
+            const entry = byFacet.get(row.facet) || {
+              slug: row.facet,
+              title: row.facet_title || row.facet,
+              color: row.facet_color || '',
+              count: 0,
+            };
+            entry.count += 1;
+            byFacet.set(row.facet, entry);
+          });
+          return Array.from(byFacet.values());
+        })();
+    if (entries.length >= 2) {
+      if (journalMoments.filterFacet !== 'all' && !entries.some((e) => e.slug === journalMoments.filterFacet)) {
         journalMoments.filterFacet = 'all';
       }
-      filtersEl.replaceChildren();
-      const addPill = (slug, label) => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = journalMoments.filterFacet === slug ? 'notes-filter-pill active' : 'notes-filter-pill';
-        pill.dataset.filterFacet = slug;
-        pill.textContent = label;
-        pill.onclick = () => {
+      const pillSpecs = [
+        {
+          slug: 'all',
+          color: '',
+          label: window.JournalI18n.render('journal.window.entities.curation.notes.filter.all', [
+            ['count', String(hasServerFacetCounts ? allCount : items.length)],
+          ]),
+        },
+        ...entries.map((entry) => ({
+          slug: entry.slug,
+          color: entry.color,
+          label: `${entry.title} (${entry.count})`,
+        })),
+      ];
+      const existingPills = Array.from(filtersEl.querySelectorAll('.notes-filter-pill'));
+      const canReusePills = existingPills.length === pillSpecs.length
+        && existingPills.every((pill, idx) => pill.dataset.filterFacet === pillSpecs[idx].slug);
+      const onPillSelect = (slug) => {
+        if (hasServerFacetCounts) {
+          if (journalMoments.filterFacet === slug && !journalMoments.loading) return;
+          journalMoments.filterFacet = slug;
+          journalMoments.items = [];
+          journalMoments.loading = true;
+          renderJournalMoments(entity, token);
+          loadJournalMoments(entity, token, { more: false, facet: slug, keepFilters: true });
+        } else {
           journalMoments.filterFacet = slug;
           renderJournalMoments(entity, token);
-        };
-        filtersEl.appendChild(pill);
+        }
       };
-      addPill('all', window.JournalI18n.render('journal.window.entities.curation.notes.filter.all', [['count', String(items.length)]]));
-      byFacet.forEach((entry) => addPill(entry.slug, `${entry.title} (${entry.count})`));
+      const populatePill = (pill, spec) => {
+        pill.className = journalMoments.filterFacet === spec.slug ? 'notes-filter-pill active' : 'notes-filter-pill';
+        pill.dataset.filterFacet = spec.slug;
+        pill.setAttribute('aria-pressed', String(journalMoments.filterFacet === spec.slug));
+        pill.replaceChildren();
+        if (spec.color) {
+          const dot = document.createElement('span');
+          dot.className = 'entity-facet-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          dot.style.backgroundColor = spec.color;
+          pill.appendChild(dot);
+        }
+        pill.appendChild(document.createTextNode(spec.label));
+        pill.onclick = () => onPillSelect(spec.slug);
+      };
+      if (canReusePills) {
+        existingPills.forEach((pill, idx) => populatePill(pill, pillSpecs[idx]));
+      } else {
+        filtersEl.replaceChildren();
+        pillSpecs.forEach((spec) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          populatePill(pill, spec);
+          filtersEl.appendChild(pill);
+        });
+      }
       filtersEl.hidden = false;
+      if (focusedFilterSlug) {
+        const targetPill = Array.from(filtersEl.querySelectorAll('.notes-filter-pill'))
+          .find((p) => p.dataset.filterFacet === focusedFilterSlug);
+        if (targetPill && document.activeElement !== targetPill) {
+          targetPill.focus();
+        }
+      }
     } else {
       journalMoments.filterFacet = 'all';
       filtersEl.hidden = true;
@@ -4431,9 +4782,13 @@ function renderJournalMoments(entity, token) {
     ? items
     : items.filter((row) => row.facet === journalMoments.filterFacet);
 
-  if (!items.length) {
-    container.innerHTML = '<span class="observations-empty"></span>';
-    container.querySelector('.observations-empty').textContent = entityWindowText('journal.window.entities.observation.none.with.entity', { entity_name: entity.name });
+  if (!visibleItems.length) {
+    if (journalMoments.loading && hasServerFacetCounts) {
+      container.innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
+    } else {
+      container.innerHTML = '<span class="observations-empty"></span>';
+      container.querySelector('.observations-empty').textContent = entityWindowText('journal.window.entities.observation.none.with.entity', { entity_name: entity.name });
+    }
   } else {
     container.replaceChildren();
     const list = document.createElement('div');
@@ -4445,7 +4800,7 @@ function renderJournalMoments(entity, token) {
       onMutated: () => reloadCurrentJournalEntity(),
     })));
     container.appendChild(list);
-    if (journalMoments.filterFacet === 'all' && items.length < total) {
+    if ((hasServerFacetCounts || journalMoments.filterFacet === 'all') && items.length < total) {
       const footer = document.createElement('div');
       footer.className = 'entity-observation-footer';
       const more = document.createElement('button');
@@ -4526,7 +4881,13 @@ function renderJournalMomentsFailed(entity, token, more) {
       headingLevel: 'h3',
     });
     const retry = container.querySelector('.surface-state-retry');
-    if (retry) retry.onclick = () => loadJournalMoments(entity, token);
+    if (retry) {
+      retry.onclick = () => loadJournalMoments(entity, token, {
+        more: false,
+        facet: journalMoments.filterFacet,
+        keepFilters: journalMoments.hasServerFacetCounts,
+      });
+    }
     return;
   }
   // The moments already shown stay; the next page can be asked for again.
@@ -5652,12 +6013,13 @@ function setJournalEditReady() {
   if (noteEl) noteEl.hidden = true;
 }
 
-function showJournalDetailView(entityId) {
+function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
   // X-03: this view had no request guard at all, so opening one entity and
   // then another raced two reads at the same form: the slower one won and the
   // owner edited a record they were no longer looking at. Same token the facet
   // detail view uses, so opening either one retires the other's in-flight read.
   const openToken = beginDetailObservationOpen();
+  const initialFilterFacet = preserveFilterFacet || 'all';
   // Show loading state
   currentDetailEntity = null;
   const knownName = knownEntityName(entityId);
@@ -5669,7 +6031,7 @@ function showJournalDetailView(entityId) {
   document.getElementById('journal-detail-facets').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   document.getElementById('journal-detail-connections').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   // The last entity's moments go; this one's come with its record.
-  journalMoments = { token: openToken, items: [], hiddenItems: [], total: 0, loading: false, filterFacet: 'all' };
+  journalMoments = makeJournalMomentsState(openToken, initialFilterFacet);
   document.getElementById('journal-detail-moments-section').hidden = true;
   document.getElementById('journal-detail-moments').replaceChildren();
   const facetsSub = document.getElementById('journal-detail-facets-sub');
@@ -5698,7 +6060,7 @@ function showJournalDetailView(entityId) {
         throw new Error(data.detail || data.error);
       }
       currentDetailEntity = data.entity;
-      renderJournalDetailView(data.entity);
+      renderJournalDetailView(data.entity, { initialFilterFacet });
       reportEntitiesReady('content');
     })
     .catch(error => {
@@ -5719,7 +6081,7 @@ function showJournalDetailView(entityId) {
     });
 }
 
-function renderJournalDetailView(entity) {
+function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   const isBlocked = entity.blocked === true;
   const isPrincipal = entity.is_principal === true;
   const detailView = document.getElementById('journal-entity-detail-view');
@@ -6289,7 +6651,7 @@ function renderJournalDetailView(entity) {
   openFacesPanel(entity);
   loadVoiceSamples(entity);
   renderConnectionsSection(entity.id, 'journal-detail-connections', isPrincipal);
-  loadJournalMoments(entity, detailObservationState.token);
+  loadJournalMoments(entity, detailObservationState.token, { facet: initialFilterFacet });
   renderJournalTrustControls(entity);
   loadJournalTrustDetails(entity.id);
 

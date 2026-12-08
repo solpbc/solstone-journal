@@ -1694,5 +1694,401 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(principal.byId('journal-detail-block-btn').disabled, true, 'principal cannot be hidden');
   });
 
+  await test('entity page uses server facet_counts, pages per facet, and recovers to all when active facet empties', async () => {
+    const serve = journal(copy);
+    let homeCount = 55;
+    const makeRow = (facet, id) => ({
+      id,
+      facet,
+      facet_title: facet === 'work' ? 'Work' : 'Home',
+      facet_color: facet === 'work' ? '#2f6fdd' : '#3a7a42',
+      content: `${facet} note ${id}`,
+      source_day: '20261101',
+      edited: false,
+    });
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.facets = [
+          { name: 'work', title: 'Work', color: '#2f6fdd', observation_count: 50, detached: false },
+          { name: 'home', title: 'Home', color: '#3a7a42', observation_count: homeCount, detached: false },
+        ];
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/observations') {
+        const offset = Number(u.searchParams.get('offset') || 0);
+        const facet = u.searchParams.get('facet');
+        const facetCounts = homeCount > 0
+          ? [
+              { facet: 'home', title: 'Home', color: '#3a7a42', count: homeCount },
+              { facet: 'work', title: 'Work', color: '#2f6fdd', count: 50 },
+            ]
+          : [{ facet: 'work', title: 'Work', color: '#2f6fdd', count: 50 }];
+        const allCount = 50 + homeCount;
+        if (!facet) {
+          // Page 0 of `all` contains ONLY work rows (0 home rows) to prove pills read server facet_counts,
+          // and work#1 is folded with home#1 so switching to home tests non-collision of (facet, id).
+          const items = Array.from({ length: Math.min(50, allCount - offset) }, (_, i) => {
+            const row = makeRow('work', offset + i + 1);
+            if (offset === 0 && i === 0 && homeCount > 0) {
+              row.copies = [row, { ...makeRow('home', 1), source_day: '20261010' }];
+            }
+            return row;
+          });
+          return { total: allCount, all_count: allCount, facet_counts: facetCounts, offset, limit: 50, has_more: offset + items.length < allCount, items };
+        }
+        if (facet === 'home') {
+          const items = Array.from({ length: Math.max(0, Math.min(50, homeCount - offset)) }, (_, i) => makeRow('home', offset + i + 1));
+          return { total: homeCount, all_count: allCount, facet_counts: facetCounts, offset, limit: 50, has_more: offset + items.length < homeCount, items };
+        }
+        return { total: 0, all_count: allCount, facet_counts: facetCounts, offset, limit: 50, has_more: false, items: [] };
+      }
+      if (opts?.method === 'POST' && u.pathname.endsWith('/hide')) {
+        homeCount = 0;
+        return { success: true, hidden: true };
+      }
+      return serve(url, opts);
+    };
+
+    const p = await boot(env, '/app/entities/#p3', { answers });
+    const pills = () => p.byId('journal-notes-filters').querySelectorAll('.notes-filter-pill');
+    assert.strictEqual(pills().length, 3, 'all + Home + Work pills from server facet_counts even though page 0 had 0 Home rows');
+    assert.ok(pills()[0].textContent.includes('105'), 'all pill uses server all_count');
+    assert.ok(pills()[1].textContent.includes('Home (55)'), 'Home pill uses server count');
+    assert.ok(pills()[2].textContent.includes('Work (50)'), 'Work pill uses server count');
+
+    // Focus pill and click Home -> fetches ?facet=home&offset=0, keeps pill bar mounted, shows show-more
+    pills()[1].focus();
+    pills()[1].click();
+    await settle();
+    const homeReq0 = p.reads('/app/entities/api/journal/entity/p3/observations').at(-1);
+    const homeParams0 = new URL(homeReq0.url, ORIGIN).searchParams;
+    assert.strictEqual(homeParams0.get('facet'), 'home', 'clicking Home requests facet=home');
+    assert.strictEqual(homeParams0.get('offset'), '0', 'starts at offset=0');
+    assert.strictEqual(p.byId('journal-detail-moments').querySelectorAll('.observation-item').length, 50, 'renders first 50 home rows');
+    assert.strictEqual(p.doc.activeElement, pills()[1], 'pill focus stays on Home after switch');
+
+    // Clicking "show more" while filtered to Home pages offset=50 with facet=home
+    const showMore = p.byId('journal-detail-moments').querySelector('.entity-observation-show-all');
+    assert.ok(showMore, 'show more stays visible when filtered to a single facet');
+    showMore.click();
+    await settle();
+    const homeReq1 = p.reads('/app/entities/api/journal/entity/p3/observations').at(-1);
+    const homeParams1 = new URL(homeReq1.url, ORIGIN).searchParams;
+    assert.strictEqual(homeParams1.get('facet'), 'home', 'show more keeps facet=home');
+    assert.strictEqual(homeParams1.get('offset'), '50', 'show more requests offset=50');
+    assert.strictEqual(p.byId('journal-detail-moments').querySelectorAll('.observation-item').length, 55, 'appends remaining 5 home rows');
+
+    // Hiding while filtered to Home empties Home (homeCount -> 0); reload must detect Home vanished and re-fetch `all` page 0
+    const firstHome = p.byId('journal-detail-moments').querySelector('.observation-item');
+    firstHome.querySelector('.note-menu-btn').click();
+    firstHome.querySelector('[data-note-action="hide"]').click();
+    await settle();
+    const lastObsReq = p.reads('/app/entities/api/journal/entity/p3/observations').at(-1);
+    assert.strictEqual(new URL(lastObsReq.url, ORIGIN).searchParams.get('facet'), null, 'auto-recovers by re-fetching all without facet=');
+    assert.strictEqual(p.byId('journal-detail-moments').querySelectorAll('.observation-item').length, 50, 'all notes render instead of an empty state');
+    assert.ok(!p.visible('journal-notes-filters'), 'filter bar hides once fewer than 2 facets have live notes');
+
+    // Switch back to all explicitly when 2+ facets exist
+    homeCount = 5;
+    const p2 = await boot(env, '/app/entities/#p3', { answers });
+    const p2Pills = () => p2.byId('journal-notes-filters').querySelectorAll('.notes-filter-pill');
+    p2Pills()[1].click();
+    await settle();
+    p2Pills()[0].click();
+    await settle();
+    const backToAll = p2.reads('/app/entities/api/journal/entity/p3/observations').at(-1);
+    assert.strictEqual(new URL(backToAll.url, ORIGIN).searchParams.get('facet'), null, 'clicking all omits facet=');
+    assert.strictEqual(new URL(backToAll.url, ORIGIN).searchParams.get('offset'), '0');
+  });
+
+  await test('rapid facet-pill switch and switch during show-more discard stale out-of-order responses', async () => {
+    const serve = journal(copy);
+    const facetCounts = [
+      { facet: 'work', title: 'Work', color: '#2f6fdd', count: 55 },
+      { facet: 'home', title: 'Home', color: '#3a7a42', count: 10 },
+    ];
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3/observations') {
+        const offset = Number(u.searchParams.get('offset') || 0);
+        const facet = u.searchParams.get('facet');
+        if (!facet && offset === 0) {
+          return {
+            total: 65, all_count: 65, facet_counts: facetCounts, offset: 0, limit: 50, has_more: true,
+            items: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', content: `all ${i + 1}`, source_day: '20261101' })),
+          };
+        }
+        return undefined;
+      }
+      return serve(url, opts);
+    };
+    const p = await boot(env, '/app/entities/#p3', { answers });
+    p.holds.push((call) => call.url.startsWith('/app/entities/api/journal/entity/p3/observations'));
+
+    // Start show-more for `all`, then immediately click Work, then Home before any resolves
+    p.byId('journal-detail-moments').querySelector('.entity-observation-show-all').click();
+    const pills = p.byId('journal-notes-filters').querySelectorAll('.notes-filter-pill');
+    pills[1].click(); // Work
+    pills[2].click(); // Home
+    await settle();
+
+    const pending = p.reads('/app/entities/api/journal/entity/p3/observations').filter((c) => !c.settled);
+    assert.strictEqual(pending.length, 3, 'all 3 requests fired (not blocked by a loading guard)');
+    const [showMoreCall, workCall, homeCall] = pending;
+    assert.strictEqual(new URL(showMoreCall.url, ORIGIN).searchParams.get('offset'), '50');
+    assert.strictEqual(new URL(workCall.url, ORIGIN).searchParams.get('facet'), 'work');
+    assert.strictEqual(new URL(homeCall.url, ORIGIN).searchParams.get('facet'), 'home');
+
+    // Resolve newest (Home) first, then stale Work and stale all-page-2 afterward
+    homeCall.answer({
+      total: 1, all_count: 65, facet_counts: facetCounts, offset: 0, limit: 50, has_more: false,
+      items: [{ id: 99, facet: 'home', facet_title: 'Home', facet_color: '#3a7a42', content: 'home final winner', source_day: '20261105' }],
+    });
+    await settle();
+    workCall.answer({
+      total: 1, all_count: 65, facet_counts: facetCounts, offset: 0, limit: 50, has_more: false,
+      items: [{ id: 88, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', content: 'stale work', source_day: '20261104' }],
+    });
+    showMoreCall.answer({
+      total: 65, all_count: 65, facet_counts: facetCounts, offset: 50, limit: 50, has_more: false,
+      items: [{ id: 77, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', content: 'stale page 2', source_day: '20261103' }],
+    });
+    await settle();
+
+    const rendered = p.byId('journal-detail-moments').querySelectorAll('.observation-item');
+    assert.strictEqual(rendered.length, 1, 'stale Work and stale show-more responses were discarded');
+    assert.strictEqual(rendered[0].querySelector('.observation-content').textContent, 'home final winner');
+  });
+
+  await test('folded multi-facet notes render same-day, different-day, and mixed provenance and handle curation + partial failures', async () => {
+    const serve = journal(copy);
+    const facetCounts = [
+      { facet: 'work', title: 'Work', color: '#2f6fdd', count: 4 },
+      { facet: 'home', title: 'Home', color: '#3a7a42', count: 3 },
+      { facet: 'club', title: 'Club', color: '#9a5a20', count: 1 },
+    ];
+    const observationsPayload = () => ({
+      total: 4,
+      all_count: 4,
+      facet_counts: facetCounts,
+      offset: 0,
+      limit: 50,
+      has_more: false,
+      items: [
+        // 0: same-day 2-facet folded
+        {
+          id: 1, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd',
+          content: 'Moving to Portland in March.', source_day: '20261116', edited: false,
+          copies: [
+            { id: 1, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', source_day: '20261116', edited: false },
+            { id: 2, facet: 'home', facet_title: 'Home', facet_color: '#3a7a42', source_day: '20261116', edited: false },
+          ],
+        },
+        // 1: different-day 3-facet folded
+        {
+          id: 3, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd',
+          content: 'Allergic to shellfish.', source_day: '20261012', edited: true,
+          copies: [
+            { id: 3, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', source_day: '20261012', edited: false },
+            { id: 4, facet: 'home', facet_title: 'Home', facet_color: '#3a7a42', source_day: '20260604', edited: true },
+            { id: 5, facet: 'club', facet_title: 'Club', facet_color: '#9a5a20', source_day: '20260501', edited: false },
+          ],
+        },
+        // 2: mixed dated + undated folded
+        {
+          id: 6, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd',
+          content: 'Speaks fluent Japanese.', source_day: '20260901', edited: false,
+          copies: [
+            { id: 6, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd', source_day: '20260901', edited: false },
+            { id: 7, facet: 'home', facet_title: 'Home', facet_color: '#3a7a42', source_day: null, edited: false },
+          ],
+        },
+        // 3: ordinary single-facet row
+        {
+          id: 8, facet: 'work', facet_title: 'Work', facet_color: '#2f6fdd',
+          content: 'Leads design reviews.', source_day: '20260801', edited: false,
+        },
+      ],
+    });
+
+    const failUrls = new Set();
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/settings/api/facets') {
+        return { facets: facetCounts.map((f) => ({ name: f.facet, title: f.title, color: f.color })) };
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.facets = facetCounts.map((f) => ({ name: f.facet, title: f.title, color: f.color, observation_count: f.count, detached: false }));
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/observations') {
+        return observationsPayload();
+      }
+      if (opts?.method === 'PATCH' || opts?.method === 'POST') {
+        if (failUrls.has(`${opts.method} ${u.pathname}`)) return undefined;
+        return { success: true };
+      }
+      return serve(url, opts);
+    };
+
+    const p = await boot(env, '/app/entities/#p3', { answers });
+    p.holds.push((call) => failUrls.has(`${call.method} ${call.url}`));
+    const items = () => p.byId('journal-detail-moments').querySelectorAll('.observation-item');
+    assert.strictEqual(items().length, 4);
+
+    // Provenance checks: same-day, different-day, mixed dated+undated, single-facet
+    const sameMeta = items()[0].querySelector('.observation-meta');
+    assert.strictEqual(sameMeta.querySelectorAll('.observation-facet').length, 2, 'same-day shows both facet badges');
+    assert.strictEqual(sameMeta.querySelectorAll('a').length, 1, 'same-day shows 1 shared day link');
+    assert.strictEqual(sameMeta.childNodes.at(-1), sameMeta.querySelector('a'), 'same-day meta ends at day link');
+
+    const diffMeta = items()[1].querySelector('.observation-meta');
+    const diffPairs = diffMeta.querySelectorAll('.observation-facet-provenance');
+    assert.strictEqual(diffPairs.length, 3, 'different-day wraps each copy in provenance pair');
+    assert.deepStrictEqual(
+      diffMeta.querySelectorAll('a').map((a) => a.getAttribute('href')),
+      ['/app/transcripts/20261012', '/app/transcripts/20260604', '/app/transcripts/20260501']
+    );
+
+    const mixedMeta = items()[2].querySelector('.observation-meta');
+    const mixedPairs = mixedMeta.querySelectorAll('.observation-facet-provenance');
+    assert.strictEqual(mixedPairs.length, 2, 'mixed dated+undated uses per-copy provenance pairs');
+    assert.strictEqual(mixedPairs[0].querySelectorAll('a').length, 1, 'dated copy gets day link');
+    assert.strictEqual(mixedPairs[1].querySelectorAll('a').length, 0, 'undated copy gets no day link');
+    assert.ok(!mixedPairs[1].textContent.includes('·'), 'undated copy has no trailing separator');
+
+    const singleMeta = items()[3].querySelector('.observation-meta');
+    assert.strictEqual(singleMeta.childNodes.at(-1), singleMeta.querySelector('a'), 'single-facet row keeps trailing day link');
+
+    // Folded rows offer [data-note-action="keep"] (no move); single-facet row keeps [data-note-action="move"]
+    assert.ok(items()[0].querySelector('[data-note-action="keep"]'), 'folded row exposes keep');
+    assert.strictEqual(items()[0].querySelector('[data-note-action="move"]'), null, 'folded row omits move');
+    assert.ok(items()[3].querySelector('[data-note-action="move"]'), 'single-facet row keeps move');
+    assert.strictEqual(items()[3].querySelector('[data-note-action="keep"]'), null, 'single-facet row omits keep');
+
+    // Edit on folded row names live facets in helper and PATCHes both copies sequentially
+    items()[0].querySelector('.note-menu-btn').click();
+    items()[0].querySelector('[data-note-action="edit"]').click();
+    const helperText = items()[0].querySelector('.note-edit-helper').textContent;
+    assert.ok(helperText.includes('Work') && helperText.includes('Home'), 'multi-facet edit helper names both live facets');
+    items()[0].querySelector('textarea').value = 'Moving to Portland in April.';
+    items()[0].querySelector('.btn-primary').click();
+    await settle();
+    const patchUrls = p.writes().filter((w) => w.method === 'PATCH').map((w) => w.url);
+    assert.deepStrictEqual(patchUrls, [
+      '/app/entities/api/work/entity/p3/observations/1',
+      '/app/entities/api/home/entity/p3/observations/2',
+    ]);
+
+    // Keep in one facet on 3-copy folded row hides ONLY the non-kept facets (0 calls on kept facet) and undo restores them
+    const beforeKeepWrites = p.writes().length;
+    items()[1].querySelector('.note-menu-btn').click();
+    items()[1].querySelector('[data-note-action="keep"]').click();
+    const keepEffect = items()[1].querySelector('.note-move-panel .note-edit-helper').textContent;
+    assert.ok(keepEffect.includes('Work') && keepEffect.includes('Home') && keepEffect.includes('Club'));
+    items()[1].querySelector('.note-move-panel .btn-primary').click();
+    await settle();
+    const keepHides = p.writes().slice(beforeKeepWrites).map((w) => `${w.method} ${w.url}`);
+    assert.deepStrictEqual(keepHides, [
+      'POST /app/entities/api/home/entity/p3/observations/4/hide',
+      'POST /app/entities/api/club/entity/p3/observations/5/hide',
+    ], 'keep hides only non-kept facets, never the kept facet');
+    const keepToast = p.notices.at(-1);
+    assert.ok(keepToast.title.includes('Work') && keepToast.title.includes('Home') && keepToast.title.includes('Club'));
+    const beforeKeepUndo = p.writes().length;
+    await keepToast.buttons[0].onClick();
+    await settle();
+    const keepUndos = p.writes().slice(beforeKeepUndo).map((w) => `${w.method} ${w.url}`);
+    assert.deepStrictEqual(keepUndos, [
+      'POST /app/entities/api/home/entity/p3/observations/4/unhide',
+      'POST /app/entities/api/club/entity/p3/observations/5/unhide',
+    ], 'keep undo restores only the hidden copies, zero calls on kept facet');
+
+    // Hide on folded row hides all copies + toast names live facets + undo restores all copies
+    const beforeHide = p.writes().length;
+    items()[0].querySelector('.note-menu-btn').click();
+    items()[0].querySelector('[data-note-action="hide"]').click();
+    await settle();
+    assert.deepStrictEqual(
+      p.writes().slice(beforeHide).map((w) => `${w.method} ${w.url}`),
+      [
+        'POST /app/entities/api/work/entity/p3/observations/1/hide',
+        'POST /app/entities/api/home/entity/p3/observations/2/hide',
+      ]
+    );
+    const hideToast = p.notices.at(-1);
+    assert.ok(hideToast.title.includes('Work') && hideToast.title.includes('Home'));
+    const beforeHideUndo = p.writes().length;
+    await hideToast.buttons[0].onClick();
+    await settle();
+    assert.deepStrictEqual(
+      p.writes().slice(beforeHideUndo).map((w) => `${w.method} ${w.url}`),
+      [
+        'POST /app/entities/api/work/entity/p3/observations/1/unhide',
+        'POST /app/entities/api/home/entity/p3/observations/2/unhide',
+      ]
+    );
+
+    // Partial failure on copy 2 of edit -> reloads entity to disk truth AND emits persistent error notification
+    failUrls.add('PATCH /app/entities/api/home/entity/p3/observations/2');
+    const readsBeforePartialEdit = p.reads('/app/entities/api/journal/entity/p3').length;
+    const noticesBeforePartialEdit = p.notices.length;
+    items()[0].querySelector('.note-menu-btn').click();
+    items()[0].querySelector('[data-note-action="edit"]').click();
+    items()[0].querySelector('textarea').value = 'Partial edit text';
+    items()[0].querySelector('.btn-primary').click();
+    await settle();
+    const failedPatch = p.calls.find((c) => !c.settled && c.method === 'PATCH' && c.url.endsWith('/observations/2'));
+    failedPatch.answer({ error: 'busy' }, 409);
+    await settle();
+    assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialEdit, 'partial edit failure reloads entity');
+    assert.strictEqual(p.notices.length, noticesBeforePartialEdit + 1, 'partial edit failure emits persistent error toast');
+    assert.strictEqual(p.notices.at(-1).icon, 'triangle-alert');
+    failUrls.clear();
+
+    // Partial failure on copy 2 of 3-copy keep -> reloads entity AND emits persistent error notification
+    failUrls.add('POST /app/entities/api/club/entity/p3/observations/5/hide');
+    const readsBeforePartialKeep = p.reads('/app/entities/api/journal/entity/p3').length;
+    const noticesBeforePartialKeep = p.notices.length;
+    items()[1].querySelector('.note-menu-btn').click();
+    items()[1].querySelector('[data-note-action="keep"]').click();
+    items()[1].querySelector('.note-move-panel .btn-primary').click();
+    await settle();
+    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/5/hide')).answer({ error: 'busy' }, 409);
+    await settle();
+    assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialKeep, 'partial keep failure reloads entity');
+    assert.strictEqual(p.notices.length, noticesBeforePartialKeep + 1, 'partial keep failure emits error toast');
+    failUrls.clear();
+
+    // Partial failure on copy 2 of hide -> reloads entity AND emits persistent error notification
+    failUrls.add('POST /app/entities/api/home/entity/p3/observations/2/hide');
+    const readsBeforePartialHide = p.reads('/app/entities/api/journal/entity/p3').length;
+    const noticesBeforePartialHide = p.notices.length;
+    items()[0].querySelector('.note-menu-btn').click();
+    items()[0].querySelector('[data-note-action="hide"]').click();
+    await settle();
+    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/2/hide')).answer({ error: 'busy' }, 409);
+    await settle();
+    assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialHide, 'partial hide failure reloads entity');
+    assert.strictEqual(p.notices.length, noticesBeforePartialHide + 1, 'partial hide failure emits error toast');
+    failUrls.clear();
+
+    // Partial failure on copy 2 of multi-copy undo -> still reloads entity AND emits restore error toast
+    failUrls.add('POST /app/entities/api/home/entity/p3/observations/2/unhide');
+    const readsBeforePartialUndo = p.reads('/app/entities/api/journal/entity/p3').length;
+    const noticesBeforePartialUndo = p.notices.length;
+    const undoPromise = hideToast.buttons[0].onClick();
+    await settle();
+    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/2/unhide')).answer({ error: 'busy' }, 409);
+    await undoPromise;
+    await settle();
+    assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialUndo, 'partial undo failure reloads entity');
+    assert.strictEqual(p.notices.length, noticesBeforePartialUndo + 1, 'partial undo failure emits restore error toast');
+    failUrls.clear();
+  });
+
   return cases;
 };

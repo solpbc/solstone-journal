@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: submit button to keep a multi-facet note in one chosen facet.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "keep_facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b9eceeea7e34dff1430e5cc80a6082827a9f7d4f046f1b6b417392f541452b8f",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

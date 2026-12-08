@@ -1,0 +1,16 @@
+{
+  "description": "Journal window, entities view. entity curation: action label to keep a multi-facet note in one facet.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b98b4953fb7826ee5bf1b50ae308655ada19add7337a1611fbe9054b642314f",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

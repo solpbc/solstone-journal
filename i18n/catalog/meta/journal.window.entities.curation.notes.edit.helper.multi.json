@@ -1,0 +1,21 @@
+{
+  "description": "Journal window, entities view. entity curation: edit helper naming every facet that will update.",
+  "context": "Journal window, entities view. Visible text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facets",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "07720f1c7338b5afb988bd835d513418ca55c6b7728373b498f4a9f22caf4f3d",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

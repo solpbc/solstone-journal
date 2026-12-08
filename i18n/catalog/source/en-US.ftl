@@ -27393,6 +27393,8 @@ journal.window.entities.curation.notes.menu.edit = edit
 
 journal.window.entities.curation.notes.menu.move = move to…
 
+journal.window.entities.curation.notes.menu.keep = keep in one facet…
+
 journal.window.entities.curation.notes.menu.hide = hide note
 
 journal.window.entities.curation.notes.edited.tag = edited
@@ -27403,11 +27405,23 @@ journal.window.entities.curation.notes.edit.cancel = cancel
 
 journal.window.entities.curation.notes.edit.helper = daily updates won't overwrite a note you edited, and re-reading older days won't bring the earlier wording back.
 
+journal.window.entities.curation.notes.edit.helper.multi = updates this note in { $facets }. daily updates won't overwrite a note you edited, and re-reading older days won't bring the earlier wording back.
+
 journal.window.entities.curation.notes.move.heading = move this note to
 
 journal.window.entities.curation.notes.move.effect = moves this note into { $to_facet }. if { $entity_name } isn't in { $to_facet } yet, it will be added there too.
 
+journal.window.entities.curation.notes.keep.heading = keep this note in one facet
+
+journal.window.entities.curation.notes.keep.effect = keeps this note in { $keep_facet } and hides it from { $other_facets }.
+
+journal.window.entities.curation.notes.keep.submit = keep in { $keep_facet }
+
+journal.window.entities.curation.notes.keep.toast = kept in { $keep_facet }; hidden from { $other_facets }.
+
 journal.window.entities.curation.notes.hide.toast = note hidden from notes, search, and clues.
+
+journal.window.entities.curation.notes.hide.toast.multi = note hidden from { $facets }.
 
 journal.window.entities.curation.notes.hide.undo = undo
 

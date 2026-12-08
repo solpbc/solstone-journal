@@ -3250,8 +3250,71 @@ fn journal_moment_day(
         })
 }
 
-/// One page of an entity's moments from every facet it is in, newest day
-/// first, or `None` when the journal holds no such entity.
+/// Live observation count for one active facet on an entity.
+struct JournalFacetCount {
+    facet: String,
+    title: String,
+    color: String,
+    count: usize,
+}
+
+/// One visual moment in journal-wide `all` view, folding exact normalized-text
+/// copies across distinct active facets while keeping every copy's provenance.
+struct FoldedJournalMoment {
+    copies: Vec<JournalMoment>,
+}
+
+fn fold_journal_moments(moments: Vec<JournalMoment>) -> Vec<FoldedJournalMoment> {
+    let mut groups: Vec<FoldedJournalMoment> = Vec::new();
+    let mut by_norm: HashMap<String, Vec<usize>> = HashMap::new();
+    for moment in moments {
+        let norm = solstone_core_facets::normalize_observation_content(&moment.content);
+        if !norm.is_empty()
+            && let Some(indices) = by_norm.get(&norm)
+            && let Some(&group_idx) = indices.iter().find(|&&idx| {
+                !groups[idx]
+                    .copies
+                    .iter()
+                    .any(|copy| copy.facet == moment.facet)
+            })
+        {
+            groups[group_idx].copies.push(moment);
+            continue;
+        }
+        let group_idx = groups.len();
+        groups.push(FoldedJournalMoment {
+            copies: vec![moment],
+        });
+        if !norm.is_empty() {
+            by_norm.entry(norm).or_default().push(group_idx);
+        }
+    }
+    groups
+}
+
+fn count_folded_journal_moments(moments: &[JournalMoment]) -> usize {
+    let mut count: usize = 0;
+    let mut by_norm: HashMap<String, Vec<Vec<&str>>> = HashMap::new();
+    for moment in moments {
+        let norm = solstone_core_facets::normalize_observation_content(&moment.content);
+        if !norm.is_empty() {
+            let entries = by_norm.entry(norm).or_default();
+            if let Some(facets) = entries
+                .iter_mut()
+                .find(|facets| !facets.contains(&moment.facet.as_str()))
+            {
+                facets.push(moment.facet.as_str());
+                continue;
+            }
+            entries.push(vec![moment.facet.as_str()]);
+        }
+        count += 1;
+    }
+    count
+}
+
+/// One page of an entity's moments from every facet it is in (or one requested
+/// facet), newest day first, or `None` when the journal holds no such entity.
 ///
 /// A facet counts as the entities view shows it: declared and not muted
 /// (the view's facet list leaves muted facets out), with a link to the entity
@@ -3263,6 +3326,7 @@ fn journal_entity_moments(
     offset: usize,
     limit: usize,
     include_hidden: bool,
+    facet_filter: Option<&str>,
 ) -> Result<Option<Value>, String> {
     let Some(identity) =
         solstone_core_entity::read_entity_identity(root, entity_dir).map_err(|e| e.to_string())?
@@ -3271,6 +3335,7 @@ fn journal_entity_moments(
     };
     let mut moments = Vec::new();
     let mut hidden_moments = Vec::new();
+    let mut facet_counts = Vec::new();
     if !solstone_core_entity::entity_is_hidden(identity.value()) {
         let groups =
             solstone_core_entity::read_identity_group_map(root).map_err(|e| e.to_string())?;
@@ -3295,6 +3360,12 @@ fn journal_entity_moments(
                     root, &facet_dir, false, false, &resolved,
                 )
                 .map_err(|e| e.to_string())?;
+            let facet_title = if declaration.title.is_empty() {
+                facet_dir.clone()
+            } else {
+                declaration.title.clone()
+            };
+            let mut facet_live_count: usize = 0;
             let mut read = HashSet::new();
             for link in links
                 .into_iter()
@@ -3309,11 +3380,6 @@ fn journal_entity_moments(
                     &link.relationship_dir,
                 )
                 .map_err(|e| e.to_string())?;
-                let facet_title = if declaration.title.is_empty() {
-                    facet_dir.clone()
-                } else {
-                    declaration.title.clone()
-                };
                 for row in parsed.full_rows {
                     let moment = JournalMoment {
                         day: journal_moment_day(row.source_day.as_deref(), row.observed_at, &zone),
@@ -3328,6 +3394,7 @@ fn journal_entity_moments(
                         edited: !row.history.is_empty(),
                     };
                     if row.retired.is_none() {
+                        facet_live_count += 1;
                         moments.push(moment);
                     } else if include_hidden
                         && row
@@ -3339,8 +3406,23 @@ fn journal_entity_moments(
                     }
                 }
             }
+            if facet_live_count > 0 {
+                facet_counts.push(JournalFacetCount {
+                    facet: facet_dir,
+                    title: facet_title,
+                    color: declaration.color,
+                    count: facet_live_count,
+                });
+            }
         }
     }
+    facet_counts.sort_by(|left, right| {
+        right
+            .count
+            .cmp(&left.count)
+            .then_with(|| left.title.to_lowercase().cmp(&right.title.to_lowercase()))
+            .then_with(|| left.facet.cmp(&right.facet))
+    });
     let sort_moments = |left: &JournalMoment, right: &JournalMoment| {
         right
             .day
@@ -3364,15 +3446,82 @@ fn journal_entity_moments(
             "edited": moment.edited,
         })
     };
-    let total = moments.len();
-    let items: Vec<Value> = moments
+    let serialize_folded_moment = |group: FoldedJournalMoment| {
+        let edited = group.copies.iter().any(|copy| copy.edited);
+        let has_multiple = group.copies.len() > 1;
+        let primary = &group.copies[0];
+        let mut obj = json!({
+            "id": primary.id,
+            "facet": primary.facet,
+            "facet_title": primary.facet_title,
+            "facet_color": primary.facet_color,
+            "content": primary.content,
+            "observed_at": primary.observed_at,
+            "source_day": primary.source_day,
+            "by": primary.by,
+            "edited": edited,
+        });
+        if has_multiple {
+            let copies: Vec<Value> = group
+                .copies
+                .into_iter()
+                .map(|copy| {
+                    json!({
+                        "id": copy.id,
+                        "facet": copy.facet,
+                        "facet_title": copy.facet_title,
+                        "facet_color": copy.facet_color,
+                        "observed_at": copy.observed_at,
+                        "source_day": copy.source_day,
+                        "by": copy.by,
+                        "edited": copy.edited,
+                    })
+                })
+                .collect();
+            obj["copies"] = Value::Array(copies);
+        }
+        obj
+    };
+    let (all_count, total, items) = if let Some(selected_facet) = facet_filter {
+        let all_count = count_folded_journal_moments(&moments);
+        let filtered: Vec<JournalMoment> = moments
+            .into_iter()
+            .filter(|moment| moment.facet == selected_facet)
+            .collect();
+        let total = filtered.len();
+        let items: Vec<Value> = filtered
+            .into_iter()
+            .skip(offset)
+            .take(limit)
+            .map(serialize_moment)
+            .collect();
+        (all_count, total, items)
+    } else {
+        let folded = fold_journal_moments(moments);
+        let all_count = folded.len();
+        let items: Vec<Value> = folded
+            .into_iter()
+            .skip(offset)
+            .take(limit)
+            .map(serialize_folded_moment)
+            .collect();
+        (all_count, all_count, items)
+    };
+    let facet_counts_json: Vec<Value> = facet_counts
         .into_iter()
-        .skip(offset)
-        .take(limit)
-        .map(serialize_moment)
+        .map(|entry| {
+            json!({
+                "facet": entry.facet,
+                "title": entry.title,
+                "color": entry.color,
+                "count": entry.count,
+            })
+        })
         .collect();
     let mut payload = json!({
         "total": total,
+        "all_count": all_count,
+        "facet_counts": facet_counts_json,
         "offset": offset,
         "limit": limit,
         "has_more": offset.saturating_add(items.len()) < total,
@@ -3399,6 +3548,11 @@ async fn journal_observations_route(
         q.get("include_hidden").map(String::as_str),
         Some("true" | "1")
     );
+    let facet_filter = q
+        .get("facet")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("all"))
+        .map(str::to_owned);
     let limit = match q.get("limit") {
         Some(s) => match s.parse::<usize>() {
             Ok(n) if n <= JOURNAL_MOMENTS_MAX_LIMIT => n,
@@ -3428,7 +3582,14 @@ async fn journal_observations_route(
         None => 0,
     };
     match solstone_core_serving::seam::run_blocking(move || {
-        journal_entity_moments(&root, &id, offset, limit, include_hidden)
+        journal_entity_moments(
+            &root,
+            &id,
+            offset,
+            limit,
+            include_hidden,
+            facet_filter.as_deref(),
+        )
     })
     .await
     {
