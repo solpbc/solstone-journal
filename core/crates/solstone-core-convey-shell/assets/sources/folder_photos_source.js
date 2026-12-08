@@ -17,8 +17,6 @@
   const POLL_MS = 2000;
   const REVIEW_PAGE_SIZE = 25;
 
-  const RANGE_ORDER = ['30d', '6m', '1y', 'all', 'none'];
-  const WIDEN_ORDER = ['30d', '6m', '1y', 'all'];
   const REASON_SPECS = [
     ['undated', 'journal.window.sources.folders.photos.reason.undated'],
     ['uncertain', 'journal.window.sources.folders.photos.reason.uncertain'],
@@ -40,99 +38,6 @@
     return typeof global.JournalI18n.cardinalQuantity === 'function'
       ? global.JournalI18n.cardinalQuantity(val)
       : val;
-  }
-
-  function monthNames() {
-    return [
-      t('journal.window.sources.months.label.january'),
-      t('journal.window.sources.months.label.february'),
-      t('journal.window.sources.months.label.march'),
-      t('journal.window.sources.months.label.april'),
-      t('journal.window.sources.months.label.may'),
-      t('journal.window.sources.months.label.june'),
-      t('journal.window.sources.months.label.july'),
-      t('journal.window.sources.months.label.august'),
-      t('journal.window.sources.months.label.september'),
-      t('journal.window.sources.months.label.october'),
-      t('journal.window.sources.months.label.november'),
-      t('journal.window.sources.months.label.december'),
-    ];
-  }
-
-  function rangeLabel(range) {
-    switch (range) {
-      case '30d': return t('journal.window.sources.selective.range.thirty.days');
-      case '6m': return t('journal.window.sources.selective.range.six.months');
-      case '1y': return t('journal.window.sources.selective.range.one.year');
-      case 'all': return t('journal.window.sources.selective.range.all');
-      case 'none': return t('journal.window.sources.selective.range.none');
-      default: return String(range || '');
-    }
-  }
-
-  function parseIsoMs(iso) {
-    if (typeof iso !== 'string' || !iso.trim()) return null;
-    const ms = Date.parse(iso);
-    return Number.isFinite(ms) ? ms : null;
-  }
-
-  function formatMonthYear(value, timeZone) {
-    if (typeof value !== 'string' || !value.trim()) return '';
-    const trimmed = value.trim();
-    const ym = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(trimmed);
-    const months = monthNames();
-    if (ym) {
-      const m = Number(ym[2]);
-      if (m >= 1 && m <= 12) return months[m - 1] + ' ' + ym[1];
-    }
-    const ms = parseIsoMs(trimmed);
-    if (ms === null) return '';
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: timeZone,
-        year: 'numeric',
-        month: 'numeric',
-      }).formatToParts(new Date(ms));
-      const y = parts.find((p) => p.type === 'year');
-      const m = parts.find((p) => p.type === 'month');
-      if (y && m) {
-        const idx = Number(m.value) - 1;
-        if (idx >= 0 && idx < 12) return months[idx] + ' ' + y.value;
-      }
-    } catch (_) {}
-    const d = new Date(ms);
-    return months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
-  }
-
-  function formatFullDate(value, timeZone) {
-    if (typeof value !== 'string' || !value.trim()) return '';
-    const trimmed = value.trim();
-    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
-    const months = monthNames();
-    if (ymd) {
-      const m = Number(ymd[2]);
-      const day = Number(ymd[3]);
-      if (m >= 1 && m <= 12) return months[m - 1] + ' ' + day + ', ' + ymd[1];
-    }
-    const ms = parseIsoMs(trimmed);
-    if (ms === null) return '';
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: timeZone,
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-      }).formatToParts(new Date(ms));
-      const y = parts.find((p) => p.type === 'year');
-      const m = parts.find((p) => p.type === 'month');
-      const d = parts.find((p) => p.type === 'day');
-      if (y && m && d) {
-        const idx = Number(m.value) - 1;
-        if (idx >= 0 && idx < 12) return months[idx] + ' ' + Number(d.value) + ', ' + y.value;
-      }
-    } catch (_) {}
-    const dt = new Date(ms);
-    return months[dt.getUTCMonth()] + ' ' + dt.getUTCDate() + ', ' + dt.getUTCFullYear();
   }
 
   function parseQuery(search) {
@@ -230,19 +135,6 @@
     return out;
   }
 
-  function firstUncoveredRange(estimates) {
-    for (let i = 0; i < WIDEN_ORDER.length; i += 1) {
-      const key = WIDEN_ORDER[i];
-      const est = estimates && estimates[key];
-      if (est && !est.covered) return key;
-    }
-    return 'all';
-  }
-
-  function hasUncoveredWidenRange(estimates) {
-    return WIDEN_ORDER.some((key) => estimates && estimates[key] && !estimates[key].covered);
-  }
-
   function attentionCopy(snap, deviceLabel) {
     const code = String((snap && snap.attention && snap.attention.code) || (snap && snap.substate) || '').trim();
     let baseKey = 'journal.window.sources.folders.photos.attn.generic';
@@ -276,10 +168,10 @@
     return parts;
   }
 
-  function reviewMetaLine(cand, timeZone) {
+  function reviewMetaLine(cand, timeZone, frame) {
     const parts = [];
     if (cand && cand.captured_at) {
-      const formatted = formatFullDate(cand.captured_at, timeZone);
+      const formatted = frame.formatFullDate(cand.captured_at, timeZone);
       if (formatted) parts.push(formatted);
     } else {
       parts.push(t('journal.window.sources.folders.photos.review.meta.nodate'));
@@ -303,63 +195,68 @@
     const ended = () => !!ctx.disposed;
     const nowFn = typeof ctx.now === 'function' ? ctx.now : () => Date.now();
     const timeZone = ctx.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const ownPath = (ctx.route && ctx.route.pathname) || (global.location && global.location.pathname) || '';
 
     function readRouteFromWindow(initialMatched) {
-      const pathname = (initialMatched && initialMatched.folderId)
-        ? ''
-        : ((ctx.route && ctx.route.pathname) || (global.location && global.location.pathname) || '');
-      const folderId = (initialMatched && initialMatched.folderId) || parseRouteFolderId(pathname);
+      const livePath = (global.location && global.location.pathname) || ownPath;
+      const folderId = (initialMatched && initialMatched.folderId) || parseRouteFolderId(livePath);
       const query = parseQuery(global.location && global.location.search);
       return {
+        pathname: livePath,
         folderId: folderId,
         deviceCid: String(query.device_cid || '').trim(),
         action: String(query.action || '').trim().toLowerCase(),
       };
     }
 
-    const initial = readRouteFromWindow(routeInfo);
+    function createCollectionState(route) {
+      return {
+        folderId: route.folderId,
+        routeDeviceCid: route.deviceCid,
+        deviceCid: route.deviceCid,
+        initialAction: route.action,
+        actionHandled: false,
+        snap: null,
+        disabled: false,
+        ambiguous: false,
+        loadFailed: false,
+        busy: false,
+        busyGen: 0,
+        updatingInterpretation: false,
+        interpGen: 0,
+        errorMsg: '',
+        errorTone: 'err',
+        originalsSaved: false,
+        // Choose form state
+        selectedInterpretation: 'mixed',
+        selectedRange: '1y',
+        chooseKeepOriginals: false,
+        // Widen inline chooser state
+        widenOpen: false,
+        widenRange: 'all',
+        // Reviewable photos state
+        reviewTab: '',
+        reviewItems: [],
+        reviewVisibleCount: REVIEW_PAGE_SIZE,
+        reviewLoadedTab: '',
+        reviewLoading: false,
+        reviewCollapsedOpen: false,
+        reviewFeedback: '',
+        reviewBusyId: '',
+        // Request generation, polling, modal
+        reqGen: 0,
+        reviewReqGen: 0,
+        pollTimer: 0,
+        activeModal: null,
+      };
+    }
 
-    const state = {
-      folderId: initial.folderId,
-      deviceCid: initial.deviceCid,
-      initialAction: initial.action,
-      actionHandled: false,
-      snap: null,
-      disabled: false,
-      ambiguous: false,
-      loadFailed: false,
-      reported: false,
-      busy: false,
-      updatingInterpretation: false,
-      errorMsg: '',
-      errorTone: 'err',
-      originalsSaved: false,
-      // Choose form state
-      selectedInterpretation: 'mixed',
-      selectedRange: '1y',
-      chooseKeepOriginals: false,
-      // Widen inline chooser state
-      widenOpen: false,
-      widenRange: 'all',
-      // Reviewable photos state
-      reviewTab: '',
-      reviewItems: [],
-      reviewVisibleCount: REVIEW_PAGE_SIZE,
-      reviewLoadedTab: '',
-      reviewLoading: false,
-      reviewCollapsedOpen: false,
-      reviewFeedback: '',
-      reviewBusyId: '',
-      // Request generation, polling, modal
-      reqGen: 0,
-      reviewReqGen: 0,
-      pollTimer: 0,
-      activeModal: null,
-    };
+    let reported = false;
+    let state = createCollectionState(readRouteFromWindow(routeInfo));
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      if (reported || typeof ctx.ready !== 'function') return;
+      reported = true;
       ctx.ready(kind);
     }
 
@@ -382,8 +279,10 @@
       if (ended() || !state.snap) return;
       const sub = state.snap.substate;
       if (sub === 'scanning' || sub === 'bringing_in') {
-        state.pollTimer = ctx.setTimeout(() => {
-          state.pollTimer = 0;
+        const s = state;
+        s.pollTimer = ctx.setTimeout(() => {
+          s.pollTimer = 0;
+          if (ended() || state !== s) return;
           fetchStatus(true);
         }, POLL_MS);
       }
@@ -498,19 +397,20 @@
     }
 
     async function fetchReview(bucket, resetLimit) {
-      if (!bucket || !state.snap) return;
-      const gen = ++state.reviewReqGen;
-      state.reviewLoading = true;
-      if (resetLimit) state.reviewVisibleCount = REVIEW_PAGE_SIZE;
+      const s = state;
+      if (!bucket || !s.snap) return;
+      const gen = ++s.reviewReqGen;
+      s.reviewLoading = true;
+      if (resetLimit) s.reviewVisibleCount = REVIEW_PAGE_SIZE;
       paint();
       const res = await apiRequest(reviewUrl(bucket), 'GET');
-      if (ended() || !res || gen !== state.reviewReqGen) return;
-      state.reviewLoading = false;
+      if (ended() || state !== s || !res || gen !== s.reviewReqGen) return;
+      s.reviewLoading = false;
       if (res.ok && res.body && Array.isArray(res.body.candidates)) {
-        state.reviewItems = res.body.candidates;
-        state.reviewLoadedTab = bucket;
+        s.reviewItems = res.body.candidates;
+        s.reviewLoadedTab = bucket;
       } else {
-        state.reviewItems = [];
+        s.reviewItems = [];
       }
       paint();
     }
@@ -563,10 +463,10 @@
         if (snap.substate === 'choose') {
           state.actionHandled = true;
           focusChooseRange = true;
-        } else if ((snap.state === 'on' || snap.state === 'paused') && hasUncoveredWidenRange(snap.history_estimates)) {
+        } else if ((snap.state === 'on' || snap.state === 'paused') && frame.hasUncoveredWidenRange(snap.history_estimates)) {
           state.actionHandled = true;
           state.widenOpen = true;
-          state.widenRange = firstUncoveredRange(snap.history_estimates);
+          state.widenRange = frame.firstUncoveredRange(snap.history_estimates);
         }
       }
       paint();
@@ -582,17 +482,18 @@
     }
 
     async function fetchStatus(fromPoll) {
-      if (!state.folderId) {
+      const s = state;
+      if (!s.folderId) {
         enterAmbiguousState();
         return;
       }
-      if (fromPoll && (state.busy || state.updatingInterpretation)) {
+      if (fromPoll && (s.busy || s.updatingInterpretation)) {
         schedulePollIfNeeded();
         return;
       }
-      const gen = ++state.reqGen;
+      const gen = ++s.reqGen;
       const res = await apiRequest(statusUrl(), 'GET');
-      if (ended() || !res || gen !== state.reqGen) return;
+      if (ended() || state !== s || !res || gen !== s.reqGen) return;
       if (isDisabledResponse(res)) {
         enterDisabledState();
         return;
@@ -603,7 +504,7 @@
       }
       if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.state !== 'string') {
         if (!fromPoll) {
-          state.loadFailed = true;
+          s.loadFailed = true;
           paint();
           reportReady('error');
         } else {
@@ -629,29 +530,33 @@
     }
 
     async function postConfigure(payload, opts) {
+      const s = state;
       const options = opts || {};
       clearPoll();
-      const gen = ++state.reqGen;
+      const gen = ++s.reqGen;
       const body = Object.assign({}, payload);
-      const cid = resolvedDeviceCid(state.snap, state.deviceCid);
+      const cid = resolvedDeviceCid(s.snap, s.deviceCid);
       if (cid) body.device_cid = cid;
 
       if (options.isInterpretationLive) {
-        state.updatingInterpretation = true;
+        s.updatingInterpretation = true;
+        s.interpGen = gen;
       } else {
-        state.busy = true;
+        s.busy = true;
+        s.busyGen = gen;
+        s.updatingInterpretation = false;
       }
-      state.errorMsg = '';
-      if (!options.keepSavedReceipt) state.originalsSaved = false;
+      s.errorMsg = '';
+      if (!options.keepSavedReceipt) s.originalsSaved = false;
       paint();
 
       const res = await apiRequest(configureUrl(), 'POST', body);
-      if (ended() || !res || gen !== state.reqGen) return null;
+      if (ended() || state !== s || !res || gen !== s.reqGen) return null;
 
       if (options.isInterpretationLive) {
-        state.updatingInterpretation = false;
-      } else {
-        state.busy = false;
+        if (s.interpGen === gen) s.updatingInterpretation = false;
+      } else if (s.busyGen === gen) {
+        s.busy = false;
       }
 
       if (isDisabledResponse(res)) {
@@ -676,6 +581,7 @@
     // ---- User Actions ----
 
     function selectChooseInterpretation(nextKind) {
+      if (state.busy) return;
       if (nextKind === state.selectedInterpretation && state.snap && state.snap.interpretation === nextKind) {
         return;
       }
@@ -742,15 +648,16 @@
     }
 
     function askChangeInterpretationSteady(nextKind) {
-      if (!state.snap || state.snap.interpretation === nextKind || state.busy) return;
+      const s = state;
+      if (!s.snap || s.snap.interpretation === nextKind || s.busy) return;
       closeModal();
-      const dev = resolvedDeviceLabel(state.snap, state.deviceCid);
+      const dev = resolvedDeviceLabel(s.snap, s.deviceCid);
       const bodyText = nextKind === 'personal_photo_collection'
         ? (dev
           ? t('journal.window.sources.folders.photos.kind.modal.to.personal', [['device', dev]])
           : t('journal.window.sources.folders.photos.kind.modal.to.personal.nodevice'))
         : t('journal.window.sources.folders.photos.kind.modal.to.mixed');
-      state.activeModal = frame.openConfirmModal(doc, ctx, root, {
+      const modal = frame.openConfirmModal(doc, ctx, root, {
         id: 'change-folder-kind',
         title: t('journal.window.sources.folders.photos.kind.modal.title'),
         body: bodyText,
@@ -758,23 +665,33 @@
         confirmLabel: t('journal.window.sources.folders.photos.kind.modal.confirm'),
         danger: false,
         onCancel: () => {
-          state.activeModal = null;
+          if (ended() || state !== s) return;
+          if (s.activeModal === modal) s.activeModal = null;
           paint();
         },
         onConfirm: async (close) => {
+          if (ended() || state !== s) {
+            close(false);
+            return;
+          }
           const okBody = await postConfigure({ interpretation: nextKind });
-          if (ended()) return;
+          if (ended() || state !== s) {
+            close(false);
+            return;
+          }
           close(false);
-          state.activeModal = null;
+          if (s.activeModal === modal) s.activeModal = null;
           if (!okBody) paint();
         },
       });
+      s.activeModal = modal;
     }
 
     function askTurnOff() {
+      const s = state;
       closeModal();
-      const dash = dashboardOf(state.snap);
-      const dev = resolvedDeviceLabel(state.snap, state.deviceCid);
+      const dash = dashboardOf(s.snap);
+      const dev = resolvedDeviceLabel(s.snap, s.deviceCid);
       const bodyNodes = [
         frame.text(doc, 'p', null, t('journal.window.sources.folders.photos.turnoff.modal.body.one')),
         frame.text(doc, 'p', null, t('journal.window.sources.folders.photos.turnoff.modal.body.two')),
@@ -790,60 +707,76 @@
           ? t('journal.window.sources.folders.photos.turnoff.modal.body.reenable', [['device', dev]])
           : t('journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice'),
       ));
-      state.activeModal = frame.openConfirmModal(doc, ctx, root, {
+      const modal = frame.openConfirmModal(doc, ctx, root, {
         id: 'turn-off-folder-photos',
         title: t('journal.window.sources.folders.photos.turnoff.modal.title'),
         bodyNodes: bodyNodes,
         cancelLabel: t('journal.window.sources.folders.photos.turnoff.modal.cancel'),
         confirmLabel: t('journal.window.sources.folders.photos.action.turn.off'),
         danger: true,
-        onCancel: () => { state.activeModal = null; },
+        onCancel: () => {
+          if (ended() || state !== s) return;
+          if (s.activeModal === modal) s.activeModal = null;
+        },
         onConfirm: async (close) => {
+          if (ended() || state !== s) {
+            close(false);
+            return;
+          }
           const okBody = await postConfigure(
             { turn_off: true },
             {
               onSuccess: (body) => {
-                state.widenOpen = false;
-                state.reviewFeedback = '';
+                if (ended() || state !== s) return;
+                s.widenOpen = false;
+                s.reviewFeedback = '';
                 applyStatus(body, { forceReviewReload: false });
               },
             },
           );
-          if (ended()) return;
+          if (ended() || state !== s) {
+            close(false);
+            return;
+          }
           close(false);
-          state.activeModal = null;
+          if (s.activeModal === modal) s.activeModal = null;
           if (!okBody) paint();
         },
       });
+      s.activeModal = modal;
     }
 
     async function includeReviewCandidate(candId) {
-      if (!candId || state.busy || state.reviewBusyId) return;
-      state.reviewBusyId = candId;
-      state.reviewFeedback = '';
+      const s = state;
+      if (!candId || s.busy || s.reviewBusyId) return;
+      s.reviewBusyId = candId;
+      s.reviewFeedback = '';
       paint();
-      const curState = state.snap && state.snap.state;
-      const curSub = state.snap && state.snap.substate;
+      const curState = s.snap && s.snap.state;
+      const curSub = s.snap && s.snap.substate;
       const okBody = await postConfigure(
         { keep_candidate_ids: [candId] },
         {
           onSuccess: (body) => {
-            state.reviewBusyId = '';
+            if (ended() || state !== s) return;
+            s.reviewBusyId = '';
             if (curSub === 'choose') {
-              state.reviewFeedback = t('journal.window.sources.folders.photos.review.included.choose');
+              s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.choose');
             } else if (curState === 'paused') {
-              state.reviewFeedback = t('journal.window.sources.folders.photos.review.included.paused');
+              s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.paused');
             } else {
-              state.reviewFeedback = t('journal.window.sources.folders.photos.review.included.active');
+              s.reviewFeedback = t('journal.window.sources.folders.photos.review.included.active');
             }
             applyStatus(body, { forceReviewReload: true });
           },
           onError: () => {
-            state.reviewBusyId = '';
+            if (ended() || state !== s) return;
+            s.reviewBusyId = '';
           },
         },
       );
-      if (!okBody) state.reviewBusyId = '';
+      if (ended() || state !== s) return;
+      if (!okBody && s.reviewBusyId === candId) s.reviewBusyId = '';
     }
 
     // ---- Shared Sub-Renderers ----
@@ -983,12 +916,12 @@
         if (dash.chosen_range === 'none') {
           rangeVal = t('journal.window.sources.folders.photos.fact.range.today');
         } else if (dash.range_start_at) {
-          const startStr = formatFullDate(dash.range_start_at, timeZone);
+          const startStr = frame.formatFullDate(dash.range_start_at, timeZone);
           rangeVal = startStr
             ? t('journal.window.sources.folders.photos.fact.range.since', [['start', startStr]])
-            : rangeLabel(dash.chosen_range);
+            : frame.rangeLabel(dash.chosen_range);
         } else {
-          rangeVal = rangeLabel(dash.chosen_range);
+          rangeVal = frame.rangeLabel(dash.chosen_range);
         }
         rows.push({
           key: 'range',
@@ -1006,7 +939,7 @@
       }
 
       const nowMs = nowFn();
-      const addedMs = parseIsoMs(dash.last_upload_at);
+      const addedMs = frame.parseIsoMs(dash.last_upload_at);
       if (addedMs !== null) {
         rows.push({
           key: 'last_added',
@@ -1014,7 +947,7 @@
           value: frame.relativeTime(addedMs, nowMs, timeZone),
         });
       }
-      const checkedMs = parseIsoMs(dash.last_scan_at);
+      const checkedMs = frame.parseIsoMs(dash.last_scan_at);
       if (checkedMs !== null) {
         rows.push({
           key: 'last_checked',
@@ -1145,11 +1078,11 @@
       const estimates = snap.history_estimates || {};
       const sec = frame.el(doc, 'div', 'ss-widen-panel', { 'data-widen-panel': 'true' });
 
-      const options = WIDEN_ORDER.map((key) => {
+      const options = frame.WIDEN_ORDER.map((key) => {
         const est = estimates[key] || {};
         const covered = est.covered === true;
         const earliest = key === 'all' && est.earliest_date
-          ? formatMonthYear(est.earliest_date, timeZone)
+          ? frame.formatMonthYear(est.earliest_date, timeZone)
           : '';
         let rightPrimary;
         let rightSub = '';
@@ -1172,7 +1105,7 @@
         }
         return {
           value: key,
-          label: rangeLabel(key),
+          label: frame.rangeLabel(key),
           subLabel: earliest ? t('journal.window.sources.selective.range.all.since', [['month', earliest]]) : '',
           covered: covered,
           disabled: covered,
@@ -1342,7 +1275,7 @@
           const li = frame.el(doc, 'li', 'fp-review-row', { 'data-review-candidate': cand.candidate_id });
           const main = frame.el(doc, 'div', 'fp-review-main');
           main.appendChild(frame.text(doc, 'span', 'fp-review-path', String(cand.relative_path || cand.item_id || '')));
-          main.appendChild(frame.text(doc, 'span', 'fp-review-meta', reviewMetaLine(cand, timeZone)));
+          main.appendChild(frame.text(doc, 'span', 'fp-review-meta', reviewMetaLine(cand, timeZone, frame)));
           li.appendChild(main);
           if (showActions) {
             const btn = frame.text(doc, 'button', 'ss-btn sm fp-review-action', actionLabel, {
@@ -1633,15 +1566,15 @@
 
         // Step 2: range chooser
         const estimates = snap.history_estimates || {};
-        const rangeOptions = RANGE_ORDER.map((key) => {
+        const rangeOptions = frame.RANGE_ORDER.map((key) => {
           const est = estimates[key] || {};
           const earliest = key === 'all' && est.earliest_date
-            ? formatMonthYear(est.earliest_date, timeZone)
+            ? frame.formatMonthYear(est.earliest_date, timeZone)
             : '';
           const photosN = Number(est.photos || 0);
           return {
             value: key,
-            label: rangeLabel(key),
+            label: frame.rangeLabel(key),
             subLabel: earliest ? t('journal.window.sources.selective.range.all.since', [['month', earliest]]) : '',
             rightPrimary: key === 'none'
               ? t('journal.window.sources.folders.photos.range.none.count')
@@ -1882,7 +1815,7 @@
         mainActs.appendChild(pauseBtn);
       }
 
-      if (!state.widenOpen && hasUncoveredWidenRange(snap.history_estimates)) {
+      if (!state.widenOpen && frame.hasUncoveredWidenRange(snap.history_estimates)) {
         const widenLabel = dash.chosen_range === 'none'
           ? t('journal.window.sources.folders.photos.action.bring.older')
           : t('journal.window.sources.folders.photos.action.widen');
@@ -1895,7 +1828,7 @@
           widenBtn.setAttribute('disabled', 'disabled');
         }
         widenBtn.addEventListener('click', () => {
-          state.widenRange = firstUncoveredRange(snap.history_estimates);
+          state.widenRange = frame.firstUncoveredRange(snap.history_estimates);
           state.widenOpen = true;
           paint();
         });
@@ -1948,26 +1881,20 @@
     if (typeof ctx.on === 'function') {
       ctx.on(global, 'popstate', () => {
         if (ended()) return;
+        const livePath = (global.location && global.location.pathname) || '';
+        if (ownPath && livePath && livePath !== ownPath) {
+          return;
+        }
         const next = readRouteFromWindow(null);
         if (!next.folderId) return;
-        if (next.folderId !== state.folderId || next.deviceCid !== state.deviceCid || next.action !== state.initialAction) {
+        if (
+          next.folderId !== state.folderId
+          || next.deviceCid !== state.routeDeviceCid
+          || next.action !== state.initialAction
+        ) {
           clearPoll();
           closeModal();
-          state.folderId = next.folderId;
-          state.deviceCid = next.deviceCid;
-          state.initialAction = next.action;
-          state.actionHandled = false;
-          state.snap = null;
-          state.disabled = false;
-          state.ambiguous = false;
-          state.loadFailed = false;
-          state.errorMsg = '';
-          state.originalsSaved = false;
-          state.widenOpen = false;
-          state.reviewTab = '';
-          state.reviewItems = [];
-          state.reviewLoadedTab = '';
-          state.reviewFeedback = '';
+          state = createCollectionState(next);
           paint();
           fetchStatus(false);
         }
@@ -1976,6 +1903,11 @@
 
     paint();
     fetchStatus(false);
+
+    return () => {
+      clearPoll();
+      closeModal();
+    };
   }
 
   const handler = { mount: mount };

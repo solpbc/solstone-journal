@@ -13,9 +13,121 @@
   'use strict';
 
   const details = new Map();
+  const RANGE_ORDER = Object.freeze(['30d', '6m', '1y', 'all', 'none']);
+  const WIDEN_ORDER = Object.freeze(['30d', '6m', '1y', 'all']);
 
   function t(key, args) {
     return global.JournalI18n.render(key, args || []);
+  }
+
+  function monthNames() {
+    return [
+      t('journal.window.sources.months.label.january'),
+      t('journal.window.sources.months.label.february'),
+      t('journal.window.sources.months.label.march'),
+      t('journal.window.sources.months.label.april'),
+      t('journal.window.sources.months.label.may'),
+      t('journal.window.sources.months.label.june'),
+      t('journal.window.sources.months.label.july'),
+      t('journal.window.sources.months.label.august'),
+      t('journal.window.sources.months.label.september'),
+      t('journal.window.sources.months.label.october'),
+      t('journal.window.sources.months.label.november'),
+      t('journal.window.sources.months.label.december'),
+    ];
+  }
+
+  function rangeLabel(range) {
+    switch (range) {
+      case '30d': return t('journal.window.sources.selective.range.thirty.days');
+      case '6m': return t('journal.window.sources.selective.range.six.months');
+      case '1y': return t('journal.window.sources.selective.range.one.year');
+      case 'all': return t('journal.window.sources.selective.range.all');
+      case 'none': return t('journal.window.sources.selective.range.none');
+      default: return String(range || '');
+    }
+  }
+
+  function parseIsoMs(iso) {
+    if (typeof iso !== 'string' || !iso.trim()) return null;
+    const ms = Date.parse(iso);
+    return Number.isFinite(ms) ? ms : null;
+  }
+
+  function formatMonthYear(value, timeZone) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    const trimmed = value.trim();
+    const ym = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(trimmed);
+    const months = monthNames();
+    if (ym) {
+      const m = Number(ym[2]);
+      if (m >= 1 && m <= 12) return months[m - 1] + ' ' + ym[1];
+    }
+    const ms = parseIsoMs(trimmed);
+    if (ms === null) return '';
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: timeZone,
+        year: 'numeric',
+        month: 'numeric',
+      }).formatToParts(new Date(ms));
+      const y = parts.find((p) => p.type === 'year');
+      const m = parts.find((p) => p.type === 'month');
+      if (y && m) {
+        const idx = Number(m.value) - 1;
+        if (idx >= 0 && idx < 12) return months[idx] + ' ' + y.value;
+      }
+    } catch (_) {
+      // fall through
+    }
+    const d = new Date(ms);
+    return months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+
+  function formatFullDate(value, timeZone) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    const trimmed = value.trim();
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    const months = monthNames();
+    if (ymd) {
+      const m = Number(ymd[2]);
+      const day = Number(ymd[3]);
+      if (m >= 1 && m <= 12 && day >= 1 && day <= 31) return months[m - 1] + ' ' + day + ', ' + ymd[1];
+    }
+    const ms = parseIsoMs(trimmed);
+    if (ms === null) return '';
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: timeZone,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+      }).formatToParts(new Date(ms));
+      const y = parts.find((p) => p.type === 'year');
+      const m = parts.find((p) => p.type === 'month');
+      const d = parts.find((p) => p.type === 'day');
+      if (y && m && d) {
+        const idx = Number(m.value) - 1;
+        if (idx >= 0 && idx < 12) return months[idx] + ' ' + Number(d.value) + ', ' + y.value;
+      }
+    } catch (_) {
+      // fall through
+    }
+    const dt = new Date(ms);
+    return months[dt.getUTCMonth()] + ' ' + dt.getUTCDate() + ', ' + dt.getUTCFullYear();
+  }
+
+  function firstUncoveredRange(ranges) {
+    for (let i = 0; i < WIDEN_ORDER.length; i += 1) {
+      const key = WIDEN_ORDER[i];
+      const est = ranges && ranges[key];
+      if (est && !est.covered) return key;
+    }
+    return 'all';
+  }
+
+  function hasUncoveredWidenRange(ranges) {
+    return WIDEN_ORDER.some((key) => ranges && ranges[key] && !ranges[key].covered);
   }
 
   function formatCount(value) {
@@ -41,12 +153,6 @@
     }
   }
 
-  function parseTime(iso) {
-    if (typeof iso !== 'string' || iso.trim() === '') return null;
-    const parsed = Date.parse(iso);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-
   function ymd(ms, timeZone) {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: timeZone,
@@ -65,7 +171,7 @@
   }
 
   function relativeTime(value, nowMs, timeZone) {
-    const then = typeof value === 'number' ? value : parseTime(value);
+    const then = typeof value === 'number' ? value : parseIsoMs(value);
     if (then === null) return '';
     const nowRef = typeof nowMs === 'number' ? nowMs : Date.now();
     const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -79,20 +185,7 @@
     const day = ymd(then, tz);
     const prev = previousDay(now.y, now.m, now.d);
     if (day.y === prev.y && day.m === prev.m && day.d === prev.d) return 'yesterday';
-    const months = [
-      t('journal.window.sources.months.label.january'),
-      t('journal.window.sources.months.label.february'),
-      t('journal.window.sources.months.label.march'),
-      t('journal.window.sources.months.label.april'),
-      t('journal.window.sources.months.label.may'),
-      t('journal.window.sources.months.label.june'),
-      t('journal.window.sources.months.label.july'),
-      t('journal.window.sources.months.label.august'),
-      t('journal.window.sources.months.label.september'),
-      t('journal.window.sources.months.label.october'),
-      t('journal.window.sources.months.label.november'),
-      t('journal.window.sources.months.label.december'),
-    ];
+    const months = monthNames();
     const month = months[day.m - 1];
     if (day.y === now.y) return month + ' ' + day.d;
     return month + ' ' + day.d + ', ' + day.y;
@@ -524,6 +617,15 @@
     getDetail(id) {
       return details.get(id) || null;
     },
+    RANGE_ORDER,
+    WIDEN_ORDER,
+    monthNames,
+    rangeLabel,
+    parseIsoMs,
+    formatMonthYear,
+    formatFullDate,
+    firstUncoveredRange,
+    hasUncoveredWidenRange,
     formatCount,
     formatShortDate,
     formatDayKey,

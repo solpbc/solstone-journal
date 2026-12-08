@@ -388,28 +388,55 @@ fn resolve_dashboard_folder_collection(
         }
         return Ok(col);
     }
+    let link_ctx = read_device_link_context(journal);
     let store = read_only_photo_receipt_store(journal);
-    let matching_cids: BTreeSet<String> = list_folder_collection_statuses(journal, store.as_ref())
-        .map_err(|detail| {
-            Box::new(
-                error_envelope(
-                    "folders_read_failed",
-                    "Internal Server Error",
-                    detail,
-                    StatusCode::INTERNAL_SERVER_ERROR,
+    let mut matching_cids: BTreeSet<String> =
+        list_folder_collection_statuses(journal, store.as_ref())
+            .map_err(|detail| {
+                let (title, status) = if detail.contains("photo receipt ledger unavailable") {
+                    ("Service Unavailable", StatusCode::SERVICE_UNAVAILABLE)
+                } else {
+                    ("Internal Server Error", StatusCode::INTERNAL_SERVER_ERROR)
+                };
+                Box::new(
+                    error_envelope("folders_read_failed", title, detail, status).into_response(),
                 )
-                .into_response(),
+            })?
+            .into_iter()
+            .filter_map(|status| match status.collection {
+                PhotoCollectionRef::Folder {
+                    device_cid,
+                    folder_id: fid,
+                } if fid == folder_id
+                    && !device_cid.trim().is_empty()
+                    && link_ctx.is_authorized(&device_cid) =>
+                {
+                    Some(device_cid)
+                }
+                _ => None,
+            })
+            .collect();
+    let synced_folders = list_synced_folders(journal).map_err(|err| {
+        Box::new(
+            error_envelope(
+                "folders_read_failed",
+                "Internal Server Error",
+                err.to_string(),
+                StatusCode::INTERNAL_SERVER_ERROR,
             )
-        })?
-        .into_iter()
-        .filter_map(|status| match status.collection {
-            PhotoCollectionRef::Folder {
-                device_cid,
-                folder_id: fid,
-            } if fid == folder_id => Some(device_cid),
-            _ => None,
-        })
-        .collect();
+            .into_response(),
+        )
+    })?;
+    for folder in synced_folders {
+        if folder.id != folder_id {
+            continue;
+        }
+        for cid in folder.devices.into_keys() {
+            if !cid.trim().is_empty() && link_ctx.is_authorized(&cid) {
+                matching_cids.insert(cid);
+            }
+        }
+    }
     if matching_cids.len() > 1 {
         return Err(Box::new(
             error_envelope(
@@ -422,34 +449,22 @@ fn resolve_dashboard_folder_collection(
         ));
     }
     if let Some(only_cid) = matching_cids.into_iter().next() {
-        return Ok(PhotoCollectionRef::Folder {
+        let col = PhotoCollectionRef::Folder {
             device_cid: only_cid,
             folder_id: folder_id.to_owned(),
-        });
-    }
-    // Fall back to synced folder metadata when no photo collection scan exists yet.
-    let synced_cids: BTreeSet<String> = list_synced_folders(journal)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|f| f.id == folder_id)
-        .flat_map(|f| f.devices.into_keys())
-        .collect();
-    if synced_cids.len() > 1 {
-        return Err(Box::new(
-            error_envelope(
-                "invalid_request",
-                "Bad Request",
-                "multiple devices own this folder_id; specify device_cid",
-                StatusCode::BAD_REQUEST,
-            )
-            .into_response(),
-        ));
-    }
-    if let Some(only_cid) = synced_cids.into_iter().next() {
-        return Ok(PhotoCollectionRef::Folder {
-            device_cid: only_cid,
-            folder_id: folder_id.to_owned(),
-        });
+        };
+        if let Err(err) = col.validate() {
+            return Err(Box::new(
+                error_envelope(
+                    "invalid_request",
+                    "Bad Request",
+                    err.0,
+                    StatusCode::BAD_REQUEST,
+                )
+                .into_response(),
+            ));
+        }
+        return Ok(col);
     }
     Err(Box::new(
         error_envelope(
@@ -1873,5 +1888,658 @@ mod tests {
         assert_eq!(off_rows[0]["state"], "off");
         assert_eq!(off_rows[0]["name"], "Camera Roll");
         assert_eq!(off_rows[0]["photo_status"]["state"], "off");
+    }
+
+    #[cfg(feature = "host")]
+    fn seed_completed_folder_photo_scan(root: &Path, cid: &str, folder_id: &str, cand_id: &str) {
+        use solstone_core_format::photo_collection::{
+            CaptureTimeEvidence, CaptureTimePrecision, CaptureTimeProvenance, CloudAvailability,
+            FolderOriginSignal, FolderPhotoCandidate,
+        };
+        use solstone_core_photos_library::{
+            FolderScanStartRequest, folder_scan_batch, folder_scan_finish, folder_scan_start,
+        };
+
+        folder_scan_start(
+            root,
+            cid,
+            FolderScanStartRequest {
+                folder_id: folder_id.to_owned(),
+                scan_id: Some(format!("s-{cand_id}")),
+                activate: true,
+                display_name: Some(format!("Photos ({cand_id})")),
+                device_name: Some("Device".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: "authorized".to_owned(),
+                total_items: 1,
+                interpretation: None,
+                keep_originals: None,
+                facet: None,
+                recognized_export: None,
+            },
+        )
+        .unwrap();
+        let cand = FolderPhotoCandidate {
+            candidate_id: cand_id.to_owned(),
+            item_id: cand_id.to_owned(),
+            relative_path: format!("{cand_id}.jpg"),
+            media_type: "photo".to_owned(),
+            capture_time: CaptureTimeEvidence::ExactInstant {
+                instant: "2026-12-01T12:00:00Z".to_owned(),
+                recorded_offset_seconds: Some(0),
+                precision: CaptureTimePrecision::Second,
+                provenance: CaptureTimeProvenance::EmbeddedExif,
+            },
+            origin_signal: FolderOriginSignal::TrustedCameraFolder,
+            availability: CloudAvailability::LocalAvailable,
+            file_bytes: Some(1024),
+            revision: Some("r1".to_owned()),
+            ..FolderPhotoCandidate::default()
+        };
+        folder_scan_batch(
+            root,
+            cid,
+            folder_id,
+            Some(&format!("s-{cand_id}")),
+            0,
+            vec![cand],
+            Some(1),
+        )
+        .unwrap();
+        let store = default_photo_receipt_store(root);
+        folder_scan_finish(
+            root,
+            cid,
+            folder_id,
+            Some(&format!("s-{cand_id}")),
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+            None,
+            store.as_ref(),
+        )
+        .unwrap();
+    }
+
+    #[cfg(feature = "host")]
+    async fn call_folders_route(
+        root: &Path,
+        method: &str,
+        uri: &str,
+        body: Option<Value>,
+    ) -> (StatusCode, Value) {
+        let app = router()
+            .layer(Extension(Arc::new(JournalRoot(root.to_path_buf()))))
+            .layer(Extension(AccessBasis::Localhost));
+        let mut builder = Request::builder().method(method).uri(uri);
+        let raw = if let Some(v) = body {
+            builder = builder.header("content-type", "application/json");
+            serde_json::to_vec(&v).unwrap()
+        } else {
+            Vec::new()
+        };
+        let resp = app
+            .oneshot(builder.body(Body::from(raw)).unwrap())
+            .await
+            .unwrap();
+        let status = resp.status();
+        let bytes = axum::body::to_bytes(resp.into_body(), 1024 * 1024)
+            .await
+            .unwrap();
+        let parsed: Value = serde_json::from_slice(&bytes)
+            .unwrap_or_else(|_| json!({ "raw": String::from_utf8_lossy(&bytes) }));
+        (status, parsed)
+    }
+
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn optional_device_resolver_rejects_synced_folder_plus_photo_scan_ambiguity() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+
+        let cid_a = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let cid_b = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        authorize_device(root, cid_a, "Laptop A");
+        authorize_device(root, cid_b, "Desktop B");
+
+        // Device A owns an ordinary synced folder; Device B owns the only photo scan.
+        write_folder_state(
+            root,
+            "shared-mix",
+            "shared-mix",
+            "Family Archive",
+            &[(cid_a, "2026-12-07T12:00:00Z")],
+            "2026-12-07T12:00:00Z",
+        );
+        seed_completed_folder_photo_scan(root, cid_b, "shared-mix", "cand-b");
+
+        let expected_ambiguous = "multiple devices own this folder_id; specify device_cid";
+        let assert_ambiguous = |(st, body): (StatusCode, Value), label: &str| {
+            assert_eq!(st, StatusCode::BAD_REQUEST, "{label}: {body}");
+            assert_eq!(body["reason_code"], "invalid_request", "{label}: {body}");
+            assert_eq!(body["detail"], expected_ambiguous, "{label}: {body}");
+        };
+
+        // Unqualified status, review, and configure must fail with ambiguity and mutate neither.
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "GET",
+                "/app/sources/api/folders/shared-mix/photos/status",
+                None,
+            )
+            .await,
+            "active status",
+        );
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "GET",
+                "/app/sources/api/folders/shared-mix/photos/review",
+                None,
+            )
+            .await,
+            "active review",
+        );
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "POST",
+                "/app/sources/api/folders/shared-mix/photos/configure",
+                Some(json!({ "paused": true })),
+            )
+            .await,
+            "active configure paused",
+        );
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "POST",
+                "/app/sources/api/folders/shared-mix/photos/configure",
+                Some(json!({
+                    "interpretation": "personal_photo_collection",
+                    "range": "all"
+                })),
+            )
+            .await,
+            "active configure choose",
+        );
+
+        // Explicit device_cid remains usable for both A and B, and neither was mutated.
+        let enc_a = cid_a.replace(':', "%3A");
+        let enc_b = cid_b.replace(':', "%3A");
+
+        let (st_a, b_a) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/status?device_cid={enc_a}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_a, StatusCode::OK, "{b_a}");
+        assert_eq!(b_a["collection"]["device_cid"], cid_a);
+        assert_eq!(b_a["state"], "ready_to_set_up");
+
+        let (st_a_rev, b_a_rev) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/review?device_cid={enc_a}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_a_rev, StatusCode::OK, "{b_a_rev}");
+        assert_eq!(b_a_rev["collection"]["device_cid"], cid_a);
+        assert_eq!(b_a_rev["candidates"].as_array().unwrap().len(), 0);
+
+        let (st_a_pause, b_a_pause) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/shared-mix/photos/configure",
+            Some(json!({ "device_cid": cid_a, "paused": true })),
+        )
+        .await;
+        assert_eq!(st_a_pause, StatusCode::OK, "{b_a_pause}");
+        assert_eq!(b_a_pause["state"], "ready_to_set_up");
+
+        let (st_a_choose, b_a_choose) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/shared-mix/photos/configure",
+            Some(json!({
+                "device_cid": cid_a,
+                "interpretation": "personal_photo_collection",
+                "range": "all"
+            })),
+        )
+        .await;
+        assert_eq!(st_a_choose, StatusCode::BAD_REQUEST, "{b_a_choose}");
+        assert_eq!(b_a_choose["detail"], COLLECTION_NOT_SET_UP);
+
+        let (st_b, b_b) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/status?device_cid={enc_b}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_b, StatusCode::OK, "{b_b}");
+        assert_eq!(b_b["collection"]["device_cid"], cid_b);
+        assert_eq!(b_b["state"], "setting_up");
+        assert_eq!(b_b["substate"], "choose");
+        assert!(b_b["dashboard"]["chosen_range"].is_null());
+
+        let (st_b_rev, b_b_rev) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/review?device_cid={enc_b}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_b_rev, StatusCode::OK, "{b_b_rev}");
+        assert_eq!(b_b_rev["collection"]["device_cid"], cid_b);
+
+        let (st_b_cfg, b_b_cfg) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/shared-mix/photos/configure",
+            Some(json!({
+                "device_cid": cid_b,
+                "interpretation": "personal_photo_collection",
+                "range": "all"
+            })),
+        )
+        .await;
+        assert_eq!(st_b_cfg, StatusCode::OK, "{b_b_cfg}");
+        assert_eq!(b_b_cfg["collection"]["device_cid"], cid_b);
+        assert_eq!(b_b_cfg["dashboard"]["chosen_range"], "all");
+
+        // Turn off B's photo collection: ambiguity across A (synced folder) and B (turned off) must hold.
+        let (st_b_off, b_b_off) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/shared-mix/photos/configure",
+            Some(json!({ "device_cid": cid_b, "turn_off": true })),
+        )
+        .await;
+        assert_eq!(st_b_off, StatusCode::OK, "{b_b_off}");
+        assert_eq!(b_b_off["state"], "off");
+
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "GET",
+                "/app/sources/api/folders/shared-mix/photos/status",
+                None,
+            )
+            .await,
+            "turned-off status",
+        );
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "GET",
+                "/app/sources/api/folders/shared-mix/photos/review",
+                None,
+            )
+            .await,
+            "turned-off review",
+        );
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "POST",
+                "/app/sources/api/folders/shared-mix/photos/configure",
+                Some(json!({ "paused": true })),
+            )
+            .await,
+            "turned-off configure paused",
+        );
+        assert_ambiguous(
+            call_folders_route(
+                root,
+                "POST",
+                "/app/sources/api/folders/shared-mix/photos/configure",
+                Some(json!({ "turn_off": true })),
+            )
+            .await,
+            "turned-off configure turn_off",
+        );
+
+        // Explicit links remain usable while B is turned off.
+        let (st_a2, b_a2) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/status?device_cid={enc_a}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_a2, StatusCode::OK, "{b_a2}");
+        assert_eq!(b_a2["state"], "ready_to_set_up");
+
+        let (st_b2, b_b2) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/status?device_cid={enc_b}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_b2, StatusCode::OK, "{b_b2}");
+        assert_eq!(b_b2["state"], "off");
+
+        let (st_b2_rev, b_b2_rev) = call_folders_route(
+            root,
+            "GET",
+            &format!("/app/sources/api/folders/shared-mix/photos/review?device_cid={enc_b}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_b2_rev, StatusCode::OK, "{b_b2_rev}");
+        assert_eq!(b_b2_rev["candidates"].as_array().unwrap().len(), 0);
+
+        let (st_b2_idem, b_b2_idem) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/shared-mix/photos/configure",
+            Some(json!({ "device_cid": cid_b, "turn_off": true })),
+        )
+        .await;
+        assert_eq!(st_b2_idem, StatusCode::OK, "{b_b2_idem}");
+        assert_eq!(b_b2_idem["state"], "off");
+
+        let (st_b2_err, b_b2_err) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/shared-mix/photos/configure",
+            Some(json!({ "device_cid": cid_b, "paused": true })),
+        )
+        .await;
+        assert_eq!(st_b2_err, StatusCode::BAD_REQUEST, "{b_b2_err}");
+        assert_eq!(b_b2_err["detail"], COLLECTION_TURNED_OFF);
+    }
+
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn optional_device_resolver_unique_turned_off_unpaired_and_fail_closed() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+
+        let cid_a = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        let cid_b = "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+        let cid_unpaired =
+            "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        authorize_device(root, cid_a, "Laptop A");
+        authorize_device(root, cid_b, "Desktop B");
+
+        // 1. Active photo scan alone -> resolves uniquely to cid_b.
+        seed_completed_folder_photo_scan(root, cid_b, "only-scan", "cand-scan");
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-scan/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_b);
+
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-scan/photos/review",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_b);
+
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-scan/photos/configure",
+            Some(json!({
+                "interpretation": "personal_photo_collection",
+                "range": "all"
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_b);
+        assert_eq!(body["dashboard"]["chosen_range"], "all");
+
+        // 2. Synced folder + same device's photo scan -> resolves uniquely to cid_a.
+        write_folder_state(
+            root,
+            "same-dev",
+            "same-dev",
+            "Same Device",
+            &[(cid_a, "2026-12-07T12:00:00Z")],
+            "2026-12-07T12:00:00Z",
+        );
+        seed_completed_folder_photo_scan(root, cid_a, "same-dev", "cand-same");
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/same-dev/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_a);
+
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/same-dev/photos/configure",
+            Some(json!({
+                "interpretation": "personal_photo_collection",
+                "range": "30d"
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_a);
+        assert_eq!(body["dashboard"]["chosen_range"], "30d");
+
+        // 3. Ordinary synced folder alone -> resolves uniquely to cid_a.
+        write_folder_state(
+            root,
+            "only-synced",
+            "only-synced",
+            "Docs Folder",
+            &[(cid_a, "2026-12-07T12:00:00Z")],
+            "2026-12-07T12:00:00Z",
+        );
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-synced/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_a);
+        assert_eq!(body["state"], "ready_to_set_up");
+
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-synced/photos/review",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_a);
+
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-synced/photos/configure",
+            Some(json!({ "paused": true })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["state"], "ready_to_set_up");
+
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-synced/photos/configure",
+            Some(json!({
+                "interpretation": "personal_photo_collection",
+                "range": "all"
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["detail"], COLLECTION_NOT_SET_UP);
+
+        // 4. Turned-off photo collection alone -> resolves uniquely to cid_b across all three routes.
+        seed_completed_folder_photo_scan(root, cid_b, "only-off", "cand-off");
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-off/photos/configure",
+            Some(json!({ "device_cid": cid_b, "turn_off": true })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["state"], "off");
+
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-off/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_b);
+        assert_eq!(body["state"], "off");
+
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-off/photos/review",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_b);
+
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-off/photos/configure",
+            Some(json!({ "turn_off": true })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["state"], "off");
+
+        let (st, body) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-off/photos/configure",
+            Some(json!({ "paused": true })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["detail"], COLLECTION_TURNED_OFF);
+
+        // 5. Unpaired historical key in folder.json + single paired photo scan -> resolves to paired cid_b.
+        write_folder_state(
+            root,
+            "rekey-shared",
+            "rekey-shared",
+            "Rekeyed Folder",
+            &[(cid_unpaired, "2026-11-01T12:00:00Z")],
+            "2026-11-01T12:00:00Z",
+        );
+        seed_completed_folder_photo_scan(root, cid_b, "rekey-shared", "cand-rekey");
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/rekey-shared/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["collection"]["device_cid"], cid_b);
+
+        // 6. Unknown folder_id -> 400 requesting explicit device_cid.
+        let (st, body) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/does-not-exist/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(
+            body["detail"],
+            "device_cid is required for an unknown folder_id"
+        );
+
+        // 7. Malformed folder.json fails closed with 500 instead of silently resolving/mutating cid_b.
+        let corrupt_dir = root.join("config/folders/corrupt-entry");
+        std::fs::create_dir_all(&corrupt_dir).unwrap();
+        std::fs::write(corrupt_dir.join("folder.json"), "{not-valid-json").unwrap();
+
+        let (st_c_s, b_c_s) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-scan/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st_c_s, StatusCode::INTERNAL_SERVER_ERROR, "{b_c_s}");
+        assert_eq!(b_c_s["reason_code"], "folders_read_failed");
+
+        let (st_c_r, b_c_r) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-scan/photos/review",
+            None,
+        )
+        .await;
+        assert_eq!(st_c_r, StatusCode::INTERNAL_SERVER_ERROR, "{b_c_r}");
+        assert_eq!(b_c_r["reason_code"], "folders_read_failed");
+
+        let (st_c_cfg, b_c_cfg) = call_folders_route(
+            root,
+            "POST",
+            "/app/sources/api/folders/only-scan/photos/configure",
+            Some(json!({ "turn_off": true })),
+        )
+        .await;
+        assert_eq!(st_c_cfg, StatusCode::INTERNAL_SERVER_ERROR, "{b_c_cfg}");
+        assert_eq!(b_c_cfg["reason_code"], "folders_read_failed");
+
+        std::fs::remove_dir_all(&corrupt_dir).unwrap();
+        let (st_after, b_after) = call_folders_route(
+            root,
+            "GET",
+            "/app/sources/api/folders/only-scan/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st_after, StatusCode::OK, "{b_after}");
+        assert_ne!(
+            b_after["state"], "off",
+            "fail-closed 500 must not have mutated only-scan"
+        );
     }
 }

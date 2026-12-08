@@ -251,7 +251,7 @@ function makeHarness(manifestDir, routes, locOpts) {
 
   const ctx = {
     disposed: false,
-    timeZone: ZONE,
+    timeZone: (locOpts && locOpts.timeZone) || ZONE,
     now: () => NOW,
     route: { pathname: location.pathname },
     ready: (s) => readyStates.push(s),
@@ -327,7 +327,7 @@ function makeHarness(manifestDir, routes, locOpts) {
   vm.runInContext(detailCode, sandbox, { filename: 'folder_photos_source.js' });
 
   const detail = sandbox.SolSelectiveSync.getDetail('folder-photos');
-  detail.mount(ctx, root, sandbox.SolSelectiveSync, { slug: 'folder-photos', folderId: location.pathname.split('/').pop() });
+  const disposeFn = detail.mount(ctx, root, sandbox.SolSelectiveSync, { slug: 'folder-photos', folderId: location.pathname.split('/').pop() });
 
   return {
     doc,
@@ -338,8 +338,14 @@ function makeHarness(manifestDir, routes, locOpts) {
     timers,
     readyStates,
     i18nCalls,
+    i18n: { render: realRender },
+    frame: sandbox.SolSelectiveSync,
     badgeRefreshes: () => badgeRefreshes,
     firePopstate: () => winTarget.fire({ type: 'popstate' }),
+    dispose() {
+      ctx.disposed = true;
+      if (typeof disposeFn === 'function') disposeFn();
+    },
     runTimers() {
       const list = [...timers.entries()];
       timers.clear();
@@ -751,6 +757,479 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     h.firePopstate();
     await settle();
     assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+  });
+
+  await test('same-path popstate isolates delayed device A configure and form edits so device B submits once with fresh defaults', async () => {
+    let releaseA = null;
+    const snapA = baseSnap({
+      collection: { kind: 'folder', device_cid: 'sha256:dev1', folder_id: 'f-trips' },
+      display_name: 'Trips A',
+      state: 'setting_up',
+      substate: 'choose',
+      interpretation: 'mixed',
+      keep_originals: false,
+      dashboard: { device_label: 'Laptop A', has_legacy_folder_activity: false },
+    });
+    const snapB = baseSnap({
+      collection: { kind: 'folder', device_cid: 'sha256:dev2', folder_id: 'f-trips' },
+      display_name: 'Trips B',
+      state: 'setting_up',
+      substate: 'choose',
+      interpretation: 'mixed',
+      keep_originals: false,
+      dashboard: { device_label: 'Desktop B', has_legacy_folder_activity: false },
+    });
+
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': (_body, url) => ({
+        status: 200,
+        body: url.includes('dev2') ? snapB : snapA,
+      }),
+      'POST /app/sources/api/folders/f-trips/photos/configure': (body) => {
+        if (body && body.device_cid === 'sha256:dev1' && body.range) {
+          return new Promise((resolve) => {
+            releaseA = () => resolve({
+              status: 200,
+              body: baseSnap({
+                collection: { kind: 'folder', device_cid: 'sha256:dev1', folder_id: 'f-trips' },
+                display_name: 'Trips A',
+                state: 'on',
+                substate: 'steady',
+                interpretation: body.interpretation,
+                keep_originals: body.keep_originals,
+                dashboard: { device_label: 'Laptop A', chosen_range: body.range },
+              }),
+            });
+          });
+        }
+        return {
+          status: 200,
+          body: baseSnap({
+            collection: { kind: 'folder', device_cid: 'sha256:dev2', folder_id: 'f-trips' },
+            display_name: 'Trips B',
+            state: 'on',
+            substate: 'steady',
+            interpretation: body.interpretation,
+            keep_originals: body.keep_originals,
+            dashboard: { device_label: 'Desktop B', chosen_range: body.range },
+          }),
+        };
+      },
+    });
+    await settle();
+
+    // Mutate A's form away from defaults (range='all', keep_originals=true), then submit A.
+    const rangeAllA = h.root.querySelector('input[name="folder-photos-range"][value="all"]');
+    rangeAllA.checked = true;
+    rangeAllA.fire({ type: 'change', target: rangeAllA });
+    await flush();
+    const keepOrigA = h.root.querySelector('[data-keep-originals="choose"]');
+    keepOrigA.checked = true;
+    keepOrigA.fire({ type: 'change', target: keepOrigA });
+    const formA = h.root.querySelector('[data-folder-choose-form]');
+    formA.fire({ type: 'submit', target: formA, preventDefault() {} });
+    await flush();
+    assert.strictEqual(h.root.querySelector('[data-action="choose-submit"]').disabled, true, 'device A submit is busy');
+    assert.strictEqual(typeof releaseA, 'function', 'device A configure is delayed');
+
+    // Switch via same-path popstate to device B while A is still in flight.
+    h.location.search = '?device_cid=sha256%3Adev2';
+    h.firePopstate();
+    await settle();
+
+    // B has fresh defaults and enabled controls (zero bleed from A).
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    assert.strictEqual(h.root.querySelector('[data-action="choose-submit"]').disabled, false, 'device B submit is enabled');
+    assert.strictEqual(h.root.querySelector('input[name="folder-photos-range"][value="1y"]').checked, true, 'device B range reset to default 1y');
+    assert.strictEqual(h.root.querySelector('[data-keep-originals="choose"]').checked, false, 'device B keep_originals reset to false');
+
+    // Late resolution from A must not alter B's rendered device, substate, or controls.
+    releaseA();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    assert.strictEqual(h.root.querySelector('[data-action="choose-submit"]').disabled, false, 'late A reply does not disable B');
+
+    // Submitting B sends exactly one POST for A and one POST for B with B's own defaults.
+    const formB = h.root.querySelector('[data-folder-choose-form]');
+    formB.fire({ type: 'submit', target: formB, preventDefault() {} });
+    await settle();
+    const posts = h.requests.filter((r) => r.method === 'POST' && r.url.endsWith('/photos/configure'));
+    assert.strictEqual(posts.length, 2, 'exactly one configure POST per device');
+    assert.deepStrictEqual(posts[0].body, {
+      device_cid: 'sha256:dev1',
+      interpretation: 'mixed',
+      keep_originals: true,
+      range: 'all',
+    });
+    assert.deepStrictEqual(posts[1].body, {
+      device_cid: 'sha256:dev2',
+      interpretation: 'mixed',
+      keep_originals: false,
+      range: '1y',
+    });
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    h.dispose();
+  });
+
+  await test('late status, mutation, modal, poll, and review responses (success and errors) from A never affect active B', async () => {
+    const deferred = () => {
+      let resolveFn = null;
+      const promise = new Promise((resolve) => { resolveFn = resolve; });
+      return { promise, resolve: resolveFn };
+    };
+
+    // Sub-case 1: A has delayed review GET + delayed turn-off modal confirm POST (failing 405) + delayed poll;
+    // B is active with an open turn-off modal and loaded review rows.
+    const aReviewDef = deferred();
+    const aModalDef = deferred();
+    const aSnap = baseSnap({
+      collection: { kind: 'folder', device_cid: 'sha256:dev1', folder_id: 'f-trips' },
+      display_name: 'Trips A',
+      state: 'on',
+      substate: 'steady',
+      counts: { in_journal: 5, left_out: 1, left_out_reasons: { undated: 1 } },
+      dashboard: { device_label: 'Laptop A', chosen_range: '1y', reviewable_counts: { undated: 1, uncertain: 0, left_out: 1 } },
+    });
+    const bSnap = baseSnap({
+      collection: { kind: 'folder', device_cid: 'sha256:dev2', folder_id: 'f-trips' },
+      display_name: 'Trips B',
+      state: 'on',
+      substate: 'steady',
+      counts: { in_journal: 8, left_out: 1, left_out_reasons: { undated: 1 } },
+      dashboard: { device_label: 'Desktop B', chosen_range: '6m', reviewable_counts: { undated: 1, uncertain: 0, left_out: 1 } },
+    });
+
+    const h1 = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': (_b, url) => ({
+        status: 200,
+        body: url.includes('dev2') ? bSnap : aSnap,
+      }),
+      'GET /app/sources/api/folders/f-trips/photos/review': (_b, url) => {
+        if (url.includes('dev1')) return aReviewDef.promise;
+        return {
+          status: 200,
+          body: { candidates: [{ candidate_id: 'b-cand-1', item_id: 'b-cand-1', relative_path: 'b_only.jpg', bucket: 'undated', captured_at: null }] },
+        };
+      },
+      'POST /app/sources/api/folders/f-trips/photos/configure': (body) => {
+        if (body && body.device_cid === 'sha256:dev1') return aModalDef.promise;
+        return { status: 200, body: bSnap };
+      },
+    });
+    await settle();
+
+    // Open A's turn-off modal and click confirm (leaves A's modal confirm POST in flight).
+    h1.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    h1.root.querySelector('[data-modal="turn-off-folder-photos"] [data-modal-confirm]').click();
+    await flush();
+
+    // Switch via popstate to B, wait for B's status + review rows, then open B's turn-off modal.
+    h1.location.search = '?device_cid=sha256%3Adev2';
+    h1.firePopstate();
+    await settle();
+    assert.strictEqual(h1.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    assert.notStrictEqual(h1.root.querySelector('[data-review-candidate="b-cand-1"]'), null, 'B review row loaded');
+    h1.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    assert.notStrictEqual(h1.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'B confirm modal open');
+
+    // Now settle A's delayed review (200) and A's delayed turn-off confirm (405 error).
+    aReviewDef.resolve({
+      status: 200,
+      body: { candidates: [{ candidate_id: 'a-stale-cand', item_id: 'a-stale-cand', relative_path: 'a_stale.jpg', bucket: 'undated', captured_at: null }] },
+    });
+    aModalDef.resolve({ status: 405, body: { reason_code: 'read_only' } });
+    await settle();
+
+    // B's modal, review rows, device, and absence of error banner are completely untouched.
+    assert.strictEqual(h1.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    assert.notStrictEqual(h1.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'late A confirm error must not close or repaint over B modal');
+    assert.notStrictEqual(h1.root.querySelector('[data-review-candidate="b-cand-1"]'), null, 'B review row preserved');
+    assert.strictEqual(h1.root.querySelector('[data-review-candidate="a-stale-cand"]'), null, 'A stale review row never rendered on B');
+    assert.strictEqual(h1.root.querySelector('.ss-notice.warn'), null, 'A 405 error never shown on B');
+
+    // B's modal still closes via Escape keyboard control.
+    h1.doc.fire({ type: 'keydown', key: 'Escape' });
+    await flush();
+    assert.strictEqual(h1.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'Escape closes B modal');
+    h1.dispose();
+
+    // Sub-case 2: A has delayed review-include POST (failing 500) + delayed GET /status (404 disabled / 400 ambiguous);
+    // B has its own in-flight review-include POST.
+    const aIncDef = deferred();
+    const bIncDef = deferred();
+    const h2 = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': (_b, url) => ({
+        status: 200,
+        body: url.includes('dev2') ? bSnap : aSnap,
+      }),
+      'GET /app/sources/api/folders/f-trips/photos/review': (_b, url) => ({
+        status: 200,
+        body: {
+          candidates: [url.includes('dev2')
+            ? { candidate_id: 'b-cand-1', item_id: 'b-cand-1', relative_path: 'b_only.jpg', bucket: 'undated', captured_at: null }
+            : { candidate_id: 'a-cand-1', item_id: 'a-cand-1', relative_path: 'a_only.jpg', bucket: 'undated', captured_at: null }],
+        },
+      }),
+      'POST /app/sources/api/folders/f-trips/photos/configure': (body) => {
+        if (body && body.device_cid === 'sha256:dev1') return aIncDef.promise;
+        return bIncDef.promise;
+      },
+    });
+    await settle();
+    h2.root.querySelector('[data-action="review-include"][data-candidate-id="a-cand-1"]').click();
+    await flush();
+
+    // Switch to B and start B's own review-include.
+    h2.location.search = '?device_cid=sha256%3Adev2';
+    h2.firePopstate();
+    await settle();
+    const bIncBtn = h2.root.querySelector('[data-action="review-include"][data-candidate-id="b-cand-1"]');
+    assert.strictEqual(bIncBtn.disabled, false, 'B review-include starts enabled');
+    bIncBtn.click();
+    await flush();
+    assert.strictEqual(h2.root.querySelector('[data-action="review-include"][data-candidate-id="b-cand-1"]').disabled, true, 'B review-include busy while in flight');
+
+    // Settle A's delayed review-include with 500 AND verify B's busy state and error banner are untouched.
+    aIncDef.resolve({ status: 500, body: { code: 'folders_write_failed' } });
+    await settle();
+    assert.strictEqual(h2.root.querySelector('[data-action="review-include"][data-candidate-id="b-cand-1"]').disabled, true, 'late A error must not clear B reviewBusyId');
+    assert.strictEqual(h2.root.querySelector('.ss-notice.err'), null, 'late A 500 error never shown on B');
+
+    // Now resolve B's own review-include -> completes cleanly.
+    bIncDef.resolve({ status: 200, body: bSnap });
+    await settle();
+    assert.strictEqual(h2.root.querySelector('[data-action="review-include"][data-candidate-id="b-cand-1"]').disabled, false, 'B review-include re-enables after B reply');
+    h2.dispose();
+
+    // Sub-case 3: delayed status errors (400 ambiguous and 404 folder_photos_disabled) from A never hijack B,
+    // and A's scanning poll timer is cancelled on popstate.
+    for (const staleResp of [
+      { status: 400, body: { reason_code: 'invalid_request' } },
+      { status: 404, body: { reason_code: 'folder_photos_disabled' } },
+      { status: 500, body: { reason_code: 'folders_read_failed' } },
+    ]) {
+      const aStatusDef = deferred();
+      const h3 = makeHarness(manifestDir, {
+        'GET /app/sources/api/folders/f-trips/photos/status': (_b, url) => {
+          if (url.includes('dev1')) return aStatusDef.promise;
+          return { status: 200, body: bSnap };
+        },
+        'GET /app/sources/api/folders/f-trips/photos/review': { status: 200, body: { candidates: [] } },
+      });
+      await flush();
+      h3.location.search = '?device_cid=sha256%3Adev2';
+      h3.firePopstate();
+      await settle();
+      assert.strictEqual(h3.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+      aStatusDef.resolve(staleResp);
+      await settle();
+      assert.strictEqual(h3.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2', `late A status ${staleResp.status} must not replace B`);
+      assert.strictEqual(h3.root.querySelector('.ss-pill').getAttribute('data-state'), 'on', `B stays on after late A ${staleResp.status}`);
+      h3.dispose();
+    }
+
+    // Scanning poll timer on A is cancelled when popstate switches to steady B.
+    const hPoll = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': (_b, url) => ({
+        status: 200,
+        body: url.includes('dev2')
+          ? bSnap
+          : baseSnap({ state: 'setting_up', substate: 'scanning', dashboard: { device_label: 'Laptop A', scan_items_checked: 1, scan_items_total: 10 } }),
+      }),
+      'GET /app/sources/api/folders/f-trips/photos/review': { status: 200, body: { candidates: [] } },
+    });
+    await settle();
+    assert.strictEqual(hPoll.timers.size, 1, 'scanning A schedules poll timer');
+    hPoll.location.search = '?device_cid=sha256%3Adev2';
+    hPoll.firePopstate();
+    await settle();
+    assert.strictEqual(hPoll.timers.size, 0, 'switching from scanning A to steady B clears poll timer');
+    hPoll.dispose();
+  });
+
+  await test('same-collection live interpretation superseded by review include or turn-off never leaves controls stuck', async () => {
+    let releaseInterp = null;
+    const chooseSnap = baseSnap({
+      state: 'setting_up',
+      substate: 'choose',
+      interpretation: 'mixed',
+      counts: { left_out: 1, left_out_reasons: { undated: 1 } },
+      dashboard: { reviewable_counts: { undated: 1, uncertain: 0, left_out: 1 } },
+    });
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: chooseSnap },
+      'GET /app/sources/api/folders/f-trips/photos/review': {
+        status: 200,
+        body: { candidates: [{ candidate_id: 'c-sup', item_id: 'c-sup', relative_path: 'sup.jpg', bucket: 'undated', captured_at: null }] },
+      },
+      'POST /app/sources/api/folders/f-trips/photos/configure': (body) => {
+        if (body && body.interpretation && !body.range) {
+          return new Promise((resolve) => {
+            releaseInterp = () => resolve({
+              status: 200,
+              body: baseSnap({ state: 'setting_up', substate: 'choose', interpretation: body.interpretation }),
+            });
+          });
+        }
+        return {
+          status: 200,
+          body: body && body.range
+            ? baseSnap({ state: 'on', substate: 'steady', interpretation: body.interpretation, dashboard: { chosen_range: body.range } })
+            : chooseSnap,
+        };
+      },
+    });
+    await settle();
+
+    // Start live interpretation POST (blocks choose-submit while in flight, review-include stays enabled).
+    const personalRadio = h.root.querySelector('input[name="folder-photos-kind"][value="personal_photo_collection"]');
+    personalRadio.checked = true;
+    personalRadio.fire({ type: 'change', target: personalRadio });
+    await flush();
+    assert.strictEqual(h.root.querySelector('[data-action="choose-submit"]').disabled, true);
+    assert.strictEqual(typeof releaseInterp, 'function');
+
+    // Supersede with review-include before live interpretation returns.
+    h.root.querySelector('[data-action="review-include"][data-candidate-id="c-sup"]').click();
+    await settle();
+
+    // Now settle the older live interpretation reply; choose-submit must be enabled and usable.
+    releaseInterp();
+    await settle();
+    assert.strictEqual(h.root.querySelector('[data-action="choose-submit"]').disabled, false, 'choose-submit unblocked after supersede');
+    const formSup = h.root.querySelector('[data-folder-choose-form]');
+    formSup.fire({ type: 'submit', target: formSup, preventDefault() {} });
+    await settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
+    h.dispose();
+  });
+
+  await test('same-path popstate history deep-link sends zero POSTs and resets widen/action state across switches', async () => {
+    const steadyWithWiden = (cid) => baseSnap({
+      collection: { kind: 'folder', device_cid: cid, folder_id: 'f-trips' },
+      state: 'on',
+      substate: 'steady',
+      dashboard: { device_label: cid, chosen_range: '30d' },
+      history_estimates: {
+        '30d': { photos: 10, segments: 2, days: 2, thoughts: 3, delta_photos: 0, delta_segments: 0, delta_days: 0, delta_thoughts: 0, covered: true, earliest_date: '2026-11-10' },
+        '6m': { photos: 40, segments: 6, days: 5, thoughts: 8, delta_photos: 30, delta_segments: 4, delta_days: 3, delta_thoughts: 5, covered: false, earliest_date: '2026-06-10' },
+        '1y': { photos: 40, segments: 6, days: 5, thoughts: 8, delta_photos: 30, delta_segments: 4, delta_days: 3, delta_thoughts: 5, covered: false, earliest_date: '2026-06-10' },
+        all: { photos: 40, segments: 6, days: 5, thoughts: 8, delta_photos: 30, delta_segments: 4, delta_days: 3, delta_thoughts: 5, covered: false, earliest_date: '2026-06-10' },
+      },
+    });
+    const chooseC = baseSnap({
+      collection: { kind: 'folder', device_cid: 'sha256:dev3', folder_id: 'f-trips' },
+      state: 'setting_up',
+      substate: 'choose',
+      dashboard: { device_label: 'Phone C' },
+    });
+
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': (_b, url) => {
+        if (url.includes('dev3')) return { status: 200, body: chooseC };
+        if (url.includes('dev2')) return { status: 200, body: steadyWithWiden('sha256:dev2') };
+        return { status: 200, body: steadyWithWiden('sha256:dev1') };
+      },
+    }, { search: '?device_cid=sha256%3Adev1&action=history' });
+    await settle();
+
+    assert.notStrictEqual(h.root.querySelector('[data-widen-panel]'), null, 'initial dev1 &action=history opens widen');
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
+
+    // Switch to dev2 WITHOUT action=history -> widen resets closed, zero POSTs.
+    h.location.search = '?device_cid=sha256%3Adev2';
+    h.firePopstate();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    assert.strictEqual(h.root.querySelector('[data-widen-panel]'), null, 'leaving &action=history closes widen');
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
+
+    // Switch to dev2 WITH action=history -> widen opens for dev2, zero POSTs.
+    h.location.search = '?device_cid=sha256%3Adev2&action=history';
+    h.firePopstate();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+    assert.notStrictEqual(h.root.querySelector('[data-widen-panel]'), null, 'popstate to dev2&action=history opens widen');
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
+
+    // Switch to dev3 (choose) WITH action=history -> focuses range input, zero POSTs.
+    h.location.search = '?device_cid=sha256%3Adev3&action=history';
+    h.firePopstate();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev3');
+    assert.strictEqual(h.doc.activeElement && h.doc.activeElement.getAttribute('name'), 'folder-photos-range', 'choose &action=history focuses range radio');
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
+    h.dispose();
+  });
+
+  await test('shared date/range helpers preserve timezone boundaries, localized keys, and dispose cleanup', async () => {
+    const mkSnap = (rangeStart, earliestDate, candDate) => baseSnap({
+      state: 'on',
+      substate: 'steady',
+      counts: { in_journal: 2, left_out: 1, left_out_reasons: { undated: 1 } },
+      dashboard: {
+        chosen_range: '1y',
+        range_start_at: rangeStart,
+        reviewable_counts: { undated: 1, uncertain: 0, left_out: 1 },
+      },
+      history_estimates: {
+        '30d': { photos: 2, segments: 1, days: 1, thoughts: 1, delta_photos: 0, delta_segments: 0, delta_days: 0, delta_thoughts: 0, covered: true, earliest_date: earliestDate },
+        '6m': { photos: 4, segments: 2, days: 2, thoughts: 2, delta_photos: 2, delta_segments: 1, delta_days: 1, delta_thoughts: 1, covered: false, earliest_date: earliestDate },
+        '1y': { photos: 4, segments: 2, days: 2, thoughts: 2, delta_photos: 2, delta_segments: 1, delta_days: 1, delta_thoughts: 1, covered: false, earliest_date: earliestDate },
+        all: { photos: 4, segments: 2, days: 2, thoughts: 2, delta_photos: 2, delta_segments: 1, delta_days: 1, delta_thoughts: 1, covered: false, earliest_date: earliestDate },
+      },
+      _candDate: candDate,
+    });
+
+    // UTC-midnight ISO crosses leap-day boundary in America/Denver (Feb 29, 2024) vs UTC (Mar 1, 2024).
+    const hDenver = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: mkSnap('2024-03-01T00:00:00Z', '2024-03-01T00:00:00Z') },
+      'GET /app/sources/api/folders/f-trips/photos/review': {
+        status: 200,
+        body: { candidates: [{ candidate_id: 'tz-1', item_id: 'tz-1', relative_path: 'tz.jpg', bucket: 'undated', captured_at: '2024-03-01T00:00:00Z' }] },
+      },
+    }, { timeZone: 'America/Denver' });
+    await settle();
+
+    const feb = hDenver.i18n.render('journal.window.sources.months.label.february');
+    const mar = hDenver.i18n.render('journal.window.sources.months.label.march');
+    assert.strictEqual(hDenver.frame.formatFullDate('2024-03-01T00:00:00Z', 'America/Denver'), `${feb} 29, 2024`);
+    assert.strictEqual(hDenver.frame.formatFullDate('2024-03-01T00:00:00Z', 'UTC'), `${mar} 1, 2024`);
+    assert.strictEqual(hDenver.frame.formatMonthYear('2024-03-01T00:00:00Z', 'America/Denver'), `${feb} 2024`);
+    assert.strictEqual(hDenver.frame.formatMonthYear('2024-03-01T00:00:00Z', 'UTC'), `${mar} 2024`);
+    // Date-only strings stay calendar-invariant across time zones.
+    assert.strictEqual(hDenver.frame.formatFullDate('2024-03-01', 'America/Denver'), `${mar} 1, 2024`);
+    assert.strictEqual(hDenver.frame.formatFullDate('2024-03-01', 'UTC'), `${mar} 1, 2024`);
+    assert.strictEqual(hDenver.frame.formatMonthYear('2024-03', 'America/Denver'), `${mar} 2024`);
+    assert.strictEqual(hDenver.frame.formatMonthYear('2024-03', 'UTC'), `${mar} 2024`);
+    assert.strictEqual(hDenver.frame.rangeLabel('1y'), hDenver.i18n.render('journal.window.sources.selective.range.one.year'));
+    assert.strictEqual(hDenver.frame.firstUncoveredRange({ '30d': { covered: true }, '6m': { covered: false } }), '6m');
+    assert.strictEqual(hDenver.frame.hasUncoveredWidenRange({ '30d': { covered: true }, '6m': { covered: true }, '1y': { covered: true }, all: { covered: true } }), false);
+
+    // Rendered range fact and review candidate date reflect America/Denver boundary.
+    assert.ok(hDenver.root.querySelector('[data-fact="range"]').textContent.includes(`${feb} 29, 2024`));
+    assert.ok(hDenver.root.querySelector('.fp-review-meta').textContent.includes(`${feb} 29, 2024`));
+
+    // Open confirm modal and verify returned dispose() closes it cleanly.
+    hDenver.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    assert.notStrictEqual(hDenver.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    hDenver.dispose();
+    assert.strictEqual(hDenver.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'dispose closes open confirm modal');
+
+    const hUtc = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: mkSnap('2024-03-01T00:00:00Z', '2024-03-01T00:00:00Z') },
+      'GET /app/sources/api/folders/f-trips/photos/review': {
+        status: 200,
+        body: { candidates: [{ candidate_id: 'tz-1', item_id: 'tz-1', relative_path: 'tz.jpg', bucket: 'undated', captured_at: '2024-03-01T00:00:00Z' }] },
+      },
+    }, { timeZone: 'UTC' });
+    await settle();
+    assert.ok(hUtc.root.querySelector('[data-fact="range"]').textContent.includes(`${mar} 1, 2024`));
+    assert.ok(hUtc.root.querySelector('.fp-review-meta').textContent.includes(`${mar} 1, 2024`));
+    hUtc.dispose();
   });
 
   return cases;

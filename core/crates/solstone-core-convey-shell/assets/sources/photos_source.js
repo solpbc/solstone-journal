@@ -22,8 +22,6 @@
   const POLL_MS = 2000;
   const PAGE_LIMIT = 48;
 
-  const RANGE_ORDER = ['30d', '6m', '1y', 'all', 'none'];
-  const WIDEN_ORDER = ['30d', '6m', '1y', 'all'];
   const REASON_SPECS = [
     ['near_duplicates', 'journal.window.sources.photos.reason.near.duplicates'],
     ['videos', 'journal.window.sources.photos.reason.videos'],
@@ -37,105 +35,8 @@
     return global.JournalI18n.render(key, args || []);
   }
 
-  function monthNames() {
-    return [
-      t('journal.window.sources.months.label.january'),
-      t('journal.window.sources.months.label.february'),
-      t('journal.window.sources.months.label.march'),
-      t('journal.window.sources.months.label.april'),
-      t('journal.window.sources.months.label.may'),
-      t('journal.window.sources.months.label.june'),
-      t('journal.window.sources.months.label.july'),
-      t('journal.window.sources.months.label.august'),
-      t('journal.window.sources.months.label.september'),
-      t('journal.window.sources.months.label.october'),
-      t('journal.window.sources.months.label.november'),
-      t('journal.window.sources.months.label.december'),
-    ];
-  }
-
-  function rangeLabel(range) {
-    switch (range) {
-      case '30d': return t('journal.window.sources.selective.range.thirty.days');
-      case '6m': return t('journal.window.sources.selective.range.six.months');
-      case '1y': return t('journal.window.sources.selective.range.one.year');
-      case 'all': return t('journal.window.sources.selective.range.all');
-      case 'none': return t('journal.window.sources.selective.range.none');
-      default: return String(range || '');
-    }
-  }
-
-  function parseIsoMs(iso) {
-    if (typeof iso !== 'string' || !iso.trim()) return null;
-    const ms = Date.parse(iso);
-    return Number.isFinite(ms) ? ms : null;
-  }
-
-  function formatMonthYear(value, timeZone) {
-    if (typeof value !== 'string' || !value.trim()) return '';
-    const trimmed = value.trim();
-    const ym = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(trimmed);
-    const months = monthNames();
-    if (ym) {
-      const m = Number(ym[2]);
-      if (m >= 1 && m <= 12) return months[m - 1] + ' ' + ym[1];
-    }
-    const ms = parseIsoMs(trimmed);
-    if (ms === null) return '';
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: timeZone,
-        year: 'numeric',
-        month: 'numeric',
-      }).formatToParts(new Date(ms));
-      const y = parts.find((p) => p.type === 'year');
-      const m = parts.find((p) => p.type === 'month');
-      if (y && m) {
-        const idx = Number(m.value) - 1;
-        if (idx >= 0 && idx < 12) return months[idx] + ' ' + y.value;
-      }
-    } catch (_) {
-      // fall through
-    }
-    const d = new Date(ms);
-    return months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
-  }
-
-  function formatFullDate(value, timeZone) {
-    if (typeof value !== 'string' || !value.trim()) return '';
-    const trimmed = value.trim();
-    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
-    const months = monthNames();
-    if (ymd) {
-      const m = Number(ymd[2]);
-      const day = Number(ymd[3]);
-      if (m >= 1 && m <= 12) return months[m - 1] + ' ' + day + ', ' + ymd[1];
-    }
-    const ms = parseIsoMs(trimmed);
-    if (ms === null) return '';
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: timeZone,
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-      }).formatToParts(new Date(ms));
-      const y = parts.find((p) => p.type === 'year');
-      const m = parts.find((p) => p.type === 'month');
-      const d = parts.find((p) => p.type === 'day');
-      if (y && m && d) {
-        const idx = Number(m.value) - 1;
-        if (idx >= 0 && idx < 12) return months[idx] + ' ' + Number(d.value) + ', ' + y.value;
-      }
-    } catch (_) {
-      // fall through
-    }
-    const dt = new Date(ms);
-    return months[dt.getUTCMonth()] + ' ' + dt.getUTCDate() + ', ' + dt.getUTCFullYear();
-  }
-
-  function formatPhotoDate(item, timeZone) {
-    const ms = parseIsoMs(item && item.captured_at);
+  function formatPhotoDate(item, timeZone, frame) {
+    const ms = frame.parseIsoMs(item && item.captured_at);
     if (ms !== null) {
       try {
         const dOpts = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false };
@@ -154,7 +55,7 @@
     }
     const rawDay = String((item && item.day) || '');
     if (/^\d{8}$/.test(rawDay)) {
-      return formatFullDate(rawDay.slice(0, 4) + '-' + rawDay.slice(4, 6) + '-' + rawDay.slice(6, 8), timeZone);
+      return frame.formatFullDate(rawDay.slice(0, 4) + '-' + rawDay.slice(4, 6) + '-' + rawDay.slice(6, 8), timeZone);
     }
     return rawDay;
   }
@@ -224,11 +125,11 @@
     return bad.length > 0 ? bad : devices;
   }
 
-  function latestDeviceTime(devices, field) {
+  function latestDeviceTime(devices, field, frame) {
     if (!Array.isArray(devices)) return null;
     let best = null;
     devices.forEach((d) => {
-      const ms = parseIsoMs(d && d[field]);
+      const ms = frame.parseIsoMs(d && d[field]);
       if (ms !== null && (best === null || ms > best)) best = ms;
     });
     return best;
@@ -262,19 +163,6 @@
   function parseJsonSafe(response) {
     if (!response || typeof response.json !== 'function') return Promise.resolve(null);
     return response.json().catch(() => null);
-  }
-
-  function firstUncoveredRange(ranges) {
-    for (let i = 0; i < WIDEN_ORDER.length; i += 1) {
-      const key = WIDEN_ORDER[i];
-      const est = ranges && ranges[key];
-      if (est && !est.covered) return key;
-    }
-    return 'all';
-  }
-
-  function hasUncoveredWidenRange(ranges) {
-    return WIDEN_ORDER.some((key) => ranges && ranges[key] && !ranges[key].covered);
   }
 
   function mount(ctx, root, frame) {
@@ -633,11 +521,11 @@
       const ranges = snap.ranges || {};
       const sec = frame.el(doc, 'div', 'ss-widen-panel', { 'data-widen-panel': 'true' });
 
-      const options = WIDEN_ORDER.map((key) => {
+      const options = frame.WIDEN_ORDER.map((key) => {
         const est = ranges[key] || {};
         const covered = est.covered === true;
         const earliest = key === 'all' && est.earliest_date
-          ? formatMonthYear(est.earliest_date, timeZone)
+          ? frame.formatMonthYear(est.earliest_date, timeZone)
           : '';
         let rightPrimary;
         let rightSub = '';
@@ -659,7 +547,7 @@
         }
         return {
           value: key,
-          label: rangeLabel(key),
+          label: frame.rangeLabel(key),
           subLabel: earliest ? t('journal.window.sources.selective.range.all.since', [['month', earliest]]) : '',
           covered: covered,
           disabled: covered,
@@ -727,7 +615,7 @@
       if (state.photosMonth === 'all') allOpt.setAttribute('selected', 'selected');
       select.appendChild(allOpt);
       state.photosMonths.forEach((ym) => {
-        const opt = frame.text(doc, 'option', null, formatMonthYear(ym, timeZone) || ym, { value: ym });
+        const opt = frame.text(doc, 'option', null, frame.formatMonthYear(ym, timeZone) || ym, { value: ym });
         if (state.photosMonth === ym) opt.setAttribute('selected', 'selected');
         select.appendChild(opt);
       });
@@ -799,7 +687,7 @@
         state.photosItems.forEach((item) => {
           const key = photoKey(item);
           const isPicked = state.picked.has(key);
-          const whenLabel = formatPhotoDate(item, timeZone);
+          const whenLabel = formatPhotoDate(item, timeZone, frame);
 
           const tile = frame.el(doc, 'div', isPicked ? 'ph-pick-card picked' : 'ph-pick-card', {
             'data-photo-key': key,
@@ -939,7 +827,7 @@
       box2.appendChild(frame.text(doc, 'span', 'ss-stat-lbl', t('journal.window.sources.photos.scan.stat.brought')));
       stats.appendChild(box2);
 
-      const earliest = formatMonthYear(scan.earliest_item_at, timeZone) || '-';
+      const earliest = frame.formatMonthYear(scan.earliest_item_at, timeZone) || '-';
       const box3 = frame.el(doc, 'div', 'ss-stat-box');
       box3.appendChild(frame.text(doc, 'span', 'ss-stat-val', earliest));
       box3.appendChild(frame.text(doc, 'span', 'ss-stat-lbl', t('journal.window.sources.photos.scan.stat.earliest')));
@@ -979,7 +867,7 @@
       const ranges = snap.ranges || {};
       const dev = primaryDevice(snap.devices);
       const totalItems = Number(scan.items_total || scan.items_checked || 0);
-      const earliest = formatMonthYear(
+      const earliest = frame.formatMonthYear(
         scan.earliest_item_at || (ranges.all && ranges.all.earliest_date),
         timeZone
       );
@@ -1019,7 +907,7 @@
         ? Number(est.delta_photos || 0)
         : Number(est.photos || 0));
 
-      const options = RANGE_ORDER.map((key) => {
+      const options = frame.RANGE_ORDER.map((key) => {
         const est = ranges[key] || {};
         const subLabel = key === 'all' && earliest
           ? t('journal.window.sources.selective.range.all.since', [['month', earliest]])
@@ -1033,7 +921,7 @@
           ]);
         return {
           value: key,
-          label: rangeLabel(key),
+          label: frame.rangeLabel(key),
           subLabel: subLabel,
           rightPrimary: rightPrimary,
         };
@@ -1094,7 +982,7 @@
           : t('journal.window.sources.photos.leftout.choose.summary', [
             ['quantity', totalOut],
             ['count', frame.formatCount(totalOut)],
-            ['range', rangeLabel(state.selectedRange)],
+            ['range', frame.rangeLabel(state.selectedRange)],
           ]);
         body.appendChild(frame.renderLeftOutDisclosure(doc, {
           summary: summary,
@@ -1279,7 +1167,7 @@
       const done = Number(prog.arrived || 0);
       const total = Number(prog.chosen_total || 0);
       const waiting = Number(prog.waiting_on_phone || 0);
-      const canWiden = snap.choice && snap.choice.can_widen && hasUncoveredWidenRange(snap.ranges);
+      const canWiden = snap.choice && snap.choice.can_widen && frame.hasUncoveredWidenRange(snap.ranges);
 
       body.appendChild(frame.text(doc, 'h2', 'ss-section-heading', t('journal.window.sources.photos.paused.heading')));
       if (waiting > 0 && total > 0) {
@@ -1313,7 +1201,7 @@
           'data-action': 'open-widen',
         });
         widenBtn.addEventListener('click', () => {
-          state.widenRange = firstUncoveredRange(snap.ranges);
+          state.widenRange = frame.firstUncoveredRange(snap.ranges);
           state.widenOpen = true;
           paint();
         });
@@ -1340,8 +1228,8 @@
     function buildRangeFactValue(choice) {
       if (!choice || !choice.range) return '';
       if (choice.range === 'none') return t('journal.window.sources.photos.fact.range.today');
-      const lbl = rangeLabel(choice.range);
-      const startText = formatFullDate(choice.range_start_at, timeZone);
+      const lbl = frame.rangeLabel(choice.range);
+      const startText = frame.formatFullDate(choice.range_start_at, timeZone);
       if (startText && choice.range !== 'all') {
         return t('journal.window.sources.photos.fact.range.since', [
           ['start', startText],
@@ -1355,8 +1243,8 @@
       const inJournal = Number(prog.in_journal || 0);
       const trashed = Number(prog.moved_to_trash_by_owner || 0);
       const names = deviceNames(snap.devices);
-      const lastAdded = latestDeviceTime(snap.devices, 'last_upload_at');
-      const lastScan = latestDeviceTime(snap.devices, 'last_scan_at');
+      const lastAdded = latestDeviceTime(snap.devices, 'last_upload_at', frame);
+      const lastScan = latestDeviceTime(snap.devices, 'last_scan_at', frame);
       const rangeVal = buildRangeFactValue(snap.choice);
 
       const facts = [
@@ -1423,7 +1311,7 @@
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.photos.boundary.stays')));
       body.appendChild(notes);
 
-      const canWiden = snap.choice && snap.choice.can_widen && hasUncoveredWidenRange(snap.ranges);
+      const canWiden = snap.choice && snap.choice.can_widen && frame.hasUncoveredWidenRange(snap.ranges);
       const actRow = frame.el(doc, 'div', 'ss-act-row');
       if (canWiden && !state.widenOpen) {
         const widenBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.photos.action.widen'), {
@@ -1431,7 +1319,7 @@
           'data-action': 'open-widen',
         });
         widenBtn.addEventListener('click', () => {
-          state.widenRange = firstUncoveredRange(snap.ranges);
+          state.widenRange = frame.firstUncoveredRange(snap.ranges);
           state.widenOpen = true;
           paint();
         });
@@ -1520,7 +1408,7 @@
 
       const inJournal = Number((snap.progress && snap.progress.in_journal) || 0);
       const names = deviceNames(snap.devices);
-      const lastAdded = latestDeviceTime(snap.devices, 'last_upload_at');
+      const lastAdded = latestDeviceTime(snap.devices, 'last_upload_at', frame);
       const facts = [];
       if (inJournal > 0) {
         facts.push({

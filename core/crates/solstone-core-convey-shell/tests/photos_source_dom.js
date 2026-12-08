@@ -146,7 +146,7 @@ class Document extends Target {
 function flush() { return new Promise((r) => setImmediate(r)); }
 async function settle() { for (let i = 0; i < 10; i += 1) await flush(); }
 
-function makeHarness(manifestDir, routes) {
+function makeHarness(manifestDir, routes, opts) {
   const doc = new Document();
   const root = doc.createElement('main');
   root.setAttribute('id', 'sources-root');
@@ -160,7 +160,7 @@ function makeHarness(manifestDir, routes) {
 
   const ctx = {
     disposed: false,
-    timeZone: ZONE,
+    timeZone: (opts && opts.timeZone) || ZONE,
     now: () => NOW,
     ready: (s) => readyStates.push(s),
     setTimeout(fn, ms) {
@@ -224,6 +224,7 @@ function makeHarness(manifestDir, routes) {
     requests,
     timers,
     readyStates,
+    frame,
     i18n: sandbox.JournalI18n,
     dispose() {
       ctx.disposed = true;
@@ -959,6 +960,76 @@ module.exports = async function photosSourceDomCases(manifestDir) {
       hMacAlbum.i18n.render('journal.window.sources.photos.attention.album', [['device', 'Studio Mac']])
     );
     hMacAlbum.dispose();
+  });
+
+  await test('shared date and range helpers preserve timezone boundaries, localized labels, and Escape modal close in photos_source.js', async () => {
+    const steadyWithTz = baseState({
+      state: 'on',
+      substate: 'steady',
+      scan: { items_checked: 20, items_total: 20, earliest_item_at: '2024-03-01T00:00:00Z', photos_brought_in_so_far: 20, paused: false },
+      choice: { range: '1y', range_start_at: '2024-03-01T00:00:00Z', can_widen: true },
+      ranges: sampleRanges({ coveredUpTo: '30d' }),
+      progress: { chosen_total: 20, arrived: 20, in_journal: 20, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+    });
+
+    const hDenver = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': { status: 200, body: steadyWithTz },
+      'GET /app/sources/photos/api/photos': {
+        status: 200,
+        body: {
+          items: [{ day: '20240301', stream: 'photos', segment: 's1', thumb_url: '/t.jpg', captured_at: null }],
+          months: ['2024-03'],
+          next_cursor: null,
+        },
+      },
+    }, { timeZone: 'America/Denver' });
+    await settle();
+
+    const feb = hDenver.i18n.render('journal.window.sources.months.label.february');
+    const mar = hDenver.i18n.render('journal.window.sources.months.label.march');
+
+    // UTC-midnight range_start_at shifts to Feb 29, 2024 in America/Denver; date-only month filter '2024-03' stays March 2024.
+    assert.strictEqual(
+      hDenver.root.querySelector('[data-fact="range"] dd').textContent,
+      hDenver.i18n.render('journal.window.sources.photos.fact.range.since', [['start', `${feb} 29, 2024`]])
+    );
+    const monthOptDenver = hDenver.root.querySelector('#ph-month-filter option[value="2024-03"]');
+    assert.strictEqual(monthOptDenver.textContent, `${mar} 2024`);
+    assert.strictEqual(hDenver.root.querySelector('.ph-pick-card img').getAttribute('alt'), `${mar} 1, 2024`);
+
+    // Open widen chooser to confirm shared WIDEN_ORDER + rangeLabel + firstUncoveredRange.
+    hDenver.root.querySelector('[data-action="open-widen"]').click();
+    await flush();
+    assert.notStrictEqual(hDenver.root.querySelector('[data-widen-panel]'), null);
+    assert.strictEqual(hDenver.root.querySelector('input[name="photos-widen-range"][value="6m"]').checked, true);
+    assert.ok(hDenver.root.querySelector('[data-widen-panel]').textContent.includes(
+      hDenver.i18n.render('journal.window.sources.selective.range.six.months')
+    ));
+
+    // Escape closes turn-off confirmation modal.
+    hDenver.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    assert.notStrictEqual(hDenver.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    hDenver.doc.fire({ type: 'keydown', key: 'Escape' });
+    await flush();
+    assert.strictEqual(hDenver.root.querySelector('[data-modal="turn-off-photos"]'), null);
+    hDenver.dispose();
+
+    // Same snapshot under UTC renders March 1, 2024 for range_start_at and March 2024 for month filter.
+    const hUtc = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': { status: 200, body: steadyWithTz },
+      'GET /app/sources/photos/api/photos': {
+        status: 200,
+        body: { items: [], months: ['2024-03'], next_cursor: null },
+      },
+    }, { timeZone: 'UTC' });
+    await settle();
+    assert.strictEqual(
+      hUtc.root.querySelector('[data-fact="range"] dd').textContent,
+      hUtc.i18n.render('journal.window.sources.photos.fact.range.since', [['start', `${mar} 1, 2024`]])
+    );
+    assert.strictEqual(hUtc.root.querySelector('#ph-month-filter option[value="2024-03"]').textContent, `${mar} 2024`);
+    hUtc.dispose();
   });
 
   return cases;
