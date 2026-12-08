@@ -551,7 +551,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     )
     .unwrap();
     fs::write(
-        root.join("scan/smart_albums.json"),
+        root.join("scan").join("smart_albums.json"),
         serde_json::to_vec(&json!([
             {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 3},
             {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0},
@@ -561,7 +561,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     )
     .unwrap();
     fs::write(
-        root.join("scan/batch-000000.json"),
+        root.join("scan").join("batch-000000.json"),
         serde_json::to_vec(&json!({
             "batch_index": 0,
             "rows": [
@@ -593,7 +593,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     .unwrap();
     // Flip `drop-pending` to LeftOut via owner correction so rebuild reconciles it.
     fs::write(
-        root.join("selection/corrections.json"),
+        root.join("selection").join("corrections.json"),
         serde_json::to_vec(&json!({
             "version": 1,
             "always_albums": [],
@@ -605,15 +605,23 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
         .unwrap(),
     )
     .unwrap();
-    fs::write(root.join("selection/decisions.json"), b"[]").unwrap();
+    fs::write(root.join("selection").join("decisions.json"), b"[]").unwrap();
 
     let keep_jpg = distinct_jpeg(21);
     let drop_jpg = distinct_jpeg(22);
     let keep_sha = format!("{:x}", Sha256::digest(&keep_jpg));
     let drop_sha = format!("{:x}", Sha256::digest(&drop_jpg));
 
-    let keep_seg = journal.join("chronicle/20261119/photos/180000_01");
-    let drop_seg = journal.join("chronicle/20261119/photos/180100_01");
+    let keep_seg = journal
+        .join("chronicle")
+        .join("20261119")
+        .join("photos")
+        .join("180000_01");
+    let drop_seg = journal
+        .join("chronicle")
+        .join("20261119")
+        .join("photos")
+        .join("180100_01");
     fs::create_dir_all(&keep_seg).unwrap();
     fs::create_dir_all(&drop_seg).unwrap();
 
@@ -727,7 +735,9 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     // Legacy v1 receipt on disk omitting `"schema"` (plus additive unknown field).
     let legacy_hash = id_hash("asset", "keep-pending");
     let legacy_dir = journal
-        .join("config/photos/received")
+        .join("config")
+        .join("photos")
+        .join("received")
         .join(&legacy_hash[..2]);
     fs::create_dir_all(&legacy_dir).unwrap();
     let legacy_path = legacy_dir.join(format!("{legacy_hash}.json"));
@@ -749,7 +759,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     .unwrap();
 
     fs::write(
-        root.join("wanted/state.json"),
+        root.join("wanted").join("state.json"),
         serde_json::to_vec(&json!({
             "schema": 1,
             "assets": {
@@ -786,7 +796,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
 
     // Verify `selection_version` advanced on disk.
     let raw_wanted: Value =
-        serde_json::from_slice(&fs::read(root.join("wanted/state.json")).unwrap()).unwrap();
+        serde_json::from_slice(&fs::read(root.join("wanted").join("state.json")).unwrap()).unwrap();
     assert!(
         raw_wanted
             .get("selection_version")
