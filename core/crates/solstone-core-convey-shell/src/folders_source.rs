@@ -708,7 +708,7 @@ async fn api_folder_photo_configure(
             turn_off: body.turn_off,
             keep_candidate_ids: body.keep_candidate_ids,
             drop_candidate_ids: body.drop_candidate_ids,
-            facet: body.facet,
+            facet: body.facet.map(Some),
         };
         match folder_configure(&root.0, &col, configure, store.as_ref()) {
             Ok(_) => {

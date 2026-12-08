@@ -26,7 +26,6 @@ use solstone_core_format::photo_collection::{
     FolderInterpretation, FolderPhotoCandidate, PhotoCollectionRef, RecognizedExportHint,
     WantedNonCopyReport,
 };
-use solstone_core_photos_library::types::RangeSpec;
 use solstone_core_photos_library::{
     COLLECTION_CONFLICTING_RANGE, COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION,
     COLLECTION_NOT_SET_UP, COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF,
@@ -493,28 +492,8 @@ pub(crate) async fn status(
 #[derive(Deserialize)]
 struct ConfigureBody {
     folder_id: String,
-    #[serde(default)]
-    display_name: Option<String>,
-    #[serde(default)]
-    interpretation: Option<FolderInterpretation>,
-    #[serde(default)]
-    keep_originals: Option<bool>,
-    #[serde(default)]
-    range: Option<RangeSpec>,
-    #[serde(default)]
-    widen_range: Option<RangeSpec>,
-    #[serde(default)]
-    initial_range: Option<RangeSpec>,
-    #[serde(default)]
-    paused: Option<bool>,
-    #[serde(default)]
-    turn_off: bool,
-    #[serde(default)]
-    keep_candidate_ids: Vec<String>,
-    #[serde(default)]
-    drop_candidate_ids: Vec<String>,
-    #[serde(default)]
-    facet: Option<String>,
+    #[serde(flatten)]
+    settings: FolderConfigureRequest,
 }
 
 pub(crate) async fn configure(
@@ -546,24 +525,11 @@ pub(crate) async fn configure(
             device_cid: cid,
             folder_id: req.folder_id,
         };
-        let cfg = FolderConfigureRequest {
-            display_name: req.display_name,
-            interpretation: req.interpretation,
-            keep_originals: req.keep_originals,
-            range: req.range,
-            widen_range: req.widen_range,
-            initial_range: req.initial_range,
-            paused: req.paused,
-            turn_off: req.turn_off,
-            keep_candidate_ids: req.keep_candidate_ids,
-            drop_candidate_ids: req.drop_candidate_ids,
-            facet: req.facet,
-        };
         // Returns bare `<PhotoCollectionStatus>` (aligned with Dispatch D).
         match folder_configure(
             &state.journal_root,
             &collection,
-            cfg,
+            req.settings,
             state.photo_receipts.as_ref(),
         ) {
             Ok(status) => Json(status).into_response(),

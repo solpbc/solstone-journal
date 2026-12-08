@@ -1091,8 +1091,16 @@ pub struct FolderConfigureRequest {
     pub keep_candidate_ids: Vec<String>,
     #[serde(default)]
     pub drop_candidate_ids: Vec<String>,
-    #[serde(default)]
-    pub facet: Option<String>,
+    /// Omit to preserve the folder's assignment, or send null to remove it.
+    #[serde(default, deserialize_with = "deserialize_facet_change")]
+    pub facet: Option<Option<String>>,
+}
+
+fn deserialize_facet_change<'de, D>(deserializer: D) -> Result<Option<Option<String>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<String>::deserialize(deserializer).map(Some)
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -2427,9 +2435,9 @@ pub fn folder_configure_at(
         state_mutated = true;
     }
     if let Some(facet) = req.facet
-        && state.facet.as_ref() != Some(&facet)
+        && state.facet != facet
     {
-        state.facet = Some(facet);
+        state.facet = facet;
         state_mutated = true;
     }
 

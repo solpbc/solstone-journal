@@ -2390,6 +2390,7 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
                 "scan_id": "s-same-1",
                 "activate": true,
                 "display_name": "Edits HTTP",
+                "facet": "work",
                 "access_state": "authorized",
                 "total_items": 2,
                 "interpretation": "personal_photo_collection",
@@ -2519,6 +2520,30 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
         b_a["segment"].as_str().unwrap().to_owned(),
     );
 
+    // Ordinary configuration omitted the facet. Only an explicit null clears it for future photos.
+    let photo_input = |day: &str, segment: &str| -> Value {
+        let file = root
+            .join("chronicle")
+            .join(day)
+            .join("photos")
+            .join(segment)
+            .join("library_photo_input.json");
+        serde_json::from_slice(&fs::read(file).unwrap()).unwrap()
+    };
+    assert_eq!(
+        photo_input(&coord_a.0, &coord_a.1)["collection_source"]["facet"],
+        "work"
+    );
+    let (clear, body) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({"folder_id": folder_id, "facet": null})),
+    )
+    .await;
+    assert_eq!(clear, StatusCode::OK, "{body}");
+
     let (st_t1, b_t1) = upload_photo(
         "erased-file",
         &wrev_t1,
@@ -2532,6 +2557,14 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
         stream: "photos".to_owned(),
         segment: b_t1["segment"].as_str().unwrap().to_owned(),
     };
+
+    let later = photo_input(&coord_t1.day, &coord_t1.segment);
+    assert!(later["collection_source"].is_object());
+    assert!(later["collection_source"].get("facet").is_none());
+    assert_eq!(
+        photo_input(&coord_a.0, &coord_a.1)["collection_source"]["facet"],
+        "work"
+    );
 
     // 3. Edit 1 of same-file (rev-B) via scan/changes -> wanted -> HTTP upload (Edited).
     assert_eq!(
