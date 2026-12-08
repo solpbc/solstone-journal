@@ -117,6 +117,35 @@ fn process_is_gone(pid: u32) -> bool {
     )
 }
 
+/// A killed descendant whose parent has exited is reparented to the nearest
+/// subreaper or init, and stays a zombie, still answering `kill(pid, None)`, until
+/// that reaper collects it. Termination counts a zombie as gone, so give the reaper
+/// a bounded moment before reading the pid. A process that was never signalled is
+/// still alive when this returns: the escaped fixtures sleep 30 s, which must stay
+/// well above the limits passed here.
+fn reaped_within(pid: u32, limit: Duration) -> bool {
+    let deadline = Instant::now() + limit;
+    while !process_is_gone(pid) {
+        if Instant::now() >= deadline {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    true
+}
+
+/// What `/proc` says about a pid a check gave up on: `Some('Z')` is a dead process
+/// its reaper has not collected; any other state is a real survivor.
+#[cfg(target_os = "linux")]
+fn process_fate(pid: u32) -> String {
+    format!("/proc state {:?}", linux_process_state(pid))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn process_fate(pid: u32) -> String {
+    format!("pid {pid}, no /proc on this host")
+}
+
 #[derive(Default)]
 struct Collector(Mutex<Vec<ProcessEvent>>);
 
@@ -161,8 +190,9 @@ fn ac13_escaped_setsid_descendant_is_reaped_by_its_snapshotted_pid() {
     // alone does not discriminate between the two implementations; asserting the
     // pid does.
     assert!(
-        process_is_gone(grandchild_pid),
-        "escaped setsid descendant {grandchild_pid} survived termination"
+        reaped_within(grandchild_pid, Duration::from_secs(5)),
+        "escaped setsid descendant {grandchild_pid} survived termination ({})",
+        process_fate(grandchild_pid)
     );
     process.cleanup();
 }
@@ -188,8 +218,9 @@ fn ac24_drop_reaps_snapshotted_setsid_descendant() {
 
     drop(process);
     assert!(
-        process_is_gone(grandchild_pid),
-        "escaped setsid descendant {grandchild_pid} survived Drop"
+        reaped_within(grandchild_pid, Duration::from_secs(5)),
+        "escaped setsid descendant {grandchild_pid} survived Drop ({})",
+        process_fate(grandchild_pid)
     );
 }
 
@@ -661,17 +692,23 @@ fn ac30_exact_spawn_unverifiable_live_child_is_reaped_without_group_cleanup() {
         !process_is_gone(descendant),
         "a process-group fallback would have killed the shell descendant"
     );
+    // A killed descendant can still be an unreaped zombie here, which `kill(pid, None)`
+    // reads as alive.
+    #[cfg(target_os = "linux")]
+    assert_ne!(
+        linux_process_state(descendant),
+        Some('Z'),
+        "a process-group fallback would have killed the shell descendant"
+    );
     let _ = nix::sys::signal::kill(
         nix::unistd::Pid::from_raw(i32::try_from(descendant).expect("descendant pid fits i32")),
         nix::sys::signal::Signal::SIGKILL,
     );
-    for _ in 0..100 {
-        if process_is_gone(descendant) {
-            return;
-        }
-        std::thread::sleep(Duration::from_millis(5));
-    }
-    panic!("test cleanup did not reap shell descendant {descendant}");
+    assert!(
+        reaped_within(descendant, Duration::from_secs(5)),
+        "test cleanup did not reap shell descendant {descendant} ({})",
+        process_fate(descendant)
+    );
 }
 
 #[cfg(target_os = "linux")]
