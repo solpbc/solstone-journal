@@ -2945,9 +2945,45 @@
       "client_version": "folder-sync-v2",
       "collection_kind": "folder",
       "degrades_safely": true,
-      "expected_behavior": "Checks /api/system/status capabilities; when folder_photos is absent, keeps existing watched-folder activity behavior and does not call unserved photo-folder routes.",
+      "expected_behavior": "Checks /api/system/status capabilities; when neither folder photo marker is present, keeps existing watched-folder activity behavior and does not call unserved photo-folder routes.",
       "id": "new_folder_client_journal_without_folder_photos",
       "journal_version": "15.7.0"
+    },
+    {
+      "advertised_capabilities": [
+        "folder",
+        "folder_photos_v2"
+      ],
+      "client_version": "folder-sync-v2",
+      "collection_kind": "folder",
+      "degrades_safely": true,
+      "expected_behavior": "Submits metadata-only candidates to scoped (device_cid, folder_id) inventory, separates metadata_activity ACK from pixel_receipt ACK, and honors preview_512 or original leases.",
+      "id": "new_folder_client_future_journal_with_folder_photos",
+      "journal_version": "16.0.0"
+    },
+    {
+      "advertised_capabilities": [
+        "folder",
+        "folder_photos_v2"
+      ],
+      "client_version": "linux-2.0.66",
+      "collection_kind": "folder",
+      "degrades_safely": true,
+      "expected_behavior": "Continues ordinary watched-folder delivery. The earlier folder_photos marker is absent.",
+      "id": "early_folder_client_journal_with_folder_photos_v2",
+      "journal_version": "16.0.0"
+    },
+    {
+      "advertised_capabilities": [
+        "folder",
+        "folder_photos_v2"
+      ],
+      "client_version": "linux-2.0.66",
+      "collection_kind": "folder",
+      "degrades_safely": true,
+      "expected_behavior": "A running client that cached the earlier capability receives folder_photos_disabled on its next scoped call and resumes ordinary folder delivery. Existing range, pause and receipts are preserved.",
+      "id": "early_folder_client_cached_capability_during_journal_upgrade",
+      "journal_version": "16.0.0"
     },
     {
       "advertised_capabilities": [
@@ -2957,9 +2993,9 @@
       "client_version": "folder-sync-v2",
       "collection_kind": "folder",
       "degrades_safely": true,
-      "expected_behavior": "Submits metadata-only candidates to scoped (device_cid, folder_id) inventory, separates metadata_activity ACK from pixel_receipt ACK, and honors preview_512 or original leases.",
-      "id": "new_folder_client_future_journal_with_folder_photos",
-      "journal_version": "future-with-folder-photos"
+      "expected_behavior": "Recognizes the earlier marker. The older journal ignores the folder photo version header. The device requests a future-only initial range and does not use its ordinary activity span for photo history.",
+      "id": "current_folder_client_explicitly_enabled_older_journal",
+      "journal_version": "15.10.0"
     },
     {
       "advertised_capabilities": [

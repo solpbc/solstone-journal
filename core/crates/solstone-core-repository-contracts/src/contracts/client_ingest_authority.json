@@ -1207,6 +1207,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -1311,6 +1314,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -1405,6 +1411,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -1499,6 +1508,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -1603,6 +1615,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -1697,6 +1712,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -1809,6 +1827,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "responses": {
@@ -1893,6 +1914,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -4438,6 +4462,18 @@
           }
         }
       }
+    },
+    "parameters": {
+      "FolderPhotosVersion": {
+        "name": "X-Solstone-Folder-Photos",
+        "in": "header",
+        "required": true,
+        "description": "Folder photo protocol revision. A missing or unsupported revision returns the existing folder_photos_disabled response so earlier clients use ordinary watched-folder delivery.",
+        "schema": {
+          "type": "string",
+          "const": "2"
+        }
+      }
     }
   },
   "x-photo-collections": {
@@ -4458,10 +4494,10 @@
         "photos_library_mac"
       ],
       "active_when_folder_photos_enabled": [
-        "folder_photos"
+        "folder_photos_v2"
       ],
       "reserved_unadvertised": [],
-      "advertisement_rule": "folder_photos is enabled by default. Setting folder_photos.enabled to false in config/journal.json disables advertisement and the folder photo routes. Reserved capabilities remain unadvertised until their runtime endpoints and storage are served."
+      "advertisement_rule": "The journal advertises folder_photos_v2 by default. Clients that recognize only folder_photos continue ordinary watched-folder delivery. Clients supporting v2 can use the earlier folder_photos marker on older journals. Setting folder_photos.enabled to false disables the folder photo routes and omits both markers."
     },
     "inventory_and_identity_rules": {
       "inventory_scope": "(collection, submitter_cid) bound from mTLS client certificate at the HTTP boundary",
@@ -6391,7 +6427,7 @@
               "owner_marks": [],
               "decision": "stage_others_face_check",
               "reason": "recently_saved",
-              "detail": "Within \u00b12 h of own moment m-20260503-00009; awaits face match",
+              "detail": "Within ±2 h of own moment m-20260503-00009; awaits face match",
               "near_moment_id": "m-20260503-00009"
             },
             {
@@ -6414,7 +6450,7 @@
               "owner_marks": [],
               "decision": "stage_others_face_check",
               "reason": "cloud_shared_album",
-              "detail": "Within \u00b12 h of own moment m-20260503-00009; awaits face match",
+              "detail": "Within ±2 h of own moment m-20260503-00009; awaits face match",
               "near_moment_id": "m-20260503-00009"
             },
             {
@@ -6825,7 +6861,7 @@
               "owner_marks": [],
               "decision": "stage_others_face_check",
               "reason": "recently_saved",
-              "detail": "Within \u00b12 h of own moment m-20260509-00016; awaits face match",
+              "detail": "Within ±2 h of own moment m-20260509-00016; awaits face match",
               "near_moment_id": "m-20260509-00016"
             },
             {
@@ -9176,19 +9212,55 @@
           "advertised_capabilities": [
             "folder"
           ],
-          "expected_behavior": "Checks /api/system/status capabilities; when folder_photos is absent, keeps existing watched-folder activity behavior and does not call unserved photo-folder routes.",
+          "expected_behavior": "Checks /api/system/status capabilities; when neither folder photo marker is present, keeps existing watched-folder activity behavior and does not call unserved photo-folder routes.",
           "degrades_safely": true
         },
         {
           "id": "new_folder_client_future_journal_with_folder_photos",
           "client_version": "folder-sync-v2",
-          "journal_version": "future-with-folder-photos",
+          "journal_version": "16.0.0",
+          "collection_kind": "folder",
+          "advertised_capabilities": [
+            "folder",
+            "folder_photos_v2"
+          ],
+          "expected_behavior": "Submits metadata-only candidates to scoped (device_cid, folder_id) inventory, separates metadata_activity ACK from pixel_receipt ACK, and honors preview_512 or original leases.",
+          "degrades_safely": true
+        },
+        {
+          "id": "early_folder_client_journal_with_folder_photos_v2",
+          "client_version": "linux-2.0.66",
+          "journal_version": "16.0.0",
+          "collection_kind": "folder",
+          "advertised_capabilities": [
+            "folder",
+            "folder_photos_v2"
+          ],
+          "expected_behavior": "Continues ordinary watched-folder delivery. The earlier folder_photos marker is absent.",
+          "degrades_safely": true
+        },
+        {
+          "id": "early_folder_client_cached_capability_during_journal_upgrade",
+          "client_version": "linux-2.0.66",
+          "journal_version": "16.0.0",
+          "collection_kind": "folder",
+          "advertised_capabilities": [
+            "folder",
+            "folder_photos_v2"
+          ],
+          "expected_behavior": "A running client that cached the earlier capability receives folder_photos_disabled on its next scoped call and resumes ordinary folder delivery. Existing range, pause and receipts are preserved.",
+          "degrades_safely": true
+        },
+        {
+          "id": "current_folder_client_explicitly_enabled_older_journal",
+          "client_version": "folder-sync-v2",
+          "journal_version": "15.10.0",
           "collection_kind": "folder",
           "advertised_capabilities": [
             "folder",
             "folder_photos"
           ],
-          "expected_behavior": "Submits metadata-only candidates to scoped (device_cid, folder_id) inventory, separates metadata_activity ACK from pixel_receipt ACK, and honors preview_512 or original leases.",
+          "expected_behavior": "Recognizes the earlier marker. The older journal ignores the folder photo version header. The device requests a future-only initial range and does not use its ordinary activity span for photo history.",
           "degrades_safely": true
         },
         {

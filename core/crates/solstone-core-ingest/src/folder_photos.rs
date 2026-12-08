@@ -8,7 +8,7 @@
 //! All routes require:
 //! - `AccessBasis::LinkedDevice` (`403 linked_device_required` otherwise)
 //! - `X-Solstone-Protocol-Version: 3` (`400 protocol_version_required` / `426`)
-//! - `config/journal.json` `folder_photos.enabled == true` (`404 folder_photos_disabled`)
+//! - `X-Solstone-Folder-Photos: 2` and enabled folder photos (`404 folder_photos_disabled`)
 //! - mTLS-bound `device_cid` (never trusted from an unverified request body).
 
 use axum::Json;
@@ -40,6 +40,8 @@ use crate::model::ReasonCode;
 use crate::router::{IngestState, outcome_error, refusal};
 use crate::validation::{validate_access, validate_protocol};
 
+pub(crate) const FOLDER_PHOTOS_HEADER: &str = "x-solstone-folder-photos";
+
 pub(crate) const SCAN_BODY_LIMIT: usize = 8 * 1024 * 1024;
 pub(crate) const FINISH_BODY_LIMIT: usize = 512 * 1024;
 pub(crate) const SMALL_BODY_LIMIT: usize = 64 * 1024;
@@ -49,6 +51,14 @@ fn check_gate(basis: &AccessBasis, headers: &HeaderMap) -> Result<String, Box<Re
         .map_err(|(code, status, detail)| Box::new(refusal(code, status, detail)))?;
     validate_protocol(headers)
         .map_err(|(code, status, detail)| Box::new(refusal(code, status, detail)))?;
+    // A running older device can retain an earlier positive capability check.
+    if headers
+        .get(FOLDER_PHOTOS_HEADER)
+        .map(|value| value.as_bytes())
+        != Some(b"2")
+    {
+        return Err(Box::new(disabled_refusal()));
+    }
     Ok(cid)
 }
 

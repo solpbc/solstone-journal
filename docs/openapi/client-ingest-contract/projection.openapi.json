@@ -1,5 +1,17 @@
 {
   "components": {
+    "parameters": {
+      "FolderPhotosVersion": {
+        "description": "Folder photo protocol revision. A missing or unsupported revision returns the existing folder_photos_disabled response so earlier clients use ordinary watched-folder delivery.",
+        "in": "header",
+        "name": "X-Solstone-Folder-Photos",
+        "required": true,
+        "schema": {
+          "const": "2",
+          "type": "string"
+        }
+      }
+    },
     "schemas": {
       "CandidateLocation": {
         "additionalProperties": false,
@@ -2468,7 +2480,7 @@
   "info": {
     "description": "Generated from client_ingest_authority.json. Covers the Rust-served linked-device devices/ingest operations: upload, segment listing, Obsidian vault list, watched-folder helpers, and watched-folder photo selection routes.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "15.10.1",
+    "version": "16.0.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -3455,6 +3467,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -3549,6 +3564,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -3643,6 +3661,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -3737,6 +3758,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -3841,6 +3865,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -3935,6 +3962,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -4039,6 +4069,9 @@
               "const": 3,
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "requestBody": {
@@ -4151,6 +4184,9 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/FolderPhotosVersion"
           }
         ],
         "responses": {
@@ -4454,14 +4490,14 @@
         "photos_library_ingest"
       ],
       "active_when_folder_photos_enabled": [
-        "folder_photos"
+        "folder_photos_v2"
       ],
       "active_when_library_enabled": [
         "photos_library",
         "photos_library_raw_receipt",
         "photos_library_mac"
       ],
-      "advertisement_rule": "folder_photos is enabled by default. Setting folder_photos.enabled to false in config/journal.json disables advertisement and the folder photo routes. Reserved capabilities remain unadvertised until their runtime endpoints and storage are served.",
+      "advertisement_rule": "The journal advertises folder_photos_v2 by default. Clients that recognize only folder_photos continue ordinary watched-folder delivery. Clients supporting v2 can use the earlier folder_photos marker on older journals. Setting folder_photos.enabled to false disables the folder photo routes and omits both markers.",
       "reserved_unadvertised": []
     },
     "contract_version": 1,

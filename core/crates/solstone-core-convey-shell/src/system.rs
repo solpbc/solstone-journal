@@ -985,7 +985,7 @@ mod tests {
             );
             let capabilities = body["capabilities"].as_array().unwrap();
             assert!(!capabilities.iter().any(|value| value == "photos_library"));
-            assert!(!capabilities.iter().any(|value| value == "folder_photos"));
+            assert!(!capabilities.iter().any(|value| value == "folder_photos_v2"));
             assert!(
                 !capabilities
                     .iter()
@@ -1015,7 +1015,7 @@ mod tests {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .any(|value| value == "folder_photos")
+                    .any(|value| value == "folder_photos_v2")
             );
             assert!(
                 enabled_body["capabilities"]
@@ -1129,7 +1129,8 @@ mod tests {
                     .unwrap();
             let capabilities = body["capabilities"].as_array().unwrap();
             for (name, expected) in [
-                ("folder_photos", folder_enabled),
+                ("folder_photos_v2", folder_enabled),
+                ("folder_photos", false),
                 ("photos_library", apple_enabled),
                 ("photos_library_mac", apple_enabled),
             ] {

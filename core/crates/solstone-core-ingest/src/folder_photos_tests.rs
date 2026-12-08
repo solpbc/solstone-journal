@@ -162,7 +162,10 @@ async fn send_json_with(
     protocol: Option<&str>,
     raw_body: Vec<u8>,
 ) -> (StatusCode, Value) {
-    let mut builder = Request::builder().method(method).uri(uri);
+    let mut builder = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header(crate::folder_photos::FOLDER_PHOTOS_HEADER, "2");
     if let Some(p) = protocol {
         builder = builder.header(PROTOCOL_HEADER, p);
     }
@@ -3133,6 +3136,30 @@ async fn folder_photo_configure_initial_range_conditional_and_rejections() {
 
     let state_h_path = collection_root(root, &col_h).join("state.json");
     let state_h_before = fs::read(&state_h_path).unwrap();
+
+    // Previously connected clients can cache the first protocol's availability across an upgrade.
+    for version in [None, Some("1")] {
+        let mut builder = Request::builder()
+            .method(Method::POST)
+            .uri("/app/devices/ingest/folder/photos/configure")
+            .header(PROTOCOL_HEADER, "3")
+            .header("content-type", "application/json");
+        if let Some(version) = version {
+            builder = builder.header(crate::folder_photos::FOLDER_PHOTOS_HEADER, version);
+        }
+        let mut request = builder
+            .body(Body::from(
+                json!({"folder_id": folder_h, "range": "all"}).to_string(),
+            ))
+            .unwrap();
+        request.extensions_mut().insert(linked_basis(LINUX_CID));
+        let response = app.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let reason = serde_json::from_slice::<Value>(&bytes).unwrap();
+        assert_eq!(reason["reason_code"], "folder_photos_disabled");
+        assert_eq!(fs::read(&state_h_path).unwrap(), state_h_before);
+    }
 
     // Historical initial_range on already-chosen collection STILL returns 400!
     let (st_bad_h, b_bad_h) = send_json(

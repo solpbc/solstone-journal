@@ -42,10 +42,9 @@ pub const APPLE_PHOTOKIT_PROVIDER: &str = "apple_photokit";
 /// endpoint is served.
 pub const PHOTOS_LIBRARY_INGEST_CAPABILITY: &str = "photos_library_ingest";
 
-/// Reserved capability identifier for watched-folder photo selection & copy
-/// delivery. Not advertised in `/api/system/status` until the folder photo
-/// delivery endpoints exist.
-pub const FOLDER_PHOTOS_CAPABILITY: &str = "folder_photos";
+/// Watched-folder photo delivery with a separate owner choice for photo history.
+/// Clients that recognize only the earlier marker keep using ordinary folder delivery.
+pub const FOLDER_PHOTOS_CAPABILITY: &str = "folder_photos_v2";
 
 /// Reserved capability identifier for macOS PhotoKit library submission. Not
 /// advertised in `/api/system/status` until macOS library admission is active.
