@@ -5919,3 +5919,28 @@ timeout = "standard"
 default_full = true
 required_features = []
 runtime = "none"
+
+[[package_suites]]
+id = "package::solstone-core-speech-wire"
+package = "solstone-core-speech-wire"
+set = "component"
+areas = ["audio"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+runtime = "none"
+features = ["full-tests"]
+
+[[suites]]
+id = "solstone-core-speech-wire::speech_worker_process"
+package = "solstone-core-speech-wire"
+target = "speech_worker_process"
+set = "component"
+areas = ["audio"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["full-tests"]
+runtime = "none"

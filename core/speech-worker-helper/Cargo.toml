@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[workspace]
+members = ["."]
+resolver = "3"
+
+[package]
+name = "solstone-speech-worker"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-only"
+publish = false
+
+[features]
+default = []
+# Enables compilation and static linking of the pinned sherpa-onnx C++ shim.
+# Requires SOLSTONE_SHERPA_SOURCE_DIR, SOLSTONE_SHERPA_BUILD_DIR, and
+# SOLSTONE_ORT_INCLUDE_DIR to point to verified offline build inputs.
+native-sherpa = ["dep:cc"]
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["preserve_order", "float_roundtrip"] }
+sha2 = "=0.10.9"
+solstone-core-speech-wire = { path = "../crates/solstone-core-speech-wire" }
+
+[build-dependencies]
+cc = { version = "=1.4.3", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.release.build-override]
+strip = "none"

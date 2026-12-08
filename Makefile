@@ -1627,6 +1627,7 @@ ci-under-poison:
 # resolves); the check fails when they disagree.
 STANDALONE_LOCK_MANIFESTS := \
 	core/screen-ocr-helper/Cargo.toml \
+	core/speech-worker-helper/Cargo.toml \
 	core/crates/solstone-core-service-legacy-evidence/Cargo.toml \
 	tools/android-runtime/native/Cargo.toml \
 	tools/ios-runtime/appraisal-helper/Cargo.toml \

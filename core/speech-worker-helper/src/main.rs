@@ -1,0 +1,1097 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Isolated native speech recognition worker (`SPCH` v1).
+//!
+//! Communicates exclusively over inherited stdin/stdout framed pipes.
+//! Loads ONLY the verified private ONNX Runtime library located beside the
+//! worker executable (never from ambient search paths or model caches), sets
+//! telemetry off before any ORT initialization, validates model digests and
+//! ONNX external-data headers before opening sessions, and runs strictly on CPU.
+
+use std::collections::BTreeMap;
+use std::fs::{self, File};
+use std::io::{self, BufReader, BufWriter, Read, Write};
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+
+use sha2::{Digest, Sha256};
+use solstone_core_speech_wire::onnx_inspect::{
+    inspect_and_verify_onnx_graph, verify_expected_model_metadata,
+};
+use solstone_core_speech_wire::text::normalize_sherpa_output;
+use solstone_core_speech_wire::{
+    AdapterKind, CloseAck, DEFAULT_MAX_OUTPUT_BYTES, DecodeRequest, DecodeResponseHeader,
+    ErrorCode, ErrorResponse, Frame, MessageKind, ModelRole, OpenRequest, PROTOCOL_VERSION,
+    ReadyResponse, VerifiedMemberDigest, decode_pcm_f32le, read_worker_request_frame,
+    validate_decode_payload, validate_open_request, write_frame,
+};
+
+const MAX_GRAPH_HEADER_BYTES: u64 = 64 * 1024 * 1024;
+const WORKER_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+struct RawDecodeOutput {
+    text: String,
+    tokens: Vec<String>,
+    timestamps: Vec<f32>,
+    durations: Vec<f32>,
+}
+
+struct RuntimeIdentity {
+    component_root: PathBuf,
+    worker_sha256: String,
+    ort_sha256: String,
+    ort_version: String,
+    sherpa_version: String,
+}
+
+trait RecognizerInstance {
+    fn decode(&mut self, sample_rate: u32, samples: &[f32]) -> Result<RawDecodeOutput, String>;
+}
+
+trait SpeechBackend {
+    fn runtime_identity(&self) -> Result<&RuntimeIdentity, (ErrorCode, String)>;
+    fn open_nemo_ctc(
+        &self,
+        graph_path: &Path,
+        tokens_path: &Path,
+        num_threads: u16,
+        sample_rate: u32,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)>;
+}
+
+#[cfg(feature = "native-sherpa")]
+mod native_backend {
+    use std::ffi::{CStr, CString, c_char};
+    use std::fs;
+    use std::path::Path;
+
+    use super::{
+        ErrorCode, RawDecodeOutput, RecognizerInstance, RuntimeIdentity, SpeechBackend,
+        hash_regular_file, is_reparse_or_symlink,
+    };
+
+    #[repr(C)]
+    struct SolstoneRecognizerHandle {
+        _private: [u8; 0],
+    }
+
+    #[repr(C)]
+    struct SolstoneDecodeResult {
+        text: *const c_char,
+        token_count: i32,
+        tokens: *const *const c_char,
+        timestamps: *const f32,
+        durations: *const f32,
+        raw: *const std::ffi::c_void,
+    }
+
+    unsafe extern "C" {
+        fn solstone_speech_last_error() -> *const c_char;
+        fn solstone_speech_sherpa_version() -> *const c_char;
+        fn solstone_speech_ort_version() -> *const c_char;
+        fn solstone_speech_init_ort(ort_library_path: *const c_char) -> i32;
+        fn solstone_speech_open_nemo_ctc(
+            model_path: *const c_char,
+            tokens_path: *const c_char,
+            num_threads: i32,
+            sample_rate: i32,
+        ) -> *mut SolstoneRecognizerHandle;
+        fn solstone_speech_close(handle: *mut SolstoneRecognizerHandle);
+        fn solstone_speech_decode(
+            handle: *mut SolstoneRecognizerHandle,
+            sample_rate: i32,
+            samples: *const f32,
+            n_samples: i32,
+        ) -> *mut SolstoneDecodeResult;
+        fn solstone_speech_free_result(res: *mut SolstoneDecodeResult);
+    }
+
+    struct NativeRecognizer(*mut SolstoneRecognizerHandle);
+
+    impl Drop for NativeRecognizer {
+        fn drop(&mut self) {
+            if !self.0.is_null() {
+                unsafe { solstone_speech_close(self.0) };
+            }
+        }
+    }
+
+    fn c_last_error() -> String {
+        unsafe {
+            let ptr = solstone_speech_last_error();
+            if ptr.is_null() {
+                "unknown native error".to_owned()
+            } else {
+                CStr::from_ptr(ptr).to_string_lossy().into_owned()
+            }
+        }
+    }
+
+    fn c_str_to_string(ptr: *const c_char) -> String {
+        if ptr.is_null() {
+            String::new()
+        } else {
+            unsafe { CStr::from_ptr(ptr).to_string_lossy().into_owned() }
+        }
+    }
+
+    fn expected_private_ort_filename() -> &'static str {
+        #[cfg(target_os = "linux")]
+        {
+            "libonnxruntime.so.1.31.0"
+        }
+        #[cfg(target_os = "macos")]
+        {
+            "libonnxruntime.1.31.0.dylib"
+        }
+        #[cfg(target_os = "windows")]
+        {
+            "onnxruntime.dll"
+        }
+    }
+
+    pub struct NativeSherpaBackend {
+        identity: RuntimeIdentity,
+    }
+
+    impl NativeSherpaBackend {
+        pub fn init() -> Result<Self, String> {
+            // Must execute before any ORT library load or thread creation.
+            unsafe {
+                std::env::set_var("ORT_DISABLE_TELEMETRY", "1");
+                std::env::remove_var("ORT_DYLIB_PATH");
+            }
+
+            let exe = std::env::current_exe()
+                .and_then(|p| p.canonicalize())
+                .map_err(|_| "could not resolve worker executable".to_owned())?;
+            let component_root = exe
+                .parent()
+                .ok_or_else(|| "worker executable has no parent directory".to_owned())?
+                .to_path_buf();
+
+            let (_, worker_sha256) = hash_regular_file(&exe)?;
+
+            let ort_candidate = component_root.join(expected_private_ort_filename());
+            let ort_meta = fs::symlink_metadata(&ort_candidate)
+                .map_err(|_| "private ONNX Runtime library missing beside worker".to_owned())?;
+            if !ort_meta.is_file() || is_reparse_or_symlink(&ort_meta) {
+                return Err(
+                    "private ONNX Runtime library must be a regular non-symlink file".to_owned(),
+                );
+            }
+            let ort_canonical = ort_candidate
+                .canonicalize()
+                .map_err(|_| "failed to canonicalize private ONNX Runtime library".to_owned())?;
+            if ort_canonical.parent() != Some(component_root.as_path()) {
+                return Err("private ONNX Runtime library escapes component root".to_owned());
+            }
+            let (_, ort_sha256) = hash_regular_file(&ort_canonical)?;
+
+            let ort_utf8 = ort_canonical
+                .to_str()
+                .ok_or_else(|| "ORT library path is not valid UTF-8".to_owned())?;
+            let ort_c =
+                CString::new(ort_utf8).map_err(|_| "ORT library path contains NUL".to_owned())?;
+
+            let rc = unsafe { solstone_speech_init_ort(ort_c.as_ptr()) };
+            if rc != 0 {
+                return Err(format!("ORT init failed ({rc}): {}", c_last_error()));
+            }
+
+            let ort_version = c_str_to_string(unsafe { solstone_speech_ort_version() });
+            let sherpa_version = c_str_to_string(unsafe { solstone_speech_sherpa_version() });
+
+            Ok(Self {
+                identity: RuntimeIdentity {
+                    component_root,
+                    worker_sha256,
+                    ort_sha256,
+                    ort_version,
+                    sherpa_version,
+                },
+            })
+        }
+    }
+
+    impl SpeechBackend for NativeSherpaBackend {
+        fn runtime_identity(&self) -> Result<&RuntimeIdentity, (ErrorCode, String)> {
+            Ok(&self.identity)
+        }
+
+        fn open_nemo_ctc(
+            &self,
+            graph_path: &Path,
+            tokens_path: &Path,
+            num_threads: u16,
+            sample_rate: u32,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            let graph_c = CString::new(graph_path.to_str().ok_or_else(|| {
+                (
+                    ErrorCode::ModelLoadFailed,
+                    "non-UTF-8 graph path".to_owned(),
+                )
+            })?)
+            .map_err(|_| (ErrorCode::ModelLoadFailed, "NUL in graph path".to_owned()))?;
+            let tokens_c = CString::new(tokens_path.to_str().ok_or_else(|| {
+                (
+                    ErrorCode::ModelLoadFailed,
+                    "non-UTF-8 tokens path".to_owned(),
+                )
+            })?)
+            .map_err(|_| (ErrorCode::ModelLoadFailed, "NUL in tokens path".to_owned()))?;
+
+            let rec_ptr = unsafe {
+                solstone_speech_open_nemo_ctc(
+                    graph_c.as_ptr(),
+                    tokens_c.as_ptr(),
+                    i32::from(num_threads),
+                    sample_rate as i32,
+                )
+            };
+            if rec_ptr.is_null() {
+                return Err((
+                    ErrorCode::ModelLoadFailed,
+                    format!("model open failed: {}", c_last_error()),
+                ));
+            }
+            Ok(Box::new(NativeRecognizer(rec_ptr)))
+        }
+    }
+
+    impl RecognizerInstance for NativeRecognizer {
+        fn decode(&mut self, sample_rate: u32, samples: &[f32]) -> Result<RawDecodeOutput, String> {
+            let n_samples =
+                i32::try_from(samples.len()).map_err(|_| "sample count overflow".to_owned())?;
+            let res_ptr = unsafe {
+                solstone_speech_decode(self.0, sample_rate as i32, samples.as_ptr(), n_samples)
+            };
+            if res_ptr.is_null() {
+                return Err(format!("decode failed: {}", c_last_error()));
+            }
+            let out = unsafe {
+                let r = &*res_ptr;
+                let text = c_str_to_string(r.text);
+                let count = usize::try_from(r.token_count.max(0)).unwrap_or(0);
+                let mut tokens = Vec::with_capacity(count);
+                if count > 0 && !r.tokens.is_null() {
+                    let slice = std::slice::from_raw_parts(r.tokens, count);
+                    for &p in slice {
+                        tokens.push(c_str_to_string(p));
+                    }
+                }
+                let timestamps = if count > 0 && !r.timestamps.is_null() {
+                    std::slice::from_raw_parts(r.timestamps, count).to_vec()
+                } else {
+                    Vec::new()
+                };
+                let durations = if count > 0 && !r.durations.is_null() {
+                    std::slice::from_raw_parts(r.durations, count).to_vec()
+                } else {
+                    Vec::new()
+                };
+                solstone_speech_free_result(res_ptr);
+                RawDecodeOutput {
+                    text,
+                    tokens,
+                    timestamps,
+                    durations,
+                }
+            };
+            Ok(out)
+        }
+    }
+}
+
+#[cfg(any(not(feature = "native-sherpa"), test))]
+struct UnavailableBackend;
+
+#[cfg(any(not(feature = "native-sherpa"), test))]
+impl SpeechBackend for UnavailableBackend {
+    fn runtime_identity(&self) -> Result<&RuntimeIdentity, (ErrorCode, String)> {
+        Err((
+            ErrorCode::RuntimeLoadFailed,
+            "native sherpa-onnx backend not enabled in this build".to_owned(),
+        ))
+    }
+
+    fn open_nemo_ctc(
+        &self,
+        _graph_path: &Path,
+        _tokens_path: &Path,
+        _num_threads: u16,
+        _sample_rate: u32,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+        Err((
+            ErrorCode::RuntimeLoadFailed,
+            "native sherpa-onnx backend not enabled in this build".to_owned(),
+        ))
+    }
+}
+
+/// Protect binary protocol output on Unix by duping FD 1 to a private File
+/// and redirecting FD 1 -> FD 2 so no C/C++ stdout log can ever corrupt frames.
+#[cfg(unix)]
+fn detach_protocol_stdout() -> io::Result<Box<dyn Write>> {
+    use std::os::unix::io::FromRawFd;
+    unsafe extern "C" {
+        fn dup(fd: i32) -> i32;
+        fn dup2(oldfd: i32, newfd: i32) -> i32;
+    }
+    let proto_fd = unsafe { dup(1) };
+    if proto_fd < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    let rc = unsafe { dup2(2, 1) };
+    if rc < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    let file = unsafe { File::from_raw_fd(proto_fd) };
+    Ok(Box::new(BufWriter::new(file)))
+}
+
+#[cfg(not(unix))]
+fn detach_protocol_stdout() -> io::Result<Box<dyn Write>> {
+    Ok(Box::new(BufWriter::new(io::stdout())))
+}
+
+fn is_reparse_or_symlink(meta: &fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x0400 != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+fn hash_regular_file(path: &Path) -> Result<(u64, String), String> {
+    let meta = fs::symlink_metadata(path).map_err(|_| "member unreadable".to_owned())?;
+    if !meta.is_file() || is_reparse_or_symlink(&meta) {
+        return Err("member is not a plain regular file".to_owned());
+    }
+    let mut file = File::open(path).map_err(|_| "failed to open file".to_owned())?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    let mut total = 0u64;
+    loop {
+        let n = file
+            .read(&mut buf)
+            .map_err(|_| "failed reading file".to_owned())?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+        total += n as u64;
+    }
+    let digest = hasher.finalize();
+    let mut hex = String::with_capacity(64);
+    for b in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut hex, "{b:02x}");
+    }
+    Ok((total, hex))
+}
+
+fn send_error(
+    writer: &mut dyn Write,
+    request_id: Option<u64>,
+    code: ErrorCode,
+    retryable: bool,
+    message: impl Into<String>,
+) {
+    let resp = ErrorResponse::new(request_id, code, retryable, message);
+    if let Ok(frame) = Frame::encode_json(MessageKind::ErrorResponse, &resp, Vec::new()) {
+        let _ = write_frame(writer, &frame, 0);
+    }
+}
+
+struct OpenedSession {
+    profile_id: String,
+    sample_rate: u32,
+    max_window_samples: u32,
+    last_request_id: u64,
+    recognizer: Box<dyn RecognizerInstance>,
+}
+
+fn handle_open(
+    backend: &dyn SpeechBackend,
+    req: &OpenRequest,
+) -> Result<(OpenedSession, ReadyResponse), (ErrorCode, String)> {
+    let runtime = backend.runtime_identity()?;
+    validate_open_request(req).map_err(|e| (ErrorCode::BadRequest, e.to_string()))?;
+
+    let gen_path = Path::new(&req.generation_dir);
+    let gen_meta = fs::symlink_metadata(gen_path).map_err(|_| {
+        (
+            ErrorCode::VerificationFailed,
+            "generation_dir missing".to_owned(),
+        )
+    })?;
+    if !gen_meta.is_dir() || is_reparse_or_symlink(&gen_meta) {
+        return Err((
+            ErrorCode::VerificationFailed,
+            "generation_dir must be a plain directory".to_owned(),
+        ));
+    }
+    let gen_canonical = gen_path.canonicalize().map_err(|_| {
+        (
+            ErrorCode::VerificationFailed,
+            "generation_dir canonicalize failed".to_owned(),
+        )
+    })?;
+
+    // Strict isolation between executable install authority and model data cache.
+    if gen_canonical == runtime.component_root
+        || gen_canonical.starts_with(&runtime.component_root)
+        || runtime.component_root.starts_with(&gen_canonical)
+    {
+        return Err((
+            ErrorCode::VerificationFailed,
+            "generation_dir must be disjoint from executable component root".to_owned(),
+        ));
+    }
+
+    let mut verified = Vec::with_capacity(req.members.len());
+    let mut external_sizes: BTreeMap<String, u64> = BTreeMap::new();
+    let mut graph_path: Option<PathBuf> = None;
+    let mut tokens_path: Option<PathBuf> = None;
+
+    for member in &req.members {
+        let candidate = gen_canonical.join(&member.filename);
+        let meta = fs::symlink_metadata(&candidate).map_err(|_| {
+            (
+                ErrorCode::VerificationFailed,
+                format!("model member missing: {}", member.filename),
+            )
+        })?;
+        if !meta.is_file() || is_reparse_or_symlink(&meta) {
+            return Err((
+                ErrorCode::VerificationFailed,
+                format!("model member is not a plain file: {}", member.filename),
+            ));
+        }
+        let canonical = candidate.canonicalize().map_err(|_| {
+            (
+                ErrorCode::VerificationFailed,
+                format!("model member canonicalize failed: {}", member.filename),
+            )
+        })?;
+        if canonical.parent() != Some(gen_canonical.as_path()) {
+            return Err((
+                ErrorCode::VerificationFailed,
+                format!("model member escapes generation_dir: {}", member.filename),
+            ));
+        }
+        let (actual_size, actual_sha256) =
+            hash_regular_file(&canonical).map_err(|e| (ErrorCode::VerificationFailed, e))?;
+        if actual_size != member.size_bytes || actual_sha256 != member.sha256 {
+            return Err((
+                ErrorCode::VerificationFailed,
+                format!("model member digest/size mismatch: {}", member.filename),
+            ));
+        }
+        match member.role {
+            ModelRole::Graph => graph_path = Some(canonical),
+            ModelRole::Tokens => tokens_path = Some(canonical),
+            ModelRole::ExternalWeights => {
+                external_sizes.insert(member.filename.clone(), actual_size);
+            }
+        }
+        verified.push(VerifiedMemberDigest {
+            role: member.role,
+            filename: member.filename.clone(),
+            size_bytes: actual_size,
+            sha256: actual_sha256,
+        });
+    }
+
+    let graph_path = graph_path.ok_or_else(|| {
+        (
+            ErrorCode::VerificationFailed,
+            "missing graph member".to_owned(),
+        )
+    })?;
+    let tokens_path = tokens_path.ok_or_else(|| {
+        (
+            ErrorCode::VerificationFailed,
+            "missing tokens member".to_owned(),
+        )
+    })?;
+
+    // Inspect ONNX ModelProto header before ORT touches it: reject custom op domains,
+    // path traversal, undeclared external weight files, or out-of-bounds tensor offsets.
+    let graph_len = fs::metadata(&graph_path)
+        .map_err(|_| (ErrorCode::VerificationFailed, "graph unreadable".to_owned()))?
+        .len();
+    if graph_len > MAX_GRAPH_HEADER_BYTES {
+        return Err((
+            ErrorCode::VerificationFailed,
+            "graph header exceeds pre-parse limit".to_owned(),
+        ));
+    }
+    let graph_bytes = fs::read(&graph_path).map_err(|_| {
+        (
+            ErrorCode::VerificationFailed,
+            "failed reading graph".to_owned(),
+        )
+    })?;
+    let summary = inspect_and_verify_onnx_graph(&graph_bytes, &external_sizes).map_err(|e| {
+        (
+            ErrorCode::VerificationFailed,
+            format!("ONNX inspection failed: {e}"),
+        )
+    })?;
+    verify_expected_model_metadata(
+        &summary,
+        req.expected_vocab_size,
+        req.expected_subsampling_factor,
+    )
+    .map_err(|e| (ErrorCode::VerificationFailed, e.to_string()))?;
+
+    let recognizer = match req.adapter {
+        AdapterKind::SherpaNemoCtcV1 => {
+            backend.open_nemo_ctc(&graph_path, &tokens_path, req.num_threads, req.sample_rate)?
+        }
+    };
+
+    let ready = ReadyResponse {
+        protocol_version: PROTOCOL_VERSION,
+        helper_protocol: req.helper_protocol,
+        profile_id: req.profile_id.clone(),
+        generation_id: req.generation_id.clone(),
+        adapter: req.adapter,
+        worker_version: WORKER_VERSION.to_owned(),
+        worker_sha256: runtime.worker_sha256.clone(),
+        sherpa_version: runtime.sherpa_version.clone(),
+        ort_version: runtime.ort_version.clone(),
+        ort_sha256: runtime.ort_sha256.clone(),
+        provider: "cpu".to_owned(),
+        telemetry_disabled: true,
+        threads: req.num_threads,
+        sample_rate: req.sample_rate,
+        max_window_samples: req.max_window_samples,
+        max_output_bytes: DEFAULT_MAX_OUTPUT_BYTES as u32,
+        member_digests: verified,
+        pid: std::process::id(),
+    };
+
+    let session = OpenedSession {
+        profile_id: req.profile_id.clone(),
+        sample_rate: req.sample_rate,
+        max_window_samples: req.max_window_samples,
+        last_request_id: 0,
+        recognizer,
+    };
+    Ok((session, ready))
+}
+
+fn handle_decode(
+    session: &mut OpenedSession,
+    req: &DecodeRequest,
+    body: &[u8],
+) -> Result<(DecodeResponseHeader, Vec<u8>), (ErrorCode, String)> {
+    if req.request_id == 0 || req.request_id <= session.last_request_id {
+        return Err((
+            ErrorCode::BadRequest,
+            "request_id must strictly increase".to_owned(),
+        ));
+    }
+    if req.profile_id != session.profile_id {
+        return Err((ErrorCode::BadRequest, "profile_id mismatch".to_owned()));
+    }
+    let samples = decode_pcm_f32le(req, body, session.max_window_samples as usize)
+        .map_err(|e| (e.to_error_code(), e.to_string()))?;
+
+    let started = Instant::now();
+    let raw = session
+        .recognizer
+        .decode(session.sample_rate, &samples)
+        .map_err(|msg| (ErrorCode::InferenceFailed, msg))?;
+
+    let payload = normalize_sherpa_output(
+        &raw.text,
+        &raw.tokens,
+        &raw.timestamps,
+        &raw.durations,
+        req.samples_len,
+    )
+    .map_err(|e| (ErrorCode::InvalidOutput, e.to_string()))?;
+    validate_decode_payload(&payload, req.samples_len)
+        .map_err(|e| (ErrorCode::InvalidOutput, e.to_string()))?;
+
+    let body_bytes = serde_json::to_vec(&payload)
+        .map_err(|_| (ErrorCode::InternalError, "serialize failed".to_owned()))?;
+    if body_bytes.len() > DEFAULT_MAX_OUTPUT_BYTES {
+        return Err((
+            ErrorCode::OutputTooLarge,
+            "decode payload exceeds output byte cap".to_owned(),
+        ));
+    }
+
+    session.last_request_id = req.request_id;
+    let header = DecodeResponseHeader {
+        request_id: req.request_id,
+        profile_id: session.profile_id.clone(),
+        audio_sha256: req.audio_sha256.clone(),
+        samples_len: req.samples_len,
+        elapsed_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+    };
+    Ok((header, body_bytes))
+}
+
+/// Core protocol loop returning process exit code (`0` on clean `Close` or EOF).
+fn run_worker_loop<R: Read>(
+    backend: &dyn SpeechBackend,
+    reader: &mut R,
+    out: &mut dyn Write,
+) -> i32 {
+    let mut session: Option<OpenedSession> = None;
+
+    loop {
+        let active_max_window = session.as_ref().map(|s| s.max_window_samples);
+        let frame = match read_worker_request_frame(reader, active_max_window) {
+            Ok(Some(f)) => f,
+            Ok(None) => return 0,
+            Err(err) => {
+                send_error(out, None, err.code, false, err.message);
+                return 4;
+            }
+        };
+
+        match frame.kind {
+            MessageKind::OpenRequest => {
+                if session.is_some() {
+                    send_error(
+                        out,
+                        None,
+                        ErrorCode::AlreadyOpen,
+                        false,
+                        "session already open",
+                    );
+                    return 4;
+                }
+                let req: OpenRequest = match frame.decode_header() {
+                    Ok(r) => r,
+                    Err(e) => {
+                        send_error(out, None, e.to_error_code(), false, e.to_string());
+                        return 4;
+                    }
+                };
+                match handle_open(backend, &req) {
+                    Ok((opened, ready)) => {
+                        session = Some(opened);
+                        if let Ok(resp_frame) =
+                            Frame::encode_json(MessageKind::ReadyResponse, &ready, Vec::new())
+                        {
+                            if write_frame(out, &resp_frame, 0).is_err() {
+                                return 4;
+                            }
+                        } else {
+                            return 4;
+                        }
+                    }
+                    Err((code, msg)) => {
+                        send_error(out, None, code, false, msg);
+                        return 5;
+                    }
+                }
+            }
+            MessageKind::DecodeRequest => {
+                let Some(active) = session.as_mut() else {
+                    send_error(
+                        out,
+                        None,
+                        ErrorCode::NotReady,
+                        false,
+                        "decode received before Open/Ready",
+                    );
+                    return 4;
+                };
+                let req: DecodeRequest = match frame.decode_header() {
+                    Ok(r) => r,
+                    Err(e) => {
+                        send_error(out, None, e.to_error_code(), false, e.to_string());
+                        return 4;
+                    }
+                };
+                match handle_decode(active, &req, &frame.body) {
+                    Ok((hdr, payload_bytes)) => {
+                        if let Ok(resp_frame) =
+                            Frame::encode_json(MessageKind::DecodeResponse, &hdr, payload_bytes)
+                        {
+                            if write_frame(out, &resp_frame, DEFAULT_MAX_OUTPUT_BYTES).is_err() {
+                                return 4;
+                            }
+                        } else {
+                            return 4;
+                        }
+                    }
+                    Err((code, msg)) => {
+                        send_error(out, Some(req.request_id), code, false, msg);
+                        return 6;
+                    }
+                }
+            }
+            MessageKind::CloseRequest => {
+                drop(session.take());
+                if let Ok(ack) = Frame::encode_json(MessageKind::CloseAck, &CloseAck {}, Vec::new())
+                {
+                    let _ = write_frame(out, &ack, 0);
+                }
+                return 0;
+            }
+            _ => {
+                send_error(
+                    out,
+                    None,
+                    ErrorCode::BadRequest,
+                    false,
+                    "unexpected frame kind",
+                );
+                return 4;
+            }
+        }
+    }
+}
+
+fn main() {
+    if std::env::args_os().len() > 1 {
+        eprintln!("solstone-speech-worker: unexpected arguments");
+        std::process::exit(2);
+    }
+
+    let mut out = match detach_protocol_stdout() {
+        Ok(w) => w,
+        Err(_) => {
+            eprintln!("solstone-speech-worker: failed to initialize protocol pipe");
+            std::process::exit(2);
+        }
+    };
+
+    let mut stdin = BufReader::new(io::stdin().lock());
+
+    #[cfg(feature = "native-sherpa")]
+    let code = {
+        let backend = match native_backend::NativeSherpaBackend::init() {
+            Ok(b) => b,
+            Err(msg) => {
+                eprintln!("solstone-speech-worker: runtime init error: {msg}");
+                std::process::exit(3);
+            }
+        };
+        run_worker_loop(&backend, &mut stdin, &mut *out)
+    };
+
+    #[cfg(not(feature = "native-sherpa"))]
+    let code = {
+        let backend = UnavailableBackend;
+        run_worker_loop(&backend, &mut stdin, &mut *out)
+    };
+
+    if code != 0 {
+        std::process::exit(code);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Cursor;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    use solstone_core_speech_wire::{
+        CloseRequest, DecodePayload, HelperProtocol, MAX_REQUEST_BODY_BYTES, ModelMember,
+        NativePrecision, PROTOCOL_MAGIC, SAMPLE_RATE, encode_pcm_f32le, read_frame, sha256_hex,
+        validate_ready_response,
+    };
+
+    use super::*;
+
+    static NEXT_TMP: AtomicU64 = AtomicU64::new(1);
+
+    struct TempDirGuard(PathBuf);
+
+    impl TempDirGuard {
+        fn new(label: &str) -> Self {
+            let id = NEXT_TMP.fetch_add(1, Ordering::Relaxed);
+            let dir = std::env::temp_dir().join(format!(
+                "solstone-speech-worker-test-{}-{}-{id}",
+                std::process::id(),
+                label
+            ));
+            fs::create_dir_all(&dir).unwrap();
+            Self(dir)
+        }
+    }
+
+    impl Drop for TempDirGuard {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn hex_sha(fill: char) -> String {
+        std::iter::repeat_n(fill, 64).collect()
+    }
+
+    fn encode_varint(mut v: u64, out: &mut Vec<u8>) {
+        loop {
+            let mut b = (v & 0x7f) as u8;
+            v >>= 7;
+            if v != 0 {
+                b |= 0x80;
+            }
+            out.push(b);
+            if v == 0 {
+                break;
+            }
+        }
+    }
+
+    fn encode_len_field(field: u64, payload: &[u8], out: &mut Vec<u8>) {
+        encode_varint((field << 3) | 2, out);
+        encode_varint(payload.len() as u64, out);
+        out.extend_from_slice(payload);
+    }
+
+    fn encode_varint_field(field: u64, val: u64, out: &mut Vec<u8>) {
+        encode_varint(field << 3, out);
+        encode_varint(val, out);
+    }
+
+    fn encode_string_entry(k: &str, v: &str) -> Vec<u8> {
+        let mut out = Vec::new();
+        encode_len_field(1, k.as_bytes(), &mut out);
+        encode_len_field(2, v.as_bytes(), &mut out);
+        out
+    }
+
+    fn build_minimal_onnx_bytes(weights_name: &str, weights_len: usize) -> Vec<u8> {
+        let mut tensor = Vec::new();
+        encode_len_field(
+            13,
+            &encode_string_entry("location", weights_name),
+            &mut tensor,
+        );
+        encode_len_field(13, &encode_string_entry("offset", "0"), &mut tensor);
+        encode_len_field(
+            13,
+            &encode_string_entry("length", &weights_len.to_string()),
+            &mut tensor,
+        );
+        encode_varint_field(14, 1, &mut tensor);
+
+        let mut graph = Vec::new();
+        encode_len_field(5, &tensor, &mut graph);
+
+        let mut opset = Vec::new();
+        encode_varint_field(2, 16, &mut opset);
+
+        let mut model = Vec::new();
+        encode_varint_field(1, 9, &mut model);
+        encode_len_field(7, &graph, &mut model);
+        encode_len_field(8, &opset, &mut model);
+        encode_len_field(14, &encode_string_entry("vocab_size", "5633"), &mut model);
+        encode_len_field(
+            14,
+            &encode_string_entry("subsampling_factor", "8"),
+            &mut model,
+        );
+        model
+    }
+
+    struct MockRecognizer;
+
+    impl RecognizerInstance for MockRecognizer {
+        fn decode(
+            &mut self,
+            _sample_rate: u32,
+            _samples: &[f32],
+        ) -> Result<RawDecodeOutput, String> {
+            Ok(RawDecodeOutput {
+                text: "hello world".to_owned(),
+                tokens: vec!["▁hello".to_owned(), "▁".to_owned(), "world".to_owned()],
+                timestamps: vec![0.02, 0.04, 0.06],
+                durations: Vec::new(),
+            })
+        }
+    }
+
+    struct MockBackend {
+        identity: RuntimeIdentity,
+    }
+
+    impl SpeechBackend for MockBackend {
+        fn runtime_identity(&self) -> Result<&RuntimeIdentity, (ErrorCode, String)> {
+            Ok(&self.identity)
+        }
+
+        fn open_nemo_ctc(
+            &self,
+            _graph_path: &Path,
+            _tokens_path: &Path,
+            _num_threads: u16,
+            _sample_rate: u32,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            Ok(Box::new(MockRecognizer))
+        }
+    }
+
+    fn make_valid_open(gen_dir: &Path) -> OpenRequest {
+        let weights = b"weights-payload-bytes";
+        let graph = build_minimal_onnx_bytes("indic-conformer-600m.int8.weights", weights.len());
+        let tokens = b"<blk> 0\n";
+        fs::write(gen_dir.join("te.int8.onnx"), &graph).unwrap();
+        fs::write(gen_dir.join("hi.int8.onnx"), b"sibling").unwrap();
+        fs::write(gen_dir.join("indic-conformer-600m.int8.weights"), weights).unwrap();
+        fs::write(gen_dir.join("tokens.txt"), tokens).unwrap();
+        fs::write(gen_dir.join("NOTICE.txt"), b"MIT").unwrap();
+        fs::write(gen_dir.join(".generation.json"), b"{}").unwrap();
+
+        OpenRequest {
+            protocol_version: PROTOCOL_VERSION,
+            helper_protocol: HelperProtocol::SpeechWorkerV1,
+            profile_id: "indic-600m-ext2-r1-te".to_owned(),
+            generation_id: Some(hex_sha('9')),
+            adapter: AdapterKind::SherpaNemoCtcV1,
+            generation_dir: gen_dir.to_str().unwrap().to_owned(),
+            members: vec![
+                ModelMember {
+                    role: ModelRole::Graph,
+                    filename: "te.int8.onnx".to_owned(),
+                    size_bytes: graph.len() as u64,
+                    sha256: sha256_hex(&graph),
+                },
+                ModelMember {
+                    role: ModelRole::ExternalWeights,
+                    filename: "indic-conformer-600m.int8.weights".to_owned(),
+                    size_bytes: weights.len() as u64,
+                    sha256: sha256_hex(weights),
+                },
+                ModelMember {
+                    role: ModelRole::Tokens,
+                    filename: "tokens.txt".to_owned(),
+                    size_bytes: tokens.len() as u64,
+                    sha256: sha256_hex(tokens),
+                },
+            ],
+            num_threads: 2,
+            sample_rate: SAMPLE_RATE,
+            max_window_samples: 240_000,
+            expected_vocab_size: Some(5633),
+            expected_subsampling_factor: Some(8),
+        }
+    }
+
+    #[test]
+    fn unavailable_backend_fails_closed_with_runtime_load_failed() {
+        let gen_dir = TempDirGuard::new("unavail");
+        let open = make_valid_open(&gen_dir.0);
+        let mut input = Vec::new();
+        let f = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut input, &f, 0).unwrap();
+
+        let mut output = Vec::new();
+        let rc = run_worker_loop(&UnavailableBackend, &mut Cursor::new(&input), &mut output);
+        assert_eq!(rc, 5);
+        let resp = read_frame(&mut Cursor::new(&output), 0).unwrap().unwrap();
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::RuntimeLoadFailed);
+    }
+
+    #[test]
+    fn mock_backend_full_open_decode_close_loop_and_guards() {
+        let comp = TempDirGuard::new("comp");
+        let gen_dir = TempDirGuard::new("gen");
+        let open = make_valid_open(&gen_dir.0);
+        let backend = MockBackend {
+            identity: RuntimeIdentity {
+                component_root: comp.0.canonicalize().unwrap(),
+                worker_sha256: hex_sha('1'),
+                ort_sha256: hex_sha('2'),
+                ort_version: "1.31.0".to_owned(),
+                sherpa_version: "2.0.3".to_owned(),
+            },
+        };
+
+        // 1. Happy path: Open -> Decode -> Close.
+        let mut input = Vec::new();
+        let f_open = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut input, &f_open, 0).unwrap();
+        let (pcm, sha) = encode_pcm_f32le(&[0.0; 1600], 240_000).unwrap();
+        let dec = DecodeRequest {
+            request_id: 1,
+            profile_id: open.profile_id.clone(),
+            sample_rate: SAMPLE_RATE,
+            samples_len: 1600,
+            audio_sha256: sha,
+        };
+        let f_dec = Frame::encode_json(MessageKind::DecodeRequest, &dec, pcm).unwrap();
+        write_frame(&mut input, &f_dec, MAX_REQUEST_BODY_BYTES).unwrap();
+        let f_close =
+            Frame::encode_json(MessageKind::CloseRequest, &CloseRequest {}, Vec::new()).unwrap();
+        write_frame(&mut input, &f_close, 0).unwrap();
+
+        let mut output = Vec::new();
+        let rc = run_worker_loop(&backend, &mut Cursor::new(&input), &mut output);
+        assert_eq!(rc, 0);
+
+        let mut cur = Cursor::new(&output);
+        let ready_f = read_frame(&mut cur, 0).unwrap().unwrap();
+        assert_eq!(ready_f.kind, MessageKind::ReadyResponse);
+        let ready: ReadyResponse = ready_f.decode_header().unwrap();
+        validate_ready_response(&open, &ready).unwrap();
+
+        let dec_f = read_frame(&mut cur, DEFAULT_MAX_OUTPUT_BYTES)
+            .unwrap()
+            .unwrap();
+        assert_eq!(dec_f.kind, MessageKind::DecodeResponse);
+        let payload: DecodePayload = serde_json::from_slice(&dec_f.body).unwrap();
+        assert_eq!(payload.precision, NativePrecision::TokenOnset);
+        assert_eq!(payload.text, "hello world");
+
+        let ack_f = read_frame(&mut cur, 0).unwrap().unwrap();
+        assert_eq!(ack_f.kind, MessageKind::CloseAck);
+
+        // 2. Decode before Open -> NotReady; Oversize frame -> TooLarge.
+        let mut dec_only = Vec::new();
+        write_frame(&mut dec_only, &f_dec, MAX_REQUEST_BODY_BYTES).unwrap();
+        let mut out_nr = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&dec_only), &mut out_nr),
+            4
+        );
+        let err_nr: ErrorResponse = read_frame(&mut Cursor::new(&out_nr), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_nr.code, ErrorCode::NotReady);
+
+        let mut oversize = Vec::new();
+        let hdr = b"{}";
+        oversize.extend_from_slice(&PROTOCOL_MAGIC);
+        oversize.extend_from_slice(&PROTOCOL_VERSION.to_be_bytes());
+        oversize.extend_from_slice(&(MessageKind::DecodeRequest as u16).to_be_bytes());
+        oversize.extend_from_slice(&(hdr.len() as u32).to_be_bytes());
+        oversize.extend_from_slice(hdr);
+        oversize.extend_from_slice(&((MAX_REQUEST_BODY_BYTES as u32) + 4).to_be_bytes());
+        let mut out_big = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&oversize), &mut out_big),
+            4
+        );
+        let err_big: ErrorResponse = read_frame(&mut Cursor::new(&out_big), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_big.code, ErrorCode::TooLarge);
+    }
+}

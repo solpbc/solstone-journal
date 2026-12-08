@@ -1,0 +1,127 @@
+schema_version = 1
+protocol_version = 1
+helper_protocol = "speech-worker-v1"
+adapters = ["sherpa-nemo-ctc-v1"]
+
+[settings]
+cpu_only = true
+telemetry = false
+sample_rate = 16000
+max_header_bytes = 16384
+max_request_body_bytes = 20971520
+default_max_output_bytes = 4194304
+
+[source.sherpa_onnx]
+version = "2.0.3"
+license = "Apache-2.0"
+url = "https://github.com/k2-fsa/sherpa-onnx/archive/refs/tags/v2.0.3.tar.gz"
+sha256 = "40e2ded061e16eda9750a49d1dee78ba308d5c37fc544108d8a660611d3b4c8d"
+
+[[source.fetchcontent_deps]]
+name = "kaldi-native-fbank"
+version = "1.23.1"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/kaldi-native-fbank/archive/refs/tags/v1.23.1.tar.gz"
+sha256 = "c9722d55bf791d591baf6f79c8db8c66b7eeacf3bec59a4ac37864eacf2e8f37"
+
+[[source.fetchcontent_deps]]
+name = "kissfft"
+version = "febd4caeed32e33ad8b2e0bb5ea77542c40f18ec"
+license = "BSD-3-Clause"
+url = "https://github.com/mborgerding/kissfft/archive/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec.zip"
+sha256 = "497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd"
+
+[[source.fetchcontent_deps]]
+name = "eigen"
+version = "5.0.1"
+license = "MPL-2.0"
+url = "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz"
+sha256 = "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec"
+
+[[source.fetchcontent_deps]]
+name = "kaldi_native_io"
+version = "1.23.2"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/kaldi_native_io/archive/refs/tags/v1.23.2.tar.gz"
+sha256 = "8c0eadd3aa2d9cafe62e82c2e3075a57bc41cac7e83f9553671413f07b070426"
+
+[[source.fetchcontent_deps]]
+name = "openfst"
+version = "1.8.5-2026-07-09"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/openfst/archive/refs/tags/sherpa-onnx-2026-07-09.tar.gz"
+sha256 = "2ff712a32952fcb01d351121a6bc8ccf4fdc6b2aa06ce8df2b3095dedd518c0e"
+
+[[source.fetchcontent_deps]]
+name = "utf8proc"
+version = "2.12.0"
+license = "MIT"
+url = "https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.12.0.tar.gz"
+sha256 = "f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111"
+
+[[source.fetchcontent_deps]]
+name = "kaldifst"
+version = "1.9.0"
+license = "Apache-2.0"
+url = "https://github.com/k2-fsa/kaldifst/archive/refs/tags/v1.9.0.tar.gz"
+sha256 = "225d8377d1d262e3aedab23558fead106b4cbc83462fb29f1c5e7d9e3b0c14dd"
+
+[[source.fetchcontent_deps]]
+name = "kaldi-decoder"
+version = "0.4.0"
+license = "Apache-2.0"
+url = "https://github.com/k2-fsa/kaldi-decoder/archive/refs/tags/v0.4.0.tar.gz"
+sha256 = "078f2ebb9927c19445096549f880b4ac6db14b7eeb263062f50697873901c955"
+
+[[source.fetchcontent_deps]]
+name = "kaldi-hmm-gmm"
+version = "1.2.1"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/kaldi-hmm-gmm/archive/refs/tags/v1.2.1.tar.gz"
+sha256 = "8344681ef464373bab54d548877ffa1cc82c16097e4f0975ce7b497c2e5b6e33"
+
+[[source.fetchcontent_deps]]
+name = "simple-sentencepiece"
+version = "0.7"
+license = "Apache-2.0"
+url = "https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz"
+sha256 = "1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af"
+
+[[source.fetchcontent_deps]]
+name = "nlohmann-json"
+version = "3.12.0"
+license = "MIT"
+url = "https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz"
+sha256 = "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+
+[runtime.unix]
+version = "1.31.0"
+ort_source_revision = "402979ac1bef89dcd55add41eaa7277c407599eb"
+ort_eigen_revision = "1d8b82b0740839c0de7f1242a3585e3390ff5f33"
+linux_max_glibc = "2.28"
+linux_build_lane = "GNU Zig"
+macos_min_os = "15.0"
+
+[runtime.unix.linux_x86_64]
+filename = "onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/0d/ac/67ebbaab4b3083f2a6b27ee6c4aa400c7f8d6c72b5499aac7e4cd6ba74f5/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl"
+sha256 = "37fd78cee5160c7a43a1730ccb3682ffd880af9c9e80385d625c0c2f8b125809"
+
+[runtime.unix.linux_aarch64]
+filename = "onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl"
+url = "https://files.pythonhosted.org/packages/8a/d0/3677fe93ec0fa3c637744aa4c3ae6ef89a93ee229cd3c5157820f267c7bd/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl"
+sha256 = "ad663106f6eeff3d454f24a786450459d07f30e74863851104fc1b8b3f368127"
+
+[runtime.unix.macos_arm64]
+filename = "onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl"
+url = "https://files.pythonhosted.org/packages/e0/2b/117f94d73a3bac4276c285c47e384e1b3ea67b191aa4c7592df9d3f4a136/onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl"
+sha256 = "0ba02a44acb6203040354d9a1f160e3f37a43feac7bb05caa3e0ea545efed505"
+
+[runtime.windows]
+version = "1.25.0"
+ort_source_revision = "7a71bc575b189cdedea7fa2c0f87389f870bd10e"
+reduced_ops_sha256 = "1cabc5d4d09199ac9bb9c8ab541da0faaf98929f071411a6a1f1229a8dd4fd52"
+telemetry = false
+msvc_toolset_version = "14.44.35207"
+arm64_kleidiai_version = "1.20.0"
+arm64_kleidiai_license_sha256 = "22f30965d63f18bfee8337c26141ceb04343cd6b62f71a63d9ce61abd4f396c6"

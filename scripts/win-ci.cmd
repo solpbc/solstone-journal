@@ -161,6 +161,9 @@ call :run_exact_library "solstone-core-think-cli" "planner::owner_ask_tests::an_
 call :run_suite "solstone-core-local" "lib" "" "full-tests" "" || exit /b 1
 call :run_exact_library "solstone-core-generate-wire" "confidential::tests::nvattest_directory_refuses_config_outside_an_installed_windows_package" || exit /b 1
 call :run_suite "solstone-core-generate-wire" "lib" "" "" "" || exit /b 1
+echo === cargo test --locked (optional native speech worker wire and process boundary) ===
+call :run_suite "solstone-core-speech-wire" "lib" "" "" "" || exit /b 1
+call :run_suite "solstone-core-speech-wire" "test" "speech_worker_process" "full-tests" "" || exit /b 1
 echo === cargo test --locked (Windows portal installer Job ownership) ===
 call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "thinking_install" || exit /b 1
 call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "thinking_install::windows::tests::native::windows_installer_job_receipt --exact --ignored --nocapture" || exit /b 1

@@ -67,6 +67,7 @@ members = [
     "crates/solstone-core-parakeet-wire",
     "crates/solstone-core-parakeet-sys",
     "crates/solstone-core-parakeet-serve",
+    "crates/solstone-core-speech-wire",
     "crates/solstone-core-sound-tags",
     "crates/solstone-core-segment",
     "crates/solstone-core-sol",
@@ -158,7 +159,7 @@ members = [
     "crates/solstone-core-home",
     "crates/solstone-core-update",
 ]
-exclude = ["crates/solstone-core-service-legacy-evidence"]
+exclude = ["crates/solstone-core-service-legacy-evidence", "speech-worker-helper"]
 resolver = "3"
 
 [workspace.package]
@@ -247,6 +248,7 @@ solstone-core-transcribe-cli = { path = "crates/solstone-core-transcribe-cli" }
 solstone-core-ced-sys = { path = "crates/solstone-core-ced-sys" }
 solstone-core-parakeet-wire = { path = "crates/solstone-core-parakeet-wire" }
 solstone-core-parakeet-sys = { path = "crates/solstone-core-parakeet-sys" }
+solstone-core-speech-wire = { path = "crates/solstone-core-speech-wire" }
 solstone-core-distribution = { path = "crates/solstone-core-distribution" }
 solstone-core-sound-tags = { path = "crates/solstone-core-sound-tags" }
 solstone-core-segment = { path = "crates/solstone-core-segment" }
