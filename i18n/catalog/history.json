@@ -137108,6 +137108,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.oauth.closed.continue",
+      "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e636f6e74696e7565",
+      "namespace": "journal.window.oauth.closed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.oauth.closed.heading",
       "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e68656164696e67",
       "namespace": "journal.window.oauth.closed",
@@ -137123,6 +137135,54 @@
       "id": "journal.window.oauth.closed.instructions",
       "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e696e737472756374696f6e73",
       "namespace": "journal.window.oauth.closed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.oauth.closed.open.app",
+      "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e6f70656e2e617070",
+      "namespace": "journal.window.oauth.closed.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.oauth.closed.step.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e737465702e6f6e65",
+      "namespace": "journal.window.oauth.closed.step",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.oauth.closed.step.three",
+      "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e737465702e7468726565",
+      "namespace": "journal.window.oauth.closed.step",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.oauth.closed.step.two",
+      "resource": "m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e737465702e74776f",
+      "namespace": "journal.window.oauth.closed.step",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

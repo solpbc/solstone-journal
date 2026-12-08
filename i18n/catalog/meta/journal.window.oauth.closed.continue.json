@@ -1,0 +1,16 @@
+{
+  "description": "Primary reload action on the OAuth browser page when no pairing code is open.",
+  "context": "Browser authorization page for an agent connecting to the journal. Primary button label that reloads the authorization URL once the owner has created a pairing code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3dc6825d118979b36d71b6de2f291f57fd6650b13f95dfe671cebe0abf0794e5",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

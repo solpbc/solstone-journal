@@ -36,9 +36,9 @@ use crate::tokens::TokenStore;
 
 const AUTHORIZE_CSP: &str = "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'";
 const AUTHORIZE_CSS: &str = r#"@font-face{font-family:Comfortaa;src:url('/authorize/assets/Comfortaa-Variable.woff2') format('woff2');font-display:swap;font-weight:300 700}
-:root{color-scheme:light dark;--paper:#FCF3E4;--surface:#FEFCF8;--ink:#1A1A1A;--on-ink:#FEFCF8;--muted:#6E6453;--line:#E2D7BF;--field:#6E6453;--danger:#9F2D2D;--danger-wash:#F8E9E6;--accent:#B06A1A}
+:root{color-scheme:light dark;--paper:#FCF3E4;--surface:#FEFCF8;--ink:#1A1A1A;--on-ink:#FEFCF8;--muted:#6E6453;--line:#E2D7BF;--field:#6E6453;--danger:#9F2D2D;--danger-wash:#F8E9E6;--accent:#B06A1A;--orange:#E8913A;--ink-on-brand:#1A1A1A}
 @media(prefers-color-scheme:dark){:root{--paper:#221C19;--surface:#2B231C;--ink:#FCF3E4;--on-ink:#1A1A1A;--muted:#B0A699;--line:#514840;--field:#B0A699;--danger:#D7998C;--danger-wash:#3F271F;--accent:#F2A451}}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:650px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px}h1{font:700 28px/1.15 Comfortaa,system-ui,sans-serif}h2{font:700 16px/1.2 Comfortaa,system-ui,sans-serif;margin-top:24px}.muted{color:var(--muted)}fieldset{border:0;padding:0;margin:8px 0}fieldset.option{padding-left:26px;margin:2px 0 6px}fieldset.option legend{font-size:14px;padding:2px 0}input[type=checkbox],input[type=radio]{accent-color:var(--accent)}.check{display:block;padding:5px 0}.check.option{padding-left:26px}input[type=text]{display:block;width:100%;box-sizing:border-box;font:inherit;padding:11px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--ink)}button{background:var(--ink);color:var(--on-ink);border:0;border-radius:8px;padding:11px 16px;font:700 16px/1.2 Comfortaa,system-ui,sans-serif;margin-top:18px}.error{background:var(--danger-wash);border-left:4px solid var(--danger);padding:10px}@media(max-width:700px){main{margin:0;border:0;border-radius:0;padding:22px;min-height:100vh;box-sizing:border-box}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:650px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px}h1{font:700 28px/1.15 Comfortaa,system-ui,sans-serif}h2{font:700 16px/1.2 Comfortaa,system-ui,sans-serif;margin-top:24px}.muted{color:var(--muted)}fieldset{border:0;padding:0;margin:8px 0}fieldset.option{padding-left:26px;margin:2px 0 6px}fieldset.option legend{font-size:14px;padding:2px 0}input[type=checkbox],input[type=radio]{accent-color:var(--accent)}.check{display:block;padding:5px 0}.check.option{padding-left:26px}input[type=text]{display:block;width:100%;box-sizing:border-box;font:inherit;padding:11px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--ink)}button{background:var(--ink);color:var(--on-ink);border:0;border-radius:8px;padding:11px 16px;font:700 16px/1.2 Comfortaa,system-ui,sans-serif;margin-top:18px}.error{background:var(--danger-wash);border-left:4px solid var(--danger);padding:10px}.steps{margin:18px 0 0;padding-left:22px}.steps li{margin:8px 0;line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;box-sizing:border-box}.btn.primary{background:var(--orange);border-color:var(--orange);color:var(--ink-on-brand)}.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(max-width:700px){main{margin:0;border:0;border-radius:0;padding:22px;min-height:100vh;box-sizing:border-box}.actions{flex-direction:column}.btn{width:100%}}
 "#;
 
 struct ConsentSelection {
@@ -193,9 +193,14 @@ fn pairing_window_closed(locale: &str) -> HttpResponse {
         403,
         "Forbidden",
         &format!(
-            "<h1>{}</h1><p>{}</p>",
+            "<h1>{}</h1><p class=\"muted\">{}</p><ol class=\"steps\"><li>{}</li><li>{}</li><li>{}</li></ol><div class=\"actions\"><a class=\"btn primary\" href=\"\">{}</a><a class=\"btn\" href=\"solstone://journal\">{}</a></div>",
             html(locale, "journal.window.oauth.closed.heading"),
-            html(locale, "journal.window.oauth.closed.instructions")
+            html(locale, "journal.window.oauth.closed.instructions"),
+            html(locale, "journal.window.oauth.closed.step.one"),
+            html(locale, "journal.window.oauth.closed.step.two"),
+            html(locale, "journal.window.oauth.closed.step.three"),
+            html(locale, "journal.window.oauth.closed.continue"),
+            html(locale, "journal.window.oauth.closed.open.app"),
         ),
     )
 }
@@ -1067,7 +1072,7 @@ fn html_status_with_csp(
         status,
         reason,
         format!(
-            "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/authorize/assets/design.css\"></head><body><main>{body}</main></body></html>"
+            "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/authorize/assets/design.css?v=2\"></head><body><main>{body}</main></body></html>"
         ),
     )
     .with_header("Cache-Control", "no-store".to_owned())
@@ -1402,13 +1407,29 @@ mod tests {
         let journal = journal_root();
         let oauth = closed_runtime(&journal);
         // A fetch would fail and answer 400; the closed door answers before any fetch.
-        let response = get_with(&oauth, FakeIo::fail(), &authorize_query(&[])).await;
+        let query = authorize_query(&[
+            ("client_id", "https://evil.example/meta.json"),
+            ("state", "LEAK_SENTINEL_999"),
+        ]);
+        let response = get_with(&oauth, FakeIo::fail(), &query).await;
         assert_eq!(response.status, 403);
+        assert_eq!(header(&response, "Cache-Control"), Some("no-store"));
+        assert_eq!(header(&response, "X-Frame-Options"), Some("DENY"));
+        assert_eq!(
+            header(&response, "Content-Security-Policy"),
+            Some(super::AUTHORIZE_CSP)
+        );
         let body = body_text(&response);
+        assert!(body.contains("/authorize/assets/design.css?v=2"), "{body}");
+        assert!(body.contains("<a class=\"btn primary\" href=\"\">"), "{body}");
         assert!(
-            body.contains("nothing is waiting to connect here."),
+            body.contains("<a class=\"btn\" href=\"solstone://journal\">"),
             "{body}"
         );
+        assert!(body.contains("<ol class=\"steps\">"), "{body}");
+        assert!(!body.contains("LEAK_SENTINEL_999"), "{body}");
+        assert!(!body.contains("evil.example"), "{body}");
+        assert!(!body.contains("class=\"mark"), "{body}");
         assert!(!body.contains("name=\"pairing_code\""));
         assert!(!body.contains("transaction_id"));
         assert!(
@@ -2346,7 +2367,7 @@ mod tests {
         // The locked code opens nothing: a new request is not even started.
         let closed = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
         assert_eq!(closed.status, 403);
-        assert!(body_text(&closed).contains("nothing is waiting to connect here."));
+        assert!(body_text(&closed).contains("<a class=\"btn primary\" href=\"\">"));
         let client = oauth
             .store
             .lookup_client_by_cimd_url(CIMD_URL)

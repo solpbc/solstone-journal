@@ -17418,9 +17418,19 @@ m6a6f75726e616c2e77696e646f772e6f617574682e63616e63656c2e6265666f72652e636f6465 
 
 m6a6f75726e616c2e77696e646f772e6f617574682e63616e63656c2e7265636f6e6e656374 = ¿cambiaste de opinión? cierra esta pestaña. nada cambia, y este código no vuelve a funcionar.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e68656164696e67 = aquí no hay ninguna conexión pendiente.
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e636f6e74696e7565 = continue with my code
 
-m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e696e737472756374696f6e73 = para conectar un agente, abre tu diario, ve a agentes › conectar un agente, y crea primero un código de vinculación. luego conecta de nuevo desde tu agente.
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e68656164696e67 = make a pairing code first.
+
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e696e737472756374696f6e73 = your journal only lets an agent connect while a one-time pairing code is open.
+
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e6f70656e2e617070 = open the solstone app
+
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e737465702e6f6e65 = open your journal and go to agents › connect an agent.
+
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e737465702e7468726565 = come back to this tab and choose "continue with my code".
+
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e737465702e74776f = pick your agent to get a pairing code.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e636f64652e6578706c616e6174696f6e = poder leer el código en tu diario demuestra que eres tú. sin contraseña, sin iniciar sesión.
 

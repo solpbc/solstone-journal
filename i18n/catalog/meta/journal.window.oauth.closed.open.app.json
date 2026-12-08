@@ -1,0 +1,16 @@
+{
+  "description": "Secondary native-app link on the OAuth browser page when no pairing code is open.",
+  "context": "Browser authorization page for an agent connecting to the journal. Secondary link label that opens the solstone app via deep link so the owner can create a pairing code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7dc60ff0276eaa25a351e6ca801835f7af140821af58fa4f7f81bb5caad61837",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

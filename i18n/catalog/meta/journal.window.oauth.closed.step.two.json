@@ -1,0 +1,16 @@
+{
+  "description": "Step 2 of recovery instructions when the OAuth pairing window is closed.",
+  "context": "Browser authorization page for an agent connecting to the journal. Second numbered step telling the owner to pick their agent to get a pairing code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6978700e2a975018502f2e5c1910ac044ff33316ab6ffc5463ddac18a0b42b69",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

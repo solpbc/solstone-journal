@@ -21013,9 +21013,19 @@ journal.window.oauth.cancel.before.code = not you, or not expecting this? close 
 
 journal.window.oauth.cancel.reconnect = changed your mind? close this tab. nothing changes, and this code won't work again.
 
-journal.window.oauth.closed.heading = nothing is waiting to connect here.
+journal.window.oauth.closed.continue = continue with my code
 
-journal.window.oauth.closed.instructions = to connect an agent, open your journal, go to agents › connect an agent, and make a pairing code first. then connect from your agent again.
+journal.window.oauth.closed.heading = make a pairing code first.
+
+journal.window.oauth.closed.instructions = your journal only lets an agent connect while a one-time pairing code is open.
+
+journal.window.oauth.closed.open.app = open the solstone app
+
+journal.window.oauth.closed.step.one = open your journal and go to agents › connect an agent.
+
+journal.window.oauth.closed.step.three = come back to this tab and choose "continue with my code".
+
+journal.window.oauth.closed.step.two = pick your agent to get a pairing code.
 
 journal.window.oauth.code.explanation = being at your journal to read the code is what proves it's you. no password, no sign-in.
 
