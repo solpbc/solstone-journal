@@ -508,6 +508,13 @@ pub struct DeviceState {
     pub client_platform: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_smart_album_mode: Option<AppleSmartAlbumMode>,
+    /// Per-device attention reason (`"access_limited"`, `"access_off"`, `"smart_album_contract_failed"`).
+    /// Derived strictly from PhotoKit access state and smart-album contract checks; Mac local
+    /// availability errors (`3114`–`3303`) stay Mac-local.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attention_reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attention_detail: Option<String>,
 }
 
 /// One wanted photo item leased to a paired device.

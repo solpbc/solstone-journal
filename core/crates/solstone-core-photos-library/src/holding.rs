@@ -26,15 +26,16 @@ use std::time::{Duration, UNIX_EPOCH};
 use jiff::{SignedDuration, Timestamp};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use solstone_core_entity::faceprints;
 use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
 use solstone_core_segment::photo_observation::read_or_project_photo_observation;
 
 use crate::apple_adapter::{
-    SmartAlbumContractOptions, is_hidden_asset, normalize_client_platform,
-    resolve_smart_album_mode, rows_contain_captured_by_me, rows_contain_recently_saved,
-    select_library_rows_with_options,
+    DeviceScanSlice, MergedAssetAlias, SmartAlbumContractOptions, is_hidden_asset,
+    normalize_client_platform, resolve_smart_album_mode, rows_contain_captured_by_me,
+    rows_contain_recently_saved, select_multi_device_library_rows,
 };
 use crate::geo::{GeoResolver, parse_utc_ts};
 use crate::received::{PhotoReceipt, ReceivedLedgerSnapshot};
@@ -54,6 +55,9 @@ const LOCK_NAME: &str = ".photos-library.lock";
 const PRIVATE_DIR_MODE: u32 = 0o700;
 const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 const DEFAULT_LEASE_SECONDS: i64 = 300;
+/// Bounded multi-device exponential backoff once all eligible holding devices report
+/// `icloud_waiting` for an asset: 5 m → 15 m → 1 h → 6 h.
+const ICLOUD_BACKOFF_SECS: [i64; 4] = [300, 900, 3_600, 21_600];
 const SCAN_LEASE_SECONDS: i64 = 300;
 pub const SCAN_BUSY: &str = "A full photo scan is in progress.";
 pub const SCAN_RESTART: &str = "Start a new full photo scan.";
@@ -82,7 +86,8 @@ const MAX_WANTED_LIMIT: usize = 100;
 /// none is offered meanwhile. Bounds the lease's holding-lock span.
 pub(crate) const FACE_WITHDRAWALS_PER_LEASE: usize = 16;
 const PHOTOS_PAGE_SIZE: usize = 60;
-const SQLITE_CACHE_SCHEMA_VERSION: &str = "2";
+const SQLITE_CACHE_SCHEMA_VERSION: &str = "3";
+const LEGACY_FLAT_OWNER_CID: &str = "__legacy__";
 const DECISIONS_CACHE_CAP: usize = 8;
 /// Presence window matching `solstone_core_sol_link::CLIENT_STALE_MS` (120 s).
 pub const DEVICE_CONNECTED_WINDOW_SECS: i64 = 120;
@@ -118,7 +123,7 @@ pub fn photos_library_enabled(journal: &Path) -> bool {
 struct CapableDeviceRecord {
     cid: String,
     name: String,
-    /// Normalized `"iphone"` or `"ipad"` (phase 1 is iPhone/iPad only).
+    /// Normalized `"iphone"`, `"ipad"`, or `"mac"`.
     kind: String,
     last_seen_at: String,
 }
@@ -133,8 +138,24 @@ fn normalize_capable_device_kind(kind: Option<&str>) -> Option<&'static str> {
     match kind.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
         Some("iphone") => Some("iphone"),
         Some("ipad") => Some("ipad"),
+        Some("mac") => Some("mac"),
         _ => None,
     }
+}
+
+fn is_mac_client(
+    device_kind: Option<&str>,
+    client_platform: Option<&str>,
+    dev: Option<&DeviceState>,
+) -> bool {
+    device_kind.is_some_and(|k| k.trim().eq_ignore_ascii_case("mac"))
+        || client_platform.is_some_and(|p| p.trim().eq_ignore_ascii_case("macos"))
+        || dev.is_some_and(|d| {
+            d.kind.trim().eq_ignore_ascii_case("mac")
+                || d.client_platform
+                    .as_deref()
+                    .is_some_and(|p| p.trim().eq_ignore_ascii_case("macos"))
+        })
 }
 
 fn lock_capable_devices(journal: &Path) -> Result<FileLock, String> {
@@ -251,7 +272,7 @@ pub(crate) fn read_link_device_last_seen(journal: &Path) -> BTreeMap<String, Str
     out
 }
 
-/// Distinct capable device kinds (`"iphone"`, `"ipad"`) among currently paired
+/// Distinct capable device kinds (`"iphone"`, `"ipad"`, `"mac"`) among currently paired
 /// devices that have reported in.
 #[must_use]
 pub fn capable_device_kinds(journal: &Path) -> Vec<String> {
@@ -262,6 +283,7 @@ pub fn capable_device_kinds(journal: &Path) -> Vec<String> {
     let authorized = read_authorized_client_cids(journal);
     let mut has_iphone = false;
     let mut has_ipad = false;
+    let mut has_mac = false;
     for rec in file.devices.values() {
         if let Some(auth) = authorized.as_ref()
             && !auth.contains(&rec.cid)
@@ -271,6 +293,7 @@ pub fn capable_device_kinds(journal: &Path) -> Vec<String> {
         match normalize_capable_device_kind(Some(&rec.kind)) {
             Some("iphone") => has_iphone = true,
             Some("ipad") => has_ipad = true,
+            Some("mac") => has_mac = true,
             _ => {}
         }
     }
@@ -280,6 +303,9 @@ pub fn capable_device_kinds(journal: &Path) -> Vec<String> {
     }
     if has_ipad {
         kinds.push("ipad".to_owned());
+    }
+    if has_mac {
+        kinds.push("mac".to_owned());
     }
     kinds
 }
@@ -386,12 +412,40 @@ pub fn sqlite_cache_path(journal: &Path) -> PathBuf {
     holding_root(journal).join("selection/selection_cache.sqlite")
 }
 
+/// Deterministic filesystem-safe directory key for a device certificate fingerprint (`cid`).
+/// Uses full lowercase SHA-256 hex so colon-bearing identifiers (`sha256:...`) cannot traverse
+/// paths, collide, or violate Windows filename rules.
+#[must_use]
+pub fn device_scan_key(cid: &str) -> String {
+    format!("{:x}", Sha256::digest(cid.as_bytes()))
+}
+
+/// Committed per-device scan directory: `config/photos-library/scan/devices/<sha256(cid)>/`.
+#[must_use]
+pub fn device_scan_dir(journal: &Path, cid: &str) -> PathBuf {
+    holding_root(journal)
+        .join("scan/devices")
+        .join(device_scan_key(cid))
+}
+
+fn device_staging_dir(journal: &Path, cid: &str) -> PathBuf {
+    holding_root(journal)
+        .join("scan/devices")
+        .join(format!("{}.staging", device_scan_key(cid)))
+}
+
+fn device_old_dir(journal: &Path, cid: &str) -> PathBuf {
+    holding_root(journal)
+        .join("scan/devices")
+        .join(format!("{}.old", device_scan_key(cid)))
+}
+
 fn ensure_holding_dirs(journal: &Path) -> Result<PathBuf, String> {
     let config_dir = journal.join("config");
     create_directory_with_mode(&config_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
     let root = holding_root(journal);
     create_directory_with_mode(&root, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    for sub in ["scan", "selection", "wanted"] {
+    for sub in ["scan", "scan/devices", "selection", "wanted"] {
         create_directory_with_mode(&root.join(sub), PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
     }
     Ok(root)
@@ -609,6 +663,14 @@ impl WantedAssetStatus {
     }
 }
 
+/// Per-device iCloud download wait window & attempt count for exponential backoff.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+pub(crate) struct DeviceIcloudWait {
+    pub(crate) at: String,
+    pub(crate) wait_until: String,
+    pub(crate) attempts: u32,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct WantedStateFile {
     pub schema: u32,
@@ -621,6 +683,14 @@ pub struct WantedStateFile {
     cloud_assets: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     selection_version: Option<FileFingerprint>,
+    /// Per-canonical-asset set of device `cid`s that reported `"gone"` while another
+    /// device still holds the asset. Cleared for `cid` if `cid` re-scans the asset.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) not_present_on: BTreeMap<String, BTreeSet<String>>,
+    /// Per-canonical-asset, per-device iCloud wait state backing bounded exponential
+    /// backoff (`300s -> 900s -> 3600s -> 21600s`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) icloud_waits: BTreeMap<String, BTreeMap<String, DeviceIcloudWait>>,
 }
 
 impl WantedStateFile {
@@ -641,8 +711,34 @@ impl WantedStateFile {
         }
     }
 
+    pub(crate) fn clear_tracking(&mut self, asset: &str) {
+        self.not_present_on.remove(asset);
+        self.icloud_waits.remove(asset);
+    }
+
+    pub(crate) fn clear_not_present_for_device(&mut self, asset: &str, cid: &str) -> bool {
+        let mut changed = false;
+        if let Some(set) = self.not_present_on.get_mut(asset) {
+            changed = set.remove(cid);
+            if set.is_empty() {
+                self.not_present_on.remove(asset);
+            }
+        }
+        changed
+    }
+
     pub(crate) fn set(&mut self, asset: String, status: WantedAssetStatus) {
         self.remove(&asset);
+        if matches!(
+            status,
+            WantedAssetStatus::Received { .. }
+                | WantedAssetStatus::Landed { .. }
+                | WantedAssetStatus::NoiseDropped { .. }
+                | WantedAssetStatus::OthersNoFaceMatch { .. }
+                | WantedAssetStatus::Gone { .. }
+        ) {
+            self.clear_tracking(&asset);
+        }
         if let Some(cloud) = status.cloud_id() {
             self.cloud_assets.insert(cloud.to_owned(), asset.clone());
         }
@@ -651,6 +747,149 @@ impl WantedStateFile {
         }
         self.assets.insert(asset, status);
     }
+
+    fn prune_device(&mut self, cid: &str) -> bool {
+        let mut dirty = false;
+        let release_ids: Vec<String> = self
+            .assets
+            .iter()
+            .filter_map(|(id, st)| match st {
+                WantedAssetStatus::Leased { cid: holder, .. }
+                | WantedAssetStatus::IcloudWaiting { cid: holder, .. }
+                    if holder == cid =>
+                {
+                    Some(id.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        for id in release_ids {
+            self.remove(&id);
+            dirty = true;
+        }
+        self.not_present_on.retain(|_, set| {
+            if set.remove(cid) {
+                dirty = true;
+            }
+            !set.is_empty()
+        });
+        self.icloud_waits.retain(|_, map| {
+            if map.remove(cid).is_some() {
+                dirty = true;
+            }
+            !map.is_empty()
+        });
+        dirty
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct DeviceScanMeta {
+    schema: u32,
+    cid: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    os_major: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    client_platform: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    mode: Option<AppleSmartAlbumMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    earliest_item_at: Option<String>,
+    #[serde(default)]
+    items_checked: usize,
+    #[serde(default)]
+    items_total: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_scan_at: Option<String>,
+}
+
+/// Persisted canonical-to-device local-ID alias record (`selection/aliases.json`).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+pub(crate) struct AssetAliasEntry {
+    pub(crate) canonical_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) cloud_id: Option<String>,
+    #[serde(default)]
+    pub(crate) device_local_ids: BTreeMap<String, String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub(crate) struct AssetAliasesFile {
+    pub(crate) schema: u32,
+    #[serde(default)]
+    pub(crate) assets: BTreeMap<String, AssetAliasEntry>,
+}
+
+impl AssetAliasesFile {
+    fn from_merged(merged: &BTreeMap<String, MergedAssetAlias>) -> Self {
+        Self {
+            schema: 1,
+            assets: merged
+                .iter()
+                .map(|(k, v)| {
+                    (
+                        k.clone(),
+                        AssetAliasEntry {
+                            canonical_id: v.canonical_id.clone(),
+                            cloud_id: v.cloud_id.clone(),
+                            device_local_ids: v.device_local_ids.clone(),
+                        },
+                    )
+                })
+                .collect(),
+        }
+    }
+
+    fn canonical_for_device_local(&self, cid: &str, local_id: &str) -> Option<&str> {
+        // Fast path: uncollided single-device or primary-device asset where canonical == local_id.
+        if let Some(entry) = self.assets.get(local_id)
+            && entry
+                .device_local_ids
+                .get(cid)
+                .is_some_and(|lid| lid == local_id)
+        {
+            return Some(entry.canonical_id.as_str());
+        }
+        self.assets.values().find_map(|entry| {
+            entry
+                .device_local_ids
+                .get(cid)
+                .filter(|lid| lid.as_str() == local_id)
+                .map(|_| entry.canonical_id.as_str())
+        })
+    }
+
+    fn canonical_by_cloud(&self) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        for entry in self.assets.values() {
+            if let Some(cloud) = entry.cloud_id.as_deref().filter(|s| !s.is_empty()) {
+                out.entry(cloud.to_owned())
+                    .or_insert_with(|| entry.canonical_id.clone());
+            }
+        }
+        out
+    }
+
+    fn canonical_by_device_local(&self) -> BTreeMap<(String, String), String> {
+        let mut out = BTreeMap::new();
+        for entry in self.assets.values() {
+            for (cid, local_id) in &entry.device_local_ids {
+                out.insert((cid.clone(), local_id.clone()), entry.canonical_id.clone());
+            }
+        }
+        out
+    }
+}
+
+fn load_aliases(journal: &Path) -> Result<Option<AssetAliasesFile>, String> {
+    read_json_optional(&holding_root(journal).join("selection/aliases.json"))
+}
+
+fn save_aliases(journal: &Path, aliases: &AssetAliasesFile) -> Result<(), String> {
+    write_json_compact_private(
+        &holding_root(journal).join("selection/aliases.json"),
+        aliases,
+    )
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -959,73 +1198,329 @@ fn copy_lookup_from_rows(
     })
 }
 
-/// Look up one asset's decision and scan metadata for Keep & Read ingest.
+fn query_copy_lookup_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(String, CopyAssetLookup)> {
+    let canonical_id: String = row.get(0)?;
+    let dec_str: String = row.get(1)?;
+    Ok((
+        canonical_id,
+        CopyAssetLookup {
+            decision: Some(parse_decision_kind(&dec_str)),
+            cloud_id: row.get(2)?,
+            timezone: row.get(3)?,
+            local_iso: row.get(4)?,
+            captured_at: row.get(5)?,
+            caption: row.get(6)?,
+            original_filename: row.get(7)?,
+            camera: row.get(8)?,
+            latitude: row.get(9)?,
+            longitude: row.get(10)?,
+            horizontal_accuracy_m: row.get(11)?,
+        },
+    ))
+}
+
+/// Look up one asset's canonical ID, decision, and scan metadata by `(cid, local_id)` alias,
+/// direct canonical `id`, or exact opaque `cloud_id` (in that precedence order).
 /// Caller holds [`lock_holding`].
-pub(crate) fn lookup_asset_for_copy(
+pub(crate) fn lookup_asset_for_copy_with_alias(
     journal: &Path,
+    cid: Option<&str>,
     asset_id: &str,
-) -> Result<Option<CopyAssetLookup>, String> {
+    cloud_id: Option<&str>,
+) -> Result<Option<(String, CopyAssetLookup)>, String> {
+    let opaque_cloud = cloud_id.map(str::trim).filter(|s| !s.is_empty());
     let dec_path = holding_root(journal).join("selection/decisions.json");
     let fp =
         file_fingerprint(&dec_path).map_err(|e| format!("stat {}: {e}", dec_path.display()))?;
     if let Some(fp) = fp {
         if let Some(conn) = open_verified_sqlite_cache(&sqlite_cache_path(journal), fp) {
-            let found = conn
+            if let Some(device_cid) = cid {
+                let by_alias = conn
+                    .query_row(
+                        "SELECT a.id, a.decision, a.cloud_id, a.timezone, a.local_iso, \
+                         a.captured_at_utc, a.caption, a.original_filename, a.camera, \
+                         a.latitude, a.longitude, a.horizontal_accuracy_m \
+                         FROM asset_aliases al \
+                         JOIN assets a ON a.id = al.canonical_id \
+                         WHERE al.cid = ?1 AND al.local_id = ?2",
+                        params![device_cid, asset_id],
+                        query_copy_lookup_row,
+                    )
+                    .optional();
+                if let Ok(Some(hit)) = by_alias {
+                    return Ok(Some(hit));
+                }
+            }
+            let by_id = conn
                 .query_row(
-                    "SELECT decision, cloud_id, timezone, local_iso, captured_at_utc, \
+                    "SELECT id, decision, cloud_id, timezone, local_iso, captured_at_utc, \
                      caption, original_filename, camera, latitude, longitude, horizontal_accuracy_m \
                      FROM assets WHERE id = ?1",
                     params![asset_id],
-                    |row| {
-                        let dec_str: String = row.get(0)?;
-                        Ok(CopyAssetLookup {
-                            decision: Some(parse_decision_kind(&dec_str)),
-                            cloud_id: row.get(1)?,
-                            timezone: row.get(2)?,
-                            local_iso: row.get(3)?,
-                            captured_at: row.get(4)?,
-                            caption: row.get(5)?,
-                            original_filename: row.get(6)?,
-                            camera: row.get(7)?,
-                            latitude: row.get(8)?,
-                            longitude: row.get(9)?,
-                            horizontal_accuracy_m: row.get(10)?,
-                        })
-                    },
+                    query_copy_lookup_row,
                 )
                 .optional();
-            if let Ok(row_opt) = found {
-                return Ok(row_opt);
+            if let Ok(Some(hit)) = by_id {
+                return Ok(Some(hit));
+            }
+            if let Some(cloud) = opaque_cloud {
+                let by_cloud = conn
+                    .query_row(
+                        "SELECT id, decision, cloud_id, timezone, local_iso, captured_at_utc, \
+                         caption, original_filename, camera, latitude, longitude, horizontal_accuracy_m \
+                         FROM assets WHERE cloud_id = ?1 ORDER BY id ASC LIMIT 1",
+                        params![cloud],
+                        query_copy_lookup_row,
+                    )
+                    .optional();
+                if let Ok(Some(hit)) = by_cloud {
+                    return Ok(Some(hit));
+                }
+            }
+            if by_id.is_ok() {
+                return Ok(None);
             }
         }
-        // SQLite cache missing, stale, or pre-v2 (e.g. first photo after upgrading from 2.0.92/2.0.93):
-        // load plain JSON once and rebuild the SQLite cache so subsequent photos stay O(1).
+        // SQLite cache missing, stale, or pre-v3: load plain JSON once and rebuild.
         let decisions = load_decisions(journal)?;
-        let scan_rows = load_scan_rows(journal)?;
-        if let Err(err) = rebuild_sqlite_index(&sqlite_cache_path(journal), &scan_rows, &decisions)
-        {
+        let aliases = load_aliases(journal)?;
+        let scan_rows = load_canonical_scan_rows(journal, aliases.as_ref())?;
+        if let Err(err) = rebuild_sqlite_index_with_aliases(
+            &sqlite_cache_path(journal),
+            &scan_rows,
+            &decisions,
+            aliases.as_ref(),
+        ) {
             log::warn!("photos selection sqlite cache refresh skipped: {err}");
         }
-        let decision = decisions.iter().find(|d| d.id == asset_id);
-        let scan_row = scan_rows.iter().find(|r| r.id == asset_id);
-        return Ok(copy_lookup_from_rows(decision, scan_row));
+        let resolved_id: Option<&str> = cid
+            .and_then(|c| {
+                aliases
+                    .as_ref()
+                    .and_then(|a| a.canonical_for_device_local(c, asset_id))
+            })
+            .or_else(|| {
+                decisions
+                    .iter()
+                    .find(|d| d.id == asset_id)
+                    .map(|d| d.id.as_str())
+            })
+            .or_else(|| {
+                opaque_cloud.and_then(|cl| {
+                    decisions
+                        .iter()
+                        .filter(|d| d.cloud_id.as_deref() == Some(cl))
+                        .map(|d| d.id.as_str())
+                        .min()
+                })
+            });
+        let target_id = resolved_id.unwrap_or(asset_id);
+        let decision = decisions.iter().find(|d| d.id == target_id);
+        let scan_row = scan_rows.iter().find(|r| r.id == target_id);
+        return Ok(
+            copy_lookup_from_rows(decision, scan_row).map(|lookup| (target_id.to_owned(), lookup))
+        );
     }
 
     // No `decisions.json` yet: check plain scan batches directly if present.
     let scan_rows = load_scan_rows(journal)?;
-    let scan_row = scan_rows.iter().find(|r| r.id == asset_id);
-    Ok(copy_lookup_from_rows(None, scan_row))
+    let scan_row = scan_rows.iter().find(|r| r.id == asset_id).or_else(|| {
+        opaque_cloud.and_then(|cl| scan_rows.iter().find(|r| r.cloud_id.as_deref() == Some(cl)))
+    });
+    Ok(scan_row.and_then(|r| copy_lookup_from_rows(None, Some(r)).map(|l| (r.id.clone(), l))))
+}
+
+/// Look up one asset's decision and scan metadata for Keep & Read ingest.
+/// Caller holds [`lock_holding`].
+#[allow(dead_code)]
+pub(crate) fn lookup_asset_for_copy(
+    journal: &Path,
+    asset_id: &str,
+) -> Result<Option<CopyAssetLookup>, String> {
+    Ok(lookup_asset_for_copy_with_alias(journal, None, asset_id, None)?.map(|(_, l)| l))
+}
+
+pub(crate) fn scan_blocks_device(state: &HoldingState, cid: Option<&str>) -> bool {
+    if !state.scan_complete {
+        return true;
+    }
+    if !state.scan_active {
+        return false;
+    }
+    // A second device staging into its own `scan/devices/<key>.staging/` never blocks
+    // a peer's already-committed selection; a missing owner (legacy/manual flag) or the
+    // scanning device itself still blocks.
+    match (state.scan_owner.as_ref(), cid) {
+        (Some(owner), Some(c)) => owner.cid == c,
+        _ => true,
+    }
+}
+
+fn any_device_has_attention(devices: &DevicesFile) -> bool {
+    devices
+        .devices
+        .values()
+        .any(|d| d.attention_reason.is_some())
+}
+
+/// Whether `state.attention_reason` blocks `cid` from leasing, reporting non-copy status,
+/// or delivering photo copies. A healthy scanned peer (`dev.attention_reason.is_none()`) is
+/// NOT halted merely because a sibling device has `access_off`, `access_limited`, or a
+/// smart-album contract error.
+fn device_attention_blocks(state: &HoldingState, devices: &DevicesFile, cid: Option<&str>) -> bool {
+    if state.attention_reason.is_none() {
+        return cid
+            .and_then(|c| devices.devices.get(c))
+            .is_some_and(|d| d.attention_reason.is_some());
+    }
+    let Some(c) = cid else {
+        return true;
+    };
+    // Preserve global legacy/manual `state.json` attention overrides when no per-device
+    // attention reason has been recorded on any device.
+    if !any_device_has_attention(devices) {
+        return true;
+    }
+    match devices.devices.get(c) {
+        Some(dev) => {
+            if dev.attention_reason.is_some() || attention_for_access(&dev.access_state).is_some() {
+                return true;
+            }
+            // Healthy device with its own completed scan keeps working while a sibling needs attention.
+            dev.last_scan_at.is_none()
+        }
+        None => true,
+    }
+}
+
+/// Used by `raw::reconcile_revision`: cancel a pending `Received` revision on access loss
+/// only when either a global legacy access override is active OR the submitting device lost
+/// access AND no other healthy authorized device still holds the canonical asset.
+pub(crate) fn device_access_attention_blocks(
+    journal: &Path,
+    state: &HoldingState,
+    submitter_cid: &str,
+    canonical_id: &str,
+) -> bool {
+    let is_access = |reason: Option<&str>| matches!(reason, Some("access_limited" | "access_off"));
+    let Ok(devices) = load_devices(journal) else {
+        return is_access(state.attention_reason.as_deref());
+    };
+    if !any_device_has_attention(&devices) {
+        return is_access(state.attention_reason.as_deref());
+    }
+    let submitter_blocked = devices
+        .devices
+        .get(submitter_cid)
+        .is_some_and(|d| is_access(d.attention_reason.as_deref()));
+    if !submitter_blocked {
+        return false;
+    }
+    // If another healthy authorized device holds the same canonical asset, keep the copy.
+    let authorized = read_authorized_client_cids(journal);
+    if let Ok(Some(aliases)) = load_aliases(journal)
+        && let Some(entry) = aliases.assets.get(canonical_id)
+        && entry.device_local_ids.keys().any(|other_cid| {
+            other_cid != submitter_cid
+                && is_client_authorized(authorized.as_ref(), other_cid)
+                && devices.devices.get(other_cid).is_some_and(|d| {
+                    d.attention_reason.is_none() && attention_for_access(&d.access_state).is_none()
+                })
+        })
+    {
+        return false;
+    }
+    true
+}
+
+fn attention_priority(reason: &str) -> u8 {
+    match reason {
+        "smart_album_contract_failed" => 3,
+        "access_off" => 2,
+        "access_limited" => 1,
+        _ => 1,
+    }
+}
+
+/// Derive top-level `state.attention_reason` / `attention_detail` deterministically from
+/// active authorized devices' per-device attention fields while preserving pre-27 peer
+/// isolation (an unscanned peer or a superseded lower-fidelity iOS/iPadOS peer never trips
+/// top-level attention while a healthy scanner is active).
+fn recompute_top_attention(journal: &Path, state: &mut HoldingState, devices: &DevicesFile) {
+    let authorized = read_authorized_client_cids(journal);
+    let any_scanned_authorized = devices
+        .devices
+        .iter()
+        .any(|(c, d)| is_client_authorized(authorized.as_ref(), c) && d.last_scan_at.is_some());
+    let highest_mode = devices
+        .devices
+        .iter()
+        .filter(|(c, d)| is_client_authorized(authorized.as_ref(), c) && d.last_scan_at.is_some())
+        .filter_map(|(_, d)| d.max_smart_album_mode)
+        .max()
+        .or(state.last_valid_scan_mode);
+
+    let mut chosen: Option<(u8, &str, String, Option<String>)> = None;
+    for (c, dev) in &devices.devices {
+        if !is_client_authorized(authorized.as_ref(), c) {
+            continue;
+        }
+        let Some(reason) = dev.attention_reason.as_deref() else {
+            continue;
+        };
+        let other_scanned = any_scanned_authorized && dev.last_scan_at.is_none();
+        if other_scanned {
+            continue;
+        }
+        let superseded_non_mac = !is_mac_client(None, None, Some(dev))
+            && dev.last_scan_at.is_some()
+            && highest_mode.is_some_and(|hm| dev.max_smart_album_mode.is_some_and(|dm| hm > dm));
+        if superseded_non_mac {
+            continue;
+        }
+        let prio = attention_priority(reason);
+        let replace = match chosen {
+            None => true,
+            Some((best_prio, best_cid, _, _)) => {
+                prio > best_prio || (prio == best_prio && c.as_str() < best_cid)
+            }
+        };
+        if replace {
+            chosen = Some((
+                prio,
+                c.as_str(),
+                reason.to_owned(),
+                dev.attention_detail.clone(),
+            ));
+        }
+    }
+    match chosen {
+        Some((_, _, reason, detail)) => {
+            state.attention_reason = Some(reason);
+            state.attention_detail = detail;
+        }
+        None => {
+            state.attention_reason = None;
+            state.attention_detail = None;
+        }
+    }
 }
 
 /// Whether a receipt may take in this asset now, after a prior receipt was
 /// ruled out. Caller holds [`lock_holding`]. The first matching step decides.
-///
-/// A settled no is `NotWanted`. A source that has not settled what it wants is
-/// `SelectionPending`, and the asset lookup is not consulted until it has: an
-/// asset the scan has not reached yet is not unknown. Pause, leases and their
-/// holders do not matter here; the lease only coordinates which device sends.
+#[allow(dead_code)]
 pub(crate) fn receipt_allowed(
     journal: &Path,
+    lookup: Option<&CopyAssetLookup>,
+) -> Result<(), crate::raw::PhotoCopyError> {
+    receipt_allowed_for_device(journal, None, lookup)
+}
+
+/// Device-aware variant of [`receipt_allowed`]: keeps a healthy scanned peer delivering
+/// copies when only a sibling device is staging a scan or reporting access attention.
+pub(crate) fn receipt_allowed_for_device(
+    journal: &Path,
+    cid: Option<&str>,
     lookup: Option<&CopyAssetLookup>,
 ) -> Result<(), crate::raw::PhotoCopyError> {
     use crate::raw::PhotoCopyError::{NotWanted, SelectionPending};
@@ -1044,13 +1539,14 @@ pub(crate) fn receipt_allowed(
         ));
     }
     let state = load_holding_state(journal)?;
-    if state.scan_active || !state.scan_complete {
+    if scan_blocks_device(&state, cid) {
         return Err(SelectionPending("a full photo scan is not complete".into()));
     }
     if state.chosen_range.is_none() {
         return Err(SelectionPending("no photo range is chosen yet".into()));
     }
-    if state.attention_reason.is_some() {
+    let devices = load_devices(journal)?;
+    if device_attention_blocks(&state, &devices, cid) {
         return Err(SelectionPending(
             "the photos library source needs attention".into(),
         ));
@@ -1087,11 +1583,35 @@ pub(crate) fn receipt_allowed(
     Ok(())
 }
 
+#[allow(dead_code)]
 pub(crate) fn copy_allowed(journal: &Path, state: &HoldingState, lookup: &CopyAssetLookup) -> bool {
+    copy_allowed_for_device(journal, state, None, lookup)
+}
+
+pub(crate) fn device_attention_blocks_for_journal(
+    journal: &Path,
+    state: &HoldingState,
+    cid: Option<&str>,
+) -> bool {
+    match load_devices(journal) {
+        Ok(devices) => device_attention_blocks(state, &devices, cid),
+        Err(_) => state.attention_reason.is_some(),
+    }
+}
+
+pub(crate) fn copy_allowed_for_device(
+    journal: &Path,
+    state: &HoldingState,
+    cid: Option<&str>,
+    lookup: &CopyAssetLookup,
+) -> bool {
+    let attention_blocked = match load_devices(journal) {
+        Ok(devices) => device_attention_blocks(state, &devices, cid),
+        Err(_) => state.attention_reason.is_some(),
+    };
     !(state.paused
-        || state.scan_active
-        || state.attention_reason.is_some()
-        || !state.scan_complete
+        || scan_blocks_device(state, cid)
+        || attention_blocked
         || state.chosen_range.is_none()
         || !photos_library_enabled(journal)
         || !matches!(
@@ -1117,6 +1637,20 @@ pub fn rebuild_sqlite_index(
     db_path: &Path,
     rows: &[ScanAssetRow],
     decisions: &[AssetDecision],
+) -> Result<(), String> {
+    let aliases = db_path.parent().and_then(|parent| {
+        read_json_optional::<AssetAliasesFile>(&parent.join("aliases.json"))
+            .ok()
+            .flatten()
+    });
+    rebuild_sqlite_index_with_aliases(db_path, rows, decisions, aliases.as_ref())
+}
+
+fn rebuild_sqlite_index_with_aliases(
+    db_path: &Path,
+    rows: &[ScanAssetRow],
+    decisions: &[AssetDecision],
+    aliases: Option<&AssetAliasesFile>,
 ) -> Result<(), String> {
     if let Some(parent) = db_path.parent() {
         create_directory_with_mode(parent, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
@@ -1165,10 +1699,18 @@ pub fn rebuild_sqlite_index(
             longitude REAL,
             horizontal_accuracy_m REAL
         );
+        CREATE TABLE asset_aliases (
+            cid TEXT NOT NULL,
+            local_id TEXT NOT NULL,
+            canonical_id TEXT NOT NULL,
+            PRIMARY KEY (cid, local_id)
+        );
+        CREATE INDEX idx_assets_cloud_id ON assets(cloud_id);
         CREATE INDEX idx_assets_local_date ON assets(local_date);
         CREATE INDEX idx_assets_decision ON assets(decision, reason);
         CREATE INDEX idx_assets_moment ON assets(moment_id);
-        CREATE INDEX idx_assets_wanted ON assets(decision, captured_ts DESC, id ASC);",
+        CREATE INDEX idx_assets_wanted ON assets(decision, captured_ts DESC, id ASC);
+        CREATE INDEX idx_asset_aliases_canonical ON asset_aliases(canonical_id);",
     )
     .map_err(|e| e.to_string())?;
 
@@ -1250,6 +1792,21 @@ pub fn rebuild_sqlite_index(
             ])
             .map_err(|e| e.to_string())?;
         }
+        if let Some(alias_file) = aliases {
+            let mut astmt = tx
+                .prepare(
+                    "INSERT OR REPLACE INTO asset_aliases (cid, local_id, canonical_id) \
+                     VALUES (?1, ?2, ?3)",
+                )
+                .map_err(|e| e.to_string())?;
+            for entry in alias_file.assets.values() {
+                for (cid, local_id) in &entry.device_local_ids {
+                    astmt
+                        .execute(params![cid, local_id, entry.canonical_id])
+                        .map_err(|e| e.to_string())?;
+                }
+            }
+        }
     }
     tx.commit().map_err(|e| e.to_string())?;
     drop(conn);
@@ -1263,13 +1820,11 @@ pub fn rebuild_sqlite_index(
     Ok(())
 }
 
-/// Load all persisted metadata scan rows from `config/photos-library/scan/batch-*.json`.
-pub fn load_scan_rows(journal: &Path) -> Result<Vec<ScanAssetRow>, String> {
-    let scan_dir = holding_root(journal).join("scan");
-    if !scan_dir.is_dir() {
+fn load_scan_rows_from_dir(dir: &Path) -> Result<Vec<ScanAssetRow>, String> {
+    if !dir.is_dir() {
         return Ok(Vec::new());
     }
-    let mut batch_files: Vec<PathBuf> = fs::read_dir(&scan_dir)
+    let mut batch_files: Vec<PathBuf> = fs::read_dir(dir)
         .map_err(|e| e.to_string())?
         .filter_map(Result::ok)
         .map(|e| e.path())
@@ -1293,8 +1848,529 @@ pub fn load_scan_rows(journal: &Path) -> Result<Vec<ScanAssetRow>, String> {
     Ok(by_id.into_values().collect())
 }
 
-fn load_smart_catalog(journal: &Path) -> Result<Option<Vec<SmartAlbumCatalogEntry>>, String> {
-    read_json_optional(&holding_root(journal).join("scan/smart_albums.json"))
+fn dir_has_batch_files(dir: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    entries.filter_map(Result::ok).any(|e| {
+        e.file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+    })
+}
+
+fn has_legacy_flat_scan(journal: &Path) -> bool {
+    let scan_dir = holding_root(journal).join("scan");
+    if !scan_dir.is_dir() {
+        return false;
+    }
+    scan_dir.join("smart_albums.json").is_file() || dir_has_batch_files(&scan_dir)
+}
+
+fn remove_legacy_flat_scan_files(journal: &Path) {
+    let scan_dir = holding_root(journal).join("scan");
+    let _ = fs::remove_file(scan_dir.join("smart_albums.json"));
+    if let Ok(entries) = fs::read_dir(&scan_dir) {
+        for entry in entries.filter_map(Result::ok) {
+            if entry
+                .file_name()
+                .to_str()
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+            {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+}
+
+fn legacy_flat_owner_cid(state: &HoldingState, devices: &DevicesFile) -> String {
+    if let Some(cid) = state.last_valid_scan_cid.as_deref() {
+        return cid.to_owned();
+    }
+    if let Some(owner) = state.scan_owner.as_ref() {
+        return owner.cid.clone();
+    }
+    let mut scanners = devices
+        .devices
+        .values()
+        .filter(|d| d.last_scan_at.is_some());
+    if let Some(first) = scanners.next()
+        && scanners.next().is_none()
+    {
+        return first.cid.clone();
+    }
+    if devices.devices.len() == 1
+        && let Some(sole) = devices.devices.keys().next()
+    {
+        return sole.clone();
+    }
+    LEGACY_FLAT_OWNER_CID.to_owned()
+}
+
+fn write_canonical_batches(dir: &Path, rows: &[ScanAssetRow]) -> Result<(), String> {
+    create_directory_with_mode(dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.filter_map(Result::ok) {
+            if entry
+                .file_name()
+                .to_str()
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+            {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+    for (idx, chunk) in rows.chunks(1_000).enumerate() {
+        let batch_path = dir.join(format!("batch-{idx:06}.json"));
+        write_json_compact_private(
+            &batch_path,
+            &ScanBatchFile {
+                batch_index: idx as u32,
+                rows: chunk.to_vec(),
+            },
+        )?;
+    }
+    Ok(())
+}
+
+/// Migrate a pre-M1 flat `config/photos-library/scan/{batch-*.json,smart_albums.json}`
+/// layout into `scan/devices/<sha256(owner_cid)>/` without dropping or rescanning rows.
+fn migrate_legacy_flat_scan_if_needed(
+    journal: &Path,
+    state: &HoldingState,
+    devices: &DevicesFile,
+) -> Result<(), String> {
+    if !has_legacy_flat_scan(journal) {
+        return Ok(());
+    }
+    let owner_cid = legacy_flat_owner_cid(state, devices);
+    let target_dir = device_scan_dir(journal, &owner_cid);
+    if target_dir.is_dir() && target_dir.join("meta.json").is_file() {
+        // Already migrated; drop stale flat copies if a prior crash left them behind.
+        remove_legacy_flat_scan_files(journal);
+        return Ok(());
+    }
+    let scan_dir = holding_root(journal).join("scan");
+    let staging = device_staging_dir(journal, &format!("migrate-{owner_cid}"));
+    if staging.exists() {
+        let _ = fs::remove_dir_all(&staging);
+    }
+    create_directory_with_mode(&staging, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+
+    let mut rows_count = 0usize;
+    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        let Some(name_str) = name.to_str() else {
+            continue;
+        };
+        if name_str == "smart_albums.json"
+            || (name_str.starts_with("batch-") && name_str.ends_with(".json"))
+        {
+            let bytes = fs::read(entry.path()).map_err(|e| e.to_string())?;
+            if name_str.starts_with("batch-")
+                && let Ok(batch) = serde_json::from_slice::<ScanBatchFile>(&bytes)
+            {
+                rows_count += batch.rows.len();
+            }
+            atomic_replace(staging.join(name_str), &bytes, PRIVATE_FILE)
+                .map_err(|e| e.to_string())?;
+        }
+    }
+    let dev = devices.devices.get(&owner_cid);
+    let meta = DeviceScanMeta {
+        schema: 1,
+        cid: owner_cid.clone(),
+        os_major: state.scan_os_major.or_else(|| dev.and_then(|d| d.os_major)),
+        client_platform: state
+            .scan_client_platform
+            .clone()
+            .or_else(|| dev.and_then(|d| d.client_platform.clone())),
+        mode: state
+            .last_valid_scan_mode
+            .or_else(|| dev.and_then(|d| d.max_smart_album_mode)),
+        earliest_item_at: state.scan_earliest_item_at.clone(),
+        items_checked: state.scan_items_checked.max(rows_count),
+        items_total: state.scan_items_total.max(rows_count),
+        last_scan_at: dev
+            .and_then(|d| d.last_scan_at.clone())
+            .or_else(|| state.last_scan_at.clone()),
+    };
+    write_json_private(&staging.join("meta.json"), &meta)?;
+    if let Some(parent) = target_dir.parent() {
+        create_directory_with_mode(parent, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    }
+    if target_dir.exists() {
+        let _ = fs::remove_dir_all(&target_dir);
+    }
+    fs::rename(&staging, &target_dir).map_err(|e| e.to_string())?;
+    remove_legacy_flat_scan_files(journal);
+    Ok(())
+}
+
+fn recover_interrupted_swap_dirs(journal: &Path) {
+    let devices_dir = holding_root(journal).join("scan/devices");
+    let Ok(entries) = fs::read_dir(&devices_dir) else {
+        return;
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let name = entry.file_name();
+        let Some(name_str) = name.to_str() else {
+            continue;
+        };
+        if let Some(base) = name_str.strip_suffix(".old") {
+            let committed = devices_dir.join(base);
+            if !committed.exists() {
+                let _ = fs::rename(entry.path(), committed);
+            } else {
+                let _ = fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+}
+
+fn cleanup_orphaned_staging_dirs(journal: &Path, keep_cid: Option<&str>) {
+    let devices_dir = holding_root(journal).join("scan/devices");
+    let Ok(entries) = fs::read_dir(&devices_dir) else {
+        return;
+    };
+    let keep_name = keep_cid.map(|c| format!("{}.staging", device_scan_key(c)));
+    for entry in entries.filter_map(Result::ok) {
+        let name = entry.file_name();
+        let Some(name_str) = name.to_str() else {
+            continue;
+        };
+        if name_str.ends_with(".staging") && keep_name.as_deref() != Some(name_str) {
+            let _ = fs::remove_dir_all(entry.path());
+        }
+    }
+}
+
+fn promote_staging_to_committed(journal: &Path, cid: &str) -> Result<(), String> {
+    let staging = device_staging_dir(journal, cid);
+    let committed = device_scan_dir(journal, cid);
+    let backup = device_old_dir(journal, cid);
+    if backup.exists() {
+        fs::remove_dir_all(&backup).map_err(|e| e.to_string())?;
+    }
+    let had_committed = committed.exists();
+    if had_committed {
+        fs::rename(&committed, &backup).map_err(|e| e.to_string())?;
+    }
+    if let Err(err) = fs::rename(&staging, &committed) {
+        if had_committed && !committed.exists() && backup.exists() {
+            let _ = fs::rename(&backup, &committed);
+        }
+        return Err(err.to_string());
+    }
+    if backup.exists() {
+        let _ = fs::remove_dir_all(&backup);
+    }
+    Ok(())
+}
+
+fn is_committed_device_dir_name(name: &str) -> bool {
+    !name.ends_with(".staging")
+        && !name.ends_with(".old")
+        && !name.starts_with('.')
+        && !name.is_empty()
+}
+
+fn list_committed_device_dirs(journal: &Path) -> Vec<PathBuf> {
+    let devices_dir = holding_root(journal).join("scan/devices");
+    let Ok(entries) = fs::read_dir(&devices_dir) else {
+        return Vec::new();
+    };
+    let mut dirs: Vec<PathBuf> = entries
+        .filter_map(Result::ok)
+        .filter(|e| {
+            e.file_type().is_ok_and(|t| t.is_dir())
+                && e.file_name()
+                    .to_str()
+                    .is_some_and(is_committed_device_dir_name)
+        })
+        .map(|e| e.path())
+        .collect();
+    dirs.sort();
+    dirs
+}
+
+fn load_device_smart_catalog(
+    journal: &Path,
+    cid: &str,
+    state: &HoldingState,
+    devices: &DevicesFile,
+    include_staging: bool,
+) -> Result<Option<Vec<SmartAlbumCatalogEntry>>, String> {
+    if include_staging
+        && state.scan_active
+        && state.scan_owner.as_ref().is_some_and(|o| o.cid == cid)
+    {
+        let staged = device_staging_dir(journal, cid).join("smart_albums.json");
+        if let Some(cat) = read_json_optional(&staged)? {
+            return Ok(Some(cat));
+        }
+    }
+    let committed = device_scan_dir(journal, cid).join("smart_albums.json");
+    if let Some(cat) = read_json_optional(&committed)? {
+        return Ok(Some(cat));
+    }
+    if has_legacy_flat_scan(journal) && legacy_flat_owner_cid(state, devices) == cid {
+        return read_json_optional(&holding_root(journal).join("scan/smart_albums.json"));
+    }
+    Ok(None)
+}
+
+fn has_committed_device_scan(
+    journal: &Path,
+    cid: &str,
+    state: &HoldingState,
+    devices: &DevicesFile,
+) -> bool {
+    let dir = device_scan_dir(journal, cid);
+    if dir.is_dir()
+        && (dir.join("meta.json").is_file()
+            || dir.join("smart_albums.json").is_file()
+            || dir_has_batch_files(&dir))
+    {
+        return true;
+    }
+    has_legacy_flat_scan(journal)
+        && state.scan_complete
+        && legacy_flat_owner_cid(state, devices) == cid
+}
+
+fn committed_device_cids(
+    journal: &Path,
+    state: &HoldingState,
+    devices: &DevicesFile,
+) -> BTreeSet<String> {
+    let authorized = read_authorized_client_cids(journal);
+    let mut out = BTreeSet::new();
+    for dir in list_committed_device_dirs(journal) {
+        if let Ok(Some(meta)) = read_json_optional::<DeviceScanMeta>(&dir.join("meta.json"))
+            && (meta.cid == LEGACY_FLAT_OWNER_CID
+                || is_client_authorized(authorized.as_ref(), &meta.cid))
+        {
+            out.insert(meta.cid);
+        }
+    }
+    if has_legacy_flat_scan(journal) {
+        let owner = legacy_flat_owner_cid(state, devices);
+        if !device_scan_dir(journal, &owner).join("meta.json").is_file()
+            && (owner == LEGACY_FLAT_OWNER_CID || is_client_authorized(authorized.as_ref(), &owner))
+        {
+            out.insert(owner);
+        }
+    }
+    out
+}
+
+struct LoadedDeviceScan {
+    cid: String,
+    rows: Vec<ScanAssetRow>,
+    smart_catalog: Option<Vec<SmartAlbumCatalogEntry>>,
+    meta: DeviceScanMeta,
+    opts: SmartAlbumContractOptions,
+}
+
+fn build_slice_opts(
+    meta: &DeviceScanMeta,
+    dev: Option<&DeviceState>,
+    override_opts: Option<&SmartAlbumContractOptions>,
+) -> SmartAlbumContractOptions {
+    if let Some(explicit) = override_opts {
+        return explicit.clone();
+    }
+    let floor = dev.and_then(|d| d.max_smart_album_mode).or(meta.mode);
+    SmartAlbumContractOptions {
+        os_major: meta.os_major.or_else(|| dev.and_then(|d| d.os_major)),
+        client_platform: meta
+            .client_platform
+            .clone()
+            .or_else(|| dev.and_then(|d| d.client_platform.clone())),
+        require_captured_by_me: floor == Some(AppleSmartAlbumMode::CapturedByMe),
+        require_recently_saved: floor.is_some_and(|m| m >= AppleSmartAlbumMode::RecentsMinusSaved),
+    }
+}
+
+fn load_committed_device_scans(
+    journal: &Path,
+    state: &HoldingState,
+    devices: &DevicesFile,
+    override_cid: Option<&str>,
+    override_opts: Option<&SmartAlbumContractOptions>,
+) -> Result<Vec<LoadedDeviceScan>, String> {
+    recover_interrupted_swap_dirs(journal);
+    let authorized = read_authorized_client_cids(journal);
+    let mut scans: BTreeMap<String, LoadedDeviceScan> = BTreeMap::new();
+
+    let mut all_dirs_scans: BTreeMap<String, LoadedDeviceScan> = BTreeMap::new();
+    for dir in list_committed_device_dirs(journal) {
+        let Some(meta) = read_json_optional::<DeviceScanMeta>(&dir.join("meta.json"))? else {
+            continue;
+        };
+        let rows = load_scan_rows_from_dir(&dir)?;
+        let smart_catalog = read_json_optional(&dir.join("smart_albums.json"))?;
+        let dev = devices.devices.get(&meta.cid);
+        let opts = build_slice_opts(
+            &meta,
+            dev,
+            override_cid.filter(|c| *c == meta.cid).and(override_opts),
+        );
+        let cid = meta.cid.clone();
+        all_dirs_scans.insert(
+            cid.clone(),
+            LoadedDeviceScan {
+                cid,
+                rows,
+                smart_catalog,
+                meta,
+                opts,
+            },
+        );
+    }
+
+    let is_active_slice = |cid: &str| {
+        cid == LEGACY_FLAT_OWNER_CID
+            || override_cid == Some(cid)
+            || is_client_authorized(authorized.as_ref(), cid)
+    };
+    let has_any_active = all_dirs_scans.keys().any(|c| is_active_slice(c));
+    for (cid, scan) in all_dirs_scans {
+        if !has_any_active || is_active_slice(&cid) {
+            scans.insert(cid, scan);
+        }
+    }
+
+    // Legacy pre-M1 flat `scan/batch-*.json` + `scan/smart_albums.json` upgrade compatibility.
+    if has_legacy_flat_scan(journal) {
+        let owner_cid = legacy_flat_owner_cid(state, devices);
+        if !scans.contains_key(&owner_cid)
+            && (owner_cid == LEGACY_FLAT_OWNER_CID
+                || is_client_authorized(authorized.as_ref(), &owner_cid))
+        {
+            let flat_dir = holding_root(journal).join("scan");
+            let rows = load_scan_rows_from_dir(&flat_dir)?;
+            let smart_catalog = read_json_optional(&flat_dir.join("smart_albums.json"))?;
+            let dev = devices.devices.get(&owner_cid);
+            let meta = DeviceScanMeta {
+                schema: 1,
+                cid: owner_cid.clone(),
+                os_major: state.scan_os_major.or_else(|| dev.and_then(|d| d.os_major)),
+                client_platform: state
+                    .scan_client_platform
+                    .clone()
+                    .or_else(|| dev.and_then(|d| d.client_platform.clone())),
+                mode: state
+                    .last_valid_scan_mode
+                    .or_else(|| dev.and_then(|d| d.max_smart_album_mode)),
+                earliest_item_at: state.scan_earliest_item_at.clone(),
+                items_checked: state.scan_items_checked.max(rows.len()),
+                items_total: state.scan_items_total.max(rows.len()),
+                last_scan_at: dev
+                    .and_then(|d| d.last_scan_at.clone())
+                    .or_else(|| state.last_scan_at.clone()),
+            };
+            let opts = build_slice_opts(
+                &meta,
+                dev,
+                override_cid.filter(|c| *c == owner_cid).and(override_opts),
+            );
+            scans.insert(
+                owner_cid.clone(),
+                LoadedDeviceScan {
+                    cid: owner_cid,
+                    rows,
+                    smart_catalog,
+                    meta,
+                    opts,
+                },
+            );
+        }
+    }
+
+    Ok(scans.into_values().collect())
+}
+
+/// Load all persisted metadata scan rows across active per-device scan directories
+/// (plus the active scanner's in-flight staging directory during a full scan, and any
+/// unmigrated pre-M1 flat `scan/batch-*.json` files).
+pub fn load_scan_rows(journal: &Path) -> Result<Vec<ScanAssetRow>, String> {
+    let scan_dir = holding_root(journal).join("scan");
+    if !scan_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let state = load_holding_state(journal)?;
+    let devices = load_devices(journal)?;
+    let active_staging_cid = if state.scan_active {
+        state
+            .scan_owner
+            .as_ref()
+            .map(|o| o.cid.clone())
+            .filter(|c| device_staging_dir(journal, c).is_dir())
+    } else {
+        None
+    };
+
+    let mut by_id: BTreeMap<String, ScanAssetRow> = BTreeMap::new();
+    for scan in load_committed_device_scans(journal, &state, &devices, None, None)? {
+        if active_staging_cid.as_deref() == Some(scan.cid.as_str()) {
+            continue;
+        }
+        for row in scan.rows {
+            by_id.insert(row.id.clone(), row);
+        }
+    }
+    if let Some(cid) = active_staging_cid {
+        for row in load_scan_rows_from_dir(&device_staging_dir(journal, &cid))? {
+            by_id.insert(row.id.clone(), row);
+        }
+    }
+    Ok(by_id.into_values().collect())
+}
+
+/// Load scan rows keyed by canonical asset ID (so disambiguated multi-device local IDs
+/// and cloud-merged entries match `decisions.json` when refreshing `selection_cache.sqlite`).
+fn load_canonical_scan_rows(
+    journal: &Path,
+    aliases: Option<&AssetAliasesFile>,
+) -> Result<Vec<ScanAssetRow>, String> {
+    let Some(alias_file) = aliases else {
+        return load_scan_rows(journal);
+    };
+    let state = load_holding_state(journal)?;
+    let devices = load_devices(journal)?;
+    let mut by_dev_local: BTreeMap<(String, String), ScanAssetRow> = BTreeMap::new();
+    for scan in load_committed_device_scans(journal, &state, &devices, None, None)? {
+        for row in scan.rows {
+            by_dev_local.insert((scan.cid.clone(), row.id.clone()), row);
+        }
+    }
+    if by_dev_local.is_empty() {
+        return load_scan_rows(journal);
+    }
+    let mut out = Vec::with_capacity(alias_file.assets.len());
+    for (canonical_id, entry) in &alias_file.assets {
+        // Prefer the device whose local_id matches canonical_id (the winner), else first present.
+        let chosen = entry
+            .device_local_ids
+            .iter()
+            .find(|(_, lid)| lid.as_str() == canonical_id.as_str())
+            .and_then(|(cid, lid)| by_dev_local.get(&(cid.clone(), lid.clone())))
+            .or_else(|| {
+                entry
+                    .device_local_ids
+                    .iter()
+                    .find_map(|(cid, lid)| by_dev_local.get(&(cid.clone(), lid.clone())))
+            });
+        if let Some(row) = chosen {
+            let mut copy = row.clone();
+            copy.id = canonical_id.clone();
+            out.push(copy);
+        }
+    }
+    Ok(out)
 }
 
 fn load_corrections(journal: &Path) -> Result<OwnerCorrections, String> {
@@ -1369,6 +2445,7 @@ pub(crate) fn reconcile_selection(
         .collect();
     let mut ledger = ReceivedLedgerSnapshot::load(journal).map_err(|e| e.to_string())?;
     if !ledger.is_empty() || !wanted.assets.is_empty() {
+        let aliases = load_aliases(journal)?;
         for row in &load_cached_decisions(journal)?.all {
             let Some(cloud) = row.cloud_id.as_deref() else {
                 continue;
@@ -1376,6 +2453,15 @@ pub(crate) fn reconcile_selection(
             ledger
                 .learn_cloud_alias(&row.id, cloud)
                 .map_err(|e| e.to_string())?;
+            if let Some(entry) = aliases.as_ref().and_then(|a| a.assets.get(&row.id)) {
+                for local_id in entry.device_local_ids.values() {
+                    if local_id != &row.id {
+                        ledger
+                            .learn_cloud_alias(local_id, cloud)
+                            .map_err(|e| e.to_string())?;
+                    }
+                }
+            }
             if let Some(mut status) = wanted.assets.get(&row.id).cloned() {
                 match &mut status {
                     WantedAssetStatus::NoiseDropped { cloud_id, .. }
@@ -1413,10 +2499,11 @@ pub fn load_summary(journal: &Path) -> Result<Option<SelectionSummary>, String> 
     read_json_optional(&holding_root(journal).join("selection/summary.json"))
 }
 
-fn write_selection_outputs(
+fn write_selection_outputs_with_aliases(
     journal: &Path,
     rows: &[ScanAssetRow],
     out: &SelectionOutput,
+    aliases: Option<&AssetAliasesFile>,
 ) -> Result<(), String> {
     let sel_dir = holding_root(journal).join("selection");
     create_directory_with_mode(&sel_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
@@ -1426,7 +2513,10 @@ fn write_selection_outputs(
     write_json_compact_private(&sel_dir.join("left_out.json"), &out.left_out)?;
     write_json_compact_private(&sel_dir.join("moments.json"), &out.moments)?;
     write_json_compact_private(&sel_dir.join("routine_places.json"), &out.routine_places)?;
-    rebuild_sqlite_index(&sqlite_cache_path(journal), rows, &out.decisions)?;
+    if let Some(alias_file) = aliases {
+        save_aliases(journal, alias_file)?;
+    }
+    rebuild_sqlite_index_with_aliases(&sqlite_cache_path(journal), rows, &out.decisions, aliases)?;
     let generation = SELECTION_CACHE_GEN.fetch_add(1, Ordering::AcqRel) + 1;
     let fp = file_fingerprint(&dec_path).ok().flatten();
     if let Some(fp) = fp {
@@ -1455,19 +2545,48 @@ pub(crate) fn is_client_authorized(authorized: Option<&BTreeSet<String>>, cid: &
     authorized.is_none_or(|set| set.contains(cid))
 }
 
-fn resolve_disk_catalog_mode(
+fn resolve_device_catalog_mode(
     journal: &Path,
+    cid: &str,
     state: &HoldingState,
+    devices: &DevicesFile,
+    include_staging: bool,
 ) -> Result<Option<AppleSmartAlbumMode>, String> {
+    let dev = devices.devices.get(cid);
+    let meta = if include_staging
+        && state.scan_active
+        && state.scan_owner.as_ref().is_some_and(|o| o.cid == cid)
+    {
+        read_json_optional::<DeviceScanMeta>(&device_staging_dir(journal, cid).join("meta.json"))?
+            .or_else(|| {
+                read_json_optional::<DeviceScanMeta>(
+                    &device_scan_dir(journal, cid).join("meta.json"),
+                )
+                .ok()
+                .flatten()
+            })
+    } else {
+        read_json_optional::<DeviceScanMeta>(&device_scan_dir(journal, cid).join("meta.json"))?
+    };
     let opts = SmartAlbumContractOptions {
-        os_major: state.scan_os_major,
-        client_platform: state.scan_client_platform.clone(),
+        os_major: meta
+            .as_ref()
+            .and_then(|m| m.os_major)
+            .or_else(|| dev.and_then(|d| d.os_major))
+            .or(state.scan_os_major),
+        client_platform: meta
+            .as_ref()
+            .and_then(|m| m.client_platform.clone())
+            .or_else(|| dev.and_then(|d| d.client_platform.clone()))
+            .or_else(|| state.scan_client_platform.clone()),
         require_captured_by_me: false,
         require_recently_saved: false,
     };
-    Ok(load_smart_catalog(journal)?
-        .as_deref()
-        .and_then(|catalog| resolve_smart_album_mode(&[], Some(catalog), &opts).ok()))
+    Ok(
+        load_device_smart_catalog(journal, cid, state, devices, include_staging)?
+            .as_deref()
+            .and_then(|catalog| resolve_smart_album_mode(&[], Some(catalog), &opts).ok()),
+    )
 }
 
 fn other_device_valid_scan_mode(
@@ -1476,49 +2595,75 @@ fn other_device_valid_scan_mode(
     state: &HoldingState,
     devices: &DevicesFile,
 ) -> Result<Option<AppleSmartAlbumMode>, String> {
-    let Some(catalog_mode) = resolve_disk_catalog_mode(journal, state)? else {
-        return Ok(None);
-    };
     let authorized = read_authorized_client_cids(journal);
-    let combined = state
-        .last_valid_scan_mode
-        .max(Some(catalog_mode))
-        .unwrap_or(catalog_mode);
+    let mut best: Option<AppleSmartAlbumMode> = None;
 
-    // Check an active (even expired-lease) in-flight scan owned by another
-    // authorized device BEFORE `last_valid_scan_cid`, so a lower-fidelity prior
-    // scanner cannot clobber a peer's in-flight upgrade scan.
+    // 1. Check an active (even expired-lease) in-flight scan owned by another authorized device
+    //    so a lower-fidelity peer cannot clobber a peer's in-flight upgrade scan.
     if state.scan_active
-        && state
-            .scan_owner
-            .as_ref()
-            .is_some_and(|o| o.cid != cid && is_client_authorized(authorized.as_ref(), &o.cid))
+        && let Some(owner) = state.scan_owner.as_ref()
+        && owner.cid != cid
+        && is_client_authorized(authorized.as_ref(), &owner.cid)
+        && let Some(m) = resolve_device_catalog_mode(journal, &owner.cid, state, devices, true)?
     {
-        return Ok(Some(combined));
+        best = best.max(Some(m));
     }
-    if let Some(valid_cid) = state.last_valid_scan_cid.as_deref() {
-        return Ok(
-            (valid_cid != cid && is_client_authorized(authorized.as_ref(), valid_cid))
-                .then_some(combined),
-        );
+
+    // 2. Check every committed authorized per-device scan directory (other than `cid`).
+    for dir in list_committed_device_dirs(journal) {
+        let Some(meta) = read_json_optional::<DeviceScanMeta>(&dir.join("meta.json"))? else {
+            continue;
+        };
+        if meta.cid == cid || !is_client_authorized(authorized.as_ref(), &meta.cid) {
+            continue;
+        }
+        let dev = devices.devices.get(&meta.cid);
+        let cat_mode = resolve_device_catalog_mode(journal, &meta.cid, state, devices, false)?;
+        let candidate = cat_mode
+            .max(meta.mode)
+            .max(dev.and_then(|d| d.max_smart_album_mode));
+        if cat_mode.is_some() || meta.mode.is_some() {
+            best = best.max(candidate);
+        }
     }
-    if state
-        .scan_owner
-        .as_ref()
-        .is_some_and(|o| o.cid != cid && is_client_authorized(authorized.as_ref(), &o.cid))
-    {
-        return Ok(Some(catalog_mode));
+
+    // 3. Legacy flat scan fallback (pre-M1 `scan/smart_albums.json`).
+    if has_legacy_flat_scan(journal) {
+        let owner = legacy_flat_owner_cid(state, devices);
+        if owner != cid
+            && (owner == LEGACY_FLAT_OWNER_CID || is_client_authorized(authorized.as_ref(), &owner))
+        {
+            let opts = SmartAlbumContractOptions {
+                os_major: state.scan_os_major,
+                client_platform: state.scan_client_platform.clone(),
+                require_captured_by_me: false,
+                require_recently_saved: false,
+            };
+            if let Some(catalog) = read_json_optional::<Vec<SmartAlbumCatalogEntry>>(
+                &holding_root(journal).join("scan/smart_albums.json"),
+            )? && let Ok(cat_mode) = resolve_smart_album_mode(&[], Some(&catalog), &opts)
+            {
+                let legacy_active = state
+                    .last_valid_scan_cid
+                    .as_deref()
+                    .is_some_and(|v| v != cid && is_client_authorized(authorized.as_ref(), v))
+                    || state.scan_owner.as_ref().is_some_and(|o| {
+                        o.cid != cid && is_client_authorized(authorized.as_ref(), &o.cid)
+                    })
+                    || ((state.scan_complete || state.chosen_range.is_some())
+                        && devices.devices.iter().any(|(other, dev)| {
+                            other != cid
+                                && dev.last_scan_at.is_some()
+                                && is_client_authorized(authorized.as_ref(), other)
+                        }));
+                if legacy_active {
+                    best = best.max(state.last_valid_scan_mode.max(Some(cat_mode)));
+                }
+            }
+        }
     }
-    if (state.scan_complete || state.chosen_range.is_some())
-        && devices.devices.iter().any(|(other, dev)| {
-            other != cid
-                && dev.last_scan_at.is_some()
-                && is_client_authorized(authorized.as_ref(), other)
-        })
-    {
-        return Ok(Some(catalog_mode));
-    }
-    Ok(None)
+
+    Ok(best)
 }
 
 fn device_contract_options(
@@ -1530,22 +2675,32 @@ fn device_contract_options(
     incoming_platform: Option<&str>,
 ) -> Result<SmartAlbumContractOptions, String> {
     let dev = devices.devices.get(cid);
-    let effective_os_major = incoming_os_major.or_else(|| dev.and_then(|d| d.os_major));
+    let committed_meta =
+        read_json_optional::<DeviceScanMeta>(&device_scan_dir(journal, cid).join("meta.json"))?;
+    let effective_os_major = incoming_os_major
+        .or_else(|| dev.and_then(|d| d.os_major))
+        .or_else(|| committed_meta.as_ref().and_then(|m| m.os_major));
     let effective_platform = incoming_platform
         .and_then(normalize_client_platform)
-        .or_else(|| dev.and_then(|d| d.client_platform.clone()));
+        .or_else(|| dev.and_then(|d| d.client_platform.clone()))
+        .or_else(|| {
+            committed_meta
+                .as_ref()
+                .and_then(|m| m.client_platform.clone())
+        });
     let mut floor_mode = dev.and_then(|d| d.max_smart_album_mode);
     if floor_mode.is_none() {
-        let owns_current = state.last_valid_scan_cid.as_deref() == Some(cid)
+        let owns_disk = committed_meta.is_some()
             || (state.scan_active && state.scan_owner.as_ref().is_some_and(|o| o.cid == cid))
+            || state.last_valid_scan_cid.as_deref() == Some(cid)
             || (state.last_valid_scan_cid.is_none()
                 && dev.is_some_and(|d| d.last_scan_at.is_some())
                 && !devices
                     .devices
                     .iter()
                     .any(|(other, d)| other != cid && d.last_scan_at.is_some()));
-        if owns_current {
-            floor_mode = resolve_disk_catalog_mode(journal, state)?;
+        if owns_disk {
+            floor_mode = resolve_device_catalog_mode(journal, cid, state, devices, true)?;
         }
     }
     Ok(SmartAlbumContractOptions {
@@ -1557,79 +2712,246 @@ fn device_contract_options(
     })
 }
 
-/// Re-run deterministic selection from the persisted plain-JSON scan batches and
-/// rebuild the SQLite cache. Proves zero reliance on SQLite as durable state.
+/// Re-run deterministic selection from the persisted plain-JSON per-device (or legacy flat)
+/// scan batches and rebuild `selection/aliases.json` and the SQLite cache.
+/// Proves zero reliance on SQLite as durable state.
 pub fn rebuild_from_plain_json(journal: &Path) -> Result<SelectionOutput, String> {
     let _lock = lock_enabled_holding(journal)?;
     let state = load_holding_state(journal)?;
     state.require_finished_scan_batches()?;
-    let opts = SmartAlbumContractOptions {
-        os_major: state.scan_os_major,
-        client_platform: state.scan_client_platform.clone(),
-        require_captured_by_me: state.last_valid_scan_mode
-            == Some(AppleSmartAlbumMode::CapturedByMe),
-        require_recently_saved: state
-            .last_valid_scan_mode
-            .is_some_and(|m| m >= AppleSmartAlbumMode::RecentsMinusSaved),
+    rebuild_locked_multi(journal, &SelectionConfig::v2(), None, None).map(|(out, _)| out)
+}
+
+fn select_preferred_valid_scanner(
+    scans: &[LoadedDeviceScan],
+    device_modes: &BTreeMap<String, AppleSmartAlbumMode>,
+    trigger_cid: Option<&str>,
+    prev_cid: Option<&str>,
+) -> Option<(String, AppleSmartAlbumMode)> {
+    let highest = device_modes.values().copied().max()?;
+    let has_catalog = |cid: &str| {
+        scans
+            .iter()
+            .find(|s| s.cid == cid)
+            .is_some_and(|s| s.smart_catalog.is_some())
     };
-    rebuild_locked(journal, &SelectionConfig::v2(), None, &opts).map(|(out, _)| out)
+    if let Some(tc) = trigger_cid
+        && device_modes.get(tc).copied() == Some(highest)
+        && has_catalog(tc)
+    {
+        return Some((tc.to_owned(), highest));
+    }
+    if let Some(pc) = prev_cid
+        && device_modes.get(pc).copied() == Some(highest)
+        && has_catalog(pc)
+    {
+        return Some((pc.to_owned(), highest));
+    }
+    device_modes
+        .iter()
+        .filter(|(c, m)| **m == highest && has_catalog(c.as_str()))
+        .map(|(c, m)| (c.clone(), *m))
+        .next()
 }
 
-fn rebuild_locked(
+fn rebuild_locked_multi(
     journal: &Path,
     config: &SelectionConfig,
-    valid_scan_cid: Option<&str>,
-    opts: &SmartAlbumContractOptions,
+    trigger_cid: Option<&str>,
+    trigger_opts: Option<&SmartAlbumContractOptions>,
 ) -> Result<(SelectionOutput, AppleSmartAlbumMode), String> {
-    let rows = load_scan_rows(journal)?;
-    rebuild_locked_with_rows(journal, &rows, config, valid_scan_cid, opts)
-}
-
-fn rebuild_locked_with_rows(
-    journal: &Path,
-    rows: &[ScanAssetRow],
-    config: &SelectionConfig,
-    valid_scan_cid: Option<&str>,
-    opts: &SmartAlbumContractOptions,
-) -> Result<(SelectionOutput, AppleSmartAlbumMode), String> {
-    let smart_catalog = load_smart_catalog(journal)?;
-    let corrections = load_corrections(journal)?;
     let mut state = load_holding_state(journal)?;
+    let mut devices = load_devices(journal)?;
+    let corrections = load_corrections(journal)?;
+    let scans = load_committed_device_scans(journal, &state, &devices, trigger_cid, trigger_opts)?;
+    let prev_aliases = load_aliases(journal)?.unwrap_or_default();
+    let existing_by_cloud = prev_aliases.canonical_by_cloud();
+    let existing_by_device_local = prev_aliases.canonical_by_device_local();
 
-    match select_library_rows_with_options(
-        rows,
+    let slices: Vec<DeviceScanSlice<'_>> = scans
+        .iter()
+        .map(|s| DeviceScanSlice {
+            cid: s.cid.as_str(),
+            rows: s.rows.as_slice(),
+            smart_catalog: s.smart_catalog.as_deref(),
+            opts: &s.opts,
+        })
+        .collect();
+
+    match select_multi_device_library_rows(
+        &slices,
         config,
         &corrections,
-        smart_catalog.as_deref(),
-        opts,
+        &existing_by_cloud,
+        &existing_by_device_local,
+        device_scan_key,
         GeoResolver::shared(),
     ) {
-        Ok((out, resolved_mode)) => {
-            write_selection_outputs(journal, rows, &out)?;
+        Ok(merged) => {
+            let alias_file = AssetAliasesFile::from_merged(&merged.aliases);
+            write_selection_outputs_with_aliases(
+                journal,
+                &merged.merged_rows,
+                &merged.output,
+                Some(&alias_file),
+            )?;
             let mut wanted = load_wanted_state(journal)?;
-            reconcile_selection(journal, &mut wanted)?;
-            if state.attention_reason.as_deref() == Some("smart_album_contract_failed") {
-                state.attention_reason = None;
-                state.attention_detail = None;
+            // If trigger_cid re-scanned an asset it previously reported `"gone"`, clear its marker.
+            let mut cleared_not_present = false;
+            if let Some(tc) = trigger_cid {
+                for (canonical_id, entry) in &alias_file.assets {
+                    if entry.device_local_ids.contains_key(tc)
+                        && wanted.clear_not_present_for_device(canonical_id, tc)
+                    {
+                        cleared_not_present = true;
+                    }
+                }
             }
-            if let Some(cid) = valid_scan_cid
-                && smart_catalog.is_some()
+            if cleared_not_present {
+                save_wanted_state(journal, &wanted)?;
+            }
+            reconcile_selection(journal, &mut wanted)?;
+
+            let mut devices_dirty = false;
+            for (cid, mode) in &merged.device_modes {
+                if let Some(dev) = devices.devices.get_mut(cid) {
+                    if dev.attention_reason.as_deref() == Some("smart_album_contract_failed") {
+                        dev.attention_reason = attention_for_access(&dev.access_state);
+                        dev.attention_detail = None;
+                        devices_dirty = true;
+                    }
+                    if scans
+                        .iter()
+                        .find(|s| s.cid == *cid)
+                        .is_some_and(|s| s.smart_catalog.is_some())
+                        && dev.max_smart_album_mode < Some(*mode)
+                    {
+                        dev.max_smart_album_mode = Some(*mode);
+                        devices_dirty = true;
+                    }
+                }
+            }
+            if devices_dirty {
+                save_devices(journal, &devices)?;
+            }
+
+            if any_device_has_attention(&devices)
+                || state.attention_reason.as_deref() == Some("smart_album_contract_failed")
             {
-                state.last_valid_scan_cid = Some(cid.to_owned());
-                state.last_valid_scan_mode = Some(resolved_mode);
+                recompute_top_attention(journal, &mut state, &devices);
+            }
+            if let Some((best_cid, best_mode)) = select_preferred_valid_scanner(
+                &scans,
+                &merged.device_modes,
+                trigger_cid,
+                state.last_valid_scan_cid.as_deref(),
+            ) {
+                if best_cid != LEGACY_FLAT_OWNER_CID {
+                    state.last_valid_scan_cid = Some(best_cid.clone());
+                }
+                state.last_valid_scan_mode = Some(best_mode);
+                if let Some(best_scan) = scans.iter().find(|s| s.cid == best_cid) {
+                    state.scan_os_major = best_scan.opts.os_major;
+                    state.scan_client_platform = best_scan.opts.client_platform.clone();
+                }
+            }
+            if scans.len() >= 2 {
+                let merged_len = merged.merged_rows.len();
+                state.scan_items_checked = merged_len;
+                state.scan_items_total = merged_len;
+                state.scan_earliest_item_at = scans
+                    .iter()
+                    .filter_map(|s| s.meta.earliest_item_at.as_deref())
+                    .filter(|s| !s.trim().is_empty())
+                    .min()
+                    .map(str::to_owned);
             }
             state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
             save_holding_state(journal, &state)?;
-            Ok((out, resolved_mode))
+            let reported_mode = trigger_cid
+                .and_then(|c| merged.device_modes.get(c).copied())
+                .unwrap_or(merged.highest_mode);
+            Ok((merged.output, reported_mode))
         }
-        Err(contract_err) => {
-            state.attention_reason = Some("smart_album_contract_failed".to_owned());
-            state.attention_detail = Some(contract_err.0.clone());
+        Err((failed_cid, contract_err)) => {
+            if let Some(dev) = devices.devices.get_mut(&failed_cid) {
+                dev.attention_reason = Some("smart_album_contract_failed".to_owned());
+                dev.attention_detail = Some(contract_err.0.clone());
+                save_devices(journal, &devices)?;
+                recompute_top_attention(journal, &mut state, &devices);
+            } else {
+                state.attention_reason = Some("smart_album_contract_failed".to_owned());
+                state.attention_detail = Some(contract_err.0.clone());
+            }
             state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
             save_holding_state(journal, &state)?;
             Err(contract_err.0)
         }
     }
+}
+
+/// Prune an unpaired device `cid` from `config/photos-library/` (`devices.json`,
+/// `scan/devices/<key>/`, `.staging/`, active leases, `not_present_on`, and `icloud_waits`),
+/// rebuilding merged selection over any remaining authorized devices so `can_report_gone`
+/// and top-level `attention_reason` stay accurate. Never unlinks `.lock` files or deletes
+/// landed `chronicle/` photos / durable `config/photos/received/` suppression.
+pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool, String> {
+    if !holding_root(journal).is_dir() {
+        return Ok(false);
+    }
+    let _lock = lock_holding(journal)?;
+    if !holding_root(journal).is_dir() {
+        return Ok(false);
+    }
+    let mut state = load_holding_state(journal)?;
+    let mut devices = load_devices(journal)?;
+    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
+
+    let mut touched = devices.devices.remove(cid).is_some();
+    let scan_dir = device_scan_dir(journal, cid);
+    if scan_dir.exists() {
+        fs::remove_dir_all(&scan_dir).map_err(|e| format!("remove unpaired scan dir: {e}"))?;
+        touched = true;
+    }
+    let staging_dir = device_staging_dir(journal, cid);
+    if staging_dir.exists() {
+        let _ = fs::remove_dir_all(&staging_dir);
+        touched = true;
+    }
+    let old_dir = device_old_dir(journal, cid);
+    if old_dir.exists() {
+        let _ = fs::remove_dir_all(&old_dir);
+    }
+
+    let mut wanted = load_wanted_state(journal)?;
+    if wanted.prune_device(cid) {
+        save_wanted_state(journal, &wanted)?;
+        touched = true;
+    }
+
+    if !touched {
+        return Ok(false);
+    }
+    save_devices(journal, &devices)?;
+
+    if state.scan_owner.as_ref().is_some_and(|o| o.cid == cid) {
+        state.scan_owner = None;
+        state.scan_active = false;
+        state.scan_paused = false;
+    }
+    if state.last_valid_scan_cid.as_deref() == Some(cid) {
+        state.last_valid_scan_cid = None;
+        state.last_valid_scan_mode = None;
+    }
+    recompute_top_attention(journal, &mut state, &devices);
+    state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
+    save_holding_state(journal, &state)?;
+
+    let remaining_scans = load_committed_device_scans(journal, &state, &devices, None, None)?;
+    if !remaining_scans.is_empty() && !state.scan_active {
+        let _ = rebuild_locked_multi(journal, &SelectionConfig::v2(), None, None)?;
+    }
+    Ok(true)
 }
 
 /// Begin a fresh full metadata-only scan from a paired device.
@@ -1745,20 +3067,37 @@ pub fn scan_start_with_client(
         None
     };
 
+    let caller_is_mac = is_mac_client(
+        Some(device_kind),
+        client_platform,
+        existing_devices.devices.get(cid),
+    );
     let incoming_mode = match resolve_smart_album_mode(&[], Some(&smart_albums), &device_opts) {
         Ok(mode) => mode,
         Err(contract_err) => {
             if other_mode.is_some() {
-                if existing_devices
-                    .devices
-                    .get(cid)
-                    .is_some_and(|dev| dev.last_scan_at.is_none())
-                {
-                    existing_devices.devices.remove(cid);
-                    save_devices(journal, &existing_devices)?;
+                if let Some(dev) = existing_devices.devices.get_mut(cid) {
+                    if dev.last_scan_at.is_none() {
+                        existing_devices.devices.remove(cid);
+                        save_devices(journal, &existing_devices)?;
+                        drop(lock);
+                        let _ = remove_capable_device(journal, cid);
+                    } else {
+                        dev.connected = true;
+                        dev.last_seen_at = Some(now.clone());
+                        dev.attention_reason = Some("smart_album_contract_failed".to_owned());
+                        dev.attention_detail = Some(contract_err.0.clone());
+                        save_devices(journal, &existing_devices)?;
+                        let mut state = load_holding_state(journal)?;
+                        recompute_top_attention(journal, &mut state, &existing_devices);
+                        state.updated_at = Some(now);
+                        save_holding_state(journal, &state)?;
+                        drop(lock);
+                    }
+                } else {
+                    drop(lock);
+                    let _ = remove_capable_device(journal, cid);
                 }
-                drop(lock);
-                let _ = remove_capable_device(journal, cid);
                 return Err(contract_err.0);
             }
             if activate {
@@ -1783,6 +3122,8 @@ pub fn scan_start_with_client(
             dev.access_state = access_state.to_owned();
             dev.os_major = device_opts.os_major;
             dev.client_platform = device_opts.client_platform.clone();
+            dev.attention_reason = Some("smart_album_contract_failed".to_owned());
+            dev.attention_detail = Some(contract_err.0.clone());
             save_devices(journal, &devices)?;
 
             let mut state = load_holding_state(journal)?;
@@ -1800,9 +3141,12 @@ pub fn scan_start_with_client(
         }
     };
 
-    if other_mode.is_some_and(|m| m > incoming_mode) {
-        // Keep the lower-fidelity peer eligible to fulfill wanted copies via cloud_id
-        // without mutating the higher-fidelity peer's scan, catalog, or state.
+    if other_mode.is_some_and(|m| m > incoming_mode) && !caller_is_mac {
+        // Keep the lower-fidelity iOS/iPadOS peer eligible to fulfill wanted copies via
+        // cloud_id without mutating the higher-fidelity peer's scan, catalog, or state.
+        // Mac clients (macOS 15-26) may host separate local-only libraries and scan into
+        // isolated `scan/devices/<key>/` directories; overlapping cloud_ids still defer
+        // authorship to the higher-fidelity device during merge.
         return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
     }
 
@@ -1813,7 +3157,7 @@ pub fn scan_start_with_client(
             Err(e) => return Err(format!("enable photo library: {e}")),
         }
     }
-    let root = ensure_holding_dirs(journal)?;
+    let _root = ensure_holding_dirs(journal)?;
     let mut state = load_holding_state(journal)?;
     if state.scan_active
         && let Some(owner) = &state.scan_owner
@@ -1829,27 +3173,34 @@ pub fn scan_start_with_client(
         }
     }
 
-    // Revoke the previous attempt before changing any shared batch files. An
-    // interrupted cleanup leaves an unowned scan that only a fresh start can use.
+    let mut devices = load_devices(journal)?;
+    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
+
+    // Revoke any previous attempt before preparing this device's isolated staging dir.
+    // Committed `scan/devices/<other_cid>/` directories remain completely untouched.
     state.scan_active = true;
     state.scan_owner = None;
     save_holding_state(journal, &state)?;
-    let scan_dir = root.join("scan");
-    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        if entry
-            .file_name()
-            .to_str()
-            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
-        {
-            fs::remove_file(entry.path()).map_err(|e| e.to_string())?;
-        }
-    }
-    write_json_private(&scan_dir.join("smart_albums.json"), &smart_albums)?;
+
+    cleanup_orphaned_staging_dirs(journal, None);
+    let staging = device_staging_dir(journal, cid);
+    create_directory_with_mode(&staging, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    write_json_private(&staging.join("smart_albums.json"), &smart_albums)?;
+    let staging_meta = DeviceScanMeta {
+        schema: 1,
+        cid: cid.to_owned(),
+        os_major: device_opts.os_major,
+        client_platform: device_opts.client_platform.clone(),
+        mode: Some(incoming_mode),
+        earliest_item_at: None,
+        items_checked: 0,
+        items_total: total_items,
+        last_scan_at: None,
+    };
+    write_json_private(&staging.join("meta.json"), &staging_meta)?;
 
     let _ = record_capable_device(journal, cid, Some(device_name), Some(device_kind));
 
-    let mut devices = load_devices(journal)?;
     let dev = devices.devices.entry(cid.to_owned()).or_default();
     dev.cid = cid.to_owned();
     dev.name = device_name.to_owned();
@@ -1863,22 +3214,34 @@ pub fn scan_start_with_client(
     dev.access_state = access_state.to_owned();
     dev.os_major = device_opts.os_major;
     dev.client_platform = device_opts.client_platform.clone();
+    dev.attention_reason = attention_for_access(access_state);
+    dev.attention_detail = None;
     save_devices(journal, &devices)?;
 
+    let other_committed = committed_device_cids(journal, &state, &devices)
+        .iter()
+        .any(|c| c != cid);
     state.schema = 1;
     state.scan_owner = Some(ScanOwner {
         cid: cid.to_owned(),
         scan_id: scan_id.map(str::to_owned),
         last_batch_at: now.clone(),
     });
-    state.scan_os_major = device_opts.os_major;
-    state.scan_client_platform = device_opts.client_platform;
-    state.scan_earliest_item_at = None;
+    if !other_committed
+        || state
+            .last_valid_scan_mode
+            .is_none_or(|m| incoming_mode >= m)
+    {
+        state.scan_os_major = device_opts.os_major;
+        state.scan_client_platform = device_opts.client_platform;
+    }
+    if !other_committed {
+        state.scan_earliest_item_at = None;
+    }
     state.scan_paused = false;
     state.scan_items_checked = 0;
     state.scan_items_total = total_items;
-    state.attention_reason = attention_for_access(access_state);
-    state.attention_detail = None;
+    recompute_top_attention(journal, &mut state, &devices);
     state.updated_at = Some(now);
     save_holding_state(journal, &state)?;
     Ok(())
@@ -1913,7 +3276,11 @@ pub fn scan_batch_for_attempt(
     let mut state = load_holding_state(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     state.require_scan_owner(cid, scan_id)?.last_batch_at = now.clone();
-    let root = ensure_holding_dirs(journal)?;
+    let _root = ensure_holding_dirs(journal)?;
+    let staging = device_staging_dir(journal, cid);
+    if !staging.is_dir() {
+        return Err(SCAN_RESTART.to_owned());
+    }
     let filtered = filter_non_hidden(rows);
     let kept_len = filtered.len();
 
@@ -1927,7 +3294,7 @@ pub fn scan_batch_for_attempt(
         }
     }
 
-    let batch_path = root.join(format!("scan/batch-{batch_index:06}.json"));
+    let batch_path = staging.join(format!("batch-{batch_index:06}.json"));
     write_json_compact_private(
         &batch_path,
         &ScanBatchFile {
@@ -1935,6 +3302,26 @@ pub fn scan_batch_for_attempt(
             rows: filtered,
         },
     )?;
+
+    let meta_path = staging.join("meta.json");
+    let mut meta: DeviceScanMeta = read_json_optional(&meta_path)?.unwrap_or(DeviceScanMeta {
+        schema: 1,
+        cid: cid.to_owned(),
+        ..Default::default()
+    });
+    meta.items_checked = items_checked.unwrap_or(meta.items_checked + kept_len);
+    if meta.items_total < meta.items_checked {
+        meta.items_total = meta.items_checked;
+    }
+    if let Some(ref e) = earliest
+        && meta
+            .earliest_item_at
+            .as_deref()
+            .is_none_or(|cur| e.as_str() < cur)
+    {
+        meta.earliest_item_at = Some(e.clone());
+    }
+    write_json_private(&meta_path, &meta)?;
 
     state.scan_paused = false;
     state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + kept_len);
@@ -1992,10 +3379,104 @@ pub fn scan_finish_for_attempt(
     icloud_waiting_count: Option<u64>,
     scan_id: Option<&str>,
 ) -> Result<SelectionSummary, String> {
-    let _lock = lock_enabled_holding(journal)?;
+    let lock = lock_enabled_holding(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut state = load_holding_state(journal)?;
     state.require_scan_owner(cid, scan_id)?;
+    let staging = device_staging_dir(journal, cid);
+    if !staging.is_dir() {
+        return Err(SCAN_RESTART.to_owned());
+    }
+
+    let mut devices = load_devices(journal)?;
+    let mut meta: DeviceScanMeta =
+        read_json_optional(&staging.join("meta.json"))?.unwrap_or(DeviceScanMeta {
+            schema: 1,
+            cid: cid.to_owned(),
+            os_major: state.scan_os_major,
+            client_platform: state.scan_client_platform.clone(),
+            ..Default::default()
+        });
+    let staged_rows = load_scan_rows_from_dir(&staging)?;
+    let staged_catalog: Option<Vec<SmartAlbumCatalogEntry>> =
+        read_json_optional(&staging.join("smart_albums.json"))?;
+    let finish_opts = device_contract_options(
+        journal,
+        &devices,
+        &state,
+        cid,
+        meta.os_major,
+        meta.client_platform.as_deref(),
+    )?;
+
+    // Validate row-level smart-album contract BEFORE promoting staging -> committed so
+    // a drifted scan never overwrites this device's or a peer's valid committed scan.
+    let resolved_mode =
+        match resolve_smart_album_mode(&staged_rows, staged_catalog.as_deref(), &finish_opts) {
+            Ok(mode) => mode,
+            Err(contract_err) => {
+                let _ = fs::remove_dir_all(&staging);
+                state.scan_owner = None;
+                state.scan_active = false;
+                state.scan_paused = false;
+                let other_committed = committed_device_cids(journal, &state, &devices)
+                    .iter()
+                    .any(|c| c != cid);
+                if other_committed
+                    && devices
+                        .devices
+                        .get(cid)
+                        .is_some_and(|d| d.last_scan_at.is_none())
+                {
+                    devices.devices.remove(cid);
+                    save_devices(journal, &devices)?;
+                    recompute_top_attention(journal, &mut state, &devices);
+                    state.updated_at = Some(now);
+                    save_holding_state(journal, &state)?;
+                    drop(lock);
+                    let _ = remove_capable_device(journal, cid);
+                    return Err(contract_err.0);
+                }
+                if let Some(dev) = devices.devices.get_mut(cid) {
+                    dev.connected = true;
+                    dev.last_seen_at = Some(now.clone());
+                    dev.attention_reason = Some("smart_album_contract_failed".to_owned());
+                    dev.attention_detail = Some(contract_err.0.clone());
+                    save_devices(journal, &devices)?;
+                    recompute_top_attention(journal, &mut state, &devices);
+                } else {
+                    state.attention_reason = Some("smart_album_contract_failed".to_owned());
+                    state.attention_detail = Some(contract_err.0.clone());
+                }
+                state.updated_at = Some(now);
+                save_holding_state(journal, &state)?;
+                return Err(contract_err.0);
+            }
+        };
+
+    if let Some(checked) = items_checked {
+        meta.items_checked = checked;
+        if meta.items_total < checked {
+            meta.items_total = checked;
+        }
+    }
+    if let Some(ref earliest) = earliest_item_at
+        && meta
+            .earliest_item_at
+            .as_deref()
+            .is_none_or(|cur| earliest.as_str() < cur)
+    {
+        meta.earliest_item_at = Some(earliest.clone());
+    }
+    meta.os_major = finish_opts.os_major;
+    meta.client_platform = finish_opts.client_platform.clone();
+    meta.mode = Some(resolved_mode);
+    meta.last_scan_at = Some(now.clone());
+    write_json_private(&staging.join("meta.json"), &meta)?;
+
+    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
+    promote_staging_to_committed(journal, cid)?;
+
     state.scan_owner = None;
     state.scan_active = false;
     state.scan_complete = true;
@@ -2015,40 +3496,38 @@ pub fn scan_finish_for_attempt(
         state.scan_earliest_item_at = Some(earliest);
     }
     state.last_scan_at = Some(now.clone());
-    if let Some(acc) = access_state {
-        state.attention_reason = attention_for_access(acc);
-    }
-    state.updated_at = Some(now.clone());
-    save_holding_state(journal, &state)?;
-
-    let mut devices = load_devices(journal)?;
-    let finish_opts = device_contract_options(
-        journal,
-        &devices,
-        &state,
-        cid,
-        state.scan_os_major,
-        state.scan_client_platform.as_deref(),
-    )?;
     if let Some(dev) = devices.devices.get_mut(cid) {
         dev.connected = true;
         dev.last_seen_at = Some(now.clone());
+        dev.last_scan_at = Some(now.clone());
+        dev.os_major = finish_opts.os_major;
+        dev.client_platform = finish_opts.client_platform.clone();
+        if staged_catalog.is_some() {
+            dev.max_smart_album_mode = dev.max_smart_album_mode.max(Some(resolved_mode));
+        }
         if let Some(acc) = access_state {
             dev.access_state = acc.to_owned();
+            dev.attention_reason = attention_for_access(acc);
+            dev.attention_detail = None;
+        } else if dev.attention_reason.as_deref() == Some("smart_album_contract_failed") {
+            dev.attention_reason = attention_for_access(&dev.access_state);
+            dev.attention_detail = None;
         }
         if let Some(cnt) = icloud_waiting_count {
             dev.icloud_waiting_count = cnt;
         }
         save_devices(journal, &devices)?;
     }
+    recompute_top_attention(journal, &mut state, &devices);
+    state.updated_at = Some(now);
+    save_holding_state(journal, &state)?;
 
-    let (out, resolved_mode) =
-        rebuild_locked(journal, &SelectionConfig::v2(), Some(cid), &finish_opts)?;
-    if let Some(dev) = devices.devices.get_mut(cid) {
-        dev.last_scan_at = Some(now);
-        dev.max_smart_album_mode = dev.max_smart_album_mode.max(Some(resolved_mode));
-        save_devices(journal, &devices)?;
-    }
+    let (out, _) = rebuild_locked_multi(
+        journal,
+        &SelectionConfig::v2(),
+        Some(cid),
+        Some(&finish_opts),
+    )?;
     Ok(out.summary)
 }
 
@@ -2076,13 +3555,15 @@ pub fn scan_changes(
     )
 }
 
-/// Apply incremental PhotoKit metadata changes with optional client OS metadata.
+/// Apply incremental PhotoKit metadata changes to `cid`'s own isolated scan inventory
+/// (`scan/devices/<key>/`) with optional client OS metadata.
 ///
-/// Enforces strict mode stability (`SCAN_RESTART` on mode changes so rows from
-/// different smart-album modes are never mixed), rejects omitted-catalog deltas
-/// from non-owner devices before any inventory or wanted-state write, and runs
-/// row-level validation in memory before touching `smart_albums.json`,
-/// `batch-*.json`, or `wanted`.
+/// Enforces strict per-device mode stability (`SCAN_RESTART` on mode changes so rows
+/// from different smart-album modes are never mixed within a device), rejects
+/// omitted-catalog deltas from unscanned non-owner devices before any inventory or
+/// wanted-state write, and only marks a removed asset globally `Gone` (or cancels its
+/// pending revision) once no remaining authorized device still holds that canonical
+/// asset or exact opaque `cloud_id`.
 #[allow(clippy::too_many_arguments)]
 pub fn scan_changes_with_client(
     journal: &Path,
@@ -2100,9 +3581,29 @@ pub fn scan_changes_with_client(
     state.require_finished_scan_batches()?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
     let mut devices = load_devices(journal)?;
-    let disk_mode = resolve_disk_catalog_mode(journal, &state)?;
-    let existing_mode = state.last_valid_scan_mode.or(disk_mode);
+    let cid_has_scan = has_committed_device_scan(journal, cid, &state, &devices);
+    let cid_disk_mode = if cid_has_scan {
+        resolve_device_catalog_mode(journal, cid, &state, &devices, false)?
+    } else {
+        None
+    };
+    let cid_meta =
+        read_json_optional::<DeviceScanMeta>(&device_scan_dir(journal, cid).join("meta.json"))?;
+    let cid_existing_mode = if cid_has_scan {
+        cid_meta
+            .as_ref()
+            .and_then(|m| m.mode)
+            .or_else(|| {
+                (state.last_valid_scan_cid.as_deref() == Some(cid))
+                    .then_some(state.last_valid_scan_mode)
+                    .flatten()
+            })
+            .or(cid_disk_mode)
+    } else {
+        None
+    };
     let other_mode = other_device_valid_scan_mode(journal, cid, &state, &devices)?;
+    let caller_is_mac = is_mac_client(None, client_platform, devices.devices.get(cid));
     let device_opts = device_contract_options(
         journal,
         &devices,
@@ -2119,17 +3620,33 @@ pub fn scan_changes_with_client(
                                lock: FileLock|
      -> Result<SelectionSummary, String> {
         if other_mode.is_some() {
-            if devices
-                .devices
-                .get(cid)
-                .is_some_and(|dev| dev.last_scan_at.is_none())
-            {
-                devices.devices.remove(cid);
-                save_devices(journal, &devices)?;
+            if let Some(dev) = devices.devices.get_mut(cid) {
+                if dev.last_scan_at.is_none() {
+                    devices.devices.remove(cid);
+                    save_devices(journal, &devices)?;
+                    drop(lock);
+                    let _ = remove_capable_device(journal, cid);
+                } else {
+                    dev.connected = true;
+                    dev.last_seen_at = Some(now.clone());
+                    dev.attention_reason = Some("smart_album_contract_failed".to_owned());
+                    dev.attention_detail = Some(detail.clone());
+                    save_devices(journal, &devices)?;
+                    recompute_top_attention(journal, &mut state, &devices);
+                    state.updated_at = Some(now.clone());
+                    save_holding_state(journal, &state)?;
+                    drop(lock);
+                }
+            } else {
+                drop(lock);
+                let _ = remove_capable_device(journal, cid);
             }
-            drop(lock);
-            let _ = remove_capable_device(journal, cid);
             return Err(detail);
+        }
+        if let Some(dev) = devices.devices.get_mut(cid) {
+            dev.attention_reason = Some("smart_album_contract_failed".to_owned());
+            dev.attention_detail = Some(detail.clone());
+            save_devices(journal, &devices)?;
         }
         state.attention_reason = Some("smart_album_contract_failed".to_owned());
         state.attention_detail = Some(detail.clone());
@@ -2147,10 +3664,13 @@ pub fn scan_changes_with_client(
             Ok(mode) => mode,
             Err(contract_err) => return handle_contract_err(contract_err.0, devices, state, lock),
         };
-        if other_mode.is_some_and(|m| m > incoming_mode) {
+        if other_mode.is_some_and(|m| m > incoming_mode) && !caller_is_mac {
             return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
         }
-        if existing_mode.is_some_and(|m| m != incoming_mode) {
+        if !cid_has_scan {
+            return Err(SCAN_RESTART.to_owned());
+        }
+        if cid_existing_mode.is_some_and(|m| m != incoming_mode) {
             return Err(SCAN_RESTART.to_owned());
         }
         Some(incoming_mode)
@@ -2167,19 +3687,22 @@ pub fn scan_changes_with_client(
                 None
             }
         });
-        if let Some(om) = other_mode {
-            if caller_mode.is_some_and(|cm| om > cm) {
-                return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
+        if !cid_has_scan {
+            if let Some(om) = other_mode {
+                if caller_mode.is_some_and(|cm| om > cm) && !caller_is_mac {
+                    return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
+                }
+                // Matching album tier never proves device-local ID ownership across
+                // distinct inventories: reject omitted-catalog deltas from non-owner
+                // devices before mutating batches or pending wanted work.
+                return Err(NON_OWNER_CATALOG_REQUIRED.to_owned());
             }
-            // Matching album tier never proves device-local ID ownership across
-            // distinct inventories: reject omitted-catalog deltas from non-owner
-            // devices before mutating batches or pending wanted work.
-            return Err(NON_OWNER_CATALOG_REQUIRED.to_owned());
-        }
-        if !state.scan_complete || existing_mode.is_none() {
             return Err(SCAN_RESTART.to_owned());
         }
-        if existing_mode.is_some_and(|m| m < AppleSmartAlbumMode::CapturedByMe)
+        if !state.scan_complete || cid_existing_mode.is_none() {
+            return Err(SCAN_RESTART.to_owned());
+        }
+        if cid_existing_mode.is_some_and(|m| m < AppleSmartAlbumMode::CapturedByMe)
             && (incoming_has_cbm
                 || device_opts.os_major.is_some_and(|v| v >= 27)
                 || dev_ref.and_then(|d| d.max_smart_album_mode)
@@ -2187,7 +3710,7 @@ pub fn scan_changes_with_client(
         {
             return Err(SCAN_RESTART.to_owned());
         }
-        if existing_mode == Some(AppleSmartAlbumMode::RecentsOnly)
+        if cid_existing_mode == Some(AppleSmartAlbumMode::RecentsOnly)
             && (incoming_has_saved
                 || device_opts.os_major.is_some_and(|v| v >= 26)
                 || dev_ref
@@ -2196,25 +3719,43 @@ pub fn scan_changes_with_client(
         {
             return Err(SCAN_RESTART.to_owned());
         }
-        if existing_mode.is_some_and(|m| caller_mode.is_some_and(|c| c < m)) {
+        if cid_existing_mode.is_some_and(|m| caller_mode.is_some_and(|c| c < m)) {
             return Err(SCAN_RESTART.to_owned());
         }
-        existing_mode
+        cid_existing_mode
     };
 
-    let existing_catalog = load_smart_catalog(journal)?;
+    let existing_catalog = load_device_smart_catalog(journal, cid, &state, &devices, false)?;
     let catalog_changed = smart_albums
         .as_ref()
         .is_some_and(|c| existing_catalog.as_ref() != Some(c));
-    let had_contract_error =
-        state.attention_reason.as_deref() == Some("smart_album_contract_failed");
+    let had_contract_error = state.attention_reason.as_deref()
+        == Some("smart_album_contract_failed")
+        || devices
+            .devices
+            .get(cid)
+            .and_then(|d| d.attention_reason.as_deref())
+            == Some("smart_album_contract_failed");
     let has_existing_selection = holding_root(journal)
         .join("selection/decisions.json")
         .is_file()
         && load_summary(journal)?.is_some();
 
+    let device_dir = device_scan_dir(journal, cid);
+    let read_own_rows = || -> Result<Vec<ScanAssetRow>, String> {
+        if device_dir.is_dir()
+            && (device_dir.join("meta.json").is_file() || dir_has_batch_files(&device_dir))
+        {
+            load_scan_rows_from_dir(&device_dir)
+        } else if has_legacy_flat_scan(journal) && legacy_flat_owner_cid(&state, &devices) == cid {
+            load_scan_rows_from_dir(&holding_root(journal).join("scan"))
+        } else {
+            Ok(Vec::new())
+        }
+    };
+
     let effective_catalog = smart_albums.as_deref().or(existing_catalog.as_deref());
-    let (rows_changed, total_rows, all_rows, resolved_mode) = if incoming_rows.is_empty()
+    let (rows_changed, own_total_rows, own_rows_opt, resolved_mode) = if incoming_rows.is_empty()
         && removed_ids.is_empty()
         && !catalog_changed
         && !had_contract_error
@@ -2229,9 +3770,13 @@ pub fn scan_changes_with_client(
                 }
             },
         };
-        (false, state.scan_items_total, None, mode)
+        let count = cid_meta
+            .as_ref()
+            .map(|m| m.items_total)
+            .unwrap_or(state.scan_items_total);
+        (false, count, None, mode)
     } else {
-        let mut by_id: BTreeMap<String, ScanAssetRow> = load_scan_rows(journal)?
+        let mut by_id: BTreeMap<String, ScanAssetRow> = read_own_rows()?
             .into_iter()
             .map(|r| (r.id.clone(), r))
             .collect();
@@ -2262,49 +3807,187 @@ pub fn scan_changes_with_client(
         (changed, total, rows_opt, mode)
     };
 
-    let root = ensure_holding_dirs(journal)?;
+    // Snapshot canonical IDs & cloud_ids of removed local IDs before mutating this device's scan.
+    let prev_aliases = load_aliases(journal)?.unwrap_or_default();
+    let prev_removed: Vec<(String, String, Option<String>)> = removed_ids
+        .iter()
+        .map(|rid| {
+            let canonical = prev_aliases
+                .canonical_for_device_local(cid, rid)
+                .map(str::to_owned)
+                .unwrap_or_else(|| rid.clone());
+            let cloud = prev_aliases
+                .assets
+                .get(&canonical)
+                .and_then(|e| e.cloud_id.clone());
+            (rid.clone(), canonical, cloud)
+        })
+        .collect();
+
+    let _root = ensure_holding_dirs(journal)?;
+    migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
+    create_directory_with_mode(&device_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
     if catalog_changed && let Some(catalog) = smart_albums.as_ref() {
-        write_json_private(&root.join("scan/smart_albums.json"), catalog)?;
+        write_json_private(&device_dir.join("smart_albums.json"), catalog)?;
     }
-    if rows_changed && let Some(rows) = all_rows.as_deref() {
-        // Rewrite compact canonical batch files so plain JSON stays authoritative.
-        let scan_dir = root.join("scan");
-        if let Ok(entries) = fs::read_dir(&scan_dir) {
-            for entry in entries.filter_map(Result::ok) {
-                if entry
-                    .file_name()
-                    .to_str()
-                    .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
-                {
-                    let _ = fs::remove_file(entry.path());
-                }
-            }
+    if rows_changed && let Some(rows) = own_rows_opt.as_deref() {
+        write_canonical_batches(&device_dir, rows)?;
+    }
+    let mut updated_meta = cid_meta.unwrap_or(DeviceScanMeta {
+        schema: 1,
+        cid: cid.to_owned(),
+        ..Default::default()
+    });
+    updated_meta.os_major = device_opts.os_major;
+    updated_meta.client_platform = device_opts.client_platform.clone();
+    if effective_catalog.is_some() {
+        updated_meta.mode = Some(resolved_mode);
+    }
+    if rows_changed {
+        updated_meta.items_checked = own_total_rows;
+        updated_meta.items_total = own_total_rows;
+        if let Some(rows) = own_rows_opt.as_deref() {
+            updated_meta.earliest_item_at = rows
+                .iter()
+                .filter_map(|r| r.captured_at.as_deref())
+                .filter(|s| !s.trim().is_empty())
+                .min()
+                .map(str::to_owned);
         }
-        for (idx, chunk) in rows.chunks(1_000).enumerate() {
-            let batch_path = scan_dir.join(format!("batch-{idx:06}.json"));
-            write_json_compact_private(
-                &batch_path,
-                &ScanBatchFile {
-                    batch_index: idx as u32,
-                    rows: chunk.to_vec(),
-                },
-            )?;
-        }
+    }
+    updated_meta.last_scan_at = Some(now.clone());
+    if rows_changed
+        || catalog_changed
+        || had_contract_error
+        || !device_dir.join("meta.json").is_file()
+    {
+        write_json_private(&device_dir.join("meta.json"), &updated_meta)?;
     }
 
-    // Mark removed IDs as Gone in wanted state if they had not landed yet.
-    if !removed_ids.is_empty() {
+    let multi_device = committed_device_cids(journal, &state, &devices).len() >= 2;
+    state.scan_active = false;
+    state.scan_complete = true;
+    if !multi_device {
+        state.scan_items_checked = own_total_rows;
+        state.scan_items_total = own_total_rows;
+    }
+    state.last_scan_at = Some(now.clone());
+    if effective_catalog.is_some()
+        && state
+            .last_valid_scan_mode
+            .is_none_or(|existing| resolved_mode >= existing)
+    {
+        state.last_valid_scan_cid = Some(cid.to_owned());
+        state.last_valid_scan_mode = Some(resolved_mode);
+        state.scan_os_major = device_opts.os_major;
+        state.scan_client_platform = device_opts.client_platform.clone();
+    }
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now.clone());
+        dev.last_scan_at = Some(now.clone());
+        dev.os_major = device_opts.os_major;
+        dev.client_platform = device_opts.client_platform.clone();
+        if effective_catalog.is_some() {
+            dev.max_smart_album_mode = dev.max_smart_album_mode.max(Some(resolved_mode));
+        }
+        if let Some(acc) = access_state {
+            dev.access_state = acc.to_owned();
+            if dev.attention_reason.as_deref() != Some("smart_album_contract_failed") {
+                dev.attention_reason = attention_for_access(acc);
+                dev.attention_detail = None;
+            }
+        }
+        if let Some(cnt) = icloud_waiting_count {
+            dev.icloud_waiting_count = cnt;
+        }
+        save_devices(journal, &devices)?;
+    }
+    if !had_contract_error {
+        recompute_top_attention(journal, &mut state, &devices);
+    }
+    state.updated_at = Some(now.clone());
+    save_holding_state(journal, &state)?;
+
+    let summary = if !rows_changed
+        && !catalog_changed
+        && !had_contract_error
+        && holding_root(journal)
+            .join("selection/decisions.json")
+            .is_file()
+        && let Some(existing_summary) = load_summary(journal)?
+    {
+        existing_summary
+    } else {
+        let (out, _) = rebuild_locked_multi(
+            journal,
+            &SelectionConfig::v2(),
+            Some(cid),
+            Some(&device_opts),
+        )?;
+        out.summary
+    };
+
+    // D6: Only mark a removed ID globally `Gone` (or cancel pending `Received` revision)
+    // once NO remaining authorized device still holds that canonical asset or exact cloud_id.
+    if !prev_removed.is_empty() {
+        let post_aliases = load_aliases(journal)?.unwrap_or_default();
         let mut wanted = load_wanted_state(journal)?;
         let mut wanted_dirty = false;
-        for rid in &removed_ids {
-            if let Some(WantedAssetStatus::Received { receipt, .. }) = wanted.assets.get(rid) {
-                crate::raw::cancel_revision(journal, rid, receipt, "selection_changed")?;
+        for (rid, canonical, cloud) in prev_removed {
+            let still_held_by_other = post_aliases
+                .assets
+                .get(&canonical)
+                .is_some_and(|e| e.device_local_ids.keys().any(|other| other != cid))
+                || cloud
+                    .as_deref()
+                    .filter(|s| !s.is_empty())
+                    .is_some_and(|cl| {
+                        post_aliases.assets.values().any(|e| {
+                            e.cloud_id.as_deref() == Some(cl)
+                                && e.device_local_ids.keys().any(|other| other != cid)
+                        })
+                    });
+            if still_held_by_other {
+                // Release any active lease/wait held by the removing device only.
+                if matches!(
+                    wanted.assets.get(&canonical),
+                    Some(
+                        WantedAssetStatus::Leased { cid: holder, .. }
+                            | WantedAssetStatus::IcloudWaiting { cid: holder, .. }
+                    ) if holder == cid
+                ) {
+                    wanted.remove(&canonical);
+                    wanted_dirty = true;
+                }
+                if wanted.clear_not_present_for_device(&canonical, cid) {
+                    wanted_dirty = true;
+                }
+                if let Some(waits) = wanted.icloud_waits.get_mut(&canonical) {
+                    if waits.remove(cid).is_some() {
+                        wanted_dirty = true;
+                    }
+                    if waits.is_empty() {
+                        wanted.icloud_waits.remove(&canonical);
+                    }
+                }
+                continue;
+            }
+            let target = if wanted.assets.contains_key(&canonical) {
+                canonical
+            } else if wanted.assets.contains_key(&rid) {
+                rid
+            } else {
+                canonical
+            };
+            if let Some(WantedAssetStatus::Received { receipt, .. }) = wanted.assets.get(&target) {
+                crate::raw::cancel_revision(journal, &target, receipt, "selection_changed")?;
             }
             if !matches!(
-                wanted.assets.get(rid),
+                wanted.assets.get(&target),
                 Some(WantedAssetStatus::Landed { .. } | WantedAssetStatus::Gone { .. })
             ) {
-                wanted.set(rid.clone(), WantedAssetStatus::Gone { at: now.clone() });
+                wanted.set(target, WantedAssetStatus::Gone { at: now.clone() });
                 wanted_dirty = true;
             }
         }
@@ -2313,63 +3996,7 @@ pub fn scan_changes_with_client(
         }
     }
 
-    state.scan_active = false;
-    state.scan_complete = true;
-    state.scan_items_checked = total_rows;
-    state.scan_items_total = total_rows;
-    state.last_scan_at = Some(now.clone());
-    state.scan_os_major = device_opts.os_major;
-    state.scan_client_platform = device_opts.client_platform.clone();
-    if effective_catalog.is_some() {
-        state.last_valid_scan_cid = Some(cid.to_owned());
-        state.last_valid_scan_mode = Some(resolved_mode);
-    }
-    if let Some(acc) = access_state {
-        state.attention_reason = attention_for_access(acc);
-    }
-    state.updated_at = Some(now.clone());
-    save_holding_state(journal, &state)?;
-
-    if let Some(dev) = devices.devices.get_mut(cid) {
-        dev.connected = true;
-        dev.last_seen_at = Some(now.clone());
-        dev.last_scan_at = Some(now);
-        dev.os_major = device_opts.os_major;
-        dev.client_platform = device_opts.client_platform.clone();
-        if effective_catalog.is_some() {
-            dev.max_smart_album_mode = dev.max_smart_album_mode.max(Some(resolved_mode));
-        }
-        if let Some(acc) = access_state {
-            dev.access_state = acc.to_owned();
-        }
-        if let Some(cnt) = icloud_waiting_count {
-            dev.icloud_waiting_count = cnt;
-        }
-        save_devices(journal, &devices)?;
-    }
-
-    if !rows_changed
-        && !catalog_changed
-        && !had_contract_error
-        && holding_root(journal)
-            .join("selection/decisions.json")
-            .is_file()
-        && let Some(existing_summary) = load_summary(journal)?
-    {
-        return Ok(existing_summary);
-    }
-
-    let (out, _) = match all_rows {
-        Some(rows) => rebuild_locked_with_rows(
-            journal,
-            &rows,
-            &SelectionConfig::v2(),
-            Some(cid),
-            &device_opts,
-        )?,
-        None => rebuild_locked(journal, &SelectionConfig::v2(), Some(cid), &device_opts)?,
-    };
-    Ok(out.summary)
+    Ok(summary)
 }
 
 /// Update paired device status (capability check-in, access state, iCloud waiting count, scan pause).
@@ -2445,6 +4072,11 @@ pub fn update_device_status(
     dev.last_seen_at = Some(now.clone());
     if let Some(acc) = access_state {
         dev.access_state = acc.to_owned();
+        // Keep smart-album contract failure sticky on this device until a clean scan succeeds.
+        if dev.attention_reason.as_deref() != Some("smart_album_contract_failed") {
+            dev.attention_reason = attention_for_access(acc);
+            dev.attention_detail = None;
+        }
     }
     if let Some(cnt) = icloud_waiting_count {
         dev.icloud_waiting_count = cnt;
@@ -2453,21 +4085,24 @@ pub fn update_device_status(
 
     let mut state = load_holding_state(journal)?;
     let other_mode = other_device_valid_scan_mode(journal, cid, &state, &devices)?;
-    let defer_global = other_mode.is_some_and(|om| {
+    let defer_scan_paused = other_mode.is_some_and(|om| {
         devices.devices.get(cid).is_some_and(|dev| {
-            dev.last_scan_at.is_none() || dev.max_smart_album_mode.is_some_and(|dm| om > dm)
+            dev.last_scan_at.is_none()
+                || (!is_mac_client(None, None, Some(dev))
+                    && dev.max_smart_album_mode.is_some_and(|dm| om > dm))
         })
     });
-    if !defer_global {
-        if let Some(sp) = scan_paused {
-            state.scan_paused = sp;
-        }
-        if let Some(acc) = access_state {
-            // Keep smart-album contract failure sticky until a clean scan succeeds.
-            if state.attention_reason.as_deref() != Some("smart_album_contract_failed") {
-                state.attention_reason = attention_for_access(acc);
-            }
-        }
+    if !defer_scan_paused && let Some(sp) = scan_paused {
+        state.scan_paused = sp;
+    }
+    // Recompute top-level attention when an access state arrives without wiping a sibling's
+    // warning when another device checks in as `authorized`, preserving any legacy global
+    // `smart_album_contract_failed` if no device record carries it yet.
+    if access_state.is_some()
+        && (state.attention_reason.as_deref() != Some("smart_album_contract_failed")
+            || any_device_has_attention(&devices))
+    {
+        recompute_top_attention(journal, &mut state, &devices);
     }
     state.updated_at = Some(now);
     save_holding_state(journal, &state)?;
@@ -2768,12 +4403,50 @@ pub(crate) fn others_face_check_ready_now(journal: &Path) -> bool {
     }
 }
 
-fn can_report_gone(devices: &DevicesFile, cid: &str) -> bool {
-    let mut scanners = devices
+fn active_holders_for_asset(
+    aliases: Option<&AssetAliasesFile>,
+    devices: &DevicesFile,
+    authorized: Option<&BTreeSet<String>>,
+    canonical_id: &str,
+) -> BTreeSet<String> {
+    if let Some(entry) = aliases.and_then(|a| a.assets.get(canonical_id)) {
+        let holders: BTreeSet<String> = entry
+            .device_local_ids
+            .keys()
+            .filter(|c| {
+                c.as_str() != LEGACY_FLAT_OWNER_CID && is_client_authorized(authorized, c.as_str())
+            })
+            .cloned()
+            .collect();
+        if !holders.is_empty() {
+            return holders;
+        }
+    }
+    devices
         .devices
         .values()
-        .filter(|d| d.last_scan_at.is_some());
-    scanners.next().is_some_and(|device| device.cid == cid) && scanners.next().is_none()
+        .filter(|d| d.last_scan_at.is_some() && is_client_authorized(authorized, &d.cid))
+        .map(|d| d.cid.clone())
+        .collect()
+}
+
+fn asset_can_report_gone(
+    aliases: Option<&AssetAliasesFile>,
+    devices: &DevicesFile,
+    authorized: Option<&BTreeSet<String>>,
+    canonical_id: &str,
+    cid: &str,
+) -> bool {
+    let holders = active_holders_for_asset(aliases, devices, authorized, canonical_id);
+    holders.len() == 1 && holders.contains(cid)
+}
+
+fn icloud_backoff_delay_secs(attempts: u32, all_holders_waiting: bool) -> i64 {
+    if !all_holders_waiting || attempts <= 1 {
+        return DEFAULT_LEASE_SECONDS;
+    }
+    let idx = (attempts.saturating_sub(1) as usize).min(ICLOUD_BACKOFF_SECS.len() - 1);
+    ICLOUD_BACKOFF_SECS[idx]
 }
 
 // Rank breaks equal attempt times in cached capture order.
@@ -2788,7 +4461,11 @@ fn retain_oldest_retries(retries: &mut Vec<(Timestamp, usize)>, slots: usize) {
 ///
 /// Guarantees:
 /// - Nothing is leased before the owner chooses a range, while paused, or while
-///   `attention_reason` is active (such as a smart-album contract failure).
+///   `cid` itself needs attention (a sibling device's attention does not halt a
+///   healthy scanned peer).
+/// - Scanned devices receive only canonical assets they hold an alias for (emitting
+///   that device's own `local_id` in `WantedItem.asset_id`), while unscanned peers
+///   may still assist via `cloud_id` unless recorded in `not_present_on`.
 /// - Assets already in `config/photos/received/` (live OR owner-trashed) are
 ///   never asked for again.
 /// - One device answers each ask via a 5-minute lease that automatically expires
@@ -2799,11 +4476,29 @@ pub fn lease_wanted(
     limit: usize,
     lease_seconds: Option<i64>,
 ) -> Result<WantedResponse, String> {
+    lease_wanted_at(journal, cid, limit, lease_seconds, Timestamp::now())
+}
+
+pub(crate) fn lease_wanted_at(
+    journal: &Path,
+    cid: &str,
+    limit: usize,
+    lease_seconds: Option<i64>,
+    now: Timestamp,
+) -> Result<WantedResponse, String> {
     // Check meeting face availability outside `.photos-library.lock` so we never
     // nest `.entity-trust.lock` inside `.photos-library.lock`, and never wait for it.
     let pre_state = load_holding_state(journal).ok();
+    let pre_devices = load_devices(journal).ok();
     let others_enabled = if pre_state.as_ref().is_some_and(|s| {
-        !s.paused && s.attention_reason.is_none() && s.scan_complete && s.chosen_range.is_some()
+        !s.paused
+            && !scan_blocks_device(s, Some(cid))
+            && s.chosen_range.is_some()
+            && pre_devices
+                .as_ref()
+                .map_or(s.attention_reason.is_none(), |d| {
+                    !device_attention_blocks(s, d, Some(cid))
+                })
     }) {
         others_face_check_ready_now(journal)
     } else {
@@ -2811,7 +4506,6 @@ pub fn lease_wanted(
     };
 
     let _lock = lock_holding(journal)?;
-    let now = Timestamp::now();
     let now_iso = solstone_core_time::utc_rfc3339(now);
     let mut devices = load_devices(journal)?;
     if let Some(dev) = devices.devices.get_mut(cid) {
@@ -2824,9 +4518,8 @@ pub fn lease_wanted(
     let range = state.chosen_range.clone();
 
     if state.paused
-        || state.scan_active
-        || state.attention_reason.is_some()
-        || !state.scan_complete
+        || scan_blocks_device(&state, Some(cid))
+        || device_attention_blocks(&state, &devices, Some(cid))
         || range.is_none()
     {
         return Ok(WantedResponse {
@@ -2845,6 +4538,9 @@ pub fn lease_wanted(
         .map(|s| parse_utc_ts(Some(s)));
     let end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
     let cached = load_cached_decisions(journal)?;
+    let aliases = load_aliases(journal)?;
+    let authorized = read_authorized_client_cids(journal);
+    let cid_has_scan = has_committed_device_scan(journal, cid, &state, &devices);
     let mut wanted_state = load_wanted_state(journal)?;
     reconcile_selection(journal, &mut wanted_state)?;
     let face_setting = faceprints::photo_faces_active(journal)?;
@@ -2900,6 +4596,24 @@ pub fn lease_wanted(
         if d.decision == DecisionKind::StageOthersFaceCheck && !(others_enabled && face_setting) {
             continue;
         }
+        // D4/D5: Never re-ask a device that already reported this asset missing, and
+        // for a device with its own committed scan only lease assets present in its alias map.
+        if wanted_state
+            .not_present_on
+            .get(&d.id)
+            .is_some_and(|set| set.contains(cid))
+        {
+            continue;
+        }
+        let alias_entry = aliases.as_ref().and_then(|a| a.assets.get(&d.id));
+        if cid_has_scan
+            && let Some(entry) = alias_entry
+            && !entry.device_local_ids.is_empty()
+            && !entry.device_local_ids.contains_key(cid)
+            && !entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
+        {
+            continue;
+        }
         // Fail-closed durable suppression check (survives trash erase & turn-off).
         if received
             .lookup(&d.id, d.cloud_id.as_deref())
@@ -2908,7 +4622,8 @@ pub fn lease_wanted(
         {
             continue;
         }
-        let last_attempt = match wanted_state.status(&d.id, d.cloud_id.as_deref()) {
+        let status_opt = wanted_state.status(&d.id, d.cloud_id.as_deref());
+        let mut last_attempt = match status_opt {
             Some(
                 WantedAssetStatus::NoiseDropped { .. }
                 | WantedAssetStatus::OthersNoFaceMatch { .. }
@@ -2947,6 +4662,35 @@ pub fn lease_wanted(
             }
             None => None,
         };
+        // Enforce per-device multi-device exponential backoff (`icloud_waits`) unless the
+        // legacy `IcloudWaiting` timestamp on this same device was explicitly backdated.
+        if let Some(wait) = wanted_state
+            .icloud_waits
+            .get(&d.id)
+            .and_then(|map| map.get(cid))
+            && let Ok(wait_at) = wait.at.parse::<Timestamp>()
+        {
+            let manually_backdated = matches!(
+                status_opt,
+                Some(WantedAssetStatus::IcloudWaiting { cid: wcid, at })
+                    if wcid == cid
+                        && at.parse::<Timestamp>().is_ok_and(|ts| ts < wait_at)
+            );
+            if !manually_backdated {
+                let waiting = if wait.attempts <= 1 {
+                    now.duration_since(wait_at) < SignedDuration::from_secs(lease_secs)
+                } else {
+                    wait.wait_until
+                        .parse::<Timestamp>()
+                        .is_ok_and(|until| until > now)
+                };
+                if waiting {
+                    total_candidates += 1;
+                    continue;
+                }
+                last_attempt = Some(last_attempt.map_or(wait_at, |prev| prev.max(wait_at)));
+            }
+        }
         total_candidates += 1;
         if leased.len() == take_n {
             continue;
@@ -2969,7 +4713,6 @@ pub fn lease_wanted(
         );
     }
 
-    let can_report_gone = can_report_gone(&devices, cid);
     let mut out_items = Vec::with_capacity(leased.len());
     for d in leased {
         wanted_state.set(
@@ -2980,9 +4723,17 @@ pub fn lease_wanted(
                 expires_at: expires_iso.clone(),
             },
         );
+        let wire_asset_id = aliases
+            .as_ref()
+            .and_then(|a| a.assets.get(&d.id))
+            .and_then(|e| e.device_local_ids.get(cid))
+            .cloned()
+            .unwrap_or_else(|| d.id.clone());
+        let can_report =
+            asset_can_report_gone(aliases.as_ref(), &devices, authorized.as_ref(), &d.id, cid);
         out_items.push(WantedItem {
-            asset_id: d.id.clone(),
-            can_report_gone,
+            asset_id: wire_asset_id,
+            can_report_gone: can_report,
             cloud_id: d.cloud_id.clone(),
             max_edge: 512,
             captured_at: d.captured_at.clone(),
@@ -3014,6 +4765,16 @@ pub fn mark_wanted_non_copy(
     asset_id: &str,
     status: &str,
 ) -> Result<&'static str, String> {
+    mark_wanted_non_copy_at(journal, cid, asset_id, status, Timestamp::now())
+}
+
+pub(crate) fn mark_wanted_non_copy_at(
+    journal: &Path,
+    cid: &str,
+    asset_id: &str,
+    status: &str,
+    now_ts: Timestamp,
+) -> Result<&'static str, String> {
     if !matches!(status, "gone" | "icloud_waiting") {
         return Err(format!("unsupported non-copy status: {status}"));
     }
@@ -3022,44 +4783,112 @@ pub fn mark_wanted_non_copy(
     }
     let _lock = lock_holding(journal)?;
     let state = load_holding_state(journal)?;
+    let mut devices = load_devices(journal)?;
     if state.paused
-        || state.scan_active
+        || scan_blocks_device(&state, Some(cid))
         || state.chosen_range.is_none()
-        || state.attention_reason.is_some()
+        || device_attention_blocks(&state, &devices, Some(cid))
     {
         return Ok("deferred");
     }
-    let now = solstone_core_time::utc_rfc3339(Timestamp::now());
-    let mut devices = load_devices(journal)?;
+    let now = solstone_core_time::utc_rfc3339(now_ts);
     if let Some(dev) = devices.devices.get_mut(cid) {
         dev.connected = true;
         dev.last_seen_at = Some(now.clone());
         save_devices(journal, &devices)?;
     }
+    let aliases = load_aliases(journal)?;
+    let authorized = read_authorized_client_cids(journal);
     let mut wanted = load_wanted_state(journal)?;
-    // A delayed status must never replace a receipt or a lease reassigned to another device.
-    if !matches!(wanted.assets.get(asset_id), Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid)
-    {
-        return Ok("deferred");
-    }
-    let (ack, next) = if status == "gone" {
-        // PhotoKit local identifiers are device-scoped. An older client may report
-        // another device's missing local ID as gone. Leave the ask retryable until the
-        // library that scanned it reports a removal in its metadata changes.
-        if !can_report_gone(&devices, cid) {
-            return Ok("deferred");
-        }
-        ("gone", WantedAssetStatus::Gone { at: now })
+    let resolved_canonical = aliases
+        .as_ref()
+        .and_then(|a| a.canonical_for_device_local(cid, asset_id))
+        .map(str::to_owned)
+        .unwrap_or_else(|| asset_id.to_owned());
+    let lease_key = if matches!(
+        wanted.assets.get(&resolved_canonical),
+        Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid
+    ) {
+        resolved_canonical
+    } else if matches!(
+        wanted.assets.get(asset_id),
+        Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid
+    ) {
+        asset_id.to_owned()
     } else {
-        (
-            "icloud_waiting",
+        // A delayed status must never replace a receipt or a lease reassigned to another device.
+        return Ok("deferred");
+    };
+
+    let holders =
+        active_holders_for_asset(aliases.as_ref(), &devices, authorized.as_ref(), &lease_key);
+    let ack = if status == "gone" {
+        let is_sole_holder = holders.len() == 1 && holders.contains(cid);
+        if is_sole_holder {
+            wanted.set(lease_key, WantedAssetStatus::Gone { at: now });
+            "gone"
+        } else {
+            // D5: Release the active lease immediately (no 300 s zombie lease) and mark
+            // this device in `not_present_on` so another holder can answer immediately.
+            // Promote to global `Gone` once every holding device has reported gone.
+            wanted.remove(&lease_key);
+            if let Some(waits) = wanted.icloud_waits.get_mut(&lease_key) {
+                waits.remove(cid);
+                if waits.is_empty() {
+                    wanted.icloud_waits.remove(&lease_key);
+                }
+            }
+            let missing_set = wanted.not_present_on.entry(lease_key.clone()).or_default();
+            missing_set.insert(cid.to_owned());
+            let all_holders_gone =
+                !holders.is_empty() && holders.iter().all(|h| missing_set.contains(h));
+            if all_holders_gone {
+                wanted.set(lease_key, WantedAssetStatus::Gone { at: now });
+                "gone"
+            } else {
+                "deferred"
+            }
+        }
+    } else {
+        let missing_set = wanted.not_present_on.get(&lease_key);
+        let eligible_holders: Vec<&String> = holders
+            .iter()
+            .filter(|h| missing_set.is_none_or(|m| !m.contains(*h)))
+            .collect();
+        let device_waits = wanted.icloud_waits.entry(lease_key.clone()).or_default();
+        let next_attempts = device_waits
+            .get(cid)
+            .map_or(1, |prev| prev.attempts.saturating_add(1));
+        let all_holders_waiting = eligible_holders.len() >= 2
+            && eligible_holders.iter().all(|h| {
+                h.as_str() == cid
+                    || device_waits
+                        .get(h.as_str())
+                        .is_some_and(|w| w.attempts >= 1)
+            });
+        let delay_secs = icloud_backoff_delay_secs(next_attempts, all_holders_waiting);
+        let wait_until = solstone_core_time::utc_rfc3339(
+            now_ts
+                .checked_add(SignedDuration::from_secs(delay_secs))
+                .unwrap_or(now_ts),
+        );
+        device_waits.insert(
+            cid.to_owned(),
+            DeviceIcloudWait {
+                at: now.clone(),
+                wait_until,
+                attempts: next_attempts,
+            },
+        );
+        wanted.set(
+            lease_key,
             WantedAssetStatus::IcloudWaiting {
                 cid: cid.to_owned(),
                 at: now,
             },
-        )
+        );
+        "icloud_waiting"
     };
-    wanted.set(asset_id.to_owned(), next);
     save_wanted_state(journal, &wanted)?;
     Ok(ack)
 }
@@ -3465,6 +5294,14 @@ pub fn dashboard_state_at(
 
     let left_out = aggregate_left_out_buckets(active_left_out_reasons);
 
+    let other_device_committed_while_scanning = state.scan_active
+        && state.scan_complete
+        && has_active_choice
+        && state.scan_owner.as_ref().is_some_and(|owner| {
+            committed_device_cids(journal, &state, &devices_file)
+                .iter()
+                .any(|c| c != &owner.cid)
+        });
     let (top_state, substate) = if let Some(reason) = state.attention_reason.as_deref() {
         let sub = match reason {
             "access_limited" => "access_limited",
@@ -3473,7 +5310,7 @@ pub fn dashboard_state_at(
             _ => "access_off",
         };
         ("needs_attention", sub)
-    } else if state.scan_active {
+    } else if state.scan_active && !other_device_committed_while_scanning {
         (
             "setting_up",
             if state.scan_paused {

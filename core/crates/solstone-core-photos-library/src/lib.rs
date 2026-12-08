@@ -14,17 +14,19 @@ pub mod keep;
 mod raw;
 pub use raw::{
     CollectionCopyRequest, CollectionPhotoMetadata, CollectionPhotoReceiptOutcome, PhotoCopyError,
-    cancel_collection_revision, process_raw_photo, process_raw_photo_batch,
-    process_raw_photo_batch_with, process_raw_photo_batch_with_admission, process_raw_photo_with,
-    receive_collection_photo, receive_photo_copy,
+    cancel_collection_revision, persisted_default_apple_photo_digests, process_raw_photo,
+    process_raw_photo_batch, process_raw_photo_batch_with, process_raw_photo_batch_with_admission,
+    process_raw_photo_with, receive_collection_photo, receive_photo_copy,
+    receive_photo_copy_with_advisory_original,
 };
 pub mod received;
 pub mod selection;
 pub mod types;
 
 pub use apple_adapter::{
-    SmartAlbumContractError, SmartAlbumContractOptions, adapt_library_rows_with_options,
-    resolve_smart_album_mode, select_library_rows, select_library_rows_with_options,
+    DeviceScanSlice, MergedAssetAlias, MergedLibrarySelection, SmartAlbumContractError,
+    SmartAlbumContractOptions, adapt_library_rows_with_options, resolve_smart_album_mode,
+    select_library_rows, select_library_rows_with_options, select_multi_device_library_rows,
     validate_smart_album_contract,
 };
 pub use collections::{
@@ -50,11 +52,12 @@ pub use holding::{
     NON_OWNER_CATALOG_REQUIRED, PHOTOS_NO_CHOSEN_RANGE, PHOTOS_NOT_SET_UP, PHOTOS_SCAN_INCOMPLETE,
     PHOTOS_TURNED_OFF, PhotosCatalogState, PhotosCatalogStatus, SCAN_BUSY, SCAN_RESTART,
     can_run_others_face_check, capable_device_kinds, choose_range, choose_range_with_live_seen,
-    dashboard_state, dashboard_state_at, dashboard_state_with_live_seen, holding_root,
-    is_precondition_error, is_smart_album_contract_error, lease_wanted, list_landed_photos,
-    mark_wanted_non_copy, photos_catalog_status, photos_library_enabled, photos_needs_attention,
-    rebuild_from_plain_json, rebuild_sqlite_index, record_capable_device, remove_capable_device,
-    scan_batch, scan_batch_for_attempt, scan_changes, scan_changes_with_client, scan_finish,
+    dashboard_state, dashboard_state_at, dashboard_state_with_live_seen, device_scan_dir,
+    device_scan_key, holding_root, is_precondition_error, is_smart_album_contract_error,
+    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_catalog_status,
+    photos_library_enabled, photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index,
+    record_capable_device, remove_capable_device, remove_unpaired_holding_device, scan_batch,
+    scan_batch_for_attempt, scan_changes, scan_changes_with_client, scan_finish,
     scan_finish_for_attempt, scan_start, scan_start_with_activation, scan_start_with_client,
     set_paused, set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
     update_device_status, widen_range, widen_range_with_live_seen,
@@ -106,6 +109,7 @@ mod tests {
 
     #[cfg(feature = "full-tests")]
     mod contention;
+    mod mac_multi_device;
     mod photo_collections;
     mod receipt;
     mod shared_receipts;
@@ -2318,12 +2322,12 @@ mod tests {
             PhotosCatalogState::Available
         );
 
-        // Non-iOS check-in does not fabricate an iOS capable device kind or holding dir.
+        // Non-Apple check-in does not fabricate a capable device kind or holding dir.
         update_device_status(
             journal,
             "sha256:old-iphone",
-            Some("Test Mac"),
-            Some("mac"),
+            Some("Test Linux"),
+            Some("linux"),
             Some("not_determined"),
             Some(0),
             Some(false),
@@ -3682,8 +3686,9 @@ mod tests {
             Some(0),
         )
         .unwrap();
-        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
-        let albums_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap();
+        let dev27_dir = device_scan_dir(journal, "sha256:dev27");
+        let batch_before = fs::read(dev27_dir.join("batch-000000.json")).unwrap();
+        let albums_before = fs::read(dev27_dir.join("smart_albums.json")).unwrap();
 
         let err = scan_start(
             journal,
@@ -3698,11 +3703,11 @@ mod tests {
         assert!(is_smart_album_contract_error(&err));
         assert!(photos_needs_attention(journal));
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            fs::read(dev27_dir.join("batch-000000.json")).unwrap(),
             batch_before
         );
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            fs::read(dev27_dir.join("smart_albums.json")).unwrap(),
             albums_before
         );
     }
@@ -3735,8 +3740,9 @@ mod tests {
         .unwrap();
         choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
 
-        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
-        let albums_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap();
+        let dev27_dir = device_scan_dir(journal, "sha256:dev27");
+        let batch_before = fs::read(dev27_dir.join("batch-000000.json")).unwrap();
+        let albums_before = fs::read(dev27_dir.join("smart_albums.json")).unwrap();
 
         // Un-updated iOS 26 reports denied status before scan: must NOT overwrite iOS 27's state.
         update_device_status(
@@ -3767,11 +3773,11 @@ mod tests {
         .unwrap_err();
         assert_eq!(err, HIGHER_FIDELITY_SCAN_ACTIVE);
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            fs::read(dev27_dir.join("batch-000000.json")).unwrap(),
             batch_before
         );
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            fs::read(dev27_dir.join("smart_albums.json")).unwrap(),
             albums_before
         );
         let mut kinds = capable_device_kinds(journal);
@@ -3797,7 +3803,7 @@ mod tests {
         .unwrap_err();
         assert_eq!(ch_err, HIGHER_FIDELITY_SCAN_ACTIVE);
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            fs::read(dev27_dir.join("smart_albums.json")).unwrap(),
             albums_before
         );
         assert!(!photos_needs_attention(journal));
@@ -5680,8 +5686,9 @@ mod tests {
         .unwrap();
         choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
 
-        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
-        let albums_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap();
+        let dev26_dir = device_scan_dir(journal, "sha256:dev26");
+        let batch_before = fs::read(dev26_dir.join("batch-000000.json")).unwrap();
+        let albums_before = fs::read(dev26_dir.join("smart_albums.json")).unwrap();
 
         // Upgraded same-device scan/changes carrying catalog_27 returns SCAN_RESTART (no silent drop!).
         let err_cat = scan_changes_with_client(
@@ -5702,11 +5709,11 @@ mod tests {
         .unwrap_err();
         assert_eq!(err_cat, SCAN_RESTART);
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            fs::read(dev26_dir.join("batch-000000.json")).unwrap(),
             batch_before
         );
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            fs::read(dev26_dir.join("smart_albums.json")).unwrap(),
             albums_before
         );
 
@@ -5727,7 +5734,7 @@ mod tests {
         .unwrap_err();
         assert_eq!(err_none, SCAN_RESTART);
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            fs::read(dev26_dir.join("batch-000000.json")).unwrap(),
             batch_before
         );
 
@@ -5931,7 +5938,8 @@ mod tests {
         assert_eq!(after_noop["scan_os_major"], 27);
 
         // Pre-write row-level drift in scan_changes fails without mutating batch-*.json.
-        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+        let dev27_dir = device_scan_dir(journal, "sha256:dev27");
+        let batch_before = fs::read(dev27_dir.join("batch-000000.json")).unwrap();
         let mut drifted = make_row("drift-1", "2026-12-02T12:00:00Z", &[SMART_RECENTS]);
         drifted.albums.push(AssetAlbumRef {
             id: "sa-bad".to_owned(),
@@ -5953,7 +5961,7 @@ mod tests {
         .unwrap_err();
         assert!(is_smart_album_contract_error(&drift_err));
         assert_eq!(
-            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            fs::read(dev27_dir.join("batch-000000.json")).unwrap(),
             batch_before
         );
 
@@ -6101,8 +6109,8 @@ mod tests {
             let wanted_path = holding_root(journal).join("wanted/state.json");
             fs::write(&wanted_path, serde_json::to_vec(&wanted_file).unwrap()).unwrap();
 
-            let batch_before =
-                fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+            let dev_a_dir = device_scan_dir(journal, "sha256:dev-a");
+            let batch_before = fs::read(dev_a_dir.join("batch-000000.json")).unwrap();
             let wanted_before = fs::read(&wanted_path).unwrap();
 
             // Disjoint same-tier device B sends omitted-catalog delta removing & replacing "SHARED-LOCAL-42".
@@ -6134,7 +6142,7 @@ mod tests {
             .unwrap_err();
             assert_eq!(err_upd, NON_OWNER_CATALOG_REQUIRED, "{label}: update");
             assert_eq!(
-                fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+                fs::read(dev_a_dir.join("batch-000000.json")).unwrap(),
                 batch_before,
                 "{label}: owner inventory must be untouched"
             );

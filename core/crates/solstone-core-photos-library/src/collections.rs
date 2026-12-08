@@ -785,6 +785,8 @@ impl CollectionDeviceRecord {
             os_major: self.os_major,
             client_platform: self.client_platform.clone(),
             max_smart_album_mode: self.max_smart_album_mode,
+            attention_reason: None,
+            attention_detail: None,
         }
     }
 }

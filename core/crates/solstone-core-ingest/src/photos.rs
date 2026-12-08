@@ -18,15 +18,15 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::LIBRARY_PHOTO_RAW;
 use solstone_core_format::photo_collection::{
-    DeliveryMode, DigestEvidence, DigestTrust, IdentityResolutionState, OriginalDigest,
-    OriginalDigestTrust, PIXEL_RECEIPT_ACK_KIND, PhotoCollectionRef, PhotoSegmentCoordinate,
-    PixelReceiptAck, PixelReceiptClientClass, RenditionIdentity, RenditionKind, TypedDigest,
-    is_sha256_hex,
+    DeliveryMode, DigestEvidence, PIXEL_RECEIPT_ACK_KIND, PhotoCollectionRef,
+    PhotoSegmentCoordinate, PixelReceiptAck, PixelReceiptClientClass, RenditionIdentity,
+    RenditionKind, is_sha256_hex,
 };
 use solstone_core_ingest_resolve::IngestNotice;
 use solstone_core_photos_library::{
     CollectionPhotoCopyRequest, CopyIngestOutcome, PhotoCopyError, is_default_apple_library,
-    photos_library_enabled, receive_collection_photo_copy, receive_photo_copy,
+    persisted_default_apple_photo_digests, photos_library_enabled, receive_collection_photo_copy,
+    receive_photo_copy_with_advisory_original,
 };
 use solstone_core_segment::PHOTOS_SOURCE;
 use solstone_core_sol_link::ledger::AcceptedSegment;
@@ -478,13 +478,14 @@ fn write_legacy_photo(
     jpeg: &[u8],
 ) -> Response {
     let result = if photos_library_enabled(&state.journal_root) {
-        receive_photo_copy(
+        receive_photo_copy_with_advisory_original(
             &state.journal_root,
             cid,
             &photo.asset_id,
             photo.cloud_id.as_deref(),
             jpeg,
             None,
+            photo.sender_original_sha256.as_deref(),
         )
     } else {
         Err(PhotoCopyError::SelectionPending(
@@ -513,13 +514,14 @@ fn write_scoped_default_apple_photo(
             "default Apple library currently accepts preview_512 delivery only".to_owned(),
         ))
     } else if photos_library_enabled(&state.journal_root) {
-        receive_photo_copy(
+        receive_photo_copy_with_advisory_original(
             &state.journal_root,
             cid,
             &photo.asset_id,
             photo.cloud_id.as_deref(),
             bytes,
             None,
+            photo.sender_original_sha256.as_deref(),
         )
     } else {
         Err(PhotoCopyError::SelectionPending(
@@ -531,22 +533,36 @@ fn write_scoped_default_apple_photo(
         _ => None,
     };
     let sha = format!("{:x}", Sha256::digest(bytes));
-    let preview_digests = DigestEvidence {
-        original: photo
-            .sender_original_sha256
-            .as_ref()
-            .map(|orig_sha| OriginalDigest {
-                sha256: orig_sha.clone(),
-                bytes: None,
-                trust: OriginalDigestTrust::SenderReportedOriginal,
-            }),
-        rendition: None,
-        preview: Some(TypedDigest {
-            sha256: sha.clone(),
-            bytes: Some(bytes.len() as u64),
-            trust: DigestTrust::JournalVerifiedPreview,
-        }),
-        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+    let persisted_digests = match &result {
+        Ok(
+            CopyIngestOutcome::Received {
+                day,
+                stream,
+                segment,
+                ..
+            }
+            | CopyIngestOutcome::Landed {
+                day,
+                stream,
+                segment,
+            }
+            | CopyIngestOutcome::AlreadyReceived {
+                day,
+                stream,
+                segment,
+            },
+        ) => Some(persisted_default_apple_photo_digests(
+            &state.journal_root,
+            cid,
+            day,
+            stream,
+            segment,
+            &photo.asset_id,
+            photo.cloud_id.as_deref(),
+            &sha,
+            bytes.len() as u64,
+        )),
+        Ok(CopyIngestOutcome::LeftOut { .. }) | Err(_) => None,
     };
     let answer = photos_answer(result);
     if answer.notify
@@ -562,7 +578,7 @@ fn write_scoped_default_apple_photo(
         &photo.submitted_filename,
         receipt_id,
         Some(photo.effective_rendition()),
-        Some(preview_digests),
+        persisted_digests,
     );
     finish_photo_activity(state, cid, answer.device_activity, response)
 }

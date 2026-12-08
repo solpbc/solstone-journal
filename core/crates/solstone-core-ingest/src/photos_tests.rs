@@ -865,3 +865,359 @@ async fn a_photo_waiting_on_the_holding_lock_is_answered_retryable() {
     assert_eq!(journal.send(photo("own")).await.0, StatusCode::OK);
     assert_eq!(journal.reads_rejected(), (false, false));
 }
+
+#[tokio::test]
+async fn advisory_sender_original_sha256_persists_across_both_default_apple_http_shapes_restart_sense_and_never_suppresses_erase()
+ {
+    use solstone_core_format::content::LIBRARY_PHOTO_INPUT;
+    use solstone_core_format::photo_collection::{
+        DigestTrust, IdentityResolutionState, OriginalDigest, OriginalDigestTrust,
+    };
+    use solstone_core_segment::photo_receipt::{
+        JournalPhotoReceiptStore, PhotoReceiptLookup, PhotoReceiptMatch, PhotoReceiptRequest,
+        PhotoReceiptStore, PhotoSourceRef, PhotoSuppressionTarget, ReceiptAliasKey,
+        verified_original_shard_hash,
+    };
+
+    let preview_sha = format!("{:x}", Sha256::digest(JPEG));
+    let adv_legacy = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let adv_scoped = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let adv_other = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+    let erased_other_src = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+    assert_ne!(preview_sha, adv_legacy);
+    assert_ne!(preview_sha, adv_scoped);
+
+    let assert_no_verified_orig_shard = |root: &Path, sha: &str| {
+        let key = verified_original_shard_hash(&OriginalDigest {
+            sha256: sha.to_owned(),
+            bytes: None,
+            trust: OriginalDigestTrust::JournalVerifiedOriginal,
+        })
+        .unwrap();
+        assert!(
+            !root
+                .join("config/photos/received")
+                .join(&key[..2])
+                .join(format!("{key}.json"))
+                .exists(),
+            "SenderReportedOriginal must never create a verified orig_sha256 shard"
+        );
+    };
+
+    let rebuild_router = |root: &Path| {
+        api_router_with_pdf(
+            root,
+            Arc::new(Spy::default()),
+            Arc::new(|| NOW_MS),
+            Arc::new(crate::folder::SystemFolderPdfReader),
+        )
+    };
+
+    let send_on = |app: Router, env: Value| async move {
+        let boundary = "----solstone-advisory-test";
+        let mut body = Vec::new();
+        body.extend_from_slice(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"envelope\"\r\nContent-Type: application/json\r\n\r\n{}\r\n",
+                env
+            )
+            .as_bytes(),
+        );
+        body.extend_from_slice(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"library_photo.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n"
+            )
+            .as_bytes(),
+        );
+        body.extend_from_slice(JPEG);
+        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/app/devices/ingest")
+            .header(PROTOCOL_HEADER, "3")
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .body(Body::from(body))
+            .unwrap();
+        req.extensions_mut().insert(AccessBasis::LinkedDevice {
+            cid: LinkedDeviceCid::try_from(PHONE).unwrap(),
+            carrier: Carrier::Direct,
+            leaf_spki: vec![0x30, 0x00],
+        });
+        let resp = app.oneshot(req).await.unwrap();
+        let status = resp.status();
+        let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let val: Value = serde_json::from_slice(&bytes).unwrap();
+        (status, val)
+    };
+
+    // 1. Legacy default Apple HTTP shape (collection omitted) with sender_original_sha256.
+    {
+        let journal = chosen();
+        let mut env = photo("own");
+        env["meta"]["photo"]["sender_original_sha256"] = json!(adv_legacy);
+        let (st, body) = journal.send(env).await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["status"], "ok");
+        assert!(
+            body.get("pixel_receipt_ack").is_none(),
+            "legacy shape must remain free of pixel_receipt_ack"
+        );
+        // Durable on disk before Sense (survives restart).
+        let input_json: Value = serde_json::from_slice(
+            &fs::read(journal.segment_dir().join(LIBRARY_PHOTO_INPUT)).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(input_json["sender_original_sha256"], adv_legacy);
+        assert_eq!(input_json["sha256"], preview_sha);
+
+        // Simulated restart + Sense keeps the photo and persists advisory digest in JournalPhotoReceiptStore.
+        let kept = solstone_core_photos_library::process_raw_photo(
+            &journal.root,
+            &journal.segment_dir().join("library_photo.jpg"),
+        )
+        .unwrap();
+        assert!(kept, "legacy keep photo must settle via Sense");
+        let store = JournalPhotoReceiptStore::new(&journal.root);
+        let rec = store
+            .lookup_raw_alias(&ReceiptAliasKey::LegacyLibraryAsset {
+                local_id: "own".to_owned(),
+            })
+            .unwrap()
+            .expect("settled receipt record");
+        let digests = rec.digests.expect("persisted digests");
+        let orig = digests.original.expect("persisted advisory original");
+        assert_eq!(orig.sha256, adv_legacy);
+        assert_eq!(orig.bytes, None);
+        assert_eq!(orig.trust, OriginalDigestTrust::SenderReportedOriginal);
+        let prev = digests.preview.expect("persisted preview digest");
+        assert_eq!(prev.sha256, preview_sha);
+        assert_eq!(prev.trust, DigestTrust::JournalVerifiedPreview);
+        assert_ne!(prev.sha256, orig.sha256);
+        assert_eq!(
+            digests.resolution_state,
+            IdentityResolutionState::UnresolvedPreviewOnly
+        );
+        assert_no_verified_orig_shard(&journal.root, adv_legacy);
+
+        // Erasing the Apple photo must NOT suppress another source querying by sender hash!
+        solstone_core_photos_library::record_suppression_for_segment(
+            &journal.root,
+            DAY,
+            "photos",
+            SEGMENT,
+        )
+        .unwrap();
+        for query_trust in [
+            OriginalDigestTrust::JournalVerifiedOriginal,
+            OriginalDigestTrust::SenderReportedOriginal,
+        ] {
+            let m = store
+                .lookup_photo_receipt(
+                    &PhotoReceiptLookup {
+                        aliases: vec![ReceiptAliasKey::FolderItem {
+                            device_cid: "other-dev".to_owned(),
+                            folder_id: "f1".to_owned(),
+                            item_id: "item-9".to_owned(),
+                        }],
+                        original_digest: Some(OriginalDigest {
+                            sha256: adv_legacy.to_owned(),
+                            bytes: None,
+                            trust: query_trust,
+                        }),
+                        preview_sha256: None,
+                    },
+                    &|r| r.owner_suppressed,
+                )
+                .unwrap();
+            assert!(
+                !matches!(m, PhotoReceiptMatch::OwnerSuppressed { .. }),
+                "sender_original_sha256 must never suppress erase across sources ({query_trust:?}): {m:?}"
+            );
+        }
+    }
+
+    // 2. Explicit-default scoped HTTP shape with sender_original_sha256 + retry across restart/Sense.
+    {
+        let journal = chosen();
+        let default_col =
+            serde_json::to_value(PhotoCollectionRef::default_apple_library()).unwrap();
+        let scoped_env = |sha_opt: Option<&str>| {
+            let mut env = photo("own");
+            env["meta"]["photo"]["collection"] = default_col.clone();
+            env["meta"]["photo"]["wanted_revision"] = json!("rev-1");
+            if let Some(s) = sha_opt {
+                env["meta"]["photo"]["sender_original_sha256"] = json!(s);
+            }
+            env
+        };
+
+        let (st, body) = journal.send(scoped_env(Some(adv_scoped))).await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        let ack: PixelReceiptAck =
+            serde_json::from_value(body["pixel_receipt_ack"].clone()).unwrap();
+        ack.validate().unwrap();
+        let ack_orig = ack.digests.as_ref().unwrap().original.as_ref().unwrap();
+        assert_eq!(ack_orig.sha256, adv_scoped);
+        assert_eq!(ack_orig.trust, OriginalDigestTrust::SenderReportedOriginal);
+        assert_eq!(
+            ack.digests
+                .as_ref()
+                .unwrap()
+                .preview
+                .as_ref()
+                .unwrap()
+                .sha256,
+            preview_sha
+        );
+
+        // Pre-Sense duplicate retry on a fresh router carrying a DIFFERENT digest MUST return on-disk adv_scoped!
+        let (st_dup, body_dup) =
+            send_on(rebuild_router(&journal.root), scoped_env(Some(adv_other))).await;
+        assert_eq!(st_dup, StatusCode::OK, "{body_dup}");
+        assert_eq!(body_dup["status"], "duplicate");
+        let ack_dup: PixelReceiptAck =
+            serde_json::from_value(body_dup["pixel_receipt_ack"].clone()).unwrap();
+        assert_eq!(
+            ack_dup.digests.unwrap().original.unwrap().sha256,
+            adv_scoped
+        );
+
+        // Sense runs, unlinks library_photo_input.json, writes JournalPhotoReceiptStore.
+        assert!(
+            solstone_core_photos_library::process_raw_photo(
+                &journal.root,
+                &journal.segment_dir().join("library_photo.jpg"),
+            )
+            .unwrap()
+        );
+        assert_no_verified_orig_shard(&journal.root, adv_scoped);
+
+        // Post-Sense duplicate retry on a fresh router omitting sender_original_sha256 still reads persisted adv_scoped!
+        let (st_post, body_post) = send_on(rebuild_router(&journal.root), scoped_env(None)).await;
+        assert_eq!(st_post, StatusCode::OK, "{body_post}");
+        assert_eq!(body_post["status"], "duplicate");
+        let ack_post: PixelReceiptAck =
+            serde_json::from_value(body_post["pixel_receipt_ack"].clone()).unwrap();
+        let post_orig = ack_post.digests.unwrap().original.unwrap();
+        assert_eq!(post_orig.sha256, adv_scoped);
+        assert_eq!(post_orig.trust, OriginalDigestTrust::SenderReportedOriginal);
+    }
+
+    // 3. Old client omitting sender_original_sha256 stays unchanged; later retry cannot claim absent evidence.
+    {
+        let journal = chosen();
+        let (st, body) = journal.send(photo("own")).await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert!(body.get("pixel_receipt_ack").is_none());
+        let input_json: Value = serde_json::from_slice(
+            &fs::read(journal.segment_dir().join(LIBRARY_PHOTO_INPUT)).unwrap(),
+        )
+        .unwrap();
+        assert!(input_json.get("sender_original_sha256").is_none());
+
+        // Scoped retry claiming adv_other must report digests.original == None (matches disk!).
+        let mut retry_env = photo("own");
+        retry_env["meta"]["photo"]["collection"] =
+            serde_json::to_value(PhotoCollectionRef::default_apple_library()).unwrap();
+        retry_env["meta"]["photo"]["wanted_revision"] = json!("rev-1");
+        retry_env["meta"]["photo"]["sender_original_sha256"] = json!(adv_other);
+        let (st_r, body_r) = send_on(rebuild_router(&journal.root), retry_env).await;
+        assert_eq!(st_r, StatusCode::OK, "{body_r}");
+        let ack_r: PixelReceiptAck =
+            serde_json::from_value(body_r["pixel_receipt_ack"].clone()).unwrap();
+        assert!(ack_r.digests.unwrap().original.is_none());
+
+        assert!(
+            solstone_core_photos_library::process_raw_photo(
+                &journal.root,
+                &journal.segment_dir().join("library_photo.jpg"),
+            )
+            .unwrap()
+        );
+        let store = JournalPhotoReceiptStore::new(&journal.root);
+        let rec = store
+            .lookup_raw_alias(&ReceiptAliasKey::LegacyLibraryAsset {
+                local_id: "own".to_owned(),
+            })
+            .unwrap()
+            .unwrap();
+        assert!(rec.digests.unwrap().original.is_none());
+    }
+
+    // 4. Reverse direction: an erased verified original from another source must NOT suppress
+    //    a default Apple preview claiming that same hash via advisory sender_original_sha256.
+    {
+        let journal = chosen();
+        let store = JournalPhotoReceiptStore::new(&journal.root);
+        let other_coord = PhotoSegmentCoordinate {
+            day: "20261110".to_owned(),
+            stream: "photos".to_owned(),
+            segment: "090000_0".to_owned(),
+        };
+        store
+            .record_photo_receipt(
+                &PhotoReceiptRequest {
+                    source_ref: PhotoSourceRef {
+                        alias: ReceiptAliasKey::FolderItem {
+                            device_cid: "linux-1".to_owned(),
+                            folder_id: "cam".to_owned(),
+                            item_id: "img-1".to_owned(),
+                        },
+                        collection: None,
+                        coordinate: other_coord.clone(),
+                        facet: None,
+                        folder_event: None,
+                    },
+                    additional_aliases: Vec::new(),
+                    received_at: "2026-11-10T09:00:00Z".to_owned(),
+                    receipt_id: Some("rcpt-other-1".to_owned()),
+                    rendition: RenditionIdentity {
+                        rendition_kind: RenditionKind::Original,
+                        revision: None,
+                        edit_id: None,
+                        parent_original_sha256: None,
+                        transform_reason: None,
+                    },
+                    digests: DigestEvidence {
+                        original: Some(OriginalDigest {
+                            sha256: erased_other_src.to_owned(),
+                            bytes: Some(4096),
+                            trust: OriginalDigestTrust::JournalVerifiedOriginal,
+                        }),
+                        rendition: None,
+                        preview: None,
+                        resolution_state: IdentityResolutionState::ResolvedByOriginal,
+                    },
+                },
+                &|_| false,
+            )
+            .unwrap();
+        store
+            .mark_owner_suppressed(&PhotoSuppressionTarget::Segment(other_coord))
+            .unwrap();
+
+        let mut env = photo("own");
+        env["meta"]["photo"]["sender_original_sha256"] = json!(erased_other_src);
+        let (st, body) = journal.send(env).await;
+        assert_eq!(
+            st,
+            StatusCode::OK,
+            "advisory sender hash must not trigger erase suppression: {body}"
+        );
+        assert_eq!(body["status"], "ok");
+    }
+
+    // 5. Invalid sender_original_sha256 is refused with 400 envelope_invalid and writes nothing.
+    {
+        let journal = chosen();
+        let mut env = photo("own");
+        env["meta"]["photo"]["sender_original_sha256"] = json!("NOT-A-VALID-SHA");
+        let (st, body) = journal.send(env).await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["reason_code"], "envelope_invalid");
+        assert!(!journal.root.join("chronicle").exists());
+    }
+}

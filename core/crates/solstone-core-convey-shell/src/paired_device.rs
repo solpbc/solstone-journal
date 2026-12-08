@@ -20,6 +20,11 @@ pub(crate) fn remove_paired_device(
         log::error!("photos library capability record for an unpaired device could not be removed");
     }
     if let Err(_error) =
+        solstone_core_photos_library::remove_unpaired_holding_device(journal_root, cid)
+    {
+        log::error!("photos library holding record for an unpaired device could not be removed");
+    }
+    if let Err(_error) =
         solstone_core_photos_library::remove_unpaired_device_collections(journal_root, cid)
     {
         log::error!("photo collection records for an unpaired device could not be removed");
@@ -90,5 +95,109 @@ mod tests {
                 .authorized_removed
         );
         assert!(raise(journal.path()), "the episode ended with the pairing");
+    }
+
+    #[test]
+    fn unpairing_a_device_prunes_photos_library_holding_record() {
+        use solstone_core_photos_library::types::{
+            AssetAlbumRef, SMART_CAPTURED_BY_ME, SMART_RECENTLY_SAVED, SMART_RECENTS, ScanAssetRow,
+            SmartAlbumCatalogEntry,
+        };
+
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let cid_keep = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
+        let mut ledger = AuthorizationLedger::new(root);
+        for (cid, label, inst) in [(cid_keep, "Phone", "i-1"), (CID, "Mac", "m-1")] {
+            ledger
+                .add(ClientEntry::new(
+                    cid,
+                    label,
+                    "2026-01-01T00:00:00Z",
+                    inst,
+                    ClientRole::Roleless,
+                ))
+                .unwrap();
+        }
+        let catalog = vec![
+            SmartAlbumCatalogEntry {
+                id: "sa-cbm".to_owned(),
+                subtype: SMART_CAPTURED_BY_ME,
+                title: Some("Captured by Me".to_owned()),
+                count: 1,
+            },
+            SmartAlbumCatalogEntry {
+                id: "sa-saved".to_owned(),
+                subtype: SMART_RECENTLY_SAVED,
+                title: Some("Recently Saved".to_owned()),
+                count: 0,
+            },
+            SmartAlbumCatalogEntry {
+                id: "sa-rec".to_owned(),
+                subtype: SMART_RECENTS,
+                title: Some("Recents".to_owned()),
+                count: 1,
+            },
+        ];
+        let row = |id: &str| ScanAssetRow {
+            id: id.to_owned(),
+            cloud_id: Some("C-UNPAIR".to_owned()),
+            captured_at: Some("2026-12-01T12:00:00Z".to_owned()),
+            media_type: "photo".to_owned(),
+            favorite: true,
+            albums: vec![AssetAlbumRef {
+                id: "sa-cbm".to_owned(),
+                kind: "smart".to_owned(),
+                subtype: SMART_CAPTURED_BY_ME,
+                title: Some("Captured by Me".to_owned()),
+            }],
+            ..ScanAssetRow::default()
+        };
+        for (cid, name, kind, rid) in [
+            (cid_keep, "Phone", "iphone", "p-1"),
+            (CID, "Mac", "mac", "m-1"),
+        ] {
+            solstone_core_photos_library::scan_start(
+                root,
+                cid,
+                name,
+                kind,
+                "authorized",
+                1,
+                catalog.clone(),
+            )
+            .unwrap();
+            solstone_core_photos_library::scan_batch(root, cid, 0, vec![row(rid)], Some(1))
+                .unwrap();
+            solstone_core_photos_library::scan_finish(
+                root,
+                cid,
+                Some(1),
+                None,
+                Some("authorized"),
+                Some(0),
+            )
+            .unwrap();
+        }
+        solstone_core_photos_library::choose_range(
+            root,
+            &solstone_core_photos_library::types::RangeSpec::Preset("all".into()),
+        )
+        .unwrap();
+        assert!(solstone_core_photos_library::device_scan_dir(root, CID).is_dir());
+
+        remove_paired_device(root, CID).unwrap();
+
+        assert!(!solstone_core_photos_library::device_scan_dir(root, CID).exists());
+        assert_eq!(
+            solstone_core_photos_library::capable_device_kinds(root),
+            vec!["iphone".to_owned()]
+        );
+        let dash = solstone_core_photos_library::dashboard_state(root).unwrap();
+        assert_eq!(dash.devices.len(), 1);
+        assert_eq!(dash.devices[0].cid, cid_keep);
+        let leased = solstone_core_photos_library::lease_wanted(root, cid_keep, 5, None).unwrap();
+        assert_eq!(leased.wanted.len(), 1);
+        assert!(leased.wanted[0].can_report_gone);
     }
 }

@@ -4443,14 +4443,13 @@
       ],
       "active_when_library_enabled": [
         "photos_library",
-        "photos_library_raw_receipt"
+        "photos_library_raw_receipt",
+        "photos_library_mac"
       ],
       "active_when_folder_photos_enabled": [
         "folder_photos"
       ],
-      "reserved_unadvertised": [
-        "photos_library_mac"
-      ],
+      "reserved_unadvertised": [],
       "advertisement_rule": "folder_photos is scratch-gated behind config/journal.json folder_photos.enabled (default false); reserved capabilities remain unadvertised until their runtime endpoints and storage are served."
     },
     "inventory_and_identity_rules": {

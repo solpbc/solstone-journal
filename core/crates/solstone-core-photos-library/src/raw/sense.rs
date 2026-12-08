@@ -10,8 +10,8 @@ use super::{
     sync_directory, unlink, unlink_pending_originals, write_json, write_result,
 };
 use crate::holding::{
-    WantedAssetStatus, load_holding_state, load_wanted_state, lock_holding, lookup_asset_for_copy,
-    save_wanted_state,
+    WantedAssetStatus, load_holding_state, load_wanted_state, lock_holding,
+    lookup_asset_for_copy_with_alias, save_wanted_state,
 };
 use crate::keep::{enrich_image_meta, photo_options};
 use crate::received::{PhotoReceipt, id_hash};
@@ -642,9 +642,8 @@ fn collection_photo_authorized(journal: &Path, dir: &Path, input: &Input) -> Res
 fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     let state = load_holding_state(journal)?;
     if state.paused
-        || state.scan_active
-        || state.attention_reason.is_some()
-        || !state.scan_complete
+        || crate::holding::scan_blocks_device(&state, Some(&input.cid))
+        || crate::holding::device_attention_blocks_for_journal(journal, &state, Some(&input.cid))
         || !crate::photos_library_enabled(journal)
     {
         return Ok(false);
@@ -682,9 +681,15 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
         save_wanted_state(journal, &wanted)?;
         return Ok(false);
     }
-    let current = lookup_asset_for_copy(journal, &input.asset_id)?;
-    if !current.as_ref().is_some_and(|m| {
-        m.decision == input.metadata.decision && crate::holding::copy_allowed(journal, &state, m)
+    let current = lookup_asset_for_copy_with_alias(
+        journal,
+        Some(&input.cid),
+        &input.asset_id,
+        input.cloud_id.as_deref(),
+    )?;
+    if !current.as_ref().is_some_and(|(_, m)| {
+        m.decision == input.metadata.decision
+            && crate::holding::copy_allowed_for_device(journal, &state, Some(&input.cid), m)
     }) {
         cancel_revision(
             journal,

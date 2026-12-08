@@ -179,7 +179,11 @@ fn status_body(
 ) -> Value {
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
-        capabilities.extend(["photos_library", "photos_library_raw_receipt"]);
+        capabilities.extend([
+            "photos_library",
+            "photos_library_raw_receipt",
+            solstone_core_format::photo_collection::PHOTOS_LIBRARY_MAC_CAPABILITY,
+        ]);
     }
     if folder_photos_enabled {
         capabilities.push(solstone_core_format::photo_collection::FOLDER_PHOTOS_CAPABILITY);
@@ -1014,7 +1018,7 @@ mod tests {
                     .any(|value| value == "folder_photos")
             );
             assert!(
-                !enabled_body["capabilities"]
+                enabled_body["capabilities"]
                     .as_array()
                     .unwrap()
                     .iter()
@@ -1105,7 +1109,7 @@ mod tests {
             serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
         let off_caps = off_body["capabilities"].as_array().unwrap();
         assert!(!off_caps.iter().any(|c| c == "folder_photos"));
-        assert!(!off_caps.iter().any(|c| c == "photos_library_mac"));
+        assert!(off_caps.iter().any(|c| c == "photos_library_mac"));
 
         std::fs::create_dir_all(root.join("config")).unwrap();
         std::fs::write(
@@ -1128,6 +1132,6 @@ mod tests {
                 .unwrap();
         let on_caps = on_body["capabilities"].as_array().unwrap();
         assert!(on_caps.iter().any(|c| c == "folder_photos"));
-        assert!(!on_caps.iter().any(|c| c == "photos_library_mac"));
+        assert!(on_caps.iter().any(|c| c == "photos_library_mac"));
     }
 }

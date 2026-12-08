@@ -2457,7 +2457,7 @@
   "info": {
     "description": "Generated from client_ingest_authority.json. Covers the Rust-served linked-device devices/ingest operations: upload, segment listing, Obsidian vault list, watched-folder helpers, and watched-folder photo selection routes.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "15.8.0",
+    "version": "15.9.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -4447,12 +4447,11 @@
       ],
       "active_when_library_enabled": [
         "photos_library",
-        "photos_library_raw_receipt"
+        "photos_library_raw_receipt",
+        "photos_library_mac"
       ],
       "advertisement_rule": "folder_photos is scratch-gated behind config/journal.json folder_photos.enabled (default false); reserved capabilities remain unadvertised until their runtime endpoints and storage are served.",
-      "reserved_unadvertised": [
-        "photos_library_mac"
-      ]
+      "reserved_unadvertised": []
     },
     "contract_version": 1,
     "digest_and_suppression_rules": {

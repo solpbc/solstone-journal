@@ -7,8 +7,9 @@ use std::io::{self, Cursor};
 use std::path::{Path, PathBuf};
 
 use crate::holding::{
-    CopyAssetLookup, WantedAssetStatus, WantedStateFile, load_wanted_state, lock_holding,
-    lookup_asset_for_copy, receipt_allowed, save_wanted_state,
+    CopyAssetLookup, WantedAssetStatus, WantedStateFile, device_access_attention_blocks,
+    load_wanted_state, lock_holding, lookup_asset_for_copy_with_alias, receipt_allowed_for_device,
+    save_wanted_state,
 };
 use crate::keep::{
     CopyIngestOutcome, CopyMetadataOverride, read_device_name, update_device_last_upload,
@@ -268,6 +269,8 @@ struct Input {
     receipt: PhotoReceipt,
     metadata: CopyAssetLookup,
     overrides: Option<CopyMetadataOverride>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sender_original_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     retained_source_file: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1255,6 +1258,15 @@ fn record_kept_receipt_atomic(
         } else {
             IdentityResolutionState::ResolvedBySourceAlias
         };
+        let original_digest = input
+            .sender_original_sha256
+            .as_ref()
+            .filter(|s| is_sha256_hex(s))
+            .map(|sha256| OriginalDigest {
+                sha256: sha256.clone(),
+                bytes: None,
+                trust: OriginalDigestTrust::SenderReportedOriginal,
+            });
         PhotoReceiptRequest {
             source_ref: PhotoSourceRef {
                 alias: ReceiptAliasKey::LegacyLibraryAsset {
@@ -1276,7 +1288,7 @@ fn record_kept_receipt_atomic(
                 transform_reason: None,
             },
             digests: DigestEvidence {
-                original: None,
+                original: original_digest,
                 rendition: None,
                 preview: preview_digest,
                 resolution_state,
@@ -1428,7 +1440,17 @@ pub(crate) fn reconcile_revision(
         wanted.remove(asset);
         return Ok(());
     }
-    let current = lookup_asset_for_copy(journal, asset)?;
+    let current_pair = lookup_asset_for_copy_with_alias(
+        journal,
+        Some(&input.cid),
+        &input.asset_id,
+        input.cloud_id.as_deref(),
+    )?;
+    let resolved_canonical = current_pair
+        .as_ref()
+        .map(|(cid_id, _)| cid_id.as_str())
+        .unwrap_or(asset);
+    let current = current_pair.as_ref().map(|(_, m)| m.clone());
     let finished = read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT)?;
     if let Some(result @ (Disposition::Kept { .. } | Disposition::LeftOut { .. })) = finished {
         // A scan can learn the cloud alias after the verdict and before the
@@ -1468,11 +1490,7 @@ pub(crate) fn reconcile_revision(
                 )
             )
     });
-    if !permitted
-        || matches!(
-            state.attention_reason.as_deref(),
-            Some("access_limited" | "access_off")
-        )
+    if !permitted || device_access_attention_blocks(journal, state, &input.cid, resolved_canonical)
     {
         cancel_revision(journal, asset, &receipt, "selection_changed")?;
         wanted.remove(asset);
@@ -1484,6 +1502,10 @@ pub(crate) fn reconcile_revision(
         let already = lookup_received(journal, asset, Some(cloud))
             .map_err(|e| e.to_string())?
             .is_some()
+            || (resolved_canonical != asset
+                && lookup_received(journal, resolved_canonical, Some(cloud))
+                    .map_err(|e| e.to_string())?
+                    .is_some())
             || matches!(wanted.status(asset,Some(cloud)),Some(WantedAssetStatus::Received{receipt:owner,..}) if !owner.same_receipt(&receipt) && owner.received_at<=receipt.received_at);
         if already {
             cancel_revision(journal, asset, &receipt, "duplicate")?;
@@ -1706,6 +1728,31 @@ pub fn receive_photo_copy(
     jpeg: &[u8],
     overrides: Option<&CopyMetadataOverride>,
 ) -> Result<CopyIngestOutcome, PhotoCopyError> {
+    receive_photo_copy_with_advisory_original(
+        journal, cid, asset_id, cloud_id, jpeg, overrides, None,
+    )
+}
+
+/// Return custody for a default Apple library preview copy, durably recording an
+/// optional advisory `sender_original_sha256` (`SenderReportedOriginal`, never trusted
+/// for cross-source suppression or verified `orig_sha256` sharding) on `library_photo_input.json`
+/// and propagating it through [`JournalPhotoReceiptStore`] when Sense keeps the photo.
+pub fn receive_photo_copy_with_advisory_original(
+    journal: &Path,
+    cid: &str,
+    asset_id: &str,
+    cloud_id: Option<&str>,
+    jpeg: &[u8],
+    overrides: Option<&CopyMetadataOverride>,
+    sender_original_sha256: Option<&str>,
+) -> Result<CopyIngestOutcome, PhotoCopyError> {
+    if let Some(claimed) = sender_original_sha256
+        && !is_sha256_hex(claimed)
+    {
+        return Err(PhotoCopyError::Invalid(
+            "sender_original_sha256 must be 64 lowercase hexadecimal characters".into(),
+        ));
+    }
     let asset = asset_id.trim();
     let (w, h) = validate_jpeg(jpeg).map_err(PhotoCopyError::Invalid)?;
     if w.max(h) > 512 || jpeg.len() as u64 > MAX_JPEG_BYTES {
@@ -1726,7 +1773,12 @@ pub fn receive_photo_copy(
     // Held from the wanted-state save through publication, so a lease that
     // finds a reservation without its published raw segment can reclaim it.
     let _holding = lock_holding(journal)?;
-    let metadata = lookup_asset_for_copy(journal, asset)?;
+    let lookup_pair = lookup_asset_for_copy_with_alias(journal, Some(cid), asset, cloud_id)?;
+    let canonical = lookup_pair
+        .as_ref()
+        .map(|(id, _)| id.as_str())
+        .unwrap_or(asset);
+    let metadata = lookup_pair.as_ref().map(|(_, m)| m.clone());
     let cloud = metadata
         .as_ref()
         .and_then(|m| m.cloud_id.as_deref())
@@ -1737,10 +1789,15 @@ pub fn receive_photo_copy(
     // The receipt touches only its own asset. Selection changes reach other
     // pending photos through the lease and through Sense before it decides.
     let mut wanted = load_wanted_state(journal)?;
-    if let Some(prior) = received_before(journal, asset, cloud.as_deref(), &wanted)? {
+    if let Some(prior) = received_before(journal, canonical, cloud.as_deref(), &wanted)? {
         return Ok(prior);
     }
-    receipt_allowed(journal, metadata.as_ref())?;
+    if canonical != asset
+        && let Some(prior) = received_before(journal, asset, cloud.as_deref(), &wanted)?
+    {
+        return Ok(prior);
+    }
+    receipt_allowed_for_device(journal, Some(cid), metadata.as_ref())?;
     let metadata = metadata.ok_or("missing selected photo")?;
     let conditional = metadata.decision == Some(crate::types::DecisionKind::StageOthersFaceCheck);
     let now = Timestamp::now();
@@ -1771,11 +1828,11 @@ pub fn receive_photo_copy(
         "raw-receipt",
         &format!(
             "{}:{}:{}:{}:{}:{}",
-            asset, receipt.day, receipt.stream, receipt.segment, receipt.received_at, sha256
+            canonical, receipt.day, receipt.stream, receipt.segment, receipt.received_at, sha256
         ),
     ));
     let input = Input {
-        asset_id: asset.to_owned(),
+        asset_id: canonical.to_owned(),
         cloud_id: cloud,
         cid: cid.to_owned(),
         device: read_device_name(journal, cid),
@@ -1784,6 +1841,7 @@ pub fn receive_photo_copy(
         receipt: receipt.clone(),
         metadata,
         overrides: overrides.cloned(),
+        sender_original_sha256: sender_original_sha256.map(str::to_owned),
         retained_source_file: None,
         retained_source_sha256: None,
         retained_source_bytes: None,
@@ -1791,13 +1849,13 @@ pub fn receive_photo_copy(
     };
     let parent = dir.parent().ok_or("missing photo stream")?;
     create_directory_with_mode(parent, 0o700).map_err(|e| e.to_string())?;
-    let stage = stage_path(&dir, asset);
+    let stage = stage_path(&dir, canonical);
     // An unacknowledged partial attempt can be abandoned by this same lease.
     if stage.try_exists().map_err(|e| e.to_string())? {
         fs::remove_dir_all(&stage).map_err(|e| e.to_string())?;
     }
     wanted.set(
-        asset.to_owned(),
+        canonical.to_owned(),
         WantedAssetStatus::Received {
             receipt: receipt.clone(),
             cloud_id: input.cloud_id.clone(),
@@ -1836,6 +1894,103 @@ pub fn receive_photo_copy(
     sync_segment_ancestors(journal, &dir)?;
     update_device_last_upload(journal, cid, &receipt.received_at);
     Ok(received(&receipt, false, None))
+}
+
+/// Read the persisted [`DigestEvidence`] for an accepted default Apple library photo
+/// from its pending `library_photo_input.json` or its settled [`JournalPhotoReceiptStore`]
+/// record so scoped ACKs reflect evidence actually on disk (including across retries).
+#[must_use]
+#[allow(clippy::too_many_arguments)]
+pub fn persisted_default_apple_photo_digests(
+    journal: &Path,
+    cid: &str,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    asset_id: &str,
+    cloud_id: Option<&str>,
+    fallback_preview_sha: &str,
+    fallback_preview_bytes: u64,
+) -> DigestEvidence {
+    let fallback_preview = TypedDigest {
+        sha256: fallback_preview_sha.to_owned(),
+        bytes: Some(fallback_preview_bytes),
+        trust: DigestTrust::JournalVerifiedPreview,
+    };
+    let dir = journal
+        .join("chronicle")
+        .join(day)
+        .join(stream)
+        .join(segment);
+    if let Ok(Some(input)) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT) {
+        let preview = if is_sha256_hex(&input.sha256) {
+            TypedDigest {
+                sha256: input.sha256,
+                bytes: Some(input.bytes),
+                trust: DigestTrust::JournalVerifiedPreview,
+            }
+        } else {
+            fallback_preview
+        };
+        let original = input
+            .sender_original_sha256
+            .filter(|s| is_sha256_hex(s))
+            .map(|sha256| OriginalDigest {
+                sha256,
+                bytes: None,
+                trust: OriginalDigestTrust::SenderReportedOriginal,
+            });
+        return DigestEvidence {
+            original,
+            rendition: None,
+            preview: Some(preview),
+            resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+        };
+    }
+
+    let store = JournalPhotoReceiptStore::new(journal);
+    let mut keys = vec![
+        ReceiptAliasKey::LegacyLibraryAsset {
+            local_id: asset_id.to_owned(),
+        },
+        ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id:
+                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                    .to_owned(),
+            submitter_cid: cid.to_owned(),
+            local_id: asset_id.to_owned(),
+        },
+    ];
+    if let Some(cl) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
+        keys.push(ReceiptAliasKey::AppleCloud {
+            cloud_id: cl.to_owned(),
+        });
+    }
+    for key in keys {
+        if let Ok(Some(rec)) = store.lookup_raw_alias(&key)
+            && let Some(digests) = rec.digests
+        {
+            return digests;
+        }
+    }
+    if let Ok(_lock) = lock_holding(journal)
+        && let Ok(Some((canonical, _))) =
+            lookup_asset_for_copy_with_alias(journal, Some(cid), asset_id, cloud_id)
+        && canonical != asset_id
+        && let Ok(Some(rec)) = store.lookup_raw_alias(&ReceiptAliasKey::LegacyLibraryAsset {
+            local_id: canonical,
+        })
+        && let Some(digests) = rec.digests
+    {
+        return digests;
+    }
+
+    DigestEvidence {
+        original: None,
+        rendition: None,
+        preview: Some(fallback_preview),
+        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+    }
 }
 
 fn format_extension_for_original(format: ImageFormat) -> Option<&'static str> {
@@ -2749,6 +2904,7 @@ pub fn receive_collection_photo(
             receipt: receipt.clone(),
             metadata: lookup_meta.clone(),
             overrides: None,
+            sender_original_sha256: None,
             retained_source_file: retained_original.as_ref().map(|(f, _, _)| f.clone()),
             retained_source_sha256: retained_original.as_ref().map(|(_, sha, _)| sha.clone()),
             retained_source_bytes: retained_original.as_ref().map(|(_, _, len)| *len),

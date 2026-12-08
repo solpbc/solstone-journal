@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "15.8.0";
+const BUNDLE_SEMVER: &str = "15.9.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -1239,6 +1239,10 @@ fn projection_refs_resolve_and_photo_collections_extension_is_projected() {
         !ext.contains_key("fixtures"),
         "raw fixture payload lives in fixtures/photo-collections.json"
     );
+    let lib_gated = ext["capabilities"]["active_when_library_enabled"]
+        .as_array()
+        .expect("photos_library gated capabilities");
+    assert!(lib_gated.iter().any(|v| v == "photos_library_mac"));
     let folder_gated = ext["capabilities"]["active_when_folder_photos_enabled"]
         .as_array()
         .expect("folder_photos gated capabilities");
@@ -1247,7 +1251,7 @@ fn projection_refs_resolve_and_photo_collections_extension_is_projected() {
         .as_array()
         .expect("reserved capabilities");
     assert!(!reserved.iter().any(|v| v == "folder_photos"));
-    assert!(reserved.iter().any(|v| v == "photos_library_mac"));
+    assert!(!reserved.iter().any(|v| v == "photos_library_mac"));
 }
 
 #[test]

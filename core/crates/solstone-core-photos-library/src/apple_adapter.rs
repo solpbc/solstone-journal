@@ -696,3 +696,445 @@ pub fn select_library_rows_with_options(
         mode,
     ))
 }
+
+/// One paired device's persisted scan inventory paired with its own smart-album catalog
+/// and OS contract expectations.
+#[derive(Clone, Copy, Debug)]
+pub struct DeviceScanSlice<'a> {
+    pub cid: &'a str,
+    pub rows: &'a [ScanAssetRow],
+    pub smart_catalog: Option<&'a [SmartAlbumCatalogEntry]>,
+    pub opts: &'a SmartAlbumContractOptions,
+}
+
+/// Canonical asset ID and the per-device PhotoKit local IDs mapped into it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct MergedAssetAlias {
+    pub canonical_id: String,
+    pub cloud_id: Option<String>,
+    pub device_local_ids: BTreeMap<String, String>,
+}
+
+/// Deterministic output of [`select_multi_device_library_rows`].
+#[derive(Clone, Debug)]
+pub struct MergedLibrarySelection {
+    pub output: SelectionOutput,
+    /// One canonical [`ScanAssetRow`] per merged candidate, keyed by `canonical_id`.
+    pub merged_rows: Vec<ScanAssetRow>,
+    /// Canonical-to-device local-ID aliases for lease routing, copy lookup, and `can_report_gone`.
+    pub aliases: BTreeMap<String, MergedAssetAlias>,
+    /// Resolved smart-album mode per contributing `cid`.
+    pub device_modes: BTreeMap<String, AppleSmartAlbumMode>,
+    /// Highest smart-album mode across all contributing devices.
+    pub highest_mode: AppleSmartAlbumMode,
+}
+
+fn non_empty_cloud_id(raw: Option<&str>) -> Option<&str> {
+    raw.filter(|s| !s.is_empty())
+}
+
+fn row_metadata_richness(row: &ScanAssetRow) -> usize {
+    let mut score = 0usize;
+    if let Some(ext) = row.extended.as_ref() {
+        if ext.caption.as_deref().is_some_and(|c| !c.trim().is_empty()) {
+            score += 4;
+        }
+        if ext.keywords.iter().any(|k| !k.trim().is_empty()) {
+            score += 2;
+        }
+        if ext.rating.is_some_and(|r| r > 0.0) {
+            score += 2;
+        }
+        if ext
+            .original_filename
+            .as_deref()
+            .is_some_and(|f| !f.trim().is_empty())
+        {
+            score += 1;
+        }
+        if ext.camera.as_deref().is_some_and(|c| !c.trim().is_empty()) {
+            score += 1;
+        }
+    }
+    if row.rating.is_some_and(|r| r > 0.0) {
+        score += 2;
+    }
+    if row.location.is_some() {
+        score += 1;
+    }
+    score
+}
+
+fn fill_missing_extended_metadata(winner: &mut ScanAssetRow, donor: &ScanAssetRow) {
+    if winner.location.is_none() && donor.location.is_some() {
+        winner.location = donor.location.clone();
+    }
+    if let Some(donor_ext) = donor.extended.as_ref() {
+        match winner.extended.as_mut() {
+            None => winner.extended = Some(donor_ext.clone()),
+            Some(win_ext) => {
+                if win_ext
+                    .caption
+                    .as_deref()
+                    .is_none_or(|s| s.trim().is_empty())
+                    && donor_ext
+                        .caption
+                        .as_deref()
+                        .is_some_and(|s| !s.trim().is_empty())
+                {
+                    win_ext.caption = donor_ext.caption.clone();
+                }
+                if win_ext.keywords.is_empty() && !donor_ext.keywords.is_empty() {
+                    win_ext.keywords = donor_ext.keywords.clone();
+                }
+                if win_ext.rating.is_none() && donor_ext.rating.is_some() {
+                    win_ext.rating = donor_ext.rating;
+                }
+                if win_ext
+                    .original_filename
+                    .as_deref()
+                    .is_none_or(|s| s.trim().is_empty())
+                    && donor_ext
+                        .original_filename
+                        .as_deref()
+                        .is_some_and(|s| !s.trim().is_empty())
+                {
+                    win_ext.original_filename = donor_ext.original_filename.clone();
+                }
+                if win_ext
+                    .camera
+                    .as_deref()
+                    .is_none_or(|s| s.trim().is_empty())
+                    && donor_ext
+                        .camera
+                        .as_deref()
+                        .is_some_and(|s| !s.trim().is_empty())
+                {
+                    win_ext.camera = donor_ext.camera.clone();
+                }
+            }
+        }
+    }
+}
+
+fn membership_flags(row: &ScanAssetRow, mode: AppleSmartAlbumMode) -> AppleMembershipFlags {
+    AppleMembershipFlags {
+        in_cbm: has_smart_album(row, SMART_CAPTURED_BY_ME),
+        in_saved: has_smart_album(row, SMART_RECENTLY_SAVED),
+        in_cloud_shared: if mode == AppleSmartAlbumMode::CapturedByMe {
+            is_cloud_shared(row)
+        } else {
+            is_cloud_shared_effective(row)
+        },
+    }
+}
+
+fn disambiguate_local_id(cid_key: &str, local_id: &str, used: &BTreeSet<String>) -> String {
+    let base = format!("dev:{cid_key}:{local_id}");
+    if !used.contains(&base) {
+        return base;
+    }
+    let mut seq = 2usize;
+    loop {
+        let candidate = format!("{base}#{seq}");
+        if !used.contains(&candidate) {
+            return candidate;
+        }
+        seq += 1;
+    }
+}
+
+/// Validate and adapt each paired Apple device's scan slice independently with its own
+/// smart-album catalog and OS expectations, union distinct devices strictly by exact
+/// opaque `cloud_id` (never splitting colon-bearing local identifiers and never joining
+/// distinct devices on `local_id` alone), prefer the higher-fidelity mode's adapted
+/// authorship (`CapturedByMe > RecentsMinusSaved > RecentsOnly`) on overlap, and execute
+/// the shared source-neutral selector once over the merged candidates.
+///
+/// For a single slice, output and `decisions_sha256` are byte-for-byte identical to
+/// [`select_library_rows_with_options`].
+pub fn select_multi_device_library_rows<F>(
+    slices: &[DeviceScanSlice<'_>],
+    config: &SelectionConfig,
+    corrections: &OwnerCorrections,
+    existing_canonical_by_cloud: &BTreeMap<String, String>,
+    existing_canonical_by_device_local: &BTreeMap<(String, String), String>,
+    cid_key_fn: F,
+    resolver: &GeoResolver,
+) -> Result<MergedLibrarySelection, (String, SmartAlbumContractError)>
+where
+    F: Fn(&str) -> String,
+{
+    if slices.is_empty() {
+        let out = select_candidates(
+            &[],
+            config,
+            corrections,
+            UndatedPolicy::LegacyEpochGroup,
+            resolver,
+        );
+        let summary = SelectionSummary {
+            decisions_sha256: canonical_sha256(&Vec::<AssetDecision>::new()),
+            ..out.summary
+        };
+        return Ok(MergedLibrarySelection {
+            output: SelectionOutput {
+                summary,
+                decisions: Vec::new(),
+                left_out: out.left_out,
+                moments: out.moments,
+                routine_places: out.routine_places,
+            },
+            merged_rows: Vec::new(),
+            aliases: BTreeMap::new(),
+            device_modes: BTreeMap::new(),
+            highest_mode: AppleSmartAlbumMode::CapturedByMe,
+        });
+    }
+    if slices.len() == 1 {
+        let slice = &slices[0];
+        let (output, mode) = select_library_rows_with_options(
+            slice.rows,
+            config,
+            corrections,
+            slice.smart_catalog,
+            slice.opts,
+            resolver,
+        )
+        .map_err(|err| (slice.cid.to_owned(), err))?;
+        let mut aliases = BTreeMap::new();
+        for row in slice.rows {
+            let mut device_local_ids = BTreeMap::new();
+            device_local_ids.insert(slice.cid.to_owned(), row.id.clone());
+            aliases.insert(
+                row.id.clone(),
+                MergedAssetAlias {
+                    canonical_id: row.id.clone(),
+                    cloud_id: row.cloud_id.clone(),
+                    device_local_ids,
+                },
+            );
+        }
+        let mut device_modes = BTreeMap::new();
+        device_modes.insert(slice.cid.to_owned(), mode);
+        return Ok(MergedLibrarySelection {
+            output,
+            merged_rows: slice.rows.to_vec(),
+            aliases,
+            device_modes,
+            highest_mode: mode,
+        });
+    }
+
+    struct MergedSlot {
+        winner_cid: String,
+        winner_mode: AppleSmartAlbumMode,
+        winner_richness: usize,
+        winner_matches_existing: bool,
+        row: ScanAssetRow,
+        candidate: SelectionCandidate,
+        flags: AppleMembershipFlags,
+        cloud_id: Option<String>,
+        device_local_ids: BTreeMap<String, String>,
+    }
+
+    let mut device_modes = BTreeMap::new();
+    let mut highest_mode = AppleSmartAlbumMode::RecentsOnly;
+    let mut slots: Vec<MergedSlot> = Vec::new();
+    // Exact opaque cloud_id -> first slot indices created by earlier devices.
+    // We merge across distinct devices only so duplicate cloud_ids inside a single
+    // device's own slice stay preserved.
+    let mut cloud_slots: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+
+    // Sort slices deterministically by cid so selection is independent of filesystem order.
+    let mut ordered_slices: Vec<&DeviceScanSlice<'_>> = slices.iter().collect();
+    ordered_slices.sort_by(|a, b| a.cid.cmp(b.cid));
+
+    for slice in ordered_slices {
+        let (adapted, mode) =
+            adapt_library_rows_with_options(slice.rows, slice.smart_catalog, slice.opts)
+                .map_err(|err| (slice.cid.to_owned(), err))?;
+        device_modes.insert(slice.cid.to_owned(), mode);
+        if mode > highest_mode {
+            highest_mode = mode;
+        }
+        for (row, candidate) in slice.rows.iter().zip(adapted) {
+            let flags = membership_flags(row, mode);
+            let richness = row_metadata_richness(row);
+            let opaque_cloud = non_empty_cloud_id(row.cloud_id.as_deref());
+            let matches_existing = opaque_cloud.is_some_and(|cid_str| {
+                existing_canonical_by_cloud
+                    .get(cid_str)
+                    .is_some_and(|existing_id| existing_id == &row.id)
+            }) || existing_canonical_by_device_local
+                .get(&(slice.cid.to_owned(), row.id.clone()))
+                .is_some_and(|existing_id| existing_id == &row.id);
+
+            if let Some(cloud) = opaque_cloud
+                && let Some(indices) = cloud_slots.get(cloud)
+                && let Some(&slot_idx) = indices
+                    .iter()
+                    .find(|&&idx| !slots[idx].device_local_ids.contains_key(slice.cid))
+            {
+                let slot = &mut slots[slot_idx];
+                slot.device_local_ids
+                    .insert(slice.cid.to_owned(), row.id.clone());
+                let incoming_wins = (mode, matches_existing, richness)
+                    > (
+                        slot.winner_mode,
+                        slot.winner_matches_existing,
+                        slot.winner_richness,
+                    );
+                if incoming_wins {
+                    let prev_row = std::mem::replace(&mut slot.row, row.clone());
+                    fill_missing_extended_metadata(&mut slot.row, &prev_row);
+                    slot.winner_cid = slice.cid.to_owned();
+                    slot.winner_mode = mode;
+                    slot.winner_richness = richness;
+                    slot.winner_matches_existing = matches_existing;
+                    slot.candidate = candidate;
+                    slot.flags = flags;
+                } else {
+                    fill_missing_extended_metadata(&mut slot.row, row);
+                }
+                continue;
+            }
+
+            let mut device_local_ids = BTreeMap::new();
+            device_local_ids.insert(slice.cid.to_owned(), row.id.clone());
+            let slot_idx = slots.len();
+            if let Some(cloud) = opaque_cloud {
+                cloud_slots
+                    .entry(cloud.to_owned())
+                    .or_default()
+                    .push(slot_idx);
+            }
+            slots.push(MergedSlot {
+                winner_cid: slice.cid.to_owned(),
+                winner_mode: mode,
+                winner_richness: richness,
+                winner_matches_existing: matches_existing,
+                row: row.clone(),
+                candidate,
+                flags,
+                cloud_id: row.cloud_id.clone(),
+                device_local_ids,
+            });
+        }
+    }
+
+    // Assign canonical IDs: preserve bare `row.id` whenever uncollided across devices,
+    // prioritizing higher-fidelity / existing-canonical owners first so collisions
+    // never join distinct local assets on `local_id` alone.
+    let mut assign_order: Vec<usize> = (0..slots.len()).collect();
+    assign_order.sort_by(|&a, &b| {
+        let sa = &slots[a];
+        let sb = &slots[b];
+        sb.winner_matches_existing
+            .cmp(&sa.winner_matches_existing)
+            .then_with(|| sb.winner_mode.cmp(&sa.winner_mode))
+            .then_with(|| sa.winner_cid.cmp(&sb.winner_cid))
+            .then_with(|| sa.row.id.cmp(&sb.row.id))
+    });
+    let mut used_ids: BTreeSet<String> = BTreeSet::new();
+    let mut canonical_ids = vec![String::new(); slots.len()];
+    for idx in assign_order {
+        let desired = &slots[idx].row.id;
+        let assigned = if !used_ids.contains(desired) {
+            desired.clone()
+        } else {
+            disambiguate_local_id(&cid_key_fn(&slots[idx].winner_cid), desired, &used_ids)
+        };
+        used_ids.insert(assigned.clone());
+        canonical_ids[idx] = assigned;
+    }
+
+    let mut merged_rows = Vec::with_capacity(slots.len());
+    let mut candidates = Vec::with_capacity(slots.len());
+    let mut flags_by_id: BTreeMap<String, AppleMembershipFlags> = BTreeMap::new();
+    let mut aliases = BTreeMap::new();
+    for (mut slot, canonical_id) in slots.into_iter().zip(canonical_ids) {
+        slot.row.id = canonical_id.clone();
+        slot.candidate.id = canonical_id.clone();
+        flags_by_id.insert(canonical_id.clone(), slot.flags);
+        aliases.insert(
+            canonical_id.clone(),
+            MergedAssetAlias {
+                canonical_id,
+                cloud_id: slot.cloud_id,
+                device_local_ids: slot.device_local_ids,
+            },
+        );
+        merged_rows.push(slot.row);
+        candidates.push(slot.candidate);
+    }
+
+    let out = select_candidates(
+        &candidates,
+        config,
+        corrections,
+        UndatedPolicy::LegacyEpochGroup,
+        resolver,
+    );
+    let decisions: Vec<AssetDecision> = out
+        .decisions
+        .into_iter()
+        .map(|d| {
+            let flags = flags_by_id
+                .get(d.id.as_str())
+                .copied()
+                .unwrap_or(AppleMembershipFlags {
+                    in_cbm: false,
+                    in_saved: false,
+                    in_cloud_shared: false,
+                });
+            AssetDecision {
+                id: d.id,
+                cloud_id: d.cloud_id,
+                media_type: d.media_type,
+                captured_at: d.captured_at,
+                captured_ts: d.captured_ts,
+                local_date: d.local_date,
+                local_iso: d.local_iso,
+                local_hm: d.local_hm,
+                timezone: d.timezone,
+                tz_source: d.tz_source,
+                utc_offset_seconds: d.utc_offset_seconds,
+                coarse_place: d.coarse_place,
+                place_cluster_id: d.place_cluster_id,
+                away_from_routine: d.away_from_routine,
+                in_cbm: flags.in_cbm,
+                in_saved: flags.in_saved,
+                in_cloud_shared: flags.in_cloud_shared,
+                admitted_via_owner_mark: d.admitted_via_owner_mark,
+                admitted_via_mark_source: d.admitted_via_mark_source,
+                screenshot: d.screenshot,
+                owner_marked: d.owner_marked,
+                owner_marks: d.owner_marks,
+                decision: d.decision,
+                reason: d.reason,
+                detail: d.detail,
+                moment_id: d.moment_id,
+                collapsed_into: d.collapsed_into,
+                near_moment_id: d.near_moment_id,
+            }
+        })
+        .collect();
+    let summary = SelectionSummary {
+        decisions_sha256: canonical_sha256(&decisions),
+        ..out.summary
+    };
+    Ok(MergedLibrarySelection {
+        output: SelectionOutput {
+            summary,
+            decisions,
+            left_out: out.left_out,
+            moments: out.moments,
+            routine_places: out.routine_places,
+        },
+        merged_rows,
+        aliases,
+        device_modes,
+        highest_mode,
+    })
+}
