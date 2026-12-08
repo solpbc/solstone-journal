@@ -764,7 +764,8 @@ mod tests {
 
     impl EstablishedJournal {
         fn new() -> Self {
-            let dir = tempfile::TempDir::new_in("/var/tmp").expect("journal root");
+            let parent = fs::canonicalize(std::env::temp_dir()).expect("temporary directory");
+            let dir = tempfile::TempDir::new_in(parent).expect("journal root");
             fs::create_dir(dir.path().join("config")).expect("config directory");
             fs::write(
                 dir.path().join("config/journal.json"),

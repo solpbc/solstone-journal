@@ -654,18 +654,19 @@ mod tests {
         }
 
         fn selective_open_conflict_setup() -> (Option<Ipv4Addr>, Ipv4Addr) {
-            #[cfg(not(target_vendor = "apple"))]
+            #[cfg(not(any(target_vendor = "apple", windows)))]
             {
                 (None, Ipv4Addr::new(127, 0, 0, 2))
             }
-            #[cfg(target_vendor = "apple")]
+            #[cfg(any(target_vendor = "apple", windows))]
             {
                 use solstone_core_sol_link::pairing::addresses::{
                     RawInterfaceSource, SystemInterfaceSource,
                 };
-                // Darwin BSD sockets allow 0.0.0.0:port to bind alongside a specific-IP
-                // listener under SO_REUSEADDR, so target a real non-loopback IPv4 interface
-                // whose exact address conflicts deterministically while 127.0.0.1 stays free.
+                // Darwin BSD sockets and Windows Winsock allow 0.0.0.0:port to bind
+                // alongside a specific-IP listener without SO_EXCLUSIVEADDRUSE, so
+                // target a real non-loopback IPv4 interface whose exact address
+                // conflicts deterministically while 127.0.0.1 stays free.
                 let ip = SystemInterfaceSource
                     .enumerate()
                     .expect("local interfaces")
