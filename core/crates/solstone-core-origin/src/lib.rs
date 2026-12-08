@@ -5,6 +5,7 @@
 
 pub mod gate;
 pub mod guard;
+pub mod local_publish;
 pub mod mirror;
 pub mod pins;
 pub mod v2_registry;

@@ -17,8 +17,9 @@ use crate::mirror::{
     MULTIPART_THRESHOLD_BYTES, MirrorError, MirrorTarget, PublishMode, UpstreamHostPolicy,
     UpstreamMetadataKind, UpstreamVerification, consume_upstream_body_for_test,
     current_mirror_targets, github_release_digest_verification_for_test,
-    huggingface_etag_verification_for_test, parse_absolute_url_for_test, provenance_row_for_test,
-    resolve_location_for_test, select_publish_mode, validate_url_for_test,
+    huggingface_etag_verification_for_test, is_direct_publish_artifact,
+    parse_absolute_url_for_test, provenance_row_for_test, resolve_location_for_test,
+    select_publish_mode, validate_url_for_test,
 };
 use crate::pins::{
     PinsError, authority_origin_pins_from_test_path, historical_origin_pins, snapshot_versions,
@@ -421,23 +422,45 @@ fn consume_upstream_body_rejects_git_blob_oid_that_does_not_match_bytes() {
 }
 
 #[test]
-fn current_mirror_targets_exclude_the_cuda_origin_rows_by_name() {
+fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_upstreams() {
     let mirrored = current_mirror_targets()
         .unwrap()
         .into_iter()
         .map(|target| target.origin_key)
         .collect::<std::collections::BTreeSet<_>>();
-    for artifact in solstone_core_assets::catalog()
-        .iter()
-        .filter(|artifact| artifact.unit == "llama-server-cuda")
-    {
-        assert!(!mirrored.contains(artifact.origin_key));
+    for unit in ["llama-server-cuda", "restic-erase", "parakeet-lib"] {
+        let rows: Vec<_> = solstone_core_assets::catalog()
+            .iter()
+            .filter(|artifact| artifact.unit == unit)
+            .collect();
+        assert!(!rows.is_empty(), "expected catalog rows for {unit}");
+        for artifact in rows {
+            assert!(
+                is_direct_publish_artifact(artifact),
+                "{}",
+                artifact.origin_key
+            );
+            assert!(
+                !mirrored.contains(artifact.origin_key),
+                "direct-publish row {} must not appear in current_mirror_targets",
+                artifact.origin_key
+            );
+        }
     }
+    let ordinary_count = solstone_core_assets::catalog()
+        .iter()
+        .filter(|artifact| !is_direct_publish_artifact(artifact))
+        .count();
+    assert!(ordinary_count > 0);
     for artifact in solstone_core_assets::catalog()
         .iter()
-        .filter(|artifact| artifact.unit != "llama-server-cuda")
+        .filter(|artifact| !is_direct_publish_artifact(artifact))
     {
-        assert!(mirrored.contains(artifact.origin_key));
+        assert!(
+            mirrored.contains(artifact.origin_key),
+            "ordinary upstream row {} must remain in current_mirror_targets",
+            artifact.origin_key
+        );
     }
 }
 

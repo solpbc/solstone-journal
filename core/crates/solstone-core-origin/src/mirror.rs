@@ -19,7 +19,13 @@ use thiserror::Error;
 use crate::gate::{GateError, GateTarget, verify_targets};
 
 pub const MULTIPART_THRESHOLD_BYTES: u64 = 300 * 1024 * 1024;
-const MAX_REDIRECT_HOPS: u8 = 5;
+pub(crate) const MAX_REDIRECT_HOPS: u8 = 5;
+const DIRECT_PUBLISH_UNITS: &[&str] = &[
+    "llama-server-cuda",
+    "restic-erase",
+    "parakeet-lib",
+    "speech-indic-600m-ext2",
+];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[
     "github.com",
     "api.github.com",
@@ -164,10 +170,23 @@ pub enum MirrorError {
     ProvenanceSerialize { source: serde_json::Error },
 }
 
+/// Whether a catalog row is one of the exact controlled direct-publish units
+/// served directly from the owner origin at its own `origin_key` rather than
+/// mirrored from an external upstream release.
+#[must_use]
+pub fn is_direct_publish_artifact(artifact: &solstone_core_assets::Artifact) -> bool {
+    DIRECT_PUBLISH_UNITS.contains(&artifact.unit)
+        && artifact
+            .upstream_url
+            .strip_prefix("https://")
+            .and_then(|rest| rest.split_once('/'))
+            .is_some_and(|(_, path)| path == artifact.origin_key)
+}
+
 pub fn current_mirror_targets() -> Result<Vec<MirrorTarget>, MirrorError> {
     solstone_core_assets::catalog()
         .iter()
-        .filter(|artifact| artifact.unit != "llama-server-cuda")
+        .filter(|artifact| !is_direct_publish_artifact(artifact))
         .map(|artifact| {
             Ok(MirrorTarget {
                 origin_key: artifact.origin_key.to_owned(),
@@ -194,10 +213,10 @@ pub fn mirror_current_catalog(
 ) -> Result<Vec<MirrorOutcome>, MirrorError> {
     let mut outcomes = Vec::new();
     for artifact in solstone_core_assets::catalog() {
-        if artifact.unit == "llama-server-cuda" {
+        if is_direct_publish_artifact(artifact) {
             outcomes.push(MirrorOutcome::Skipped {
                 origin_key: artifact.origin_key.to_owned(),
-                reason: "upstream URL is the origin; CUDA artifacts are published directly and are not mirrored",
+                reason: "upstream URL is the origin; controlled local-build artifacts are published directly and are not mirrored",
             });
         }
     }
@@ -620,7 +639,7 @@ fn metadata_url(upstream_url: &str) -> Result<String, MirrorError> {
 }
 
 #[derive(Debug, Clone)]
-struct AbsoluteUrl {
+pub(crate) struct AbsoluteUrl {
     scheme: String,
     authority: String,
     host: String,
@@ -628,7 +647,7 @@ struct AbsoluteUrl {
 }
 
 impl AbsoluteUrl {
-    fn as_str(&self) -> String {
+    pub(crate) fn as_str(&self) -> String {
         format!(
             "{}://{}{}",
             self.scheme, self.authority, self.path_and_query
@@ -657,7 +676,10 @@ pub(crate) fn validate_url_for_test(
     Ok(validate_url(url, policy)?.as_str())
 }
 
-fn validate_url(url: &str, policy: &UpstreamHostPolicy<'_>) -> Result<AbsoluteUrl, MirrorError> {
+pub(crate) fn validate_url(
+    url: &str,
+    policy: &UpstreamHostPolicy<'_>,
+) -> Result<AbsoluteUrl, MirrorError> {
     let parsed = parse_absolute_url(url)?;
     if !policy
         .allowed_hosts
@@ -727,7 +749,10 @@ fn parse_authority(authority: &str) -> Result<(String, String), MirrorError> {
     Ok((host, authority))
 }
 
-fn resolve_location(current: &AbsoluteUrl, location: &str) -> Result<AbsoluteUrl, MirrorError> {
+pub(crate) fn resolve_location(
+    current: &AbsoluteUrl,
+    location: &str,
+) -> Result<AbsoluteUrl, MirrorError> {
     let location = location.split('#').next().unwrap_or_default();
     if location.is_empty() {
         return Err(invalid_url("redirect Location is empty"));

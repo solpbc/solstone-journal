@@ -1591,6 +1591,18 @@ runtime = "none"
 features = ["dev-command"]
 
 [[package_suites]]
+id = "package::solstone-core-speech-packs"
+package = "solstone-core-speech-packs"
+set = "component"
+areas = ["core"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+runtime = "none"
+features = ["full-tests", "runtime-fetch-test"]
+
+[[package_suites]]
 id = "package::solstone-core-tiles"
 package = "solstone-core-tiles"
 set = "component"

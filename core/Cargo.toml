@@ -77,6 +77,7 @@ members = [
     "crates/solstone-core-sol-client",
     "crates/solstone-core-sol-client-cli",
     "crates/solstone-core-social-memory",
+    "crates/solstone-core-speech-packs",
     "crates/solstone-core-tiles",
     "crates/solstone-core-sol-link",
     "crates/solstone-core-mcp-endpoint",
@@ -255,6 +256,7 @@ solstone-core-skill-state = { path = "crates/solstone-core-skill-state" }
 solstone-core-user-skill = { path = "crates/solstone-core-user-skill" }
 solstone-core-sol-client-cli = { path = "crates/solstone-core-sol-client-cli" }
 solstone-core-social-memory = { path = "crates/solstone-core-social-memory" }
+solstone-core-speech-packs = { path = "crates/solstone-core-speech-packs" }
 solstone-core-tiles = { path = "crates/solstone-core-tiles" }
 solstone-core-sol-link = { path = "crates/solstone-core-sol-link", default-features = false }
 solstone-core-mcp-endpoint = { path = "crates/solstone-core-mcp-endpoint" }

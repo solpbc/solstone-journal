@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Dark host speech model data catalog, storage, installer, RAII generation
+//! leases, crash reconciliation, and multi-journal garbage collection.
+//!
+//! This crate manages reconstructable model data packs strictly outside journal
+//! folders, signed application bundles, and executable runtime roots. Authoritative
+//! owner intent (`auto_download`, per-language opt-outs) travels with each
+//! journal's portable configuration and is passed per call as
+//! [`JournalSpeechIntent`]. This crate never stores account-level owner intent,
+//! never downloads executables into writable model storage, and never issues
+//! hosted audio calls.
+
+#![forbid(unsafe_code)]
+
+pub mod catalog;
+pub mod disk;
+pub mod installer;
+pub mod paths;
+pub mod policy;
+pub mod types;
+
+#[cfg(test)]
+mod tests;
+
+pub use catalog::{
+    AdapterKind, CatalogError, FamilyDescriptor, HelperProtocol, INDIC_600M_EXT2_FAMILY_ID,
+    INDIC_600M_EXT2_R1_HI_PROFILE_ID, INDIC_600M_EXT2_R1_NOTICE_BYTES,
+    INDIC_600M_EXT2_R1_RECIPE_TOML, INDIC_600M_EXT2_R1_TE_PROFILE_ID, MemberRole, PackMember,
+    ProfileDescriptor, SpeechPackCatalog,
+};
+pub use disk::{
+    DEFAULT_HEADROOM_BYTES, DiskSpaceProvider, OsDiskSpaceProvider, PackPlan, compute_pack_plan,
+};
+pub use installer::{
+    FetchAuthority, FetchTransport, FileStageOps, GcReport, HostSpeechPackConfig,
+    HostSpeechPackManager, JobOrigin, NetworkMeteredProvider, NoopWakeSink, OsFileStageOps,
+    PackReadinessProbe, PartialReclaimReport, ProductionFetchAuthority, ProductionFetchTransport,
+    ReconcileReport, RemovePackReport, SpeechPackError, StaticMeteredProvider,
+    StructuralNoticeProbe, WakeEvent, WakeSink,
+};
+#[cfg(feature = "runtime-fetch-test")]
+pub use installer::{FixtureFetchAuthority, LoopbackFetchTransport};
+pub use paths::SpeechPackPaths;
+pub use policy::{
+    InstallFailureRecord, InstallationRecord, JobRecord, JournalClaimRecord, JournalFamilyRecord,
+    LanguageClaim, PublishedGenerationRef, REGISTRY_SCHEMA_VERSION, RegistryState, StoreError,
+    UpgradeFailureRecord,
+};
+pub use types::{
+    ActiveOperation, CancelOutcome, CancelReceipt, GenerationUseLease, HostPackReadinessState,
+    HostPackSnapshot, InstalledPackGeneration, JournalScope, JournalSpeechIntent,
+    MeteredConnectionState, MeteredOverride, NoticeSource, OperationKind, PackDemand,
+    PackNoticeDocument, PackStorageAccounting, PackTransferEstimate, PackUpdateStatus,
+    format_operation_id, journal_binding_id_for_path, parse_operation_id,
+};

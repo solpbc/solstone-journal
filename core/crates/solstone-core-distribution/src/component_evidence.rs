@@ -379,6 +379,79 @@ fn parakeet_lib_source(checkout: &Path) -> Result<String, EvidenceError> {
     Ok(parts.join("+"))
 }
 
+/// Controlled local speech packs are split from a pinned upstream Hugging Face
+/// export with an in-repo recipe and notice file; the owner origin only serves
+/// the resulting flat generation members.
+fn speech_pack_source(
+    checkout: &Path,
+    unit: &str,
+    expected_revision: &str,
+) -> Result<String, EvidenceError> {
+    if unit != "speech-indic-600m-ext2" {
+        return Err(EvidenceError::new(format!(
+            "unknown speech pack unit: {unit}"
+        )));
+    }
+    let dir_rel = "core/distribution/speech-packs/indic-600m-ext2-r1";
+    let recipe_rel = format!("{dir_rel}/recipe.toml");
+    let notice_rel = format!("{dir_rel}/NOTICE.txt");
+    let recipe_bytes = std::fs::read(checkout.join(&recipe_rel))
+        .map_err(|e| EvidenceError::new(format!("read {recipe_rel}: {e}")))?;
+    let recipe_text = std::str::from_utf8(&recipe_bytes)
+        .map_err(|e| EvidenceError::new(format!("utf-8 {recipe_rel}: {e}")))?;
+    let doc = recipe_text
+        .parse::<toml_edit::DocumentMut>()
+        .map_err(|e| EvidenceError::new(format!("parse {recipe_rel}: {e}")))?;
+
+    let read_str = |key: &str| -> Result<&str, EvidenceError> {
+        doc.get(key)
+            .and_then(toml_edit::Item::as_str)
+            .ok_or_else(|| EvidenceError::new(format!("missing {key} in {recipe_rel}")))
+    };
+    let recipe_unit = read_str("unit")?;
+    if recipe_unit != unit {
+        return Err(EvidenceError::new(format!(
+            "{recipe_rel} unit {recipe_unit} disagrees with {unit}"
+        )));
+    }
+    let recipe_revision = read_str("revision")?;
+    if recipe_revision != expected_revision {
+        return Err(EvidenceError::new(format!(
+            "{recipe_rel} revision {recipe_revision} disagrees with {expected_revision}"
+        )));
+    }
+    let upstream_repo = read_str("upstream_repo")?;
+    let upstream_revision = read_str("upstream_revision")?;
+    if !upstream_repo.starts_with("https://huggingface.co/") || upstream_revision.len() != 40 {
+        return Err(EvidenceError::new(format!(
+            "invalid upstream pin in {recipe_rel}"
+        )));
+    }
+
+    let notice_bytes = std::fs::read(checkout.join(&notice_rel))
+        .map_err(|e| EvidenceError::new(format!("read {notice_rel}: {e}")))?;
+    let notice_sha = crate::digest::sha256_hex(&notice_bytes);
+    let members = doc
+        .get("members")
+        .and_then(toml_edit::Item::as_array_of_tables)
+        .ok_or_else(|| EvidenceError::new(format!("missing members in {recipe_rel}")))?;
+    let pinned_notice_sha = members
+        .iter()
+        .find(|m| m.get("filename").and_then(toml_edit::Item::as_str) == Some("NOTICE.txt"))
+        .and_then(|m| m.get("sha256").and_then(toml_edit::Item::as_str))
+        .ok_or_else(|| EvidenceError::new(format!("missing NOTICE.txt pin in {recipe_rel}")))?;
+    if pinned_notice_sha != notice_sha {
+        return Err(EvidenceError::new(format!(
+            "{notice_rel} sha256 {notice_sha} disagrees with {recipe_rel} pin {pinned_notice_sha}"
+        )));
+    }
+
+    let recipe_sha = crate::digest::sha256_hex(&recipe_bytes);
+    Ok(format!(
+        "{upstream_repo}@{upstream_revision}+{recipe_rel}@sha256:{recipe_sha}+{notice_rel}@sha256:{notice_sha}"
+    ))
+}
+
 fn upsert_bundled_row(
     bundled_rows: &mut BTreeMap<String, ComponentRow>,
     id: &str,
@@ -420,6 +493,9 @@ fn catalog_source(
         }
         if id == "parakeet-lib" {
             return parakeet_lib_source(checkout);
+        }
+        if id == "speech-indic-600m-ext2" {
+            return speech_pack_source(checkout, id, artifact.version);
         }
         return Err(EvidenceError::new(format!("owner-origin-source: {id}")));
     }
@@ -5102,5 +5178,74 @@ mod tests {
             );
             assert_eq!(row.members.len(), 2, "{target}");
         }
+    }
+
+    #[test]
+    fn speech_pack_source_binds_recipe_and_notice_and_refuses_tampering_or_wrong_revision() {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("repo root");
+        let synthetic = solstone_core_assets::Artifact {
+            unit: "speech-indic-600m-ext2",
+            version: "r1",
+            filename: "indic-conformer-600m.int8.weights",
+            sha256: "27dfadda9f0c738eae113128054a8be5f278786f34544ef6be1c2b731a567a52",
+            size_bytes: 656_665_408,
+            upstream_url: "https://updates.solstone.app/assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+            origin_key: "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+            artifact_key: None,
+            platform: None,
+            backend: None,
+            extracted_binary_sha256: None,
+        };
+
+        let source = catalog_source(&synthetic, "speech-indic-600m-ext2", checkout)
+            .expect("speech-indic-600m-ext2 source");
+        assert!(
+            !source.contains("updates.solstone.app"),
+            "owner origin host must not appear in component source: {source}"
+        );
+        assert!(source.contains("9fa6d9a76a863c4449935086f56155d3bc3994c1"));
+        assert!(
+            source
+                .contains("core/distribution/speech-packs/indic-600m-ext2-r1/recipe.toml@sha256:")
+        );
+        assert!(
+            source.contains("core/distribution/speech-packs/indic-600m-ext2-r1/NOTICE.txt@sha256:")
+        );
+
+        // Revision mismatch (r2 against committed r1 recipe) must fail closed.
+        let wrong_rev = solstone_core_assets::Artifact {
+            version: "r2",
+            ..synthetic
+        };
+        let err = catalog_source(&wrong_rev, "speech-indic-600m-ext2", checkout)
+            .expect_err("revision mismatch must fail");
+        assert!(err.to_string().contains("disagrees with r2"), "{err}");
+
+        // Unknown owner-origin unit IDs must continue failing closed.
+        let unknown_err = catalog_source(&synthetic, "unknown-speech-pack", checkout)
+            .expect_err("unknown owner-origin unit must fail");
+        assert!(
+            unknown_err.to_string().contains("owner-origin-source"),
+            "{unknown_err}"
+        );
+
+        // Tampered NOTICE.txt in a scratch checkout must fail closed.
+        let scratch = tempfile::tempdir().expect("tempdir");
+        let pack_dir = scratch
+            .path()
+            .join("core/distribution/speech-packs/indic-600m-ext2-r1");
+        std::fs::create_dir_all(&pack_dir).expect("mkdir");
+        std::fs::copy(
+            checkout.join("core/distribution/speech-packs/indic-600m-ext2-r1/recipe.toml"),
+            pack_dir.join("recipe.toml"),
+        )
+        .expect("copy recipe");
+        std::fs::write(pack_dir.join("NOTICE.txt"), b"tampered notice").expect("tamper notice");
+        let tamper_err = catalog_source(&synthetic, "speech-indic-600m-ext2", scratch.path())
+            .expect_err("tampered NOTICE.txt must fail");
+        assert!(tamper_err.to_string().contains("disagrees"), "{tamper_err}");
     }
 }

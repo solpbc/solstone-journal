@@ -1,0 +1,62 @@
+# Pinned transformation recipe and flat generation descriptor for the shared
+# Hindi/Telugu IndicConformer 600M INT8 external-data speech model pack.
+
+schema = 1
+unit = "speech-indic-600m-ext2"
+family_id = "indic-600m-ext2"
+revision = "r1"
+upstream_repo = "https://huggingface.co/Docglasses-AI/indic-conformer-600m-sherpa-onnx-int8"
+upstream_revision = "9fa6d9a76a863c4449935086f56155d3bc3994c1"
+upstream_base_repo = "https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual"
+upstream_base_revision = "2a77d305"
+adapter = "sherpa-nemo-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 240000
+expected_vocab_size = 5633
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-hi"
+language_tag = "hi"
+graph_member = "hi.int8.onnx"
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-te"
+language_tag = "te"
+graph_member = "te.int8.onnx"
+
+[[members]]
+filename = "indic-conformer-600m.int8.weights"
+role = "weights"
+origin_key = "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights"
+size_bytes = 656665408
+sha256 = "27dfadda9f0c738eae113128054a8be5f278786f34544ef6be1c2b731a567a52"
+
+[[members]]
+filename = "hi.int8.onnx"
+role = "model_graph"
+origin_key = "assets/speech-indic-600m-ext2/r1/hi.int8.onnx"
+size_bytes = 1971905
+sha256 = "c1b481f49eb35d3a8a2ab093eaa83acf39d9e79fd77cd693432b9dbb9d283ef2"
+
+[[members]]
+filename = "te.int8.onnx"
+role = "model_graph"
+origin_key = "assets/speech-indic-600m-ext2/r1/te.int8.onnx"
+size_bytes = 1971905
+sha256 = "5c8bba0e068280e48ad58afaee94fb81b4afd11a8cea170f2a14955f42fb4a78"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-indic-600m-ext2/r1/tokens.txt"
+size_bytes = 68875
+sha256 = "d4130fcac3d8300b5c225070b01a23487087835465b6898ea5ebf7023e7e55b4"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-indic-600m-ext2/r1/NOTICE.txt"
+size_bytes = 2121
+sha256 = "8997c43d46e21fc6236feaf4442cf32d95480c8e0392c7e9e76a2f3cdcf34bcf"
