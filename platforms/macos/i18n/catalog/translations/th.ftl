@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = เปิดให้อุปกรณ
 
 journal.mac.devices.local.network.open.cta = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึง
 
-journal.mac.devices.local.network.restart.needed = บันทึกตัวเลือกของคุณแล้ว แต่ตอนนี้อุปกรณ์ยังเชื่อมต่อกับ journal ของคุณไม่ได้ เริ่ม journal ใหม่แล้วตรวจสอบอีกครั้ง
 
 journal.mac.devices.model.last.seen = พบล่าสุดเมื่อ { $time }
 

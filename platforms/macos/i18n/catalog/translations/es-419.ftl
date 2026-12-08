@@ -470,7 +470,6 @@ journal.mac.devices.local.network.open = abierto a los dispositivos de tu red
 
 journal.mac.devices.local.network.open.cta = abrir a los dispositivos de tu red
 
-journal.mac.devices.local.network.restart.needed = se guardó tu elección, pero los dispositivos todavía no pueden conectarse con tu diario en este momento. reinicia tu diario y vuelve a revisarlo.
 
 journal.mac.devices.pairing.local.network.closed.body = tu diario está cerrado a los dispositivos en tu red, así que otro dispositivo todavía no puede conectarse con él directamente. abre tu diario a los dispositivos en tu red para continuar la vinculación, o activa tu red privada en tu diario para vincular desde cualquier lugar.
 

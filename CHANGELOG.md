@@ -28,6 +28,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- if your journal can't claim its port when opening to devices on your network, it keeps its previous setting and restores access on this computer when it can, and lets you try again without restarting.
+- on linux, messages that tell you to run `solstone journal setup` to install a managed wrapper no longer mention a source checkout.
 - filtering notes by facet on the entities page previously counted only the notes already loaded and didn't load older ones when a facet was chosen. the facet filters now show full per-facet counts, and "show more" loads older notes within the facet you chose.
 - your journal now starts a new sentence in a transcript after punctuation such as 。, । or ။.
 - when your journal is stopped, local `solstone` commands now tell you to start it with `solstone journal up` again instead of asking you to set `SOLSTONE_CONVEY_PORT`. if a different journal is running or `SOLSTONE_JOURNAL` points to another folder that can't be verified, local commands still stop without sending the request.

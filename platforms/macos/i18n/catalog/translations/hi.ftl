@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = आपके नेटवर्क क�
 
 journal.mac.devices.local.network.open.cta = अपने नेटवर्क के डिवाइसों के लिए खोलें
 
-journal.mac.devices.local.network.restart.needed = आपकी पसंद सहेजी गई, लेकिन डिवाइस अब भी आपके जर्नल तक नहीं पहुँच सकते। अपना जर्नल रीस्टार्ट करें, फिर जाँचें।
 
 journal.mac.devices.model.last.seen = आखिरी बार { $time } दिखा
 

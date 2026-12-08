@@ -2732,6 +2732,126 @@ fn launchctl(args: &[&str]) -> Command {
 type ManagerReplay = std::collections::VecDeque<(String, Vec<String>, CommandResult)>;
 
 #[cfg(all(test, feature = "full-tests"))]
+pub(crate) struct ManagerReplayStep {
+    program: String,
+    args: Vec<String>,
+    result: CommandResult,
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn absent_runtime_replay_step() -> ManagerReplayStep {
+    match platform().expect("supported Unix platform") {
+        Platform::Linux => ManagerReplayStep {
+            program: "/usr/bin/systemctl".to_owned(),
+            args: vec![
+                "--user".into(),
+                "show".into(),
+                UNIT.into(),
+                "--property=Id,LoadState,ActiveState,SubState,FragmentPath,SourcePath,DropInPaths,ExecStart,UnitFileState".into(),
+                "--no-pager".into(),
+            ],
+            result: CommandResult {
+                code: 0,
+                stdout: format!(
+                    "Id={UNIT}\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nSourcePath=\nDropInPaths=\nUnitFileState=\n"
+                )
+                .into_bytes(),
+                stderr: vec![],
+            },
+        },
+        Platform::Darwin => {
+            let uid = nix::unistd::Uid::effective();
+            ManagerReplayStep {
+                program: "/bin/launchctl".to_owned(),
+                args: vec!["print".into(), format!("gui/{uid}/{LABEL}")],
+                result: CommandResult {
+                    code: 113,
+                    stdout: vec![],
+                    stderr: format!(
+                        "Bad request.\nCould not find service \"{LABEL}\" in domain for user gui: {uid}\n"
+                    )
+                    .into_bytes(),
+                },
+            }
+        }
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn foreign_runtime_replay_step() -> ManagerReplayStep {
+    match platform().expect("supported Unix platform") {
+        Platform::Linux => ManagerReplayStep {
+            program: "/usr/bin/systemctl".to_owned(),
+            args: vec![
+                "--user".into(),
+                "show".into(),
+                UNIT.into(),
+                "--property=Id,LoadState,ActiveState,SubState,FragmentPath,SourcePath,DropInPaths,ExecStart,UnitFileState".into(),
+                "--no-pager".into(),
+            ],
+            result: CommandResult {
+                code: 0,
+                stdout: format!(
+                    "Id={UNIT}\nLoadState=loaded\nActiveState=active\nSubState=running\nFragmentPath=/etc/systemd/user/{UNIT}\nSourcePath=\nDropInPaths=\nExecStart={{ path=/usr/local/bin/foreign ; argv[]=/usr/local/bin/foreign ; ignore_errors=no }}\nUnitFileState=enabled\n"
+                )
+                .into_bytes(),
+                stderr: vec![],
+            },
+        },
+        Platform::Darwin => {
+            let uid = nix::unistd::Uid::effective();
+            ManagerReplayStep {
+                program: "/bin/launchctl".to_owned(),
+                args: vec!["print".into(), format!("gui/{uid}/{LABEL}")],
+                result: CommandResult {
+                    code: 0,
+                    stdout: format!(
+                        "gui/{uid}/{LABEL} = {{\n\tpath = /Library/LaunchAgents/{LABEL}.plist\n\ttype = LaunchAgent\n\tstate = running\n\tprogram = /usr/local/bin/foreign\n\targuments = {{\n\t\t/usr/local/bin/foreign\n\t}}\n}}\n"
+                    )
+                    .into_bytes(),
+                    stderr: vec![],
+                },
+            }
+        }
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn with_manager_replay<R>(
+    steps: impl IntoIterator<Item = ManagerReplayStep>,
+    f: impl FnOnce() -> R,
+) -> R {
+    struct Guard;
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            MANAGER_REPLAY.with(|r| {
+                r.replace(None);
+            });
+        }
+    }
+    let queue: ManagerReplay = steps
+        .into_iter()
+        .map(|step| (step.program, step.args, step.result))
+        .collect();
+    MANAGER_REPLAY.with(|r| {
+        r.replace(Some(queue));
+    });
+    let guard = Guard;
+    let out = f();
+    let remaining = MANAGER_REPLAY.with(|r| {
+        r.borrow()
+            .as_ref()
+            .map_or(0, std::collections::VecDeque::len)
+    });
+    drop(guard);
+    assert_eq!(
+        remaining, 0,
+        "all queued native service-manager commands must be consumed"
+    );
+    out
+}
+
+#[cfg(all(test, feature = "full-tests"))]
 thread_local! {
     // Only native service tests install this replay; normal commands remain fixed.
     static MANAGER_REPLAY: std::cell::RefCell<Option<ManagerReplay>> = const { std::cell::RefCell::new(None) };

@@ -131,19 +131,15 @@ final class JournalDevicesModel {
 
     var showsLocalNetworkSection: Bool {
         guard let status = localNetworkStatus else { return false }
-        return !status.open || (localNetworkError != nil && status.listening != .localNetwork)
+        return !status.open || status.bindFailed || (localNetworkError != nil && status.listening != .localNetwork)
     }
 
     var canReopenLocalNetwork: Bool {
-        localNetworkStatus?.open == false
+        showsLocalNetworkSection
     }
 
-    var localNetworkNeedsRestart: Bool {
-        guard let status = localNetworkStatus else { return false }
-        return !localNetworkBusy
-            && status.open
-            && status.listening != .localNetwork
-            && (localNetworkError != nil || pairingLocalNetworkError != nil)
+    var pairingLocalNetworkShowsNotReachable: Bool {
+        localNetworkDisplayState == .notListening
     }
 
     var localNetworkDisplayState: JournalDevicesLocalNetworkState? {
@@ -249,18 +245,10 @@ final class JournalDevicesModel {
             }
             return false
         }
-        if current.open && (postSucceeded || current.listening == .localNetwork) {
+        if current.open && !current.bindFailed && (postSucceeded || current.listening == .localNetwork) {
             localNetworkError = nil
             pairingLocalNetworkError = nil
             return true
-        }
-        if !postSucceeded && current.open && current.listening != .localNetwork {
-            // The journal saved open=true, then failed to bind; keep the restart notice on both surfaces.
-            localNetworkError = DevicesCopy.localNetworkRestartNeeded
-            if forPairingSheet {
-                pairingLocalNetworkError = DevicesCopy.localNetworkRestartNeeded
-            }
-            return false
         }
         setLocalNetworkError(DevicesCopy.localNetworkFailed, forPairingSheet: forPairingSheet)
         return false
@@ -507,7 +495,7 @@ final class JournalDevicesModel {
 
     private func applyLocalNetworkStatus(_ status: LocalNetworkStatus) {
         localNetworkStatus = status
-        if status.open && status.listening == .localNetwork {
+        if status.open && status.listening == .localNetwork && !status.bindFailed {
             localNetworkError = nil
             pairingLocalNetworkError = nil
         }

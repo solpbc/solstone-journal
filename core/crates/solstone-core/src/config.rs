@@ -570,9 +570,9 @@ fn filesystem_device(_path: &Path) -> Option<u64> {
     None
 }
 
-fn resolve_non_strict(path: &Path) -> PathBuf {
+fn resolve_non_strict_in(path: &Path, owner_home: &Path) -> PathBuf {
     let cwd = env::current_dir().unwrap_or_else(|_| PathBuf::from("/"));
-    resolve_non_strict_from(path, &home(), &cwd)
+    resolve_non_strict_from(path, owner_home, &cwd)
 }
 fn resolve_non_strict_from(path: &Path, home: &Path, cwd: &Path) -> PathBuf {
     let mut components = path.components();
@@ -656,7 +656,9 @@ fn read_wrapper_targets(change: &JournalChange) -> Result<WrapperTargets, Rewrit
     let Some(sol_wrapper) = parse_wrapper(WrapperCommand::Solstone, &sol_content) else {
         return Err(RewriteError::Refusal(wrapper_refusal(&sol_alias)));
     };
-    if resolve_non_strict(Path::new(&sol_wrapper.journal)) != change.current_path {
+    if resolve_non_strict_in(Path::new(&sol_wrapper.journal), &change.home_dir)
+        != change.current_path
+    {
         return Err(RewriteError::Refusal(solstone_core_cli_copy::render_for(
             crate::host_locale(),
             "journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command",
@@ -1494,7 +1496,11 @@ fn show() -> ExitCode {
     ExitCode::SUCCESS
 }
 fn journal(o: ConfigJournalOptions) -> ExitCode {
-    let target = resolve_non_strict(Path::new(&o.path));
+    journal_in(o, home())
+}
+
+fn journal_in(o: ConfigJournalOptions, owner_home: PathBuf) -> ExitCode {
+    let target = resolve_non_strict_in(Path::new(&o.path), &owner_home);
     if o.path
         .chars()
         .any(|c| matches!(c, '$' | '`' | '"' | '\\' | '}' | '\n' | '\0'))
@@ -1523,7 +1529,6 @@ fn journal(o: ConfigJournalOptions) -> ExitCode {
         );
         return ExitCode::from(1);
     }
-    let owner_home = home();
     let alias = wrapper_paths(&owner_home).solstone;
     if !alias.exists() || alias.is_symlink() {
         if o.action == Some(ConfigAction::Move) && !target.parent().is_some_and(Path::exists) {
@@ -1558,7 +1563,7 @@ fn journal(o: ConfigJournalOptions) -> ExitCode {
         eprintln!("{}", wrapper_refusal(&alias));
         return ExitCode::from(1);
     };
-    let current = resolve_non_strict(Path::new(&wrapper.journal));
+    let current = resolve_non_strict_in(Path::new(&wrapper.journal), &owner_home);
     if current != target && paths_overlap(&current, &target) {
         eprintln!(
             "{}",
@@ -2956,5 +2961,124 @@ mod tests {
         sibling.action = Some(RequestedAction::Switch);
         sibling.yes = true;
         assert_eq!(decide(&sibling).action, Action::Switch);
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[cfg(unix)]
+    #[test]
+    fn journal_in_isolates_native_service_manager_via_replay_across_corrupt_switch_and_foreign() {
+        let root = test_root("journal-in-replay");
+        let owner_home = root.join("home");
+        fs::create_dir_all(owner_home.join(".local/bin")).expect("create isolated home bin");
+        let sol_bin = root.join("runtime/solstone");
+        let write_wrapper = |current: &Path| {
+            let wrapper = format!(
+                "#!/bin/bash\n# solstone — managed by 'journal config'. Edits will be overwritten.\n# managed-version: 7\n: \"${{SOLSTONE_JOURNAL:={}}}\"\nexport SOLSTONE_JOURNAL\nSOL_BIN='{}'\n# Warn when pyproject.toml or uv.lock is newer than .installed.\n# Skipped silently if .installed is absent.\nREPO_ROOT=\"${{SOL_BIN%/.venv/bin/solstone}}\"\nif [ -f \"$REPO_ROOT/.installed\" ]; then\n  if [ \"$REPO_ROOT/pyproject.toml\" -nt \"$REPO_ROOT/.installed\" ] \\\n     || [ \"$REPO_ROOT/uv.lock\" -nt \"$REPO_ROOT/.installed\" ]; then\n    echo \"solstone: WARNING — venv is stale (pyproject.toml or uv.lock changed since last install). Run: cd $REPO_ROOT && make install\" >&2\n  fi\nfi\nif [ ! -x \"$SOL_BIN\" ]; then\n    printf 'solstone: venv binary missing or not executable: %s\\n' \"$SOL_BIN\" >&2\n    exit 127\nfi\nexec \"$SOL_BIN\" \"$@\"\n",
+                current.display(),
+                sol_bin.display(),
+            );
+            assert!(
+                parse_wrapper(WrapperCommand::Solstone, &wrapper).is_some(),
+                "test fixture wrapper must parse as managed"
+            );
+            fs::write(owner_home.join(".local/bin/solstone"), wrapper).expect("write wrapper");
+        };
+        let write_cfg = |journal: &Path, body: &str| {
+            fs::create_dir_all(journal.join("config")).expect("config dir");
+            fs::write(journal.join("config/journal.json"), body).expect("journal.json");
+        };
+        let write_legacy_manifest = |journal: &Path| {
+            fs::create_dir_all(journal.join("health")).expect("health dir");
+            fs::write(
+                journal.join("health/setup-state.json"),
+                r#"{"schema_version":1,"started_at":"2026-01-01T00:00:00Z","completed_at":null,"mode":"non_interactive","args_resolved":{},"steps":[]}"#,
+            )
+            .expect("setup-state.json");
+        };
+
+        // 1. Corrupt current refuses with exit 1 before touching the OS service manager
+        //    (empty Some(VecDeque::new()) replay fails immediately if any command runs),
+        //    and resolves `~` relative to owner_home rather than process HOME.
+        let corrupt = owner_home.join("corrupt");
+        let corrupt_target = owner_home.join("corrupt-target");
+        write_cfg(&corrupt, "{bad json");
+        write_wrapper(&corrupt);
+        let exit = crate::service::with_manager_replay([], || {
+            journal_in(
+                ConfigJournalOptions {
+                    path: "~/corrupt-target".to_owned(),
+                    action: Some(ConfigAction::Switch),
+                    yes: true,
+                    dry_run: false,
+                },
+                owner_home.clone(),
+            )
+        });
+        assert_eq!(exit, ExitCode::from(1));
+        assert!(!corrupt_target.exists());
+
+        // 2. Inactive current switching to a missing target consumes the exact two
+        //    platform-native absent observations, creates the target, updates the
+        //    wrapper, and writes config.toml.
+        let inactive = owner_home.join("inactive");
+        let missing_target = owner_home.join("missing-target");
+        write_cfg(&inactive, r#"{"setup": {}}"#);
+        write_legacy_manifest(&inactive);
+        write_wrapper(&inactive);
+        let exit = crate::service::with_manager_replay(
+            [
+                crate::service::absent_runtime_replay_step(),
+                crate::service::absent_runtime_replay_step(),
+            ],
+            || {
+                journal_in(
+                    ConfigJournalOptions {
+                        path: "~/missing-target".to_owned(),
+                        action: Some(ConfigAction::Switch),
+                        yes: true,
+                        dry_run: false,
+                    },
+                    owner_home.clone(),
+                )
+            },
+        );
+        assert_eq!(exit, ExitCode::SUCCESS);
+        assert!(missing_target.is_dir());
+        let rewritten =
+            fs::read_to_string(owner_home.join(".local/bin/solstone")).expect("rewritten wrapper");
+        let parsed = parse_wrapper(WrapperCommand::Solstone, &rewritten).expect("valid wrapper");
+        assert_eq!(PathBuf::from(&parsed.journal), missing_target);
+        let user_config = solstone_core_setup::user_config::config_path(&owner_home);
+        assert!(
+            user_config.is_file(),
+            "config.toml was written under isolated owner_home"
+        );
+        assert!(
+            fs::read_to_string(&user_config)
+                .expect("read config.toml")
+                .contains(&missing_target.display().to_string()),
+            "config.toml points to missing_target"
+        );
+
+        // 3. A foreign live host service fails closed on its first observation without
+        //    creating the target.
+        let foreign_target = owner_home.join("foreign-target");
+        write_wrapper(&inactive);
+        let exit = crate::service::with_manager_replay(
+            [crate::service::foreign_runtime_replay_step()],
+            || {
+                journal_in(
+                    ConfigJournalOptions {
+                        path: foreign_target.display().to_string(),
+                        action: Some(ConfigAction::Switch),
+                        yes: true,
+                        dry_run: false,
+                    },
+                    owner_home.clone(),
+                )
+            },
+        );
+        assert_eq!(exit, ExitCode::from(1));
+        assert!(!foreign_target.exists());
     }
 }

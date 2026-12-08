@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = 对你的网络上的设备开放
 
 journal.mac.devices.local.network.open.cta = 对你的网络上的设备开放
 
-journal.mac.devices.local.network.restart.needed = 你的选择已保存，但设备现在仍连不上你的 journal。重新启动你的 journal，然后再检查。
 
 journal.mac.devices.model.last.seen = 上次出现 { $time }
 

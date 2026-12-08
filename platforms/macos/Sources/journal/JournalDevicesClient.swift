@@ -35,6 +35,7 @@ enum LocalNetworkListeningOn: Equatable, Sendable {
 struct LocalNetworkStatus: Decodable, Equatable, Sendable {
     var open: Bool
     var listeningOn: String
+    var bindFailed: Bool
 
     var listening: LocalNetworkListeningOn {
         LocalNetworkListeningOn(wire: listeningOn)
@@ -43,6 +44,20 @@ struct LocalNetworkStatus: Decodable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case open
         case listeningOn = "listening_on"
+        case bindFailed = "bind_failed"
+    }
+
+    init(open: Bool, listeningOn: String, bindFailed: Bool = false) {
+        self.open = open
+        self.listeningOn = listeningOn
+        self.bindFailed = bindFailed
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        open = try container.decode(Bool.self, forKey: .open)
+        listeningOn = try container.decode(String.self, forKey: .listeningOn)
+        bindFailed = try container.decodeIfPresent(Bool.self, forKey: .bindFailed) ?? false
     }
 }
 

@@ -3291,9 +3291,9 @@ m6a6f75726e616c2e636c692e686f73742e636f6e6669672e73746174652e6e6f742e61637469766
 
 m6a6f75726e616c2e636c692e686f73742e636f6e6669672e7573616765 = इस्तेमाल: { "solstone journal config [-h] {show,journal} ..." }{ "\u000a" }{ "       " }{ "solstone journal config journal PATH [--move | --switch | --force] [--yes | --dry-run]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = { $path } को अलग रखें, फिर solstone के सोर्स चेकआउट से '{ "solstone journal setup" }' चलाएँ।
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e6e6578742e6d6f76652e706174682e61736964652e7468656e2e72756e = move { $path } aside, then run '{ "solstone journal setup" }'
 
-m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: { $wrapper } मैनेज किया गया रैपर नहीं है (पहले रैपर इंस्टॉल करने के लिए solstone के सोर्स चेकआउट से '{ "solstone journal setup" }' चलाएँ)।
+m6a6f75726e616c2e636c692e686f73742e636f6e6669672e777261707065722e7265667573616c2e777261707065722e6e6f742e6d616e616765642e777261707065722e72756e = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ "solstone journal setup" }' to install the wrapper first)
 
 m6a6f75726e616c2e636c692e686f73742e636f6e74726163742e6275696c642e62756e646c652e62726f777365722e736368656d612e62797465732e64697665726765642e66726f6d = contract: ब्राउज़र स्कीमा के बाइट { "solstone-core-ingest-contract" } से अलग हैं।
 

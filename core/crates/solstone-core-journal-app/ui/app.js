@@ -2167,6 +2167,9 @@ async function loadDevices() {
     state.devicesError = COPY.devicesLoadFailed;
   }
   state.network = network.status === 'fulfilled' ? network.value : null;
+  if (state.network?.open === true && state.network?.listening_on === 'local_network' && state.network?.bind_failed !== true) {
+    state.networkError = null;
+  }
   render();
 }
 
@@ -2262,8 +2265,9 @@ async function removeDevice(device) {
 
 function networkSection() {
   const network = state.network;
-  // Shown where it is a choice, as on the journal's own page.
-  if (!network || !(network.windows_asks === true || network.open === false)) return null;
+  const bindFailed = network?.bind_failed === true;
+  // Shown where it is a choice, as on the journal's own page, or when binding failed.
+  if (!network || !(network.windows_asks === true || network.open === false || bindFailed)) return null;
   const n = COPY.network;
   const windows = network.windows_asks === true;
   let title = n.notReachable;
@@ -2280,20 +2284,22 @@ function networkSection() {
     title = n.closed;
     note = t(windows ? 'network.closed.help.windows' : 'network.closed.help');
   }
-  const open = network.open === true;
+  const canClose = network.open === true && !bindFailed;
+  if (!canClose) state.confirmClose = false;
   const section = el('section', { class: 'network' }, el('h2', {}, title), note ? el('p', { class: 'muted' }, note) : null);
-  if (state.confirmClose) {
+  if (state.confirmClose && canClose) {
     section.append(el('div', { class: 'confirm', role: 'alertdialog', 'aria-label': n.closeConfirm },
       el('p', {}, n.closeConfirm),
       el('div', { class: 'actions tight' },
         el('button', { type: 'button', class: 'danger', disabled: state.networkBusy, on: { click: () => setNetwork(false) } }, n.closeCta),
         el('button', { type: 'button', disabled: state.networkBusy, on: { click: () => { state.confirmClose = false; render(); } } }, COPY.cancel))));
-  } else if (network.agents_on_network !== true) {
-    // Agents on your network keeps the journal open; that is turned off in agents.
+  } else if (network.agents_on_network !== true || bindFailed) {
+    // Agents on your network keeps the journal open while bound; closing is turned off in agents.
+    // When binding failed, keep opening directly retryable.
     section.append(el('div', { class: 'actions tight' },
       el('button', { type: 'button', disabled: state.networkBusy, on: { click: () => {
-        if (open) { state.confirmClose = true; render(); } else setNetwork(true);
-      } } }, open ? n.closeCta : n.openCta)));
+        if (canClose) { state.confirmClose = true; render(); } else setNetwork(true);
+      } } }, canClose ? n.closeCta : n.openCta)));
   }
   if (state.networkError) section.append(el('p', { class: 'error', role: 'alert' }, state.networkError));
   return section;
@@ -2558,15 +2564,16 @@ function pairingPanel() {
       el('div', { class: 'actions tight' },
         el('button', { type: 'button', class: 'primary', on: { click: () => openPairing(pairing.kind) } }, COPY.openFreshLink)));
   } else if (pairing.phase === 'network-closed') {
+    const bindFailed = state.network?.bind_failed === true;
     put(panel,
-      el('p', {}, COPY.pairingClosed),
+      el('p', {}, bindFailed ? COPY.network.notReachable : COPY.pairingClosed),
       state.networkError ? el('p', { class: 'error', role: 'alert' }, state.networkError) : null,
       el('div', { class: 'actions tight' },
         el('button', { type: 'button', class: 'primary', disabled: state.networkBusy, on: { click: async () => {
           if (await setNetwork(true)) openPairing('device');
         } } }, COPY.network.openCta),
         el('button', { type: 'button', on: { click: () => openPage('devices') } }, COPY.relaySetup),
-        el('button', { type: 'button', on: { click: () => openPairing('this-pc') } }, COPY.pairThisPc)));
+        bindFailed ? null : el('button', { type: 'button', on: { click: () => openPairing('this-pc') } }, COPY.pairThisPc)));
   } else {
     put(panel,
       el('h2', {}, COPY.pairingFailedTitle),

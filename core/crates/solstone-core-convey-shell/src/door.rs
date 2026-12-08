@@ -180,6 +180,7 @@ pub(super) struct DoorLifecycle {
     loopback_carriers: Arc<recovery::Carriers>,
     target_use: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
     rebinding: AsyncMutex<()>,
+    local_network_change: AsyncMutex<()>,
 }
 
 struct DoorStartParts {
@@ -252,6 +253,7 @@ impl DoorLifecycle {
                 loopback_carriers: Arc::new(recovery::Carriers::new()),
                 target_use,
                 rebinding: AsyncMutex::new(()),
+                local_network_change: AsyncMutex::new(()),
             }
         })
     }
@@ -270,7 +272,23 @@ impl DoorLifecycle {
     }
 
     pub(crate) fn bind_failed(&self) -> bool {
-        matches!(self.clone_outcome(), Some(DoorOutcome::BindFailed { .. }))
+        !self.stopped.load(Ordering::Acquire)
+            && matches!(self.clone_outcome(), Some(DoorOutcome::BindFailed { .. }))
+    }
+
+    pub(crate) async fn lock_local_network_change(&self) -> tokio::sync::MutexGuard<'_, ()> {
+        self.local_network_change.lock().await
+    }
+
+    pub(crate) fn try_lock_local_network_change(
+        &self,
+    ) -> Result<tokio::sync::MutexGuard<'_, ()>, tokio::sync::TryLockError> {
+        self.local_network_change.try_lock()
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    pub(crate) fn set_recovery_paused_for_test(&self, paused: bool) {
+        self.recovery_paused.store(paused, Ordering::Release);
     }
 
     /// Close the running listener and start it again, so a changed

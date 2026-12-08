@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = open to devices on your network
 
 journal.mac.devices.local.network.open.cta = open to devices on your network
 
-journal.mac.devices.local.network.restart.needed = your choice was saved, but devices still can't reach your journal right now. restart your journal, then check again.
 
 journal.mac.devices.model.last.seen = last seen { $time }
 

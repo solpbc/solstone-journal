@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = ouvert aux appareils de ton réseau
 
 journal.mac.devices.local.network.open.cta = ouvrir aux appareils de ton réseau
 
-journal.mac.devices.local.network.restart.needed = ton choix a été enregistré, mais les appareils ne peuvent toujours pas joindre ton journal pour l’instant. redémarre ton journal, puis vérifie à nouveau.
 
 journal.mac.devices.model.last.seen = dernière activité { $time }
 

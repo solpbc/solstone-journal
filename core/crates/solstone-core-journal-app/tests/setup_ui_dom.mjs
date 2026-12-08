@@ -447,6 +447,9 @@ const statusPlan = [];
 const startPlan = [];
 const syncPlan = [];
 const identityPlan = [];
+const localNetworkGetPlan = [];
+const localNetworkPostPlan = [];
+const pairStartPlan = [];
 const flowPlan = [];
 const startNewPlan = [];
 const switchPlan = [];
@@ -669,9 +672,27 @@ window.chrome = {
         let value = {};
         if (path === '/app/network/api/devices') value = { devices: [] };
         else if (path === '/app/network/pair-start') {
-          value = { pair_link: 'https://pair.example/link', nonce: 'nonce-1', expires_in: 60 };
-        } else if (path === '/app/network/api/local-network') value = { open: true };
-        else value = { ok: true };
+          const planned = pairStartPlan.shift();
+          if (planned && planned.fail) {
+            send(id, false, { error: planned.fail, code: planned.code ?? null, status: planned.status ?? null });
+            return;
+          }
+          value = planned || { pair_link: 'https://pair.example/link', nonce: 'nonce-1', expires_in: 60 };
+        } else if (path === '/app/network/api/local-network') {
+          const planned = localNetworkGetPlan.shift();
+          if (planned && planned.fail) {
+            send(id, false, { error: planned.fail, status: planned.status ?? null });
+            return;
+          }
+          value = planned || { open: true };
+        } else if (path === '/app/network/local-network/open' || path === '/app/network/local-network/close') {
+          const planned = localNetworkPostPlan.shift();
+          if (planned && planned.fail) {
+            send(id, false, { error: planned.fail, code: planned.code ?? null, status: planned.status ?? 500 });
+            return;
+          }
+          value = planned || { ok: true };
+        } else value = { ok: true };
         send(id, true, { value });
         return;
       }
@@ -2458,5 +2479,126 @@ pass('mark step restore-from-backup visibility, lock gating, and waiting state')
   }
 }
 pass('location pane start-new, switch, gating, setup return, stale disk discard, and home reload');
+
+// ---------------------------------------------------------------------------
+// Local-network bind_failed recovery and negative twins on Windows devices pane
+// ---------------------------------------------------------------------------
+{
+  const runningStatus = {
+    ...statusBody('running', true),
+    set_up: true,
+    service: { ...statusBody('running', true).service, journal: 'C:\\journal-net' },
+  };
+  const openDevicesPane = async (networkPayload) => {
+    localNetworkGetPlan.push(networkPayload);
+    statusPlan.push(runningStatus);
+    identityPlan.push({ committed: true, instance_id: 'inst-net', mark: cachedSeedMark() });
+    paint(view({ phase: 'home', step: null, authoritative: true }));
+    await new Promise(r => setTimeout(r, 0));
+    click('devices');
+    await new Promise(r => setTimeout(r, 0));
+  };
+
+  // Negative twin: healthy open=true, bind_failed=false shows close CTA and requires confirmation;
+  // agents_on_network=true hides the button when not bind_failed.
+  await openDevicesPane({ open: true, windows_asks: true, listening_on: 'local_network', bind_failed: false });
+  let section = $('pane').querySelector('section.network');
+  if (!section) throw new Error('expected network section when windows_asks is true');
+  const closeCta = section.querySelector('button')?.textContent?.trim();
+  if (!closeCta) throw new Error('expected close button on healthy open Windows journal');
+  section.querySelector('button').click();
+  section = $('pane').querySelector('section.network');
+  if (!section.querySelector('.confirm[role="alertdialog"]')) {
+    throw new Error('healthy open journal did not require close confirmation');
+  }
+
+  // Transition to bind_failed=true while confirmClose was open clears confirmClose and shows open CTA.
+  localNetworkGetPlan.push({
+    open: true,
+    windows_asks: true,
+    listening_on: 'not_listening',
+    bind_failed: true,
+    agents_on_network: true,
+  });
+  click('devices');
+  await new Promise(r => setTimeout(r, 0));
+  section = $('pane').querySelector('section.network');
+  if (section.querySelector('.confirm[role="alertdialog"]')) {
+    throw new Error('bind_failed did not clear open confirmClose dialog');
+  }
+  const openCta = section.querySelector('button')?.textContent?.trim();
+  if (!openCta || openCta === closeCta) {
+    throw new Error(`expected open CTA under bind_failed + agents_on_network, got ${openCta}`);
+  }
+
+  // Clicking open CTA under bind_failed calls POST /open directly (no close confirm);
+  // HTTP 500 shows inline error and keeps open CTA retryable; second try recovers.
+  const postsBefore = calls.filter(c => c.cmd === 'convey' && c.args?.path === '/app/network/local-network/open').length;
+  localNetworkPostPlan.push({ fail: 'bind failed', status: 500 });
+  localNetworkGetPlan.push({ open: false, windows_asks: true, listening_on: 'not_listening', bind_failed: true });
+  section.querySelector('button').click();
+  await new Promise(r => setTimeout(r, 0));
+  const postsAfterFail = calls.filter(c => c.cmd === 'convey' && c.args?.path === '/app/network/local-network/open').length;
+  if (postsAfterFail !== postsBefore + 1) throw new Error('bind_failed click did not send POST /open immediately');
+  section = $('pane').querySelector('section.network');
+  if (!section.querySelector('p.error[role="alert"]')) {
+    throw new Error('HTTP 500 did not render inline error alert');
+  }
+  if (section.querySelector('button')?.textContent?.trim() !== openCta) {
+    throw new Error('open CTA disappeared after HTTP 500');
+  }
+
+  // Out-of-band recovery via loadDevices clears stale state.networkError.
+  localNetworkGetPlan.push({
+    open: true,
+    windows_asks: true,
+    listening_on: 'local_network',
+    bind_failed: false,
+    agents_on_network: true,
+  });
+  click('devices');
+  await new Promise(r => setTimeout(r, 0));
+  section = $('pane').querySelector('section.network');
+  if (section.querySelector('p.error[role="alert"]')) {
+    throw new Error('stale networkError did not clear after out-of-band recovery');
+  }
+  if (section.querySelector('button')) {
+    throw new Error('agents_on_network=true with bind_failed=false should hide toggle button');
+  }
+
+  // Pairing modal under network-closed + bind_failed hides pairThisPc and keeps open CTA retryable.
+  localNetworkGetPlan.push({ open: false, windows_asks: true, listening_on: 'this_pc', bind_failed: false });
+  click('devices');
+  await new Promise(r => setTimeout(r, 0));
+  pairStartPlan.push({ fail: 'closed', code: 'local_network_closed', status: 409 });
+  $('pane').querySelector('button.primary').click();
+  await new Promise(r => setTimeout(r, 0));
+  const modalBefore = $('pane').querySelector('section.pairing');
+  const actionsBefore = modalBefore?.querySelector('.actions.tight')?.querySelectorAll('button') || [];
+  if (!modalBefore || actionsBefore.length !== 3) {
+    throw new Error(`expected 3 recovery buttons while loopback listens, got ${actionsBefore.length}`);
+  }
+  localNetworkPostPlan.push({ fail: 'bind failed', status: 500 });
+  localNetworkGetPlan.push({ open: false, windows_asks: true, listening_on: 'not_listening', bind_failed: true });
+  modalBefore.querySelector('button.primary').click();
+  await new Promise(r => setTimeout(r, 0));
+  const modalAfterFail = $('pane').querySelector('section.pairing');
+  const actionsAfterFail = modalAfterFail?.querySelector('.actions.tight')?.querySelectorAll('button') || [];
+  if (!modalAfterFail || actionsAfterFail.length !== 2) {
+    throw new Error(`expected pairThisPc hidden when bind_failed leaves loopback unbound, got ${actionsAfterFail.length}`);
+  }
+  if (!modalAfterFail.querySelector('p.error[role="alert"]')) {
+    throw new Error('expected inline error in pairing modal after bind_failed 500');
+  }
+  localNetworkPostPlan.push({ open: true, listening_on: 'local_network', bind_failed: false });
+  localNetworkGetPlan.push({ open: true, windows_asks: true, listening_on: 'local_network', bind_failed: false });
+  pairStartPlan.push({ pair_link: 'https://pair.example/recovered', nonce: 'nonce-ok', expires_in: 60 });
+  modalAfterFail.querySelector('button.primary').click();
+  await new Promise(r => setTimeout(r, 0));
+  if (!$('pane').textContent.includes('https://pair.example/recovered')) {
+    throw new Error('retry from pairing modal did not recover and mint pairing link');
+  }
+}
+pass('Windows local-network bind_failed recovery, stale error clear, pairing modal, and negative twins');
 
 console.log(`DOM CASES: ${passed} passed`);

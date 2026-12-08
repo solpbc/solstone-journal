@@ -408,8 +408,10 @@ struct JournalDevicesModelTests {
         let cases: [(LocalNetworkStatus, Bool, JournalDevicesLocalNetworkState)] = [
             (.init(open: true, listeningOn: "local_network"), false, .open),
             (.init(open: true, listeningOn: "not_listening"), false, .notListening),
+            (.init(open: true, listeningOn: "not_listening", bindFailed: true), true, .notListening),
             (.init(open: false, listeningOn: "this_pc"), true, .closed),
             (.init(open: false, listeningOn: "not_listening"), true, .notListening),
+            (.init(open: false, listeningOn: "not_listening", bindFailed: true), true, .notListening),
             (.init(open: false, listeningOn: "unexpected"), true, .notListening),
             (.init(open: false, listeningOn: "local_network"), true, .open),
         ]
@@ -423,8 +425,9 @@ struct JournalDevicesModelTests {
                 await model.loadDevices()
                 #expect(model.loadState == (devices.isEmpty ? .empty : .loaded))
                 #expect(model.showsLocalNetworkSection == expectedVisible)
-                #expect(model.canReopenLocalNetwork == !status.open)
+                #expect(model.canReopenLocalNetwork == expectedVisible)
                 #expect(model.localNetworkDisplayState == expectedState)
+                #expect(model.pairingLocalNetworkShowsNotReachable == (expectedState == .notListening))
             }
         }
     }
@@ -503,33 +506,39 @@ struct JournalDevicesModelTests {
         #expect(model.showsLocalNetworkSection == true)
     }
 
-    @Test func openLocalNetworkBindFailedShowsRestartNoticeWithoutDeadRetryButton() async {
+    @Test func openLocalNetworkBindFailedStaysRetryableAndRecoversWithoutRestart() async {
         let client = FakeDevicesClient(
-            listResults: [.success([]), .success([])],
+            listResults: [.success([])],
             localNetworkResults: [
                 .success(.init(open: false, listeningOn: "this_pc")),
-                .success(.init(open: true, listeningOn: "not_listening")),
-                .success(.init(open: true, listeningOn: "local_network")),
+                .success(.init(open: true, listeningOn: "not_listening", bindFailed: true)),
+                .success(.init(open: true, listeningOn: "local_network", bindFailed: false)),
             ],
-            openLocalNetworkResults: [.failure(.serverStatus(500))]
+            openLocalNetworkResults: [
+                .failure(.serverStatus(500)),
+                .success(.init(open: true, listeningOn: "local_network", bindFailed: false)),
+            ]
         )
         let model = JournalDevicesModel(client: client)
         await model.loadDevices()
 
-        let opened = await model.openLocalNetwork()
-        #expect(opened == false)
-        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "not_listening"))
+        let firstTry = await model.openLocalNetwork()
+        #expect(firstTry == false)
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "not_listening", bindFailed: true))
         #expect(model.localNetworkDisplayState == .notListening)
-        #expect(model.localNetworkError == DevicesCopy.localNetworkRestartNeeded)
+        #expect(model.pairingLocalNetworkShowsNotReachable == true)
+        #expect(model.localNetworkError == DevicesCopy.localNetworkFailed)
         #expect(model.showsLocalNetworkSection == true)
-        #expect(model.canReopenLocalNetwork == false)
-        #expect(model.localNetworkNeedsRestart == true)
+        #expect(model.canReopenLocalNetwork == true)
 
-        // After the journal restarts and binds, loadDevices clears the error and hides the section.
-        await model.loadDevices()
+        // Retrying open directly from the UI recovers without restarting the journal.
+        let retry = await model.openLocalNetwork()
+        #expect(retry == true)
         #expect(model.localNetworkError == nil)
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "local_network", bindFailed: false))
         #expect(model.showsLocalNetworkSection == false)
-        #expect(model.localNetworkNeedsRestart == false)
+        #expect(model.canReopenLocalNetwork == false)
+        #expect(await client.openLocalNetworkCallCount() == 2)
     }
 
     @Test func pairingClosedClearsStaleCachedOpenStatusWhenRefreshFails() async throws {
@@ -555,7 +564,7 @@ struct JournalDevicesModelTests {
         try await waitUntil { await client.localNetworkCallCount() == 2 }
         #expect(model.pairingState == .localNetworkClosed)
         #expect(model.localNetworkStatus == nil)
-        #expect(model.localNetworkNeedsRestart == false)
+        #expect(model.pairingLocalNetworkShowsNotReachable == false)
         model.closePairing()
     }
 
@@ -710,12 +719,12 @@ struct JournalDevicesModelTests {
             detail: "closed"
         )
 
-        // Retry on success and keep inline error on failure
+        // Retry on success and keep inline error on bind_failed failure (heading switches to notReachable, retry stays live)
         let clock = ManualDevicesClock()
         let client = FakeDevicesClient(
             localNetworkResults: [
                 .success(.init(open: false, listeningOn: "this_pc")),
-                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "not_listening", bindFailed: true)),
                 .success(.init(open: true, listeningOn: "local_network")),
             ],
             openLocalNetworkResults: [
@@ -731,9 +740,11 @@ struct JournalDevicesModelTests {
         model.openPairing()
         try await waitUntil { model.pairingState != .opening }
         #expect(model.pairingState == .localNetworkClosed)
+        #expect(model.pairingLocalNetworkShowsNotReachable == false)
 
         await model.openLocalNetworkAndRetryPairing()
         #expect(model.pairingState == .localNetworkClosed)
+        #expect(model.pairingLocalNetworkShowsNotReachable == true)
         #expect(model.pairingLocalNetworkError == DevicesCopy.localNetworkFailed)
         #expect(model.localNetworkError == nil)
 

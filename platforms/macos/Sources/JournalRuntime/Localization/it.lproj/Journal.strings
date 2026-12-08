@@ -62,8 +62,6 @@
 	<string>aperto ai dispositivi sulla tua rete</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461</key>
 	<string>apri ai dispositivi sulla tua rete</string>
-	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e726573746172742e6e6565646564</key>
-	<string>la tua scelta è stata salvata, ma i dispositivi non possono ancora connettersi al tuo diario in questo momento. riavvia il tuo diario, poi controlla di nuovo.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e</key>
 	<string>ultima attività rilevata ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e2e6a7573742e6e6f77</key>

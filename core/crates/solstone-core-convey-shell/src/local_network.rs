@@ -72,13 +72,20 @@ pub(crate) fn save(
     journal_root: &Path,
     open: bool,
 ) -> Result<bool, solstone_core_journal_config_write::ConfigMutationError> {
+    save_recording_previous(journal_root, open).map(|(changed, _)| changed)
+}
+
+fn save_recording_previous(
+    journal_root: &Path,
+    open: bool,
+) -> Result<(bool, Option<bool>), solstone_core_journal_config_write::ConfigMutationError> {
     mutate_journal_config(journal_root, Default::default(), |config| {
-        let current = config
+        let previous = config
             .get("pairing")
             .and_then(Value::as_object)
             .and_then(|pairing| pairing.get(CONFIG_KEY))
             .and_then(Value::as_bool);
-        let changed = current != Some(open);
+        let changed = previous != Some(open);
         if changed {
             if !config.get("pairing").is_some_and(Value::is_object) {
                 config.insert("pairing".to_owned(), Value::Object(Default::default()));
@@ -91,10 +98,56 @@ pub(crate) fn save(
         }
         JournalConfigMutation {
             changed,
-            value: changed,
+            value: (changed, previous),
         }
     })
     .map(|transaction| transaction.value)
+}
+
+fn restore_saved_choice(
+    journal_root: &Path,
+    previous: Option<bool>,
+) -> Result<(), solstone_core_journal_config_write::ConfigMutationError> {
+    mutate_journal_config(journal_root, Default::default(), |config| {
+        let changed = match previous {
+            Some(open) => {
+                let current = config
+                    .get("pairing")
+                    .and_then(Value::as_object)
+                    .and_then(|pairing| pairing.get(CONFIG_KEY))
+                    .and_then(Value::as_bool);
+                let changed = current != Some(open);
+                if changed {
+                    if !config.get("pairing").is_some_and(Value::is_object) {
+                        config.insert("pairing".to_owned(), Value::Object(Default::default()));
+                    }
+                    config
+                        .get_mut("pairing")
+                        .and_then(Value::as_object_mut)
+                        .expect("pairing object inserted")
+                        .insert(CONFIG_KEY.to_owned(), Value::Bool(open));
+                }
+                changed
+            }
+            None => {
+                let removed = config
+                    .get_mut("pairing")
+                    .and_then(Value::as_object_mut)
+                    .and_then(|pairing| pairing.remove(CONFIG_KEY))
+                    .is_some();
+                if config
+                    .get("pairing")
+                    .and_then(Value::as_object)
+                    .is_some_and(serde_json::Map::is_empty)
+                {
+                    config.remove("pairing");
+                }
+                removed
+            }
+        };
+        JournalConfigMutation { changed, value: () }
+    })
+    .map(|_| ())
 }
 
 /// Read-only routes shared by the owner listener and the paired-device door.
@@ -184,16 +237,29 @@ pub(crate) async fn watch(door: Arc<DoorLifecycle>) {
         if door.is_stopped() {
             return;
         }
-        let want = resolve(door.journal_root()).open;
-        if door.listening_on_network().is_some_and(|have| have != want) {
-            door.rebind().await;
-        }
+        let _ = watch_step(&door).await;
     }
 }
 
+/// Run one watcher check. Skips when an explicit change is in flight and never
+/// rebinds a `BindFailed` or withheld door on a timer, so an occupied port
+/// cannot spin in a background retry loop.
+async fn watch_step(door: &DoorLifecycle) -> bool {
+    let Ok(_change) = door.try_lock_local_network_change() else {
+        return false;
+    };
+    let want = resolve(door.journal_root()).open;
+    if door.listening_on_network().is_some_and(|have| have != want) {
+        return door.rebind().await;
+    }
+    false
+}
+
 async fn set_and_rebind(locale: &str, door: &DoorLifecycle, open: bool) -> Response {
-    let changed = match save(door.journal_root(), open) {
-        Ok(changed) => changed,
+    let _change = door.lock_local_network_change().await;
+    let was_listening = door.listening_on_network();
+    let (mut changed, previous_saved) = match save_recording_previous(door.journal_root(), open) {
+        Ok(saved) => saved,
         Err(error) => {
             log::warn!("local-network choice was not saved: {error}");
             return refusal(
@@ -207,13 +273,14 @@ async fn set_and_rebind(locale: &str, door: &DoorLifecycle, open: bool) -> Respo
         }
     };
     let want = resolve(door.journal_root()).open;
-    if door.listening_on_network().is_some_and(|have| have != want) {
-        door.rebind().await;
-    }
-    let mut body = status_body(door, Some(changed)).await;
     // Closing is saved, but agents on your network keeps the door open until
-    // the owner turns that off in agents.
+    // the owner turns that off in agents. Never rebind a BindFailed door to
+    // the network on a close request.
     if !open && want {
+        if door.listening_on_network().is_some_and(|have| have != want) {
+            door.rebind().await;
+        }
+        let mut body = status_body(door, Some(changed)).await;
         body["reason_code"] = Value::String("agents_on_network".to_owned());
         body["detail"] = Value::String(window_catalog::text(
             locale,
@@ -221,9 +288,38 @@ async fn set_and_rebind(locale: &str, door: &DoorLifecycle, open: bool) -> Respo
         ));
         return (StatusCode::CONFLICT, Json(body)).into_response();
     }
+    let should_rebind =
+        door.bind_failed() || door.listening_on_network().is_some_and(|have| have != want);
+    let mut rebind_failed = false;
+    if should_rebind && !door.rebind().await {
+        rebind_failed = true;
+        // Only roll back a failed open: never re-open the network door after
+        // an explicit close failed to bind loopback.
+        if open {
+            if changed {
+                match restore_saved_choice(door.journal_root(), previous_saved) {
+                    Ok(()) => changed = false,
+                    Err(error) => {
+                        log::warn!(
+                            "local-network choice could not be rolled back after bind failure: {error}"
+                        );
+                    }
+                }
+            }
+            if was_listening == Some(false)
+                && door.listening_on_network() != Some(false)
+                && !door.is_stopped()
+                && !resolve(door.journal_root()).open
+            {
+                door.rebind().await;
+            }
+        }
+    }
+    let body = status_body(door, Some(changed)).await;
     // A withheld door (setup not finished) just keeps the choice for its first
-    // start; only a door that tried and could not bind is a failure here.
-    if door.bind_failed() {
+    // start; any requested rebind that did not succeed, or a door still in
+    // BindFailed, is a failure here.
+    if rebind_failed || door.bind_failed() {
         return (StatusCode::INTERNAL_SERVER_ERROR, Json(body)).into_response();
     }
     Json(body).into_response()
@@ -242,6 +338,7 @@ async fn status_body(door: &DoorLifecycle, changed: Option<bool>) -> Value {
         "can_change": true,
         "source": state.source.as_wire(),
         "listening_on": listening_on,
+        "bind_failed": door.bind_failed(),
         "port": bound.map(|address| address.port()),
         "windows_asks": cfg!(windows),
         "host_capabilities": solstone_core_system::owner_host::capabilities(),
@@ -444,6 +541,42 @@ mod tests {
         assert_eq!(written["pairing"]["local_network"], true);
     }
 
+    #[test]
+    fn restore_saved_choice_restores_bool_or_removes_key_preserving_siblings() {
+        let journal = Temp::new();
+        journal.config(json!({"pairing": {"direct_port": 7657}}));
+        let (changed, previous) = save_recording_previous(journal.path(), true).expect("save");
+        assert!(changed);
+        assert_eq!(previous, None);
+        restore_saved_choice(journal.path(), previous).expect("restore none with sibling");
+        let written: Value = serde_json::from_slice(
+            &fs::read(journal.path().join("config/journal.json")).expect("read"),
+        )
+        .expect("json");
+        assert_eq!(written["pairing"]["direct_port"], 7657);
+        assert!(written["pairing"].get(CONFIG_KEY).is_none());
+
+        let bare = Temp::new();
+        bare.config(json!({"setup": {"completed_at": 1}}));
+        let (changed, previous) = save_recording_previous(bare.path(), true).expect("save");
+        assert!(changed);
+        assert_eq!(previous, None);
+        restore_saved_choice(bare.path(), previous).expect("restore none removing empty pairing");
+        let written: Value = serde_json::from_slice(
+            &fs::read(bare.path().join("config/journal.json")).expect("read"),
+        )
+        .expect("json");
+        assert!(written.get("pairing").is_none());
+
+        let saved_false = Temp::new();
+        saved_false.config(json!({"pairing": {"local_network": false}}));
+        let (changed, previous) = save_recording_previous(saved_false.path(), true).expect("save");
+        assert!(changed);
+        assert_eq!(previous, Some(false));
+        restore_saved_choice(saved_false.path(), previous).expect("restore false");
+        assert_eq!(saved_false.saved(), Some(false));
+    }
+
     #[tokio::test]
     async fn door_status_resolves_locale_from_headers_without_cache_middleware() {
         use axum::body::{Body, to_bytes};
@@ -472,5 +605,449 @@ mod tests {
                 "journal.window.network.error.the.journal.is.stopping",
             )
         );
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    mod lifecycle_tests {
+        use std::net::{Ipv4Addr, TcpListener};
+        use std::sync::atomic::AtomicU64;
+        use std::time::Duration;
+
+        use axum::body::{Body, to_bytes};
+        use axum::http::{Method, Request};
+        use solstone_core_sol_link::DeviceDoorAuthorization;
+        use solstone_core_sol_link::ca::{generate_ca, jid_from_spki};
+        use solstone_core_sol_link::ledger::AuthorizedClientsRead;
+        use tokio::sync::watch;
+        use tower::ServiceExt;
+
+        use super::*;
+        use crate::door::DoorStartOptions;
+        use crate::relay_admission::RelayAdmissionRegistry;
+
+        fn setup_journal_with_ca(config: Value) -> tempfile::TempDir {
+            let journal = tempfile::TempDir::new_in(std::env::temp_dir()).expect("journal creates");
+            let root = journal.path();
+            let ca = generate_ca().expect("CA");
+            fs::create_dir_all(root.join("link/ca")).expect("CA directory");
+            fs::write(root.join("link/ca/cert.pem"), ca.certificate_pem()).expect("CA cert");
+            fs::write(root.join("link/ca/private.pem"), ca.private_key_pem()).expect("CA key");
+            fs::write(
+                root.join("link/state.json"),
+                json!({
+                    "instance_id": jid_from_spki(ca.spki_der()).expect("JID"),
+                    "home_label": "Home"
+                })
+                .to_string(),
+            )
+            .expect("state");
+            fs::create_dir_all(root.join("config")).expect("config directory");
+            fs::write(root.join("config/journal.json"), config.to_string()).expect("config");
+            journal
+        }
+
+        fn free_wildcard_port() -> u16 {
+            TcpListener::bind((Ipv4Addr::UNSPECIFIED, 0))
+                .and_then(|probe| probe.local_addr())
+                .expect("free port")
+                .port()
+        }
+
+        fn selective_open_conflict_setup() -> (Option<Ipv4Addr>, Ipv4Addr) {
+            #[cfg(not(target_vendor = "apple"))]
+            {
+                (None, Ipv4Addr::new(127, 0, 0, 2))
+            }
+            #[cfg(target_vendor = "apple")]
+            {
+                use solstone_core_sol_link::pairing::addresses::{
+                    RawInterfaceSource, SystemInterfaceSource,
+                };
+                // Darwin BSD sockets allow 0.0.0.0:port to bind alongside a specific-IP
+                // listener under SO_REUSEADDR, so target a real non-loopback IPv4 interface
+                // whose exact address conflicts deterministically while 127.0.0.1 stays free.
+                let ip = SystemInterfaceSource
+                    .enumerate()
+                    .expect("local interfaces")
+                    .into_iter()
+                    .find_map(|entry| match entry.address {
+                        std::net::IpAddr::V4(ip) if !ip.is_loopback() && !ip.is_unspecified() => {
+                            TcpListener::bind((ip, 0)).ok().map(|_| ip)
+                        }
+                        _ => None,
+                    })
+                    .expect("host fixture needs a bindable non-loopback IPv4 interface");
+                (Some(ip), ip)
+            }
+        }
+
+        fn make_door(root: &Path, port: u16) -> Arc<DoorLifecycle> {
+            make_door_with_network(root, port, None)
+        }
+
+        fn make_door_with_network(
+            root: &Path,
+            port: u16,
+            network_ipv4: Option<Ipv4Addr>,
+        ) -> Arc<DoorLifecycle> {
+            let (authorization_sender, _) = watch::channel(DeviceDoorAuthorization::from(
+                AuthorizedClientsRead::Missing,
+            ));
+            DoorLifecycle::new(DoorStartOptions {
+                journal_root: root.to_path_buf(),
+                port,
+                network_ipv4,
+                handshake_timeout: Duration::from_secs(1),
+                stream_stall_timeout: Duration::from_secs(1),
+                router: Router::new(),
+                carrier_loop_iterations: Arc::new(AtomicU64::new(0)),
+                handshake_authorization_read_ticks: Arc::new(AtomicU64::new(0)),
+                authorization_sender,
+                relay_admissions: Arc::new(RelayAdmissionRegistry::new()),
+            })
+        }
+
+        async fn call_route(
+            door: &Arc<DoorLifecycle>,
+            method: Method,
+            path: &str,
+        ) -> (StatusCode, Value) {
+            let app = routes(Arc::clone(door));
+            let request = Request::builder()
+                .method(method)
+                .uri(path)
+                .body(Body::empty())
+                .expect("request");
+            let response = app.oneshot(request).await.expect("response");
+            let status = response.status();
+            let bytes = to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body bytes");
+            let body: Value = serde_json::from_slice(&bytes).expect("JSON body");
+            (status, body)
+        }
+
+        fn read_direct_door_state(root: &Path) -> String {
+            let value: Value = serde_json::from_slice(
+                &fs::read(root.join("health/direct-door.json")).expect("direct-door record"),
+            )
+            .expect("direct-door JSON");
+            value["state"].as_str().expect("state string").to_owned()
+        }
+
+        #[tokio::test]
+        async fn selective_open_bind_failure_rolls_back_restores_loopback_and_recovers_on_retry() {
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": false}
+            }));
+            let port = free_wildcard_port();
+            let (network_ipv4, blocker_ip) = selective_open_conflict_setup();
+            let door = make_door_with_network(journal.path(), port, network_ipv4);
+            assert!(door.ensure_started().await, "starts bound on loopback");
+            door.publish_record().expect("initial record");
+            assert_eq!(door.listening_on_network(), Some(false));
+
+            // Occupy a distinct local IPv4 address on the same port so opening to the
+            // network fails while 127.0.0.1:port remains bindable for loopback restore.
+            let blocker = TcpListener::bind((blocker_ip, port))
+                .expect("distinct local IPv4 binds alongside 127.0.0.1");
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/open").await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "body: {body}");
+            assert_eq!(body["open"], false);
+            assert_eq!(body["changed"], false);
+            assert_eq!(body["listening_on"], "this_pc");
+            assert_eq!(body["bind_failed"], false);
+            assert_eq!(saved_choice(journal.path()), Some(false));
+            tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
+                .await
+                .expect("restored loopback listener accepts connections");
+
+            drop(blocker);
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/open").await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["open"], true);
+            assert_eq!(body["changed"], true);
+            assert_eq!(body["listening_on"], "local_network");
+            assert_eq!(body["bind_failed"], false);
+            assert_eq!(saved_choice(journal.path()), Some(true));
+            tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
+                .await
+                .expect("reopened listener accepts connections");
+            assert_eq!(read_direct_door_state(journal.path()), "bound");
+
+            door.shutdown();
+        }
+
+        #[tokio::test]
+        async fn direct_bind_failed_recovers_on_open_and_close_and_respects_agents_on_network() {
+            // Case 1: Boot-time BindFailed (open=true) recovers on explicit POST /open.
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": true}
+            }));
+            let port = free_wildcard_port();
+            let blocker = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).expect("blocker binds");
+            let door = make_door(journal.path(), port);
+            assert!(!door.ensure_started().await, "initial bind fails");
+            door.publish_record().expect("initial bind_failed record");
+            assert!(door.bind_failed());
+            assert_eq!(read_direct_door_state(journal.path()), "bind_failed");
+
+            let (status, body) =
+                call_route(&door, Method::GET, "/app/network/api/local-network").await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(body["listening_on"], "not_listening");
+            assert_eq!(body["bind_failed"], true);
+
+            drop(blocker);
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/open").await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["open"], true);
+            assert_eq!(body["listening_on"], "local_network");
+            assert_eq!(body["bind_failed"], false);
+            tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
+                .await
+                .expect("recovered open listener accepts connections");
+            assert_eq!(read_direct_door_state(journal.path()), "bound");
+            door.shutdown();
+
+            // Case 2: Boot-time BindFailed (open=true) recovers on explicit POST /close.
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": true}
+            }));
+            let port = free_wildcard_port();
+            let blocker = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).expect("blocker binds");
+            let door = make_door(journal.path(), port);
+            assert!(!door.ensure_started().await, "initial bind fails");
+            assert!(door.bind_failed());
+
+            drop(blocker);
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/close").await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["open"], false);
+            assert_eq!(body["listening_on"], "this_pc");
+            assert_eq!(body["bind_failed"], false);
+            tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
+                .await
+                .expect("recovered closed listener accepts loopback connections");
+            door.shutdown();
+
+            // Case 3 (negative twin): POST /close under agents_on_network never rebinds
+            // a BindFailed door to 0.0.0.0 even once the port is free.
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": false},
+                "mcp_endpoint": {"lan_door": true}
+            }));
+            let port = free_wildcard_port();
+            let blocker = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).expect("blocker binds");
+            let door = make_door(journal.path(), port);
+            assert!(!door.ensure_started().await, "initial bind fails");
+            assert!(door.bind_failed());
+
+            drop(blocker);
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/close").await;
+            assert_eq!(status, StatusCode::CONFLICT, "body: {body}");
+            assert_eq!(body["reason_code"], "agents_on_network");
+            assert_eq!(body["bind_failed"], true);
+            assert_eq!(body["listening_on"], "not_listening");
+            door.shutdown();
+            assert!(!door.bind_failed(), "stopped door clears bind_failed");
+        }
+
+        #[tokio::test]
+        async fn failed_close_stays_fail_closed_and_recovers_on_retry() {
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": true}
+            }));
+            let port = free_wildcard_port();
+            let (network_ipv4, blocker_ip) = selective_open_conflict_setup();
+            let net_blocker =
+                TcpListener::bind((blocker_ip, port)).expect("network conflict blocker");
+            let lo_blocker =
+                TcpListener::bind((Ipv4Addr::LOCALHOST, port)).expect("loopback blocker");
+            let door = make_door_with_network(journal.path(), port, network_ipv4);
+            assert!(!door.ensure_started().await, "initial bind fails");
+            assert!(door.bind_failed());
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/close").await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "body: {body}");
+            assert_eq!(body["open"], false);
+            assert_eq!(body["changed"], true);
+            assert_eq!(body["listening_on"], "not_listening");
+            assert_eq!(body["bind_failed"], true);
+            assert_eq!(
+                saved_choice(journal.path()),
+                Some(false),
+                "failed close must never roll back to open=true"
+            );
+
+            drop((lo_blocker, net_blocker));
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/close").await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["open"], false);
+            assert_eq!(body["changed"], false);
+            assert_eq!(body["listening_on"], "this_pc");
+            assert_eq!(body["bind_failed"], false);
+            tokio::net::TcpStream::connect((Ipv4Addr::LOCALHOST, port))
+                .await
+                .expect("recovered loopback listener accepts connections");
+            door.shutdown();
+        }
+
+        #[tokio::test]
+        async fn non_bind_failed_rebind_failure_fails_closed_and_rolls_back() {
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": false}
+            }));
+            let port = free_wildcard_port();
+            let door = make_door(journal.path(), port);
+            assert!(door.ensure_started().await, "starts on loopback");
+
+            door.set_recovery_paused_for_test(true);
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/open").await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "body: {body}");
+            assert_eq!(body["open"], false);
+            assert_eq!(body["changed"], false);
+            assert_eq!(body["listening_on"], "this_pc");
+            assert_eq!(body["bind_failed"], false);
+            assert_eq!(saved_choice(journal.path()), Some(false));
+
+            door.set_recovery_paused_for_test(false);
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/open").await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["listening_on"], "local_network");
+            assert_eq!(body["bind_failed"], false);
+            door.shutdown();
+        }
+
+        #[tokio::test]
+        async fn open_rollback_skips_loopback_restore_when_effective_config_stays_open() {
+            let journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": false}
+            }));
+            let port = free_wildcard_port();
+            let (network_ipv4, blocker_ip) = selective_open_conflict_setup();
+            let door = make_door_with_network(journal.path(), port, network_ipv4);
+            assert!(door.ensure_started().await, "starts on loopback");
+
+            // Simulate agents_on_network flipping true before POST /open while a
+            // distinct local IPv4 blocker prevents binding the network address.
+            fs::write(
+                journal.path().join("config/journal.json"),
+                json!({
+                    "setup": {"completed_at": 1},
+                    "pairing": {"local_network": false},
+                    "mcp_endpoint": {"lan_door": true}
+                })
+                .to_string(),
+            )
+            .expect("config update");
+            let blocker = TcpListener::bind((blocker_ip, port))
+                .expect("distinct local IPv4 binds alongside 127.0.0.1");
+
+            let (status, body) =
+                call_route(&door, Method::POST, "/app/network/local-network/open").await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "body: {body}");
+            assert_eq!(body["open"], true);
+            assert_eq!(body["source"], "agents_on_network");
+            assert_eq!(body["changed"], false);
+            assert_eq!(body["listening_on"], "not_listening");
+            assert_eq!(body["bind_failed"], true);
+            assert_eq!(saved_choice(journal.path()), Some(false));
+
+            drop(blocker);
+            door.shutdown();
+        }
+
+        #[tokio::test]
+        async fn withheld_door_is_untouched_and_watch_step_does_not_loop_on_bind_failed() {
+            // Setup-time withheld door: POST /open and POST /close save without binding.
+            let withheld_journal = setup_journal_with_ca(json!({"setup": {}}));
+            let withheld_port = free_wildcard_port();
+            let withheld_door = make_door(withheld_journal.path(), withheld_port);
+            assert!(!withheld_door.ensure_started().await, "door is withheld");
+            assert!(!withheld_door.bind_failed());
+
+            let (status, body) = call_route(
+                &withheld_door,
+                Method::POST,
+                "/app/network/local-network/open",
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["listening_on"], "not_listening");
+            assert_eq!(body["bind_failed"], false);
+
+            let (status, body) = call_route(
+                &withheld_door,
+                Method::POST,
+                "/app/network/local-network/close",
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "body: {body}");
+            assert_eq!(body["listening_on"], "not_listening");
+            assert_eq!(body["bind_failed"], false);
+            withheld_door.shutdown();
+
+            // BindFailed door: even after the port frees, watch_step stays out of it.
+            let failed_journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": true}
+            }));
+            let failed_port = free_wildcard_port();
+            let blocker =
+                TcpListener::bind((Ipv4Addr::UNSPECIFIED, failed_port)).expect("blocker binds");
+            let failed_door = make_door(failed_journal.path(), failed_port);
+            assert!(!failed_door.ensure_started().await, "initial bind fails");
+            assert!(failed_door.bind_failed());
+            drop(blocker);
+
+            assert!(
+                !watch_step(&failed_door).await,
+                "watcher must not rebind a BindFailed door"
+            );
+            assert!(failed_door.bind_failed());
+            assert_eq!(failed_door.listening_on_network(), None);
+            failed_door.shutdown();
+
+            // Negative twin: a live loopback door whose config disagrees DOES rebind.
+            let live_journal = setup_journal_with_ca(json!({
+                "setup": {"completed_at": 1},
+                "pairing": {"local_network": false}
+            }));
+            let live_port = free_wildcard_port();
+            let live_door = make_door(live_journal.path(), live_port);
+            assert!(live_door.ensure_started().await, "starts on loopback");
+            assert_eq!(live_door.listening_on_network(), Some(false));
+            save(live_journal.path(), true).expect("external open save");
+
+            assert!(
+                watch_step(&live_door).await,
+                "watcher rebinds live loopback door when choice opens"
+            );
+            assert_eq!(live_door.listening_on_network(), Some(true));
+            live_door.shutdown();
+        }
     }
 }

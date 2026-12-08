@@ -122,10 +122,6 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461", [])
     }
 
-    public static func devicesLocalNetworkRestartNeeded() -> String {
-        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e726573746172742e6e6565646564", [])
-    }
-
     public static func devicesModelLastSeen(_ time: String) -> String {
         render("m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e", [time])
     }

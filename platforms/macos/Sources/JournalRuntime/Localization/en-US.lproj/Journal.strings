@@ -62,8 +62,6 @@
 	<string>open to devices on your network</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461</key>
 	<string>open to devices on your network</string>
-	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e726573746172742e6e6565646564</key>
-	<string>your choice was saved, but devices still can't reach your journal right now. restart your journal, then check again.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e</key>
 	<string>last seen %1$@</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e2e6a7573742e6e6f77</key>

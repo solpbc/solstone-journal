@@ -9934,9 +9934,9 @@ journal.cli.host.config.state.not.active = not active
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = move { $path } aside, then run '{ $literal_1 }' from the solstone source checkout
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = move { $path } aside, then run '{ $literal_1 }'
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ $literal_1 }' from the solstone source checkout to install the wrapper first)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: refused: { $wrapper } is not a managed wrapper (run '{ $literal_1 }' to install the wrapper first)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = contract: browser schema bytes diverged from { $literal_1 }
 

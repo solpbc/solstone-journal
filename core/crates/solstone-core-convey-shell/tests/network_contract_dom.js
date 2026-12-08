@@ -1720,5 +1720,108 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     }
   });
 
+  await test('bind_failed skips close confirmation, updates state on HTTP 500, hides this-computer pairing, and recovers on retry', async () => {
+    const failedOpen = {
+      open: true,
+      can_change: true,
+      windows_asks: false,
+      listening_on: 'not_listening',
+      bind_failed: true,
+      agents_on_network: true,
+      host_capabilities: { same_computer_pairing: true },
+    };
+    const recoveredOpen = {
+      open: true,
+      can_change: true,
+      windows_asks: false,
+      listening_on: 'local_network',
+      bind_failed: false,
+      agents_on_network: true,
+      host_capabilities: { same_computer_pairing: true },
+    };
+    const answers = journal(copy, { 'GET /app/network/api/local-network': failedOpen });
+    const p = await boot(env, '/app/network/', { answers });
+    const toggle = p.byId('link-local-network-toggle');
+    assert.strictEqual(p.byId('link-local-network').hidden, false, 'block shown on bind_failed');
+    assert.strictEqual(toggle.hidden, false, 'retry toggle shown even when agents_on_network is true');
+    assert.strictEqual(toggle.textContent, copy.LOCAL_NETWORK_OPEN_CTA, 'button invites opening');
+
+    // First click retries POST /open directly (no close confirmation) and fails with HTTP 500.
+    p.holds.push((call) => call.method === 'POST' && call.url.endsWith('/app/network/local-network/open'));
+    p.press(toggle);
+    await settle();
+    assert.strictEqual(p.q('.convey-question'), null, 'no close confirmation on bind_failed retry');
+    assert.strictEqual(p.writes().length, 1, 'POST /open sent immediately');
+    lastCall(p, 'POST', '/app/network/local-network/open').answer({ ...failedOpen, open: false }, 500);
+    await settle();
+    assert.strictEqual(p.byId('link-local-network-error').hidden, false, 'error alert shown on HTTP 500');
+    assert.strictEqual(p.byId('link-local-network-state').textContent, copy.LOCAL_NETWORK_NOT_REACHABLE);
+    assert.strictEqual(toggle.hidden, false, 'toggle remains retryable after HTTP 500');
+
+    // Second click retries POST /open and recovers cleanly on HTTP 200.
+    p.press(toggle);
+    await settle();
+    assert.strictEqual(p.writes().length, 2, 'second POST /open sent');
+    lastCall(p, 'POST', '/app/network/local-network/open').answer(recoveredOpen, 200);
+    await settle();
+    assert.strictEqual(p.byId('link-local-network').hidden, true, 'non-Windows block hides after recovery');
+    assert.strictEqual(p.byId('link-local-network-error').hidden, true, 'error alert clears after recovery');
+
+    // Pairing recovery hides this-computer when POST /open leaves bind_failed: true.
+    const pairAnswers = journal(copy, {
+      'GET /app/network/api/local-network': {
+        open: false,
+        can_change: true,
+        windows_asks: true,
+        listening_on: 'this_pc',
+        bind_failed: false,
+        host_capabilities: { same_computer_pairing: true },
+      },
+      'POST /app/network/pair-start': { reason_code: 'local_network_closed' },
+    });
+    const pm = await boot(env, '/app/network/', { answers: pairAnswers });
+    pm.statuses.push([(call) => call.url === '/app/network/pair-start', 409]);
+    pm.press(pm.q('[data-pairing-action="open"]'));
+    await settle();
+    const thisComputerBtn = pm.q('[data-pairing-action="this-computer"]');
+    const openBtn = pm.q('[data-pairing-action="local-network-open"]');
+    assert.strictEqual(thisComputerBtn.hidden, false, 'this-computer shown while loopback listens');
+    assert.strictEqual(openBtn.hidden, false, 'open button shown in recovery');
+    pm.holds.push((call) => call.method === 'POST' && call.url.endsWith('/app/network/local-network/open'));
+    pm.press(openBtn);
+    await settle();
+    lastCall(pm, 'POST', '/app/network/local-network/open').answer({
+      open: false,
+      can_change: true,
+      windows_asks: true,
+      listening_on: 'not_listening',
+      bind_failed: true,
+      host_capabilities: { same_computer_pairing: true },
+    }, 500);
+    await settle();
+    assert.strictEqual(thisComputerBtn.hidden, true, 'this-computer hidden when bind_failed leaves loopback unbound');
+    assert.strictEqual(openBtn.hidden, false, 'open button stays retryable after bind_failed 500');
+  });
+
+  await test('paired read-only bind_failed shows the block and issues zero writes on click', async () => {
+    const answers = journal(copy, {
+      'GET /app/network/api/local-network': {
+        open: true,
+        can_change: false,
+        windows_asks: false,
+        listening_on: 'not_listening',
+        bind_failed: true,
+        agents_on_network: true,
+      },
+    });
+    const p = await boot(env, '/app/network/', { answers });
+    assert.strictEqual(p.byId('link-local-network').hidden, false);
+    assert.strictEqual(p.byId('link-local-network-toggle').hidden, true);
+    assert.strictEqual(p.byId('link-local-network-note').textContent, copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE);
+    p.press(p.byId('link-local-network-toggle'));
+    await settle();
+    assert.strictEqual(p.writes().length, 0, 'paired view never writes on click');
+  });
+
   return cases;
 };

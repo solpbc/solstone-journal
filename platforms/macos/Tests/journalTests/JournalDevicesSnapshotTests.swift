@@ -115,9 +115,9 @@ struct JournalDevicesSnapshotTests {
         _ = try await renderPane(transient, to: "journal-devices-list-closing.png")
 
         let bindFailed = paneModel(state: .loaded, devices: sampleDevices())
-        bindFailed.localNetworkStatus = LocalNetworkStatus(open: true, listeningOn: "not_listening")
-        bindFailed.localNetworkError = DevicesCopy.localNetworkRestartNeeded
-        _ = try await renderPane(bindFailed, to: "journal-devices-list-restart-needed.png")
+        bindFailed.localNetworkStatus = LocalNetworkStatus(open: true, listeningOn: "not_listening", bindFailed: true)
+        bindFailed.localNetworkError = DevicesCopy.localNetworkFailed
+        _ = try await renderPane(bindFailed, to: "journal-devices-list-bind-failed.png")
     }
 
     private func renderPairingClosed() async throws {
@@ -128,10 +128,10 @@ struct JournalDevicesSnapshotTests {
         model.pairingLocalNetworkError = DevicesCopy.localNetworkFailed
         let errPNG = try await renderSheet(model, to: "journal-devices-pairing-local-network-closed-error.png")
         #expect(errPNG != basePNG)
-        model.localNetworkStatus = LocalNetworkStatus(open: true, listeningOn: "not_listening")
-        model.pairingLocalNetworkError = DevicesCopy.localNetworkRestartNeeded
-        let restartPNG = try await renderSheet(model, to: "journal-devices-pairing-local-network-restart-needed.png")
-        #expect(restartPNG != errPNG)
+        model.localNetworkStatus = LocalNetworkStatus(open: true, listeningOn: "not_listening", bindFailed: true)
+        model.pairingLocalNetworkError = DevicesCopy.localNetworkFailed
+        let bindFailedPNG = try await renderSheet(model, to: "journal-devices-pairing-local-network-bind-failed.png")
+        #expect(bindFailedPNG != errPNG)
     }
 
     private func sampleDevices() -> [DeviceRow] {

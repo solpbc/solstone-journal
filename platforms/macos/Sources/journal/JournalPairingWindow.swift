@@ -192,11 +192,11 @@ struct JournalPairingWindow: View {
     }
 
     private var localNetworkClosedContent: some View {
-        let needsRestart = model.localNetworkNeedsRestart
+        let isNotListening = model.pairingLocalNetworkShowsNotReachable
         return VStack(alignment: .leading, spacing: 10) {
-            Text(needsRestart ? DevicesCopy.localNetworkNotReachable : DevicesCopy.pairingLocalNetworkClosedTitle)
+            Text(isNotListening ? DevicesCopy.localNetworkNotReachable : DevicesCopy.pairingLocalNetworkClosedTitle)
                 .font(.headline)
-            if !needsRestart {
+            if !isNotListening {
                 Text(DevicesCopy.pairingLocalNetworkClosedBody)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -210,13 +210,11 @@ struct JournalPairingWindow: View {
                 id: AXID.Journal.Devices.Pairing.localNetworkErrorState,
                 value: model.pairingLocalNetworkError ?? ""
             )
-            if !needsRestart {
-                Button(DevicesCopy.localNetworkOpenCta) {
-                    Task { await model.openLocalNetworkAndRetryPairing() }
-                }
-                .disabled(model.localNetworkBusy)
-                .accessibilityIdentifier(AXID.Journal.Devices.Pairing.openLocalNetwork)
+            Button(DevicesCopy.localNetworkOpenCta) {
+                Task { await model.openLocalNetworkAndRetryPairing() }
             }
+            .disabled(model.localNetworkBusy)
+            .accessibilityIdentifier(AXID.Journal.Devices.Pairing.openLocalNetwork)
         }
     }
 

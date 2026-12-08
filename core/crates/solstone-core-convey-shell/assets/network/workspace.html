@@ -999,6 +999,7 @@ systemctl --user start solstone-linux</code></div>
     // While the door is on this computer alone, "your own" lines that promise
     // devices connect straight to it would be false.
     let localNetworkClosed = false;
+    let localNetworkBindFailed = false;
     let localNetworkCanChange = false;
     let localNetworkWindowsAsks = false;
     let sameComputerPairing = false;
@@ -1784,6 +1785,10 @@ systemctl --user start solstone-linux</code></div>
       const button = event.currentTarget;
       if (isBusy(button)) return;
       if (!localNetworkCanChange || localNetworkOpen === null) return;
+      if (localNetworkBindFailed) {
+        setLocalNetwork(true);
+        return;
+      }
       const wasOpen = localNetworkOpen;
       if (wasOpen && !(await window.SolQuestion.ask({ message: linkCopy.LOCAL_NETWORK_CLOSE_CONFIRM, action: linkCopy.LOCAL_NETWORK_CLOSE_CTA, signal: ctx.signal, opener: button }))) return;
       if (ctx.disposed) return;
@@ -1856,13 +1861,19 @@ systemctl --user start solstone-linux</code></div>
     function renderLocalNetwork(data) {
       const block = document.getElementById('link-local-network');
       if (!block) return;
-      const applies = !!data && (data.windows_asks === true || data.open === false);
+      const bindFailed = data?.bind_failed === true;
+      localNetworkBindFailed = bindFailed;
+      const applies = !!data && (data.windows_asks === true || data.open === false || bindFailed);
       localNetworkCanChange = data?.can_change === true;
       block.hidden = !applies;
       const wasClosed = localNetworkClosed;
       localNetworkClosed = applies && data.listening_on === 'this_pc';
       localNetworkWindowsAsks = !!data && data.windows_asks === true;
-      sameComputerPairing = localNetworkCanChange && data?.host_capabilities?.same_computer_pairing === true;
+      sameComputerPairing = localNetworkCanChange && !bindFailed && data?.host_capabilities?.same_computer_pairing === true;
+      const errorEl = document.getElementById('link-local-network-error');
+      if (errorEl && (!localNetworkCanChange || (data?.listening_on === 'local_network' && !bindFailed))) {
+        errorEl.hidden = true;
+      }
       applyLocalNetworkToReach();
       if (typeof pairing !== 'undefined') pairing?.refreshLocalNetworkRecovery?.();
       if (wasClosed !== localNetworkClosed) refreshStatus();
@@ -1871,10 +1882,11 @@ systemctl --user start solstone-linux</code></div>
       const copy = linkCopy || {};
       const windows = data.windows_asks === true;
       // The state line follows where the door is actually bound; the button
-      // follows the saved choice. Paired views render status read-only.
-      // When agents on your network holds it open, the local-network toggle is
+      // follows the saved choice unless binding failed, in which case opening
+      // stays directly retryable. Paired views render status read-only.
+      // When agents on your network holds it open (and bound), the toggle is
       // hidden even on the journal computer, so omit the paired change note.
-      const showPairedChangeNote = !localNetworkCanChange && data.agents_on_network !== true;
+      const showPairedChangeNote = !localNetworkCanChange && (data.agents_on_network !== true || bindFailed);
       let state = copy.LOCAL_NETWORK_NOT_REACHABLE;
       let note = showPairedChangeNote ? (copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE || '') : '';
       if (data.listening_on === 'local_network' && data.windows_firewall_blocked === true) {
@@ -1904,14 +1916,13 @@ systemctl --user start solstone-linux</code></div>
       noteEl.textContent = note;
       noteEl.hidden = !note;
       const toggle = document.getElementById('link-local-network-toggle');
-      toggle.textContent = localNetworkOpen ? copy.LOCAL_NETWORK_CLOSE_CTA : copy.LOCAL_NETWORK_OPEN_CTA;
-      // Agents on your network keeps the journal open; closing is turned off
-      // there, in agents, not here. Paired devices read status only.
-      const hideToggle = !localNetworkCanChange || data.agents_on_network === true;
+      const canClose = localNetworkOpen && !bindFailed;
+      toggle.textContent = canClose ? copy.LOCAL_NETWORK_CLOSE_CTA : copy.LOCAL_NETWORK_OPEN_CTA;
+      // Agents on your network keeps the journal open while bound; closing is
+      // turned off in agents, not here. When binding failed, keep open retryable.
+      const hideToggle = !localNetworkCanChange || (data.agents_on_network === true && !bindFailed);
       toggle.hidden = hideToggle;
       if (toggle.parentElement) toggle.parentElement.hidden = hideToggle;
-      const errorEl = document.getElementById('link-local-network-error');
-      if (errorEl && !localNetworkCanChange) errorEl.hidden = true;
     }
 
     async function refreshLocalNetwork() {
@@ -1939,7 +1950,10 @@ systemctl --user start solstone-linux</code></div>
         });
         const data = await response.json().catch(() => null);
         if (ctx.disposed) return false;
-        if (!response.ok) throw new Error(`local network ${response.status}`);
+        if (!response.ok) {
+          if (data && typeof data.open === 'boolean') renderLocalNetwork(data);
+          throw new Error(`local network ${response.status}`);
+        }
         renderLocalNetwork(data);
         refreshStatus();
         return true;

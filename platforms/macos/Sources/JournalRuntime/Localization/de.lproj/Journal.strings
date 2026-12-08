@@ -62,8 +62,6 @@
 	<string>für Geräte in deinem Netzwerk offen</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461</key>
 	<string>für Geräte in deinem Netzwerk öffnen</string>
-	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e726573746172742e6e6565646564</key>
-	<string>deine Auswahl wurde gespeichert, aber Geräte können dein Journal gerade noch nicht erreichen. starte dein Journal neu und prüfe es erneut.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e</key>
 	<string>zuletzt gesehen ⁨%1$@⁩</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e2e6a7573742e6e6f77</key>

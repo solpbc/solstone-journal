@@ -16,7 +16,6 @@ enum DevicesCopy {
     static let localNetworkNotReachable = JournalCopy.devicesLocalNetworkNotReachable()
     static let localNetworkOpen = JournalCopy.devicesLocalNetworkOpen()
     static let localNetworkOpenCta = JournalCopy.devicesLocalNetworkOpenCta()
-    static let localNetworkRestartNeeded = JournalCopy.devicesLocalNetworkRestartNeeded()
     static let pairingLocalNetworkClosedTitle = JournalCopy.devicesPairingLocalNetworkClosedTitle()
     static let pairingLocalNetworkClosedBody = JournalCopy.devicesPairingLocalNetworkClosedBody()
     static let emptyTitle = JournalCopy.devicesEmptyTitle()

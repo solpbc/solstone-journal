@@ -58,7 +58,6 @@ struct JournalDevicesCopyTests {
             DevicesCopy.localNetworkNotReachable,
             DevicesCopy.localNetworkOpen,
             DevicesCopy.localNetworkOpenCta,
-            DevicesCopy.localNetworkRestartNeeded,
             DevicesCopy.pairingLocalNetworkClosedTitle,
             DevicesCopy.pairingLocalNetworkClosedBody,
             DevicesCopy.emptyTitle,

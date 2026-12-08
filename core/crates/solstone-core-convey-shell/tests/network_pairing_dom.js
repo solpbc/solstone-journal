@@ -103,6 +103,7 @@ function localNetworkEnvironment(workspace, copy) {
       return nodes.get(id);
     } },
     localNetworkClosed: false,
+    localNetworkBindFailed: false,
     localNetworkOpen: false,
     applyLocalNetworkToReach() {},
     refreshStatus() {},
@@ -710,6 +711,32 @@ async function main() {
     assert.strictEqual(env.nodes.get('link-local-network-note').textContent, copy.LOCAL_NETWORK_OTHER_DEVICES_NOTE);
     assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, false);
     assert.strictEqual(parent.hidden, false);
+
+    // 6. BindFailed on non-Windows with open=true stays visible and retryable on localhost, read-only on paired view.
+    env.nodes.get('link-local-network-error').hidden = false;
+    env.render({ open: true, can_change: true, windows_asks: false, listening_on: 'not_listening', bind_failed: true, agents_on_network: true });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_NOT_REACHABLE);
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').textContent, copy.LOCAL_NETWORK_OPEN_CTA);
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, false);
+    assert.strictEqual(parent.hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-error').hidden, false);
+
+    // Paired view under bind_failed + agents_on_network shows paired change note and keeps toggle hidden.
+    env.render({ open: true, can_change: false, windows_asks: false, listening_on: 'not_listening', bind_failed: true, agents_on_network: true });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_NOT_REACHABLE);
+    assert.strictEqual(env.nodes.get('link-local-network-note').textContent, copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE);
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, true);
+    assert.strictEqual(parent.hidden, true);
+    assert.strictEqual(env.nodes.get('link-local-network-error').hidden, true);
+
+    // Out-of-band recovery clears a stale error banner even when non-Windows hides the block.
+    env.render({ open: true, can_change: true, windows_asks: false, listening_on: 'not_listening', bind_failed: true });
+    env.nodes.get('link-local-network-error').hidden = false;
+    env.render({ open: true, can_change: true, windows_asks: false, listening_on: 'local_network', bind_failed: false });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, true);
+    assert.strictEqual(env.nodes.get('link-local-network-error').hidden, true);
   });
   const activeAsset = path.join(manifestDir, 'assets/network/network.js');
   const retiredAsset = path.join(manifestDir, '../solstone-core-sol-link/assets/init.html');

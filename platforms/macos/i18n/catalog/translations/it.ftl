@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = aperto ai dispositivi sulla tua rete
 
 journal.mac.devices.local.network.open.cta = apri ai dispositivi sulla tua rete
 
-journal.mac.devices.local.network.restart.needed = la tua scelta è stata salvata, ma i dispositivi non possono ancora connettersi al tuo diario in questo momento. riavvia il tuo diario, poi controlla di nuovo.
 
 journal.mac.devices.model.last.seen = ultima attività rilevata { $time }
 

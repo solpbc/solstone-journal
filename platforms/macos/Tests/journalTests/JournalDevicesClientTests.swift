@@ -124,11 +124,20 @@ struct JournalDevicesClientTests {
         #expect(request.httpMethod == "GET")
         #expect(request.timeoutInterval == 5)
         #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
-        #expect(status == LocalNetworkStatus(open: false, listeningOn: "this_pc"))
+        #expect(status == LocalNetworkStatus(open: false, listeningOn: "this_pc", bindFailed: false))
         #expect(status.listening == .thisPC)
+        #expect(status.bindFailed == false)
         #expect(LocalNetworkStatus(open: true, listeningOn: "local_network").listening == .localNetwork)
         #expect(LocalNetworkStatus(open: false, listeningOn: "not_listening").listening == .notListening)
         #expect(LocalNetworkStatus(open: false, listeningOn: "future_mode").listening == .unknown("future_mode"))
+
+        let failedStore = ObserverURLProtocolStore()
+        failedStore.enqueue(body: #"{"open":true,"can_change":true,"listening_on":"not_listening","bind_failed":true}"#)
+        let failedClient = makeClient(store: failedStore)
+        let failedStatus = try await failedClient.localNetworkStatus()
+        #expect(failedStatus == LocalNetworkStatus(open: true, listeningOn: "not_listening", bindFailed: true))
+        #expect(failedStatus.bindFailed == true)
+        #expect(failedStatus.listening == .notListening)
     }
 
     @Test func openLocalNetworkPostsEmptyJSONAndHandlesBindFailedStatus() async throws {

@@ -58,7 +58,6 @@ journal.mac.devices.local.network.open = మీ నెట్‌వర్క్�
 
 journal.mac.devices.local.network.open.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
 
-journal.mac.devices.local.network.restart.needed = మీ ఎంపిక సేవ్ అయింది, కానీ పరికరాలు ఇప్పుడు కూడా మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి. మీ జర్నల్‌ను రీస్టార్ట్ చేసి, మళ్ళీ సరిచూడండి.
 
 journal.mac.devices.model.last.seen = చివరిసారి కనిపించింది { $time }
 

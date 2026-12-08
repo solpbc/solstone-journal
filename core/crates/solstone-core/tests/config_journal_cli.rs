@@ -83,20 +83,28 @@ fn run_switch(home: &IsolatedHome, current: &Path, target: &Path) -> Output {
         .args(["--switch", "--yes"])
         .env("HOME", home.home())
         .env_remove("SOLSTONE_JOURNAL")
+        .env_remove("DBUS_SESSION_BUS_ADDRESS")
+        .env_remove("XDG_RUNTIME_DIR")
         .output()
         .expect("solstone-core config journal runs")
 }
 
 #[test]
-fn config_journal_switch_reports_corrupt_current_but_creates_missing_target() {
+fn config_journal_switch_reports_corrupt_current_and_corrupt_target_before_service_probes() {
+    // Mutating `--switch` probes the fixed OS service manager (`/usr/bin/systemctl`
+    // or `/bin/launchctl`) even when this HOME has no unit, so its result depends on
+    // the caller's live user service. The mutating switch path is covered in-process
+    // with `MANAGER_REPLAY` in `src/config.rs`; this subprocess contract proves both
+    // active() checks fail closed before touching any OS service manager.
     let home = IsolatedHome::new("switch");
     let corrupt = home.journal("corrupt");
     let inactive = home.journal("inactive");
     let corrupt_target = home.root.join("corrupt-target");
-    let missing_target = home.root.join("missing-target");
+    let corrupt_existing_target = home.journal("corrupt-existing-target");
     write_config(&corrupt, "{bad json");
     write_config(&inactive, r#"{"setup": {}}"#);
     write_legacy_manifest(&inactive);
+    write_config(&corrupt_existing_target, "{bad target json");
 
     let refused = run_switch(&home, &corrupt, &corrupt_target);
     assert_eq!(refused.status.code(), Some(1));
@@ -107,14 +115,11 @@ fn config_journal_switch_reports_corrupt_current_but_creates_missing_target() {
     );
     assert!(!corrupt_target.exists());
 
-    let created = run_switch(&home, &inactive, &missing_target);
-    assert_eq!(
-        created.status.code(),
-        Some(0),
-        "stdout:\n{}\nstderr:\n{}",
-        String::from_utf8_lossy(&created.stdout),
-        String::from_utf8_lossy(&created.stderr),
+    let target_refused = run_switch(&home, &inactive, &corrupt_existing_target);
+    assert_eq!(target_refused.status.code(), Some(1));
+    let target_stderr = String::from_utf8(target_refused.stderr).expect("stderr is UTF-8");
+    assert!(
+        target_stderr.contains(&owner_sentence(&corrupt_existing_target)),
+        "stderr:\n{target_stderr}"
     );
-    assert!(created.stderr.is_empty());
-    assert!(missing_target.is_dir());
 }
