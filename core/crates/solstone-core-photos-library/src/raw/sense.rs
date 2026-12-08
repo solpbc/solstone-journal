@@ -59,22 +59,33 @@ use std::time::Duration;
 /// Collection-level pause gate checked by Sense for collection-scoped photos.
 /// Isolates watched-folder and scoped-library work from Apple Photos holding pause.
 pub(crate) fn collection_photo_paused(
-    _journal: &Path,
-    _collection_hash: Option<&str>,
+    journal: &Path,
+    collection_hash: Option<&str>,
 ) -> Result<bool, String> {
-    Ok(false)
+    crate::collections::is_collection_paused_by_hash(journal, collection_hash)
 }
 
 /// Collection-level settlement hook invoked after Sense finishes a collection
-/// photo revision (`Kept` or `LeftOut`).
+/// photo revision (`Kept` or `LeftOut`), strictly outside `SegmentMutation`.
 pub(crate) fn collection_photo_settled(
-    _journal: &Path,
-    _collection_hash: &str,
+    journal: &Path,
+    collection_hash: &str,
     _primary_alias: &ReceiptAliasKey,
-    _receipt_id: Option<&str>,
-    _result: &Disposition,
+    receipt_id: Option<&str>,
+    result: &Disposition,
 ) -> Result<(), String> {
-    Ok(())
+    let (kept, left_out_reason) = match result {
+        Disposition::Kept { .. } => (true, None),
+        Disposition::LeftOut { reason } => (false, Some(reason.as_str())),
+        Disposition::Pending | Disposition::CopyUnavailable => return Ok(()),
+    };
+    crate::collections::record_collection_photo_settled(
+        journal,
+        collection_hash,
+        receipt_id,
+        kept,
+        left_out_reason,
+    )
 }
 
 /// Longest wait for the entity trust lock while holding the Photos lock, which
@@ -693,7 +704,7 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
 }
 
 fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Result<(), String> {
-    if let Some(cs) = &input.collection_source {
+    if input.collection_source.is_some() {
         match result {
             Disposition::Pending | Disposition::CopyUnavailable => {
                 return Err("photo decision incomplete".into());
@@ -721,13 +732,6 @@ fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Re
             unlink(dir, name)?;
         }
         sync_directory(dir)?;
-        collection_photo_settled(
-            journal,
-            &cs.collection_hash,
-            &cs.primary_alias,
-            input.receipt.receipt_id.as_deref(),
-            result,
-        )?;
         unlink(dir, LIBRARY_PHOTO_INPUT)?;
         sync_directory(dir)?;
         solstone_core_journal_io::bump_stream_marker(journal, &input.receipt.day)
@@ -1557,6 +1561,17 @@ fn process_with_index(
                 return Err("incomplete or replaced photo verdict".into());
             }
             finish(journal, dir, &input, &result)?;
+            drop(_coordinate);
+            drop(_holding);
+            if let Some(cs) = &input.collection_source {
+                collection_photo_settled(
+                    journal,
+                    &cs.collection_hash,
+                    &cs.primary_alias,
+                    input.receipt.receipt_id.as_deref(),
+                    &result,
+                )?;
+            }
             return Ok(true);
         }
         if cancelled() || !input_authorized(journal, dir, &input)? {
@@ -1857,6 +1872,15 @@ fn process_with_index(
     drop(_trust);
     drop(_coordinate);
     drop(_holding);
+    if let Some(cs) = &input.collection_source {
+        collection_photo_settled(
+            journal,
+            &cs.collection_hash,
+            &cs.primary_alias,
+            input.receipt.receipt_id.as_deref(),
+            &result,
+        )?;
+    }
     if matches!(
         result,
         Disposition::Kept {

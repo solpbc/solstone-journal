@@ -125,6 +125,14 @@
                       "additionalProperties": true,
                       "type": "object"
                     },
+                    "metadata_ack": {
+                      "$ref": "#/components/schemas/MetadataAck",
+                      "description": "Present on watched-folder activity uploads when folder_photos is enabled. Carries releases_pending_pixels=false and never retires pending wanted pixel uploads."
+                    },
+                    "pixel_receipt_ack": {
+                      "$ref": "#/components/schemas/PixelReceiptAck",
+                      "description": "Present on scoped photos-source uploads that include meta.photo.collection. Omitted for legacy single-library uploads."
+                    },
                     "refused_files": {
                       "description": "Present only on folder-source uploads when one or more companion files failed per-file checking while valid events or files landed.",
                       "items": {
@@ -499,6 +507,40 @@
                     },
                     "cloud_id": {
                       "type": "string"
+                    },
+                    "collection": {
+                      "$ref": "#/components/schemas/PhotoCollectionRef"
+                    },
+                    "wanted_revision": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "delivery_mode": {
+                      "type": "string",
+                      "enum": [
+                        "preview_512",
+                        "original"
+                      ]
+                    },
+                    "rendition_kind": {
+                      "type": "string",
+                      "enum": [
+                        "original",
+                        "edited",
+                        "provider_transformed",
+                        "preview"
+                      ]
+                    },
+                    "rendition": {
+                      "$ref": "#/components/schemas/RenditionIdentity"
+                    },
+                    "sender_original_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "submitter_local_id": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   }
                 }
@@ -1150,6 +1192,786 @@
           "client"
         ]
       }
+    },
+    "/app/devices/ingest/folder/photos/scan/start": {
+      "post": {
+        "description": "Start a metadata-only photo scan for one watched folder scoped to the mTLS-authenticated device_cid and folder_id. Requires folder_photos.enabled=true on the journal. Body limit 8 MiB.",
+        "operationId": "client.ingestFolderPhotosScanStart",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPhotosScanStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosScanStartEnvelope"
+                }
+              }
+            },
+            "description": "Folder photo scan lease started."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid folder_id, malformed JSON, or turned off with activate=false."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Whole-journal restore is pending."
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Another active scan lease holds this folder."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Start a metadata-only watched-folder photo scan",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/scan/batch": {
+      "post": {
+        "description": "Upload one metadata-only batch of up to 5,000 FolderPhotoCandidate entries (zero pixel bytes; hidden candidates filtered out). Body limit 8 MiB.",
+        "operationId": "client.ingestFolderPhotosScanBatch",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPhotosScanBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosScanBatchEnvelope"
+                }
+              }
+            },
+            "description": "Batch accepted."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid candidate or batch exceeds 5,000 candidates."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Scan attempt expired or mismatched (`photos_scan_restart`), or restore pending."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Upload one metadata-only batch of watched-folder photo candidates",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/scan/finish": {
+      "post": {
+        "description": "Complete a watched-folder metadata scan (including 0-item / 0-batch scans), execute deterministic folder selection, and return the new selection_revision and PhotoCollectionStatus. Body limit 512 KiB.",
+        "operationId": "client.ingestFolderPhotosScanFinish",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPhotosScanFinishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosSelectionStatusEnvelope"
+                }
+              }
+            },
+            "description": "Folder scan finished and selection computed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Scan attempt mismatched (`photos_scan_restart`) or restore pending."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Finish a watched-folder photo scan and compute selection",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/scan/changes": {
+      "post": {
+        "description": "Submit incremental metadata additions, renames, edits, or complete-listing removals for one watched folder. Body limit 8 MiB.",
+        "operationId": "client.ingestFolderPhotosScanChanges",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPhotosScanChangesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosSelectionStatusEnvelope"
+                }
+              }
+            },
+            "description": "Incremental changes applied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid candidate or non-empty removed_ids with complete_listing=false."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Full scan required (`photos_scan_restart`) or restore pending."
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "A full scan is currently active (`photos_scan_busy`)."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Submit incremental watched-folder photo metadata changes",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/status": {
+      "post": {
+        "description": "Report device-scoped watched-folder access, offline mount, grant-loss, or waiting-count status. Body limit 64 KiB.",
+        "operationId": "client.ingestFolderPhotosStatus",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPhotosStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosStatusEnvelope"
+                }
+              }
+            },
+            "description": "Folder status recorded."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Whole-journal restore is pending."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Report watched-folder photo access and mount status",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/configure": {
+      "post": {
+        "description": "Configure watched-folder photo opt-in, interpretation, prospective keep_originals, backfill range, pause, undated keep/drop overrides, or turn-off. Returns PhotoCollectionStatus directly. Body limit 64 KiB.",
+        "operationId": "client.ingestFolderPhotosConfigure",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPhotosConfigureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoCollectionStatus"
+                }
+              }
+            },
+            "description": "Updated watched-folder photo collection status."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid request or unmet lifecycle precondition."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Whole-journal restore is pending."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Configure watched-folder photo interpretation, originals, range, or turn-off",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/wanted": {
+      "get": {
+        "description": "Lease wanted photo items for one watched folder newest-first. Returns empty wanted array before opt-in, while paused, while scanning, or while attention is active without creating holding directories.",
+        "operationId": "client.ingestFolderPhotosWanted",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Watched folder identifier.",
+            "in": "query",
+            "name": "folder_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum number of leased wanted items (1..=100, default 20).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosWantedEnvelope"
+                }
+              }
+            },
+            "description": "Leased wanted photo items."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid folder_id or missing protocol version."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Photo receipt ledger unavailable (fail-closed)."
+          }
+        },
+        "summary": "Lease wanted photos for one watched folder",
+        "tags": [
+          "client"
+        ]
+      }
+    },
+    "/app/devices/ingest/folder/photos/non-copy": {
+      "post": {
+        "description": "Report a non-copy outcome for a leased watched-folder photo item (gone, not_present, cloud_waiting, icloud_waiting, revision_changed, unavailable, or unsupported_original). Body limit 64 KiB.",
+        "operationId": "client.ingestFolderPhotosNonCopy",
+        "parameters": [
+          {
+            "description": "Linked-device ingest protocol version. Must be 3.",
+            "in": "header",
+            "name": "X-Solstone-Protocol-Version",
+            "required": true,
+            "schema": {
+              "const": 3,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WantedNonCopyReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderPhotosNonCopyEnvelope"
+                }
+              }
+            },
+            "description": "Non-copy report acknowledged or deferred."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid report."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Linked device identity required or collection device_cid mismatch."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "folder_photos is not enabled on this journal."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Whole-journal restore is pending."
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Protocol version is not 3."
+          }
+        },
+        "summary": "Report a non-copy status for a leased watched-folder photo",
+        "tags": [
+          "client"
+        ]
+      }
     }
   },
   "components": {
@@ -1297,6 +2119,10 @@
               "folder_invalid",
               "photo_not_wanted",
               "photo_selection_pending",
+              "folder_photos_disabled",
+              "photos_scan_busy",
+              "photos_scan_restart",
+              "invalid_request",
               "journal_write_failed",
               "journal_read_failed",
               "location_lock_unavailable"
@@ -3094,6 +3920,512 @@
             "type": "boolean"
           }
         }
+      },
+      "FolderPhotosScanStartRequest": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "folder_id"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "scan_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "activate": {
+            "type": "boolean"
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "access_state": {
+            "type": "string"
+          },
+          "total_items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "interpretation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "personal_photo_collection",
+              "mixed",
+              null
+            ]
+          },
+          "keep_originals": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "facet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recognized_export": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecognizedExportHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "FolderPhotosScanStartEnvelope": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "ok",
+          "collection"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          }
+        }
+      },
+      "FolderPhotosScanBatchRequest": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "folder_id",
+          "batch_index",
+          "candidates"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "scan_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "batch_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderPhotoCandidate"
+            }
+          },
+          "items_checked": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "FolderPhotosScanBatchEnvelope": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "ok",
+          "accepted"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "accepted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "FolderPhotosScanFinishRequest": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "folder_id"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "scan_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items_checked": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "earliest_item_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "access_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waiting_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "recognized_export": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecognizedExportHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "FolderPhotosScanChangesRequest": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "folder_id"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "added_or_updated": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderPhotoCandidate"
+            }
+          },
+          "removed_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "complete_listing": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "access_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waiting_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "recognized_export": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecognizedExportHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "FolderPhotosSelectionStatusEnvelope": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "ok",
+          "selection_revision",
+          "status"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "selection_revision": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PhotoCollectionStatus"
+          }
+        }
+      },
+      "FolderPhotosStatusRequest": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "folder_id"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "access_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attention_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attention_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "waiting_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scan_paused": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "source_enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "recognized_export": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecognizedExportHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "FolderPhotosStatusEnvelope": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "ok",
+          "status"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PhotoCollectionStatus"
+          }
+        }
+      },
+      "FolderPhotosConfigureRequest": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "folder_id"
+        ],
+        "properties": {
+          "folder_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "interpretation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "personal_photo_collection",
+              "mixed",
+              null
+            ]
+          },
+          "keep_originals": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "range": {
+            "description": "Range preset (none, 30d, 6m, 1y, all) or custom {since, until} object."
+          },
+          "widen_range": {
+            "description": "Widened range preset or custom {since, until} object."
+          },
+          "paused": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "turn_off": {
+            "type": "boolean"
+          },
+          "keep_candidate_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "drop_candidate_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "facet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FolderPhotosWantedEnvelope": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "collection",
+          "backpressured",
+          "paused",
+          "remaining",
+          "wanted"
+        ],
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          },
+          "selection_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "backpressured": {
+            "type": "boolean"
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "range": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wanted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionWantedItem"
+            }
+          }
+        }
+      },
+      "FolderPhotosNonCopyEnvelope": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "ok",
+          "status",
+          "candidate_id",
+          "wanted_revision"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "candidate_id": {
+            "type": "string"
+          },
+          "wanted_revision": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -3113,11 +4445,13 @@
         "photos_library",
         "photos_library_raw_receipt"
       ],
+      "active_when_folder_photos_enabled": [
+        "folder_photos"
+      ],
       "reserved_unadvertised": [
-        "folder_photos",
         "photos_library_mac"
       ],
-      "advertisement_rule": "Reserved capabilities must not be added to GET /api/system/status until their runtime endpoints and storage are served."
+      "advertisement_rule": "folder_photos is scratch-gated behind config/journal.json folder_photos.enabled (default false); reserved capabilities remain unadvertised until their runtime endpoints and storage are served."
     },
     "inventory_and_identity_rules": {
       "inventory_scope": "(collection, submitter_cid) bound from mTLS client certificate at the HTTP boundary",

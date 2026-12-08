@@ -803,7 +803,7 @@ fn two_edits_stay_distinct_and_provider_transformed_never_joins_or_suppresses() 
             submitter_cid: "cid-a",
             device_name: None,
             candidate_id: "edit-crop-1",
-            submitter_local_id: None,
+            submitter_local_id: Some("same-file"),
             cloud_id: None,
             wanted_revision: Some("r1"),
             delivery_mode: DeliveryMode::Original,
@@ -832,7 +832,7 @@ fn two_edits_stay_distinct_and_provider_transformed_never_joins_or_suppresses() 
             submitter_cid: "cid-a",
             device_name: None,
             candidate_id: "edit-bw-2",
-            submitter_local_id: None,
+            submitter_local_id: Some("same-file"),
             cloud_id: None,
             wanted_revision: Some("r1"),
             delivery_mode: DeliveryMode::Original,
@@ -840,7 +840,7 @@ fn two_edits_stay_distinct_and_provider_transformed_never_joins_or_suppresses() 
                 rendition_kind: RenditionKind::Edited,
                 revision: Some("rev-bw".to_owned()),
                 edit_id: Some("edit-bw-2".to_owned()),
-                parent_original_sha256: Some(parent_sha),
+                parent_original_sha256: Some(parent_sha.clone()),
                 transform_reason: None,
             },
             sender_original_sha256: None,
@@ -862,7 +862,78 @@ fn two_edits_stay_distinct_and_provider_transformed_never_joins_or_suppresses() 
         CollectionPhotoReceiptOutcome::Received { coordinate, .. } => coordinate,
         other => panic!("expected Received for edit2, got {other:?}"),
     };
-    assert_ne!(c_e1, c_e2, "two edits of one original must stay distinct");
+    assert_ne!(
+        c_e1, c_e2,
+        "two edits sharing submitter_local_id=\"same-file\" must stay distinct"
+    );
+
+    // Replaying each edit must idempotently match its own coordinate.
+    let replay_e1 = receive_collection_photo(
+        journal,
+        &CollectionCopyRequest {
+            collection: &col_a,
+            submitter_cid: "cid-a",
+            device_name: None,
+            candidate_id: "edit-crop-1",
+            submitter_local_id: Some("same-file"),
+            cloud_id: None,
+            wanted_revision: Some("r1"),
+            delivery_mode: DeliveryMode::Original,
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Edited,
+                revision: Some("rev-crop".to_owned()),
+                edit_id: Some("edit-crop-1".to_owned()),
+                parent_original_sha256: Some(parent_sha.clone()),
+                transform_reason: None,
+            },
+            sender_original_sha256: None,
+            facet: None,
+            folder_event_link: None,
+            conditional_face_check: false,
+            bytes: &edit1_bytes,
+            submitted_filename: "photo_original.jpg",
+        },
+        &sample_metadata("2026-12-06T11:00:00Z"),
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(matches!(
+        replay_e1,
+        CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } if coordinate == c_e1
+    ));
+    let replay_e2 = receive_collection_photo(
+        journal,
+        &CollectionCopyRequest {
+            collection: &col_a,
+            submitter_cid: "cid-a",
+            device_name: None,
+            candidate_id: "edit-bw-2",
+            submitter_local_id: Some("same-file"),
+            cloud_id: None,
+            wanted_revision: Some("r1"),
+            delivery_mode: DeliveryMode::Original,
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Edited,
+                revision: Some("rev-bw".to_owned()),
+                edit_id: Some("edit-bw-2".to_owned()),
+                parent_original_sha256: Some(parent_sha),
+                transform_reason: None,
+            },
+            sender_original_sha256: None,
+            facet: None,
+            folder_event_link: None,
+            conditional_face_check: false,
+            bytes: &edit2_bytes,
+            submitted_filename: "photo_original.jpg",
+        },
+        &sample_metadata("2026-12-06T11:00:00Z"),
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(matches!(
+        replay_e2,
+        CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } if coordinate == c_e2
+    ));
 
     let wire = CountingWire::kept();
     for c in [&c_e1, &c_e2] {
@@ -2689,4 +2760,253 @@ fn fresh_eyes_regressions_filename_validation_thinking_off_attach_and_schema_v1_
     let mut suppressed = v2.clone();
     suppressed.owner_suppressed = true;
     assert!(!v1.same_receipt(&suppressed));
+}
+
+#[test]
+fn same_local_id_edits_replay_and_prior_erase_suppression_via_raw_seam() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let store = default_photo_receipt_store(journal);
+    let col = folder_collection("cid-same", "folder-same-id");
+    let wire = CountingWire::kept();
+
+    // 1. Base original lands, settles, and is erased by owner -> later edits
+    //    targeting the same submitter_local_id must return SuppressedByOwner.
+    let base_bytes = distinct_jpeg(61);
+    let out_base = receive_collection_photo(
+        journal,
+        &CollectionCopyRequest {
+            collection: &col,
+            submitter_cid: "cid-same",
+            device_name: None,
+            candidate_id: "same-erased",
+            submitter_local_id: Some("same-erased"),
+            cloud_id: None,
+            wanted_revision: Some("w-base"),
+            delivery_mode: DeliveryMode::Original,
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Original,
+                revision: None,
+                edit_id: None,
+                parent_original_sha256: None,
+                transform_reason: None,
+            },
+            sender_original_sha256: None,
+            facet: None,
+            folder_event_link: None,
+            conditional_face_check: false,
+            bytes: &base_bytes,
+            submitted_filename: "photo_original.jpg",
+        },
+        &sample_metadata("2026-12-06T12:00:00Z"),
+        store.as_ref(),
+    )
+    .unwrap();
+    let c_base = match out_base {
+        CollectionPhotoReceiptOutcome::Received { coordinate, .. } => coordinate,
+        other => panic!("expected Received for base original, got {other:?}"),
+    };
+    let dir_base = journal
+        .join("chronicle")
+        .join(&c_base.day)
+        .join(PHOTOS_SOURCE)
+        .join(&c_base.segment);
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &dir_base.join(LIBRARY_PHOTO_RAW),
+            &wire,
+            &empty_detector(),
+            &|| false,
+        )
+        .unwrap()
+    );
+    let trash_base = trash_one_segment(journal, &c_base.day, PHOTOS_SOURCE, &c_base.segment);
+    with_kinds(journal, |kinds| {
+        solstone_core_trash::erase(journal, kinds, &trash_base.id, Action::Erase, surface())
+    })
+    .unwrap();
+
+    let edit_after_erase = receive_collection_photo(
+        journal,
+        &CollectionCopyRequest {
+            collection: &col,
+            submitter_cid: "cid-same",
+            device_name: None,
+            candidate_id: "same-erased",
+            submitter_local_id: Some("same-erased"),
+            cloud_id: None,
+            wanted_revision: Some("w-edit"),
+            delivery_mode: DeliveryMode::Original,
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Edited,
+                revision: Some("rev-crop".to_owned()),
+                edit_id: Some("edit-crop-1".to_owned()),
+                parent_original_sha256: None,
+                transform_reason: None,
+            },
+            sender_original_sha256: None,
+            facet: None,
+            folder_event_link: None,
+            conditional_face_check: false,
+            bytes: &distinct_jpeg(62),
+            submitted_filename: "photo_original.jpg",
+        },
+        &sample_metadata("2026-12-06T12:00:00Z"),
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(
+        matches!(
+            edit_after_erase,
+            CollectionPhotoReceiptOutcome::SuppressedByOwner { .. }
+        ),
+        "prior erase of base FolderItem must suppress later same-ID edits, got {edit_after_erase:?}"
+    );
+
+    // 2. Live base original + two distinct edits sharing submitter_local_id="same-live":
+    //    all three land at distinct coordinates, each replays to itself, and
+    //    erasing edit 1 suppresses edit 1 replay without affecting edit 2.
+    let live_base_bytes = distinct_jpeg(63);
+    let live_e1_bytes = distinct_jpeg(64);
+    let live_e2_bytes = distinct_jpeg(65);
+    let send_live = |rendition: RenditionIdentity, bytes: &[u8]| {
+        receive_collection_photo(
+            journal,
+            &CollectionCopyRequest {
+                collection: &col,
+                submitter_cid: "cid-same",
+                device_name: None,
+                candidate_id: "same-live",
+                submitter_local_id: Some("same-live"),
+                cloud_id: None,
+                wanted_revision: Some("w-live"),
+                delivery_mode: DeliveryMode::Original,
+                rendition,
+                sender_original_sha256: None,
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+                bytes,
+                submitted_filename: "photo_original.jpg",
+            },
+            &sample_metadata("2026-12-06T12:05:00Z"),
+            store.as_ref(),
+        )
+        .unwrap()
+    };
+    let orig_rend = RenditionIdentity {
+        rendition_kind: RenditionKind::Original,
+        revision: None,
+        edit_id: None,
+        parent_original_sha256: None,
+        transform_reason: None,
+    };
+    let e1_rend = RenditionIdentity {
+        rendition_kind: RenditionKind::Edited,
+        revision: Some("rev-crop".to_owned()),
+        edit_id: Some("edit-crop-1".to_owned()),
+        parent_original_sha256: None,
+        transform_reason: None,
+    };
+    let e2_rend = RenditionIdentity {
+        rendition_kind: RenditionKind::Edited,
+        revision: Some("rev-bw".to_owned()),
+        edit_id: Some("edit-bw-2".to_owned()),
+        parent_original_sha256: None,
+        transform_reason: None,
+    };
+    let c_orig = match send_live(orig_rend.clone(), &live_base_bytes) {
+        CollectionPhotoReceiptOutcome::Received { coordinate, .. } => coordinate,
+        other => panic!("expected Received for live base, got {other:?}"),
+    };
+    let c_e1 = match send_live(e1_rend.clone(), &live_e1_bytes) {
+        CollectionPhotoReceiptOutcome::Received { coordinate, .. } => coordinate,
+        other => panic!("expected Received for edit 1, got {other:?}"),
+    };
+    let c_e2 = match send_live(e2_rend.clone(), &live_e2_bytes) {
+        CollectionPhotoReceiptOutcome::Received { coordinate, .. } => coordinate,
+        other => panic!("expected Received for edit 2, got {other:?}"),
+    };
+    assert_ne!(c_orig, c_e1);
+    assert_ne!(c_orig, c_e2);
+    assert_ne!(c_e1, c_e2);
+
+    // Replay each revision before settling.
+    assert!(matches!(
+        send_live(orig_rend, &live_base_bytes),
+        CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } if coordinate == c_orig
+    ));
+    assert!(matches!(
+        send_live(e1_rend.clone(), &live_e1_bytes),
+        CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } if coordinate == c_e1
+    ));
+    assert!(matches!(
+        send_live(e2_rend.clone(), &live_e2_bytes),
+        CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } if coordinate == c_e2
+    ));
+
+    // Settle edit 1 & edit 2, erase edit 1, and verify edit 1 replay is suppressed
+    // while edit 2 replay remains live at c_e2.
+    for c in [&c_e1, &c_e2] {
+        let dir = journal
+            .join("chronicle")
+            .join(&c.day)
+            .join(PHOTOS_SOURCE)
+            .join(&c.segment);
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir.join(LIBRARY_PHOTO_RAW),
+                &wire,
+                &empty_detector(),
+                &|| false,
+            )
+            .unwrap()
+        );
+    }
+    let trash_e1 = trash_one_segment(journal, &c_e1.day, PHOTOS_SOURCE, &c_e1.segment);
+    with_kinds(journal, |kinds| {
+        solstone_core_trash::erase(journal, kinds, &trash_e1.id, Action::Erase, surface())
+    })
+    .unwrap();
+    assert!(matches!(
+        send_live(e1_rend, &live_e1_bytes),
+        CollectionPhotoReceiptOutcome::SuppressedByOwner { .. }
+    ));
+    assert!(matches!(
+        send_live(e2_rend, &live_e2_bytes),
+        CollectionPhotoReceiptOutcome::AlreadyReceived { coordinate, .. } if coordinate == c_e2
+    ));
+
+    // Privacy: zero raw item_id, folder_id, or device_cid strings under config/photos/received/.
+    let received_root = journal.join("config/photos/received");
+    for entry in walkdir(&received_root) {
+        if entry.is_file() {
+            let text = fs::read_to_string(&entry).unwrap_or_default();
+            for forbidden in ["same-erased", "same-live", "folder-same-id", "cid-same"] {
+                assert!(
+                    !text.contains(forbidden),
+                    "received shard {} leaked {forbidden}",
+                    entry.display()
+                );
+            }
+        }
+    }
+}
+
+fn walkdir(root: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let Ok(rd) = fs::read_dir(root) else {
+        return out;
+    };
+    for entry in rd.filter_map(Result::ok) {
+        let path = entry.path();
+        if path.is_dir() {
+            out.extend(walkdir(&path));
+        } else {
+            out.push(path);
+        }
+    }
+    out
 }

@@ -27,16 +27,23 @@ use serde::Deserialize;
 use serde_json::json;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::AccessBasis;
+use solstone_core_format::photo_collection::{
+    DeliveryMode, PhotoCollectionRef, RenditionIdentity, RenditionKind,
+};
 use solstone_core_photos_library::keep::{
     CopyIngestOutcome, CopyMetadataOverride, TrashSegmentRef, decode_copy_jpeg_base64,
     trash_chosen_photos,
 };
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
 use solstone_core_photos_library::{
-    HIGHER_FIDELITY_SCAN_ACTIVE, PhotoCopyError, SCAN_BUSY, SCAN_RESTART,
-    choose_range_with_live_seen, dashboard_state_with_live_seen, is_precondition_error,
-    is_smart_album_contract_error, lease_wanted, list_landed_photos, mark_wanted_non_copy,
-    photos_library_enabled, scan_batch_for_attempt, scan_changes_with_client,
+    CollectionPhotoCopyRequest, HIGHER_FIDELITY_SCAN_ACTIVE, PhotoCopyError, SCAN_BUSY,
+    SCAN_RESTART, choose_range_with_live_seen, dashboard_state_with_live_seen,
+    default_photo_receipt_store, is_default_apple_library, is_precondition_error,
+    is_smart_album_contract_error, lease_library_collection_wanted, lease_wanted,
+    library_collection_scan_batch, library_collection_scan_changes, library_collection_scan_finish,
+    library_collection_scan_start, library_collection_update_status, list_landed_photos,
+    mark_library_collection_non_copy, mark_wanted_non_copy, photos_library_enabled,
+    receive_collection_photo_copy, scan_batch_for_attempt, scan_changes_with_client,
     scan_finish_for_attempt, scan_start_with_client, set_paused_with_live_seen,
     turn_off_with_live_seen, update_device_status, widen_range_with_live_seen,
 };
@@ -184,8 +191,31 @@ fn require_owner_or_device(basis: &AccessBasis) -> Result<(), Box<Response>> {
     }
 }
 
+fn resolve_library_collection(
+    collection: Option<PhotoCollectionRef>,
+) -> Result<Option<PhotoCollectionRef>, Box<Response>> {
+    let Some(col) = collection else {
+        return Ok(None);
+    };
+    if let Err(err) = col.validate() {
+        return Err(Box::new(bad_request(err.0)));
+    }
+    if matches!(col, PhotoCollectionRef::Folder { .. }) {
+        return Err(Box::new(bad_request(
+            "folder collections use /app/devices/ingest/folder/photos/*",
+        )));
+    }
+    if is_default_apple_library(&col) {
+        Ok(None)
+    } else {
+        Ok(Some(col))
+    }
+}
+
 #[derive(Deserialize)]
 struct ScanStartBody {
+    #[serde(default)]
+    collection: Option<PhotoCollectionRef>,
     scan_id: Option<String>,
     activate: Option<bool>,
     #[serde(default)]
@@ -221,24 +251,45 @@ async fn device_scan_start(
             Ok(c) => c,
             Err(r) => return *r,
         };
+        let scoped = match resolve_library_collection(body.collection) {
+            Ok(col) => col,
+            Err(r) => return *r,
+        };
         let name = if body.device_name.trim().is_empty() {
             cid.clone()
         } else {
             body.device_name
         };
-        match scan_start_with_client(
-            &root.0,
-            &cid,
-            &name,
-            &body.device_kind,
-            &body.access_state,
-            body.total_items,
-            body.smart_albums,
-            body.activate.unwrap_or(true),
-            body.scan_id.as_deref(),
-            body.client_os_major,
-            body.client_platform.as_deref(),
-        ) {
+        let res = match scoped {
+            None => scan_start_with_client(
+                &root.0,
+                &cid,
+                &name,
+                &body.device_kind,
+                &body.access_state,
+                body.total_items,
+                body.smart_albums,
+                body.activate.unwrap_or(true),
+                body.scan_id.as_deref(),
+                body.client_os_major,
+                body.client_platform.as_deref(),
+            ),
+            Some(col) => library_collection_scan_start(
+                &root.0,
+                &col,
+                &cid,
+                &name,
+                &body.device_kind,
+                &body.access_state,
+                body.total_items,
+                body.smart_albums,
+                body.activate.unwrap_or(true),
+                body.scan_id.as_deref(),
+                body.client_os_major,
+                body.client_platform.as_deref(),
+            ),
+        };
+        match res {
             Ok(()) => Json(json!({ "ok": true })).into_response(),
             Err(e) => {
                 let is_contract = is_smart_album_contract_error(&e);
@@ -255,6 +306,8 @@ async fn device_scan_start(
 
 #[derive(Deserialize)]
 struct ScanBatchBody {
+    #[serde(default)]
+    collection: Option<PhotoCollectionRef>,
     scan_id: Option<String>,
     batch_index: u32,
     rows: Vec<ScanAssetRow>,
@@ -275,14 +328,30 @@ async fn device_scan_batch(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match scan_batch_for_attempt(
-            &root.0,
-            &cid,
-            body.batch_index,
-            body.rows,
-            body.items_checked,
-            body.scan_id.as_deref(),
-        ) {
+        let scoped = match resolve_library_collection(body.collection) {
+            Ok(col) => col,
+            Err(r) => return *r,
+        };
+        let res = match scoped {
+            None => scan_batch_for_attempt(
+                &root.0,
+                &cid,
+                body.batch_index,
+                body.rows,
+                body.items_checked,
+                body.scan_id.as_deref(),
+            ),
+            Some(col) => library_collection_scan_batch(
+                &root.0,
+                &col,
+                &cid,
+                body.batch_index,
+                body.rows,
+                body.items_checked,
+                body.scan_id.as_deref(),
+            ),
+        };
+        match res {
             Ok(accepted) => Json(json!({ "ok": true, "accepted": accepted })).into_response(),
             Err(e) => scan_failure(e, false),
         }
@@ -296,6 +365,8 @@ async fn device_scan_batch(
 
 #[derive(Deserialize)]
 struct ScanFinishBody {
+    #[serde(default)]
+    collection: Option<PhotoCollectionRef>,
     scan_id: Option<String>,
     #[serde(default)]
     items_checked: Option<usize>,
@@ -320,15 +391,32 @@ async fn device_scan_finish(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match scan_finish_for_attempt(
-            &root.0,
-            &cid,
-            body.items_checked,
-            body.earliest_item_at,
-            body.access_state.as_deref(),
-            body.icloud_waiting_count,
-            body.scan_id.as_deref(),
-        ) {
+        let scoped = match resolve_library_collection(body.collection) {
+            Ok(col) => col,
+            Err(r) => return *r,
+        };
+        let res = match scoped {
+            None => scan_finish_for_attempt(
+                &root.0,
+                &cid,
+                body.items_checked,
+                body.earliest_item_at,
+                body.access_state.as_deref(),
+                body.icloud_waiting_count,
+                body.scan_id.as_deref(),
+            ),
+            Some(col) => library_collection_scan_finish(
+                &root.0,
+                &col,
+                &cid,
+                body.items_checked,
+                body.earliest_item_at,
+                body.access_state.as_deref(),
+                body.icloud_waiting_count,
+                body.scan_id.as_deref(),
+            ),
+        };
+        match res {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
             Err(e) => scan_failure(e, true),
         }
@@ -342,6 +430,8 @@ async fn device_scan_finish(
 
 #[derive(Deserialize)]
 struct ScanChangesBody {
+    #[serde(default)]
+    collection: Option<PhotoCollectionRef>,
     #[serde(default)]
     added_or_updated: Vec<ScanAssetRow>,
     #[serde(default)]
@@ -371,17 +461,36 @@ async fn device_scan_changes(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match scan_changes_with_client(
-            &root.0,
-            &cid,
-            body.added_or_updated,
-            body.removed_ids,
-            body.smart_albums,
-            body.access_state.as_deref(),
-            body.icloud_waiting_count,
-            body.client_os_major,
-            body.client_platform.as_deref(),
-        ) {
+        let scoped = match resolve_library_collection(body.collection) {
+            Ok(col) => col,
+            Err(r) => return *r,
+        };
+        let res = match scoped {
+            None => scan_changes_with_client(
+                &root.0,
+                &cid,
+                body.added_or_updated,
+                body.removed_ids,
+                body.smart_albums,
+                body.access_state.as_deref(),
+                body.icloud_waiting_count,
+                body.client_os_major,
+                body.client_platform.as_deref(),
+            ),
+            Some(col) => library_collection_scan_changes(
+                &root.0,
+                &col,
+                &cid,
+                body.added_or_updated,
+                body.removed_ids,
+                body.smart_albums,
+                body.access_state.as_deref(),
+                body.icloud_waiting_count,
+                body.client_os_major,
+                body.client_platform.as_deref(),
+            ),
+        };
+        match res {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
             Err(e) => scan_failure(e, true),
         }
@@ -395,6 +504,8 @@ async fn device_scan_changes(
 
 #[derive(Deserialize)]
 struct DeviceStatusBody {
+    #[serde(default)]
+    collection: Option<PhotoCollectionRef>,
     #[serde(default)]
     device_name: Option<String>,
     #[serde(default)]
@@ -422,16 +533,33 @@ async fn device_status(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match update_device_status(
-            &root.0,
-            &cid,
-            body.device_name.as_deref(),
-            body.device_kind.as_deref(),
-            body.access_state.as_deref(),
-            body.icloud_waiting_count,
-            body.scan_paused,
-            body.source_enabled,
-        ) {
+        let scoped = match resolve_library_collection(body.collection) {
+            Ok(col) => col,
+            Err(r) => return *r,
+        };
+        let res = match scoped {
+            None => update_device_status(
+                &root.0,
+                &cid,
+                body.device_name.as_deref(),
+                body.device_kind.as_deref(),
+                body.access_state.as_deref(),
+                body.icloud_waiting_count,
+                body.scan_paused,
+                body.source_enabled,
+            ),
+            Some(col) => library_collection_update_status(
+                &root.0,
+                &col,
+                &cid,
+                body.device_name.as_deref(),
+                body.device_kind.as_deref(),
+                body.access_state.as_deref(),
+                body.icloud_waiting_count,
+                body.scan_paused,
+            ),
+        };
+        match res {
             Ok(()) => Json(json!({ "ok": true })).into_response(),
             Err(e) => bad_request(e),
         }
@@ -447,6 +575,10 @@ async fn device_status(
 struct WantedQuery {
     #[serde(default = "default_wanted_limit")]
     limit: usize,
+    #[serde(default)]
+    collection_id: Option<String>,
+    #[serde(default)]
+    provider: Option<String>,
 }
 
 const fn default_wanted_limit() -> usize {
@@ -466,7 +598,30 @@ async fn device_wanted(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match lease_wanted(&root.0, &cid, query.limit, None) {
+        let scoped = match (query.collection_id, query.provider) {
+            (None, None) => None,
+            (Some(_), None) | (None, Some(_)) => {
+                return bad_request("both collection_id and provider must be specified together");
+            }
+            (Some(collection_id), Some(provider)) => {
+                let col = PhotoCollectionRef::Library {
+                    collection_id,
+                    provider,
+                };
+                match resolve_library_collection(Some(col)) {
+                    Ok(opt) => opt,
+                    Err(r) => return *r,
+                }
+            }
+        };
+        let res = match scoped {
+            None => lease_wanted(&root.0, &cid, query.limit, None),
+            Some(col) => {
+                let store = default_photo_receipt_store(&root.0);
+                lease_library_collection_wanted(&root.0, &col, &cid, query.limit, store.as_ref())
+            }
+        };
+        match res {
             Ok(resp) => Json(resp).into_response(),
             Err(e) => internal_error(e),
         }
@@ -480,6 +635,8 @@ async fn device_wanted(
 
 #[derive(Deserialize)]
 struct CopyUploadBody {
+    #[serde(default)]
+    collection: Option<PhotoCollectionRef>,
     asset_id: String,
     #[serde(default)]
     cloud_id: Option<String>,
@@ -492,6 +649,10 @@ struct CopyUploadBody {
     metadata: Option<CopyMetadataOverride>,
     #[serde(default)]
     receipt_mode: Option<String>,
+    #[serde(default)]
+    wanted_revision: Option<String>,
+    #[serde(default)]
+    submitter_local_id: Option<String>,
 }
 
 async fn device_copy(
@@ -595,10 +756,16 @@ fn receive_device_copy(
         return Err(Box::new(disabled_response()));
     }
     let cid = require_device(basis)?;
+    let scoped = resolve_library_collection(body.collection)?;
     match body.status.as_deref() {
         Some(status @ ("gone" | "icloud_waiting")) => {
-            let result = mark_wanted_non_copy(root, &cid, &body.asset_id, status)
-                .map_err(|e| Box::new(bad_request(e)))?;
+            let result = match scoped {
+                None => mark_wanted_non_copy(root, &cid, &body.asset_id, status),
+                Some(col) => {
+                    mark_library_collection_non_copy(root, &col, &cid, &body.asset_id, status)
+                }
+            }
+            .map_err(|e| Box::new(bad_request(e)))?;
             return Ok(CopyResponse::NonCopy(result));
         }
         None | Some("ok") => {}
@@ -612,14 +779,56 @@ fn receive_device_copy(
         .jpeg_base64
         .ok_or_else(|| Box::new(bad_request("missing jpeg_base64 payload")))?;
     let bytes = decode_copy_jpeg_base64(&encoded).map_err(|e| Box::new(bad_request(e)))?;
-    let outcome = solstone_core_photos_library::receive_photo_copy(
-        root,
-        &cid,
-        &body.asset_id,
-        body.cloud_id.as_deref(),
-        &bytes,
-        body.metadata.as_ref(),
-    )
+    let outcome = match scoped {
+        None => solstone_core_photos_library::receive_photo_copy(
+            root,
+            &cid,
+            &body.asset_id,
+            body.cloud_id.as_deref(),
+            &bytes,
+            body.metadata.as_ref(),
+        ),
+        Some(col) => {
+            let store = default_photo_receipt_store(root);
+            let owner_zone = solstone_core_journal_config::owner_zone(root);
+            let req = CollectionPhotoCopyRequest {
+                collection: &col,
+                submitter_cid: &cid,
+                device_name: None,
+                candidate_id: &body.asset_id,
+                submitter_local_id: body.submitter_local_id.as_deref(),
+                cloud_id: body.cloud_id.as_deref(),
+                wanted_revision: body.wanted_revision.as_deref(),
+                delivery_mode: DeliveryMode::Preview512,
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Preview,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                sender_original_sha256: None,
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+                bytes: &bytes,
+                submitted_filename: solstone_core_format::content::LIBRARY_PHOTO_RAW,
+                overrides: body.metadata.as_ref(),
+                owner_zone: Some(&owner_zone),
+                now_ms: None,
+            };
+            receive_collection_photo_copy(root, &req, store.as_ref()).map(|out| {
+                CopyIngestOutcome::Received {
+                    day: out.coordinate.day,
+                    stream: out.coordinate.stream,
+                    segment: out.coordinate.segment,
+                    duplicate: out.duplicate,
+                    receipt_id: out.receipt_id,
+                    settled: None,
+                }
+            })
+        }
+    }
     .map_err(|error| {
         Box::new(match error {
             PhotoCopyError::Invalid(detail) | PhotoCopyError::NotWanted(detail) => {
@@ -2068,5 +2277,437 @@ mod tests {
         .await;
         assert_eq!(drift_status, StatusCode::UNPROCESSABLE_ENTITY);
         assert_eq!(drift_json["reason_code"], "smart_album_contract_failed");
+    }
+
+    #[tokio::test]
+    async fn ac1_multi_library_routes_isolation_and_query_validation() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cid_apple = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let cid_android = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+        let app_for = |cid: &str| {
+            test_app(
+                root.to_path_buf(),
+                AccessBasis::LinkedDevice {
+                    carrier: Carrier::Direct,
+                    cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                    leaf_spki: Vec::new(),
+                },
+            )
+        };
+        let default_col = PhotoCollectionRef::default_apple_library();
+        let android_col = PhotoCollectionRef::Library {
+            collection_id: "android-cloud-b".to_owned(),
+            provider: "android_media".to_owned(),
+        };
+        let folder_col = PhotoCollectionRef::Folder {
+            device_cid: cid_apple.to_owned(),
+            folder_id: "photos-1".to_owned(),
+        };
+
+        // 1. Folder collection rejected on /app/devices/photos-library/* -> 400.
+        let (st_f, _) = send_json(
+            &app_for(cid_apple),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "collection": folder_col,
+                "device_name": "Phone",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": []
+            })),
+        )
+        .await;
+        assert_eq!(st_f, StatusCode::BAD_REQUEST);
+
+        // 2. Default Apple library via explicit collection == omitted collection (same config/photos-library/).
+        let smart_catalog = json!([
+            {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 1},
+            {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
+            {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0}
+        ]);
+        let (st_s, b_s) = send_json(
+            &app_for(cid_apple),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "collection": default_col,
+                "device_name": "iPhone",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "client_os_major": 27,
+                "client_platform": "ios",
+                "smart_albums": smart_catalog,
+            })),
+        )
+        .await;
+        assert_eq!(st_s, StatusCode::OK, "{b_s}");
+        assert!(root.join("config/photos-library/state.json").is_file());
+        assert!(!root.join("config/photos-collections").exists());
+
+        let (st_b, b_b) = send_json(
+            &app_for(cid_apple),
+            "POST",
+            "/app/devices/photos-library/scan/batch",
+            Some(json!({
+                "batch_index": 0,
+                "items_checked": 1,
+                "rows": [{
+                    "id": "apple-1",
+                    "captured_at": "2026-12-01T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-recents", "kind": "smart", "subtype": 209},
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220}
+                    ]
+                }]
+            })),
+        )
+        .await;
+        assert_eq!(st_b, StatusCode::OK, "{b_b}");
+        let (st_fin, b_fin) = send_json(
+            &app_for(cid_apple),
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({
+                "collection": default_col,
+                "items_checked": 1,
+                "access_state": "authorized"
+            })),
+        )
+        .await;
+        assert_eq!(st_fin, StatusCode::OK, "{b_fin}");
+        solstone_core_photos_library::choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+
+        // 3. Half-specified ?collection_id=... without provider (and vice versa) -> 400 without touching wanted/state.json.
+        let wanted_path = root.join("config/photos-library/wanted/state.json");
+        let before_exists = wanted_path.exists();
+        let before_bytes = std::fs::read(&wanted_path).ok();
+        for bad_uri in [
+            "/app/devices/photos-library/wanted?collection_id=android-cloud-b",
+            "/app/devices/photos-library/wanted?provider=android_media",
+        ] {
+            let (st_half, b_half) = send_json(&app_for(cid_apple), "GET", bad_uri, None).await;
+            assert_eq!(st_half, StatusCode::BAD_REQUEST, "{bad_uri}: {b_half}");
+            assert_eq!(b_half["reason_code"], "invalid_request");
+        }
+        assert_eq!(wanted_path.exists(), before_exists);
+        assert_eq!(std::fs::read(&wanted_path).ok(), before_bytes);
+
+        // 4. Explicit default_apple_library query params read the same legacy config/photos-library/ wanted list.
+        let (st_def_w, b_def_w) = send_json(
+            &app_for(cid_apple),
+            "GET",
+            "/app/devices/photos-library/wanted?collection_id=photos_library&provider=apple_photokit",
+            None,
+        )
+        .await;
+        assert_eq!(st_def_w, StatusCode::OK, "{b_def_w}");
+        assert_eq!(b_def_w["wanted"].as_array().unwrap().len(), 1);
+        assert_eq!(b_def_w["wanted"][0]["asset_id"], "apple-1");
+
+        // 5. Non-primary Library collection (android-cloud-b) stores cleanly under config/photos-collections/lib-...
+        let (st_as, b_as) = send_json(
+            &app_for(cid_android),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "collection": android_col,
+                "device_name": "Pixel",
+                "device_kind": "android",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": smart_catalog,
+            })),
+        )
+        .await;
+        assert_eq!(st_as, StatusCode::OK, "{b_as}");
+        assert!(
+            solstone_core_photos_library::collection_root(root, &android_col)
+                .join("state.json")
+                .is_file()
+        );
+        let (st_ab, b_ab) = send_json(
+            &app_for(cid_android),
+            "POST",
+            "/app/devices/photos-library/scan/batch",
+            Some(json!({
+                "collection": android_col,
+                "batch_index": 0,
+                "items_checked": 1,
+                "rows": [{
+                    "id": "android-1",
+                    "captured_at": "2026-12-02T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-recents", "kind": "smart", "subtype": 209},
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220}
+                    ]
+                }]
+            })),
+        )
+        .await;
+        assert_eq!(st_ab, StatusCode::OK, "{b_ab}");
+        let (st_af, b_af) = send_json(
+            &app_for(cid_android),
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({
+                "collection": android_col,
+                "items_checked": 1,
+                "access_state": "authorized"
+            })),
+        )
+        .await;
+        assert_eq!(st_af, StatusCode::OK, "{b_af}");
+        solstone_core_photos_library::library_collection_choose_range(
+            root,
+            &android_col,
+            &RangeSpec::Preset("all".into()),
+        )
+        .unwrap();
+        let (st_aw, b_aw) = send_json(
+            &app_for(cid_android),
+            "GET",
+            "/app/devices/photos-library/wanted?collection_id=android-cloud-b&provider=android_media",
+            None,
+        )
+        .await;
+        assert_eq!(st_aw, StatusCode::OK, "{b_aw}");
+        assert_eq!(b_aw["wanted"].as_array().unwrap().len(), 1);
+        assert_eq!(b_aw["wanted"][0]["asset_id"], "android-1");
+    }
+
+    #[tokio::test]
+    async fn ac2_folder_only_journal_keeps_photos_row_ready_to_set_up_with_negative_twins() {
+        use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW};
+        use solstone_core_format::photo_collection::{
+            DigestEvidence, DigestTrust, IdentityResolutionState, PhotoSegmentCoordinate,
+            RenditionIdentity, RenditionKind, TypedDigest,
+        };
+        use solstone_core_photos_library::{
+            PhotosCatalogState, default_photo_receipt_store, photos_catalog_status,
+        };
+        use solstone_core_segment::photo_receipt::{
+            PHOTO_RECEIPT_SCHEMA_V2, PhotoReceiptRecord, PhotoReceiptRequest, PhotoSourceRef,
+            ReceiptAliasKey, collection_ref_hash,
+        };
+
+        let folder_col = PhotoCollectionRef::Folder {
+            device_cid: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                .to_owned(),
+            folder_id: "photos-1".to_owned(),
+        };
+        let apple_col = PhotoCollectionRef::default_apple_library();
+
+        let assert_row = |root: &Path, expect_ready: bool| {
+            let root = root.to_path_buf();
+            async move {
+                let app = test_app(root.clone(), AccessBasis::Localhost);
+                let (st, body) =
+                    send_json(&app, "GET", "/app/sources/photos/api/state", None).await;
+                assert_eq!(st, StatusCode::OK, "{body}");
+                let cat = photos_catalog_status(&root);
+                if expect_ready {
+                    assert_eq!(body["state"], "ready_to_set_up", "{body}");
+                    assert_eq!(body["substate"], "never_set_up", "{body}");
+                    assert_eq!(body["progress"]["in_journal"], 0, "{body}");
+                    assert_eq!(cat.state, PhotosCatalogState::Available);
+                } else {
+                    assert_eq!(body["state"], "off", "{body}");
+                    assert_eq!(cat.state, PhotosCatalogState::Disconnected);
+                }
+            }
+        };
+
+        // Positive case: folder-only journal (no config/photos-library/) with BOTH staged AND settled
+        // folder photos + v2 folder-only receipt + C-style idx/ dir stays ready_to_set_up / Available.
+        let pos = tempfile::tempdir().unwrap();
+        let proot = pos.path();
+        // Staged folder photo segment
+        let staged = proot.join("chronicle/20261201/photos/120000_0");
+        std::fs::create_dir_all(&staged).unwrap();
+        std::fs::write(staged.join(LIBRARY_PHOTO_RAW), b"jpg").unwrap();
+        std::fs::write(
+            staged.join(LIBRARY_PHOTO_INPUT),
+            json!({
+                "asset_id": "f-staged",
+                "collection_source": { "collection": folder_col }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        // Settled folder photo segment (library_photo_input.json absent!)
+        let settled = proot.join("chronicle/20261202/photos/130000_0");
+        std::fs::create_dir_all(&settled).unwrap();
+        std::fs::write(settled.join("original.jpg"), b"jpg").unwrap();
+        std::fs::write(settled.join("photo_observation.json"), b"{}").unwrap();
+        let store = default_photo_receipt_store(proot);
+        let folder_alias = ReceiptAliasKey::FolderItem {
+            device_cid: "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                .to_owned(),
+            folder_id: "photos-1".to_owned(),
+            item_id: "f-settled".to_owned(),
+        };
+        store
+            .record_photo_receipt(
+                &PhotoReceiptRequest {
+                    source_ref: PhotoSourceRef {
+                        alias: folder_alias.clone(),
+                        collection: Some(folder_col.clone()),
+                        coordinate: PhotoSegmentCoordinate {
+                            day: "20261202".to_owned(),
+                            stream: "photos".to_owned(),
+                            segment: "130000_0".to_owned(),
+                        },
+                        facet: None,
+                        folder_event: None,
+                    },
+                    additional_aliases: Vec::new(),
+                    received_at: "2026-12-02T13:00:00Z".to_owned(),
+                    receipt_id: Some("rcpt-folder-1".to_owned()),
+                    rendition: RenditionIdentity {
+                        rendition_kind: RenditionKind::Preview,
+                        revision: None,
+                        edit_id: None,
+                        parent_original_sha256: None,
+                        transform_reason: None,
+                    },
+                    digests: DigestEvidence {
+                        original: None,
+                        rendition: None,
+                        preview: Some(TypedDigest {
+                            sha256: "b".repeat(64),
+                            bytes: Some(3),
+                            trust: DigestTrust::JournalVerifiedPreview,
+                        }),
+                        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+                    },
+                },
+                &|_| true,
+            )
+            .unwrap();
+        // C-style secondary index dir inside config/photos/received/idx/ must not trip Apple detection.
+        let idx_dir = proot.join("config/photos/received/idx/orig/aa");
+        std::fs::create_dir_all(&idx_dir).unwrap();
+        std::fs::write(
+            idx_dir.join("index.json"),
+            b"{\"receipt\":\"rcpt-folder-1\"}",
+        )
+        .unwrap();
+        assert_row(proot, true).await;
+
+        // Negative twin 1: legacy v1 receipt (no "schema" field) -> off / Disconnected.
+        let neg_v1 = tempfile::tempdir().unwrap();
+        let v1_dir = neg_v1.path().join("config/photos/received/ab");
+        std::fs::create_dir_all(&v1_dir).unwrap();
+        std::fs::write(
+            v1_dir.join("abcdef.json"),
+            r#"{"day":"20261101","stream":"photos","segment":"120000_0","received_at":"2026-11-01T12:00:00Z"}"#,
+        )
+        .unwrap();
+        assert_row(neg_v1.path(), false).await;
+
+        // Negative twin 2: v2 default_apple_library() receipt -> off / Disconnected.
+        let neg_apple = tempfile::tempdir().unwrap();
+        let apple_store = default_photo_receipt_store(neg_apple.path());
+        apple_store
+            .record_photo_receipt(
+                &PhotoReceiptRequest {
+                    source_ref: PhotoSourceRef {
+                        alias: ReceiptAliasKey::LegacyLibraryAsset {
+                            local_id: "apple-own".to_owned(),
+                        },
+                        collection: Some(apple_col.clone()),
+                        coordinate: PhotoSegmentCoordinate {
+                            day: "20261102".to_owned(),
+                            stream: "photos".to_owned(),
+                            segment: "120000_0".to_owned(),
+                        },
+                        facet: None,
+                        folder_event: None,
+                    },
+                    additional_aliases: Vec::new(),
+                    received_at: "2026-11-02T12:00:00Z".to_owned(),
+                    receipt_id: Some("rcpt-apple-1".to_owned()),
+                    rendition: RenditionIdentity {
+                        rendition_kind: RenditionKind::Preview,
+                        revision: None,
+                        edit_id: None,
+                        parent_original_sha256: None,
+                        transform_reason: None,
+                    },
+                    digests: DigestEvidence {
+                        original: None,
+                        rendition: None,
+                        preview: Some(TypedDigest {
+                            sha256: "c".repeat(64),
+                            bytes: Some(3),
+                            trust: DigestTrust::JournalVerifiedPreview,
+                        }),
+                        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+                    },
+                },
+                &|_| true,
+            )
+            .unwrap();
+        assert_row(neg_apple.path(), false).await;
+
+        // Negative twin 3: folder-first receipt later joined with an Apple OpaqueSourceRef -> off / Disconnected.
+        let neg_joined = tempfile::tempdir().unwrap();
+        let joined_dir = neg_joined.path().join("config/photos/received/cd");
+        std::fs::create_dir_all(&joined_dir).unwrap();
+        let joined_rec = PhotoReceiptRecord {
+            schema: PHOTO_RECEIPT_SCHEMA_V2,
+            day: "20261202".to_owned(),
+            stream: "photos".to_owned(),
+            segment: "130000_0".to_owned(),
+            received_at: "2026-12-02T13:00:00Z".to_owned(),
+            receipt_id: Some("rcpt-joined".to_owned()),
+            source_sha256: None,
+            source_bytes: None,
+            owner_suppressed: false,
+            collection_hash: Some(collection_ref_hash(&folder_col)),
+            rendition: None,
+            digests: None,
+            source_refs: vec![
+                PhotoSourceRef {
+                    alias: folder_alias,
+                    collection: Some(folder_col),
+                    coordinate: PhotoSegmentCoordinate {
+                        day: "20261202".to_owned(),
+                        stream: "photos".to_owned(),
+                        segment: "130000_0".to_owned(),
+                    },
+                    facet: None,
+                    folder_event: None,
+                }
+                .to_opaque(),
+                PhotoSourceRef {
+                    alias: ReceiptAliasKey::LegacyLibraryAsset {
+                        local_id: "apple-joined".to_owned(),
+                    },
+                    collection: Some(apple_col),
+                    coordinate: PhotoSegmentCoordinate {
+                        day: "20261202".to_owned(),
+                        stream: "photos".to_owned(),
+                        segment: "130000_0".to_owned(),
+                    },
+                    facet: None,
+                    folder_event: None,
+                }
+                .to_opaque(),
+            ],
+        };
+        std::fs::write(
+            joined_dir.join("cdef01.json"),
+            serde_json::to_vec(&joined_rec).unwrap(),
+        )
+        .unwrap();
+        assert_row(neg_joined.path(), false).await;
     }
 }

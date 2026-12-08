@@ -1,25 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Library photos from a linked device, through the ordinary upload.
+//! Library and watched-folder photos from a linked device, through the
+//! ordinary upload (`POST /app/devices/ingest`, `source: "photos"`).
 //!
-//! An upload under the `photos` source carries one reduced copy of a photo the
-//! journal chose from the owner's library, named `library_photo.jpg`, and the
-//! asset id the journal leased it under. It is taken in by the same receipt the
-//! photos library's own copy route uses: the receipt places the photo at its
-//! capture second from the library's metadata, so the envelope's `day` and
-//! `segment` are present only for envelope validity and are ignored.
-//!
-//! Photos take no source lock: the receipt holds the photos holding lock across
-//! the whole receipt, which already serializes every photo, from this route and
-//! the copy route alike. Lock order is restore guard, then the holding lock,
-//! then the segment coordinate the receipt publishes to.
-//!
-//! The answers are the ordinary upload's shapes, with the differences the
-//! contract states: `ok` names the coordinate the receipt allocated and only a
-//! custody descriptor, `duplicate` names the existing day beside the existing
-//! segment, `collision` is never answered, and a failed notice after a durable
-//! receipt keeps the answer.
+//! Legacy Apple library clients omit `meta.photo.collection` and receive
+//! byte-identical responses across every status code (zero `pixel_receipt_ack`).
+//! Scoped clients supply `meta.photo.collection` + `wanted_revision` (and
+//! optional `delivery_mode`, `rendition_kind`, `rendition`,
+//! `sender_original_sha256`, `submitter_local_id`), receiving the ordinary
+//! ingest body plus a validated `pixel_receipt_ack`.
 
 use axum::Json;
 use axum::http::StatusCode;
@@ -27,9 +17,16 @@ use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::LIBRARY_PHOTO_RAW;
+use solstone_core_format::photo_collection::{
+    DeliveryMode, DigestEvidence, DigestTrust, IdentityResolutionState, OriginalDigest,
+    OriginalDigestTrust, PIXEL_RECEIPT_ACK_KIND, PhotoCollectionRef, PhotoSegmentCoordinate,
+    PixelReceiptAck, PixelReceiptClientClass, RenditionIdentity, RenditionKind, TypedDigest,
+    is_sha256_hex,
+};
 use solstone_core_ingest_resolve::IngestNotice;
 use solstone_core_photos_library::{
-    CopyIngestOutcome, PhotoCopyError, photos_library_enabled, receive_photo_copy,
+    CollectionPhotoCopyRequest, CopyIngestOutcome, PhotoCopyError, is_default_apple_library,
+    photos_library_enabled, receive_collection_photo_copy, receive_photo_copy,
 };
 use solstone_core_segment::PHOTOS_SOURCE;
 use solstone_core_sol_link::ledger::AcceptedSegment;
@@ -45,27 +42,70 @@ const PHOTO_META_VERSION: u64 = 1;
 /// A photos upload that passed every envelope rule.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct CheckedPhoto {
-    /// The wanted item's asset id, as the device sent it.
+    /// The wanted item's asset/candidate id, as the device sent it.
     pub(crate) asset_id: String,
     pub(crate) cloud_id: Option<String>,
+    pub(crate) collection: Option<PhotoCollectionRef>,
+    pub(crate) wanted_revision: Option<String>,
+    pub(crate) delivery_mode: Option<DeliveryMode>,
+    pub(crate) rendition: Option<RenditionIdentity>,
+    pub(crate) sender_original_sha256: Option<String>,
+    pub(crate) submitter_local_id: Option<String>,
+    pub(crate) submitted_filename: String,
+}
+
+impl CheckedPhoto {
+    fn effective_delivery_mode(&self) -> DeliveryMode {
+        self.delivery_mode.unwrap_or(DeliveryMode::Preview512)
+    }
+
+    fn effective_rendition(&self) -> RenditionIdentity {
+        if let Some(ref r) = self.rendition {
+            return r.clone();
+        }
+        let kind = match self.effective_delivery_mode() {
+            DeliveryMode::Preview512 => RenditionKind::Preview,
+            DeliveryMode::Original => RenditionKind::Original,
+        };
+        RenditionIdentity {
+            rendition_kind: kind,
+            revision: None,
+            edit_id: None,
+            parent_original_sha256: None,
+            transform_reason: None,
+        }
+    }
 }
 
 fn invalid(detail: &str) -> (ReasonCode, String) {
     (ReasonCode::EnvelopeInvalid, detail.to_owned())
 }
 
-/// A library photo arrives only under the photos source, one to an upload with
-/// the asset id it was leased under, and that source carries nothing else.
-///
-/// Refuses `library_photo.jpg` from any other source. Runs before the other
-/// sources' own checks, so the answer names the reserved part.
+fn is_valid_original_filename(name: &str) -> bool {
+    matches!(
+        name.strip_prefix("photo_original."),
+        Some("jpg" | "jpeg" | "png" | "webp" | "gif")
+    )
+}
+
+fn is_reserved_photo_filename(name: &str) -> bool {
+    name == LIBRARY_PHOTO_RAW || name.starts_with("photo_original.")
+}
+
+/// Reserve `library_photo.jpg` and `photo_original.*` strictly for the
+/// `"photos"` source. Runs before other sources' checks so the answer names
+/// the reserved part.
 pub(crate) fn reserve_library_photo(
     source: &str,
     files: &[IncomingFile],
 ) -> Result<(), (ReasonCode, String)> {
-    if source != PHOTOS_SOURCE && files.iter().any(|file| file.submitted == LIBRARY_PHOTO_RAW) {
+    if source != PHOTOS_SOURCE
+        && files
+            .iter()
+            .any(|file| is_reserved_photo_filename(&file.submitted))
+    {
         return Err(invalid(
-            "library_photo.jpg is accepted only from the photos source",
+            "library_photo.jpg and photo_original.* are accepted only from the photos source",
         ));
     }
     Ok(())
@@ -89,9 +129,6 @@ pub(crate) fn validate_photos_upload(
     let [file] = files else {
         return Err(invalid("the photos source carries one photo per upload"));
     };
-    if file.submitted != LIBRARY_PHOTO_RAW {
-        return Err(invalid("the photos source carries only library_photo.jpg"));
-    }
     let Some(Value::Object(photo)) = meta.get("photo") else {
         return Err(invalid("meta.photo is required and must be an object"));
     };
@@ -107,13 +144,126 @@ pub(crate) fn validate_photos_upload(
         Some(Value::String(cloud_id)) => Some(cloud_id.clone()),
         Some(_) => return Err(invalid("meta.photo.cloud_id must be a string")),
     };
-    Ok(Some(CheckedPhoto { asset_id, cloud_id }))
+
+    let collection = match photo.get("collection") {
+        None | Some(Value::Null) => None,
+        Some(val) => {
+            let parsed: PhotoCollectionRef = serde_json::from_value(val.clone())
+                .map_err(|e| invalid(&format!("invalid meta.photo.collection: {e}")))?;
+            parsed.validate().map_err(|e| invalid(&e.0))?;
+            Some(parsed)
+        }
+    };
+    let wanted_revision = match photo.get("wanted_revision") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(w)) if !w.trim().is_empty() => Some(w.clone()),
+        Some(_) => {
+            return Err(invalid(
+                "meta.photo.wanted_revision must be a non-empty string",
+            ));
+        }
+    };
+    if collection.is_some() && wanted_revision.is_none() {
+        return Err(invalid(
+            "meta.photo.wanted_revision is required when meta.photo.collection is set",
+        ));
+    }
+
+    let delivery_mode = match photo.get("delivery_mode") {
+        None | Some(Value::Null) => None,
+        Some(val) => {
+            let parsed: DeliveryMode = serde_json::from_value(val.clone())
+                .map_err(|e| invalid(&format!("invalid meta.photo.delivery_mode: {e}")))?;
+            Some(parsed)
+        }
+    };
+
+    let rendition_kind = match photo.get("rendition_kind") {
+        None | Some(Value::Null) => None,
+        Some(val) => {
+            let parsed: RenditionKind = serde_json::from_value(val.clone())
+                .map_err(|e| invalid(&format!("invalid meta.photo.rendition_kind: {e}")))?;
+            Some(parsed)
+        }
+    };
+    let rendition = match photo.get("rendition") {
+        None | Some(Value::Null) => rendition_kind.map(|kind| RenditionIdentity {
+            rendition_kind: kind,
+            revision: None,
+            edit_id: None,
+            parent_original_sha256: None,
+            transform_reason: None,
+        }),
+        Some(val) => {
+            let parsed: RenditionIdentity = serde_json::from_value(val.clone())
+                .map_err(|e| invalid(&format!("invalid meta.photo.rendition: {e}")))?;
+            parsed.validate().map_err(|e| invalid(&e.0))?;
+            if let Some(rk) = rendition_kind
+                && parsed.rendition_kind != rk
+            {
+                return Err(invalid(
+                    "meta.photo.rendition_kind conflicts with meta.photo.rendition.rendition_kind",
+                ));
+            }
+            Some(parsed)
+        }
+    };
+
+    let sender_original_sha256 = match photo.get("sender_original_sha256") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if is_sha256_hex(s) => Some(s.clone()),
+        Some(_) => {
+            return Err(invalid(
+                "meta.photo.sender_original_sha256 must be 64 lowercase hexadecimal characters",
+            ));
+        }
+    };
+
+    let submitter_local_id = match photo.get("submitter_local_id") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if !s.trim().is_empty() => Some(s.clone()),
+        Some(_) => {
+            return Err(invalid(
+                "meta.photo.submitter_local_id must be a non-empty string",
+            ));
+        }
+    };
+
+    match delivery_mode.unwrap_or(DeliveryMode::Preview512) {
+        DeliveryMode::Preview512 => {
+            if file.submitted != LIBRARY_PHOTO_RAW {
+                return Err(invalid("the photos source carries only library_photo.jpg"));
+            }
+        }
+        DeliveryMode::Original => {
+            if collection.is_none() {
+                return Err(invalid(
+                    "original photo delivery requires meta.photo.collection",
+                ));
+            }
+            if !is_valid_original_filename(&file.submitted) {
+                return Err(invalid(
+                    "original photo delivery requires photo_original.<ext> (jpg, jpeg, png, webp, or gif)",
+                ));
+            }
+        }
+    }
+
+    Ok(Some(CheckedPhoto {
+        asset_id,
+        cloud_id,
+        collection,
+        wanted_revision,
+        delivery_mode,
+        rendition,
+        sender_original_sha256,
+        submitter_local_id,
+        submitted_filename: file.submitted.clone(),
+    }))
 }
 
 /// The contract's answer rows a receipt result maps to, with the coordinate
-/// a row names. The shared restore-pending answer is given before the receipt
-/// runs, and a malformed photos envelope is refused by the envelope parser as
-/// `invalid`.
+/// a row names.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum PhotosRow {
     /// Taken in now, at the coordinate the receipt allocated.
@@ -154,7 +304,6 @@ fn segment(day: String, name: String) -> AcceptedSegment {
     AcceptedSegment { day, name }
 }
 
-/// An answer that names a segment and records it as accepted.
 fn custody(
     row: fn(AcceptedSegment) -> PhotosRow,
     at: AcceptedSegment,
@@ -168,7 +317,6 @@ fn custody(
     }
 }
 
-/// An answer that names no segment and is never announced.
 fn uncustodied(row: PhotosRow, device_activity: DeviceActivity, detail: String) -> PhotosAnswer {
     PhotosAnswer {
         row,
@@ -179,20 +327,15 @@ fn uncustodied(row: PhotosRow, device_activity: DeviceActivity, detail: String) 
 }
 
 /// Map a receipt result to its contract row, the device activity it records
-/// and whether it is announced. Every outcome and refusal is named, so a new
-/// one cannot reach the wire without a row.
+/// and whether it is announced.
 pub(crate) fn photos_answer(result: Result<CopyIngestOutcome, PhotoCopyError>) -> PhotosAnswer {
     match result {
-        // Row `ok`: a new receipt, announced so Sense takes it up.
         Ok(CopyIngestOutcome::Received {
             duplicate: false,
             day,
             segment: name,
             ..
         }) => custody(PhotosRow::Ok, segment(day, name), true),
-        // Row `duplicate_existing`: already received. One Sense has not
-        // settled yet is announced again, as a resend of held bytes is; a
-        // settled one never is.
         Ok(CopyIngestOutcome::Received {
             duplicate: true,
             day,
@@ -204,39 +347,28 @@ pub(crate) fn photos_answer(result: Result<CopyIngestOutcome, PhotoCopyError>) -
             segment(day, name),
             settled.is_none(),
         ),
-        // Row `duplicate_existing`: built only for the copy route's earlier
-        // clients and never returned by the receipt. It names a segment the
-        // journal already holds.
         Ok(CopyIngestOutcome::Landed {
             day, segment: name, ..
         }) => custody(PhotosRow::DuplicateExisting, segment(day, name), false),
-        // Row `duplicate_existing`: a receipt from before receipt ids,
-        // recorded with its segment.
         Ok(CopyIngestOutcome::AlreadyReceived {
             day, segment: name, ..
         }) => custody(PhotosRow::DuplicateExisting, segment(day, name), false),
-        // Row `duplicate_none`: settled as left out, with no segment to name.
         Ok(CopyIngestOutcome::LeftOut { reason }) => {
             uncustodied(PhotosRow::DuplicateNone, DeviceActivity::Unrecorded, reason)
         }
-        // Row `not_wanted`.
         Err(PhotoCopyError::NotWanted(detail)) => {
             uncustodied(PhotosRow::NotWanted, DeviceActivity::Unrecorded, detail)
         }
-        // Row `selection_pending`: waiting on the owner's selection is not
-        // the device's fault, so nothing is recorded against it.
         Err(PhotoCopyError::SelectionPending(detail)) => uncustodied(
             PhotosRow::SelectionPending,
             DeviceActivity::Unrecorded,
             detail,
         ),
-        // Row `invalid`.
         Err(PhotoCopyError::Invalid(detail)) => uncustodied(
             PhotosRow::Invalid,
             DeviceActivity::Rejected(ReasonCode::EnvelopeInvalid),
             detail,
         ),
-        // Row `retry`, including the holding-lock timeout.
         Err(PhotoCopyError::Retry(detail)) => uncustodied(
             PhotosRow::Retry,
             DeviceActivity::Rejected(ReasonCode::JournalWriteFailed),
@@ -245,17 +377,106 @@ pub(crate) fn photos_answer(result: Result<CopyIngestOutcome, PhotoCopyError>) -
     }
 }
 
-/// Take one library photo in through the receipt and answer it. The caller
-/// holds the whole-journal restore guard and no source lock.
+fn build_pixel_ack(
+    photo: &CheckedPhoto,
+    collection: &PhotoCollectionRef,
+    client_class: PixelReceiptClientClass,
+    receipt_id: Option<String>,
+    coordinate: Option<PhotoSegmentCoordinate>,
+    rendition: Option<RenditionIdentity>,
+    digests: Option<DigestEvidence>,
+) -> PixelReceiptAck {
+    PixelReceiptAck {
+        ack_kind: PIXEL_RECEIPT_ACK_KIND.to_owned(),
+        collection: collection.clone(),
+        candidate_id: photo.asset_id.clone(),
+        wanted_revision: photo
+            .wanted_revision
+            .clone()
+            .unwrap_or_else(|| "legacy".to_owned()),
+        rendition: rendition.unwrap_or_else(|| photo.effective_rendition()),
+        receipt_id,
+        coordinate,
+        digests,
+        client_class,
+    }
+}
+
+/// Build the `409 Conflict` whole-journal restore-pending answer for a photos
+/// upload. Legacy uploads omit `pixel_receipt_ack`; scoped collection uploads
+/// attach a validated `PixelReceiptAck { client_class: Hold }`.
+pub(crate) fn restore_pending_response(photo: &CheckedPhoto) -> Response {
+    let Some(collection) = photo.collection.as_ref() else {
+        return refusal(
+            ReasonCode::JournalWriteFailed,
+            StatusCode::CONFLICT,
+            "whole-journal restore is pending",
+        );
+    };
+    let ack = build_pixel_ack(
+        photo,
+        collection,
+        PixelReceiptClientClass::Hold,
+        None,
+        None,
+        None,
+        None,
+    );
+    let body = json!({
+        "error": "Ingest request refused",
+        "reason_code": ReasonCode::JournalWriteFailed.as_str(),
+        "detail": "whole-journal restore is pending",
+        "pixel_receipt_ack": ack,
+    });
+    (StatusCode::CONFLICT, Json(body)).into_response()
+}
+
+/// Take one photo in through the receipt and answer it. The caller holds the
+/// whole-journal restore guard and no source lock.
 pub(crate) fn write_photo(
+    state: &IngestState,
+    cid: &str,
+    photo: &CheckedPhoto,
+    bytes: &[u8],
+) -> Response {
+    let Some(collection) = photo.collection.as_ref() else {
+        return write_legacy_photo(state, cid, photo, bytes);
+    };
+
+    if let PhotoCollectionRef::Folder { device_cid, .. } = collection
+        && device_cid != cid
+    {
+        let ack = build_pixel_ack(
+            photo,
+            collection,
+            PixelReceiptClientClass::Attention,
+            None,
+            None,
+            None,
+            None,
+        );
+        let body = json!({
+            "error": "Ingest request refused",
+            "reason_code": ReasonCode::LinkedDeviceRequired.as_str(),
+            "detail": "collection device_cid does not match authenticated device",
+            "pixel_receipt_ack": ack,
+        });
+        return (StatusCode::FORBIDDEN, Json(body)).into_response();
+    }
+
+    if is_default_apple_library(collection) {
+        return write_scoped_default_apple_photo(state, cid, photo, collection, bytes);
+    }
+
+    write_scoped_collection_photo(state, cid, photo, collection, bytes)
+}
+
+fn write_legacy_photo(
     state: &IngestState,
     cid: &str,
     photo: &CheckedPhoto,
     jpeg: &[u8],
 ) -> Response {
-    // A source switched off waits without running the receipt, as the copy
-    // route does: a fault in its holding area is not the phone's problem, and
-    // a journal that never set photos up gains no holding lock.
     let result = if photos_library_enabled(&state.journal_root) {
         receive_photo_copy(
             &state.journal_root,
@@ -277,8 +498,158 @@ pub(crate) fn write_photo(
         notify(state, cid, at);
     }
     let response = respond(&answer, jpeg);
+    finish_photo_activity(state, cid, answer.device_activity, response)
+}
+
+fn write_scoped_default_apple_photo(
+    state: &IngestState,
+    cid: &str,
+    photo: &CheckedPhoto,
+    collection: &PhotoCollectionRef,
+    bytes: &[u8],
+) -> Response {
+    let result = if photo.effective_delivery_mode() != DeliveryMode::Preview512 {
+        Err(PhotoCopyError::Invalid(
+            "default Apple library currently accepts preview_512 delivery only".to_owned(),
+        ))
+    } else if photos_library_enabled(&state.journal_root) {
+        receive_photo_copy(
+            &state.journal_root,
+            cid,
+            &photo.asset_id,
+            photo.cloud_id.as_deref(),
+            bytes,
+            None,
+        )
+    } else {
+        Err(PhotoCopyError::SelectionPending(
+            "photos library source is not enabled".to_owned(),
+        ))
+    };
+    let receipt_id = match &result {
+        Ok(CopyIngestOutcome::Received { receipt_id, .. }) => Some(receipt_id.clone()),
+        _ => None,
+    };
+    let sha = format!("{:x}", Sha256::digest(bytes));
+    let preview_digests = DigestEvidence {
+        original: photo
+            .sender_original_sha256
+            .as_ref()
+            .map(|orig_sha| OriginalDigest {
+                sha256: orig_sha.clone(),
+                bytes: None,
+                trust: OriginalDigestTrust::SenderReportedOriginal,
+            }),
+        rendition: None,
+        preview: Some(TypedDigest {
+            sha256: sha.clone(),
+            bytes: Some(bytes.len() as u64),
+            trust: DigestTrust::JournalVerifiedPreview,
+        }),
+        resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+    };
+    let answer = photos_answer(result);
+    if answer.notify
+        && let PhotosRow::Ok(at) | PhotosRow::DuplicateExisting(at) = &answer.row
+    {
+        notify(state, cid, at);
+    }
+    let response = respond_scoped(
+        photo,
+        collection,
+        &answer,
+        bytes,
+        &photo.submitted_filename,
+        receipt_id,
+        Some(photo.effective_rendition()),
+        Some(preview_digests),
+    );
+    finish_photo_activity(state, cid, answer.device_activity, response)
+}
+
+fn write_scoped_collection_photo(
+    state: &IngestState,
+    cid: &str,
+    photo: &CheckedPhoto,
+    collection: &PhotoCollectionRef,
+    bytes: &[u8],
+) -> Response {
+    let owner_zone = solstone_core_journal_config::owner_zone(&state.journal_root);
+    let req = CollectionPhotoCopyRequest {
+        collection,
+        submitter_cid: cid,
+        device_name: None,
+        candidate_id: &photo.asset_id,
+        submitter_local_id: photo.submitter_local_id.as_deref(),
+        cloud_id: photo.cloud_id.as_deref(),
+        wanted_revision: photo.wanted_revision.as_deref(),
+        delivery_mode: photo.effective_delivery_mode(),
+        rendition: photo.effective_rendition(),
+        sender_original_sha256: photo.sender_original_sha256.as_deref(),
+        facet: None,
+        folder_event_link: None,
+        conditional_face_check: false,
+        bytes,
+        submitted_filename: &photo.submitted_filename,
+        overrides: None,
+        owner_zone: Some(&owner_zone),
+        now_ms: {
+            let ms = (state.now_ms)();
+            (ms > 0).then_some(ms)
+        },
+    };
+    let res =
+        receive_collection_photo_copy(&state.journal_root, &req, state.photo_receipts.as_ref());
+    let (answer, receipt_id, rendition, digests, written_name) = match res {
+        Ok(outcome) => {
+            let at = segment(outcome.coordinate.day, outcome.coordinate.segment);
+            let answer = if outcome.duplicate {
+                custody(PhotosRow::DuplicateExisting, at, !outcome.settled)
+            } else {
+                custody(PhotosRow::Ok, at, true)
+            };
+            (
+                answer,
+                Some(outcome.receipt_id),
+                Some(outcome.rendition),
+                Some(outcome.digests),
+                outcome.written_filename,
+            )
+        }
+        Err(err) => (
+            photos_answer(Err(err)),
+            None,
+            None,
+            None,
+            photo.submitted_filename.clone(),
+        ),
+    };
+    if answer.notify
+        && let PhotosRow::Ok(at) | PhotosRow::DuplicateExisting(at) = &answer.row
+    {
+        notify(state, cid, at);
+    }
+    let response = respond_scoped(
+        photo,
+        collection,
+        &answer,
+        bytes,
+        &written_name,
+        receipt_id,
+        rendition,
+        digests,
+    );
+    finish_photo_activity(state, cid, answer.device_activity, response)
+}
+
+fn finish_photo_activity(
+    state: &IngestState,
+    cid: &str,
+    device_activity: DeviceActivity,
+    response: Response,
+) -> Response {
     let source = Some(PHOTOS_SOURCE.to_owned());
-    match answer.device_activity {
+    match device_activity {
         DeviceActivity::Accepted(at) => finish_ingest_completion(
             state,
             cid,
@@ -293,9 +664,7 @@ pub(crate) fn write_photo(
     }
 }
 
-/// Announce a received photo at the receipt's own coordinate. A missed notice
-/// is recovered by ordinary Sense discovery, so a failure never changes the
-/// answer for a photo already in custody.
+/// Announce a received photo at the receipt's own coordinate.
 fn notify(state: &IngestState, cid: &str, at: &AcceptedSegment) {
     let files = [LIBRARY_PHOTO_RAW.to_owned()];
     let notice = IngestNotice {
@@ -363,6 +732,174 @@ fn respond(answer: &PhotosAnswer, jpeg: &[u8]) -> Response {
                 StatusCode::SERVICE_UNAVAILABLE,
                 "cannot save this photo now; try again",
             )
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn respond_scoped(
+    photo: &CheckedPhoto,
+    collection: &PhotoCollectionRef,
+    answer: &PhotosAnswer,
+    bytes: &[u8],
+    written_name: &str,
+    receipt_id: Option<String>,
+    rendition: Option<RenditionIdentity>,
+    digests: Option<DigestEvidence>,
+) -> Response {
+    let coord_from = |at: &AcceptedSegment| PhotoSegmentCoordinate {
+        day: at.day.clone(),
+        stream: PHOTOS_SOURCE.to_owned(),
+        segment: at.name.clone(),
+    };
+    match &answer.row {
+        PhotosRow::Ok(at) => {
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::Delivered,
+                receipt_id,
+                Some(coord_from(at)),
+                rendition,
+                digests,
+            );
+            Json(json!({
+                "status": "ok",
+                "day": at.day,
+                "segment": at.name,
+                "file_descriptors": [{
+                    "submitted": photo.submitted_filename,
+                    "written": written_name,
+                    "disposition": "written",
+                    "size": bytes.len() as u64,
+                    "sha256": format!("{:x}", Sha256::digest(bytes)),
+                }],
+                "pixel_receipt_ack": ack,
+            }))
+            .into_response()
+        }
+        PhotosRow::DuplicateExisting(at) => {
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::Delivered,
+                receipt_id,
+                Some(coord_from(at)),
+                rendition,
+                digests,
+            );
+            Json(json!({
+                "status": "duplicate",
+                "existing_day": at.day,
+                "existing_segment": at.name,
+                "file_descriptors": [],
+                "pixel_receipt_ack": ack,
+            }))
+            .into_response()
+        }
+        PhotosRow::DuplicateNone => {
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::Delivered,
+                receipt_id,
+                None,
+                rendition,
+                digests,
+            );
+            Json(json!({
+                "status": "duplicate",
+                "file_descriptors": [],
+                "pixel_receipt_ack": ack,
+            }))
+            .into_response()
+        }
+        PhotosRow::NotWanted => {
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::NotWanted,
+                None,
+                None,
+                rendition,
+                None,
+            );
+            (
+                StatusCode::CONFLICT,
+                Json(json!({
+                    "error": "Ingest request refused",
+                    "reason_code": ReasonCode::PhotoNotWanted.as_str(),
+                    "detail": answer.detail,
+                    "pixel_receipt_ack": ack,
+                })),
+            )
+                .into_response()
+        }
+        PhotosRow::SelectionPending => {
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::Hold,
+                None,
+                None,
+                rendition,
+                None,
+            );
+            (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({
+                    "status": "retryable",
+                    "error": "Ingest request failed",
+                    "reason_code": ReasonCode::PhotoSelectionPending.as_str(),
+                    "detail": answer.detail,
+                    "pixel_receipt_ack": ack,
+                })),
+            )
+                .into_response()
+        }
+        PhotosRow::Invalid => {
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::Attention,
+                None,
+                None,
+                rendition,
+                None,
+            );
+            (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "error": "Ingest request refused",
+                    "reason_code": ReasonCode::EnvelopeInvalid.as_str(),
+                    "detail": answer.detail,
+                    "pixel_receipt_ack": ack,
+                })),
+            )
+                .into_response()
+        }
+        PhotosRow::Retry => {
+            log::warn!("photos ingest could not save a copy: {}", answer.detail);
+            let ack = build_pixel_ack(
+                photo,
+                collection,
+                PixelReceiptClientClass::Hold,
+                None,
+                None,
+                rendition,
+                None,
+            );
+            (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(json!({
+                    "status": "retryable",
+                    "error": "Ingest request failed",
+                    "reason_code": ReasonCode::JournalWriteFailed.as_str(),
+                    "detail": "cannot save this photo now; try again",
+                    "pixel_receipt_ack": ack,
+                })),
+            )
+                .into_response()
         }
     }
 }

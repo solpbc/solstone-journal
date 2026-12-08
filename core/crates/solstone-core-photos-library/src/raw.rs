@@ -1874,9 +1874,112 @@ fn derive_preview_512_jpeg(
     Ok(jpeg)
 }
 
-fn derive_collection_aliases(
+/// Canonical revision-scoped receipt identity for a collection item, shared
+/// across `raw::receive_collection_photo`, wanted-list leasing, status counts,
+/// folder-event linking, and pending-revision cancellation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct CollectionReceiptIdentity {
+    pub base_alias: ReceiptAliasKey,
+    pub primary_alias: ReceiptAliasKey,
+    pub additional_aliases: Vec<ReceiptAliasKey>,
+    pub suppression_parent_aliases: Vec<ReceiptAliasKey>,
+    pub is_default_apple_library: bool,
+}
+
+/// Canonical revision discriminator derived from a [`RenditionIdentity`].
+///
+/// Returns `Some(...)` whenever the delivery is revision-scoped (an explicit
+/// `rendition.revision` / `rendition.edit_id`, or an unnamed `Edited` rendition
+/// keyed by its journal-verified rendition digest), and `None` for base
+/// unrevised deliveries.
+pub(crate) fn rendition_revision_token(
+    rendition: &RenditionIdentity,
+    payload_sha256: Option<&str>,
+) -> Option<String> {
+    let rev = rendition
+        .revision
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let edit = rendition
+        .edit_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    match (rendition.rendition_kind, rev, edit) {
+        (_, Some(r), None) => Some(r.to_owned()),
+        (_, None, Some(e)) => Some(format!("edit:{e}")),
+        (_, Some(r), Some(e)) => {
+            if r == e {
+                Some(r.to_owned())
+            } else {
+                Some(format!("rev:{r}|edit:{e}"))
+            }
+        }
+        (RenditionKind::Edited, None, None) => payload_sha256.map(|sha| format!("rendition:{sha}")),
+        (_, None, None) => None,
+    }
+}
+
+/// Typed base alias for an item in `collection`.
+pub(crate) fn base_alias_for_collection(
+    collection: &PhotoCollectionRef,
+    submitter_cid: &str,
+    local_id: &str,
+) -> ReceiptAliasKey {
+    match collection {
+        PhotoCollectionRef::Folder {
+            device_cid,
+            folder_id,
+        } => ReceiptAliasKey::FolderItem {
+            device_cid: device_cid.clone(),
+            folder_id: folder_id.clone(),
+            item_id: local_id.to_owned(),
+        },
+        PhotoCollectionRef::Library { collection_id, .. } => {
+            ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id: collection_id.clone(),
+                submitter_cid: submitter_cid.to_owned(),
+                local_id: local_id.to_owned(),
+            }
+        }
+    }
+}
+
+/// Typed revision-scoped alias for an item revision in `collection`.
+pub(crate) fn revision_alias_for_collection(
+    collection: &PhotoCollectionRef,
+    submitter_cid: &str,
+    local_id: &str,
+    revision: &str,
+) -> ReceiptAliasKey {
+    match collection {
+        PhotoCollectionRef::Folder {
+            device_cid,
+            folder_id,
+        } => ReceiptAliasKey::FolderItemRevision {
+            device_cid: device_cid.clone(),
+            folder_id: folder_id.clone(),
+            item_id: local_id.to_owned(),
+            revision: revision.to_owned(),
+        },
+        PhotoCollectionRef::Library { collection_id, .. } => {
+            ReceiptAliasKey::LibraryInventoryAssetRevision {
+                collection_id: collection_id.clone(),
+                submitter_cid: submitter_cid.to_owned(),
+                local_id: local_id.to_owned(),
+                revision: revision.to_owned(),
+            }
+        }
+    }
+}
+
+/// Derive the canonical base, primary, additional, and parent-suppression
+/// aliases for a [`CollectionCopyRequest`].
+pub(crate) fn derive_collection_receipt_identity(
     req: &CollectionCopyRequest<'_>,
-) -> Result<(ReceiptAliasKey, Vec<ReceiptAliasKey>, bool), PhotoCopyError> {
+    payload_sha256: Option<&str>,
+) -> Result<CollectionReceiptIdentity, PhotoCopyError> {
     let local_id = req
         .submitter_local_id
         .map(str::trim)
@@ -1887,6 +1990,7 @@ fn derive_collection_aliases(
             "candidate_id / submitter_local_id must not be empty".into(),
         ));
     }
+    let revision_token = rendition_revision_token(&req.rendition, payload_sha256);
     match req.collection {
         PhotoCollectionRef::Folder {
             device_cid,
@@ -1897,34 +2001,199 @@ fn derive_collection_aliases(
                     "folder device_cid does not match submitter_cid".into(),
                 ));
             }
-            let primary = ReceiptAliasKey::FolderItem {
+            let base_alias = ReceiptAliasKey::FolderItem {
                 device_cid: device_cid.clone(),
                 folder_id: folder_id.clone(),
                 item_id: local_id.to_owned(),
             };
-            Ok((primary, Vec::new(), false))
+            if let Some(rev) = revision_token {
+                let primary_alias = ReceiptAliasKey::FolderItemRevision {
+                    device_cid: device_cid.clone(),
+                    folder_id: folder_id.clone(),
+                    item_id: local_id.to_owned(),
+                    revision: rev,
+                };
+                Ok(CollectionReceiptIdentity {
+                    suppression_parent_aliases: vec![base_alias.clone()],
+                    base_alias,
+                    primary_alias,
+                    additional_aliases: Vec::new(),
+                    is_default_apple_library: false,
+                })
+            } else {
+                Ok(CollectionReceiptIdentity {
+                    primary_alias: base_alias.clone(),
+                    base_alias,
+                    additional_aliases: Vec::new(),
+                    suppression_parent_aliases: Vec::new(),
+                    is_default_apple_library: false,
+                })
+            }
         }
         PhotoCollectionRef::Library { collection_id, .. } => {
             let is_default = *req.collection == PhotoCollectionRef::default_apple_library();
-            let primary = ReceiptAliasKey::LibraryInventoryAsset {
+            let base_alias = ReceiptAliasKey::LibraryInventoryAsset {
                 collection_id: collection_id.clone(),
                 submitter_cid: req.submitter_cid.to_owned(),
                 local_id: local_id.to_owned(),
             };
-            let mut extra = Vec::new();
+            let mut base_extras = Vec::new();
             if is_default {
-                extra.push(ReceiptAliasKey::LegacyLibraryAsset {
+                base_extras.push(ReceiptAliasKey::LegacyLibraryAsset {
                     local_id: local_id.to_owned(),
                 });
             }
             if let Some(cid) = req.cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
-                extra.push(ReceiptAliasKey::AppleCloud {
+                base_extras.push(ReceiptAliasKey::AppleCloud {
                     cloud_id: cid.to_owned(),
                 });
             }
-            Ok((primary, extra, is_default))
+            if let Some(rev) = revision_token {
+                let primary_alias = ReceiptAliasKey::LibraryInventoryAssetRevision {
+                    collection_id: collection_id.clone(),
+                    submitter_cid: req.submitter_cid.to_owned(),
+                    local_id: local_id.to_owned(),
+                    revision: rev,
+                };
+                let mut suppression_parents = vec![base_alias.clone()];
+                suppression_parents.extend(base_extras);
+                Ok(CollectionReceiptIdentity {
+                    base_alias,
+                    primary_alias,
+                    additional_aliases: Vec::new(),
+                    suppression_parent_aliases: suppression_parents,
+                    is_default_apple_library: is_default,
+                })
+            } else {
+                Ok(CollectionReceiptIdentity {
+                    primary_alias: base_alias.clone(),
+                    base_alias,
+                    additional_aliases: base_extras,
+                    suppression_parent_aliases: Vec::new(),
+                    is_default_apple_library: is_default,
+                })
+            }
         }
     }
+}
+
+/// Shared revision-aware folder receipt lookup result used by wanted leasing,
+/// collection status snapshots, and folder upload coordination.
+pub(crate) enum FolderReceiptLookupState {
+    None,
+    OwnerSuppressed,
+    Live(Box<PhotoReceiptRecord>),
+}
+
+/// Shared typed revision-aware receipt lookup for a watched-folder item.
+///
+/// Guarantees:
+/// - `OwnerSuppressed` on the base `FolderItem`, on the previously delivered
+///   revision/alias, or on the current revision ALWAYS wins over any `Live`
+///   receipt.
+/// - When `is_edited_new_rev` is `true`, a `Live` receipt on the base
+///   `FolderItem` (or on an earlier revision) does NOT suppress the new edit;
+///   only a `Live` or `OwnerSuppressed` receipt for `current_rev` itself does.
+/// - When `is_edited_new_rev` is `false`, a `Live` receipt on the delivered
+///   alias, on `current_rev`, or on the base `FolderItem` suppresses re-lease
+///   and reports the matching revision's receipt.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn lookup_folder_receipt_state(
+    store: &dyn PhotoReceiptStore,
+    device_cid: &str,
+    folder_id: &str,
+    item_id: &str,
+    delivered_rev: Option<&str>,
+    delivered_alias: Option<&ReceiptAliasKey>,
+    current_rev: Option<&str>,
+    is_edited_new_rev: bool,
+    pending_check: &dyn Fn(&PhotoReceiptRecord) -> bool,
+) -> Result<FolderReceiptLookupState, PhotoReceiptError> {
+    let base_alias = ReceiptAliasKey::FolderItem {
+        device_cid: device_cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+        item_id: item_id.to_owned(),
+    };
+    let single_lookup = |alias: ReceiptAliasKey| {
+        store.lookup_photo_receipt(
+            &PhotoReceiptLookup {
+                aliases: vec![alias],
+                original_digest: None,
+                preview_sha256: None,
+            },
+            pending_check,
+        )
+    };
+
+    let base_match = single_lookup(base_alias.clone())?;
+    if matches!(base_match, PhotoReceiptMatch::OwnerSuppressed { .. }) {
+        return Ok(FolderReceiptLookupState::OwnerSuppressed);
+    }
+
+    let mut delivered_live: Option<PhotoReceiptRecord> = None;
+
+    if let Some(prev_alias) = delivered_alias
+        && *prev_alias != base_alias
+    {
+        let prev_match = single_lookup(prev_alias.clone())?;
+        if matches!(prev_match, PhotoReceiptMatch::OwnerSuppressed { .. }) {
+            return Ok(FolderReceiptLookupState::OwnerSuppressed);
+        }
+        if !is_edited_new_rev && let PhotoReceiptMatch::Live { record, .. } = prev_match {
+            delivered_live = Some(record);
+        }
+    }
+
+    if let Some(prev_rev) = delivered_rev {
+        let prev_rev_alias = ReceiptAliasKey::FolderItemRevision {
+            device_cid: device_cid.to_owned(),
+            folder_id: folder_id.to_owned(),
+            item_id: item_id.to_owned(),
+            revision: prev_rev.to_owned(),
+        };
+        if delivered_alias != Some(&prev_rev_alias) {
+            let prev_match = single_lookup(prev_rev_alias)?;
+            if matches!(prev_match, PhotoReceiptMatch::OwnerSuppressed { .. }) {
+                return Ok(FolderReceiptLookupState::OwnerSuppressed);
+            }
+            if !is_edited_new_rev
+                && delivered_live.is_none()
+                && let PhotoReceiptMatch::Live { record, .. } = prev_match
+            {
+                delivered_live = Some(record);
+            }
+        }
+    }
+
+    if let Some(curr_rev) = current_rev
+        && delivered_rev != Some(curr_rev)
+    {
+        let curr_alias = ReceiptAliasKey::FolderItemRevision {
+            device_cid: device_cid.to_owned(),
+            folder_id: folder_id.to_owned(),
+            item_id: item_id.to_owned(),
+            revision: curr_rev.to_owned(),
+        };
+        match single_lookup(curr_alias)? {
+            PhotoReceiptMatch::OwnerSuppressed { .. } => {
+                return Ok(FolderReceiptLookupState::OwnerSuppressed);
+            }
+            PhotoReceiptMatch::Live { record, .. } => {
+                return Ok(FolderReceiptLookupState::Live(Box::new(record)));
+            }
+            _ => {}
+        }
+    }
+
+    if let Some(record) = delivered_live {
+        return Ok(FolderReceiptLookupState::Live(Box::new(record)));
+    }
+
+    if !is_edited_new_rev && let PhotoReceiptMatch::Live { record, .. } = base_match {
+        return Ok(FolderReceiptLookupState::Live(Box::new(record)));
+    }
+
+    Ok(FolderReceiptLookupState::None)
 }
 
 fn parse_collection_capture_datetime(
@@ -2093,10 +2362,16 @@ pub fn receive_collection_photo(
         ));
     }
 
-    let (primary_alias, additional_aliases, is_default_apple_library) =
-        derive_collection_aliases(req)?;
     let payload_sha256 = format!("{:x}", Sha256::digest(req.bytes));
     let payload_bytes = req.bytes.len() as u64;
+    let identity = derive_collection_receipt_identity(req, Some(&payload_sha256))?;
+    let CollectionReceiptIdentity {
+        primary_alias,
+        additional_aliases,
+        suppression_parent_aliases,
+        is_default_apple_library,
+        ..
+    } = identity;
 
     let (preview_jpeg, preview_sha256, preview_bytes, retained_original, digests) = match req
         .delivery_mode
@@ -2279,7 +2554,29 @@ pub fn receive_collection_photo(
     };
     let pending_suppresses = |rec: &PhotoReceiptRecord| ledger_suppresses_record(journal, rec);
 
-    // 1. Fast-path fail-closed lookup before allocating any segment directory.
+    // 1a. For revision-scoped deliveries (edits or revised folder items), honor
+    //     prior owner trash/erase on the parent/base item alias strictly for
+    //     `OwnerSuppressed` without letting a `Live` base item capture or join
+    //     the distinct edit.
+    if !suppression_parent_aliases.is_empty() {
+        let parent_lookup = PhotoReceiptLookup {
+            aliases: suppression_parent_aliases.clone(),
+            original_digest: None,
+            preview_sha256: None,
+        };
+        if let PhotoReceiptMatch::OwnerSuppressed { match_kind, record } = store
+            .lookup_photo_receipt(&parent_lookup, &pending_suppresses)
+            .map_err(map_photo_receipt_error)?
+        {
+            return Ok(CollectionPhotoReceiptOutcome::SuppressedByOwner {
+                coordinate: record.coordinate(),
+                match_kind,
+                digests: record.digests.unwrap_or(digests),
+            });
+        }
+    }
+
+    // 1b. Fast-path fail-closed lookup before allocating any segment directory.
     match store
         .lookup_photo_receipt(&lookup, &pending_suppresses)
         .map_err(map_photo_receipt_error)?
@@ -2526,6 +2823,31 @@ pub fn receive_collection_photo(
                 hook(&dir);
             }
         });
+
+        if !suppression_parent_aliases.is_empty() {
+            let parent_lookup = PhotoReceiptLookup {
+                aliases: suppression_parent_aliases.clone(),
+                original_digest: None,
+                preview_sha256: None,
+            };
+            match store.lookup_photo_receipt(&parent_lookup, &pending_suppresses) {
+                Ok(PhotoReceiptMatch::OwnerSuppressed { match_kind, record }) => {
+                    let _ = fs::remove_dir_all(&dir);
+                    drop(coordinate_lock);
+                    return Ok(CollectionPhotoReceiptOutcome::SuppressedByOwner {
+                        coordinate: record.coordinate(),
+                        match_kind,
+                        digests: record.digests.unwrap_or(digests),
+                    });
+                }
+                Ok(_) => {}
+                Err(err) => {
+                    let _ = fs::remove_dir_all(&dir);
+                    drop(coordinate_lock);
+                    return Err(map_photo_receipt_error(err));
+                }
+            }
+        }
 
         let receipt_req = PhotoReceiptRequest {
             source_ref: PhotoSourceRef {

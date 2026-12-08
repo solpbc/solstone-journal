@@ -53,6 +53,11 @@ use solstone_core_format::obsidian::{
     KnownRename, NOTE_TRANSCRIPT_FILE, NoteEntry, names_obsidian_file, only_link_rewrites,
     render_edit_document, render_transcript_document,
 };
+use solstone_core_format::photo_collection::{
+    DigestEvidence, DigestTrust, IdentityResolutionState, MetadataAck, OriginalDigest,
+    OriginalDigestTrust, PhotoCollectionRef, PhotoSegmentCoordinate, RenditionIdentity,
+    RenditionKind,
+};
 use solstone_core_format::screenshots::{SCREENSHOT_STEM, names_screenshot_file};
 use solstone_core_format::stored_markdown::{Document, Message};
 use solstone_core_import::folder_erasure::{ErasedVersions, details_key};
@@ -63,9 +68,18 @@ use solstone_core_import_sources::document::{
 };
 use solstone_core_ingest_resolve::IngestNotice;
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
+use solstone_core_photos_library::{
+    FolderActivityLinkUpdate, collection_root, folder_pending_pixels_remaining,
+    folder_photos_enabled, record_folder_event_links, record_has_live_or_pending_custody,
+    resolve_folder_item_id,
+};
+use solstone_core_segment::photo_receipt::{
+    FolderEventLink, PhotoReceiptError, PhotoReceiptLookup, PhotoReceiptMatch, PhotoReceiptRecord,
+    PhotoReceiptRequest, PhotoSourceRef, ReceiptAliasKey,
+};
 use solstone_core_segment::{
-    Kind as StreamKind, SegmentDir, StreamHints, advance_bound_stream, reclaim_for_arrival,
-    retry_bound_stream,
+    Kind as StreamKind, SegmentDir, StreamHints, advance_bound_stream, lookup_stream,
+    reclaim_for_arrival, retry_bound_stream,
 };
 use solstone_core_time::{Precision, zoned_rfc3339};
 
@@ -550,6 +564,20 @@ struct PendingImage {
     bytes: Vec<u8>,
 }
 
+struct PendingInlinePhotoReceipt {
+    item_id: String,
+    relative_path: String,
+    sha256: String,
+    bytes: u64,
+}
+
+struct PendingLivePhotoAliasLink {
+    new_alias: ReceiptAliasKey,
+    relative_path: String,
+    coord: PhotoSegmentCoordinate,
+    record: PhotoReceiptRecord,
+}
+
 /// Process and durably land one watched-folder 5-minute window upload.
 ///
 /// The caller holds `hold_source_mutation(&state.journal_root, "folder")`, so
@@ -639,6 +667,8 @@ pub(crate) fn write_folder(
     let mut pending_docs: Vec<PendingDocument> = Vec::new();
     let mut pending_transcripts: Vec<PendingTranscript> = Vec::new();
     let mut pending_images: Vec<PendingImage> = Vec::new();
+    let mut pending_inline_photo_receipts: Vec<PendingInlinePhotoReceipt> = Vec::new();
+    let mut pending_live_photo_links: Vec<PendingLivePhotoAliasLink> = Vec::new();
     let mut new_activity_events: Vec<StoredFolderEvent> = Vec::new();
     let mut pending_received: BTreeSet<String> = BTreeSet::new();
     let mut refused_files: Vec<RefusedFile> = Vec::new();
@@ -1081,22 +1111,112 @@ pub(crate) fn write_folder(
                         continue;
                     }
                 };
-                pending_images.push(PendingImage {
-                    is_screenshot: false,
-                    ext,
-                    hash: actual_hash.clone(),
-                    bytes: bytes.clone(),
-                });
-                pending_received.insert(ev_key.clone());
-                pending_received.insert(once_key);
-                new_activity_events.push(stored_event(
-                    line,
-                    &day,
-                    &segment,
-                    ev_key,
-                    Some("photos"),
-                    None,
-                ));
+                // Resolve canonical folder item_id (fail-closed 503 if collection
+                // state exists and is corrupt; fallback to line.path only on Ok(None)).
+                let resolved_item_id =
+                    match resolve_folder_item_id(&state.journal_root, cid, folder_id, &line.path) {
+                        Ok(Some(item_id)) => item_id,
+                        Ok(None) => line.path.clone(),
+                        Err(error) => {
+                            log::warn!("folder photo collection lookup failed: {error}");
+                            return retryable(
+                                ReasonCode::JournalReadFailed,
+                                "cannot read watched folder photo collection; try again",
+                            );
+                        }
+                    };
+                let folder_alias = ReceiptAliasKey::FolderItem {
+                    device_cid: cid.to_owned(),
+                    folder_id: folder_id.clone(),
+                    item_id: resolved_item_id.clone(),
+                };
+                let photo_lookup = PhotoReceiptLookup {
+                    aliases: vec![folder_alias.clone()],
+                    original_digest: Some(OriginalDigest {
+                        sha256: actual_hash.clone(),
+                        bytes: Some(bytes.len() as u64),
+                        trust: OriginalDigestTrust::JournalVerifiedOriginal,
+                    }),
+                    preview_sha256: None,
+                };
+                let pending_check = |rec: &PhotoReceiptRecord| {
+                    record_has_live_or_pending_custody(&state.journal_root, rec)
+                };
+                match state
+                    .photo_receipts
+                    .lookup_photo_receipt(&photo_lookup, &pending_check)
+                {
+                    Ok(PhotoReceiptMatch::OwnerSuppressed { .. }) => {
+                        // Owner trashed/erased this photo elsewhere: skip pixel write
+                        // while still recording copy-day folder activity cleanly.
+                        pending_received.insert(ev_key.clone());
+                        pending_received.insert(once_key);
+                        new_activity_events.push(stored_event(
+                            line,
+                            &day,
+                            &segment,
+                            ev_key,
+                            Some("photos"),
+                            None,
+                        ));
+                    }
+                    Ok(PhotoReceiptMatch::Live { record, .. }) => {
+                        // Photo is already live in the journal: skip writing duplicate
+                        // pixel file while preserving copy-day folder activity and
+                        // attaching this folder item alias/link.
+                        pending_live_photo_links.push(PendingLivePhotoAliasLink {
+                            new_alias: folder_alias,
+                            relative_path: line.path.clone(),
+                            coord: record.coordinate(),
+                            record,
+                        });
+                        pending_received.insert(ev_key.clone());
+                        pending_received.insert(once_key);
+                        new_activity_events.push(stored_event(
+                            line,
+                            &day,
+                            &segment,
+                            ev_key,
+                            Some("photos"),
+                            None,
+                        ));
+                    }
+                    Ok(
+                        PhotoReceiptMatch::None
+                        | PhotoReceiptMatch::UnresolvedPreviewOnly { .. }
+                        | PhotoReceiptMatch::AdvisoryOriginalOverlap { .. },
+                    ) => {
+                        pending_images.push(PendingImage {
+                            is_screenshot: false,
+                            ext,
+                            hash: actual_hash.clone(),
+                            bytes: bytes.clone(),
+                        });
+                        pending_inline_photo_receipts.push(PendingInlinePhotoReceipt {
+                            item_id: resolved_item_id,
+                            relative_path: line.path.clone(),
+                            sha256: actual_hash.clone(),
+                            bytes: bytes.len() as u64,
+                        });
+                        pending_received.insert(ev_key.clone());
+                        pending_received.insert(once_key);
+                        new_activity_events.push(stored_event(
+                            line,
+                            &day,
+                            &segment,
+                            ev_key,
+                            Some("photos"),
+                            None,
+                        ));
+                    }
+                    Err(error) => {
+                        log::warn!("photo receipt store unavailable during folder ingest: {error}");
+                        return retryable(
+                            ReasonCode::JournalReadFailed,
+                            "photo receipt ledger is temporarily unavailable; try again",
+                        );
+                    }
+                }
             }
             other => {
                 refused_files.push(RefusedFile {
@@ -1146,13 +1266,43 @@ pub(crate) fn write_folder(
             );
         }
         // Every item was already received before (including items since erased).
-        let body = json!({
+        let mut body = json!({
             "status": "duplicate",
             "existing_segment": segment,
             "message": "Nothing new in this window",
             "file_descriptors": [],
             "meta": meta,
         });
+        if folder_photos_enabled(&state.journal_root) {
+            let stream_source = folder_stream_source(folder_id);
+            let resolved_stream = lookup_stream(&state.journal_root, cid, &stream_source)
+                .ok()
+                .flatten()
+                .unwrap_or(stream_source);
+            let folder_col = PhotoCollectionRef::Folder {
+                device_cid: cid.to_owned(),
+                folder_id: folder_id.clone(),
+            };
+            let pending_pixels = folder_pending_pixels_remaining(
+                &state.journal_root,
+                cid,
+                folder_id,
+                state.photo_receipts.as_ref(),
+            );
+            let ack = MetadataAck::new(
+                folder_col,
+                PhotoSegmentCoordinate {
+                    day: day.clone(),
+                    stream: resolved_stream,
+                    segment: segment.clone(),
+                },
+                0,
+                pending_pixels,
+            );
+            if ack.validate().is_ok() {
+                body["metadata_ack"] = serde_json::to_value(&ack).unwrap_or_default();
+            }
+        }
         return IngestCompletion::accepted(day, segment, Json(body).into_response());
     }
 
@@ -1594,9 +1744,139 @@ pub(crate) fn write_folder(
         }
     }
 
+    // Record shared photo receipts for newly landed inline folder photos and
+    // attach aliases for already-live matches BEFORE committing `received/<key>`
+    // so retries remain cleanly idempotent on write failure.
+    let now_rfc3339 = activity_timestamp((state.now_ms)());
+    let folder_col = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.clone(),
+    };
+    let pending_check =
+        |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(&state.journal_root, rec);
+    for pending_photo in &pending_inline_photo_receipts {
+        let req = PhotoReceiptRequest {
+            source_ref: PhotoSourceRef {
+                alias: ReceiptAliasKey::FolderItem {
+                    device_cid: cid.to_owned(),
+                    folder_id: folder_id.clone(),
+                    item_id: pending_photo.item_id.clone(),
+                },
+                collection: Some(folder_col.clone()),
+                coordinate: PhotoSegmentCoordinate {
+                    day: day.clone(),
+                    stream: bound.stream.clone(),
+                    segment: segment.clone(),
+                },
+                facet: resolved_facet.clone(),
+                folder_event: Some(FolderEventLink {
+                    device_cid: cid.to_owned(),
+                    folder_id: folder_id.clone(),
+                    relative_path: pending_photo.relative_path.clone(),
+                    event_day: day.clone(),
+                    event_segment: segment.clone(),
+                }),
+            },
+            additional_aliases: Vec::new(),
+            received_at: now_rfc3339.clone(),
+            receipt_id: Some(format!("fld-{}", &pending_photo.sha256[..16])),
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Original,
+                revision: None,
+                edit_id: None,
+                parent_original_sha256: None,
+                transform_reason: None,
+            },
+            digests: DigestEvidence {
+                original: Some(OriginalDigest {
+                    sha256: pending_photo.sha256.clone(),
+                    bytes: Some(pending_photo.bytes),
+                    trust: OriginalDigestTrust::JournalVerifiedOriginal,
+                }),
+                rendition: None,
+                preview: None,
+                resolution_state: IdentityResolutionState::ResolvedByOriginal,
+            },
+        };
+        if let Err(error) = state
+            .photo_receipts
+            .record_photo_receipt(&req, &pending_check)
+        {
+            log::warn!("inline folder photo receipt write failed: {error}");
+            if matches!(error, PhotoReceiptError::LedgerUnavailable(_)) {
+                return retryable(
+                    ReasonCode::JournalReadFailed,
+                    "photo receipt ledger unavailable; try again",
+                );
+            }
+            return failed(
+                ReasonCode::JournalWriteFailed,
+                "cannot record inline folder photo receipt",
+            );
+        }
+    }
+    for live_link in &pending_live_photo_links {
+        let req = PhotoReceiptRequest {
+            source_ref: PhotoSourceRef {
+                alias: live_link.new_alias.clone(),
+                collection: Some(folder_col.clone()),
+                coordinate: live_link.coord.clone(),
+                facet: resolved_facet.clone(),
+                folder_event: Some(FolderEventLink {
+                    device_cid: cid.to_owned(),
+                    folder_id: folder_id.clone(),
+                    relative_path: live_link.relative_path.clone(),
+                    event_day: day.clone(),
+                    event_segment: segment.clone(),
+                }),
+            },
+            additional_aliases: Vec::new(),
+            received_at: live_link.record.received_at.clone(),
+            receipt_id: live_link.record.receipt_id.clone(),
+            rendition: live_link
+                .record
+                .rendition
+                .clone()
+                .unwrap_or(RenditionIdentity {
+                    rendition_kind: RenditionKind::Original,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                }),
+            digests: live_link.record.digests.clone().unwrap_or(DigestEvidence {
+                original: None,
+                rendition: None,
+                preview: live_link.record.effective_preview_sha256().map(|sha| {
+                    solstone_core_format::photo_collection::TypedDigest {
+                        sha256: sha.to_owned(),
+                        bytes: live_link.record.source_bytes,
+                        trust: DigestTrust::JournalVerifiedPreview,
+                    }
+                }),
+                resolution_state: IdentityResolutionState::ResolvedBySourceAlias,
+            }),
+        };
+        if let Err(error) = state
+            .photo_receipts
+            .record_photo_receipt(&req, &pending_check)
+        {
+            log::warn!("live folder photo alias link failed: {error}");
+            if matches!(error, PhotoReceiptError::LedgerUnavailable(_)) {
+                return retryable(
+                    ReasonCode::JournalReadFailed,
+                    "photo receipt ledger unavailable; try again",
+                );
+            }
+            return failed(
+                ReasonCode::JournalWriteFailed,
+                "cannot link folder event onto existing photo receipt",
+            );
+        }
+    }
+
     // Commit per-folder received ledger, note overlay, and folder state AFTER
     // durable segment writes.
-    let now_rfc3339 = activity_timestamp((state.now_ms)());
     let received_record = ReceivedRecord {
         day: day.clone(),
         segment: segment.clone(),
@@ -1670,6 +1950,60 @@ pub(crate) fn write_folder(
     });
     if !refused_files.is_empty() {
         body["refused_files"] = serde_json::to_value(&refused_files).unwrap_or_default();
+    }
+    if folder_photos_enabled(&state.journal_root) {
+        let should_track_links = upload.meta.kinds.iter().any(|k| k == "photos")
+            || collection_root(&state.journal_root, &folder_col).is_dir();
+        if should_track_links && !new_activity_events.is_empty() {
+            let link_updates: Vec<FolderActivityLinkUpdate> = new_activity_events
+                .iter()
+                .map(|ev| FolderActivityLinkUpdate {
+                    relative_path: ev.path.clone(),
+                    previous_path: ev.previous_path.clone(),
+                    removed: ev.event == FolderEventKind::Removed,
+                    event_day: day.clone(),
+                    event_segment: segment.clone(),
+                })
+                .collect();
+            if let Err(error) = record_folder_event_links(
+                &state.journal_root,
+                cid,
+                folder_id,
+                &link_updates,
+                state.photo_receipts.as_ref(),
+            ) {
+                log::warn!("folder event link update failed: {error}");
+                if error.contains("photo receipt ledger unavailable") {
+                    return retryable(
+                        ReasonCode::JournalReadFailed,
+                        "photo receipt ledger unavailable; try again",
+                    );
+                }
+                return failed(
+                    ReasonCode::JournalWriteFailed,
+                    "cannot record watched folder photo event linkage",
+                );
+            }
+        }
+        let pending_pixels = folder_pending_pixels_remaining(
+            &state.journal_root,
+            cid,
+            folder_id,
+            state.photo_receipts.as_ref(),
+        );
+        let ack = MetadataAck::new(
+            folder_col,
+            PhotoSegmentCoordinate {
+                day: day.clone(),
+                stream: bound.stream,
+                segment: segment.clone(),
+            },
+            new_activity_events.len() as u64,
+            pending_pixels,
+        );
+        if ack.validate().is_ok() {
+            body["metadata_ack"] = serde_json::to_value(&ack).unwrap_or_default();
+        }
     }
     IngestCompletion::accepted(day, segment, Json(body).into_response())
 }

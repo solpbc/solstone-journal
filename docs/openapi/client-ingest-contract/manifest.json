@@ -18,7 +18,7 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "15.7.0",
+  "bundle_semver": "15.8.0",
   "client_protocol_version": 3,
   "component_closure": [
     "Error",
@@ -56,7 +56,19 @@
     "RecognizedExportHint",
     "PhotoCollectionStatus",
     "PhotoReceiptRecordV1",
-    "CompatibilityMatrixRow"
+    "CompatibilityMatrixRow",
+    "FolderPhotosScanStartRequest",
+    "FolderPhotosScanStartEnvelope",
+    "FolderPhotosScanBatchRequest",
+    "FolderPhotosScanBatchEnvelope",
+    "FolderPhotosScanFinishRequest",
+    "FolderPhotosScanChangesRequest",
+    "FolderPhotosSelectionStatusEnvelope",
+    "FolderPhotosStatusRequest",
+    "FolderPhotosStatusEnvelope",
+    "FolderPhotosConfigureRequest",
+    "FolderPhotosWantedEnvelope",
+    "FolderPhotosNonCopyEnvelope"
   ],
   "consumer_identifiers": [
     "solstone-linux",
@@ -79,7 +91,7 @@
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "8caf20b349fc763e8cd88632b8be84c1c1d44ba0562d5473a3fd2fcb419ec878"
+      "sha256": "1519a7b721a405d3ff6e70951c15813ee0e2daf0893d2b7f20187f2177b06433"
     },
     {
       "path": "vectors.json",
@@ -92,7 +104,7 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "8626b20d0ee9f0b7ad06d8fac8499d99db4bc11a26590df890f2f249b0b2138e"
+      "sha256": "ceeee0fd767bcef04a8d3ce3bbdc958797fa44fb17e62d1c6c140b221ad2ce77"
     }
   ],
   "openapi_document_version": "1.0.0",
@@ -103,7 +115,15 @@
     "client.ingestObsidianVaults",
     "client.ingestFolderSupported",
     "client.ingestFolderEstimate",
-    "client.ingestFolderFacets"
+    "client.ingestFolderFacets",
+    "client.ingestFolderPhotosScanStart",
+    "client.ingestFolderPhotosScanBatch",
+    "client.ingestFolderPhotosScanFinish",
+    "client.ingestFolderPhotosScanChanges",
+    "client.ingestFolderPhotosStatus",
+    "client.ingestFolderPhotosConfigure",
+    "client.ingestFolderPhotosWanted",
+    "client.ingestFolderPhotosNonCopy"
   ],
   "projection_path": "projection.openapi.json",
   "schema_dialect_uri": "https://json-schema.org/draft/2020-12/schema",

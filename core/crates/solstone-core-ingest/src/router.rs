@@ -35,6 +35,7 @@ use solstone_core_ingest_resolve::{
     IngestNotice, IngestNotifier, Resolution, apply_plan, quarantine_failed, resolve_ingest,
 };
 use solstone_core_journal_io::hold_daily_location_admission;
+use solstone_core_segment::photo_receipt::PhotoReceiptStore;
 use solstone_core_segment::{
     ContentName, Kind, SegmentDir, StreamHints, advance_bound_stream, hold_source_mutation,
     retry_bound_stream,
@@ -63,6 +64,7 @@ pub(crate) struct IngestState {
     pub(crate) notifier: Arc<dyn IngestNotifier>,
     pub(crate) now_ms: Arc<dyn Fn() -> i64 + Send + Sync>,
     pub(crate) pdf_reader: Arc<dyn crate::folder::FolderPdfReader>,
+    pub(crate) photo_receipts: Arc<dyn PhotoReceiptStore + Send + Sync>,
 }
 
 struct CallosumIngestNotifier {
@@ -230,12 +232,79 @@ fn api_router_with(
     )
 }
 
+/// Build the mergeable linked-device segment-arrival routes with a custom
+/// [`PhotoReceiptStore`] (for testing or wiring an external store instance).
+pub fn api_router_with_receipts(
+    journal_root: impl AsRef<Path>,
+    photo_receipts: Arc<dyn PhotoReceiptStore + Send + Sync>,
+) -> Router {
+    let journal_root = journal_root.as_ref();
+    api_router_with_pdf_and_receipts(
+        journal_root,
+        Arc::new(CallosumIngestNotifier::new(journal_root)),
+        wall_clock_ms(),
+        Arc::new(crate::folder::SystemFolderPdfReader),
+        photo_receipts,
+    )
+}
+
 pub(crate) fn api_router_with_pdf(
     journal_root: impl AsRef<Path>,
     notifier: Arc<dyn IngestNotifier>,
     now_ms: Arc<dyn Fn() -> i64 + Send + Sync>,
     pdf_reader: Arc<dyn crate::folder::FolderPdfReader>,
 ) -> Router {
+    let receipts = solstone_core_photos_library::default_photo_receipt_store(journal_root.as_ref());
+    api_router_with_pdf_and_receipts(journal_root, notifier, now_ms, pdf_reader, receipts)
+}
+
+pub(crate) fn api_router_with_pdf_and_receipts(
+    journal_root: impl AsRef<Path>,
+    notifier: Arc<dyn IngestNotifier>,
+    now_ms: Arc<dyn Fn() -> i64 + Send + Sync>,
+    pdf_reader: Arc<dyn crate::folder::FolderPdfReader>,
+    photo_receipts: Arc<dyn PhotoReceiptStore + Send + Sync>,
+) -> Router {
+    use crate::folder_photos::{
+        FINISH_BODY_LIMIT, SCAN_BODY_LIMIT, SMALL_BODY_LIMIT, configure, non_copy, scan_batch,
+        scan_changes, scan_finish, scan_start, status, wanted,
+    };
+    let folder_photo_scan_routes = Router::new()
+        .route(
+            "/app/devices/ingest/folder/photos/scan/start",
+            post(scan_start),
+        )
+        .route(
+            "/app/devices/ingest/folder/photos/scan/batch",
+            post(scan_batch),
+        )
+        .route(
+            "/app/devices/ingest/folder/photos/scan/changes",
+            post(scan_changes),
+        )
+        .layer(DefaultBodyLimit::max(SCAN_BODY_LIMIT))
+        .layer(RequestBodyLimitLayer::new(SCAN_BODY_LIMIT));
+    let folder_photo_finish_routes = Router::new()
+        .route(
+            "/app/devices/ingest/folder/photos/scan/finish",
+            post(scan_finish),
+        )
+        .layer(DefaultBodyLimit::max(FINISH_BODY_LIMIT))
+        .layer(RequestBodyLimitLayer::new(FINISH_BODY_LIMIT));
+    let folder_photo_small_routes = Router::new()
+        .route("/app/devices/ingest/folder/photos/status", post(status))
+        .route(
+            "/app/devices/ingest/folder/photos/configure",
+            post(configure),
+        )
+        .route("/app/devices/ingest/folder/photos/wanted", get(wanted))
+        .route("/app/devices/ingest/folder/photos/non-copy", post(non_copy))
+        .layer(DefaultBodyLimit::max(SMALL_BODY_LIMIT))
+        .layer(RequestBodyLimitLayer::new(SMALL_BODY_LIMIT));
+    let folder_photo_routes = Router::new()
+        .merge(folder_photo_scan_routes)
+        .merge(folder_photo_finish_routes)
+        .merge(folder_photo_small_routes);
     Router::new()
         .route("/app/devices/ingest", post(ingest_upload))
         .route("/app/devices/ingest/segments/{day}", get(ingest_segments))
@@ -255,6 +324,7 @@ pub(crate) fn api_router_with_pdf(
             "/app/devices/ingest/folder/facets",
             get(crate::folder::folder_facets),
         )
+        .merge(folder_photo_routes)
         .layer(DefaultBodyLimit::max(CONNECTION_BODY_LIMIT))
         .layer(RequestBodyLimitLayer::new(CONNECTION_BODY_LIMIT))
         .with_state(IngestState {
@@ -262,6 +332,7 @@ pub(crate) fn api_router_with_pdf(
             notifier,
             now_ms,
             pdf_reader,
+            photo_receipts,
         })
 }
 
@@ -799,6 +870,9 @@ fn write_envelope(state: &IngestState, cid: &str, mut envelope: Envelope) -> Res
     ) {
         Ok(guard) => guard,
         Err(_) => {
+            if let Some(photo) = envelope.photo.as_ref() {
+                return crate::photos::restore_pending_response(photo);
+            }
             return refusal(
                 ReasonCode::JournalWriteFailed,
                 StatusCode::CONFLICT,
@@ -2195,6 +2269,7 @@ mod tests {
             notifier: Arc::new(TestIngestNotifier),
             now_ms: Arc::new(|| 0),
             pdf_reader: Arc::new(crate::folder::SystemFolderPdfReader),
+            photo_receipts: solstone_core_photos_library::default_photo_receipt_store(root),
         }
     }
 
@@ -2338,6 +2413,7 @@ mod tests {
             notifier: SpyNotifier::succeeding(),
             now_ms: wall_clock_ms(),
             pdf_reader: Arc::new(crate::folder::SystemFolderPdfReader),
+            photo_receipts: solstone_core_photos_library::default_photo_receipt_store(&root),
         };
         let files = [solstone_core_ingest_resolve::IngestFile {
             name: solstone_core_segment::ContentName::new("audio.flac").unwrap(),
@@ -2383,6 +2459,7 @@ mod tests {
             notifier: SpyNotifier::succeeding(),
             now_ms: wall_clock_ms(),
             pdf_reader: Arc::new(crate::folder::SystemFolderPdfReader),
+            photo_receipts: solstone_core_photos_library::default_photo_receipt_store(&root),
         };
         let files = [solstone_core_ingest_resolve::IngestFile {
             name: solstone_core_segment::ContentName::new("audio.flac").unwrap(),

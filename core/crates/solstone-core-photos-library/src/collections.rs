@@ -1,0 +1,4945 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Inventory-scoped photo collections (watched folders and additional photo
+//! libraries), folder event linkage, fail-closed photo receipt adapter, and
+//! scoped pixel copy receipt.
+//!
+//! Canonical storage layout:
+//! - The primary Apple PhotoKit library
+//!   ([`PhotoCollectionRef::default_apple_library`], `collection_id = "photos_library"`,
+//!   `provider = "apple_photokit"`) stays at `config/photos-library/` with zero
+//!   migration.
+//! - Every other library (`lib-<hash32>`) and every watched folder
+//!   (`fld-<hash32>`) lives in an isolated directory under
+//!   `config/photos-collections/<key>/` with a persistent sibling lock file
+//!   `config/photos-collections/.<key>.lock` that is never unlinked.
+//!
+//! Strict acyclic lock hierarchy:
+//! 1. `whole_journal_restore::begin_target_use` (HTTP boundary)
+//! 2. `hold_source_mutation("folder")` (folder activity uploads only)
+//! 3. Single collection lock (`config/photos-collections/.<key>.lock`, never two
+//!    simultaneously)
+//! 4. `SegmentMutation::acquire`
+//! 5. `PhotoReceiptStore` leaf lock (`config/photos/received/.lock`)
+
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use jiff::tz::TimeZone;
+use jiff::{SignedDuration, Timestamp};
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use solstone_core_entity::faceprints;
+use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT};
+use solstone_core_format::photo_collection::{
+    CaptureTimeEvidence, CaptureTimeProvenance, CaptureTimeQualification, CloudAvailability,
+    CollectionAttention, CollectionRangeEstimate, CollectionWantedItem, DeliveryMode,
+    DigestEvidence, FolderInterpretation, FolderPhotoCandidate, FolderPhotoUpgradeState,
+    ORIGINAL_MAX_BYTES, PHOTO_COLLECTION_CONTRACT_VERSION, PREVIEW_512_MAX_BYTES,
+    PREVIEW_512_MAX_EDGE, PerDeviceAttention, PhotoCollectionCounts, PhotoCollectionRef,
+    PhotoCollectionState, PhotoCollectionStatus, PhotoSegmentCoordinate, RecognizedExportHint,
+    RenditionIdentity, WantedNonCopyReport, WantedNonCopyStatus,
+};
+use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock};
+use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
+use solstone_core_segment::photo_observation::{PhotoTimeProvenance, library_photo_is_private};
+use solstone_core_segment::photo_receipt::{
+    FolderEventLink, OpaqueSourceRef, PhotoReceiptLookup, PhotoReceiptMatch, PhotoReceiptRecord,
+    PhotoReceiptStore, PhotoSourceRef, ReceiptAliasKey, collection_ref_hash,
+};
+use solstone_core_segment::{OwnerDeletionState, PHOTOS_SOURCE, SegmentDir, owner_deletion_state};
+
+use crate::apple_adapter::{
+    SmartAlbumContractOptions, is_hidden_asset, normalize_client_platform,
+    resolve_smart_album_mode, rows_contain_captured_by_me, rows_contain_recently_saved,
+    select_library_rows_with_options,
+};
+use crate::folder_adapter::select_folder_candidates;
+use crate::geo::{GeoResolver, parse_utc_ts};
+use crate::holding::{
+    HIGHER_FIDELITY_SCAN_ACTIVE, NON_OWNER_CATALOG_REQUIRED, SCAN_BUSY, SCAN_RESTART,
+    attention_for_access, decision_in_window_ts, device_is_connected, is_client_authorized,
+    others_face_check_ready_now, read_authorized_client_cids, read_link_device_last_seen,
+    resolve_range_bounds,
+};
+use crate::keep::CopyMetadataOverride;
+use crate::raw::{
+    CollectionCopyRequest as RawCollectionCopyRequest, CollectionPhotoMetadata,
+    CollectionPhotoReceiptOutcome as RawCollectionPhotoReceiptOutcome, FolderReceiptLookupState,
+    PhotoCopyError, base_alias_for_collection,
+    cancel_collection_revision as raw_cancel_collection_revision,
+    derive_collection_receipt_identity, lookup_folder_receipt_state, receive_collection_photo,
+    revision_alias_for_collection,
+};
+use crate::received::{PhotoReceipt, is_segment_live};
+use crate::selection::{
+    PhotoDecision, PhotoSelectionOutput, aggregate_left_out_buckets, canonical_sha256,
+    left_out_bucket,
+};
+use crate::types::{
+    AppleSmartAlbumMode, AssetDecision, DecisionKind, DeviceState, OwnerCorrections, RangeSpec,
+    ScanAssetRow, SelectionConfig, SelectionOutput, SelectionSummary, SmartAlbumCatalogEntry,
+    WantedItem, WantedResponse,
+};
+
+pub const COLLECTIONS_DIR_REL: &str = "config/photos-collections";
+const RECEIVED_DIR_REL: &str = "config/photos/received";
+const PRIVATE_DIR_MODE: u32 = 0o700;
+const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
+const LOCK_TIMEOUT: Duration = Duration::from_secs(15);
+const DEFAULT_LEASE_SECONDS: i64 = 300;
+const SCAN_LEASE_SECONDS: i64 = 300;
+pub const MAX_FOLDER_BATCH_CANDIDATES: usize = 5_000;
+const MAX_WANTED_LIMIT: usize = 100;
+
+pub const COLLECTION_NOT_SET_UP: &str = "photo collection is not set up yet";
+pub const COLLECTION_SCAN_INCOMPLETE: &str = "a full photo scan is not complete";
+pub const COLLECTION_TURNED_OFF: &str = "photo collection is turned off";
+pub const COLLECTION_NO_INTERPRETATION: &str = "photo folder interpretation is not chosen yet";
+pub const COLLECTION_NO_CHOSEN_RANGE: &str = "no photo range is chosen yet";
+
+/// Scratch-only feature flag in `config/journal.json` (`folder_photos.enabled`).
+///
+/// Default OFF: absent config, absent key, `false`, or non-boolean reads as `false`.
+#[must_use]
+pub fn folder_photos_enabled(journal: &Path) -> bool {
+    let bytes = match fs::read(journal.join("config/journal.json")) {
+        Ok(b) => b,
+        Err(_) => return false,
+    };
+    let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+        return false;
+    };
+    val.get("folder_photos")
+        .and_then(|s| s.get("enabled"))
+        .is_some_and(|v| v == &serde_json::Value::Bool(true))
+}
+
+/// Whether `collection` names the canonical primary Apple PhotoKit library
+/// backed by `config/photos-library/`.
+#[must_use]
+pub fn is_default_apple_library(collection: &PhotoCollectionRef) -> bool {
+    *collection == PhotoCollectionRef::default_apple_library()
+}
+
+/// Stable directory key for a non-primary collection under `config/photos-collections/`.
+#[must_use]
+pub fn collection_storage_key(collection: &PhotoCollectionRef) -> String {
+    let hash = collection_ref_hash(collection);
+    match collection {
+        PhotoCollectionRef::Library { .. } => format!("lib-{}", &hash[..32]),
+        PhotoCollectionRef::Folder { .. } => format!("fld-{}", &hash[..32]),
+    }
+}
+
+/// Durable holding directory for `collection`.
+///
+/// Primary Apple PhotoKit library stays at `config/photos-library/`; every other
+/// library or watched folder lives under `config/photos-collections/<key>/`.
+#[must_use]
+pub fn collection_root(journal: &Path, collection: &PhotoCollectionRef) -> PathBuf {
+    if is_default_apple_library(collection) {
+        crate::holding::holding_root(journal)
+    } else {
+        journal
+            .join(COLLECTIONS_DIR_REL)
+            .join(collection_storage_key(collection))
+    }
+}
+
+fn collection_lock_path(journal: &Path, collection: &PhotoCollectionRef) -> PathBuf {
+    journal
+        .join(COLLECTIONS_DIR_REL)
+        .join(format!(".{}.lock", collection_storage_key(collection)))
+}
+
+fn collection_turned_off_path(journal: &Path, collection: &PhotoCollectionRef) -> PathBuf {
+    journal.join(COLLECTIONS_DIR_REL).join(format!(
+        ".{}.turned_off.json",
+        collection_storage_key(collection)
+    ))
+}
+
+fn lock_collection(journal: &Path, collection: &PhotoCollectionRef) -> Result<FileLock, String> {
+    let config_dir = journal.join("config");
+    create_directory_with_mode(&config_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    let collections_dir = journal.join(COLLECTIONS_DIR_REL);
+    create_directory_with_mode(&collections_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    hold_lock(
+        collection_lock_path(journal, collection),
+        LockOptions {
+            timeout: LOCK_TIMEOUT,
+            ..LockOptions::default()
+        },
+    )
+    .map_err(|e| e.to_string())
+}
+
+fn ensure_collection_dirs(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<PathBuf, String> {
+    let config_dir = journal.join("config");
+    create_directory_with_mode(&config_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    create_directory_with_mode(&base, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    let root = collection_root(journal, collection);
+    create_directory_with_mode(&root, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    for sub in ["scan", "selection", "wanted"] {
+        create_directory_with_mode(&root.join(sub), PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    }
+    Ok(root)
+}
+
+fn write_json_private<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        create_private_ancestors(parent)?;
+    }
+    let mut bytes = serde_json::to_vec_pretty(value).map_err(|e| e.to_string())?;
+    bytes.push(b'\n');
+    atomic_replace(path, &bytes, PRIVATE_FILE).map_err(|e| e.to_string())
+}
+
+fn write_json_compact_private<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        create_private_ancestors(parent)?;
+    }
+    let mut bytes = serde_json::to_vec(value).map_err(|e| e.to_string())?;
+    bytes.push(b'\n');
+    atomic_replace(path, &bytes, PRIVATE_FILE).map_err(|e| e.to_string())
+}
+
+fn create_private_ancestors(dir: &Path) -> Result<(), String> {
+    let mut missing = Vec::new();
+    let mut cursor = Some(dir);
+    while let Some(current) = cursor {
+        if current.exists() {
+            break;
+        }
+        missing.push(current.to_path_buf());
+        cursor = current.parent();
+    }
+    for path in missing.into_iter().rev() {
+        create_directory_with_mode(&path, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+fn read_json_optional<T: DeserializeOwned>(path: &Path) -> Result<Option<T>, String> {
+    match fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map(Some)
+            .map_err(|e| format!("corrupt {}: {e}", path.display())),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(format!("read {}: {err}", path.display())),
+    }
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+// ---------------------------------------------------------------------------
+// Permanent Photos row classification (`5113fe48e5`)
+// ---------------------------------------------------------------------------
+
+struct AppleReceiptScan {
+    has_apple_receipt: bool,
+    non_apple_only_coords: HashSet<(String, String, String)>,
+}
+
+fn is_apple_opaque_ref(src: &OpaqueSourceRef, apple_hash: &str) -> bool {
+    src.collection_hash.as_deref() == Some(apple_hash)
+        || matches!(src.alias_namespace.as_str(), "asset" | "cloud")
+}
+
+fn record_has_apple_history(rec: &PhotoReceiptRecord, apple_hash: &str) -> bool {
+    (rec.schema <= 1 && rec.source_refs.is_empty())
+        || rec.collection_hash.as_deref() == Some(apple_hash)
+        || rec
+            .source_refs
+            .iter()
+            .any(|src| is_apple_opaque_ref(src, apple_hash))
+}
+
+fn scan_received_apple_classification(journal: &Path) -> AppleReceiptScan {
+    let received_dir = journal.join(RECEIVED_DIR_REL);
+    let Ok(shards) = fs::read_dir(&received_dir) else {
+        return AppleReceiptScan {
+            has_apple_receipt: false,
+            non_apple_only_coords: HashSet::new(),
+        };
+    };
+    let apple_hash = collection_ref_hash(&PhotoCollectionRef::default_apple_library());
+    let mut has_apple_receipt = false;
+    let mut apple_coords: HashSet<(String, String, String)> = HashSet::new();
+    let mut non_apple_coords: HashSet<(String, String, String)> = HashSet::new();
+
+    for shard_entry in shards.filter_map(Result::ok) {
+        let name = shard_entry.file_name();
+        let Some(shard_str) = name.to_str() else {
+            continue;
+        };
+        // Skip non-2-hex entries such as `.lock` and Dispatch C's `idx/`.
+        if shard_str.len() != 2 || !shard_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+            continue;
+        }
+        if !shard_entry.file_type().is_ok_and(|t| t.is_dir()) {
+            continue;
+        }
+        let Ok(items) = fs::read_dir(shard_entry.path()) else {
+            continue;
+        };
+        for item_entry in items.filter_map(Result::ok) {
+            let item_name = item_entry.file_name();
+            if !item_name.to_str().is_some_and(|s| s.ends_with(".json")) {
+                continue;
+            }
+            let Ok(bytes) = fs::read(item_entry.path()) else {
+                continue;
+            };
+            let Ok(rec) = serde_json::from_slice::<PhotoReceiptRecord>(&bytes) else {
+                // Conservative: an unrecognized shard could be legacy v1 data.
+                has_apple_receipt = true;
+                continue;
+            };
+            let coord = (rec.day.clone(), rec.stream.clone(), rec.segment.clone());
+            if record_has_apple_history(&rec, &apple_hash) {
+                has_apple_receipt = true;
+                apple_coords.insert(coord);
+            } else {
+                non_apple_coords.insert(coord);
+            }
+        }
+    }
+
+    non_apple_coords.retain(|coord| !apple_coords.contains(coord));
+    AppleReceiptScan {
+        has_apple_receipt,
+        non_apple_only_coords: non_apple_coords,
+    }
+}
+
+/// Whether `config/photos/received/` holds any legacy v1 or Apple PhotoKit
+/// library receipt (ignoring folder-only, direct-import, and non-Apple receipts).
+#[must_use]
+pub(crate) fn has_apple_library_received_history(journal: &Path) -> bool {
+    scan_received_apple_classification(journal).has_apple_receipt
+}
+
+fn image_meta_is_non_apple_collection(seg_dir: &Path) -> bool {
+    let Ok(bytes) = fs::read(seg_dir.join("image_meta.json")) else {
+        return false;
+    };
+    let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+        return false;
+    };
+    if let Some(kind) = val.get("collection_kind").and_then(|v| v.as_str())
+        && kind == "folder"
+    {
+        return true;
+    }
+    if let Some(col_val) = val.get("collection")
+        && let Ok(col) = serde_json::from_value::<PhotoCollectionRef>(col_val.clone())
+    {
+        return !is_default_apple_library(&col);
+    }
+    false
+}
+
+/// Count live landed `chronicle/*/photos/` segments belonging to the primary
+/// Apple Photos Library (excluding segments owned exclusively by watched folders
+/// or non-primary collections).
+#[must_use]
+pub(crate) fn count_apple_live_photos_in_journal(journal: &Path) -> usize {
+    let scan = scan_received_apple_classification(journal);
+    let chronicle = journal.join("chronicle");
+    let Ok(days) = fs::read_dir(&chronicle) else {
+        return 0;
+    };
+    let mut count = 0usize;
+    for day_entry in days.filter_map(Result::ok) {
+        let Some(day) = day_entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        let photos_dir = day_entry.path().join("photos");
+        let Ok(segs) = fs::read_dir(&photos_dir) else {
+            continue;
+        };
+        for seg_entry in segs.filter_map(Result::ok) {
+            let seg_path = seg_entry.path();
+            if !seg_entry.file_type().is_ok_and(|t| t.is_dir())
+                || !crate::raw::listed_photo_dir(&seg_path)
+            {
+                continue;
+            }
+            let Some(seg_name) = seg_entry.file_name().to_str().map(str::to_owned) else {
+                continue;
+            };
+            if scan
+                .non_apple_only_coords
+                .contains(&(day.clone(), "photos".to_owned(), seg_name))
+                || image_meta_is_non_apple_collection(&seg_path)
+            {
+                continue;
+            }
+            count += 1;
+        }
+    }
+    count
+}
+
+// ---------------------------------------------------------------------------
+// Sense pause & settlement hooks (called by raw::sense for collection photos)
+// ---------------------------------------------------------------------------
+
+fn find_collection_key_for_hash(journal: &Path, collection_hash: &str) -> Option<(String, bool)> {
+    if collection_hash.len() < 32 {
+        return None;
+    }
+    let prefix = &collection_hash[..32];
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    for kind in ["fld", "lib"] {
+        let key = format!("{kind}-{prefix}");
+        if base.join(format!(".{key}.turned_off.json")).is_file() {
+            return Some((key, true));
+        }
+        let state_path = base.join(&key).join("state.json");
+        if let Ok(Some(state)) = read_json_optional::<CollectionState>(&state_path)
+            && collection_ref_hash(&state.collection) == collection_hash
+        {
+            return Some((key, false));
+        }
+    }
+    None
+}
+
+/// Strictly lock-free pause gate for collection-scoped photos in `raw::sense`.
+/// Isolates watched-folder and scoped-library work from Apple Photos holding pause.
+pub(crate) fn is_collection_paused_by_hash(
+    journal: &Path,
+    collection_hash: Option<&str>,
+) -> Result<bool, String> {
+    let Some(h) = collection_hash.map(str::trim).filter(|s| s.len() >= 32) else {
+        return Ok(false);
+    };
+    let Some((key, turned_off)) = find_collection_key_for_hash(journal, h) else {
+        return Ok(false);
+    };
+    if turned_off {
+        return Ok(true);
+    }
+    let state_path = journal
+        .join(COLLECTIONS_DIR_REL)
+        .join(key)
+        .join("state.json");
+    match read_json_optional::<CollectionState>(&state_path)? {
+        Some(state) => Ok(state.paused),
+        None => Ok(false),
+    }
+}
+
+/// Update `wanted/state.json` after `raw::sense` finishes a collection photo
+/// revision (`Kept` -> `Landed`, `LeftOut` -> `OthersNoFaceMatch` / `NoiseDropped`).
+///
+/// Must be called strictly outside `SegmentMutation` so the global lock order
+/// (`lock_collection` -> `SegmentMutation` -> `config/photos/received/.lock`)
+/// remains acyclic.
+pub(crate) fn record_collection_photo_settled(
+    journal: &Path,
+    collection_hash: &str,
+    receipt_id: Option<&str>,
+    kept: bool,
+    left_out_reason: Option<&str>,
+) -> Result<(), String> {
+    let Some(rid) = receipt_id.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(());
+    };
+    let Some((key, turned_off)) = find_collection_key_for_hash(journal, collection_hash) else {
+        return Ok(());
+    };
+    if turned_off {
+        return Ok(());
+    }
+    let state_path = journal
+        .join(COLLECTIONS_DIR_REL)
+        .join(&key)
+        .join("state.json");
+    let Some(state) = read_json_optional::<CollectionState>(&state_path)? else {
+        return Ok(());
+    };
+    let collection = state.collection;
+    let _lock = lock_collection(journal, &collection)?;
+    if !collection_root(journal, &collection)
+        .join("state.json")
+        .is_file()
+    {
+        return Ok(());
+    }
+    let mut wanted = load_collection_wanted(journal, &collection)?;
+    let target_key = wanted
+        .items
+        .iter()
+        .find_map(|(cand_id, entry)| match entry {
+            CollectionWantedEntry::Received {
+                receipt_id: existing,
+                ..
+            } if existing == rid => Some(cand_id.clone()),
+            _ => None,
+        });
+    let Some(cand_id) = target_key else {
+        return Ok(());
+    };
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    if let Some(CollectionWantedEntry::Received {
+        receipt_id: existing_rid,
+        coordinate,
+        cloud_id,
+        candidate_revision,
+        primary_alias,
+        ..
+    }) = wanted.items.get(&cand_id).cloned()
+    {
+        if kept {
+            if let Some(ref rev) = candidate_revision {
+                wanted
+                    .delivered_revisions
+                    .insert(cand_id.clone(), rev.clone());
+            }
+            if let Some(ref alias) = primary_alias {
+                wanted
+                    .delivered_aliases
+                    .insert(cand_id.clone(), alias.clone());
+            }
+            wanted.items.insert(
+                cand_id,
+                CollectionWantedEntry::Landed {
+                    coordinate,
+                    receipt_id: Some(existing_rid),
+                    at: now_iso,
+                    candidate_revision,
+                    primary_alias,
+                },
+            );
+        } else {
+            let entry = if left_out_reason == Some("others_no_face_match") {
+                CollectionWantedEntry::OthersNoFaceMatch {
+                    at: now_iso,
+                    reason: left_out_reason.map(str::to_owned),
+                    receipt_id: Some(existing_rid),
+                    cloud_id,
+                }
+            } else {
+                CollectionWantedEntry::NoiseDropped {
+                    at: now_iso,
+                    receipt_id: Some(existing_rid),
+                    cloud_id,
+                }
+            };
+            wanted.items.insert(cand_id, entry);
+        }
+        save_collection_wanted(journal, &collection, &wanted)?;
+    }
+    Ok(())
+}
+
+/// Strictly read-only, lock-free pending/live custody check suitable for
+/// passing into [`PhotoReceiptStore::lookup_photo_receipt`] and
+/// [`PhotoReceiptStore::record_photo_receipt`].
+#[must_use]
+pub fn record_has_live_or_pending_custody(journal: &Path, rec: &PhotoReceiptRecord) -> bool {
+    let dir = match SegmentDir::resolve(journal, &rec.day, &rec.segment, &rec.stream) {
+        Ok(d) => d.path().to_owned(),
+        Err(_) => return false,
+    };
+    if !matches!(owner_deletion_state(&dir), Ok(OwnerDeletionState::Live)) {
+        // Owner trashed/erased segment suppresses re-delivery unless explicitly cleared.
+        return false;
+    }
+    if rec.stream != PHOTOS_SOURCE {
+        // Inline folder or direct-import segment that is still Live on disk.
+        return dir.is_dir();
+    }
+    // Check library_photo_result.json when present; a LeftOut/CopyUnavailable
+    // segment must never suppress a later delivery or re-enabled collection.
+    if let Ok(Some(result)) =
+        read_json_optional::<serde_json::Value>(&dir.join(LIBRARY_PHOTO_RESULT))
+    {
+        return match result["status"].as_str() {
+            Some("kept") => true,
+            Some("pending") => {
+                dir.join(LIBRARY_PHOTO_RAW).is_file() && dir.join(LIBRARY_PHOTO_INPUT).is_file()
+            }
+            Some("left_out" | "copy_unavailable") => false,
+            _ => false,
+        };
+    }
+    // Legacy or post-Sense kept segment without result file.
+    dir.join("original.jpg").is_file()
+        || dir.join("photo_observation.json").is_file()
+        || (dir.join(LIBRARY_PHOTO_RAW).is_file() && dir.join(LIBRARY_PHOTO_INPUT).is_file())
+}
+
+// ---------------------------------------------------------------------------
+// Per-collection durable JSON structures
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct CollectionScanOwner {
+    cid: String,
+    scan_id: Option<String>,
+    last_batch_at: String,
+}
+
+impl CollectionScanOwner {
+    fn active(&self, now: Timestamp) -> bool {
+        self.last_batch_at
+            .parse::<Timestamp>()
+            .is_ok_and(|at| now.duration_since(at).as_secs() < SCAN_LEASE_SECONDS)
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct CollectionState {
+    schema: u32,
+    collection: PhotoCollectionRef,
+    display_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    facet: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    interpretation: Option<FolderInterpretation>,
+    #[serde(default)]
+    keep_originals: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    keep_originals_since: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    chosen_range: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    range_start_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    range_end_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    chosen_at: Option<String>,
+    #[serde(default)]
+    paused: bool,
+    #[serde(default)]
+    scan_active: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scan_owner: Option<CollectionScanOwner>,
+    #[serde(default)]
+    scan_complete: bool,
+    #[serde(default)]
+    scan_paused: bool,
+    #[serde(default)]
+    scan_items_checked: usize,
+    #[serde(default)]
+    scan_items_total: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scan_earliest_item_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_scan_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_valid_scan_cid: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_valid_scan_mode: Option<AppleSmartAlbumMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scan_os_major: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scan_client_platform: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    selection_revision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    attention_code: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    attention_detail: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    recognized_export: Option<RecognizedExportHint>,
+    /// Candidates added or revised via `scan/changes` after opt-in. Eligible
+    /// even under `range == "none"` or older capture dates; preserved across
+    /// subsequent full rescans for surviving IDs.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    prospective_arrival_ids: BTreeSet<String>,
+    /// Candidate IDs newly admitted or revised after `keep_originals` was turned
+    /// on, ensuring prospective-only originals delivery.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    prospective_original_ids: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    updated_at: Option<String>,
+}
+
+impl CollectionState {
+    fn new(collection: PhotoCollectionRef, display_name: String) -> Self {
+        Self {
+            schema: 1,
+            collection,
+            display_name,
+            facet: None,
+            interpretation: None,
+            keep_originals: false,
+            keep_originals_since: None,
+            chosen_range: None,
+            range_start_at: None,
+            range_end_at: None,
+            chosen_at: None,
+            paused: false,
+            scan_active: false,
+            scan_owner: None,
+            scan_complete: false,
+            scan_paused: false,
+            scan_items_checked: 0,
+            scan_items_total: 0,
+            scan_earliest_item_at: None,
+            last_scan_at: None,
+            last_valid_scan_cid: None,
+            last_valid_scan_mode: None,
+            scan_os_major: None,
+            scan_client_platform: None,
+            selection_revision: None,
+            attention_code: None,
+            attention_detail: None,
+            recognized_export: None,
+            prospective_arrival_ids: BTreeSet::new(),
+            prospective_original_ids: BTreeSet::new(),
+            updated_at: None,
+        }
+    }
+
+    fn require_scan_owner(
+        &mut self,
+        cid: &str,
+        scan_id: Option<&str>,
+    ) -> Result<&mut CollectionScanOwner, String> {
+        self.scan_owner
+            .as_mut()
+            .filter(|o| self.scan_active && o.cid == cid && o.scan_id.as_deref() == scan_id)
+            .ok_or_else(|| SCAN_RESTART.to_owned())
+    }
+
+    fn require_finished_scan_batches(&self) -> Result<(), String> {
+        if !self.scan_active {
+            return Ok(());
+        }
+        if self
+            .scan_owner
+            .as_ref()
+            .is_some_and(|o| o.active(Timestamp::now()))
+        {
+            Err(SCAN_BUSY.to_owned())
+        } else {
+            Err(SCAN_RESTART.to_owned())
+        }
+    }
+
+    fn is_configured(&self) -> bool {
+        match &self.collection {
+            PhotoCollectionRef::Folder { .. } => {
+                self.interpretation.is_some() && self.chosen_range.is_some()
+            }
+            PhotoCollectionRef::Library { .. } => self.chosen_range.is_some(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct CollectionDeviceRecord {
+    cid: String,
+    name: String,
+    kind: String,
+    connected: bool,
+    access_state: String,
+    #[serde(default)]
+    waiting_count: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    attention_code: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_seen_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_scan_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_upload_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    os_major: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    client_platform: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    max_smart_album_mode: Option<AppleSmartAlbumMode>,
+}
+
+impl CollectionDeviceRecord {
+    fn to_device_state(&self) -> DeviceState {
+        DeviceState {
+            cid: self.cid.clone(),
+            name: self.name.clone(),
+            kind: self.kind.clone(),
+            connected: self.connected,
+            last_seen_at: self.last_seen_at.clone(),
+            last_scan_at: self.last_scan_at.clone(),
+            last_upload_at: self.last_upload_at.clone(),
+            access_state: self.access_state.clone(),
+            icloud_waiting_count: self.waiting_count,
+            os_major: self.os_major,
+            client_platform: self.client_platform.clone(),
+            max_smart_album_mode: self.max_smart_album_mode,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct CollectionDevicesFile {
+    schema: u32,
+    devices: BTreeMap<String, CollectionDeviceRecord>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct FolderScanBatchFile {
+    batch_index: u32,
+    candidates: Vec<FolderPhotoCandidate>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct LibraryScanBatchFile {
+    batch_index: u32,
+    rows: Vec<ScanAssetRow>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum CollectionWantedEntry {
+    Leased {
+        cid: String,
+        wanted_revision: String,
+        delivery_mode: DeliveryMode,
+        leased_at: String,
+        expires_at: String,
+    },
+    Received {
+        receipt_id: String,
+        wanted_revision: String,
+        delivery_mode: DeliveryMode,
+        coordinate: PhotoSegmentCoordinate,
+        received_at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source_sha256: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source_bytes: Option<u64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cloud_id: Option<String>,
+        #[serde(default)]
+        conditional: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        candidate_revision: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        primary_alias: Option<ReceiptAliasKey>,
+    },
+    Landed {
+        coordinate: PhotoSegmentCoordinate,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        receipt_id: Option<String>,
+        at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        candidate_revision: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        primary_alias: Option<ReceiptAliasKey>,
+    },
+    NonCopy {
+        status: WantedNonCopyStatus,
+        cid: String,
+        wanted_revision: String,
+        at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        current_revision: Option<String>,
+    },
+    NoiseDropped {
+        at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        receipt_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cloud_id: Option<String>,
+    },
+    OthersNoFaceMatch {
+        at: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        receipt_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        cloud_id: Option<String>,
+    },
+    Gone {
+        at: String,
+    },
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct CollectionWantedStateFile {
+    schema: u32,
+    items: BTreeMap<String, CollectionWantedEntry>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    delivered_revisions: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    delivered_aliases: BTreeMap<String, ReceiptAliasKey>,
+}
+
+impl CollectionWantedStateFile {
+    fn delivered_revision(&self, candidate_id: &str) -> Option<&str> {
+        if let Some(rev) = self.delivered_revisions.get(candidate_id) {
+            return Some(rev.as_str());
+        }
+        match self.items.get(candidate_id) {
+            Some(
+                CollectionWantedEntry::Received {
+                    candidate_revision: Some(rev),
+                    ..
+                }
+                | CollectionWantedEntry::Landed {
+                    candidate_revision: Some(rev),
+                    ..
+                },
+            ) => Some(rev.as_str()),
+            _ => None,
+        }
+    }
+
+    fn delivered_alias(&self, candidate_id: &str) -> Option<&ReceiptAliasKey> {
+        if let Some(alias) = self.delivered_aliases.get(candidate_id) {
+            return Some(alias);
+        }
+        match self.items.get(candidate_id) {
+            Some(
+                CollectionWantedEntry::Received {
+                    primary_alias: Some(alias),
+                    ..
+                }
+                | CollectionWantedEntry::Landed {
+                    primary_alias: Some(alias),
+                    ..
+                },
+            ) => Some(alias),
+            _ => None,
+        }
+    }
+
+    fn is_edited_new_revision(&self, candidate_id: &str, current_revision: Option<&str>) -> bool {
+        matches!(
+            (self.delivered_revision(candidate_id), current_revision),
+            (Some(prev), Some(curr)) if prev != curr
+        )
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct StoredFolderEventLink {
+    device_cid: String,
+    folder_id: String,
+    relative_path: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    item_id: Option<String>,
+    event_day: String,
+    event_segment: String,
+    updated_at: String,
+    #[serde(default)]
+    removed: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct FolderEventLinksFile {
+    schema: u32,
+    links: BTreeMap<String, StoredFolderEventLink>,
+}
+
+// ---------------------------------------------------------------------------
+// Public request & response types for HTTP routes and callers
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default)]
+pub struct FolderScanStartRequest {
+    pub folder_id: String,
+    pub scan_id: Option<String>,
+    pub activate: bool,
+    pub display_name: Option<String>,
+    pub device_name: Option<String>,
+    pub device_kind: Option<String>,
+    pub access_state: String,
+    pub total_items: usize,
+    pub interpretation: Option<FolderInterpretation>,
+    pub keep_originals: Option<bool>,
+    pub facet: Option<String>,
+    pub recognized_export: Option<RecognizedExportHint>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct FolderStatusUpdateRequest {
+    pub folder_id: String,
+    pub display_name: Option<String>,
+    pub device_name: Option<String>,
+    pub device_kind: Option<String>,
+    pub access_state: Option<String>,
+    pub attention_code: Option<String>,
+    pub attention_detail: Option<String>,
+    pub waiting_count: Option<u64>,
+    pub scan_paused: Option<bool>,
+    pub source_enabled: Option<bool>,
+    pub recognized_export: Option<RecognizedExportHint>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct FolderConfigureRequest {
+    #[serde(default)]
+    pub display_name: Option<String>,
+    #[serde(default)]
+    pub interpretation: Option<FolderInterpretation>,
+    #[serde(default)]
+    pub keep_originals: Option<bool>,
+    #[serde(default)]
+    pub range: Option<RangeSpec>,
+    #[serde(default)]
+    pub widen_range: Option<RangeSpec>,
+    #[serde(default)]
+    pub paused: Option<bool>,
+    #[serde(default)]
+    pub turn_off: bool,
+    #[serde(default)]
+    pub keep_candidate_ids: Vec<String>,
+    #[serde(default)]
+    pub drop_candidate_ids: Vec<String>,
+    #[serde(default)]
+    pub facet: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct CollectionWantedResponse {
+    pub collection: PhotoCollectionRef,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selection_revision: Option<String>,
+    pub backpressured: bool,
+    pub paused: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range: Option<String>,
+    pub remaining: usize,
+    pub wanted: Vec<CollectionWantedItem>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct FolderReviewCandidate {
+    pub candidate_id: String,
+    pub item_id: String,
+    pub relative_path: String,
+    pub bucket: String,
+    pub reason: String,
+    pub detail: String,
+    pub owner_marked: bool,
+    #[serde(default)]
+    pub owner_marks: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub captured_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_date: Option<String>,
+    pub availability: CloudAvailability,
+}
+
+/// Scoped photo copy request handled by [`receive_collection_photo_copy`],
+/// wrapping [`crate::raw::CollectionCopyRequest`] with collection coordination
+/// metadata.
+pub struct CollectionPhotoCopyRequest<'a> {
+    pub collection: &'a PhotoCollectionRef,
+    pub submitter_cid: &'a str,
+    pub device_name: Option<&'a str>,
+    pub candidate_id: &'a str,
+    pub submitter_local_id: Option<&'a str>,
+    pub cloud_id: Option<&'a str>,
+    pub wanted_revision: Option<&'a str>,
+    pub delivery_mode: DeliveryMode,
+    pub rendition: RenditionIdentity,
+    pub sender_original_sha256: Option<&'a str>,
+    pub facet: Option<&'a str>,
+    pub folder_event_link: Option<FolderEventLink>,
+    pub conditional_face_check: bool,
+    pub bytes: &'a [u8],
+    pub submitted_filename: &'a str,
+    pub overrides: Option<&'a CopyMetadataOverride>,
+    /// Optional owner time zone supplied by callers that already resolved
+    /// `solstone_core_journal_config::owner_zone`.
+    pub owner_zone: Option<&'a TimeZone>,
+    /// Optional clock override in Unix milliseconds (defaults to `Timestamp::now()`).
+    pub now_ms: Option<i64>,
+}
+
+/// Outcome returned by [`receive_collection_photo_copy`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CollectionPhotoCopyOutcome {
+    pub receipt_id: String,
+    pub coordinate: PhotoSegmentCoordinate,
+    pub duplicate: bool,
+    pub settled: bool,
+    pub rendition: RenditionIdentity,
+    pub digests: DigestEvidence,
+    pub delivery_mode: DeliveryMode,
+    pub written_filename: String,
+}
+
+// ---------------------------------------------------------------------------
+// Internal helpers: owner timezone, local_iso normalization, eligibility
+// ---------------------------------------------------------------------------
+
+fn resolve_owner_zone(journal: &Path, fallback: Option<&TimeZone>) -> TimeZone {
+    if let Ok(bytes) = fs::read(journal.join("config/journal.json"))
+        && let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes)
+        && let Some(tz_name) = val
+            .get("identity")
+            .and_then(|i| i.get("timezone"))
+            .and_then(|t| t.as_str())
+        && let Some(zone) = solstone_core_time::zone(tz_name.trim())
+    {
+        return zone;
+    }
+    if let Some(zone) = fallback {
+        return zone.clone();
+    }
+    if let Ok(raw) = std::env::var("TZ")
+        && let Some(zone) = solstone_core_time::zone(raw.trim().trim_start_matches(':'))
+    {
+        return zone;
+    }
+    TimeZone::UTC
+}
+
+/// Normalize `Day` (`YYYY-MM-DD`) and `Minute` (`YYYY-MM-DDTHH:MM[Z|±HH:MM]`)
+/// local ISO strings to second precision so `solstone_core_import::parse_client_captured_at`
+/// always places the photo on its exact capture day.
+#[must_use]
+pub(crate) fn normalize_local_iso_for_import(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.len() == 10 && trimmed.as_bytes()[4] == b'-' && trimmed.as_bytes()[7] == b'-' {
+        return format!("{trimmed}T00:00:00");
+    }
+    if trimmed.len() == 16 && trimmed.as_bytes()[10] == b'T' && trimmed.as_bytes()[13] == b':' {
+        return format!("{trimmed}:00");
+    }
+    if trimmed.len() > 16
+        && trimmed.as_bytes()[10] == b'T'
+        && trimmed.as_bytes()[13] == b':'
+        && matches!(trimmed.as_bytes()[16], b'Z' | b'z' | b'+' | b'-')
+    {
+        return format!("{}:00{}", &trimmed[..16], &trimmed[16..]);
+    }
+    trimmed.to_owned()
+}
+
+fn attention_for_folder_access(access_state: &str, explicit_code: Option<&str>) -> Option<String> {
+    if let Some(code) = explicit_code.map(str::trim).filter(|s| !s.is_empty()) {
+        return Some(code.to_owned());
+    }
+    match access_state {
+        "authorized" | "" => None,
+        "limited" => Some("access_limited".to_owned()),
+        "denied" | "restricted" | "revoked" => Some("grant_lost".to_owned()),
+        "unavailable" => Some("volume_offline".to_owned()),
+        other => Some(other.to_owned()),
+    }
+}
+
+fn compute_selection_revision(
+    decisions: &[PhotoDecision],
+    interpretation: Option<FolderInterpretation>,
+    corrections: &OwnerCorrections,
+) -> String {
+    let payload = serde_json::json!({
+        "interpretation": interpretation,
+        "corrections": corrections,
+        "decisions": decisions.iter().map(|d| (&d.id, d.decision, &d.reason, d.captured_ts.to_bits())).collect::<Vec<_>>(),
+    });
+    format!("srev-{}", &canonical_sha256(&payload)[..16])
+}
+
+fn compute_library_selection_revision(
+    decisions: &[AssetDecision],
+    corrections: &OwnerCorrections,
+) -> String {
+    let payload = serde_json::json!({
+        "corrections": corrections,
+        "decisions": decisions.iter().map(|d| (&d.id, d.decision, &d.reason, d.captured_ts.to_bits())).collect::<Vec<_>>(),
+    });
+    format!("srev-{}", &canonical_sha256(&payload)[..16])
+}
+
+/// Deterministic opaque server token echoed back on upload and non-copy reports.
+#[must_use]
+pub fn compute_wanted_revision(
+    selection_revision: &str,
+    candidate_id: &str,
+    delivery_mode: DeliveryMode,
+    candidate_revision: Option<&str>,
+) -> String {
+    let mut h = Sha256::new();
+    h.update(b"wrev:v1:");
+    h.update(selection_revision.as_bytes());
+    h.update(b"\0");
+    h.update(candidate_id.as_bytes());
+    h.update(b"\0");
+    h.update(match delivery_mode {
+        DeliveryMode::Preview512 => b"preview_512".as_slice(),
+        DeliveryMode::Original => b"original".as_slice(),
+    });
+    h.update(b"\0");
+    if let Some(rev) = candidate_revision {
+        h.update(rev.as_bytes());
+    }
+    let hex = format!("{:x}", h.finalize());
+    format!("wrev-{}", &hex[..16])
+}
+
+/// Single shared eligibility predicate used identically by leasing, copy
+/// receipt validation, and status `history_estimates`.
+fn candidate_is_eligible_for_choice(
+    decision: &PhotoDecision,
+    state: &CollectionState,
+    corrections: &OwnerCorrections,
+    face_active: bool,
+    start_ts: Option<f64>,
+    end_ts: Option<f64>,
+) -> bool {
+    let decision_ok = match decision.decision {
+        DecisionKind::Keep => true,
+        DecisionKind::StageOthersFaceCheck => face_active,
+        DecisionKind::LeftOut => false,
+    };
+    if !decision_ok {
+        return false;
+    }
+    if corrections.keep_assets.iter().any(|id| id == &decision.id) {
+        return true;
+    }
+    if state.prospective_arrival_ids.contains(&decision.id) {
+        return true;
+    }
+    if decision.time_qualification == CaptureTimeQualification::Missing {
+        return false;
+    }
+    decision_in_window_ts(decision.captured_ts, start_ts, end_ts)
+}
+
+fn desired_delivery_mode(state: &CollectionState, candidate_id: &str) -> DeliveryMode {
+    if !state.keep_originals {
+        return DeliveryMode::Preview512;
+    }
+    if state.keep_originals_since.is_none() || state.prospective_original_ids.contains(candidate_id)
+    {
+        DeliveryMode::Original
+    } else {
+        DeliveryMode::Preview512
+    }
+}
+
+fn load_collection_state(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<Option<CollectionState>, String> {
+    read_json_optional(&collection_root(journal, collection).join("state.json"))
+}
+
+fn save_collection_state(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    state: &CollectionState,
+) -> Result<(), String> {
+    write_json_private(
+        &collection_root(journal, collection).join("state.json"),
+        state,
+    )
+}
+
+fn load_collection_devices(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<CollectionDevicesFile, String> {
+    Ok(
+        read_json_optional(&collection_root(journal, collection).join("devices.json"))?.unwrap_or(
+            CollectionDevicesFile {
+                schema: 1,
+                devices: BTreeMap::new(),
+            },
+        ),
+    )
+}
+
+fn save_collection_devices(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    devices: &CollectionDevicesFile,
+) -> Result<(), String> {
+    write_json_private(
+        &collection_root(journal, collection).join("devices.json"),
+        devices,
+    )
+}
+
+fn load_collection_corrections(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<OwnerCorrections, String> {
+    Ok(read_json_optional(
+        &collection_root(journal, collection).join("selection/corrections.json"),
+    )?
+    .unwrap_or_else(|| OwnerCorrections {
+        version: 1,
+        ..OwnerCorrections::default()
+    }))
+}
+
+fn save_collection_corrections(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    corrections: &OwnerCorrections,
+) -> Result<(), String> {
+    write_json_private(
+        &collection_root(journal, collection).join("selection/corrections.json"),
+        corrections,
+    )
+}
+
+fn load_collection_wanted(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<CollectionWantedStateFile, String> {
+    Ok(
+        read_json_optional(&collection_root(journal, collection).join("wanted/state.json"))?
+            .unwrap_or(CollectionWantedStateFile {
+                schema: 1,
+                items: BTreeMap::new(),
+                delivered_revisions: BTreeMap::new(),
+                delivered_aliases: BTreeMap::new(),
+            }),
+    )
+}
+
+fn save_collection_wanted(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    wanted: &CollectionWantedStateFile,
+) -> Result<(), String> {
+    write_json_compact_private(
+        &collection_root(journal, collection).join("wanted/state.json"),
+        wanted,
+    )
+}
+
+fn load_folder_candidates(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<Vec<FolderPhotoCandidate>, String> {
+    let scan_dir = collection_root(journal, collection).join("scan");
+    if !scan_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut files: Vec<PathBuf> = fs::read_dir(&scan_dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        })
+        .collect();
+    files.sort();
+    let mut by_id: BTreeMap<String, FolderPhotoCandidate> = BTreeMap::new();
+    for path in files {
+        let bytes = fs::read(&path).map_err(|e| e.to_string())?;
+        let batch: FolderScanBatchFile = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("corrupt folder scan batch {}: {e}", path.display()))?;
+        for cand in batch.candidates {
+            if !cand.hidden {
+                by_id.insert(cand.candidate_id.clone(), cand);
+            }
+        }
+    }
+    Ok(by_id.into_values().collect())
+}
+
+fn rewrite_folder_batches(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    candidates: &[FolderPhotoCandidate],
+) -> Result<(), String> {
+    let scan_dir = collection_root(journal, collection).join("scan");
+    create_directory_with_mode(&scan_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    if let Ok(entries) = fs::read_dir(&scan_dir) {
+        for entry in entries.filter_map(Result::ok) {
+            if entry
+                .file_name()
+                .to_str()
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+            {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+    for (idx, chunk) in candidates.chunks(1_000).enumerate() {
+        write_json_compact_private(
+            &scan_dir.join(format!("batch-{idx:06}.json")),
+            &FolderScanBatchFile {
+                batch_index: idx as u32,
+                candidates: chunk.to_vec(),
+            },
+        )?;
+    }
+    Ok(())
+}
+
+fn load_folder_decisions(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<Vec<PhotoDecision>, String> {
+    Ok(
+        read_json_optional(&collection_root(journal, collection).join("selection/decisions.json"))?
+            .unwrap_or_default(),
+    )
+}
+
+fn write_folder_selection_outputs(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    out: &PhotoSelectionOutput,
+) -> Result<(), String> {
+    let sel_dir = collection_root(journal, collection).join("selection");
+    create_directory_with_mode(&sel_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    write_json_private(&sel_dir.join("summary.json"), &out.summary)?;
+    write_json_compact_private(&sel_dir.join("decisions.json"), &out.decisions)?;
+    write_json_compact_private(&sel_dir.join("left_out.json"), &out.left_out)?;
+    write_json_compact_private(&sel_dir.join("moments.json"), &out.moments)?;
+    write_json_compact_private(&sel_dir.join("routine_places.json"), &out.routine_places)?;
+    Ok(())
+}
+
+fn load_event_links(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<FolderEventLinksFile, String> {
+    Ok(
+        read_json_optional(&collection_root(journal, collection).join("event_links.json"))?
+            .unwrap_or(FolderEventLinksFile {
+                schema: 1,
+                links: BTreeMap::new(),
+            }),
+    )
+}
+
+fn save_event_links(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    links: &FolderEventLinksFile,
+) -> Result<(), String> {
+    write_json_private(
+        &collection_root(journal, collection).join("event_links.json"),
+        links,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Cancellation of pending raw segments via raw::cancel_collection_revision
+// ---------------------------------------------------------------------------
+
+#[allow(clippy::too_many_arguments)]
+fn cancel_pending_entry(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    submitter_cid: &str,
+    cand_id: &str,
+    folder_item_id: Option<&str>,
+    candidate_revision: Option<&str>,
+    stored_primary_alias: Option<&ReceiptAliasKey>,
+    coordinate: &PhotoSegmentCoordinate,
+    receipt_id: &str,
+    reason: &str,
+) -> Result<(), String> {
+    if let Some(alias) = stored_primary_alias {
+        raw_cancel_collection_revision(journal, coordinate, receipt_id, alias, reason)?;
+    }
+    let local_id = folder_item_id.unwrap_or(cand_id);
+    let base_alias = base_alias_for_collection(collection, submitter_cid, local_id);
+    if stored_primary_alias != Some(&base_alias) {
+        raw_cancel_collection_revision(journal, coordinate, receipt_id, &base_alias, reason)?;
+    }
+    if let Some(rev) = candidate_revision {
+        let rev_alias = revision_alias_for_collection(collection, submitter_cid, local_id, rev);
+        if stored_primary_alias != Some(&rev_alias) {
+            raw_cancel_collection_revision(journal, coordinate, receipt_id, &rev_alias, reason)?;
+        }
+    }
+    Ok(())
+}
+
+fn cancel_all_pending_collection_revisions(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    candidates_by_id: &BTreeMap<String, FolderPhotoCandidate>,
+    wanted: &CollectionWantedStateFile,
+    reason: &str,
+) -> Result<(), String> {
+    for (cand_id, entry) in &wanted.items {
+        if let CollectionWantedEntry::Received {
+            receipt_id,
+            coordinate,
+            candidate_revision,
+            primary_alias,
+            ..
+        } = entry
+        {
+            cancel_pending_entry(
+                journal,
+                collection,
+                "",
+                cand_id,
+                candidates_by_id.get(cand_id).map(|c| c.item_id.as_str()),
+                candidate_revision.as_deref(),
+                primary_alias.as_ref(),
+                coordinate,
+                receipt_id,
+                reason,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Watched-folder collection lifecycle
+// ---------------------------------------------------------------------------
+
+fn rebuild_folder_selection_locked(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    candidates: &[FolderPhotoCandidate],
+    state: &mut CollectionState,
+) -> Result<PhotoSelectionOutput, String> {
+    let interpretation = state.interpretation.unwrap_or(FolderInterpretation::Mixed);
+    let corrections = load_collection_corrections(journal, collection)?;
+    let out = select_folder_candidates(
+        candidates,
+        interpretation,
+        &SelectionConfig::v2(),
+        &corrections,
+        GeoResolver::shared(),
+    );
+    write_folder_selection_outputs(journal, collection, &out)?;
+    state.selection_revision = Some(compute_selection_revision(
+        &out.decisions,
+        state.interpretation,
+        &corrections,
+    ));
+    Ok(out)
+}
+
+/// Begin a full metadata-only scan for a watched folder `(cid, folder_id)`.
+pub fn folder_scan_start(
+    journal: &Path,
+    cid: &str,
+    req: FolderScanStartRequest,
+) -> Result<PhotoCollectionRef, String> {
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: req.folder_id.clone(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    let _lock = lock_collection(journal, &collection)?;
+    let turned_off_path = collection_turned_off_path(journal, &collection);
+    if !req.activate && turned_off_path.is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+
+    let now_ts = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+    let existing = load_collection_state(journal, &collection)?;
+    if let Some(ref st) = existing
+        && st.scan_active
+        && let Some(ref owner) = st.scan_owner
+    {
+        if owner.cid != cid && owner.active(now_ts) {
+            return Err(SCAN_BUSY.to_owned());
+        }
+        if owner.cid == cid
+            && req.scan_id.is_some()
+            && owner.scan_id.as_deref() == req.scan_id.as_deref()
+        {
+            return Ok(collection);
+        }
+    }
+
+    if req.activate {
+        match fs::remove_file(&turned_off_path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => return Err(format!("enable folder photo collection: {e}")),
+        }
+    }
+
+    let root = ensure_collection_dirs(journal, &collection)?;
+    let default_name = req
+        .display_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(&req.folder_id)
+        .to_owned();
+    let mut state =
+        existing.unwrap_or_else(|| CollectionState::new(collection.clone(), default_name.clone()));
+    if let Some(name) = req
+        .display_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        state.display_name = name.to_owned();
+    }
+    if state.interpretation.is_none() && req.interpretation.is_some() {
+        state.interpretation = req.interpretation;
+    }
+    if let Some(keep_orig) = req.keep_originals
+        && keep_orig != state.keep_originals
+    {
+        state.keep_originals = keep_orig;
+        if keep_orig {
+            state.keep_originals_since = Some(now_iso.clone());
+        }
+    }
+    if req.facet.is_some() {
+        state.facet = req.facet;
+    }
+    if req.recognized_export.is_some() {
+        state.recognized_export = req.recognized_export;
+    }
+
+    // Revoke previous scan attempt before clearing batch files.
+    state.scan_active = true;
+    state.scan_owner = None;
+    save_collection_state(journal, &collection, &state)?;
+
+    let scan_dir = root.join("scan");
+    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        {
+            fs::remove_file(entry.path()).map_err(|e| e.to_string())?;
+        }
+    }
+
+    let mut devices = load_collection_devices(journal, &collection)?;
+    let dev = devices.devices.entry(cid.to_owned()).or_default();
+    dev.cid = cid.to_owned();
+    if let Some(name) = req
+        .device_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        dev.name = name.to_owned();
+    } else if dev.name.is_empty() {
+        dev.name = cid.to_owned();
+    }
+    if let Some(kind) = req
+        .device_kind
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        dev.kind = kind.to_owned();
+    } else if dev.kind.is_empty() {
+        dev.kind = "linux".to_owned();
+    }
+    dev.connected = true;
+    dev.access_state = req.access_state.clone();
+    dev.attention_code = attention_for_folder_access(&req.access_state, None);
+    dev.last_seen_at = Some(now_iso.clone());
+    save_collection_devices(journal, &collection, &devices)?;
+
+    state.scan_owner = Some(CollectionScanOwner {
+        cid: cid.to_owned(),
+        scan_id: req.scan_id,
+        last_batch_at: now_iso.clone(),
+    });
+    state.scan_earliest_item_at = None;
+    state.scan_paused = false;
+    state.scan_items_checked = 0;
+    state.scan_items_total = req.total_items;
+    state.attention_code = attention_for_folder_access(&req.access_state, None);
+    state.attention_detail = None;
+    state.updated_at = Some(now_iso);
+    save_collection_state(journal, &collection, &state)?;
+    Ok(collection)
+}
+
+/// Append one metadata-only batch of folder candidates (max 5,000; hidden dropped).
+pub fn folder_scan_batch(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    scan_id: Option<&str>,
+    batch_index: u32,
+    candidates: Vec<FolderPhotoCandidate>,
+    items_checked: Option<usize>,
+) -> Result<usize, String> {
+    if candidates.len() > MAX_FOLDER_BATCH_CANDIDATES {
+        return Err(format!(
+            "scan batch exceeds {MAX_FOLDER_BATCH_CANDIDATES} candidates ({})",
+            candidates.len()
+        ));
+    }
+    for cand in &candidates {
+        cand.validate().map_err(|e| e.0)?;
+    }
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    let _lock = lock_collection(journal, &collection)?;
+    if collection_turned_off_path(journal, &collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let mut state =
+        load_collection_state(journal, &collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    state.require_scan_owner(cid, scan_id)?.last_batch_at = now_iso.clone();
+
+    let filtered: Vec<FolderPhotoCandidate> =
+        candidates.into_iter().filter(|c| !c.hidden).collect();
+    let accepted = filtered.len();
+    let root = ensure_collection_dirs(journal, &collection)?;
+    write_json_compact_private(
+        &root.join(format!("scan/batch-{batch_index:06}.json")),
+        &FolderScanBatchFile {
+            batch_index,
+            candidates: filtered,
+        },
+    )?;
+
+    state.scan_paused = false;
+    state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + accepted);
+    if state.scan_items_total < state.scan_items_checked {
+        state.scan_items_total = state.scan_items_checked;
+    }
+    state.updated_at = Some(now_iso.clone());
+    save_collection_state(journal, &collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, &collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso);
+        save_collection_devices(journal, &collection, &devices)?;
+    }
+    Ok(accepted)
+}
+
+/// Complete a watched-folder scan (including 0-item / 0-batch scans), run
+/// deterministic folder selection, and return `(selection_revision, status)`.
+#[allow(clippy::too_many_arguments)]
+pub fn folder_scan_finish(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    scan_id: Option<&str>,
+    items_checked: Option<usize>,
+    earliest_item_at: Option<String>,
+    access_state: Option<&str>,
+    waiting_count: Option<u64>,
+    recognized_export: Option<RecognizedExportHint>,
+    store: &dyn PhotoReceiptStore,
+) -> Result<(String, PhotoCollectionStatus), String> {
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    let lock = lock_collection(journal, &collection)?;
+    if collection_turned_off_path(journal, &collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let mut state =
+        load_collection_state(journal, &collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
+    state.require_scan_owner(cid, scan_id)?;
+
+    let now_ts = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+    let candidates = load_folder_candidates(journal, &collection)?;
+    let surviving_ids: BTreeSet<String> =
+        candidates.iter().map(|c| c.candidate_id.clone()).collect();
+    // Preserve prospective arrivals across full rescans for surviving IDs.
+    state
+        .prospective_arrival_ids
+        .retain(|id| surviving_ids.contains(id));
+    state
+        .prospective_original_ids
+        .retain(|id| surviving_ids.contains(id));
+
+    state.scan_owner = None;
+    state.scan_active = false;
+    state.scan_complete = true;
+    state.scan_paused = false;
+    if let Some(checked) = items_checked {
+        state.scan_items_checked = checked;
+        if state.scan_items_total < checked {
+            state.scan_items_total = checked;
+        }
+    } else {
+        state.scan_items_checked = candidates.len();
+        state.scan_items_total = candidates.len();
+    }
+    if let Some(earliest) = earliest_item_at {
+        state.scan_earliest_item_at = Some(earliest);
+    }
+    if let Some(acc) = access_state {
+        state.attention_code = attention_for_folder_access(acc, None);
+    }
+    if recognized_export.is_some() {
+        state.recognized_export = recognized_export;
+    }
+    state.last_scan_at = Some(now_iso.clone());
+    state.updated_at = Some(now_iso.clone());
+
+    let _out = rebuild_folder_selection_locked(journal, &collection, &candidates, &mut state)?;
+    save_collection_state(journal, &collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, &collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso.clone());
+        dev.last_scan_at = Some(now_iso);
+        if let Some(acc) = access_state {
+            dev.access_state = acc.to_owned();
+            dev.attention_code = attention_for_folder_access(acc, None);
+        }
+        if let Some(cnt) = waiting_count {
+            dev.waiting_count = cnt;
+        }
+        save_collection_devices(journal, &collection, &devices)?;
+    }
+    let srev = state.selection_revision.clone().unwrap_or_default();
+    drop(lock);
+    let status = folder_collection_status_at(journal, &collection, store, now_ts)?;
+    Ok((srev, status))
+}
+
+/// Apply incremental watched-folder metadata changes (additions, renames, edits,
+/// removals) and recompute selection.
+#[allow(clippy::too_many_arguments)]
+pub fn folder_scan_changes(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    added_or_updated: Vec<FolderPhotoCandidate>,
+    removed_ids: Vec<String>,
+    complete_listing: Option<bool>,
+    access_state: Option<&str>,
+    waiting_count: Option<u64>,
+    recognized_export: Option<RecognizedExportHint>,
+    store: &dyn PhotoReceiptStore,
+) -> Result<(String, PhotoCollectionStatus), String> {
+    if complete_listing == Some(false) && !removed_ids.is_empty() {
+        return Err(
+            "removed_ids requires a complete listing (complete_listing cannot be false)".to_owned(),
+        );
+    }
+    for cand in &added_or_updated {
+        cand.validate().map_err(|e| e.0)?;
+    }
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    let lock = lock_collection(journal, &collection)?;
+    if collection_turned_off_path(journal, &collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let mut state =
+        load_collection_state(journal, &collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
+    state.require_finished_scan_batches()?;
+    if !state.scan_complete {
+        return Err(SCAN_RESTART.to_owned());
+    }
+
+    let now_ts = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+    let mut by_id: BTreeMap<String, FolderPhotoCandidate> =
+        load_folder_candidates(journal, &collection)?
+            .into_iter()
+            .map(|c| (c.candidate_id.clone(), c))
+            .collect();
+    let mut wanted = load_collection_wanted(journal, &collection)?;
+    let mut wanted_dirty = false;
+    let is_opted_in = state.is_configured();
+
+    for rid in &removed_ids {
+        let prev = by_id.remove(rid);
+        state.prospective_arrival_ids.remove(rid);
+        state.prospective_original_ids.remove(rid);
+        if let Some(CollectionWantedEntry::Received {
+            receipt_id,
+            coordinate,
+            candidate_revision,
+            primary_alias,
+            ..
+        }) = wanted.items.get(rid).cloned()
+        {
+            cancel_pending_entry(
+                journal,
+                &collection,
+                cid,
+                rid,
+                prev.as_ref().map(|c| c.item_id.as_str()),
+                candidate_revision.as_deref(),
+                primary_alias.as_ref(),
+                &coordinate,
+                &receipt_id,
+                "selection_changed",
+            )?;
+        }
+        if !matches!(
+            wanted.items.get(rid),
+            Some(CollectionWantedEntry::Landed { .. } | CollectionWantedEntry::Gone { .. })
+        ) {
+            wanted.items.insert(
+                rid.clone(),
+                CollectionWantedEntry::Gone {
+                    at: now_iso.clone(),
+                },
+            );
+            wanted_dirty = true;
+        }
+    }
+
+    let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
+    for cand in added_or_updated.into_iter().filter(|c| !c.hidden) {
+        let prev = by_id.get(&cand.candidate_id);
+        let is_new = prev.is_none();
+        let revision_changed = prev.is_some_and(|old| old.revision != cand.revision);
+        if is_opted_in && (is_new || revision_changed) {
+            state
+                .prospective_arrival_ids
+                .insert(cand.candidate_id.clone());
+            if state.keep_originals {
+                state
+                    .prospective_original_ids
+                    .insert(cand.candidate_id.clone());
+            }
+        }
+        if revision_changed {
+            if let Some(prev_rev) = wanted
+                .delivered_revision(&cand.candidate_id)
+                .map(str::to_owned)
+            {
+                if !wanted.delivered_revisions.contains_key(&cand.candidate_id) {
+                    wanted
+                        .delivered_revisions
+                        .insert(cand.candidate_id.clone(), prev_rev);
+                    wanted_dirty = true;
+                }
+            } else if let Some(old_rev) = prev.and_then(|old| old.revision.as_ref()) {
+                // If an earlier inline folder upload recorded a Live receipt on
+                // base `FolderItem` without touching `wanted/state.json`, capture
+                // `old_rev` now so the edited revision is leased and retriable.
+                let base_alias = ReceiptAliasKey::FolderItem {
+                    device_cid: cid.to_owned(),
+                    folder_id: folder_id.to_owned(),
+                    item_id: cand.item_id.clone(),
+                };
+                let lookup = PhotoReceiptLookup {
+                    aliases: vec![base_alias],
+                    original_digest: None,
+                    preview_sha256: None,
+                };
+                if matches!(
+                    store
+                        .lookup_photo_receipt(&lookup, &pending_check)
+                        .map_err(|e| e.to_string())?,
+                    PhotoReceiptMatch::Live { .. }
+                ) {
+                    wanted
+                        .delivered_revisions
+                        .insert(cand.candidate_id.clone(), old_rev.clone());
+                    wanted_dirty = true;
+                }
+            }
+        }
+        if revision_changed
+            && matches!(
+                wanted.items.get(&cand.candidate_id),
+                Some(
+                    CollectionWantedEntry::Leased { .. }
+                        | CollectionWantedEntry::NonCopy { .. }
+                        | CollectionWantedEntry::Gone { .. }
+                )
+            )
+        {
+            wanted.items.remove(&cand.candidate_id);
+            wanted_dirty = true;
+        }
+        by_id.insert(cand.candidate_id.clone(), cand);
+    }
+
+    let merged: Vec<FolderPhotoCandidate> = by_id.into_values().collect();
+    rewrite_folder_batches(journal, &collection, &merged)?;
+    if wanted_dirty {
+        save_collection_wanted(journal, &collection, &wanted)?;
+    }
+
+    state.scan_items_checked = merged.len();
+    state.scan_items_total = merged.len();
+    state.last_scan_at = Some(now_iso.clone());
+    if let Some(acc) = access_state {
+        state.attention_code = attention_for_folder_access(acc, None);
+    }
+    if recognized_export.is_some() {
+        state.recognized_export = recognized_export;
+    }
+    state.updated_at = Some(now_iso.clone());
+
+    let _out = rebuild_folder_selection_locked(journal, &collection, &merged, &mut state)?;
+    save_collection_state(journal, &collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, &collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso.clone());
+        dev.last_scan_at = Some(now_iso);
+        if let Some(acc) = access_state {
+            dev.access_state = acc.to_owned();
+            dev.attention_code = attention_for_folder_access(acc, None);
+        }
+        if let Some(cnt) = waiting_count {
+            dev.waiting_count = cnt;
+        }
+        save_collection_devices(journal, &collection, &devices)?;
+    }
+    let srev = state.selection_revision.clone().unwrap_or_default();
+    drop(lock);
+    let status = folder_collection_status_at(journal, &collection, store, now_ts)?;
+    Ok((srev, status))
+}
+
+/// Update device-reported folder status (mount offline, grant loss, recovery,
+/// waiting count, or scan pause) scoped strictly to `(cid, folder_id)`.
+pub fn folder_update_status(
+    journal: &Path,
+    cid: &str,
+    req: FolderStatusUpdateRequest,
+    store: &dyn PhotoReceiptStore,
+) -> Result<PhotoCollectionStatus, String> {
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: req.folder_id.clone(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    let now_ts = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+    if req.source_enabled == Some(false)
+        && !collection_root(journal, &collection)
+            .join("state.json")
+            .is_file()
+    {
+        return folder_collection_status_at(journal, &collection, store, now_ts);
+    }
+
+    let lock = lock_collection(journal, &collection)?;
+    if collection_turned_off_path(journal, &collection).is_file() {
+        drop(lock);
+        return folder_collection_status_at(journal, &collection, store, now_ts);
+    }
+
+    let existing = load_collection_state(journal, &collection)?;
+    if req.source_enabled == Some(false) && existing.is_none() {
+        drop(lock);
+        return folder_collection_status_at(journal, &collection, store, now_ts);
+    }
+
+    let _ = ensure_collection_dirs(journal, &collection)?;
+    let default_name = req
+        .display_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or(&req.folder_id)
+        .to_owned();
+    let mut state =
+        existing.unwrap_or_else(|| CollectionState::new(collection.clone(), default_name));
+    if let Some(name) = req
+        .display_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        state.display_name = name.to_owned();
+    }
+    if let Some(sp) = req.scan_paused {
+        state.scan_paused = sp;
+    }
+    if let Some(ref acc) = req.access_state {
+        state.attention_code = attention_for_folder_access(acc, req.attention_code.as_deref());
+        state.attention_detail = if state.attention_code.is_some() {
+            req.attention_detail.clone()
+        } else {
+            None
+        };
+    } else if req.attention_code.is_some() {
+        state.attention_code = req
+            .attention_code
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+        state.attention_detail = req.attention_detail.clone();
+    }
+    if req.recognized_export.is_some() {
+        state.recognized_export = req.recognized_export;
+    }
+    state.updated_at = Some(now_iso.clone());
+    save_collection_state(journal, &collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, &collection)?;
+    let dev = devices.devices.entry(cid.to_owned()).or_default();
+    dev.cid = cid.to_owned();
+    if let Some(name) = req
+        .device_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        dev.name = name.to_owned();
+    } else if dev.name.is_empty() {
+        dev.name = cid.to_owned();
+    }
+    if let Some(kind) = req
+        .device_kind
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        dev.kind = kind.to_owned();
+    } else if dev.kind.is_empty() {
+        dev.kind = "linux".to_owned();
+    }
+    dev.connected = true;
+    dev.last_seen_at = Some(now_iso);
+    if let Some(acc) = req.access_state {
+        dev.attention_code = attention_for_folder_access(&acc, req.attention_code.as_deref());
+        dev.access_state = acc;
+    } else if req.attention_code.is_some() {
+        dev.attention_code = req
+            .attention_code
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned);
+    }
+    if let Some(cnt) = req.waiting_count {
+        dev.waiting_count = cnt;
+    }
+    save_collection_devices(journal, &collection, &devices)?;
+    drop(lock);
+    folder_collection_status_at(journal, &collection, store, now_ts)
+}
+
+/// Configure a watched-folder photo collection (interpretation, prospective
+/// originals, backfill range, pause, undated keep/drop overrides, or turn-off).
+pub fn folder_configure(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    req: FolderConfigureRequest,
+    store: &dyn PhotoReceiptStore,
+) -> Result<PhotoCollectionStatus, String> {
+    collection.validate().map_err(|e| e.0)?;
+    let now_ts = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+
+    // Idempotent turn_off on a never-scanned or already-off folder: zero holding
+    // directories created!
+    if req.turn_off {
+        let root = collection_root(journal, collection);
+        if !root.is_dir() {
+            return folder_collection_status_at(journal, collection, store, now_ts);
+        }
+        let lock = lock_collection(journal, collection)?;
+        if root.is_dir() {
+            let candidates: BTreeMap<String, FolderPhotoCandidate> =
+                load_folder_candidates(journal, collection)
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|c| (c.candidate_id.clone(), c))
+                    .collect();
+            if let Ok(wanted) = load_collection_wanted(journal, collection) {
+                cancel_all_pending_collection_revisions(
+                    journal,
+                    collection,
+                    &candidates,
+                    &wanted,
+                    "source_off",
+                )?;
+            }
+            fs::remove_dir_all(&root).map_err(|e| format!("remove collection dir: {e}"))?;
+            write_json_private(
+                &collection_turned_off_path(journal, collection),
+                &serde_json::json!({ "turned_off_at": now_iso }),
+            )?;
+        }
+        drop(lock);
+        return folder_collection_status_at(journal, collection, store, now_ts);
+    }
+
+    let root = collection_root(journal, collection);
+    let lock = lock_collection(journal, collection)?;
+    if collection_turned_off_path(journal, collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let Some(mut state) = load_collection_state(journal, collection)? else {
+        // Idempotent pause before scan completion is accepted when state exists;
+        // on a completely uninitialized folder without turn_off, refuse cleanly.
+        if req.paused == Some(true)
+            && req.range.is_none()
+            && req.widen_range.is_none()
+            && req.interpretation.is_none()
+            && req.keep_candidate_ids.is_empty()
+            && req.drop_candidate_ids.is_empty()
+        {
+            drop(lock);
+            return folder_collection_status_at(journal, collection, store, now_ts);
+        }
+        return Err(COLLECTION_NOT_SET_UP.to_owned());
+    };
+    let _ = root;
+
+    if let Some(name) = req
+        .display_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        state.display_name = name.to_owned();
+    }
+    if req.facet.is_some() {
+        state.facet = req.facet;
+    }
+
+    let mut need_reselect = false;
+    if let Some(interp) = req.interpretation
+        && state.interpretation != Some(interp)
+    {
+        state.interpretation = Some(interp);
+        need_reselect = true;
+    }
+    if let Some(keep_orig) = req.keep_originals
+        && keep_orig != state.keep_originals
+    {
+        state.keep_originals = keep_orig;
+        if keep_orig {
+            state.keep_originals_since = Some(now_iso.clone());
+        } else {
+            state.keep_originals_since = None;
+            state.prospective_original_ids.clear();
+        }
+    }
+
+    if !req.keep_candidate_ids.is_empty() || !req.drop_candidate_ids.is_empty() {
+        let mut corrections = load_collection_corrections(journal, collection)?;
+        for id in &req.keep_candidate_ids {
+            corrections.drop_assets.retain(|d| d != id);
+            if !corrections.keep_assets.contains(id) {
+                corrections.keep_assets.push(id.clone());
+            }
+            if state.keep_originals {
+                state.prospective_original_ids.insert(id.clone());
+            }
+        }
+        for id in &req.drop_candidate_ids {
+            corrections.keep_assets.retain(|k| k != id);
+            if !corrections.drop_assets.contains(id) {
+                corrections.drop_assets.push(id.clone());
+            }
+        }
+        save_collection_corrections(journal, collection, &corrections)?;
+        need_reselect = true;
+    }
+
+    if let Some(spec) = req.range {
+        if state.scan_active || !state.scan_complete {
+            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
+        }
+        let (key, start_at, end_at) = resolve_range_bounds(&spec, now_ts)?;
+        state.chosen_range = Some(key);
+        state.range_start_at = start_at;
+        state.range_end_at = end_at;
+        state.chosen_at = Some(now_iso.clone());
+        if req.paused.is_none() {
+            state.paused = false;
+        }
+        if state.keep_originals {
+            // Candidates selected by this range choice (not already received/landed)
+            // are eligible for Original delivery.
+            let wanted_now = load_collection_wanted(journal, collection)?;
+            let new_start = state
+                .range_start_at
+                .as_deref()
+                .map(|s| parse_utc_ts(Some(s)));
+            let new_end = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+            let decisions = load_folder_decisions(journal, collection)?;
+            for d in &decisions {
+                let already_settled = matches!(
+                    wanted_now.items.get(&d.id),
+                    Some(
+                        CollectionWantedEntry::Received { .. }
+                            | CollectionWantedEntry::Landed { .. }
+                    )
+                );
+                if !already_settled
+                    && d.decision == DecisionKind::Keep
+                    && d.time_qualification != CaptureTimeQualification::Missing
+                    && decision_in_window_ts(d.captured_ts, new_start, new_end)
+                {
+                    state.prospective_original_ids.insert(d.id.clone());
+                }
+            }
+        }
+    }
+
+    if let Some(spec) = req.widen_range {
+        if state.scan_active || !state.scan_complete {
+            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
+        }
+        if state.chosen_range.is_none() {
+            return Err(COLLECTION_NO_CHOSEN_RANGE.to_owned());
+        }
+        let (key, new_start_at, new_end_at) = resolve_range_bounds(&spec, now_ts)?;
+        let effective_start = match (&state.range_start_at, &new_start_at) {
+            (_, None) | (None, Some(_)) => None,
+            (Some(cur), Some(cand)) => {
+                if parse_utc_ts(Some(cand)) < parse_utc_ts(Some(cur)) {
+                    Some(cand.clone())
+                } else {
+                    Some(cur.clone())
+                }
+            }
+        };
+        if state.keep_originals {
+            // Newly uncovered candidates by widening range are eligible for Original delivery.
+            let old_start = state
+                .range_start_at
+                .as_deref()
+                .map(|s| parse_utc_ts(Some(s)));
+            let new_start = effective_start.as_deref().map(|s| parse_utc_ts(Some(s)));
+            let decisions = load_folder_decisions(journal, collection)?;
+            for d in &decisions {
+                if d.decision == DecisionKind::Keep
+                    && !decision_in_window_ts(d.captured_ts, old_start, None)
+                    && decision_in_window_ts(d.captured_ts, new_start, None)
+                {
+                    state.prospective_original_ids.insert(d.id.clone());
+                }
+            }
+        }
+        state.chosen_range = Some(key);
+        state.range_start_at = effective_start;
+        if new_end_at.is_some() {
+            state.range_end_at = new_end_at;
+        }
+        if state.chosen_at.is_none() {
+            state.chosen_at = Some(now_iso.clone());
+        }
+        if req.paused.is_none() {
+            state.paused = false;
+        }
+    }
+
+    if let Some(paused) = req.paused {
+        state.paused = paused;
+    }
+
+    if need_reselect && state.scan_complete {
+        let candidates = load_folder_candidates(journal, collection)?;
+        let _ = rebuild_folder_selection_locked(journal, collection, &candidates, &mut state)?;
+    }
+
+    state.updated_at = Some(now_iso);
+    save_collection_state(journal, collection, &state)?;
+    drop(lock);
+    folder_collection_status_at(journal, collection, store, now_ts)
+}
+
+/// Lease wanted folder photos newest-first, enforcing opt-in, pause, attention,
+/// and fail-closed `PhotoReceiptStore` suppression checks.
+pub fn lease_folder_wanted(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    limit: usize,
+    lease_seconds: Option<i64>,
+    store: &dyn PhotoReceiptStore,
+) -> Result<CollectionWantedResponse, String> {
+    lease_folder_wanted_at(
+        journal,
+        cid,
+        folder_id,
+        limit,
+        lease_seconds,
+        Timestamp::now(),
+        store,
+    )
+}
+
+/// Deterministic-clock variant of [`lease_folder_wanted`] for lease expiry and
+/// retry verification.
+pub fn lease_folder_wanted_at(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    limit: usize,
+    lease_seconds: Option<i64>,
+    now: Timestamp,
+    store: &dyn PhotoReceiptStore,
+) -> Result<CollectionWantedResponse, String> {
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    // Read-only fast exit: zero directories or `.lock` created when unconfigured
+    // or turned off!
+    let root = collection_root(journal, &collection);
+    if !root.join("state.json").is_file()
+        || collection_turned_off_path(journal, &collection).is_file()
+    {
+        return Ok(CollectionWantedResponse {
+            collection,
+            selection_revision: None,
+            backpressured: false,
+            paused: false,
+            range: None,
+            remaining: 0,
+            wanted: Vec::new(),
+        });
+    }
+
+    // Probe entity trust lock strictly outside collection lock.
+    let pre_state = load_collection_state(journal, &collection)?;
+    let others_enabled = pre_state.as_ref().is_some_and(|s| {
+        !s.paused && s.attention_code.is_none() && s.scan_complete && s.is_configured()
+    }) && others_face_check_ready_now(journal);
+
+    let _lock = lock_collection(journal, &collection)?;
+    let Some(state) = load_collection_state(journal, &collection)? else {
+        return Ok(CollectionWantedResponse {
+            collection,
+            selection_revision: None,
+            backpressured: false,
+            paused: false,
+            range: None,
+            remaining: 0,
+            wanted: Vec::new(),
+        });
+    };
+
+    let now_iso = solstone_core_time::utc_rfc3339(now);
+    let mut devices = load_collection_devices(journal, &collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso.clone());
+        save_collection_devices(journal, &collection, &devices)?;
+    }
+
+    if state.paused
+        || state.scan_active
+        || state.attention_code.is_some()
+        || !state.scan_complete
+        || !state.is_configured()
+    {
+        return Ok(CollectionWantedResponse {
+            collection,
+            selection_revision: state.selection_revision.clone(),
+            backpressured: false,
+            paused: state.paused,
+            range: state.chosen_range.clone(),
+            remaining: 0,
+            wanted: Vec::new(),
+        });
+    }
+
+    let srev = state
+        .selection_revision
+        .clone()
+        .unwrap_or_else(|| "srev-empty".to_owned());
+    let start_ts = state
+        .range_start_at
+        .as_deref()
+        .map(|s| parse_utc_ts(Some(s)));
+    let end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+    let face_setting = faceprints::photo_faces_active(journal)?;
+    let face_active = others_enabled && face_setting;
+    let corrections = load_collection_corrections(journal, &collection)?;
+    let candidates: BTreeMap<String, FolderPhotoCandidate> =
+        load_folder_candidates(journal, &collection)?
+            .into_iter()
+            .map(|c| (c.candidate_id.clone(), c))
+            .collect();
+    let mut decisions = load_folder_decisions(journal, &collection)?;
+    decisions.sort_by(|a, b| {
+        b.captured_ts
+            .total_cmp(&a.captured_ts)
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    let mut wanted_state = load_collection_wanted(journal, &collection)?;
+    let lease_secs = lease_seconds.unwrap_or(DEFAULT_LEASE_SECONDS).max(30);
+    let expires_iso = solstone_core_time::utc_rfc3339(
+        now.checked_add(SignedDuration::from_secs(lease_secs))
+            .unwrap_or(now),
+    );
+    let take_n = limit.clamp(1, MAX_WANTED_LIMIT);
+
+    let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
+    let mut total_candidates = 0usize;
+    let mut fresh: Vec<(&PhotoDecision, &FolderPhotoCandidate, DeliveryMode, String)> = Vec::new();
+    let mut retries: Vec<(Timestamp, usize)> = Vec::new();
+    let mut all_retry_items: Vec<(&PhotoDecision, &FolderPhotoCandidate, DeliveryMode, String)> =
+        Vec::new();
+
+    for d in &decisions {
+        if !candidate_is_eligible_for_choice(d, &state, &corrections, face_active, start_ts, end_ts)
+        {
+            continue;
+        }
+        let Some(cand) = candidates.get(&d.id) else {
+            continue;
+        };
+        let mode = desired_delivery_mode(&state, &d.id);
+        let wrev = compute_wanted_revision(&srev, &d.id, mode, cand.revision.as_deref());
+
+        let delivered_rev = wanted_state.delivered_revision(&d.id);
+        let delivered_alias = wanted_state.delivered_alias(&d.id);
+        let is_edited_new_rev =
+            wanted_state.is_edited_new_revision(&d.id, cand.revision.as_deref());
+        match lookup_folder_receipt_state(
+            store,
+            cid,
+            folder_id,
+            &cand.item_id,
+            delivered_rev,
+            delivered_alias,
+            cand.revision.as_deref(),
+            is_edited_new_rev,
+            &pending_check,
+        )
+        .map_err(|e| e.to_string())?
+        {
+            FolderReceiptLookupState::OwnerSuppressed | FolderReceiptLookupState::Live(_) => {
+                continue;
+            }
+            FolderReceiptLookupState::None => {}
+        }
+
+        let retry_at = match wanted_state.items.get(&d.id) {
+            Some(
+                CollectionWantedEntry::NoiseDropped { .. }
+                | CollectionWantedEntry::OthersNoFaceMatch { .. }
+                | CollectionWantedEntry::Gone { .. },
+            ) => continue,
+            Some(CollectionWantedEntry::Received {
+                candidate_revision, ..
+            })
+            | Some(CollectionWantedEntry::Landed {
+                candidate_revision, ..
+            }) if *candidate_revision == cand.revision => continue,
+            Some(CollectionWantedEntry::Leased {
+                leased_at,
+                expires_at,
+                ..
+            }) => {
+                if expires_at.parse::<Timestamp>().is_ok_and(|end| end > now) {
+                    total_candidates += 1;
+                    continue;
+                }
+                Some(leased_at.parse::<Timestamp>().unwrap_or(Timestamp::MIN))
+            }
+            Some(CollectionWantedEntry::NonCopy {
+                status,
+                cid: waiting_cid,
+                at,
+                ..
+            }) => {
+                if matches!(status, WantedNonCopyStatus::Gone) {
+                    continue;
+                }
+                let attempted = at.parse::<Timestamp>().unwrap_or(Timestamp::MIN);
+                if waiting_cid == cid
+                    && !matches!(status, WantedNonCopyStatus::RevisionChanged)
+                    && now.duration_since(attempted) < SignedDuration::from_secs(lease_secs)
+                {
+                    total_candidates += 1;
+                    continue;
+                }
+                Some(attempted)
+            }
+            _ => None,
+        };
+
+        total_candidates += 1;
+        if let Some(at) = retry_at {
+            let idx = all_retry_items.len();
+            all_retry_items.push((d, cand, mode, wrev));
+            retries.push((at, idx));
+        } else if fresh.len() < take_n {
+            fresh.push((d, cand, mode, wrev));
+        }
+    }
+
+    let retry_slots = take_n.saturating_sub(fresh.len());
+    if retry_slots > 0 && !retries.is_empty() {
+        retries.sort_unstable();
+        for (_, idx) in retries.into_iter().take(retry_slots) {
+            fresh.push(all_retry_items[idx].clone());
+        }
+    }
+
+    let mut out_items = Vec::with_capacity(fresh.len());
+    for (d, cand, mode, wrev) in fresh {
+        if let Some(prev_rev) = wanted_state.delivered_revision(&d.id).map(str::to_owned) {
+            wanted_state
+                .delivered_revisions
+                .entry(d.id.clone())
+                .or_insert(prev_rev);
+        }
+        if let Some(prev_alias) = wanted_state.delivered_alias(&d.id).cloned() {
+            wanted_state
+                .delivered_aliases
+                .entry(d.id.clone())
+                .or_insert(prev_alias);
+        }
+        wanted_state.items.insert(
+            d.id.clone(),
+            CollectionWantedEntry::Leased {
+                cid: cid.to_owned(),
+                wanted_revision: wrev.clone(),
+                delivery_mode: mode,
+                leased_at: now_iso.clone(),
+                expires_at: expires_iso.clone(),
+            },
+        );
+        let (max_edge, max_bytes) = match mode {
+            DeliveryMode::Preview512 => (Some(PREVIEW_512_MAX_EDGE), PREVIEW_512_MAX_BYTES),
+            DeliveryMode::Original => (None, ORIGINAL_MAX_BYTES),
+        };
+        let item = CollectionWantedItem {
+            candidate_id: d.id.clone(),
+            submitter_local_id: Some(cand.item_id.clone()),
+            cloud_id: None,
+            relative_path: Some(cand.relative_path.clone()),
+            wanted_revision: wrev,
+            selection_revision: srev.clone(),
+            delivery_mode: mode,
+            max_edge,
+            max_bytes,
+            captured_at: d.captured_at.clone().or_else(|| d.local_iso.clone()),
+            reason_kind: match d.decision {
+                DecisionKind::StageOthersFaceCheck => "others_face_check".to_owned(),
+                _ => "keep".to_owned(),
+            },
+            can_report_gone: true,
+            lease_expires_at: Some(expires_iso.clone()),
+        };
+        out_items.push(item);
+    }
+    if !out_items.is_empty() {
+        save_collection_wanted(journal, &collection, &wanted_state)?;
+    }
+
+    Ok(CollectionWantedResponse {
+        collection,
+        selection_revision: Some(srev),
+        backpressured: false,
+        paused: false,
+        range: state.chosen_range.clone(),
+        remaining: total_candidates.saturating_sub(out_items.len()),
+        wanted: out_items,
+    })
+}
+
+/// Record a non-copy report for a leased folder photo item (all 7 statuses).
+/// Stale or mismatched `wanted_revision` returns `"deferred"` without clobbering
+/// newer leases or `Received` entries.
+pub fn mark_folder_non_copy(
+    journal: &Path,
+    cid: &str,
+    report: &WantedNonCopyReport,
+) -> Result<&'static str, String> {
+    report.validate().map_err(|e| e.0)?;
+    let PhotoCollectionRef::Folder { device_cid, .. } = &report.collection else {
+        return Err("non-copy report must target a folder collection".to_owned());
+    };
+    if device_cid != cid {
+        return Err("collection device_cid does not match authenticated device".to_owned());
+    }
+    if !collection_root(journal, &report.collection)
+        .join("state.json")
+        .is_file()
+    {
+        return Ok("deferred");
+    }
+
+    let _lock = lock_collection(journal, &report.collection)?;
+    let Some(state) = load_collection_state(journal, &report.collection)? else {
+        return Ok("deferred");
+    };
+    if state.paused || state.scan_active || !state.is_configured() || state.attention_code.is_some()
+    {
+        return Ok("deferred");
+    }
+
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let mut devices = load_collection_devices(journal, &report.collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso.clone());
+        save_collection_devices(journal, &report.collection, &devices)?;
+    }
+
+    let mut wanted = load_collection_wanted(journal, &report.collection)?;
+    let lease_matches = matches!(
+        wanted.items.get(&report.candidate_id),
+        Some(CollectionWantedEntry::Leased {
+            cid: holder,
+            wanted_revision,
+            ..
+        }) if holder == cid && wanted_revision == &report.wanted_revision
+    );
+    if !lease_matches {
+        return Ok("deferred");
+    }
+
+    let canonical = report.status.canonical();
+    let (ack, entry) = match canonical {
+        WantedNonCopyStatus::Gone => (
+            "gone",
+            CollectionWantedEntry::Gone {
+                at: now_iso.clone(),
+            },
+        ),
+        other => (
+            match other {
+                WantedNonCopyStatus::NotPresent => "not_present",
+                WantedNonCopyStatus::CloudWaiting | WantedNonCopyStatus::IcloudWaiting => {
+                    "cloud_waiting"
+                }
+                WantedNonCopyStatus::RevisionChanged => "revision_changed",
+                WantedNonCopyStatus::Unavailable => "unavailable",
+                WantedNonCopyStatus::UnsupportedOriginal => "unsupported_original",
+                WantedNonCopyStatus::Gone => "gone",
+            },
+            CollectionWantedEntry::NonCopy {
+                status: other,
+                cid: cid.to_owned(),
+                wanted_revision: report.wanted_revision.clone(),
+                at: now_iso,
+                detail: report.detail.clone(),
+                current_revision: report.current_revision.clone(),
+            },
+        ),
+    };
+    wanted.items.insert(report.candidate_id.clone(), entry);
+    save_collection_wanted(journal, &report.collection, &wanted)?;
+    Ok(ack)
+}
+
+// ---------------------------------------------------------------------------
+// Folder-event linkage, relative_path -> item_id resolution & pending count
+// ---------------------------------------------------------------------------
+
+/// Resolve a watched folder's tracked `item_id` for `relative_path` so folder
+/// activity ingest and collection photo ingest hash identical `FolderItem` keys.
+///
+/// Returns `Ok(None)` when the folder has no photo collection or no candidate
+/// tracks `relative_path`. Returns `Err(...)` (fail-closed) when collection
+/// state or batch files exist and are corrupt/unreadable.
+pub fn resolve_folder_item_id(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    relative_path: &str,
+) -> Result<Option<String>, String> {
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    let root = collection_root(journal, &collection);
+    if !root.is_dir() {
+        return Ok(None);
+    }
+    let candidates = load_folder_candidates(journal, &collection)?;
+    if let Some(found) = candidates.iter().find(|c| c.relative_path == relative_path) {
+        return Ok(Some(found.item_id.clone()));
+    }
+    let links = load_event_links(journal, &collection)?;
+    Ok(links
+        .links
+        .get(relative_path)
+        .and_then(|link| link.item_id.clone()))
+}
+
+/// Event-link update produced by a watched-folder copy-day activity upload.
+#[derive(Clone, Debug)]
+pub struct FolderActivityLinkUpdate {
+    pub relative_path: String,
+    pub previous_path: Option<String>,
+    pub removed: bool,
+    pub event_day: String,
+    pub event_segment: String,
+}
+
+/// Persist copy-day [`FolderEventLink`] updates inside
+/// `config/photos-collections/<key>/event_links.json` (acquiring `.<key>.lock`)
+/// and attach updated linkage onto any existing `PhotoReceiptStore` receipts
+/// without touching `wanted/state.json`.
+pub fn record_folder_event_links(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    updates: &[FolderActivityLinkUpdate],
+    store: &dyn PhotoReceiptStore,
+) -> Result<(), String> {
+    if updates.is_empty() {
+        return Ok(());
+    }
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    collection.validate().map_err(|e| e.0)?;
+
+    let _lock = lock_collection(journal, &collection)?;
+    let root = collection_root(journal, &collection);
+    create_private_ancestors(&root)?;
+    let candidates = load_folder_candidates(journal, &collection)?;
+    let mut links = load_event_links(journal, &collection)?;
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let facet = load_collection_state(journal, &collection)?.and_then(|s| s.facet);
+    let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
+
+    for upd in updates {
+        let prev_entry = upd
+            .previous_path
+            .as_deref()
+            .and_then(|p| links.links.remove(p));
+        let item_id = candidates
+            .iter()
+            .find(|c| c.relative_path == upd.relative_path)
+            .map(|c| c.item_id.clone())
+            .or_else(|| prev_entry.as_ref().and_then(|e| e.item_id.clone()))
+            .or_else(|| {
+                upd.previous_path.as_deref().and_then(|prev| {
+                    candidates
+                        .iter()
+                        .find(|c| c.relative_path == prev)
+                        .map(|c| c.item_id.clone())
+                })
+            })
+            .or_else(|| {
+                links
+                    .links
+                    .get(&upd.relative_path)
+                    .and_then(|e| e.item_id.clone())
+            });
+
+        if upd.removed {
+            // Preserve historical linkage on removal; only mark `removed = true`.
+            if let Some(existing) = links.links.get_mut(&upd.relative_path) {
+                existing.removed = true;
+                existing.updated_at = now_iso.clone();
+            } else {
+                links.links.insert(
+                    upd.relative_path.clone(),
+                    StoredFolderEventLink {
+                        device_cid: cid.to_owned(),
+                        folder_id: folder_id.to_owned(),
+                        relative_path: upd.relative_path.clone(),
+                        item_id: item_id.clone(),
+                        event_day: upd.event_day.clone(),
+                        event_segment: upd.event_segment.clone(),
+                        updated_at: now_iso.clone(),
+                        removed: true,
+                    },
+                );
+            }
+            continue;
+        }
+
+        let stored = StoredFolderEventLink {
+            device_cid: cid.to_owned(),
+            folder_id: folder_id.to_owned(),
+            relative_path: upd.relative_path.clone(),
+            item_id: item_id.clone(),
+            event_day: upd.event_day.clone(),
+            event_segment: upd.event_segment.clone(),
+            updated_at: now_iso.clone(),
+            removed: false,
+        };
+        links.links.insert(upd.relative_path.clone(), stored);
+
+        // If a capture-day photo receipt already exists (reverse order: photos
+        // before folder, or later rename), attach the opaque FolderEventLink hash.
+        let resolved_item_id = item_id.unwrap_or_else(|| upd.relative_path.clone());
+        let active_cand = candidates
+            .iter()
+            .find(|c| c.relative_path == upd.relative_path);
+        let active_rev = active_cand.and_then(|c| c.revision.as_deref());
+        let wanted_links = load_collection_wanted(journal, &collection).ok();
+        let mut candidate_aliases = Vec::with_capacity(3);
+        if let Some(cand) = active_cand
+            && let Some(alias) = wanted_links
+                .as_ref()
+                .and_then(|w| w.delivered_alias(&cand.candidate_id))
+        {
+            candidate_aliases.push(alias.clone());
+        }
+        if let Some(rev) = active_rev {
+            let rev_alias = ReceiptAliasKey::FolderItemRevision {
+                device_cid: cid.to_owned(),
+                folder_id: folder_id.to_owned(),
+                item_id: resolved_item_id.clone(),
+                revision: rev.to_owned(),
+            };
+            if !candidate_aliases.contains(&rev_alias) {
+                candidate_aliases.push(rev_alias);
+            }
+        }
+        let base_alias = ReceiptAliasKey::FolderItem {
+            device_cid: cid.to_owned(),
+            folder_id: folder_id.to_owned(),
+            item_id: resolved_item_id,
+        };
+        if !candidate_aliases.contains(&base_alias) {
+            candidate_aliases.push(base_alias);
+        }
+        let mut matched_receipt = None;
+        for alias in candidate_aliases {
+            let lookup = PhotoReceiptLookup {
+                aliases: vec![alias.clone()],
+                original_digest: None,
+                preview_sha256: None,
+            };
+            if let PhotoReceiptMatch::Live { record, .. } = store
+                .lookup_photo_receipt(&lookup, &pending_check)
+                .map_err(|e| e.to_string())?
+            {
+                matched_receipt = Some((alias, record));
+                break;
+            }
+        }
+        if let Some((alias, record)) = matched_receipt {
+            let link = FolderEventLink {
+                device_cid: cid.to_owned(),
+                folder_id: folder_id.to_owned(),
+                relative_path: upd.relative_path.clone(),
+                event_day: upd.event_day.clone(),
+                event_segment: upd.event_segment.clone(),
+            };
+            let source_ref = PhotoSourceRef {
+                alias: alias.clone(),
+                collection: Some(collection.clone()),
+                coordinate: record.coordinate(),
+                facet: facet.clone(),
+                folder_event: Some(link),
+            };
+            let _ = store
+                .attach_source_ref(&alias, &source_ref)
+                .map_err(|e| e.to_string())?;
+        }
+    }
+
+    save_event_links(journal, &collection, &links)?;
+    Ok(())
+}
+
+/// Read-only count of pending (unreceived) wanted pixels remaining for a folder.
+#[must_use]
+pub fn folder_pending_pixels_remaining(
+    journal: &Path,
+    cid: &str,
+    folder_id: &str,
+    store: &dyn PhotoReceiptStore,
+) -> u64 {
+    let collection = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+    folder_collection_status_at(journal, &collection, store, Timestamp::now())
+        .map(|s| s.counts.waiting_on_device)
+        .unwrap_or(0)
+}
+
+// ---------------------------------------------------------------------------
+// Scoped photo copy receipt (delegating raw storage & receipts to crate::raw)
+// ---------------------------------------------------------------------------
+
+fn folder_time_provenance(
+    decision: &PhotoDecision,
+    cand: &FolderPhotoCandidate,
+) -> Option<PhotoTimeProvenance> {
+    if decision.time_qualification == CaptureTimeQualification::Missing {
+        return Some(PhotoTimeProvenance::UploadFallback);
+    }
+    match &cand.capture_time {
+        CaptureTimeEvidence::ExactInstant { provenance, .. }
+        | CaptureTimeEvidence::LocalWallTime { provenance, .. } => match provenance {
+            CaptureTimeProvenance::EmbeddedExif => Some(PhotoTimeProvenance::Exif),
+            CaptureTimeProvenance::LibraryCatalog => Some(PhotoTimeProvenance::LibraryMetadata),
+            CaptureTimeProvenance::EmbeddedXmp
+            | CaptureTimeProvenance::Sidecar
+            | CaptureTimeProvenance::ContainerMetadata => {
+                Some(PhotoTimeProvenance::ClientCapturedAt)
+            }
+        },
+        CaptureTimeEvidence::Missing => Some(PhotoTimeProvenance::UploadFallback),
+    }
+}
+
+fn build_photo_metadata_for_folder(
+    journal: &Path,
+    decision: &PhotoDecision,
+    cand: &FolderPhotoCandidate,
+    fallback_owner_zone: Option<&TimeZone>,
+    now_ms: Option<i64>,
+) -> CollectionPhotoMetadata {
+    let owner_tz = resolve_owner_zone(journal, fallback_owner_zone);
+    let now = now_ms
+        .and_then(|ms| Timestamp::from_millisecond(ms).ok())
+        .unwrap_or_else(Timestamp::now);
+    let (timezone, local_iso, captured_at) =
+        if decision.time_qualification == CaptureTimeQualification::Missing {
+            let local_dt = now.to_zoned_datetime(owner_tz.clone()).datetime();
+            (
+                owner_tz
+                    .iana_name()
+                    .map(str::to_owned)
+                    .or_else(|| Some("UTC".to_owned())),
+                Some(local_dt.strftime("%Y-%m-%dT%H:%M:%S").to_string()),
+                None,
+            )
+        } else {
+            let norm_iso = decision
+                .local_iso
+                .as_deref()
+                .map(normalize_local_iso_for_import);
+            let tz = decision.timezone.clone().or_else(|| {
+                if decision.time_qualification == CaptureTimeQualification::LocalWithoutOffset {
+                    owner_tz.iana_name().map(str::to_owned)
+                } else {
+                    None
+                }
+            });
+            (tz, norm_iso, decision.captured_at.clone())
+        };
+    let original_filename = Path::new(&cand.relative_path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .map(str::to_owned);
+    let camera = match (cand.camera_make.as_deref(), cand.camera_model.as_deref()) {
+        (Some(mk), Some(md)) if !mk.trim().is_empty() && !md.trim().is_empty() => {
+            Some(format!("{} {}", mk.trim(), md.trim()))
+        }
+        (_, Some(md)) if !md.trim().is_empty() => Some(md.trim().to_owned()),
+        (Some(mk), _) if !mk.trim().is_empty() => Some(mk.trim().to_owned()),
+        _ => None,
+    };
+    CollectionPhotoMetadata {
+        captured_at,
+        local_iso,
+        timezone,
+        time_provenance: folder_time_provenance(decision, cand),
+        caption: cand.caption.as_ref().map(|c| c.value.clone()),
+        original_filename,
+        camera,
+        latitude: cand.location.as_ref().map(|l| l.latitude),
+        longitude: cand.location.as_ref().map(|l| l.longitude),
+        horizontal_accuracy_m: cand.location.as_ref().and_then(|l| l.horizontal_accuracy_m),
+    }
+}
+
+/// Receive one pixel upload for a scoped watched-folder or non-primary library
+/// collection (`DeliveryMode::Preview512` or `DeliveryMode::Original`),
+/// enforcing collection lifecycle & wanted-revision state before delegating
+/// pixel validation, staging, and receipt recording to
+/// [`crate::raw::receive_collection_photo`].
+pub fn receive_collection_photo_copy(
+    journal: &Path,
+    req: &CollectionPhotoCopyRequest<'_>,
+    store: &dyn PhotoReceiptStore,
+) -> Result<CollectionPhotoCopyOutcome, PhotoCopyError> {
+    req.collection
+        .validate()
+        .map_err(|e| PhotoCopyError::Invalid(e.0))?;
+    req.rendition
+        .validate()
+        .map_err(|e| PhotoCopyError::Invalid(e.0))?;
+    let candidate_id = req.candidate_id.trim();
+    if candidate_id.is_empty() {
+        return Err(PhotoCopyError::NotWanted(
+            "an empty candidate_id names no photo".to_owned(),
+        ));
+    }
+    if req.delivery_mode == DeliveryMode::Original
+        && matches!(req.collection, PhotoCollectionRef::Folder { .. })
+        && !req.submitted_filename.starts_with("photo_original.")
+    {
+        return Err(PhotoCopyError::Invalid(
+            "original delivery requires photo_original.<ext> with jpg|jpeg|png|webp|gif".to_owned(),
+        ));
+    }
+
+    // 1. Check feature gate for folder collections.
+    if matches!(req.collection, PhotoCollectionRef::Folder { .. })
+        && !folder_photos_enabled(journal)
+    {
+        return Err(PhotoCopyError::SelectionPending(
+            "watched-folder photo selection is not enabled".to_owned(),
+        ));
+    }
+
+    // 2. Acquire collection lock and validate lifecycle, eligibility, and wanted_revision.
+    let _col_lock = lock_collection(journal, req.collection)?;
+    if collection_turned_off_path(journal, req.collection).is_file() {
+        return Err(PhotoCopyError::NotWanted(
+            "photo collection is turned off".to_owned(),
+        ));
+    }
+    let Some(state) = load_collection_state(journal, req.collection)? else {
+        return Err(PhotoCopyError::SelectionPending(
+            "photo collection is not set up yet".to_owned(),
+        ));
+    };
+    if state.scan_active || !state.scan_complete {
+        return Err(PhotoCopyError::SelectionPending(
+            "a full photo scan is not complete".to_owned(),
+        ));
+    }
+    if !state.is_configured() {
+        return Err(PhotoCopyError::SelectionPending(
+            "photo collection setup is not complete".to_owned(),
+        ));
+    }
+    if state.attention_code.is_some() {
+        return Err(PhotoCopyError::SelectionPending(
+            "photo collection needs attention".to_owned(),
+        ));
+    }
+
+    let srev = state
+        .selection_revision
+        .clone()
+        .unwrap_or_else(|| "srev-empty".to_owned());
+    let start_ts = state
+        .range_start_at
+        .as_deref()
+        .map(|s| parse_utc_ts(Some(s)));
+    let end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+    let face_active = faceprints::photo_faces_active(journal)?;
+    let corrections = load_collection_corrections(journal, req.collection)?;
+
+    let (
+        base_local_id,
+        resolved_cloud_id,
+        mut metadata,
+        expected_wrev,
+        candidate_revision,
+        folder_event_link,
+        conditional,
+    ) = match req.collection {
+        PhotoCollectionRef::Folder { .. } => {
+            let candidates = load_folder_candidates(journal, req.collection)?;
+            let Some(cand) = candidates.iter().find(|c| c.candidate_id == candidate_id) else {
+                return Err(PhotoCopyError::NotWanted(
+                    "photo is not in the scanned folder".to_owned(),
+                ));
+            };
+            let decisions = load_folder_decisions(journal, req.collection)?;
+            let Some(dec) = decisions.iter().find(|d| d.id == candidate_id) else {
+                return Err(PhotoCopyError::SelectionPending(
+                    "photo has no selection decision yet".to_owned(),
+                ));
+            };
+            if !candidate_is_eligible_for_choice(
+                dec,
+                &state,
+                &corrections,
+                face_active,
+                start_ts,
+                end_ts,
+            ) {
+                return Err(PhotoCopyError::NotWanted(
+                    "photo is not selected for this folder".to_owned(),
+                ));
+            }
+            let expected_mode = desired_delivery_mode(&state, candidate_id);
+            let expected_wrev = compute_wanted_revision(
+                &srev,
+                candidate_id,
+                expected_mode,
+                cand.revision.as_deref(),
+            );
+            let mut meta =
+                build_photo_metadata_for_folder(journal, dec, cand, req.owner_zone, req.now_ms);
+            if let Some(ov) = req.overrides {
+                if meta.caption.is_none() {
+                    meta.caption = ov.caption.clone();
+                }
+                if meta.captured_at.is_none() && meta.local_iso.is_none() {
+                    meta.captured_at = ov.captured_at.clone();
+                }
+            }
+            let event_link = req.folder_event_link.clone().or_else(|| {
+                load_event_links(journal, req.collection)
+                    .ok()
+                    .and_then(|f| f.links.get(&cand.relative_path).cloned())
+                    .map(|l| FolderEventLink {
+                        device_cid: l.device_cid,
+                        folder_id: l.folder_id,
+                        relative_path: l.relative_path,
+                        event_day: l.event_day,
+                        event_segment: l.event_segment,
+                    })
+            });
+            let conditional = dec.decision == DecisionKind::StageOthersFaceCheck;
+            (
+                cand.item_id.clone(),
+                None,
+                meta,
+                expected_wrev,
+                cand.revision.clone(),
+                event_link,
+                conditional,
+            )
+        }
+        PhotoCollectionRef::Library { .. } => {
+            let rows = load_library_scan_rows(journal, req.collection)?;
+            let row = rows.iter().find(|r| r.id == candidate_id);
+            let decisions = load_library_decisions(journal, req.collection)?;
+            let Some(dec) = decisions.iter().find(|d| d.id == candidate_id) else {
+                return Err(PhotoCopyError::NotWanted(
+                    "photo is not in the scanned library".to_owned(),
+                ));
+            };
+            let dec_ok = match dec.decision {
+                DecisionKind::Keep => true,
+                DecisionKind::StageOthersFaceCheck => face_active,
+                DecisionKind::LeftOut => false,
+            };
+            if !dec_ok || !decision_in_window_ts(dec.captured_ts, start_ts, end_ts) {
+                return Err(PhotoCopyError::NotWanted(
+                    "photo is outside the chosen range".to_owned(),
+                ));
+            }
+            let expected_mode = desired_delivery_mode(&state, candidate_id);
+            let expected_wrev = compute_wanted_revision(&srev, candidate_id, expected_mode, None);
+            let cloud = dec
+                .cloud_id
+                .clone()
+                .or_else(|| row.and_then(|r| r.cloud_id.clone()))
+                .or_else(|| req.cloud_id.map(str::to_owned));
+            let ext = row.and_then(|r| r.extended.as_ref());
+            let loc = row.and_then(|r| r.location.as_ref());
+            let meta = CollectionPhotoMetadata {
+                captured_at: dec
+                    .captured_at
+                    .clone()
+                    .or_else(|| req.overrides.and_then(|ov| ov.captured_at.clone())),
+                local_iso: dec.local_iso.as_deref().map(normalize_local_iso_for_import),
+                timezone: dec.timezone.clone(),
+                time_provenance: Some(PhotoTimeProvenance::LibraryMetadata),
+                caption: ext
+                    .and_then(|e| e.caption.clone())
+                    .or_else(|| req.overrides.and_then(|ov| ov.caption.clone())),
+                original_filename: ext.and_then(|e| e.original_filename.clone()),
+                camera: ext.and_then(|e| e.camera.clone()),
+                latitude: loc.map(|l| l.latitude),
+                longitude: loc.map(|l| l.longitude),
+                horizontal_accuracy_m: loc.and_then(|l| l.horizontal_accuracy_m),
+            };
+            let local_id = req.submitter_local_id.unwrap_or(candidate_id).to_owned();
+            let conditional = dec.decision == DecisionKind::StageOthersFaceCheck;
+            (
+                local_id,
+                cloud,
+                meta,
+                expected_wrev,
+                None,
+                None,
+                conditional,
+            )
+        }
+    };
+
+    // Ensure fallback timezone is populated if capture metadata omitted it.
+    if metadata.timezone.is_none() {
+        let zone = resolve_owner_zone(journal, req.owner_zone);
+        metadata.timezone = zone
+            .iana_name()
+            .map(str::to_owned)
+            .or_else(|| Some("UTC".to_owned()));
+    }
+
+    // Enforce wanted_revision match if supplied (reject stale revisions with NotWanted).
+    let mut wanted = load_collection_wanted(journal, req.collection)?;
+    let lease_wrev = match wanted.items.get(candidate_id) {
+        Some(CollectionWantedEntry::Leased {
+            wanted_revision, ..
+        }) => Some(wanted_revision.as_str()),
+        Some(CollectionWantedEntry::Received {
+            wanted_revision, ..
+        }) => Some(wanted_revision.as_str()),
+        _ => None,
+    };
+    if let Some(supplied_wrev) = req.wanted_revision {
+        let matches_expected =
+            supplied_wrev == expected_wrev || lease_wrev.is_some_and(|w| w == supplied_wrev);
+        if !matches_expected {
+            return Err(PhotoCopyError::NotWanted(
+                "wanted_revision is stale for this photo".to_owned(),
+            ));
+        }
+    }
+
+    // 3. Resolve typed folder revision identity & honor owner suppression across edits.
+    let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
+    let delivered_rev = wanted.delivered_revision(candidate_id).map(str::to_owned);
+    let delivered_alias = wanted.delivered_alias(candidate_id).cloned();
+    let is_edited_new_rev =
+        wanted.is_edited_new_revision(candidate_id, candidate_revision.as_deref());
+    let mut effective_rendition = req.rendition.clone();
+
+    if let PhotoCollectionRef::Folder {
+        device_cid,
+        folder_id,
+    } = req.collection
+    {
+        match lookup_folder_receipt_state(
+            store,
+            device_cid,
+            folder_id,
+            &base_local_id,
+            delivered_rev.as_deref(),
+            delivered_alias.as_ref(),
+            candidate_revision.as_deref(),
+            is_edited_new_rev,
+            &pending_check,
+        )
+        .map_err(|e| PhotoCopyError::Retry(e.to_string()))?
+        {
+            FolderReceiptLookupState::OwnerSuppressed => {
+                return Err(PhotoCopyError::NotWanted(
+                    "photo was removed by the owner".to_owned(),
+                ));
+            }
+            FolderReceiptLookupState::Live(_) if !is_edited_new_rev => {
+                // If an edited revision receipt already exists under a typed
+                // `FolderItemRevision` and the caller omitted `rendition.revision`,
+                // attach the matching revision so `receive_collection_photo`
+                // resolves the edited revision's coordinate instead of base A.
+                if effective_rendition.revision.is_none() && effective_rendition.edit_id.is_none() {
+                    if let Some(ReceiptAliasKey::FolderItemRevision { revision, .. }) =
+                        delivered_alias.as_ref()
+                    {
+                        effective_rendition.revision = Some(revision.clone());
+                    } else if let Some(ref rev) = candidate_revision {
+                        let rev_alias = ReceiptAliasKey::FolderItemRevision {
+                            device_cid: device_cid.clone(),
+                            folder_id: folder_id.clone(),
+                            item_id: base_local_id.clone(),
+                            revision: rev.clone(),
+                        };
+                        let rev_lookup = PhotoReceiptLookup {
+                            aliases: vec![rev_alias],
+                            original_digest: None,
+                            preview_sha256: None,
+                        };
+                        if matches!(
+                            store
+                                .lookup_photo_receipt(&rev_lookup, &pending_check)
+                                .map_err(|e| PhotoCopyError::Retry(e.to_string()))?,
+                            PhotoReceiptMatch::Live { .. }
+                                | PhotoReceiptMatch::OwnerSuppressed { .. }
+                        ) {
+                            effective_rendition.revision = Some(rev.clone());
+                        }
+                    }
+                }
+            }
+            FolderReceiptLookupState::Live(_) | FolderReceiptLookupState::None => {}
+        }
+        if is_edited_new_rev
+            && effective_rendition.revision.is_none()
+            && effective_rendition.edit_id.is_none()
+            && let Some(ref rev) = candidate_revision
+        {
+            effective_rendition.revision = Some(rev.clone());
+        }
+    }
+
+    let facet = req.facet.map(str::to_owned).or_else(|| state.facet.clone());
+    let device_name = req.device_name.map(str::to_owned).or_else(|| {
+        load_collection_devices(journal, req.collection)
+            .ok()
+            .and_then(|d| d.devices.get(req.submitter_cid).map(|dev| dev.name.clone()))
+    });
+
+    // 4. Delegate pixel validation, staging, publication, and durable receipt
+    //    recording directly to `crate::raw::receive_collection_photo`.
+    let raw_req = RawCollectionCopyRequest {
+        collection: req.collection,
+        submitter_cid: req.submitter_cid,
+        device_name: device_name.as_deref(),
+        candidate_id,
+        submitter_local_id: Some(&base_local_id),
+        cloud_id: resolved_cloud_id.as_deref(),
+        wanted_revision: req.wanted_revision,
+        delivery_mode: req.delivery_mode,
+        rendition: effective_rendition,
+        sender_original_sha256: req.sender_original_sha256,
+        facet: facet.as_deref(),
+        folder_event_link,
+        conditional_face_check: conditional || req.conditional_face_check,
+        bytes: req.bytes,
+        submitted_filename: req.submitted_filename,
+    };
+    let payload_sha256 = sha256_hex(req.bytes);
+    let resolved_primary_alias =
+        derive_collection_receipt_identity(&raw_req, Some(&payload_sha256))
+            .ok()
+            .map(|id| id.primary_alias);
+    let raw_outcome = receive_collection_photo(journal, &raw_req, &metadata, store)?;
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+
+    match raw_outcome {
+        RawCollectionPhotoReceiptOutcome::Received {
+            coordinate,
+            receipt_id,
+            digests,
+            rendition,
+            duplicate,
+            ..
+        } => {
+            if let Some(ref rev) = candidate_revision {
+                wanted
+                    .delivered_revisions
+                    .insert(candidate_id.to_owned(), rev.clone());
+            }
+            if let Some(ref alias) = resolved_primary_alias {
+                wanted
+                    .delivered_aliases
+                    .insert(candidate_id.to_owned(), alias.clone());
+            }
+            wanted.items.insert(
+                candidate_id.to_owned(),
+                CollectionWantedEntry::Received {
+                    receipt_id: receipt_id.clone(),
+                    wanted_revision: req
+                        .wanted_revision
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| expected_wrev.clone()),
+                    delivery_mode: req.delivery_mode,
+                    coordinate: coordinate.clone(),
+                    received_at: now_iso.clone(),
+                    source_sha256: digests.preview.as_ref().map(|p| p.sha256.clone()),
+                    source_bytes: digests.preview.as_ref().and_then(|p| p.bytes),
+                    cloud_id: resolved_cloud_id.clone(),
+                    conditional: conditional || req.conditional_face_check,
+                    candidate_revision,
+                    primary_alias: resolved_primary_alias,
+                },
+            );
+            save_collection_wanted(journal, req.collection, &wanted)?;
+            if let Ok(mut devs) = load_collection_devices(journal, req.collection)
+                && let Some(dev) = devs.devices.get_mut(req.submitter_cid)
+            {
+                dev.connected = true;
+                dev.last_seen_at = Some(now_iso.clone());
+                dev.last_upload_at = Some(now_iso);
+                let _ = save_collection_devices(journal, req.collection, &devs);
+            }
+            Ok(CollectionPhotoCopyOutcome {
+                receipt_id,
+                coordinate,
+                duplicate,
+                settled: false,
+                rendition,
+                digests,
+                delivery_mode: req.delivery_mode,
+                written_filename: req.submitted_filename.to_owned(),
+            })
+        }
+        RawCollectionPhotoReceiptOutcome::AlreadyReceived {
+            coordinate,
+            receipt_id,
+            digests,
+            rendition,
+            ..
+        } => {
+            let resolved_receipt_id =
+                receipt_id.unwrap_or_else(|| format!("rcpt-{}", &payload_sha256[..16]));
+            let mut dirty = false;
+            if let Some(ref rev) = candidate_revision
+                && wanted.delivered_revisions.get(candidate_id) != Some(rev)
+            {
+                wanted
+                    .delivered_revisions
+                    .insert(candidate_id.to_owned(), rev.clone());
+                dirty = true;
+            }
+            if let Some(ref alias) = resolved_primary_alias
+                && wanted.delivered_aliases.get(candidate_id) != Some(alias)
+            {
+                wanted
+                    .delivered_aliases
+                    .insert(candidate_id.to_owned(), alias.clone());
+                dirty = true;
+            }
+            let needs_received_entry = !matches!(
+                wanted.items.get(candidate_id),
+                Some(CollectionWantedEntry::Received {
+                    candidate_revision: existing_rev,
+                    ..
+                }) | Some(CollectionWantedEntry::Landed {
+                    candidate_revision: existing_rev,
+                    ..
+                }) if *existing_rev == candidate_revision
+            );
+            if needs_received_entry {
+                wanted.items.insert(
+                    candidate_id.to_owned(),
+                    CollectionWantedEntry::Received {
+                        receipt_id: resolved_receipt_id.clone(),
+                        wanted_revision: req
+                            .wanted_revision
+                            .map(str::to_owned)
+                            .unwrap_or_else(|| expected_wrev.clone()),
+                        delivery_mode: req.delivery_mode,
+                        coordinate: coordinate.clone(),
+                        received_at: now_iso,
+                        source_sha256: digests.preview.as_ref().map(|p| p.sha256.clone()),
+                        source_bytes: digests.preview.as_ref().and_then(|p| p.bytes),
+                        cloud_id: resolved_cloud_id,
+                        conditional: conditional || req.conditional_face_check,
+                        candidate_revision,
+                        primary_alias: resolved_primary_alias,
+                    },
+                );
+                dirty = true;
+            }
+            if dirty {
+                save_collection_wanted(journal, req.collection, &wanted)?;
+            }
+            let settled = SegmentDir::resolve(
+                journal,
+                &coordinate.day,
+                &coordinate.segment,
+                &coordinate.stream,
+            )
+            .ok()
+            .is_some_and(|d| !library_photo_is_private(d.path()));
+            Ok(CollectionPhotoCopyOutcome {
+                receipt_id: resolved_receipt_id,
+                coordinate,
+                duplicate: true,
+                settled,
+                rendition,
+                digests,
+                delivery_mode: req.delivery_mode,
+                written_filename: req.submitted_filename.to_owned(),
+            })
+        }
+        RawCollectionPhotoReceiptOutcome::SuppressedByOwner { .. } => Err(
+            PhotoCopyError::NotWanted("photo was removed by the owner".to_owned()),
+        ),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard / status snapshots & review candidate listing
+// ---------------------------------------------------------------------------
+
+#[derive(Default)]
+struct FolderRangeAcc<'a> {
+    photos: u64,
+    days: HashSet<&'a str>,
+    delta_photos: u64,
+    delta_days: HashSet<&'a str>,
+    earliest_date: Option<&'a str>,
+    left_out_reasons: Vec<&'a str>,
+}
+
+impl<'a> FolderRangeAcc<'a> {
+    fn observe(&mut self, d: &'a PhotoDecision, already_covered: bool, noise_dropped: bool) {
+        if let Some(ld) = d.local_date.as_deref()
+            && self.earliest_date.is_none_or(|e| ld < e)
+        {
+            self.earliest_date = Some(ld);
+        }
+        match d.decision {
+            DecisionKind::Keep => {
+                self.photos += 1;
+                if let Some(ld) = d.local_date.as_deref() {
+                    self.days.insert(ld);
+                }
+                if !already_covered {
+                    self.delta_photos += 1;
+                    if let Some(ld) = d.local_date.as_deref() {
+                        self.delta_days.insert(ld);
+                    }
+                }
+                if noise_dropped {
+                    self.left_out_reasons.push("read_as_noise");
+                }
+            }
+            DecisionKind::StageOthersFaceCheck | DecisionKind::LeftOut => {
+                self.left_out_reasons.push(d.reason.as_str());
+            }
+        }
+    }
+
+    fn finish(self, covered: bool) -> CollectionRangeEstimate {
+        let lo = aggregate_left_out_buckets(self.left_out_reasons);
+        let delta_photos = if covered { 0 } else { self.delta_photos };
+        let delta_days = if covered {
+            0
+        } else {
+            self.delta_days.len() as u64
+        };
+        CollectionRangeEstimate {
+            photos: self.photos,
+            days: self.days.len() as u64,
+            segments: self.photos,
+            thoughts: self.photos,
+            delta_photos,
+            delta_days,
+            delta_segments: delta_photos,
+            delta_thoughts: delta_photos,
+            covered,
+            earliest_date: self.earliest_date.map(str::to_owned),
+            left_out: lo.total as u64,
+            left_out_reasons: lo.reasons.into_iter().map(|(k, v)| (k, v as u64)).collect(),
+        }
+    }
+}
+
+/// Build the validated [`PhotoCollectionStatus`] snapshot for one watched folder.
+///
+/// Strictly read-only: creates zero directories or lock files. Treats an
+/// `event_links.json`-only directory (no `state.json`) cleanly as
+/// [`FolderPhotoUpgradeState::LegacyInlineOnly`].
+pub fn folder_collection_status(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    store: &dyn PhotoReceiptStore,
+) -> Result<PhotoCollectionStatus, String> {
+    folder_collection_status_at(journal, collection, store, Timestamp::now())
+}
+
+pub fn folder_collection_status_at(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    store: &dyn PhotoReceiptStore,
+    now: Timestamp,
+) -> Result<PhotoCollectionStatus, String> {
+    collection.validate().map_err(|e| e.0)?;
+    let fallback_name = match collection {
+        PhotoCollectionRef::Folder { folder_id, .. } => folder_id.clone(),
+        PhotoCollectionRef::Library { collection_id, .. } => collection_id.clone(),
+    };
+    let turned_off = collection_turned_off_path(journal, collection).is_file();
+    let state_opt = load_collection_state(journal, collection)?;
+    let Some(state) = state_opt else {
+        let status = PhotoCollectionStatus {
+            contract_version: PHOTO_COLLECTION_CONTRACT_VERSION,
+            collection: collection.clone(),
+            display_name: fallback_name,
+            state: if turned_off {
+                PhotoCollectionState::Off
+            } else {
+                PhotoCollectionState::ReadyToSetUp
+            },
+            substate: if turned_off {
+                "off".to_owned()
+            } else {
+                "never_set_up".to_owned()
+            },
+            interpretation: None,
+            keep_originals: false,
+            selection_revision: None,
+            attention: None,
+            device_attention: Vec::new(),
+            counts: PhotoCollectionCounts::default(),
+            history_estimates: BTreeMap::new(),
+            upgrade_state: if matches!(collection, PhotoCollectionRef::Folder { .. }) {
+                FolderPhotoUpgradeState::LegacyInlineOnly
+            } else {
+                FolderPhotoUpgradeState::NotApplicable
+            },
+            recognized_export: None,
+        };
+        return Ok(status);
+    };
+
+    let candidates: BTreeMap<String, FolderPhotoCandidate> =
+        load_folder_candidates(journal, collection)?
+            .into_iter()
+            .map(|c| (c.candidate_id.clone(), c))
+            .collect();
+    let decisions = load_folder_decisions(journal, collection)?;
+    let corrections = load_collection_corrections(journal, collection)?;
+    let wanted = load_collection_wanted(journal, collection)?;
+    let devices_file = load_collection_devices(journal, collection)?;
+    let face_active = faceprints::photo_faces_active(journal).unwrap_or(false);
+
+    let is_configured = state.is_configured();
+    let current_range_is_all = state.chosen_range.as_deref() == Some("all");
+    let current_start_ts = state
+        .range_start_at
+        .as_deref()
+        .map(|s| parse_utc_ts(Some(s)));
+    let current_end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+
+    const PRESETS: [&str; 4] = ["30d", "6m", "1y", "all"];
+    let mut preset_bounds = [None; 4];
+    for (idx, preset) in PRESETS.iter().enumerate() {
+        let (_, bound_iso, _) =
+            resolve_range_bounds(&RangeSpec::Preset((*preset).to_owned()), now)?;
+        preset_bounds[idx] = bound_iso.as_deref().map(|s| parse_utc_ts(Some(s)));
+    }
+    let mut preset_accs = [
+        FolderRangeAcc::default(),
+        FolderRangeAcc::default(),
+        FolderRangeAcc::default(),
+        FolderRangeAcc::default(),
+    ];
+
+    let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
+    let mut counts = PhotoCollectionCounts {
+        scanned_total: decisions.len().max(state.scan_items_checked) as u64,
+        ..PhotoCollectionCounts::default()
+    };
+    let mut active_left_out_reasons: Vec<&str> = Vec::new();
+
+    for d in &decisions {
+        let cand = candidates.get(&d.id);
+        let w_entry = wanted.items.get(&d.id);
+        if d.availability != CloudAvailability::LocalAvailable {
+            counts.unavailable += 1;
+        }
+        if d.reason == "missing_capture_date" && d.decision == DecisionKind::LeftOut {
+            counts.undated += 1;
+        }
+
+        // Check durable receipt & post-Sense result file so counts update once Sense settles.
+        let is_edited_new_rev =
+            wanted.is_edited_new_revision(&d.id, cand.and_then(|c| c.revision.as_deref()));
+        let mut receipt_live = false;
+        let mut receipt_suppressed = false;
+        let mut pending_analysis = false;
+        let mut noise_dropped = !is_edited_new_rev
+            && matches!(w_entry, Some(CollectionWantedEntry::NoiseDropped { .. }));
+
+        if let Some(
+            CollectionWantedEntry::Received {
+                coordinate,
+                candidate_revision,
+                ..
+            }
+            | CollectionWantedEntry::Landed {
+                coordinate,
+                candidate_revision,
+                ..
+            },
+        ) = w_entry
+            && let Ok(seg_dir) = SegmentDir::resolve(
+                journal,
+                &coordinate.day,
+                &coordinate.segment,
+                &coordinate.stream,
+            )
+            && let Ok(Some(res)) =
+                read_json_optional::<serde_json::Value>(&seg_dir.path().join(LIBRARY_PHOTO_RESULT))
+        {
+            let path = seg_dir.path();
+            let same_revision = !is_edited_new_rev
+                && cand.is_none_or(|c| candidate_revision.as_deref() == c.revision.as_deref());
+            match res["status"].as_str() {
+                Some("kept") => {
+                    let stub = PhotoReceipt {
+                        schema: 2,
+                        day: coordinate.day.clone(),
+                        stream: coordinate.stream.clone(),
+                        segment: coordinate.segment.clone(),
+                        received_at: String::new(),
+                        receipt_id: None,
+                        source_sha256: None,
+                        source_bytes: None,
+                        owner_suppressed: false,
+                    };
+                    if !is_segment_live(journal, &stub) {
+                        receipt_suppressed = true;
+                    } else if same_revision {
+                        receipt_live = true;
+                    }
+                }
+                Some("left_out") if same_revision => {
+                    noise_dropped = true;
+                }
+                Some("pending") if same_revision && path.join(LIBRARY_PHOTO_RAW).is_file() => {
+                    pending_analysis = true;
+                }
+                _ => {}
+            }
+        }
+
+        if !receipt_live
+            && !receipt_suppressed
+            && !pending_analysis
+            && let (
+                PhotoCollectionRef::Folder {
+                    device_cid,
+                    folder_id,
+                },
+                Some(c),
+            ) = (collection, cand)
+            && let Ok(check) = lookup_folder_receipt_state(
+                store,
+                device_cid,
+                folder_id,
+                &c.item_id,
+                wanted.delivered_revision(&d.id),
+                wanted.delivered_alias(&d.id),
+                c.revision.as_deref(),
+                is_edited_new_rev,
+                &pending_check,
+            )
+        {
+            match check {
+                FolderReceiptLookupState::OwnerSuppressed => receipt_suppressed = true,
+                FolderReceiptLookupState::Live(record) => {
+                    let seg_dir =
+                        SegmentDir::resolve(journal, &record.day, &record.segment, &record.stream)
+                            .ok();
+                    if seg_dir
+                        .as_ref()
+                        .is_some_and(|sd| library_photo_is_private(sd.path()))
+                    {
+                        pending_analysis = true;
+                    } else {
+                        receipt_live = true;
+                    }
+                }
+                FolderReceiptLookupState::None => {}
+            }
+        }
+
+        let is_received = receipt_live || receipt_suppressed || pending_analysis;
+        let eligible_now = is_configured
+            && candidate_is_eligible_for_choice(
+                d,
+                &state,
+                &corrections,
+                face_active,
+                current_start_ts,
+                current_end_ts,
+            );
+        let already_covered = eligible_now || is_received;
+
+        for (idx, acc) in preset_accs.iter_mut().enumerate() {
+            if d.time_qualification != CaptureTimeQualification::Missing
+                && decision_in_window_ts(d.captured_ts, preset_bounds[idx], None)
+            {
+                acc.observe(d, already_covered, noise_dropped);
+            }
+        }
+
+        if eligible_now {
+            counts.selected += 1;
+            if desired_delivery_mode(&state, &d.id) == DeliveryMode::Original {
+                counts.selected_originals += 1;
+            }
+            if is_received {
+                counts.received += 1;
+            }
+            if pending_analysis {
+                counts.pending_analysis += 1;
+            } else if receipt_live {
+                counts.in_journal += 1;
+            } else if receipt_suppressed {
+                counts.moved_to_trash_by_owner += 1;
+            } else if noise_dropped {
+                active_left_out_reasons.push("read_as_noise");
+            } else if matches!(w_entry, Some(CollectionWantedEntry::Gone { .. })) {
+                // Permanently gone from device; no longer waiting.
+            } else {
+                counts.waiting_on_device += 1;
+                if d.availability == CloudAvailability::LocalAvailable {
+                    counts.available += 1;
+                }
+            }
+        } else if d.decision == DecisionKind::LeftOut
+            || d.decision == DecisionKind::StageOthersFaceCheck
+        {
+            active_left_out_reasons.push(d.reason.as_str());
+        }
+    }
+
+    let lo_breakdown = aggregate_left_out_buckets(active_left_out_reasons);
+    counts.left_out = lo_breakdown.total as u64;
+    counts.left_out_reasons = lo_breakdown
+        .reasons
+        .into_iter()
+        .map(|(k, v)| (k, v as u64))
+        .collect();
+    if matches!(collection, PhotoCollectionRef::Library { .. }) {
+        counts.waiting_on_phone = Some(counts.waiting_on_device);
+    }
+
+    let mut history_estimates = BTreeMap::new();
+    for (idx, (preset, acc)) in PRESETS.iter().zip(preset_accs).enumerate() {
+        let covered = is_configured
+            && (current_range_is_all
+                || match (current_start_ts, preset_bounds[idx]) {
+                    (Some(cur), Some(cand)) => cur <= cand,
+                    _ => false,
+                });
+        history_estimates.insert((*preset).to_owned(), acc.finish(covered));
+    }
+    history_estimates.insert(
+        "none".to_owned(),
+        CollectionRangeEstimate {
+            covered: state.chosen_range.as_deref() == Some("none"),
+            ..CollectionRangeEstimate::default()
+        },
+    );
+
+    let (top_state, substate) = if let Some(ref code) = state.attention_code {
+        (PhotoCollectionState::NeedsAttention, code.clone())
+    } else if state.scan_active {
+        (
+            PhotoCollectionState::SettingUp,
+            if state.scan_paused {
+                "scan_paused".to_owned()
+            } else {
+                "scanning".to_owned()
+            },
+        )
+    } else if !state.scan_complete {
+        (
+            PhotoCollectionState::ReadyToSetUp,
+            "never_set_up".to_owned(),
+        )
+    } else if !is_configured {
+        (PhotoCollectionState::SettingUp, "choose".to_owned())
+    } else if state.paused {
+        (PhotoCollectionState::Paused, "paused".to_owned())
+    } else if counts.waiting_on_device > 0 || counts.pending_analysis > 0 {
+        (PhotoCollectionState::On, "bringing_in".to_owned())
+    } else {
+        (PhotoCollectionState::On, "steady".to_owned())
+    };
+
+    let authorized = read_authorized_client_cids(journal);
+    let link_last_seen = read_link_device_last_seen(journal);
+    let mut device_attention: Vec<PerDeviceAttention> = devices_file
+        .devices
+        .values()
+        .map(|dev| {
+            let ds = dev.to_device_state();
+            let connected =
+                device_is_connected(&ds, authorized.as_ref(), None, &link_last_seen, now);
+            PerDeviceAttention {
+                cid: dev.cid.clone(),
+                name: dev.name.clone(),
+                device_kind: dev.kind.clone(),
+                connected,
+                access_state: dev.access_state.clone(),
+                waiting_on_device: dev.waiting_count.max(counts.waiting_on_device),
+                attention_code: dev.attention_code.clone(),
+            }
+        })
+        .collect();
+    device_attention.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.cid.cmp(&b.cid)));
+
+    let upgrade_state = match collection {
+        PhotoCollectionRef::Folder { .. } => {
+            if is_configured {
+                FolderPhotoUpgradeState::SharedPhotoPathActive
+            } else if state.scan_complete || state.scan_active {
+                FolderPhotoUpgradeState::PendingChoice
+            } else {
+                FolderPhotoUpgradeState::LegacyInlineOnly
+            }
+        }
+        PhotoCollectionRef::Library { .. } => FolderPhotoUpgradeState::NotApplicable,
+    };
+
+    let status = PhotoCollectionStatus {
+        contract_version: PHOTO_COLLECTION_CONTRACT_VERSION,
+        collection: collection.clone(),
+        display_name: if state.display_name.trim().is_empty() {
+            fallback_name
+        } else {
+            state.display_name
+        },
+        state: top_state,
+        substate,
+        interpretation: state.interpretation,
+        keep_originals: state.keep_originals,
+        selection_revision: state.selection_revision,
+        attention: state.attention_code.map(|code| CollectionAttention {
+            code,
+            detail: state.attention_detail,
+        }),
+        device_attention,
+        counts,
+        history_estimates,
+        upgrade_state,
+        recognized_export: state.recognized_export,
+    };
+    status.validate().map_err(|e| e.0)?;
+    Ok(status)
+}
+
+/// List all watched-folder photo collection statuses present under
+/// `config/photos-collections/`.
+pub fn list_folder_collection_statuses(
+    journal: &Path,
+    store: &dyn PhotoReceiptStore,
+) -> Result<Vec<PhotoCollectionStatus>, String> {
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    if !base.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    for entry in fs::read_dir(&base).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if !entry.file_type().map_err(|e| e.to_string())?.is_dir() {
+            continue;
+        }
+        let state_path = entry.path().join("state.json");
+        let Some(state) = read_json_optional::<CollectionState>(&state_path)? else {
+            continue;
+        };
+        if !matches!(state.collection, PhotoCollectionRef::Folder { .. }) {
+            continue;
+        }
+        out.push(folder_collection_status(journal, &state.collection, store)?);
+    }
+    out.sort_by(|a, b| a.collection.cmp(&b.collection));
+    Ok(out)
+}
+
+/// List reviewable undated/uncertain/left-out candidates for a watched folder.
+pub fn list_folder_review_candidates(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    bucket_filter: Option<&str>,
+) -> Result<Vec<FolderReviewCandidate>, String> {
+    collection.validate().map_err(|e| e.0)?;
+    let root = collection_root(journal, collection);
+    if !root.join("state.json").is_file() {
+        return Ok(Vec::new());
+    }
+    let candidates: BTreeMap<String, FolderPhotoCandidate> =
+        load_folder_candidates(journal, collection)?
+            .into_iter()
+            .map(|c| (c.candidate_id.clone(), c))
+            .collect();
+    let decisions = load_folder_decisions(journal, collection)?;
+    let mut out = Vec::new();
+    for d in decisions {
+        if d.decision != DecisionKind::LeftOut {
+            continue;
+        }
+        let Some(bucket) = left_out_bucket(&d.reason) else {
+            continue;
+        };
+        if let Some(filter) = bucket_filter.map(str::trim).filter(|s| !s.is_empty())
+            && filter != "left_out"
+            && bucket != filter
+        {
+            continue;
+        }
+        let Some(cand) = candidates.get(&d.id) else {
+            continue;
+        };
+        out.push(FolderReviewCandidate {
+            candidate_id: d.id,
+            item_id: cand.item_id.clone(),
+            relative_path: cand.relative_path.clone(),
+            bucket: bucket.to_owned(),
+            reason: d.reason,
+            detail: d.detail,
+            owner_marked: d.owner_marked,
+            owner_marks: d.owner_marks,
+            captured_at: d.captured_at.or(d.local_iso),
+            local_date: d.local_date,
+            availability: d.availability,
+        });
+    }
+    out.sort_by(|a, b| a.relative_path.cmp(&b.relative_path));
+    Ok(out)
+}
+
+// ---------------------------------------------------------------------------
+// Non-primary PhotoCollectionRef::Library lifecycle (isolated holding store)
+// ---------------------------------------------------------------------------
+
+fn load_library_scan_rows(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<Vec<ScanAssetRow>, String> {
+    let scan_dir = collection_root(journal, collection).join("scan");
+    if !scan_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut files: Vec<PathBuf> = fs::read_dir(&scan_dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        })
+        .collect();
+    files.sort();
+    let mut by_id = BTreeMap::new();
+    for path in files {
+        let bytes = fs::read(&path).map_err(|e| e.to_string())?;
+        let batch: LibraryScanBatchFile = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("corrupt library scan batch {}: {e}", path.display()))?;
+        for row in batch.rows {
+            if !is_hidden_asset(&row) {
+                by_id.insert(row.id.clone(), row);
+            }
+        }
+    }
+    Ok(by_id.into_values().collect())
+}
+
+fn load_library_decisions(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<Vec<AssetDecision>, String> {
+    Ok(
+        read_json_optional(&collection_root(journal, collection).join("selection/decisions.json"))?
+            .unwrap_or_default(),
+    )
+}
+
+fn load_library_smart_catalog(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+) -> Result<Option<Vec<SmartAlbumCatalogEntry>>, String> {
+    read_json_optional(&collection_root(journal, collection).join("scan/smart_albums.json"))
+}
+
+fn write_library_selection_outputs(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    out: &SelectionOutput,
+) -> Result<(), String> {
+    let sel_dir = collection_root(journal, collection).join("selection");
+    create_directory_with_mode(&sel_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    write_json_private(&sel_dir.join("summary.json"), &out.summary)?;
+    write_json_compact_private(&sel_dir.join("decisions.json"), &out.decisions)?;
+    write_json_compact_private(&sel_dir.join("left_out.json"), &out.left_out)?;
+    write_json_compact_private(&sel_dir.join("moments.json"), &out.moments)?;
+    write_json_compact_private(&sel_dir.join("routine_places.json"), &out.routine_places)?;
+    Ok(())
+}
+
+/// Start a full metadata-only scan on a non-primary [`PhotoCollectionRef::Library`].
+#[allow(clippy::too_many_arguments)]
+pub fn library_collection_scan_start(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    device_name: &str,
+    device_kind: &str,
+    access_state: &str,
+    total_items: usize,
+    smart_albums: Vec<SmartAlbumCatalogEntry>,
+    activate: bool,
+    scan_id: Option<&str>,
+    client_os_major: Option<u32>,
+    client_platform: Option<&str>,
+) -> Result<(), String> {
+    collection.validate().map_err(|e| e.0)?;
+    let PhotoCollectionRef::Library { collection_id, .. } = collection else {
+        return Err("expected a library collection".to_owned());
+    };
+    let _lock = lock_collection(journal, collection)?;
+    let turned_off = collection_turned_off_path(journal, collection);
+    if !activate && turned_off.is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let now_ts = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+    let authorized = read_authorized_client_cids(journal);
+    let existing = load_collection_state(journal, collection)?;
+    if let Some(ref st) = existing
+        && st.scan_active
+        && let Some(ref owner) = st.scan_owner
+        && owner.cid != cid
+        && owner.active(now_ts)
+        && is_client_authorized(authorized.as_ref(), &owner.cid)
+    {
+        return Err(SCAN_BUSY.to_owned());
+    }
+
+    let opts = SmartAlbumContractOptions {
+        os_major: client_os_major,
+        client_platform: client_platform.and_then(normalize_client_platform),
+        require_captured_by_me: false,
+        require_recently_saved: false,
+    };
+    let incoming_mode =
+        resolve_smart_album_mode(&[], Some(&smart_albums), &opts).map_err(|e| e.0)?;
+    if let Some(ref st) = existing
+        && let Some(other_cid) = st.last_valid_scan_cid.as_deref()
+        && other_cid != cid
+        && is_client_authorized(authorized.as_ref(), other_cid)
+        && st.last_valid_scan_mode.is_some_and(|m| m > incoming_mode)
+    {
+        return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
+    }
+
+    if activate {
+        let _ = fs::remove_file(&turned_off);
+    }
+    let root = ensure_collection_dirs(journal, collection)?;
+    let mut state =
+        existing.unwrap_or_else(|| CollectionState::new(collection.clone(), collection_id.clone()));
+    if state.scan_active
+        && let Some(ref owner) = state.scan_owner
+        && owner.cid == cid
+        && scan_id.is_some()
+        && owner.scan_id.as_deref() == scan_id
+    {
+        return Ok(());
+    }
+    state.scan_active = true;
+    state.scan_owner = None;
+    save_collection_state(journal, collection, &state)?;
+
+    let scan_dir = root.join("scan");
+    for entry in fs::read_dir(&scan_dir).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+        {
+            fs::remove_file(entry.path()).map_err(|e| e.to_string())?;
+        }
+    }
+    write_json_private(&scan_dir.join("smart_albums.json"), &smart_albums)?;
+
+    let mut devices = load_collection_devices(journal, collection)?;
+    let dev = devices.devices.entry(cid.to_owned()).or_default();
+    dev.cid = cid.to_owned();
+    dev.name = device_name.to_owned();
+    dev.kind = if device_kind.is_empty() {
+        "iphone".to_owned()
+    } else {
+        device_kind.to_owned()
+    };
+    dev.connected = true;
+    dev.last_seen_at = Some(now_iso.clone());
+    dev.access_state = access_state.to_owned();
+    dev.os_major = opts.os_major;
+    dev.client_platform = opts.client_platform.clone();
+    save_collection_devices(journal, collection, &devices)?;
+
+    state.scan_owner = Some(CollectionScanOwner {
+        cid: cid.to_owned(),
+        scan_id: scan_id.map(str::to_owned),
+        last_batch_at: now_iso.clone(),
+    });
+    state.scan_os_major = opts.os_major;
+    state.scan_client_platform = opts.client_platform;
+    state.scan_earliest_item_at = None;
+    state.scan_paused = false;
+    state.scan_items_checked = 0;
+    state.scan_items_total = total_items;
+    state.attention_code = attention_for_access(access_state);
+    state.attention_detail = None;
+    state.updated_at = Some(now_iso);
+    save_collection_state(journal, collection, &state)?;
+    Ok(())
+}
+
+/// Append one scan batch to a non-primary [`PhotoCollectionRef::Library`].
+pub fn library_collection_scan_batch(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    batch_index: u32,
+    rows: Vec<ScanAssetRow>,
+    items_checked: Option<usize>,
+    scan_id: Option<&str>,
+) -> Result<usize, String> {
+    if rows.len() > MAX_FOLDER_BATCH_CANDIDATES {
+        return Err(format!(
+            "scan batch exceeds {MAX_FOLDER_BATCH_CANDIDATES} rows ({})",
+            rows.len()
+        ));
+    }
+    collection.validate().map_err(|e| e.0)?;
+    let _lock = lock_collection(journal, collection)?;
+    if collection_turned_off_path(journal, collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let mut state =
+        load_collection_state(journal, collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    state.require_scan_owner(cid, scan_id)?.last_batch_at = now_iso.clone();
+    let filtered: Vec<ScanAssetRow> = rows.into_iter().filter(|r| !is_hidden_asset(r)).collect();
+    let accepted = filtered.len();
+    let root = ensure_collection_dirs(journal, collection)?;
+    write_json_compact_private(
+        &root.join(format!("scan/batch-{batch_index:06}.json")),
+        &LibraryScanBatchFile {
+            batch_index,
+            rows: filtered,
+        },
+    )?;
+    state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + accepted);
+    if state.scan_items_total < state.scan_items_checked {
+        state.scan_items_total = state.scan_items_checked;
+    }
+    state.updated_at = Some(now_iso);
+    save_collection_state(journal, collection, &state)?;
+    Ok(accepted)
+}
+
+/// Finish a full metadata scan on a non-primary [`PhotoCollectionRef::Library`].
+#[allow(clippy::too_many_arguments)]
+pub fn library_collection_scan_finish(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    items_checked: Option<usize>,
+    earliest_item_at: Option<String>,
+    access_state: Option<&str>,
+    icloud_waiting_count: Option<u64>,
+    scan_id: Option<&str>,
+) -> Result<SelectionSummary, String> {
+    collection.validate().map_err(|e| e.0)?;
+    let _lock = lock_collection(journal, collection)?;
+    if collection_turned_off_path(journal, collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let mut state =
+        load_collection_state(journal, collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
+    state.require_scan_owner(cid, scan_id)?;
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let rows = load_library_scan_rows(journal, collection)?;
+    let catalog = load_library_smart_catalog(journal, collection)?;
+    let corrections = load_collection_corrections(journal, collection)?;
+    let opts = SmartAlbumContractOptions {
+        os_major: state.scan_os_major,
+        client_platform: state.scan_client_platform.clone(),
+        require_captured_by_me: false,
+        require_recently_saved: false,
+    };
+    let (out, resolved_mode) = select_library_rows_with_options(
+        &rows,
+        &SelectionConfig::v2(),
+        &corrections,
+        catalog.as_deref(),
+        &opts,
+        GeoResolver::shared(),
+    )
+    .map_err(|e| e.0)?;
+    write_library_selection_outputs(journal, collection, &out)?;
+
+    state.scan_owner = None;
+    state.scan_active = false;
+    state.scan_complete = true;
+    state.scan_paused = false;
+    if let Some(checked) = items_checked {
+        state.scan_items_checked = checked;
+        if state.scan_items_total < checked {
+            state.scan_items_total = checked;
+        }
+    }
+    if earliest_item_at.is_some() {
+        state.scan_earliest_item_at = earliest_item_at;
+    }
+    if let Some(acc) = access_state {
+        state.attention_code = attention_for_access(acc);
+    }
+    state.last_scan_at = Some(now_iso.clone());
+    state.last_valid_scan_cid = Some(cid.to_owned());
+    state.last_valid_scan_mode = Some(resolved_mode);
+    state.selection_revision = Some(compute_library_selection_revision(
+        &out.decisions,
+        &corrections,
+    ));
+    state.updated_at = Some(now_iso.clone());
+    save_collection_state(journal, collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso.clone());
+        dev.last_scan_at = Some(now_iso);
+        dev.max_smart_album_mode = dev.max_smart_album_mode.max(Some(resolved_mode));
+        if let Some(acc) = access_state {
+            dev.access_state = acc.to_owned();
+        }
+        if let Some(cnt) = icloud_waiting_count {
+            dev.waiting_count = cnt;
+        }
+        save_collection_devices(journal, collection, &devices)?;
+    }
+    Ok(out.summary)
+}
+
+/// Apply incremental changes to a non-primary [`PhotoCollectionRef::Library`],
+/// carrying the same omitted-catalog non-owner isolation as `holding.rs`.
+#[allow(clippy::too_many_arguments)]
+pub fn library_collection_scan_changes(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    added_or_updated: Vec<ScanAssetRow>,
+    removed_ids: Vec<String>,
+    smart_albums: Option<Vec<SmartAlbumCatalogEntry>>,
+    access_state: Option<&str>,
+    icloud_waiting_count: Option<u64>,
+    client_os_major: Option<u32>,
+    client_platform: Option<&str>,
+) -> Result<SelectionSummary, String> {
+    collection.validate().map_err(|e| e.0)?;
+    let _lock = lock_collection(journal, collection)?;
+    if collection_turned_off_path(journal, collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let mut state =
+        load_collection_state(journal, collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
+    state.require_finished_scan_batches()?;
+    let authorized = read_authorized_client_cids(journal);
+    let other_mode = state
+        .last_valid_scan_cid
+        .as_deref()
+        .filter(|other| *other != cid && is_client_authorized(authorized.as_ref(), other))
+        .and(state.last_valid_scan_mode);
+
+    let incoming_rows: Vec<ScanAssetRow> = added_or_updated
+        .into_iter()
+        .filter(|r| !is_hidden_asset(r))
+        .collect();
+    let opts = SmartAlbumContractOptions {
+        os_major: client_os_major.or(state.scan_os_major),
+        client_platform: client_platform
+            .and_then(normalize_client_platform)
+            .or_else(|| state.scan_client_platform.clone()),
+        require_captured_by_me: state.last_valid_scan_mode
+            == Some(AppleSmartAlbumMode::CapturedByMe),
+        require_recently_saved: state
+            .last_valid_scan_mode
+            .is_some_and(|m| m >= AppleSmartAlbumMode::RecentsMinusSaved),
+    };
+
+    if let Some(catalog) = smart_albums.as_deref() {
+        let mode = resolve_smart_album_mode(&[], Some(catalog), &opts).map_err(|e| e.0)?;
+        if other_mode.is_some_and(|om| om > mode) {
+            return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
+        }
+        if state.last_valid_scan_mode.is_some_and(|m| m != mode) {
+            return Err(SCAN_RESTART.to_owned());
+        }
+    } else {
+        if let Some(om) = other_mode {
+            let caller_mode = if rows_contain_captured_by_me(&incoming_rows) {
+                Some(AppleSmartAlbumMode::CapturedByMe)
+            } else if rows_contain_recently_saved(&incoming_rows) {
+                Some(AppleSmartAlbumMode::RecentsMinusSaved)
+            } else {
+                None
+            };
+            if caller_mode.is_some_and(|cm| om > cm) {
+                return Err(HIGHER_FIDELITY_SCAN_ACTIVE.to_owned());
+            }
+            return Err(NON_OWNER_CATALOG_REQUIRED.to_owned());
+        }
+        if !state.scan_complete || state.last_valid_scan_mode.is_none() {
+            return Err(SCAN_RESTART.to_owned());
+        }
+    }
+
+    let existing_catalog = load_library_smart_catalog(journal, collection)?;
+    let effective_catalog = smart_albums.as_deref().or(existing_catalog.as_deref());
+    let mut by_id: BTreeMap<String, ScanAssetRow> = load_library_scan_rows(journal, collection)?
+        .into_iter()
+        .map(|r| (r.id.clone(), r))
+        .collect();
+    for rid in &removed_ids {
+        by_id.remove(rid);
+    }
+    for row in incoming_rows {
+        by_id.insert(row.id.clone(), row);
+    }
+    let merged: Vec<ScanAssetRow> = by_id.into_values().collect();
+    let corrections = load_collection_corrections(journal, collection)?;
+    let (out, resolved_mode) = select_library_rows_with_options(
+        &merged,
+        &SelectionConfig::v2(),
+        &corrections,
+        effective_catalog,
+        &opts,
+        GeoResolver::shared(),
+    )
+    .map_err(|e| e.0)?;
+
+    let root = ensure_collection_dirs(journal, collection)?;
+    if let Some(ref cat) = smart_albums {
+        write_json_private(&root.join("scan/smart_albums.json"), cat)?;
+    }
+    let scan_dir = root.join("scan");
+    if let Ok(entries) = fs::read_dir(&scan_dir) {
+        for entry in entries.filter_map(Result::ok) {
+            if entry
+                .file_name()
+                .to_str()
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
+            {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+    for (idx, chunk) in merged.chunks(1_000).enumerate() {
+        write_json_compact_private(
+            &scan_dir.join(format!("batch-{idx:06}.json")),
+            &LibraryScanBatchFile {
+                batch_index: idx as u32,
+                rows: chunk.to_vec(),
+            },
+        )?;
+    }
+    write_library_selection_outputs(journal, collection, &out)?;
+
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    state.scan_items_checked = merged.len();
+    state.scan_items_total = merged.len();
+    state.last_scan_at = Some(now_iso.clone());
+    state.last_valid_scan_cid = Some(cid.to_owned());
+    state.last_valid_scan_mode = Some(resolved_mode);
+    state.selection_revision = Some(compute_library_selection_revision(
+        &out.decisions,
+        &corrections,
+    ));
+    if let Some(acc) = access_state {
+        state.attention_code = attention_for_access(acc);
+    }
+    state.updated_at = Some(now_iso.clone());
+    save_collection_state(journal, collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, collection)?;
+    if let Some(dev) = devices.devices.get_mut(cid) {
+        dev.connected = true;
+        dev.last_seen_at = Some(now_iso.clone());
+        dev.last_scan_at = Some(now_iso);
+        if let Some(cnt) = icloud_waiting_count {
+            dev.waiting_count = cnt;
+        }
+        save_collection_devices(journal, collection, &devices)?;
+    }
+    Ok(out.summary)
+}
+
+/// Choose range on a non-primary [`PhotoCollectionRef::Library`].
+pub fn library_collection_choose_range(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    spec: &RangeSpec,
+) -> Result<(), String> {
+    collection.validate().map_err(|e| e.0)?;
+    let _lock = lock_collection(journal, collection)?;
+    if collection_turned_off_path(journal, collection).is_file() {
+        return Err(COLLECTION_TURNED_OFF.to_owned());
+    }
+    let Some(mut state) = load_collection_state(journal, collection)? else {
+        return Err(COLLECTION_NOT_SET_UP.to_owned());
+    };
+    if state.scan_active || !state.scan_complete {
+        return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
+    }
+    let now = Timestamp::now();
+    let (key, start_at, end_at) = resolve_range_bounds(spec, now)?;
+    let now_iso = solstone_core_time::utc_rfc3339(now);
+    state.chosen_range = Some(key);
+    state.range_start_at = start_at;
+    state.range_end_at = end_at;
+    state.chosen_at = Some(now_iso.clone());
+    state.paused = false;
+    state.updated_at = Some(now_iso);
+    save_collection_state(journal, collection, &state)
+}
+
+/// Update device status on a non-primary [`PhotoCollectionRef::Library`].
+#[allow(clippy::too_many_arguments)]
+pub fn library_collection_update_status(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    device_name: Option<&str>,
+    device_kind: Option<&str>,
+    access_state: Option<&str>,
+    icloud_waiting_count: Option<u64>,
+    scan_paused: Option<bool>,
+) -> Result<(), String> {
+    collection.validate().map_err(|e| e.0)?;
+    let _lock = lock_collection(journal, collection)?;
+    if collection_turned_off_path(journal, collection).is_file() {
+        return Ok(());
+    }
+    let PhotoCollectionRef::Library { collection_id, .. } = collection else {
+        return Err("expected a library collection".to_owned());
+    };
+    let _ = ensure_collection_dirs(journal, collection)?;
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let mut state = load_collection_state(journal, collection)?
+        .unwrap_or_else(|| CollectionState::new(collection.clone(), collection_id.clone()));
+    if let Some(sp) = scan_paused {
+        state.scan_paused = sp;
+    }
+    if let Some(acc) = access_state {
+        state.attention_code = attention_for_access(acc);
+    }
+    state.updated_at = Some(now_iso.clone());
+    save_collection_state(journal, collection, &state)?;
+
+    let mut devices = load_collection_devices(journal, collection)?;
+    let dev = devices.devices.entry(cid.to_owned()).or_default();
+    dev.cid = cid.to_owned();
+    if let Some(n) = device_name.map(str::trim).filter(|s| !s.is_empty()) {
+        dev.name = n.to_owned();
+    }
+    if let Some(k) = device_kind.map(str::trim).filter(|s| !s.is_empty()) {
+        dev.kind = k.to_owned();
+    }
+    dev.connected = true;
+    dev.last_seen_at = Some(now_iso);
+    if let Some(acc) = access_state {
+        dev.access_state = acc.to_owned();
+    }
+    if let Some(cnt) = icloud_waiting_count {
+        dev.waiting_count = cnt;
+    }
+    save_collection_devices(journal, collection, &devices)?;
+    Ok(())
+}
+
+/// Lease wanted items on a non-primary [`PhotoCollectionRef::Library`].
+pub fn lease_library_collection_wanted(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    limit: usize,
+    store: &dyn PhotoReceiptStore,
+) -> Result<WantedResponse, String> {
+    collection.validate().map_err(|e| e.0)?;
+    let PhotoCollectionRef::Library { collection_id, .. } = collection else {
+        return Err("expected a library collection".to_owned());
+    };
+    let root = collection_root(journal, collection);
+    if !root.join("state.json").is_file()
+        || collection_turned_off_path(journal, collection).is_file()
+    {
+        return Ok(WantedResponse {
+            backpressured: false,
+            paused: false,
+            range: None,
+            wanted: Vec::new(),
+            remaining: 0,
+        });
+    }
+    let _lock = lock_collection(journal, collection)?;
+    let Some(state) = load_collection_state(journal, collection)? else {
+        return Ok(WantedResponse {
+            backpressured: false,
+            paused: false,
+            range: None,
+            wanted: Vec::new(),
+            remaining: 0,
+        });
+    };
+    if state.paused
+        || state.scan_active
+        || state.attention_code.is_some()
+        || !state.scan_complete
+        || state.chosen_range.is_none()
+    {
+        return Ok(WantedResponse {
+            backpressured: false,
+            paused: state.paused,
+            range: state.chosen_range,
+            wanted: Vec::new(),
+            remaining: 0,
+        });
+    }
+
+    let now = Timestamp::now();
+    let now_iso = solstone_core_time::utc_rfc3339(now);
+    let expires_iso = solstone_core_time::utc_rfc3339(
+        now.checked_add(SignedDuration::from_secs(DEFAULT_LEASE_SECONDS))
+            .unwrap_or(now),
+    );
+    let start_ts = state
+        .range_start_at
+        .as_deref()
+        .map(|s| parse_utc_ts(Some(s)));
+    let end_ts = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+    let srev = state
+        .selection_revision
+        .clone()
+        .unwrap_or_else(|| "srev-empty".to_owned());
+    let mut decisions = load_library_decisions(journal, collection)?;
+    decisions.sort_by(|a, b| {
+        b.captured_ts
+            .total_cmp(&a.captured_ts)
+            .then_with(|| a.id.cmp(&b.id))
+    });
+    let mut wanted = load_collection_wanted(journal, collection)?;
+    let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
+    let take_n = limit.clamp(1, MAX_WANTED_LIMIT);
+    let mut total = 0usize;
+    let mut leased = Vec::new();
+
+    for d in &decisions {
+        if d.decision != DecisionKind::Keep
+            || !decision_in_window_ts(d.captured_ts, start_ts, end_ts)
+        {
+            continue;
+        }
+        let mut aliases = vec![ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id: collection_id.clone(),
+            submitter_cid: cid.to_owned(),
+            local_id: d.id.clone(),
+        }];
+        if let Some(ref cloud) = d.cloud_id {
+            aliases.push(ReceiptAliasKey::AppleCloud {
+                cloud_id: cloud.clone(),
+            });
+        }
+        let lookup = PhotoReceiptLookup {
+            aliases,
+            original_digest: None,
+            preview_sha256: None,
+        };
+        if matches!(
+            store
+                .lookup_photo_receipt(&lookup, &pending_check)
+                .map_err(|e| e.to_string())?,
+            PhotoReceiptMatch::Live { .. } | PhotoReceiptMatch::OwnerSuppressed { .. }
+        ) {
+            continue;
+        }
+        match wanted.items.get(&d.id) {
+            Some(
+                CollectionWantedEntry::Received { .. }
+                | CollectionWantedEntry::Landed { .. }
+                | CollectionWantedEntry::NoiseDropped { .. }
+                | CollectionWantedEntry::OthersNoFaceMatch { .. }
+                | CollectionWantedEntry::Gone { .. },
+            ) => continue,
+            Some(CollectionWantedEntry::Leased { expires_at, .. })
+                if expires_at.parse::<Timestamp>().is_ok_and(|e| e > now) =>
+            {
+                total += 1;
+                continue;
+            }
+            _ => {}
+        }
+        total += 1;
+        if leased.len() < take_n {
+            let wrev = compute_wanted_revision(&srev, &d.id, DeliveryMode::Preview512, None);
+            wanted.items.insert(
+                d.id.clone(),
+                CollectionWantedEntry::Leased {
+                    cid: cid.to_owned(),
+                    wanted_revision: wrev,
+                    delivery_mode: DeliveryMode::Preview512,
+                    leased_at: now_iso.clone(),
+                    expires_at: expires_iso.clone(),
+                },
+            );
+            leased.push(WantedItem {
+                asset_id: d.id.clone(),
+                can_report_gone: true,
+                cloud_id: d.cloud_id.clone(),
+                max_edge: PREVIEW_512_MAX_EDGE,
+                captured_at: d.captured_at.clone(),
+                reason_kind: "keep".to_owned(),
+            });
+        }
+    }
+    if !leased.is_empty() {
+        save_collection_wanted(journal, collection, &wanted)?;
+    }
+    Ok(WantedResponse {
+        backpressured: false,
+        paused: false,
+        range: state.chosen_range,
+        remaining: total.saturating_sub(leased.len()),
+        wanted: leased,
+    })
+}
+
+/// Record a non-copy status (`"gone"` or `"icloud_waiting"`) on a non-primary
+/// [`PhotoCollectionRef::Library`].
+pub fn mark_library_collection_non_copy(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    cid: &str,
+    asset_id: &str,
+    status: &str,
+) -> Result<&'static str, String> {
+    if !matches!(status, "gone" | "icloud_waiting") {
+        return Err(format!("unsupported non-copy status: {status}"));
+    }
+    collection.validate().map_err(|e| e.0)?;
+    if !collection_root(journal, collection)
+        .join("state.json")
+        .is_file()
+    {
+        return Ok("deferred");
+    }
+    let _lock = lock_collection(journal, collection)?;
+    let Some(state) = load_collection_state(journal, collection)? else {
+        return Ok("deferred");
+    };
+    if state.paused
+        || state.scan_active
+        || state.chosen_range.is_none()
+        || state.attention_code.is_some()
+    {
+        return Ok("deferred");
+    }
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let mut wanted = load_collection_wanted(journal, collection)?;
+    let Some(CollectionWantedEntry::Leased {
+        cid: holder,
+        wanted_revision,
+        ..
+    }) = wanted.items.get(asset_id).cloned()
+    else {
+        return Ok("deferred");
+    };
+    if holder != cid {
+        return Ok("deferred");
+    }
+    let (ack, next) = if status == "gone" {
+        ("gone", CollectionWantedEntry::Gone { at: now_iso })
+    } else {
+        (
+            "icloud_waiting",
+            CollectionWantedEntry::NonCopy {
+                status: WantedNonCopyStatus::CloudWaiting,
+                cid: cid.to_owned(),
+                wanted_revision,
+                at: now_iso,
+                detail: None,
+                current_revision: None,
+            },
+        )
+    };
+    wanted.items.insert(asset_id.to_owned(), next);
+    save_collection_wanted(journal, collection, &wanted)?;
+    Ok(ack)
+}
+
+// ---------------------------------------------------------------------------
+// Unpair cleanup (strictly one collection lock at a time, never unlinks .lock)
+// ---------------------------------------------------------------------------
+
+/// Remove an unpaired device `cid` from every collection under
+/// `config/photos-collections/`, turning off watched-folder collections owned
+/// exclusively by `cid` while leaving all other devices' folders and libraries
+/// untouched. Never unlinks `.lock` files.
+pub fn remove_unpaired_device_collections(journal: &Path, cid: &str) -> Result<usize, String> {
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    if !base.is_dir() {
+        return Ok(0);
+    }
+    let mut collections = Vec::new();
+    for entry in fs::read_dir(&base).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if !entry.file_type().map_err(|e| e.to_string())?.is_dir() {
+            continue;
+        }
+        if let Ok(Some(state)) =
+            read_json_optional::<CollectionState>(&entry.path().join("state.json"))
+        {
+            collections.push(state.collection);
+        }
+    }
+
+    let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
+    let mut touched = 0usize;
+    for collection in collections {
+        let _lock = lock_collection(journal, &collection)?;
+        let root = collection_root(journal, &collection);
+        if !root.is_dir() {
+            continue;
+        }
+        match &collection {
+            PhotoCollectionRef::Folder { device_cid, .. } if device_cid == cid => {
+                let candidates: BTreeMap<String, FolderPhotoCandidate> =
+                    load_folder_candidates(journal, &collection)
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|c| (c.candidate_id.clone(), c))
+                        .collect();
+                if let Ok(wanted) = load_collection_wanted(journal, &collection) {
+                    let _ = cancel_all_pending_collection_revisions(
+                        journal,
+                        &collection,
+                        &candidates,
+                        &wanted,
+                        "source_off",
+                    );
+                }
+                fs::remove_dir_all(&root).map_err(|e| format!("remove unpaired folder: {e}"))?;
+                write_json_private(
+                    &collection_turned_off_path(journal, &collection),
+                    &serde_json::json!({ "turned_off_at": now_iso }),
+                )?;
+                touched += 1;
+            }
+            PhotoCollectionRef::Library { .. } => {
+                let mut devs = load_collection_devices(journal, &collection)?;
+                if devs.devices.remove(cid).is_some() {
+                    save_collection_devices(journal, &collection, &devs)?;
+                    touched += 1;
+                }
+            }
+            PhotoCollectionRef::Folder { .. } => {}
+        }
+    }
+    Ok(touched)
+}

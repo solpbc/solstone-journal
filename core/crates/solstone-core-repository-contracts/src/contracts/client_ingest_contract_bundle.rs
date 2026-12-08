@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "15.7.0";
+const BUNDLE_SEMVER: &str = "15.8.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -34,7 +34,7 @@ const ARTIFACTS: [&str; 8] = [
     "fixtures/photo-collections.json",
     "consumer-audit.json",
 ];
-const OPERATION_SPECS: [(&str, &str, &str); 6] = [
+const OPERATION_SPECS: [(&str, &str, &str); 14] = [
     ("/app/devices/ingest", "post", "client.ingestUpload"),
     (
         "/app/devices/ingest/segments/{day}",
@@ -60,6 +60,46 @@ const OPERATION_SPECS: [(&str, &str, &str); 6] = [
         "/app/devices/ingest/folder/facets",
         "get",
         "client.ingestFolderFacets",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/scan/start",
+        "post",
+        "client.ingestFolderPhotosScanStart",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/scan/batch",
+        "post",
+        "client.ingestFolderPhotosScanBatch",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/scan/finish",
+        "post",
+        "client.ingestFolderPhotosScanFinish",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/scan/changes",
+        "post",
+        "client.ingestFolderPhotosScanChanges",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/status",
+        "post",
+        "client.ingestFolderPhotosStatus",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/configure",
+        "post",
+        "client.ingestFolderPhotosConfigure",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/wanted",
+        "get",
+        "client.ingestFolderPhotosWanted",
+    ),
+    (
+        "/app/devices/ingest/folder/photos/non-copy",
+        "post",
+        "client.ingestFolderPhotosNonCopy",
     ),
 ];
 const COMPONENT_CLOSURE: &[&str] = &[
@@ -99,6 +139,18 @@ const COMPONENT_CLOSURE: &[&str] = &[
     "PhotoCollectionStatus",
     "PhotoReceiptRecordV1",
     "CompatibilityMatrixRow",
+    "FolderPhotosScanStartRequest",
+    "FolderPhotosScanStartEnvelope",
+    "FolderPhotosScanBatchRequest",
+    "FolderPhotosScanBatchEnvelope",
+    "FolderPhotosScanFinishRequest",
+    "FolderPhotosScanChangesRequest",
+    "FolderPhotosSelectionStatusEnvelope",
+    "FolderPhotosStatusRequest",
+    "FolderPhotosStatusEnvelope",
+    "FolderPhotosConfigureRequest",
+    "FolderPhotosWantedEnvelope",
+    "FolderPhotosNonCopyEnvelope",
 ];
 /// Upload refusals a device must handle for content it sends, each with an
 /// example detail.
@@ -254,7 +306,7 @@ fn selected_projection(authority: &Value) -> Value {
         "info": {
             "title": "Linked-device v3 ingest client contract",
             "version": BUNDLE_SEMVER,
-            "description": "Generated from client_ingest_authority.json. Covers only the three Rust-served linked-device devices/ingest operations: upload, segment listing and the Obsidian vault list.",
+            "description": "Generated from client_ingest_authority.json. Covers the Rust-served linked-device devices/ingest operations: upload, segment listing, Obsidian vault list, watched-folder helpers, and watched-folder photo selection routes.",
             "x-generated": true,
             "x-generated-by": "solstone-core-repository-contracts"
         },
@@ -1187,10 +1239,14 @@ fn projection_refs_resolve_and_photo_collections_extension_is_projected() {
         !ext.contains_key("fixtures"),
         "raw fixture payload lives in fixtures/photo-collections.json"
     );
+    let folder_gated = ext["capabilities"]["active_when_folder_photos_enabled"]
+        .as_array()
+        .expect("folder_photos gated capabilities");
+    assert!(folder_gated.iter().any(|v| v == "folder_photos"));
     let reserved = ext["capabilities"]["reserved_unadvertised"]
         .as_array()
         .expect("reserved capabilities");
-    assert!(reserved.iter().any(|v| v == "folder_photos"));
+    assert!(!reserved.iter().any(|v| v == "folder_photos"));
     assert!(reserved.iter().any(|v| v == "photos_library_mac"));
 }
 

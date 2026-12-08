@@ -150,6 +150,16 @@ pub enum ReceiptAliasKey {
         submitter_cid: String,
         local_id: String,
     },
+    /// Inventory-scoped library asset revision key
+    /// (`(collection_id, submitter_cid, local_id, revision)`), isolating distinct
+    /// edited renditions or revisions of the same library asset from the base
+    /// asset and from each other without delimiter concatenation.
+    LibraryInventoryAssetRevision {
+        collection_id: String,
+        submitter_cid: String,
+        local_id: String,
+        revision: String,
+    },
     /// Shared opaque Apple cloud identifier (`sha256("cloud:" + cloud_id)`).
     /// Matches legacy v1 `id_hash("cloud", cloud_id)`.
     AppleCloud { cloud_id: String },
@@ -158,6 +168,16 @@ pub enum ReceiptAliasKey {
         device_cid: String,
         folder_id: String,
         item_id: String,
+    },
+    /// Inventory-scoped watched-folder item revision key
+    /// (`(device_cid, folder_id, item_id, revision)`), isolating distinct edits
+    /// or revisions of the same folder item from the base `FolderItem` and from
+    /// each other without concatenating delimiters into `item_id`.
+    FolderItemRevision {
+        device_cid: String,
+        folder_id: String,
+        item_id: String,
+        revision: String,
     },
     /// Direct archive/file import member key (`(import_id, member_path)`).
     ImportRecord {
@@ -173,8 +193,10 @@ impl ReceiptAliasKey {
         match self {
             Self::LegacyLibraryAsset { .. } => "asset",
             Self::LibraryInventoryAsset { .. } => "lib_asset",
+            Self::LibraryInventoryAssetRevision { .. } => "lib_asset_rev",
             Self::AppleCloud { .. } => "cloud",
             Self::FolderItem { .. } => "folder_item",
+            Self::FolderItemRevision { .. } => "folder_item_rev",
             Self::ImportRecord { .. } => "import",
         }
     }
@@ -198,6 +220,18 @@ impl ReceiptAliasKey {
                 update_framed(&mut h, submitter_cid);
                 update_framed(&mut h, local_id);
             }
+            Self::LibraryInventoryAssetRevision {
+                collection_id,
+                submitter_cid,
+                local_id,
+                revision,
+            } => {
+                h.update(b"lib_asset_rev:");
+                update_framed(&mut h, collection_id);
+                update_framed(&mut h, submitter_cid);
+                update_framed(&mut h, local_id);
+                update_framed(&mut h, revision);
+            }
             Self::AppleCloud { cloud_id } => {
                 h.update(b"cloud:");
                 h.update(cloud_id.as_bytes());
@@ -211,6 +245,18 @@ impl ReceiptAliasKey {
                 update_framed(&mut h, device_cid);
                 update_framed(&mut h, folder_id);
                 update_framed(&mut h, item_id);
+            }
+            Self::FolderItemRevision {
+                device_cid,
+                folder_id,
+                item_id,
+                revision,
+            } => {
+                h.update(b"folder_item_rev:");
+                update_framed(&mut h, device_cid);
+                update_framed(&mut h, folder_id);
+                update_framed(&mut h, item_id);
+                update_framed(&mut h, revision);
             }
             Self::ImportRecord {
                 import_id,
@@ -700,6 +746,17 @@ fn validate_alias_key(alias: &ReceiptAliasKey) -> Result<(), PhotoReceiptError> 
             validate_non_empty(submitter_cid, "submitter_cid")?;
             validate_non_empty(local_id, "local_id")
         }
+        ReceiptAliasKey::LibraryInventoryAssetRevision {
+            collection_id,
+            submitter_cid,
+            local_id,
+            revision,
+        } => {
+            validate_non_empty(collection_id, "collection_id")?;
+            validate_non_empty(submitter_cid, "submitter_cid")?;
+            validate_non_empty(local_id, "local_id")?;
+            validate_non_empty(revision, "revision")
+        }
         ReceiptAliasKey::AppleCloud { cloud_id } => validate_non_empty(cloud_id, "cloud_id"),
         ReceiptAliasKey::FolderItem {
             device_cid,
@@ -709,6 +766,17 @@ fn validate_alias_key(alias: &ReceiptAliasKey) -> Result<(), PhotoReceiptError> 
             validate_non_empty(device_cid, "device_cid")?;
             validate_non_empty(folder_id, "folder_id")?;
             validate_non_empty(item_id, "item_id")
+        }
+        ReceiptAliasKey::FolderItemRevision {
+            device_cid,
+            folder_id,
+            item_id,
+            revision,
+        } => {
+            validate_non_empty(device_cid, "device_cid")?;
+            validate_non_empty(folder_id, "folder_id")?;
+            validate_non_empty(item_id, "item_id")?;
+            validate_non_empty(revision, "revision")
         }
         ReceiptAliasKey::ImportRecord {
             import_id,
@@ -2385,6 +2453,41 @@ mod tests {
             item_id: "DCIM/Camera/IMG_1.jpg".to_owned(),
         };
         assert_ne!(f1.alias_key_hash(), f2.alias_key_hash());
+
+        // Revision-scoped folder/library keys stay distinct from base keys and
+        // from concatenated delimiter strings in base item_id/local_id.
+        let folder_base_at_rev = ReceiptAliasKey::FolderItem {
+            device_cid: "cid-a".to_owned(),
+            folder_id: "photos-1".to_owned(),
+            item_id: "same-file@rev:rev-crop".to_owned(),
+        };
+        let folder_rev_1 = ReceiptAliasKey::FolderItemRevision {
+            device_cid: "cid-a".to_owned(),
+            folder_id: "photos-1".to_owned(),
+            item_id: "same-file".to_owned(),
+            revision: "rev-crop".to_owned(),
+        };
+        let folder_rev_2 = ReceiptAliasKey::FolderItemRevision {
+            device_cid: "cid-a".to_owned(),
+            folder_id: "photos-1".to_owned(),
+            item_id: "same-file".to_owned(),
+            revision: "rev-bw".to_owned(),
+        };
+        assert_ne!(
+            folder_base_at_rev.alias_key_hash(),
+            folder_rev_1.alias_key_hash()
+        );
+        assert_ne!(folder_rev_1.alias_key_hash(), folder_rev_2.alias_key_hash());
+        assert_eq!(folder_rev_1.namespace(), "folder_item_rev");
+
+        let lib_rev_1 = ReceiptAliasKey::LibraryInventoryAssetRevision {
+            collection_id: "apple-primary".to_owned(),
+            submitter_cid: "cid-phone-a".to_owned(),
+            local_id: "SHARED-LOCAL-42".to_owned(),
+            revision: "rev-1".to_owned(),
+        };
+        assert_ne!(lib1.alias_key_hash(), lib_rev_1.alias_key_hash());
+        assert_eq!(lib_rev_1.namespace(), "lib_asset_rev");
 
         // Legacy v1 compatibility keys match sha256("asset:" + id) and sha256("cloud:" + id).
         assert_eq!(

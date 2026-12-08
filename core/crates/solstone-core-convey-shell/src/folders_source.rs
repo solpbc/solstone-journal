@@ -7,22 +7,47 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::Arc;
 
-use axum::extract::Extension;
+use axum::extract::{Extension, Path as AxumPath, Query};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
-use serde::Serialize;
-use serde_json::Value;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::AccessBasis;
+use solstone_core_format::folder::is_valid_folder_id;
+use solstone_core_format::photo_collection::{PhotoCollectionRef, PhotoCollectionStatus};
 use solstone_core_ingest::folder::{FolderState, list_synced_folders};
+use solstone_core_photos_library::{
+    COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION, COLLECTION_NOT_SET_UP,
+    COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF, FolderConfigureRequest,
+    default_photo_receipt_store, folder_collection_status, folder_configure, folder_photos_enabled,
+    list_folder_collection_statuses, list_folder_review_candidates,
+};
 use solstone_core_segment::is_activity_only_folder_dir;
 
 use crate::JournalRoot;
 
 pub(crate) fn router() -> Router {
-    Router::new().route("/app/sources/api/folders", get(api_folders))
+    Router::new()
+        .route("/app/sources/api/folders", get(api_folders))
+        .route(
+            "/app/sources/api/folders/photos/collections",
+            get(api_folder_photo_collections),
+        )
+        .route(
+            "/app/sources/api/folders/{folder_id}/photos/status",
+            get(api_folder_photo_status),
+        )
+        .route(
+            "/app/sources/api/folders/{folder_id}/photos/review",
+            get(api_folder_photo_review),
+        )
+        .route(
+            "/app/sources/api/folders/{folder_id}/photos/configure",
+            post(api_folder_photo_configure),
+        )
 }
 
 #[derive(Debug, Serialize)]
@@ -43,6 +68,8 @@ struct FolderSummaryRow {
     segments_count: u64,
     last_added_at: Option<String>,
     backfill_active: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    photo_status: Option<PhotoCollectionStatus>,
 }
 
 #[derive(Debug, Serialize)]
@@ -98,6 +125,23 @@ fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
     }
     let link_ctx = read_device_link_context(journal);
     let (segments_by_id, backfill_by_id) = scan_folder_segments(journal);
+    let photo_statuses_by_key: BTreeMap<(String, String), PhotoCollectionStatus> =
+        if folder_photos_enabled(journal) {
+            let store = default_photo_receipt_store(journal);
+            list_folder_collection_statuses(journal, store.as_ref())
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|status| match &status.collection {
+                    PhotoCollectionRef::Folder {
+                        device_cid,
+                        folder_id,
+                    } => Some(((device_cid.clone(), folder_id.clone()), status)),
+                    PhotoCollectionRef::Library { .. } => None,
+                })
+                .collect()
+        } else {
+            BTreeMap::new()
+        };
     let mut folders = Vec::with_capacity(states.len());
     for state in states {
         let (device_id, last_added_at, folder_state) = resolve_device_and_state(&state, &link_ctx);
@@ -112,6 +156,13 @@ fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
             .and_then(|slug| read_facet_badge(journal, slug));
         let segments_count = segments_by_id.get(&state.id).copied().unwrap_or(0);
         let backfill_active = backfill_by_id.contains(&state.id);
+        let photo_status = if device_id.is_empty() {
+            None
+        } else {
+            photo_statuses_by_key
+                .get(&(device_id.clone(), state.id.clone()))
+                .cloned()
+        };
         folders.push(FolderSummaryRow {
             id: state.id,
             name: state.name,
@@ -124,9 +175,413 @@ fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
             segments_count,
             last_added_at,
             backfill_active,
+            photo_status,
         });
     }
     Ok(FoldersResponse { folders })
+}
+
+fn require_owner_or_device(basis: &AccessBasis) -> Result<(), Box<Response>> {
+    match basis {
+        AccessBasis::Localhost | AccessBasis::LinkedDevice { .. } => Ok(()),
+        AccessBasis::PairingPeer { .. } => Err(Box::new(
+            error_envelope(
+                "owner_required",
+                "Forbidden",
+                "Open this from your journal or a paired device to manage folders.",
+                StatusCode::FORBIDDEN,
+            )
+            .into_response(),
+        )),
+    }
+}
+
+fn folder_photos_disabled_response() -> Response {
+    error_envelope(
+        "folder_photos_disabled",
+        "Not Found",
+        "Watched-folder photo selection is not enabled on this journal.",
+        StatusCode::NOT_FOUND,
+    )
+    .into_response()
+}
+
+fn resolve_dashboard_folder_collection(
+    journal: &Path,
+    folder_id: &str,
+    device_cid: Option<&str>,
+) -> Result<PhotoCollectionRef, Box<Response>> {
+    if !is_valid_folder_id(folder_id) {
+        return Err(Box::new(
+            error_envelope(
+                "invalid_request",
+                "Bad Request",
+                "invalid folder_id",
+                StatusCode::BAD_REQUEST,
+            )
+            .into_response(),
+        ));
+    }
+    if let Some(cid) = device_cid.map(str::trim).filter(|s| !s.is_empty()) {
+        return Ok(PhotoCollectionRef::Folder {
+            device_cid: cid.to_owned(),
+            folder_id: folder_id.to_owned(),
+        });
+    }
+    let store = default_photo_receipt_store(journal);
+    let matching_cids: BTreeSet<String> = list_folder_collection_statuses(journal, store.as_ref())
+        .map_err(|detail| {
+            Box::new(
+                error_envelope(
+                    "folders_read_failed",
+                    "Internal Server Error",
+                    detail,
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                )
+                .into_response(),
+            )
+        })?
+        .into_iter()
+        .filter_map(|status| match status.collection {
+            PhotoCollectionRef::Folder {
+                device_cid,
+                folder_id: fid,
+            } if fid == folder_id => Some(device_cid),
+            _ => None,
+        })
+        .collect();
+    if matching_cids.len() > 1 {
+        return Err(Box::new(
+            error_envelope(
+                "invalid_request",
+                "Bad Request",
+                "multiple devices own this folder_id; specify device_cid",
+                StatusCode::BAD_REQUEST,
+            )
+            .into_response(),
+        ));
+    }
+    if let Some(only_cid) = matching_cids.into_iter().next() {
+        return Ok(PhotoCollectionRef::Folder {
+            device_cid: only_cid,
+            folder_id: folder_id.to_owned(),
+        });
+    }
+    // Fall back to synced folder metadata when no photo collection scan exists yet.
+    let synced_cids: BTreeSet<String> = list_synced_folders(journal)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|f| f.id == folder_id)
+        .flat_map(|f| f.devices.into_keys())
+        .collect();
+    if synced_cids.len() > 1 {
+        return Err(Box::new(
+            error_envelope(
+                "invalid_request",
+                "Bad Request",
+                "multiple devices own this folder_id; specify device_cid",
+                StatusCode::BAD_REQUEST,
+            )
+            .into_response(),
+        ));
+    }
+    if let Some(only_cid) = synced_cids.into_iter().next() {
+        return Ok(PhotoCollectionRef::Folder {
+            device_cid: only_cid,
+            folder_id: folder_id.to_owned(),
+        });
+    }
+    Err(Box::new(
+        error_envelope(
+            "invalid_request",
+            "Bad Request",
+            "device_cid is required for an unknown folder_id",
+            StatusCode::BAD_REQUEST,
+        )
+        .into_response(),
+    ))
+}
+
+#[derive(Deserialize)]
+struct FolderPhotoStatusQuery {
+    #[serde(default)]
+    device_cid: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct FolderPhotoReviewQuery {
+    #[serde(default)]
+    device_cid: Option<String>,
+    #[serde(default)]
+    bucket: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct DashboardFolderConfigureBody {
+    #[serde(default)]
+    device_cid: Option<String>,
+    #[serde(default)]
+    display_name: Option<String>,
+    #[serde(default)]
+    interpretation: Option<solstone_core_format::photo_collection::FolderInterpretation>,
+    #[serde(default)]
+    keep_originals: Option<bool>,
+    #[serde(default)]
+    range: Option<solstone_core_photos_library::types::RangeSpec>,
+    #[serde(default)]
+    widen_range: Option<solstone_core_photos_library::types::RangeSpec>,
+    #[serde(default)]
+    paused: Option<bool>,
+    #[serde(default)]
+    turn_off: bool,
+    #[serde(default)]
+    keep_candidate_ids: Vec<String>,
+    #[serde(default)]
+    drop_candidate_ids: Vec<String>,
+    #[serde(default)]
+    facet: Option<String>,
+}
+
+async fn api_folder_photo_collections(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    Extension(basis): Extension<AccessBasis>,
+) -> Response {
+    if let Err(resp) = require_owner_or_device(&basis) {
+        return *resp;
+    }
+    match tokio::task::spawn_blocking(move || {
+        if !folder_photos_enabled(&root.0) {
+            return folder_photos_disabled_response();
+        }
+        let store = default_photo_receipt_store(&root.0);
+        match list_folder_collection_statuses(&root.0, store.as_ref()) {
+            Ok(collections) => Json(json!({ "collections": collections })).into_response(),
+            Err(detail) if detail.contains("photo receipt ledger unavailable") => error_envelope(
+                "folders_read_failed",
+                "Service Unavailable",
+                detail,
+                StatusCode::SERVICE_UNAVAILABLE,
+            )
+            .into_response(),
+            Err(detail) => error_envelope(
+                "folders_read_failed",
+                "Internal Server Error",
+                detail,
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response(),
+        }
+    })
+    .await
+    {
+        Ok(resp) => resp,
+        Err(_) => error_envelope(
+            "folders_read_failed",
+            "Internal Server Error",
+            "folder photo collections task failed",
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )
+        .into_response(),
+    }
+}
+
+async fn api_folder_photo_status(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    Extension(basis): Extension<AccessBasis>,
+    AxumPath(folder_id): AxumPath<String>,
+    Query(query): Query<FolderPhotoStatusQuery>,
+) -> Response {
+    if let Err(resp) = require_owner_or_device(&basis) {
+        return *resp;
+    }
+    match tokio::task::spawn_blocking(move || {
+        if !folder_photos_enabled(&root.0) {
+            return folder_photos_disabled_response();
+        }
+        let col = match resolve_dashboard_folder_collection(
+            &root.0,
+            &folder_id,
+            query.device_cid.as_deref(),
+        ) {
+            Ok(c) => c,
+            Err(resp) => return *resp,
+        };
+        let store = default_photo_receipt_store(&root.0);
+        match folder_collection_status(&root.0, &col, store.as_ref()) {
+            Ok(status) => Json(status).into_response(),
+            Err(detail) if detail.contains("photo receipt ledger unavailable") => error_envelope(
+                "folders_read_failed",
+                "Service Unavailable",
+                detail,
+                StatusCode::SERVICE_UNAVAILABLE,
+            )
+            .into_response(),
+            Err(detail) => error_envelope(
+                "folders_read_failed",
+                "Internal Server Error",
+                detail,
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response(),
+        }
+    })
+    .await
+    {
+        Ok(resp) => resp,
+        Err(_) => error_envelope(
+            "folders_read_failed",
+            "Internal Server Error",
+            "folder photo status task failed",
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )
+        .into_response(),
+    }
+}
+
+async fn api_folder_photo_review(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    Extension(basis): Extension<AccessBasis>,
+    AxumPath(folder_id): AxumPath<String>,
+    Query(query): Query<FolderPhotoReviewQuery>,
+) -> Response {
+    if let Err(resp) = require_owner_or_device(&basis) {
+        return *resp;
+    }
+    match tokio::task::spawn_blocking(move || {
+        if !folder_photos_enabled(&root.0) {
+            return folder_photos_disabled_response();
+        }
+        let col = match resolve_dashboard_folder_collection(
+            &root.0,
+            &folder_id,
+            query.device_cid.as_deref(),
+        ) {
+            Ok(c) => c,
+            Err(resp) => return *resp,
+        };
+        match list_folder_review_candidates(&root.0, &col, query.bucket.as_deref()) {
+            Ok(candidates) => Json(json!({
+                "collection": col,
+                "candidates": candidates,
+            }))
+            .into_response(),
+            Err(detail) => error_envelope(
+                "folders_read_failed",
+                "Internal Server Error",
+                detail,
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response(),
+        }
+    })
+    .await
+    {
+        Ok(resp) => resp,
+        Err(_) => error_envelope(
+            "folders_read_failed",
+            "Internal Server Error",
+            "folder photo review task failed",
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )
+        .into_response(),
+    }
+}
+
+async fn api_folder_photo_configure(
+    Extension(root): Extension<Arc<JournalRoot>>,
+    Extension(basis): Extension<AccessBasis>,
+    AxumPath(folder_id): AxumPath<String>,
+    Json(body): Json<DashboardFolderConfigureBody>,
+) -> Response {
+    if let Err(resp) = require_owner_or_device(&basis) {
+        return *resp;
+    }
+    match tokio::task::spawn_blocking(move || {
+        if !folder_photos_enabled(&root.0) {
+            return folder_photos_disabled_response();
+        }
+        let _restore =
+            match solstone_core_journal_io::whole_journal_restore::begin_target_use(&root.0) {
+                Ok(guard) => guard,
+                Err(_) => {
+                    return error_envelope(
+                        "journal_write_failed",
+                        "Conflict",
+                        "whole-journal restore is pending",
+                        StatusCode::CONFLICT,
+                    )
+                    .into_response();
+                }
+            };
+        let col = match resolve_dashboard_folder_collection(
+            &root.0,
+            &folder_id,
+            body.device_cid.as_deref(),
+        ) {
+            Ok(c) => c,
+            Err(resp) => return *resp,
+        };
+        let store = default_photo_receipt_store(&root.0);
+        let configure = FolderConfigureRequest {
+            display_name: body.display_name,
+            interpretation: body.interpretation,
+            keep_originals: body.keep_originals,
+            range: body.range,
+            widen_range: body.widen_range,
+            paused: body.paused,
+            turn_off: body.turn_off,
+            keep_candidate_ids: body.keep_candidate_ids,
+            drop_candidate_ids: body.drop_candidate_ids,
+            facet: body.facet,
+        };
+        match folder_configure(&root.0, &col, configure, store.as_ref()) {
+            Ok(status) => Json(status).into_response(),
+            Err(detail)
+                if matches!(
+                    detail.as_str(),
+                    COLLECTION_NOT_SET_UP
+                        | COLLECTION_SCAN_INCOMPLETE
+                        | COLLECTION_TURNED_OFF
+                        | COLLECTION_NO_INTERPRETATION
+                        | COLLECTION_NO_CHOSEN_RANGE
+                ) || detail.starts_with("unsupported range")
+                    || detail.starts_with("invalid range") =>
+            {
+                error_envelope(
+                    "invalid_request",
+                    "Bad Request",
+                    detail,
+                    StatusCode::BAD_REQUEST,
+                )
+                .into_response()
+            }
+            Err(detail) if detail.contains("photo receipt ledger unavailable") => error_envelope(
+                "folders_write_failed",
+                "Service Unavailable",
+                detail,
+                StatusCode::SERVICE_UNAVAILABLE,
+            )
+            .into_response(),
+            Err(detail) => error_envelope(
+                "folders_write_failed",
+                "Internal Server Error",
+                detail,
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response(),
+        }
+    })
+    .await
+    {
+        Ok(resp) => resp,
+        Err(_) => error_envelope(
+            "folders_write_failed",
+            "Internal Server Error",
+            "folder photo configure task failed",
+            StatusCode::INTERNAL_SERVER_ERROR,
+        )
+        .into_response(),
+    }
 }
 
 #[cfg(not(feature = "host"))]
@@ -812,5 +1267,243 @@ mod tests {
         assert_eq!(by_id("folder-rekey")["device_label"], "rekeyed laptop");
         assert_eq!(by_id("folder-inflight")["state"], "on");
         assert_eq!(by_id("folder-dormant")["state"], "paused");
+    }
+
+    #[tokio::test]
+    async fn ac1_dashboard_folder_photos_routes_ambiguity_and_restore_guard() {
+        use solstone_core_format::photo_collection::{
+            CaptureTimeEvidence, CaptureTimePrecision, CaptureTimeProvenance, CloudAvailability,
+            FolderOriginSignal, FolderPhotoCandidate,
+        };
+        use solstone_core_photos_library::{
+            FolderScanStartRequest, default_photo_receipt_store, folder_scan_batch,
+            folder_scan_finish, folder_scan_start,
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let cid_a = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
+        let cid_b = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
+
+        let seed_scan = |cid: &str, folder_id: &str, cand_id: &str| {
+            folder_scan_start(
+                root,
+                cid,
+                FolderScanStartRequest {
+                    folder_id: folder_id.to_owned(),
+                    scan_id: Some(format!("s-{cand_id}")),
+                    activate: true,
+                    display_name: Some(format!("Photos ({cand_id})")),
+                    device_name: Some("Linux".to_owned()),
+                    device_kind: Some("linux".to_owned()),
+                    access_state: "authorized".to_owned(),
+                    total_items: 1,
+                    interpretation: None,
+                    keep_originals: None,
+                    facet: None,
+                    recognized_export: None,
+                },
+            )
+            .unwrap();
+            let cand = FolderPhotoCandidate {
+                candidate_id: cand_id.to_owned(),
+                item_id: cand_id.to_owned(),
+                relative_path: format!("{cand_id}.jpg"),
+                media_type: "photo".to_owned(),
+                capture_time: CaptureTimeEvidence::ExactInstant {
+                    instant: "2026-12-01T12:00:00Z".to_owned(),
+                    recorded_offset_seconds: Some(0),
+                    precision: CaptureTimePrecision::Second,
+                    provenance: CaptureTimeProvenance::EmbeddedExif,
+                },
+                origin_signal: FolderOriginSignal::TrustedCameraFolder,
+                availability: CloudAvailability::LocalAvailable,
+                file_bytes: Some(1024),
+                revision: Some("r1".to_owned()),
+                ..FolderPhotoCandidate::default()
+            };
+            folder_scan_batch(
+                root,
+                cid,
+                folder_id,
+                Some(&format!("s-{cand_id}")),
+                0,
+                vec![cand],
+                Some(1),
+            )
+            .unwrap();
+            let store = default_photo_receipt_store(root);
+            folder_scan_finish(
+                root,
+                cid,
+                folder_id,
+                Some(&format!("s-{cand_id}")),
+                Some(1),
+                None,
+                Some("authorized"),
+                Some(0),
+                None,
+                store.as_ref(),
+            )
+            .unwrap();
+        };
+
+        seed_scan(cid_a, "shared-fid", "cand-a");
+        seed_scan(cid_b, "shared-fid", "cand-b");
+
+        // Sync folder state so GET /app/sources/api/folders sees a row for cid_a + shared-fid.
+        let folder_dir = root.join("config/folders/f1");
+        std::fs::create_dir_all(&folder_dir).unwrap();
+        std::fs::write(
+            folder_dir.join("folder.json"),
+            json!({
+                "v": 1,
+                "id": "shared-fid",
+                "name": "Shared Photos",
+                "facet": null,
+                "kinds": ["photos"],
+                "devices": { cid_a: "2026-12-07T12:00:00Z" },
+                "last_synced_at": "2026-12-07T12:00:00Z",
+                "event_count": 1
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let app = router()
+            .layer(Extension(Arc::new(JournalRoot(root.to_path_buf()))))
+            .layer(Extension(AccessBasis::Localhost));
+        let call = |method: &str, uri: &str, body: Option<Value>| {
+            let app = app.clone();
+            let method = method.to_owned();
+            let uri = uri.to_owned();
+            async move {
+                let mut builder = Request::builder().method(method.as_str()).uri(uri.as_str());
+                let raw = if let Some(v) = body {
+                    builder = builder.header("content-type", "application/json");
+                    serde_json::to_vec(&v).unwrap()
+                } else {
+                    Vec::new()
+                };
+                let resp = app
+                    .oneshot(builder.body(Body::from(raw)).unwrap())
+                    .await
+                    .unwrap();
+                let st = resp.status();
+                let bytes = axum::body::to_bytes(resp.into_body(), 1024 * 1024)
+                    .await
+                    .unwrap();
+                let parsed: Value = serde_json::from_slice(&bytes)
+                    .unwrap_or_else(|_| json!({ "raw": String::from_utf8_lossy(&bytes) }));
+                (st, parsed)
+            }
+        };
+
+        // Disabled by default: /app/sources/api/folders omits photo_status; photo routes return 404.
+        let (st_f0, b_f0) = call("GET", "/app/sources/api/folders", None).await;
+        assert_eq!(st_f0, StatusCode::OK, "{b_f0}");
+        assert!(b_f0["folders"][0].get("photo_status").is_none());
+        let (st_off, _) = call("GET", "/app/sources/api/folders/photos/collections", None).await;
+        assert_eq!(st_off, StatusCode::NOT_FOUND);
+
+        // Enable folder_photos.
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+
+        let (st_f1, b_f1) = call("GET", "/app/sources/api/folders", None).await;
+        assert_eq!(st_f1, StatusCode::OK, "{b_f1}");
+        assert_eq!(
+            b_f1["folders"][0]["photo_status"]["collection"]["device_cid"],
+            cid_a
+        );
+
+        let (st_cols, b_cols) =
+            call("GET", "/app/sources/api/folders/photos/collections", None).await;
+        assert_eq!(st_cols, StatusCode::OK, "{b_cols}");
+        assert_eq!(b_cols["collections"].as_array().unwrap().len(), 2);
+
+        // Ambiguous {folder_id} without device_cid -> 400 on /status, /review, /configure.
+        let (st_amb_s, _) = call(
+            "GET",
+            "/app/sources/api/folders/shared-fid/photos/status",
+            None,
+        )
+        .await;
+        assert_eq!(st_amb_s, StatusCode::BAD_REQUEST);
+        let (st_amb_r, _) = call(
+            "GET",
+            "/app/sources/api/folders/shared-fid/photos/review",
+            None,
+        )
+        .await;
+        assert_eq!(st_amb_r, StatusCode::BAD_REQUEST);
+        let (st_amb_c, _) = call(
+            "POST",
+            "/app/sources/api/folders/shared-fid/photos/configure",
+            Some(json!({ "paused": true })),
+        )
+        .await;
+        assert_eq!(st_amb_c, StatusCode::BAD_REQUEST);
+
+        // Explicit device_cid targets only that device's collection.
+        let encoded_a = cid_a.replace(':', "%3A");
+        let (st_ok_s, b_ok_s) = call(
+            "GET",
+            &format!("/app/sources/api/folders/shared-fid/photos/status?device_cid={encoded_a}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_ok_s, StatusCode::OK, "{b_ok_s}");
+        assert_eq!(b_ok_s["collection"]["device_cid"], cid_a);
+
+        let (st_ok_r, b_ok_r) = call(
+            "GET",
+            &format!("/app/sources/api/folders/shared-fid/photos/review?device_cid={encoded_a}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_ok_r, StatusCode::OK, "{b_ok_r}");
+        assert_eq!(b_ok_r["collection"]["device_cid"], cid_a);
+
+        let (st_ok_c, b_ok_c) = call(
+            "POST",
+            "/app/sources/api/folders/shared-fid/photos/configure",
+            Some(json!({
+                "device_cid": cid_a,
+                "interpretation": "personal_photo_collection",
+                "range": "all",
+            })),
+        )
+        .await;
+        assert_eq!(st_ok_c, StatusCode::OK, "{b_ok_c}");
+        assert_eq!(b_ok_c["collection"]["device_cid"], cid_a);
+
+        // Pending whole-journal restore -> 409 Conflict on /configure.
+        #[cfg(unix)]
+        {
+            let source =
+                solstone_core_journal_io::whole_journal_restore::WholeJournalRestoreSource::Byo {
+                    repository: "repo".into(),
+                    backend: "s3".into(),
+                };
+            solstone_core_journal_io::whole_journal_restore::publish_whole_journal_restore(
+                root,
+                &source,
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "/journal",
+            )
+            .unwrap();
+            let (st_rest, _) = call(
+                "POST",
+                "/app/sources/api/folders/shared-fid/photos/configure",
+                Some(json!({ "device_cid": cid_a, "paused": true })),
+            )
+            .await;
+            assert_eq!(st_rest, StatusCode::CONFLICT);
+        }
     }
 }

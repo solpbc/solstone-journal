@@ -60,11 +60,15 @@ pub enum ReasonCode {
     FolderFileInvalid,
     PhotoNotWanted,
     PhotoSelectionPending,
+    FolderPhotosDisabled,
+    PhotosScanBusy,
+    PhotosScanRestart,
+    InvalidRequest,
 }
 
 impl ReasonCode {
     #[cfg(test)]
-    const ALL: [Self; 54] = [
+    const ALL: [Self; 58] = [
         Self::ProtocolVersionRequired,
         Self::ProtocolVersionMalformed,
         Self::ProtocolVersionLegacy,
@@ -119,6 +123,10 @@ impl ReasonCode {
         Self::FolderFileInvalid,
         Self::PhotoNotWanted,
         Self::PhotoSelectionPending,
+        Self::FolderPhotosDisabled,
+        Self::PhotosScanBusy,
+        Self::PhotosScanRestart,
+        Self::InvalidRequest,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -177,6 +185,10 @@ impl ReasonCode {
             Self::FolderFileInvalid => "folder_file_invalid",
             Self::PhotoNotWanted => "photo_not_wanted",
             Self::PhotoSelectionPending => "photo_selection_pending",
+            Self::FolderPhotosDisabled => "folder_photos_disabled",
+            Self::PhotosScanBusy => "photos_scan_busy",
+            Self::PhotosScanRestart => "photos_scan_restart",
+            Self::InvalidRequest => "invalid_request",
         }
     }
 }

@@ -866,3 +866,1292 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
         Some(WantedAssetStatus::Landed { .. })
     ));
 }
+
+fn folder_cand(id: &str, rel_path: &str, utc_iso: &str) -> FolderPhotoCandidate {
+    use solstone_core_format::photo_collection::FolderOriginSignal;
+    FolderPhotoCandidate {
+        candidate_id: id.to_owned(),
+        item_id: id.to_owned(),
+        relative_path: rel_path.to_owned(),
+        media_type: "photo".to_owned(),
+        capture_time: CaptureTimeEvidence::ExactInstant {
+            instant: utc_iso.to_owned(),
+            recorded_offset_seconds: Some(0),
+            precision: CaptureTimePrecision::Second,
+            provenance: CaptureTimeProvenance::EmbeddedExif,
+        },
+        origin_signal: FolderOriginSignal::TrustedCameraFolder,
+        availability: CloudAvailability::LocalAvailable,
+        file_bytes: Some(1024),
+        revision: Some("rev-1".to_owned()),
+        ..FolderPhotoCandidate::default()
+    }
+}
+
+#[test]
+fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
+    use solstone_core_format::photo_collection::{
+        DeliveryMode, PhotoCollectionRef, RenditionIdentity, RenditionKind,
+    };
+
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config/journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+    let store = default_photo_receipt_store(journal);
+
+    let cid_apple = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let cid_android = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    let cid_linux_a = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+    let cid_linux_b = "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd";
+
+    // Canonical default Apple library maps directly to config/photos-library/.
+    let apple_col = PhotoCollectionRef::default_apple_library();
+    assert_eq!(collection_root(journal, &apple_col), holding_root(journal));
+
+    let android_col = PhotoCollectionRef::Library {
+        collection_id: "android-cloud-b".to_owned(),
+        provider: "android_media".to_owned(),
+    };
+    let folder_a1 = PhotoCollectionRef::Folder {
+        device_cid: cid_linux_a.to_owned(),
+        folder_id: "photos-1".to_owned(),
+    };
+    let folder_a2 = PhotoCollectionRef::Folder {
+        device_cid: cid_linux_a.to_owned(),
+        folder_id: "photos-2".to_owned(),
+    };
+    let folder_b1 = PhotoCollectionRef::Folder {
+        device_cid: cid_linux_b.to_owned(),
+        folder_id: "photos-1".to_owned(),
+    };
+    let folder_b2 = PhotoCollectionRef::Folder {
+        device_cid: cid_linux_b.to_owned(),
+        folder_id: "photos-2".to_owned(),
+    };
+
+    let smart_catalog = vec![
+        SmartAlbumCatalogEntry {
+            id: "sa-recents".into(),
+            subtype: 209,
+            title: Some("Recents".into()),
+            count: 1,
+        },
+        SmartAlbumCatalogEntry {
+            id: "sa-cbm".into(),
+            subtype: 1_000_000_220,
+            title: Some("Captured by Me".into()),
+            count: 1,
+        },
+        SmartAlbumCatalogEntry {
+            id: "sa-saved".into(),
+            subtype: 1_000_000_218,
+            title: Some("Recently Saved".into()),
+            count: 0,
+        },
+    ];
+    let shared_row = || ScanAssetRow {
+        id: "SHARED-LOCAL-42".to_owned(),
+        captured_at: Some("2026-12-01T15:00:00Z".to_owned()),
+        media_type: "photo".to_owned(),
+        albums: vec![
+            AssetAlbumRef {
+                id: "sa-recents".into(),
+                kind: "smart".into(),
+                subtype: 209,
+                title: None,
+            },
+            AssetAlbumRef {
+                id: "sa-cbm".into(),
+                kind: "smart".into(),
+                subtype: 1_000_000_220,
+                title: None,
+            },
+        ],
+        ..ScanAssetRow::default()
+    };
+
+    // 1. Seed Apple default library + android-cloud-b + 3 folders, ALL containing SHARED-LOCAL-42.
+    scan_start(
+        journal,
+        cid_apple,
+        "iPhone",
+        "iphone",
+        "authorized",
+        1,
+        smart_catalog.clone(),
+    )
+    .unwrap();
+    scan_batch(journal, cid_apple, 0, vec![shared_row()], Some(1)).unwrap();
+    scan_finish(journal, cid_apple, Some(1), None, None, None).unwrap();
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    library_collection_scan_start(
+        journal,
+        &android_col,
+        cid_android,
+        "Pixel",
+        "android",
+        "authorized",
+        1,
+        smart_catalog.clone(),
+        true,
+        Some("and-1"),
+        None,
+        None,
+    )
+    .unwrap();
+    library_collection_scan_batch(
+        journal,
+        &android_col,
+        cid_android,
+        0,
+        vec![shared_row()],
+        Some(1),
+        Some("and-1"),
+    )
+    .unwrap();
+    library_collection_scan_finish(
+        journal,
+        &android_col,
+        cid_android,
+        Some(1),
+        None,
+        Some("authorized"),
+        None,
+        Some("and-1"),
+    )
+    .unwrap();
+    library_collection_choose_range(journal, &android_col, &RangeSpec::Preset("all".into()))
+        .unwrap();
+
+    let seed_folder = |cid: &str, fid: &str, col: &PhotoCollectionRef| {
+        folder_scan_start(
+            journal,
+            cid,
+            FolderScanStartRequest {
+                folder_id: fid.to_owned(),
+                scan_id: Some("s1".to_owned()),
+                activate: true,
+                display_name: Some(fid.to_owned()),
+                device_name: Some("Linux".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: "authorized".to_owned(),
+                total_items: 2,
+                interpretation: None,
+                keep_originals: None,
+                facet: None,
+                recognized_export: None,
+            },
+        )
+        .unwrap();
+        folder_scan_batch(
+            journal,
+            cid,
+            fid,
+            Some("s1"),
+            0,
+            vec![
+                FolderPhotoCandidate {
+                    favorite: true,
+                    ..folder_cand("SHARED-LOCAL-42", "shared.jpg", "2026-12-01T15:00:00Z")
+                },
+                FolderPhotoCandidate {
+                    favorite: true,
+                    ..folder_cand("SECOND-SAME-SEC", "second.jpg", "2026-12-01T15:00:00Z")
+                },
+            ],
+            Some(2),
+        )
+        .unwrap();
+        folder_scan_finish(
+            journal,
+            cid,
+            fid,
+            Some("s1"),
+            Some(2),
+            None,
+            Some("authorized"),
+            Some(0),
+            None,
+            store.as_ref(),
+        )
+        .unwrap();
+        folder_configure(
+            journal,
+            col,
+            FolderConfigureRequest {
+                display_name: None,
+                interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+                keep_originals: None,
+                range: Some(RangeSpec::Preset("all".into())),
+                widen_range: None,
+                paused: None,
+                turn_off: false,
+                keep_candidate_ids: Vec::new(),
+                drop_candidate_ids: Vec::new(),
+                facet: None,
+            },
+            store.as_ref(),
+        )
+        .unwrap();
+    };
+    seed_folder(cid_linux_a, "photos-1", &folder_a1);
+    seed_folder(cid_linux_a, "photos-2", &folder_a2);
+    seed_folder(cid_linux_b, "photos-1", &folder_b1);
+    seed_folder(cid_linux_b, "photos-2", &folder_b2);
+
+    // Lease pending work on every collection.
+    assert_eq!(
+        lease_wanted(journal, cid_apple, 10, None)
+            .unwrap()
+            .wanted
+            .len(),
+        1
+    );
+    let and_w =
+        lease_library_collection_wanted(journal, &android_col, cid_android, 10, store.as_ref())
+            .unwrap();
+    assert_eq!(and_w.wanted.len(), 1);
+    let a1_w =
+        lease_folder_wanted(journal, cid_linux_a, "photos-1", 10, None, store.as_ref()).unwrap();
+    assert_eq!(a1_w.wanted.len(), 2);
+    let a2_w =
+        lease_folder_wanted(journal, cid_linux_a, "photos-2", 10, None, store.as_ref()).unwrap();
+    assert_eq!(a2_w.wanted.len(), 2);
+    let b1_w =
+        lease_folder_wanted(journal, cid_linux_b, "photos-1", 10, None, store.as_ref()).unwrap();
+    assert_eq!(b1_w.wanted.len(), 2);
+
+    // Snapshot untouched sibling wanted states before isolation mutations.
+    let apple_wanted_before = fs::read(holding_root(journal).join("wanted/state.json")).unwrap();
+    let android_wanted_before =
+        fs::read(collection_root(journal, &android_col).join("wanted/state.json")).unwrap();
+
+    // 2. Rescan on a1, grant loss on a2, turn_off on b1, unpair of cid_linux_b.
+    folder_scan_start(
+        journal,
+        cid_linux_a,
+        FolderScanStartRequest {
+            folder_id: "photos-1".to_owned(),
+            scan_id: Some("rescan-2".to_owned()),
+            activate: true,
+            display_name: None,
+            device_name: None,
+            device_kind: None,
+            access_state: "authorized".to_owned(),
+            total_items: 2,
+            interpretation: None,
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid_linux_a,
+        "photos-1",
+        Some("rescan-2"),
+        0,
+        vec![
+            FolderPhotoCandidate {
+                favorite: true,
+                ..folder_cand("SHARED-LOCAL-42", "shared.jpg", "2026-12-01T15:00:00Z")
+            },
+            FolderPhotoCandidate {
+                favorite: true,
+                ..folder_cand("SECOND-SAME-SEC", "second.jpg", "2026-12-01T15:00:00Z")
+            },
+        ],
+        Some(2),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid_linux_a,
+        "photos-1",
+        Some("rescan-2"),
+        Some(2),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+
+    let a2_stat = folder_update_status(
+        journal,
+        cid_linux_a,
+        FolderStatusUpdateRequest {
+            folder_id: "photos-2".to_owned(),
+            display_name: None,
+            device_name: None,
+            device_kind: None,
+            access_state: Some("unavailable".to_owned()),
+            attention_code: Some("volume_offline".to_owned()),
+            attention_detail: Some("external drive unplugged".to_owned()),
+            waiting_count: None,
+            scan_paused: None,
+            source_enabled: None,
+            recognized_export: None,
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(
+        a2_stat.attention.as_ref().map(|a| a.code.as_str()),
+        Some("volume_offline")
+    );
+
+    folder_configure(
+        journal,
+        &folder_b1,
+        FolderConfigureRequest {
+            display_name: None,
+            interpretation: None,
+            keep_originals: None,
+            range: None,
+            widen_range: None,
+            paused: None,
+            turn_off: true,
+            keep_candidate_ids: Vec::new(),
+            drop_candidate_ids: Vec::new(),
+            facet: None,
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    let removed_b = remove_unpaired_device_collections(journal, cid_linux_b).unwrap();
+    assert_eq!(removed_b, 1);
+    assert!(!collection_root(journal, &folder_b1).exists());
+    assert!(!collection_root(journal, &folder_b2).exists());
+
+    // Sibling collections remain byte-identical & intact.
+    assert_eq!(
+        fs::read(holding_root(journal).join("wanted/state.json")).unwrap(),
+        apple_wanted_before
+    );
+    assert_eq!(
+        fs::read(collection_root(journal, &android_col).join("wanted/state.json")).unwrap(),
+        android_wanted_before
+    );
+    assert!(
+        collection_root(journal, &folder_a1)
+            .join("state.json")
+            .is_file()
+    );
+    assert!(
+        collection_root(journal, &folder_a2)
+            .join("state.json")
+            .is_file()
+    );
+
+    // Bring folder_a2 back online after verifying volume_offline attention was isolated.
+    let a2_back = folder_update_status(
+        journal,
+        cid_linux_a,
+        FolderStatusUpdateRequest {
+            folder_id: "photos-2".to_owned(),
+            display_name: None,
+            device_name: None,
+            device_kind: None,
+            access_state: Some("authorized".to_owned()),
+            attention_code: None,
+            attention_detail: None,
+            waiting_count: None,
+            scan_paused: None,
+            source_enabled: None,
+            recognized_export: None,
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(a2_back.attention.is_none());
+
+    // 3. Concurrent delivery of SHARED-LOCAL-42 on the EXACT same capture second across
+    //    2 distinct collections AND 2 candidates in the same collection -> distinct coordinates,
+    //    and staging dir names satisfy copy_excluded(...) == true.
+    assert!(solstone_core_journal_io::copy_excludes::copy_excluded(
+        "chronicle/20261201/photos/.library-photo-0123456789abcdef-fedcba9876543210"
+    ));
+
+    let wrev_a1_shared = a1_w
+        .wanted
+        .iter()
+        .find(|w| w.candidate_id == "SHARED-LOCAL-42")
+        .unwrap()
+        .wanted_revision
+        .clone();
+    let wrev_a1_second = a1_w
+        .wanted
+        .iter()
+        .find(|w| w.candidate_id == "SECOND-SAME-SEC")
+        .unwrap()
+        .wanted_revision
+        .clone();
+    let wrev_a2_shared = a2_w
+        .wanted
+        .iter()
+        .find(|w| w.candidate_id == "SHARED-LOCAL-42")
+        .unwrap()
+        .wanted_revision
+        .clone();
+
+    let jpg_1 = distinct_jpeg(10);
+    let jpg_2 = distinct_jpeg(20);
+    let jpg_3 = distinct_jpeg(30);
+    let deliver = |col: &PhotoCollectionRef, cand_id: &str, wrev: &str, bytes: &[u8]| {
+        let s = default_photo_receipt_store(journal);
+        receive_collection_photo_copy(
+            journal,
+            &CollectionPhotoCopyRequest {
+                collection: col,
+                submitter_cid: cid_linux_a,
+                device_name: Some("Linux"),
+                candidate_id: cand_id,
+                submitter_local_id: Some(cand_id),
+                cloud_id: None,
+                wanted_revision: Some(wrev),
+                delivery_mode: DeliveryMode::Preview512,
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Preview,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                sender_original_sha256: None,
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+                bytes,
+                submitted_filename: LIBRARY_PHOTO_RAW,
+                overrides: None,
+                owner_zone: None,
+                now_ms: None,
+            },
+            s.as_ref(),
+        )
+    };
+
+    let (o1, o2, o3) = std::thread::scope(|s| {
+        let h1 = s.spawn(|| deliver(&folder_a1, "SHARED-LOCAL-42", &wrev_a1_shared, &jpg_1));
+        let h2 = s.spawn(|| deliver(&folder_a2, "SHARED-LOCAL-42", &wrev_a2_shared, &jpg_2));
+        let h3 = s.spawn(|| deliver(&folder_a1, "SECOND-SAME-SEC", &wrev_a1_second, &jpg_3));
+        (
+            h1.join().unwrap().expect("a1 shared"),
+            h2.join().unwrap().expect("a2 shared"),
+            h3.join().unwrap().expect("a1 second"),
+        )
+    });
+    assert_eq!(o1.coordinate.day, "20261201");
+    assert_eq!(o2.coordinate.day, "20261201");
+    assert_eq!(o3.coordinate.day, "20261201");
+    assert_ne!(o1.coordinate.segment, o2.coordinate.segment);
+    assert_ne!(o1.coordinate.segment, o3.coordinate.segment);
+    assert_ne!(o2.coordinate.segment, o3.coordinate.segment);
+}
+
+#[test]
+fn ac5_sole_device_omitted_catalog_before_scan_complete_returns_scan_restart_without_mutation() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid = "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+    // Start scan without finishing (scan_complete == false), then expire lease or leave incomplete.
+    let catalog = vec![
+        SmartAlbumCatalogEntry {
+            id: "sa-recents".into(),
+            subtype: 209,
+            title: Some("Recents".into()),
+            count: 1,
+        },
+        SmartAlbumCatalogEntry {
+            id: "sa-cbm".into(),
+            subtype: 1_000_000_220,
+            title: Some("Captured by Me".into()),
+            count: 1,
+        },
+        SmartAlbumCatalogEntry {
+            id: "sa-saved".into(),
+            subtype: 1_000_000_218,
+            title: Some("Recently Saved".into()),
+            count: 0,
+        },
+    ];
+    scan_start_with_client(
+        journal,
+        cid,
+        "Phone",
+        "iphone",
+        "authorized",
+        1,
+        catalog,
+        true,
+        Some("s1"),
+        Some(27),
+        Some("ios"),
+    )
+    .unwrap();
+    // Simulate an interrupted scan that stopped without finishing (scan_active = false, scan_complete = false).
+    let state_path = holding_root(journal).join("state.json");
+    let mut st: Value = serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+    st["scan_active"] = json!(false);
+    st["scan_complete"] = json!(false);
+    st["scan_owner"] = Value::Null;
+    fs::write(&state_path, serde_json::to_vec(&st).unwrap()).unwrap();
+
+    let smart_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).ok();
+    let decisions_before = fs::read(holding_root(journal).join("selection/decisions.json")).ok();
+    let wanted_before = fs::read(holding_root(journal).join("wanted/state.json")).ok();
+
+    let err = scan_changes_with_client(
+        journal,
+        cid,
+        vec![],
+        vec!["any-id".to_owned()],
+        None,
+        None,
+        None,
+        Some(27),
+        Some("ios"),
+    )
+    .expect_err("sole-device omitted-catalog scan_changes before scan_complete must fail");
+    assert_eq!(err, SCAN_RESTART);
+    assert_eq!(
+        fs::read(holding_root(journal).join("scan/smart_albums.json")).ok(),
+        smart_before
+    );
+    assert_eq!(
+        fs::read(holding_root(journal).join("selection/decisions.json")).ok(),
+        decisions_before
+    );
+    assert_eq!(
+        fs::read(holding_root(journal).join("wanted/state.json")).ok(),
+        wanted_before
+    );
+}
+
+#[test]
+fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_recovers() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let root = holding_root(journal);
+    let cid_linux = "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+    let store = default_photo_receipt_store(journal);
+
+    // 1. Seed literal pre-B config/photos-library/ + pending library_photo.jpg + legacy v1 receipt (no "schema").
+    fs::create_dir_all(root.join("scan")).unwrap();
+    fs::create_dir_all(root.join("selection")).unwrap();
+    fs::create_dir_all(root.join("wanted")).unwrap();
+    let keep_jpg = distinct_jpeg(77);
+    let keep_sha = format!("{:x}", Sha256::digest(&keep_jpg));
+    let keep_seg = journal.join("chronicle/20261125/photos/180000_01");
+    fs::create_dir_all(&keep_seg).unwrap();
+    fs::write(keep_seg.join(LIBRARY_PHOTO_RAW), &keep_jpg).unwrap();
+    let keep_receipt = json!({
+        "day": "20261125",
+        "stream": "photos",
+        "segment": "180000_01",
+        "received_at": "2026-11-25T18:00:05Z",
+        "receipt_id": "rcpt-upg-keep",
+        "source_sha256": keep_sha,
+        "source_bytes": keep_jpg.len(),
+        "owner_suppressed": false
+    });
+    fs::write(
+        keep_seg.join(LIBRARY_PHOTO_INPUT),
+        serde_json::to_vec(&json!({
+            "asset_id": "upg-keep",
+            "cloud_id": null,
+            "cid": "phone",
+            "device": "iPhone",
+            "sha256": keep_sha,
+            "bytes": keep_jpg.len(),
+            "receipt": keep_receipt,
+            "metadata": {
+                "decision": "keep",
+                "cloud_id": null,
+                "timezone": "UTC",
+                "local_iso": "2026-11-25T18:00:00Z",
+                "captured_at": "2026-11-25T18:00:00Z",
+                "caption": null,
+                "original_filename": "IMG_UPG.JPG",
+                "camera": "Apple iPhone",
+                "latitude": null,
+                "longitude": null,
+                "horizontal_accuracy_m": null
+            },
+            "overrides": null
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        keep_seg.join(LIBRARY_PHOTO_RESULT),
+        serde_json::to_vec(&json!({
+            "status": "pending",
+            "receipt_id": "rcpt-upg-keep",
+            "ingest_cid": "phone",
+            "input_received_at": "2026-11-25T18:00:05Z"
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    append_durable_event(
+        &keep_seg,
+        &DurableEvent::DeviceIngest(DeviceIngestEvent {
+            record_type: "device_ingest".into(),
+            record_version: 1,
+            outcome: "accepted".into(),
+            protocol_version: 3,
+            cid: "phone".into(),
+            source: PHOTOS_SOURCE.into(),
+            stream: PHOTOS_SOURCE.into(),
+            day: "20261125".into(),
+            segment: "180000_01".into(),
+            meta: serde_json::Map::from_iter([("receipt_id".to_owned(), json!("rcpt-upg-keep"))]),
+            extra: Default::default(),
+            files: vec![FileDescriptor {
+                submitted: LIBRARY_PHOTO_RAW.into(),
+                written: LIBRARY_PHOTO_RAW.into(),
+                size: keep_jpg.len() as u64,
+                sha256: keep_sha.clone(),
+                extra: Default::default(),
+            }],
+        }),
+    )
+    .unwrap();
+    let legacy_hash = id_hash("asset", "upg-keep");
+    let legacy_dir = journal
+        .join("config/photos/received")
+        .join(&legacy_hash[..2]);
+    fs::create_dir_all(&legacy_dir).unwrap();
+    fs::write(
+        legacy_dir.join(format!("{legacy_hash}.json")),
+        serde_json::to_vec(&keep_receipt).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("state.json"),
+        serde_json::to_vec(&json!({
+            "schema": 1,
+            "scan_active": false,
+            "scan_complete": true,
+            "scan_paused": false,
+            "scan_items_checked": 1,
+            "scan_items_total": 1,
+            "scan_earliest_item_at": "2026-11-25T18:00:00Z",
+            "last_scan_at": "2026-11-25T18:05:00Z",
+            "chosen_range": "all",
+            "chosen_at": "2026-11-25T18:05:00Z",
+            "paused": false
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("devices.json"),
+        serde_json::to_vec(&json!({
+            "schema": 1,
+            "devices": {
+                "phone": {
+                    "cid": "phone",
+                    "name": "iPhone",
+                    "kind": "iphone",
+                    "connected": true,
+                    "access_state": "authorized"
+                }
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("scan/smart_albums.json"),
+        serde_json::to_vec(&json!([
+            {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
+            {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0},
+            {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 1}
+        ]))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("scan/batch-000000.json"),
+        serde_json::to_vec(&json!({
+            "batch_index": 0,
+            "rows": [{
+                "id": "upg-keep",
+                "capturedAt": "2026-11-25T18:00:00Z",
+                "mediaType": "photo",
+                "favorite": true,
+                "albums": [{"id": "sa-cbm", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me"}]
+            }]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(root.join("selection/decisions.json"), b"[]").unwrap();
+    fs::write(
+        root.join("wanted/state.json"),
+        serde_json::to_vec(&json!({
+            "schema": 1,
+            "assets": {
+                "upg-keep": {
+                    "kind": "received",
+                    "receipt": keep_receipt,
+                    "cloud_id": null,
+                    "bytes": keep_jpg.len(),
+                    "conditional": false
+                }
+            },
+            "pending_assets": ["upg-keep"]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    // 2. Seed an interrupted folder scan (scan_active = true, partial batch-000000.json).
+    let folder_col = solstone_core_format::photo_collection::PhotoCollectionRef::Folder {
+        device_cid: cid_linux.to_owned(),
+        folder_id: "interrupted-f".to_owned(),
+    };
+    folder_scan_start(
+        journal,
+        cid_linux,
+        FolderScanStartRequest {
+            folder_id: "interrupted-f".to_owned(),
+            scan_id: Some("crashed-scan-1".to_owned()),
+            activate: true,
+            display_name: Some("Interrupted".to_owned()),
+            device_name: Some("Linux".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 50,
+            interpretation: None,
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid_linux,
+        "interrupted-f",
+        Some("crashed-scan-1"),
+        0,
+        vec![folder_cand(
+            "stale-partial",
+            "stale.jpg",
+            "2026-11-01T10:00:00Z",
+        )],
+        Some(1),
+    )
+    .unwrap();
+    assert!(
+        collection_root(journal, &folder_col)
+            .join("scan/batch-000000.json")
+            .is_file()
+    );
+
+    // 3. Reload after restart: rebuild legacy holding & drain pending photo through process_raw_photo_with...
+    rebuild_from_plain_json(journal).expect("rebuild legacy holding across upgrade");
+    let wire = SeqWire::new(vec![]);
+    let detector = StubDetector {
+        encoder: seed_meeting_person(journal, "p-upg2", "Person", 0),
+        faces: vec![],
+    };
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &keep_seg.join(LIBRARY_PHOTO_RAW),
+            &wire,
+            &detector,
+            &|| false,
+        )
+        .expect("legacy pending photo settles cleanly after restart")
+    );
+    let wanted_after = load_wanted_state(journal).unwrap();
+    assert!(matches!(
+        wanted_after.assets.get("upg-keep"),
+        Some(WantedAssetStatus::Landed { .. })
+    ));
+
+    // 4. ...and the interrupted folder scan recovers cleanly on a fresh scan/start with new scan_id!
+    folder_scan_start(
+        journal,
+        cid_linux,
+        FolderScanStartRequest {
+            folder_id: "interrupted-f".to_owned(),
+            scan_id: Some("fresh-scan-2".to_owned()),
+            activate: true,
+            display_name: Some("Interrupted".to_owned()),
+            device_name: Some("Linux".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 1,
+            interpretation: None,
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .expect("same-device fresh scan/start must recover interrupted folder scan");
+    folder_scan_batch(
+        journal,
+        cid_linux,
+        "interrupted-f",
+        Some("fresh-scan-2"),
+        0,
+        vec![folder_cand(
+            "fresh-item",
+            "fresh.jpg",
+            "2026-12-01T10:00:00Z",
+        )],
+        Some(1),
+    )
+    .unwrap();
+    let (_, status) = folder_scan_finish(
+        journal,
+        cid_linux,
+        "interrupted-f",
+        Some("fresh-scan-2"),
+        Some(1),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(status.counts.scanned_total, 1);
+    assert_eq!(status.history_estimates.get("all").unwrap().photos, 1);
+    let configured = folder_configure(
+        journal,
+        &folder_col,
+        FolderConfigureRequest {
+            display_name: None,
+            interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+            keep_originals: None,
+            range: Some(RangeSpec::Preset("all".into())),
+            widen_range: None,
+            paused: None,
+            turn_off: false,
+            keep_candidate_ids: Vec::new(),
+            drop_candidate_ids: Vec::new(),
+            facet: None,
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(configured.counts.selected, 1);
+}
+
+#[test]
+fn edited_revision_survives_lease_expiry_and_revision_changed_retry_while_unchanged_and_trashed_stay_suppressed()
+ {
+    use jiff::{SignedDuration, Timestamp};
+    use solstone_core_format::photo_collection::{
+        DeliveryMode, PhotoCollectionRef, RenditionIdentity, RenditionKind, WantedNonCopyReport,
+        WantedNonCopyStatus,
+    };
+    use solstone_core_segment::photo_receipt::PhotoSuppressionTarget;
+
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config/journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+    let store = default_photo_receipt_store(journal);
+
+    let cid = "sha256:9999999999999999999999999999999999999999999999999999999999999999";
+    let folder_id = "camera-edits";
+    let col = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+
+    let make_item = |id: &str, path: &str, ts: &str, rev: &str| {
+        let mut c = folder_cand(id, path, ts);
+        c.revision = Some(rev.to_owned());
+        c
+    };
+
+    // 1. Scan & configure folder with 3 items: editable, unchanged, and soon-to-be-trashed.
+    folder_scan_start(
+        journal,
+        cid,
+        FolderScanStartRequest {
+            folder_id: folder_id.to_owned(),
+            scan_id: Some("edit-scan-1".to_owned()),
+            activate: true,
+            display_name: Some("Camera Edits".to_owned()),
+            device_name: Some("Linux".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 3,
+            interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+            keep_originals: Some(true),
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid,
+        folder_id,
+        Some("edit-scan-1"),
+        0,
+        vec![
+            make_item("item-edit", "a.jpg", "2026-12-01T10:00:00Z", "rev-A"),
+            make_item("item-unchanged", "u.jpg", "2026-12-01T11:00:00Z", "rev-1"),
+            make_item("item-trashed", "t.jpg", "2026-12-01T12:00:00Z", "rev-T1"),
+        ],
+        Some(3),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid,
+        folder_id,
+        Some("edit-scan-1"),
+        Some(3),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            display_name: None,
+            interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+            keep_originals: Some(true),
+            range: Some(RangeSpec::Preset("all".into())),
+            widen_range: None,
+            paused: None,
+            turn_off: false,
+            keep_candidate_ids: Vec::new(),
+            drop_candidate_ids: Vec::new(),
+            facet: None,
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+
+    // 2. Lease & deliver all 3 items at their initial revisions (Original mode).
+    let t0 = Timestamp::now();
+    let initial =
+        lease_folder_wanted_at(journal, cid, folder_id, 10, Some(300), t0, store.as_ref()).unwrap();
+    assert_eq!(initial.wanted.len(), 3);
+
+    let deliver_original = |cand_id: &str, wrev: &str, bytes: &[u8]| {
+        receive_collection_photo_copy(
+            journal,
+            &CollectionPhotoCopyRequest {
+                collection: &col,
+                submitter_cid: cid,
+                candidate_id: cand_id,
+                submitter_local_id: Some(cand_id),
+                cloud_id: None,
+                wanted_revision: Some(wrev),
+                delivery_mode: DeliveryMode::Original,
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Original,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                submitted_filename: "photo_original.jpg",
+                bytes,
+                sender_original_sha256: None,
+                overrides: None,
+                owner_zone: None,
+                now_ms: None,
+                device_name: Some("Linux"),
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+            },
+            store.as_ref(),
+        )
+    };
+
+    let bytes_a = distinct_jpeg(31);
+    let bytes_u = distinct_jpeg(32);
+    let bytes_t = distinct_jpeg(33);
+    let mut coord_a = None;
+    let mut coord_t = None;
+    for w in &initial.wanted {
+        let bytes = match w.candidate_id.as_str() {
+            "item-edit" => &bytes_a,
+            "item-unchanged" => &bytes_u,
+            "item-trashed" => &bytes_t,
+            other => panic!("unexpected candidate {other}"),
+        };
+        let out = deliver_original(&w.candidate_id, &w.wanted_revision, bytes).unwrap();
+        assert!(!out.duplicate);
+        if w.candidate_id == "item-edit" {
+            coord_a = Some(out.coordinate);
+        } else if w.candidate_id == "item-trashed" {
+            coord_t = Some(out.coordinate);
+        }
+    }
+    let coord_a = coord_a.unwrap();
+    let coord_t = coord_t.unwrap();
+
+    // Owner trashes `item-trashed`.
+    assert!(
+        store
+            .mark_owner_suppressed(&PhotoSuppressionTarget::Segment(coord_t))
+            .unwrap()
+            >= 1
+    );
+
+    // All 3 are now suppressed (2 Live, 1 OwnerSuppressed); nothing wanted.
+    let quiet =
+        lease_folder_wanted_at(journal, cid, folder_id, 10, Some(300), t0, store.as_ref()).unwrap();
+    assert!(quiet.wanted.is_empty());
+    assert_eq!(quiet.remaining, 0);
+
+    // 3. Edit `item-edit` from rev-A -> rev-B (and edit trashed item T1 -> T2);
+    // leave `item-unchanged` untouched at rev-1.
+    let (_, status_after_edit) = folder_scan_changes(
+        journal,
+        cid,
+        folder_id,
+        vec![
+            make_item("item-edit", "a.jpg", "2026-12-01T10:00:00Z", "rev-B"),
+            make_item("item-trashed", "t.jpg", "2026-12-01T12:00:00Z", "rev-T2"),
+        ],
+        Vec::new(),
+        Some(false),
+        Some("authorized"),
+        None,
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(
+        status_after_edit.counts.waiting_on_device, 1,
+        "only the edited live item should wait on device; unchanged & trashed stay suppressed"
+    );
+    let trashed_wrev = compute_wanted_revision(
+        status_after_edit.selection_revision.as_deref().unwrap(),
+        "item-trashed",
+        DeliveryMode::Original,
+        Some("rev-T2"),
+    );
+    assert!(
+        matches!(
+            deliver_original("item-trashed", &trashed_wrev, &distinct_jpeg(71)),
+            Err(PhotoCopyError::NotWanted(_))
+        ),
+        "owner-trashed item must stay suppressed on upload even after an edit"
+    );
+
+    // 4. First lease for rev-B (overwrites wanted.items[item-edit] with Leased!).
+    let t1 = t0.checked_add(SignedDuration::from_secs(10)).unwrap();
+    let lease_b1 =
+        lease_folder_wanted_at(journal, cid, folder_id, 10, Some(300), t1, store.as_ref()).unwrap();
+    assert_eq!(lease_b1.wanted.len(), 1);
+    assert_eq!(lease_b1.wanted[0].candidate_id, "item-edit");
+    let wrev_b = lease_b1.wanted[0].wanted_revision.clone();
+
+    // Simulate lost first lease: before expiry, item stays leased (remaining = 1).
+    let t_before_exp = t1.checked_add(SignedDuration::from_secs(60)).unwrap();
+    let mid = lease_folder_wanted_at(
+        journal,
+        cid,
+        folder_id,
+        10,
+        Some(300),
+        t_before_exp,
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(mid.wanted.is_empty());
+    assert_eq!(mid.remaining, 1);
+
+    // Status while leased still reports waiting_on_device == 1 (never fooled by A's Live receipt).
+    let status_leased =
+        folder_collection_status_at(journal, &col, store.as_ref(), t_before_exp).unwrap();
+    assert_eq!(status_leased.counts.waiting_on_device, 1);
+
+    // 5. After lease expiry, rev-B MUST be re-leased while unchanged A & trashed T stay suppressed!
+    let t_expired = t1.checked_add(SignedDuration::from_secs(400)).unwrap();
+    let lease_b2 = lease_folder_wanted_at(
+        journal,
+        cid,
+        folder_id,
+        10,
+        Some(300),
+        t_expired,
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(
+        lease_b2.wanted.len(),
+        1,
+        "expired lease for edited rev-B must be re-leased despite rev-A's live receipt"
+    );
+    assert_eq!(lease_b2.wanted[0].candidate_id, "item-edit");
+    assert_eq!(lease_b2.wanted[0].wanted_revision, wrev_b);
+
+    // 6. Client reports non-copy `revision_changed` during rev-B lease; verify
+    // immediate retry works (no cooldown stall and never suppressed by rev-A).
+    let ack = mark_folder_non_copy(
+        journal,
+        cid,
+        &WantedNonCopyReport {
+            collection: col.clone(),
+            candidate_id: "item-edit".to_owned(),
+            submitter_local_id: Some("item-edit".to_owned()),
+            wanted_revision: wrev_b.clone(),
+            status: WantedNonCopyStatus::RevisionChanged,
+            detail: Some("edited again before upload".to_owned()),
+            current_revision: Some("rev-C".to_owned()),
+        },
+    )
+    .unwrap();
+    assert_eq!(ack, "revision_changed");
+
+    let t_rev_retry = t_expired.checked_add(SignedDuration::from_secs(5)).unwrap();
+    let lease_after_non_copy = lease_folder_wanted_at(
+        journal,
+        cid,
+        folder_id,
+        10,
+        Some(300),
+        t_rev_retry,
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(
+        lease_after_non_copy.wanted.len(),
+        1,
+        "revision_changed non-copy must immediately allow re-lease despite rev-A's live receipt"
+    );
+    assert_eq!(lease_after_non_copy.wanted[0].candidate_id, "item-edit");
+
+    // 7. Client reports `scan/changes` updating item-edit to rev-C, leases rev-C,
+    // and delivers distinct new pixels.
+    folder_scan_changes(
+        journal,
+        cid,
+        folder_id,
+        vec![make_item(
+            "item-edit",
+            "a.jpg",
+            "2026-12-01T10:00:00Z",
+            "rev-C",
+        )],
+        Vec::new(),
+        Some(false),
+        Some("authorized"),
+        None,
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    let t_c = t_rev_retry
+        .checked_add(SignedDuration::from_secs(5))
+        .unwrap();
+    let lease_c =
+        lease_folder_wanted_at(journal, cid, folder_id, 10, Some(300), t_c, store.as_ref())
+            .unwrap();
+    assert_eq!(lease_c.wanted.len(), 1);
+    assert_eq!(lease_c.wanted[0].candidate_id, "item-edit");
+    let wrev_c = lease_c.wanted[0].wanted_revision.clone();
+    assert_ne!(wrev_c, wrev_b);
+
+    let bytes_c = distinct_jpeg(99);
+    let out_c = deliver_original("item-edit", &wrev_c, &bytes_c).unwrap();
+    assert!(!out_c.duplicate, "edited rev-C must land as a new receipt");
+    assert_ne!(
+        out_c.coordinate, coord_a,
+        "edited rev-C must not collide with or overwrite rev-A"
+    );
+
+    // HTTP retry of rev-C returns duplicate pointing at rev-C's coordinate (not rev-A!).
+    let retry_c = deliver_original("item-edit", &wrev_c, &bytes_c).unwrap();
+    assert!(retry_c.duplicate);
+    assert_eq!(retry_c.coordinate, out_c.coordinate);
+    assert_eq!(retry_c.receipt_id, out_c.receipt_id);
+
+    // After rev-C delivery, nothing remains wanted (neither item-edit nor unchanged nor trashed).
+    let t_done = t_c.checked_add(SignedDuration::from_secs(10)).unwrap();
+    let after_c = lease_folder_wanted_at(
+        journal,
+        cid,
+        folder_id,
+        10,
+        Some(300),
+        t_done,
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(after_c.wanted.is_empty());
+    assert_eq!(after_c.remaining, 0);
+    let status_done = folder_collection_status_at(journal, &col, store.as_ref(), t_done).unwrap();
+    assert_eq!(status_done.counts.waiting_on_device, 0);
+
+    // 8. Metadata-only edit (rev-D with identical original bytes to rev-C) leases once,
+    // deduplicates cleanly on verified original digest, and never loops.
+    folder_scan_changes(
+        journal,
+        cid,
+        folder_id,
+        vec![make_item(
+            "item-edit",
+            "a.jpg",
+            "2026-12-01T10:00:00Z",
+            "rev-D",
+        )],
+        Vec::new(),
+        Some(false),
+        Some("authorized"),
+        None,
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    let t_d = t_done.checked_add(SignedDuration::from_secs(10)).unwrap();
+    let lease_d =
+        lease_folder_wanted_at(journal, cid, folder_id, 10, Some(300), t_d, store.as_ref())
+            .unwrap();
+    assert_eq!(lease_d.wanted.len(), 1);
+    let wrev_d = lease_d.wanted[0].wanted_revision.clone();
+    let out_d = deliver_original("item-edit", &wrev_d, &bytes_c).unwrap();
+    assert!(out_d.duplicate);
+    assert_eq!(out_d.coordinate, out_c.coordinate);
+
+    let after_d = lease_folder_wanted_at(
+        journal,
+        cid,
+        folder_id,
+        10,
+        Some(300),
+        t_d.checked_add(SignedDuration::from_secs(10)).unwrap(),
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(after_d.wanted.is_empty());
+    assert_eq!(after_d.remaining, 0);
+}

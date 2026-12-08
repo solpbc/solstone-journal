@@ -25,6 +25,7 @@
 mod calendar;
 mod carried;
 pub mod folder;
+mod folder_photos;
 mod health;
 pub mod known_sources;
 mod listing;
@@ -44,4 +45,4 @@ pub use health::{
     DeviceDayFault, DeviceDayReadError, device_day_listing_checked, device_day_listing_faults,
 };
 pub use rejection_notice::notice_key as ingest_rejected_notice_key;
-pub use router::{api_router, notify_ingested_files};
+pub use router::{api_router, api_router_with_receipts, notify_ingested_files};

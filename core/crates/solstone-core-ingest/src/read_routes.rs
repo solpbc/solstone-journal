@@ -299,6 +299,7 @@ mod listing_context_tests {
             notifier: Arc::new(SilentNotifier),
             now_ms: Arc::new(|| 0),
             pdf_reader: Arc::new(crate::folder::SystemFolderPdfReader),
+            photo_receipts: solstone_core_photos_library::default_photo_receipt_store(root),
         }
     }
 

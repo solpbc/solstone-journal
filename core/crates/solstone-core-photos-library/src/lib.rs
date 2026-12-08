@@ -6,6 +6,7 @@
 //! `photo_observation.json`, and durable owner-trashed suppression.
 
 pub mod apple_adapter;
+pub mod collections;
 pub mod folder_adapter;
 pub mod geo;
 pub mod holding;
@@ -25,6 +26,23 @@ pub use apple_adapter::{
     SmartAlbumContractError, SmartAlbumContractOptions, adapt_library_rows_with_options,
     resolve_smart_album_mode, select_library_rows, select_library_rows_with_options,
     validate_smart_album_contract,
+};
+pub use collections::{
+    COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION, COLLECTION_NOT_SET_UP,
+    COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF, COLLECTIONS_DIR_REL,
+    CollectionPhotoCopyOutcome, CollectionPhotoCopyRequest, CollectionWantedResponse,
+    FolderActivityLinkUpdate, FolderConfigureRequest, FolderReviewCandidate,
+    FolderScanStartRequest, FolderStatusUpdateRequest, MAX_FOLDER_BATCH_CANDIDATES,
+    collection_root, collection_storage_key, compute_wanted_revision, folder_collection_status,
+    folder_collection_status_at, folder_configure, folder_pending_pixels_remaining,
+    folder_photos_enabled, folder_scan_batch, folder_scan_changes, folder_scan_finish,
+    folder_scan_start, folder_update_status, is_default_apple_library, lease_folder_wanted,
+    lease_folder_wanted_at, lease_library_collection_wanted, library_collection_choose_range,
+    library_collection_scan_batch, library_collection_scan_changes, library_collection_scan_finish,
+    library_collection_scan_start, library_collection_update_status,
+    list_folder_collection_statuses, list_folder_review_candidates, mark_folder_non_copy,
+    mark_library_collection_non_copy, receive_collection_photo_copy, record_folder_event_links,
+    record_has_live_or_pending_custody, remove_unpaired_device_collections, resolve_folder_item_id,
 };
 pub use folder_adapter::{adapt_folder_candidates, select_folder_candidates};
 pub use holding::{

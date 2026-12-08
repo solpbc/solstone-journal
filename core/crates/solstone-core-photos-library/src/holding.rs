@@ -201,7 +201,7 @@ pub fn remove_capable_device(journal: &Path, cid: &str) -> Result<bool, String> 
     Ok(removed)
 }
 
-fn read_authorized_client_cids(journal: &Path) -> Option<BTreeSet<String>> {
+fn read_authorized_client_cids_inner(journal: &Path) -> Option<BTreeSet<String>> {
     let path = journal.join("link/authorized_clients.json");
     let bytes = fs::read(path).ok()?;
     let arr = serde_json::from_slice::<serde_json::Value>(&bytes)
@@ -223,7 +223,11 @@ fn read_authorized_client_cids(journal: &Path) -> Option<BTreeSet<String>> {
     Some(cids)
 }
 
-fn read_link_device_last_seen(journal: &Path) -> BTreeMap<String, String> {
+pub(crate) fn read_authorized_client_cids(journal: &Path) -> Option<BTreeSet<String>> {
+    read_authorized_client_cids_inner(journal)
+}
+
+pub(crate) fn read_link_device_last_seen(journal: &Path) -> BTreeMap<String, String> {
     let path = journal.join("link/devices.json");
     let Ok(bytes) = fs::read(path) else {
         return BTreeMap::new();
@@ -326,7 +330,7 @@ pub fn photos_catalog_status(journal: &Path) -> PhotosCatalogStatus {
     }
     if !holding_root(journal).is_dir() {
         let is_off = journal.join(TURNED_OFF_MARKER_REL).is_file()
-            || journal.join("config/photos/received").is_dir();
+            || crate::collections::has_apple_library_received_history(journal);
         return PhotosCatalogStatus {
             state: if is_off {
                 PhotosCatalogState::Disconnected
@@ -1447,7 +1451,7 @@ pub fn is_smart_album_contract_error(detail: &str) -> bool {
         || detail.starts_with("Smart album subtype ")
 }
 
-fn is_client_authorized(authorized: Option<&BTreeSet<String>>, cid: &str) -> bool {
+pub(crate) fn is_client_authorized(authorized: Option<&BTreeSet<String>>, cid: &str) -> bool {
     authorized.is_none_or(|set| set.contains(cid))
 }
 
@@ -2172,6 +2176,9 @@ pub fn scan_changes_with_client(
             // devices before mutating batches or pending wanted work.
             return Err(NON_OWNER_CATALOG_REQUIRED.to_owned());
         }
+        if !state.scan_complete || existing_mode.is_none() {
+            return Err(SCAN_RESTART.to_owned());
+        }
         if existing_mode.is_some_and(|m| m < AppleSmartAlbumMode::CapturedByMe)
             && (incoming_has_cbm
                 || device_opts.os_major.is_some_and(|v| v >= 27)
@@ -2467,7 +2474,7 @@ pub fn update_device_status(
     Ok(())
 }
 
-fn attention_for_access(access_state: &str) -> Option<String> {
+pub(crate) fn attention_for_access(access_state: &str) -> Option<String> {
     match access_state {
         "limited" => Some("access_limited".to_owned()),
         "denied" | "restricted" => Some("access_off".to_owned()),
@@ -2476,7 +2483,7 @@ fn attention_for_access(access_state: &str) -> Option<String> {
 }
 
 /// Resolve a `RangeSpec` into `(canonical_key, range_start_at_utc, range_end_at_utc)`.
-fn resolve_range_bounds(
+pub(crate) fn resolve_range_bounds(
     spec: &RangeSpec,
     now: Timestamp,
 ) -> Result<(String, Option<String>, Option<String>), String> {
@@ -2714,7 +2721,11 @@ pub fn turn_off_with_live_seen(
 }
 
 /// Whether a capture timestamp falls within `[start_ts, end_ts]` bounds.
-fn decision_in_window_ts(captured_ts: f64, start_ts: Option<f64>, end_ts: Option<f64>) -> bool {
+pub(crate) fn decision_in_window_ts(
+    captured_ts: f64,
+    start_ts: Option<f64>,
+    end_ts: Option<f64>,
+) -> bool {
     if let Some(s) = start_ts
         && captured_ts < s
     {
@@ -2740,7 +2751,7 @@ pub fn can_run_others_face_check(journal: &Path) -> bool {
 
 /// [`can_run_others_face_check`] without waiting for the entity trust lock.
 /// A busy roster offers no conditional photos on this page; the next one asks again.
-fn others_face_check_ready_now(journal: &Path) -> bool {
+pub(crate) fn others_face_check_ready_now(journal: &Path) -> bool {
     use faceprints::photo_match::{IndexLoadError, try_load_meeting_face_index};
     if !faceprints::photo_faces_active(journal).unwrap_or(false) {
         return false;
@@ -3164,7 +3175,7 @@ pub(crate) fn read_thinking_and_band4(journal: &Path) -> (bool, bool) {
     (thinking_ready, band4_paused)
 }
 
-fn parse_rfc3339_ts(raw: &str) -> Option<Timestamp> {
+pub(crate) fn parse_rfc3339_ts(raw: &str) -> Option<Timestamp> {
     let trimmed = raw.trim();
     trimmed.parse::<Timestamp>().ok().or_else(|| {
         solstone_core_time::parse_rfc3339(trimmed)
@@ -3173,7 +3184,7 @@ fn parse_rfc3339_ts(raw: &str) -> Option<Timestamp> {
     })
 }
 
-fn device_is_connected(
+pub(crate) fn device_is_connected(
     dev: &DeviceState,
     authorized_cids: Option<&BTreeSet<String>>,
     live_seen: Option<&BTreeMap<String, String>>,
@@ -3228,8 +3239,9 @@ pub fn dashboard_state_at(
     let capable_kinds = capable_device_kinds(journal);
 
     if !root.is_dir() {
-        let is_off = live_in_journal > 0
-            || journal.join("config/photos/received").is_dir()
+        let apple_live_in_journal = crate::collections::count_apple_live_photos_in_journal(journal);
+        let is_off = apple_live_in_journal > 0
+            || crate::collections::has_apple_library_received_history(journal)
             || journal.join(TURNED_OFF_MARKER_REL).is_file();
         return Ok(PhotosDashboardState {
             source: "photos".to_owned(),
@@ -3250,7 +3262,7 @@ pub fn dashboard_state_at(
             ranges: BTreeMap::new(),
             left_out: LeftOutBreakdown::default(),
             progress: ProgressView {
-                in_journal: live_in_journal,
+                in_journal: apple_live_in_journal,
                 ..ProgressView::default()
             },
             band4_paused,

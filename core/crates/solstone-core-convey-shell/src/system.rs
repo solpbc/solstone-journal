@@ -173,12 +173,16 @@ fn status_body(
     rev: Option<String>,
     integrity: solstone_core_system_health::IntegritySummary,
     photos_library_enabled: bool,
+    folder_photos_enabled: bool,
     #[cfg(feature = "tiles-dev")] tiles_pins_rev: Option<String>,
     #[cfg(feature = "tiles-dev")] dashboard_lock_revision: Option<String>,
 ) -> Value {
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
         capabilities.extend(["photos_library", "photos_library_raw_receipt"]);
+    }
+    if folder_photos_enabled {
+        capabilities.push(solstone_core_format::photo_collection::FOLDER_PHOTOS_CAPABILITY);
     }
     #[cfg(feature = "tiles-dev")]
     capabilities.push("tiles");
@@ -250,6 +254,7 @@ pub async fn status(
         checked_at_ms: None,
     });
     let photos_library = solstone_core_photos_library::photos_library_enabled(&journal_root);
+    let folder_photos = solstone_core_photos_library::folder_photos_enabled(&journal_root);
     let context = HomeContext::new(journal_root, Timestamp::now());
     let capture = get_capture_health(&context);
     #[cfg(target_os = "linux")]
@@ -294,6 +299,7 @@ pub async fn status(
             rev,
             integrity,
             photos_library,
+            folder_photos,
             #[cfg(feature = "tiles-dev")]
             tiles_pins_rev,
             #[cfg(feature = "tiles-dev")]
@@ -314,6 +320,7 @@ pub async fn status(
             rev,
             integrity,
             photos_library,
+            folder_photos,
             #[cfg(feature = "tiles-dev")]
             tiles_pins_rev,
             #[cfg(feature = "tiles-dev")]
@@ -966,6 +973,7 @@ mod tests {
                 Some("1".into()),
                 integrity.clone(),
                 false,
+                false,
                 #[cfg(feature = "tiles-dev")]
                 Some("0".repeat(64)),
                 #[cfg(feature = "tiles-dev")]
@@ -973,11 +981,18 @@ mod tests {
             );
             let capabilities = body["capabilities"].as_array().unwrap();
             assert!(!capabilities.iter().any(|value| value == "photos_library"));
+            assert!(!capabilities.iter().any(|value| value == "folder_photos"));
+            assert!(
+                !capabilities
+                    .iter()
+                    .any(|value| value == "photos_library_mac")
+            );
             let enabled_body = status_body(
                 version.clone(),
                 capture.clone(),
                 Some("1".into()),
                 integrity,
+                true,
                 true,
                 #[cfg(feature = "tiles-dev")]
                 Some("0".repeat(64)),
@@ -990,6 +1005,20 @@ mod tests {
                     .unwrap()
                     .iter()
                     .any(|value| value == "photos_library")
+            );
+            assert!(
+                enabled_body["capabilities"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|value| value == "folder_photos")
+            );
+            assert!(
+                !enabled_body["capabilities"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|value| value == "photos_library_mac")
             );
             for capability in [
                 "attached_note_import",
@@ -1018,5 +1047,87 @@ mod tests {
             assert_eq!(body["integrity"]["checked_at_ms"], 1_700_000_000_000_i64);
             assert_eq!(body["ok"], true);
         }
+    }
+
+    #[tokio::test]
+    async fn ac1_system_status_route_gates_folder_photos_capability_and_hides_mac_flag() {
+        use std::path::PathBuf;
+
+        use axum::body::{Body, to_bytes};
+        use axum::http::{Request, StatusCode};
+        use axum::routing::get;
+        use serde_json::Value;
+        use tower::ServiceExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let make_app = |root: PathBuf| {
+            let revs = std::sync::Arc::new(std::sync::Mutex::new(
+                solstone_core_ingest::known_sources::RevisionCache::default(),
+            ));
+            #[cfg(feature = "tiles-dev")]
+            let pins = std::sync::Arc::new(std::sync::Mutex::new(
+                solstone_core_tiles::pins::PinRevisionCache::default(),
+            ));
+            axum::Router::new().route(
+                "/api/system/status",
+                get(move || {
+                    let r = root.clone();
+                    let revs = revs.clone();
+                    #[cfg(feature = "tiles-dev")]
+                    let pins = pins.clone();
+                    async move {
+                        super::status(
+                            r,
+                            revs,
+                            #[cfg(feature = "tiles-dev")]
+                            pins,
+                        )
+                        .await
+                    }
+                }),
+            )
+        };
+
+        let app = make_app(root.clone());
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/system/status")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let off_body: Value =
+            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        let off_caps = off_body["capabilities"].as_array().unwrap();
+        assert!(!off_caps.iter().any(|c| c == "folder_photos"));
+        assert!(!off_caps.iter().any(|c| c == "photos_library_mac"));
+
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+        let resp_on = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/system/status")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp_on.status(), StatusCode::OK);
+        let on_body: Value =
+            serde_json::from_slice(&to_bytes(resp_on.into_body(), usize::MAX).await.unwrap())
+                .unwrap();
+        let on_caps = on_body["capabilities"].as_array().unwrap();
+        assert!(on_caps.iter().any(|c| c == "folder_photos"));
+        assert!(!on_caps.iter().any(|c| c == "photos_library_mac"));
     }
 }
