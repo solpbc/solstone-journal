@@ -68,6 +68,7 @@ pub use ratls::{
         verify_certificate_evidence, verify_exporter_proof,
     },
 };
+pub use solstone_core_spp_attest::pins::PRODUCTION_PCR_SHA256_PINS;
 pub use state::{
     AttestationFailure, AttestationFailureKind, AttestationState, AttestationStateStore,
 };
