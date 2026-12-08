@@ -18,4 +18,4 @@ sha2 = "=0.10.9"
 
 [dev-dependencies]
 plist = "=1.10.0"
-serde_json = { version = "=1.0.151", features = ["preserve_order", "float_roundtrip"] }
+serde_json = { version = "=1.0.157", features = ["preserve_order", "float_roundtrip"] }
