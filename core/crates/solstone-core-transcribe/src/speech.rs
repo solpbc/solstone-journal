@@ -4,6 +4,7 @@
 //! Speech evidence on the recognizer input timeline, before recording placement.
 
 use solstone_core_observe_audio::AudioReduction;
+use unicode_normalization::{UnicodeNormalization, is_nfc};
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(crate) use solstone_core_speaker_id::writer::Precision;
@@ -32,6 +33,106 @@ pub(crate) struct ModelInfo {
     pub(crate) compute_type: String,
 }
 
+/// Normalize recognition output to Unicode NFC without splitting canonical
+/// combining sequences across adjacent same-precision spans.
+///
+/// Already-NFC ASCII/Latin/CJC streams take a zero-allocation fast path while
+/// cross-token combining sequences (for example Myanmar U+103A followed by
+/// U+1037 in the next span) merge into one NFC span so both `text` and the
+/// concatenation of `spans` are canonical NFC.
+pub(crate) fn normalize_recognition_nfc(mut recognition: Recognition) -> Recognition {
+    let mut merged: Vec<SpeechSpan> = Vec::with_capacity(recognition.spans.len());
+    for mut span in recognition.spans {
+        if !is_nfc(&span.text) {
+            span.text = span.text.nfc().collect();
+        }
+        let cross_boundary_non_nfc = merged.last().is_some_and(|prev| {
+            prev.precision == span.precision
+                && span
+                    .text
+                    .chars()
+                    .next()
+                    .is_some_and(|first| !first.is_ascii())
+                && {
+                    let mut joined = String::with_capacity(prev.text.len() + span.text.len());
+                    joined.push_str(&prev.text);
+                    joined.push_str(&span.text);
+                    !is_nfc(&joined)
+                }
+        });
+        if cross_boundary_non_nfc {
+            let prev = merged.last_mut().expect("checked above");
+            let mut joined = String::with_capacity(prev.text.len() + span.text.len());
+            joined.push_str(&prev.text);
+            joined.push_str(&span.text);
+            prev.text = joined.nfc().collect();
+            prev.end = prev.end.max(span.end);
+            prev.probability = match (prev.probability, span.probability) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                _ => None,
+            };
+        } else {
+            merged.push(span);
+        }
+    }
+    recognition.spans = merged;
+    if !is_nfc(&recognition.text) {
+        recognition.text = recognition.text.nfc().collect();
+    }
+    recognition
+}
+
+/// O(1)-memory streaming Unicode NFC normalizer.
+///
+/// Buffers only the trailing UAX #29 extended grapheme cluster; every earlier
+/// extended grapheme cluster boundary is a valid UAX #15 NFC boundary.
+#[cfg(any(test, all(feature = "embedded", unix)))]
+#[derive(Default)]
+pub(crate) struct StreamingNfc {
+    carry: String,
+}
+
+#[cfg(any(test, all(feature = "embedded", unix)))]
+impl StreamingNfc {
+    pub(crate) fn push<E>(
+        &mut self,
+        fragment: &str,
+        mut emit: impl FnMut(&str) -> Result<(), E>,
+    ) -> Result<(), E> {
+        if fragment.is_empty() {
+            return Ok(());
+        }
+        self.carry.push_str(fragment);
+        let Some((last_offset, _)) = self.carry.grapheme_indices(true).next_back() else {
+            return Ok(());
+        };
+        if last_offset == 0 {
+            return Ok(());
+        }
+        let prefix = &self.carry[..last_offset];
+        if is_nfc(prefix) {
+            emit(prefix)?;
+        } else {
+            let normalized: String = prefix.nfc().collect();
+            emit(&normalized)?;
+        }
+        self.carry.drain(..last_offset);
+        Ok(())
+    }
+
+    pub(crate) fn finish<E>(self, mut emit: impl FnMut(&str) -> Result<(), E>) -> Result<(), E> {
+        if self.carry.is_empty() {
+            return Ok(());
+        }
+        if is_nfc(&self.carry) {
+            emit(&self.carry)
+        } else {
+            let normalized: String = self.carry.nfc().collect();
+            emit(&normalized)
+        }
+    }
+}
+
 /// Decode one retained interval. A failed window discards the entire interval.
 #[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
 pub(crate) fn recognize_windows<E>(
@@ -40,32 +141,454 @@ pub(crate) fn recognize_windows<E>(
     mut decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
 ) -> Result<Recognition, E> {
     let windows = policy.plan(pcm.len());
-    if windows.len() == 1 {
-        return decode(pcm);
+    if windows.is_empty() {
+        return Ok(Recognition {
+            spans: Vec::new(),
+            text: String::new(),
+        });
     }
-    let mut spans = Vec::new();
-    for window in windows {
+    if windows.len() == 1 {
+        return Ok(normalize_recognition_nfc(decode(pcm)?));
+    }
+    let rate = f64::from(solstone_core_parakeet_wire::SAMPLE_RATE);
+    let duration = pcm.len() as f64 / rate;
+    let mut window_units = Vec::with_capacity(windows.len());
+    for window in &windows {
         let recognition = decode(&pcm[window.slice_start..window.slice_end])?;
-        for mut span in recognition.spans {
-            if let Some((start, end)) = window.place(span.start, span.end, pcm.len()) {
-                span.start = start;
-                span.end = end;
-                spans.push(span);
-            }
+        let origin = window.slice_start as f64 / rate;
+        let placed = recognition
+            .spans
+            .into_iter()
+            .map(|mut span| {
+                span.start = (span.start + origin).clamp(0.0, duration);
+                span.end = (span.end + origin).clamp(span.start, duration);
+                span
+            })
+            .collect();
+        window_units.push(group_atomic_units(placed));
+    }
+
+    let mut iter = window_units.into_iter();
+    let mut acc = iter.next().unwrap_or_default();
+    let mut min_left_idx = 0usize;
+    for (idx, next_units) in iter.enumerate() {
+        let prev_win = windows[idx];
+        let cur_win = windows[idx + 1];
+        if prev_win.slice_end <= cur_win.slice_start {
+            // Non-overlapping windows share no PCM; never deduplicate across them.
+            min_left_idx = acc.len();
+            acc.extend(next_units);
+        } else {
+            min_left_idx =
+                reconcile_overlap_pair(&mut acc, next_units, prev_win, cur_win, min_left_idx);
         }
     }
-    spans.sort_by(|a, b| {
-        a.start
-            .total_cmp(&b.start)
-            .then_with(|| a.end.total_cmp(&b.end))
-    });
+
+    let mut spans = Vec::new();
+    let mut floor = 0.0_f64;
+    for unit in acc {
+        for mut span in unit.spans {
+            span.start = span.start.clamp(floor, duration);
+            span.end = span.end.clamp(span.start, duration);
+            floor = span.start;
+            spans.push(span);
+        }
+    }
     let text = spans
         .iter()
         .map(|s| s.text.as_str())
         .collect::<String>()
         .trim()
         .to_owned();
-    Ok(Recognition { spans, text })
+    Ok(normalize_recognition_nfc(Recognition { spans, text }))
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[derive(Clone, Debug)]
+struct AtomicUnit {
+    spans: Vec<SpeechSpan>,
+    text: String,
+    key: String,
+    start: f64,
+    end: f64,
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+fn has_grapheme_boundary(left: &str, right: &str) -> bool {
+    if left.is_empty() || right.is_empty() {
+        return true;
+    }
+    let split_at = left.len();
+    let mut joined = String::with_capacity(left.len() + right.len());
+    joined.push_str(left);
+    joined.push_str(right);
+    joined
+        .grapheme_indices(true)
+        .any(|(offset, _)| offset == split_at)
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
+    let mut units: Vec<AtomicUnit> = Vec::with_capacity(spans.len());
+    for span in spans {
+        if span.text.is_empty() {
+            continue;
+        }
+        let extend_prev = units.last().is_some_and(|prev| {
+            let same_precision = prev
+                .spans
+                .last()
+                .is_some_and(|last| last.precision == span.precision);
+            if !same_precision {
+                return false;
+            }
+            if !has_grapheme_boundary(&prev.text, &span.text) {
+                return true;
+            }
+            // Keep Unicode combining marks (including Mc dependent vowel signs such as
+            // Myanmar U+102C/U+102B that UAX #29 excludes from SpacingMark) and
+            // canonical-reordering sequences attached to their preceding unit.
+            span.text.chars().next().is_some_and(|first| {
+                unicode_normalization::char::is_combining_mark(first)
+                    || (!first.is_ascii() && {
+                        let mut joined = String::with_capacity(prev.text.len() + span.text.len());
+                        joined.push_str(&prev.text);
+                        joined.push_str(&span.text);
+                        !is_nfc(&joined)
+                    })
+            })
+        });
+        if extend_prev {
+            let prev = units.last_mut().expect("checked above");
+            prev.end = prev.end.max(span.end);
+            prev.text.push_str(&span.text);
+            prev.spans.push(span);
+        } else {
+            let start = span.start;
+            let end = span.end;
+            let text = span.text.clone();
+            units.push(AtomicUnit {
+                spans: vec![span],
+                text,
+                key: String::new(),
+                start,
+                end,
+            });
+        }
+    }
+    for unit in &mut units {
+        unit.key = unit.text.nfc().collect::<String>().trim().to_owned();
+    }
+    units
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+struct GraphemeEntry {
+    cluster: String,
+    unit_idx: usize,
+    grapheme_idx_in_unit: usize,
+    is_unit_start: bool,
+    is_unit_end: bool,
+    start_s: f64,
+    end_s: f64,
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+fn flatten_graphemes(units: &[AtomicUnit], idx_offset: usize) -> Vec<GraphemeEntry> {
+    let mut entries = Vec::new();
+    for (local_idx, unit) in units.iter().enumerate() {
+        if unit.key.is_empty() {
+            continue;
+        }
+        let clusters: Vec<&str> = unit
+            .key
+            .graphemes(true)
+            .filter(|g| !g.chars().all(char::is_whitespace))
+            .collect();
+        let total = clusters.len();
+        for (ci, cluster) in clusters.into_iter().enumerate() {
+            entries.push(GraphemeEntry {
+                cluster: cluster.to_owned(),
+                unit_idx: idx_offset + local_idx,
+                grapheme_idx_in_unit: ci,
+                is_unit_start: ci == 0,
+                is_unit_end: ci + 1 == total,
+                start_s: unit.start,
+                end_s: unit.end,
+            });
+        }
+    }
+    entries
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+fn trim_leading_non_ws_graphemes(unit: &mut AtomicUnit, mut to_drop: usize) -> bool {
+    if to_drop == 0 {
+        return !unit.spans.is_empty();
+    }
+    let mut kept_spans = Vec::new();
+    for mut span in std::mem::take(&mut unit.spans) {
+        if to_drop == 0 {
+            kept_spans.push(span);
+            continue;
+        }
+        let normalized: String = if is_nfc(&span.text) {
+            span.text.clone()
+        } else {
+            span.text.nfc().collect()
+        };
+        let mut cut_byte = normalized.len();
+        for (offset, cluster) in normalized.grapheme_indices(true) {
+            if to_drop == 0 {
+                cut_byte = offset;
+                break;
+            }
+            if !cluster.chars().all(char::is_whitespace) {
+                to_drop -= 1;
+            }
+        }
+        if cut_byte < normalized.len() {
+            span.text = normalized[cut_byte..].to_owned();
+            if !span.text.is_empty() {
+                kept_spans.push(span);
+            }
+        }
+    }
+    if kept_spans.is_empty() {
+        return false;
+    }
+    unit.start = kept_spans[0].start;
+    unit.end = kept_spans.last().expect("non-empty").end;
+    unit.text = kept_spans.iter().map(|s| s.text.as_str()).collect();
+    unit.key = unit.text.nfc().collect::<String>().trim().to_owned();
+    unit.spans = kept_spans;
+    true
+}
+
+#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+fn reconcile_overlap_pair(
+    acc: &mut Vec<AtomicUnit>,
+    next_units: Vec<AtomicUnit>,
+    prev_win: solstone_core_parakeet_wire::chunk::PcmChunk,
+    cur_win: solstone_core_parakeet_wire::chunk::PcmChunk,
+    min_left_idx: usize,
+) -> usize {
+    const MAX_CANDIDATE_UNITS: usize = 256;
+    const MATCH_BASE_SCORE: i32 = 10;
+    const TIME_PENALTY_MAX: f64 = 3.0;
+    const MISMATCH_PENALTY: i32 = -14;
+    const GAP_PENALTY: i32 = -12;
+    const SINGLE_ANCHOR_MAX_DT: f64 = 0.35;
+    const SINGLE_ANCHOR_MAX_CUT_DIST: f64 = 0.50;
+
+    let rate = f64::from(solstone_core_parakeet_wire::SAMPLE_RATE);
+    let overlap_start_s = cur_win.slice_start as f64 / rate;
+    let overlap_end_s = prev_win.slice_end as f64 / rate;
+    let overlap_dur = (overlap_end_s - overlap_start_s).max(0.0);
+    let cut_s = prev_win.committed_end as f64 / rate;
+    let margin = overlap_dur.max(1.0);
+    let max_shift = overlap_dur.max(1.0);
+
+    let mut l_start = acc.len();
+    for (i, unit) in acc.iter().enumerate().skip(min_left_idx) {
+        if unit.end >= overlap_start_s - margin {
+            l_start = i;
+            break;
+        }
+    }
+    if acc.len().saturating_sub(l_start) > MAX_CANDIDATE_UNITS {
+        l_start = acc.len() - MAX_CANDIDATE_UNITS;
+    }
+    let l_start = l_start.max(min_left_idx);
+
+    let mut r_end = 0usize;
+    for (j, unit) in next_units.iter().enumerate() {
+        if unit.start <= overlap_end_s + margin || unit.start <= cut_s {
+            r_end = j + 1;
+        }
+    }
+    let r_end = r_end.min(MAX_CANDIDATE_UNITS);
+
+    let lg = flatten_graphemes(&acc[l_start..], l_start);
+    let rg = flatten_graphemes(&next_units[..r_end], 0);
+    let n = lg.len();
+    let m = rg.len();
+
+    if n > 0 && m > 0 {
+        let cols = m + 1;
+        let mut dp = vec![0_i32; (n + 1) * cols];
+        let mut bt = vec![0_u8; (n + 1) * cols]; // 1=diag, 2=up, 3=left
+        let mut best_score = 0_i32;
+        let mut best_pos: Option<(usize, usize)> = None;
+        let mut best_dist = f64::INFINITY;
+
+        for i in 1..=n {
+            let g1 = &lg[i - 1];
+            for j in 1..=m {
+                let g2 = &rg[j - 1];
+                let idx = i * cols + j;
+                let dt = (g1.start_s - g2.start_s).abs();
+                let matched = g1.cluster == g2.cluster && dt <= max_shift;
+                let diag = dp[(i - 1) * cols + (j - 1)]
+                    + if matched {
+                        MATCH_BASE_SCORE - ((dt / max_shift) * TIME_PENALTY_MAX).round() as i32
+                    } else {
+                        MISMATCH_PENALTY
+                    };
+                let up = dp[(i - 1) * cols + j] + GAP_PENALTY;
+                let left = dp[i * cols + (j - 1)] + GAP_PENALTY;
+
+                let mut v = 0_i32;
+                let mut b = 0_u8;
+                if diag > v {
+                    v = diag;
+                    b = 1;
+                }
+                if up > v {
+                    v = up;
+                    b = 2;
+                }
+                if left > v {
+                    v = left;
+                    b = 3;
+                }
+                dp[idx] = v;
+                bt[idx] = b;
+                if v > 0 {
+                    let dist = ((g1.start_s + g2.start_s) * 0.5 - cut_s).abs();
+                    if v > best_score || (v == best_score && dist < best_dist) {
+                        best_score = v;
+                        best_pos = Some((i, j));
+                        best_dist = dist;
+                    }
+                }
+            }
+        }
+
+        let mut matches = Vec::new();
+        if let Some((mut i, mut j)) = best_pos {
+            while i > 0 && j > 0 && dp[i * cols + j] > 0 {
+                match bt[i * cols + j] {
+                    1 => {
+                        let g1 = &lg[i - 1];
+                        let g2 = &rg[j - 1];
+                        if g1.cluster == g2.cluster && (g1.start_s - g2.start_s).abs() <= max_shift
+                        {
+                            matches.push((i - 1, j - 1));
+                        }
+                        i -= 1;
+                        j -= 1;
+                    }
+                    2 => i -= 1,
+                    3 => j -= 1,
+                    _ => break,
+                }
+            }
+            matches.reverse();
+        }
+
+        let lexical_matches: Vec<(usize, usize)> = matches
+            .iter()
+            .copied()
+            .filter(|&(li, _)| lg[li].cluster.chars().any(char::is_alphanumeric))
+            .collect();
+        let reliable = if lexical_matches.len() >= 2 {
+            true
+        } else if lexical_matches.len() == 1 {
+            let (li, rj) = lexical_matches[0];
+            let g1 = &lg[li];
+            let g2 = &rg[rj];
+            g1.is_unit_start
+                && g1.is_unit_end
+                && g2.is_unit_start
+                && g2.is_unit_end
+                && (g1.start_s - g2.start_s).abs() <= SINGLE_ANCHOR_MAX_DT
+                && ((g1.start_s + g2.start_s) * 0.5 - cut_s).abs() <= SINGLE_ANCHOR_MAX_CUT_DIST
+        } else {
+            false
+        };
+
+        if reliable {
+            // (distance_to_cut, rank: 0=after_match / 1=before_match, keep_left, skip_right)
+            let mut candidates: Vec<(f64, u8, usize, usize)> = Vec::new();
+            for &(li, rj) in &matches {
+                let g1 = &lg[li];
+                let g2 = &rg[rj];
+                if g1.is_unit_end && g2.is_unit_end {
+                    let dist = ((g1.end_s + g2.end_s) * 0.5 - cut_s).abs();
+                    candidates.push((dist, 0, g1.unit_idx + 1, g2.unit_idx + 1));
+                }
+                if g1.is_unit_start && g2.is_unit_start {
+                    let u_left = g1.unit_idx;
+                    let u_right = g2.unit_idx;
+                    let drops_leading_space = u_left > 0
+                        && acc[u_left].text.starts_with(char::is_whitespace)
+                        && !next_units[u_right].text.starts_with(char::is_whitespace);
+                    if !drops_leading_space {
+                        let dist = ((g1.start_s + g2.start_s) * 0.5 - cut_s).abs();
+                        candidates.push((dist, 1, u_left, u_right));
+                    }
+                }
+            }
+            if let Some(&(_, _, keep_left, skip_right)) = candidates
+                .iter()
+                .min_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)))
+            {
+                let keep_left = keep_left.max(min_left_idx);
+                acc.truncate(keep_left);
+                acc.extend(next_units.into_iter().skip(skip_right));
+                return keep_left;
+            }
+
+            // Staggered partial-overlap BPE with zero shared unit boundaries:
+            // if the matched run is a suffix of a left unit and a prefix of a right unit,
+            // trim the matched grapheme prefix from that right unit at a grapheme boundary.
+            if let (Some(&(first_li, first_rj)), Some(&(last_li, last_rj))) =
+                (matches.first(), matches.last())
+                && lg[last_li].is_unit_end
+                && rg[first_rj].is_unit_start
+            {
+                let _ = first_li;
+                let keep_left = (lg[last_li].unit_idx + 1).max(min_left_idx);
+                let right_unit_idx = rg[last_rj].unit_idx;
+                let matched_graphemes_in_right_unit = rg[last_rj].grapheme_idx_in_unit + 1;
+                acc.truncate(keep_left);
+                let mut right_iter = next_units.into_iter().skip(right_unit_idx);
+                if let Some(mut boundary_unit) = right_iter.next()
+                    && trim_leading_non_ws_graphemes(
+                        &mut boundary_unit,
+                        matched_graphemes_in_right_unit,
+                    )
+                {
+                    acc.push(boundary_unit);
+                }
+                acc.extend(right_iter);
+                return keep_left;
+            }
+        }
+    }
+
+    // Fallback: cut strictly at AtomicUnit boundaries at prev_win.committed_end.
+    let mut keep_left = min_left_idx;
+    while keep_left < acc.len() {
+        let sample = (acc[keep_left].start * rate).round() as usize;
+        if sample < prev_win.committed_end {
+            keep_left += 1;
+        } else {
+            break;
+        }
+    }
+    let mut skip_right = 0usize;
+    while skip_right < next_units.len() {
+        let sample = (next_units[skip_right].start * rate).round() as usize;
+        if cur_win.owns(sample) {
+            break;
+        }
+        skip_right += 1;
+    }
+    acc.truncate(keep_left);
+    acc.extend(next_units.into_iter().skip(skip_right));
+    keep_left
 }
 
 const PAUSE_SECONDS: f64 = 0.8;
@@ -103,6 +626,17 @@ impl StatementBoundary {
             }
         });
         let pause_aware = span.precision == Precision::Token || span.text.chars().any(uses_pause);
+        // A BPE model may emit several fragments for one space-delimited word.
+        // At the length limit carry that word to its next boundary. Scripts
+        // normally written without spaces can break at a grapheme.
+        let length_boundary = span.precision != Precision::Token
+            || span.text.starts_with(char::is_whitespace)
+            || self.last_cluster.ends_with(char::is_whitespace)
+            || span.text.chars().next().is_some_and(|c| {
+                matches!(c as u32,
+                0x0e00..=0x0e7f | 0x1000..=0x109f | 0xa9e0..=0xa9ff | 0xaa60..=0xaa7f |
+                0x3400..=0x4dbf | 0x4e00..=0x9fff | 0xf900..=0xfaff | 0x20000..=0x323af)
+            });
         let prev_len = self.last_cluster.len();
         let mut joined = std::mem::take(&mut self.last_cluster);
         joined.push_str(&span.text);
@@ -121,7 +655,8 @@ impl StatementBoundary {
                     && (self.ended
                         || ((pause_aware || self.uses_pause)
                             && (start - self.previous_end >= PAUSE_SECONDS
-                                || self.graphemes >= MAX_STATEMENT_GRAPHEMES))))
+                                || (length_boundary
+                                    && self.graphemes >= MAX_STATEMENT_GRAPHEMES)))))
         });
         self.graphemes = if should_break {
             span.text.graphemes(true).count()
@@ -152,6 +687,27 @@ mod tests {
             end: start + 0.1,
             probability: None,
             precision: Precision::Token,
+        }
+    }
+
+    fn onset(text: &str, at: f64) -> SpeechSpan {
+        SpeechSpan {
+            text: text.to_owned(),
+            start: at,
+            end: at,
+            probability: None,
+            precision: Precision::Token,
+        }
+    }
+
+    fn assert_monotonic_and_in_bounds(spans: &[SpeechSpan], duration: f64) {
+        let mut prev_start = 0.0_f64;
+        for span in spans {
+            assert!(
+                span.start >= prev_start && span.start <= span.end && span.end <= duration,
+                "span {span:?} violated monotonicity/bounds (prev={prev_start}, duration={duration})"
+            );
+            prev_start = span.start;
         }
     }
 
@@ -204,6 +760,476 @@ mod tests {
         assert_eq!((calls, error), (2, "second call failed"));
     }
 
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+    #[test]
+    fn overlap_reconciliation_prevents_duplication_drops_and_split_graphemes() {
+        use solstone_core_parakeet_wire::{SAMPLE_RATE, chunk::AcousticWindows};
+        let sr = SAMPLE_RATE as usize;
+
+        // 1. Multi-token forward onset shift (+0.62 s across 14.25 s cut) emits phrase once.
+        let policy_15s = AcousticWindows::bounded(15 * sr, (1.5 * sr as f64) as usize).unwrap();
+        let audio_20s = vec![0.1; 20 * sr];
+        let mut idx = 0;
+        let res = recognize_windows(&audio_20s, policy_15s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset(" దానికి", 13.50),
+                        onset(" ఏది", 13.80),
+                        onset(" కావాలో", 14.10),
+                        onset(" అటువంటిది", 14.45),
+                    ],
+                })
+            } else {
+                // Window 2 starts at 13.50 s; same tokens shifted +0.62 s.
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset(" దానికి", 0.62),
+                        onset(" ఏది", 0.92),
+                        onset(" కావాలో", 1.22),
+                        onset(" అటువంటిది", 1.57),
+                        onset(" మనం", 2.10),
+                    ],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "దానికి ఏది కావాలో అటువంటిది మనం");
+        assert_monotonic_and_in_bounds(&res.spans, 20.0);
+
+        // 2. Reverse onset shift (left 11.28 s >= 11.25 s, right 11.22 s < 11.25 s) avoids drop.
+        let policy_12s = AcousticWindows::bounded(12 * sr, (1.5 * sr as f64) as usize).unwrap();
+        let audio_16s = vec![0.1; 16 * sr];
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("เหตุ", 11.00), onset("ผล", 11.28), onset(" แต่", 11.55)],
+                })
+            } else {
+                // Window 2 starts at 10.50 s.
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset("เหตุ", 0.48),
+                        onset("ผล", 0.72),
+                        onset(" แต่", 1.00),
+                        onset("ก็เป็น", 1.25),
+                    ],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "เหตุผล แต่ก็เป็น");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 3. Single-char seam duplication with right-side punctuation preserved (`信封` + `，`).
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset("箱", 10.60),
+                        onset("内", 10.80),
+                        onset("信", 11.05),
+                        onset("封", 11.22),
+                        onset("。", 11.70),
+                    ],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset("箱", 0.12),
+                        onset("内", 0.32),
+                        onset("信", 0.56),
+                        onset("封", 0.78),
+                        onset("，", 1.02),
+                        onset("还", 1.30),
+                    ],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "箱内信封，还");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 4. Split Myanmar grapheme cluster (`င`+`်`+`း`, `ဘ`+`ေ`+`ာ`) kept intact in both
+        //    aligned and unmatched fallback modes.
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset("က", 11.10),
+                        onset("ြ", 11.12),
+                        onset("ေ", 11.14),
+                        onset("ာ", 11.18),
+                        onset("င", 11.20),
+                        onset("်", 11.24),
+                        onset("း", 11.28),
+                    ],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset("က", 0.61),
+                        onset("ြ", 0.63),
+                        onset("ေ", 0.65),
+                        onset("ာ", 0.69),
+                        onset("င", 0.72),
+                        onset("်", 0.76),
+                        onset("း", 0.80),
+                        onset("တ", 0.95),
+                    ],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "ကြောင်းတ");
+        assert!(!res.text.contains("််"));
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // Fallback (disagreeing overlap text): combining marks stay attached to base consonant.
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("ဘ", 11.24), onset("ေ", 11.28), onset("ာ", 11.32)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("က", 0.90), onset("ိ", 0.94), onset("ု", 0.98)],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "ဘောကို");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+    }
+
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+    #[test]
+    fn overlap_reconciliation_edge_cases_bpe_spaces_zero_overlap_and_guards() {
+        use solstone_core_parakeet_wire::{SAMPLE_RATE, chunk::AcousticWindows};
+        let sr = SAMPLE_RATE as usize;
+        let policy_12s = AcousticWindows::bounded(12 * sr, (1.5 * sr as f64) as usize).unwrap();
+        let audio_16s = vec![0.1; 16 * sr];
+
+        // 1. Cross-window BPE re-segmentation with shared outer boundaries.
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("ที่ผ่าน", 11.10), onset("มา", 11.28)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("ที่", 0.62), onset("ผ่านมา", 0.72), onset("แล้ว", 1.10)],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "ที่ผ่านมาแล้ว");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 2. Staggered partial-overlap BPE with zero shared unit boundaries (`ที่ผ่าน` vs `ผ่านมา`).
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("ที่ผ่าน", 11.15)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("ผ่านมา", 0.72), onset("แล้ว", 1.15)],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "ที่ผ่านมาแล้ว");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 3. Space-prefixed right-window-initial token preserves single inter-word space on tie.
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("Hello", 10.90), onset(" world", 11.25)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("world", 0.75), onset(" today", 1.10)],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "Hello world today");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 4. Right-lagging timestamps preserve spliced text order and clamp monotonically.
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("A", 11.10), onset("B", 11.26)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        onset("A", 0.56),
+                        onset("B", 0.68),
+                        onset("C", 0.72), // 11.22 < 11.26
+                        onset("D", 0.90),
+                    ],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "ABCD");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 5. Reliability-guard negative twins: distant 1-char coincidence and standalone Unicode
+        //    punctuation (`。`, `။`) must NOT splice across unrelated text.
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, policy_12s, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("甲", 10.50), onset("。", 11.24), onset("乙", 11.60)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("。", 0.75), onset("丙", 0.85), onset("甲", 1.10)],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "甲。。丙甲");
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 6. Zero-overlap (`overlap == 0`) bypasses deduplication so repeated words survive.
+        let zero_ov = AcousticWindows::bounded(12 * sr, 0).unwrap();
+        let mut idx = 0;
+        let res = recognize_windows(&audio_16s, zero_ov, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset(" again", 11.80)],
+                })
+            } else {
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset(" again", 0.15)],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "again again");
+        assert_eq!(res.spans.len(), 2);
+        assert_monotonic_and_in_bounds(&res.spans, 16.0);
+
+        // 7. 3+ windows including empty middle window honor min_left_idx without rewriting earlier seam.
+        let audio_28s = vec![0.1; 28 * sr];
+        let mut idx = 0;
+        let res = recognize_windows(&audio_28s, policy_12s, |_| {
+            idx += 1;
+            match idx {
+                1 => Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![onset("start", 2.0), onset(" mid", 11.20)],
+                }),
+                2 => Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![],
+                }),
+                _ => Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![onset(" mid", 0.30), onset(" end", 2.00)],
+                }),
+            }
+        })
+        .unwrap();
+        assert_eq!(res.text, "start mid end");
+        assert_monotonic_and_in_bounds(&res.spans, 28.0);
+
+        // 8. Parakeet parity: single-window <= 290 s untouched; > 290 s word seam dedups cleanly.
+        let short_audio = vec![0.1; 10 * sr];
+        let expected = Recognition {
+            text: "Hello world.".into(),
+            spans: vec![
+                SpeechSpan {
+                    text: "Hello".into(),
+                    start: 0.5,
+                    end: 0.9,
+                    probability: Some(0.95),
+                    precision: Precision::Word,
+                },
+                SpeechSpan {
+                    text: " world.".into(),
+                    start: 1.0,
+                    end: 1.5,
+                    probability: Some(0.99),
+                    precision: Precision::Word,
+                },
+            ],
+        };
+        let single = recognize_windows(&short_audio, AcousticWindows::PARAKEET, |_| {
+            Ok::<_, ()>(expected.clone())
+        })
+        .unwrap();
+        assert_eq!(single, expected);
+
+        let long_audio = vec![0.1; 305 * sr];
+        let mut idx = 0;
+        let multi = recognize_windows(&long_audio, AcousticWindows::PARAKEET, |_| {
+            idx += 1;
+            if idx == 1 {
+                Ok::<_, ()>(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        SpeechSpan {
+                            text: "before".into(),
+                            start: 238.4,
+                            end: 238.7,
+                            probability: Some(0.9),
+                            precision: Precision::Word,
+                        },
+                        SpeechSpan {
+                            text: " seam".into(),
+                            start: 238.9,
+                            end: 239.2,
+                            probability: Some(0.9),
+                            precision: Precision::Word,
+                        },
+                    ],
+                })
+            } else {
+                // Window 2 starts at 238.0 s; cut is at 239.0 s.
+                Ok(Recognition {
+                    text: String::new(),
+                    spans: vec![
+                        SpeechSpan {
+                            text: "before".into(),
+                            start: 0.45,
+                            end: 0.75,
+                            probability: Some(0.9),
+                            precision: Precision::Word,
+                        },
+                        SpeechSpan {
+                            text: " seam".into(),
+                            start: 1.05,
+                            end: 1.35,
+                            probability: Some(0.9),
+                            precision: Precision::Word,
+                        },
+                        SpeechSpan {
+                            text: " after.".into(),
+                            start: 1.50,
+                            end: 1.90,
+                            probability: Some(0.9),
+                            precision: Precision::Word,
+                        },
+                    ],
+                })
+            }
+        })
+        .unwrap();
+        assert_eq!(multi.text, "before seam after.");
+        assert_monotonic_and_in_bounds(&multi.spans, 305.0);
+    }
+
+    #[test]
+    fn nfc_boundary_normalizes_cross_token_combining_sequences_and_streaming() {
+        // Cross-token Myanmar non-NFC: `သည်` (ends U+103A) + `့` (U+1037) with EMPTY text.
+        let rec = normalize_recognition_nfc(Recognition {
+            text: String::new(),
+            spans: vec![
+                SpeechSpan {
+                    text: "သည်".into(),
+                    start: 1.0,
+                    end: 1.2,
+                    probability: Some(0.9),
+                    precision: Precision::Token,
+                },
+                SpeechSpan {
+                    text: "\u{1037}".into(),
+                    start: 1.2,
+                    end: 1.3,
+                    probability: Some(0.8),
+                    precision: Precision::Token,
+                },
+            ],
+        });
+        assert_eq!(rec.spans.len(), 1);
+        assert!(is_nfc(&rec.spans[0].text));
+        assert_eq!(rec.spans[0].text, "သည\u{1037}\u{103A}");
+        assert_eq!((rec.spans[0].start, rec.spans[0].end), (1.0, 1.3));
+        assert_eq!(rec.spans[0].probability, Some(0.8));
+
+        // Cross-token Latin combining accent: `e` + `\u{0301}` -> `é`.
+        let latin = normalize_recognition_nfc(Recognition {
+            text: "cafe\u{0301}".into(),
+            spans: vec![fragment("cafe", 0.0), fragment("\u{0301}", 0.1)],
+        });
+        assert_eq!(latin.text, "caf\u{00E9}");
+        assert_eq!(latin.spans.len(), 1);
+        assert_eq!(latin.spans[0].text, "caf\u{00E9}");
+
+        // Already-NFC spans stay unmerged.
+        let clean = normalize_recognition_nfc(Recognition {
+            text: "hello world".into(),
+            spans: vec![fragment("hello", 0.0), fragment(" world", 0.2)],
+        });
+        assert_eq!(clean.spans.len(), 2);
+
+        // StreamingNfc matches whole-string NFC across cross-token and shrinking UTF-8 cases.
+        let mut streamed = String::new();
+        let mut nfc = StreamingNfc::default();
+        for part in ["  e", "\u{0301} ", "သည်", "\u{1037}  "] {
+            nfc.push(part, |chunk| {
+                streamed.push_str(chunk);
+                Ok::<_, ()>(())
+            })
+            .unwrap();
+        }
+        nfc.finish(|chunk| {
+            streamed.push_str(chunk);
+            Ok::<_, ()>(())
+        })
+        .unwrap();
+        assert!(is_nfc(&streamed));
+        assert_eq!(streamed.trim(), "é သည\u{1037}\u{103A}");
+    }
+
     #[test]
     fn native_sentence_endings_pauses_and_graphemes() {
         for ender in ["。", "？", "！", "।", "॥", "။"] {
@@ -218,6 +1244,10 @@ mod tests {
         let mut state = StatementBoundary::default();
         assert!(!state.observe(&fragment(&"中".repeat(80), 0.0), None));
         assert!(state.observe(&fragment("文", 0.1), None));
+        let mut state = StatementBoundary::default();
+        assert!(!state.observe(&fragment(&"a".repeat(80), 0.0), None));
+        assert!(!state.observe(&fragment("bc", 0.2), None));
+        assert!(state.observe(&fragment(" def", 0.3), None));
         let mut state = StatementBoundary::default();
         let word = |text, start| SpeechSpan {
             precision: Precision::Word,

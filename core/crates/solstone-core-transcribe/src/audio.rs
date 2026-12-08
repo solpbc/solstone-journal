@@ -30,8 +30,41 @@ const REQUEST_SCHEMA: &str = "solstone-vad-request-v2";
 const RESPONSE_SCHEMA: &str = "solstone-vad-response-v1";
 const ERROR_SCHEMA: &str = "solstone-vad-error-v1";
 const SAMPLE_RATE_HZ: f64 = 16_000.0;
+pub(crate) const DEFAULT_SPEECH_PAD_SECONDS: f64 = 0.4;
 /// Name prefix of the scratch directory that holds one VAD pass's decoded audio.
 pub(crate) const VAD_TEMP_PREFIX: &str = "solstone-transcribe-vad-";
+
+#[cfg(all(feature = "embedded", unix))]
+pub(crate) struct VadOutcome {
+    pub(crate) vad: VadResult,
+    pub(crate) boundary_clamped_pad_s: f64,
+    pub(crate) speech_pad_s: f64,
+}
+
+/// Whether a recording meets the speech floor, restoring outer `speech_pad_ms`
+/// lost to `[0, duration]` clamping on short recordings (`< min_speech + 2 * pad`)
+/// without altering `>= min_speech + 2 * pad` recordings or relaxing the raw-speech bar.
+pub(crate) fn speech_admitted(
+    duration_s: f64,
+    speech_duration_s: f64,
+    boundary_clamped_pad_s: f64,
+    speech_pad_s: f64,
+    min_speech_seconds: f64,
+) -> bool {
+    if speech_duration_s >= min_speech_seconds {
+        return true;
+    }
+    if speech_duration_s <= 0.0 || boundary_clamped_pad_s <= 0.0 {
+        return false;
+    }
+    let short_ceiling = min_speech_seconds + 2.0 * speech_pad_s;
+    if duration_s >= short_ceiling {
+        return false;
+    }
+    let effective_samples = (speech_duration_s * SAMPLE_RATE_HZ).round()
+        + (boundary_clamped_pad_s * SAMPLE_RATE_HZ).round();
+    effective_samples / SAMPLE_RATE_HZ >= min_speech_seconds
+}
 
 /// Run the sibling VAD helper over decoded mono samples.
 pub(crate) fn run_vad(
@@ -82,6 +115,7 @@ pub(crate) fn run_vad(
     let result = invoke_vad_helper(
         &binary,
         &request,
+        min_speech_seconds,
         #[cfg(windows)]
         resources,
     );
@@ -119,6 +153,19 @@ pub(crate) fn run_vad_embedded(
     models: &Path,
     scratch: &Path,
 ) -> Result<VadResult, TranscribeError> {
+    run_vad_embedded_with_admission(audio, min_speech_seconds, models, scratch)
+        .map(|outcome| outcome.vad)
+}
+
+/// Run the embedded VAD contract and retain boundary-clamped pad metadata for
+/// single-unit short-recording admission.
+#[cfg(all(feature = "embedded", unix))]
+pub(crate) fn run_vad_embedded_with_admission(
+    audio: &[f32],
+    min_speech_seconds: f64,
+    models: &Path,
+    scratch: &Path,
+) -> Result<VadOutcome, TranscribeError> {
     let model =
         crate::model_assets::verify_digest("firered_vad.onnx", models.join("firered_vad.onnx"))?;
     let temporary = tempfile::Builder::new()
@@ -140,7 +187,12 @@ pub(crate) fn run_vad_embedded(
             detail: error.to_string().into(),
         }
     })?;
-    let result = parse_vad_response(&response.to_string())
+    let result = parse_vad_parts(&response.to_string(), Some(min_speech_seconds))
+        .map(|(vad, boundary_clamped_pad_s, speech_pad_s)| VadOutcome {
+            vad,
+            boundary_clamped_pad_s,
+            speech_pad_s,
+        })
         .map_err(|detail| vad_contract_error(Some(0), response.to_string().as_bytes(), detail));
     temporary
         .close()
@@ -256,7 +308,11 @@ fn vad_request(
 }
 
 #[cfg(not(windows))]
-fn invoke_vad_helper(binary: &Path, request: &[u8]) -> Result<VadResult, TranscribeError> {
+fn invoke_vad_helper(
+    binary: &Path,
+    request: &[u8],
+    min_speech_seconds: f64,
+) -> Result<VadResult, TranscribeError> {
     let mut authority = launch(
         Disposition::InheritedParentScope,
         || {
@@ -298,7 +354,8 @@ fn invoke_vad_helper(binary: &Path, request: &[u8]) -> Result<VadResult, Transcr
 
     if output.status.success() {
         match json_line(&output.stdout, VadWireLine::Response) {
-            Ok(line) => parse_vad_response(line)
+            Ok(line) => parse_vad_parts(line, Some(min_speech_seconds))
+                .map(|(vad, _, _)| vad)
                 .map_err(|detail| vad_contract_error(Some(0), &output.stdout, detail)),
             Err(detail) => Err(vad_contract_error(Some(0), &output.stdout, detail)),
         }
@@ -372,7 +429,15 @@ fn vad_contract_error(
     }
 }
 
+#[cfg(test)]
 fn parse_vad_response(line: &str) -> Result<VadResult, crate::TranscribeDetail> {
+    parse_vad_parts(line, None).map(|(vad, _, _)| vad)
+}
+
+fn parse_vad_parts(
+    line: &str,
+    min_speech_seconds: Option<f64>,
+) -> Result<(VadResult, f64, f64), crate::TranscribeDetail> {
     let value: Value = serde_json::from_str(line).map_err(|error| {
         crate::TranscribeDetail::message(
             "journal.cli.transcribe.error.vad.vad.response.was.not.json.error",
@@ -393,7 +458,16 @@ fn parse_vad_response(line: &str) -> Result<VadResult, crate::TranscribeDetail> 
     }
     let duration_s = required_f64(object, "duration")?;
     let speech_duration_s = required_f64(object, "speech_duration")?;
-    let has_speech = object
+    let boundary_clamped_pad_s = optional_f64(object, "boundary_clamped_pad_duration", 0.0)?;
+    let speech_pad_s = optional_f64(object, "speech_pad_duration", DEFAULT_SPEECH_PAD_SECONDS)?;
+    let effective_min = match min_speech_seconds {
+        Some(min) => Some(min),
+        None => match object.get("min_speech_seconds") {
+            None | Some(Value::Null) => None,
+            Some(_) => Some(required_f64(object, "min_speech_seconds")?),
+        },
+    };
+    let raw_has_speech = object
         .get("has_speech")
         .and_then(Value::as_bool)
         .ok_or_else(|| {
@@ -402,6 +476,16 @@ fn parse_vad_response(line: &str) -> Result<VadResult, crate::TranscribeDetail> 
                 [],
             )
         })?;
+    let has_speech = raw_has_speech
+        || effective_min.is_some_and(|min| {
+            speech_admitted(
+                duration_s,
+                speech_duration_s,
+                boundary_clamped_pad_s,
+                speech_pad_s,
+                min,
+            )
+        });
     let speech = object
         .get("speech")
         .and_then(Value::as_array)
@@ -416,16 +500,20 @@ fn parse_vad_response(line: &str) -> Result<VadResult, crate::TranscribeDetail> 
         .map(parse_speech_segment)
         .collect::<Result<Vec<_>, _>>()?;
 
-    Ok(VadResult {
-        duration_s,
-        speech_duration_s,
-        has_speech,
-        speech_segments,
-        noisy_rms: None,
-        noisy_s: 0.0,
-        loud_windows: 0,
-        speech_loud_windows: 0,
-    })
+    Ok((
+        VadResult {
+            duration_s,
+            speech_duration_s,
+            has_speech,
+            speech_segments,
+            noisy_rms: None,
+            noisy_s: 0.0,
+            loud_windows: 0,
+            speech_loud_windows: 0,
+        },
+        boundary_clamped_pad_s,
+        speech_pad_s,
+    ))
 }
 
 fn parse_speech_segment(value: &Value) -> Result<(f64, f64), crate::TranscribeDetail> {
@@ -476,6 +564,25 @@ fn required_f64(
                 [("field", &(field))],
             )
         })
+}
+
+fn optional_f64(
+    object: &serde_json::Map<String, Value>,
+    field: &str,
+    default: f64,
+) -> Result<f64, crate::TranscribeDetail> {
+    match object.get(field) {
+        None | Some(Value::Null) => Ok(default),
+        Some(value) => value
+            .as_f64()
+            .filter(|number| number.is_finite() && *number >= 0.0)
+            .ok_or_else(|| {
+                crate::TranscribeDetail::message(
+                    "journal.cli.transcribe.error.vad.vad.response.has.no.non.negative.finite.field",
+                    [("field", &(field))],
+                )
+            }),
+    }
 }
 
 fn required_sample_index(
@@ -602,6 +709,7 @@ where
 fn invoke_vad_helper(
     binary: &Path,
     request: &[u8],
+    min_speech_seconds: f64,
     resources: solstone_core_system::process::BoundedHelperResources,
 ) -> Result<VadResult, TranscribeError> {
     use crate::windows_onnx::{
@@ -625,7 +733,8 @@ fn invoke_vad_helper(
     })?;
     if output.exit_code == 0 {
         json_line(&output.stdout, VadWireLine::Response)
-            .and_then(parse_vad_response)
+            .and_then(|line| parse_vad_parts(line, Some(min_speech_seconds)))
+            .map(|(vad, _, _)| vad)
             .map_err(|detail| vad_contract_error(Some(0), &output.stdout, detail))
     } else {
         Err(parse_vad_error(Some(output.exit_code), &output.stderr))
@@ -697,6 +806,155 @@ mod tests {
         assert!(result.has_speech);
         assert_eq!(result.speech_segments, vec![(1.0, 1.75)]);
         assert_eq!(result.noisy_rms, None);
+    }
+
+    #[test]
+    fn short_recording_boundary_clamped_pad_admission_preserves_long_clip_and_noise_floor() {
+        // Standalone 0.50 s recording with 0.30 s raw speech (clamped pad 0.70 s -> 1.20 s >= 1.0).
+        let short_speech = super::parse_vad_parts(
+            &json!({
+                "schema": RESPONSE_SCHEMA,
+                "duration": 0.50,
+                "min_speech_seconds": 1.0,
+                "speech_duration": 0.50,
+                "boundary_clamped_pad_duration": 0.70,
+                "speech_pad_duration": 0.40,
+                "has_speech": false,
+                "speech": [{"start": 0, "end": 8000}],
+            })
+            .to_string(),
+            Some(1.0),
+        )
+        .unwrap()
+        .0;
+        assert!(short_speech.has_speech);
+
+        // 1.19 s EOF-clamped turn (0.55 s raw speech, 0.95 s padded + 0.40 s clamped right).
+        let eof_clamped = super::parse_vad_parts(
+            &json!({
+                "schema": RESPONSE_SCHEMA,
+                "duration": 1.19,
+                "min_speech_seconds": 1.0,
+                "speech_duration": 0.95,
+                "boundary_clamped_pad_duration": 0.40,
+                "speech_pad_duration": 0.40,
+                "has_speech": false,
+                "speech": [{"start": 3840, "end": 19040}],
+            })
+            .to_string(),
+            Some(1.0),
+        )
+        .unwrap()
+        .0;
+        assert!(eof_clamped.has_speech);
+
+        // 0.50 s silence stays rejected.
+        let silence = super::parse_vad_parts(
+            &json!({
+                "schema": RESPONSE_SCHEMA,
+                "duration": 0.50,
+                "min_speech_seconds": 1.0,
+                "speech_duration": 0.0,
+                "boundary_clamped_pad_duration": 0.0,
+                "speech_pad_duration": 0.40,
+                "has_speech": false,
+                "speech": [],
+            })
+            .to_string(),
+            Some(1.0),
+        )
+        .unwrap()
+        .0;
+        assert!(!silence.has_speech);
+
+        // 0.50 s recording with only 0.10 s raw glitch (padded 0.50 + clamped 0.40 = 0.90 < 1.0) stays rejected.
+        let glitch = super::parse_vad_parts(
+            &json!({
+                "schema": RESPONSE_SCHEMA,
+                "duration": 0.50,
+                "min_speech_seconds": 1.0,
+                "speech_duration": 0.50,
+                "boundary_clamped_pad_duration": 0.40,
+                "speech_pad_duration": 0.40,
+                "has_speech": false,
+                "speech": [{"start": 0, "end": 8000}],
+            })
+            .to_string(),
+            Some(1.0),
+        )
+        .unwrap()
+        .0;
+        assert!(!glitch.has_speech);
+
+        // >= 1.8 s recording with 0.95 s speech touching BOF stays rejected (zero behavior change).
+        let long_recording = super::parse_vad_parts(
+            &json!({
+                "schema": RESPONSE_SCHEMA,
+                "duration": 10.0,
+                "min_speech_seconds": 1.0,
+                "speech_duration": 0.95,
+                "boundary_clamped_pad_duration": 0.40,
+                "speech_pad_duration": 0.40,
+                "has_speech": false,
+                "speech": [{"start": 0, "end": 15200}],
+            })
+            .to_string(),
+            Some(1.0),
+        )
+        .unwrap()
+        .0;
+        assert!(!long_recording.has_speech);
+
+        // Legacy payload omitting or nulling optional pad fields falls back cleanly.
+        let legacy = super::parse_vad_parts(
+            &json!({
+                "schema": RESPONSE_SCHEMA,
+                "duration": 0.50,
+                "speech_duration": 0.50,
+                "boundary_clamped_pad_duration": null,
+                "has_speech": false,
+                "speech": [{"start": 0, "end": 8000}],
+            })
+            .to_string(),
+            Some(1.0),
+        )
+        .unwrap()
+        .0;
+        assert!(!legacy.has_speech);
+
+        // Present-but-malformed optional pad fields fail contract validation.
+        for bad in [json!(-0.1), json!("0.4"), json!(true)] {
+            assert!(
+                super::parse_vad_parts(
+                    &json!({
+                        "schema": RESPONSE_SCHEMA,
+                        "duration": 0.50,
+                        "speech_duration": 0.50,
+                        "boundary_clamped_pad_duration": bad,
+                        "has_speech": false,
+                        "speech": [],
+                    })
+                    .to_string(),
+                    Some(1.0),
+                )
+                .is_err()
+            );
+            assert!(
+                super::parse_vad_parts(
+                    &json!({
+                        "schema": RESPONSE_SCHEMA,
+                        "duration": 0.50,
+                        "speech_duration": 0.50,
+                        "speech_pad_duration": bad,
+                        "has_speech": false,
+                        "speech": [],
+                    })
+                    .to_string(),
+                    Some(1.0),
+                )
+                .is_err()
+            );
+        }
     }
 
     #[test]

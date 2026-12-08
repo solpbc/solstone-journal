@@ -298,8 +298,14 @@ pub fn run_request(input: &str) -> Result<Value, VadError> {
     let audio = read_audio_f32le(&request.audio_f32le_path)?;
     let speech_probs = speech_probabilities(&audio, Path::new(&request.firered_vad_onnx_path))?;
 
-    let speech = find_speech_timestamps(&speech_probs, audio.len(), &request.options);
-    Ok(response_value(&request, audio.len(), &speech))
+    let (speech, clamped_pad_samples) =
+        find_speech_timestamps_with_clamped_pad(&speech_probs, audio.len(), &request.options);
+    Ok(response_value_with_clamped_pad(
+        &request,
+        audio.len(),
+        &speech,
+        clamped_pad_samples,
+    ))
 }
 
 /// One FireRed speech probability per complete 25 ms frame at a 10 ms stride.
@@ -370,16 +376,30 @@ fn is_dotted_release_version(version: &str) -> bool {
     components == 3
 }
 
+#[cfg(test)]
 fn response_value(request: &Request, audio_length_samples: usize, speech: &[SpeechChunk]) -> Value {
+    response_value_with_clamped_pad(request, audio_length_samples, speech, 0)
+}
+
+fn response_value_with_clamped_pad(
+    request: &Request,
+    audio_length_samples: usize,
+    speech: &[SpeechChunk],
+    clamped_pad_samples: usize,
+) -> Value {
     let sample_rate = f64::from(SAMPLE_RATE_HZ);
     let duration = audio_length_samples as f64 / sample_rate;
     let speech_samples: usize = speech.iter().map(|chunk| chunk.end - chunk.start).sum();
     let speech_duration = speech_samples as f64 / sample_rate;
+    let boundary_clamped_pad_duration = clamped_pad_samples as f64 / sample_rate;
+    let speech_pad_duration = f64::from(request.options.speech_pad_ms) / 1000.0;
     json!({
         "schema": RESPONSE_SCHEMA,
         "duration": duration,
         "min_speech_seconds": request.min_speech_seconds,
         "speech_duration": speech_duration,
+        "boundary_clamped_pad_duration": boundary_clamped_pad_duration,
+        "speech_pad_duration": speech_pad_duration,
         "has_speech": speech_duration >= request.min_speech_seconds,
         "speech": speech
             .iter()
@@ -644,6 +664,16 @@ pub fn find_speech_timestamps(
     audio_length_samples: usize,
     options: &VadOptions,
 ) -> Vec<SpeechChunk> {
+    find_speech_timestamps_with_clamped_pad(speech_probs, audio_length_samples, options).0
+}
+
+/// Applies the timestamp state machine and returns both padded speech spans and the
+/// outer `speech_pad_ms` sample count lost to `[0, audio_length_samples]` clamping.
+pub fn find_speech_timestamps_with_clamped_pad(
+    speech_probs: &[f32],
+    audio_length_samples: usize,
+    options: &VadOptions,
+) -> (Vec<SpeechChunk>, usize) {
     let window_size_samples = FRAME_SHIFT_SAMPLES as i64;
     let min_speech_samples = samples_for_ms(options.min_speech_duration_ms);
     let speech_pad_samples = samples_for_ms(options.speech_pad_ms);
@@ -697,6 +727,16 @@ pub fn find_speech_timestamps(
         speeches.push((start, audio_length_samples));
     }
 
+    let clamped_pad_samples = if let (Some(&(first_start, _)), Some(&(_, last_end))) =
+        (speeches.first(), speeches.last())
+    {
+        let clamped_left = (speech_pad_samples - first_start).max(0) as usize;
+        let clamped_right = (last_end + speech_pad_samples - audio_length_samples).max(0) as usize;
+        clamped_left.saturating_add(clamped_right)
+    } else {
+        0
+    };
+
     for index in 0..speeches.len() {
         if index == 0 {
             speeches[0].0 = (speeches[0].0 - speech_pad_samples).max(0);
@@ -717,13 +757,14 @@ pub fn find_speech_timestamps(
         }
     }
 
-    speeches
+    let chunks = speeches
         .into_iter()
         .map(|(start, end)| SpeechChunk {
             start: start as usize,
             end: end as usize,
         })
-        .collect()
+        .collect();
+    (chunks, clamped_pad_samples)
 }
 
 #[cfg(feature = "runtime")]

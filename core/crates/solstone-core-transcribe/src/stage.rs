@@ -1455,7 +1455,8 @@ where
 {
     let intervals = recognition_intervals(audio.len(), reduction, vad);
     if reduction.is_none() && intervals.len() == 1 {
-        return dispatch(audio);
+        let (transcript, info) = dispatch(audio)?;
+        return Ok((crate::speech::normalize_recognition_nfc(transcript), info));
     }
     let mut combined = crate::speech::Recognition {
         spans: Vec::new(),
@@ -1488,7 +1489,7 @@ where
         model_info = Some(info);
     }
     Ok((
-        combined,
+        crate::speech::normalize_recognition_nfc(combined),
         model_info.expect("speech contains retained samples"),
     ))
 }
@@ -1680,14 +1681,16 @@ pub(crate) fn statement_from_words(
         ("end".to_owned(), Value::from(last.end)),
         (
             "text".to_owned(),
-            Value::String(
+            Value::String({
+                use unicode_normalization::UnicodeNormalization;
                 words
                     .iter()
                     .map(|word| word.text.as_str())
                     .collect::<String>()
                     .trim()
-                    .to_owned(),
-            ),
+                    .nfc()
+                    .collect()
+            }),
         ),
         ("speaker".to_owned(), Value::Null),
     ]);

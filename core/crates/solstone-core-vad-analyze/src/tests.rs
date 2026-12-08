@@ -315,6 +315,63 @@ mod routine {
     }
 
     #[test]
+    fn clamped_pad_accounting_tracks_only_outer_boundary_loss() {
+        let options = VadOptions::default(); // 400 ms = 6400 samples pad
+        // Silence yields zero clamped pad.
+        let (empty, clamped) = find_speech_timestamps_with_clamped_pad(&[0.0; 50], 8_000, &options);
+        assert!(empty.is_empty());
+        assert_eq!(clamped, 0);
+
+        // Interior speech (0.60 s .. 1.00 s inside 3.00 s) loses zero pad.
+        let mut interior = vec![0.0_f32; 300];
+        for frame in &mut interior[60..100] {
+            *frame = 0.9;
+        }
+        let (chunks, clamped) =
+            find_speech_timestamps_with_clamped_pad(&interior, 48_000, &options);
+        assert_eq!(chunks.len(), 1);
+        assert_eq!(clamped, 0);
+
+        // Full-clip 0.50 s (8000 samples) speech loses full 6400 left + 6400 right = 12800 samples.
+        let (chunks, clamped) =
+            find_speech_timestamps_with_clamped_pad(&[0.9; 50], 8_000, &options);
+        assert_eq!(
+            chunks,
+            vec![SpeechChunk {
+                start: 0,
+                end: 8_000
+            }]
+        );
+        assert_eq!(clamped, 12_800);
+
+        // 1.19 s (19040 samples) clip with speech at [0.64 s .. 1.19 s] loses only right 6400 samples.
+        let mut eof_clamped = vec![0.0_f32; 119];
+        for frame in &mut eof_clamped[64..119] {
+            *frame = 0.9;
+        }
+        let (chunks, clamped) =
+            find_speech_timestamps_with_clamped_pad(&eof_clamped, 19_040, &options);
+        assert_eq!(
+            chunks,
+            vec![SpeechChunk {
+                start: 3_840,
+                end: 19_040
+            }]
+        );
+        assert_eq!(clamped, 6_400);
+
+        // Response envelope retains solstone-vad-response-v1 wire identity while adding pad metadata.
+        let parsed =
+            parse_request(&request("audio.f32", "model.onnx").to_string()).expect("request");
+        let response = response_value_with_clamped_pad(&parsed, 19_040, &chunks, clamped);
+        assert_eq!(response["schema"], json!(RESPONSE_SCHEMA));
+        assert_eq!(response["speech_duration"], json!(0.95));
+        assert_eq!(response["boundary_clamped_pad_duration"], json!(0.4));
+        assert_eq!(response["speech_pad_duration"], json!(0.4));
+        assert_eq!(response["has_speech"], json!(false));
+    }
+
+    #[test]
     fn dotted_release_version_rejects_soname_suffix_and_junk() {
         assert!(is_dotted_release_version("1.25.0"));
         for invalid in ["1", "1.25", "1.25.0.1", "1.25.0-rc1", "1..0"] {

@@ -26,6 +26,7 @@ path = "tests/transcription_transports.rs"
 required-features = ["full-tests", "test-hooks"]
 
 [dependencies]
+unicode-normalization.workspace = true
 unicode-segmentation = "1.13.3"
 solstone-core-cli-copy.workspace = true
 solstone-core-vad-analyze = { path = "../solstone-core-vad-analyze", optional = true }

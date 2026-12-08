@@ -451,6 +451,8 @@ impl CarriedKeep {
 struct UnitPrepared {
     masked: Vec<f32>,
     vad: VadResult,
+    boundary_clamped_pad_s: f64,
+    speech_pad_s: f64,
     pre_speech: Vec<(usize, usize)>,
     decision: Option<crate::owner_voice::Decision>,
     origin_samples: usize,
@@ -868,6 +870,9 @@ fn each_prepared_unit(
     let mut filter = FilterAccum::new();
     let mut carry = CarriedKeep::new();
     let mut deferred_seam: Option<(usize, Vec<f32>)> = None;
+    let mut unit_count = 0usize;
+    let mut single_unit_clamped_pad_s = 0.0_f64;
+    let mut single_unit_speech_pad_s = crate::audio::DEFAULT_SPEECH_PAD_SECONDS;
     let tagging = matches!(kind, WalkKind::Admit | WalkKind::Count(_));
     loop {
         job.embedded.checkpoint().map_err(WalkStop::Bare)?;
@@ -922,6 +927,11 @@ fn each_prepared_unit(
             seam = unit[tail..].to_vec();
         }
         let mut prepared = prepare_unit(job, held, unit, origin, &mut carry)?;
+        unit_count += 1;
+        if unit_count == 1 {
+            single_unit_clamped_pad_s = prepared.boundary_clamped_pad_s;
+            single_unit_speech_pad_s = prepared.speech_pad_s;
+        }
         prepared.committed_start = pub_cursor;
         prepared.committed_end = held_end;
         if tagging {
@@ -992,8 +1002,18 @@ fn each_prepared_unit(
         audio_cursor = audio_end;
     }
     summary.finish_speech();
-    summary.any_speech = summary.speech_duration_s >= min_speech;
     summary.total_samples = audio_cursor;
+    summary.any_speech = if unit_count == 1 {
+        crate::audio::speech_admitted(
+            summary.audio_seconds(),
+            summary.speech_duration_s,
+            single_unit_clamped_pad_s,
+            single_unit_speech_pad_s,
+            min_speech,
+        )
+    } else {
+        summary.speech_duration_s >= min_speech
+    };
     Ok(WalkBundle { summary, filter })
 }
 
@@ -1038,7 +1058,7 @@ fn prepare_unit(
     carry: &mut CarriedKeep,
 ) -> Result<UnitPrepared, WalkStop> {
     carry.drop_elapsed(origin_samples);
-    let mut vad = unit_vad(job, &unit).map_err(WalkStop::Bare)?;
+    let mut vad_outcome = unit_vad(job, &unit).map_err(WalkStop::Bare)?;
     let original = if job.owner_voice_print.is_some() {
         unit.clone()
     } else {
@@ -1052,7 +1072,7 @@ fn prepare_unit(
         let step = crate::owner_voice::filter_audio(
             job.audio_path,
             std::mem::take(&mut masked),
-            &vad,
+            &vad_outcome.vad,
             &print.values,
             |audio, statements| {
                 first_pass_analysis(job.audio_path, audio, statements, Some(job.embedded))
@@ -1060,18 +1080,20 @@ fn prepare_unit(
         );
         let mut step = match step {
             Ok(step) => step,
-            Err(problem) => return Err(filter_stop(job, held, problem, &vad)),
+            Err(problem) => return Err(filter_stop(job, held, problem, &vad_outcome.vad)),
         };
         pre_speech = step.speech;
         carry.restore(&mut step.audio, &original, origin_samples);
         carry.record(origin_samples, step.audio.len(), &step.decision.kept);
         decision = Some(step.decision);
         masked = step.audio;
-        vad = masked_unit_vad(job, &masked).map_err(WalkStop::Bare)?;
+        vad_outcome = masked_unit_vad(job, &masked).map_err(WalkStop::Bare)?;
     }
     Ok(UnitPrepared {
         masked,
-        vad,
+        vad: vad_outcome.vad,
+        boundary_clamped_pad_s: vad_outcome.boundary_clamped_pad_s,
+        speech_pad_s: vad_outcome.speech_pad_s,
         pre_speech,
         decision,
         origin_samples,
@@ -1080,33 +1102,64 @@ fn prepare_unit(
     })
 }
 
-fn unit_vad(job: &EmbeddedJob<'_>, audio: &[f32]) -> Result<VadResult, TranscribeError> {
+fn unit_vad(
+    job: &EmbeddedJob<'_>,
+    audio: &[f32],
+) -> Result<crate::audio::VadOutcome, TranscribeError> {
     #[cfg(all(test, feature = "full-tests"))]
-    if let Some(vad) = hooked_vad(audio) {
-        return Ok(vad);
+    if let Some(outcome) = hooked_vad(audio, false) {
+        return Ok(outcome);
     }
-    crate::audio::run_vad_embedded(audio, 0.0, job.embedded.models, job.embedded.scratch)
+    crate::audio::run_vad_embedded_with_admission(
+        audio,
+        0.0,
+        job.embedded.models,
+        job.embedded.scratch,
+    )
 }
 
-fn masked_unit_vad(job: &EmbeddedJob<'_>, audio: &[f32]) -> Result<VadResult, TranscribeError> {
+fn masked_unit_vad(
+    job: &EmbeddedJob<'_>,
+    audio: &[f32],
+) -> Result<crate::audio::VadOutcome, TranscribeError> {
     #[cfg(all(test, feature = "full-tests"))]
-    if let Some(vad) = hooked_vad(audio) {
-        return Ok(vad);
+    if let Some(outcome) = hooked_vad(audio, true) {
+        return Ok(outcome);
     }
-    crate::audio::run_vad_embedded(audio, 0.0, job.embedded.models, job.embedded.scratch)
+    crate::audio::run_vad_embedded_with_admission(
+        audio,
+        0.0,
+        job.embedded.models,
+        job.embedded.scratch,
+    )
 }
 
 #[cfg(all(test, feature = "full-tests"))]
-fn hooked_vad(audio: &[f32]) -> Option<VadResult> {
+fn hooked_vad(audio: &[f32], masked: bool) -> Option<crate::audio::VadOutcome> {
+    if let Some(hook) = EMBEDDED_VAD_OUTCOME_STICKY.with(|cell| *cell.borrow()) {
+        return Some(hook(audio.len(), masked));
+    }
     if let Some(hook) = EMBEDDED_VAD_STICKY.with(|cell| *cell.borrow()) {
-        return Some(hook(audio.len()));
+        return Some(crate::audio::VadOutcome {
+            vad: hook(audio.len()),
+            boundary_clamped_pad_s: 0.0,
+            speech_pad_s: crate::audio::DEFAULT_SPEECH_PAD_SECONDS,
+        });
     }
     if let Some(vad) = EMBEDDED_VAD_REPLAY.with(|cell| cell.borrow().clone()) {
-        return Some(vad);
+        return Some(crate::audio::VadOutcome {
+            vad,
+            boundary_clamped_pad_s: 0.0,
+            speech_pad_s: crate::audio::DEFAULT_SPEECH_PAD_SECONDS,
+        });
     }
     let taken = crate::stage::take_processing_test_vad()?;
     EMBEDDED_VAD_REPLAY.with(|cell| *cell.borrow_mut() = Some(taken.clone()));
-    Some(taken)
+    Some(crate::audio::VadOutcome {
+        vad: taken,
+        boundary_clamped_pad_s: 0.0,
+        speech_pad_s: crate::audio::DEFAULT_SPEECH_PAD_SECONDS,
+    })
 }
 
 fn finish_filter(job: &mut EmbeddedJob<'_>, filter: &FilterAccum) {
@@ -2075,37 +2128,7 @@ fn stage_recording(
         let turn_boundary_suspect = prepared_turns
             .as_ref()
             .is_some_and(|prepared| prepared.boundary_suspect);
-        text_file
-            .set_len(0)
-            .map_err(|error| spool_payload(scratch, error))?;
-        text_file
-            .seek(SeekFrom::Start(0))
-            .map_err(|error| spool_payload(scratch, error))?;
-        let mut trim = StatementText::default();
-        let mut since_words = 0_usize;
-        let mut since_bytes = 0_usize;
-        spool
-            .seek_words(span.origin)
-            .map_err(|error| spool_payload(scratch, error))?;
-        for _ in 0..span.words {
-            let word = spool
-                .read_next_word()
-                .map_err(|error| spool_payload(scratch, error))?;
-            text_file
-                .write_all(word.text.as_bytes())
-                .map_err(|error| spool_payload(scratch, error))?;
-            note_statement_text(&mut trim, &word.text);
-            since_words += 1;
-            since_bytes += word.text.len();
-            if since_words >= STATEMENT_CHECKPOINT || since_bytes >= 64 * 1024 {
-                since_words = 0;
-                since_bytes = 0;
-                checkpoint()?;
-            }
-        }
-        text_file
-            .sync_all()
-            .map_err(|error| spool_payload(scratch, error))?;
+        let trim = stream_statement_text_nfc(spool, &span, &mut text_file, checkpoint, scratch)?;
         let trimmed = trim
             .len
             .saturating_sub(trim.lead)
@@ -2256,6 +2279,56 @@ fn stage_recording(
         statements: statement_count,
         embeddings: embedding_rows,
     })
+}
+
+fn stream_statement_text_nfc(
+    spool: &mut DraftSpool,
+    span: &crate::embedded_spool::WordSpan,
+    text_file: &mut std::fs::File,
+    checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
+    scratch: &Path,
+) -> Result<StatementText, TranscribeError> {
+    text_file
+        .set_len(0)
+        .map_err(|error| spool_payload(scratch, error))?;
+    text_file
+        .seek(SeekFrom::Start(0))
+        .map_err(|error| spool_payload(scratch, error))?;
+    let mut trim = StatementText::default();
+    let mut nfc = crate::speech::StreamingNfc::default();
+    let mut since_words = 0_usize;
+    let mut since_bytes = 0_usize;
+    spool
+        .seek_words(span.origin)
+        .map_err(|error| spool_payload(scratch, error))?;
+    for _ in 0..span.words {
+        let word = spool
+            .read_next_word()
+            .map_err(|error| spool_payload(scratch, error))?;
+        nfc.push(&word.text, |chunk| {
+            text_file.write_all(chunk.as_bytes())?;
+            note_statement_text(&mut trim, chunk);
+            Ok(())
+        })
+        .map_err(|error| spool_payload(scratch, error))?;
+        since_words += 1;
+        since_bytes += word.text.len();
+        if since_words >= STATEMENT_CHECKPOINT || since_bytes >= 64 * 1024 {
+            since_words = 0;
+            since_bytes = 0;
+            checkpoint()?;
+        }
+    }
+    nfc.finish(|chunk| {
+        text_file.write_all(chunk.as_bytes())?;
+        note_statement_text(&mut trim, chunk);
+        Ok(())
+    })
+    .map_err(|error| spool_payload(scratch, error))?;
+    text_file
+        .sync_all()
+        .map_err(|error| spool_payload(scratch, error))?;
+    Ok(trim)
 }
 
 #[derive(Default)]
@@ -2995,8 +3068,13 @@ fn note_commit(record: bool, start: usize, end: usize) {
 type VadHook = fn(usize) -> VadResult;
 
 #[cfg(all(test, feature = "full-tests"))]
+type VadOutcomeHook = fn(usize, bool) -> crate::audio::VadOutcome;
+
+#[cfg(all(test, feature = "full-tests"))]
 thread_local! {
     static EMBEDDED_VAD_STICKY: std::cell::RefCell<Option<VadHook>> =
+        const { std::cell::RefCell::new(None) };
+    static EMBEDDED_VAD_OUTCOME_STICKY: std::cell::RefCell<Option<VadOutcomeHook>> =
         const { std::cell::RefCell::new(None) };
     static EMBEDDED_VAD_REPLAY: std::cell::RefCell<Option<VadResult>> =
         const { std::cell::RefCell::new(None) };
@@ -3146,6 +3224,11 @@ impl Drop for EmbeddedCedStubGuard {
 #[cfg(all(test, feature = "full-tests"))]
 pub(crate) fn set_embedded_vad_sticky(hook: Option<fn(usize) -> VadResult>) {
     EMBEDDED_VAD_STICKY.with(|cell| *cell.borrow_mut() = hook);
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+fn set_embedded_vad_outcome_sticky(hook: Option<VadOutcomeHook>) {
+    EMBEDDED_VAD_OUTCOME_STICKY.with(|cell| *cell.borrow_mut() = hook);
 }
 
 /// Commit spans recorded by the transcribe walk, then cleared.
@@ -3524,6 +3607,7 @@ mod tests {
     impl Drop for ClearEmbeddedHooks {
         fn drop(&mut self) {
             set_embedded_vad_sticky(None);
+            set_embedded_vad_outcome_sticky(None);
             crate::speakers::set_embedded_unit_speaker_empty(false);
             crate::speakers::clear_embedded_speaker_responses();
             crate::speakers::set_embedded_first_pass_keep(None);
@@ -4206,6 +4290,174 @@ mod tests {
         assert_eq!(file.outcome, crate::TranscribeOutcome::Preserved);
         assert!(asr.0.borrow().is_empty());
         assert_eq!(std::fs::read(&one).unwrap(), one_bytes);
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn embedded_short_recording_clamped_pad_admission_owner_voice_and_streaming_nfc() {
+        let _hooks = ClearEmbeddedHooks::arm();
+        crate::speakers::set_embedded_unit_speaker_empty(true);
+        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+
+        // 1. Single-unit 0.50 s recording with boundary-clamped pad (0.50 + 0.70 >= 1.0) is
+        //    admitted, and StreamingNfc trims byte-shrinking cross-token NFC (`  e` + `\u{0301}  `)
+        //    and cross-token Myanmar combining marks cleanly.
+        fn short_clamped_vad(len: usize, _masked: bool) -> crate::audio::VadOutcome {
+            crate::audio::VadOutcome {
+                vad: timed_vad(len, vec![(0.0, 0.5)]),
+                boundary_clamped_pad_s: 0.7,
+                speech_pad_s: 0.4,
+            }
+        }
+        set_embedded_vad_outcome_sticky(Some(short_clamped_vad));
+        let (short_wav, _) = write_pcm_wav(root.path(), "120000_205", 8_000);
+        let asr = ScriptAsr {
+            seen: std::cell::RefCell::new(Vec::new()),
+            script: |_| {
+                json!({
+                    "text": "e\u{0301} သည်\u{1037}",
+                    "words": [
+                        {"word": "e\u{0301}", "start": 0.0, "end": 0.2},
+                        {"word": "သည်\u{1037}", "start": 0.2, "end": 0.45}
+                    ]
+                })
+            },
+        };
+        let file = run_file(&short_wav, root.path(), &asr, &|| false).unwrap();
+        assert_eq!(file.outcome, crate::TranscribeOutcome::Transcribed);
+        let jsonl = std::fs::read_to_string(short_wav.with_extension("jsonl")).unwrap();
+        let stmt: Value = serde_json::from_str(jsonl.lines().nth(1).unwrap()).unwrap();
+        let text = stmt["text"].as_str().unwrap();
+        assert!(unicode_normalization::is_nfc(text));
+        assert_eq!(text, "é သည\u{1037}\u{103A}");
+
+        // Direct cross-token streaming NFC test through DraftSpool + stream_statement_text_nfc
+        // verifying byte-shrinking trim offsets (`  e` + `\u{0301} ` + `သည်` + `\u{1037}  `).
+        let mut spool = DraftSpool::open(root.path()).unwrap();
+        spool
+            .append_words(&[
+                SpeechSpan {
+                    text: "  e".into(),
+                    start: 0.0,
+                    end: 0.1,
+                    probability: None,
+                    precision: crate::speech::Precision::Token,
+                },
+                SpeechSpan {
+                    text: "\u{0301} ".into(),
+                    start: 0.1,
+                    end: 0.2,
+                    probability: None,
+                    precision: crate::speech::Precision::Token,
+                },
+                SpeechSpan {
+                    text: "သည်".into(),
+                    start: 0.2,
+                    end: 0.35,
+                    probability: None,
+                    precision: crate::speech::Precision::Token,
+                },
+                SpeechSpan {
+                    text: "\u{1037}  ".into(),
+                    start: 0.35,
+                    end: 0.45,
+                    probability: None,
+                    precision: crate::speech::Precision::Token,
+                },
+            ])
+            .unwrap();
+        spool.sync_rows().unwrap();
+        let mut word_idx = 0;
+        let word_span = spool
+            .next_statement_span(&mut word_idx, &|| false)
+            .unwrap()
+            .unwrap();
+        let text_path = spool.directory().join("nfc-trim-test.bin");
+        let mut text_file = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(&text_path)
+            .unwrap();
+        let trim = stream_statement_text_nfc(
+            &mut spool,
+            &word_span,
+            &mut text_file,
+            &|| Ok(()),
+            root.path(),
+        )
+        .unwrap();
+        let trimmed = trim.len - trim.lead - trim.trail;
+        text_file.seek(SeekFrom::Start(trim.lead)).unwrap();
+        let mut out = vec![0u8; trimmed as usize];
+        text_file.read_exact(&mut out).unwrap();
+        let out_str = String::from_utf8(out).unwrap();
+        assert!(unicode_normalization::is_nfc(&out_str));
+        assert_eq!(out_str, "é သည\u{1037}\u{103A}");
+
+        // 2. Multi-unit recording (unit_count > 1) ignores single-unit boundary_clamped_pad_s.
+        fn multi_unit_clamped(len: usize, _masked: bool) -> crate::audio::VadOutcome {
+            crate::audio::VadOutcome {
+                vad: min_speech_under_split(len),
+                boundary_clamped_pad_s: 0.8,
+                speech_pad_s: 0.4,
+            }
+        }
+        set_embedded_vad_outcome_sticky(Some(multi_unit_clamped));
+        let asr = LengthAsr(std::cell::RefCell::new(Vec::new()));
+        let (multi_wav, _) = write_pcm_wav(root.path(), "120000_206", 1_768_000);
+        let file = run_file(&multi_wav, root.path(), &asr, &|| false).unwrap();
+        assert_eq!(file.outcome, crate::TranscribeOutcome::Preserved);
+        assert!(asr.0.borrow().is_empty());
+
+        // 3. owner_voice_only on a < 1.8 s recording overwrites clamped_pad from masked_unit_vad
+        //    so a sub-200 ms residual artifact is rejected rather than inheriting unmasked pad.
+        fn owner_masked_short(len: usize, masked: bool) -> crate::audio::VadOutcome {
+            if !masked {
+                crate::audio::VadOutcome {
+                    vad: timed_vad(len, vec![(0.0, 0.5)]),
+                    boundary_clamped_pad_s: 0.7,
+                    speech_pad_s: 0.4,
+                }
+            } else {
+                crate::audio::VadOutcome {
+                    vad: timed_vad(len, vec![(0.0, 0.5)]),
+                    boundary_clamped_pad_s: 0.4,
+                    speech_pad_s: 0.4,
+                }
+            }
+        }
+        let owner_root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        write_config(
+            owner_root.path(),
+            r#"{"transcribe":{"owner_voice_only":true}}"#,
+        );
+        let entity = owner_root.path().join("entities/owner");
+        std::fs::create_dir_all(&entity).unwrap();
+        std::fs::write(
+            entity.join("entity.json"),
+            r#"{"id":"owner","name":"Owner","type":"Person","is_principal":true}"#,
+        )
+        .unwrap();
+        solstone_core_speaker_resolve::owner_centroid::write_owner_centroid(
+            owner_root.path(),
+            "owner",
+            &solstone_core_speaker_resolve::owner_centroid::OwnerCentroidWriteInput {
+                centroid: axis(0),
+                cluster_size: 1,
+                timestamp: "2026-10-12T00:00:00Z".to_owned(),
+                evidence_tier: "test".to_owned(),
+            },
+        )
+        .unwrap();
+        crate::speakers::set_embedded_first_pass_keep(Some(|_, _| false));
+        set_embedded_vad_outcome_sticky(Some(owner_masked_short));
+        let (owner_short, _) = write_level_wav(owner_root.path(), "120000_207", 8_000, 0.25);
+        let asr = LengthAsr(std::cell::RefCell::new(Vec::new()));
+        let file = run_file(&owner_short, owner_root.path(), &asr, &|| false).unwrap();
+        assert_eq!(file.outcome, crate::TranscribeOutcome::Preserved);
+        assert!(asr.0.borrow().is_empty());
     }
 
     #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
