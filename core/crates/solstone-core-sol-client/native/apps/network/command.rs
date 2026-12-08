@@ -525,6 +525,7 @@ fn local_network_set(ctx: CommandContext<'_>, route: &str, opening: bool) -> Com
     ) {
         Ok(body) => local_network_output(locale, &body, parsed.has_flag("--json"), opening),
         Err(ClientError::Unreachable { .. }) => stderr(service_down_for(locale), 1),
+        Err(error @ ClientError::LocalTargetUnavailable) => stderr(error.message_for(locale), 1),
         Err(error) if error.reason_code() == Some("agents_on_network") => stderr(
             MessageDetail::window("journal.window.network.local.network.agents.on", [])
                 .render(locale),
@@ -1822,5 +1823,63 @@ mod pair_and_status_tests {
         let out_empty = unpair(ctx(&target_label, &env, &t_empty, None));
         assert_eq!(out_empty.exit, 1);
         t_empty.assert_done();
+    }
+
+    #[test]
+    fn local_network_open_and_close_distinguish_stopped_unverifiable_and_generic_errors() {
+        let env = BTreeMap::new();
+        let empty_args: Vec<String> = vec![];
+        let locale = solstone_core_cli_copy::ENGLISH;
+        let generic_msg =
+            MessageDetail::window("journal.window.network.local.network.failed", []).render(locale);
+        let target_msg = ClientError::LocalTargetUnavailable.message_for(locale);
+        let stopped_msg = service_down_for(locale);
+
+        for (handler, route) in [
+            (
+                local_network_open as fn(CommandContext<'_>) -> CommandOutput,
+                LOCAL_NETWORK_OPEN_ROUTE,
+            ),
+            (
+                local_network_close as fn(CommandContext<'_>) -> CommandOutput,
+                LOCAL_NETWORK_CLOSE_ROUTE,
+            ),
+        ] {
+            let expected_req = || ApiRequest {
+                method: HttpMethod::Post,
+                path: route.to_owned(),
+                params: vec![],
+                json: Some(json!({})),
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            };
+
+            let t_stopped = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+                expected: expected_req(),
+                result: Err(ClientError::unreachable(None)),
+            }]);
+            let out_stopped = handler(ctx(&empty_args, &env, &t_stopped, None));
+            assert_eq!(out_stopped.exit, 1);
+            assert_eq!(out_stopped.stderr, format!("{stopped_msg}\n"));
+            t_stopped.assert_done();
+
+            let t_target = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+                expected: expected_req(),
+                result: Err(ClientError::LocalTargetUnavailable),
+            }]);
+            let out_target = handler(ctx(&empty_args, &env, &t_target, None));
+            assert_eq!(out_target.exit, 1);
+            assert_eq!(out_target.stderr, format!("{target_msg}\n"));
+            t_target.assert_done();
+
+            let t_generic = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+                expected: expected_req(),
+                result: Err(ClientError::UnreadableServerError { status: Some(500) }),
+            }]);
+            let out_generic = handler(ctx(&empty_args, &env, &t_generic, None));
+            assert_eq!(out_generic.exit, 1);
+            assert_eq!(out_generic.stderr, format!("{generic_msg}\n"));
+            t_generic.assert_done();
+        }
     }
 }

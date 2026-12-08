@@ -215,13 +215,22 @@ impl BoundaryGenerator for SystemBoundaryGenerator {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LocalTargetState {
+    Ready,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    Stopped,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    Unavailable,
+}
+
 pub struct UreqHttpTransport {
     base_url: String,
     api_agent: ureq::Agent,
     upload_agent: ureq::Agent,
     sse_agent: ureq::Agent,
     boundary_generator: Arc<dyn BoundaryGenerator>,
-    local_target_unavailable: bool,
+    local_target_state: LocalTargetState,
 }
 
 impl UreqHttpTransport {
@@ -246,7 +255,7 @@ impl UreqHttpTransport {
             upload_agent: agent_for(TimeoutPolicy::Upload),
             sse_agent: agent_for(TimeoutPolicy::SseOpen),
             boundary_generator,
-            local_target_unavailable: false,
+            local_target_state: LocalTargetState::Ready,
         }
     }
 
@@ -260,6 +269,7 @@ impl UreqHttpTransport {
                 explicit_port,
                 |name| std::env::var_os(name),
                 solstone_core_local_endpoint::socket_path,
+                solstone_core_local_endpoint::socket_for_journal,
             )
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
@@ -275,6 +285,7 @@ impl UreqHttpTransport {
         explicit_port: bool,
         lookup: impl Fn(&str) -> Option<std::ffi::OsString>,
         socket_path: impl FnOnce() -> std::io::Result<Option<std::path::PathBuf>>,
+        socket_for_journal: impl FnOnce(&std::path::Path) -> std::io::Result<Option<std::path::PathBuf>>,
     ) -> Self {
         use solstone_core_local_endpoint as endpoint;
         use ureq::unversioned::transport::TcpConnector;
@@ -300,26 +311,59 @@ impl UreqHttpTransport {
                 format!("http://127.0.0.1:{port}"),
                 TcpConnector::default,
                 root,
+                true,
             );
         }
 
+        let explicit_socket = lookup(endpoint::SOCKET_ENV).is_some();
+        let mut stopped_target = false;
         match socket_path() {
             Ok(Some(path)) => {
+                let claims_default = !explicit_socket
+                    && root.as_deref().is_none_or(|journal| {
+                        socket_for_journal(journal).ok().flatten().as_deref()
+                            == Some(path.as_path())
+                    });
+                let allow_stopped = claims_default || internal.is_some();
                 #[cfg(any(target_os = "linux", target_os = "macos"))]
-                if endpoint::owned_socket(&path) {
-                    return Self::with_local_connector(
-                        "http://localhost".into(),
-                        || endpoint::transport::UnixConnector(path.clone()),
-                        root,
-                    );
+                {
+                    use std::os::unix::fs::{FileTypeExt, MetadataExt};
+                    match std::fs::symlink_metadata(&path) {
+                        Ok(metadata)
+                            if metadata.file_type().is_socket()
+                                && metadata.uid() == endpoint::owner_uid() =>
+                        {
+                            return Self::with_local_connector(
+                                "http://localhost".into(),
+                                || endpoint::transport::UnixConnector(path.clone()),
+                                root,
+                                allow_stopped,
+                            );
+                        }
+                        Ok(_) => return Self::unavailable_local_target(),
+                        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                            stopped_target = allow_stopped;
+                        }
+                        Err(_) => return Self::unavailable_local_target(),
+                    }
                 }
                 #[cfg(windows)]
-                if endpoint::pipe_exists(&path) {
-                    return Self::with_local_connector(
-                        "http://localhost".into(),
-                        || endpoint::transport::NamedPipeConnector(path.clone()),
-                        root,
-                    );
+                {
+                    if endpoint::pipe_exists(&path) {
+                        return Self::with_local_connector(
+                            "http://localhost".into(),
+                            || endpoint::transport::NamedPipeConnector(path.clone()),
+                            root,
+                            allow_stopped,
+                        );
+                    }
+                    let valid_pipe_name = path
+                        .to_str()
+                        .is_some_and(|text| !text.is_empty() && !text.contains('\0'));
+                    if !valid_pipe_name {
+                        return Self::unavailable_local_target();
+                    }
+                    stopped_target = allow_stopped;
                 }
             }
             Ok(None) => {}
@@ -336,16 +380,38 @@ impl UreqHttpTransport {
                 format!("http://127.0.0.1:{port}"),
                 TcpConnector::default,
                 root,
+                true,
             );
         }
-        Self::unavailable_local_target()
+        if stopped_target {
+            Self::stopped_local_target()
+        } else {
+            Self::unavailable_local_target()
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn stopped_local_target() -> Self {
+        let mut transport = Self::with_base_url("http://localhost");
+        transport.local_target_state = LocalTargetState::Stopped;
+        transport
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     fn unavailable_local_target() -> Self {
         let mut transport = Self::with_base_url("http://localhost");
-        transport.local_target_unavailable = true;
+        transport.local_target_state = LocalTargetState::Unavailable;
         transport
+    }
+
+    fn check_local_target(&self) -> Result<(), ClientError> {
+        match self.local_target_state {
+            LocalTargetState::Ready => Ok(()),
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            LocalTargetState::Stopped => Err(ClientError::unreachable(None)),
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            LocalTargetState::Unavailable => Err(ClientError::LocalTargetUnavailable),
+        }
     }
 
     #[cfg(windows)]
@@ -355,6 +421,7 @@ impl UreqHttpTransport {
             "http://localhost".into(),
             || solstone_core_local_endpoint::transport::NamedPipeConnector(path.to_owned()),
             None,
+            true,
         )
     }
 
@@ -365,6 +432,7 @@ impl UreqHttpTransport {
             "http://localhost".into(),
             || solstone_core_local_endpoint::transport::UnixConnector(path.to_owned()),
             None,
+            true,
         )
     }
 
@@ -373,6 +441,7 @@ impl UreqHttpTransport {
         base_url: String,
         connector: impl Fn() -> C,
         root: Option<std::path::PathBuf>,
+        allow_stopped_on_refused: bool,
     ) -> Self {
         let make_agent = |policy: TimeoutPolicy| {
             let spec = policy.spec();
@@ -391,6 +460,7 @@ impl UreqHttpTransport {
                 local_target::JournalConnector {
                     connector: connector(),
                     root: root.clone(),
+                    allow_stopped_on_refused,
                 },
                 ureq::unversioned::resolver::DefaultResolver::default(),
             )
@@ -401,7 +471,7 @@ impl UreqHttpTransport {
             upload_agent: make_agent(TimeoutPolicy::Upload),
             sse_agent: make_agent(TimeoutPolicy::SseOpen),
             boundary_generator: Arc::new(SystemBoundaryGenerator),
-            local_target_unavailable: false,
+            local_target_state: LocalTargetState::Ready,
         }
     }
 
@@ -451,9 +521,7 @@ impl LinkStatusProbe for UreqLinkStatusProbe {
 
 impl HttpTransport for UreqHttpTransport {
     fn request(&self, request: ApiRequest) -> Result<HttpResponse, ClientError> {
-        if self.local_target_unavailable {
-            return Err(ClientError::LocalTargetUnavailable);
-        }
+        self.check_local_target()?;
         assert!(
             request.path.starts_with('/'),
             "convey path must start with '/'"
@@ -535,9 +603,7 @@ impl HttpTransport for UreqHttpTransport {
     }
 
     fn upload(&self, request: UploadRequest) -> Result<HttpResponse, ClientError> {
-        if self.local_target_unavailable {
-            return Err(ClientError::LocalTargetUnavailable);
-        }
+        self.check_local_target()?;
         assert!(
             request.path.starts_with('/'),
             "convey path must start with '/'"
@@ -560,9 +626,7 @@ impl HttpTransport for UreqHttpTransport {
     }
 
     fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError> {
-        if self.local_target_unavailable {
-            return Err(ClientError::LocalTargetUnavailable);
-        }
+        self.check_local_target()?;
         assert!(
             request.path.starts_with('/'),
             "convey path must start with '/'"
@@ -663,7 +727,7 @@ fn map_read_error(
     }
 }
 
-fn map_ureq_error(
+pub(crate) fn map_ureq_error(
     error: ureq::Error,
     policy: TimeoutPolicy,
     method: HttpMethod,
@@ -1362,11 +1426,13 @@ mod delete_body_tests {
         sse.body.read_to_string(&mut sse_text).unwrap();
         assert!(sse_text.contains("data: first") && sse_text.contains("data: second"));
 
+        let pipe_for_journal = pipe.clone();
         let selected = UreqHttpTransport::for_environment_with(
             5015,
             false,
             |name| (name == "SOLSTONE_JOURNAL").then(|| selected_root.path().into()),
             || Ok(Some(pipe)),
+            |_| Ok(Some(pipe_for_journal)),
         );
         let verified = selected.request(ApiRequest {
             method: HttpMethod::Post,

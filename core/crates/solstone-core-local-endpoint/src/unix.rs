@@ -108,11 +108,15 @@ pub fn owned_socket(path: &Path) -> bool {
 }
 
 pub fn connect(path: &Path, timeout: Duration) -> io::Result<std::os::unix::net::UnixStream> {
-    if !owned_socket(path) {
-        return Err(io::Error::new(
-            io::ErrorKind::PermissionDenied,
-            "journal socket is not owned by this account",
-        ));
+    match fs::symlink_metadata(path) {
+        Ok(m) if m.file_type().is_socket() && m.uid() == owner_uid() => {}
+        Ok(_) => {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "journal socket is not owned by this account",
+            ));
+        }
+        Err(error) => return Err(error),
     }
     let socket = socket2::Socket::new(socket2::Domain::UNIX, socket2::Type::STREAM, None)?;
     socket.connect_timeout(&socket2::SockAddr::unix(path)?, timeout)?;
@@ -500,5 +504,37 @@ mod socket_tests {
             Some(&expected)
         ));
         server.join().unwrap();
+    }
+
+    #[test]
+    fn connect_preserves_missing_and_non_directory_errors_while_refusing_occupied_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let timeout = Duration::from_millis(200);
+
+        let missing = dir.path().join("missing.sock");
+        assert_eq!(
+            connect(&missing, timeout).unwrap_err().kind(),
+            io::ErrorKind::NotFound
+        );
+
+        let regular = dir.path().join("regular");
+        fs::write(&regular, b"not a socket").unwrap();
+        assert_eq!(
+            connect(&regular, timeout).unwrap_err().kind(),
+            io::ErrorKind::PermissionDenied
+        );
+        assert_eq!(
+            connect(&regular.join("journal.sock"), timeout)
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::NotADirectory
+        );
+
+        let dangling = dir.path().join("dangling.sock");
+        std::os::unix::fs::symlink(dir.path().join("absent-target"), &dangling).unwrap();
+        assert_eq!(
+            connect(&dangling, timeout).unwrap_err().kind(),
+            io::ErrorKind::PermissionDenied
+        );
     }
 }

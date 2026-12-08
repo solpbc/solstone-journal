@@ -151,7 +151,11 @@ fresh_journal_loop() {
 		|| refuse "$rung query lost its talent transcript chunk"
 	grep -F 'Speaker 1: CLEANROOM_SENTINEL_260817' "$journal/query.out" >/dev/null \
 		|| refuse "$rung query lost its spoken transcript line"
-	solstone call journal read \
+	# Cleanroom runs as root with HOME=/home/clean and SOLSTONE_JOURNAL=/journal,
+	# so the supervisor serves this fixture on TCP 5015 rather than root's default
+	# account socket. Select that port explicitly; SOLSTONE_JOURNAL still verifies
+	# the live runtime answers for /journal.
+	SOLSTONE_CONVEY_PORT=5015 solstone call journal read \
 		--path chronicle/20200101/default/120000_001/talents/audio.md --max 16384 \
 		>"$journal/read.out"
 	grep -F 'CLEANROOM_SENTINEL_260817' "$journal/read.out" >/dev/null \

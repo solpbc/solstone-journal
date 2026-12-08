@@ -28,6 +28,26 @@ impl std::error::Error for UnverifiedJournal {}
 pub(super) struct JournalConnector<C> {
     pub(super) connector: C,
     pub(super) root: Option<PathBuf>,
+    pub(super) allow_stopped_on_refused: bool,
+}
+
+fn is_stopped_connect_error(error: &ureq::Error) -> bool {
+    matches!(
+        error,
+        ureq::Error::Io(io_err)
+            if matches!(
+                io_err.kind(),
+                io::ErrorKind::ConnectionRefused | io::ErrorKind::NotFound
+            )
+    )
+}
+
+fn is_timeout_connect_error(error: &ureq::Error) -> bool {
+    matches!(error, ureq::Error::Timeout(_))
+        || matches!(
+            error,
+            ureq::Error::Io(io_err) if io_err.kind() == io::ErrorKind::TimedOut
+        )
 }
 
 impl<C: Connector> Connector for JournalConnector<C> {
@@ -38,14 +58,18 @@ impl<C: Connector> Connector for JournalConnector<C> {
         details: &ConnectionDetails,
         _: Option<()>,
     ) -> Result<Option<Self::Out>, ureq::Error> {
-        let connection = self.connector.connect(details, None);
-        let Some(root) = &self.root else {
-            return connection;
+        let mut stream = match self.connector.connect(details, None) {
+            Ok(Some(stream)) => stream,
+            Ok(None) => return Err(io::Error::other(UnverifiedJournal).into()),
+            Err(error) if self.allow_stopped_on_refused && is_stopped_connect_error(&error) => {
+                return Err(error);
+            }
+            Err(error) if is_timeout_connect_error(&error) => return Err(error),
+            Err(_) => return Err(io::Error::other(UnverifiedJournal).into()),
         };
-        let unavailable = |_| io::Error::other(UnverifiedJournal);
-        let mut stream = connection
-            .map_err(unavailable)?
-            .ok_or_else(|| io::Error::other(UnverifiedJournal))?;
+        let Some(root) = &self.root else {
+            return Ok(Some(stream));
+        };
         let authority = details
             .uri
             .authority()
@@ -159,4 +183,220 @@ fn runtime_response(bytes: &[u8]) -> Result<Option<RuntimeRecord>, ()> {
         return Ok(None);
     }
     serde_json::from_slice(body).map(Some).map_err(|_| ())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+
+    use ureq::unversioned::transport::{Buffers, LazyBuffers};
+
+    use super::*;
+    use crate::error::ClientError;
+    use crate::transport::{HttpMethod, TimeoutPolicy, map_ureq_error};
+
+    #[derive(Debug)]
+    struct StubTransport {
+        buffers: LazyBuffers,
+        transmitted: Arc<Mutex<Vec<Vec<u8>>>>,
+        stall_on_read: bool,
+    }
+
+    impl Transport for StubTransport {
+        fn buffers(&mut self) -> &mut dyn Buffers {
+            &mut self.buffers
+        }
+
+        fn transmit_output(
+            &mut self,
+            amount: usize,
+            _timeout: NextTimeout,
+        ) -> Result<(), ureq::Error> {
+            let chunk = self.buffers.output()[..amount].to_vec();
+            self.transmitted.lock().unwrap().push(chunk);
+            Ok(())
+        }
+
+        fn await_input(&mut self, timeout: NextTimeout) -> Result<bool, ureq::Error> {
+            if self.stall_on_read {
+                let wait = timeout.not_zero().map_or(Duration::from_millis(10), |d| {
+                    (*d).min(Duration::from_millis(50))
+                });
+                std::thread::sleep(wait);
+                return Err(ureq::Error::Timeout(timeout.reason));
+            }
+            Ok(false)
+        }
+
+        fn is_open(&mut self) -> bool {
+            false
+        }
+    }
+
+    #[derive(Debug)]
+    enum StubOutcome {
+        None,
+        Refused,
+        NotFound,
+        PermissionDenied,
+        UreqTimeout,
+        IoTimedOut,
+        StallProbe(Arc<Mutex<Vec<Vec<u8>>>>),
+    }
+
+    #[derive(Debug)]
+    struct StubConnector(StubOutcome);
+
+    impl Connector for StubConnector {
+        type Out = StubTransport;
+
+        fn connect(
+            &self,
+            _details: &ConnectionDetails,
+            _: Option<()>,
+        ) -> Result<Option<Self::Out>, ureq::Error> {
+            match &self.0 {
+                StubOutcome::None => Ok(None),
+                StubOutcome::Refused => {
+                    Err(io::Error::from(io::ErrorKind::ConnectionRefused).into())
+                }
+                StubOutcome::NotFound => Err(io::Error::from(io::ErrorKind::NotFound).into()),
+                StubOutcome::PermissionDenied => {
+                    Err(io::Error::from(io::ErrorKind::PermissionDenied).into())
+                }
+                StubOutcome::UreqTimeout => Err(ureq::Error::Timeout(ureq::Timeout::Connect)),
+                StubOutcome::IoTimedOut => Err(io::Error::from(io::ErrorKind::TimedOut).into()),
+                StubOutcome::StallProbe(transmitted) => Ok(Some(StubTransport {
+                    buffers: LazyBuffers::new(4096, 4096),
+                    transmitted: Arc::clone(transmitted),
+                    stall_on_read: true,
+                })),
+            }
+        }
+    }
+
+    fn run_stub(
+        outcome: StubOutcome,
+        root: Option<PathBuf>,
+        allow_stopped_on_refused: bool,
+        connect_timeout: Duration,
+    ) -> ClientError {
+        let config = ureq::Agent::config_builder()
+            .http_status_as_error(false)
+            .proxy(None)
+            .max_redirects(0)
+            .timeout_connect(Some(connect_timeout))
+            .timeout_global(Some(Duration::from_secs(2)))
+            .build();
+        let agent = ureq::Agent::with_parts(
+            config,
+            JournalConnector {
+                connector: StubConnector(outcome),
+                root,
+                allow_stopped_on_refused,
+            },
+            ureq::unversioned::resolver::DefaultResolver::default(),
+        );
+        let error = agent.get("http://localhost/app/test").call().unwrap_err();
+        map_ureq_error(error, TimeoutPolicy::Api, HttpMethod::Get, "/app/test")
+    }
+
+    #[test]
+    fn connect_errors_classify_uniformly_with_and_without_root() {
+        let roots = [None, Some(PathBuf::from("/tmp/selected-journal"))];
+        for root in roots {
+            for allow_stopped in [false, true] {
+                assert!(matches!(
+                    run_stub(
+                        StubOutcome::UreqTimeout,
+                        root.clone(),
+                        allow_stopped,
+                        Duration::from_millis(50)
+                    ),
+                    ClientError::Timeout { .. }
+                ));
+                assert!(matches!(
+                    run_stub(
+                        StubOutcome::IoTimedOut,
+                        root.clone(),
+                        allow_stopped,
+                        Duration::from_millis(50)
+                    ),
+                    ClientError::Timeout { .. }
+                ));
+                assert!(matches!(
+                    run_stub(
+                        StubOutcome::PermissionDenied,
+                        root.clone(),
+                        allow_stopped,
+                        Duration::from_millis(50)
+                    ),
+                    ClientError::LocalTargetUnavailable
+                ));
+                assert!(matches!(
+                    run_stub(
+                        StubOutcome::None,
+                        root.clone(),
+                        allow_stopped,
+                        Duration::from_millis(50)
+                    ),
+                    ClientError::LocalTargetUnavailable
+                ));
+            }
+
+            assert!(matches!(
+                run_stub(
+                    StubOutcome::Refused,
+                    root.clone(),
+                    true,
+                    Duration::from_millis(50)
+                ),
+                ClientError::Unreachable { .. }
+            ));
+            assert!(matches!(
+                run_stub(
+                    StubOutcome::NotFound,
+                    root.clone(),
+                    true,
+                    Duration::from_millis(50)
+                ),
+                ClientError::Unreachable { .. }
+            ));
+            assert!(matches!(
+                run_stub(
+                    StubOutcome::Refused,
+                    root.clone(),
+                    false,
+                    Duration::from_millis(50)
+                ),
+                ClientError::LocalTargetUnavailable
+            ));
+            assert!(matches!(
+                run_stub(
+                    StubOutcome::NotFound,
+                    root.clone(),
+                    false,
+                    Duration::from_millis(50)
+                ),
+                ClientError::LocalTargetUnavailable
+            ));
+        }
+    }
+
+    #[test]
+    fn probe_timeout_fails_closed_without_sending_caller_request() {
+        let transmitted = Arc::new(Mutex::new(Vec::new()));
+        let error = run_stub(
+            StubOutcome::StallProbe(Arc::clone(&transmitted)),
+            Some(PathBuf::from("/tmp/selected-journal")),
+            true,
+            Duration::from_millis(30),
+        );
+        assert!(matches!(error, ClientError::LocalTargetUnavailable));
+        let sent = transmitted.lock().unwrap();
+        assert_eq!(sent.len(), 1);
+        let first = String::from_utf8_lossy(&sent[0]);
+        assert!(first.starts_with(&format!("GET {RUNTIME_ROUTE} HTTP/1.1\r\n")));
+        assert!(!first.contains("/app/test"));
+    }
 }
