@@ -23,7 +23,7 @@
 //! 4. `SegmentMutation::acquire`
 //! 5. `PhotoReceiptStore` leaf lock (`config/photos/received/.lock`)
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -50,8 +50,9 @@ use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
 use solstone_core_segment::photo_observation::{PhotoTimeProvenance, library_photo_is_private};
 use solstone_core_segment::photo_receipt::{
-    FolderEventLink, OpaqueSourceRef, PhotoReceiptLookup, PhotoReceiptMatch, PhotoReceiptRecord,
-    PhotoReceiptStore, PhotoSourceRef, ReceiptAliasKey, collection_ref_hash,
+    FolderEventLink, JournalPhotoReceiptStore, OpaqueSourceRef, PhotoReceiptLookup,
+    PhotoReceiptMatch, PhotoReceiptRecord, PhotoReceiptStore, PhotoSourceRef, ReceiptAliasKey,
+    collection_ref_hash,
 };
 use solstone_core_segment::{OwnerDeletionState, PHOTOS_SOURCE, SegmentDir, owner_deletion_state};
 
@@ -89,7 +90,6 @@ use crate::types::{
 };
 
 pub const COLLECTIONS_DIR_REL: &str = "config/photos-collections";
-const RECEIVED_DIR_REL: &str = "config/photos/received";
 const PRIVATE_DIR_MODE: u32 = 0o700;
 const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 const LOCK_TIMEOUT: Duration = Duration::from_secs(15);
@@ -258,9 +258,9 @@ fn sha256_hex(bytes: &[u8]) -> String {
 // Permanent Photos row classification (`5113fe48e5`)
 // ---------------------------------------------------------------------------
 
-struct AppleReceiptScan {
-    has_apple_receipt: bool,
-    non_apple_only_coords: HashSet<(String, String, String)>,
+pub(crate) struct AppleReceiptScan {
+    pub(crate) has_apple_receipt: bool,
+    apple_by_coord: HashMap<PhotoSegmentCoordinate, bool>,
 }
 
 fn is_apple_opaque_ref(src: &OpaqueSourceRef, apple_hash: &str) -> bool {
@@ -277,69 +277,38 @@ fn record_has_apple_history(rec: &PhotoReceiptRecord, apple_hash: &str) -> bool 
             .any(|src| is_apple_opaque_ref(src, apple_hash))
 }
 
-fn scan_received_apple_classification(journal: &Path) -> AppleReceiptScan {
-    let received_dir = journal.join(RECEIVED_DIR_REL);
-    let Ok(shards) = fs::read_dir(&received_dir) else {
-        return AppleReceiptScan {
-            has_apple_receipt: false,
-            non_apple_only_coords: HashSet::new(),
-        };
+pub(crate) fn scan_received_apple_classification(
+    journal: &Path,
+) -> (AppleReceiptScan, crate::ReceivedLedgerSnapshot) {
+    let mut scan = AppleReceiptScan {
+        has_apple_receipt: false,
+        apple_by_coord: HashMap::new(),
     };
     let apple_hash = collection_ref_hash(&PhotoCollectionRef::default_apple_library());
-    let mut has_apple_receipt = false;
-    let mut apple_coords: HashSet<(String, String, String)> = HashSet::new();
-    let mut non_apple_coords: HashSet<(String, String, String)> = HashSet::new();
-
-    for shard_entry in shards.filter_map(Result::ok) {
-        let name = shard_entry.file_name();
-        let Some(shard_str) = name.to_str() else {
-            continue;
-        };
-        // Skip non-2-hex entries such as `.lock` and Dispatch C's `idx/`.
-        if shard_str.len() != 2 || !shard_str.bytes().all(|b| b.is_ascii_hexdigit()) {
-            continue;
-        }
-        if !shard_entry.file_type().is_ok_and(|t| t.is_dir()) {
-            continue;
-        }
-        let Ok(items) = fs::read_dir(shard_entry.path()) else {
-            continue;
-        };
-        for item_entry in items.filter_map(Result::ok) {
-            let item_name = item_entry.file_name();
-            if !item_name.to_str().is_some_and(|s| s.ends_with(".json")) {
-                continue;
-            }
-            let Ok(bytes) = fs::read(item_entry.path()) else {
-                continue;
+    let hashes = JournalPhotoReceiptStore::new_read_only(journal)
+        .inspect_present_receipts(|record| {
+            let Some(rec) = record else {
+                scan.has_apple_receipt = true;
+                return;
             };
-            let Ok(rec) = serde_json::from_slice::<PhotoReceiptRecord>(&bytes) else {
-                // Conservative: an unrecognized shard could be legacy v1 data.
-                has_apple_receipt = true;
-                continue;
-            };
-            let coord = (rec.day.clone(), rec.stream.clone(), rec.segment.clone());
-            if record_has_apple_history(&rec, &apple_hash) {
-                has_apple_receipt = true;
-                apple_coords.insert(coord);
-            } else {
-                non_apple_coords.insert(coord);
-            }
-        }
-    }
-
-    non_apple_coords.retain(|coord| !apple_coords.contains(coord));
-    AppleReceiptScan {
-        has_apple_receipt,
-        non_apple_only_coords: non_apple_coords,
-    }
+            let apple = record_has_apple_history(rec, &apple_hash);
+            scan.has_apple_receipt |= apple;
+            *scan.apple_by_coord.entry(rec.coordinate()).or_default() |= apple;
+        })
+        .unwrap_or_default();
+    (
+        scan,
+        crate::ReceivedLedgerSnapshot::from_hashes(journal, hashes),
+    )
 }
 
 /// Whether `config/photos/received/` holds any legacy v1 or Apple PhotoKit
 /// library receipt (ignoring folder-only, direct-import, and non-Apple receipts).
 #[must_use]
 pub(crate) fn has_apple_library_received_history(journal: &Path) -> bool {
-    scan_received_apple_classification(journal).has_apple_receipt
+    scan_received_apple_classification(journal)
+        .0
+        .has_apple_receipt
 }
 
 fn image_meta_is_non_apple_collection(seg_dir: &Path) -> bool {
@@ -366,8 +335,7 @@ fn image_meta_is_non_apple_collection(seg_dir: &Path) -> bool {
 /// Apple Photos Library (excluding segments owned exclusively by watched folders
 /// or non-primary collections).
 #[must_use]
-pub(crate) fn count_apple_live_photos_in_journal(journal: &Path) -> usize {
-    let scan = scan_received_apple_classification(journal);
+pub(crate) fn count_apple_live_photos_in_journal(journal: &Path, scan: &AppleReceiptScan) -> usize {
     let chronicle = journal.join("chronicle");
     let Ok(days) = fs::read_dir(&chronicle) else {
         return 0;
@@ -391,14 +359,19 @@ pub(crate) fn count_apple_live_photos_in_journal(journal: &Path) -> usize {
             let Some(seg_name) = seg_entry.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
+            let coord = PhotoSegmentCoordinate {
+                day: day.clone(),
+                stream: PHOTOS_SOURCE.to_owned(),
+                segment: seg_name,
+            };
             if scan
-                .non_apple_only_coords
-                .contains(&(day.clone(), "photos".to_owned(), seg_name))
-                || image_meta_is_non_apple_collection(&seg_path)
+                .apple_by_coord
+                .get(&coord)
+                .copied()
+                .unwrap_or_else(|| !image_meta_is_non_apple_collection(&seg_path))
             {
-                continue;
+                count += 1;
             }
-            count += 1;
         }
     }
     count

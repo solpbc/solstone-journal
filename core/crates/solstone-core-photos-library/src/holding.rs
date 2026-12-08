@@ -5584,29 +5584,6 @@ pub(crate) fn mark_wanted_non_copy_with_cloud_at(
     Ok(ack)
 }
 
-/// Count all live landed library photos in `chronicle/*/photos/`.
-fn count_live_photos_in_journal(journal: &Path) -> usize {
-    let chronicle = journal.join("chronicle");
-    let Ok(days) = fs::read_dir(&chronicle) else {
-        return 0;
-    };
-    let mut count = 0usize;
-    for day_entry in days.filter_map(Result::ok) {
-        let photos_dir = day_entry.path().join("photos");
-        let Ok(segs) = fs::read_dir(&photos_dir) else {
-            continue;
-        };
-        for seg_entry in segs.filter_map(Result::ok) {
-            if seg_entry.file_type().is_ok_and(|t| t.is_dir())
-                && crate::raw::listed_photo_dir(&seg_entry.path())
-            {
-                count += 1;
-            }
-        }
-    }
-    count
-}
-
 #[derive(Default)]
 struct PresetAccumulator<'a> {
     photos: usize,
@@ -5755,13 +5732,15 @@ pub fn dashboard_state_at(
 ) -> Result<PhotosDashboardState, String> {
     let root = holding_root(journal);
     let (thinking_ready, band4_paused) = read_thinking_and_band4(journal);
-    let live_in_journal = count_live_photos_in_journal(journal);
+    let (apple_receipts, mut received) =
+        crate::collections::scan_received_apple_classification(journal);
+    let live_in_journal =
+        crate::collections::count_apple_live_photos_in_journal(journal, &apple_receipts);
     let capable_kinds = capable_device_kinds(journal);
 
     if !root.is_dir() {
-        let apple_live_in_journal = crate::collections::count_apple_live_photos_in_journal(journal);
-        let is_off = apple_live_in_journal > 0
-            || crate::collections::has_apple_library_received_history(journal)
+        let is_off = live_in_journal > 0
+            || apple_receipts.has_apple_receipt
             || journal.join(TURNED_OFF_MARKER_REL).is_file();
         return Ok(PhotosDashboardState {
             source: "photos".to_owned(),
@@ -5782,7 +5761,7 @@ pub fn dashboard_state_at(
             ranges: BTreeMap::new(),
             left_out: LeftOutBreakdown::default(),
             progress: ProgressView {
-                in_journal: apple_live_in_journal,
+                in_journal: live_in_journal,
                 ..ProgressView::default()
             },
             band4_paused,
@@ -5800,9 +5779,6 @@ pub fn dashboard_state_at(
     let cached = load_cached_decisions(journal)?;
     let dash_aliases = load_aliases(journal).ok().flatten();
     let wanted = load_wanted_state(journal)?;
-    let mut received = ReceivedLedgerSnapshot::load(journal)
-        .unwrap_or_else(|_| ReceivedLedgerSnapshot::empty(journal));
-
     let has_active_choice = state.chosen_range.is_some();
     let current_range_is_all = state.chosen_range.as_deref() == Some("all");
     let current_start_ts = state

@@ -2448,6 +2448,78 @@ mod tests {
     }
 
     #[test]
+    fn first_library_scan_counts_only_live_photos_with_library_history() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let day = "20261201";
+        let seed_photo = |segment: &str| {
+            let dir = journal
+                .join("chronicle")
+                .join(day)
+                .join("photos")
+                .join(segment);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("photo_observation.json"), b"{}").unwrap();
+            dir
+        };
+        let write_receipt = |segment: &str, namespaces: &[&str]| {
+            let mut record = serde_json::json!({
+                "day": day, "stream": "photos", "segment": segment,
+                "received_at": "2026-12-01T12:00:00Z"
+            });
+            let hash = super::received::id_hash(namespaces.first().unwrap_or(&"asset"), segment);
+            if !namespaces.is_empty() {
+                record["schema"] = 2.into();
+                record["source_refs"] = namespaces
+                    .iter()
+                    .map(|namespace| {
+                        serde_json::json!({
+                            "alias_namespace": namespace,
+                            "alias_hash": super::received::id_hash(namespace, segment),
+                            "coordinate": {"day": day, "stream": "photos", "segment": segment}
+                        })
+                    })
+                    .collect();
+            }
+            let shard = journal.join("config/photos/received").join(&hash[..2]);
+            fs::create_dir_all(&shard).unwrap();
+            fs::write(shard.join(format!("{hash}.json")), record.to_string()).unwrap();
+        };
+        let folder = seed_photo("120000_0");
+        fs::write(
+            folder.join("image_meta.json"),
+            br#"{"collection_kind":"folder"}"#,
+        )
+        .unwrap();
+        write_receipt("120000_0", &["folder_item"]);
+        seed_photo("121000_0");
+        write_receipt("121000_0", &["import"]);
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            3,
+            std_catalog(),
+        )
+        .unwrap();
+
+        // Even a damaged sibling shard cannot hide the readable source evidence.
+        fs::write(journal.join("config/photos/received/00"), b"").unwrap();
+        let first = dashboard_state(journal).unwrap();
+        assert_eq!(first.state, "setting_up");
+        assert_eq!(first.substate, "scanning");
+        assert_eq!(first.progress.in_journal, 0);
+
+        write_receipt("120000_0", &["folder_item", "cloud"]);
+        assert_eq!(dashboard_state(journal).unwrap().progress.in_journal, 1);
+        seed_photo("122000_0");
+        write_receipt("122000_0", &[]);
+        assert_eq!(dashboard_state(journal).unwrap().progress.in_journal, 2);
+    }
+
+    #[test]
     fn mutation_guards_enforce_scan_and_choice_preconditions_including_rescan_window() {
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path();

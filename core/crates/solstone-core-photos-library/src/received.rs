@@ -519,12 +519,16 @@ impl ReceivedLedgerSnapshot {
     pub fn load(journal: &Path) -> io::Result<Self> {
         let store = JournalPhotoReceiptStore::new(journal);
         let present_hashes = store.read_present_shard_hashes().map_err(map_store_error)?;
-        Ok(Self {
+        Ok(Self::from_hashes(journal, present_hashes))
+    }
+
+    pub(crate) fn from_hashes(journal: &Path, present_hashes: HashSet<String>) -> Self {
+        Self {
             journal: journal.to_path_buf(),
             present_hashes,
             parsed: HashMap::new(),
             live_cache: HashMap::new(),
-        })
+        }
     }
 
     #[must_use]

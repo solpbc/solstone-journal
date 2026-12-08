@@ -1476,16 +1476,44 @@ impl JournalPhotoReceiptStore {
     /// Fail-closed enumeration of all 2-hex-sharded primary receipt hashes on disk
     /// (for bulk wanted/dashboard snapshots).
     pub fn read_present_shard_hashes(&self) -> Result<HashSet<String>, PhotoReceiptError> {
+        self.read_present_shard_hashes_with(|_| {})
+    }
+
+    /// Enumerate the same snapshot while inspecting receipt contents for a dashboard projection.
+    /// An unrecognized record is reported as `None` so legacy history can be retained.
+    pub fn inspect_present_receipts(
+        &self,
+        mut inspect: impl FnMut(Option<&PhotoReceiptRecord>),
+    ) -> Result<HashSet<String>, PhotoReceiptError> {
+        self.read_present_shard_hashes_with(|entry| {
+            if let Ok(bytes) = std::fs::read(entry.path()) {
+                let record = serde_json::from_slice::<PhotoReceiptRecord>(&bytes).ok();
+                inspect(record.as_ref());
+            }
+        })
+    }
+
+    fn read_present_shard_hashes_with(
+        &self,
+        mut visit: impl FnMut(&std::fs::DirEntry),
+    ) -> Result<HashSet<String>, PhotoReceiptError> {
         let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok(HashSet::new());
         };
         let received_dir = self.received_dir();
         let mut present = HashSet::new();
+        // A lookup needs a complete set of hashes. Dashboard inspection can still
+        // classify readable receipts in other shards when a shard is damaged.
+        let mut outcome = Ok(());
+        let mut note_error = |err: &std::io::Error| {
+            outcome = Err(PhotoReceiptError::LedgerUnavailable(err.to_string()));
+        };
         for shard_entry in std::fs::read_dir(&received_dir)
             .map_err(|e| PhotoReceiptError::LedgerUnavailable(e.to_string()))?
         {
-            let shard_entry =
-                shard_entry.map_err(|e| PhotoReceiptError::LedgerUnavailable(e.to_string()))?;
+            let Ok(shard_entry) = shard_entry.inspect_err(&mut note_error) else {
+                continue;
+            };
             let shard_name = shard_entry.file_name();
             let Some(shard_str) = shard_name.to_str() else {
                 continue;
@@ -1493,26 +1521,31 @@ impl JournalPhotoReceiptStore {
             if shard_str.len() != 2 || !shard_str.bytes().all(|b| b.is_ascii_hexdigit()) {
                 continue;
             }
-            let shard_type = shard_entry
-                .file_type()
-                .map_err(|e| PhotoReceiptError::LedgerUnavailable(e.to_string()))?;
+            let Ok(shard_type) = shard_entry.file_type().inspect_err(&mut note_error) else {
+                continue;
+            };
             if !shard_type.is_dir() {
-                return Err(PhotoReceiptError::LedgerUnavailable(
-                    "photos received shard is not a directory".to_owned(),
+                note_error(&std::io::Error::other(
+                    "photos received shard is not a directory",
                 ));
+                continue;
             }
-            for item_entry in std::fs::read_dir(shard_entry.path())
-                .map_err(|e| PhotoReceiptError::LedgerUnavailable(e.to_string()))?
-            {
-                let item_entry =
-                    item_entry.map_err(|e| PhotoReceiptError::LedgerUnavailable(e.to_string()))?;
+            let Ok(items) = std::fs::read_dir(shard_entry.path()).inspect_err(&mut note_error)
+            else {
+                continue;
+            };
+            for item in items {
+                let Ok(item_entry) = item.inspect_err(&mut note_error) else {
+                    continue;
+                };
                 let item_name = item_entry.file_name();
                 if let Some(stem) = item_name.to_str().and_then(|s| s.strip_suffix(".json")) {
+                    visit(&item_entry);
                     present.insert(stem.to_owned());
                 }
             }
         }
-        Ok(present)
+        outcome.map(|()| present)
     }
 
     /// Fail-closed read of a single primary shard by its 64-hex hash.
