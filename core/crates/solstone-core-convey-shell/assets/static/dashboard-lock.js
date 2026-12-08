@@ -486,6 +486,13 @@
       assess();
     }
   }
+  // A native host's tile window is part of this journal's view. Its owner input
+  // keeps the device deadline from locking the journal (and closing the tile)
+  // mid-use. It never unlocks or reveals: a covered or hidden page ignores it.
+  function deviceActivityFromHost() {
+    if (!deviceEnabled || deviceActivity === null || covered() || document.hidden || suspended) return;
+    if (now() - deviceActivity >= 500) { deviceActivity = now(); assess(); }
+  }
   for (const kind of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'click']) {
     window.addEventListener(kind, activity, { capture: true, passive: false });
   }
@@ -517,6 +524,7 @@
   // response. Native admission belongs only to this document.
   window.solDashboardLock = {
     changed, lock, refresh, beginSettingsWrite, deviceState, deviceScreenLocked,
+    deviceActivity: deviceActivityFromHost,
     deviceUnlockVersion: 1,
     get deviceSupported() { return deviceSupported; },
     get deviceEnabled() { return deviceEnabled; },

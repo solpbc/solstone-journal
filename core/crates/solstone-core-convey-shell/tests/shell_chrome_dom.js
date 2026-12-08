@@ -2735,6 +2735,65 @@ asyncCase('the lock card draws the journal mark inline, never as a data: image t
   assert.strictEqual(h.document.getElementById('dashboard-lock-words').textContent, 'amber·river');
 });
 
+asyncCase('a native tile window\'s input keeps an open device-mode dashboard from locking at its deadline', async () => {
+  const h = deviceHarness(false);
+  await Promise.resolve();
+  await h.gate.refresh();
+  h.state(true, true);
+  assert.ok(!h.gate.covered);
+  const life = h.messages[0].timeoutSeconds * 1000;
+  // Twice the deadline with no dashboard input, the host forwarding tile-window input.
+  for (let i = 0; i < 4; i++) {
+    h.advance(life / 2);
+    h.gate.deviceActivity();
+    h.gate.heartbeat('off');
+    assert.ok(!h.gate.covered, 'still open after ' + ((i + 1) * life / 2) + ' ms');
+  }
+  assert.strictEqual(h.messages.filter(m => m.type === 'dashboardLock.lock').length, 0);
+  // Input closer together than 500 ms doesn't move the clock: the deadline counts from the
+  // last accepted input, so it locks on time even though a throttled call came later.
+  h.advance(life - 300);
+  h.gate.deviceActivity();
+  h.advance(299);
+  h.gate.deviceActivity();
+  h.advance(life - 300);
+  h.gate.heartbeat('off');
+  assert.ok(!h.gate.covered, 'positive control: 1 ms before the deadline');
+  // With the input gone, the deadline still locks, as it would for an idle dashboard.
+  h.advance(1);
+  h.gate.heartbeat('off');
+  assert.ok(h.gate.covered, 'the throttled call did not extend the deadline');
+  assert.strictEqual(h.messages.filter(m => m.type === 'dashboardLock.lock').length, 1);
+});
+
+asyncCase('forwarded tile input never reveals or unlocks a covered dashboard and is a no-op outside device mode', async () => {
+  const h = deviceHarness(false);
+  await Promise.resolve();
+  await h.gate.refresh();
+  h.gate.deviceActivity();
+  h.state(true, false);
+  assert.ok(h.gate.covered);
+  h.gate.deviceActivity();
+  h.gate.heartbeat('off');
+  assert.ok(h.gate.covered, 'locked stays locked');
+  h.state(true, true);
+  assert.ok(!h.gate.covered);
+  const button = addStaticElement(h.document, 'button', { 'data-sol-lock-now': '' });
+  h.document.dispatchEvent(event('click', { target: button }));
+  assert.ok(h.gate.covered);
+  h.advance(1000);
+  h.gate.deviceActivity();
+  h.gate.heartbeat('off');
+  assert.ok(h.gate.covered, 'a lock-now cover stays covered');
+  const locks = h.messages.filter(m => m.type === 'dashboardLock.lock').length;
+  h.state(false, false);
+  h.gate.deviceActivity();
+  h.advance(600000);
+  h.gate.deviceActivity();
+  assert.strictEqual(h.messages.filter(m => m.type === 'dashboardLock.lock').length, locks,
+    'outside device mode it sends nothing');
+});
+
 asyncCase('PIN-free normal boot negotiates policy and device-only lock covers the existing view', async () => {
   const h = deviceHarness(false);
   await Promise.resolve();
