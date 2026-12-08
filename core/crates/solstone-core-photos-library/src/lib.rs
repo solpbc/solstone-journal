@@ -54,13 +54,14 @@ pub use holding::{
     can_run_others_face_check, capable_device_kinds, choose_range, choose_range_with_live_seen,
     dashboard_state, dashboard_state_at, dashboard_state_with_live_seen, device_scan_dir,
     device_scan_key, holding_root, is_precondition_error, is_smart_album_contract_error,
-    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_catalog_status,
-    photos_library_enabled, photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index,
-    record_capable_device, remove_capable_device, remove_unpaired_holding_device, scan_batch,
-    scan_batch_for_attempt, scan_changes, scan_changes_with_client, scan_finish,
-    scan_finish_for_attempt, scan_start, scan_start_with_activation, scan_start_with_client,
-    set_paused, set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
-    update_device_status, widen_range, widen_range_with_live_seen,
+    lease_wanted, list_landed_photos, mark_wanted_non_copy, mark_wanted_non_copy_with_cloud,
+    photos_catalog_status, photos_library_enabled, photos_needs_attention, rebuild_from_plain_json,
+    rebuild_sqlite_index, record_capable_device, remove_capable_device,
+    remove_unpaired_holding_device, scan_batch, scan_batch_for_attempt, scan_changes,
+    scan_changes_with_client, scan_finish, scan_finish_for_attempt, scan_start,
+    scan_start_with_activation, scan_start_with_client, set_paused, set_paused_with_live_seen,
+    sqlite_cache_path, turn_off, turn_off_with_live_seen, update_device_status, widen_range,
+    widen_range_with_live_seen,
 };
 #[cfg(test)]
 use keep::ingest_photo_copy_with;
@@ -786,17 +787,32 @@ mod tests {
         assert!(waiting.wanted.is_empty());
         assert_eq!(waiting.remaining, 6);
 
-        // A peer can supply the iCloud item now but cannot steal any live lease.
+        // A peer can supply the iCloud item now via an opaque `cloud:<sha256>` handle
+        // (never exposing the phone's bare local identifier) and cannot steal any live lease.
         let peer = lease_wanted(journal, "tablet", 2, None).unwrap();
-        assert_eq!(ids(&peer), ["asset-4"]);
+        assert_eq!(peer.wanted.len(), 1);
+        assert_eq!(peer.wanted[0].cloud_id.as_deref(), Some("cloud-asset-4"));
+        assert!(peer.wanted[0].asset_id.starts_with("cloud:"));
         assert!(!peer.wanted[0].can_report_gone);
         assert_eq!(peer.remaining, 5);
         assert_eq!(
             mark_wanted_non_copy(journal, "phone", "asset-4", "icloud_waiting").unwrap(),
             "deferred"
         );
+        // Omitted or mismatched cloud_id on a peer non-copy report stays deferred without mutating.
         assert_eq!(
             mark_wanted_non_copy(journal, "tablet", "asset-4", "gone").unwrap(),
+            "deferred"
+        );
+        assert_eq!(
+            mark_wanted_non_copy_with_cloud(
+                journal,
+                "tablet",
+                &peer.wanted[0].asset_id,
+                Some("cloud-asset-4"),
+                "gone",
+            )
+            .unwrap(),
             "deferred"
         );
         assert_eq!(
@@ -1747,9 +1763,10 @@ mod tests {
         assert!(matches!(dup, CopyIngestOutcome::AlreadyReceived { .. }));
 
         // 6. Noise copy is NOT kept and joins left-out noise counts!
+        //    (Submitted by scanning owner `dev-iphone-1` because `asset-noise-1` is local-only.)
         let noise_out = ingest_photo_copy_with(
             journal,
-            "dev-ipad-2",
+            "dev-iphone-1",
             "asset-noise-1",
             None,
             &distinct_jpeg(3),
@@ -2035,20 +2052,35 @@ mod tests {
             assert_eq!(retries.len(), 2);
             let jpeg = distinct_jpeg(3);
             let reply = lease_wanted(journal, "tablet", 20, None).unwrap();
-            let mut ids: Vec<_> = reply.wanted.iter().map(|i| i.asset_id.clone()).collect();
-            ids.sort_unstable();
-            let mut expected = retries.clone();
+            let mut clouds: Vec<_> = reply
+                .wanted
+                .iter()
+                .map(|i| {
+                    assert!(i.asset_id.starts_with("cloud:"));
+                    i.cloud_id
+                        .clone()
+                        .expect("shared cloud_id required for peer")
+                })
+                .collect();
+            clouds.sort_unstable();
+            let mut expected: Vec<_> = retries.iter().map(|id| format!("cloud-{id}")).collect();
             if retry_ordinary {
-                expected.push("own".to_owned());
+                expected.push("cloud-own".to_owned());
             }
             expected.sort_unstable();
-            assert_eq!(ids, expected);
+            assert_eq!(clouds, expected);
             assert_eq!(reply.remaining, 0);
             assert!(!reply.backpressured);
             for item in reply.wanted {
-                let result =
-                    receive_photo_copy(journal, "tablet", &item.asset_id, None, &jpeg, None)
-                        .unwrap();
+                let result = receive_photo_copy(
+                    journal,
+                    "tablet",
+                    &item.asset_id,
+                    item.cloud_id.as_deref(),
+                    &jpeg,
+                    None,
+                )
+                .unwrap();
                 assert!(matches!(
                     result,
                     CopyIngestOutcome::Received {
@@ -2074,14 +2106,32 @@ mod tests {
         let retries = setup_conditional_retries(journal, 65, 64, false);
         assert_eq!(retries.len(), 1);
         let reply = lease_wanted(journal, "tablet", 3, None).unwrap();
-        let ids: Vec<_> = reply.wanted.iter().map(|i| i.asset_id.as_str()).collect();
-        assert_eq!(ids, ["other-00", "own", retries[0].as_str()]);
+        let clouds: Vec<_> = reply
+            .wanted
+            .iter()
+            .map(|i| {
+                assert!(i.asset_id.starts_with("cloud:"));
+                i.cloud_id.as_deref().unwrap()
+            })
+            .collect();
+        let expected_retry = format!("cloud-{}", retries[0]);
+        assert_eq!(
+            clouds,
+            ["cloud-other-00", "cloud-own", expected_retry.as_str()]
+        );
         assert_eq!(reply.wanted[0].reason_kind, "others_face_check");
         assert!(!reply.backpressured);
-        // The 65th pending conditional copy is taken in like any other.
+        // The 65th pending conditional copy is taken in like any other (with matching cloud_id).
         assert!(matches!(
-            receive_photo_copy(journal, "tablet", "other-00", None, &distinct_jpeg(3), None)
-                .unwrap(),
+            receive_photo_copy(
+                journal,
+                "tablet",
+                &reply.wanted[0].asset_id,
+                reply.wanted[0].cloud_id.as_deref(),
+                &distinct_jpeg(3),
+                None,
+            )
+            .unwrap(),
             CopyIngestOutcome::Received {
                 duplicate: false,
                 ..

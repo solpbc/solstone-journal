@@ -273,6 +273,12 @@ struct Input {
     sender_original_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     submitter_local_id: Option<String>,
+    /// True when an unscanned non-owner peer supplied this copy via a shared `cloud_id`
+    /// rather than its own scanned local inventory identifier. Never mints a
+    /// `LibraryInventoryAsset` alias on the peer's local namespace or grants the peer
+    /// bare local-ID ownership across subsequent replays or scans.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    cloud_peer_supply: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     retained_source_file: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -350,6 +356,9 @@ fn write_result(dir: &Path, input: &Input, result: &Disposition) -> Result<(), S
     // An archive can omit the event while the raw input is still being cleaned
     // up. Its original sending-device identity is needed to repair that event.
     proof["ingest_cid"] = serde_json::Value::String(input.cid.clone());
+    if input.cloud_peer_supply {
+        proof["cloud_peer_supply"] = serde_json::Value::Bool(true);
+    }
     if matches!(result, Disposition::Kept { .. }) {
         let selector = kept_selector_for_dir(dir);
         let stamp = crate::holding::file_fingerprint(&dir.join(&selector))
@@ -1228,26 +1237,29 @@ fn record_kept_receipt_atomic(
         }
     } else {
         let default_collection = PhotoCollectionRef::default_apple_library();
-        let mut additional_aliases = vec![ReceiptAliasKey::LibraryInventoryAsset {
-            collection_id:
-                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
-                    .to_owned(),
-            submitter_cid: input.cid.clone(),
-            local_id: input.asset_id.clone(),
-        }];
-        if let Some(local_id) = input
-            .submitter_local_id
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty() && *s != input.asset_id)
-        {
+        let mut additional_aliases = Vec::new();
+        if !input.cloud_peer_supply {
             additional_aliases.push(ReceiptAliasKey::LibraryInventoryAsset {
                 collection_id:
                     solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
                         .to_owned(),
                 submitter_cid: input.cid.clone(),
-                local_id: local_id.to_owned(),
+                local_id: input.asset_id.clone(),
             });
+            if let Some(local_id) = input
+                .submitter_local_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty() && *s != input.asset_id && !s.starts_with("cloud:"))
+            {
+                additional_aliases.push(ReceiptAliasKey::LibraryInventoryAsset {
+                    collection_id:
+                        solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                            .to_owned(),
+                    submitter_cid: input.cid.clone(),
+                    local_id: local_id.to_owned(),
+                });
+            }
         }
         if let Some(cid) = input
             .cloud_id
@@ -1652,19 +1664,23 @@ pub(crate) fn receipt_owner_cid(journal: &Path, receipt: &PhotoReceipt) -> Optio
         && input.receipt.same_receipt(receipt)
         && !input.cid.trim().is_empty()
     {
-        return Some(input.cid);
+        return (!input.cloud_peer_supply).then_some(input.cid);
     }
     if let Ok(Some(proof)) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT) {
         let proof_matches = receipt.receipt_id.is_none()
             || proof.get("receipt_id").and_then(|v| v.as_str()) == receipt.receipt_id.as_deref();
-        if proof_matches
-            && let Some(cid) = proof
+        if proof_matches {
+            if proof.get("cloud_peer_supply").and_then(|v| v.as_bool()) == Some(true) {
+                return None;
+            }
+            if let Some(cid) = proof
                 .get("ingest_cid")
                 .and_then(|v| v.as_str())
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
-        {
-            return Some(cid.to_owned());
+            {
+                return Some(cid.to_owned());
+            }
         }
     }
     matching_ingest_cid(&dir, receipt).ok().flatten()
@@ -2089,6 +2105,8 @@ pub fn receive_photo_copy_with_advisory_original(
             canonical, receipt.day, receipt.stream, receipt.segment, receipt.received_at, sha256
         ),
     ));
+    let cloud_peer_supply = asset.starts_with("cloud:")
+        || !crate::holding::caller_owns_canonical_local(journal, cid, canonical);
     let input = Input {
         asset_id: canonical.to_owned(),
         cloud_id: cloud,
@@ -2100,7 +2118,8 @@ pub fn receive_photo_copy_with_advisory_original(
         metadata,
         overrides: overrides.cloned(),
         sender_original_sha256: sender_original_sha256.map(str::to_owned),
-        submitter_local_id: (canonical != asset).then(|| asset.to_owned()),
+        submitter_local_id: (!cloud_peer_supply && canonical != asset).then(|| asset.to_owned()),
+        cloud_peer_supply,
         retained_source_file: None,
         retained_source_sha256: None,
         retained_source_bytes: None,
@@ -3225,6 +3244,7 @@ pub fn receive_collection_photo(
             overrides: None,
             sender_original_sha256: None,
             submitter_local_id: None,
+            cloud_peer_supply: false,
             retained_source_file: retained_original.as_ref().map(|(f, _, _)| f.clone()),
             retained_source_sha256: retained_original.as_ref().map(|(_, sha, _)| sha.clone()),
             retained_source_bytes: retained_original.as_ref().map(|(_, _, len)| *len),

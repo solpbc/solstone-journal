@@ -42,7 +42,7 @@ use solstone_core_photos_library::{
     is_smart_album_contract_error, lease_library_collection_wanted, lease_wanted,
     library_collection_scan_batch, library_collection_scan_changes, library_collection_scan_finish,
     library_collection_scan_start, library_collection_update_status, list_landed_photos,
-    mark_library_collection_non_copy, mark_wanted_non_copy, photos_library_enabled,
+    mark_library_collection_non_copy, mark_wanted_non_copy_with_cloud, photos_library_enabled,
     receive_collection_photo_copy, scan_batch_for_attempt, scan_changes_with_client,
     scan_finish_for_attempt, scan_start_with_client, set_paused_with_live_seen,
     turn_off_with_live_seen, update_device_status, widen_range_with_live_seen,
@@ -760,7 +760,13 @@ fn receive_device_copy(
     match body.status.as_deref() {
         Some(status @ ("gone" | "icloud_waiting")) => {
             let result = match scoped {
-                None => mark_wanted_non_copy(root, &cid, &body.asset_id, status),
+                None => mark_wanted_non_copy_with_cloud(
+                    root,
+                    &cid,
+                    &body.asset_id,
+                    body.cloud_id.as_deref(),
+                    status,
+                ),
                 Some(col) => {
                     mark_library_collection_non_copy(root, &col, &cid, &body.asset_id, status)
                 }
@@ -1573,9 +1579,10 @@ mod tests {
                 count: 1,
             })
             .collect();
+        let cid = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         solstone_core_photos_library::scan_start(
             root,
-            "phone",
+            cid,
             "Phone",
             "iphone",
             "authorized",
@@ -1585,7 +1592,7 @@ mod tests {
         .unwrap();
         solstone_core_photos_library::scan_batch(
             root,
-            "phone",
+            cid,
             0,
             vec![
                 row("own", SMART_CAPTURED_BY_ME),
@@ -1594,8 +1601,7 @@ mod tests {
             Some(2),
         )
         .unwrap();
-        solstone_core_photos_library::scan_finish(root, "phone", Some(2), None, None, None)
-            .unwrap();
+        solstone_core_photos_library::scan_finish(root, cid, Some(2), None, None, None).unwrap();
         solstone_core_photos_library::choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
     }
 

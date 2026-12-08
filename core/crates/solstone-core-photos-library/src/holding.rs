@@ -1259,9 +1259,62 @@ fn query_copy_lookup_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(String, C
     ))
 }
 
+/// Opaque wire handle emitted on `GET /app/devices/photos-library/wanted` when an
+/// unscanned non-owner peer leases a cloud-backed asset for cross-device failover.
+/// Prevents already-released Apple clients (whose `resolveWantedAsset` queries
+/// `localIdentifier` before `cloudID`) from ever colliding on a foreign device's
+/// local identifier.
+pub(crate) fn cloud_peer_wire_id(cloud_id: &str) -> String {
+    format!("cloud:{}", crate::received::id_hash("cloud", cloud_id))
+}
+
+fn synthetic_owner_allows_direct(
+    journal: &Path,
+    owners: &[&str],
+    opaque_cloud: Option<&str>,
+    stored_cloud: Option<&str>,
+) -> bool {
+    if let (Some(req), Some(stored)) = (
+        opaque_cloud,
+        stored_cloud.map(str::trim).filter(|s| !s.is_empty()),
+    ) && req != stored
+    {
+        return false;
+    }
+    match read_authorized_client_cids(journal) {
+        None => false,
+        Some(auth_set) => !owners.iter().any(|o| auth_set.contains(*o)),
+    }
+}
+
+/// Whether `cid` is a local owner of `canonical_id` (via its own committed alias, the
+/// legacy unattributed flat owner, or `last_valid_scan_cid` on an un-rebuilt flat store).
+/// Returns `false` when `cid` only matches as an unscanned peer over a shared `cloud_id`.
+pub(crate) fn caller_owns_canonical_local(journal: &Path, cid: &str, canonical_id: &str) -> bool {
+    if let Ok(Some(aliases)) = load_aliases(journal)
+        && let Some(entry) = aliases.assets.get(canonical_id)
+        && !entry.device_local_ids.is_empty()
+    {
+        if entry.device_local_ids.contains_key(cid)
+            || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
+        {
+            return true;
+        }
+        let owners: Vec<&str> = entry.device_local_ids.keys().map(String::as_str).collect();
+        return synthetic_owner_allows_direct(journal, &owners, None, None);
+    }
+    if let Ok(state) = load_holding_state(journal)
+        && let Some(legacy_owner) = state.last_valid_scan_cid.as_deref()
+        && legacy_owner != cid
+    {
+        return synthetic_owner_allows_direct(journal, &[legacy_owner], None, None);
+    }
+    true
+}
+
 /// Look up one asset's canonical ID, decision, and scan metadata by `(cid, local_id)` alias,
-/// direct canonical `id`, or exact opaque `cloud_id` (in that precedence order).
-/// Caller holds [`lock_holding`].
+/// direct canonical `id` (for the owning device only), or exact opaque `cloud_id` (required for
+/// any non-owner peer). Caller holds [`lock_holding`].
 pub(crate) fn lookup_asset_for_copy_with_alias(
     journal: &Path,
     cid: Option<&str>,
@@ -1269,12 +1322,24 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
     cloud_id: Option<&str>,
 ) -> Result<Option<(String, CopyAssetLookup)>, String> {
     let opaque_cloud = cloud_id.map(str::trim).filter(|s| !s.is_empty());
+    let is_cloud_peer_handle = asset_id.starts_with("cloud:");
+    if is_cloud_peer_handle {
+        let Some(cl) = opaque_cloud else {
+            return Ok(None);
+        };
+        if cloud_peer_wire_id(cl) != asset_id {
+            return Ok(None);
+        }
+    }
+    let legacy_owner_cid = load_holding_state(journal)
+        .ok()
+        .and_then(|s| s.last_valid_scan_cid);
     let dec_path = holding_root(journal).join("selection/decisions.json");
     let fp =
         file_fingerprint(&dec_path).map_err(|e| format!("stat {}: {e}", dec_path.display()))?;
     if let Some(fp) = fp {
         if let Some(conn) = open_verified_sqlite_cache(&sqlite_cache_path(journal), fp) {
-            if let Some(device_cid) = cid {
+            if !is_cloud_peer_handle && let Some(device_cid) = cid {
                 let by_alias = conn
                     .query_row(
                         "SELECT a.id, a.decision, a.cloud_id, a.timezone, a.local_iso, \
@@ -1291,95 +1356,80 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                     return Ok(Some(hit));
                 }
             }
-            let allow_direct_id = match cid {
-                None => true,
-                Some(device_cid) => {
-                    let caller_is_scanned = device_scan_dir(journal, device_cid)
-                        .join("meta.json")
-                        .is_file()
-                        || conn
-                            .query_row(
-                                "SELECT 1 FROM asset_aliases WHERE cid = ?1 LIMIT 1",
-                                params![device_cid],
-                                |_| Ok(()),
-                            )
-                            .optional()
-                            .ok()
-                            .flatten()
-                            .is_some();
-                    let any_owner = conn
-                        .query_row(
-                            "SELECT 1 FROM asset_aliases WHERE canonical_id = ?1 LIMIT 1",
-                            params![asset_id],
-                            |_| Ok(()),
-                        )
-                        .optional()
-                        .ok()
-                        .flatten()
-                        .is_some();
-                    if !any_owner {
-                        true
-                    } else {
-                        let caller_or_legacy_owns = conn
-                            .query_row(
-                                "SELECT 1 FROM asset_aliases \
-                                 WHERE canonical_id = ?1 AND (cid = ?2 OR cid = ?3) LIMIT 1",
-                                params![asset_id, device_cid, LEGACY_FLAT_OWNER_CID],
-                                |_| Ok(()),
-                            )
-                            .optional()
-                            .ok()
-                            .flatten()
-                            .is_some();
-                        if caller_or_legacy_owns {
-                            true
-                        } else if caller_is_scanned {
-                            false
-                        } else {
-                            // Unscanned peer: allow fallback for cloud-backed shared assets or
-                            // synthetic fixtures whose scan owner is not listed in
-                            // `authorized_clients.json`, but never steal another authorized
-                            // device's local-only (`cloud_id: None`) identifier.
-                            let has_cloud = conn
+            let allow_direct_id = if is_cloud_peer_handle {
+                false
+            } else {
+                match cid {
+                    None => true,
+                    Some(device_cid) => {
+                        let caller_is_scanned = device_scan_dir(journal, device_cid)
+                            .join("meta.json")
+                            .is_file()
+                            || conn
                                 .query_row(
-                                    "SELECT cloud_id FROM assets WHERE id = ?1",
-                                    params![asset_id],
-                                    |r| r.get::<_, Option<String>>(0),
+                                    "SELECT 1 FROM asset_aliases WHERE cid = ?1 LIMIT 1",
+                                    params![device_cid],
+                                    |_| Ok(()),
                                 )
                                 .optional()
                                 .ok()
                                 .flatten()
-                                .flatten()
-                                .is_some_and(|s| !s.trim().is_empty());
-                            if has_cloud {
+                                .is_some();
+                        let owners: Vec<String> = conn
+                            .prepare("SELECT cid FROM asset_aliases WHERE canonical_id = ?1")
+                            .ok()
+                            .and_then(|mut s| {
+                                s.query_map(params![asset_id], |r| r.get::<_, String>(0))
+                                    .ok()
+                                    .map(|rows| rows.filter_map(Result::ok).collect())
+                            })
+                            .unwrap_or_default();
+                        let stored_cloud = conn
+                            .query_row(
+                                "SELECT cloud_id FROM assets WHERE id = ?1",
+                                params![asset_id],
+                                |r| r.get::<_, Option<String>>(0),
+                            )
+                            .optional()
+                            .ok()
+                            .flatten()
+                            .flatten();
+                        if !owners.is_empty() {
+                            if owners
+                                .iter()
+                                .any(|o| o == device_cid || o == LEGACY_FLAT_OWNER_CID)
+                            {
                                 true
+                            } else if caller_is_scanned {
+                                false
                             } else {
-                                let authorized = read_authorized_client_cids(journal);
-                                match authorized {
-                                    None => true,
-                                    Some(auth_set) => {
-                                        let mut stmt = conn
-                                            .prepare(
-                                                "SELECT cid FROM asset_aliases WHERE canonical_id = ?1",
-                                            )
-                                            .ok();
-                                        let owner_authorized = stmt
-                                            .as_mut()
-                                            .and_then(|s| {
-                                                s.query_map(params![asset_id], |r| {
-                                                    r.get::<_, String>(0)
-                                                })
-                                                .ok()
-                                                .map(|rows| {
-                                                    rows.filter_map(Result::ok)
-                                                        .any(|o| auth_set.contains(&o))
-                                                })
-                                            })
-                                            .unwrap_or(false);
-                                        !owner_authorized
-                                    }
-                                }
+                                // Unscanned non-owner peer: NEVER attach by foreign bare local ID
+                                // without an exact `opaque_cloud` match (resolved via `by_cloud`
+                                // below). Only synthetic fixtures whose scan owner is absent from
+                                // `authorized_clients.json` may omit `cloud_id`.
+                                let refs: Vec<&str> = owners.iter().map(String::as_str).collect();
+                                synthetic_owner_allows_direct(
+                                    journal,
+                                    &refs,
+                                    opaque_cloud,
+                                    stored_cloud.as_deref(),
+                                )
                             }
+                        } else if let Some(ref legacy_owner) = legacy_owner_cid
+                            && legacy_owner != device_cid
+                        {
+                            if caller_is_scanned {
+                                false
+                            } else {
+                                synthetic_owner_allows_direct(
+                                    journal,
+                                    &[legacy_owner.as_str()],
+                                    opaque_cloud,
+                                    stored_cloud.as_deref(),
+                                )
+                            }
+                        } else {
+                            true
                         }
                     }
                 }
@@ -1429,50 +1479,71 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
         ) {
             log::warn!("photos selection sqlite cache refresh skipped: {err}");
         }
-        let allow_direct_id = match (cid, aliases.as_ref()) {
-            (Some(device_cid), Some(alias_file)) => {
-                let caller_is_scanned = device_scan_dir(journal, device_cid)
-                    .join("meta.json")
-                    .is_file()
-                    || alias_file
-                        .assets
-                        .values()
-                        .any(|e| e.device_local_ids.contains_key(device_cid));
-                if let Some(entry) = alias_file.assets.get(asset_id) {
-                    if entry.device_local_ids.is_empty()
-                        || entry.device_local_ids.contains_key(device_cid)
-                        || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
+        let allow_direct_id = if is_cloud_peer_handle {
+            false
+        } else {
+            match cid {
+                None => true,
+                Some(device_cid) => {
+                    let caller_is_scanned = device_scan_dir(journal, device_cid)
+                        .join("meta.json")
+                        .is_file()
+                        || aliases.as_ref().is_some_and(|af| {
+                            af.assets
+                                .values()
+                                .any(|e| e.device_local_ids.contains_key(device_cid))
+                        });
+                    let stored_cloud = decisions
+                        .iter()
+                        .find(|d| d.id == asset_id)
+                        .and_then(|d| d.cloud_id.as_deref());
+                    if let Some(entry) = aliases.as_ref().and_then(|af| af.assets.get(asset_id))
+                        && !entry.device_local_ids.is_empty()
                     {
-                        true
-                    } else if caller_is_scanned {
-                        false
-                    } else {
-                        let has_cloud = decisions
-                            .iter()
-                            .find(|d| d.id == asset_id)
-                            .and_then(|d| d.cloud_id.as_deref())
-                            .is_some_and(|s| !s.trim().is_empty());
-                        if has_cloud {
+                        if entry.device_local_ids.contains_key(device_cid)
+                            || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
+                        {
                             true
+                        } else if caller_is_scanned {
+                            false
                         } else {
-                            let authorized = read_authorized_client_cids(journal);
-                            authorized.is_none_or(|auth_set| {
-                                !entry.device_local_ids.keys().any(|o| auth_set.contains(o))
-                            })
+                            let refs: Vec<&str> =
+                                entry.device_local_ids.keys().map(String::as_str).collect();
+                            synthetic_owner_allows_direct(
+                                journal,
+                                &refs,
+                                opaque_cloud,
+                                stored_cloud,
+                            )
                         }
+                    } else if let Some(ref legacy_owner) = legacy_owner_cid
+                        && legacy_owner != device_cid
+                    {
+                        if caller_is_scanned {
+                            false
+                        } else {
+                            synthetic_owner_allows_direct(
+                                journal,
+                                &[legacy_owner.as_str()],
+                                opaque_cloud,
+                                stored_cloud,
+                            )
+                        }
+                    } else {
+                        true
                     }
-                } else {
-                    true
                 }
             }
-            _ => true,
         };
-        let resolved_id: Option<&str> = cid
-            .and_then(|c| {
-                aliases
-                    .as_ref()
-                    .and_then(|a| a.canonical_for_device_local(c, asset_id))
+        let resolved_id: Option<&str> = (!is_cloud_peer_handle)
+            .then(|| {
+                cid.and_then(|c| {
+                    aliases
+                        .as_ref()
+                        .and_then(|a| a.canonical_for_device_local(c, asset_id))
+                })
             })
+            .flatten()
             .or_else(|| {
                 allow_direct_id
                     .then(|| {
@@ -1504,9 +1575,23 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
 
     // No `decisions.json` yet: check plain scan batches directly if present.
     let scan_rows = load_scan_rows(journal)?;
-    let scan_row = scan_rows.iter().find(|r| r.id == asset_id).or_else(|| {
-        opaque_cloud.and_then(|cl| scan_rows.iter().find(|r| r.cloud_id.as_deref() == Some(cl)))
-    });
+    let allow_raw_direct = !is_cloud_peer_handle
+        && match (cid, legacy_owner_cid.as_deref()) {
+            (Some(device_cid), Some(legacy_owner)) if legacy_owner != device_cid => {
+                let stored_cloud = scan_rows
+                    .iter()
+                    .find(|r| r.id == asset_id)
+                    .and_then(|r| r.cloud_id.as_deref());
+                synthetic_owner_allows_direct(journal, &[legacy_owner], opaque_cloud, stored_cloud)
+            }
+            _ => true,
+        };
+    let scan_row = allow_raw_direct
+        .then(|| scan_rows.iter().find(|r| r.id == asset_id))
+        .flatten()
+        .or_else(|| {
+            opaque_cloud.and_then(|cl| scan_rows.iter().find(|r| r.cloud_id.as_deref() == Some(cl)))
+        });
     Ok(scan_row.and_then(|r| copy_lookup_from_rows(None, Some(r)).map(|l| (r.id.clone(), l))))
 }
 
@@ -5107,11 +5192,29 @@ pub(crate) fn lease_wanted_at(
             continue;
         }
         let alias_entry = aliases.as_ref().and_then(|a| a.assets.get(&d.id));
-        if let Some(entry) = alias_entry
+        let foreign_owner = if let Some(entry) = alias_entry
             && !entry.device_local_ids.is_empty()
-            && !entry.device_local_ids.contains_key(cid)
-            && !entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
         {
+            let caller_owns = entry.device_local_ids.contains_key(cid)
+                || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID);
+            let owner_is_synthetic = authorized
+                .as_ref()
+                .is_some_and(|auth| !entry.device_local_ids.keys().any(|o| auth.contains(o)));
+            !caller_owns && !owner_is_synthetic
+        } else if let Some(legacy_owner) = state.last_valid_scan_cid.as_deref()
+            && legacy_owner != cid
+        {
+            // Upgraded pre-M1 flat holding area before any rebuild (no `aliases.json` yet):
+            // attribute flat decisions to `last_valid_scan_cid` so an unscanned peer never
+            // leases the legacy owner's local-only (`cloud_id: None`) identifiers.
+            let owner_is_synthetic = authorized
+                .as_ref()
+                .is_some_and(|auth| !auth.contains(legacy_owner));
+            !owner_is_synthetic
+        } else {
+            false
+        };
+        if foreign_owner {
             let has_shared_cloud = d.cloud_id.as_deref().is_some_and(|s| !s.trim().is_empty());
             if cid_has_scan || !has_shared_cloud {
                 continue;
@@ -5239,14 +5342,45 @@ pub(crate) fn lease_wanted_at(
                 expires_at: expires_iso.clone(),
             },
         );
-        let wire_asset_id = aliases
-            .as_ref()
-            .and_then(|a| a.assets.get(&d.id))
-            .and_then(|e| e.device_local_ids.get(cid))
-            .cloned()
-            .unwrap_or_else(|| d.id.clone());
-        let can_report =
-            asset_can_report_gone(aliases.as_ref(), &devices, authorized.as_ref(), &d.id, cid);
+        let alias_entry = aliases.as_ref().and_then(|a| a.assets.get(&d.id));
+        let is_foreign_cloud_peer = if let Some(entry) = alias_entry
+            && !entry.device_local_ids.is_empty()
+        {
+            let caller_owns = entry.device_local_ids.contains_key(cid)
+                || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID);
+            let owner_is_synthetic = authorized
+                .as_ref()
+                .is_some_and(|auth| !entry.device_local_ids.keys().any(|o| auth.contains(o)));
+            !caller_owns && !owner_is_synthetic
+        } else if let Some(legacy_owner) = state.last_valid_scan_cid.as_deref()
+            && legacy_owner != cid
+        {
+            let owner_is_synthetic = authorized
+                .as_ref()
+                .is_some_and(|auth| !auth.contains(legacy_owner));
+            !owner_is_synthetic
+        } else {
+            false
+        };
+        let wire_asset_id = if is_foreign_cloud_peer
+            && let Some(cl) = d
+                .cloud_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+        {
+            // Never hand a foreign device's raw `localIdentifier` to an unscanned peer;
+            // an opaque `cloud:<sha256>` handle forces even released Apple clients
+            // straight through to `PHPhotoLibrary` cloud-ID mapping.
+            cloud_peer_wire_id(cl)
+        } else {
+            alias_entry
+                .and_then(|e| e.device_local_ids.get(cid))
+                .cloned()
+                .unwrap_or_else(|| d.id.clone())
+        };
+        let can_report = !is_foreign_cloud_peer
+            && asset_can_report_gone(aliases.as_ref(), &devices, authorized.as_ref(), &d.id, cid);
         out_items.push(WantedItem {
             asset_id: wire_asset_id,
             can_report_gone: can_report,
@@ -5281,13 +5415,37 @@ pub fn mark_wanted_non_copy(
     asset_id: &str,
     status: &str,
 ) -> Result<&'static str, String> {
-    mark_wanted_non_copy_at(journal, cid, asset_id, status, Timestamp::now())
+    mark_wanted_non_copy_with_cloud_at(journal, cid, asset_id, None, status, Timestamp::now())
 }
 
+/// Record a non-copy status (`"gone"` or `"icloud_waiting"`) binding non-owner peer
+/// reports strictly to the matching opaque `cloud_id`.
+pub fn mark_wanted_non_copy_with_cloud(
+    journal: &Path,
+    cid: &str,
+    asset_id: &str,
+    cloud_id: Option<&str>,
+    status: &str,
+) -> Result<&'static str, String> {
+    mark_wanted_non_copy_with_cloud_at(journal, cid, asset_id, cloud_id, status, Timestamp::now())
+}
+
+#[allow(dead_code)]
 pub(crate) fn mark_wanted_non_copy_at(
     journal: &Path,
     cid: &str,
     asset_id: &str,
+    status: &str,
+    now_ts: Timestamp,
+) -> Result<&'static str, String> {
+    mark_wanted_non_copy_with_cloud_at(journal, cid, asset_id, None, status, now_ts)
+}
+
+pub(crate) fn mark_wanted_non_copy_with_cloud_at(
+    journal: &Path,
+    cid: &str,
+    asset_id: &str,
+    cloud_id: Option<&str>,
     status: &str,
     now_ts: Timestamp,
 ) -> Result<&'static str, String> {
@@ -5316,23 +5474,40 @@ pub(crate) fn mark_wanted_non_copy_at(
     let aliases = load_aliases(journal)?;
     let authorized = read_authorized_client_cids(journal);
     let mut wanted = load_wanted_state(journal)?;
-    let resolved_canonical = aliases
-        .as_ref()
-        .and_then(|a| a.canonical_for_device_local(cid, asset_id))
-        .map(str::to_owned)
-        .unwrap_or_else(|| asset_id.to_owned());
+    let opaque_cloud = cloud_id.map(str::trim).filter(|s| !s.is_empty());
+    let is_cloud_handle = asset_id.starts_with("cloud:");
+    if is_cloud_handle {
+        let Some(cl) = opaque_cloud else {
+            return Ok("deferred");
+        };
+        if cloud_peer_wire_id(cl) != asset_id {
+            return Ok("deferred");
+        }
+    }
+    let candidate_canonical = if !is_cloud_handle
+        && let Some(can) = aliases
+            .as_ref()
+            .and_then(|a| a.canonical_for_device_local(cid, asset_id))
+    {
+        Some(can.to_owned())
+    } else if !is_cloud_handle && caller_owns_canonical_local(journal, cid, asset_id) {
+        Some(asset_id.to_owned())
+    } else if let Some(cl) = opaque_cloud {
+        lookup_asset_for_copy_with_alias(journal, Some(cid), asset_id, Some(cl))?
+            .map(|(can, _)| can)
+    } else {
+        None
+    };
+    let Some(resolved_canonical) = candidate_canonical else {
+        return Ok("deferred");
+    };
     let lease_key = if matches!(
         wanted.assets.get(&resolved_canonical),
         Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid
     ) {
         resolved_canonical
-    } else if matches!(
-        wanted.assets.get(asset_id),
-        Some(WantedAssetStatus::Leased { cid: holder, .. }) if holder == cid
-    ) {
-        asset_id.to_owned()
     } else {
-        // A delayed status must never replace a receipt or a lease reassigned to another device.
+        // A delayed or unbound status must never replace a receipt or a lease held by another device.
         return Ok("deferred");
     };
 

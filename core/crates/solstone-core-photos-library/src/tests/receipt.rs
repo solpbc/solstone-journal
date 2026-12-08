@@ -162,8 +162,14 @@ fn rows() -> Vec<ScanAssetRow> {
     screenshot.screenshot = true;
     vec![
         kept("own", "2026-11-19T18:00:00Z"),
-        kept("expired", "2026-11-19T18:01:00Z"),
-        kept("unleased", "2026-11-19T18:02:00Z"),
+        ScanAssetRow {
+            cloud_id: Some("cloud-expired".into()),
+            ..kept("expired", "2026-11-19T18:01:00Z")
+        },
+        ScanAssetRow {
+            cloud_id: Some("cloud-unleased".into()),
+            ..kept("unleased", "2026-11-19T18:02:00Z")
+        },
         kept("paused", "2026-11-19T18:03:00Z"),
         kept("after-off", "2026-11-19T18:04:00Z"),
         kept("old", "2020-01-01T12:00:00Z"),
@@ -210,8 +216,22 @@ fn receipt_accepts_any_selected_photo_and_types_each_refusal() {
         },
     );
     save_wanted_state(journal, &wanted).unwrap();
-    fresh(receive(journal, "tablet", "expired"));
-    fresh(receive(journal, "laptop", "unleased"));
+    fresh(receive_photo_copy(
+        journal,
+        "tablet",
+        "expired",
+        Some("cloud-expired"),
+        &distinct_jpeg(6),
+        None,
+    ));
+    fresh(receive_photo_copy(
+        journal,
+        "laptop",
+        "unleased",
+        Some("cloud-unleased"),
+        &distinct_jpeg(6),
+        None,
+    ));
     set_paused(journal, true).unwrap();
     fresh(receive(journal, "phone", "paused"));
     set_paused(journal, false).unwrap();
@@ -336,6 +356,9 @@ fn every_offered_photo_is_received_from_the_leasing_device_or_another_after_expi
             &[SMART_RECENTLY_SAVED],
         ));
     }
+    for row in &mut rows {
+        row.cloud_id = Some(format!("cloud-{}", row.id));
+    }
     set_up(
         journal,
         rows,
@@ -374,7 +397,14 @@ fn every_offered_photo_is_received_from_the_leasing_device_or_another_after_expi
         }
         save_wanted_state(journal, &wanted).unwrap();
         for item in later {
-            fresh(receive(journal, "tablet", &item.asset_id));
+            fresh(receive_photo_copy(
+                journal,
+                "tablet",
+                &item.asset_id,
+                item.cloud_id.as_deref(),
+                &distinct_jpeg(6),
+                None,
+            ));
             conditional += usize::from(item.reason_kind == "others_face_check");
         }
         received += page.wanted.len();

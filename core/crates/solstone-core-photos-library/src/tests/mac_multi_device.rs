@@ -2791,10 +2791,11 @@ fn unscanned_peer_cannot_lease_or_upload_another_devices_local_only_asset_but_ca
     );
     choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
 
-    // Unscanned peer receives ONLY the shared cloud photo (never `phone-local`), with can_report_gone=false.
+    // Unscanned peer receives ONLY the shared cloud photo (via opaque `cloud:<sha256>` handle,
+    // never `phone-local` or the phone's bare local ID), with can_report_gone=false.
     let lease = lease_wanted(journal, peer, 10, None).unwrap();
     assert_eq!(lease.wanted.len(), 1, "unexpected lease: {lease:?}");
-    assert_eq!(lease.wanted[0].asset_id, "phone-shared");
+    assert!(lease.wanted[0].asset_id.starts_with("cloud:"));
     assert_eq!(lease.wanted[0].cloud_id.as_deref(), Some("C-SHARED-OK"));
     assert!(!lease.wanted[0].can_report_gone);
 
@@ -2906,6 +2907,407 @@ fn pure_legacy_v1_bare_shard_not_claimed_by_replacement_scanner_after_unpair() {
     .unwrap();
     assert!(matches!(
         accepted,
+        CopyIngestOutcome::Received {
+            duplicate: false,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn unscanned_peer_must_positively_match_cloud_id_for_copy_non_copy_and_replay() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let phone = "sha256:sole-phone-cloud";
+    let peer = "sha256:unscanned-peer-cloud";
+    write_authorized_clients(journal, &[phone, peer]);
+
+    finish_device_scan(
+        journal,
+        phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "phone-local",
+                None,
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "phone-shared",
+                Some("C-SHARED-OK"),
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    // Disjoint or omitted cloud_id from unscanned peer MUST fail closed with NotWanted
+    // (both before and after SQLite cache rebuild).
+    let disjoint = receive_photo_copy(
+        journal,
+        peer,
+        "phone-shared",
+        Some("C-DISJOINT"),
+        &distinct_jpeg(96),
+        None,
+    );
+    assert!(
+        matches!(disjoint, Err(crate::PhotoCopyError::NotWanted(_))),
+        "disjoint cloud_id must be rejected: {disjoint:?}"
+    );
+    let omitted = receive_photo_copy(
+        journal,
+        peer,
+        "phone-shared",
+        None,
+        &distinct_jpeg(97),
+        None,
+    );
+    assert!(
+        matches!(omitted, Err(crate::PhotoCopyError::NotWanted(_))),
+        "omitted cloud_id must be rejected: {omitted:?}"
+    );
+
+    // Peer lease emits an opaque `cloud:<sha256>` handle (never the phone's bare local ID),
+    // protecting already-released clients whose `resolveWantedAsset` queries local ID first.
+    let lease = lease_wanted(journal, peer, 10, None).unwrap();
+    assert_eq!(lease.wanted.len(), 1);
+    let item = &lease.wanted[0];
+    assert!(item.asset_id.starts_with("cloud:"));
+    assert_ne!(item.asset_id, "phone-shared");
+    assert_eq!(item.cloud_id.as_deref(), Some("C-SHARED-OK"));
+    assert!(!item.can_report_gone);
+
+    // Non-copy with omitted or mismatched cloud_id stays deferred without releasing/mutating lease.
+    assert_eq!(
+        crate::mark_wanted_non_copy_with_cloud(
+            journal,
+            peer,
+            &item.asset_id,
+            None,
+            "icloud_waiting"
+        )
+        .unwrap(),
+        "deferred"
+    );
+    assert_eq!(
+        crate::mark_wanted_non_copy_with_cloud(
+            journal,
+            peer,
+            &item.asset_id,
+            Some("C-DISJOINT"),
+            "gone",
+        )
+        .unwrap(),
+        "deferred"
+    );
+    assert_eq!(
+        crate::mark_wanted_non_copy_with_cloud(journal, peer, "phone-shared", None, "gone")
+            .unwrap(),
+        "deferred"
+    );
+    assert!(matches!(
+        load_wanted_state(journal).unwrap().assets.get("phone-shared"),
+        Some(WantedAssetStatus::Leased { cid, .. }) if cid == peer
+    ));
+
+    // Omitted or mismatched cloud_id against the `cloud:<sha256>` handle also fails closed.
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            peer,
+            &item.asset_id,
+            None,
+            &distinct_jpeg(98),
+            None
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            peer,
+            &item.asset_id,
+            Some("C-DISJOINT"),
+            &distinct_jpeg(98),
+            None,
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+
+    // Positive control: exact matching cloud_id accepts and settles into the phone's shared row.
+    let ok = receive_photo_copy(
+        journal,
+        peer,
+        &item.asset_id,
+        Some("C-SHARED-OK"),
+        &distinct_jpeg(99),
+        None,
+    )
+    .unwrap();
+    assert!(matches!(
+        ok,
+        CopyIngestOutcome::Received {
+            duplicate: false,
+            ..
+        }
+    ));
+
+    // Replaying with exact shared cloud_id returns duplicate: true for both peer and phone.
+    let peer_dup = receive_photo_copy(
+        journal,
+        peer,
+        &item.asset_id,
+        Some("C-SHARED-OK"),
+        &distinct_jpeg(99),
+        None,
+    )
+    .unwrap();
+    assert!(matches!(
+        peer_dup,
+        CopyIngestOutcome::Received {
+            duplicate: true,
+            ..
+        }
+    ));
+    let phone_dup = receive_photo_copy(
+        journal,
+        phone,
+        "phone-shared",
+        None,
+        &distinct_jpeg(99),
+        None,
+    )
+    .unwrap();
+    assert!(matches!(
+        phone_dup,
+        CopyIngestOutcome::Received {
+            duplicate: true,
+            ..
+        }
+    ));
+
+    // Even after peer supplied C-SHARED-OK, peer replaying bare `phone-shared` with disjoint
+    // or omitted cloud_id MUST still be rejected (no local alias minted on peer).
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            peer,
+            "phone-shared",
+            Some("C-DISJOINT"),
+            &distinct_jpeg(100),
+            None
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            peer,
+            "phone-shared",
+            None,
+            &distinct_jpeg(100),
+            None
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+
+    // Positive control: non-copy with exact matching cloud_id works for a leased peer item.
+    finish_device_scan(
+        journal,
+        phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "phone-shared-2",
+            Some("C-SHARED-2"),
+            "2026-12-03T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    let lease2 = lease_wanted(journal, peer, 10, None).unwrap();
+    assert_eq!(lease2.wanted.len(), 1);
+    assert_eq!(
+        crate::mark_wanted_non_copy_with_cloud(
+            journal,
+            peer,
+            &lease2.wanted[0].asset_id,
+            Some("C-SHARED-2"),
+            "icloud_waiting",
+        )
+        .unwrap(),
+        "icloud_waiting"
+    );
+}
+
+#[test]
+fn upgraded_legacy_flat_store_first_lease_and_copy_isolate_unscanned_peer_before_rebuild() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let root = holding_root(journal);
+    for sub in ["scan", "selection", "wanted"] {
+        fs::create_dir_all(root.join(sub)).unwrap();
+    }
+    let cid_phone = "sha256:legacy-iphone-flat";
+    let cid_mac = "sha256:new-mac-flat";
+
+    let rows = vec![
+        row_with_cloud(
+            "legacy-ios-local",
+            None,
+            "2026-12-01T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        ),
+        row_with_cloud(
+            "legacy-ios-cloud",
+            Some("C-LEGACY-SHARED"),
+            "2026-12-02T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        ),
+    ];
+
+    fs::write(
+        root.join("state.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "schema": 1,
+            "scan_active": false,
+            "scan_complete": true,
+            "scan_paused": false,
+            "scan_items_checked": 2,
+            "scan_items_total": 2,
+            "last_scan_at": "2026-12-01T12:00:00Z",
+            "last_valid_scan_cid": cid_phone,
+            "last_valid_scan_mode": "captured_by_me",
+            "chosen_range": "all",
+            "chosen_at": "2026-12-01T12:01:00Z",
+            "paused": false
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("devices.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "schema": 1,
+            "devices": {
+                cid_phone: {
+                    "cid": cid_phone,
+                    "name": "iPhone",
+                    "kind": "iphone",
+                    "connected": true,
+                    "access_state": "authorized",
+                    "last_scan_at": "2026-12-01T12:00:00Z"
+                }
+            }
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("scan/smart_albums.json"),
+        serde_json::to_vec(&std_catalog()).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        root.join("scan/batch-000000.json"),
+        serde_json::to_vec(&serde_json::json!({
+            "batch_index": 0,
+            "rows": rows,
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    // Generate genuine pre-M1 `selection/decisions.json` with NO `aliases.json` and NO SQLite cache.
+    let reference = tempfile::tempdir().unwrap();
+    finish_device_scan(
+        reference.path(),
+        cid_phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        rows,
+    );
+    fs::copy(
+        holding_root(reference.path()).join("selection/decisions.json"),
+        root.join("selection/decisions.json"),
+    )
+    .unwrap();
+    assert!(!root.join("selection/aliases.json").exists());
+    write_authorized_clients(journal, &[cid_phone, cid_mac]);
+
+    // First post-upgrade lease from unscanned Mac: MUST skip local-only `legacy-ios-local`,
+    // and only offer shared `C-LEGACY-SHARED` via opaque `cloud:<sha256>` handle.
+    let mac_lease = lease_wanted(journal, cid_mac, 10, None).unwrap();
+    assert_eq!(mac_lease.wanted.len(), 1);
+    assert_eq!(
+        mac_lease.wanted[0].cloud_id.as_deref(),
+        Some("C-LEGACY-SHARED")
+    );
+    assert!(mac_lease.wanted[0].asset_id.starts_with("cloud:"));
+    assert!(!mac_lease.wanted[0].can_report_gone);
+
+    // Unscanned Mac cannot post `legacy-ios-local` or `legacy-ios-cloud` without matching cloud_id.
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            cid_mac,
+            "legacy-ios-local",
+            None,
+            &distinct_jpeg(101),
+            None
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            cid_mac,
+            "legacy-ios-cloud",
+            None,
+            &distinct_jpeg(101),
+            None
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            cid_mac,
+            "legacy-ios-cloud",
+            Some("C-OTHER"),
+            &distinct_jpeg(101),
+            None,
+        ),
+        Err(crate::PhotoCopyError::NotWanted(_))
+    ));
+
+    // Legacy owner iPhone resumes its own local-only queue seamlessly with raw local ID.
+    let phone_lease = lease_wanted(journal, cid_phone, 10, None).unwrap();
+    assert_eq!(phone_lease.wanted.len(), 1);
+    assert_eq!(phone_lease.wanted[0].asset_id, "legacy-ios-local");
+    assert!(phone_lease.wanted[0].can_report_gone);
+    assert!(matches!(
+        receive_photo_copy(
+            journal,
+            cid_phone,
+            "legacy-ios-local",
+            None,
+            &distinct_jpeg(102),
+            None,
+        )
+        .unwrap(),
         CopyIngestOutcome::Received {
             duplicate: false,
             ..
