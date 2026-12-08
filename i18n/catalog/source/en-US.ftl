@@ -26423,9 +26423,9 @@ journal.window.sources.photos.bringing.status.active = processing older days run
 
 journal.window.sources.photos.bringing.status.active.link = follow or pause older history on status
 
-journal.window.sources.photos.bringing.status.paused = older-history processing is paused on status. photos from { $device } are still described when they land; older days wait to be processed.
+journal.window.sources.photos.bringing.status.paused = older-history processing is paused on status. photos from { $device } taken today are still described; older photos wait until it resumes.
 
-journal.window.sources.photos.bringing.status.paused.nodevice = older-history processing is paused on status. arriving photos are still described when they land; older days wait to be processed.
+journal.window.sources.photos.bringing.status.paused.nodevice = older-history processing is paused on status. photos taken today are still described; older photos wait until it resumes.
 
 journal.window.sources.photos.bringing.status.paused.link = open status
 

@@ -23900,11 +23900,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e6163746976652e6c696e6b = Verarbeitung älterer Tage unter "Status" verfolgen oder pausieren
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = die Verarbeitung älterer Tage ist unter "Status" pausiert. Fotos von { $device } werden weiterhin beschrieben, sobald sie ankommen. ältere Tage warten auf die Verarbeitung.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = older-history processing is paused on status. photos from { $device } taken today are still described; older photos wait until it resumes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = Status öffnen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6e6f646576696365 = die Verarbeitung älterer Tage ist unter "Status" pausiert. neu ankommende Fotos werden weiterhin beschrieben. ältere Tage warten auf die Verarbeitung.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6e6f646576696365 = older-history processing is paused on status. photos taken today are still described; older photos wait until it resumes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e636f6e6669726d = { $i18nCategory ->
     [one] 1 Foto übernehmen

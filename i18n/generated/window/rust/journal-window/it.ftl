@@ -25276,11 +25276,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e6163746976652e6c696e6b = segui o metti in pausa l’elaborazione dei giorni meno recenti in stato
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = l’elaborazione dei giorni meno recenti è in pausa in stato. le foto in arrivo da { $device } vengono comunque descritte al loro arrivo. i giorni meno recenti restano in attesa.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = older-history processing is paused on status. photos from { $device } taken today are still described; older photos wait until it resumes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = apri stato
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6e6f646576696365 = l’elaborazione dei giorni meno recenti è in pausa in stato. le foto in arrivo vengono comunque descritte al loro arrivo. i giorni meno recenti restano in attesa.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6e6f646576696365 = older-history processing is paused on status. photos taken today are still described; older photos wait until it resumes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e636f6e6669726d = { $i18nCategory ->
     [one] importa 1 foto
