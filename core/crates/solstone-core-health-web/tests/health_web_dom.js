@@ -947,7 +947,7 @@ function createHeldWorkEnvironment() {
     context.updateStatusSummary();
   };
   for (const name of ['updateCortexGrid', 'updateImporterGrid', 'updateThinkCard',
-    'updateObserve', 'updateConnectionHealth']) context[name] = () => {};
+    'updateObserve', 'updateConnectionHealth', 'updateAllQuiet']) context[name] = () => {};
   state.schedules = [];
   const source = loadHealthSource();
   vm.runInContext(sourceBlock(source, 'const TALENT_NAMES =', 'const SCHEDULE_NAMES ='), context);

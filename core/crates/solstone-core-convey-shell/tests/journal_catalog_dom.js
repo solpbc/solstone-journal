@@ -12,9 +12,20 @@ function script(file) {
 const bundle = script('../../../../i18n/generated/window/classic/journal-window/api.js');
 const runtime = script('../assets/static/convey_copy.js');
 
+// The generated bundle carries every released locale's catalog. A harness makes a fresh context
+// per case, so the bundle is evaluated once per process and its frozen renderer shared: each
+// context still runs its own copy runtime over it, as the page does.
+let windowBundle = null;
+
 function loadWindowCatalog(context) {
   if (!context.window.JournalI18n) {
-    bundle.runInContext(context);
+    if (!windowBundle) {
+      const home = vm.createContext({});
+      bundle.runInContext(home);
+      windowBundle = home.SolstoneI18nBundles['journal-window'];
+    }
+    vm.runInContext('globalThis.SolstoneI18nBundles ??= Object.create(null);', context);
+    vm.runInContext('globalThis', context).SolstoneI18nBundles['journal-window'] = windowBundle;
     runtime.runInContext(context);
   }
 }
