@@ -1,0 +1,16 @@
+{
+  "description": "Route chip label for a local-door agent when viewed from a remote paired device.",
+  "context": "Journal window, agents view. Chip on a connected agent row indicating it connects on the computer running the journal rather than the current remote viewing device.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bfa2224d253740775a27cd084ed0f4ad88634c3f1cf323926f9e86845a709d9b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

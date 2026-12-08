@@ -287,7 +287,7 @@ journal.window.agents.pair.again.replaces.current = it keeps its memories and wh
 
 journal.window.agents.pair.chatgpt.add.server = on chatgpt.com, open { $plugins_start }Plugins{ $plugins_end }, choose { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, paste the address, choose { $authorization_start }OAuth{ $authorization_end }, then { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = it then works in your chats, and in a dot if you use one. an MCP server added in ChatGPT's desktop app settings works only in Codex.
+journal.window.agents.pair.chatgpt.availability = an MCP server added in ChatGPT's desktop app settings works only in Codex.
 
 journal.window.agents.pair.claude.code.configure = run { $command } { $copy_button } then, in Claude Code, type { $menu_command }, choose { $server } and authenticate.
 
@@ -7359,7 +7359,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = a newer code
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = add the address where your agent asks for an MCP server, then ask it to connect. if it already has the address, ask it to connect again.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = agents anywhere, like Claude on the web, reach your journal at its own address, through a relay { $slot1 } runs for you.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = agents anywhere, like ChatGPT and Claude, reach your journal at its own address, through a relay { $slot1 } runs for you.
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = agents anywhere reach your journal at an address on a domain you own.
 
@@ -29603,3 +29603,58 @@ journal.window.sources.folders.photos.review.empty = no photos left to review in
 journal.window.sources.folders.photos.review.loading = loading photos to review…
 
 journal.window.sources.folders.photos.review.show.more = show more ({ $remaining } left)
+
+journal.window.agents.label.short.address = solstone.me address
+
+journal.window.agents.label.full.url = full URL
+
+journal.window.agents.me.pairing.cue = connecting a new agent needs a one-time pairing code from connect an agent first.
+
+journal.window.agents.own.minimized.note = local agents can connect directly when on the same computer.
+
+journal.window.agents.connection.journals.computer = your journal's computer
+
+journal.window.agents.status.remote.local.and.me = agents on your journal's computer, and anywhere through solstone.me, can reach your journal.
+
+journal.window.agents.status.remote.local.only = agents on your journal's computer can reach your journal.
+
+journal.window.agents.status.remote.local.me.offline = agents on your journal's computer can reach your journal. solstone.me isn't reaching it right now.
+
+journal.window.agents.status.remote.local.me.stopped = agents on your journal's computer can reach your journal. solstone.me isn't working on it.
+
+journal.window.agents.status.remote.local.down = agents on your journal's computer can't reach your journal right now.
+
+journal.window.agents.status.remote.local.port = something else on your journal's computer is using its agent address.
+
+journal.window.agents.status.remote.lan.port = something else on your journal's computer is using one of its network addresses.
+
+journal.window.agents.pair.which.agent = which agent are you connecting?
+
+journal.window.agents.pair.pick.agent.first = pick an agent above to get its pairing code and setup steps.
+
+journal.window.agents.pair.route.label = connection route
+
+journal.window.agents.pair.needs.relay = { $agent_name } connects from the web, so turn on solstone.me (or your own domain) first.
+
+journal.window.agents.pair.relay.turning.on = solstone.me is still turning on. come back here once it's ready.
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) connects on the computer running your journal. turn on agents on the same device as your journal first.
+
+journal.window.agents.pair.code.copy.label = copy pairing code
+
+journal.window.agents.pair.code.making = making a pairing code…
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+        [one] works once · expires in { $count } min.
+       *[other] works once · expires in { $count } min.
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = works once · expires in less than a minute.
+
+journal.window.agents.pair.code.expiry.expired = this code has expired.
+
+journal.window.agents.pair.chatgpt.short.address.label = your solstone.me address (for the solstone plugin in ChatGPT)
+
+journal.window.agents.pair.chatgpt.plugin = in ChatGPT, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, paste your solstone.me address into the journal URL, and connect.
+
+journal.window.agents.pair.browser.check.prefix = your browser opens your journal's page. check that the address starts with { $address } before continuing.

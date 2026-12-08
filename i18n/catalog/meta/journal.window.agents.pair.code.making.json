@@ -1,0 +1,16 @@
+{
+  "description": "Status text shown briefly while a pairing code is being auto-minted.",
+  "context": "Journal window, agents view. Live status shown while the connect an agent dialog requests a pairing code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9dd7e5f6177f0100b77cd7257302f73e865c28d63cac1204987e06a2ad7d2c94",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

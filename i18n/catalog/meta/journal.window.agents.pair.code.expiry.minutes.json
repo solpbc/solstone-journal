@@ -1,0 +1,30 @@
+{
+  "description": "Relative countdown showing whole minutes remaining for a pairing code.",
+  "context": "Journal window, agents view. Relative expiry line under the pairing code when at least one minute remains.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "219c562cbc4712efbeee642bdf63b11554a2129a471b8bae2bf40c18450abb55",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

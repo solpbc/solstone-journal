@@ -567,7 +567,7 @@ function journal(overrides = {}) {
       case 'GET /app/agents/api/activity': return { entries: [ENTRY], counts: { served: 1 }, examination_complete: true };
       case 'GET /app/agents/api/pairing': return { now: '2026-11-14T12:00:00Z', today: '20261114', pairing: { generation: 1, locked: false, door: 'local' }, connections: [] };
       case 'GET /app/agents/api/enable': return { operation: null };
-      case 'POST /app/agents/api/pairing': return { code: 'LABONLY1', expires_at: '2026-11-14T12:10:00Z', generation: 1, door: 'local' };
+      case 'POST /app/agents/api/pairing': return { code: 'LABONLY1', expires_at: '2026-11-14T12:10:00Z', now: '2026-11-14T12:00:00Z', generation: 1, door: 'local' };
       case 'POST /app/agents/api/enable': return { operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } };
       case 'POST /app/settings/api/trash/recover': return { done: ['trash-1'], failed: [] };
       default: break;
@@ -940,12 +940,14 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.clock.advance(1500);
     await settle();
     assert.ok(p.reads('/app/agents/api/enable').length > enableReads, 'the enable poll runs');
-    // The connect dialog: a code, and the watch that follows it.
+    // The connect dialog: pick an agent, mint a code, and follow the watch.
     p.press(p.q('[data-action="connect"]'));
+    await settle();
+    p.press(p.q('[data-agent="claude-code"]'));
     await settle();
     p.press(p.q('[data-action="new-code"]'));
     await settle();
-    assert.ok(p.q('.copy-code')?.textContent === 'LABONLY1', 'the code is shown');
+    assert.ok(p.q('.copy-code')?.textContent === 'LABO NLY1', 'the spaced code is shown');
     p.holds.push((call) => call.method === 'GET' && call.url.startsWith('/app/agents/api/pairing'));
     p.clock.advance(2000);
     await settle();
@@ -977,6 +979,8 @@ module.exports = async function agentsContractCases(manifestDir) {
     const p = await boot(env);
     const timers = p.clock.live();
     p.press(p.q('[data-action="connect"]'));
+    await settle();
+    p.press(p.q('[data-agent="claude-code"]'));
     await settle();
     p.press(p.q('[data-action="new-code"]'));
     await settle();
@@ -1049,7 +1053,7 @@ module.exports = async function agentsContractCases(manifestDir) {
       ['a door', (p) => p.press(p.q('[data-action="own-off"]')) && p.press(p.q('[data-action="door-off"]')), (c) => c.url === '/app/agents/api/local-door'],
       ['a permission', (p) => p.press(p.q('[data-connection="oauth:g1"]')) && settleThen(p, () => p.press(p.q('[data-save-permission]'))), (c) => c.url.endsWith('/permission')],
       ['solstone.me', (p) => p.press(p.q('[data-lane="me"]')) && settleThen(p, () => p.press(p.q('[data-action="turn-on"]'))), (c) => c.url === '/app/agents/api/enable' && c.method === 'POST'],
-      ['a code', (p) => p.press(p.q('[data-action="connect"]')) && settleThen(p, () => p.press(p.q('[data-action="new-code"]'))), (c) => c.url === '/app/agents/api/pairing' && c.method === 'POST'],
+      ['a code', (p) => p.press(p.q('[data-action="connect"]')) && settleThen(p, () => p.press(p.q('[data-agent="claude-code"]'))) && settleThen(p, () => p.press(p.q('[data-action="new-code"]'))), (c) => c.url === '/app/agents/api/pairing' && c.method === 'POST'],
     ]) {
       const p = await boot(env);
       p.holds.push((call) => call.method !== 'GET' && match(call));
@@ -2054,6 +2058,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     const { answers } = living({ local_door: DOOR_ON }, { 'GET /app/agents/api/pairing': () => seen });
     const p = await boot(env, '/app/agents/', { answers });
     await keyPress(p, p.q('.sh [data-action="connect"]'));
+    await keyPress(p, p.q('[role="dialog"] [data-agent="claude-code"]'));
     await keyPress(p, p.find('[role="dialog"] button', 'make a pairing code'));
     lands(p, p.q('[role="dialog"] [data-action="new-code"]'), 'make a code: "make a new code"');
     seen = { ...seen, pairing: null, connections: [{ ...CLAUDE, key: 'oauth:new', id: 'new', name: 'New agent', created_at: '2026-11-14T12:01:00Z', paired_at: '2026-11-14T12:01:00Z' }] };
@@ -2139,6 +2144,136 @@ module.exports = async function agentsContractCases(manifestDir) {
     await keyPress(p, p.q('[data-save-permission="oauth:g-audio"]'));
     assert.ok(saved && Array.isArray(saved.categories), 'permission save ran');
     assert.ok(!saved.categories.includes('transcripts') && !saved.categories.includes('audio_media'), `orphaned audio_media omitted: ${JSON.stringify(saved.categories)}`);
+  });
+
+  await test('copy-chip copies clean 8-char code without mutating .copy-code, reverts button after 2.5s, and handles clipboard failure safely', async () => {
+    let copied = [];
+    let failWrite = false;
+    const { answers } = living({ local_door: DOOR_ON }, {
+      'GET /app/agents/api/pairing': () => ({ now: '2026-11-14T12:00:00Z', today: '20261114', pairing: null, connections: [] }),
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+    p.context.navigator.clipboard = {
+      writeText: async (text) => {
+        if (failWrite) throw new Error('denied');
+        copied.push(text);
+      },
+    };
+    const baselineTimers = p.clock.live();
+    await keyPress(p, p.q('.sh [data-action="connect"]'));
+    await keyPress(p, p.q('[role="dialog"] [data-agent="claude-code"]'));
+    assert.strictEqual(p.q('.copy-code')?.textContent, 'LABO NLY1', 'spaced code rendered after auto-mint');
+    const chip = p.q('[data-copy-chip="LABONLY1"]');
+    const copyBtn = p.q('[data-copy-code]');
+    assert.ok(chip && copyBtn, 'chip button and copy button both render');
+    p.press(chip);
+    await settle();
+    assert.deepStrictEqual(copied, ['LABONLY1'], 'copies raw unspaced 8-char code');
+    assert.strictEqual(p.q('.copy-code')?.textContent, 'LABO NLY1', 'chip text stays intact after copy');
+    assert.strictEqual(copyBtn.textContent, 'copied', 'sibling copy button confirms copy');
+    p.clock.advance(2500);
+    await settle();
+    assert.strictEqual(copyBtn.textContent, 'copy', 'copy button reverts after 2.5s');
+
+    // Clipboard failure and missing clipboard API never claim copied and never throw unhandled rejection.
+    failWrite = true;
+    p.press(chip);
+    await settle();
+    assert.strictEqual(copyBtn.textContent, 'copy', 'failed clipboard leaves copy label unchanged');
+    p.context.navigator.clipboard = undefined;
+    p.press(chip);
+    await settle();
+    assert.strictEqual(copyBtn.textContent, 'copy', 'missing clipboard leaves copy label unchanged');
+
+    // Closing the dialog while mounted returns live timers to baseline (no leaked watch or expiry interval).
+    await keyPress(p, p.q('[role="dialog"] [data-close-modal]'));
+    assert.strictEqual(p.clock.live(), baselineTimers, 'closing modal clears watch and countdown timers');
+  });
+
+  await test('relative expiry countdown uses server now (immune to host clock skew), ticks in place without stealing focus, and handles remote own-minimized persistence and focus landing', async () => {
+    const serverNowMs = Date.parse('2026-11-14T12:00:00Z');
+    let elapsedMs = 0;
+    const seen = {
+      now: '2026-11-14T12:00:00Z',
+      today: '20261114',
+      pairing: null,
+      connections: [],
+    };
+    const { box, answers } = living({ viewer_on_journal_computer: false, local_door: DOOR_ON, lan_door: LAN_ON, enabled: true, status: 'on', owner_state: { address: 'abcd1234.solstone.me', status: 'on' } }, {
+      'GET /app/agents/api/pairing': () => ({ ...seen, now: new Date(serverNowMs + elapsedMs).toISOString() }),
+      'POST /app/agents/api/pairing': () => {
+        seen.pairing = { generation: 1, locked: false, door: 'relay', expires_at: '2026-11-14T12:10:00Z' };
+        return { code: 'LABONLY1', expires_at: '2026-11-14T12:10:00Z', now: '2026-11-14T12:00:00Z', generation: 1, door: 'relay' };
+      },
+      'PUT /app/agents/api/lan-door': () => {
+        box.st = { ...box.st, lan_door: { ...box.st.lan_door, enabled: false, listening: false, can_enable: false, reason: 'disabled' } };
+        return { changed: true };
+      },
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+    // Remote viewer starts with minimized your own disclosure closed; expanding persists across a 20s poll.
+    const ownDet = p.q('[data-own-minimized]');
+    assert.ok(ownDet && !ownDet.hasAttribute('open'), 'remote own disclosure starts collapsed');
+    ownDet.open = true;
+    ownDet.setAttribute('open', '');
+    p.doc.dispatch(ownDet, { type: 'toggle' });
+    p.clock.advance(20000);
+    await settle();
+    assert.ok(p.q('[data-own-minimized]')?.hasAttribute('open'), 'expanded remote own disclosure survives poll');
+
+    // Turning off LAN door on a remote viewer whose switch disappears lands focus on [data-own-minimized] > summary.
+    await keyPress(p, p.q('[data-action="lan-off"]'));
+    await keyPress(p, p.q('[data-action="lan-door-off"]'));
+    lands(p, p.q('[data-own-minimized] > summary'), 'remote lan-door-off lands focus on minimized summary');
+
+    // Shift host Date.now() +2h ahead of server now: countdown must still read 10 min using server now.
+    const origNow = p.context.Date.now;
+    let mockNow = serverNowMs + 2 * 3600 * 1000;
+    p.context.Date.now = () => mockNow;
+    try {
+      await keyPress(p, p.q('.sh [data-action="connect"]'));
+      await keyPress(p, p.q('[role="dialog"] [data-agent="chatgpt"]'));
+      const cd = p.q('[data-expiry-countdown]');
+      assert.ok(cd && cd.textContent.includes('10 min'), `countdown starts at 10 min under +2h host skew (${cd?.textContent})`);
+      const copyBtn = p.q('[data-copy-code]');
+      copyBtn.focus();
+      // Advance 9m 30s -> less than a minute, updating in place without stealing focus.
+      elapsedMs = 9 * 60 * 1000 + 30 * 1000;
+      mockNow += elapsedMs;
+      p.clock.advance(15000);
+      await settle();
+      assert.ok(p.q('[data-expiry-countdown]')?.textContent.includes('less than a minute'), `under-minute text (${p.q('[data-expiry-countdown]')?.textContent})`);
+      lands(p, copyBtn, 'in-place countdown tick keeps focus on copy button');
+      // Advance past expiry -> shows expired copy.
+      elapsedMs = 10 * 60 * 1000 + 5000;
+      mockNow = serverNowMs + 2 * 3600 * 1000 + elapsedMs;
+      p.clock.advance(15000);
+      await settle();
+      assert.ok(p.q('[data-expiry-countdown]')?.textContent.includes('expired'), `expired text (${p.q('[data-expiry-countdown]')?.textContent})`);
+    } finally {
+      p.context.Date.now = origNow;
+    }
+  });
+
+  await test('closing the connect dialog while auto-mint is in flight drops the late response and leaks no watch or countdown timer', async () => {
+    const { answers } = living({ local_door: DOOR_ON }, {
+      'GET /app/agents/api/pairing': () => ({ now: '2026-11-14T12:00:00Z', today: '20261114', pairing: null, connections: [] }),
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+    const baselineTimers = p.clock.live();
+    p.holds.push((call) => call.method === 'POST' && call.url === '/app/agents/api/pairing');
+    await keyPress(p, p.q('.sh [data-action="connect"]'));
+    p.press(p.q('[role="dialog"] [data-agent="claude-code"]'));
+    await settle();
+    assert.ok(p.q('[data-minting-code]'), 'shows in-flight making-a-code status while POST is held');
+    assert.strictEqual(p.q('[data-action="new-code"]'), null, 'no duplicate new-code button while auto-mint is in flight');
+    const heldPost = p.calls.find((c) => c.method === 'POST' && c.url === '/app/agents/api/pairing' && !c.settled);
+    assert.ok(heldPost, 'POST /api/pairing is held in flight');
+    await keyPress(p, p.q('[role="dialog"] [data-close-modal]'));
+    heldPost.answer({ code: 'LATECODE', expires_at: '2026-11-14T12:10:00Z', now: '2026-11-14T12:00:00Z', generation: 9, door: 'local' });
+    await settle();
+    assert.strictEqual(p.q('.modal'), null, 'late auto-mint response does not reopen dialog');
+    assert.strictEqual(p.clock.live(), baselineTimers, 'late auto-mint response starts no watch or countdown timer');
   });
 
   return cases;

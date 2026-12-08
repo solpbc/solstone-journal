@@ -1,0 +1,16 @@
+{
+  "description": "Inline notice when Tiles (tiles.run) is chosen while the local agent door is turned off.",
+  "context": "Journal window, agents view. Shown in connect an agent when Tiles (tiles.run) is picked and the local door is off.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bcc912d44f771b3e72ce75df987f9738effc3d3131af124394708a154a81de77",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

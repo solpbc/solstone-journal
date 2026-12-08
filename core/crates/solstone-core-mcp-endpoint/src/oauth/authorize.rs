@@ -1421,7 +1421,10 @@ mod tests {
         );
         let body = body_text(&response);
         assert!(body.contains("/authorize/assets/design.css?v=2"), "{body}");
-        assert!(body.contains("<a class=\"btn primary\" href=\"\">"), "{body}");
+        assert!(
+            body.contains("<a class=\"btn primary\" href=\"\">"),
+            "{body}"
+        );
         assert!(
             body.contains("<a class=\"btn\" href=\"solstone://journal\">"),
             "{body}"

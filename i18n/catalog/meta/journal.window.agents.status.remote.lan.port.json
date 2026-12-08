@@ -1,0 +1,16 @@
+{
+  "description": "Top status line on a remote paired device when another process holds a LAN agent address.",
+  "context": "Journal window, agents view. Remote-viewer port-conflict status line for the network agent door.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01e5d3a4104ad9f763df130b6ec3593164dab116ef133a203fb19522fc335a80",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Label for the 8-character solstone.me address block inside connect an agent when ChatGPT is chosen.",
+  "context": "Journal window, agents view. Label above the copyable 8-character solstone.me address when pairing ChatGPT via solstone.me.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b73ceed20502ba1621f81dde95144d540987048804646b81d5d1f4d57dce28b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

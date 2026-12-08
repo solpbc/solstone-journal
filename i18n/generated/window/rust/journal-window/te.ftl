@@ -675,6 +675,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e646f6d61696e 
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e666f726d65722e68656164696e67 = { $agent_name } డిస్‌కనెక్ట్ అయింది.
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6a6f75726e616c732e636f6d7075746572 = your journal's computer
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6c6162656c2e756e6e616d6564 = కనెక్ట్ అయిన ఏజెంట్
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6d656d6f72792e616761696e2e696e737472756374696f6e73 = { $agent_name } ఇక్కడి నుండి మళ్ళీ కనెక్ట్ చేయండి. అప్పుడు అది ఈ జ్ఞాపకాలను గుర్తు చేసుకోగలదు. కనెక్ట్ చేసేటప్పుడు అది ఏమి చూడవచ్చో ఎంచుకోండి.
@@ -812,6 +814,10 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e69646561732e757365732e7472616e73637
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e69646561732e757365732e7472616e736372697074732e73756d6d6172696573 = ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు వాడుతుంది
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c6162656c2e66756c6c2e75726c = full URL
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c6162656c2e73686f72742e61646472657373 = solstone.me address
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e696e76616c69642e7061697265642e636c6f736564 = your journal's settings file has a value for this that it doesn't understand, so it keeps this off. open local network access on the computer running your journal and then turn this on, or turn this on there, to replace that value.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f66662e7061697265642e636c6f736564 = to let agents on other devices on your wifi or VPN reach your journal, open local network access on the computer running your journal first.
@@ -868,6 +874,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e61637
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = ఈ పరికరంలో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లోని ఏజెంట్లు పనిచేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌ను చేరే ఏజెంట్ల కనెక్షన్ ఆగుతుంది. మీ జర్నల్ అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me ఆఫ్‌లో ఉంది. మీ చిరునామా, ఏజెంట్ పెయిరింగ్‌లు ఉంచబడ్డాయి.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e70616972696e672e637565 = connecting a new agent needs a one-time pairing code from connect an agent first.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f726965732e6167656e742e68656164696e67 = { $agent_name } జ్ఞాపకాలు
 
@@ -971,6 +979,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6f7074696f6e2e6c6162656c2e6f6e6c792
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6f7074696f6e2e6c6162656c2e796f75722e77686f6c652e6a6f75726e616c = మీ జర్నల్ అంతా
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e6f776e2e6d696e696d697a65642e6e6f7465 = local agents can connect directly when on the same computer.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706167652e68656164696e672e6167656e7473 = ఏజెంట్‌లు
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e616761696e2e636865636b2e6167656e74 = ఆ పేజీలో కోడ్‌ను ఎంటర్ చేయండి. అందులో { $agent_name } అని ఉందో సరిచూసి, ఏజెంట్‌ను కనెక్ట్ చేయండి.
@@ -985,13 +995,32 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e616761696e2e6b656570732e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e616761696e2e7265706c616365732e63757272656e74 = అది తన జ్ఞాపకాలను, మరియు అది ఏమి చూడవచ్చో, ఉంచుకుంటుంది. ఇది కనెక్ట్ అయిన వెంటనే ఇప్పుడు కనెక్ట్ అయి ఉన్నది పని చేయడం ఆగుతుంది.
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e62726f777365722e636865636b2e707265666978 = your browser opens your journal's page. check that the address starts with { $address } before continuing.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e6164642e736572766572 = chatgpt.comలో { $plugins_start }Plugins{ $plugins_end } తెరవండి, { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } ఎంచుకోండి, చిరునామా పేస్ట్ చేయండి, { $authorization_start }OAuth{ $authorization_end } ఎంచుకోండి, తర్వాత { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = ఆ తర్వాత ఇది మీ చాట్‌లలో పని చేస్తుంది. మీరు dot వాడితే అందులో కూడా పని చేస్తుంది. ChatGPT డెస్క్‌టాప్ యాప్ సెట్టింగ్‌లలో చేర్చిన MCP సర్వర్ Codexలో మాత్రమే పని చేస్తుంది.
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = an MCP server added in ChatGPT's desktop app settings works only in Codex.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e = in ChatGPT, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, paste your solstone.me address into the journal URL, and connect.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e73686f72742e616464726573732e6c6162656c = your solstone.me address (for the solstone plugin in ChatGPT)
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636c617564652e636f64652e636f6e666967757265 = { $command } { $copy_button } రన్ చేయండి, తర్వాత Claude Codeలో { $menu_command } టైప్ చేయండి, { $server } ఎంచుకోండి మరియు ఆథెంటికేట్ చేయండి.
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e636f70792e6c6162656c = copy pairing code
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e636c6f636b = ఒకసారి పని చేస్తుంది. { $expiry_time }కి గడువు ముగుస్తుంది.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e65787069726564 = this code has expired.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e6d696e75746573 = { $i18nCategory ->
+    [one] works once · expires in { $count } min.
+   *[other] works once · expires in { $count } min.
+}
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e756e6465722e6d696e757465 = works once · expires in less than a minute.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6d616b696e67 = making a pairing code…
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e73636f70652e707269766174652e6c696e6b = ఈ కోడ్ solstone.me ద్వారా మాత్రమే పని చేస్తుంది.
 
@@ -1007,6 +1036,10 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e67656d696e692e636c692e636
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e67726f6b2e6275696c642e636f6e666967757265 = { $command } { $copy_button } రన్ చేయండి, తర్వాత Grok Buildలో { $menu_command } టైప్ చేయండి, { $server } ఎంచుకోండి మరియు ఆథెంటికేట్ చేయడానికి { $login_key } నొక్కండి.
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6e656564732e6c6f63616c = Tiles (tiles.run) connects on the computer running your journal. turn on agents on the same device as your journal first.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6e656564732e72656c6179 = { $agent_name } connects from the web, so turn on solstone.me (or your own domain) first.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f722e726f757465_v6c6f63616c = తెరిచి ఉన్న కోడ్ మీ జర్నల్ నడుస్తున్న పరికరం కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f722e726f757465_v72656c6179 = తెరిచి ఉన్న కోడ్ solstone.me కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
@@ -1017,11 +1050,19 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f722e726f757465_v6f74686572 = తెరిచి ఉన్న కోడ్ మరో చిరునామా కోసం. ఈ ఏజెంట్ కోసం కొత్తది చేయండి. అది తెరిచి ఉన్నదాన్ని భర్తీ చేస్తుంది.
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e7069636b2e6167656e742e6669727374 = pick an agent above to get its pairing code and setup steps.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e72656c61792e7475726e696e672e6f6e = solstone.me is still turning on. come back here once it's ready.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e726f7574652e6c6162656c = connection route
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e74696c65732e61757468656e746963617465 = solstone ప్లగిన్ ఇన్‌స్టాల్ అయి ఉంటే, Tiles దగ్గర చిరునామా ఇప్పటికే ఉంది. Tiles చాట్‌లో { $command } { $copy_button } టైప్ చేయండి
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e74696c65732e61757468656e7469636174652e646973616d6269677561746564 = solstone ప్లగిన్ ఇన్‌స్టాల్ అయి ఉంటే, Tiles (tiles.run) దగ్గర చిరునామా ఇప్పటికే ఉంది. Tiles (tiles.run) చాట్‌లో { $command } { $copy_button } అని టైప్ చేయండి.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e74696c65732e68656c706572 = tiles.runలోని లోకల్ AI అసిస్టెంట్, మీ జర్నల్‌లోని టైల్‌లకు వేరు.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e77686963682e6167656e74 = which agent are you connecting?
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7061757365642e62792e69646c652e64657461696c73 = { $agent_name }{ " " }మీ జర్నల్‌ను 30 రోజులు వాడలేదు, కాబట్టి{ " " }{ $pause_day }{ " " }రోజున పాజ్ అయింది.
 
@@ -1212,6 +1253,20 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f6e = ఆన్
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f70656e696e67 = తెరుచుకుంటోంది
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656164792e68657265 = ఇక్కడ సిద్ధంగా ఉంది
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c616e2e706f7274 = something else on your journal's computer is using one of its network addresses.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e616e642e6d65 = agents on your journal's computer, and anywhere through solstone.me, can reach your journal.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e646f776e = agents on your journal's computer can't reach your journal right now.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e6d652e6f66666c696e65 = agents on your journal's computer can reach your journal. solstone.me isn't reaching it right now.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e6d652e73746f70706564 = agents on your journal's computer can reach your journal. solstone.me isn't working on it.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e6f6e6c79 = agents on your journal's computer can reach your journal.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e706f7274 = something else on your journal's computer is using its agent address.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656f70656e696e67 = మళ్ళీ తెరుచుకుంటోంది
 
@@ -1603,7 +1658,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6164642e7468652e616464726573732e77686572652e796f75722e6167656e74 = మీ ఏజెంట్ MCP సర్వర్ అడిగే చోట చిరునామా చేర్చండి, తర్వాత కనెక్ట్ అవ్వమని అడగండి. దాని వద్ద చిరునామా ఇప్పటికే ఉంటే, మళ్ళీ కనెక్ట్ అవ్వమని అడగండి.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e6c696b652e636c617564652e6f6e2e746865 = వెబ్‌లోని Claude వంటి ఏజెంట్‌లు ఎక్కడి నుంచైనా మీ జర్నల్ సొంత చిరునామాకు కనెక్ట్ అవుతాయి. { "sol pbc" } మీ కోసం నడిపే రిలే ద్వారా ఇది జరుగుతుంది.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e6c696b652e636c617564652e6f6e2e746865 = agents anywhere, like ChatGPT and Claude, reach your journal at its own address, through a relay { "sol pbc" } runs for you.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e72656163682e796f75722e6a6f75726e616c2e6174 = మీ డొమైన్‌లోని చిరునామా వద్ద ఎక్కడున్న ఏజెంట్‌లైనా మీ జర్నల్‌కు చేరతాయి.
 

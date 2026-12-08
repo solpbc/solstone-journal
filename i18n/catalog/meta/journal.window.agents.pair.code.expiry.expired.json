@@ -1,0 +1,16 @@
+{
+  "description": "Relative countdown text once a pairing code reaches zero remaining time.",
+  "context": "Journal window, agents view. Shown under a pairing code when its countdown reaches zero.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70ce23cf53ca0481b84080d0df884f4b0e83d9be34feb362780429f0cfe4d403",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

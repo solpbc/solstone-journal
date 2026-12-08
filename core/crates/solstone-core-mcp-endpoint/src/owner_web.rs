@@ -1037,6 +1037,7 @@ fn state_value_with_iface_and_basis(
     let mut response = json!({
         "enabled": enabled,
         "status": status,
+        "viewer_on_journal_computer": matches!(basis, Some(AccessBasis::Localhost)),
         "local_door": local_door,
         "lan_door": lan_door,
         "local_agent_helpers": !cfg!(any(target_os = "ios", target_os = "android")),
@@ -1708,13 +1709,11 @@ pub(crate) fn pairing_watch_value(root: &std::path::Path) -> Result<Value, Strin
             })
         })
         .collect();
+    let now = crate::oauth::current_time();
     let zone = solstone_core_journal_config::owner_zone(root);
-    let today = jiff::Timestamp::now()
-        .to_zoned_datetime(zone)
-        .strftime("%Y%m%d")
-        .to_string();
+    let today = now.to_zoned_datetime(zone).strftime("%Y%m%d").to_string();
     Ok(json!({
-        "now": solstone_core_time::utc_iso(jiff::Timestamp::now()),
+        "now": solstone_core_time::utc_iso(now),
         "today": today,
         "pairing": pairing.map(pairing_json),
         "connections": connections,
@@ -3403,10 +3402,12 @@ async fn generate_pairing(
     } else {
         OAuthStore::open(&journal).generate_pairing_code_with_door(door_str.as_str())
     };
+    let now = crate::oauth::current_time();
     match result {
         Ok(created) => Json(json!({
             "code": created.code,
             "expires_at": solstone_core_time::utc_iso(created.expires_at),
+            "now": solstone_core_time::utc_iso(now),
             "generation": created.generation,
             "door": created.door,
         }))
@@ -5283,6 +5284,13 @@ mod tests {
         assert!(val.get("code").is_some());
         assert!(val.get("expires_at").is_some());
         assert!(val.get("generation").is_some());
+        let now_ts: jiff::Timestamp = val["now"].as_str().unwrap().parse().unwrap();
+        let exp_ts: jiff::Timestamp = val["expires_at"].as_str().unwrap().parse().unwrap();
+        assert!(
+            (598..=600).contains(&exp_ts.duration_since(now_ts).as_secs()),
+            "expected ~600s TTL, got {}",
+            exp_ts.duration_since(now_ts).as_secs()
+        );
 
         let bytes_after_relay = std::fs::read(&oauth_path).unwrap();
 
@@ -6843,6 +6851,7 @@ mod tests {
             true,
         )
         .unwrap();
+        assert_eq!(local_val["viewer_on_journal_computer"], true);
         assert_eq!(local_val["lan_door"]["can_enable"], true);
         assert_eq!(local_val["lan_door"]["enabled"], false);
         assert_eq!(local_val["lan_door"]["reason"], "config_invalid");
@@ -6850,11 +6859,13 @@ mod tests {
         let linked_closed =
             state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, Some(&linked), true)
                 .unwrap();
+        assert_eq!(linked_closed["viewer_on_journal_computer"], false);
         assert_eq!(linked_closed["lan_door"]["can_enable"], false);
         assert_eq!(linked_closed["lan_door"]["reason"], "config_invalid");
 
         let absent_closed =
             state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, None, true).unwrap();
+        assert_eq!(absent_closed["viewer_on_journal_computer"], false);
         assert_eq!(absent_closed["lan_door"]["can_enable"], false);
 
         let linked_enum_err = state_value_with_iface_and_basis(

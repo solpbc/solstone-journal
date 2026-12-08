@@ -1,0 +1,16 @@
+{
+  "description": "Top status line on a remote paired device when the local door is on and solstone.me failed.",
+  "context": "Journal window, agents view. Remote-viewer status line when local door is listening and solstone.me is stopped.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b12fae1ad269e26cba31c87dac93ac155f1f58d1518a6e34f2fd55cab593fc1d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

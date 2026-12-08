@@ -1,0 +1,16 @@
+{
+  "description": "Label for the full https://...solstone.me/mcp URL on the agents page.",
+  "context": "Journal window, agents view. Label for the full MCP endpoint URL beneath the short solstone.me address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0ef2ce8d8d2a9ae08aa749da6463ad62cc7b81e62ffdf7982c5af57d1b7e3e24",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

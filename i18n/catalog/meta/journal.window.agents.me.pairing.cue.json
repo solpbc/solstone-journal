@@ -1,0 +1,16 @@
+{
+  "description": "Note under the solstone.me address reminding the owner to open connect an agent for a pairing code first.",
+  "context": "Journal window, agents view. Guidance note under the solstone.me reference address explaining that connecting a new agent requires a pairing code.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0385ef0cdb230282fb6938aaa0fd6f850fe1314e10407c284b7b9619010eb064",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

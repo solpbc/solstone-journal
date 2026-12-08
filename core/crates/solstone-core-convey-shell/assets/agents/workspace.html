@@ -10,7 +10,9 @@
   .agents{max-width:880px}.agents h1{font-family:var(--font-display);font-size:2.4rem;letter-spacing:-.01em;line-height:1.1;margin:0 0 10px}.agents .primary{background:var(--orange);border-color:var(--orange);color:var(--ink-on-brand)}
   .agents .brandlock{font-size:.9rem;color:var(--orange-text-aa);font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}.agents .lockdot{width:7px;height:7px;border-radius:50%;background:var(--orange);flex:none}
   .agents .status-line{display:flex;align-items:center;gap:.55em;font-weight:500;margin:0 0 1.4em}.agents .sdot{width:.7em;height:.7em;border-radius:999px;flex:none;background:var(--hairline-2)}.agents .sdot.g{background:var(--success)}.agents .sdot.a{background:var(--warn)}.agents .sdot.r{background:var(--danger)}
-  .agents .lanes{border:1px solid var(--hairline);border-radius:8px;background:var(--paper);padding:1em;margin-bottom:1.6em}.agents .sectlab{font-weight:600;font-size:.95rem;margin:2px 0 4px}.agents .secthint{font-size:.84rem;color:var(--muted);margin:0 0 12px;line-height:1.45}
+  .agents .lanes{border:1px solid var(--hairline);border-radius:8px;background:var(--paper);padding:1em;margin:28px 0 0}.agents .agents-top{margin-top:0}.agents .sectlab{font-weight:600;font-size:.95rem;margin:2px 0 4px}.agents .secthint{font-size:.84rem;color:var(--muted);margin:0 0 12px;line-height:1.45}
+  .agents .own-minimized{margin-top:14px;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:6px 14px;color:var(--ink)}.agents .own-minimized>summary{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px 10px;min-height:44px;padding:6px 0;list-style:none}.agents .own-minimized>summary::-webkit-details-marker{display:none}.agents .own-minimized>summary .segname{grid-column:1;grid-row:1}.agents .own-minimized>summary .tag{grid-column:2;grid-row:1}.agents .own-minimized>summary::after{grid-column:3;grid-row:1;content:'›';color:var(--muted);font-weight:600;transition:transform .15s}.agents .own-minimized[open]>summary::after{transform:rotate(90deg)}.agents .own-min-note{grid-column:1/-1;grid-row:2;font-size:.82rem;font-weight:400;color:var(--muted);line-height:1.4}.agents .own-minimized .lane-body{margin-top:8px;border:0;border-top:1px solid var(--hairline);border-radius:0;padding:4px 0 10px;background:transparent}.agents .own-minimized>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+  .agents .me-cue{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}.agents .code-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 8px}.agents .code-chip{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:7px}.agents .code-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.agents .code-copy-btn{min-height:44px;padding:9px 16px}.agents .route-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}.agents .route-label{font-size:.8rem;font-weight:600;color:var(--muted)}
   .agents .seg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.agents .seg{border:1.5px solid var(--hairline-2);border-radius:8px;padding:13px 14px;background:var(--cream-bright);cursor:pointer;text-align:left;font:inherit;color:var(--ink)}.agents .seg.is{border-color:var(--orange);background:var(--paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 14%,transparent)}.agents .seg.soon{opacity:.62}.agents .seg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   .agents .segtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.agents .radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--hairline-2);flex:none}.agents .seg.is .radio{border-color:var(--orange);background:radial-gradient(circle,var(--orange) 0 5px,var(--paper) 5px 7px)}.agents .segname{font-weight:600;font-size:.98rem;flex:1}
   .agents .tag{font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid var(--hairline-2);color:var(--muted);background:var(--paper);white-space:nowrap}.agents .tag.on{background:var(--success-wash);border-color:transparent;color:var(--success-ink)}.agents .tag.warn{background:var(--warn-wash);border-color:transparent;color:var(--ink)}.agents .tag.bad{background:var(--danger-wash);border-color:transparent;color:var(--danger)}
@@ -171,6 +173,11 @@
     let watch = null;
     let watchTimer = null;
     let watchView = '';
+    let mintSeq = 0;
+    let mintingDoor = null;
+    let expiryTimer = null;
+    let ownMinimizedOpen = false;
+    const copyResetTimers = new Map();
     let byoSetupOpen = false;
     let byoCommands = null;
     let byoOutsideChecked = false;
@@ -195,7 +202,7 @@
       'data-save-permission', 'data-revoke', 'data-rename', 'data-again', 'data-memories', 'data-memories-retry',
       'data-memories-older', 'data-memory-open', 'data-memory-delete', 'data-memory-erase-step', 'data-memory-back',
       'data-memory-confirm', 'data-memory-erase', 'data-activity-connection', 'data-activity-index', 'data-route',
-      'data-copy', 'data-solstone-outside', 'data-close-modal', 'data-suggestions-switch', 'data-suggestions-link'];
+      'data-copy', 'data-copy-chip', 'data-solstone-outside', 'data-close-modal', 'data-suggestions-switch', 'data-suggestions-link'];
     // The two halves of one control: a press on one draws the other in its place.
     const PAIRS = {'byo-on': 'byo-power', 'byo-off': 'byo-power'};
     const SWITCH_KEYS = {'own-on': 'device', 'own-off': 'device', 'lan-on': 'network', 'lan-off': 'network', 'turn-on': 'solstone.me', 'me-off': 'solstone.me'};
@@ -259,6 +266,9 @@
     function ownerOptions(method) { return {method}; }
     function notify(message) { if (!ctx.disposed) window.AppServices?.notifications?.show?.({title:window.JournalI18n.render('journal.window.view.agents.label'), message}); }
     // A journal that serves agents on this device reports local_door; one that doesn't, doesn't.
+    function isRemoteViewer() { return state?.viewer_on_journal_computer === false; }
+    function hasRemoteLanes() { return relayAvailable() || Boolean(state?.byo); }
+    function ownPortConflict() { return ownState() === 'port' || (hasLan() && (lanState() === 'port' || lanTaken().length > 0)); }
     function hasDoor() { return Boolean(state?.local_door); }
     function doorAddress() { return state?.local_door?.address || LOCAL_DOOR_ADDRESS; }
     // A journal that serves agents on your network reports lan_door; one that doesn't, doesn't.
@@ -272,7 +282,15 @@
     function lanTaken() { return lanAddresses().filter(address => address.reason === 'port_in_use'); }
     function fingerprint() { return String(state?.lan_door?.fingerprint || '').replaceAll(':', ' '); }
     function meAddress() { return state?.owner_state?.address || state?.certificate?.hostname || ''; }
+    function meShortAddress() {
+      const match = /^([a-z0-9-]+)\.solstone\.me$/i.exec(meAddress());
+      return match ? match[1] : '';
+    }
     function meEndpoint() { return `https://${meAddress()}/mcp`; }
+    function formatPairingCode(raw) {
+      const clean = String(raw || '').replace(/\s+/g, '');
+      return clean.length === 8 ? `${clean.slice(0, 4)} ${clean.slice(4)}` : clean;
+    }
     function byoEndpoint() { return `https://${state?.byo?.hostname}/mcp`; }
     function byoReady() {
       const b = state?.byo;
@@ -292,7 +310,10 @@
     function errorPage(message) { if (ctx.disposed) return; view.innerHTML = frame(window.JournalI18n.render('journal.window.agents.status.text.agents.could.not.open'), `<span class="error notice">${esc(message)}</span>`, `<button class="btn" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button>`); }
     function laneChip(connection) {
       if (connection.kind !== 'oauth') return '';
-      const label = connection.door === 'byo' ? window.JournalI18n.render('journal.window.agents.connection.domain') : connection.door === 'lan' ? window.JournalI18n.render('journal.window.agents.connection.network') : connection.door === 'local' ? window.JournalI18n.render('journal.window.agents.connection.this.device') : connection.door === 'relay' || !hasDoor() ? 'solstone.me' : '';
+      const localLabel = isRemoteViewer()
+        ? window.JournalI18n.render('journal.window.agents.connection.journals.computer')
+        : window.JournalI18n.render('journal.window.agents.connection.this.device');
+      const label = connection.door === 'byo' ? window.JournalI18n.render('journal.window.agents.connection.domain') : connection.door === 'lan' ? window.JournalI18n.render('journal.window.agents.connection.network') : connection.door === 'local' ? localLabel : connection.door === 'relay' || !hasDoor() ? 'solstone.me' : '';
       return label ? `<span class="chip">${esc(label)}</span>` : '';
     }
     const PLACES_PRECISION_WORDS = new Set(['places_full', 'places_approx', 'places_names']);
@@ -711,7 +732,11 @@
       const me = meState();
       if (me === 'unavailable') return `<div class="lane-body"><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.this.isn.t.available.on.windows')}</p></div>`;
       const row = (sub, on) => `<div class="onoff"><div><p class="onlab">solstone.me</p><p class="onsub">${esc(sub)}</p></div>${sw(on, 'solstone.me', on ? 'me-off' : 'turn-on')}</div>`;
-      const address = `<dl class="lane-row"><dt>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.address')}</dt><dd><code>${esc(meEndpoint())}</code><button class="btn sm" data-copy="${esc(meEndpoint())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></dd></dl>`;
+      const shortAddr = meShortAddress();
+      const address = shortAddr
+        ? `<dl class="lane-row"><dt>${window.JournalI18n.renderHtml('journal.window.agents.label.short.address')}</dt><dd><code>${esc(shortAddr)}</code><button class="btn sm" data-copy="${esc(shortAddr)}" data-copy-short-address>${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></dd></dl><dl class="lane-row"><dt>${window.JournalI18n.renderHtml('journal.window.agents.label.full.url')}</dt><dd><code>${esc(meEndpoint())}</code><button class="btn sm" data-copy="${esc(meEndpoint())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></dd></dl>`
+        : `<dl class="lane-row"><dt>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.address')}</dt><dd><code>${esc(meEndpoint())}</code><button class="btn sm" data-copy="${esc(meEndpoint())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></dd></dl>`;
+      const pairingCue = `<div class="note me-cue" data-me-pairing-cue><span>${window.JournalI18n.renderHtml('journal.window.agents.me.pairing.cue')}</span><button class="btn sm" data-action="connect">${window.JournalI18n.renderHtml('journal.window.agents.button.label.connect.an.agent')}</button></div>`;
       const about = `<details><summary>${window.JournalI18n.renderHtml('journal.window.agents.disclosure.label.about.this.address')}</summary><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.eight.random.characters.with.nothing.of')}</p></details>`;
       const relay = window.JournalI18n.render('journal.window.agents.window.explanation.your.journal.holds.its.own.private');
       const protection = `<details data-disclosure="relay-detail"><summary>${window.JournalI18n.renderHtml('journal.window.agents.disclosure.label.how.this.is.protected')}</summary><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees')}</p></details>`;
@@ -742,7 +767,7 @@
       }
       if (me === 'offline') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.not.reaching.it.right.now'), true)}${address}<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.this.device.isn.t.reaching.solstone')}</p></div>${about}</div>`;
       if (me === 'stopped') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.but.it.isn.t.working'), true)}<div class="notice"><p>${esc(state.owner_state?.detail || window.JournalI18n.render('journal.window.agents.status.text.solstone.me.isn.t.working.on'))}</p></div>${about}</div>`;
-      if (me === 'renewal') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.certificate.renewal.overdue'), true)}${address}<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.the.address.s.certificate.is.past')}</p></div>${about}</div>`;
+      if (me === 'renewal') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.certificate.renewal.overdue'), true)}${address}${pairingCue}<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.the.address.s.certificate.is.past')}</p></div>${about}</div>`;
       if (me === 'lapsed') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.here.but.solstone.me.isn'), true)}<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.finish.turning.it.on.in.the')}${next}</p></div><div class="hand"><a class="btn primary" data-solstone-outside ${portalHref(state.subscribe_url || PORTAL)} target="_blank" rel="noopener">${window.JournalI18n.renderHtml('journal.window.agents.link.label.open.the.services.portal')}</a></div>${portalNotice()}</div>`;
       if (me === 'held' && state.status === 'account_changed') {
         const back = state.sme_account?.replace_pending
@@ -753,27 +778,27 @@
       }
       if (me === 'held') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.not.reachable.right.now'), true)}<div class="notice"><p>${esc(state.owner_state?.detail || window.JournalI18n.render('journal.window.agents.status.text.solstone.me.isn.t.reachable.right'))}${next}</p></div>${about}</div>`;
       if (me === 'refused') return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.but.solstone.me.didn.t'), true)}<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.if.you.haven.t.allowed.solstone')}${next}</p></div></div>`;
-      return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.reachable.from.anywhere'), true)}${address}<p class="note" data-disclosure="relay">${relay}</p>${protection}${about}${portal()}</div>`;
+      return `<div class="lane-body">${row(window.JournalI18n.render('journal.window.agents.status.text.on.reachable.from.anywhere'), true)}${address}${pairingCue}<p class="note" data-disclosure="relay">${relay}</p>${protection}${about}${portal()}</div>`;
     }
 
     // ---- the page ----------------------------------------------------------------------------------
     function baseStatusLine() {
-      const own = ownState(), me = meState();
-      if (own === 'port') return ['r', window.JournalI18n.render('journal.window.agents.window.explanation.something.else.on.this.device.is')];
+      const own = ownState(), me = meState(), remote = isRemoteViewer();
+      if (own === 'port') return ['r', window.JournalI18n.render(remote ? 'journal.window.agents.status.remote.local.port' : 'journal.window.agents.window.explanation.something.else.on.this.device.is')];
       const ownOn = own === 'on', meOn = me === 'on' || me === 'renewal';
-      if (ownOn && meOn) return ['g', window.JournalI18n.render('journal.window.agents.window.explanation.agents.on.this.device.and.anywhere')];
-      if (ownOn && me === 'offline') return ['a', window.JournalI18n.render('journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3')];
-      if (ownOn && me === 'stopped') return ['a', window.JournalI18n.render('journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2')];
-      if (ownOn) return ['g', window.JournalI18n.render('journal.window.agents.window.explanation.agents.on.this.device.can.reach')];
+      if (ownOn && meOn) return ['g', window.JournalI18n.render(remote ? 'journal.window.agents.status.remote.local.and.me' : 'journal.window.agents.window.explanation.agents.on.this.device.and.anywhere')];
+      if (ownOn && me === 'offline') return ['a', window.JournalI18n.render(remote ? 'journal.window.agents.status.remote.local.me.offline' : 'journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant3')];
+      if (ownOn && me === 'stopped') return ['a', window.JournalI18n.render(remote ? 'journal.window.agents.status.remote.local.me.stopped' : 'journal.window.agents.window.explanation.agents.on.this.device.can.reach.variant2')];
+      if (ownOn) return ['g', window.JournalI18n.render(remote ? 'journal.window.agents.status.remote.local.only' : 'journal.window.agents.window.explanation.agents.on.this.device.can.reach')];
       if (meOn) return ['g', window.JournalI18n.render('journal.window.agents.window.explanation.agents.can.reach.your.journal.through')];
-      if (own === 'down' || own === 'unreadable') return ['a', window.JournalI18n.render('journal.window.agents.window.explanation.agents.on.this.device.can.t')];
+      if (own === 'down' || own === 'unreadable') return ['a', window.JournalI18n.render(remote ? 'journal.window.agents.status.remote.local.down' : 'journal.window.agents.window.explanation.agents.on.this.device.can.t')];
       return ['', window.JournalI18n.render('journal.window.agents.window.explanation.neither.way.is.on.right.now'), true];
     }
     function statusLine() {
       const base = baseStatusLine();
       if (!hasLan() || ownState() === 'port') return base.slice(0, 2);
       const lan = lanState();
-      if (lan === 'port' || lanTaken().length) return ['r', window.JournalI18n.render('journal.window.agents.window.explanation.something.else.on.this.device.is.variant2')];
+      if (lan === 'port' || lanTaken().length) return ['r', window.JournalI18n.render(isRemoteViewer() ? 'journal.window.agents.status.remote.lan.port' : 'journal.window.agents.window.explanation.something.else.on.this.device.is.variant2')];
       const [tone, sentence, neither] = base;
       if (lan === 'on') return neither ? ['g', window.JournalI18n.render('journal.window.agents.window.explanation.agents.on.your.network.can.reach')] : [tone, sentence + ' ' + window.JournalI18n.render('journal.window.agents.lane.local.also.reachable')];
       if (lan === 'off' || lan === 'invalid') return [tone, sentence];
@@ -786,8 +811,8 @@
     function connectedAgents() {
       const rows = state.connections;
       const head = `<div class="sh"><h2 tabindex="-1" data-agents-heading>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.your.agents')}</h2>${rows.length ? `<button class="btn primary" data-action="connect">${window.JournalI18n.renderHtml('journal.window.agents.button.label.connect.an.agent')}</button>` : ''}</div>`;
-      if (!rows.length) return `<section class="section">${head}<div class="list empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.no.agents.connected.yet')}</h3><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.connect.one.to.let.it.search')}</p><button class="btn primary" data-action="connect">${window.JournalI18n.renderHtml('journal.window.agents.button.label.connect.an.agent')}</button></div></section>`;
-      return `<section class="section">${head}<div class="list">${rows.map(connection => `<button class="ag-row" data-connection="${esc(connection.kind)}:${esc(connection.id)}"><span class="m"><strong>${esc(connection.name)}${keyMark(connection.memory_source)}${laneChip(connection)}${pausedChip(connection)}</strong>${connection.paused ? pausedRowLine(connection) : `<small>${weeklyRequests(connection)}</small>`}<small>${esc(permissionLine(connection.permission))}</small>${memoryCountLine(connection.memory_source)}</span><span aria-hidden="true">›</span></button>${waitingLink(connection, 'ag-sugg')}${tileWaitingLink(connection, 'ag-sugg')}`).join('')}</div><p class="foot"><a class="link" href="#" data-route="activity">${window.JournalI18n.renderHtml('journal.window.agents.link.label.recent.activity')}</a> ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.what.your.agents.asked.and.what')}</p></section>`;
+      if (!rows.length) return `<section class="section agents-top">${head}<div class="list empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.no.agents.connected.yet')}</h3><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.connect.one.to.let.it.search')}</p><button class="btn primary" data-action="connect">${window.JournalI18n.renderHtml('journal.window.agents.button.label.connect.an.agent')}</button></div></section>`;
+      return `<section class="section agents-top">${head}<div class="list">${rows.map(connection => `<button class="ag-row" data-connection="${esc(connection.kind)}:${esc(connection.id)}"><span class="m"><strong>${esc(connection.name)}${keyMark(connection.memory_source)}${laneChip(connection)}${pausedChip(connection)}</strong>${connection.paused ? pausedRowLine(connection) : `<small>${weeklyRequests(connection)}</small>`}<small>${esc(permissionLine(connection.permission))}</small>${memoryCountLine(connection.memory_source)}</span><span aria-hidden="true">›</span></button>${waitingLink(connection, 'ag-sugg')}${tileWaitingLink(connection, 'ag-sugg')}`).join('')}</div><p class="foot"><a class="link" href="#" data-route="activity">${window.JournalI18n.renderHtml('journal.window.agents.link.label.recent.activity')}</a> ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.what.your.agents.asked.and.what')}</p></section>`;
     }
     function unreadableSupport() {
       const link = inlineText('a', window.JournalI18n.render('journal.window.agents.link.label.tell.support'));
@@ -799,7 +824,21 @@
     }
     function home() {
       const [tone, sentence] = statusLine();
-      const lanes = `<section class="lanes"><p class="sectlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.how.your.agents.reach.your.journal')}</p><p class="secthint">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.whichever.way.an.agent.uses.it')}</p><div class="seg3" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.how.your.agents.reach.your.journal')}">${segment('own', window.JournalI18n.render('journal.window.agents.lane.own'), hasLan() ? window.JournalI18n.render('journal.window.agents.window.explanation.by.default.agents.on.this.device') : (window.JournalI18n.render('journal.window.agents.lane.local.reaches.directly') + (hasDoor() ? ' ' + window.JournalI18n.render('journal.window.agents.lane.local.reaches.directly.default') : '')), window.JournalI18n.render('journal.window.agents.window.explanation.sol.pbc.is.never.in.the'), 'byob', ownTag())}${segment('byo', window.JournalI18n.render('journal.window.agents.lane.byo'), window.JournalI18n.render('journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at'), window.JournalI18n.render('journal.window.agents.window.explanation.sol.pbc.is.never.in.the'), 'byob', byoTag())}${segment('me', 'solstone.me', window.JournalI18n.render('journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the'), window.JournalI18n.render('journal.window.agents.window.explanation.operated.by.sol.pbc'), 'oper', meTag())}</div>${lane === 'own' ? ownBody() : lane === 'byo' ? byoBody() : meBody()}</section>`;
+      const ownSeg = segment('own', window.JournalI18n.render('journal.window.agents.lane.own'), hasLan() ? window.JournalI18n.render('journal.window.agents.window.explanation.by.default.agents.on.this.device') : (window.JournalI18n.render('journal.window.agents.lane.local.reaches.directly') + (hasDoor() ? ' ' + window.JournalI18n.render('journal.window.agents.lane.local.reaches.directly.default') : '')), window.JournalI18n.render('journal.window.agents.window.explanation.sol.pbc.is.never.in.the'), 'byob', ownTag());
+      const byoSeg = segment('byo', window.JournalI18n.render('journal.window.agents.lane.byo'), window.JournalI18n.render('journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at'), window.JournalI18n.render('journal.window.agents.window.explanation.sol.pbc.is.never.in.the'), 'byob', byoTag());
+      const meSeg = segment('me', 'solstone.me', window.JournalI18n.render('journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the'), window.JournalI18n.render('journal.window.agents.window.explanation.operated.by.sol.pbc'), 'oper', meTag());
+      let lanesContent;
+      if (isRemoteViewer() && hasRemoteLanes()) {
+        const remoteLane = lane === 'byo' ? 'byo' : 'me';
+        const [ownTagCls, ownTagText] = ownTag();
+        const ownMin = (hasDoor() || hasLan())
+          ? `<details class="own-minimized" data-own-minimized${ownMinimizedOpen || ownPortConflict() ? ' open' : ''}><summary><span class="segname">${window.JournalI18n.renderHtml('journal.window.agents.lane.own')}</span><span class="tag ${ownTagCls}">${esc(ownTagText)}</span><span class="own-min-note">${window.JournalI18n.renderHtml('journal.window.agents.own.minimized.note')}</span></summary>${ownBody()}</details>`
+          : '';
+        lanesContent = `<div class="seg2" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.how.your.agents.reach.your.journal')}">${meSeg}${byoSeg}</div>${remoteLane === 'byo' ? byoBody() : meBody()}${ownMin}`;
+      } else {
+        lanesContent = `<div class="seg3" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.how.your.agents.reach.your.journal')}">${ownSeg}${byoSeg}${meSeg}</div>${lane === 'own' ? ownBody() : lane === 'byo' ? byoBody() : meBody()}`;
+      }
+      const lanes = `<section class="lanes"><p class="sectlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.how.your.agents.reach.your.journal')}</p><p class="secthint">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.whichever.way.an.agent.uses.it')}</p>${lanesContent}</section>`;
       const moveOffNotice = (byoReady() && (meState() === 'on' || meState() === 'renewal')) ? (() => {
         const relayConns = (state.connections || []).filter(c => c.door === 'relay');
         if (!relayConns.length) return '';
@@ -811,7 +850,7 @@
       const back = replaced ? `<section class="notice success" data-sme-replaced><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.solstone.me.address.returned', [['address', replaced.address], ['returned_at', formatAgentTimestamp(replaced.replaced_at)]])}</p><button class="btn sm" data-action="dismiss-sme-replaced">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>` : '';
       // When the journal can't read what it keeps about its agents, it refuses every agent rather than guess.
       const unreadable = state.agent_state_unreadable ? `<section class="notice error" data-agent-state-unreadable><p>${unreadableSupport()}</p><button class="btn sm" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button></section>` : '';
-      return `<p class="brandlock"><span class="lockdot" aria-hidden="true"></span>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.is.always.private.only')}</p><h1 tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${lanes}${moveOffNotice}${back}${notices}${agentsList()}`;
+      return `<p class="brandlock"><span class="lockdot" aria-hidden="true"></span>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.is.always.private.only')}</p><h1 tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${back}${notices}${agentsList()}${moveOffNotice}${lanes}`;
     }
 
     // ---- dialogs -----------------------------------------------------------------------------------
@@ -833,11 +872,42 @@
       if (id === 'tiles' && tilesFeatureEnabled()) return window.JournalI18n.render('journal.window.agents.name.tiles.run');
       return AGENT_NAMES[id] || '';
     }
-    // The agents whose next step the dialog can name at this door. Tiles reaches a journal on its own computer only.
-    function agentsFor(way) {
-      if (way === 'local' && !state.local_agent_helpers) return ['other'];
-      // Gemini CLI and Grok Build reject OAuth metadata on private network addresses.
-      return [...(way === 'local' ? ['tiles'] : []), ...(way === 'relay' || way === 'byo' ? ['chatgpt', 'claude'] : []), 'claude-code', 'codex', ...(way === 'lan' ? [] : ['gemini-cli', 'grok-build']), 'other'];
+    function allConnectAgents() {
+      const list = [];
+      const canWeb = relayAvailable() || byoReady() || Boolean(state?.byo?.hostname);
+      if (canWeb) list.push('chatgpt', 'claude');
+      const hasLanOpen = hasLan() && lanState() === 'on' && lanOpen().length > 0;
+      const hasPublicOpen = meState() === 'on' || meState() === 'renewal' || byoReady();
+      if (state.local_agent_helpers !== false || hasLanOpen || hasPublicOpen) {
+        list.push('claude-code', 'codex');
+      }
+      if (state.local_agent_helpers !== false || hasPublicOpen) {
+        list.push('gemini-cli', 'grok-build');
+      }
+      if (hasDoor() && state.local_agent_helpers !== false && (!isRemoteViewer() || (againTarget && agentChoice === 'tiles'))) {
+        list.push('tiles');
+      }
+      list.push('other');
+      return list;
+    }
+    function compatibleWaysFor(agent) {
+      const open = new Map(connectWays());
+      let order;
+      if (agent === 'chatgpt' || agent === 'claude') {
+        order = ['relay', 'byo'];
+      } else if (agent === 'tiles') {
+        order = ['local'];
+      } else if (agent === 'gemini-cli' || agent === 'grok-build') {
+        // Gemini CLI and Grok Build reject OAuth metadata on private network addresses.
+        order = isRemoteViewer() ? ['relay', 'byo', 'local'] : ['local', 'relay', 'byo'];
+        if (!state.local_agent_helpers) order = order.filter(id => id !== 'local');
+      } else if (agent === 'claude-code' || agent === 'codex') {
+        order = isRemoteViewer() ? ['relay', 'byo', 'lan', 'local'] : ['local', 'lan', 'relay', 'byo'];
+        if (!state.local_agent_helpers) order = order.filter(id => id !== 'local');
+      } else {
+        order = isRemoteViewer() ? ['relay', 'byo', 'lan', 'local'] : ['local', 'lan', 'relay', 'byo'];
+      }
+      return order.filter(id => open.has(id)).map(id => [id, open.get(id)]);
     }
     function firstAddress() {
       if (connectWay === 'byo') return byoEndpoint();
@@ -874,8 +944,12 @@
         }
         return inlineHtml('journal.window.agents.pair.tiles.authenticate', [], commandNodes('/mcp-auth solstone__journal'));
       }
-      // The path that reaches chats and dots. A server added in the desktop app's own settings is Codex configuration.
+      // On solstone.me, guide owners to the official solstone plugin in ChatGPT; reserve custom MCP server steps for your own domain.
       if (agent === 'chatgpt') {
+        if (connectWay === 'relay') {
+          const elements = Object.fromEntries(['plugins', 'solstone'].map(name => [name, document.createElement('strong')]));
+          return inlineHtml('journal.window.agents.pair.chatgpt.plugin', [], {}, elements);
+        }
         const elements = Object.fromEntries(["plugins", "add", "custom_server", "authorization", "create_plugin"].map(name => [name, document.createElement('strong')]));
         return inlineHtml('journal.window.agents.pair.chatgpt.add.server', [], {}, elements)
           + ' ' + window.JournalI18n.renderHtml('journal.window.agents.pair.chatgpt.availability');
@@ -935,17 +1009,140 @@
       }
       return window.JournalI18n.renderHtml(again ? 'journal.window.agents.connection.status.again.heading' : 'journal.window.agents.connection.status.heading', args);
     }
-    function pairingExpiry(timestamp) {
-      const clock = inlineText('span', formatAgentTime(timestamp));
-      clock.setAttribute('data-expiry-time', '');
-      return inlineHtml('journal.window.agents.pair.code.expiry.clock', [], { expiry_time: clock });
+    function pairingRemainingMs(codeObj) {
+      const exp = Date.parse(codeObj?.expires_at);
+      if (!Number.isFinite(exp)) return null;
+      if (Number.isFinite(codeObj._serverNow) && Number.isFinite(codeObj._receivedAt)) {
+        const elapsed = Math.max(0, Date.now() - codeObj._receivedAt);
+        return exp - (codeObj._serverNow + elapsed);
+      }
+      if (Number.isFinite(watch?.serverNow) && Number.isFinite(watch?.serverAt)) {
+        const elapsed = Math.max(0, Date.now() - watch.serverAt);
+        return exp - (watch.serverNow + elapsed);
+      }
+      return exp - Date.now();
+    }
+    function pairingExpiryText(codeObj) {
+      const ms = pairingRemainingMs(codeObj);
+      if (ms === null) return '';
+      if (ms <= 0) return window.JournalI18n.render('journal.window.agents.pair.code.expiry.expired');
+      if (ms < 60000) return window.JournalI18n.render('journal.window.agents.pair.code.expiry.under.minute');
+      const mins = Math.ceil(ms / 60000);
+      return window.JournalI18n.render('journal.window.agents.pair.code.expiry.minutes', [
+        ['quantity', window.JournalI18n.cardinalQuantity(mins)],
+        ['count', String(mins)],
+      ]);
+    }
+    function pairingExpiry(codeObj) {
+      return `<span data-expiry-countdown>${esc(pairingExpiryText(codeObj))}</span>`;
+    }
+    function stopExpiryTimer() {
+      ctx.clearInterval(expiryTimer);
+      expiryTimer = null;
+    }
+    function syncExpiryTimer() {
+      const shouldTick = Boolean(
+        !ctx.disposed &&
+        dialog === 'connect' &&
+        pairingCode &&
+        (!watch || watch.phase === 'waiting')
+      );
+      if (!shouldTick) {
+        stopExpiryTimer();
+        return;
+      }
+      if (expiryTimer !== null) return;
+      expiryTimer = ctx.setInterval(() => {
+        if (ctx.disposed || dialog !== 'connect' || !pairingCode || (watch && watch.phase !== 'waiting')) {
+          stopExpiryTimer();
+          return;
+        }
+        const el = view.querySelector?.('[data-expiry-countdown]');
+        if (el) el.textContent = pairingExpiryText(pairingCode);
+      }, 15000);
+    }
+    function clearCopyResetTimers() {
+      for (const timer of copyResetTimers.values()) ctx.clearTimeout(timer);
+      copyResetTimers.clear();
+    }
+    async function copyWithFeedback(value, feedbackEl) {
+      if (!navigator.clipboard?.writeText) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch (_) {
+        return;
+      }
+      if (ctx.disposed || !feedbackEl) return;
+      const copyLabel = window.JournalI18n.render('journal.window.agents.button.label.copy');
+      feedbackEl.textContent = window.JournalI18n.render('journal.window.agents.visible.text.copied');
+      drawn = null;
+      const prev = copyResetTimers.get(feedbackEl);
+      if (prev) ctx.clearTimeout(prev);
+      const timer = ctx.setTimeout(() => {
+        copyResetTimers.delete(feedbackEl);
+        if (ctx.disposed || feedbackEl.isConnected === false) return;
+        feedbackEl.textContent = copyLabel;
+      }, 2500);
+      copyResetTimers.set(feedbackEl, timer);
+    }
+    function pairingCodeLive(door) {
+      if (!pairingCode || pairingCode.door !== door || (watch && watch.phase !== 'waiting')) return false;
+      const rem = pairingRemainingMs(pairingCode);
+      return rem === null || rem > 0;
+    }
+    async function maybeAutoMint(door) {
+      if (!door || dialog !== 'connect' || connectWay !== door) return;
+      if (!connectWays().some(([id]) => id === door)) return;
+      if (pairingCodeLive(door)) return;
+      const seq = ++mintSeq;
+      mintingDoor = door;
+      render();
+      let known;
+      let livePairing;
+      try {
+        const seen = await api('/app/agents/api/pairing');
+        if (ctx.disposed || dialog !== 'connect' || seq !== mintSeq || connectWay !== door) return;
+        known = new Map((seen.connections || []).map(connection => [connection.key, connection.paired_at || connection.created_at]));
+        livePairing = seen.pairing || null;
+        state.pairing = livePairing;
+      } catch (error) {
+        if (ctx.disposed || seq !== mintSeq) return;
+        mintingDoor = null;
+        notify(error?.message || window.JournalI18n.render('journal.window.agents.status.text.that.change.did.not.finish'));
+        render();
+        return;
+      }
+      if (livePairing && !livePairing.locked && livePairing.door) {
+        mintingDoor = null;
+        render();
+        return;
+      }
+      try {
+        const res = await api('/app/agents/api/pairing', jsonOptions('POST', againTarget ? {door, agent: againTarget.agent} : {door}));
+        if (ctx.disposed || seq !== mintSeq) return;
+        mintingDoor = null;
+        if (dialog !== 'connect' || connectWay !== door) {
+          state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
+          return;
+        }
+        const serverNow = res.now ? Date.parse(res.now) : NaN;
+        pairingCode = {...res, _receivedAt: Date.now(), _serverNow: Number.isFinite(serverNow) ? serverNow : null};
+        state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
+        stopWatch();
+        render();
+        startWatch(res, known);
+      } catch (error) {
+        if (ctx.disposed || seq !== mintSeq) return;
+        mintingDoor = null;
+        notify(error?.message || window.JournalI18n.render('journal.window.agents.status.text.that.change.did.not.finish'));
+        render();
+      }
     }
     function connectDialog() {
       if (watch && (watch.phase === 'connected' || watch.phase === 'gone')) return connectedDialog();
       const choices = connectWays();
-
-      if (choices.length === 1) connectWay = choices[0][0];
-      else if (connectWay && !choices.some(([id]) => id === connectWay)) connectWay = null;
+      const agents = allConnectAgents();
+      if (agentChoice && !agents.includes(agentChoice)) agentChoice = null;
 
       const againName = againTarget ? [['agent_name', againTarget.name]] : [];
       const againHeading = () => againTarget.source
@@ -955,13 +1152,43 @@
       const close = againTarget
         ? `<button class="btn sm" style="float:right" data-close-modal>${window.JournalI18n.renderHtml('journal.window.agents.button.label.close')}</button><h2 tabindex="-1" data-again-target>${againHeading()}</h2><p class="meta">${window.JournalI18n.renderHtml(againLive ? 'journal.window.agents.pair.again.replaces.current' : 'journal.window.agents.pair.again.keeps.memories')}</p>`
         : `<button class="btn sm" style="float:right" data-close-modal>${window.JournalI18n.renderHtml('journal.window.agents.button.label.close')}</button><h2 tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.section.heading.connect.an.agent')}</h2>`;
-      if (!choices.length) {
+      const modalLabel = window.JournalI18n.renderHtml(againTarget ? 'journal.window.agents.window.explanation.connect.an.agent.again' : 'journal.window.agents.button.label.connect.an.agent');
+
+      const picks = `<div class="picks" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.which.agent')}">${agents.map(id => `<button class="pick${agentChoice === id ? ' is' : ''}" role="radio" aria-checked="${agentChoice === id}" data-agent="${id}">${esc(agentDisplayName(id))}</button>`).join('')}</div>`;
+      const agentStep = `<div class="mstep"><span class="n">1</span><div><p><strong>${window.JournalI18n.renderHtml('journal.window.agents.pair.which.agent')}</strong></p>${picks}</div></div>`;
+
+      if (!agentChoice) {
         connectWay = null;
-        return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.connect.an.agent')}" data-open-pairing="none">${close}<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.none.of.the.ways.an.agent')}</p></article></div>`;
+        const prompt = choices.length
+          ? `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.pair.pick.agent.first')}</p>`
+          : `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.none.of.the.ways.an.agent')}</p>`;
+        return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${modalLabel}" data-open-pairing="none">${close}${agentStep}${prompt}</article></div>`;
       }
 
-      const choice = `<div class="mstep" style="display:block"><p><strong>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.where.is.this.agent')}</strong></p><div class="ways" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.where.is.this.agent')}">${choices.map(([id, name]) => `<button class="seg${connectWay === id ? ' is' : ''}" role="radio" aria-checked="${connectWay === id}" data-way="${id}"><span class="segtop"><span class="radio" aria-hidden="true"></span><span class="segname">${esc(name)}</span></span></button>`).join('')}</div></div>`;
-      if (!connectWay) return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.connect.an.agent')}" data-open-pairing="none">${close}${choice}<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.pick.where.the.agent.is.first')}</p></article></div>`;
+      const compat = compatibleWaysFor(agentChoice);
+      if (compat.length === 0) {
+        connectWay = null;
+        let unavailable;
+        if ((agentChoice === 'chatgpt' || agentChoice === 'claude') && relayAvailable() && (meState() === 'off' || meState() === 'turnedoff')) {
+          unavailable = `<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.pair.needs.relay', [['agent_name', agentDisplayName(agentChoice)]])}</p><div class="button-row"><button class="btn primary" data-action="modal-turn-on-me">${window.JournalI18n.renderHtml('journal.window.agents.button.label.set.up.solstone.me')}</button></div></div>`;
+        } else if ((agentChoice === 'chatgpt' || agentChoice === 'claude') && (meState() === 'turning' || meState() === 'approve')) {
+          unavailable = `<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.pair.relay.turning.on')}</p></div>`;
+        } else if (agentChoice === 'chatgpt' || agentChoice === 'claude') {
+          unavailable = `<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.pair.needs.relay', [['agent_name', agentDisplayName(agentChoice)]])}</p></div>`;
+        } else if (agentChoice === 'tiles' && ownState() === 'off') {
+          unavailable = `<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.pair.needs.local')}</p></div>`;
+        } else {
+          unavailable = `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.none.of.the.ways.an.agent')}</p>`;
+        }
+        return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${modalLabel}" data-open-pairing="none">${close}${agentStep}${unavailable}</article></div>`;
+      }
+
+      if (!connectWay || !compat.some(([id]) => id === connectWay)) connectWay = compat[0][0];
+
+      const routeSwitcher = compat.length > 1
+        ? `<div class="route-row" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.pair.route.label')}"><span class="route-label">${window.JournalI18n.renderHtml('journal.window.agents.pair.route.label')}:</span>${compat.map(([id, name]) => `<button class="pick${connectWay === id ? ' is' : ''}" role="radio" aria-checked="${connectWay === id}" data-way="${id}">${esc(name)}</button>`).join('')}</div>`
+        : '';
+      const step1WithRoute = `<div class="mstep"><span class="n">1</span><div><p><strong>${window.JournalI18n.renderHtml('journal.window.agents.pair.which.agent')}</strong></p>${picks}${routeSwitcher}</div></div>`;
 
       const addresses = [];
       if (connectWay === 'byo') {
@@ -971,7 +1198,13 @@
       } else if (connectWay === 'local') {
         addresses.push(`<div class="addr"><span>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.only.on.the.device.running.your')}</span><div><code>${esc(doorAddress())}</code><button class="btn sm" data-copy="${esc(doorAddress())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></div></div>`);
       } else if (connectWay === 'relay') {
-        addresses.push(`<div class="addr"><span>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me')}</span><div><code>${esc(meEndpoint())}</code><button class="btn sm" data-copy="${esc(meEndpoint())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></div></div>`);
+        const shortAddr = meShortAddress();
+        if (agentChoice === 'chatgpt' && shortAddr) {
+          addresses.push(`<div class="addr"><span>${window.JournalI18n.renderHtml('journal.window.agents.pair.chatgpt.short.address.label')}</span><div><code>${esc(shortAddr)}</code><button class="btn sm" data-copy="${esc(shortAddr)}" data-copy-short-address>${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></div></div>`);
+          addresses.push(`<div class="addr"><span>${window.JournalI18n.renderHtml('journal.window.agents.label.full.url')}</span><div><code>${esc(meEndpoint())}</code><button class="btn sm" data-copy="${esc(meEndpoint())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></div></div>`);
+        } else {
+          addresses.push(`<div class="addr"><span>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me')}</span><div><code>${esc(meEndpoint())}</code><button class="btn sm" data-copy="${esc(meEndpoint())}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></div></div>`);
+        }
       }
 
       const openPairingKind = !state.pairing
@@ -1002,28 +1235,33 @@
         byo: window.JournalI18n.render('journal.window.agents.pair.code.scope.your.domain'),
       }[pairingCode?.door] || '';
 
+      const copyPairingLabel = window.JournalI18n.renderHtml('journal.window.agents.pair.code.copy.label');
       const ended = watch && WATCH_ENDED[watch.phase];
-      const code = pairingCode && ended
+      const code = mintingDoor === connectWay
+        ? `<div><p class="meta" role="status" data-minting-code>${window.JournalI18n.renderHtml('journal.window.agents.pair.code.making')}</p></div>`
+        : pairingCode && ended
         ? `<div><div class="notice" role="status" data-connect-phase="${watch.phase}"><p>${ended}</p></div><button class="btn primary" data-action="new-code">${window.JournalI18n.renderHtml('journal.window.agents.button.label.make.a.new.code')}</button></div>`
         : pairingCode
-        ? `<div><code class="copy-code"${pairingCode.door ? ` data-code-door="${esc(pairingCode.door)}"` : ''}>${esc(pairingCode.code)}</code><p class="meta">${pairingExpiry(pairingCode.expires_at)}${codeSuffix ? ' ' + codeSuffix : ''}</p><button class="btn sm" data-action="new-code">${window.JournalI18n.renderHtml('journal.window.agents.button.label.make.a.new.code')}</button>${watchLine()}</div>`
+        ? `<div><div class="code-row"><button type="button" class="code-chip" data-copy-chip="${esc(pairingCode.code)}" aria-label="${copyPairingLabel}"><code class="copy-code"${pairingCode.door ? ` data-code-door="${esc(pairingCode.door)}"` : ''}>${esc(formatPairingCode(pairingCode.code))}</code></button><button type="button" class="btn primary code-copy-btn" data-copy="${esc(pairingCode.code)}" data-copy-code aria-label="${copyPairingLabel}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.copy')}</button></div><p class="meta">${pairingExpiry(pairingCode)}${codeSuffix ? ' ' + esc(codeSuffix) : ''}</p><button class="btn sm" data-action="new-code">${window.JournalI18n.renderHtml('journal.window.agents.button.label.make.a.new.code')}</button>${watchLine()}</div>`
         : `<div>${openMsg}<button class="btn primary" data-action="new-code">${window.JournalI18n.renderHtml('journal.window.agents.button.label.make.a.pairing.code')}</button><p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.it.works.once.and.expires.after')}</p></div>`;
 
-      const step1 = `<div class="mstep"><span class="n">1</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.make.a.pairing.code.first.your')}</p>${code}</div></div>`;
-      const agents = agentsFor(connectWay);
-      if (agentChoice && !agents.includes(agentChoice)) agentChoice = null;
-      const picks = `<div class="picks" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.which.agent')}">${agents.map(id => `<button class="pick${agentChoice === id ? ' is' : ''}" role="radio" aria-checked="${agentChoice === id}" data-agent="${id}">${esc(agentDisplayName(id))}</button>`).join('')}</div>`;
-      const step2 = `<div class="mstep"><span class="n">2</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.in.your.agent.add.your.journal')}</p>${picks}${addresses.length ? addresses.join('') : `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.none.of.the.ways.an.agent')}</p>`}<p class="meta hint" data-agent-hint="${agentChoice || 'none'}">${agentHint(agentChoice, addresses.length ? firstAddress() : '')}</p>${connectWay === 'lan' ? `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.a.key.you.created.doesn.t')}</p>` : ''}</div></div>`;
+      const step2 = `<div class="mstep"><span class="n">2</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.make.a.pairing.code.first.your')}</p>${code}</div></div>`;
+      const step3 = `<div class="mstep"><span class="n">3</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.in.your.agent.add.your.journal')}</p>${addresses.length ? addresses.join('') : `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.none.of.the.ways.an.agent')}</p>`}<p class="meta hint" data-agent-hint="${agentChoice || 'none'}">${agentHint(agentChoice, addresses.length ? firstAddress() : '')}</p>${connectWay === 'lan' ? `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.a.key.you.created.doesn.t')}</p>` : ''}</div></div>`;
       const where = `<details><summary>${window.JournalI18n.renderHtml('journal.window.agents.disclosure.label.certificate.fingerprint')}</summary><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.s.certificate.for.these')}</p><p><code class="fp">${esc(fingerprint())}</code></p><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.browser.shows.it.in.the')}</p></details>`;
       const permissionStep = againTarget
         ? (againTarget.source
           ? inlineHtml('journal.window.agents.pair.again.check.agent.mark', [['agent_name', againTarget.name]], { agent_key: keyMarker(againTarget.source) })
           : window.JournalI18n.renderHtml('journal.window.agents.pair.again.check.agent', [['agent_name', againTarget.name]]))
         : window.JournalI18n.renderHtml('journal.window.agents.window.explanation.choose.what.the.agent.may.see');
-      const step3 = connectWay === 'lan'
-        ? `<div class="mstep"><span class="n">3</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.the.browser.on.that.device.opens')} ${permissionStep}</p>${fingerprint() ? where : ''}</div></div>`
-        : `<div class="mstep"><span class="n">3</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.browser.opens.your.journal.s')}${connectWay === 'byo' ? ` ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.check.the.address.starts.with')} <code>https://${esc(state?.byo?.hostname || '')}/</code>.` : connectWay === 'relay' ? ` ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.check.the.address.starts.with')} <code>https://${esc(meAddress())}/</code>.` : ''} ${permissionStep}</p></div></div>`;
-      return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml(againTarget ? 'journal.window.agents.window.explanation.connect.an.agent.again' : 'journal.window.agents.button.label.connect.an.agent')}" data-open-pairing="${openPairingKind}">${close}${choice}${step1}${step2}${step3}<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.didn.t.expect.that.page.close')}</p></article></div>`;
+      const browserPrefix = connectWay === 'byo'
+        ? inlineHtml('journal.window.agents.pair.browser.check.prefix', [], { address: inlineText('code', `https://${state?.byo?.hostname || ''}/`) })
+        : connectWay === 'relay'
+          ? inlineHtml('journal.window.agents.pair.browser.check.prefix', [], { address: inlineText('code', `https://${meAddress()}/`) })
+          : window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.browser.opens.your.journal.s');
+      const step4 = connectWay === 'lan'
+        ? `<div class="mstep"><span class="n">4</span><div><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.the.browser.on.that.device.opens')} ${permissionStep}</p>${fingerprint() ? where : ''}</div></div>`
+        : `<div class="mstep"><span class="n">4</span><div><p>${browserPrefix} ${permissionStep}</p></div></div>`;
+      return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${modalLabel}" data-open-pairing="${openPairingKind}">${close}${step1WithRoute}${step2}${step3}${step4}<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.didn.t.expect.that.page.close')}</p></article></div>`;
     }
     function confirmDialog(kind) {
       if (kind === 'memory-delete') return deleteMemoryDialog();
@@ -1394,7 +1632,7 @@
       const date = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8)) - 1));
       return date.toISOString().slice(0, 10).replaceAll('-', '');
     }
-    function stopWatch() { ctx.clearTimeout(watchTimer); watchTimer = null; watch = null; watchView = ''; }
+    function stopWatch() { ctx.clearTimeout(watchTimer); watchTimer = null; watch = null; watchView = ''; stopExpiryTimer(); }
     function watchKey() {
       if (!watch) return '';
       const connection = watch.connection;
@@ -1416,6 +1654,15 @@
       try {
         const seen = await api('/app/agents/api/pairing');
         if (watch !== current) return;
+        const parsedNow = Date.parse(seen.now);
+        if (Number.isFinite(parsedNow)) {
+          current.serverNow = parsedNow;
+          current.serverAt = Date.now();
+          if (pairingCode && !Number.isFinite(pairingCode._serverNow)) {
+            pairingCode._serverNow = parsedNow;
+            pairingCode._receivedAt = current.serverAt;
+          }
+        }
         const connections = seen.connections || [];
         if (current.phase === 'connected') {
           const same = connections.find(connection => connection.key === current.connection.key);
@@ -1440,6 +1687,10 @@
         }
         const shown = watchKey();
         if (shown !== watchView) { watchView = shown; render(); }
+        else if (current.phase === 'waiting' && pairingCode) {
+          const el = view.querySelector?.('[data-expiry-countdown]');
+          if (el) el.textContent = pairingExpiryText(pairingCode);
+        }
       } catch (_) {}
       scheduleWatch();
     }
@@ -1457,8 +1708,11 @@
     }
     function closeDialog() {
       const followed = Boolean(watch);
+      ++mintSeq;
+      mintingDoor = null;
       againTarget = null;
       stopWatch();
+      clearCopyResetTimers();
       pairingCode = null;
       dialog = null;
       landing = [dialogOpener];
@@ -1468,7 +1722,16 @@
 
     function render() {
       if (!state || ctx.disposed) return;
-      if (!lane) lane = hasDoor() ? 'own' : 'me';
+      if (!lane || (isRemoteViewer() && hasRemoteLanes() && lane === 'own')) {
+        if (isRemoteViewer()) {
+          lane = (meState() === 'on' || meState() === 'renewal') ? 'me'
+            : byoReady() ? 'byo'
+            : relayAvailable() ? 'me'
+            : state?.byo ? 'byo' : 'own';
+        } else {
+          lane = hasDoor() ? 'own' : 'me';
+        }
+      }
       const active = document.activeElement;
       const modalBefore = view.querySelector?.('.modal');
       const inView = Boolean(active && active !== view && view.contains(active));
@@ -1566,6 +1829,7 @@
       const html = `${page}\u0000${box}\u0000${note}`;
       if (stillDrawn(html)) return false;
       const scrolled = view.querySelector?.('.modal-card')?.scrollTop || 0;
+      clearCopyResetTimers();
       view.innerHTML = page;
       if (box) view.insertAdjacentHTML('beforeend', box);
       if (scrolled) { const card = view.querySelector?.('.modal-card'); if (card) card.scrollTop = scrolled; }
@@ -1622,13 +1886,15 @@
           const h1 = view.querySelector('h1');
           if (h1) window.JournalClock.placeNote(h1, { inside: true });
         }
-        for (const el of view.querySelectorAll('[data-expiry-time]')) {
-          window.JournalClock.placeNote(el, { inside: false });
-        }
         for (const el of view.querySelectorAll('[data-next-attempt]')) {
           window.JournalClock.placeNote(el, { inside: false });
         }
       }
+      const ownDetails = view.querySelector?.('[data-own-minimized]');
+      if (ownDetails?.addEventListener) {
+        ownDetails.addEventListener('toggle', () => { ownMinimizedOpen = Boolean(ownDetails.open); });
+      }
+      syncExpiryTimer();
       drawn = {html, first: view.firstChild, last: view.lastChild, count: view.childNodes.length};
       return true;
     }
@@ -1763,9 +2029,69 @@
       if (target.closest('.modal-card') === null && target.dataset.closeModal !== undefined) return;
       const action = target.dataset.action;
       if (target.dataset.lane) { lane = target.dataset.lane; render(); return; }
-      if (target.dataset.way) { connectWay = target.dataset.way; pairingCode = null; stopWatch(); render(); return; }
-      if (target.dataset.agent) { agentChoice = target.dataset.agent; render(); return; }
-      if (target.dataset.moveByo) { dialogOpener = keyOf(target); const moving = (state.connections || []).find(c => String(c.id) === target.dataset.moveByo); const kind = Object.keys(AGENT_NAMES).find(k => AGENT_NAMES[k].toLowerCase() === String(moving?.name || '').toLowerCase()); stopWatch(); dialog = 'connect'; connectWay = 'byo'; agentChoice = kind || null; pairingCode = null; render(); return; }
+      if (target.dataset.way) {
+        const nextWay = target.dataset.way;
+        if (nextWay === connectWay) return;
+        ++mintSeq;
+        mintingDoor = null;
+        connectWay = nextWay;
+        pairingCode = null;
+        stopWatch();
+        render();
+        await maybeAutoMint(connectWay);
+        return;
+      }
+      if (target.dataset.agent) {
+        const nextAgent = target.dataset.agent;
+        agentChoice = nextAgent;
+        const compat = compatibleWaysFor(nextAgent);
+        if (!compat.length) {
+          ++mintSeq;
+          mintingDoor = null;
+          connectWay = null;
+          pairingCode = null;
+          stopWatch();
+          render();
+          return;
+        }
+        if (connectWay && compat.some(([id]) => id === connectWay)) {
+          if (pairingCodeLive(connectWay)) {
+            render();
+            return;
+          }
+          ++mintSeq;
+          mintingDoor = null;
+          pairingCode = null;
+          stopWatch();
+          render();
+          await maybeAutoMint(connectWay);
+          return;
+        }
+        ++mintSeq;
+        mintingDoor = null;
+        connectWay = compat[0][0];
+        pairingCode = null;
+        stopWatch();
+        render();
+        await maybeAutoMint(connectWay);
+        return;
+      }
+      if (target.dataset.moveByo) {
+        dialogOpener = keyOf(target);
+        const moving = (state.connections || []).find(c => String(c.id) === target.dataset.moveByo);
+        const kind = Object.keys(AGENT_NAMES).find(k => AGENT_NAMES[k].toLowerCase() === String(moving?.name || '').toLowerCase());
+        ++mintSeq;
+        mintingDoor = null;
+        againTarget = null;
+        stopWatch();
+        dialog = 'connect';
+        connectWay = 'byo';
+        agentChoice = kind || 'other';
+        pairingCode = null;
+        render();
+        await maybeAutoMint('byo');
+        return;
+      }
       if (target.dataset.route) { event.preventDefault(); if (target.dataset.route === 'activity') await loadActivity(); else { route = {name: target.dataset.route}; if (route.name === 'home') await loadMemorySummary(); render(); } return; }
       if (target.dataset.memories) { await openMemories(target.dataset.memories); return; }
       if (target.dataset.memoriesRetry !== undefined) { const source = target.dataset.memoriesRetry || route.connection?.memory_source; if (source) await loadMemories(source); render(); return; }
@@ -1787,7 +2113,12 @@
       }
       if (target.dataset.activityConnection) { event.preventDefault(); await loadActivity(target.dataset.activityConnection); return; }
       if (target.dataset.connection) { event.preventDefault(); const [kind,id] = target.dataset.connection.split(':'); await openConnection(state.connections.find(item => item.kind === kind && item.id === id)); return; }
-      if (target.dataset.copy) { await navigator.clipboard?.writeText(target.dataset.copy); target.textContent = window.JournalI18n.render('journal.window.agents.visible.text.copied'); drawn = null; return; }
+      if (target.dataset.copyChip) {
+        const btn = view.querySelector?.('[data-copy-code]') || target.parentElement?.querySelector?.('[data-copy-code]') || null;
+        await copyWithFeedback(target.dataset.copyChip, btn);
+        return;
+      }
+      if (target.dataset.copy) { await copyWithFeedback(target.dataset.copy, target); return; }
       if (target.dataset.activityIndex) {
         const entry = activity.entries[Number(target.dataset.activityIndex)];
         view.insertAdjacentHTML('beforeend', activityDetail(entry));
@@ -1802,8 +2133,35 @@
       markBusy(busy, target, true);
       try {
         if (action === 'reload' || action === 'refresh') await reload(true);
-        else if (action === 'connect') { dialogOpener = keyOf(target); stopWatch(); againTarget = null; dialog = 'connect'; connectWay = null; pairingCode = null; render(); }
-        else if (target.dataset.again) { dialogOpener = keyOf(target); const agent = target.dataset.again; const live = (state.connections || []).find(c => c.key === agent); const source = live ? live.memory_source : agent.slice('source:'.length); againTarget = {agent, name: live ? live.name : memoryAgentName(source), source}; const kind = Object.keys(AGENT_NAMES).find(k => AGENT_NAMES[k].toLowerCase() === String(againTarget.name).toLowerCase()); stopWatch(); dialog = 'connect'; connectWay = live && connectWays().some(([id]) => id === live.door) ? live.door : null; agentChoice = kind || null; pairingCode = null; render(); }
+        else if (action === 'connect') { dialogOpener = keyOf(target); ++mintSeq; mintingDoor = null; stopWatch(); againTarget = null; dialog = 'connect'; connectWay = null; agentChoice = null; pairingCode = null; render(); }
+        else if (action === 'modal-turn-on-me') {
+          ++mintSeq;
+          mintingDoor = null;
+          againTarget = null;
+          stopWatch();
+          clearCopyResetTimers();
+          pairingCode = null;
+          dialog = null;
+          await turnOn();
+        }
+        else if (target.dataset.again) {
+          dialogOpener = keyOf(target);
+          const agent = target.dataset.again;
+          const live = (state.connections || []).find(c => c.key === agent);
+          const source = live ? live.memory_source : agent.slice('source:'.length);
+          againTarget = {agent, name: live ? live.name : memoryAgentName(source), source};
+          const kind = Object.keys(AGENT_NAMES).find(k => AGENT_NAMES[k].toLowerCase() === String(againTarget.name).toLowerCase());
+          ++mintSeq;
+          mintingDoor = null;
+          stopWatch();
+          dialog = 'connect';
+          agentChoice = kind || 'other';
+          const compat = compatibleWaysFor(agentChoice);
+          connectWay = live && compat.some(([id]) => id === live.door) ? live.door : (compat[0]?.[0] || null);
+          pairingCode = null;
+          render();
+          if (connectWay) await maybeAutoMint(connectWay);
+        }
         else if (target.dataset.suggestionsSwitch) { const [kind, id] = target.dataset.suggestionsSwitch.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/suggestions`, jsonOptions('PUT', {enabled: target.getAttribute('aria-checked') !== 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
         else if (target.dataset.tileSuggestionsSwitch) { const [kind, id] = target.dataset.tileSuggestionsSwitch.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/tile-suggestions`, jsonOptions('PUT', {enabled: target.getAttribute('aria-checked') !== 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
         else if (target.dataset.pause) { const [kind, id] = target.dataset.pause.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/pause`, jsonOptions('PUT', {paused: target.dataset.pausedTo === 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
@@ -1815,12 +2173,12 @@
           try {
             await api('/app/agents/api/lan-door', jsonOptions('PUT', {enabled: action === 'lan-door-on'}));
             dialog = null;
-            landing = [dialogOpener, 'switch|network', '.lanes [data-lane="own"]', '[data-agents-heading]'];
+            landing = [dialogOpener, 'switch|network', '.lanes [data-lane="own"]', '[data-own-minimized] > summary', '[data-agents-heading]'];
             await reload(true);
           } catch (error) {
             if (action === 'lan-door-on' && (error?.reasonCode === 'local_network_closed' || error?.payload?.reason_code === 'local_network_closed')) {
               dialog = null;
-              landing = ['.lanes [data-lane="own"]', '[data-agents-heading]'];
+              landing = ['.lanes [data-lane="own"]', '[data-own-minimized] > summary', '[data-agents-heading]'];
               notify(error?.rawDetail || window.JournalI18n.render('journal.window.agents.error.local.network.closed'));
               await reload(true);
               return;
@@ -1889,7 +2247,27 @@
           landing = [notices[at + 1], notices[at - 1], '[data-agents-heading]'];
           await reload(true);
         }
-        else if (action === 'new-code') { if (connectWay && connectWays().some(([id]) => id === connectWay)) { const known = await pairedBefore(); const res = await api('/app/agents/api/pairing', jsonOptions('POST', againTarget ? {door: connectWay, agent: againTarget.agent} : {door: connectWay})); pairingCode = res; state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door}; stopWatch(); render(); startWatch(res, known); } }
+        else if (action === 'new-code') {
+          if (connectWay && connectWays().some(([id]) => id === connectWay)) {
+            const seq = ++mintSeq;
+            const door = connectWay;
+            mintingDoor = null;
+            const known = await pairedBefore();
+            if (ctx.disposed || dialog !== 'connect' || seq !== mintSeq || connectWay !== door) return;
+            const res = await api('/app/agents/api/pairing', jsonOptions('POST', againTarget ? {door, agent: againTarget.agent} : {door}));
+            if (ctx.disposed || seq !== mintSeq) return;
+            if (dialog !== 'connect' || connectWay !== door) {
+              state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
+              return;
+            }
+            const serverNow = res.now ? Date.parse(res.now) : NaN;
+            pairingCode = {...res, _receivedAt: Date.now(), _serverNow: Number.isFinite(serverNow) ? serverNow : null};
+            state.pairing = {expires_at: res.expires_at, generation: res.generation, locked: false, door: res.door};
+            stopWatch();
+            render();
+            startWatch(res, known);
+          }
+        }
         else if (action === 'filter-activity') { const filters = Object.fromEntries(Object.keys(activityFilters).map(key => [key, document.getElementById(`a-${key}`).value])); await applyActivityFilters(filters); }
         else if (target.dataset.savePermission) { const [kind,id] = target.dataset.savePermission.split(':'); const categories = [...document.querySelectorAll('input[name=category]:checked')].filter(node => !node.disabled).map(node => node.value); const scope = document.getElementById('scope').value; const facets = [...document.querySelectorAll('input[name=facet]:checked')].map(node => node.value); const places_precision = categories.includes('places') ? (document.querySelectorAll('input[name=places_precision]:checked')[0]?.value || 'full') : undefined; const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets}; await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/permission`, jsonOptions('PUT', payload)); route = {name:'home'}; await reload(true); }
         else if (target.dataset.revoke) { const [kind,id] = target.dataset.revoke.split(':'); if (await window.SolQuestion.ask({ message: window.JournalI18n.render(kind === 'bearer' ? 'journal.window.agents.connection.revoke.key.confirmation' : 'journal.window.agents.connection.disconnect.agent.confirmation'), action: kind === 'bearer' ? window.JournalI18n.render('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.render('journal.window.agents.window.state.text.disconnect.agent'), signal: ctx.signal, opener: () => findKey(view, busy) }) && !ctx.disposed) { const order = state.connections.map(item => rowKey(item.kind, item.id)); const at = order.indexOf(rowKey(kind, id)); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, ownerOptions('DELETE')); landing = [order[at + 1], order[at - 1], '[data-agents-heading]']; route = {name:'home'}; await reload(true); } }
@@ -1904,8 +2282,11 @@
     function closeDialogsForMove() {
       if (!view.querySelector('.modal')) return;
       const held = Boolean(view.querySelector('.modal')?.contains?.(document.activeElement));
+      ++mintSeq;
+      mintingDoor = null;
       againTarget = null;
       stopWatch();
+      clearCopyResetTimers();
       pairingCode = null;
       dialog = null;
       for (const modal of view.querySelectorAll('.modal')) modal.remove();
@@ -1917,6 +2298,10 @@
     ctx.on(window, 'popstate', () => { if (window.location.pathname === ownPath) closeDialogsForMove(); });
     agentsHooks = {recoverMemory};
     ctx.onDispose(() => {
+      ++mintSeq;
+      mintingDoor = null;
+      stopWatch();
+      clearCopyResetTimers();
       ctx.clearTimeout(turningPollTimer);
       turningPollTimer = null;
       if (agentsHooks?.recoverMemory === recoverMemory) agentsHooks = null;

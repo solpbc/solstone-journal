@@ -1,0 +1,21 @@
+{
+  "description": "Browser verification step in connect an agent showing the expected HTTPS origin before entering the pairing code.",
+  "context": "Journal window, agents view. Final step text in connect an agent for solstone.me and your own domain routes.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "address",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "731746db037b17d28e0a00b6fbffcea09b87c5ab88bfc0657a269481868c5f91",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

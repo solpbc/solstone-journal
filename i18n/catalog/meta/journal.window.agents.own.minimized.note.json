@@ -1,0 +1,16 @@
+{
+  "description": "Collapsed summary note for local agents when viewing the agents page from a remote paired device.",
+  "context": "Journal window, agents view. Summary text on the collapsed your own disclosure when viewed from a paired phone or tablet rather than the journal computer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "17c73d9711d4243f7f45fe15a760c2f5cf1c346ddce48cca42beef390dde342a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

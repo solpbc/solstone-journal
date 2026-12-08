@@ -1,0 +1,16 @@
+{
+  "description": "Label for the compact route switcher when multiple routes support the chosen agent.",
+  "context": "Journal window, agents view. Accessible and visible label for the secondary route picker in the connect an agent dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a45b8d1109ee422ce31527a6cb0cc6f24be2d916b564fe009eec0dadec839ef",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

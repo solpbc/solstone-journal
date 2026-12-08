@@ -675,6 +675,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e646f6d61696e 
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e666f726d65722e68656164696e67 = { $agent_name } का कनेक्शन हटा दिया गया।
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6a6f75726e616c732e636f6d7075746572 = your journal's computer
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6c6162656c2e756e6e616d6564 = कनेक्टेड एजेंट
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6d656d6f72792e616761696e2e696e737472756374696f6e73 = { $agent_name } को यहाँ से फिर कनेक्ट करें, ताकि यह इन यादों को फिर ढूँढ सके। कनेक्ट करते समय चुनें कि यह क्या देख सकता है।
@@ -812,6 +814,10 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e69646561732e757365732e7472616e73637
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e69646561732e757365732e7472616e736372697074732e73756d6d6172696573 = बातचीत के टेक्स्ट और सार इस्तेमाल होते हैं
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c6162656c2e66756c6c2e75726c = full URL
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c6162656c2e73686f72742e61646472657373 = solstone.me address
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e696e76616c69642e7061697265642e636c6f736564 = your journal's settings file has a value for this that it doesn't understand, so it keeps this off. open local network access on the computer running your journal and then turn this on, or turn this on there, to replace that value.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c616e2e6f66662e7061697265642e636c6f736564 = to let agents on other devices on your wifi or VPN reach your journal, open local network access on the computer running your journal first.
@@ -868,6 +874,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e61637
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = इस डिवाइस पर, आपके Wi‑Fi या VPN पर, या आपके अपने डोमेन पर एजेंट काम करते रहेंगे। solstone.me से आपके जर्नल तक पहुँचने वाले एजेंट कनेक्ट नहीं कर पाएँगे। आपके जर्नल में कोई बदलाव नहीं होगा। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me बंद है। आपका पता और एजेंटों की जोड़ियाँ सहेजकर रखी गई हैं।
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e70616972696e672e637565 = connecting a new agent needs a one-time pairing code from connect an agent first.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d656d6f726965732e6167656e742e68656164696e67 = { $agent_name } की यादें
 
@@ -971,6 +979,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6f7074696f6e2e6c6162656c2e6f6e6c792
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6f7074696f6e2e6c6162656c2e796f75722e77686f6c652e6a6f75726e616c = आपका पूरा जर्नल
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e6f776e2e6d696e696d697a65642e6e6f7465 = local agents can connect directly when on the same computer.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706167652e68656164696e672e6167656e7473 = एजेंट
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e616761696e2e636865636b2e6167656e74 = उस पेज पर कोड डालें, जाँचें कि उस पर { $agent_name } का नाम है, और कनेक्ट करें।
@@ -985,13 +995,32 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e616761696e2e6b656570732e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e616761696e2e7265706c616365732e63757272656e74 = इसकी यादें और यह क्या देख सकता है, दोनों वैसे ही रहेंगे। यह कनेक्शन बनने पर मौजूदा कनेक्शन काम करना बंद कर देगा।
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e62726f777365722e636865636b2e707265666978 = your browser opens your journal's page. check that the address starts with { $address } before continuing.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e6164642e736572766572 = chatgpt.com पर { $plugins_start }Plugins{ $plugins_end } खोलें। { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } चुनें, पता पेस्ट करें, { $authorization_start }OAuth{ $authorization_end } चुनें और फिर { $create_plugin_start }Create as a plugin{ $create_plugin_end } चुनें।
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = इसके बाद यह आपकी चैट में और अगर आप dot इस्तेमाल करें तो उसमें भी काम करता है। ChatGPT के डेस्कटॉप ऐप की सेटिंग्स में जोड़ा गया MCP सर्वर सिर्फ़ Codex में काम करता है।
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = an MCP server added in ChatGPT's desktop app settings works only in Codex.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e = in ChatGPT, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, paste your solstone.me address into the journal URL, and connect.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e73686f72742e616464726573732e6c6162656c = your solstone.me address (for the solstone plugin in ChatGPT)
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636c617564652e636f64652e636f6e666967757265 = { $command } { $copy_button } चलाएँ। फिर Claude Code में { $menu_command } टाइप करें, { $server } चुनें और अपनी पहचान सत्यापित करें।
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e636f70792e6c6162656c = copy pairing code
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e636c6f636b = एक बार काम करता है। { $expiry_time } पर इसकी अवधि खत्म होगी।
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e65787069726564 = this code has expired.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e6d696e75746573 = { $i18nCategory ->
+    [one] works once · expires in { $count } min.
+   *[other] works once · expires in { $count } min.
+}
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6578706972792e756e6465722e6d696e757465 = works once · expires in less than a minute.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e6d616b696e67 = making a pairing code…
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636f64652e73636f70652e707269766174652e6c696e6b = यह कोड सिर्फ़ solstone.me के ज़रिए काम करता है।
 
@@ -1007,6 +1036,10 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e67656d696e692e636c692e636
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e67726f6b2e6275696c642e636f6e666967757265 = { $command } { $copy_button } चलाएँ। फिर Grok Build में { $menu_command } टाइप करें, { $server } चुनें और अपनी पहचान सत्यापित करने के लिए { $login_key } दबाएँ।
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6e656564732e6c6f63616c = Tiles (tiles.run) connects on the computer running your journal. turn on agents on the same device as your journal first.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6e656564732e72656c6179 = { $agent_name } connects from the web, so turn on solstone.me (or your own domain) first.
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f722e726f757465_v6c6f63616c = अभी जो कोड खुला है वह आपके जर्नल वाले डिवाइस के लिए है। इस एजेंट के लिए नया कोड बनाएँ। नया कोड खुले हुए कोड की जगह लेगा।
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f722e726f757465_v72656c6179 = अभी जो कोड खुला है वह solstone.me के लिए है। इस एजेंट के लिए नया कोड बनाएँ। नया कोड खुले हुए कोड की जगह लेगा।
@@ -1017,11 +1050,19 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e6f70656e2e636f64652e666f722e726f757465_v6f74686572 = अभी जो कोड खुला है वह किसी दूसरे पते के लिए है। इस एजेंट के लिए नया कोड बनाएँ। नया कोड खुले हुए कोड की जगह लेगा।
 
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e7069636b2e6167656e742e6669727374 = pick an agent above to get its pairing code and setup steps.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e72656c61792e7475726e696e672e6f6e = solstone.me is still turning on. come back here once it's ready.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e726f7574652e6c6162656c = connection route
+
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e74696c65732e61757468656e746963617465 = solstone प्लगइन इंस्टॉल है, तो Tiles के पास पता पहले से है। Tiles चैट में { $command } { $copy_button } टाइप करें
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e74696c65732e61757468656e7469636174652e646973616d6269677561746564 = solstone प्लगइन इंस्टॉल होने पर Tiles (tiles.run) के पास पता पहले से होता है। Tiles (tiles.run) की चैट में { $command } { $copy_button } टाइप करें।
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e74696c65732e68656c706572 = tiles.run पर स्थानीय AI सहायक, आपके जर्नल की टाइलों से अलग।
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e77686963682e6167656e74 = which agent are you connecting?
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7061757365642e62792e69646c652e64657461696c73 = एजेंट{ " " }{ $agent_name }{ " " }पर{ " " }{ $pause_day } को रोक लगी, क्योंकि इसने 30 दिन तक आपका जर्नल इस्तेमाल नहीं किया।
 
@@ -1212,6 +1253,20 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f6e = चालू
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e6f70656e696e67 = खुल रहा है
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656164792e68657265 = यहाँ तैयार है
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c616e2e706f7274 = something else on your journal's computer is using one of its network addresses.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e616e642e6d65 = agents on your journal's computer, and anywhere through solstone.me, can reach your journal.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e646f776e = agents on your journal's computer can't reach your journal right now.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e6d652e6f66666c696e65 = agents on your journal's computer can reach your journal. solstone.me isn't reaching it right now.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e6d652e73746f70706564 = agents on your journal's computer can reach your journal. solstone.me isn't working on it.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e6f6e6c79 = agents on your journal's computer can reach your journal.
+
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656d6f74652e6c6f63616c2e706f7274 = something else on your journal's computer is using its agent address.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e72656f70656e696e67 = फिर खुल रहा है
 
@@ -1603,7 +1658,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6164642e7468652e616464726573732e77686572652e796f75722e6167656e74 = आपका एजेंट जहाँ MCP सर्वर माँगता है, वहाँ पता जोड़ें और उसे कनेक्ट करने को कहें। अगर उसके पास पहले से पता है, तो उसे फिर कनेक्ट करने को कहें।
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e6c696b652e636c617564652e6f6e2e746865 = वेब पर Claude जैसे एजेंट कहीं से भी आपके जर्नल के अपने पते तक पहुँच सकते हैं। इसके लिए { "sol pbc" } आपके लिए एक रिले चलाता है।
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e6c696b652e636c617564652e6f6e2e746865 = agents anywhere, like ChatGPT and Claude, reach your journal at its own address, through a relay { "sol pbc" } runs for you.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e72656163682e796f75722e6a6f75726e616c2e6174 = एजेंट कहीं से भी आपके अपने डोमेन के पते पर आपके जर्नल तक पहुँचते हैं।
 

@@ -70,7 +70,7 @@ function connection(kind, id, name, doorName) {
 
 // `journal` is what the watch endpoint answers: the open code and the agents paired in the browser.
 // A test changes it between ticks to play out what happens at the journal while the dialog is open.
-async function boot(state, {enable = null, pairingResponse, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = ''} = {}) {
+async function boot(state, {enable = null, pairingResponse, pairingPostError = null, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = ''} = {}) {
   const calls = [];
   const opened = [];
   const popups = [];
@@ -158,7 +158,8 @@ async function boot(state, {enable = null, pairingResponse, journal = null, acti
       if (url === '/app/agents/api/state') return JSON.parse(JSON.stringify(state));
       if (url === '/app/agents/api/pairing' && method === 'GET') return JSON.parse(JSON.stringify(watched));
       if (url === '/app/agents/api/pairing') {
-        const made = pairingResponse !== undefined ? pairingResponse : {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', generation: 1, door: options.body ? JSON.parse(options.body).door : 'local'};
+        if (pairingPostError) throw pairingPostError;
+        const made = pairingResponse !== undefined ? pairingResponse : {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', now: '2026-09-24T12:00:00Z', generation: 1, door: options.body ? JSON.parse(options.body).door : 'local'};
         // Like the journal, the new code is the open one from now on, in the state and in the watch.
         state.pairing = {expires_at: made.expires_at, generation: made.generation, locked: false, door: made.door ?? null};
         watched.pairing = {...state.pairing};
@@ -531,33 +532,40 @@ async function test(name, body) {
     assert(!/intercept|attack|stolen/i.test(view.innerHTML), 'notice avoids unsupported claims');
   });
 
-  await test('no local door, solstone.me on: connect offers only the solstone.me address, code first, no mark', async () => {
+  await test('no local door, solstone.me on: connect opens agent-first, auto-mints code before address, no mark', async () => {
     const {view, click, calls} = await boot(baseState({...ME_ON, connections: [connection('oauth', 'g1', 'Claude', null)]}));
     has(view, 'agents can reach your journal through solstone.me.');
     has(view, 'Claude<span class="chip">solstone.me</span>');
     await click({action: 'connect'});
+    await click({agent: 'chatgpt'});
     has(view, 'https://k7q2m9xa.solstone.me/mcp');
+    has(view, 'data-copy="k7q2m9xa"');
     lacks(view, ADDRESS);
     const modal = view.innerHTML.slice(view.innerHTML.indexOf('<div class="modal"'));
     const first = modal.indexOf('make a pairing code first.');
     assert(first !== -1 && first < modal.indexOf('https://k7q2m9xa.solstone.me/mcp'), 'the code comes before the address');
-    has(view, '<span class="n">3</span>', 'the page step follows the address');
-    has(view, 'check the address starts with <code>https://k7q2m9xa.solstone.me/</code>.', 'the address is the check on solstone.me');
+    has(view, '<span class="n">4</span>', 'the page step follows the address');
+    has(view, '<code>https://k7q2m9xa.solstone.me/</code>', 'the address is the check on solstone.me');
+    lacks(view, '</code>. ', 'no punctuation glued onto code pill');
     assert(!/mark/i.test(view.innerHTML), 'connect never shows or mentions a mark');
-    await click({action: 'new-code'});
-    assert(calls.some(call => call.url === '/app/agents/api/pairing' && call.method === 'POST'));
-    has(view, 'K7Q2M9XA');
+    assert(calls.some(call => call.url === '/app/agents/api/pairing' && call.method === 'POST'), 'auto-mints on picking agent');
+    has(view, 'K7Q2 M9XA');
+    has(view, 'data-copy="K7Q2M9XA"');
+    has(view, 'data-copy-chip="K7Q2M9XA"');
+    has(view, 'data-expiry-countdown');
+    lacks(view, 'data-expiry-time');
   });
 
   await test('a mobile host keeps generic local MCP and offers desktop clients through its network door', async () => {
     const {view, click, calls} = await boot(baseState({...door({listening: true}), ...lan({}), local_agent_helpers: false}));
     await click({action: 'connect'});
+    await click({agent: 'other'});
     await click({way: 'local'});
-    has(view, 'data-agent="other"');
-    for (const agent of ['tiles', 'claude-code', 'codex', 'gemini-cli', 'grok-build']) lacks(view, `data-agent="${agent}"`);
-    await click({way: 'lan'});
+    has(view, `<code>${ADDRESS}</code>`);
     has(view, 'data-agent="claude-code"');
     has(view, 'data-agent="codex"');
+    for (const agent of ['tiles', 'gemini-cli', 'grok-build']) lacks(view, `data-agent="${agent}"`);
+    await click({agent: 'claude-code'});
     has(view, `data-copy="${LAN_A}"`);
     await click({action: 'new-code'});
     assert(calls.some(call => call.url === '/app/agents/api/pairing' && call.method === 'POST' && call.body.door === 'lan'));
@@ -574,7 +582,9 @@ async function test(name, body) {
     lacks(view, 'save hostname');
     has(view, '<span class="tag ">not available</span>');
     await click({action: 'connect'});
+    lacks(view, 'data-agent="chatgpt"');
     lacks(view, 'anywhere through solstone.me');
+    await click({agent: 'claude-code'});
     has(view, ADDRESS);
     assert(!calls.some(call => call.url === '/app/agents/api/enable'), 'nothing started a solstone.me consent');
   });
@@ -624,15 +634,17 @@ async function test(name, body) {
     const {view, click, calls} = await boot(baseState({...door({listening: true}), ...byo({enabled:true, dns_verdict:'admitted', socket_listening:true, certificate_active:true, next_action:'none'}), connections:[connection('oauth', 'b1', 'cloud agent', 'byo')]}));
     has(view, 'cloud agent<span class="chip">your domain</span>');
     await click({action:'connect'});
-    await click({way:'byo'});
-    has(view, 'https://journal.example.com/mcp');
     await click({agent: 'claude'});
+    has(view, 'https://journal.example.com/mcp');
     has(view, 'custom connector');
     lacks(view, 'connector directory', 'the directory listing never matches an owner hostname');
-    await click({action:'new-code'});
     const post = calls.find(call => call.url === '/app/agents/api/pairing' && call.method === 'POST');
     assert(post && post.body.door === 'byo');
     has(view, 'data-code-door="byo"');
+    // Negative twin: ChatGPT on BYO retains custom MCP server instructions (never official solstone.me plugin steps).
+    await click({agent: 'chatgpt'});
+    has(view, 'Add custom MCP server');
+    lacks(view, 'in a dot');
   });
 
   const reasons = {
@@ -730,15 +742,20 @@ async function test(name, body) {
     const put = calls.find(call => call.url === '/app/agents/api/capability');
     assert(put && put.body.enabled === false);
     await click({action: 'connect'});
-    await click({way: 'local'});
-    has(view, `<code>${ADDRESS}</code>`);
     has(view, 'data-agent="tiles"', 'Tiles is offered on this computer');
-    await click({way: 'relay'});
-    has(view, 'data-agent="claude"', 'Claude is offered through solstone.me');
-    lacks(view, 'data-agent="tiles"', 'Tiles reaches a journal on its own computer only');
+    has(view, 'data-agent="claude"', 'Claude is offered in agent-first picker');
+    await click({agent: 'tiles'});
+    has(view, `<code>${ADDRESS}</code>`);
     await click({agent: 'claude'});
     has(view, 'data-agent-hint="claude"');
     has(view, 'connector directory', 'a solstone.me address is what the directory listing matches');
+    // Switch to ChatGPT on same relay door: reuses the live waiting pairing code with no second POST.
+    const postsBeforeSwitch = calls.filter(call => call.url === '/app/agents/api/pairing' && call.method === 'POST').length;
+    await click({agent: 'chatgpt'});
+    assert.strictEqual(calls.filter(call => call.url === '/app/agents/api/pairing' && call.method === 'POST').length, postsBeforeSwitch, 'same-door switch reuses waiting code');
+    has(view, 'data-agent-hint="chatgpt"');
+    has(view, 'data-copy="k7q2m9xa"');
+    lacks(view, 'Add custom MCP server', 'ChatGPT on solstone.me guides to the official solstone plugin');
   });
 
   await test('solstone.me turned off turns back on without a new consent', async () => {
@@ -888,42 +905,42 @@ async function test(name, body) {
     assert.notStrictEqual(other.notifications[0].message, closedDetail);
   });
 
-  await test('connect with both doors open: pick where the agent is, then a code for that door only', async () => {
+  await test('connect with both doors open: pick agent, switch routes, code is scoped to that door only', async () => {
     const {view, click, calls} = await boot(baseState({...door({listening: true}), ...lan({})}));
     await click({action: 'connect'});
+    const before = calls.filter(call => call.url === '/app/agents/api/pairing' && call.method === 'POST').length;
+    await click({action: 'new-code'});
+    assert(calls.filter(call => call.url === '/app/agents/api/pairing' && call.method === 'POST').length === before, 'no agent/way chosen posts nothing');
+    await click({agent: 'claude-code'});
     has(view, 'data-way="local"');
     has(view, 'data-way="lan"');
-    const before = calls.filter(call => call.url === '/app/agents/api/pairing').length;
-    await click({action: 'new-code'});
-    assert(calls.filter(call => call.url === '/app/agents/api/pairing').length === before, 'no way chosen posts nothing');
-    await click({way: 'lan'});
+    has(view, 'data-code-door="local"');
     const modal = () => view.innerHTML.slice(view.innerHTML.indexOf('<div class="modal"'));
+    assert(modal().includes(`<code>${ADDRESS}</code>`));
+    assert(!modal().includes(`<code>${LAN_A}</code>`), 'the local way offers no network address');
+    await click({way: 'lan'});
+    lacks(view, 'class="copy-code"');
+    has(view, 'data-open-pairing="other"');
+    has(view, 'the open code is for the device running your journal. make a new one for this agent.');
     assert(modal().includes(`<code>${LAN_A}</code>`));
     assert(!modal().includes(`<code>${ADDRESS}</code>`), 'the network way offers only network addresses');
     has(view, "it may warn about the certificate unless you have trusted your journal's LAN CA there.");
     assert(!/mark/i.test(view.innerHTML), 'the network way shows no mark either');
     has(view, 'AB CD EF 01');
     await click({action: 'new-code'});
-    const post = calls.find(call => call.url === '/app/agents/api/pairing' && call.method === 'POST');
-    assert(post && post.method === 'POST' && post.body.door === 'lan', 'a network code is made for the network door');
-    has(view, 'data-code-door="lan"');
-    await click({way: 'local'});
-    lacks(view, 'class="copy-code"');
-    has(view, 'the open code is for your network. make a new one for this agent.');
-    assert(modal().includes(`<code>${ADDRESS}</code>`));
-    assert(!modal().includes(`<code>${LAN_A}</code>`), 'the local way offers no network address');
-    await click({action: 'new-code'});
     const posts = calls.filter(call => call.url === '/app/agents/api/pairing' && call.method === 'POST');
-    assert(posts[1] && posts[1].body.door === 'local', 'the local way makes a local code');
+    assert(posts[0] && posts[0].body.door === 'local', 'initial auto-mint is local');
+    assert(posts[1] && posts[1].body.door === 'lan', 'manual replacement is lan');
+    has(view, 'data-code-door="lan"');
   });
 
-  await test('network door alone: connect goes straight to the network way', async () => {
+  await test('network door alone: picking a compatible agent goes straight to the network way', async () => {
     const {view, click} = await boot(baseState({...door({enabled: false, listening: false, reason: 'disabled'}), ...lan({})}));
     has(view, 'agents on your network can reach your journal.');
     await click({action: 'connect'});
-    has(view, 'where is this agent?');
-    has(view, 'aria-checked="true" data-way="lan"');
+    await click({agent: 'claude-code'});
     assert(view.innerHTML.slice(view.innerHTML.indexOf('<div class="modal"')).includes(`<code>${LAN_A}</code>`));
+    has(view, 'data-code-door="lan"');
   });
 
   await test('one network address taken while another serves: red status, named address, no copy for it', async () => {
@@ -967,50 +984,62 @@ async function test(name, body) {
   });
 
   await test('connect dialog open pairing states and code door attribute', async () => {
-    // 1. None
+    // 1. None -> auto-mints on picking agent, showing data-code-door="local"
     const s1 = baseState({...door({listening: true}), ...lan({})});
     const {view: v1, click: c1} = await boot(s1);
     await c1({action: 'connect'});
     has(v1, 'data-open-pairing="none"');
-    await c1({way: 'local'});
-    has(v1, 'data-open-pairing="none"');
-
-    // 2. Mint code on local -> shows data-code-door="local"
-    await c1({action: 'new-code'});
+    await c1({agent: 'claude-code'});
     has(v1, 'data-code-door="local"');
 
-    // 3. Same door open in state -> data-open-pairing="same"
+    // 2. Same door open on server -> does NOT silently replace; shows data-open-pairing="same"
+    const liveLocal = {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: false, door: 'local'};
     const s2 = baseState({
       ...door({listening: true}),
       ...lan({}),
-      pairing: {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: false, door: 'local'},
+      pairing: liveLocal,
     });
-    const {view: v2, click: c2} = await boot(s2);
+    const {view: v2, click: c2, calls: calls2} = await boot(s2, {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: liveLocal, connections: []}});
     await c2({action: 'connect'});
-    await c2({way: 'local'});
+    await c2({agent: 'claude-code'});
     has(v2, 'data-open-pairing="same"');
     lacks(v2, 'class="copy-code"');
+    assert(!calls2.some(call => call.url === '/app/agents/api/pairing' && call.method === 'POST'), 'never auto-replaces an active unlocked server code');
 
-    // 4. Other door open in state -> data-open-pairing="other"
+    // 3. Other door open on server -> data-open-pairing="other"
     await c2({way: 'lan'});
     has(v2, 'data-open-pairing="other"');
 
-    // 5. Locked pairing on same door -> data-open-pairing="locked"
-    const s3 = baseState({
-      ...door({listening: true}),
-      pairing: {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: true, door: 'local'},
-    });
-    const {view: v3, click: c3} = await boot(s3);
-    await c3({action: 'connect'});
-    has(v3, 'data-open-pairing="locked"');
+    // 4. Stale cached state.pairing where server reports pairing: null -> DOES auto-mint!
+    const {view: vStale, click: cStale, calls: callsStale} = await boot(
+      baseState({...door({listening: true}), pairing: liveLocal}),
+      {journal: {now: '2026-09-24T12:11:00Z', today: '20260924', pairing: null, connections: []}},
+    );
+    await cStale({action: 'connect'});
+    await cStale({agent: 'claude-code'});
+    assert(callsStale.some(call => call.url === '/app/agents/api/pairing' && call.method === 'POST'), 'stale cached state.pairing does not block auto-mint once server reports null');
+    has(vStale, 'class="copy-code"');
 
-    // 6. Doorless pairing in state -> data-open-pairing="doorless" even when locked
-    const s4 = baseState({
-      ...door({listening: true}),
-      pairing: {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: true, door: null},
-    });
-    const {view: v4, click: c4} = await boot(s4);
+    // 5. Locked pairing on same door -> auto-mints a clean replacement; if POST fails, shows data-open-pairing="locked" and manual fallback
+    const lockedLocal = {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: true, door: 'local'};
+    const {view: v3, click: c3, notifications: n3} = await boot(
+      baseState({...door({listening: true}), pairing: lockedLocal}),
+      {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: lockedLocal, connections: []}, pairingPostError: new Error('mint failed')},
+    );
+    await c3({action: 'connect'});
+    await c3({agent: 'claude-code'});
+    has(v3, 'data-open-pairing="locked"');
+    has(v3, 'data-action="new-code"');
+    assert(n3.some(n => /mint failed/.test(n.message || '')), 'auto-mint failure notifies owner');
+
+    // 6. Doorless pairing in state -> auto-mints on agent pick; when POST fails, shows data-open-pairing="doorless"
+    const doorless = {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: true, door: null};
+    const {view: v4, click: c4} = await boot(
+      baseState({...door({listening: true}), pairing: doorless}),
+      {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: doorless, connections: []}, pairingPostError: new Error('mint failed')},
+    );
     await c4({action: 'connect'});
+    await c4({agent: 'claude-code'});
     has(v4, 'data-open-pairing="doorless"');
 
     // 7. Lapsed solstone.me does not offer relay
@@ -1022,8 +1051,9 @@ async function test(name, body) {
     });
     const {view: v5, click: c5} = await boot(s5);
     await c5({action: 'connect'});
+    await c5({agent: 'claude-code'});
     lacks(v5, 'data-way="relay"');
-    has(v5, 'data-way="local"');
+    has(v5, 'data-code-door="local"');
 
     // 8. Other solstone.me states do not offer relay. on and renewal do.
     const meOffered = new Set(['on', 'renewal_overdue']);
@@ -1037,9 +1067,10 @@ async function test(name, body) {
       });
       const {view, click} = await boot(offered);
       await click({action: 'connect'});
+      await click({agent: 'claude-code'});
       if (meOffered.has(status)) has(view, 'data-way="relay"');
       else lacks(view, 'data-way="relay"');
-      has(view, 'data-way="local"');
+      has(view, 'data-code-door="local"');
     }
     // 8b. A certificate-account hold shows the journal's own words, never "turning on".
     for (const status of ['update_required', 'account_changed', 'address_not_ready', 'address_refused']) {
@@ -1126,58 +1157,57 @@ async function test(name, body) {
         : baseState(ME_ON);
       const {view, click} = await boot(state);
       await click({action: 'connect'});
+      await click({agent: 'claude-code'});
       lacks(view, 'data-way="local"', label);
-      has(view, 'data-way="relay"');
+      has(view, 'data-code-door="relay"', label);
     }
     for (const phase of ['waiting', 'needs_subscription', 'error']) {
       const {view, click} = await boot(baseState({enabled: false, ...door({listening: true})}), {enable: {phase}});
       await click({action: 'connect'});
+      await click({agent: 'claude-code'});
       lacks(view, 'data-way="relay"', phase);
-      has(view, 'data-way="local"');
+      has(view, 'data-code-door="local"', phase);
     }
     {
       const {view, click} = await boot(baseState({enabled: false, owner_state: {address: 'k7q2m9xa.solstone.me', status: 'on'}, ...door({listening: true})}));
       await click({action: 'connect'});
+      await click({agent: 'claude-code'});
       lacks(view, 'data-way="relay"');
-      has(view, 'data-way="local"');
+      has(view, 'data-code-door="local"');
     }
 
     // 9. Response door wins over the requested way. A response with no door has no attribute.
-    const mismatch = {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', generation: 1, door: 'local'};
+    const mismatch = {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', now: '2026-09-24T12:00:00Z', generation: 1, door: 'local'};
     const {view: vm, click: cm} = await boot(baseState({...door({listening: true}), ...ME_ON}), {pairingResponse: mismatch});
     await cm({action: 'connect'});
-    await cm({way: 'relay'});
-    await cm({action: 'new-code'});
+    await cm({agent: 'chatgpt'});
     assert(vm.innerHTML.split('class="copy-code"').length === 2, 'plaintext once');
     has(vm, 'data-code-door="local"');
     lacks(vm, 'data-code-door="relay"');
+    await cm({agent: 'claude-code'});
     await cm({way: 'local'});
     lacks(vm, 'class="copy-code"');
     has(vm, 'data-open-pairing="same"');
 
-    const omitted = {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', generation: 1};
+    const omitted = {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', now: '2026-09-24T12:00:00Z', generation: 1};
     const {view: vo, click: co} = await boot(baseState(door({listening: true})), {pairingResponse: omitted});
     await co({action: 'connect'});
-    await co({action: 'new-code'});
+    await co({agent: 'claude-code'});
     assert(vo.innerHTML.split('class="copy-code"').length === 2, 'plaintext once without a door');
     lacks(vo, 'data-code-door');
 
     await co({closeModal: ''});
     lacks(vo, 'class="copy-code"');
-    await co({action: 'connect'});
-    lacks(vo, 'class="copy-code"');
-    has(vo, 'data-open-pairing="doorless"');
-
     const {view: vc, click: cc} = await boot(baseState(door({listening: true})));
     await cc({action: 'connect'});
-    await cc({action: 'new-code'});
+    await cc({agent: 'claude-code'});
     has(vc, 'class="copy-code"');
     await cc({closeModal: ''});
+    lacks(vc, 'class="copy-code"');
     await cc({action: 'connect'});
+    await cc({agent: 'claude-code'});
     lacks(vc, 'class="copy-code"');
     has(vc, 'data-open-pairing="same"');
-    await cc({way: 'local'});
-    lacks(vc, 'class="copy-code"');
   });
 
   const EVERY_DOOR = baseState({...door({listening: true}), ...lan({}), ...ME_ON, ...byo({enabled: true, socket_listening: true, certificate_active: true, dns_verdict: 'admitted', next_action: 'none'})});
@@ -1194,7 +1224,8 @@ async function test(name, body) {
       const activity = {entries: [{timestamp: '2026-09-24T12:01:30Z', tool: 'search', outcome: 'served', request: {arguments: {query: 'standup'}}}], counts: {served: 1}, examination_complete: true};
       const {view, click, calls, tick} = await boot(EVERY_DOOR, {journal, activity});
       await click({action: 'connect'});
-      await click({way});
+      await click({agent: 'claude-code'});
+      if (way !== 'local') await click({way});
       await click({action: 'new-code'});
       has(view, 'data-connect-phase="waiting"');
       assert(calls.some(call => call.url === '/app/agents/api/pairing' && call.method === 'GET'), 'the dialog watches right after making the code');
@@ -1239,6 +1270,7 @@ async function test(name, body) {
       const journal = watching('local');
       const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal});
       await click({action: 'connect'});
+      await click({agent: 'claude-code'});
       await click({action: 'new-code'});
       has(view, 'data-connect-phase="waiting"');
       change(journal);
@@ -1257,10 +1289,11 @@ async function test(name, body) {
         has(view, 'data-connect-phase="connected"', 'expired: a late sign-in still shows as connected');
         await click({closeModal: ''});
         await click({action: 'connect'});
+        await click({agent: 'claude-code'});
       } else {
         assert(!watchedAfter, `${phase}: a code that opens nothing more is not watched`);
+        await click({action: 'new-code'});
       }
-      await click({action: 'new-code'});
       has(view, 'class="copy-code"', `${phase}: a new code starts over`);
     }
   });
@@ -1269,6 +1302,7 @@ async function test(name, body) {
     const journal = watching('local');
     const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal});
     await click({action: 'connect'});
+    await click({agent: 'claude-code'});
     await click({action: 'new-code'});
     journal.pairing = null;
     journal.now = '2026-09-24T12:10:01Z';
@@ -1285,6 +1319,7 @@ async function test(name, body) {
     const journal = watching('local');
     const {view, click, tick} = await boot(baseState(door({listening: true})), {journal});
     await click({action: 'connect'});
+    await click({agent: 'claude-code'});
     await click({action: 'new-code'});
     journal.pairing = {...journal.pairing, generation: 2};
     journal.connections.push(grant('other', 'local', {name: 'Someone else'}));
@@ -1297,6 +1332,7 @@ async function test(name, body) {
     const journal = watching('local');
     const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal});
     await click({action: 'connect'});
+    await click({agent: 'claude-code'});
     await click({action: 'new-code'});
     const get = calls.findIndex(call => call.url === '/app/agents/api/pairing' && call.method === 'GET');
     const post = calls.findIndex(call => call.url === '/app/agents/api/pairing' && call.method === 'POST');
@@ -1310,8 +1346,6 @@ async function test(name, body) {
   await test('the dialog names the next step for the agent being connected', async () => {
     const {view, click} = await boot(EVERY_DOOR);
     await click({action: 'connect'});
-    await click({way: 'local'});
-    has(view, 'data-agent-hint="none"');
     await click({agent: 'tiles'});
     has(view, 'data-copy="/mcp-auth solstone__journal"');
     await click({agent: 'codex'});
@@ -1324,19 +1358,19 @@ async function test(name, body) {
     has(view, 'type <code>/mcps</code>');
     await click({agent: 'codex'});
     await click({way: 'lan'});
-    lacks(view, 'data-agent="tiles"');
-    lacks(view, 'data-agent="gemini-cli"');
-    lacks(view, 'data-agent="grok-build"');
-    has(view, `data-copy="codex mcp add journal --url &quot;${LAN_A}&quot;"`, 'the choice carries across doors that offer it');
+    has(view, `data-copy="codex mcp add journal --url &quot;${LAN_A}&quot;"`, 'switching route updates the command address');
     await click({agent: 'claude-code'});
     has(view, `data-copy="claude mcp add --transport http journal &quot;${LAN_A}&quot;"`);
     for (const way of ['relay', 'byo']) {
       await click({way});
       has(view, `data-copy="claude mcp add --transport http journal &quot;${DOOR_ADDRESS[way]}&quot;"`);
-      has(view, 'data-agent="chatgpt"');
-      has(view, 'data-agent="gemini-cli"');
-      has(view, 'data-agent="grok-build"');
     }
+    await click({agent: 'chatgpt'});
+    has(view, 'data-way="relay"');
+    has(view, 'data-way="byo"');
+    has(view, 'Add custom MCP server');
+    await click({way: 'relay'});
+    has(view, 'data-copy="k7q2m9xa"');
   });
 
   await test('capable host turnOn navigates top location and does not call window.open', async () => {
@@ -1851,7 +1885,7 @@ async function test(name, body) {
       {journal: watched, activity: {entries: [], counts: {}, examination_complete: true}},
     );
     await dialogBoot.click({action: 'connect'});
-    await dialogBoot.click({action: 'new-code'});
+    await dialogBoot.click({agent: 'codex'});
     watched.pairing = null;
     watched.connections = [{
       kind: 'oauth',
@@ -1873,7 +1907,7 @@ async function test(name, body) {
       {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: null, connections: []}, activity: {entries: dynamicEntries, counts: {served: 1}, examination_complete: true}},
     );
     await dialogWithReq.click({action: 'connect'});
-    await dialogWithReq.click({action: 'new-code'});
+    await dialogWithReq.click({agent: 'codex'});
     dialogWithReq.journal.pairing = null;
     dialogWithReq.journal.connections = watched.connections;
     await dialogWithReq.tick();
@@ -1924,6 +1958,106 @@ async function test(name, body) {
     const putCall = onBoot.calls.find(c => c.url === '/app/agents/api/connections/oauth/g-tiles-1/tile-suggestions');
     assert.ok(putCall && putCall.method === 'PUT');
     assert.deepStrictEqual(putCall.body, {enabled: false});
+  });
+
+  await test('agents-on-top hierarchy, solstone.me short address + pairing cue, remote-viewer locality, and inline setup prompts', async () => {
+    const renderKey = key => journalContext({}).JournalI18n.renderEnglish(key);
+    // 1. Same computer: your agents comes before .lanes, .seg3 renders with no [data-own-minimized].
+    const localBoot = await boot(baseState({viewer_on_journal_computer: true, ...door({listening: true}), ...ME_ON, connections: [connection('oauth', 'l1', 'Local CLI', 'local')]}));
+    const h = localBoot.view.innerHTML;
+    assert(h.indexOf('data-agents-heading') < h.indexOf('class="lanes"'), 'your agents renders before transport lanes');
+    has(localBoot.view, 'class="seg3"');
+    lacks(localBoot.view, 'data-own-minimized');
+    has(localBoot.view, `Local CLI<span class="chip">${renderKey('journal.window.agents.connection.this.device')}</span>`);
+    await localBoot.click({lane: 'me'});
+    has(localBoot.view, 'data-copy="k7q2m9xa"');
+    has(localBoot.view, 'data-copy="https://k7q2m9xa.solstone.me/mcp"');
+    has(localBoot.view, 'data-me-pairing-cue');
+
+    // 2. Remote viewer: defaults to solstone.me, minimizes your own, uses remote status + remote chip, no "this device" chip.
+    const remoteBoot = await boot(baseState({
+      viewer_on_journal_computer: false,
+      ...door({listening: true}),
+      ...lan({}),
+      ...ME_ON,
+      connections: [connection('oauth', 'l1', 'Local CLI', 'local')],
+    }));
+    has(remoteBoot.view, 'class="seg2"');
+    has(remoteBoot.view, 'data-own-minimized');
+    lacks(remoteBoot.view, 'data-own-minimized open', 'minimized closed by default without port conflict');
+    has(remoteBoot.view, renderKey('journal.window.agents.own.minimized.note'));
+    has(remoteBoot.view, renderKey('journal.window.agents.status.remote.local.and.me'));
+    has(remoteBoot.view, `Local CLI<span class="chip">${renderKey('journal.window.agents.connection.journals.computer')}</span>`);
+    has(remoteBoot.view, 'data-copy="k7q2m9xa"', 'defaults active lane to solstone.me');
+    has(remoteBoot.view, 'agents on your network', 'ownBody/lanBlock remains accessible inside disclosure');
+
+    // 3. Remote viewer with BYO ready and solstone.me off defaults to byo.
+    const remoteByo = await boot(baseState({
+      viewer_on_journal_computer: false,
+      ...door({listening: true}),
+      ...byo({enabled: true, dns_verdict: 'admitted', socket_listening: true, certificate_active: true, next_action: 'none'}),
+    }));
+    has(remoteByo.view, 'aria-checked="true" data-lane="byo"');
+
+    // 4. Remote viewer with local/LAN port conflict auto-opens [data-own-minimized] and uses remote port status.
+    const remotePort = await boot(baseState({
+      viewer_on_journal_computer: false,
+      ...door({listening: false, reason: 'port_in_use'}),
+      ...ME_ON,
+    }));
+    has(remotePort.view, 'data-own-minimized open');
+    has(remotePort.view, renderKey('journal.window.agents.status.remote.local.port'));
+
+    const remoteLanPort = await boot(baseState({
+      viewer_on_journal_computer: false,
+      ...door({listening: true}),
+      ...lan({listening: false, reason: 'port_in_use'}, [{url: LAN_A, listening: false, reason: 'port_in_use'}]),
+      ...ME_ON,
+    }));
+    has(remoteLanPort.view, 'data-own-minimized open');
+    has(remoteLanPort.view, renderKey('journal.window.agents.status.remote.lan.port'));
+
+    // 5. Picking ChatGPT when solstone.me is off offers inline modal-turn-on-me; picking Tiles on port_in_use does not say "turn on".
+    const offMe = await boot(baseState({...door({listening: true})}));
+    await offMe.click({action: 'connect'});
+    await offMe.click({agent: 'chatgpt'});
+    has(offMe.view, 'data-action="modal-turn-on-me"');
+
+    const portTiles = await boot(baseState({...door({listening: false, reason: 'port_in_use'}), ...ME_ON}));
+    await portTiles.click({action: 'connect'});
+    await portTiles.click({agent: 'tiles'});
+    lacks(portTiles.view, renderKey('journal.window.agents.pair.needs.local'));
+
+    // 6. Picking ChatGPT when solstone.me is lapsed/unavailable shows pair.needs.relay without modal-turn-on-me.
+    const lapsedMe = await boot(baseState({
+      ...door({listening: true}),
+      enabled: true,
+      status: 'needs_subscription',
+    }));
+    await lapsedMe.click({action: 'connect'});
+    await lapsedMe.click({agent: 'chatgpt'});
+    has(lapsedMe.view, 'connects from the web, so turn on solstone.me');
+    lacks(lapsedMe.view, 'data-action="modal-turn-on-me"');
+
+    // 7. Switching agents does not reuse a client-expired pairing code before the next poll arrives.
+    const expResp = {code: 'EXP00001', expires_at: '2026-09-24T11:59:00Z', now: '2026-09-24T12:00:00Z', generation: 1, door: 'relay'};
+    const expAuto = await boot(
+      baseState({...door({listening: true}), ...ME_ON}),
+      {
+        journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: null, connections: []},
+        pairingResponse: expResp,
+      },
+    );
+    await expAuto.click({action: 'connect'});
+    await expAuto.click({agent: 'chatgpt'});
+    assert.strictEqual(expAuto.calls.filter(c => c.method === 'POST' && c.url === '/app/agents/api/pairing').length, 1);
+    expAuto.journal.pairing = null;
+    expResp.code = 'FRESH002';
+    expResp.expires_at = '2026-09-24T12:10:00Z';
+    expResp.generation = 2;
+    await expAuto.click({agent: 'claude'});
+    assert.strictEqual(expAuto.calls.filter(c => c.method === 'POST' && c.url === '/app/agents/api/pairing').length, 2, 'expired code is not reused across same-door agent switch');
+    has(expAuto.view, 'FRES H002');
   });
 
   await selectLandingCases();

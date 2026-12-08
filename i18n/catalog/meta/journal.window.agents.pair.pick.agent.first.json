@@ -1,0 +1,16 @@
+{
+  "description": "Helper text in the connect an agent modal before an agent has been chosen.",
+  "context": "Journal window, agents view. Prompt shown in the connect an agent modal before picking an agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "297944cb11d30689b972f7ef8c0e3876cb26aa178f0673a0ca6552b68d6f7a8a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

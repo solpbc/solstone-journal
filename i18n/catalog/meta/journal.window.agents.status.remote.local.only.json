@@ -1,0 +1,16 @@
+{
+  "description": "Top status line on a remote paired device when only the local door is on.",
+  "context": "Journal window, agents view. Remote-viewer equivalent of agents on this device status line.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23c123ad0b652ebc25725a57dc657e2f42d50b4e2b418f80cd622d2f2897b7fa",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

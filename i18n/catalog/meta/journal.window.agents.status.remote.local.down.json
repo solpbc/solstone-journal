@@ -1,0 +1,16 @@
+{
+  "description": "Top status line on a remote paired device when the local door is not running or unreadable.",
+  "context": "Journal window, agents view. Remote-viewer status line when local door is down or unreadable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f8e5c12b7fa16726cc351910757387075bd48589cc0cf16ff87eaae84dab9acc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

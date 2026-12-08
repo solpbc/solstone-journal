@@ -1,0 +1,21 @@
+{
+  "description": "Inline notice when a web agent is chosen while neither solstone.me nor your own domain is enabled.",
+  "context": "Journal window, agents view. Shown in connect an agent when ChatGPT or Claude is chosen without a public route enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0460ffa70df585958ac50a00e6b91304a194e6f82378c81c3aa0a2f893f6528f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

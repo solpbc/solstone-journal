@@ -1,0 +1,16 @@
+{
+  "description": "Step 1 prompt at the top of the connect an agent modal.",
+  "context": "Journal window, agents view. Agent-first picker heading in the connect an agent dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8baa874fd5aeb7f7a1fd1947095f470f93169b45165ad43c3c4bd259aa2512ca",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

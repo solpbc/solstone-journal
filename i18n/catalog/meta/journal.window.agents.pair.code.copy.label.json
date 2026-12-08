@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the button and chip that copy the one-time pairing code.",
+  "context": "Journal window, agents view. Aria label for copying the pairing code in the connect an agent dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8957683cb4f52d29b63c5dae25de25c9d091df8f79ac4c3da159636b4d615558",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

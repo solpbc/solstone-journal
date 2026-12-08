@@ -1,0 +1,16 @@
+{
+  "description": "Inline notice when a web agent is chosen while solstone.me is turning on or waiting for portal approval.",
+  "context": "Journal window, agents view. Shown in connect an agent while solstone.me is still activating.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "28bc4987c7dd9440d50586c33ba7f5a797faf663325b1a98a88383c1bfde59b6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

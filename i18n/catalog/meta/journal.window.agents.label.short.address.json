@@ -1,0 +1,16 @@
+{
+  "description": "Label for the 8-character solstone.me address prefix on the agents page.",
+  "context": "Journal window, agents view. Label for the 8-character solstone.me address prefix used by directory plugins like ChatGPT.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1681b52355a51530d1038da8ccd6761a72aafb1eb668d7879d44c946156e5cc2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
