@@ -551,7 +551,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     )
     .unwrap();
     fs::write(
-        root.join("scan/smart_albums.json"),
+        root.join("scan").join("smart_albums.json"),
         serde_json::to_vec(&json!([
             {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 3},
             {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0},
@@ -561,7 +561,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     )
     .unwrap();
     fs::write(
-        root.join("scan/batch-000000.json"),
+        root.join("scan").join("batch-000000.json"),
         serde_json::to_vec(&json!({
             "batch_index": 0,
             "rows": [
@@ -593,7 +593,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     .unwrap();
     // Flip `drop-pending` to LeftOut via owner correction so rebuild reconciles it.
     fs::write(
-        root.join("selection/corrections.json"),
+        root.join("selection").join("corrections.json"),
         serde_json::to_vec(&json!({
             "version": 1,
             "always_albums": [],
@@ -605,15 +605,23 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
         .unwrap(),
     )
     .unwrap();
-    fs::write(root.join("selection/decisions.json"), b"[]").unwrap();
+    fs::write(root.join("selection").join("decisions.json"), b"[]").unwrap();
 
     let keep_jpg = distinct_jpeg(21);
     let drop_jpg = distinct_jpeg(22);
     let keep_sha = format!("{:x}", Sha256::digest(&keep_jpg));
     let drop_sha = format!("{:x}", Sha256::digest(&drop_jpg));
 
-    let keep_seg = journal.join("chronicle/20261119/photos/180000_01");
-    let drop_seg = journal.join("chronicle/20261119/photos/180100_01");
+    let keep_seg = journal
+        .join("chronicle")
+        .join("20261119")
+        .join("photos")
+        .join("180000_01");
+    let drop_seg = journal
+        .join("chronicle")
+        .join("20261119")
+        .join("photos")
+        .join("180100_01");
     fs::create_dir_all(&keep_seg).unwrap();
     fs::create_dir_all(&drop_seg).unwrap();
 
@@ -727,7 +735,9 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     // Legacy v1 receipt on disk omitting `"schema"` (plus additive unknown field).
     let legacy_hash = id_hash("asset", "keep-pending");
     let legacy_dir = journal
-        .join("config/photos/received")
+        .join("config")
+        .join("photos")
+        .join("received")
         .join(&legacy_hash[..2]);
     fs::create_dir_all(&legacy_dir).unwrap();
     let legacy_path = legacy_dir.join(format!("{legacy_hash}.json"));
@@ -749,7 +759,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
     .unwrap();
 
     fs::write(
-        root.join("wanted/state.json"),
+        root.join("wanted").join("state.json"),
         serde_json::to_vec(&json!({
             "schema": 1,
             "assets": {
@@ -786,7 +796,7 @@ fn pre_existing_pending_items_survive_and_reconcile_across_upgrade_restart() {
 
     // Verify `selection_version` advanced on disk.
     let raw_wanted: Value =
-        serde_json::from_slice(&fs::read(root.join("wanted/state.json")).unwrap()).unwrap();
+        serde_json::from_slice(&fs::read(root.join("wanted").join("state.json")).unwrap()).unwrap();
     assert!(
         raw_wanted
             .get("selection_version")
@@ -898,7 +908,7 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
     let journal = dir.path();
     fs::create_dir_all(journal.join("config")).unwrap();
     fs::write(
-        journal.join("config/journal.json"),
+        journal.join("config").join("journal.json"),
         r#"{"folder_photos":{"enabled":true}}"#,
     )
     .unwrap();
@@ -1128,9 +1138,14 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
     assert_eq!(b1_w.wanted.len(), 2);
 
     // Snapshot untouched sibling wanted states before isolation mutations.
-    let apple_wanted_before = fs::read(holding_root(journal).join("wanted/state.json")).unwrap();
-    let android_wanted_before =
-        fs::read(collection_root(journal, &android_col).join("wanted/state.json")).unwrap();
+    let apple_wanted_before =
+        fs::read(holding_root(journal).join("wanted").join("state.json")).unwrap();
+    let android_wanted_before = fs::read(
+        collection_root(journal, &android_col)
+            .join("wanted")
+            .join("state.json"),
+    )
+    .unwrap();
 
     // 2. Rescan on a1, grant loss on a2, turn_off on b1, unpair of cid_linux_b.
     folder_scan_start(
@@ -1234,11 +1249,16 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
 
     // Sibling collections remain byte-identical & intact.
     assert_eq!(
-        fs::read(holding_root(journal).join("wanted/state.json")).unwrap(),
+        fs::read(holding_root(journal).join("wanted").join("state.json")).unwrap(),
         apple_wanted_before
     );
     assert_eq!(
-        fs::read(collection_root(journal, &android_col).join("wanted/state.json")).unwrap(),
+        fs::read(
+            collection_root(journal, &android_col)
+                .join("wanted")
+                .join("state.json")
+        )
+        .unwrap(),
         android_wanted_before
     );
     assert!(
@@ -1407,9 +1427,14 @@ fn ac5_sole_device_omitted_catalog_before_scan_complete_returns_scan_restart_wit
     st["scan_owner"] = Value::Null;
     fs::write(&state_path, serde_json::to_vec(&st).unwrap()).unwrap();
 
-    let smart_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).ok();
-    let decisions_before = fs::read(holding_root(journal).join("selection/decisions.json")).ok();
-    let wanted_before = fs::read(holding_root(journal).join("wanted/state.json")).ok();
+    let smart_before = fs::read(holding_root(journal).join("scan").join("smart_albums.json")).ok();
+    let decisions_before = fs::read(
+        holding_root(journal)
+            .join("selection")
+            .join("decisions.json"),
+    )
+    .ok();
+    let wanted_before = fs::read(holding_root(journal).join("wanted").join("state.json")).ok();
 
     let err = scan_changes_with_client(
         journal,
@@ -1425,15 +1450,20 @@ fn ac5_sole_device_omitted_catalog_before_scan_complete_returns_scan_restart_wit
     .expect_err("sole-device omitted-catalog scan_changes before scan_complete must fail");
     assert_eq!(err, SCAN_RESTART);
     assert_eq!(
-        fs::read(holding_root(journal).join("scan/smart_albums.json")).ok(),
+        fs::read(holding_root(journal).join("scan").join("smart_albums.json")).ok(),
         smart_before
     );
     assert_eq!(
-        fs::read(holding_root(journal).join("selection/decisions.json")).ok(),
+        fs::read(
+            holding_root(journal)
+                .join("selection")
+                .join("decisions.json")
+        )
+        .ok(),
         decisions_before
     );
     assert_eq!(
-        fs::read(holding_root(journal).join("wanted/state.json")).ok(),
+        fs::read(holding_root(journal).join("wanted").join("state.json")).ok(),
         wanted_before
     );
 }
@@ -1452,7 +1482,11 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
     fs::create_dir_all(root.join("wanted")).unwrap();
     let keep_jpg = distinct_jpeg(77);
     let keep_sha = format!("{:x}", Sha256::digest(&keep_jpg));
-    let keep_seg = journal.join("chronicle/20261125/photos/180000_01");
+    let keep_seg = journal
+        .join("chronicle")
+        .join("20261125")
+        .join("photos")
+        .join("180000_01");
     fs::create_dir_all(&keep_seg).unwrap();
     fs::write(keep_seg.join(LIBRARY_PHOTO_RAW), &keep_jpg).unwrap();
     let keep_receipt = json!({
@@ -1530,7 +1564,9 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
     .unwrap();
     let legacy_hash = id_hash("asset", "upg-keep");
     let legacy_dir = journal
-        .join("config/photos/received")
+        .join("config")
+        .join("photos")
+        .join("received")
         .join(&legacy_hash[..2]);
     fs::create_dir_all(&legacy_dir).unwrap();
     fs::write(
@@ -1574,7 +1610,7 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
     )
     .unwrap();
     fs::write(
-        root.join("scan/smart_albums.json"),
+        root.join("scan").join("smart_albums.json"),
         serde_json::to_vec(&json!([
             {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
             {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0},
@@ -1584,7 +1620,7 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
     )
     .unwrap();
     fs::write(
-        root.join("scan/batch-000000.json"),
+        root.join("scan").join("batch-000000.json"),
         serde_json::to_vec(&json!({
             "batch_index": 0,
             "rows": [{
@@ -1598,9 +1634,9 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
         .unwrap(),
     )
     .unwrap();
-    fs::write(root.join("selection/decisions.json"), b"[]").unwrap();
+    fs::write(root.join("selection").join("decisions.json"), b"[]").unwrap();
     fs::write(
-        root.join("wanted/state.json"),
+        root.join("wanted").join("state.json"),
         serde_json::to_vec(&json!({
             "schema": 1,
             "assets": {
@@ -1658,7 +1694,8 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
     .unwrap();
     assert!(
         collection_root(journal, &folder_col)
-            .join("scan/batch-000000.json")
+            .join("scan")
+            .join("batch-000000.json")
             .is_file()
     );
 
@@ -1769,7 +1806,7 @@ fn edited_revision_survives_lease_expiry_and_revision_changed_retry_while_unchan
     let journal = dir.path();
     fs::create_dir_all(journal.join("config")).unwrap();
     fs::write(
-        journal.join("config/journal.json"),
+        journal.join("config").join("journal.json"),
         r#"{"folder_photos":{"enabled":true}}"#,
     )
     .unwrap();
