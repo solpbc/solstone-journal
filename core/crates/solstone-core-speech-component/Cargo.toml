@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-speech-component"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+full-tests = []
+runtime-fetch-test = [
+    "solstone-core-artifact-download/runtime-fetch-test",
+    "solstone-core-assets/runtime-fetch-test",
+]
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+solstone-core-assets.workspace = true
+solstone-core-speech-wire.workspace = true
+thiserror.workspace = true
+
+[target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
+solstone-core-artifact-download.workspace = true
+solstone-core-journal-io.workspace = true
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+ruzstd.workspace = true
+tar.workspace = true
+
+[dev-dependencies]
+tempfile = "3.24.0"

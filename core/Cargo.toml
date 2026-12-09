@@ -79,6 +79,7 @@ members = [
     "crates/solstone-core-sol-client-cli",
     "crates/solstone-core-social-memory",
     "crates/solstone-core-speech-packs",
+    "crates/solstone-core-speech-component",
     "crates/solstone-core-tiles",
     "crates/solstone-core-sol-link",
     "crates/solstone-core-mcp-endpoint",
@@ -259,6 +260,7 @@ solstone-core-user-skill = { path = "crates/solstone-core-user-skill" }
 solstone-core-sol-client-cli = { path = "crates/solstone-core-sol-client-cli" }
 solstone-core-social-memory = { path = "crates/solstone-core-social-memory" }
 solstone-core-speech-packs = { path = "crates/solstone-core-speech-packs" }
+solstone-core-speech-component = { path = "crates/solstone-core-speech-component" }
 solstone-core-tiles = { path = "crates/solstone-core-tiles" }
 solstone-core-sol-link = { path = "crates/solstone-core-sol-link", default-features = false }
 solstone-core-mcp-endpoint = { path = "crates/solstone-core-mcp-endpoint" }
@@ -501,6 +503,14 @@ bzip2-rs = "0.1.2"
 # Decode-only xz for the nvattest appraiser .tar.xz payload. Pure Rust
 # (byteorder only); no C/FFI. Do not replace with xz2/liblzma.
 lzma-rs = "0.3"
+# Pure-Rust Zstandard frame decoder for optional speech component `.tar.zst`
+# archives on Linux and macOS. Release-rail lenses: `ruzstd` 0.9.1 is MIT
+# (`build = false`, MSRV 1.87); `default-features = false, features = ["std", "hash"]`
+# adds only `twox-hash` 2.1.5 (MIT, `build = false`, MSRV 1.81, `xxhash64` only,
+# zero transitive dependencies). Pure Rust with no C/C++ or FFI step, so musl
+# x86_64/aarch64 and cross targets stay eligible and native-dependency proof does
+# not apply. Platform-gated to Linux and macOS only (0 B on Windows and iOS).
+ruzstd = { version = "=0.9.1", default-features = false, features = ["std", "hash"] }
 
 # Dev-profile debug info. The cargo default (`debug = 2` for the workspace and
 # all 410 dependencies) put ~59G in target/debug against ~2.5G in
