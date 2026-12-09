@@ -3385,4 +3385,236 @@ mod full_suite {
         assert!(fast_pub_upgrade.operation_id.is_none());
         assert!(fast_pub_upgrade.active_operation.is_none());
     }
+
+    #[test]
+    fn compensate_uncommitted_install_is_atomic_zero_receipt_and_survives_fast_publish_and_supersession()
+     {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let r1 = standard_r1();
+        let r2 = standard_r2_shared_weights(r1.blobs[&r1.weights_key].clone());
+        let mut blobs = r1.blobs.clone();
+        blobs.extend(r2.blobs.clone());
+        let server = LoopbackOriginServer::start(blobs);
+        let disk = Arc::new(FixedDisk {
+            available: 50 * 1024 * 1024,
+            same_vol: true,
+        });
+        let sc_a = scope("inst-comp", "j-a");
+        let sc_b = scope("inst-comp", "j-b");
+
+        let mgr_a = make_manager(
+            paths.clone(),
+            sc_a.clone(),
+            r1.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let mgr_b = make_manager(
+            paths.clone(),
+            sc_b,
+            r1.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+
+        // 1. Cold in-flight admission + compensation: atomically drops claim, cancels unshared
+        //    transfer, writes ZERO owner-cancel outbox receipts (so a crash/restart never creates
+        //    a ghost opt-out!).
+        let barrier = Arc::new(Barrier::new(2));
+        server.set_fault(
+            &r1.weights_key,
+            KeyFault::BarrierAndDrip {
+                chunk_before_wait: 1024,
+                barrier: Arc::clone(&barrier),
+                drip_delay: Duration::from_millis(50),
+            },
+        );
+        let (snap_cold, epoch_cold) = mgr_a
+            .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("cold start");
+        assert_eq!(snap_cold.state, HostPackReadinessState::Downloading);
+        barrier.wait();
+
+        let undone = mgr_a
+            .compensate_uncommitted_install(&te_demand(), epoch_cold, false)
+            .expect("compensate cold");
+        assert!(undone);
+        mgr_a.join_background_workers();
+        assert!(
+            mgr_a
+                .pending_cold_cancel_receipts()
+                .expect("receipts")
+                .is_empty(),
+            "internal compensation must NEVER record an owner-cancel receipt"
+        );
+        let st_after_cold = crate::policy::read_state_read_only(&paths).expect("state");
+        assert!(
+            st_after_cold
+                .journal(&sc_a)
+                .is_none_or(|j| !j.claims.contains_key("te") && j.last_cancel_receipts.is_empty())
+        );
+
+        // 2. Cold fast-publish before start_install_with_claim_epoch returns: returns the exact
+        //    minted admission epoch; compensation atomically removes fast-published claim + active
+        //    with ZERO owner-cancel receipts.
+        server.clear_fault(&r1.weights_key);
+        let joiner = mgr_a.clone();
+        mgr_a.set_after_spawn_hook(Some(Arc::new(move || {
+            joiner.join_background_workers();
+        })));
+        let (fast_snap, fast_epoch) = mgr_a
+            .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("fast publish start");
+        assert_eq!(fast_snap.state, HostPackReadinessState::Ready);
+        let undone_fast = mgr_a
+            .compensate_uncommitted_install(&te_demand(), fast_epoch, false)
+            .expect("compensate fast publish");
+        assert!(undone_fast);
+        assert_ne!(
+            mgr_a.probe(&te_demand(), auto_intent()).state,
+            HostPackReadinessState::Ready
+        );
+        assert!(
+            mgr_a
+                .pending_cold_cancel_receipts()
+                .expect("receipts")
+                .is_empty()
+        );
+
+        // 3. Concurrent admission supersession BEFORE start_install_with_claim_epoch returns:
+        //    Admission #1 still returns its OWN minted epoch E1 (never re-sampling E2!), and
+        //    compensating E1 returns Ok(false) leaving E2 intact.
+        let mgr_a2 = mgr_a.clone();
+        let e2_slot = Arc::new(std::sync::Mutex::new(None::<u64>));
+        let e2_slot_hook = Arc::clone(&e2_slot);
+        let hooked_once = Arc::new(AtomicBool::new(false));
+        let hooked_once_inner = Arc::clone(&hooked_once);
+        mgr_a.set_after_spawn_hook(Some(Arc::new(move || {
+            if !hooked_once_inner.swap(true, Ordering::SeqCst) {
+                mgr_a2.join_background_workers();
+                let (_s2, e2) = mgr_a2
+                    .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                    .expect("superseding admission");
+                mgr_a2.join_background_workers();
+                *e2_slot_hook.lock().expect("lock e2") = Some(e2);
+            }
+        })));
+        let (_s1, e1) = mgr_a
+            .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("original admission");
+        mgr_a.set_after_spawn_hook(None);
+        mgr_a.join_background_workers();
+        let e2 = e2_slot.lock().expect("lock e2").expect("e2 recorded");
+        assert_ne!(
+            e1, e2,
+            "admission #1 must return its own minted epoch, not E2"
+        );
+        assert!(
+            !mgr_a
+                .compensate_uncommitted_install(&te_demand(), e1, false)
+                .expect("stale compensation must be Ok(false)"),
+            "superseded E1 compensation must be a no-op"
+        );
+        assert_eq!(
+            mgr_a.probe(&te_demand(), auto_intent()).state,
+            HostPackReadinessState::Ready,
+            "newer E2 claim must survive E1's compensation"
+        );
+
+        // 4. True in-lock contention atomicity: hold `state.json.lock`, spawn compensation for E2
+        //    so it blocks trying to acquire the lock, supersede E2 -> E3 while holding the lock,
+        //    then release the lock -> blocked compensation wakes up INSIDE state.json.lock, sees
+        //    claim_epoch == E3 != E2, returns Ok(false), and E3 survives untouched!
+        {
+            let lock = crate::policy::lock_state(&paths).expect("hold state.json.lock");
+            let mgr_bg = mgr_a.clone();
+            let comp_thread = std::thread::spawn(move || {
+                mgr_bg.compensate_uncommitted_install(&te_demand(), e2, false)
+            });
+            std::thread::sleep(Duration::from_millis(60));
+            let mut st = crate::policy::read_state_read_only(&paths).expect("read locked state");
+            let e3 = st.bump_epoch();
+            {
+                let claim = st
+                    .journal_mut(&sc_a)
+                    .claims
+                    .get_mut("te")
+                    .expect("te claim exists");
+                assert_eq!(claim.claim_epoch, e2);
+                claim.claim_epoch = e3;
+                claim.operation_epoch = e3;
+            }
+            crate::policy::write_state_locked(&paths, &lock, &st).expect("write E3");
+            drop(lock);
+            let res = comp_thread.join().expect("join comp").expect("comp ok");
+            assert!(
+                !res,
+                "blocked compensation must observe E3 atomically under state.json.lock and no-op"
+            );
+            assert_eq!(
+                mgr_a.probe(&te_demand(), auto_intent()).state,
+                HostPackReadinessState::Ready
+            );
+        }
+
+        // 5. Sibling-journal isolation + upgrade over usable r1 (`pre_existing_usable = true`):
+        //    Journal B also installs r1; Journal A starts r2 upgrade (fast-published) and
+        //    compensates with `pre_existing_usable = true` -> r1 restored cleanly on A, zero
+        //    owner-cancel receipts, Journal B untouched!
+        let _ = mgr_b
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("b install r1");
+        let mgr_a_r2 = make_manager(
+            paths.clone(),
+            sc_a,
+            r2.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk,
+        );
+        let joiner_r2 = mgr_a_r2.clone();
+        mgr_a_r2.set_after_spawn_hook(Some(Arc::new(move || {
+            joiner_r2.join_background_workers();
+        })));
+        let (upg_snap, upg_epoch) = mgr_a_r2
+            .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("fast publish upgrade");
+        assert_eq!(
+            upg_snap
+                .usable_generation
+                .as_ref()
+                .map(|g| g.generation_id.as_str()),
+            Some(r2.descriptor.descriptor_digest().as_str())
+        );
+        let undone_upg = mgr_a_r2
+            .compensate_uncommitted_install(&te_demand(), upg_epoch, true)
+            .expect("compensate upgrade");
+        assert!(undone_upg);
+        let post_upg = mgr_a_r2.probe(&te_demand(), auto_intent());
+        assert_eq!(post_upg.state, HostPackReadinessState::Ready);
+        assert_eq!(
+            post_upg
+                .usable_generation
+                .as_ref()
+                .map(|g| g.generation_id.as_str()),
+            Some(r1.descriptor.descriptor_digest().as_str()),
+            "compensating uncommitted fast-published upgrade must restore usable r1"
+        );
+        assert!(
+            mgr_a_r2
+                .pending_cold_cancel_receipts()
+                .expect("receipts")
+                .is_empty()
+        );
+        assert_eq!(
+            mgr_b.probe(&te_demand(), auto_intent()).state,
+            HostPackReadinessState::Ready
+        );
+    }
 }

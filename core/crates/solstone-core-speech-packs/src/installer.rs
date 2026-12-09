@@ -1007,8 +1007,8 @@ impl HostSpeechPackManager {
             let gen_dir = gen_inv.directory(&self.shared.paths.generations_root());
             if gen_dir.is_dir() {
                 match self.try_bind_already_sealed_local(demand, descriptor, &digest) {
-                    Ok(true) => return self.probe(demand, intent),
-                    Ok(false) => {
+                    Ok(Some(_)) => return self.probe(demand, intent),
+                    Ok(None) => {
                         // Local directory existed structurally or partially, yet failed full
                         // cryptographic/probe verification; if metered, refuse cleanly with 0 network.
                         if metered == MeteredConnectionState::Metered {
@@ -1104,9 +1104,29 @@ impl HostSpeechPackManager {
         demand: &PackDemand,
         metered: MeteredOverride,
     ) -> Result<HostPackSnapshot, SpeechPackError> {
-        let (descriptor, digest, already_ready) = self.prepare_explicit_install(demand, metered)?;
+        self.start_install_with_claim_epoch(demand, metered)
+            .map(|(snap, _)| snap)
+    }
+
+    /// Start an explicit install/upgrade and return BOTH the post-admission snapshot AND
+    /// the exact `claim_epoch` minted by THIS call's `state.json.lock` transaction.
+    ///
+    /// Even if the background transfer fast-publishes, fast-fails, or is superseded by a
+    /// newer admission before `probe()` runs, the returned `claim_epoch` identifies strictly
+    /// THIS admission so [`compensate_uncommitted_install`](Self::compensate_uncommitted_install)
+    /// can fence cleanup atomically under `state.json.lock`.
+    pub fn start_install_with_claim_epoch(
+        &self,
+        demand: &PackDemand,
+        metered: MeteredOverride,
+    ) -> Result<(HostPackSnapshot, u64), SpeechPackError> {
+        let (descriptor, digest, already_ready, claim_epoch) =
+            self.prepare_explicit_install(demand, metered)?;
         if already_ready {
-            return Ok(self.probe(demand, JournalSpeechIntent::default()));
+            return Ok((
+                self.probe(demand, JournalSpeechIntent::default()),
+                claim_epoch,
+            ));
         }
 
         let _job = self.spawn_or_attach_background_job(
@@ -1121,7 +1141,125 @@ impl HostSpeechPackManager {
 
         // Project strictly from atomic persisted claim + linearized active_jobs so a fast
         // publish or fast failure before probe() never fabricates phantom Downloading / operation_id.
-        Ok(self.probe(demand, JournalSpeechIntent::default()))
+        Ok((
+            self.probe(demand, JournalSpeechIntent::default()),
+            claim_epoch,
+        ))
+    }
+
+    /// Atomically undo an uncommitted explicit install/upgrade admitted with `expected_claim_epoch`
+    /// under a single `state.json.lock` transaction, writing **zero** owner-cancel outbox receipts.
+    ///
+    /// Used when persisting portable journal preferences fails after host admission:
+    /// - If `demand.language_tag`'s current claim is absent or has `claim_epoch != expected_claim_epoch`
+    ///   (superseded by a newer admission, removal, cancellation, or rollback), returns `Ok(false)`
+    ///   with zero state mutation and leaves the newer operation intact.
+    /// - If `claim_epoch == expected_claim_epoch` and `pre_existing_usable` is `false` (cold
+    ///   install — whether still in flight, fast-published, or fast-failed), atomically removes
+    ///   ONLY this journal's claim, clears family state if no sibling language on this journal
+    ///   still claims the family, cancels the shared transfer only if no other journal wants it,
+    ///   and never records a `CancelReceipt` (so a crash or restart never creates a ghost opt-out).
+    /// - If `claim_epoch == expected_claim_epoch` and `pre_existing_usable` is `true` (upgrade or
+    ///   reinstall over a usable predecessor), clears only the uncommitted upgrade target (or
+    ///   restores the retained predecessor if the upgrade fast-published under this admission),
+    ///   keeping the usable generation pinned and recording zero `CancelReceipt`s.
+    pub fn compensate_uncommitted_install(
+        &self,
+        demand: &PackDemand,
+        expected_claim_epoch: u64,
+        pre_existing_usable: bool,
+    ) -> Result<bool, SpeechPackError> {
+        let descriptor = self.resolve_descriptor(demand)?;
+        let metered_now = self.shared.metered_provider.metered_state();
+        let mut cancel_target: Option<String> = None;
+
+        let (compensated, run_gc) = update_state(&self.shared.paths, |state| {
+            let matches_epoch = state
+                .journal(&self.scope)
+                .and_then(|j| j.claims.get(&demand.language_tag))
+                .is_some_and(|c| {
+                    c.desired
+                        && c.family_id == demand.family_id
+                        && c.claim_epoch == expected_claim_epoch
+                });
+            if !matches_epoch {
+                return Ok((false, false));
+            }
+
+            let new_epoch = state.bump_epoch();
+            let journal = state.journal_mut(&self.scope);
+            journal
+                .last_operation_epochs
+                .insert(demand.language_tag.clone(), new_epoch);
+            // Never emit an owner-cancel outbox receipt for internal failed-save compensation.
+            journal.last_cancel_receipts.remove(&demand.language_tag);
+
+            let mut target_digest: Option<String> = None;
+            let mut should_gc = false;
+
+            if pre_existing_usable {
+                if let Some(claim) = journal.claims.get_mut(&demand.language_tag) {
+                    target_digest = claim.pending_target_digest.take();
+                    claim.pending_allow_metered_once = false;
+                    claim.operation_epoch = new_epoch;
+                    claim.claim_epoch = new_epoch;
+                }
+                if let Some(fam) = journal.families.get_mut(&demand.family_id) {
+                    if target_digest.is_none()
+                        && fam.predecessor.is_some()
+                        && fam
+                            .active
+                            .as_ref()
+                            .is_some_and(|a| a.published_epoch >= expected_claim_epoch)
+                    {
+                        fam.active = fam.predecessor.take();
+                    }
+                    fam.last_upgrade_error = None;
+                }
+            } else {
+                let removed = journal.claims.remove(&demand.language_tag);
+                target_digest = removed.and_then(|c| c.pending_target_digest);
+                let remaining_on_journal = journal
+                    .claims
+                    .values()
+                    .filter(|c| c.desired && c.family_id == demand.family_id)
+                    .count();
+                if remaining_on_journal == 0
+                    && let Some(fam) = journal.families.get_mut(&demand.family_id)
+                {
+                    fam.active = None;
+                    fam.predecessor = None;
+                    fam.last_install_error = None;
+                    fam.last_upgrade_error = None;
+                    fam.active_integrity_failed_digest = None;
+                    fam.rolled_back_from_digest = None;
+                }
+                should_gc = state
+                    .all_journals()
+                    .filter(|(_, j)| j.has_desired_claim_for_family(&demand.family_id))
+                    .count()
+                    == 0;
+            }
+
+            let check_digest = target_digest.unwrap_or_else(|| descriptor.descriptor_digest());
+            if !state.any_journal_wants_pending_target(
+                &demand.family_id,
+                &check_digest,
+                metered_now,
+            ) {
+                cancel_target = Some(check_digest);
+            }
+
+            Ok((true, should_gc))
+        })?;
+
+        if let Some(digest) = cancel_target {
+            self.trip_local_job_cancel(&demand.family_id, &digest);
+        }
+        if compensated && run_gc {
+            let _ = self.gc_with_timeout(Duration::from_millis(75));
+        }
+        Ok(compensated)
     }
 
     /// Synchronous blocking equivalent of [`start_install`](Self::start_install)
@@ -1131,7 +1269,8 @@ impl HostSpeechPackManager {
         demand: &PackDemand,
         metered: MeteredOverride,
     ) -> Result<HostPackSnapshot, SpeechPackError> {
-        let (descriptor, digest, already_ready) = self.prepare_explicit_install(demand, metered)?;
+        let (descriptor, digest, already_ready, _claim_epoch) =
+            self.prepare_explicit_install(demand, metered)?;
         if already_ready {
             return Ok(self.probe(demand, JournalSpeechIntent::default()));
         }
@@ -1913,6 +2052,7 @@ impl HostSpeechPackManager {
                     claim.pending_target_digest = None;
                     claim.pending_allow_metered_once = false;
                     claim.operation_epoch = new_epoch;
+                    claim.claim_epoch = new_epoch;
                     journal
                         .last_operation_epochs
                         .insert(lang.clone(), new_epoch);
@@ -2440,7 +2580,7 @@ impl HostSpeechPackManager {
         &self,
         demand: &PackDemand,
         metered: MeteredOverride,
-    ) -> Result<(FamilyDescriptor, String, bool), SpeechPackError> {
+    ) -> Result<(FamilyDescriptor, String, bool, u64), SpeechPackError> {
         let state = read_state_read_only(&self.shared.paths)?;
         let descriptor = self.resolve_descriptor(demand)?.clone();
         if !self.shared.catalog.is_descriptor_admitted(&descriptor) {
@@ -2525,9 +2665,10 @@ impl HostSpeechPackManager {
         if let Ok(gen_inv) = descriptor.to_artifact_generation() {
             let gen_dir = gen_inv.directory(&self.shared.paths.generations_root());
             if gen_dir.is_dir()
-                && self.try_bind_already_sealed_local(demand, &descriptor, &digest)?
+                && let Some(claim_epoch) =
+                    self.try_bind_already_sealed_local(demand, &descriptor, &digest)?
             {
-                return Ok((descriptor, digest, true));
+                return Ok((descriptor, digest, true, claim_epoch));
             }
         }
 
@@ -2540,24 +2681,24 @@ impl HostSpeechPackManager {
 
         // Synchronously persist durable claim + pending target + bumped operation_epoch
         // BEFORE spawning any worker so paired-phone disconnect and rapid cancel are safe.
-        self.commit_pending_claim(demand, &descriptor, &digest, metered, true)?;
+        let claim_epoch = self.commit_pending_claim(demand, &descriptor, &digest, metered, true)?;
 
-        Ok((descriptor, digest, false))
+        Ok((descriptor, digest, false, claim_epoch))
     }
 
     /// TOCTOU-safe local bind of an already-sealed generation under `install.lock`.
-    /// Returns `Ok(true)` if the exact `digest` generation was verified and published
-    /// to THIS journal with zero network bytes, or `Ok(false)` if missing/tampered.
+    /// Returns `Ok(Some(claim_epoch))` if the exact `digest` generation was verified and published
+    /// to THIS journal with zero network bytes, or `Ok(None)` if missing/tampered.
     fn try_bind_already_sealed_local(
         &self,
         demand: &PackDemand,
         descriptor: &FamilyDescriptor,
         digest: &str,
-    ) -> Result<bool, SpeechPackError> {
+    ) -> Result<Option<u64>, SpeechPackError> {
         let generation = descriptor.to_artifact_generation()?;
         let gen_dir = generation.directory(&self.shared.paths.generations_root());
         if !gen_dir.is_dir() {
-            return Ok(false);
+            return Ok(None);
         }
 
         fs::create_dir_all(&self.shared.paths.cache_root)?;
@@ -2578,7 +2719,7 @@ impl HostSpeechPackManager {
                 .verify_staged(descriptor, &gen_dir)
                 .is_err()
         {
-            return Ok(false);
+            return Ok(None);
         }
 
         let wake_event = update_state(&self.shared.paths, |state| {
@@ -2651,7 +2792,7 @@ impl HostSpeechPackManager {
             );
         }
 
-        Ok(true)
+        Ok(Some(wake_event.published_epoch))
     }
 
     fn get_or_create_active_job(
