@@ -277,13 +277,20 @@ pub struct LanguageOffer {
     /// When `true`, qualified on desktop local targets (`macos-arm64`, `linux-x86_64/aarch64`,
     /// `windows-x86_64/aarch64`).
     pub supports_desktop_local: bool,
+    /// Optional explicit allowlist of freshly qualified desktop target identifiers
+    /// (for example `["linux-x86_64", "windows-x86_64", "windows-aarch64"]`). When `Some`,
+    /// other desktop targets evaluate as `target_eligible = false` (`unsupported_target`) until
+    /// independently qualified.
+    pub qualified_local_targets: Option<&'static [&'static str]>,
 }
 
 /// Compiled availability catalog driving all spoken-language routing and projections.
 ///
-/// [`ReleaseCatalog::default`] is strictly dark: all additional languages are
-/// [`ReleaseOfferState::Dark`] with [`PilotAdmission::NotEnrolled`], so zero new
-/// routes are selectable or advertised and European baseline behavior is untouched.
+/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active, admits Telugu
+/// (`"te"`) strictly as a per-journal opt-in [`ReleaseOfferState::LocalPilot`]
+/// ([`PilotAdmission::NotEnrolled`] by default) on freshly qualified desktop targets
+/// ([`TELUGU_LOCAL_PILOT_QUALIFIED_TARGETS`]), and holds every other additional language
+/// [`ReleaseOfferState::Dark`]. Unenrolled journals remain 100% dark.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
     pub pilot_admission: PilotAdmission,
@@ -524,22 +531,28 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
 /// All five additional cataloged non-European languages, in canonical display order.
 pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 5] = ["zh-Hans", "hi", "th", "te", "my"];
 
-/// Desktop targets that support optional native local speech components.
-pub fn desktop_local_target_supported(os: &str, arch: &str) -> bool {
+/// Freshly qualified desktop targets admitted for the scoped local Telugu pilot.
+/// `macos-arm64` and `linux-aarch64` stay excluded until separately qualified natively.
+pub const TELUGU_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] =
+    &["linux-x86_64", "windows-x86_64", "windows-aarch64"];
+
+/// Normalize a desktop `(os, arch)` pair to its canonical target identifier.
+pub fn desktop_local_target_id(os: &str, arch: &str) -> Option<&'static str> {
     let os = os.to_ascii_lowercase();
     let arch = arch.to_ascii_lowercase();
-    match os.as_str() {
-        "macos" | "darwin" => matches!(arch.as_str(), "aarch64" | "arm64"),
-        "linux" => matches!(
-            arch.as_str(),
-            "x86_64" | "amd64" | "x64" | "aarch64" | "arm64"
-        ),
-        "windows" => matches!(
-            arch.as_str(),
-            "x86_64" | "amd64" | "x64" | "aarch64" | "arm64"
-        ),
-        _ => false,
+    match (os.as_str(), arch.as_str()) {
+        ("macos" | "darwin", "aarch64" | "arm64") => Some("macos-arm64"),
+        ("linux", "x86_64" | "amd64" | "x64") => Some("linux-x86_64"),
+        ("linux", "aarch64" | "arm64") => Some("linux-aarch64"),
+        ("windows", "x86_64" | "amd64" | "x64") => Some("windows-x86_64"),
+        ("windows", "aarch64" | "arm64") => Some("windows-aarch64"),
+        _ => None,
     }
+}
+
+/// Desktop targets that support optional native local speech components.
+pub fn desktop_local_target_supported(os: &str, arch: &str) -> bool {
+    desktop_local_target_id(os, arch).is_some()
 }
 
 /// Portable per-journal optional speech-pack preferences stored under
@@ -1027,9 +1040,14 @@ pub fn speech_language_autonym(canonical_tag: &str) -> Option<&'static str> {
 }
 
 impl Default for ReleaseCatalog {
-    /// Strictly dark compiled release catalog: zero additional languages enabled or advertised.
+    /// Compiled production release catalog: baseline European active, Telugu admitted strictly as
+    /// a per-journal opt-in [`ReleaseOfferState::LocalPilot`] (`NotEnrolled` by default) on
+    /// [`TELUGU_LOCAL_PILOT_QUALIFIED_TARGETS`], and all other additional languages held dark.
     fn default() -> Self {
-        Self::dark()
+        Self::with_telugu_local_pilot_for_targets(
+            PilotAdmission::NotEnrolled,
+            TELUGU_LOCAL_PILOT_QUALIFIED_TARGETS,
+        )
     }
 }
 
@@ -1049,6 +1067,7 @@ impl ReleaseCatalog {
                 model_bytes: Some(0),
                 timing_precision: SpeechTimingPrecision::WordBounds,
                 supports_desktop_local: true,
+                qualified_local_targets: None,
             });
         }
         offers.extend([
@@ -1061,6 +1080,7 @@ impl ReleaseCatalog {
                 model_bytes: None,
                 timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: false,
+                qualified_local_targets: None,
             },
             LanguageOffer {
                 tag: "hi",
@@ -1071,6 +1091,7 @@ impl ReleaseCatalog {
                 model_bytes: Some(INDIC_600M_EXT2_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: true,
+                qualified_local_targets: None,
             },
             LanguageOffer {
                 tag: "th",
@@ -1081,6 +1102,7 @@ impl ReleaseCatalog {
                 model_bytes: None,
                 timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: false,
+                qualified_local_targets: None,
             },
             LanguageOffer {
                 tag: "te",
@@ -1091,6 +1113,7 @@ impl ReleaseCatalog {
                 model_bytes: Some(INDIC_600M_EXT2_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: true,
+                qualified_local_targets: None,
             },
             LanguageOffer {
                 tag: "my",
@@ -1101,6 +1124,7 @@ impl ReleaseCatalog {
                 model_bytes: None,
                 timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: false,
+                qualified_local_targets: None,
             },
         ]);
         Self {
@@ -1111,12 +1135,25 @@ impl ReleaseCatalog {
     }
 
     /// Construct a catalog with Telugu configured as [`ReleaseOfferState::LocalPilot`] under an
-    /// explicit [`PilotAdmission`] gate (for deterministic tests and future release wiring).
+    /// explicit [`PilotAdmission`] gate across all desktop local targets (for deterministic tests).
     pub fn with_telugu_local_pilot(pilot_admission: PilotAdmission) -> Self {
         let mut catalog = Self::dark();
         catalog.pilot_admission = pilot_admission;
         if let Some(offer) = catalog.offers.iter_mut().find(|offer| offer.tag == "te") {
             offer.release_state = ReleaseOfferState::LocalPilot;
+        }
+        catalog
+    }
+
+    /// Construct a catalog with Telugu configured as [`ReleaseOfferState::LocalPilot`] restricted
+    /// strictly to `qualified_targets`.
+    pub fn with_telugu_local_pilot_for_targets(
+        pilot_admission: PilotAdmission,
+        qualified_targets: &'static [&'static str],
+    ) -> Self {
+        let mut catalog = Self::with_telugu_local_pilot(pilot_admission);
+        if let Some(offer) = catalog.offers.iter_mut().find(|offer| offer.tag == "te") {
+            offer.qualified_local_targets = Some(qualified_targets);
         }
         catalog
     }
@@ -1261,8 +1298,16 @@ impl ReleaseCatalog {
         hosted_admits_language: bool,
     ) -> Option<LanguageAvailability> {
         let offer = self.offer_for(canonical_tag)?;
-        let target_eligible =
-            offer.supports_desktop_local && desktop_local_target_supported(os, arch);
+        let target_eligible = if offer.supports_desktop_local {
+            match offer.qualified_local_targets {
+                Some(targets) => {
+                    desktop_local_target_id(os, arch).is_some_and(|id| targets.contains(&id))
+                }
+                None => desktop_local_target_supported(os, arch),
+            }
+        } else {
+            false
+        };
 
         if offer.release_state == ReleaseOfferState::Baseline {
             let route_tier = match active_lane {
@@ -1710,7 +1755,7 @@ mod tests {
 
     #[test]
     fn dark_catalog_and_pilot_admission_gate_separately_from_target_and_lane() {
-        let dark = ReleaseCatalog::default();
+        let dark = ReleaseCatalog::dark();
         assert!(!dark.has_any_additional_offer());
         let te_dark = dark
             .evaluate("te", "linux", "x86_64", ActiveSpeechLane::Local, false)
@@ -1719,6 +1764,65 @@ mod tests {
         assert_eq!(te_dark.offer_state, OfferState::NotOffered);
         assert_eq!(te_dark.route_tier, RouteTier::UnsupportedRelease);
         assert!(!te_dark.is_selectable());
+
+        // Production default keeps unenrolled journals dark while restricting Telugu local pilot
+        // strictly to freshly qualified targets (linux-x86_64, windows-x86_64, windows-aarch64).
+        let prod_default = ReleaseCatalog::default();
+        assert!(!prod_default.has_any_additional_offer());
+        for (os, arch, expect_eligible) in [
+            ("linux", "x86_64", true),
+            ("windows", "x86_64", true),
+            ("windows", "aarch64", true),
+            ("macos", "aarch64", false),
+            ("linux", "aarch64", false),
+            ("android", "aarch64", false),
+            ("ios", "aarch64", false),
+        ] {
+            let te_unenrolled = prod_default
+                .evaluate("te", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert_eq!(te_unenrolled.offer_state, OfferState::PilotDark);
+            assert_eq!(te_unenrolled.route_tier, RouteTier::PilotDark);
+            assert_eq!(
+                te_unenrolled.target_eligible, expect_eligible,
+                "{os}/{arch}"
+            );
+            assert!(!te_unenrolled.is_selectable());
+
+            let enrolled = prod_default.clone().with_pilot_enrolled_tag("te");
+            let te_enrolled = enrolled
+                .evaluate("te", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert_eq!(te_enrolled.offer_state, OfferState::PilotEnrolled);
+            assert_eq!(te_enrolled.target_eligible, expect_eligible, "{os}/{arch}");
+            if expect_eligible {
+                assert_eq!(te_enrolled.route_tier, RouteTier::LocalPilot, "{os}/{arch}");
+                assert!(te_enrolled.is_selectable(), "{os}/{arch}");
+            } else {
+                assert_eq!(
+                    te_enrolled.route_tier,
+                    RouteTier::UnsupportedTarget,
+                    "{os}/{arch}"
+                );
+                assert!(!te_enrolled.is_selectable(), "{os}/{arch}");
+            }
+        }
+        // Baseline European stays eligible on macOS ARM64 and Linux ARM64 even while Telugu is denied there.
+        for (os, arch) in [("macos", "aarch64"), ("linux", "aarch64")] {
+            let en = prod_default
+                .evaluate("en-US", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert!(en.target_eligible, "{os}/{arch}");
+            assert_eq!(en.route_tier, RouteTier::Baseline, "{os}/{arch}");
+        }
+        // Hindi remains Dark even if explicitly named in transcribe.pilots.
+        let hi_attempted = prod_default.clone().with_pilot_enrolled_tag("hi");
+        assert!(!hi_attempted.has_any_additional_offer());
+        let hi_eval = hi_attempted
+            .evaluate("hi", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(hi_eval.offer_state, OfferState::NotOffered);
+        assert_eq!(hi_eval.route_tier, RouteTier::UnsupportedRelease);
 
         // Qualifying binary with LocalPilot but NotEnrolled must stay PilotDark.
         let pilot_unenrolled = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::NotEnrolled);
@@ -1990,8 +2094,33 @@ mod tests {
         assert!(!hi_local.is_selectable());
 
         // Strictly dark base catalog never enrolls anything regardless of transcribe.pilots.
-        let still_dark = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
+        let still_dark = catalog_with_journal_pilots(&ReleaseCatalog::dark(), &cfg);
         assert!(!still_dark.has_any_additional_offer());
+
+        // Production default enrolls ONLY Telugu from transcribe.pilots while keeping Hindi dark.
+        let prod_with_cfg = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
+        assert!(prod_with_cfg.has_any_additional_offer());
+        assert_eq!(
+            prod_with_cfg
+                .evaluate("te", "linux", "x86_64", ActiveSpeechLane::Local, false)
+                .unwrap()
+                .route_tier,
+            RouteTier::LocalPilot
+        );
+        assert_eq!(
+            prod_with_cfg
+                .evaluate("te", "macos", "aarch64", ActiveSpeechLane::Local, false)
+                .unwrap()
+                .route_tier,
+            RouteTier::UnsupportedTarget
+        );
+        assert_eq!(
+            prod_with_cfg
+                .evaluate("hi", "linux", "x86_64", ActiveSpeechLane::Local, false)
+                .unwrap()
+                .offer_state,
+            OfferState::NotOffered
+        );
 
         // Malformed non-array transcribe.pilots degrades cleanly without panicking.
         let malformed = map(json!({"transcribe": {"pilots": "te"}}));

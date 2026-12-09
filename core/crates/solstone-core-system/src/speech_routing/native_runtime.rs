@@ -17,7 +17,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use solstone_core_assets::RuntimeFetchHandle;
+use solstone_core_assets::{RuntimeFetchHandle, RuntimeFetchQuery, mint_runtime_fetch};
 use solstone_core_speech_component as comp;
 use solstone_core_speech_packs as sp;
 use solstone_core_speech_wire as wire;
@@ -263,11 +263,67 @@ pub struct SpeechComponentPin {
     fetch_handle: Option<RuntimeFetchHandle>,
 }
 
+/// Cleared `component-manifest.json` bytes for freshly qualified targets only.
+/// `macos-arm64` and `linux-aarch64` remain unpinned until separately qualified natively.
+const LINUX_X86_64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
+    "../../../../distribution/speech-worker/v1/linux-x86_64/component-manifest.json"
+);
+const WINDOWS_X86_64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
+    "../../../../distribution/speech-worker/v1/windows-x86_64/component-manifest.json"
+);
+const WINDOWS_AARCH64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
+    "../../../../distribution/speech-worker/v1/windows-aarch64/component-manifest.json"
+);
+
+fn qualified_component_manifest_bytes(target: &str) -> Option<&'static [u8]> {
+    match target {
+        "linux-x86_64" => Some(LINUX_X86_64_COMPONENT_MANIFEST),
+        "windows-x86_64" => Some(WINDOWS_X86_64_COMPONENT_MANIFEST),
+        "windows-aarch64" => Some(WINDOWS_AARCH64_COMPONENT_MANIFEST),
+        _ => None,
+    }
+}
+
 impl SpeechComponentPin {
-    /// Compiled production pin on `main` — strictly `None` while dark.
+    /// Compiled production pin for the current host target.
+    ///
+    /// Returns `Some(pin)` backed by the real `solstone-core-assets` minted fetch handle ONLY on
+    /// freshly qualified targets (`linux-x86_64`, `windows-x86_64`, `windows-aarch64`). Returns
+    /// `None` on unqualified targets (`macos-arm64`, `linux-aarch64`, mobile, and other hosts).
     #[must_use]
     pub fn production_default() -> Option<Self> {
-        None
+        let target = host_speech_component_target()?;
+        let manifest_bytes = qualified_component_manifest_bytes(target)?;
+        let handle = mint_runtime_fetch(&RuntimeFetchQuery {
+            unit: Some("speech-worker"),
+            artifact_key: Some(target),
+            ..RuntimeFetchQuery::default()
+        })
+        .ok()?;
+        Self::from_manifest_json(manifest_bytes)
+            .ok()?
+            .with_fetch_handle(handle)
+            .ok()
+    }
+
+    /// Resolve the compiled production pin for any named target (for cross-target test verification).
+    #[cfg(feature = "runtime-fetch-test")]
+    #[must_use]
+    pub fn production_for_target(target: &str) -> Option<Self> {
+        let manifest_bytes = qualified_component_manifest_bytes(target)?;
+        let handle = solstone_core_assets::mint_runtime_fetch_for_target(
+            target,
+            &RuntimeFetchQuery {
+                unit: Some("speech-worker"),
+                artifact_key: Some(target),
+                ..RuntimeFetchQuery::default()
+            },
+        )
+        .ok()?;
+        Self::from_manifest_json(manifest_bytes)
+            .ok()?
+            .with_fetch_handle(handle)
+            .ok()
     }
 
     /// Construct an immutable component pin from exact raw `component-manifest.json` bytes.
@@ -749,14 +805,25 @@ impl fmt::Debug for NativeSpeechRuntimeProbe {
 }
 
 impl NativeSpeechRuntimeProbe {
-    /// Production probe on dark `main` (`pin == None`, fails closed with zero component I/O;
-    /// concrete component installer wired for when release pins are admitted).
+    /// Production probe wired to [`SpeechComponentPin::production_default`] (admitting only
+    /// freshly qualified desktop targets; failing closed on unqualified hosts) and the concrete
+    /// host component installer.
     #[must_use]
     pub fn production(data_root: Option<PathBuf>) -> Self {
         Self {
             data_root,
             pin: SpeechComponentPin::production_default(),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
+        }
+    }
+
+    /// Explicitly unpinned runtime probe (`pin == None`, fails closed with zero component I/O).
+    #[must_use]
+    pub fn unpinned(data_root: Option<PathBuf>) -> Self {
+        Self {
+            data_root,
+            pin: None,
+            installer: None,
         }
     }
 
@@ -1248,8 +1315,7 @@ sha256 = "{}"
     }
 
     #[test]
-    fn ac1_production_default_is_dark_and_creates_no_directories() {
-        assert!(SpeechComponentPin::production_default().is_none());
+    fn ac1_production_default_admits_only_qualified_targets_and_creates_no_directories() {
         let tmp = TempDir::new().expect("tempdir");
         let data_root = tmp.path().join("data");
         let staged_dir = tmp.path().join("staged");
@@ -1258,18 +1324,93 @@ sha256 = "{}"
         let desc = build_staged_pack(&staged_dir, &onnx, &weights);
 
         let probe = NativeSpeechRuntimeProbe::production(Some(data_root.clone()));
-        assert_eq!(
-            probe.inspect_component_status(&desc, None),
-            SpeechComponentStatus::Unpinned("speech_runtime_not_pinned")
-        );
-        let err = probe
-            .verify_staged(&desc, &staged_dir)
-            .expect_err("dark probe must fail closed");
-        assert_eq!(err, "speech_runtime_not_pinned");
+        match host_speech_component_target() {
+            Some("linux-x86_64" | "windows-x86_64" | "windows-aarch64") => {
+                let pin = SpeechComponentPin::production_default()
+                    .expect("qualified host must have compiled production pin");
+                let handle = pin
+                    .fetch_handle()
+                    .expect("qualified production pin must carry minted fetch handle");
+                assert_eq!(handle.unit(), "speech-worker");
+                assert!(handle.origin_key().starts_with("assets/speech-worker/"));
+                assert!(matches!(
+                    probe.inspect_component_status(&desc, None),
+                    SpeechComponentStatus::EligibleMissing {
+                        archive_bytes: Some(sz),
+                        resumable_bytes: 0,
+                        ..
+                    } if sz == handle.size_bytes()
+                ));
+                let err = probe
+                    .verify_staged(&desc, &staged_dir)
+                    .expect_err("missing component on clean host must fail closed");
+                assert_eq!(err, "speech_runtime_missing");
+            }
+            _ => {
+                assert!(SpeechComponentPin::production_default().is_none());
+                assert_eq!(
+                    probe.inspect_component_status(&desc, None),
+                    SpeechComponentStatus::Unpinned("speech_runtime_not_pinned")
+                );
+                let err = probe
+                    .verify_staged(&desc, &staged_dir)
+                    .expect_err("unqualified host probe must fail closed");
+                assert_eq!(err, "speech_runtime_not_pinned");
+            }
+        }
         assert!(
             !data_root.exists(),
-            "dark probe must never create data_root or components dir"
+            "read-only production probe must never create data_root or components dir"
         );
+
+        #[cfg(feature = "runtime-fetch-test")]
+        {
+            for (target, exp_manifest, exp_archive, exp_size) in [
+                (
+                    "linux-x86_64",
+                    "a58c74c2009ada73867a76d9174072768ecf243d29d893c14d70672ea816b8e1",
+                    "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
+                    10_852_023_u64,
+                ),
+                (
+                    "windows-x86_64",
+                    "4e87ee77a00faeaef2862c2c818c9754cbc7b9116808ff7fe68b8098515be874",
+                    "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
+                    4_850_649_u64,
+                ),
+                (
+                    "windows-aarch64",
+                    "dfab270834a7efc452cbb700512df0230f2787fbf77403da4d9198b2607b8c30",
+                    "ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b",
+                    4_813_172_u64,
+                ),
+            ] {
+                let pin = SpeechComponentPin::production_for_target(target)
+                    .expect("qualified target pin");
+                assert_eq!(pin.manifest_sha256(), exp_manifest, "{target}");
+                let handle = pin.fetch_handle().expect("minted handle");
+                assert_eq!(handle.sha256(), exp_archive, "{target}");
+                assert_eq!(handle.size_bytes(), exp_size, "{target}");
+                assert!(
+                    handle
+                        .origin_key()
+                        .starts_with(&format!("assets/speech-worker/{exp_archive}/")),
+                    "{target}: {}",
+                    handle.origin_key()
+                );
+            }
+            for denied in [
+                "macos-arm64",
+                "linux-aarch64",
+                "android-aarch64",
+                "ios-aarch64",
+            ] {
+                assert!(
+                    SpeechComponentPin::production_for_target(denied).is_none(),
+                    "unqualified target {denied} must remain unpinned"
+                );
+            }
+        }
     }
 
     #[test]

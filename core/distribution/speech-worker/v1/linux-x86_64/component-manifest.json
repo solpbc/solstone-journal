@@ -1,0 +1,96 @@
+{
+  "schema": "solstone.speech-component.v1",
+  "component_id": "speech-worker-v1-linux-x86_64",
+  "target": "linux-x86_64",
+  "helper_protocol": "speech-worker-v1",
+  "protocol_version": 1,
+  "adapters": [
+    "sherpa-nemo-ctc-v1"
+  ],
+  "worker_version": "0.1.0",
+  "sherpa_onnx_version": "2.0.3",
+  "onnxruntime_version": "1.31.0",
+  "min_os": "glibc-2.28",
+  "compiler": "zig-cc-gnu-2.28-rustc-1.96.0",
+  "provider": "cpu",
+  "enabled_ops": "ort-1.31.0-cpu-full",
+  "files": [
+    {
+      "role": "license",
+      "path": "LICENSE",
+      "bytes": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "LINUX-TOOLCHAIN-NOTICES.txt",
+      "bytes": 52620,
+      "sha256": "f7b19a32ea17747e0e1128cbaf9fad5fb309831df14cfaf43c9625aebb9efad7",
+      "executable": false
+    },
+    {
+      "role": "license",
+      "path": "ORT-LICENSE",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "ORT-ThirdPartyNotices.txt",
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "RUST-NOTICES.txt",
+      "bytes": 231815,
+      "sha256": "c17db8e2763f36c6a636c6c40f88ba8609b14ab7001b340d5ec7a0ab52d50d92",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "RUST-STD-NOTICES.txt",
+      "bytes": 438981,
+      "sha256": "f4c61ccf7b8813ba461fbd91d75a1c3758a2e328525f8531bad1fd3e875824d2",
+      "executable": false
+    },
+    {
+      "role": "source_directions",
+      "path": "SOURCE-DIRECTIONS.md",
+      "bytes": 8190,
+      "sha256": "c192e3c7fb5646fda108a8c983a40a9d0958fe95c4dd3e3751cd73be6246864b",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "bytes": 130038,
+      "sha256": "9de5a48c674a8bbb2497a49acfba5eec060b711bdd99df3601be9200f7a5dd26",
+      "executable": false
+    },
+    {
+      "role": "onnx_runtime_library",
+      "path": "libonnxruntime.so.1.31.0",
+      "bytes": 29352200,
+      "sha256": "21901b1b02233484b80888c16f4f5473742f796bf5528d5d0c4073dbe9802001",
+      "executable": true
+    },
+    {
+      "role": "source_directions",
+      "path": "recipe.toml",
+      "bytes": 9797,
+      "sha256": "b0b631f86e0626855034bcab914ee1d299ca55ac430990ddafd75cfbe2ba134d",
+      "executable": false
+    },
+    {
+      "role": "worker_executable",
+      "path": "solstone-speech-worker",
+      "bytes": 5721384,
+      "sha256": "6de763cbc5892aa5e909f7f2dd2b6280cd7c70ce48feacf742f52327e6395d65",
+      "executable": true
+    }
+  ]
+}

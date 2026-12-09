@@ -452,6 +452,42 @@ fn speech_pack_source(
     ))
 }
 
+/// Optional native `solstone-speech-worker` helper archives are built by sol pbc
+/// from `core/speech-worker-helper/` with pinned upstream ONNX Runtime and
+/// sherpa-onnx inputs recorded in `core/speech-worker-helper/recipe.toml`.
+fn speech_worker_source(checkout: &Path) -> Result<String, EvidenceError> {
+    let recipe_rel = "core/speech-worker-helper/recipe.toml";
+    let notice_rel = "core/speech-worker-helper/NOTICE";
+    let lock_rel = "core/speech-worker-helper/Cargo.lock";
+    let recipe_bytes = std::fs::read(checkout.join(recipe_rel))
+        .map_err(|e| EvidenceError::new(format!("read {recipe_rel}: {e}")))?;
+    let recipe_text = std::str::from_utf8(&recipe_bytes)
+        .map_err(|e| EvidenceError::new(format!("utf-8 {recipe_rel}: {e}")))?;
+    let doc = recipe_text
+        .parse::<toml_edit::DocumentMut>()
+        .map_err(|e| EvidenceError::new(format!("parse {recipe_rel}: {e}")))?;
+    let sherpa_ver = doc
+        .get("source")
+        .and_then(|s| s.get("sherpa_onnx"))
+        .and_then(|s| s.get("version"))
+        .and_then(toml_edit::Item::as_str)
+        .ok_or_else(|| {
+            EvidenceError::new(format!(
+                "missing source.sherpa_onnx.version in {recipe_rel}"
+            ))
+        })?;
+    let notice_bytes = std::fs::read(checkout.join(notice_rel))
+        .map_err(|e| EvidenceError::new(format!("read {notice_rel}: {e}")))?;
+    let lock_bytes = std::fs::read(checkout.join(lock_rel))
+        .map_err(|e| EvidenceError::new(format!("read {lock_rel}: {e}")))?;
+    Ok(format!(
+        "https://github.com/k2-fsa/sherpa-onnx@v{sherpa_ver}+{recipe_rel}@sha256:{}+{lock_rel}@sha256:{}+{notice_rel}@sha256:{}",
+        crate::digest::sha256_hex(&recipe_bytes),
+        crate::digest::sha256_hex(&lock_bytes),
+        crate::digest::sha256_hex(&notice_bytes),
+    ))
+}
+
 fn upsert_bundled_row(
     bundled_rows: &mut BTreeMap<String, ComponentRow>,
     id: &str,
@@ -496,6 +532,9 @@ fn catalog_source(
         }
         if id == "speech-indic-600m-ext2" {
             return speech_pack_source(checkout, id, artifact.version);
+        }
+        if id == "speech-worker" {
+            return speech_worker_source(checkout);
         }
         return Err(EvidenceError::new(format!("owner-origin-source: {id}")));
     }

@@ -70,6 +70,16 @@ const ALLOWLIST: &[AllowlistRow] = &[
         reason: "catalog patched parakeet shared library upstream_url rows",
     },
     AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "speech-indic-600m-ext2",
+        reason: "catalog optional speech pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "speech-worker",
+        reason: "catalog optional native speech worker archive upstream_url rows",
+    },
+    AllowlistRow {
         path: "core/crates/solstone-core-local/src/install/coreml_install.rs",
         marker: "PARAKEET_COREML_DOWNLOAD_DISCLOSURE",
         reason: "disclosure copy",

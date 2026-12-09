@@ -399,20 +399,53 @@ fn os_account_paths_separate_cache_from_state_and_journal_scope_normalizes_paths
     assert_eq!(parse_operation_id("42"), None);
 }
 
+fn current_host_is_speech_pilot_qualified() -> bool {
+    matches!(
+        (std::env::consts::OS, std::env::consts::ARCH),
+        ("linux", "x86_64") | ("windows", "x86_64" | "aarch64")
+    )
+}
+
 #[test]
-fn production_authority_fails_closed_for_unadmitted_keys_and_pin_mismatches() {
+fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_and_pin_mismatches()
+{
     let catalog = SpeechPackCatalog::compiled().expect("compiled");
     let indic = catalog.family(INDIC_600M_EXT2_FAMILY_ID).expect("indic");
     let auth = ProductionFetchAuthority;
     for member in &indic.members {
-        let err = auth
-            .mint_member(&indic.unit, member)
-            .expect_err("unadmitted dark key must fail closed");
-        assert!(matches!(
-            err,
-            SpeechPackError::MintRefused(solstone_core_assets::FetchMintError::NotFetched)
-        ));
+        if current_host_is_speech_pilot_qualified() {
+            let handle = auth
+                .mint_member(&indic.unit, member)
+                .expect("qualified host must mint pinned Indic member");
+            assert_eq!(handle.unit(), indic.unit);
+            assert_eq!(handle.origin_key(), member.origin_key);
+            assert_eq!(handle.sha256(), member.sha256);
+            assert_eq!(handle.size_bytes(), member.size_bytes);
+        } else {
+            let err = auth
+                .mint_member(&indic.unit, member)
+                .expect_err("unqualified host must fail closed");
+            assert!(matches!(
+                err,
+                SpeechPackError::MintRefused(solstone_core_assets::FetchMintError::NotFetched)
+            ));
+        }
     }
+
+    let unadmitted = PackMember {
+        filename: "unadmitted.bin".to_owned(),
+        role: MemberRole::Weights,
+        origin_key: "assets/speech-unadmitted/r1/unadmitted.bin".to_owned(),
+        size_bytes: 16,
+        sha256: "0".repeat(64),
+    };
+    let err = auth
+        .mint_member("speech-unadmitted", &unadmitted)
+        .expect_err("unadmitted key must always fail closed");
+    assert!(matches!(
+        err,
+        SpeechPackError::MintRefused(solstone_core_assets::FetchMintError::NotFetched)
+    ));
 
     if let Some(admitted) = solstone_core_assets::catalog().iter().find(|row| {
         solstone_core_assets::mint_runtime_fetch(&solstone_core_assets::RuntimeFetchQuery {
@@ -496,11 +529,16 @@ fn constructor_and_read_only_apis_perform_zero_fs_mutations_and_clean_host_inten
 
     // Read-only verbs create zero files/dirs/.lock sidecars on missing roots.
     let snap_auto = mgr.probe(&te_demand(), auto_intent());
-    assert_eq!(snap_auto.state, HostPackReadinessState::TargetUnsupported);
-    assert_eq!(
-        snap_auto.reason_code.as_deref(),
-        Some("component_not_fetched")
-    );
+    if current_host_is_speech_pilot_qualified() {
+        assert_eq!(snap_auto.state, HostPackReadinessState::NotInstalledAuto);
+        assert_eq!(snap_auto.reason_code, None);
+    } else {
+        assert_eq!(snap_auto.state, HostPackReadinessState::TargetUnsupported);
+        assert_eq!(
+            snap_auto.reason_code.as_deref(),
+            Some("component_not_fetched")
+        );
+    }
     assert_eq!(snap_auto.disk_used_bytes, 0);
     assert_eq!(snap_auto.reclaimable_bytes, 0);
     assert!(!snap_auto.shared_with_other_languages);
@@ -533,17 +571,51 @@ fn constructor_and_read_only_apis_perform_zero_fs_mutations_and_clean_host_inten
         INDIC_600M_EXT2_R1_NOTICE_BYTES.len() as u64
     );
 
-    // Refused ensure_demand leaves zero phantom claimants and zero filesystem writes.
-    let refused = mgr.ensure_demand(&te_demand(), auto_intent(), "unit-1");
-    assert_eq!(refused.state, HostPackReadinessState::TargetUnsupported);
-    assert_eq!(
-        mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
-        0
-    );
+    // Refused ensure_demand (either by opt-out or an unadmitted target authority) leaves zero
+    // phantom claimants and zero filesystem writes.
     let refused_optout = mgr.ensure_demand(&te_demand(), opted_out_intent(), "unit-2");
     assert_eq!(refused_optout.state, HostPackReadinessState::Suppressed);
     assert_eq!(
         mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+        0
+    );
+    let refused_manual = mgr.ensure_demand(&te_demand(), manual_intent(), "unit-3");
+    assert_eq!(
+        refused_manual.state,
+        if current_host_is_speech_pilot_qualified() {
+            HostPackReadinessState::NotInstalledManual
+        } else {
+            HostPackReadinessState::TargetUnsupported
+        }
+    );
+    assert_eq!(
+        mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+        0
+    );
+
+    struct UnadmittedFetchAuthority;
+    impl FetchAuthority for UnadmittedFetchAuthority {
+        fn mint_member(
+            &self,
+            _unit: &str,
+            _member: &PackMember,
+        ) -> Result<solstone_core_assets::RuntimeFetchHandle, SpeechPackError> {
+            Err(SpeechPackError::MintRefused(
+                solstone_core_assets::FetchMintError::NotFetched,
+            ))
+        }
+    }
+    let mut refused_cfg = HostSpeechPackConfig::new(
+        paths.clone(),
+        scope("inst-ro", "journal-a"),
+        SpeechPackCatalog::compiled().expect("compiled"),
+    );
+    refused_cfg.fetch_authority = Arc::new(UnadmittedFetchAuthority);
+    let refused_mgr = HostSpeechPackManager::new(refused_cfg);
+    let refused = refused_mgr.ensure_demand(&te_demand(), auto_intent(), "unit-1");
+    assert_eq!(refused.state, HostPackReadinessState::TargetUnsupported);
+    assert_eq!(
+        refused_mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
         0
     );
 
@@ -656,7 +728,14 @@ fn metered_and_manual_clean_host_import_states_refuse_without_writes() {
     assert_eq!(snap.metered_connection, MeteredConnectionState::Metered);
 
     let snap_manual = mgr.probe(&te_demand(), manual_intent());
-    assert_eq!(snap_manual.state, HostPackReadinessState::TargetUnsupported);
+    if current_host_is_speech_pilot_qualified() {
+        assert_eq!(
+            snap_manual.state,
+            HostPackReadinessState::NotInstalledManual
+        );
+    } else {
+        assert_eq!(snap_manual.state, HostPackReadinessState::TargetUnsupported);
+    }
 }
 
 // -----------------------------------------------------------------------------

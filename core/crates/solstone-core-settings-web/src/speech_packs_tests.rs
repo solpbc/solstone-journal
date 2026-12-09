@@ -2369,7 +2369,7 @@ sha256 = "{}"
         }));
         let tmp_sup = TempDir::new().unwrap();
         let unpinned_probe = Arc::new(
-            solstone_core_system::speech_routing::NativeSpeechRuntimeProbe::production(Some(
+            solstone_core_system::speech_routing::NativeSpeechRuntimeProbe::unpinned(Some(
                 tmp_sup.path().join("data"),
             )),
         );

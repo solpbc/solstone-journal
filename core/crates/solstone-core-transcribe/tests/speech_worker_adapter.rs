@@ -751,7 +751,14 @@ mod desktop {
     // =========================================================================
 
     fn t01_production_dark_fails_closed_with_zero_side_effects() {
-        assert!(SpeechComponentPin::production_default().is_none());
+        let qualified = matches!(
+            (std::env::consts::OS, std::env::consts::ARCH),
+            ("linux", "x86_64") | ("windows", "x86_64" | "aarch64")
+        );
+        assert_eq!(
+            SpeechComponentPin::production_default().is_some(),
+            qualified
+        );
         let recognizer = SpeechAdapterRecognizer::production_dark()
             .expect("production_dark must succeed cleanly");
         let fx = build_fixture("happy-slow-exit");

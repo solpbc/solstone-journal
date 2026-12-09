@@ -25,6 +25,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "restic-erase",
     "parakeet-lib",
     "speech-indic-600m-ext2",
+    "speech-worker",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[
     "github.com",

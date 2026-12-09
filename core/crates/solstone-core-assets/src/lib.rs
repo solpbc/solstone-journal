@@ -1370,6 +1370,118 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
+    // Optional IndicConformer 600M INT8 external-weights speech model pack (`r1`).
+    // Flat content-addressed generation members built from
+    // `core/distribution/speech-packs/indic-600m-ext2-r1/recipe.toml`, admitted
+    // strictly for freshly qualified desktop targets.
+    Artifact {
+        unit: "speech-indic-600m-ext2",
+        version: "r1",
+        filename: "indic-conformer-600m.int8.weights",
+        sha256: "27dfadda9f0c738eae113128054a8be5f278786f34544ef6be1c2b731a567a52",
+        size_bytes: 656665408,
+        upstream_url: "https://updates.solstone.app/assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        origin_key: "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-indic-600m-ext2",
+        version: "r1",
+        filename: "hi.int8.onnx",
+        sha256: "c1b481f49eb35d3a8a2ab093eaa83acf39d9e79fd77cd693432b9dbb9d283ef2",
+        size_bytes: 1971905,
+        upstream_url: "https://updates.solstone.app/assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        origin_key: "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-indic-600m-ext2",
+        version: "r1",
+        filename: "te.int8.onnx",
+        sha256: "5c8bba0e068280e48ad58afaee94fb81b4afd11a8cea170f2a14955f42fb4a78",
+        size_bytes: 1971905,
+        upstream_url: "https://updates.solstone.app/assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        origin_key: "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-indic-600m-ext2",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "d4130fcac3d8300b5c225070b01a23487087835465b6898ea5ebf7023e7e55b4",
+        size_bytes: 68875,
+        upstream_url: "https://updates.solstone.app/assets/speech-indic-600m-ext2/r1/tokens.txt",
+        origin_key: "assets/speech-indic-600m-ext2/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-indic-600m-ext2",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "8997c43d46e21fc6236feaf4442cf32d95480c8e0392c7e9e76a2f3cdcf34bcf",
+        size_bytes: 2121,
+        upstream_url: "https://updates.solstone.app/assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        origin_key: "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    // Optional native `solstone-speech-worker` runtime archives (`speech-worker-v1`).
+    // Keyed by immutable archive SHA-256 so later signed rebuilds keep SPCH v1 and
+    // coexist with older pins. Only freshly qualified targets are admitted here;
+    // `macos-arm64` and `linux-aarch64` stay excluded until natively qualified.
+    Artifact {
+        unit: "speech-worker",
+        version: "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
+        filename: "speech-worker-v1-linux-x86_64.tar.zst",
+        sha256: "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
+        size_bytes: 10852023,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
+        origin_key: "assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
+        artifact_key: Some("linux-x86_64"),
+        platform: Some(Platform::LinuxX64),
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-worker",
+        version: "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
+        filename: "speech-worker-v1-windows-x86_64.zip",
+        sha256: "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
+        size_bytes: 4850649,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
+        origin_key: "assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
+        artifact_key: Some("windows-x86_64"),
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-worker",
+        version: "ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b",
+        filename: "speech-worker-v1-windows-aarch64.zip",
+        sha256: "ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b",
+        size_bytes: 4813172,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
+        origin_key: "assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
+        artifact_key: Some("windows-aarch64"),
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
 ];
 
 static VALIDATED: LazyLock<()> = LazyLock::new(|| {
@@ -1493,6 +1605,51 @@ mod tests {
             assert_eq!(row.version, version, "{}", row.filename);
             assert!(row.filename.contains(version), "{}", row.filename);
             assert_eq!(row.extracted_binary_sha256, None, "{}", row.filename);
+        }
+    }
+
+    /// Optional speech pack and speech-worker catalog rows stay pinned to the
+    /// committed Indic recipe and to archive-digest immutable helper keys for
+    /// freshly qualified targets only.
+    #[test]
+    fn speech_pilot_rows_match_recipe_and_exclude_unqualified_targets() {
+        let recipe =
+            include_str!("../../../distribution/speech-packs/indic-600m-ext2-r1/recipe.toml");
+        let pack_rows: Vec<_> = catalog()
+            .iter()
+            .filter(|a| a.unit == "speech-indic-600m-ext2")
+            .collect();
+        assert_eq!(pack_rows.len(), 5);
+        for row in &pack_rows {
+            assert_eq!(row.version, "r1");
+            assert!(
+                recipe.contains(row.sha256),
+                "recipe missing sha256 for {}",
+                row.filename
+            );
+            assert!(
+                recipe.contains(row.origin_key),
+                "recipe missing origin_key for {}",
+                row.filename
+            );
+        }
+
+        let worker_rows: Vec<_> = catalog()
+            .iter()
+            .filter(|a| a.unit == "speech-worker")
+            .collect();
+        let keys: BTreeSet<_> = worker_rows.iter().filter_map(|a| a.artifact_key).collect();
+        assert_eq!(
+            keys,
+            BTreeSet::from(["linux-x86_64", "windows-x86_64", "windows-aarch64"]),
+            "unqualified macos-arm64 and linux-aarch64 helpers must stay excluded"
+        );
+        for row in &worker_rows {
+            assert_eq!(
+                row.version, row.sha256,
+                "speech-worker version must be immutable archive digest for {}",
+                row.filename
+            );
         }
     }
 

@@ -60,27 +60,40 @@ impl std::error::Error for FetchSetError {}
 pub fn unit_id(unit: &str) -> Option<&'static str> {
     match unit {
         "llama-server" | "llama-server-vulkan" => Some("llama-server"),
-        "local-model" | "local-model-mlx" | "location-accuracy" | "llama-server-cuda"
-        | "parakeet-server" | "parakeet-lib" | "parakeet-model" | "parakeet-coreml"
-        | "ced-engine" | "ced-model" | "restic" | "restic-erase" | "rclone" | "nvattest" => {
-            Some(match unit {
-                "local-model" => "local-model",
-                "local-model-mlx" => "local-model-mlx",
-                "location-accuracy" => "location-accuracy",
-                "llama-server-cuda" => "llama-server-cuda",
-                "parakeet-server" => "parakeet-server",
-                "parakeet-lib" => "parakeet-lib",
-                "parakeet-model" => "parakeet-model",
-                "parakeet-coreml" => "parakeet-coreml",
-                "ced-engine" => "ced-engine",
-                "ced-model" => "ced-model",
-                "restic" => "restic",
-                "restic-erase" => "restic-erase",
-                "rclone" => "rclone",
-                "nvattest" => "nvattest",
-                _ => unreachable!(),
-            })
-        }
+        "local-model"
+        | "local-model-mlx"
+        | "location-accuracy"
+        | "llama-server-cuda"
+        | "parakeet-server"
+        | "parakeet-lib"
+        | "parakeet-model"
+        | "parakeet-coreml"
+        | "ced-engine"
+        | "ced-model"
+        | "restic"
+        | "restic-erase"
+        | "rclone"
+        | "nvattest"
+        | "speech-indic-600m-ext2"
+        | "speech-worker" => Some(match unit {
+            "local-model" => "local-model",
+            "local-model-mlx" => "local-model-mlx",
+            "location-accuracy" => "location-accuracy",
+            "llama-server-cuda" => "llama-server-cuda",
+            "parakeet-server" => "parakeet-server",
+            "parakeet-lib" => "parakeet-lib",
+            "parakeet-model" => "parakeet-model",
+            "parakeet-coreml" => "parakeet-coreml",
+            "ced-engine" => "ced-engine",
+            "ced-model" => "ced-model",
+            "restic" => "restic",
+            "restic-erase" => "restic-erase",
+            "rclone" => "rclone",
+            "nvattest" => "nvattest",
+            "speech-indic-600m-ext2" => "speech-indic-600m-ext2",
+            "speech-worker" => "speech-worker",
+            _ => unreachable!(),
+        }),
         _ => None,
     }
 }
@@ -366,6 +379,26 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 sha256: a.sha256,
                 size_bytes: a.size_bytes,
             });
+
+            // Optional speech pack + verified native speech-worker (qualified target).
+            for a in catalog()
+                .iter()
+                .filter(|row| row.unit == "speech-indic-600m-ext2")
+            {
+                rows.push(RuntimeFetch {
+                    unit: a.unit,
+                    origin_key: a.origin_key,
+                    sha256: a.sha256,
+                    size_bytes: a.size_bytes,
+                });
+            }
+            let a = find_runtime_catalog_row("speech-worker", "linux-x86_64");
+            rows.push(RuntimeFetch {
+                unit: a.unit,
+                origin_key: a.origin_key,
+                sha256: a.sha256,
+                size_bytes: a.size_bytes,
+            });
         }
         "linux-aarch64" => {
             // ced-engine linux-cpu-arm64
@@ -569,6 +602,26 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 sha256: a2.sha256,
                 size_bytes: a2.size_bytes,
             });
+
+            // Optional speech pack + verified native speech-worker (qualified Windows targets).
+            for a in catalog()
+                .iter()
+                .filter(|row| row.unit == "speech-indic-600m-ext2")
+            {
+                rows.push(RuntimeFetch {
+                    unit: a.unit,
+                    origin_key: a.origin_key,
+                    sha256: a.sha256,
+                    size_bytes: a.size_bytes,
+                });
+            }
+            let a = find_runtime_catalog_row("speech-worker", target);
+            rows.push(RuntimeFetch {
+                unit: a.unit,
+                origin_key: a.origin_key,
+                sha256: a.sha256,
+                size_bytes: a.size_bytes,
+            });
         }
         _ => return Err(FetchSetError::UnknownTarget(target.to_owned())),
     }
@@ -619,6 +672,12 @@ mod tests {
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
+        "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/tokens.txt",
+        "assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
     ];
 
     const ORACLE_LINUX_AARCH64: &[&str] = &[
@@ -662,6 +721,25 @@ mod tests {
         "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/tokens.txt",
+        "assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
+    ];
+
+    const ORACLE_WINDOWS_AARCH64: &[&str] = &[
+        "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+        "assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
+        "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
+        "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
+        "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/tokens.txt",
+        "assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
     ];
 
     #[test]
@@ -671,7 +749,7 @@ mod tests {
             ("linux-aarch64", ORACLE_LINUX_AARCH64),
             ("macos-arm64", ORACLE_MACOS_ARM64),
             ("windows-x86_64", ORACLE_WINDOWS_X86_64),
-            ("windows-aarch64", ORACLE_WINDOWS_X86_64),
+            ("windows-aarch64", ORACLE_WINDOWS_AARCH64),
         ] {
             let set = runtime_fetch_set(target).expect("runtime_fetch_set succeeds");
             let keys: Vec<_> = set
@@ -784,16 +862,24 @@ mod tests {
         let backup_units = ["restic", "rclone"];
         let nvattest_units = ["nvattest"];
         let location_units = ["location-accuracy"];
+        let speech_units = ["speech-indic-600m-ext2", "speech-worker"];
 
         let set1: BTreeSet<_> = local_units.into_iter().collect();
         let set2: BTreeSet<_> = backup_units.into_iter().collect();
         let set3: BTreeSet<_> = nvattest_units.into_iter().collect();
         let set4: BTreeSet<_> = location_units.into_iter().collect();
+        let set5: BTreeSet<_> = speech_units.into_iter().collect();
 
         assert!(set1.is_disjoint(&set2));
         assert!(set1.is_disjoint(&set3));
         assert!(set2.is_disjoint(&set3));
         assert!(set4.is_disjoint(&set1) && set4.is_disjoint(&set2) && set4.is_disjoint(&set3));
+        assert!(
+            set5.is_disjoint(&set1)
+                && set5.is_disjoint(&set2)
+                && set5.is_disjoint(&set3)
+                && set5.is_disjoint(&set4)
+        );
 
         for target in [
             "linux-x86_64",
@@ -806,10 +892,54 @@ mod tests {
             for item in set {
                 let u = item.unit();
                 assert!(
-                    set1.contains(u) || set2.contains(u) || set3.contains(u) || set4.contains(u),
+                    set1.contains(u)
+                        || set2.contains(u)
+                        || set3.contains(u)
+                        || set4.contains(u)
+                        || set5.contains(u),
                     "unexpected unit {u} in {target}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn speech_pilot_fetch_set_allows_only_qualified_targets_and_denies_mac_linux_arm64_and_mobile()
+    {
+        for qualified in ["linux-x86_64", "windows-x86_64", "windows-aarch64"] {
+            let set = runtime_fetch_set(qualified).expect("qualified fetch set");
+            let pack_count = set
+                .iter()
+                .filter(|f| f.unit() == "speech-indic-600m-ext2")
+                .count();
+            let workers: Vec<_> = set.iter().filter(|f| f.unit() == "speech-worker").collect();
+            assert_eq!(pack_count, 5, "{qualified} must admit all 5 Indic members");
+            assert_eq!(
+                workers.len(),
+                1,
+                "{qualified} must admit exactly its own speech-worker archive"
+            );
+            assert!(
+                workers[0].origin_key().contains(qualified),
+                "{qualified} admitted wrong speech-worker key {}",
+                workers[0].origin_key()
+            );
+        }
+        for denied in [
+            "macos-arm64",
+            "linux-aarch64",
+            "android-aarch64",
+            "ios-aarch64",
+        ] {
+            let set = runtime_fetch_set(denied).expect("denied fetch set");
+            assert!(
+                !set.iter().any(|f| f.unit() == "speech-indic-600m-ext2"),
+                "{denied} must deny speech-indic-600m-ext2"
+            );
+            assert!(
+                !set.iter().any(|f| f.unit() == "speech-worker"),
+                "{denied} must deny speech-worker"
+            );
         }
     }
 
