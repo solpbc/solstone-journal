@@ -679,9 +679,13 @@ publish-appcast-journal: verify-ja1r-gate-journal
 	@$(MAKE) publish-preflight
 	$(PUBLISH_PY) $(SUPPORT_SCRIPTS)/publish-appcast.py $(JOURNAL_DIST_VERSION) --app journal --build $(JOURNAL_DIST_BUILD) --support-checkout "$(MACOS_SUPPORT_ROOT)" $(PQ_PUBLISH_ARGS)
 
+# Staging publishes the candidate with its own offer and trust bundle to the
+# staging site over S3 (no wrangler), so pass
+# PQ_STAGING_ARGS="--pq-offer <offer.cose> --pq-trust-bundle <trust.cbor>".
+PQ_STAGING_ARGS ?=
+
 publish-appcast-journal-staging:
-	@$(MAKE) publish-preflight
-	$(PUBLISH_PY) $(SUPPORT_SCRIPTS)/publish-appcast.py $(JOURNAL_DIST_VERSION) --app journal --build $(JOURNAL_DIST_BUILD) --staging
+	$(PUBLISH_PY) $(SUPPORT_SCRIPTS)/publish-appcast.py $(JOURNAL_DIST_VERSION) --app journal --build $(JOURNAL_DIST_BUILD) --staging $(PQ_STAGING_ARGS)
 
 # Cut a GitHub Release in solstone-journal: annotated tag
 # journal-v<version>-build-<build> + `gh release create` with the DMG attached

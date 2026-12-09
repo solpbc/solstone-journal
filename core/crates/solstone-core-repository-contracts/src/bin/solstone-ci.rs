@@ -3,7 +3,7 @@
 
 use serde::Serialize;
 use solstone_core_repository_contracts::advisory_audit::{
-    AdvisoryAuditRequest, run_advisory_audit,
+    AdvisoryAuditRequest, AdvisoryAuditTarget, run_advisory_audit,
 };
 use solstone_core_repository_contracts::ci::{
     COVERAGE_REPORT_PATH_ENV, CoverageEntry, FULL_TESTS_FEATURE, Leg, PackageSuite, Registry,
@@ -274,6 +274,7 @@ fn parse_advisory_audit(
     let mut public_key = None;
     let mut locator = None;
     let mut manifest_path = None;
+    let mut fixture_lock = None;
     let mut config = None;
     while let Some(flag) = args.next() {
         let value = args
@@ -285,6 +286,7 @@ fn parse_advisory_audit(
             "--pubkey" => &mut public_key,
             "--locator" => &mut locator,
             "--manifest-path" => &mut manifest_path,
+            "--fixture-lock" => &mut fixture_lock,
             "--config" => &mut config,
             _ => return Err(format!("unknown advisory-audit option {flag}")),
         };
@@ -292,13 +294,31 @@ fn parse_advisory_audit(
             return Err(format!("duplicate advisory-audit option {flag}"));
         }
     }
+    let (target, config_path) = match (manifest_path, fixture_lock) {
+        (Some(_), Some(_)) => {
+            return Err("--manifest-path and --fixture-lock are mutually exclusive".to_owned());
+        }
+        (None, Some(lock)) => {
+            let cfg = config.ok_or("--config is required with --fixture-lock")?;
+            (
+                AdvisoryAuditTarget::FixtureLock(PathBuf::from(lock)),
+                PathBuf::from(cfg),
+            )
+        }
+        (manifest, None) => (
+            AdvisoryAuditTarget::CargoManifest(PathBuf::from(
+                manifest.unwrap_or_else(|| "core/Cargo.toml".to_owned()),
+            )),
+            PathBuf::from(config.unwrap_or_else(|| "core/deny.toml".to_owned())),
+        ),
+    };
     Ok(AdvisoryAuditRequest {
         bundle: PathBuf::from(bundle.ok_or("--bundle is required")?),
         receipt: PathBuf::from(receipt.ok_or("--receipt is required")?),
         public_key: PathBuf::from(public_key.ok_or("--pubkey is required")?),
         locator: locator.ok_or("--locator is required")?,
-        manifest_path: PathBuf::from(manifest_path.unwrap_or_else(|| "core/Cargo.toml".to_owned())),
-        config: PathBuf::from(config.unwrap_or_else(|| "core/deny.toml".to_owned())),
+        target,
+        config: config_path,
     })
 }
 
@@ -2366,5 +2386,65 @@ mod tests {
         assert_eq!(plan.items[0].package, "synthetic");
         assert_eq!(plan.items[0].target, "test_target");
         assert_eq!(plan.items[0].required_features, vec!["test-hooks"]);
+    }
+
+    #[test]
+    fn advisory_audit_cli_guards_fixture_lock_options() {
+        let base = [
+            "--bundle",
+            "/abs/bundle",
+            "--receipt",
+            "/abs/receipt",
+            "--pubkey",
+            "/abs/pub",
+            "--locator",
+            "ssh://mirror.example/rustsec-advisory-db.git",
+        ];
+        let to_vec = |extra: &[&str]| {
+            base.iter()
+                .chain(extra.iter())
+                .map(|s| (*s).to_owned())
+                .collect::<Vec<_>>()
+                .into_iter()
+        };
+
+        // Mutually exclusive with --manifest-path
+        let err = parse_advisory_audit(to_vec(&[
+            "--manifest-path",
+            "core/Cargo.toml",
+            "--fixture-lock",
+            "fixtures/regorus-Cargo.lock",
+            "--config",
+            "core/nvattest-fixture-deny.toml",
+        ]))
+        .unwrap_err();
+        assert!(err.contains("mutually exclusive"), "{err}");
+
+        // Requires explicit --config with --fixture-lock
+        let err = parse_advisory_audit(to_vec(&["--fixture-lock", "fixtures/regorus-Cargo.lock"]))
+            .unwrap_err();
+        assert!(err.contains("--config is required"), "{err}");
+
+        // Valid fixture-lock request
+        let req = parse_advisory_audit(to_vec(&[
+            "--fixture-lock",
+            "fixtures/regorus-Cargo.lock",
+            "--config",
+            "core/nvattest-fixture-deny.toml",
+        ]))
+        .expect("fixture-lock request");
+        assert_eq!(
+            req.target,
+            AdvisoryAuditTarget::FixtureLock(PathBuf::from("fixtures/regorus-Cargo.lock"))
+        );
+        assert_eq!(req.config, PathBuf::from("core/nvattest-fixture-deny.toml"));
+
+        // Default manifest mode preserves core/Cargo.toml + core/deny.toml
+        let def = parse_advisory_audit(to_vec(&[])).expect("default manifest request");
+        assert_eq!(
+            def.target,
+            AdvisoryAuditTarget::CargoManifest(PathBuf::from("core/Cargo.toml"))
+        );
+        assert_eq!(def.config, PathBuf::from("core/deny.toml"));
     }
 }

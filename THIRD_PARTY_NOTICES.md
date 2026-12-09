@@ -7906,10 +7906,10 @@ Resolved `vendor/sparkle/update-auth/Cargo.lock` dependency set:
 - proc-macro2 1.0.107
 - quote 1.0.47
 - r-efi 6.0.0
-- serde 1.0.229
-- serde_core 1.0.229
-- serde_derive 1.0.229
-- serde_json 1.0.154
+- serde 1.0.230
+- serde_core 1.0.230
+- serde_derive 1.0.230
+- serde_json 1.0.157
 - shlex 2.0.1
 - syn 3.0.10
 - unicode-ident 1.0.27

@@ -2925,3 +2925,98 @@ esac
         );
     }
 }
+
+#[test]
+fn makefile_check_standalone_lockfiles_enforces_partition_guards() {
+    let makefile = repo_root().join("Makefile");
+    assert!(
+        makefile.is_file(),
+        "missing Makefile at {}",
+        makefile.display()
+    );
+
+    let git = |dir: &Path, args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_AUTHOR_NAME", "Test")
+            .env("GIT_AUTHOR_EMAIL", "test@example.invalid")
+            .env("GIT_COMMITTER_NAME", "Test")
+            .env("GIT_COMMITTER_EMAIL", "test@example.invalid")
+            .args(args)
+            .output()
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    let run_make = |dir: &Path, fixture_policies: &str| {
+        Command::new("make")
+            .current_dir(dir)
+            .arg("-f")
+            .arg(&makefile)
+            .arg("check-standalone-lockfiles")
+            .arg("STANDALONE_LOCK_MANIFESTS=")
+            .arg(format!("BUNDLED_FIXTURE_LOCK_POLICIES={fixture_policies}"))
+            .output()
+            .expect("run make")
+    };
+
+    let tmp = TempDir::new("standalone-lockfiles-partition");
+    let dir = &tmp.path;
+    git(dir, &["init", "--initial-branch=main"]);
+    fs::create_dir_all(dir.join("fixtures")).expect("mkdir");
+    fs::write(dir.join("fixtures/regorus-Cargo.lock"), "version = 4\n").expect("write lock");
+    fs::write(dir.join("policy.toml"), "[advisories]\nignore = []\n").expect("write policy");
+    git(dir, &["add", "fixtures/regorus-Cargo.lock", "policy.toml"]);
+    git(dir, &["commit", "-m", "init"]);
+
+    // 1. Exact listed fixture lock + policy passes.
+    let ok = run_make(dir, "fixtures/regorus-Cargo.lock:policy.toml");
+    assert!(
+        ok.status.success(),
+        "expected pass: stdout={} stderr={}",
+        String::from_utf8_lossy(&ok.stdout),
+        String::from_utf8_lossy(&ok.stderr)
+    );
+
+    // 2. Unlisted tracked prefixed foo-Cargo.lock fails.
+    fs::write(dir.join("foo-Cargo.lock"), "version = 4\n").expect("write");
+    git(dir, &["add", "foo-Cargo.lock"]);
+    let res = run_make(dir, "fixtures/regorus-Cargo.lock:policy.toml");
+    assert!(
+        !res.status.success(),
+        "expected unlisted foo-Cargo.lock to fail"
+    );
+    git(dir, &["rm", "-f", "foo-Cargo.lock"]);
+
+    // 3. Unlisted tracked lowercase foo-cargo.lock fails.
+    fs::write(dir.join("foo-cargo.lock"), "version = 4\n").expect("write");
+    git(dir, &["add", "foo-cargo.lock"]);
+    let res = run_make(dir, "fixtures/regorus-Cargo.lock:policy.toml");
+    assert!(
+        !res.status.success(),
+        "expected unlisted foo-cargo.lock to fail"
+    );
+    git(dir, &["rm", "-f", "foo-cargo.lock"]);
+
+    // 4. Fixture lock with adjacent Cargo.toml fails.
+    fs::write(dir.join("fixtures/Cargo.toml"), "[package]\nname = \"x\"\n").expect("write");
+    let res = run_make(dir, "fixtures/regorus-Cargo.lock:policy.toml");
+    assert!(
+        !res.status.success(),
+        "expected adjacent Cargo.toml to fail"
+    );
+    fs::remove_file(dir.join("fixtures/Cargo.toml")).expect("rm");
+
+    // 5. Missing/untracked fixture lock fails.
+    let res = run_make(dir, "fixtures/missing-Cargo.lock:policy.toml");
+    assert!(
+        !res.status.success(),
+        "expected missing fixture lock to fail"
+    );
+}

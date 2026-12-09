@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs::{self, OpenOptions};
@@ -17,11 +18,19 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const PRODUCT: &str = "solstone-journal";
 const SOURCE_COHORT: &str = "sol-controlled-rustsec-mirror-v1";
 const CARGO_DENY_VERSION: &str = "cargo-deny 0.20.2";
+const FIXTURE_LOCK_SCHEMA: &str = "solstone.fixture-lock-advisory-audit.v1";
+const FIXTURE_LOCK_EVALUATOR: &str = "solstone-ci-fixture-lock-v1";
 const PUBLIC_KEY_SHA256: &str = "c9fb713fe57791afbdebddde7b334e950ce1efcc167d49daf4cc1cbd930bb122";
 const PUBLIC_KEY_ID: &str = "5FCC81CD3DE12315";
 const RECEIPT_MAX_AGE: u64 = 86_400;
 const FUTURE_TOLERANCE: u64 = 300;
 const CACHE_HASH_SEED: u64 = 0xca80de71;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum AdvisoryAuditTarget {
+    CargoManifest(PathBuf),
+    FixtureLock(PathBuf),
+}
 
 #[derive(Clone, Debug)]
 pub struct AdvisoryAuditRequest {
@@ -29,7 +38,7 @@ pub struct AdvisoryAuditRequest {
     pub receipt: PathBuf,
     pub public_key: PathBuf,
     pub locator: String,
-    pub manifest_path: PathBuf,
+    pub target: AdvisoryAuditTarget,
     pub config: PathBuf,
 }
 
@@ -76,10 +85,65 @@ struct AdvisoryWitness {
     verdict: &'static str,
 }
 
+#[derive(Clone, Debug, Serialize)]
+struct FixtureLockAdvisoryWitness {
+    schema: &'static str,
+    product: &'static str,
+    source_cohort: &'static str,
+    synced_commit: String,
+    receipt_utc: String,
+    receipt_sha256: String,
+    receipt_signature_sha256: String,
+    bundle_sha256: String,
+    public_key_sha256: &'static str,
+    public_key_id: &'static str,
+    max_age: u64,
+    checked_at: String,
+    fixture_lock_path: String,
+    policy_path: String,
+    policy_sha256: String,
+    cargo_lock_sha256: String,
+    evaluator: &'static str,
+    yanked_checked: bool,
+    advisories: Vec<AdvisoryFinding>,
+    verdict: &'static str,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FixtureDenyPolicy {
+    advisories: FixtureAdvisoriesSection,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FixtureAdvisoriesSection {
+    ignore: Vec<FixtureIgnoreEntry>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FixtureIgnoreEntry {
+    id: String,
+    reason: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct FixtureCargoLock {
+    #[serde(default)]
+    package: Vec<FixtureCargoPackage>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct FixtureCargoPackage {
+    name: String,
+    version: String,
+}
+
 struct Programs {
     git: PathBuf,
     minisign: PathBuf,
-    cargo_deny: PathBuf,
+    cargo_deny: Option<PathBuf>,
 }
 
 struct PacketFiles {
@@ -114,10 +178,14 @@ pub fn run_advisory_audit(repo: &Path, request: &AdvisoryAuditRequest) -> Result
         .map_err(|error| format!("read host clock: {error}"))?
         .as_secs();
     let receipt = validate_receipt(&packet.receipt, &packet.signature, now)?;
+    let cargo_deny = match request.target {
+        AdvisoryAuditTarget::CargoManifest(_) => Some(find_program("cargo-deny")?),
+        AdvisoryAuditTarget::FixtureLock(_) => None,
+    };
     let programs = Programs {
         git: find_program("git")?,
         minisign: find_program("minisign")?,
-        cargo_deny: find_program("cargo-deny")?,
+        cargo_deny,
     };
     let run_root = create_run_root()?;
     let result = run_in_scratch(
@@ -259,92 +327,168 @@ fn run_in_scratch(
         return Err("advisory checkout is dirty".to_owned());
     }
 
-    let cargo_deny_version = run_clean(&programs.cargo_deny, repo, &["--version"], &[])?;
-    if !cargo_deny_version.status.success()
-        || strict_line(&cargo_deny_version.stdout) != Some(CARGO_DENY_VERSION)
-    {
-        return Err(format!("audit requires exactly {CARGO_DENY_VERSION}"));
-    }
+    match &request.target {
+        AdvisoryAuditTarget::CargoManifest(manifest_rel) => {
+            let cargo_deny = programs
+                .cargo_deny
+                .as_ref()
+                .ok_or_else(|| "required audit program is unavailable: cargo-deny".to_owned())?;
+            let cargo_deny_version = run_clean(cargo_deny, repo, &["--version"], &[])?;
+            if !cargo_deny_version.status.success()
+                || strict_line(&cargo_deny_version.stdout) != Some(CARGO_DENY_VERSION)
+            {
+                return Err(format!("audit requires exactly {CARGO_DENY_VERSION}"));
+            }
 
-    let config_path = run_root.join("deny.toml");
-    let manifest_path = repo_relative_path(repo, &request.manifest_path)?;
-    let policy_path = repo_relative_path(repo, &request.config)?;
-    let policy = fs::read_to_string(&policy_path)
-        .map_err(|error| format!("read policy {}: {error}", policy_path.display()))?;
-    materialize_config(&policy, &config_path, &database_root, &request.locator)?;
-    let cargo_lock_path = manifest_path.with_file_name("Cargo.lock");
-    let lock_before = fs::read(&cargo_lock_path)
-        .map_err(|error| format!("read {} before audit: {error}", cargo_lock_path.display()))?;
-    let mut advisory_args = vec![
-        "--format".to_owned(),
-        "json".to_owned(),
-        "--manifest-path".to_owned(),
-        path_text(&manifest_path)?.to_owned(),
-        "--all-features".to_owned(),
-        "--locked".to_owned(),
-        "--offline".to_owned(),
-        "--config".to_owned(),
-        path_text(&config_path)?.to_owned(),
-    ];
-    advisory_args.extend([
-        "check".to_owned(),
-        "advisories".to_owned(),
-        "--audit-compatible-output".to_owned(),
-    ]);
-    let advisory_output = run_clean_owned(
-        &programs.cargo_deny,
-        repo,
-        &advisory_args,
-        &[("CARGO_NET_OFFLINE", "true")],
-    )?;
-    if !advisory_output.status.success() {
-        return Err(format!(
-            "cargo-deny rejected {} against the authenticated advisory packet: {}",
-            request.manifest_path.display(),
-            rejected_findings(&advisory_output.stderr)
-                .unwrap_or_else(|| compact_stderr(&advisory_output.stderr))
-        ));
+            let config_path = run_root.join("deny.toml");
+            let manifest_path = repo_relative_path(repo, manifest_rel)?;
+            let policy_path = repo_relative_path(repo, &request.config)?;
+            let policy = fs::read_to_string(&policy_path)
+                .map_err(|error| format!("read policy {}: {error}", policy_path.display()))?;
+            materialize_config(&policy, &config_path, &database_root, &request.locator)?;
+            let cargo_lock_path = manifest_path.with_file_name("Cargo.lock");
+            let lock_before = fs::read(&cargo_lock_path).map_err(|error| {
+                format!("read {} before audit: {error}", cargo_lock_path.display())
+            })?;
+            let mut advisory_args = vec![
+                "--format".to_owned(),
+                "json".to_owned(),
+                "--manifest-path".to_owned(),
+                path_text(&manifest_path)?.to_owned(),
+                "--all-features".to_owned(),
+                "--locked".to_owned(),
+                "--offline".to_owned(),
+                "--config".to_owned(),
+                path_text(&config_path)?.to_owned(),
+            ];
+            advisory_args.extend([
+                "check".to_owned(),
+                "advisories".to_owned(),
+                "--audit-compatible-output".to_owned(),
+            ]);
+            let advisory_output = run_clean_owned(
+                cargo_deny,
+                repo,
+                &advisory_args,
+                &[("CARGO_NET_OFFLINE", "true")],
+            )?;
+            if !advisory_output.status.success() {
+                return Err(format!(
+                    "cargo-deny rejected {} against the authenticated advisory packet: {}",
+                    manifest_rel.display(),
+                    rejected_findings(&advisory_output.stderr)
+                        .unwrap_or_else(|| compact_stderr(&advisory_output.stderr))
+                ));
+            }
+            let advisories = parse_advisories(&advisory_output.stdout)?;
+            let lock_after = fs::read(&cargo_lock_path).map_err(|error| {
+                format!("read {} after audit: {error}", cargo_lock_path.display())
+            })?;
+            if lock_after != lock_before {
+                return Err(format!(
+                    "{} changed during advisory audit",
+                    cargo_lock_path.display()
+                ));
+            }
+            if fs::read(&policy_path).map_err(|error| format!("re-read audit policy: {error}"))?
+                != policy.as_bytes()
+            {
+                return Err(format!(
+                    "{} changed during advisory audit",
+                    policy_path.display()
+                ));
+            }
+            verify_packet_unchanged(request, packet)?;
+            let witness = AdvisoryWitness {
+                schema: "solstone.advisory-audit.v1",
+                product: PRODUCT,
+                source_cohort: SOURCE_COHORT,
+                synced_commit: receipt.synced_commit.clone(),
+                receipt_utc: receipt.utc.clone(),
+                receipt_sha256: sha256_hex(&packet.receipt),
+                receipt_signature_sha256: sha256_hex(&packet.signature),
+                bundle_sha256: sha256_hex(&packet.bundle),
+                public_key_sha256: PUBLIC_KEY_SHA256,
+                public_key_id: PUBLIC_KEY_ID,
+                max_age: receipt.max_age,
+                checked_at: format_utc(now),
+                manifest_path: path_text(manifest_rel)?.to_owned(),
+                policy_path: path_text(&request.config)?.to_owned(),
+                policy_sha256: sha256_hex(policy.as_bytes()),
+                cargo_lock_sha256: sha256_hex(&lock_before),
+                cargo_deny_version: CARGO_DENY_VERSION,
+                advisories,
+                verdict: "pass",
+            };
+            serde_json::to_string(&witness)
+                .map_err(|error| format!("serialize advisory witness: {error}"))
+        }
+        AdvisoryAuditTarget::FixtureLock(fixture_rel) => {
+            let lock_path = safe_repo_relative_file(repo, fixture_rel, "fixture lockfile")?;
+            let policy_path = safe_repo_relative_file(repo, &request.config, "fixture policy")?;
+            let lock_before = fs::read(&lock_path)
+                .map_err(|error| format!("read {} before audit: {error}", fixture_rel.display()))?;
+            let policy_before = fs::read(&policy_path).map_err(|error| {
+                format!("read {} before audit: {error}", request.config.display())
+            })?;
+            let lock_text = std::str::from_utf8(&lock_before)
+                .map_err(|_| format!("fixture lockfile {} is not UTF-8", fixture_rel.display()))?;
+            let policy_text = std::str::from_utf8(&policy_before)
+                .map_err(|_| format!("fixture policy {} is not UTF-8", request.config.display()))?;
+
+            let advisories = evaluate_fixture_lock_against_db(lock_text, policy_text, &checkout)?;
+
+            let lock_after = fs::read(&lock_path)
+                .map_err(|error| format!("read {} after audit: {error}", fixture_rel.display()))?;
+            if lock_after != lock_before {
+                return Err(format!(
+                    "{} changed during advisory audit",
+                    fixture_rel.display()
+                ));
+            }
+            let policy_after =
+                fs::read(&policy_path).map_err(|error| format!("re-read audit policy: {error}"))?;
+            if policy_after != policy_before {
+                return Err(format!(
+                    "{} changed during advisory audit",
+                    request.config.display()
+                ));
+            }
+            verify_packet_unchanged(request, packet)?;
+            let witness = FixtureLockAdvisoryWitness {
+                schema: FIXTURE_LOCK_SCHEMA,
+                product: PRODUCT,
+                source_cohort: SOURCE_COHORT,
+                synced_commit: receipt.synced_commit.clone(),
+                receipt_utc: receipt.utc.clone(),
+                receipt_sha256: sha256_hex(&packet.receipt),
+                receipt_signature_sha256: sha256_hex(&packet.signature),
+                bundle_sha256: sha256_hex(&packet.bundle),
+                public_key_sha256: PUBLIC_KEY_SHA256,
+                public_key_id: PUBLIC_KEY_ID,
+                max_age: receipt.max_age,
+                checked_at: format_utc(now),
+                fixture_lock_path: path_text(fixture_rel)?.to_owned(),
+                policy_path: path_text(&request.config)?.to_owned(),
+                policy_sha256: sha256_hex(&policy_before),
+                cargo_lock_sha256: sha256_hex(&lock_before),
+                evaluator: FIXTURE_LOCK_EVALUATOR,
+                yanked_checked: false,
+                advisories,
+                verdict: "pass",
+            };
+            let encoded = serde_json::to_string(&witness)
+                .map_err(|error| format!("serialize fixture advisory witness: {error}"))?;
+            if encoded.contains(&request.locator)
+                || encoded
+                    .to_ascii_lowercase()
+                    .contains(&request.locator.to_ascii_lowercase())
+            {
+                return Err("private advisory locator leaked into witness output".to_owned());
+            }
+            Ok(encoded)
+        }
     }
-    let advisories = parse_advisories(&advisory_output.stdout)?;
-    let lock_after = fs::read(&cargo_lock_path)
-        .map_err(|error| format!("read {} after audit: {error}", cargo_lock_path.display()))?;
-    if lock_after != lock_before {
-        return Err(format!(
-            "{} changed during advisory audit",
-            cargo_lock_path.display()
-        ));
-    }
-    if fs::read(&policy_path).map_err(|error| format!("re-read audit policy: {error}"))?
-        != policy.as_bytes()
-    {
-        return Err(format!(
-            "{} changed during advisory audit",
-            policy_path.display()
-        ));
-    }
-    verify_packet_unchanged(request, packet)?;
-    let witness = AdvisoryWitness {
-        schema: "solstone.advisory-audit.v1",
-        product: PRODUCT,
-        source_cohort: SOURCE_COHORT,
-        synced_commit: receipt.synced_commit.clone(),
-        receipt_utc: receipt.utc.clone(),
-        receipt_sha256: sha256_hex(&packet.receipt),
-        receipt_signature_sha256: sha256_hex(&packet.signature),
-        bundle_sha256: sha256_hex(&packet.bundle),
-        public_key_sha256: PUBLIC_KEY_SHA256,
-        public_key_id: PUBLIC_KEY_ID,
-        max_age: receipt.max_age,
-        checked_at: format_utc(now),
-        manifest_path: path_text(&request.manifest_path)?.to_owned(),
-        policy_path: path_text(&request.config)?.to_owned(),
-        policy_sha256: sha256_hex(policy.as_bytes()),
-        cargo_lock_sha256: sha256_hex(&lock_before),
-        cargo_deny_version: CARGO_DENY_VERSION,
-        advisories,
-        verdict: "pass",
-    };
-    serde_json::to_string(&witness).map_err(|error| format!("serialize advisory witness: {error}"))
 }
 
 fn safe_absolute_file(path: &Path, label: &str) -> Result<PathBuf, String> {
@@ -491,6 +635,663 @@ fn repo_relative_path(repo: &Path, relative: &Path) -> Result<PathBuf, String> {
         ));
     }
     Ok(repo.join(relative))
+}
+
+fn safe_repo_relative_file(repo: &Path, relative: &Path, label: &str) -> Result<PathBuf, String> {
+    let path = repo_relative_path(repo, relative)?;
+    let metadata = fs::symlink_metadata(&path)
+        .map_err(|error| format!("read {label} metadata {}: {error}", relative.display()))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err(format!(
+            "{label} is not one regular non-link file: {}",
+            relative.display()
+        ));
+    }
+    Ok(path)
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+enum PreIdent {
+    Numeric(u64),
+    AlphaNumeric(String),
+}
+
+impl Ord for PreIdent {
+    fn cmp(&self, other: &Self) -> Ordering {
+        match (self, other) {
+            (Self::Numeric(a), Self::Numeric(b)) => a.cmp(b),
+            (Self::Numeric(_), Self::AlphaNumeric(_)) => Ordering::Less,
+            (Self::AlphaNumeric(_), Self::Numeric(_)) => Ordering::Greater,
+            (Self::AlphaNumeric(a), Self::AlphaNumeric(b)) => a.cmp(b),
+        }
+    }
+}
+
+impl PartialOrd for PreIdent {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+fn cmp_prerelease(a: &[PreIdent], b: &[PreIdent]) -> Ordering {
+    match (a.is_empty(), b.is_empty()) {
+        (true, true) => Ordering::Equal,
+        (true, false) => Ordering::Greater,
+        (false, true) => Ordering::Less,
+        (false, false) => a.cmp(b),
+    }
+}
+
+fn validate_build_metadata(build: &str) -> Result<(), String> {
+    if build.is_empty() {
+        return Err("empty SemVer build metadata".to_owned());
+    }
+    for part in build.split('.') {
+        if part.is_empty() || !part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+            return Err(format!("invalid SemVer build metadata identifier {part:?}"));
+        }
+    }
+    Ok(())
+}
+
+fn parse_prerelease(raw: &str) -> Result<Vec<PreIdent>, String> {
+    if raw.is_empty() {
+        return Err("empty SemVer prerelease".to_owned());
+    }
+    let mut out = Vec::new();
+    for part in raw.split('.') {
+        if part.is_empty() || !part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+            return Err(format!("invalid SemVer prerelease identifier {part:?}"));
+        }
+        if part.bytes().all(|b| b.is_ascii_digit()) {
+            if part.len() > 1 && part.starts_with('0') {
+                return Err(format!(
+                    "numeric SemVer prerelease identifier has leading zero: {part:?}"
+                ));
+            }
+            let num = part
+                .parse::<u64>()
+                .map_err(|error| format!("parse SemVer prerelease number {part:?}: {error}"))?;
+            out.push(PreIdent::Numeric(num));
+        } else {
+            out.push(PreIdent::AlphaNumeric(part.to_owned()));
+        }
+    }
+    Ok(out)
+}
+
+fn parse_numeric_part(part: &str, label: &str) -> Result<u64, String> {
+    if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(format!("invalid SemVer {label} component {part:?}"));
+    }
+    if part.len() > 1 && part.starts_with('0') {
+        return Err(format!(
+            "SemVer {label} component has leading zero: {part:?}"
+        ));
+    }
+    part.parse::<u64>()
+        .map_err(|error| format!("parse SemVer {label} {part:?}: {error}"))
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct SemVer {
+    major: u64,
+    minor: u64,
+    patch: u64,
+    pre: Vec<PreIdent>,
+}
+
+impl SemVer {
+    fn parse(raw: &str) -> Result<Self, String> {
+        let trimmed = raw.trim();
+        let without_build = match trimmed.split_once('+') {
+            Some((before, build)) => {
+                validate_build_metadata(build)?;
+                before
+            }
+            None => trimmed,
+        };
+        let (core, pre) = match without_build.split_once('-') {
+            Some((before, pre_raw)) => (before, parse_prerelease(pre_raw)?),
+            None => (without_build, Vec::new()),
+        };
+        let mut parts = core.split('.');
+        let major_raw = parts
+            .next()
+            .ok_or_else(|| format!("missing major version in {raw:?}"))?;
+        let minor_raw = parts
+            .next()
+            .ok_or_else(|| format!("missing minor version in {raw:?}"))?;
+        let patch_raw = parts
+            .next()
+            .ok_or_else(|| format!("missing patch version in {raw:?}"))?;
+        if parts.next().is_some() {
+            return Err(format!("too many version components in {raw:?}"));
+        }
+        Ok(Self {
+            major: parse_numeric_part(major_raw, "major")?,
+            minor: parse_numeric_part(minor_raw, "minor")?,
+            patch: parse_numeric_part(patch_raw, "patch")?,
+            pre,
+        })
+    }
+
+    fn cmp_tuple(&self, major: u64, minor: u64, patch: u64, pre: &[PreIdent]) -> Ordering {
+        self.major
+            .cmp(&major)
+            .then_with(|| self.minor.cmp(&minor))
+            .then_with(|| self.patch.cmp(&patch))
+            .then_with(|| cmp_prerelease(&self.pre, pre))
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum CompOp {
+    Exact,
+    Greater,
+    GreaterEq,
+    Less,
+    LessEq,
+    Tilde,
+    Caret,
+    Wildcard,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct Comparator {
+    op: CompOp,
+    major: u64,
+    minor: Option<u64>,
+    patch: Option<u64>,
+    pre: Vec<PreIdent>,
+    any_wildcard: bool,
+}
+
+impl Comparator {
+    fn parse(raw: &str) -> Result<Self, String> {
+        let text = raw.trim();
+        if text.is_empty() {
+            return Err("empty version comparator".to_owned());
+        }
+        if matches!(text, "*" | "x" | "X") {
+            return Ok(Self {
+                op: CompOp::Wildcard,
+                major: 0,
+                minor: None,
+                patch: None,
+                pre: Vec::new(),
+                any_wildcard: true,
+            });
+        }
+        let (mut op, rest) = if let Some(after) = text.strip_prefix(">=") {
+            (CompOp::GreaterEq, after)
+        } else if let Some(after) = text.strip_prefix("<=") {
+            (CompOp::LessEq, after)
+        } else if let Some(after) = text.strip_prefix('>') {
+            (CompOp::Greater, after)
+        } else if let Some(after) = text.strip_prefix('<') {
+            (CompOp::Less, after)
+        } else if let Some(after) = text.strip_prefix('=') {
+            (CompOp::Exact, after)
+        } else if let Some(after) = text.strip_prefix('^') {
+            (CompOp::Caret, after)
+        } else if let Some(after) = text.strip_prefix('~') {
+            (CompOp::Tilde, after)
+        } else {
+            (CompOp::Caret, text)
+        };
+        let rest = rest.trim_start();
+        if rest.is_empty() {
+            return Err(format!("missing version after operator in {raw:?}"));
+        }
+        let without_build = match rest.split_once('+') {
+            Some((before, build)) => {
+                validate_build_metadata(build)?;
+                before
+            }
+            None => rest,
+        };
+        let (core, pre) = match without_build.split_once('-') {
+            Some((before, pre_raw)) => (before, parse_prerelease(pre_raw)?),
+            None => (without_build, Vec::new()),
+        };
+        let parts: Vec<&str> = core.split('.').collect();
+        if parts.is_empty() || parts.len() > 3 {
+            return Err(format!("invalid version core in comparator {raw:?}"));
+        }
+        let is_star = |s: &str| matches!(s, "*" | "x" | "X");
+        let major = parse_numeric_part(parts[0], "major")?;
+        let mut minor: Option<u64> = None;
+        let mut patch: Option<u64> = None;
+        let mut saw_wildcard = false;
+        if parts.len() >= 2 {
+            if is_star(parts[1]) {
+                saw_wildcard = true;
+                if parts.len() == 3 && !is_star(parts[2]) {
+                    return Err(format!("invalid wildcard comparator {raw:?}"));
+                }
+            } else {
+                minor = Some(parse_numeric_part(parts[1], "minor")?);
+                if parts.len() == 3 {
+                    if is_star(parts[2]) {
+                        saw_wildcard = true;
+                    } else {
+                        patch = Some(parse_numeric_part(parts[2], "patch")?);
+                    }
+                }
+            }
+        }
+        if saw_wildcard {
+            if !pre.is_empty() {
+                return Err(format!(
+                    "wildcard comparator cannot carry prerelease: {raw:?}"
+                ));
+            }
+            if !matches!(op, CompOp::Caret | CompOp::Exact | CompOp::Wildcard) {
+                return Err(format!("wildcard not allowed with operator in {raw:?}"));
+            }
+            op = CompOp::Wildcard;
+        }
+        if !pre.is_empty() && patch.is_none() {
+            return Err(format!(
+                "prerelease comparator requires major.minor.patch: {raw:?}"
+            ));
+        }
+        Ok(Self {
+            op,
+            major,
+            minor,
+            patch,
+            pre,
+            any_wildcard: false,
+        })
+    }
+
+    fn matches(&self, v: &SemVer) -> bool {
+        if self.any_wildcard {
+            return true;
+        }
+        match self.op {
+            CompOp::Exact | CompOp::Wildcard => {
+                if v.major != self.major {
+                    return false;
+                }
+                if let Some(m) = self.minor {
+                    if v.minor != m {
+                        return false;
+                    }
+                    if let Some(p) = self.patch {
+                        return v.patch == p && v.pre == self.pre;
+                    }
+                }
+                true
+            }
+            CompOp::Greater => {
+                if v.major != self.major {
+                    return v.major > self.major;
+                }
+                let Some(m) = self.minor else {
+                    return false;
+                };
+                if v.minor != m {
+                    return v.minor > m;
+                }
+                let Some(p) = self.patch else {
+                    return false;
+                };
+                if v.patch != p {
+                    return v.patch > p;
+                }
+                cmp_prerelease(&v.pre, &self.pre) == Ordering::Greater
+            }
+            CompOp::GreaterEq => {
+                v.cmp_tuple(
+                    self.major,
+                    self.minor.unwrap_or(0),
+                    self.patch.unwrap_or(0),
+                    &self.pre,
+                ) != Ordering::Less
+            }
+            CompOp::Less => {
+                v.cmp_tuple(
+                    self.major,
+                    self.minor.unwrap_or(0),
+                    self.patch.unwrap_or(0),
+                    &self.pre,
+                ) == Ordering::Less
+            }
+            CompOp::LessEq => {
+                if v.major != self.major {
+                    return v.major < self.major;
+                }
+                let Some(m) = self.minor else {
+                    return true;
+                };
+                if v.minor != m {
+                    return v.minor < m;
+                }
+                let Some(p) = self.patch else {
+                    return true;
+                };
+                if v.patch != p {
+                    return v.patch < p;
+                }
+                cmp_prerelease(&v.pre, &self.pre) != Ordering::Greater
+            }
+            CompOp::Tilde => {
+                if v.cmp_tuple(
+                    self.major,
+                    self.minor.unwrap_or(0),
+                    self.patch.unwrap_or(0),
+                    &self.pre,
+                ) == Ordering::Less
+                {
+                    return false;
+                }
+                if v.major != self.major {
+                    return false;
+                }
+                if let Some(m) = self.minor {
+                    return v.minor == m;
+                }
+                true
+            }
+            CompOp::Caret => {
+                if v.cmp_tuple(
+                    self.major,
+                    self.minor.unwrap_or(0),
+                    self.patch.unwrap_or(0),
+                    &self.pre,
+                ) == Ordering::Less
+                {
+                    return false;
+                }
+                if self.major > 0 {
+                    return v.major == self.major;
+                }
+                let Some(m) = self.minor else {
+                    return v.major == 0;
+                };
+                if m > 0 {
+                    return v.major == 0 && v.minor == m;
+                }
+                let Some(p) = self.patch else {
+                    return v.major == 0 && v.minor == 0;
+                };
+                v.major == 0 && v.minor == 0 && v.patch == p
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+struct VersionReq {
+    comparators: Vec<Comparator>,
+}
+
+impl VersionReq {
+    fn parse(raw: &str) -> Result<Self, String> {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            return Err("empty version requirement".to_owned());
+        }
+        let mut comparators = Vec::new();
+        for part in trimmed.split(',') {
+            comparators.push(Comparator::parse(part)?);
+        }
+        Ok(Self { comparators })
+    }
+
+    fn matches(&self, v: &SemVer) -> bool {
+        if !self.comparators.iter().all(|c| c.matches(v)) {
+            return false;
+        }
+        if v.pre.is_empty() {
+            return true;
+        }
+        self.comparators.iter().any(|c| {
+            !c.pre.is_empty()
+                && c.major == v.major
+                && c.minor == Some(v.minor)
+                && c.patch == Some(v.patch)
+        })
+    }
+}
+
+fn parse_fixture_policy(policy_text: &str) -> Result<BTreeSet<String>, String> {
+    let policy: FixtureDenyPolicy = toml_edit::de::from_str(policy_text)
+        .map_err(|error| format!("parse fixture advisory policy: {error}"))?;
+    let mut ids = BTreeSet::new();
+    for entry in policy.advisories.ignore {
+        let id = entry.id.trim();
+        if id.is_empty() {
+            return Err("fixture advisory policy ignore entry has empty id".to_owned());
+        }
+        if entry.reason.trim().is_empty() {
+            return Err(format!(
+                "fixture advisory policy ignore entry {id} has empty reason"
+            ));
+        }
+        if !ids.insert(id.to_owned()) {
+            return Err(format!(
+                "fixture advisory policy lists duplicate ignore id: {id}"
+            ));
+        }
+    }
+    Ok(ids)
+}
+
+fn parse_fixture_lockfile(
+    lock_text: &str,
+) -> Result<BTreeMap<String, Vec<(String, SemVer)>>, String> {
+    let lock: FixtureCargoLock = toml_edit::de::from_str(lock_text)
+        .map_err(|error| format!("parse fixture Cargo.lock: {error}"))?;
+    if lock.package.is_empty() {
+        return Err("fixture Cargo.lock contains zero [[package]] entries".to_owned());
+    }
+    let mut grouped: BTreeMap<String, Vec<(String, SemVer)>> = BTreeMap::new();
+    for pkg in lock.package {
+        if pkg.name.trim().is_empty() {
+            return Err("fixture Cargo.lock package has empty name".to_owned());
+        }
+        let parsed = SemVer::parse(&pkg.version).map_err(|error| {
+            format!(
+                "parse fixture Cargo.lock version {:?} for {}: {error}",
+                pkg.version, pkg.name
+            )
+        })?;
+        grouped
+            .entry(pkg.name)
+            .or_default()
+            .push((pkg.version, parsed));
+    }
+    Ok(grouped)
+}
+
+fn extract_first_toml_fence(markdown: &str, label: &str) -> Result<String, String> {
+    let mut in_fence = false;
+    let mut collected = String::new();
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if !in_fence {
+            if trimmed == "```toml" {
+                in_fence = true;
+            }
+        } else if trimmed == "```" {
+            return Ok(collected);
+        } else {
+            collected.push_str(line);
+            collected.push('\n');
+        }
+    }
+    if in_fence {
+        Err(format!("unclosed ```toml block in advisory {label}"))
+    } else {
+        Err(format!("missing ```toml block in advisory {label}"))
+    }
+}
+
+fn evaluate_fixture_lock_against_db(
+    lock_text: &str,
+    policy_text: &str,
+    db_root: &Path,
+) -> Result<Vec<AdvisoryFinding>, String> {
+    let ignored_ids = parse_fixture_policy(policy_text)?;
+    let packages = parse_fixture_lockfile(lock_text)?;
+
+    let crates_root = db_root.join("crates");
+    if !crates_root.is_dir() {
+        return Err("advisory database is missing crates/ directory".to_owned());
+    }
+    let mut has_crate_dir = false;
+    for entry in fs::read_dir(&crates_root)
+        .map_err(|error| format!("read advisory database crates/: {error}"))?
+    {
+        let entry = entry.map_err(|error| format!("read advisory database entry: {error}"))?;
+        if entry
+            .file_type()
+            .map_err(|error| format!("read advisory entry type: {error}"))?
+            .is_dir()
+        {
+            has_crate_dir = true;
+            break;
+        }
+    }
+    if !has_crate_dir {
+        return Err("advisory database crates/ directory is empty".to_owned());
+    }
+
+    let mut active_findings: BTreeMap<String, BTreeSet<(String, String)>> = BTreeMap::new();
+    for (crate_name, locked_versions) in &packages {
+        let crate_dir = crates_root.join(crate_name);
+        if !crate_dir.is_dir() {
+            continue;
+        }
+        let mut md_files: Vec<PathBuf> = Vec::new();
+        for entry in fs::read_dir(&crate_dir)
+            .map_err(|error| format!("read advisory crate directory {crate_name}: {error}"))?
+        {
+            let entry = entry
+                .map_err(|error| format!("read advisory crate entry in {crate_name}: {error}"))?;
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md") {
+                md_files.push(path);
+            }
+        }
+        md_files.sort();
+        for md_path in md_files {
+            let file_stem = md_path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .ok_or_else(|| format!("non-UTF-8 advisory filename: {}", md_path.display()))?;
+            let label = format!("crates/{crate_name}/{file_stem}.md");
+            let markdown = fs::read_to_string(&md_path)
+                .map_err(|error| format!("read advisory {label}: {error}"))?;
+            let toml_block = extract_first_toml_fence(&markdown, &label)?;
+            let doc = toml_block
+                .parse::<toml_edit::DocumentMut>()
+                .map_err(|error| format!("parse advisory TOML in {label}: {error}"))?;
+            let advisory = doc
+                .get("advisory")
+                .and_then(toml_edit::Item::as_table_like)
+                .ok_or_else(|| format!("missing [advisory] table in {label}"))?;
+            let id = advisory
+                .get("id")
+                .and_then(toml_edit::Item::as_str)
+                .ok_or_else(|| format!("missing advisory.id string in {label}"))?;
+            let package = advisory
+                .get("package")
+                .and_then(toml_edit::Item::as_str)
+                .ok_or_else(|| format!("missing advisory.package string in {label}"))?;
+            if package != crate_name {
+                return Err(format!(
+                    "advisory {label} package {package:?} does not match directory {crate_name:?}"
+                ));
+            }
+            if id != file_stem {
+                return Err(format!(
+                    "advisory {label} id {id:?} does not match filename {file_stem:?}"
+                ));
+            }
+            if advisory.get("withdrawn").is_some() {
+                continue;
+            }
+            let mut patched = Vec::new();
+            let mut unaffected = Vec::new();
+            if let Some(versions_item) = doc.get("versions") {
+                let versions = versions_item
+                    .as_table_like()
+                    .ok_or_else(|| format!("[versions] is not a table in {label}"))?;
+                for (field, dest) in [("patched", &mut patched), ("unaffected", &mut unaffected)] {
+                    if let Some(item) = versions.get(field) {
+                        let array = item.as_array().ok_or_else(|| {
+                            format!("versions.{field} is not an array in {label}")
+                        })?;
+                        for value in array {
+                            let req_str = value.as_str().ok_or_else(|| {
+                                format!("versions.{field} entry is not a string in {label}")
+                            })?;
+                            dest.push(VersionReq::parse(req_str).map_err(|error| {
+                                format!(
+                                    "parse versions.{field} requirement {req_str:?} in {label}: {error}"
+                                )
+                            })?);
+                        }
+                    }
+                }
+            }
+            for (raw_ver, parsed_ver) in locked_versions {
+                let is_patched = patched.iter().any(|req| req.matches(parsed_ver));
+                let is_unaffected = unaffected.iter().any(|req| req.matches(parsed_ver));
+                if !is_patched && !is_unaffected {
+                    active_findings
+                        .entry(id.to_owned())
+                        .or_default()
+                        .insert((crate_name.clone(), raw_ver.clone()));
+                }
+            }
+        }
+    }
+
+    let mut unignored = Vec::new();
+    for (id, pkgs) in &active_findings {
+        if !ignored_ids.contains(id) {
+            for (name, version) in pkgs {
+                unignored.push(format!("{id} {name} {version}"));
+            }
+        }
+    }
+    if !unignored.is_empty() {
+        return Err(format!(
+            "fixture lockfile has {} unignored advisory finding(s): {}",
+            unignored.len(),
+            unignored.join(", ")
+        ));
+    }
+
+    let stale_ignores: Vec<&str> = ignored_ids
+        .iter()
+        .filter(|id| !active_findings.contains_key(*id))
+        .map(String::as_str)
+        .collect();
+    if !stale_ignores.is_empty() {
+        return Err(format!(
+            "fixture policy contains {} stale ignore entry(s) not matching any active advisory: {}",
+            stale_ignores.len(),
+            stale_ignores.join(", ")
+        ));
+    }
+
+    Ok(active_findings
+        .into_iter()
+        .map(|(id, pkgs)| AdvisoryFinding {
+            id,
+            packages: pkgs
+                .into_iter()
+                .map(|(name, version)| AdvisoryPackage { name, version })
+                .collect(),
+        })
+        .collect())
 }
 
 fn materialize_config(
@@ -922,11 +1723,15 @@ fn sha256_hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        FreshnessReceipt, format_utc, materialize_config, parse_advisories, parse_utc,
-        rejected_findings, repo_relative_path, validate_locator, validate_receipt,
-        verify_bundle_heads, xxh64,
+        AdvisoryAuditTarget, AdvisoryFinding, AdvisoryPackage, FIXTURE_LOCK_EVALUATOR,
+        FIXTURE_LOCK_SCHEMA, FixtureLockAdvisoryWitness, FreshnessReceipt, PUBLIC_KEY_ID,
+        PUBLIC_KEY_SHA256, SemVer, VersionReq, evaluate_fixture_lock_against_db,
+        extract_first_toml_fence, format_utc, materialize_config, parse_advisories,
+        parse_fixture_policy, parse_utc, rejected_findings, repo_relative_path,
+        safe_repo_relative_file, validate_locator, validate_receipt, verify_bundle_heads, xxh64,
     };
     use std::fs;
+    use std::path::Path;
 
     const NOW: u64 = 1_777_593_600;
 
@@ -1068,5 +1873,256 @@ mod tests {
             rejected_findings(b"error: failed to open advisory database\n"),
             None
         );
+    }
+
+    #[test]
+    fn semver_parsing_and_matching_covers_rustsec_operators_and_edge_cases() {
+        let v = |s: &str| SemVer::parse(s).unwrap_or_else(|e| panic!("parse {s}: {e}"));
+        let req = |s: &str| VersionReq::parse(s).unwrap_or_else(|e| panic!("req {s}: {e}"));
+
+        // +build metadata stripped per SemVer 2.0.0
+        assert_eq!(v("0.9.34+deprecated"), v("0.9.34"));
+        assert_eq!(v("1.0.4+wasi-0.2.12"), v("1.0.4"));
+        assert!(req(">= 0.9.34").matches(&v("0.9.34+deprecated")));
+        assert!(req(">= 1.0.0, < 1.1.0").matches(&v("1.0.4+wasi-0.2.12")));
+
+        // Standard operators, partial versions, whitespace, bare caret, tilde, wildcard
+        assert!(req(">= 1.0.157").matches(&v("1.0.157")));
+        assert!(!req(">=  1.0.157").matches(&v("1.0.156")));
+        assert!(req("< 0.8").matches(&v("0.7.99")));
+        assert!(!req("< 0.8").matches(&v("0.8.0")));
+        assert!(req(">= 0.19").matches(&v("0.19.0")));
+        assert!(!req(">= 0.19").matches(&v("0.18.9")));
+        assert!(req(">= 2").matches(&v("2.0.0")));
+        assert!(!req(">= 2").matches(&v("1.99.99")));
+        assert!(req("> 1").matches(&v("2.0.0")));
+        assert!(!req("> 1").matches(&v("1.9.9")));
+        assert!(req("<= 1.2").matches(&v("1.2.9")));
+        assert!(!req("<= 1.2").matches(&v("1.3.0")));
+        assert!(req("= 1.2.3").matches(&v("1.2.3")));
+        assert!(!req("= 1.2.3").matches(&v("1.2.4")));
+        assert!(req("^1.2.3").matches(&v("1.9.0")));
+        assert!(!req("^1.2.3").matches(&v("2.0.0")));
+        assert!(req("0.2.3").matches(&v("0.2.9")));
+        assert!(!req("0.2.3").matches(&v("0.3.0")));
+        assert!(req("0.0.3").matches(&v("0.0.3")));
+        assert!(!req("0.0.3").matches(&v("0.0.4")));
+        assert!(req("~1.2.3").matches(&v("1.2.9")));
+        assert!(!req("~1.2.3").matches(&v("1.3.0")));
+        assert!(req("*").matches(&v("9.8.7")));
+        assert!(req("1.2.*").matches(&v("1.2.5")));
+        assert!(!req("1.2.*").matches(&v("1.3.0")));
+
+        // Cargo prerelease matching rules including RustSec's `< 1.0.0-0` idiom
+        assert!(req("< 1.0.0-0").matches(&v("0.9.9")));
+        assert!(!req("< 1.0.0-0").matches(&v("1.0.0-alpha")));
+        assert!(!req("< 1.0.0-0").matches(&v("1.0.0-0")));
+        assert!(!req(">= 0.9.0").matches(&v("1.0.0-alpha")));
+        assert!(req(">= 1.0.0-alpha").matches(&v("1.0.0-alpha")));
+        assert!(req(">= 1.0.0-alpha").matches(&v("1.0.0-beta")));
+        assert!(req(">= 1.0.0-alpha").matches(&v("1.0.0")));
+        assert!(!req(">= 1.0.0-beta").matches(&v("1.0.0-alpha")));
+
+        // Malformed versions and requirements fail closed
+        for bad_ver in [
+            "", "1.2", "1.2.3.4", "01.0.0", "1.0.0-", "1.0.0+", "1.0.0-01",
+        ] {
+            assert!(SemVer::parse(bad_ver).is_err(), "bad_ver={bad_ver:?}");
+        }
+        for bad_req in [
+            "",
+            ">= ",
+            ">>1.0.0",
+            ">= 1.0-alpha",
+            "1.0, ",
+            "1.2.3.4",
+            ">= 1.*",
+        ] {
+            assert!(VersionReq::parse(bad_req).is_err(), "bad_req={bad_req:?}");
+        }
+    }
+
+    #[test]
+    fn fixture_evaluation_handles_multi_fence_withdrawn_mismatch_empty_db_and_multi_version() {
+        let root = tempfile::tempdir().expect("tempdir");
+        let lock = r#"
+version = 4
+
+[[package]]
+name = "alpha"
+version = "1.0.0"
+
+[[package]]
+name = "alpha"
+version = "2.0.0"
+
+[[package]]
+name = "beta"
+version = "0.9.34+deprecated"
+"#;
+        let empty_policy = "[advisories]\nignore = []\n";
+
+        // Missing crates/ fails closed
+        assert!(evaluate_fixture_lock_against_db(lock, empty_policy, root.path()).is_err());
+
+        // Empty crates/ fails closed
+        let crates = root.path().join("crates");
+        fs::create_dir(&crates).expect("crates dir");
+        assert!(evaluate_fixture_lock_against_db(lock, empty_policy, root.path()).is_err());
+
+        // Populate crate dirs with multi-fence advisory affecting only alpha 1.0.0 + withdrawn advisory
+        let alpha_dir = crates.join("alpha");
+        fs::create_dir(&alpha_dir).expect("alpha dir");
+        fs::write(
+            alpha_dir.join("RUSTSEC-2099-0001.md"),
+            "```toml\n[advisory]\nid = \"RUSTSEC-2099-0001\"\npackage = \"alpha\"\n\n[versions]\npatched = [\">= 2.0.0\"]\n```\n\n# Description\n\nExample config fence that must be ignored:\n\n```toml\nnot valid = [[\n```\n",
+        )
+        .expect("write multi-fence advisory");
+        fs::write(
+            alpha_dir.join("RUSTSEC-2099-0002.md"),
+            "```toml\n[advisory]\nid = \"RUSTSEC-2099-0002\"\npackage = \"alpha\"\nwithdrawn = 2026-01-01\n\n[versions]\npatched = []\n```\n",
+        )
+        .expect("write withdrawn advisory");
+
+        // Multi-fence extractor reads only the first block
+        let first = extract_first_toml_fence(
+            &fs::read_to_string(alpha_dir.join("RUSTSEC-2099-0001.md")).expect("read"),
+            "test",
+        )
+        .expect("extract");
+        assert!(!first.contains("not valid"));
+
+        // Unignored active finding fails naming only alpha 1.0.0 (not 2.0.0, not withdrawn)
+        let err = evaluate_fixture_lock_against_db(lock, empty_policy, root.path())
+            .expect_err("must reject unignored");
+        assert!(err.contains("RUSTSEC-2099-0001 alpha 1.0.0"), "{err}");
+        assert!(!err.contains("2.0.0"), "{err}");
+        assert!(!err.contains("RUSTSEC-2099-0002"), "{err}");
+
+        // Ignored finding passes and populates sorted findings
+        let allow_policy = r#"
+[advisories]
+ignore = [
+  { id = "RUSTSEC-2099-0001", reason = "test allowlist" },
+]
+"#;
+        let findings = evaluate_fixture_lock_against_db(lock, allow_policy, root.path())
+            .expect("must pass with matching ignore");
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].id, "RUSTSEC-2099-0001");
+        assert_eq!(findings[0].packages.len(), 1);
+        assert_eq!(findings[0].packages[0].name, "alpha");
+        assert_eq!(findings[0].packages[0].version, "1.0.0");
+
+        // Stale ignore fails closed
+        let stale_policy = r#"
+[advisories]
+ignore = [
+  { id = "RUSTSEC-2099-0001", reason = "active" },
+  { id = "RUSTSEC-2099-9999", reason = "stale" },
+]
+"#;
+        let stale_err = evaluate_fixture_lock_against_db(lock, stale_policy, root.path())
+            .expect_err("must reject stale ignore");
+        assert!(stale_err.contains("RUSTSEC-2099-9999"), "{stale_err}");
+
+        // ID mismatch vs filename fails closed
+        fs::write(
+            alpha_dir.join("RUSTSEC-2099-0003.md"),
+            "```toml\n[advisory]\nid = \"RUSTSEC-2099-0099\"\npackage = \"alpha\"\n```\n",
+        )
+        .expect("write mismatched id");
+        assert!(evaluate_fixture_lock_against_db(lock, allow_policy, root.path()).is_err());
+        fs::remove_file(alpha_dir.join("RUSTSEC-2099-0003.md")).expect("rm");
+
+        // Package mismatch vs directory fails closed
+        fs::write(
+            alpha_dir.join("RUSTSEC-2099-0004.md"),
+            "```toml\n[advisory]\nid = \"RUSTSEC-2099-0004\"\npackage = \"other\"\n```\n",
+        )
+        .expect("write mismatched pkg");
+        assert!(evaluate_fixture_lock_against_db(lock, allow_policy, root.path()).is_err());
+    }
+
+    #[test]
+    fn fixture_policy_parsing_enforces_strict_schema_and_no_duplicates() {
+        assert!(parse_fixture_policy("[advisories]\nignore = []\n").is_ok());
+        for bad in [
+            "[advisories]\nyanked = \"deny\"\nignore = []\n",
+            "[advisories]\nignore = []\n\n[licenses]\nallow = []\n",
+            "[advisories]\nignore = [{ id = \"RUSTSEC-2099-0001\", reason = \"ok\", extra = 1 }]\n",
+            "[advisories]\nignore = [{ id = \"\", reason = \"ok\" }]\n",
+            "[advisories]\nignore = [{ id = \"RUSTSEC-2099-0001\", reason = \"   \" }]\n",
+            "[advisories]\nignore = [{ id = \"RUSTSEC-2099-0001\", reason = \"a\" }, { id = \"RUSTSEC-2099-0001\", reason = \"b\" }]\n",
+        ] {
+            assert!(
+                parse_fixture_policy(bad).is_err(),
+                "expected error for: {bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn fixture_witness_schema_is_honest_and_omits_cargo_deny_version() {
+        let witness = FixtureLockAdvisoryWitness {
+            schema: FIXTURE_LOCK_SCHEMA,
+            product: "solstone-journal",
+            source_cohort: "sol-controlled-rustsec-mirror-v1",
+            synced_commit: "0123456789abcdef0123456789abcdef01234567".to_owned(),
+            receipt_utc: "2026-05-01T00:00:00Z".to_owned(),
+            receipt_sha256: "a".repeat(64),
+            receipt_signature_sha256: "b".repeat(64),
+            bundle_sha256: "c".repeat(64),
+            public_key_sha256: PUBLIC_KEY_SHA256,
+            public_key_id: PUBLIC_KEY_ID,
+            max_age: 86_400,
+            checked_at: "2026-05-01T00:00:01Z".to_owned(),
+            fixture_lock_path: "fixtures/regorus-Cargo.lock".to_owned(),
+            policy_path: "core/nvattest-fixture-deny.toml".to_owned(),
+            policy_sha256: "d".repeat(64),
+            cargo_lock_sha256: "e".repeat(64),
+            evaluator: FIXTURE_LOCK_EVALUATOR,
+            yanked_checked: false,
+            advisories: vec![AdvisoryFinding {
+                id: "RUSTSEC-2026-0649".to_owned(),
+                packages: vec![AdvisoryPackage {
+                    name: "serde_json".to_owned(),
+                    version: "1.0.151".to_owned(),
+                }],
+            }],
+            verdict: "pass",
+        };
+        let json_str = serde_json::to_string(&witness).expect("serialize");
+        let parsed: serde_json::Value = serde_json::from_str(&json_str).expect("parse");
+        assert_eq!(parsed["schema"], "solstone.fixture-lock-advisory-audit.v1");
+        assert_eq!(parsed["evaluator"], "solstone-ci-fixture-lock-v1");
+        assert_eq!(parsed["yanked_checked"], false);
+        assert_eq!(parsed["fixture_lock_path"], "fixtures/regorus-Cargo.lock");
+        assert_eq!(parsed["policy_path"], "core/nvattest-fixture-deny.toml");
+        assert_eq!(parsed["verdict"], "pass");
+        assert!(parsed.get("cargo_deny_version").is_none());
+        assert!(parsed.get("manifest_path").is_none());
+        assert_eq!(
+            AdvisoryAuditTarget::FixtureLock(std::path::PathBuf::from("a")),
+            AdvisoryAuditTarget::FixtureLock(std::path::PathBuf::from("a"))
+        );
+    }
+
+    #[test]
+    fn safe_repo_relative_file_rejects_escapes_and_symlinks() {
+        let root = tempfile::tempdir().expect("tempdir");
+        fs::write(root.path().join("lock.toml"), "version = 4\n").expect("write");
+        assert!(safe_repo_relative_file(root.path(), Path::new("lock.toml"), "lock").is_ok());
+        assert!(safe_repo_relative_file(root.path(), Path::new("../lock.toml"), "lock").is_err());
+        assert!(safe_repo_relative_file(root.path(), Path::new("/etc/passwd"), "lock").is_err());
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(
+                root.path().join("lock.toml"),
+                root.path().join("link.toml"),
+            )
+            .expect("symlink");
+            assert!(safe_repo_relative_file(root.path(), Path::new("link.toml"), "lock").is_err());
+        }
     }
 }

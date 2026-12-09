@@ -1299,6 +1299,17 @@ audit: check-standalone-lockfiles
 			--pubkey "$${AUDIT_ADVISORY_PUBKEY}" \
 			--locator "$${AUDIT_ADVISORY_LOCATOR}" \
 			--manifest-path "$$manifest" --config core/standalone-deny.toml; \
+	done; \
+	for pair in $(BUNDLED_FIXTURE_LOCK_POLICIES); do \
+		lock="$${pair%%:*}"; \
+		policy="$${pair#*:}"; \
+		printf 'Auditing bundled fixture lock: %s (%s)\n' "$$lock" "$$policy"; \
+		$(SOLSTONE_CI_RUNNER) advisory-audit \
+			--bundle "$${AUDIT_ADVISORY_BUNDLE}" \
+			--receipt "$${AUDIT_ADVISORY_RECEIPT}" \
+			--pubkey "$${AUDIT_ADVISORY_PUBKEY}" \
+			--locator "$${AUDIT_ADVISORY_LOCATOR}" \
+			--fixture-lock "$$lock" --config "$$policy"; \
 	done
 
 # Re-vendor brand assets from the canonical brand source. CI verifies the
@@ -1625,9 +1636,10 @@ ci-under-poison:
 
 # Resolve every standalone Cargo graph too: workspace-only CI cannot see their
 # local dependency edges drift. Locked metadata checks without building a target.
-# The list must name every tracked Cargo.lock except core/Cargo.lock (the
-# workspace gates run --locked) and core/vendor/ (upstream locks cargo never
-# resolves); the check fails when they disagree.
+# Together, STANDALONE_LOCK_MANIFESTS and BUNDLED_FIXTURE_LOCK_POLICIES must
+# partition every tracked *Cargo.lock (case-insensitive) except core/Cargo.lock
+# (the workspace gates run --locked) and core/vendor/ (upstream locks cargo
+# never resolves); the check fails when they disagree.
 STANDALONE_LOCK_MANIFESTS := \
 	core/screen-ocr-helper/Cargo.toml \
 	core/speech-worker-helper/Cargo.toml \
@@ -1642,23 +1654,80 @@ STANDALONE_LOCK_MANIFESTS := \
 	tools/mobile-qwen-engine/Cargo.toml \
 	tools/mobile-serving/Cargo.toml \
 	tools/mobile-serving/client/Cargo.toml
+# Bundled lockfiles without an adjacent Cargo.toml (pinned copies of external
+# build inputs), paired as <lock-path>:<policy-path> for advisory auditing.
+BUNDLED_FIXTURE_LOCK_POLICIES := \
+	core/crates/solstone-core-distribution/fixtures/nvattest-windows-build/regorus-Cargo.lock:core/nvattest-fixture-deny.toml
 .PHONY: check-standalone-lockfiles
 check-standalone-lockfiles:
 	@set -eu; \
+	expected_standalone=""; \
+	for manifest in $(STANDALONE_LOCK_MANIFESTS); do \
+		case "$$manifest" in \
+			*/Cargo.toml) lock="$${manifest%Cargo.toml}Cargo.lock" ;; \
+			Cargo.toml) lock="Cargo.lock" ;; \
+			*) printf 'STANDALONE_LOCK_MANIFESTS entry does not end in Cargo.toml: %s\n' "$$manifest" >&2; exit 1 ;; \
+		esac; \
+		expected_standalone="$$expected_standalone $$lock"; \
+	done; \
+	expected_fixtures=""; \
+	for pair in $(BUNDLED_FIXTURE_LOCK_POLICIES); do \
+		case "$$pair" in \
+			*:*) ;; \
+			*) printf 'BUNDLED_FIXTURE_LOCK_POLICIES entry must be <lock>:<policy>: %s\n' "$$pair" >&2; exit 1 ;; \
+		esac; \
+		lock="$${pair%%:*}"; \
+		policy="$${pair#*:}"; \
+		if [ -z "$$lock" ] || [ -z "$$policy" ]; then \
+			printf 'BUNDLED_FIXTURE_LOCK_POLICIES entry has empty lock or policy: %s\n' "$$pair" >&2; exit 1; \
+		fi; \
+		expected_fixtures="$$expected_fixtures $$lock"; \
+	done; \
 	if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
-		tracked=$$(git ls-files -- ':(glob)**/Cargo.lock' ':(exclude)core/Cargo.lock' ':(exclude,glob)core/vendor/**' | sed 's|Cargo\.lock$$|Cargo.toml|'); \
+		tracked_locks=$$(git ls-files | awk '$$0 == "core/Cargo.lock" || index($$0, "core/vendor/") == 1 { next } { n = split($$0, p, "/"); b = tolower(p[n]); if (length(b) >= 10 && substr(b, length(b) - 9) == "cargo.lock") print $$0 }'); \
+		tracked_flat=" $$(echo $$tracked_locks) "; \
 		drift=0; \
-		for manifest in $$tracked; do \
-			case " $(STANDALONE_LOCK_MANIFESTS) " in *" $$manifest "*) ;; \
-			*) printf 'Tracked lockfile not in STANDALONE_LOCK_MANIFESTS: %s\n' "$$manifest" >&2; drift=1 ;; esac; \
+		for lock in $$tracked_locks; do \
+			in_standalone=0; in_fixture=0; \
+			case "$$expected_standalone " in *" $$lock "*) in_standalone=1 ;; esac; \
+			case "$$expected_fixtures " in *" $$lock "*) in_fixture=1 ;; esac; \
+			if [ "$$in_standalone" = 1 ] && [ "$$in_fixture" = 1 ]; then \
+				printf 'Tracked lockfile listed in both STANDALONE_LOCK_MANIFESTS and BUNDLED_FIXTURE_LOCK_POLICIES: %s\n' "$$lock" >&2; drift=1; \
+			elif [ "$$in_standalone" = 0 ] && [ "$$in_fixture" = 0 ]; then \
+				printf 'Tracked lockfile not in STANDALONE_LOCK_MANIFESTS or BUNDLED_FIXTURE_LOCK_POLICIES: %s\n' "$$lock" >&2; drift=1; \
+			fi; \
 		done; \
 		for manifest in $(STANDALONE_LOCK_MANIFESTS); do \
-			case " $$(echo $$tracked) " in *" $$manifest "*) ;; \
+			lock="$${manifest%Cargo.toml}Cargo.lock"; \
+			case "$$tracked_flat" in *" $$lock "*) ;; \
 			*) printf 'STANDALONE_LOCK_MANIFESTS entry has no tracked Cargo.lock: %s\n' "$$manifest" >&2; drift=1 ;; esac; \
+		done; \
+		for pair in $(BUNDLED_FIXTURE_LOCK_POLICIES); do \
+			lock="$${pair%%:*}"; \
+			policy="$${pair#*:}"; \
+			case "$$tracked_flat" in *" $$lock "*) ;; \
+			*) printf 'BUNDLED_FIXTURE_LOCK_POLICIES entry has no tracked lockfile: %s\n' "$$lock" >&2; drift=1 ;; esac; \
+			if ! git ls-files --error-unmatch "$$policy" >/dev/null 2>&1; then \
+				printf 'BUNDLED_FIXTURE_LOCK_POLICIES policy is not tracked: %s\n' "$$policy" >&2; drift=1; \
+			fi; \
+			adj_manifest="$$(dirname "$$lock")/Cargo.toml"; \
+			if [ -e "$$adj_manifest" ] || git ls-files --error-unmatch "$$adj_manifest" >/dev/null 2>&1; then \
+				printf 'BUNDLED_FIXTURE_LOCK_POLICIES lockfile has adjacent Cargo.toml (move to STANDALONE_LOCK_MANIFESTS): %s\n' "$$lock" >&2; drift=1; \
+			fi; \
 		done; \
 		test "$$drift" = 0; \
 	else \
-		echo "Not a Git work tree: lockfile inventory not compared; checking the listed graphs only"; \
+		echo "Not a Git work tree: lockfile inventory not compared; checking the listed graphs and fixture files only"; \
+		for pair in $(BUNDLED_FIXTURE_LOCK_POLICIES); do \
+			lock="$${pair%%:*}"; \
+			policy="$${pair#*:}"; \
+			test -f "$$lock" || { printf 'Missing bundled fixture lockfile: %s\n' "$$lock" >&2; exit 1; }; \
+			test -f "$$policy" || { printf 'Missing bundled fixture policy: %s\n' "$$policy" >&2; exit 1; }; \
+			adj_manifest="$$(dirname "$$lock")/Cargo.toml"; \
+			if [ -e "$$adj_manifest" ]; then \
+				printf 'BUNDLED_FIXTURE_LOCK_POLICIES lockfile has adjacent Cargo.toml: %s\n' "$$lock" >&2; exit 1; \
+			fi; \
+		done; \
 	fi; \
 	stale=""; \
 	for manifest in $(STANDALONE_LOCK_MANIFESTS); do \
