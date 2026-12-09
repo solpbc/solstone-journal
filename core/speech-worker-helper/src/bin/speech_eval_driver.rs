@@ -818,12 +818,14 @@ fn run_negative_suite_for_open(
         let mut child = spawn_worker(worker_exe, false)?;
         let mut stdin = child.stdin.take().unwrap();
         let mut stdout = BufReader::new(child.stdout.take().unwrap());
-        let mut hdr = Vec::with_capacity(20);
-        hdr.extend_from_slice(b"SPCH");
-        hdr.extend_from_slice(&1u16.to_le_bytes());
-        hdr.extend_from_slice(&(MessageKind::DecodeRequest as u16).to_le_bytes());
-        hdr.extend_from_slice(&10u32.to_le_bytes());
-        hdr.extend_from_slice(&((MAX_REQUEST_BODY_BYTES as u32) + 4096).to_le_bytes());
+        let mut hdr = Vec::with_capacity(24);
+        let body_hdr = b"{}";
+        hdr.extend_from_slice(&PROTOCOL_MAGIC);
+        hdr.extend_from_slice(&PROTOCOL_VERSION.to_be_bytes());
+        hdr.extend_from_slice(&(MessageKind::DecodeRequest as u16).to_be_bytes());
+        hdr.extend_from_slice(&(body_hdr.len() as u32).to_be_bytes());
+        hdr.extend_from_slice(body_hdr);
+        hdr.extend_from_slice(&((MAX_REQUEST_BODY_BYTES as u32) + 4096).to_be_bytes());
         let _ = stdin.write_all(&hdr);
         let _ = stdin.flush();
         drop(stdin);
@@ -877,7 +879,7 @@ fn run_negative_suite_for_open(
             .ok_or("neg10 expected error")?;
         assert_eq!(resp.kind, MessageKind::ErrorResponse);
         let err: ErrorResponse = resp.decode_header().unwrap();
-        assert_eq!(err.code, ErrorCode::BadRequest);
+        assert_eq!(err.code, ErrorCode::AlreadyOpen);
         assert!(!child.wait().unwrap().success());
         checks.push(json!({"case": "duplicate_open_rejected", "passed": true, "code": err.code}));
     }
