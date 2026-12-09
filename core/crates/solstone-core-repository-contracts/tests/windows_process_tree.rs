@@ -91,5 +91,7 @@ fn parent_completion_terminates_the_native_descendant_lifetime() {
     prove_descendant_cleanup(false);
 }
 
+#[path = "common/windows_integration_runner.rs"]
+mod integration_runner;
 #[path = "common/windows_package_runner.rs"]
 mod package_runner;

@@ -11,6 +11,8 @@ use syn::visit::{self, Visit};
 
 #[path = "../../../ci/cargo_environment.rs"]
 pub mod cargo_environment;
+#[path = "../../../ci/prebuilt_fixtures.rs"]
+pub mod prebuilt_fixtures;
 
 const CI_CARGO_ENVIRONMENT: [(&str, &str); 2] =
     [("CARGO_INCREMENTAL", "0"), ("CARGO_PROFILE_DEV_DEBUG", "0")];

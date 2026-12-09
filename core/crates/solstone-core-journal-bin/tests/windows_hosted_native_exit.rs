@@ -19,6 +19,9 @@
 
 #[path = "../../../ci/cargo_environment.rs"]
 mod cargo_environment;
+#[allow(dead_code)]
+#[path = "../../../ci/prebuilt_fixtures.rs"]
+mod prebuilt_fixtures;
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -70,6 +73,16 @@ struct Install {
 }
 
 fn build_binary(package: &str, binary: &str) -> PathBuf {
+    if let Some((prebuilt_path, digest)) =
+        prebuilt_fixtures::resolve_prebuilt_fixture(package, binary).unwrap_or_else(|err| {
+            panic!("prebuilt fixture resolution failed for {package}/{binary}: {err}")
+        })
+    {
+        println!(
+            "JOURNAL_WIN_CI_FIXTURE_PREBUILT package={package} binary={binary} sha256={digest}"
+        );
+        return prebuilt_path;
+    }
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let workspace_manifest = manifest_dir
         .parent()

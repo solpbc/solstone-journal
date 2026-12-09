@@ -18,14 +18,14 @@ use solstone_core_repository_contracts::windows_landing::{
     build_landing_plan, load_workspace_metadata, parse_package_list,
 };
 use solstone_core_repository_contracts::windows_package::{
-    capture_child, execute_windows_packages,
+    capture_child, execute_windows_integrations, execute_windows_packages,
+    load_workspace_metadata as load_package_workspace_metadata,
 };
 use solstone_core_repository_contracts::windows_suite::{
     OwnerEvidenceSnapshot, PlanStatus, SourceBinding, WINDOWS_COVERAGE_SCHEMA,
     WindowsCoverageReport, WindowsDisposition, WindowsPlan, WindowsSuiteEvidenceRow,
-    host_evidence_for_control, is_package_suite, judge, parse_executed_count, plan_windows,
-    resolve_default_controls, resolve_default_probes, spawn_process_tree, verify_command_output,
-    verify_owner_credit, wait_bounded,
+    host_evidence_for_control, is_integration_suite, is_ordinary_owner_suite, is_package_suite,
+    judge, plan_windows, resolve_default_controls, resolve_default_probes, verify_owner_credit,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
@@ -408,19 +408,53 @@ fn execute_windows_run(
     let target_dir = repo.join("core/target");
     let _ = fs::create_dir_all(&target_dir);
 
-    let package_run = execute_windows_packages(
-        repo,
-        plan,
-        &target_dir,
-        &invocation_id,
-        &binding,
-        &env::current_exe().map_err(|e| e.to_string())?,
-    )?;
-    let mut any_failed = package_run.failed();
-    let mut rows = package_run.rows;
+    let needs_metadata = plan
+        .items
+        .iter()
+        .any(|i| i.status == PlanStatus::Ready && (is_package_suite(i) || is_integration_suite(i)));
+    let runner_exe = env::current_exe().map_err(|e| e.to_string())?;
+    let mut any_failed = false;
+    let mut rows = Vec::new();
+
+    if needs_metadata {
+        let metadata_timeout = plan
+            .items
+            .iter()
+            .filter(|i| i.status == PlanStatus::Ready)
+            .map(|i| i.timeout_seconds)
+            .max()
+            .unwrap_or(600);
+        let loaded =
+            load_package_workspace_metadata(repo, &target_dir, &invocation_id, metadata_timeout)?;
+        let package_run = execute_windows_packages(
+            repo,
+            plan,
+            &target_dir,
+            &invocation_id,
+            &binding,
+            &runner_exe,
+            &loaded,
+        )?;
+        any_failed |= package_run.failed();
+        rows.extend(package_run.rows);
+
+        let integration_run = execute_windows_integrations(
+            repo,
+            plan,
+            &target_dir,
+            &invocation_id,
+            &binding,
+            &runner_exe,
+            &loaded,
+        )?;
+        any_failed |= integration_run.failed();
+        rows.extend(integration_run.rows);
+    }
 
     for item in &plan.items {
-        if is_package_suite(item) && item.status == PlanStatus::Ready {
+        if item.status == PlanStatus::Ready
+            && (is_package_suite(item) || is_integration_suite(item))
+        {
             continue;
         }
         match item.status {
@@ -467,213 +501,74 @@ fn execute_windows_run(
                 });
             }
             PlanStatus::Ready => {
-                let is_owner = item
-                    .policy
-                    .as_ref()
-                    .map(|p| p.satisfaction.as_str() == "ordinary-owner")
-                    .unwrap_or(false);
-
+                debug_assert!(is_ordinary_owner_suite(item));
                 let planned_cmd_str = r"cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal-io --test windows_ordinary_owner_inventory --features test-hooks -- --nocapture".to_owned();
 
-                if is_owner {
-                    if let Some(owner) = &owner_evidence {
-                        match verify_owner_credit(
-                            owner,
-                            &binding,
-                            Some(&owner.nonce),
-                            &item.required_features,
-                        ) {
-                            Ok(()) => {
-                                println!("WIN_SUITE {} disposition=passed", item.id);
-                                rows.push(WindowsSuiteEvidenceRow {
-                                    suite_id: item.id.clone(),
-                                    disposition: WindowsDisposition::Passed,
-                                    commands: vec![planned_cmd_str],
-                                    exit_codes: vec![owner.cargo_exit_code],
-                                    log_paths: vec![],
-                                    features: item.required_features.clone(),
-                                    executed_counts: vec![],
-                                    commit: commit.clone(),
-                                    cargo_lock_sha256: lock_sha256.clone(),
-                                    invocation_id: invocation_id.clone(),
-                                    nonce: Some(owner.nonce.clone()),
-                                    owner_account: Some(owner.expected_owner_account.clone()),
-                                    owner_sid: Some(owner.owner_sid.clone()),
-                                    elevated: Some(owner.elevated),
-                                    rail_matched: Some(owner.passed),
-                                });
-                            }
-                            Err(err) => {
-                                any_failed = true;
-                                eprintln!(
-                                    "suite {}: owner credit verification failed: {err}",
-                                    item.id
-                                );
-                                println!("WIN_SUITE {} disposition=failed", item.id);
-                                rows.push(WindowsSuiteEvidenceRow {
-                                    suite_id: item.id.clone(),
-                                    disposition: WindowsDisposition::Failed,
-                                    commands: vec![planned_cmd_str],
-                                    exit_codes: vec![owner.cargo_exit_code],
-                                    log_paths: vec![],
-                                    features: item.required_features.clone(),
-                                    executed_counts: vec![],
-                                    commit: commit.clone(),
-                                    cargo_lock_sha256: lock_sha256.clone(),
-                                    invocation_id: invocation_id.clone(),
-                                    nonce: Some(owner.nonce.clone()),
-                                    owner_account: Some(owner.expected_owner_account.clone()),
-                                    owner_sid: Some(owner.owner_sid.clone()),
-                                    elevated: Some(owner.elevated),
-                                    rail_matched: Some(owner.passed),
-                                });
-                            }
+                if let Some(owner) = &owner_evidence {
+                    match verify_owner_credit(
+                        owner,
+                        &binding,
+                        Some(&owner.nonce),
+                        &item.required_features,
+                    ) {
+                        Ok(()) => {
+                            println!("WIN_SUITE {} disposition=passed", item.id);
+                            rows.push(WindowsSuiteEvidenceRow {
+                                suite_id: item.id.clone(),
+                                disposition: WindowsDisposition::Passed,
+                                commands: vec![planned_cmd_str],
+                                exit_codes: vec![owner.cargo_exit_code],
+                                log_paths: vec![],
+                                features: item.required_features.clone(),
+                                executed_counts: vec![],
+                                commit: commit.clone(),
+                                cargo_lock_sha256: lock_sha256.clone(),
+                                invocation_id: invocation_id.clone(),
+                                nonce: Some(owner.nonce.clone()),
+                                owner_account: Some(owner.expected_owner_account.clone()),
+                                owner_sid: Some(owner.owner_sid.clone()),
+                                elevated: Some(owner.elevated),
+                                rail_matched: Some(owner.passed),
+                            });
                         }
-                    } else {
-                        any_failed = true;
-                        eprintln!(
-                            "suite {}: ordinary-owner suite requires --owner-evidence",
-                            item.id
-                        );
-                        println!("WIN_SUITE {} disposition=failed", item.id);
-                        rows.push(WindowsSuiteEvidenceRow {
-                            suite_id: item.id.clone(),
-                            disposition: WindowsDisposition::Failed,
-                            commands: vec![planned_cmd_str],
-                            exit_codes: vec![1],
-                            log_paths: vec![],
-                            features: item.required_features.clone(),
-                            executed_counts: vec![],
-                            commit: commit.clone(),
-                            cargo_lock_sha256: lock_sha256.clone(),
-                            invocation_id: invocation_id.clone(),
-                            nonce: None,
-                            owner_account: None,
-                            owner_sid: None,
-                            elevated: None,
-                            rail_matched: None,
-                        });
+                        Err(err) => {
+                            any_failed = true;
+                            eprintln!("suite {}: owner credit verification failed: {err}", item.id);
+                            println!("WIN_SUITE {} disposition=failed", item.id);
+                            rows.push(WindowsSuiteEvidenceRow {
+                                suite_id: item.id.clone(),
+                                disposition: WindowsDisposition::Failed,
+                                commands: vec![planned_cmd_str],
+                                exit_codes: vec![owner.cargo_exit_code],
+                                log_paths: vec![],
+                                features: item.required_features.clone(),
+                                executed_counts: vec![],
+                                commit: commit.clone(),
+                                cargo_lock_sha256: lock_sha256.clone(),
+                                invocation_id: invocation_id.clone(),
+                                nonce: Some(owner.nonce.clone()),
+                                owner_account: Some(owner.expected_owner_account.clone()),
+                                owner_sid: Some(owner.owner_sid.clone()),
+                                elevated: Some(owner.elevated),
+                                rail_matched: Some(owner.passed),
+                            });
+                        }
                     }
                 } else {
-                    let mut item_commands = Vec::new();
-                    let mut item_exits = Vec::new();
-                    let mut item_logs = Vec::new();
-                    let mut item_executed = Vec::new();
-                    let mut item_disposition = WindowsDisposition::Passed;
-
-                    for (cmd_idx, planned_cmd) in item.commands.iter().enumerate() {
-                        let cmd_str = planned_cmd.argv.join(" ");
-                        item_commands.push(cmd_str.clone());
-
-                        let log_name = format!(
-                            "journal-win-ci-{}-{}-{}.log",
-                            item.id.replace(':', "_"),
-                            cmd_idx,
-                            invocation_id
-                        );
-                        let log_path = target_dir.join(&log_name);
-                        item_logs.push(log_path.display().to_string());
-
-                        let log_file = fs::File::create(&log_path).map_err(|e| {
-                            format!("failed to create log file {}: {e}", log_path.display())
-                        })?;
-                        let err_file = log_file
-                            .try_clone()
-                            .map_err(|e| format!("failed to clone log file handle: {e}"))?;
-
-                        let mut command = Command::new(&planned_cmd.argv[0]);
-                        command.args(&planned_cmd.argv[1..]);
-                        command.current_dir(repo);
-                        command.stdout(Stdio::from(log_file));
-                        command.stderr(Stdio::from(err_file));
-
-                        let mut tree = match spawn_process_tree(&mut command) {
-                            Ok(t) => t,
-                            Err(err) => {
-                                eprintln!("failed to spawn {cmd_str}: {err}");
-                                item_disposition = WindowsDisposition::Failed;
-                                item_exits.push(1);
-                                item_executed.push(0);
-                                break;
-                            }
-                        };
-
-                        let timeout = Duration::from_secs(item.timeout_seconds);
-                        let wait_res =
-                            wait_bounded(&mut tree, timeout, Instant::now, thread::sleep);
-
-                        let output_text = fs::read_to_string(&log_path).unwrap_or_default();
-                        print!("{output_text}");
-                        let _ = std::io::stdout().flush();
-
-                        let exit_code = match wait_res {
-                            Ok(status) => status.code().unwrap_or(1),
-                            Err(err) if err == "timed out" => {
-                                item_disposition = WindowsDisposition::TimedOut;
-                                -1
-                            }
-                            Err(_) => {
-                                item_disposition = WindowsDisposition::Failed;
-                                -1
-                            }
-                        };
-
-                        item_exits.push(exit_code);
-                        let executed_count = parse_executed_count(&output_text);
-                        item_executed.push(executed_count);
-
-                        if item_disposition == WindowsDisposition::Passed {
-                            if exit_code != 0 {
-                                item_disposition = WindowsDisposition::Failed;
-                            } else if (!planned_cmd.is_receipt && executed_count == 0)
-                                || (planned_cmd.is_receipt && executed_count != 1)
-                            {
-                                item_disposition = WindowsDisposition::Unexecuted;
-                            } else if let Err(marker_err) = verify_command_output(
-                                &output_text,
-                                &planned_cmd.expected_markers,
-                                &planned_cmd.expected_marker_patterns,
-                            ) {
-                                eprintln!(
-                                    "suite {} marker verification failed: {marker_err}",
-                                    item.id
-                                );
-                                item_disposition = WindowsDisposition::Failed;
-                            }
-                        }
-
-                        if item_disposition != WindowsDisposition::Passed {
-                            break;
-                        }
-                    }
-
-                    if item_disposition != WindowsDisposition::Passed {
-                        any_failed = true;
-                        let disp_str = match item_disposition {
-                            WindowsDisposition::TimedOut => "timed-out",
-                            WindowsDisposition::Unexecuted => "unexecuted",
-                            WindowsDisposition::Blocked => "blocked",
-                            WindowsDisposition::OptedOut => "opted-out",
-                            _ => "failed",
-                        };
-                        println!("WIN_SUITE {} disposition={disp_str}", item.id);
-                    } else {
-                        if let Some(ref policy) = item.policy
-                            && let Some(ref ack) = policy.acknowledgement
-                        {
-                            println!("{ack}");
-                        }
-                        println!("WIN_SUITE {} disposition=passed", item.id);
-                    }
-
+                    any_failed = true;
+                    eprintln!(
+                        "suite {}: ordinary-owner suite requires --owner-evidence",
+                        item.id
+                    );
+                    println!("WIN_SUITE {} disposition=failed", item.id);
                     rows.push(WindowsSuiteEvidenceRow {
                         suite_id: item.id.clone(),
-                        disposition: item_disposition,
-                        commands: item_commands,
-                        exit_codes: item_exits,
-                        log_paths: item_logs,
+                        disposition: WindowsDisposition::Failed,
+                        commands: vec![planned_cmd_str],
+                        exit_codes: vec![1],
+                        log_paths: vec![],
                         features: item.required_features.clone(),
-                        executed_counts: item_executed,
+                        executed_counts: vec![],
                         commit: commit.clone(),
                         cargo_lock_sha256: lock_sha256.clone(),
                         invocation_id: invocation_id.clone(),
@@ -698,11 +593,11 @@ fn execute_windows_run(
         rows,
     };
 
-    let backup_evidence = host_evidence_for_control("JOURNAL_WIN_CI_RUN_BACKUP", plan, &report)?;
-    let cloud_sync_evidence =
-        host_evidence_for_control("JOURNAL_WIN_CI_RUN_CLOUD_SYNC_TEST", plan, &report)?;
-    report.backup_evidence = backup_evidence;
-    report.cloud_sync_evidence = cloud_sync_evidence;
+    let backup_result = host_evidence_for_control("JOURNAL_WIN_CI_RUN_BACKUP", plan, &report);
+    let cloud_result =
+        host_evidence_for_control("JOURNAL_WIN_CI_RUN_CLOUD_SYNC_TEST", plan, &report);
+    report.backup_evidence = backup_result.as_ref().ok().cloned().flatten();
+    report.cloud_sync_evidence = cloud_result.as_ref().ok().cloned().flatten();
 
     let cov_path =
         coverage_path.unwrap_or_else(|| target_dir.join("journal-win-suite-coverage.json"));
@@ -715,7 +610,13 @@ fn execute_windows_run(
         )
     })?;
 
+    backup_result?;
+    cloud_result?;
     judge(plan, &report, owner_evidence.as_ref(), &binding)?;
+
+    if any_failed {
+        return Ok(1);
+    }
 
     if let Some(vars_path) = evidence_vars_path {
         let backup = report
@@ -743,7 +644,7 @@ fn execute_windows_run(
         })?;
     }
 
-    if any_failed { Ok(1) } else { Ok(0) }
+    Ok(0)
 }
 
 fn validate_all(repo: &Path, registry_path: &Path) -> Result<(), String> {

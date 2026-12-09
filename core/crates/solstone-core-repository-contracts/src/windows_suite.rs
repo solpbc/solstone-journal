@@ -219,66 +219,736 @@ pub struct WindowsPlan {
     pub items: Vec<WindowsPlanItem>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+const INSTALLED_PAYLOAD_PACKAGE: &str = "solstone-core-installed-payload";
+const TEST_FIXTURE_PIN_FEATURE: &str = "test-fixture-pin";
+const SENSITIVE_INTEGRATION_FEATURES: &[&str] = &["test-hooks", TEST_FIXTURE_PIN_FEATURE];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkspaceDepEdge {
+    pub package: String,
+    pub dep_key: String,
+    pub uses_default_features: bool,
+    pub features: Vec<String>,
+    pub optional: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkspacePackageMetadata {
+    pub name: String,
+    pub manifest_dir: PathBuf,
+    pub features: BTreeMap<String, Vec<String>>,
+    pub normal_and_build_deps: Vec<WorkspaceDepEdge>,
+    pub dev_deps: Vec<WorkspaceDepEdge>,
+    pub test_targets: BTreeSet<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WorkspaceMetadata {
+    pub id_to_name: BTreeMap<String, String>,
+    pub packages: BTreeMap<String, WorkspacePackageMetadata>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WorkspaceFeatureClosure {
+    pub packages: BTreeSet<String>,
+    pub features: BTreeMap<String, BTreeSet<String>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WindowsPackageBatch {
     pub packages: Vec<String>,
-    pub features: Vec<String>,
+    pub package_features: BTreeMap<String, Vec<String>>,
     pub timeout_seconds: u64,
+    pub forbids_installed_payload_fixture_pin: bool,
+}
+
+impl WindowsPackageBatch {
+    pub fn feature_specs(&self) -> Vec<String> {
+        let mut specs = Vec::new();
+        for package in &self.packages {
+            if let Some(features) = self.package_features.get(package) {
+                for feature in features {
+                    specs.push(format!("{package}/{feature}"));
+                }
+            }
+        }
+        specs
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WindowsIntegrationBatch {
+    pub suite_ids: Vec<String>,
+    pub packages: Vec<String>,
+    pub targets: Vec<String>,
+    pub suite_targets: Vec<(String, String)>,
+    pub suite_features: BTreeMap<(String, String), Vec<String>>,
+    pub timeout_seconds: u64,
+    pub forbids_installed_payload_fixture_pin: bool,
+}
+
+impl WindowsIntegrationBatch {
+    pub fn feature_specs(&self) -> Vec<String> {
+        let mut specs = BTreeSet::new();
+        for ((package, _), features) in &self.suite_features {
+            for feature in features {
+                specs.insert(format!("{package}/{feature}"));
+            }
+        }
+        specs.into_iter().collect()
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PackageBatchArtifacts {
+    pub executables: BTreeMap<String, PathBuf>,
+    pub member_errors: BTreeMap<String, String>,
+    pub rejected_executables: BTreeSet<PathBuf>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct IntegrationBatchArtifacts {
+    pub executables: BTreeMap<(String, String), PathBuf>,
+    pub member_errors: BTreeMap<(String, String), String>,
+    pub rejected_executables: BTreeSet<PathBuf>,
 }
 
 pub fn is_package_suite(item: &WindowsPlanItem) -> bool {
     item.id.starts_with("package::") && item.target == "lib" && item.policy.is_none()
 }
 
-pub fn windows_package_batches(plan: &WindowsPlan) -> Vec<WindowsPackageBatch> {
-    let mut batches = BTreeMap::<Vec<String>, WindowsPackageBatch>::new();
-    for item in &plan.items {
-        if !is_package_suite(item) || item.status != PlanStatus::Ready {
+pub fn is_ordinary_owner_suite(item: &WindowsPlanItem) -> bool {
+    item.policy
+        .as_ref()
+        .is_some_and(|policy| policy.satisfaction == "ordinary-owner")
+}
+
+pub fn is_integration_suite(item: &WindowsPlanItem) -> bool {
+    !is_package_suite(item) && !is_ordinary_owner_suite(item)
+}
+
+fn split_top_level_cfg_args(input: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut depth = 0usize;
+    let mut in_quotes = false;
+    let mut escaped = false;
+    let mut start = 0usize;
+    for (idx, ch) in input.char_indices() {
+        if in_quotes {
+            if escaped {
+                escaped = false;
+            } else if ch == '\\' {
+                escaped = true;
+            } else if ch == '"' {
+                in_quotes = false;
+            }
             continue;
         }
-        let batch = batches
-            .entry(item.required_features.clone())
-            .or_insert_with(|| WindowsPackageBatch {
-                packages: Vec::new(),
-                features: item.required_features.clone(),
-                timeout_seconds: 0,
-            });
-        batch.packages.push(item.package.clone());
-        batch.timeout_seconds += item.timeout_seconds;
+        match ch {
+            '"' => in_quotes = true,
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => {
+                parts.push(input[start..idx].trim());
+                start = idx + 1;
+            }
+            _ => {}
+        }
     }
-    batches.into_values().collect()
+    let tail = input[start..].trim();
+    if !tail.is_empty() {
+        parts.push(tail);
+    }
+    parts
+}
+
+fn eval_windows_cfg_expr(expr: &str) -> Option<bool> {
+    let expr = expr.trim();
+    if let Some(inner) = expr.strip_prefix("all(").and_then(|s| s.strip_suffix(')')) {
+        let mut all_known_true = true;
+        for part in split_top_level_cfg_args(inner) {
+            match eval_windows_cfg_expr(part) {
+                Some(false) => return Some(false),
+                Some(true) => {}
+                None => all_known_true = false,
+            }
+        }
+        return if all_known_true { Some(true) } else { None };
+    }
+    if let Some(inner) = expr.strip_prefix("any(").and_then(|s| s.strip_suffix(')')) {
+        let mut all_known_false = true;
+        for part in split_top_level_cfg_args(inner) {
+            match eval_windows_cfg_expr(part) {
+                Some(true) => return Some(true),
+                Some(false) => {}
+                None => all_known_false = false,
+            }
+        }
+        return if all_known_false { Some(false) } else { None };
+    }
+    if let Some(inner) = expr.strip_prefix("not(").and_then(|s| s.strip_suffix(')')) {
+        return eval_windows_cfg_expr(inner).map(|v| !v);
+    }
+    match expr {
+        "windows" => return Some(true),
+        "unix" => return Some(false),
+        _ => {}
+    }
+    if let Some((key, raw_val)) = expr.split_once('=') {
+        let key = key.trim();
+        let val = raw_val.trim().strip_prefix('"')?.strip_suffix('"')?;
+        return match key {
+            "target_os" => Some(val == "windows"),
+            "target_family" => Some(val == "windows"),
+            "target_arch" => Some(val == "x86_64"),
+            "target_env" => Some(val == "msvc"),
+            "target_vendor" => Some(val == "pc"),
+            "target_pointer_width" => Some(val == "64"),
+            "target_endian" => Some(val == "little"),
+            _ => None,
+        };
+    }
+    None
+}
+
+pub fn eval_windows_cfg_target(target: Option<&str>) -> bool {
+    let Some(raw) = target.map(str::trim).filter(|s| !s.is_empty()) else {
+        return true;
+    };
+    if let Some(inner) = raw.strip_prefix("cfg(").and_then(|s| s.strip_suffix(')')) {
+        eval_windows_cfg_expr(inner).unwrap_or(true)
+    } else {
+        raw == "x86_64-pc-windows-msvc"
+    }
+}
+
+pub fn parse_workspace_metadata(output: &str) -> Result<WorkspaceMetadata, String> {
+    #[derive(Deserialize)]
+    struct RawDep {
+        name: String,
+        #[serde(default)]
+        rename: Option<String>,
+        #[serde(default)]
+        kind: Option<String>,
+        #[serde(default)]
+        target: Option<String>,
+        #[serde(default)]
+        uses_default_features: bool,
+        #[serde(default)]
+        features: Vec<String>,
+        #[serde(default)]
+        optional: bool,
+    }
+    #[derive(Deserialize)]
+    struct RawTarget {
+        name: String,
+        #[serde(default)]
+        kind: Vec<String>,
+    }
+    #[derive(Deserialize)]
+    struct RawPackage {
+        id: String,
+        name: String,
+        #[serde(default)]
+        manifest_path: String,
+        #[serde(default)]
+        features: BTreeMap<String, Vec<String>>,
+        #[serde(default)]
+        dependencies: Vec<RawDep>,
+        #[serde(default)]
+        targets: Vec<RawTarget>,
+    }
+    #[derive(Deserialize)]
+    struct RawMetadata {
+        packages: Vec<RawPackage>,
+    }
+
+    let raw: RawMetadata = serde_json::from_str(output)
+        .map_err(|error| format!("invalid Cargo package metadata: {error}"))?;
+    if raw.packages.is_empty() {
+        return Err("Cargo metadata contains no packages".to_owned());
+    }
+    let mut meta = WorkspaceMetadata::default();
+    for pkg in raw.packages {
+        if meta.id_to_name.insert(pkg.id, pkg.name.clone()).is_some() {
+            return Err("duplicate Cargo package identity".to_owned());
+        }
+        let manifest_dir = if pkg.manifest_path.is_empty() {
+            PathBuf::new()
+        } else {
+            Path::new(&pkg.manifest_path)
+                .parent()
+                .map(Path::to_path_buf)
+                .unwrap_or_default()
+        };
+        let mut normal_and_build_deps = Vec::new();
+        let mut dev_deps = Vec::new();
+        for dep in pkg.dependencies {
+            if !eval_windows_cfg_target(dep.target.as_deref()) {
+                continue;
+            }
+            let dep_key = dep.rename.unwrap_or_else(|| dep.name.clone());
+            let edge = WorkspaceDepEdge {
+                package: dep.name,
+                dep_key,
+                uses_default_features: dep.uses_default_features,
+                features: dep.features,
+                optional: dep.optional,
+            };
+            match dep.kind.as_deref() {
+                Some("dev") => dev_deps.push(edge),
+                _ => normal_and_build_deps.push(edge),
+            }
+        }
+        let test_targets = pkg
+            .targets
+            .into_iter()
+            .filter(|t| t.kind.iter().any(|k| k == "test"))
+            .map(|t| t.name)
+            .collect();
+        meta.packages.insert(
+            pkg.name.clone(),
+            WorkspacePackageMetadata {
+                name: pkg.name,
+                manifest_dir,
+                features: pkg.features,
+                normal_and_build_deps,
+                dev_deps,
+                test_targets,
+            },
+        );
+    }
+    Ok(meta)
+}
+
+pub fn windows_feature_closure(
+    meta: &WorkspaceMetadata,
+    root_package: &str,
+    required_features: &[String],
+) -> WorkspaceFeatureClosure {
+    let mut closure = WorkspaceFeatureClosure::default();
+    let mut active_dep_keys: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut weak_dep_features: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
+    let mut pending_packages: Vec<String> = Vec::new();
+    let mut pending_features: Vec<(String, String)> = Vec::new();
+
+    let enqueue_package =
+        |pkg: &str, closure: &mut WorkspaceFeatureClosure, pending_packages: &mut Vec<String>| {
+            if closure.packages.insert(pkg.to_owned()) {
+                pending_packages.push(pkg.to_owned());
+            }
+        };
+    let enqueue_feature = |pkg: &str,
+                           feat: &str,
+                           closure: &mut WorkspaceFeatureClosure,
+                           pending_features: &mut Vec<(String, String)>| {
+        if closure
+            .features
+            .entry(pkg.to_owned())
+            .or_default()
+            .insert(feat.to_owned())
+        {
+            pending_features.push((pkg.to_owned(), feat.to_owned()));
+        }
+    };
+
+    enqueue_package(root_package, &mut closure, &mut pending_packages);
+    if let Some(root_meta) = meta.packages.get(root_package)
+        && root_meta.features.contains_key("default")
+    {
+        enqueue_feature(root_package, "default", &mut closure, &mut pending_features);
+    }
+    for feat in required_features {
+        enqueue_feature(root_package, feat, &mut closure, &mut pending_features);
+    }
+
+    let activate_edge = |owner: &str,
+                         edge: &WorkspaceDepEdge,
+                         meta: &WorkspaceMetadata,
+                         closure: &mut WorkspaceFeatureClosure,
+                         active_dep_keys: &mut BTreeMap<String, BTreeSet<String>>,
+                         weak_dep_features: &BTreeMap<(String, String), BTreeSet<String>>,
+                         pending_packages: &mut Vec<String>,
+                         pending_features: &mut Vec<(String, String)>| {
+        active_dep_keys
+            .entry(owner.to_owned())
+            .or_default()
+            .insert(edge.dep_key.clone());
+        if let Some(dep_meta) = meta.packages.get(&edge.package) {
+            enqueue_package(&edge.package, closure, pending_packages);
+            if edge.uses_default_features && dep_meta.features.contains_key("default") {
+                enqueue_feature(&edge.package, "default", closure, pending_features);
+            }
+            for df in &edge.features {
+                enqueue_feature(&edge.package, df, closure, pending_features);
+            }
+            if let Some(weaks) = weak_dep_features.get(&(owner.to_owned(), edge.dep_key.clone())) {
+                for wf in weaks {
+                    enqueue_feature(&edge.package, wf, closure, pending_features);
+                }
+            }
+        }
+    };
+
+    while !pending_packages.is_empty() || !pending_features.is_empty() {
+        while let Some(pkg_name) = pending_packages.pop() {
+            let Some(pkg_meta) = meta.packages.get(&pkg_name) else {
+                continue;
+            };
+            let include_dev = pkg_name == root_package;
+            let edges = pkg_meta.normal_and_build_deps.iter().chain(if include_dev {
+                pkg_meta.dev_deps.as_slice()
+            } else {
+                &[]
+            });
+            for edge in edges {
+                if !edge.optional {
+                    activate_edge(
+                        &pkg_name,
+                        edge,
+                        meta,
+                        &mut closure,
+                        &mut active_dep_keys,
+                        &weak_dep_features,
+                        &mut pending_packages,
+                        &mut pending_features,
+                    );
+                }
+            }
+        }
+
+        while let Some((pkg_name, feat_name)) = pending_features.pop() {
+            let Some(pkg_meta) = meta.packages.get(&pkg_name) else {
+                continue;
+            };
+            let include_dev = pkg_name == root_package;
+            let Some(rules) = pkg_meta.features.get(&feat_name) else {
+                continue;
+            };
+            for rule in rules {
+                if let Some(dep_key) = rule.strip_prefix("dep:") {
+                    let edges = pkg_meta.normal_and_build_deps.iter().chain(if include_dev {
+                        pkg_meta.dev_deps.as_slice()
+                    } else {
+                        &[]
+                    });
+                    for edge in edges.filter(|e| e.dep_key == dep_key) {
+                        activate_edge(
+                            &pkg_name,
+                            edge,
+                            meta,
+                            &mut closure,
+                            &mut active_dep_keys,
+                            &weak_dep_features,
+                            &mut pending_packages,
+                            &mut pending_features,
+                        );
+                    }
+                } else if let Some((dep_key, subfeat)) = rule.split_once("?/") {
+                    weak_dep_features
+                        .entry((pkg_name.clone(), dep_key.to_owned()))
+                        .or_default()
+                        .insert(subfeat.to_owned());
+                    if active_dep_keys
+                        .get(&pkg_name)
+                        .is_some_and(|keys| keys.contains(dep_key))
+                    {
+                        let edges = pkg_meta.normal_and_build_deps.iter().chain(if include_dev {
+                            pkg_meta.dev_deps.as_slice()
+                        } else {
+                            &[]
+                        });
+                        for edge in edges.filter(|e| e.dep_key == dep_key) {
+                            if meta.packages.contains_key(&edge.package) {
+                                enqueue_feature(
+                                    &edge.package,
+                                    subfeat,
+                                    &mut closure,
+                                    &mut pending_features,
+                                );
+                            }
+                        }
+                    }
+                } else if let Some((dep_key, subfeat)) = rule.split_once('/') {
+                    let edges = pkg_meta.normal_and_build_deps.iter().chain(if include_dev {
+                        pkg_meta.dev_deps.as_slice()
+                    } else {
+                        &[]
+                    });
+                    for edge in edges.filter(|e| e.dep_key == dep_key) {
+                        activate_edge(
+                            &pkg_name,
+                            edge,
+                            meta,
+                            &mut closure,
+                            &mut active_dep_keys,
+                            &weak_dep_features,
+                            &mut pending_packages,
+                            &mut pending_features,
+                        );
+                        if meta.packages.contains_key(&edge.package) {
+                            enqueue_feature(
+                                &edge.package,
+                                subfeat,
+                                &mut closure,
+                                &mut pending_features,
+                            );
+                        }
+                    }
+                } else {
+                    if pkg_meta.features.contains_key(rule) {
+                        enqueue_feature(&pkg_name, rule, &mut closure, &mut pending_features);
+                    }
+                    let edges = pkg_meta.normal_and_build_deps.iter().chain(if include_dev {
+                        pkg_meta.dev_deps.as_slice()
+                    } else {
+                        &[]
+                    });
+                    for edge in edges.filter(|e| e.optional && e.dep_key == *rule) {
+                        activate_edge(
+                            &pkg_name,
+                            edge,
+                            meta,
+                            &mut closure,
+                            &mut active_dep_keys,
+                            &weak_dep_features,
+                            &mut pending_packages,
+                            &mut pending_features,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    closure
+}
+
+fn activates_installed_payload_pin(closure: &WorkspaceFeatureClosure) -> bool {
+    closure
+        .features
+        .get(INSTALLED_PAYLOAD_PACKAGE)
+        .is_some_and(|feats| feats.contains(TEST_FIXTURE_PIN_FEATURE))
+}
+
+fn depends_on_installed_payload_without_pin(closure: &WorkspaceFeatureClosure) -> bool {
+    closure.packages.contains(INSTALLED_PAYLOAD_PACKAGE)
+        && !activates_installed_payload_pin(closure)
+}
+
+fn installed_payload_pin_conflict(
+    a: &WorkspaceFeatureClosure,
+    b: &WorkspaceFeatureClosure,
+) -> bool {
+    (activates_installed_payload_pin(a) && depends_on_installed_payload_without_pin(b))
+        || (activates_installed_payload_pin(b) && depends_on_installed_payload_without_pin(a))
+}
+
+fn sorted_features(features: &[String]) -> Vec<String> {
+    let mut copy = features.to_vec();
+    copy.sort();
+    copy.dedup();
+    copy
+}
+
+pub fn windows_package_batches(
+    plan: &WindowsPlan,
+    meta: &WorkspaceMetadata,
+) -> Vec<WindowsPackageBatch> {
+    struct ReadyPkg<'a> {
+        item: &'a WindowsPlanItem,
+        closure: WorkspaceFeatureClosure,
+    }
+    let ready: Vec<ReadyPkg<'_>> = plan
+        .items
+        .iter()
+        .filter(|item| is_package_suite(item) && item.status == PlanStatus::Ready)
+        .map(|item| ReadyPkg {
+            item,
+            closure: windows_feature_closure(meta, &item.package, &item.required_features),
+        })
+        .collect();
+
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (idx, candidate) in ready.iter().enumerate() {
+        let mut placed = false;
+        for group in &mut groups {
+            let conflicts = group.iter().any(|&other_idx| {
+                let other = &ready[other_idx];
+                candidate.item.required_features.is_empty()
+                    != other.item.required_features.is_empty()
+                    || candidate.item.package == other.item.package
+                    || installed_payload_pin_conflict(&candidate.closure, &other.closure)
+            });
+            if !conflicts {
+                group.push(idx);
+                placed = true;
+                break;
+            }
+        }
+        if !placed {
+            groups.push(vec![idx]);
+        }
+    }
+
+    groups
+        .into_iter()
+        .map(|indices| {
+            let mut packages = Vec::with_capacity(indices.len());
+            let mut package_features = BTreeMap::new();
+            let mut timeout_seconds = 0u64;
+            let mut any_activates_pin = false;
+            let mut any_depends_without_pin = false;
+            for idx in indices {
+                let entry = &ready[idx];
+                packages.push(entry.item.package.clone());
+                package_features.insert(
+                    entry.item.package.clone(),
+                    entry.item.required_features.clone(),
+                );
+                timeout_seconds += entry.item.timeout_seconds;
+                any_activates_pin |= activates_installed_payload_pin(&entry.closure);
+                any_depends_without_pin |= depends_on_installed_payload_without_pin(&entry.closure);
+            }
+            WindowsPackageBatch {
+                packages,
+                package_features,
+                timeout_seconds,
+                forbids_installed_payload_fixture_pin: !any_activates_pin
+                    || any_depends_without_pin,
+            }
+        })
+        .collect()
+}
+
+pub fn windows_integration_batches(
+    plan: &WindowsPlan,
+    meta: &WorkspaceMetadata,
+) -> Vec<WindowsIntegrationBatch> {
+    struct ReadySuite<'a> {
+        item: &'a WindowsPlanItem,
+        sorted_req: Vec<String>,
+        closure: WorkspaceFeatureClosure,
+    }
+    let ready: Vec<ReadySuite<'_>> = plan
+        .items
+        .iter()
+        .filter(|item| is_integration_suite(item) && item.status == PlanStatus::Ready)
+        .map(|item| ReadySuite {
+            item,
+            sorted_req: sorted_features(&item.required_features),
+            closure: windows_feature_closure(meta, &item.package, &item.required_features),
+        })
+        .collect();
+
+    let empty_set = BTreeSet::new();
+    let activates_extra_feature_on =
+        |src: &WorkspaceFeatureClosure, dst: &ReadySuite<'_>| -> bool {
+            let Some(src_feats) = src.features.get(&dst.item.package) else {
+                return false;
+            };
+            let dst_feats = dst
+                .closure
+                .features
+                .get(&dst.item.package)
+                .unwrap_or(&empty_set);
+            src_feats.iter().any(|feat| !dst_feats.contains(feat))
+        };
+
+    let target_name_collides = |a: &WindowsPlanItem, b: &WindowsPlanItem| -> bool {
+        if a.package == b.package {
+            return false;
+        }
+        let b_has_a = meta
+            .packages
+            .get(&b.package)
+            .is_some_and(|p| p.test_targets.contains(&a.target));
+        let a_has_b = meta
+            .packages
+            .get(&a.package)
+            .is_some_and(|p| p.test_targets.contains(&b.target));
+        b_has_a || a_has_b
+    };
+
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (idx, candidate) in ready.iter().enumerate() {
+        let mut placed = false;
+        for group in &mut groups {
+            let conflicts = group.iter().any(|&other_idx| {
+                let other = &ready[other_idx];
+                candidate.item.required_features.is_empty()
+                    != other.item.required_features.is_empty()
+                    || (candidate.item.package == other.item.package
+                        && candidate.sorted_req != other.sorted_req)
+                    || activates_extra_feature_on(&candidate.closure, other)
+                    || activates_extra_feature_on(&other.closure, candidate)
+                    || installed_payload_pin_conflict(&candidate.closure, &other.closure)
+                    || target_name_collides(candidate.item, other.item)
+            });
+            if !conflicts {
+                group.push(idx);
+                placed = true;
+                break;
+            }
+        }
+        if !placed {
+            groups.push(vec![idx]);
+        }
+    }
+
+    groups
+        .into_iter()
+        .map(|indices| {
+            let mut suite_ids = Vec::with_capacity(indices.len());
+            let mut packages_seen = BTreeSet::new();
+            let mut packages = Vec::new();
+            let mut targets_seen = BTreeSet::new();
+            let mut targets = Vec::new();
+            let mut suite_targets = Vec::with_capacity(indices.len());
+            let mut suite_features = BTreeMap::new();
+            let mut timeout_seconds = 0u64;
+            let mut any_activates_pin = false;
+            let mut any_depends_without_pin = false;
+            for idx in indices {
+                let entry = &ready[idx];
+                suite_ids.push(entry.item.id.clone());
+                if packages_seen.insert(entry.item.package.clone()) {
+                    packages.push(entry.item.package.clone());
+                }
+                if targets_seen.insert(entry.item.target.clone()) {
+                    targets.push(entry.item.target.clone());
+                }
+                let key = (entry.item.package.clone(), entry.item.target.clone());
+                suite_targets.push(key.clone());
+                suite_features.insert(key, entry.item.required_features.clone());
+                timeout_seconds += entry.item.timeout_seconds;
+                any_activates_pin |= activates_installed_payload_pin(&entry.closure);
+                any_depends_without_pin |= depends_on_installed_payload_without_pin(&entry.closure);
+            }
+            WindowsIntegrationBatch {
+                suite_ids,
+                packages,
+                targets,
+                suite_targets,
+                suite_features,
+                timeout_seconds,
+                forbids_installed_payload_fixture_pin: !any_activates_pin
+                    || any_depends_without_pin,
+            }
+        })
+        .collect()
 }
 
 pub fn cargo_package_names(output: &str) -> Result<BTreeMap<String, String>, String> {
-    #[derive(Deserialize)]
-    struct Package {
-        id: String,
-        name: String,
-    }
-    #[derive(Deserialize)]
-    struct Metadata {
-        packages: Vec<Package>,
-    }
-    let metadata: Metadata = serde_json::from_str(output)
-        .map_err(|error| format!("invalid Cargo package metadata: {error}"))?;
-    let mut names = BTreeMap::new();
-    for package in metadata.packages {
-        if names.insert(package.id, package.name).is_some() {
-            return Err("duplicate Cargo package identity".to_owned());
-        }
-    }
-    if names.is_empty() {
-        return Err("Cargo metadata contains no packages".to_owned());
-    }
-    Ok(names)
+    Ok(parse_workspace_metadata(output)?.id_to_name)
 }
 
 pub fn package_test_artifacts(
     output: &str,
     names: &BTreeMap<String, String>,
     batch: &WindowsPackageBatch,
-) -> Result<BTreeMap<String, PathBuf>, String> {
-    let mut artifacts = BTreeMap::new();
+) -> Result<PackageBatchArtifacts, String> {
+    let mut result = PackageBatchArtifacts::default();
     let mut finished = false;
     let harness_start = Regex::new(r"^running \d+ tests?$").unwrap();
     for line in output.lines() {
@@ -300,9 +970,25 @@ pub fn package_test_artifacts(
                 return Err("Cargo batch did not finish successfully exactly once".to_owned());
             }
             finished = true;
+            continue;
         }
-        if value["reason"] != "compiler-artifact"
-            || value["profile"]["test"] != true
+        if value["reason"] != "compiler-artifact" {
+            continue;
+        }
+        if batch.forbids_installed_payload_fixture_pin
+            && let Some(id) = value["package_id"].as_str()
+            && names
+                .get(id)
+                .is_some_and(|name| name == INSTALLED_PAYLOAD_PACKAGE)
+            && value["features"]
+                .as_array()
+                .is_some_and(|feats| feats.iter().any(|f| f == TEST_FIXTURE_PIN_FEATURE))
+        {
+            return Err(format!(
+                "package {INSTALLED_PAYLOAD_PACKAGE}: unexpected {TEST_FIXTURE_PIN_FEATURE} feature in non-pin batch"
+            ));
+        }
+        if value["profile"]["test"] != true
             || !value["target"]["kind"]
                 .as_array()
                 .is_some_and(|kinds| kinds.iter().any(|kind| kind == "lib"))
@@ -325,24 +1011,150 @@ pub fn package_test_artifacts(
         let features = value["features"]
             .as_array()
             .ok_or_else(|| format!("package {name}: missing artifact features"))?;
-        if !batch
-            .features
+        if result.executables.contains_key(name) || result.member_errors.contains_key(name) {
+            return Err(format!("package {name}: duplicate test executable"));
+        }
+        let declared = batch
+            .package_features
+            .get(name)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        if !declared
             .iter()
             .all(|feature| features.iter().any(|actual| actual == feature))
         {
-            return Err(format!("package {name}: artifact lacks declared features"));
+            result.member_errors.insert(
+                name.clone(),
+                format!("package {name}: artifact lacks declared features"),
+            );
+            result
+                .rejected_executables
+                .insert(PathBuf::from(executable));
+            continue;
         }
-        if artifacts
-            .insert(name.clone(), PathBuf::from(executable))
-            .is_some()
-        {
-            return Err(format!("package {name}: duplicate test executable"));
-        }
+        result
+            .executables
+            .insert(name.clone(), PathBuf::from(executable));
     }
     if !finished {
         return Err("Cargo batch output lacks build-finished".to_owned());
     }
-    Ok(artifacts)
+    Ok(result)
+}
+
+pub fn integration_test_artifacts(
+    output: &str,
+    names: &BTreeMap<String, String>,
+    batch: &WindowsIntegrationBatch,
+) -> Result<IntegrationBatchArtifacts, String> {
+    let mut result = IntegrationBatchArtifacts::default();
+    let mut finished = false;
+    let harness_start = Regex::new(r"^running \d+ tests?$").unwrap();
+    for line in output.lines() {
+        if harness_start.is_match(line) {
+            if !finished {
+                return Err("integration harness started before Cargo finished".to_owned());
+            }
+            break;
+        }
+        if !line.trim_start().starts_with('{') {
+            continue;
+        }
+        let value: serde_json::Value = serde_json::from_str(line)
+            .map_err(|error| format!("invalid Cargo artifact message: {error}"))?;
+        if value["reason"] == "build-finished" {
+            if finished || value["success"] != true {
+                return Err(
+                    "Cargo integration batch did not finish successfully exactly once".to_owned(),
+                );
+            }
+            finished = true;
+            continue;
+        }
+        if value["reason"] != "compiler-artifact" {
+            continue;
+        }
+        if batch.forbids_installed_payload_fixture_pin
+            && let Some(id) = value["package_id"].as_str()
+            && names
+                .get(id)
+                .is_some_and(|name| name == INSTALLED_PAYLOAD_PACKAGE)
+            && value["features"]
+                .as_array()
+                .is_some_and(|feats| feats.iter().any(|f| f == TEST_FIXTURE_PIN_FEATURE))
+        {
+            return Err(format!(
+                "package {INSTALLED_PAYLOAD_PACKAGE}: unexpected {TEST_FIXTURE_PIN_FEATURE} feature in non-pin integration batch"
+            ));
+        }
+        if value["profile"]["test"] != true
+            || !value["target"]["kind"]
+                .as_array()
+                .is_some_and(|kinds| kinds.iter().any(|kind| kind == "test"))
+        {
+            continue;
+        }
+        let id = value["package_id"]
+            .as_str()
+            .ok_or("integration test artifact lacks package_id")?;
+        let name = names
+            .get(id)
+            .ok_or_else(|| format!("unknown Cargo package identity {id}"))?;
+        let target_name = value["target"]["name"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| format!("package {name}: integration artifact lacks target name"))?;
+        let key = (name.clone(), target_name.to_owned());
+        let Some(declared) = batch.suite_features.get(&key) else {
+            return Err(format!(
+                "unexpected integration test artifact {name}::{target_name}"
+            ));
+        };
+        let executable = value["executable"]
+            .as_str()
+            .filter(|path| !path.is_empty())
+            .ok_or_else(|| format!("suite {name}::{target_name}: missing test executable"))?;
+        let features = value["features"]
+            .as_array()
+            .ok_or_else(|| format!("suite {name}::{target_name}: missing artifact features"))?;
+        if result.executables.contains_key(&key) || result.member_errors.contains_key(&key) {
+            return Err(format!(
+                "suite {name}::{target_name}: duplicate test executable"
+            ));
+        }
+        if !declared
+            .iter()
+            .all(|feature| features.iter().any(|actual| actual == feature))
+        {
+            result.member_errors.insert(
+                key,
+                format!("suite {name}::{target_name}: artifact lacks declared features"),
+            );
+            result
+                .rejected_executables
+                .insert(PathBuf::from(executable));
+            continue;
+        }
+        if let Some(unexpected) = SENSITIVE_INTEGRATION_FEATURES.iter().find(|&&sens| {
+            features.iter().any(|actual| actual == sens) && !declared.iter().any(|req| req == sens)
+        }) {
+            result.member_errors.insert(
+                key,
+                format!(
+                    "suite {name}::{target_name}: artifact activated unexpected sensitive feature {unexpected}"
+                ),
+            );
+            result
+                .rejected_executables
+                .insert(PathBuf::from(executable));
+            continue;
+        }
+        result.executables.insert(key, PathBuf::from(executable));
+    }
+    if !finished {
+        return Err("Cargo integration batch output lacks build-finished".to_owned());
+    }
+    Ok(result)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -1527,8 +2339,12 @@ mod tests {
                 "solstone-core-about".to_owned(),
                 "solstone-core-memory-original".to_owned(),
             ],
-            features: vec![],
+            package_features: BTreeMap::from([
+                ("solstone-core-about".to_owned(), vec![]),
+                ("solstone-core-memory-original".to_owned(), vec![]),
+            ]),
             timeout_seconds: 600,
+            forbids_installed_payload_fixture_pin: true,
         }
     }
 
@@ -1539,6 +2355,7 @@ mod tests {
             package_suite("first", &["windows"], &[]),
             package_suite("second", &["windows"], &["full-tests"]),
             package_suite("third", &["windows"], &[]),
+            package_suite("fourth", &["windows"], &["full-tests", "test-hooks"]),
         ];
         let mut plan = plan_windows(&registry, &BTreeMap::new(), &BTreeMap::new()).unwrap();
         plan.items
@@ -1546,11 +2363,24 @@ mod tests {
             .find(|i| i.package == "third")
             .unwrap()
             .timeout_seconds = 1200;
-        let batches = windows_package_batches(&plan);
+        let batches = windows_package_batches(&plan, &WorkspaceMetadata::default());
         assert_eq!(batches.len(), 2);
         assert_eq!(batches[0].packages, ["first", "third"]);
         assert_eq!(batches[0].timeout_seconds, 1800);
-        assert_eq!(batches[1].features, ["full-tests"]);
+        assert_eq!(batches[1].packages, ["second", "fourth"]);
+        assert_eq!(batches[1].package_features["second"], ["full-tests"]);
+        assert_eq!(
+            batches[1].package_features["fourth"],
+            ["full-tests", "test-hooks"]
+        );
+        assert_eq!(
+            batches[1].feature_specs(),
+            [
+                "second/full-tests",
+                "fourth/full-tests",
+                "fourth/test-hooks"
+            ]
+        );
         assert_eq!(
             plan.items
                 .iter()
@@ -1568,14 +2398,15 @@ mod tests {
         let output = include_str!("fixtures/windows-package/artifacts.jsonl");
         let batch = captured_package_batch();
         let artifacts = package_test_artifacts(output, &names, &batch).unwrap();
-        assert_eq!(artifacts.len(), 2);
+        assert_eq!(artifacts.executables.len(), 2);
+        assert!(artifacts.member_errors.is_empty());
         assert!(
-            artifacts["solstone-core-about"]
+            artifacts.executables["solstone-core-about"]
                 .to_string_lossy()
                 .contains("solstone_core_about-")
         );
         assert!(
-            artifacts["solstone-core-memory-original"]
+            artifacts.executables["solstone-core-memory-original"]
                 .to_string_lossy()
                 .contains("solstone_core_memory_original-")
         );
@@ -1585,8 +2416,12 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         let artifacts = package_test_artifacts(&missing, &names, &batch).unwrap();
-        assert!(!artifacts.contains_key("solstone-core-about"));
-        assert!(artifacts.contains_key("solstone-core-memory-original"));
+        assert!(!artifacts.executables.contains_key("solstone-core-about"));
+        assert!(
+            artifacts
+                .executables
+                .contains_key("solstone-core-memory-original")
+        );
     }
 
     #[test]
@@ -1607,7 +2442,8 @@ mod tests {
     }
 
     #[test]
-    fn captured_cargo_artifacts_refuse_duplicate_partial_unknown_and_wrong_feature_evidence() {
+    fn captured_cargo_artifacts_refuse_duplicate_partial_unknown_and_isolate_wrong_feature_evidence()
+     {
         let names =
             cargo_package_names(include_str!("fixtures/windows-package/metadata.json")).unwrap();
         let output = include_str!("fixtures/windows-package/artifacts.jsonl");
@@ -1628,12 +2464,27 @@ mod tests {
             )
             .is_err()
         );
-        batch.features.push("full-tests".to_owned());
+        // Missing required feature on one member isolates the error to that member
+        // while preserving verified sibling artifacts in the same batch.
+        batch
+            .package_features
+            .get_mut("solstone-core-about")
+            .unwrap()
+            .push("full-tests".to_owned());
+        let artifacts = package_test_artifacts(output, &names, &batch).unwrap();
         assert!(
-            package_test_artifacts(output, &names, &batch)
-                .unwrap_err()
-                .contains("features")
+            artifacts
+                .member_errors
+                .get("solstone-core-about")
+                .is_some_and(|e| e.contains("features"))
         );
+        assert!(!artifacts.executables.contains_key("solstone-core-about"));
+        assert!(
+            artifacts
+                .executables
+                .contains_key("solstone-core-memory-original")
+        );
+        assert_eq!(artifacts.rejected_executables.len(), 1);
     }
 
     #[test]
@@ -2480,6 +3331,511 @@ mod tests {
             if is_alive {
                 let _ = kill(Pid::from_raw(grandchild_pid), Signal::SIGKILL);
                 panic!("grandchild process {grandchild_pid} was not killed on timeout");
+            }
+        }
+    }
+
+    fn integration_suite_fixture(package: &str, target: &str, features: &[&str]) -> Suite {
+        Suite {
+            id: format!("{package}::{target}"),
+            package: package.to_owned(),
+            target: target.to_owned(),
+            set: "component".to_owned(),
+            areas: vec!["test".to_owned()],
+            platforms: vec!["windows".to_owned()],
+            prerequisites: vec!["cargo-cache".to_owned()],
+            timeout: "standard".to_owned(),
+            serial_group: None,
+            default_full: true,
+            required_features: features.iter().map(|s| (*s).to_owned()).collect(),
+            runtime: "none".to_owned(),
+            test_threads: None,
+            windows: None,
+        }
+    }
+
+    #[test]
+    fn transitive_closure_separates_multi_hop_feature_leak_and_shares_non_conflicting_suites() {
+        let meta = parse_workspace_metadata(
+            r#"{
+                "packages": [
+                    {
+                        "id": "pkg-a",
+                        "name": "pkg-a",
+                        "manifest_path": "/ws/pkg-a/Cargo.toml",
+                        "features": {},
+                        "dependencies": [
+                            { "name": "pkg-c", "kind": "dev", "features": ["test-hooks"], "uses_default_features": true }
+                        ],
+                        "targets": [{ "name": "suite_a", "kind": ["test"] }]
+                    },
+                    {
+                        "id": "pkg-c",
+                        "name": "pkg-c",
+                        "manifest_path": "/ws/pkg-c/Cargo.toml",
+                        "features": { "test-hooks": ["pkg-b/test-hooks"] },
+                        "dependencies": [
+                            { "name": "pkg-b", "kind": null, "features": [], "uses_default_features": true }
+                        ],
+                        "targets": []
+                    },
+                    {
+                        "id": "pkg-b",
+                        "name": "pkg-b",
+                        "manifest_path": "/ws/pkg-b/Cargo.toml",
+                        "features": { "test-hooks": [] },
+                        "dependencies": [],
+                        "targets": [{ "name": "suite_b", "kind": ["test"] }]
+                    },
+                    {
+                        "id": "pkg-d",
+                        "name": "pkg-d",
+                        "manifest_path": "/ws/pkg-d/Cargo.toml",
+                        "features": {},
+                        "dependencies": [],
+                        "targets": [{ "name": "suite_d", "kind": ["test"] }]
+                    }
+                ]
+            }"#,
+        )
+        .unwrap();
+
+        let mut registry = test_fixture_registry();
+        registry.suites = vec![
+            integration_suite_fixture("pkg-b", "suite_b", &[]),
+            integration_suite_fixture("pkg-a", "suite_a", &[]),
+            integration_suite_fixture("pkg-d", "suite_d", &[]),
+        ];
+        let plan = plan_windows(&registry, &BTreeMap::new(), &BTreeMap::new()).unwrap();
+        let batches = windows_integration_batches(&plan, &meta);
+        assert_eq!(batches.len(), 2, "{batches:?}");
+        // pkg-b and pkg-d do not conflict and share a batch; pkg-a is isolated
+        // because its 2-hop closure activates pkg-b/test-hooks.
+        let batch_b = batches
+            .iter()
+            .find(|b| b.suite_ids.contains(&"pkg-b::suite_b".to_owned()))
+            .unwrap();
+        assert!(batch_b.suite_ids.contains(&"pkg-d::suite_d".to_owned()));
+        assert!(!batch_b.suite_ids.contains(&"pkg-a::suite_a".to_owned()));
+    }
+
+    #[test]
+    fn integration_batches_isolate_target_name_collisions_and_windows_cfg_filters_unix_dev_deps() {
+        let meta = parse_workspace_metadata(
+            r#"{
+                "packages": [
+                    {
+                        "id": "pkg-x",
+                        "name": "pkg-x",
+                        "manifest_path": "/ws/pkg-x/Cargo.toml",
+                        "features": {},
+                        "dependencies": [
+                            { "name": "pkg-y", "kind": "dev", "target": "cfg(unix)", "features": ["test-hooks"], "uses_default_features": true }
+                        ],
+                        "targets": [{ "name": "shared_name", "kind": ["test"] }]
+                    },
+                    {
+                        "id": "pkg-y",
+                        "name": "pkg-y",
+                        "manifest_path": "/ws/pkg-y/Cargo.toml",
+                        "features": { "test-hooks": [] },
+                        "dependencies": [],
+                        "targets": [
+                            { "name": "shared_name", "kind": ["test"] },
+                            { "name": "other_name", "kind": ["test"] }
+                        ]
+                    },
+                    {
+                        "id": "pkg-z",
+                        "name": "pkg-z",
+                        "manifest_path": "/ws/pkg-z/Cargo.toml",
+                        "features": {},
+                        "dependencies": [
+                            { "name": "pkg-y", "kind": "dev", "target": "cfg(unix)", "features": ["test-hooks"], "uses_default_features": true }
+                        ],
+                        "targets": [{ "name": "unique_z", "kind": ["test"] }]
+                    }
+                ]
+            }"#,
+        )
+        .unwrap();
+
+        let mut registry = test_fixture_registry();
+        registry.suites = vec![
+            integration_suite_fixture("pkg-x", "shared_name", &[]),
+            integration_suite_fixture("pkg-y", "other_name", &[]),
+            integration_suite_fixture("pkg-z", "unique_z", &[]),
+        ];
+        let plan = plan_windows(&registry, &BTreeMap::new(), &BTreeMap::new()).unwrap();
+        let batches = windows_integration_batches(&plan, &meta);
+        // pkg-x and pkg-y must be separated because pkg-y has an unplanned `shared_name` target.
+        // pkg-z's dev-dep on pkg-y/test-hooks is cfg(unix), so it is ignored on Windows and shares with pkg-y or pkg-x.
+        assert_eq!(batches.len(), 2, "{batches:?}");
+        for batch in &batches {
+            assert!(
+                !(batch.packages.contains(&"pkg-x".to_owned())
+                    && batch.packages.contains(&"pkg-y".to_owned())),
+                "colliding target name must separate pkg-x and pkg-y: {batch:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn integration_artifacts_isolate_per_target_errors_and_fail_closed_on_sensitive_feature_leaks()
+    {
+        let names = BTreeMap::from([
+            ("pkg-a".to_owned(), "pkg-a".to_owned()),
+            (
+                INSTALLED_PAYLOAD_PACKAGE.to_owned(),
+                INSTALLED_PAYLOAD_PACKAGE.to_owned(),
+            ),
+        ]);
+        let batch = WindowsIntegrationBatch {
+            suite_ids: vec!["pkg-a::target_a".to_owned(), "pkg-a::target_b".to_owned()],
+            packages: vec!["pkg-a".to_owned()],
+            targets: vec!["target_a".to_owned(), "target_b".to_owned()],
+            suite_targets: vec![
+                ("pkg-a".to_owned(), "target_a".to_owned()),
+                ("pkg-a".to_owned(), "target_b".to_owned()),
+            ],
+            suite_features: BTreeMap::from([
+                (
+                    ("pkg-a".to_owned(), "target_a".to_owned()),
+                    vec!["full-tests".to_owned()],
+                ),
+                (
+                    ("pkg-a".to_owned(), "target_b".to_owned()),
+                    vec!["full-tests".to_owned()],
+                ),
+            ]),
+            timeout_seconds: 120,
+            forbids_installed_payload_fixture_pin: true,
+        };
+
+        // target_a lacks required feature, target_b has it -> isolated to target_a.
+        let missing_feat_jsonl = r#"{"reason":"compiler-artifact","package_id":"pkg-a","target":{"kind":["test"],"name":"target_a"},"profile":{"test":true},"features":[],"executable":"/bin/target_a"}
+{"reason":"compiler-artifact","package_id":"pkg-a","target":{"kind":["test"],"name":"target_b"},"profile":{"test":true},"features":["full-tests"],"executable":"/bin/target_b"}
+{"reason":"build-finished","success":true}"#;
+        let parsed = integration_test_artifacts(missing_feat_jsonl, &names, &batch).unwrap();
+        assert!(
+            parsed
+                .member_errors
+                .contains_key(&("pkg-a".to_owned(), "target_a".to_owned()))
+        );
+        assert!(
+            parsed
+                .executables
+                .contains_key(&("pkg-a".to_owned(), "target_b".to_owned()))
+        );
+        assert_eq!(parsed.rejected_executables.len(), 1);
+
+        // target_a activates unexpected test-hooks while target_b does not -> isolated to target_a.
+        let unexpected_hooks_jsonl = r#"{"reason":"compiler-artifact","package_id":"pkg-a","target":{"kind":["test"],"name":"target_a"},"profile":{"test":true},"features":["full-tests","test-hooks"],"executable":"/bin/target_a"}
+{"reason":"compiler-artifact","package_id":"pkg-a","target":{"kind":["test"],"name":"target_b"},"profile":{"test":true},"features":["full-tests"],"executable":"/bin/target_b"}
+{"reason":"build-finished","success":true}"#;
+        let parsed = integration_test_artifacts(unexpected_hooks_jsonl, &names, &batch).unwrap();
+        assert!(
+            parsed
+                .member_errors
+                .get(&("pkg-a".to_owned(), "target_a".to_owned()))
+                .is_some_and(|e| e.contains("unexpected sensitive feature test-hooks"))
+        );
+        assert!(
+            parsed
+                .executables
+                .contains_key(&("pkg-a".to_owned(), "target_b".to_owned()))
+        );
+
+        // solstone-core-installed-payload activating test-fixture-pin in a non-pin batch fails closed.
+        let pin_leak_jsonl = r#"{"reason":"compiler-artifact","package_id":"solstone-core-installed-payload","target":{"kind":["lib"],"name":"solstone-core-installed-payload"},"profile":{"test":false},"features":["test-fixture-pin"],"executable":null}
+{"reason":"compiler-artifact","package_id":"pkg-a","target":{"kind":["test"],"name":"target_b"},"profile":{"test":true},"features":["full-tests"],"executable":"/bin/target_b"}
+{"reason":"build-finished","success":true}"#;
+        assert!(
+            integration_test_artifacts(pin_leak_jsonl, &names, &batch)
+                .unwrap_err()
+                .contains("test-fixture-pin")
+        );
+
+        // Unplanned test target artifact fails closed.
+        let unplanned_jsonl = r#"{"reason":"compiler-artifact","package_id":"pkg-a","target":{"kind":["test"],"name":"unplanned_target"},"profile":{"test":true},"features":["full-tests"],"executable":"/bin/unplanned"}
+{"reason":"build-finished","success":true}"#;
+        assert!(
+            integration_test_artifacts(unplanned_jsonl, &names, &batch)
+                .unwrap_err()
+                .contains("unexpected integration test artifact")
+        );
+    }
+
+    #[test]
+    fn prebuilt_fixture_resolver_validates_strict_mode_paths_and_digests_without_env_mutation() {
+        use crate::ci::prebuilt_fixtures::{
+            REQUIRE_PREBUILT_ENV, resolve_prebuilt_fixture_with_env,
+        };
+        use sha2::{Digest, Sha256};
+        use std::ffi::OsString;
+
+        let dir = tempfile::tempdir().unwrap();
+        let bin_path = dir.path().join("solstone-core.exe");
+        std::fs::write(&bin_path, b"synthetic-fixture-bytes-v1").unwrap();
+        let valid_digest = format!("{:x}", Sha256::digest(b"synthetic-fixture-bytes-v1"));
+
+        let lookup = |pairs: &[(&str, &str)]| {
+            let map: BTreeMap<String, OsString> = pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), OsString::from(v)))
+                .collect();
+            move |key: &str| map.get(key).cloned()
+        };
+
+        // Non-strict & unset -> Ok(None)
+        assert_eq!(
+            resolve_prebuilt_fixture_with_env("solstone-core", "solstone-core", lookup(&[]))
+                .unwrap(),
+            None
+        );
+        // Strict & unset -> Err
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[(REQUIRE_PREBUILT_ENV, "1")])
+            )
+            .is_err()
+        );
+        // Invalid strict values -> Err
+        for bad in ["0", "true", "yes", " 1"] {
+            assert!(
+                resolve_prebuilt_fixture_with_env(
+                    "solstone-core",
+                    "solstone-core",
+                    lookup(&[(REQUIRE_PREBUILT_ENV, bad)])
+                )
+                .is_err(),
+                "expected invalid strict flag {bad:?} to fail"
+            );
+        }
+
+        let bin_str = bin_path.to_str().unwrap();
+        // Valid absolute file + matching lowercase 64-hex SHA-256 -> Ok(Some)
+        let resolved = resolve_prebuilt_fixture_with_env(
+            "solstone-core",
+            "solstone-core",
+            lookup(&[
+                (REQUIRE_PREBUILT_ENV, "1"),
+                ("SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE", bin_str),
+                (
+                    "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256",
+                    &valid_digest,
+                ),
+            ]),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(resolved, (bin_path.clone(), valid_digest.clone()));
+
+        // Partial env (path only / digest only) -> Err
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[("SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE", bin_str)])
+            )
+            .is_err()
+        );
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[(
+                    "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256",
+                    &valid_digest
+                )])
+            )
+            .is_err()
+        );
+
+        // Relative path -> Err
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[
+                    ("SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE", "relative.exe"),
+                    (
+                        "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256",
+                        &valid_digest
+                    ),
+                ])
+            )
+            .is_err()
+        );
+
+        // Missing file -> Err
+        let missing = dir.path().join("absent.exe");
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[
+                    (
+                        "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE",
+                        missing.to_str().unwrap()
+                    ),
+                    (
+                        "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256",
+                        &valid_digest
+                    ),
+                ])
+            )
+            .is_err()
+        );
+
+        // Directory instead of file -> Err
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[
+                    (
+                        "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE",
+                        dir.path().to_str().unwrap()
+                    ),
+                    (
+                        "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256",
+                        &valid_digest
+                    ),
+                ])
+            )
+            .is_err()
+        );
+
+        // Uppercase, whitespace-padded, wrong-length hex -> Err
+        for bad_hex in [
+            valid_digest.to_ascii_uppercase(),
+            format!(" {valid_digest}"),
+            format!("{valid_digest}\n"),
+            valid_digest[..63].to_owned(),
+            format!("{valid_digest}0"),
+        ] {
+            assert!(
+                resolve_prebuilt_fixture_with_env(
+                    "solstone-core",
+                    "solstone-core",
+                    lookup(&[
+                        ("SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE", bin_str),
+                        ("SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256", &bad_hex),
+                    ])
+                )
+                .is_err(),
+                "expected bad digest {bad_hex:?} to fail"
+            );
+        }
+
+        // Overwritten binary -> digest mismatch -> Err
+        std::fs::write(&bin_path, b"tampered-fixture-bytes-v2").unwrap();
+        assert!(
+            resolve_prebuilt_fixture_with_env(
+                "solstone-core",
+                "solstone-core",
+                lookup(&[
+                    (REQUIRE_PREBUILT_ENV, "1"),
+                    ("SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE", bin_str),
+                    (
+                        "SOLSTONE_WIN_CI_PREBUILT_SOLSTONE_CORE_SHA256",
+                        &valid_digest
+                    ),
+                ])
+            )
+            .unwrap_err()
+            .contains("digest mismatch")
+        );
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn real_workspace_windows_batches_stay_bounded_and_feature_isolated() {
+        let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let core_manifest = manifest_dir.join("../../Cargo.toml");
+        let suites_path = manifest_dir.join("../../ci/suites.toml");
+        let registry = load_registry(&suites_path).unwrap();
+        let output = crate::ci::cargo_environment::cargo_command(env!("CARGO"))
+            .args([
+                "metadata",
+                "--manifest-path",
+                core_manifest.to_str().unwrap(),
+                "--locked",
+                "--no-deps",
+                "--format-version=1",
+            ])
+            .output()
+            .expect("cargo metadata runs");
+        assert!(
+            output.status.success(),
+            "cargo metadata failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let meta = parse_workspace_metadata(&String::from_utf8(output.stdout).unwrap()).unwrap();
+        let plan = plan_windows(&registry, &BTreeMap::new(), &BTreeMap::new()).unwrap();
+
+        let pkg_batches = windows_package_batches(&plan, &meta);
+        assert!(
+            !pkg_batches.is_empty() && pkg_batches.len() <= 4,
+            "expected <= 4 Windows package batches, got {}",
+            pkg_batches.len()
+        );
+        for batch in &pkg_batches {
+            let closures: Vec<_> = batch
+                .packages
+                .iter()
+                .map(|p| windows_feature_closure(&meta, p, &batch.package_features[p]))
+                .collect();
+            let any_pin = closures.iter().any(activates_installed_payload_pin);
+            let any_non_pin = closures
+                .iter()
+                .any(depends_on_installed_payload_without_pin);
+            assert!(
+                !(any_pin && any_non_pin),
+                "package batch mixed test-fixture-pin with non-pin installed-payload consumer: {batch:?}"
+            );
+        }
+
+        let int_batches = windows_integration_batches(&plan, &meta);
+        assert!(
+            !int_batches.is_empty() && int_batches.len() <= 6,
+            "expected <= 6 Windows integration batches, got {}",
+            int_batches.len()
+        );
+        for batch in &int_batches {
+            let items: Vec<_> = batch
+                .suite_ids
+                .iter()
+                .map(|id| plan.items.iter().find(|i| &i.id == id).unwrap())
+                .collect();
+            let closures: Vec<_> = items
+                .iter()
+                .map(|item| windows_feature_closure(&meta, &item.package, &item.required_features))
+                .collect();
+            let any_pin = closures.iter().any(activates_installed_payload_pin);
+            let any_non_pin = closures
+                .iter()
+                .any(depends_on_installed_payload_without_pin);
+            assert!(
+                !(any_pin && any_non_pin),
+                "integration batch mixed test-fixture-pin with non-pin consumer: {batch:?}"
+            );
+            for item in &items {
+                if item.required_features.is_empty() {
+                    for closure in &closures {
+                        assert!(
+                            !closure
+                                .features
+                                .get(&item.package)
+                                .is_some_and(|fs| fs.contains("test-hooks")),
+                            "batch activated test-hooks on default integration suite {}: {batch:?}",
+                            item.id
+                        );
+                    }
+                }
             }
         }
     }

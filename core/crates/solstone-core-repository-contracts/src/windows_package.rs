@@ -11,8 +11,10 @@
 
 use crate::windows_suite::{
     PackageTestResult, PlanStatus, ProcessTree, SourceBinding, WindowsDisposition, WindowsPlan,
-    WindowsPlanItem, WindowsSuiteEvidenceRow, cargo_package_names, is_package_suite,
-    package_test_artifacts, spawn_process_tree, wait_bounded, windows_package_batches,
+    WindowsPlanItem, WindowsSuiteEvidenceRow, WorkspaceMetadata, integration_test_artifacts,
+    is_integration_suite, is_package_suite, package_test_artifacts, parse_executed_count,
+    parse_workspace_metadata, spawn_process_tree, verify_command_output, wait_bounded,
+    windows_integration_batches, windows_package_batches,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -398,15 +400,17 @@ fn verify_capture(
     Ok(())
 }
 
-fn verify_inventory(
-    artifacts: &BTreeMap<String, PathBuf>,
+fn verify_inventory<'a>(
+    executables: impl IntoIterator<Item = &'a PathBuf>,
     filenames: &[String],
 ) -> Result<(), String> {
-    let keys: BTreeSet<_> = artifacts
-        .values()
-        .map(|p| executable_key(p))
-        .collect::<Result<_, _>>()?;
-    if keys.len() != artifacts.len() {
+    let mut count = 0usize;
+    let mut keys = BTreeSet::new();
+    for path in executables {
+        count += 1;
+        keys.insert(executable_key(path)?);
+    }
+    if keys.len() != count {
         return Err("multiple packages claimed the same executable".to_owned());
     }
     let foreign = |name: &str, extension: &str| {
@@ -421,6 +425,84 @@ fn verify_inventory(
         return Err("duplicate or foreign library capture".to_owned());
     }
     Ok(())
+}
+
+fn verify_integration_launch(
+    config_path: &Path,
+    config: &CaptureConfig,
+    package: &str,
+    executable: &Path,
+) -> Result<Launch, String> {
+    let prefix = config_path
+        .parent()
+        .ok_or("config lacks parent")?
+        .join(executable_key(executable)?);
+    let launch_path = prefix.with_extension("launch.json");
+    let launch: Launch = serde_json::from_slice(
+        &fs::read(&launch_path).map_err(|e| format!("read {}: {e}", launch_path.display()))?,
+    )
+    .map_err(|e| format!("incomplete integration launch: {e}"))?;
+    let expected_hash = format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(config).map_err(|e| e.to_string())?)
+    );
+    let expected_directory = &config
+        .packages
+        .get(package)
+        .ok_or_else(|| format!("missing capture package context for {package}"))?
+        .directory;
+    if launch.config_sha256 != expected_hash
+        || launch.executable != executable
+        || launch.directory != *expected_directory
+    {
+        return Err("integration launch identity/source/directory mismatch".to_owned());
+    }
+    Ok(launch)
+}
+
+pub fn extract_libtest_args(planned_argv: &[String]) -> Result<Vec<String>, String> {
+    let Some(separator) = planned_argv.iter().position(|arg| arg == "--") else {
+        return Err("planned integration command lacks `--` separator".to_owned());
+    };
+    Ok(planned_argv[separator + 1..].to_vec())
+}
+
+pub struct LoadedWorkspaceMetadata {
+    pub metadata: WorkspaceMetadata,
+    pub logs: Vec<String>,
+}
+
+pub fn load_workspace_metadata(
+    repo: &Path,
+    target_dir: &Path,
+    invocation_id: &str,
+    timeout_seconds: u64,
+) -> Result<LoadedWorkspaceMetadata, String> {
+    let metadata_argv = [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "core/Cargo.toml",
+        "--locked",
+        "--no-deps",
+        "--format-version=1",
+    ]
+    .map(str::to_owned);
+    let metadata = run_command(
+        repo,
+        &metadata_argv,
+        &target_dir.join(format!("journal-win-package-metadata-{invocation_id}")),
+        timeout_seconds.max(60),
+        None,
+        true,
+    )?;
+    if metadata.exit_code != 0 || metadata.supervision_error.is_some() {
+        return Err("Cargo package metadata failed".to_owned());
+    }
+    Ok(LoadedWorkspaceMetadata {
+        metadata: parse_workspace_metadata(&metadata.stdout)?,
+        logs: metadata.logs,
+    })
 }
 
 /// Independent member evidence plus the enclosing Cargo status.
@@ -446,8 +528,9 @@ pub fn execute_windows_packages(
     invocation_id: &str,
     binding: &SourceBinding,
     runner: &Path,
+    loaded: &LoadedWorkspaceMetadata,
 ) -> Result<PackageRun, String> {
-    let batches = windows_package_batches(plan);
+    let batches = windows_package_batches(plan, &loaded.metadata);
     let mut run = PackageRun {
         rows: Vec::new(),
         aggregate_failed: false,
@@ -455,55 +538,26 @@ pub fn execute_windows_packages(
     if batches.is_empty() {
         return Ok(run);
     }
-    let metadata_argv = [
-        "cargo",
-        "metadata",
-        "--manifest-path",
-        "core/Cargo.toml",
-        "--locked",
-        "--no-deps",
-        "--format-version=1",
-    ]
-    .map(str::to_owned);
-    let metadata = run_command(
-        repo,
-        &metadata_argv,
-        &target_dir.join(format!("journal-win-package-metadata-{invocation_id}")),
-        batches.iter().map(|b| b.timeout_seconds).max().unwrap(),
-        None,
-        true,
-    )?;
-    if metadata.exit_code != 0 || metadata.supervision_error.is_some() {
-        return Err("Cargo package metadata failed".to_owned());
-    }
-    let names = cargo_package_names(&metadata.stdout)?;
-    let metadata_value: serde_json::Value =
-        serde_json::from_str(&metadata.stdout).map_err(|e| e.to_string())?;
     for (index, batch) in batches.iter().enumerate() {
         let directory = target_dir.join(format!(
             "journal-win-package-captures-{index}-{invocation_id}"
         ));
         fs::create_dir(&directory)
             .map_err(|e| format!("create exclusive capture directory: {e}"))?;
+        let feature_specs = batch.feature_specs();
         let mut config = CaptureConfig {
             invocation_id: invocation_id.to_owned(),
             commit: binding.commit.clone(),
             cargo_lock_sha256: binding.cargo_lock_sha256.clone(),
-            features: batch.features.clone(),
+            features: feature_specs.clone(),
             packages: BTreeMap::new(),
         };
         for package in &batch.packages {
-            let member = metadata_value["packages"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|p| p["name"] == *package)
+            let member = loaded
+                .metadata
+                .packages
+                .get(package)
                 .ok_or("missing selected package metadata")?;
-            let manifest = Path::new(
-                member["manifest_path"]
-                    .as_str()
-                    .ok_or("metadata lacks manifest")?,
-            );
             let item = plan
                 .items
                 .iter()
@@ -514,10 +568,7 @@ pub fn execute_windows_packages(
             config.packages.insert(
                 package.clone(),
                 PackageContext {
-                    directory: fs::canonicalize(
-                        manifest.parent().ok_or("manifest lacks directory")?,
-                    )
-                    .map_err(|e| e.to_string())?,
+                    directory: fs::canonicalize(&member.manifest_dir).map_err(|e| e.to_string())?,
                     timeout_seconds: item.timeout_seconds,
                 },
             );
@@ -559,16 +610,9 @@ pub fn execute_windows_packages(
         for package in &batch.packages {
             argv.extend(["-p".to_owned(), package.clone()]);
         }
-        if !batch.features.is_empty() {
+        if !feature_specs.is_empty() {
             argv.push("--features".to_owned());
-            argv.push(
-                batch
-                    .packages
-                    .iter()
-                    .flat_map(|p| batch.features.iter().map(move |f| format!("{p}/{f}")))
-                    .collect::<Vec<_>>()
-                    .join(","),
-            );
+            argv.push(feature_specs.join(","));
         }
         argv.extend(["--".to_owned(), "--test-threads=1".to_owned()]);
         let build_started = Instant::now();
@@ -587,9 +631,14 @@ pub fn execute_windows_packages(
         let artifacts = capture
             .as_ref()
             .map_err(Clone::clone)
-            .and_then(|c| package_test_artifacts(&c.stdout, &names, batch));
-        // Every member Cargo launched runs now, side by side. A member whose
-        // launch or run fails has no result and is judged failed below.
+            .and_then(|c| package_test_artifacts(&c.stdout, &loaded.metadata.id_to_name, batch));
+        if let Ok(parsed) = &artifacts
+            && !parsed.member_errors.is_empty()
+        {
+            run.aggregate_failed = true;
+        }
+        // Every member Cargo launched and verified runs now, side by side. A member
+        // whose artifact, launch, or run fails is judged failed individually below.
         let mut members: Vec<(&WindowsPlanItem, &PathBuf)> = artifacts
             .as_ref()
             .map(|artifacts| {
@@ -602,7 +651,7 @@ pub fn execute_windows_packages(
                                 && &i.package == package
                                 && i.status == PlanStatus::Ready
                         })?;
-                        Some((item, artifacts.get(package)?))
+                        Some((item, artifacts.executables.get(package)?))
                     })
                     .collect()
             })
@@ -647,7 +696,13 @@ pub fn execute_windows_packages(
                             .map_err(|e| e.to_string())
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                verify_inventory(artifacts, &filenames)
+                verify_inventory(
+                    artifacts
+                        .executables
+                        .values()
+                        .chain(artifacts.rejected_executables.iter()),
+                    &filenames,
+                )
             });
         emit_log(&config_path)?;
         for package in &batch.packages {
@@ -661,7 +716,7 @@ pub fn execute_windows_packages(
                 disposition: WindowsDisposition::Failed,
                 commands: vec![argv.join(" ")],
                 exit_codes: vec![capture.as_ref().map_or(1, |c| c.exit_code)],
-                log_paths: metadata.logs.clone(),
+                log_paths: loaded.logs.clone(),
                 features: item.required_features.clone(),
                 executed_counts: vec![0],
                 commit: binding.commit.clone(),
@@ -677,7 +732,14 @@ pub fn execute_windows_packages(
             if let Ok(capture) = &capture {
                 row.log_paths.extend(capture.logs.iter().cloned());
             }
-            let member_artifact = artifacts.as_ref().ok().and_then(|a| a.get(package));
+            let member_error = artifacts
+                .as_ref()
+                .ok()
+                .and_then(|a| a.member_errors.get(package));
+            let member_artifact = artifacts
+                .as_ref()
+                .ok()
+                .and_then(|a| a.executables.get(package));
             if let Some(executable) = member_artifact {
                 let prefix = directory.join(executable_key(executable)?);
                 // The launch carries Cargo's whole environment; it stays on the host.
@@ -690,6 +752,9 @@ pub fn execute_windows_packages(
                 }
             }
             let result = inventory.as_ref().map_err(Clone::clone).and_then(|()| {
+                if let Some(err) = member_error {
+                    return Err(err.clone());
+                }
                 let executable = member_artifact.ok_or("missing library artifact")?;
                 verify_member(&config_path, &config, package, executable)
             });
@@ -742,6 +807,396 @@ pub fn execute_windows_packages(
     Ok(run)
 }
 
+fn execute_direct_integration_suite<T, F>(
+    item: &WindowsPlanItem,
+    launch: &Launch,
+    target_dir: &Path,
+    invocation_id: &str,
+    row: &mut WindowsSuiteEvidenceRow,
+    spawner: &mut F,
+) -> Result<WindowsDisposition, String>
+where
+    T: ProcessTree,
+    F: FnMut(&mut Command) -> std::io::Result<T>,
+{
+    if item.commands.is_empty() {
+        eprintln!("suite {}: ready integration suite has no commands", item.id);
+        return Ok(WindowsDisposition::Failed);
+    }
+    let mut item_disposition = WindowsDisposition::Passed;
+    for (cmd_idx, planned_cmd) in item.commands.iter().enumerate() {
+        let libtest_args = match extract_libtest_args(&planned_cmd.argv) {
+            Ok(args) => args,
+            Err(err) => {
+                eprintln!("suite {}: {err}", item.id);
+                item_disposition = WindowsDisposition::Failed;
+                break;
+            }
+        };
+        let mut direct_argv = Vec::with_capacity(1 + libtest_args.len());
+        direct_argv.push(launch.executable.display().to_string());
+        direct_argv.extend(libtest_args.iter().cloned());
+        let direct_cmd_str = direct_argv.join(" ");
+        row.commands.push(direct_cmd_str.clone());
+
+        let log_name = format!(
+            "journal-win-ci-{}-{}-{}.log",
+            item.id.replace(':', "_"),
+            cmd_idx,
+            invocation_id
+        );
+        let log_path = target_dir.join(&log_name);
+        row.log_paths.push(log_path.display().to_string());
+
+        let log_file = fs::File::create(&log_path)
+            .map_err(|e| format!("failed to create log file {}: {e}", log_path.display()))?;
+        let err_file = log_file
+            .try_clone()
+            .map_err(|e| format!("failed to clone log file handle: {e}"))?;
+
+        let mut command = Command::new(&launch.executable);
+        command
+            .args(&libtest_args)
+            .current_dir(&launch.directory)
+            .stdin(Stdio::null())
+            .env_clear()
+            .envs(&launch.env)
+            .stdout(Stdio::from(log_file))
+            .stderr(Stdio::from(err_file));
+
+        let mut tree = match spawner(&mut command) {
+            Ok(tree) => tree,
+            Err(err) => {
+                eprintln!("failed to spawn {direct_cmd_str}: {err}");
+                item_disposition = WindowsDisposition::Failed;
+                row.exit_codes.push(1);
+                row.executed_counts.push(0);
+                break;
+            }
+        };
+
+        let timeout = Duration::from_secs(item.timeout_seconds);
+        let wait_res = wait_bounded(&mut tree, timeout, Instant::now, std::thread::sleep);
+        // Finish bounded tree cleanup and drop handles before inspecting the log.
+        let cleanup = tree.kill_tree();
+        drop(tree);
+
+        let output_text = fs::read_to_string(&log_path).unwrap_or_default();
+        // Emit command output to stdout exactly once so downstream receipt parsers
+        // observe every source-originated marker once without duplication.
+        print!("{output_text}");
+        let _ = std::io::stdout().flush();
+
+        let exit_code = match wait_res {
+            Ok(status) => status.code().unwrap_or(1),
+            Err(err) if err == "timed out" => {
+                item_disposition = WindowsDisposition::TimedOut;
+                -1
+            }
+            Err(_) => {
+                item_disposition = WindowsDisposition::Failed;
+                -1
+            }
+        };
+
+        if let Err(err) = cleanup {
+            eprintln!("suite {}: process-tree cleanup failed: {err}", item.id);
+            if item_disposition == WindowsDisposition::Passed {
+                item_disposition = WindowsDisposition::Failed;
+            }
+        }
+
+        row.exit_codes.push(exit_code);
+        let executed_count = parse_executed_count(&output_text);
+        row.executed_counts.push(executed_count);
+
+        if item_disposition == WindowsDisposition::Passed {
+            if exit_code != 0 {
+                item_disposition = WindowsDisposition::Failed;
+            } else if (!planned_cmd.is_receipt && executed_count == 0)
+                || (planned_cmd.is_receipt && executed_count != 1)
+            {
+                item_disposition = WindowsDisposition::Unexecuted;
+            } else if let Err(marker_err) = verify_command_output(
+                &output_text,
+                &planned_cmd.expected_markers,
+                &planned_cmd.expected_marker_patterns,
+            ) {
+                eprintln!("suite {} marker verification failed: {marker_err}", item.id);
+                item_disposition = WindowsDisposition::Failed;
+            }
+        }
+
+        if item_disposition != WindowsDisposition::Passed {
+            break;
+        }
+    }
+    Ok(item_disposition)
+}
+
+pub fn execute_windows_integrations(
+    repo: &Path,
+    plan: &WindowsPlan,
+    target_dir: &Path,
+    invocation_id: &str,
+    binding: &SourceBinding,
+    runner: &Path,
+    loaded: &LoadedWorkspaceMetadata,
+) -> Result<PackageRun, String> {
+    execute_windows_integrations_with_spawner(
+        repo,
+        plan,
+        target_dir,
+        invocation_id,
+        binding,
+        runner,
+        loaded,
+        spawn_process_tree,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn execute_windows_integrations_with_spawner<T, F>(
+    repo: &Path,
+    plan: &WindowsPlan,
+    target_dir: &Path,
+    invocation_id: &str,
+    binding: &SourceBinding,
+    runner: &Path,
+    loaded: &LoadedWorkspaceMetadata,
+    mut spawner: F,
+) -> Result<PackageRun, String>
+where
+    T: ProcessTree,
+    F: FnMut(&mut Command) -> std::io::Result<T>,
+{
+    let batches = windows_integration_batches(plan, &loaded.metadata);
+    let mut run = PackageRun {
+        rows: Vec::new(),
+        aggregate_failed: false,
+    };
+    if batches.is_empty() {
+        return Ok(run);
+    }
+
+    // Compile-then-execute one batch at a time so shared unhashed helper
+    // binaries (CARGO_BIN_EXE_*) are never overwritten by a subsequent batch
+    // before earlier integration suites finish running.
+    for (index, batch) in batches.iter().enumerate() {
+        let directory = target_dir.join(format!(
+            "journal-win-integration-captures-{index}-{invocation_id}"
+        ));
+        fs::create_dir(&directory)
+            .map_err(|e| format!("create exclusive integration capture directory: {e}"))?;
+        let feature_specs = batch.feature_specs();
+        let mut config = CaptureConfig {
+            invocation_id: invocation_id.to_owned(),
+            commit: binding.commit.clone(),
+            cargo_lock_sha256: binding.cargo_lock_sha256.clone(),
+            features: feature_specs.clone(),
+            packages: BTreeMap::new(),
+        };
+        for package in &batch.packages {
+            let member = loaded
+                .metadata
+                .packages
+                .get(package)
+                .ok_or("missing selected integration package metadata")?;
+            let max_timeout = batch
+                .suite_ids
+                .iter()
+                .filter_map(|id| plan.items.iter().find(|i| &i.id == id))
+                .filter(|i| &i.package == package)
+                .map(|i| i.timeout_seconds)
+                .max()
+                .unwrap_or(600);
+            config.packages.insert(
+                package.clone(),
+                PackageContext {
+                    directory: fs::canonicalize(&member.manifest_dir).map_err(|e| e.to_string())?,
+                    timeout_seconds: max_timeout,
+                },
+            );
+        }
+        let config_path = directory.join("config.json");
+        write_new(
+            &config_path,
+            &serde_json::to_vec(&config).map_err(|e| e.to_string())?,
+        )?;
+        let runner_args = [
+            runner.to_str().ok_or("non-UTF-8 runner")?,
+            "windows-package-child",
+            config_path.to_str().ok_or("non-UTF-8 config")?,
+        ];
+        let key = if cfg!(windows) {
+            "target.x86_64-pc-windows-msvc.runner"
+        } else {
+            "target.'cfg(all())'.runner"
+        };
+        let runner_config = format!(
+            "{key}={}",
+            serde_json::to_string(&runner_args).map_err(|e| e.to_string())?
+        );
+        let mut argv = [
+            "cargo",
+            "test",
+            "--manifest-path",
+            "core/Cargo.toml",
+            "--locked",
+            "--no-fail-fast",
+            "--message-format=json",
+            "--color=never",
+            "--config",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        argv.push(runner_config);
+        for package in &batch.packages {
+            argv.extend(["-p".to_owned(), package.clone()]);
+        }
+        for target in &batch.targets {
+            argv.extend(["--test".to_owned(), target.clone()]);
+        }
+        if !feature_specs.is_empty() {
+            argv.push("--features".to_owned());
+            argv.push(feature_specs.join(","));
+        }
+        argv.extend(["--".to_owned(), "--nocapture".to_owned()]);
+
+        let build_started = Instant::now();
+        let capture = run_command(
+            repo,
+            &argv,
+            &target_dir.join(format!(
+                "journal-win-integration-batch-{index}-{invocation_id}"
+            )),
+            batch.timeout_seconds,
+            None,
+            true,
+        );
+        let build_seconds = build_started.elapsed().as_secs_f64();
+        run.aggregate_failed |= capture
+            .as_ref()
+            .map_or(true, |c| c.exit_code != 0 || c.supervision_error.is_some());
+        let artifacts = capture.as_ref().map_err(Clone::clone).and_then(|c| {
+            integration_test_artifacts(&c.stdout, &loaded.metadata.id_to_name, batch)
+        });
+        if let Ok(parsed) = &artifacts
+            && !parsed.member_errors.is_empty()
+        {
+            run.aggregate_failed = true;
+        }
+        let inventory = artifacts
+            .as_ref()
+            .map_err(Clone::clone)
+            .and_then(|artifacts| {
+                let filenames = fs::read_dir(&directory)
+                    .map_err(|e| e.to_string())?
+                    .map(|entry| {
+                        entry
+                            .map(|e| e.file_name().to_string_lossy().into_owned())
+                            .map_err(|e| e.to_string())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                verify_inventory(
+                    artifacts
+                        .executables
+                        .values()
+                        .chain(artifacts.rejected_executables.iter()),
+                    &filenames,
+                )
+            });
+        emit_log(&config_path)?;
+
+        let run_started = Instant::now();
+        for suite_id in &batch.suite_ids {
+            let item = plan
+                .items
+                .iter()
+                .find(|i| is_integration_suite(i) && &i.id == suite_id)
+                .unwrap();
+            let suite_key = (item.package.clone(), item.target.clone());
+            let mut row = WindowsSuiteEvidenceRow {
+                suite_id: item.id.clone(),
+                disposition: WindowsDisposition::Failed,
+                commands: vec![argv.join(" ")],
+                exit_codes: vec![capture.as_ref().map_or(1, |c| c.exit_code)],
+                log_paths: loaded.logs.clone(),
+                features: item.required_features.clone(),
+                executed_counts: Vec::new(),
+                commit: binding.commit.clone(),
+                cargo_lock_sha256: binding.cargo_lock_sha256.clone(),
+                invocation_id: invocation_id.to_owned(),
+                nonce: None,
+                owner_account: None,
+                owner_sid: None,
+                elevated: None,
+                rail_matched: None,
+            };
+            row.log_paths.push(config_path.display().to_string());
+            if let Ok(capture) = &capture {
+                row.log_paths.extend(capture.logs.iter().cloned());
+            }
+
+            let launch_res = inventory.as_ref().map_err(Clone::clone).and_then(|()| {
+                let parsed = artifacts.as_ref().map_err(Clone::clone)?;
+                if let Some(err) = parsed.member_errors.get(&suite_key) {
+                    return Err(err.clone());
+                }
+                let executable = parsed
+                    .executables
+                    .get(&suite_key)
+                    .ok_or("missing integration test artifact")?;
+                verify_integration_launch(&config_path, &config, &item.package, executable)
+            });
+
+            match launch_res {
+                Ok(launch) => {
+                    let disposition = execute_direct_integration_suite(
+                        item,
+                        &launch,
+                        target_dir,
+                        invocation_id,
+                        &mut row,
+                        &mut spawner,
+                    )?;
+                    row.disposition = disposition;
+                }
+                Err(error) => {
+                    eprintln!("suite {}: {error}", item.id);
+                    row.disposition = WindowsDisposition::Failed;
+                }
+            }
+
+            if row.disposition != WindowsDisposition::Passed {
+                let disp_str = match row.disposition {
+                    WindowsDisposition::TimedOut => "timed-out",
+                    WindowsDisposition::Unexecuted => "unexecuted",
+                    WindowsDisposition::Blocked => "blocked",
+                    WindowsDisposition::OptedOut => "opted-out",
+                    _ => "failed",
+                };
+                println!("WIN_SUITE {} disposition={disp_str}", item.id);
+            } else {
+                if let Some(ref policy) = item.policy
+                    && let Some(ref ack) = policy.acknowledgement
+                {
+                    println!("{ack}");
+                }
+                println!("WIN_SUITE {} disposition=passed", item.id);
+            }
+            run.rows.push(row);
+        }
+        println!(
+            "WINDOWS_INTEGRATION_BATCH index={index} suites={} build_seconds={build_seconds:.1} run_seconds={:.1}",
+            batch.suite_ids.len(),
+            run_started.elapsed().as_secs_f64()
+        );
+    }
+
+    Ok(run)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -750,32 +1205,36 @@ mod tests {
     fn capture_inventory_refuses_duplicates_and_foreign_results_without_erasing_missing_member_identity()
      {
         let artifacts = BTreeMap::from([
-            ("first".into(), PathBuf::from("first-binary")),
-            ("second".into(), PathBuf::from("second-binary")),
+            ("first", PathBuf::from("first-binary")),
+            ("second", PathBuf::from("second-binary")),
         ]);
         let first = format!(
             "{}.result.json",
             executable_key(&artifacts["first"]).unwrap()
         );
         // A missing second report is judged per-member, rather than losing the first.
-        verify_inventory(&artifacts, std::slice::from_ref(&first)).unwrap();
+        verify_inventory(artifacts.values(), std::slice::from_ref(&first)).unwrap();
         assert!(
-            verify_inventory(&artifacts, &[first.clone(), "unknown.result.json".into()]).is_err()
+            verify_inventory(
+                artifacts.values(),
+                &[first.clone(), "unknown.result.json".into()]
+            )
+            .is_err()
         );
-        assert!(verify_inventory(&artifacts, &[first, "first.duplicate".into()]).is_err());
+        assert!(verify_inventory(artifacts.values(), &[first, "first.duplicate".into()]).is_err());
         let same_binary = BTreeMap::from([
-            ("first".into(), PathBuf::from("binary")),
-            ("second".into(), PathBuf::from("binary")),
+            ("first", PathBuf::from("binary")),
+            ("second", PathBuf::from("binary")),
         ]);
-        assert!(verify_inventory(&same_binary, &[]).is_err());
+        assert!(verify_inventory(same_binary.values(), &[]).is_err());
     }
 
     #[test]
     fn inventory_refuses_a_launch_cargo_did_not_make_for_this_batch() {
-        let artifacts = BTreeMap::from([("first".into(), PathBuf::from("first-binary"))]);
+        let artifacts = BTreeMap::from([("first", PathBuf::from("first-binary"))]);
         let key = executable_key(&artifacts["first"]).unwrap();
-        verify_inventory(&artifacts, &[format!("{key}.launch.json")]).unwrap();
-        assert!(verify_inventory(&artifacts, &["unknown.launch.json".into()]).is_err());
+        verify_inventory(artifacts.values(), &[format!("{key}.launch.json")]).unwrap();
+        assert!(verify_inventory(artifacts.values(), &["unknown.launch.json".into()]).is_err());
     }
 
     #[test]
