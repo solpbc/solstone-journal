@@ -3567,4 +3567,246 @@ mod loopback_tests {
             ComponentInstallOutcome::Installed { .. }
         ));
     }
+
+    #[test]
+    fn metered_offline_only_enforced_across_lost_partial_shared_jobs_and_valid_offline_hit() {
+        let tmp = tempdir().expect("tempdir");
+        let data_root = tmp.path().join("data");
+        let cache_root = tmp.path().join("cache");
+        fs::create_dir_all(&data_root).expect("data");
+        fs::create_dir_all(&cache_root).expect("cache");
+
+        let sample = build_sample_component(host_target_str(), false, "metered-offline");
+        let archive = build_host_archive(&sample);
+        let archive_sha = sha256_hex(&archive);
+        let (path, handle) = make_handle(&sample.spec, &archive, "metered-offline");
+        let mode = Arc::new(Mutex::new(ServerMode::Normal));
+        let server = TestServer::start(path, archive.clone(), mode);
+        let inst = SpeechComponentInstaller::with_loopback(server.loopback());
+
+        // Helper to seed a complete bound `.part` + `.part.json` so `plan()` sees 0 incremental bytes.
+        let archive_dest =
+            fetch_archive_path(&data_root, &archive_sha, sample.spec.archive_format());
+        let fetch_dir = archive_dest.parent().expect("fetch parent");
+        let archive_name = archive_dest
+            .file_name()
+            .and_then(|n| n.to_str())
+            .expect("archive name");
+        let partial_path = fetch_dir.join(format!(".{archive_name}.{archive_sha}.part"));
+        let binding_path = partial_path.with_extension("part.json");
+        let seed_complete_partial = |bytes: &[u8]| {
+            fs::create_dir_all(fetch_dir).expect("fetch dir");
+            fs::write(&partial_path, bytes).expect("write .part");
+            let binding = serde_json::json!({
+                "sha256": archive_sha,
+                "size_bytes": archive.len() as u64,
+                "destination_name": archive_name,
+                "representation": "identity",
+            });
+            fs::write(&binding_path, serde_json::to_vec(&binding).unwrap()).expect("write binding");
+        };
+
+        // 1. Two shared metered/no-override callers admitted on a 0-byte complete-partial plan,
+        //    queued behind C1, while the complete partial vanishes BEFORE C1 is acquired:
+        //    BOTH must receive MeteredBlocked with ZERO HTTP requests!
+        seed_complete_partial(&archive);
+        let pre_plan = inst.plan(&data_root, &sample.spec, Some(&handle), Some(&cache_root));
+        assert_eq!(pre_plan.incremental_network_bytes, Some(0));
+
+        let c1_path = install_lock_path(&data_root);
+        fs::create_dir_all(c1_path.parent().expect("locks parent")).expect("locks dir");
+        let c1_guard = hold_lock(&c1_path, LockOptions::default()).expect("hold C1");
+
+        let spawn_metered_offline = |inst: SpeechComponentInstaller| {
+            let d = data_root.clone();
+            let c = cache_root.clone();
+            let s = sample.spec.clone();
+            let h = handle.clone();
+            thread::spawn(move || {
+                inst.ensure_installed(ComponentInstallRequest {
+                    data_root: d,
+                    cache_root: c,
+                    spec: s,
+                    fetch_handle: h,
+                    is_metered: true,
+                    allow_metered: false,
+                    repair_corrupt: false,
+                    additional_same_volume_disk_bytes: 0,
+                    cancel: Arc::new(AtomicBool::new(false)),
+                    on_progress: None,
+                })
+            })
+        };
+
+        let t1 = spawn_metered_offline(inst.clone());
+        let t2 = spawn_metered_offline(inst.clone());
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while inst.max_active_job_claimants() < 2 && std::time::Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(
+            inst.active_job_count(),
+            1,
+            "two metered/no-override callers should coalesce on one offline-only job"
+        );
+        assert_eq!(inst.max_active_job_claimants(), 2);
+
+        // Delete the complete partial while BOTH callers are queued on C1!
+        fs::remove_file(&partial_path).expect("remove .part");
+        fs::remove_file(&binding_path).expect("remove .part.json");
+        drop(c1_guard);
+
+        assert_eq!(
+            t1.join().expect("join t1"),
+            ComponentInstallOutcome::MeteredBlocked
+        );
+        assert_eq!(
+            t2.join().expect("join t2"),
+            ComponentInstallOutcome::MeteredBlocked
+        );
+        assert_eq!(
+            server.hit_count(),
+            0,
+            "lost complete partial on metered/no-override shared job MUST spend 0 HTTP requests"
+        );
+
+        // 1b. Mixed-permission concurrency: a network-capable caller (`allow_metered=true`) and an
+        //     offline-only caller (`is_metered=true, allow_metered=false`) both enter while C1 is
+        //     held and a complete partial exists. They MUST stay partitioned so when the
+        //     network-capable caller cancels and the partial disappears, the offline-only caller
+        //     still returns MeteredBlocked with 0 HTTP requests!
+        seed_complete_partial(&archive);
+        let c1_guard_mixed = hold_lock(&c1_path, LockOptions::default()).expect("hold C1 mixed");
+        let net_cancel = Arc::new(AtomicBool::new(false));
+        let net_cancel_thread = Arc::clone(&net_cancel);
+        let t_net = {
+            let inst = inst.clone();
+            let d = data_root.clone();
+            let c = cache_root.clone();
+            let s = sample.spec.clone();
+            let h = handle.clone();
+            thread::spawn(move || {
+                inst.ensure_installed(ComponentInstallRequest {
+                    data_root: d,
+                    cache_root: c,
+                    spec: s,
+                    fetch_handle: h,
+                    is_metered: true,
+                    allow_metered: true,
+                    repair_corrupt: false,
+                    additional_same_volume_disk_bytes: 0,
+                    cancel: net_cancel_thread,
+                    on_progress: None,
+                })
+            })
+        };
+        let t_off = spawn_metered_offline(inst.clone());
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while inst.active_job_count() < 2 && std::time::Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(
+            inst.active_job_count(),
+            2,
+            "offline-only and network-capable callers must partition into distinct jobs"
+        );
+        net_cancel.store(true, Ordering::Release);
+        fs::remove_file(&partial_path).expect("remove .part mixed");
+        fs::remove_file(&binding_path).expect("remove .part.json mixed");
+        drop(c1_guard_mixed);
+
+        assert_eq!(
+            t_net.join().expect("join t_net"),
+            ComponentInstallOutcome::Cancelled
+        );
+        assert_eq!(
+            t_off.join().expect("join t_off"),
+            ComponentInstallOutcome::MeteredBlocked
+        );
+        assert_eq!(
+            server.hit_count(),
+            0,
+            "withdrawn network caller must never authorize HTTP for offline-only sibling"
+        );
+
+        // 2. Corrupted same-size complete partial while queued on C1 -> MeteredBlocked, 0 HTTP!
+        let mut corrupt_archive = archive.clone();
+        corrupt_archive[0] ^= 0xff;
+        seed_complete_partial(&corrupt_archive);
+        let corrupt_out = inst.ensure_installed(ComponentInstallRequest {
+            data_root: data_root.clone(),
+            cache_root: cache_root.clone(),
+            spec: sample.spec.clone(),
+            fetch_handle: handle.clone(),
+            is_metered: true,
+            allow_metered: false,
+            repair_corrupt: false,
+            additional_same_volume_disk_bytes: 0,
+            cancel: Arc::new(AtomicBool::new(false)),
+            on_progress: None,
+        });
+        assert_eq!(corrupt_out, ComponentInstallOutcome::MeteredBlocked);
+        assert_eq!(
+            server.hit_count(),
+            0,
+            "corrupt complete partial on metered/no-override MUST NOT trigger HTTP fallback"
+        );
+
+        // 3. Valid complete partial offline completion (`is_metered=true, allow_metered=false`)
+        //    -> Installed { cache_hit: true, network_bytes_transferred: 0 } with 0 HTTP!
+        seed_complete_partial(&archive);
+        let offline_complete = inst.ensure_installed(ComponentInstallRequest {
+            data_root: data_root.clone(),
+            cache_root: cache_root.clone(),
+            spec: sample.spec.clone(),
+            fetch_handle: handle.clone(),
+            is_metered: true,
+            allow_metered: false,
+            repair_corrupt: false,
+            additional_same_volume_disk_bytes: 0,
+            cancel: Arc::new(AtomicBool::new(false)),
+            on_progress: None,
+        });
+        assert!(
+            matches!(
+                offline_complete,
+                ComponentInstallOutcome::Installed {
+                    cache_hit: true,
+                    network_bytes_transferred: 0,
+                    ..
+                }
+            ),
+            "expected offline completion from verified .part, got {offline_complete:?}"
+        );
+        assert_eq!(server.hit_count(), 0);
+
+        // 4. Valid offline cache hit (`is_metered=true, allow_metered=false`) on already-published
+        //    component -> Installed { cache_hit: true, network_bytes_transferred: 0 } with 0 HTTP!
+        let cache_hit_out = inst.ensure_installed(ComponentInstallRequest {
+            data_root,
+            cache_root,
+            spec: sample.spec,
+            fetch_handle: handle,
+            is_metered: true,
+            allow_metered: false,
+            repair_corrupt: false,
+            additional_same_volume_disk_bytes: 0,
+            cancel: Arc::new(AtomicBool::new(false)),
+            on_progress: None,
+        });
+        assert!(
+            matches!(
+                cache_hit_out,
+                ComponentInstallOutcome::Installed {
+                    cache_hit: true,
+                    network_bytes_transferred: 0,
+                    ..
+                }
+            ),
+            "expected offline cache hit, got {cache_hit_out:?}"
+        );
+        assert_eq!(server.hit_count(), 0);
+    }
 }

@@ -47,9 +47,10 @@ use crate::inspect::{
 };
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use crate::paths::{
-    check_existing_plain_dir, ensure_owned_plain_dir, fetch_archive_path, has_staging_orphans,
-    install_lock_path, is_reparse_or_symlink, remove_dir_all_clearing_readonly, staging_root,
-    sync_dir_best_effort, use_lock_path, validate_roots_and_ancestors,
+    check_existing_plain_dir, ensure_owned_plain_dir, fetch_archive_path, fetch_root,
+    has_staging_orphans, install_lock_path, is_reparse_or_symlink,
+    remove_dir_all_clearing_readonly, staging_root, sync_dir_best_effort, use_lock_path,
+    validate_roots_and_ancestors,
 };
 use crate::spec::SpeechComponentSpec;
 
@@ -307,7 +308,7 @@ fn run_artifact_download_with_accounting(
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-type ActiveJobKey = (PathBuf, String, String, String, u64, bool);
+type ActiveJobKey = (PathBuf, String, String, String, u64, bool, bool);
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 struct JobState {
@@ -515,8 +516,9 @@ impl SpeechComponentInstaller {
 
         // Enforce metering per claimant before coalescing (offline completion from an
         // already-complete verified archive/.part requires 0 wire bytes and is allowed).
+        let allow_network = !(request.is_metered && !request.allow_metered);
         let needs_network = plan.incremental_network_bytes != Some(0);
-        if request.is_metered && !request.allow_metered && needs_network {
+        if !allow_network && needs_network {
             return ComponentInstallOutcome::MeteredBlocked;
         }
 
@@ -550,6 +552,7 @@ impl SpeechComponentInstaller {
             request.fetch_handle.origin_key().to_owned(),
             request.fetch_handle.size_bytes(),
             request.repair_corrupt,
+            allow_network,
         );
         let claimant_id = self.shared.next_id.fetch_add(1, Ordering::AcqRel);
 
@@ -681,6 +684,7 @@ impl SpeechComponentInstaller {
         let spec = request.spec.clone();
         let fetch_handle = request.fetch_handle.clone();
         let repair_corrupt = request.repair_corrupt;
+        let allow_network = !(request.is_metered && !request.allow_metered);
         let additional_disk = request.additional_same_volume_disk_bytes;
 
         let handle = match thread::Builder::new()
@@ -734,6 +738,7 @@ impl SpeechComponentInstaller {
                         &spec,
                         &fetch_handle,
                         repair_corrupt,
+                        allow_network,
                         additional_disk,
                     )
                 }));
@@ -981,6 +986,103 @@ fn map_archive_error(err: ArchiveError) -> ComponentInstallOutcome {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+enum OfflineArchiveOutcome {
+    Ready(DownloadReceipt),
+    Cancelled,
+    MeteredBlocked,
+}
+
+/// Strictly offline archive resolution for `allow_network == false` (metered, no override).
+/// Never invokes network transport; succeeds ONLY when a complete, exact-size, SHA-256-verified
+/// `archive_dest` or bound complete `.part` already exists on disk under `C1`.
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+fn resolve_offline_archive_only(
+    archive_dest: &Path,
+    archive_sha: &str,
+    archive_size: u64,
+    is_cancelled: &dyn Fn() -> bool,
+) -> OfflineArchiveOutcome {
+    if is_cancelled() {
+        return OfflineArchiveOutcome::Cancelled;
+    }
+
+    // 1. Complete verified `archive.<ext>` already on disk.
+    if let Ok(meta) = fs::symlink_metadata(archive_dest)
+        && meta.file_type().is_file()
+        && !is_reparse_or_symlink(&meta)
+        && meta.len() == archive_size
+    {
+        match verify_sha256_with_cancel(archive_dest, archive_sha, Some(is_cancelled)) {
+            Ok(_) => {
+                return OfflineArchiveOutcome::Ready(DownloadReceipt {
+                    downloaded_from_network: false,
+                    resumed_bytes: archive_size,
+                    wire_bytes_transferred: 0,
+                });
+            }
+            Err(ArchiveError::Io(err)) if err.kind() == io::ErrorKind::Interrupted => {
+                return OfflineArchiveOutcome::Cancelled;
+            }
+            Err(_) => {}
+        }
+    }
+
+    // 2. Complete bound `.part` matching `archive_size` and exact `archive_sha`: verify offline
+    //    and promote atomically to `archive_dest` with zero network I/O.
+    match retained_prefix_bytes_with_cancel(
+        archive_dest,
+        archive_sha,
+        archive_size,
+        Some(is_cancelled),
+    ) {
+        Ok(retained) if retained == archive_size => {}
+        Err(ArchiveError::Io(err)) if err.kind() == io::ErrorKind::Interrupted => {
+            return OfflineArchiveOutcome::Cancelled;
+        }
+        _ => return OfflineArchiveOutcome::MeteredBlocked,
+    }
+
+    let (Some(parent), Some(name)) = (
+        archive_dest.parent(),
+        archive_dest.file_name().and_then(|n| n.to_str()),
+    ) else {
+        return OfflineArchiveOutcome::MeteredBlocked;
+    };
+    let sha_lower = archive_sha.to_ascii_lowercase();
+    let partial = parent.join(format!(".{name}.{sha_lower}.part"));
+    let metadata = partial.with_extension("part.json");
+    let Ok(part_meta) = fs::symlink_metadata(&partial) else {
+        return OfflineArchiveOutcome::MeteredBlocked;
+    };
+    if !part_meta.file_type().is_file()
+        || is_reparse_or_symlink(&part_meta)
+        || part_meta.len() != archive_size
+    {
+        return OfflineArchiveOutcome::MeteredBlocked;
+    }
+    match verify_sha256_with_cancel(&partial, archive_sha, Some(is_cancelled)) {
+        Ok(_) => {}
+        Err(ArchiveError::Io(err)) if err.kind() == io::ErrorKind::Interrupted => {
+            return OfflineArchiveOutcome::Cancelled;
+        }
+        Err(_) => return OfflineArchiveOutcome::MeteredBlocked,
+    }
+    #[cfg(windows)]
+    if fs::symlink_metadata(archive_dest).is_ok() {
+        let _ = fs::remove_file(archive_dest);
+    }
+    if fs::rename(&partial, archive_dest).is_err() {
+        return OfflineArchiveOutcome::MeteredBlocked;
+    }
+    let _ = fs::remove_file(&metadata);
+    OfflineArchiveOutcome::Ready(DownloadReceipt {
+        downloaded_from_network: false,
+        resumed_bytes: archive_size,
+        wire_bytes_transferred: 0,
+    })
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 #[allow(clippy::too_many_arguments)]
 fn run_physical_install(
     shared: &InstallerShared,
@@ -990,6 +1092,7 @@ fn run_physical_install(
     spec: &SpeechComponentSpec,
     fetch_handle: &RuntimeFetchHandle,
     repair_corrupt: bool,
+    allow_network: bool,
     additional_same_volume_disk_bytes: u64,
 ) -> ComponentInstallOutcome {
     let is_cancelled = || job.physical_cancel.load(Ordering::Acquire);
@@ -1081,7 +1184,7 @@ fn run_physical_install(
     }
     sweep_staging_orphans(data_root);
 
-    // 3. Re-check disk headroom AFTER orphan sweep (fail-closed on None or insufficient).
+    // 3. Re-check offline-only metering and disk headroom AFTER orphan sweep under C1.
     let post_sweep_plan = plan_component_install(
         data_root,
         spec,
@@ -1089,6 +1192,9 @@ fn run_physical_install(
         Some(cache_root),
         shared.disk_space.as_ref(),
     );
+    if !allow_network && post_sweep_plan.incremental_network_bytes != Some(0) {
+        return ComponentInstallOutcome::MeteredBlocked;
+    }
     let effective_required = effective_required_disk(
         post_sweep_plan.required_disk_bytes,
         additional_same_volume_disk_bytes,
@@ -1104,32 +1210,53 @@ fn run_physical_install(
         };
     }
 
-    // 4. Resumable authenticated archive download.
+    // 4. Resumable authenticated archive acquisition (strictly offline when `!allow_network`).
     let archive_size = fetch_handle.size_bytes();
     let archive_sha = fetch_handle.sha256();
-    let fetch_prefix = &archive_sha[..archive_sha.len().min(16)];
-    if let Err(code) = ensure_owned_plain_dir(data_root, &[".fetch", fetch_prefix]) {
-        return ComponentInstallOutcome::Failed(code);
-    }
     let archive_dest = fetch_archive_path(data_root, archive_sha, spec.archive_format());
 
-    let mut progress_cb = |bytes_downloaded: u64, resumed_bytes: u64| {
-        job.emit_progress(ComponentInstallProgress {
-            phase: ComponentInstallPhase::Downloading,
-            bytes_downloaded,
-            archive_bytes: archive_size,
-            resumed_bytes,
-        });
-    };
-
-    let receipt = match shared.transport.download_cancellable(
-        fetch_handle,
-        &archive_dest,
-        &mut progress_cb,
-        &is_cancelled,
-    ) {
-        Ok(receipt) => receipt,
-        Err(err) => return map_archive_error(err),
+    let fetch_prefix = &archive_sha[..archive_sha.len().min(16)];
+    let receipt = if !allow_network {
+        let fetch_dir = fetch_root(data_root);
+        if let Err(code) = check_existing_plain_dir(&fetch_dir, "speech_runtime_ancestor_symlink")
+            .and_then(|()| {
+                check_existing_plain_dir(
+                    &fetch_dir.join(fetch_prefix),
+                    "speech_runtime_ancestor_symlink",
+                )
+            })
+        {
+            return ComponentInstallOutcome::Failed(code);
+        }
+        match resolve_offline_archive_only(&archive_dest, archive_sha, archive_size, &is_cancelled)
+        {
+            OfflineArchiveOutcome::Ready(receipt) => receipt,
+            OfflineArchiveOutcome::Cancelled => return ComponentInstallOutcome::Cancelled,
+            OfflineArchiveOutcome::MeteredBlocked => {
+                return ComponentInstallOutcome::MeteredBlocked;
+            }
+        }
+    } else {
+        if let Err(code) = ensure_owned_plain_dir(data_root, &[".fetch", fetch_prefix]) {
+            return ComponentInstallOutcome::Failed(code);
+        }
+        let mut progress_cb = |bytes_downloaded: u64, resumed_bytes: u64| {
+            job.emit_progress(ComponentInstallProgress {
+                phase: ComponentInstallPhase::Downloading,
+                bytes_downloaded,
+                archive_bytes: archive_size,
+                resumed_bytes,
+            });
+        };
+        match shared.transport.download_cancellable(
+            fetch_handle,
+            &archive_dest,
+            &mut progress_cb,
+            &is_cancelled,
+        ) {
+            Ok(receipt) => receipt,
+            Err(err) => return map_archive_error(err),
+        }
     };
 
     if is_cancelled() {
