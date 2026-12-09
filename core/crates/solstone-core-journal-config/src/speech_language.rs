@@ -532,9 +532,14 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
 pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 5] = ["zh-Hans", "hi", "th", "te", "my"];
 
 /// Freshly qualified desktop targets admitted for the scoped local Telugu pilot.
-/// `macos-arm64` and `linux-aarch64` stay excluded until separately qualified natively.
-pub const TELUGU_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] =
-    &["linux-x86_64", "windows-x86_64", "windows-aarch64"];
+/// Mobile and other non-qualified hosts remain excluded.
+pub const TELUGU_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-arm64",
+    "windows-x86_64",
+    "windows-aarch64",
+];
 
 /// Normalize a desktop `(os, arch)` pair to its canonical target identifier.
 pub fn desktop_local_target_id(os: &str, arch: &str) -> Option<&'static str> {
@@ -1765,16 +1770,17 @@ mod tests {
         assert_eq!(te_dark.route_tier, RouteTier::UnsupportedRelease);
         assert!(!te_dark.is_selectable());
 
-        // Production default keeps unenrolled journals dark while restricting Telugu local pilot
-        // strictly to freshly qualified targets (linux-x86_64, windows-x86_64, windows-aarch64).
+        // Production default keeps unenrolled journals dark while admitting Telugu local pilot
+        // across all five qualified desktop targets and denying mobile / non-qualified hosts.
         let prod_default = ReleaseCatalog::default();
         assert!(!prod_default.has_any_additional_offer());
         for (os, arch, expect_eligible) in [
             ("linux", "x86_64", true),
+            ("linux", "aarch64", true),
+            ("macos", "aarch64", true),
             ("windows", "x86_64", true),
             ("windows", "aarch64", true),
-            ("macos", "aarch64", false),
-            ("linux", "aarch64", false),
+            ("macos", "x86_64", false),
             ("android", "aarch64", false),
             ("ios", "aarch64", false),
         ] {
@@ -1807,7 +1813,7 @@ mod tests {
                 assert!(!te_enrolled.is_selectable(), "{os}/{arch}");
             }
         }
-        // Baseline European stays eligible on macOS ARM64 and Linux ARM64 even while Telugu is denied there.
+        // Baseline European stays eligible on all desktop hosts regardless of pilot enrollment.
         for (os, arch) in [("macos", "aarch64"), ("linux", "aarch64")] {
             let en = prod_default
                 .evaluate("en-US", os, arch, ActiveSpeechLane::Local, false)
@@ -2097,19 +2103,29 @@ mod tests {
         let still_dark = catalog_with_journal_pilots(&ReleaseCatalog::dark(), &cfg);
         assert!(!still_dark.has_any_additional_offer());
 
-        // Production default enrolls ONLY Telugu from transcribe.pilots while keeping Hindi dark.
+        // Production default enrolls ONLY Telugu from transcribe.pilots on qualified desktop hosts
+        // while keeping mobile unsupported and Hindi dark.
         let prod_with_cfg = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
         assert!(prod_with_cfg.has_any_additional_offer());
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("windows", "x86_64"),
+            ("windows", "aarch64"),
+        ] {
+            assert_eq!(
+                prod_with_cfg
+                    .evaluate("te", os, arch, ActiveSpeechLane::Local, false)
+                    .unwrap()
+                    .route_tier,
+                RouteTier::LocalPilot,
+                "{os}/{arch}"
+            );
+        }
         assert_eq!(
             prod_with_cfg
-                .evaluate("te", "linux", "x86_64", ActiveSpeechLane::Local, false)
-                .unwrap()
-                .route_tier,
-            RouteTier::LocalPilot
-        );
-        assert_eq!(
-            prod_with_cfg
-                .evaluate("te", "macos", "aarch64", ActiveSpeechLane::Local, false)
+                .evaluate("te", "ios", "aarch64", ActiveSpeechLane::Local, false)
                 .unwrap()
                 .route_tier,
             RouteTier::UnsupportedTarget

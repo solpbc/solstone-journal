@@ -402,7 +402,7 @@ fn os_account_paths_separate_cache_from_state_and_journal_scope_normalizes_paths
 fn current_host_is_speech_pilot_qualified() -> bool {
     matches!(
         (std::env::consts::OS, std::env::consts::ARCH),
-        ("linux", "x86_64") | ("windows", "x86_64" | "aarch64")
+        ("linux", "x86_64" | "aarch64") | ("macos", "aarch64") | ("windows", "x86_64" | "aarch64")
     )
 }
 

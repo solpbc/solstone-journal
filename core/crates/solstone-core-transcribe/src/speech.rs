@@ -134,7 +134,7 @@ impl StreamingNfc {
 }
 
 /// Decode one retained interval. A failed window discards the entire interval.
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(test, target_os = "linux", windows))]
 pub(crate) fn recognize_windows<E>(
     pcm: &[f32],
     policy: solstone_core_parakeet_wire::chunk::AcousticWindows,

@@ -494,6 +494,26 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 sha256: a.sha256,
                 size_bytes: a.size_bytes,
             });
+
+            // Optional speech pack + verified native speech-worker (qualified target).
+            for a in catalog()
+                .iter()
+                .filter(|row| row.unit == "speech-indic-600m-ext2")
+            {
+                rows.push(RuntimeFetch {
+                    unit: a.unit,
+                    origin_key: a.origin_key,
+                    sha256: a.sha256,
+                    size_bytes: a.size_bytes,
+                });
+            }
+            let a = find_runtime_catalog_row("speech-worker", "linux-aarch64");
+            rows.push(RuntimeFetch {
+                unit: a.unit,
+                origin_key: a.origin_key,
+                sha256: a.sha256,
+                size_bytes: a.size_bytes,
+            });
         }
         "macos-arm64" => {
             // ced-engine macos-metal-arm64
@@ -566,6 +586,26 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
 
             // nvattest macos-arm64
             rows.push(nvattest_row("macos-arm64"));
+
+            // Optional speech pack + verified native speech-worker (qualified target).
+            for a in catalog()
+                .iter()
+                .filter(|row| row.unit == "speech-indic-600m-ext2")
+            {
+                rows.push(RuntimeFetch {
+                    unit: a.unit,
+                    origin_key: a.origin_key,
+                    sha256: a.sha256,
+                    size_bytes: a.size_bytes,
+                });
+            }
+            let a = find_runtime_catalog_row("speech-worker", "macos-arm64");
+            rows.push(RuntimeFetch {
+                unit: a.unit,
+                origin_key: a.origin_key,
+                sha256: a.sha256,
+                size_bytes: a.size_bytes,
+            });
         }
         "windows-x86_64" | "windows-aarch64" => {
             // ced-model
@@ -686,6 +726,12 @@ mod tests {
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
+        "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/tokens.txt",
+        "assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
     ];
 
     const ORACLE_MACOS_ARM64: &[&str] = &[
@@ -714,6 +760,12 @@ mod tests {
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/config.json",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/parakeet_v3_vocab.json",
         "assets/parakeet-coreml/aed02740059203c4a87495924f685de3722ae9ce/parakeet_vocab.json",
+        "assets/speech-indic-600m-ext2/r1/NOTICE.txt",
+        "assets/speech-indic-600m-ext2/r1/hi.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
+        "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
+        "assets/speech-indic-600m-ext2/r1/tokens.txt",
+        "assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
     ];
 
     const ORACLE_WINDOWS_X86_64: &[&str] = &[
@@ -904,9 +956,14 @@ mod tests {
     }
 
     #[test]
-    fn speech_pilot_fetch_set_allows_only_qualified_targets_and_denies_mac_linux_arm64_and_mobile()
-    {
-        for qualified in ["linux-x86_64", "windows-x86_64", "windows-aarch64"] {
+    fn speech_pilot_fetch_set_allows_qualified_desktop_targets_and_denies_mobile() {
+        for qualified in [
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-arm64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ] {
             let set = runtime_fetch_set(qualified).expect("qualified fetch set");
             let pack_count = set
                 .iter()
@@ -925,12 +982,7 @@ mod tests {
                 workers[0].origin_key()
             );
         }
-        for denied in [
-            "macos-arm64",
-            "linux-aarch64",
-            "android-aarch64",
-            "ios-aarch64",
-        ] {
+        for denied in ["android-aarch64", "ios-aarch64"] {
             let set = runtime_fetch_set(denied).expect("denied fetch set");
             assert!(
                 !set.iter().any(|f| f.unit() == "speech-indic-600m-ext2"),

@@ -4212,6 +4212,9 @@ mod tests {
                     while !st.load(Ordering::Acquire) {
                         match listener.accept() {
                             Ok((mut stream, _)) => {
+                                // BSD/macOS inherits O_NONBLOCK from the listener onto accepted
+                                // sockets; restore blocking mode so reads honor the timeout.
+                                let _ = stream.set_nonblocking(false);
                                 let files_clone = files.clone();
                                 let rc_c = Arc::clone(&rc);
                                 let sf_c = Arc::clone(&sf);
@@ -4867,7 +4870,17 @@ sha256 = "{}"
             let _ = svc
                 .install(svc.journal_binding_id(), &demand, false)
                 .expect("start stalled install");
-            thread::sleep(Duration::from_millis(120));
+            let request_deadline = Instant::now() + Duration::from_secs(2);
+            while server.request_count.load(Ordering::Acquire) == 0
+                && Instant::now() < request_deadline
+            {
+                thread::sleep(Duration::from_millis(10));
+            }
+            assert!(
+                server.request_count.load(Ordering::Acquire) > 0,
+                "stalled install should have issued an HTTP request before bounded shutdown"
+            );
+            thread::sleep(Duration::from_millis(50));
 
             let started = Instant::now();
             let joined = svc.shutdown_and_join_bounded(Duration::from_millis(500));

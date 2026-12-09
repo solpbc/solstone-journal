@@ -1441,8 +1441,8 @@ static ARTIFACTS: &[Artifact] = &[
     },
     // Optional native `solstone-speech-worker` runtime archives (`speech-worker-v1`).
     // Keyed by immutable archive SHA-256 so later signed rebuilds keep SPCH v1 and
-    // coexist with older pins. Only freshly qualified targets are admitted here;
-    // `macos-arm64` and `linux-aarch64` stay excluded until natively qualified.
+    // coexist with older pins. All five freshly qualified desktop targets are admitted;
+    // mobile targets remain excluded.
     Artifact {
         unit: "speech-worker",
         version: "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
@@ -1453,6 +1453,32 @@ static ARTIFACTS: &[Artifact] = &[
         origin_key: "assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
         artifact_key: Some("linux-x86_64"),
         platform: Some(Platform::LinuxX64),
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-worker",
+        version: "90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26",
+        filename: "speech-worker-v1-linux-aarch64.tar.zst",
+        sha256: "90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26",
+        size_bytes: 9845790,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
+        origin_key: "assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
+        artifact_key: Some("linux-aarch64"),
+        platform: Some(Platform::LinuxArm64),
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-worker",
+        version: "b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e",
+        filename: "speech-worker-v1-macos-arm64.tar.zst",
+        sha256: "b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e",
+        size_bytes: 7420897,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
+        origin_key: "assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
+        artifact_key: Some("macos-arm64"),
+        platform: Some(Platform::MacosArm64),
         backend: None,
         extracted_binary_sha256: None,
     },
@@ -1641,8 +1667,14 @@ mod tests {
         let keys: BTreeSet<_> = worker_rows.iter().filter_map(|a| a.artifact_key).collect();
         assert_eq!(
             keys,
-            BTreeSet::from(["linux-x86_64", "windows-x86_64", "windows-aarch64"]),
-            "unqualified macos-arm64 and linux-aarch64 helpers must stay excluded"
+            BTreeSet::from([
+                "linux-x86_64",
+                "linux-aarch64",
+                "macos-arm64",
+                "windows-x86_64",
+                "windows-aarch64",
+            ]),
+            "all five qualified desktop helpers must be pinned and mobile targets excluded"
         );
         for row in &worker_rows {
             assert_eq!(

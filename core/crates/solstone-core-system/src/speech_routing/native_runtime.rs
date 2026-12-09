@@ -5,9 +5,9 @@
 //! ONNX external-data inspection, and disjoint component-installer seam.
 //!
 //! Executable components live under `<data_root>/components/speech-worker/<manifest_sha256>/`,
-//! strictly separated from writable model caches (`<cache_root>`). Production defaults stay
-//! dark (`SpeechComponentPin::production_default() == None`) until explicit release pins are
-//! admitted.
+//! strictly separated from writable model caches (`<cache_root>`). `SpeechComponentPin::production_default()`
+//! resolves the compiled release pin only on qualified desktop targets (`linux-x86_64`, `linux-aarch64`,
+//! `macos-arm64`, `windows-x86_64`, `windows-aarch64`) and returns `None` on unqualified hosts.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -254,7 +254,8 @@ fn is_safe_origin_key(origin_key: &str) -> bool {
 
 /// Single authoritative expected component pin (private fields + read-only getters).
 ///
-/// Production defaults stay dark (`production_default() -> None`). Delegates manifest digest,
+/// `production_default()` resolves a pin only for qualified desktop targets admitted in
+/// `solstone-core-assets` and returns `None` on unqualified hosts. Delegates manifest digest,
 /// schema validation, target-to-archive-format binding, and typed handle cross-checks to
 /// `solstone_core_speech_component::SpeechComponentSpec` with zero second pin catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -263,11 +264,15 @@ pub struct SpeechComponentPin {
     fetch_handle: Option<RuntimeFetchHandle>,
 }
 
-/// Cleared `component-manifest.json` bytes for freshly qualified targets only.
-/// `macos-arm64` and `linux-aarch64` remain unpinned until separately qualified natively.
+/// Cleared `component-manifest.json` bytes for all five freshly qualified desktop targets.
 const LINUX_X86_64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
     "../../../../distribution/speech-worker/v1/linux-x86_64/component-manifest.json"
 );
+const LINUX_AARCH64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
+    "../../../../distribution/speech-worker/v1/linux-aarch64/component-manifest.json"
+);
+const MACOS_ARM64_COMPONENT_MANIFEST: &[u8] =
+    include_bytes!("../../../../distribution/speech-worker/v1/macos-arm64/component-manifest.json");
 const WINDOWS_X86_64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
     "../../../../distribution/speech-worker/v1/windows-x86_64/component-manifest.json"
 );
@@ -278,6 +283,8 @@ const WINDOWS_AARCH64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
 fn qualified_component_manifest_bytes(target: &str) -> Option<&'static [u8]> {
     match target {
         "linux-x86_64" => Some(LINUX_X86_64_COMPONENT_MANIFEST),
+        "linux-aarch64" => Some(LINUX_AARCH64_COMPONENT_MANIFEST),
+        "macos-arm64" => Some(MACOS_ARM64_COMPONENT_MANIFEST),
         "windows-x86_64" => Some(WINDOWS_X86_64_COMPONENT_MANIFEST),
         "windows-aarch64" => Some(WINDOWS_AARCH64_COMPONENT_MANIFEST),
         _ => None,
@@ -287,9 +294,10 @@ fn qualified_component_manifest_bytes(target: &str) -> Option<&'static [u8]> {
 impl SpeechComponentPin {
     /// Compiled production pin for the current host target.
     ///
-    /// Returns `Some(pin)` backed by the real `solstone-core-assets` minted fetch handle ONLY on
-    /// freshly qualified targets (`linux-x86_64`, `windows-x86_64`, `windows-aarch64`). Returns
-    /// `None` on unqualified targets (`macos-arm64`, `linux-aarch64`, mobile, and other hosts).
+    /// Returns `Some(pin)` backed by the real `solstone-core-assets` minted fetch handle on
+    /// qualified desktop targets (`linux-x86_64`, `linux-aarch64`, `macos-arm64`,
+    /// `windows-x86_64`, `windows-aarch64`). Returns `None` on unqualified hosts (mobile and
+    /// unsupported architectures).
     #[must_use]
     pub fn production_default() -> Option<Self> {
         let target = host_speech_component_target()?;
@@ -514,7 +522,7 @@ impl SpeechComponentPin {
 /// Read-only four-state classification of the host speech-worker component.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpeechComponentStatus {
-    /// Production dark default (`pin` or `data_root` absent).
+    /// Unqualified host target or absent `data_root` (`pin` or `data_root` unavailable).
     Unpinned(&'static str),
     /// Sealed component verified on disk (`0 B` incremental helper network or disk bytes).
     Verified(Box<wire::VerifiedComponent>),
@@ -1325,7 +1333,10 @@ sha256 = "{}"
 
         let probe = NativeSpeechRuntimeProbe::production(Some(data_root.clone()));
         match host_speech_component_target() {
-            Some("linux-x86_64" | "windows-x86_64" | "windows-aarch64") => {
+            Some(
+                "linux-x86_64" | "linux-aarch64" | "macos-arm64" | "windows-x86_64"
+                | "windows-aarch64",
+            ) => {
                 let pin = SpeechComponentPin::production_default()
                     .expect("qualified host must have compiled production pin");
                 let handle = pin
@@ -1373,6 +1384,18 @@ sha256 = "{}"
                     10_852_023_u64,
                 ),
                 (
+                    "linux-aarch64",
+                    "adf0bd3b835a7b6ef72ad580d49e99a1a8685d8ed70a6f4842241dcabcebb66e",
+                    "90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26",
+                    9_845_790_u64,
+                ),
+                (
+                    "macos-arm64",
+                    "dd370a267d7ad4879ea4487a64743f65b47557433000e2266950a9b2d875f04c",
+                    "b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e",
+                    7_420_897_u64,
+                ),
+                (
                     "windows-x86_64",
                     "4e87ee77a00faeaef2862c2c818c9754cbc7b9116808ff7fe68b8098515be874",
                     "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
@@ -1399,12 +1422,7 @@ sha256 = "{}"
                     handle.origin_key()
                 );
             }
-            for denied in [
-                "macos-arm64",
-                "linux-aarch64",
-                "android-aarch64",
-                "ios-aarch64",
-            ] {
+            for denied in ["android-aarch64", "ios-aarch64"] {
                 assert!(
                     SpeechComponentPin::production_for_target(denied).is_none(),
                     "unqualified target {denied} must remain unpinned"

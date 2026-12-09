@@ -753,7 +753,9 @@ mod desktop {
     fn t01_production_dark_fails_closed_with_zero_side_effects() {
         let qualified = matches!(
             (std::env::consts::OS, std::env::consts::ARCH),
-            ("linux", "x86_64") | ("windows", "x86_64" | "aarch64")
+            ("linux", "x86_64" | "aarch64")
+                | ("macos", "aarch64")
+                | ("windows", "x86_64" | "aarch64")
         );
         assert_eq!(
             SpeechComponentPin::production_default().is_some(),
