@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.105 (build 157)] - 2026-12-09
+
+### Changed
+
+- updated the bundled journal to [2.0.105](https://solstone.app/releases#v2.0.105) →
+
 ### Fixed
 
 - if your journal can't open to devices on your network right away, the devices pane and pairing window now let you try again directly instead of asking you to restart your journal.
