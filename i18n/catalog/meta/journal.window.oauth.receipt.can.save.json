@@ -1,0 +1,16 @@
+{
+  "description": "Row label describing what an agent can write back to the journal.",
+  "context": "Browser authorization page. Short row heading in the access receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b8807aed76dc07aa87034a40a5bd04bec53941311a4eaf75c87b0e9175ef02dc",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

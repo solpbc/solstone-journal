@@ -97,8 +97,9 @@ mod mcp_endpoint_public_surface_tests {
                     AdmittedCategory::Entities,
                     AdmittedCategory::ProfilePics,
                     AdmittedCategory::Facets,
-                    AdmittedCategory::ScreenText,
-                    AdmittedCategory::Body,
+                    AdmittedCategory::Notes,
+                    AdmittedCategory::Documents,
+                    AdmittedCategory::Calendar,
                 ]
                 .into_iter()
                 .collect(),

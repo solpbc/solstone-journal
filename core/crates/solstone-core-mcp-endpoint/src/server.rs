@@ -4397,13 +4397,24 @@ mod tests {
         assert_eq!(status, 200, "{}", String::from_utf8_lossy(&body));
         let html = String::from_utf8(body).unwrap();
         let transaction_id = hidden_transaction_id(&html);
+        let (status, step2_body, _) = oauth_form(
+            &mut client,
+            "/authorize",
+            &format!(
+                "transaction_id={}&pairing_code={}",
+                crate::oauth::urlparse::query_value_encode(&transaction_id),
+                crate::oauth::urlparse::query_value_encode(&pairing.code)
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        let verified_id = hidden_transaction_id(&String::from_utf8(step2_body).unwrap());
         let (status, _, head) = oauth_form(
             &mut client,
             "/authorize",
             &format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
-                crate::oauth::urlparse::query_value_encode(&transaction_id),
-                crate::oauth::urlparse::query_value_encode(&pairing.code)
+                "transaction_id={}&preset=custom&all_facets=1&category=transcripts",
+                crate::oauth::urlparse::query_value_encode(&verified_id),
             ),
         )
         .await;
@@ -4576,13 +4587,24 @@ mod tests {
         .await;
         assert_eq!(status, 200);
         let transaction_id = hidden_transaction_id(&String::from_utf8(body).unwrap());
+        let (status, step2_body, _) = oauth_form(
+            &mut client,
+            "/authorize",
+            &format!(
+                "transaction_id={}&pairing_code={}",
+                crate::oauth::urlparse::query_value_encode(&transaction_id),
+                crate::oauth::urlparse::query_value_encode(&pairing.code)
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        let verified_id = hidden_transaction_id(&String::from_utf8(step2_body).unwrap());
         let (status, _, head) = oauth_form(
             &mut client,
             "/authorize",
             &format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
-                crate::oauth::urlparse::query_value_encode(&transaction_id),
-                crate::oauth::urlparse::query_value_encode(&pairing.code)
+                "transaction_id={}&preset=custom&all_facets=1&category=transcripts",
+                crate::oauth::urlparse::query_value_encode(&verified_id),
             ),
         )
         .await;
@@ -4746,13 +4768,24 @@ mod tests {
         .await;
         assert_eq!(status, 200);
         let transaction_id = hidden_transaction_id(&String::from_utf8(body).unwrap());
+        let (status, step2_body, _) = oauth_form(
+            &mut client,
+            "/authorize",
+            &format!(
+                "transaction_id={}&pairing_code={}",
+                crate::oauth::urlparse::query_value_encode(&transaction_id),
+                crate::oauth::urlparse::query_value_encode(&pairing.code)
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        let verified_id = hidden_transaction_id(&String::from_utf8(step2_body).unwrap());
         let (status, _, head) = oauth_form(
             &mut client,
             "/authorize",
             &format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
-                crate::oauth::urlparse::query_value_encode(&transaction_id),
-                crate::oauth::urlparse::query_value_encode(&pairing.code)
+                "transaction_id={}&preset=custom&all_facets=1&category=transcripts",
+                crate::oauth::urlparse::query_value_encode(&verified_id),
             ),
         )
         .await;

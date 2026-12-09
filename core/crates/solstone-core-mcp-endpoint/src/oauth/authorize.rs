@@ -35,14 +35,122 @@ use crate::tokens::RandomSource;
 use crate::tokens::TokenStore;
 
 const AUTHORIZE_CSP: &str = "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; frame-ancestors 'none'";
-const AUTHORIZE_CSS: &str = r#"@font-face{font-family:Comfortaa;src:url('/authorize/assets/Comfortaa-Variable.woff2') format('woff2');font-display:swap;font-weight:300 700}
-:root{color-scheme:light dark;--paper:#FCF3E4;--surface:#FEFCF8;--ink:#1A1A1A;--on-ink:#FEFCF8;--muted:#6E6453;--line:#E2D7BF;--field:#6E6453;--danger:#9F2D2D;--danger-wash:#F8E9E6;--accent:#B06A1A;--orange:#E8913A;--ink-on-brand:#1A1A1A}
-@media(prefers-color-scheme:dark){:root{--paper:#221C19;--surface:#2B231C;--ink:#FCF3E4;--on-ink:#1A1A1A;--muted:#B0A699;--line:#514840;--field:#B0A699;--danger:#D7998C;--danger-wash:#3F271F;--accent:#F2A451}}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:650px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px}h1{font:700 28px/1.15 Comfortaa,system-ui,sans-serif}h2{font:700 16px/1.2 Comfortaa,system-ui,sans-serif;margin-top:24px}.muted{color:var(--muted)}fieldset{border:0;padding:0;margin:8px 0}fieldset.option{padding-left:26px;margin:2px 0 6px}fieldset.option legend{font-size:14px;padding:2px 0}input[type=checkbox],input[type=radio]{accent-color:var(--accent)}.check{display:block;padding:5px 0}.check.option{padding-left:26px}input[type=text]{display:block;width:100%;box-sizing:border-box;font:inherit;padding:11px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--ink)}button{background:var(--ink);color:var(--on-ink);border:0;border-radius:8px;padding:11px 16px;font:700 16px/1.2 Comfortaa,system-ui,sans-serif;margin-top:18px}.error{background:var(--danger-wash);border-left:4px solid var(--danger);padding:10px}.steps{margin:18px 0 0;padding-left:22px}.steps li{margin:8px 0;line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;box-sizing:border-box}.btn.primary{background:var(--orange);border-color:var(--orange);color:var(--ink-on-brand)}.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(max-width:700px){main{margin:0;border:0;border-radius:0;padding:22px;min-height:100vh;box-sizing:border-box}.actions{flex-direction:column}.btn{width:100%}}
+const TOKENS_CSS: &str =
+    include_str!("../../../solstone-core-convey-shell/assets/static/tokens.css");
+const TOKENS_DARK_CSS: &str =
+    include_str!("../../../solstone-core-convey-shell/assets/static/tokens-dark.css");
+const AUTHORIZE_CSS: &str = r#"
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
+main{max-width:580px;margin:36px auto;background:var(--cream-bright);border:1px solid var(--hairline-2);border-radius:var(--radius);padding:26px 24px}
+h1{font:700 26px/1.18 var(--font-display);margin:0 0 8px;color:var(--ink)}
+h2{font:700 15px/1.3 var(--font-body);margin:18px 0 8px;color:var(--ink)}
+.sub{margin:0 0 16px;font-size:15px;color:var(--ink-soft)}
+.sub strong{color:var(--ink);font-weight:600}
+.muted{color:var(--ink-faint);font-size:13.5px;margin:8px 0 0}
+.foot-note{margin-top:14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.step-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.step-label{font-size:13px;font-weight:600;color:var(--ink-faint)}
+.matched{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--success-ink);background:var(--success-wash);border-radius:7px;padding:3px 9px}
+.field-label{display:block;font-weight:600;font-size:14.5px;color:var(--ink);margin-bottom:4px}
+.field-hint{margin:0 0 8px}
+.code-input{display:block;width:100%;min-height:54px;padding:12px 14px;font-family:var(--font-mono);font-size:22px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:center;color:var(--ink);background:var(--paper);border:1.5px solid var(--hairline-2);border-radius:10px}
+.code-input::placeholder{color:var(--ink-faint);opacity:.6;font-weight:500}
+.code-input:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-color:var(--orange-ink)}
+.error{background:var(--danger-wash);border-left:4px solid var(--danger);border-radius:0 8px 8px 0;padding:11px 13px;margin:12px 0;font-size:14.5px;color:var(--ink)}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:var(--radius-sm);border:1.5px solid var(--hairline-2);background:var(--paper);color:var(--ink);font:600 15px/1.2 var(--font-body);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--orange-ink)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:var(--ink-on-brand);font:700 16px/1.2 var(--font-body)}
+.btn.primary:hover{background:color-mix(in srgb,var(--orange) 92%,var(--ink));border-color:color-mix(in srgb,var(--orange) 92%,var(--ink))}
+form .cta-row .btn{width:100%}
+.btn:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.steps{margin:18px 0 0;padding-left:22px}
+.steps li{margin:8px 0;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.tabs-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--cream);padding:4px;border-radius:10px;border:1px solid var(--hairline-2)}
+.tab-radio{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 6px;border-radius:7px;font-size:14.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;text-align:center}
+.tab-radio:hover{color:var(--ink)}
+.tab-radio input{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tab-radio:has(input:checked){background:var(--paper);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--orange-ink),0 1px 3px rgba(26,26,26,.08)}
+.tab-radio:has(input:focus-visible){outline:2.5px solid var(--focus);outline-offset:2px}
+.mode-wrap:not(:has(.tabs-3 input[value="everyday"]:checked)) .panel-everyday,
+.mode-wrap:not(:has(.tabs-3 input[value="everything"]:checked)) .panel-everything,
+.mode-wrap:not(:has(.tabs-3 input[value="custom"]:checked)) .panel-custom,
+.mode-wrap:not(:has(.tabs-3 input[value="everyday"]:checked)) .cta-everyday,
+.mode-wrap:not(:has(.tabs-3 input[value="everything"]:checked)) .cta-everything,
+.mode-wrap:not(:has(.tabs-3 input[value="custom"]:checked)) .cta-custom{display:none}
+.receipt-box{background:var(--paper);border:1px solid var(--hairline-2);border-radius:10px;padding:14px 16px;margin-top:12px}
+.receipt-row{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--hairline);font-size:14px}
+.receipt-row.is-stacked{grid-template-columns:1fr;gap:8px}
+.receipt-row:first-child{padding-top:0}
+.receipt-row:last-child{border-bottom:0;padding-bottom:0}
+.receipt-k{color:var(--ink-faint);font-weight:600}
+.receipt-v{color:var(--ink)}
+.receipt-note{display:block;font-size:12.5px;color:var(--ink-faint);font-weight:400;margin-top:2px;line-height:1.45}
+.diff-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.diff-count{font-size:12.5px;font-weight:600;color:var(--ink-faint)}
+.diff-band{padding-top:6px}
+.diff-band+.diff-band{margin-top:8px;padding-top:8px;border-top:1px dashed var(--hairline-2)}
+.diff-band-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12px;font-weight:600;color:var(--ink-faint);margin:0 0 5px}
+.diff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 10px}
+.diff-item{display:flex;align-items:baseline;gap:5px;font-size:13.5px;line-height:1.32;min-width:0}
+.diff-item.is-on{color:var(--ink);font-weight:500}
+.diff-item.is-on .diff-icon{color:var(--success-ink);font-weight:700;flex-shrink:0}
+.diff-item.is-off{color:var(--ink-faint);font-weight:400}
+.diff-item.is-off .diff-icon{color:var(--ink-faint);font-weight:600;flex-shrink:0}
+.diff-item.is-off s{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:currentColor}
+.facets-card{margin-top:8px;background:var(--paper);border:1px solid var(--hairline-2);border-radius:10px;padding:10px 14px}
+.facets-box{margin-top:8px;padding:10px 0 4px;border-top:1px solid var(--hairline)}
+.facets-card:has(> .check-row > input:checked) .facets-box{display:none}
+.facets-title{font-size:13px;font-weight:600;color:var(--ink-faint);margin:0 0 8px}
+.facets-list{display:flex;flex-wrap:wrap;gap:8px}
+.facet-pill{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;min-height:44px;border-radius:9px;border:1.5px solid var(--hairline-2);background:var(--cream-bright);cursor:pointer;font-size:14.5px;font-weight:500;color:var(--ink)}
+.facet-pill:has(input:checked){border-color:var(--orange-ink);background:var(--orange-wash);font-weight:600}
+.facet-pill input{accent-color:var(--orange-ink);width:16px;height:16px;margin:0}
+.facet-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.kind-drawer{margin-top:8px;background:var(--paper);border:1px solid var(--hairline-2);border-radius:10px;padding:14px}
+.group-head{font-size:13px;font-weight:700;color:var(--ink-faint);margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--hairline)}
+.group-head:first-child{margin-top:0}
+.kind-item{border-bottom:1px solid var(--hairline);padding:8px 0}
+.kind-item:last-child{border-bottom:0;padding-bottom:2px}
+.check-row{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:4px 2px;cursor:pointer}
+.check-row input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--orange-ink);flex-shrink:0}
+.check-main{flex:1;min-width:0}
+.check-label{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.check-desc{display:block;font-size:13px;color:var(--ink-soft);margin-top:1px}
+.sub-wrap{border:0;margin:4px 0 4px 28px;padding:8px 12px;border-left:2px solid var(--hairline-2);background:var(--cream-bright);border-radius:0 8px 8px 0}
+.kind-item:not(:has(> .check-row > input:checked)) .sub-wrap{display:none}
+.sub-legend{font-size:12.5px;font-weight:600;color:var(--ink-faint);padding:0;margin:0 0 4px}
+.edit-fold{margin-top:14px;background:var(--paper);border:1px solid var(--hairline-2);border-radius:10px}
+.edit-fold>summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.edit-fold>summary::-webkit-details-marker{display:none}
+.sum-link{font-size:13.5px;font-weight:600;color:var(--orange-text-aa);text-decoration:underline;text-underline-offset:.18em;flex-shrink:0}
+.edit-body{padding:4px 14px 14px;border-top:1px solid var(--hairline)}
+@media(max-width:520px){
+body{background:var(--cream-bright)}
+main{margin:0;border:0;border-radius:0;padding:20px 16px 24px;min-height:100vh}
+h1{font-size:23px}
+.actions{flex-direction:column}
+.actions .btn{width:100%}
+.tab-radio{font-size:13.5px;padding:8px 4px}
+.receipt-row{grid-template-columns:1fr;gap:2px}
+.diff-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+.diff-grid.is-extras{display:flex;flex-wrap:wrap;gap:5px 14px}
+}
 "#;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ConsentPreset {
+    Everyday,
+    Everything,
+    Custom,
+}
+
 struct ConsentSelection {
-    scope: Option<&'static str>,
+    preset: ConsentPreset,
+    scope: &'static str,
     facets: Vec<String>,
     categories: Vec<String>,
     places_precision: solstone_core_format::content::kinds::PlacesPrecision,
@@ -51,7 +159,8 @@ struct ConsentSelection {
 impl ConsentSelection {
     fn initial() -> Self {
         Self {
-            scope: None,
+            preset: ConsentPreset::Everyday,
+            scope: "whole_journal",
             facets: Vec::new(),
             categories: solstone_core_format::content::kinds::default_permission_words()
                 .map(str::to_owned)
@@ -61,27 +170,24 @@ impl ConsentSelection {
     }
 }
 
-/// Which half of the consent flow a page serves. The journal's facets appear
-/// only once the requester has shown they hold the pairing code.
+/// Which half of the consent flow a page serves. Step 1 asks for the pairing
+/// code alone for both new connections and reconnects; the journal's facets
+/// and existing-agent identity appear only once the code verifies.
 #[derive(Clone, PartialEq, Eq)]
 enum ConsentStage {
-    /// `incomplete` means the owner sent the code without choosing what the
-    /// agent may see; the code was not checked, so it still works.
     Code {
         wrong_code: bool,
-        incomplete: bool,
     },
     Choose {
         incomplete: bool,
-    },
-    TargetedCode {
-        wrong_code: bool,
     },
     Confirm {
         name: String,
         short_key: String,
         memory_count: usize,
         live_holder: bool,
+        edit_open: bool,
+        incomplete: bool,
     },
 }
 
@@ -93,13 +199,12 @@ const COMFORTAA: &[u8] =
     include_bytes!("../../../solstone-core-convey-shell/assets/static/Comfortaa-Variable.woff2");
 
 pub(crate) fn design_css() -> HttpResponse {
-    HttpResponse::bytes(
-        200,
-        "OK",
-        "text/css; charset=utf-8",
-        AUTHORIZE_CSS.as_bytes().to_vec(),
-    )
-    .with_header(
+    let tokens = TOKENS_CSS.replace(
+        "url('Comfortaa-Variable.woff2')",
+        "url('/authorize/assets/Comfortaa-Variable.woff2')",
+    );
+    let combined = format!("{tokens}\n{TOKENS_DARK_CSS}\n{AUTHORIZE_CSS}");
+    HttpResponse::bytes(200, "OK", "text/css; charset=utf-8", combined.into_bytes()).with_header(
         "Cache-Control",
         "public, max-age=604800, immutable".to_owned(),
     )
@@ -250,27 +355,15 @@ fn finish_authorize_get(
         state,
         &oauth.source_cohort(source),
     ) {
-        Ok(transaction_id) => {
-            // A code made for an existing agent asks for the code alone first, so
-            // the target is named only once the code matches.
-            let stage = match oauth.store.open_pairing_is_targeted(&oauth.binding()) {
-                Ok(true) => ConsentStage::TargetedCode { wrong_code: false },
-                Ok(false) => ConsentStage::Code {
-                    wrong_code: false,
-                    incomplete: false,
-                },
-                Err(_) => return local_error(locale, "journal.window.oauth.error.unavailable"),
-            };
-            consent_page(
-                locale,
-                &client,
-                redirect_uri,
-                &transaction_id,
-                oauth,
-                stage,
-                &ConsentSelection::initial(),
-            )
-        }
+        Ok(transaction_id) => consent_page(
+            locale,
+            &client,
+            redirect_uri,
+            &transaction_id,
+            oauth,
+            ConsentStage::Code { wrong_code: false },
+            &ConsentSelection::initial(),
+        ),
         Err(OAuthStoreError::NoActivePairing) => pairing_window_closed(locale),
         Err(OAuthStoreError::Quota) => {
             error_redirect(redirect_uri, "temporarily_unavailable", state, &issuer)
@@ -322,22 +415,10 @@ pub(crate) fn post_authorize(
     if oauth.pairing_limiter.is_limited(source, generation) {
         return too_many_wrong_codes(locale);
     }
-    let places_precision = chosen_places_precision(&pairs);
-    let categories = chosen_categories(&pairs, places_precision);
-    // Facet names are never read or resolved here: until the code verifies,
-    // nothing may reveal which facets this journal has.
-    let scope = match field(&pairs, "scope") {
-        Some("whole_journal") => Some("whole_journal"),
-        Some("facets") => Some("facets"),
-        _ => None,
-    };
-    let selection = ConsentSelection {
-        scope,
-        facets: Vec::new(),
-        categories: categories.clone(),
-        places_precision,
-    };
 
+    // Step 1 always verifies the pairing code alone and transitions to Step 2
+    // without issuing a grant on Step 1. Facets and reconnect identity stay
+    // hidden until the code matches.
     let classification = match oauth
         .store
         .classify_presented_code(pairing_code, &oauth.binding())
@@ -346,237 +427,56 @@ pub(crate) fn post_authorize(
         Err(_) => return local_error(locale, "journal.window.oauth.error.unavailable"),
     };
 
-    match classification {
-        CodeClassification::Matched {
-            reconnect_to: Some(target),
-        } => {
-            let is_reconnect = field(&pairs, "reconnect") == Some("1");
-            let has_scope_or_category = scope.is_some() || !categories.is_empty();
-            if !is_reconnect || has_scope_or_category {
-                pending_page(
+    let outcome = oauth
+        .store
+        .verify_pairing(transaction_id, pairing_code, &oauth.binding());
+    match (classification, outcome) {
+        (
+            CodeClassification::Matched {
+                reconnect_to: Some(target),
+            },
+            Ok(verified_id),
+        ) => render_confirm_page(locale, &verified_id, &target, oauth, None, false),
+        (CodeClassification::Matched { reconnect_to: None }, Ok(verified_id)) => pending_page(
+            locale,
+            &verified_id,
+            oauth,
+            ConsentStage::Choose { incomplete: false },
+            &ConsentSelection::initial(),
+        ),
+        (CodeClassification::NoMatch, Ok(_)) => {
+            local_error(locale, "journal.window.oauth.error.unavailable")
+        }
+        (_, Err(OAuthStoreError::PairingMismatch)) => {
+            if oauth.pairing_limiter.record_failure(source, generation)
+                == PairingFailureRecord::JustTripped
+            {
+                let _ = oauth.store.lock_pairing_code();
+                return too_many_wrong_codes(locale);
+            }
+            match oauth
+                .store
+                .pending_authorization(transaction_id, &oauth.binding())
+            {
+                Ok(Some(pending)) => consent_page(
                     locale,
+                    &pending.client,
+                    &pending.redirect_uri,
                     transaction_id,
                     oauth,
-                    ConsentStage::TargetedCode { wrong_code: false },
-                    &selection,
-                )
-            } else {
-                match oauth
-                    .store
-                    .verify_pairing(transaction_id, pairing_code, &oauth.binding())
-                {
-                    Ok(verified_id) => {
-                        render_confirm_page(locale, &verified_id, &target, oauth, None)
-                    }
-                    Err(OAuthStoreError::PairingMismatch) => {
-                        local_error(locale, "journal.window.oauth.error.unavailable")
-                    }
-                    Err(error) => pairing_error(locale, error),
-                }
+                    ConsentStage::Code { wrong_code: true },
+                    &ConsentSelection::initial(),
+                ),
+                Ok(None) => local_error(locale, "journal.window.oauth.error.attempts"),
+                Err(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
             }
         }
-        CodeClassification::Matched { reconnect_to: None } => {
-            let Some(selected_scope) = scope.filter(|_| !categories.is_empty()) else {
-                return match oauth.store.code_step_open(transaction_id, &oauth.binding()) {
-                    Ok(true) => pending_page(
-                        locale,
-                        transaction_id,
-                        oauth,
-                        ConsentStage::Code {
-                            wrong_code: false,
-                            incomplete: true,
-                        },
-                        &selection,
-                    ),
-                    Ok(false) => expired_error(locale),
-                    Err(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
-                };
-            };
-            let whole_journal = selected_scope == "whole_journal";
-            let outcome = if whole_journal {
-                let permission = ReadPermission {
-                    categories,
-                    scope: ReadScope::WholeJournal,
-                };
-                oauth
-                    .store
-                    .complete_pairing_with_permission(
-                        transaction_id,
-                        pairing_code,
-                        Some(permission),
-                        &oauth.binding(),
-                    )
-                    .map(|issued| success_redirect(&issued))
-            } else {
-                oauth
-                    .store
-                    .verify_pairing(transaction_id, pairing_code, &oauth.binding())
-                    .map(|verified_id| {
-                        pending_page(
-                            locale,
-                            &verified_id,
-                            oauth,
-                            ConsentStage::Choose { incomplete: false },
-                            &selection,
-                        )
-                    })
-            };
-            match outcome {
-                Ok(response) => response,
-                Err(OAuthStoreError::PairingMismatch) => {
-                    if oauth.pairing_limiter.record_failure(source, generation)
-                        == PairingFailureRecord::JustTripped
-                    {
-                        let _ = oauth.store.lock_pairing_code();
-                        return too_many_wrong_codes(locale);
-                    }
-                    match oauth
-                        .store
-                        .pending_authorization(transaction_id, &oauth.binding())
-                    {
-                        Ok(Some(pending)) => consent_page(
-                            locale,
-                            &pending.client,
-                            &pending.redirect_uri,
-                            transaction_id,
-                            oauth,
-                            ConsentStage::Code {
-                                wrong_code: true,
-                                incomplete: false,
-                            },
-                            &selection,
-                        ),
-                        Ok(None) => local_error(locale, "journal.window.oauth.error.attempts"),
-                        Err(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
-                    }
-                }
-                Err(error) => pairing_error(locale, error),
-            }
-        }
-        CodeClassification::NoMatch => {
-            // While a targeted code is open, every wrong code counts toward the
-            // wrong-code limit, whichever form it came from.
-            let targeted_open = match oauth.store.open_pairing_is_targeted(&oauth.binding()) {
-                Ok(targeted) => targeted,
-                Err(_) => return local_error(locale, "journal.window.oauth.error.unavailable"),
-            };
-            let is_reconnect = field(&pairs, "reconnect") == Some("1") || targeted_open;
-            if is_reconnect {
-                match oauth
-                    .store
-                    .verify_pairing(transaction_id, pairing_code, &oauth.binding())
-                {
-                    Ok(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
-                    Err(OAuthStoreError::PairingMismatch) => {
-                        if oauth.pairing_limiter.record_failure(source, generation)
-                            == PairingFailureRecord::JustTripped
-                        {
-                            let _ = oauth.store.lock_pairing_code();
-                            return too_many_wrong_codes(locale);
-                        }
-                        match oauth
-                            .store
-                            .pending_authorization(transaction_id, &oauth.binding())
-                        {
-                            Ok(Some(pending)) => consent_page(
-                                locale,
-                                &pending.client,
-                                &pending.redirect_uri,
-                                transaction_id,
-                                oauth,
-                                ConsentStage::TargetedCode { wrong_code: true },
-                                &selection,
-                            ),
-                            Ok(None) => local_error(locale, "journal.window.oauth.error.attempts"),
-                            Err(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
-                        }
-                    }
-                    Err(error) => pairing_error(locale, error),
-                }
-            } else {
-                let Some(selected_scope) = scope.filter(|_| !categories.is_empty()) else {
-                    return match oauth.store.code_step_open(transaction_id, &oauth.binding()) {
-                        Ok(true) => pending_page(
-                            locale,
-                            transaction_id,
-                            oauth,
-                            ConsentStage::Code {
-                                wrong_code: false,
-                                incomplete: true,
-                            },
-                            &selection,
-                        ),
-                        Ok(false) => expired_error(locale),
-                        Err(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
-                    };
-                };
-                let whole_journal = selected_scope == "whole_journal";
-                let outcome = if whole_journal {
-                    let permission = ReadPermission {
-                        categories,
-                        scope: ReadScope::WholeJournal,
-                    };
-                    oauth
-                        .store
-                        .complete_pairing_with_permission(
-                            transaction_id,
-                            pairing_code,
-                            Some(permission),
-                            &oauth.binding(),
-                        )
-                        .map(|issued| success_redirect(&issued))
-                } else {
-                    oauth
-                        .store
-                        .verify_pairing(transaction_id, pairing_code, &oauth.binding())
-                        .map(|verified_id| {
-                            pending_page(
-                                locale,
-                                &verified_id,
-                                oauth,
-                                ConsentStage::Choose { incomplete: false },
-                                &selection,
-                            )
-                        })
-                };
-                match outcome {
-                    Ok(response) => response,
-                    Err(OAuthStoreError::PairingMismatch) => {
-                        if oauth.pairing_limiter.record_failure(source, generation)
-                            == PairingFailureRecord::JustTripped
-                        {
-                            let _ = oauth.store.lock_pairing_code();
-                            return too_many_wrong_codes(locale);
-                        }
-                        match oauth
-                            .store
-                            .pending_authorization(transaction_id, &oauth.binding())
-                        {
-                            Ok(Some(pending)) => consent_page(
-                                locale,
-                                &pending.client,
-                                &pending.redirect_uri,
-                                transaction_id,
-                                oauth,
-                                ConsentStage::Code {
-                                    wrong_code: true,
-                                    incomplete: false,
-                                },
-                                &selection,
-                            ),
-                            Ok(None) => local_error(locale, "journal.window.oauth.error.attempts"),
-                            Err(_) => local_error(locale, "journal.window.oauth.error.unavailable"),
-                        }
-                    }
-                    Err(error) => pairing_error(locale, error),
-                }
-            }
-        }
+        (_, Err(error)) => pairing_error(locale, error),
     }
 }
 
-/// The second half of a facet-scoped consent: the pairing code already
-/// verified, and the requester now names the facets.
+/// Step 2 of consent: the pairing code already verified, and the owner submits
+/// a preset (`everyday` / `everything`) or custom facets and kinds.
 fn post_verified_choice(
     locale: &str,
     pairs: &[(String, String)],
@@ -588,29 +488,30 @@ fn post_verified_choice(
         .pending_reconnect_to(transaction_id, &oauth.binding())
         .unwrap_or(None);
 
-    let places_precision = chosen_places_precision(pairs);
-    let categories = chosen_categories(pairs, places_precision);
     let names: Vec<String> = pairs
         .iter()
         .filter(|(key, _)| key == "facet")
         .map(|(_, value)| value.clone())
         .collect();
-    let scope = field(pairs, "scope");
-    let selection = ConsentSelection {
-        scope: match scope {
-            Some("whole_journal") => Some("whole_journal"),
-            Some("facets") => Some("facets"),
-            _ => None,
-        },
-        facets: names.clone(),
-        categories: categories.clone(),
-        places_precision,
+    let all_facets =
+        field(pairs, "all_facets") == Some("1") || field(pairs, "scope") == Some("whole_journal");
+    let custom_scope = if all_facets {
+        "whole_journal"
+    } else {
+        "facets"
     };
 
     if let Some(target) = reconnect_to {
-        let incomplete = categories.is_empty()
-            || selection.scope.is_none()
-            || (selection.scope == Some("facets") && names.is_empty());
+        let places_precision = chosen_places_precision(pairs);
+        let categories = chosen_categories(pairs, places_precision);
+        let selection = ConsentSelection {
+            preset: ConsentPreset::Custom,
+            scope: custom_scope,
+            facets: names.clone(),
+            categories: categories.clone(),
+            places_precision,
+        };
+        let incomplete = categories.is_empty() || (custom_scope == "facets" && names.is_empty());
         if incomplete {
             return match oauth.store.complete_confirm_pairing(
                 transaction_id,
@@ -621,12 +522,17 @@ fn post_verified_choice(
                     local_error(locale, "journal.window.oauth.error.agent.code")
                 }
                 Err(error) => pairing_error(locale, error),
-                Ok(_) => {
-                    render_confirm_page(locale, transaction_id, &target, oauth, Some(&selection))
-                }
+                Ok(_) => render_confirm_page(
+                    locale,
+                    transaction_id,
+                    &target,
+                    oauth,
+                    Some(&selection),
+                    true,
+                ),
             };
         }
-        let scope = if selection.scope == Some("whole_journal") {
+        let scope = if custom_scope == "whole_journal" {
             ReadScope::WholeJournal
         } else {
             match resolve_permission_facet_names(&oauth.journal_root, &names) {
@@ -643,38 +549,65 @@ fn post_verified_choice(
             &oauth.binding(),
         ) {
             Ok(Some(issued)) => success_redirect(&issued),
-            Ok(None) => {
-                render_confirm_page(locale, transaction_id, &target, oauth, Some(&selection))
-            }
+            Ok(None) => render_confirm_page(
+                locale,
+                transaction_id,
+                &target,
+                oauth,
+                Some(&selection),
+                false,
+            ),
             Err(OAuthStoreError::InvalidGrant) => {
                 local_error(locale, "journal.window.oauth.error.agent.code")
             }
             Err(error) => pairing_error(locale, error),
         }
     } else {
-        let incomplete = categories.is_empty()
-            || selection.scope.is_none()
-            || (selection.scope == Some("facets") && names.is_empty());
-        if incomplete {
-            return pending_page(
-                locale,
-                transaction_id,
-                oauth,
-                ConsentStage::Choose { incomplete: true },
-                &selection,
-            );
-        }
-        let scope = if selection.scope == Some("whole_journal") {
-            ReadScope::WholeJournal
-        } else {
-            match resolve_permission_facet_names(&oauth.journal_root, &names) {
-                Ok(ids) => ReadScope::Facets { ids },
-                Err(_) => {
-                    return local_error(locale, "journal.window.oauth.error.facets");
+        let preset = match field(pairs, "preset") {
+            Some("everyday") => ConsentPreset::Everyday,
+            Some("everything") => ConsentPreset::Everything,
+            _ => ConsentPreset::Custom,
+        };
+        let permission = match preset {
+            ConsentPreset::Everyday => ReadPermission::default_whole_journal(),
+            ConsentPreset::Everything => ReadPermission {
+                categories: solstone_core_format::content::kinds::everything_permission_words(),
+                scope: ReadScope::WholeJournal,
+            },
+            ConsentPreset::Custom => {
+                let places_precision = chosen_places_precision(pairs);
+                let categories = chosen_categories(pairs, places_precision);
+                let selection = ConsentSelection {
+                    preset: ConsentPreset::Custom,
+                    scope: custom_scope,
+                    facets: names.clone(),
+                    categories: categories.clone(),
+                    places_precision,
+                };
+                let incomplete =
+                    categories.is_empty() || (custom_scope == "facets" && names.is_empty());
+                if incomplete {
+                    return pending_page(
+                        locale,
+                        transaction_id,
+                        oauth,
+                        ConsentStage::Choose { incomplete: true },
+                        &selection,
+                    );
                 }
+                let scope = if custom_scope == "whole_journal" {
+                    ReadScope::WholeJournal
+                } else {
+                    match resolve_permission_facet_names(&oauth.journal_root, &names) {
+                        Ok(ids) => ReadScope::Facets { ids },
+                        Err(_) => {
+                            return local_error(locale, "journal.window.oauth.error.facets");
+                        }
+                    }
+                };
+                ReadPermission { categories, scope }
             }
         };
-        let permission = ReadPermission { categories, scope };
         match oauth
             .store
             .complete_verified_pairing(transaction_id, permission, &oauth.binding())
@@ -690,6 +623,7 @@ struct ConfirmTargetInfo {
     short_key: String,
     memory_count: usize,
     live_holder: bool,
+    has_existing_read: bool,
 }
 
 fn resolve_confirm_target(
@@ -754,14 +688,14 @@ fn resolve_confirm_target(
         )
     });
 
-    let selection = if let Some(id) = target_grant_id {
+    let (selection, has_existing_read) = if let Some(id) = target_grant_id {
         let perm_store = PermissionStore::open(root);
         let key = format!("oauth:{id}");
         match perm_store.get_permission(&key) {
             Ok(Some(record)) => match record.read {
                 Some(read_perm) => {
                     let (scope, facets) = match read_perm.scope {
-                        ReadScope::WholeJournal => (Some("whole_journal"), Vec::new()),
+                        ReadScope::WholeJournal => ("whole_journal", Vec::new()),
                         ReadScope::Facets { ids } => {
                             let mut names = Vec::new();
                             if let Ok(declared) =
@@ -778,7 +712,7 @@ fn resolve_confirm_target(
                                     }
                                 }
                             }
-                            (Some("facets"), names)
+                            ("facets", names)
                         }
                     };
                     let places_precision =
@@ -786,34 +720,23 @@ fn resolve_confirm_target(
                             &read_perm.categories,
                         )
                         .unwrap_or(solstone_core_format::content::kinds::PlacesPrecision::Full);
-                    ConsentSelection {
-                        scope,
-                        facets,
-                        categories: read_perm.categories,
-                        places_precision,
-                    }
+                    (
+                        ConsentSelection {
+                            preset: ConsentPreset::Custom,
+                            scope,
+                            facets,
+                            categories: read_perm.categories,
+                            places_precision,
+                        },
+                        true,
+                    )
                 }
-                None => ConsentSelection {
-                    scope: None,
-                    facets: Vec::new(),
-                    categories: Vec::new(),
-                    places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
-                },
+                None => (ConsentSelection::initial(), false),
             },
-            _ => ConsentSelection {
-                scope: None,
-                facets: Vec::new(),
-                categories: Vec::new(),
-                places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
-            },
+            _ => (ConsentSelection::initial(), false),
         }
     } else {
-        ConsentSelection {
-            scope: None,
-            facets: Vec::new(),
-            categories: Vec::new(),
-            places_precision: solstone_core_format::content::kinds::PlacesPrecision::Full,
-        }
+        (ConsentSelection::initial(), false)
     };
 
     Ok((
@@ -822,6 +745,7 @@ fn resolve_confirm_target(
             short_key,
             memory_count,
             live_holder,
+            has_existing_read,
         },
         selection,
     ))
@@ -833,6 +757,7 @@ fn render_confirm_page(
     target: &str,
     oauth: &OAuthRuntime,
     override_selection: Option<&ConsentSelection>,
+    incomplete: bool,
 ) -> HttpResponse {
     let (info, default_selection) =
         match resolve_confirm_target(locale, &oauth.journal_root, target) {
@@ -849,6 +774,8 @@ fn render_confirm_page(
             short_key: info.short_key,
             memory_count: info.memory_count,
             live_holder: info.live_holder,
+            edit_open: !info.has_existing_read || incomplete,
+            incomplete,
         },
         selection,
     )
@@ -870,7 +797,7 @@ fn chosen_categories(
     pairs: &[(String, String)],
     places_precision: solstone_core_format::content::kinds::PlacesPrecision,
 ) -> Vec<String> {
-    let mut categories = pairs
+    let mut categories: Vec<String> = pairs
         .iter()
         .filter(|(key, value)| {
             key == "category"
@@ -879,6 +806,14 @@ fn chosen_categories(
         })
         .map(|(_, value)| value.clone())
         .collect();
+    // Strip any child option whose parent kind is not ticked (CSS-hidden child
+    // boxes still submit in zero-JS HTML forms).
+    let parents: std::collections::HashSet<String> = categories.iter().cloned().collect();
+    categories.retain(|word| {
+        solstone_core_format::content::AdmittedCategory::from_stored_word(word)
+            .and_then(|cat| cat.kind_spec().option_of())
+            .is_none_or(|parent| parents.contains(parent))
+    });
     solstone_core_format::content::kinds::record_profile_pics_choice(&mut categories);
     solstone_core_format::content::kinds::record_places_precision_choice(
         &mut categories,
@@ -922,7 +857,8 @@ fn too_many_wrong_codes(locale: &str) -> HttpResponse {
         429,
         "Too Many Requests",
         &format!(
-            "<p>{}</p>",
+            "<h1>{}</h1><p class=\"muted\">{}</p>",
+            html(locale, "journal.window.oauth.error.locked.heading"),
             html(locale, "journal.window.oauth.error.locked")
         ),
     )
@@ -1072,7 +1008,7 @@ fn html_status_with_csp(
         status,
         reason,
         format!(
-            "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/authorize/assets/design.css?v=2\"></head><body><main>{body}</main></body></html>"
+            "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"stylesheet\" href=\"/authorize/assets/design.css?v=3\"></head><body><main>{body}</main></body></html>"
         ),
     )
     .with_header("Cache-Control", "no-store".to_owned())
@@ -1378,15 +1314,13 @@ mod tests {
         assert_eq!(response.status, 200);
         assert_eq!(response.content_type, Some("text/html; charset=utf-8"));
         let body = body_text(&response);
-        assert_eq!(
-            body.contains(r#"name="category" value="shared">"#),
-            cfg!(feature = "social-memory-dev")
-        );
-        assert!(!body.contains(r#"value="shared" checked"#));
+        // Step 1 asks for the pairing code alone — no kinds, facets, or mark.
         assert_eq!(body.matches("name=\"pairing_code\"").count(), 1);
-        assert!(body.contains("/authorize/assets/design.css"));
+        assert!(!body.contains("name=\"category\""));
+        assert!(!body.contains("name=\"facet\""));
+        assert!(!body.contains("name=\"scope\""));
+        assert!(body.contains("/authorize/assets/design.css?v=3"));
         assert!(body.contains("<meta name=\"viewport\""));
-        assert!(!body.contains("value=\"whole_journal\" required checked"));
         assert!(body.contains("name=\"transaction_id\""));
         assert!(!body.contains("name=\"client_id\""));
         assert!(!body.contains("name=\"redirect_uri\""));
@@ -1420,7 +1354,7 @@ mod tests {
             Some(super::AUTHORIZE_CSP)
         );
         let body = body_text(&response);
-        assert!(body.contains("/authorize/assets/design.css?v=2"), "{body}");
+        assert!(body.contains("/authorize/assets/design.css?v=3"), "{body}");
         assert!(
             body.contains("<a class=\"btn primary\" href=\"\">"),
             "{body}"
@@ -1462,19 +1396,34 @@ mod tests {
         let open = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
         assert_eq!(open.status, 200);
         let transaction_id = hidden_transaction_id(&body_text(&open));
-        let body = format!(
-            "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
-            query_value_encode(&transaction_id),
-            pairing.code
+        let step1 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&transaction_id),
+                pairing.code
+            )),
+            SOURCE,
+            &oauth,
         );
-        let connected = post_authorize(&post_request(&body), SOURCE, &oauth);
         assert_eq!(
-            connected.status, 302,
-            "the right code connects with no second step"
+            step1.status, 200,
+            "the right code advances to step 2 and consumes the code"
         );
+        let verified_id = hidden_transaction_id(&body_text(&step1));
+        assert_ne!(verified_id, transaction_id);
 
         let after = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
         assert_eq!(after.status, 403, "a used code closes the door again");
+
+        let connected = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&preset=everyday",
+                query_value_encode(&verified_id),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(connected.status, 302);
     }
 
     #[tokio::test(start_paused = true)]
@@ -1494,26 +1443,76 @@ mod tests {
     async fn consent_lists_all_grantable_kinds_and_preserves_the_default_ticks() {
         let journal = journal_root();
         let oauth = runtime(&journal);
-        let response = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
-        let body = body_text(&response);
-        for kind in ["transcripts", "entities", "facets", "screen_text", "body"] {
+        let pairing = oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .unwrap();
+        let get = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
+        let tx = hidden_transaction_id(&body_text(&get));
+        let step2 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&tx),
+                query_value_encode(&pairing.code)
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(step2.status, 200);
+        let body = body_text(&step2);
+        assert!(!body.contains("class=\"mark"), "{body}");
+        assert!(body.contains(r#"name="preset" value="everyday" checked"#));
+        assert!(body.contains(r#"name="preset" value="everything""#));
+        assert!(body.contains(r#"name="preset" value="custom""#));
+        assert!(body.contains(r#"name="all_facets" value="1" checked"#));
+        assert_eq!(
+            body.contains(r#"name="category" value="shared">"#),
+            cfg!(feature = "social-memory-dev")
+        );
+        assert!(!body.contains(r#"value="shared" checked"#));
+
+        for kind in [
+            "facets",
+            "entities",
+            "profile_pics",
+            "transcripts",
+            "calendar",
+            "notes",
+            "documents",
+        ] {
             assert!(
                 body.contains(&format!("name=\"category\" value=\"{kind}\" checked")),
                 "{kind}: {body}"
             );
         }
 
-        for kind in ["notes", "documents", "calendar", "places", "photos"] {
+        for kind in [
+            "messages",
+            "screen_text",
+            "screenshots",
+            "body",
+            "womens_health",
+            "places",
+            "photos",
+            "transactions",
+            "audio_media",
+        ] {
             assert!(body.contains(&format!("name=\"category\" value=\"{kind}\"")));
             assert!(!body.contains(&format!("name=\"category\" value=\"{kind}\" checked")));
         }
         assert!(!body.contains(r#"name="category" value="video""#));
+
+        // Server-side child-option guard strips orphaned children when parent is unchecked.
         let selected = [
             "notes",
             "documents",
             "calendar",
             "places",
             "photos",
+            "profile_pics",
+            "audio_media",
+            "screenshots",
+            "womens_health",
             "video",
         ]
         .map(|word| ("category".to_owned(), word.to_owned()));
@@ -1748,8 +1747,10 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn an_incomplete_choice_keeps_the_form_the_code_and_the_request() {
+    async fn an_incomplete_custom_choice_on_step_two_preserves_selection_without_reasking_code() {
         let journal = journal_root();
+        solstone_core_facets::create_facet(journal.path(), "work", "Work", "", "#123456", "", None)
+            .unwrap();
         let oauth = runtime(&journal);
         let pairing = oauth
             .store
@@ -1759,95 +1760,96 @@ mod tests {
         let get_body = body_text(&get);
         assert_eq!(
             get_body.matches(" required").count(),
-            3,
-            "both scopes and the code are required"
+            1,
+            "step 1 requires only the pairing code"
         );
-        assert!(
-            !get_body.contains("required checked"),
-            "no scope starts chosen"
-        );
-        let transaction_id = hidden_transaction_id(&get_body);
-        let code = query_value_encode(&pairing.code);
-        let transaction = query_value_encode(&transaction_id);
-        // More incomplete sends than the wrong-code limit allows: none of them counts.
-        let incomplete = [
-            format!("transaction_id={transaction}&pairing_code={code}&category=entities"),
-            format!("transaction_id={transaction}&pairing_code={code}&scope=facets"),
-            format!("transaction_id={transaction}&pairing_code={code}&scope=bogus&category=facets"),
-            format!("transaction_id={transaction}&pairing_code={code}"),
-            format!("transaction_id={transaction}&pairing_code={code}&scope=whole_journal"),
-            format!("transaction_id={transaction}&pairing_code={code}&category=transcripts"),
-        ];
-        for body in &incomplete {
-            let response = post_authorize(&post_request(body), SOURCE, &oauth);
-            assert_eq!(response.status, 200, "{body}");
-            let page = body_text(&response);
-            assert!(page.contains(r#"role="alert""#), "{body}");
-            assert!(
-                page.contains(r#"name="pairing_code""#),
-                "the code step comes back: {body}"
-            );
-            assert_eq!(hidden_transaction_id(&page), transaction_id, "{body}");
-            assert!(
-                !page.contains(r#"name="facet""#),
-                "no facet before the code verifies: {body}"
-            );
-            assert!(
-                !page.contains(&pairing.code),
-                "the code is never echoed: {body}"
-            );
-            let csp = header(&response, "Content-Security-Policy").unwrap();
-            assert!(csp.starts_with("default-src 'none';") && !csp.contains("script-src"));
-        }
-        let kept = body_text(&post_authorize(
-            &post_request(&incomplete[1]),
-            SOURCE,
-            &oauth,
-        ));
-        assert!(
-            kept.contains(r#"value="facets" required checked"#),
-            "the chosen scope is kept"
-        );
-        assert!(
-            !kept.contains(r#"value="transcripts" checked"#),
-            "an unticked kind stays unticked"
-        );
-        let kept = body_text(&post_authorize(
-            &post_request(&incomplete[0]),
-            SOURCE,
-            &oauth,
-        ));
-        assert!(
-            kept.contains(r#"value="entities" checked"#),
-            "a ticked kind stays ticked"
-        );
-        assert!(!kept.contains(r#"value="facets" required checked"#));
-        let open = oauth
-            .store
-            .current_pairing_code()
-            .unwrap()
-            .expect("the code is still open");
-        assert_eq!(open.generation, pairing.generation);
-        assert!(!open.locked);
-        let response = post_authorize(
+        let first_id = hidden_transaction_id(&get_body);
+        let step2 = post_authorize(
             &post_request(&format!(
-                "transaction_id={transaction}&pairing_code={code}&scope=whole_journal&category=transcripts"
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&first_id),
+                query_value_encode(&pairing.code)
             )),
             SOURCE,
             &oauth,
         );
-        assert_eq!(
-            response.status, 302,
-            "the same code and request still finish"
+        assert_eq!(step2.status, 200);
+        let verified_id = hidden_transaction_id(&body_text(&step2));
+        let tx = query_value_encode(&verified_id);
+
+        // Unchecking all_facets with no facets picked, or unchecking all kinds, keeps Step 2 open.
+        for bad in [
+            format!("transaction_id={tx}&preset=custom&category=entities"),
+            format!("transaction_id={tx}&preset=custom&all_facets=1"),
+        ] {
+            let response = post_authorize(&post_request(&bad), SOURCE, &oauth);
+            assert_eq!(response.status, 200, "{bad}");
+            let page = body_text(&response);
+            assert!(page.contains(r#"role="alert""#), "{bad}");
+            assert!(
+                page.contains(r#"name="preset" value="custom" checked"#),
+                "{bad}"
+            );
+            assert!(!page.contains(r#"name="pairing_code""#), "{bad}");
+            assert_eq!(hidden_transaction_id(&page), verified_id, "{bad}");
+            let csp = header(&response, "Content-Security-Policy").unwrap();
+            assert!(csp.starts_with("default-src 'none';") && !csp.contains("script-src"));
+        }
+
+        // Preserves chosen kinds and unchecked all_facets when facets were missing.
+        let kept = body_text(&post_authorize(
+            &post_request(&format!(
+                "transaction_id={tx}&preset=custom&category=entities"
+            )),
+            SOURCE,
+            &oauth,
+        ));
+        assert!(!kept.contains(r#"name="all_facets" value="1" checked"#));
+        assert!(kept.contains(r#"value="entities" checked"#));
+        assert!(!kept.contains(r#"value="transcripts" checked"#));
+
+        // Finishing with a valid preset succeeds cleanly on the same verified transaction.
+        let finished = post_authorize(
+            &post_request(&format!("transaction_id={tx}&preset=everything")),
+            SOURCE,
+            &oauth,
         );
-        assert!(header(&response, "Location").unwrap().contains("code="));
+        assert_eq!(finished.status, 302);
+        let location = header(&finished, "Location").unwrap();
+        let code = location
+            .split(['?', '&'])
+            .find_map(|piece| piece.strip_prefix("code="))
+            .unwrap();
+        oauth
+            .store
+            .redeem_authorization_code(
+                code,
+                CIMD_URL,
+                REDIRECT,
+                "https://mcp.test/mcp",
+                "pkce-verifier",
+                &oauth.binding(),
+            )
+            .unwrap();
+        let grant = oauth.store.list_grants().unwrap().pop().unwrap();
+        let read = crate::permissions::PermissionStore::open(journal.path())
+            .get_permission(&format!("oauth:{}", grant.id))
+            .unwrap()
+            .unwrap()
+            .read
+            .unwrap();
+        assert_eq!(read.scope, crate::permissions::ReadScope::WholeJournal);
+        assert_eq!(
+            read.categories,
+            solstone_core_format::content::kinds::everything_permission_words()
+        );
     }
 
     #[tokio::test(start_paused = true)]
-    async fn an_incomplete_choice_comes_back_only_while_its_code_is_open() {
-        let incomplete = |transaction: &str| {
+    async fn wrong_code_retry_comes_back_only_while_its_code_is_open() {
+        let wrong = |transaction: &str| {
             format!(
-                "transaction_id={}&pairing_code=00000000&category=transcripts",
+                "transaction_id={}&pairing_code=00000000",
                 query_value_encode(transaction)
             )
         };
@@ -1862,14 +1864,14 @@ mod tests {
             .unwrap();
         let oauth = runtime(&journal);
         assert_closed(
-            &post_authorize(&post_request(&incomplete("unknown")), SOURCE, &oauth),
+            &post_authorize(&post_request(&wrong("unknown")), SOURCE, &oauth),
             "an unknown request",
         );
 
         // Revoked while the page was open.
         let get = get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await;
         let revoked = hidden_transaction_id(&body_text(&get));
-        let open = post_authorize(&post_request(&incomplete(&revoked)), SOURCE, &oauth);
+        let open = post_authorize(&post_request(&wrong(&revoked)), SOURCE, &oauth);
         assert_eq!(open.status, 200, "open code: the form comes back");
         let page = body_text(&open);
         assert!(
@@ -1878,7 +1880,7 @@ mod tests {
         );
         oauth.store.revoke_pairing_code().unwrap();
         assert_closed(
-            &post_authorize(&post_request(&incomplete(&revoked)), SOURCE, &oauth),
+            &post_authorize(&post_request(&wrong(&revoked)), SOURCE, &oauth),
             "a revoked code",
         );
 
@@ -1893,22 +1895,22 @@ mod tests {
         let second = hidden_transaction_id(&body_text(
             &get_with(&oauth, FakeIo::ok("fixture"), &authorize_query(&[])).await,
         ));
-        let finished = post_authorize(
+        let step2 = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
+                "transaction_id={}&pairing_code={}",
                 query_value_encode(&first),
                 query_value_encode(&pairing.code)
             )),
             SOURCE,
             &oauth,
         );
-        assert_eq!(finished.status, 302);
+        assert_eq!(step2.status, 200);
         assert_closed(
-            &post_authorize(&post_request(&incomplete(&second)), SOURCE, &oauth),
+            &post_authorize(&post_request(&wrong(&second)), SOURCE, &oauth),
             "a code another request spent",
         );
         assert_closed(
-            &post_authorize(&post_request(&incomplete(&first)), SOURCE, &oauth),
+            &post_authorize(&post_request(&wrong(&first)), SOURCE, &oauth),
             "a code this request spent",
         );
     }
@@ -1948,12 +1950,23 @@ mod tests {
             &authorize_query(&[("state", "st&ate")]),
         )
         .await;
-        let transaction_id = hidden_transaction_id(&body_text(&get));
+        let first_id = hidden_transaction_id(&body_text(&get));
+        let step2 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&first_id),
+                query_value_encode(&pairing.code)
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(step2.status, 200);
+        let verified_id = hidden_transaction_id(&body_text(&step2));
+        // Submitting everyday ignores CSS-hidden custom category checkboxes.
         let response = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
-                query_value_encode(&transaction_id),
-                query_value_encode(&pairing.code)
+                "transaction_id={}&preset=everyday&category=body&category=places",
+                query_value_encode(&verified_id),
             )),
             SOURCE,
             &oauth,
@@ -1964,9 +1977,8 @@ mod tests {
         // again is an invalid request, not an unavailable authorization service.
         let repeated = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
-                query_value_encode(&transaction_id),
-                query_value_encode(&pairing.code)
+                "transaction_id={}&preset=everyday",
+                query_value_encode(&verified_id),
             )),
             SOURCE,
             &oauth,
@@ -2000,7 +2012,10 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(permission.generation, 1);
-        assert_eq!(permission.read.unwrap().categories, vec!["transcripts"]);
+        assert_eq!(
+            permission.read.unwrap(),
+            crate::permissions::ReadPermission::default_whole_journal()
+        );
     }
 
     #[tokio::test(start_paused = true)]
@@ -2032,7 +2047,7 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn post_wrong_code_preserves_client_and_narrowed_selection() {
+    async fn post_wrong_code_preserves_client_and_hides_facets() {
         let journal = journal_root();
         solstone_core_facets::create_facet(journal.path(), "work", "Work", "", "#123456", "", None)
             .unwrap();
@@ -2055,7 +2070,7 @@ mod tests {
         let transaction_id = hidden_transaction_id(&body_text(&get));
         let response = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code=00000000&scope=facets&facet=work&facet=personal&category=transcripts&category=facets",
+                "transaction_id={}&pairing_code=00000000&facet=work&facet=personal",
                 query_value_encode(&transaction_id)
             )),
             SOURCE,
@@ -2065,14 +2080,9 @@ mod tests {
         let page = body_text(&response);
         assert!(page.contains("fixture wants to connect"));
         assert!(page.contains("returns to <strong>127.0.0.1</strong>"));
-        assert!(page.contains("name=\"scope\" value=\"whole_journal\""));
-        assert!(!page.contains("name=\"scope\" value=\"whole_journal\" required checked"));
-        assert!(page.contains("name=\"scope\" value=\"facets\" required checked"));
+        assert!(page.contains(r#"name="pairing_code""#));
         assert!(!page.contains("name=\"facet\""));
         assert!(!page.contains("Work") && !page.contains("Personal"));
-        assert!(page.contains("name=\"category\" value=\"transcripts\" checked"));
-        assert!(!page.contains("name=\"category\" value=\"entities\" checked"));
-        assert!(page.contains("name=\"category\" value=\"facets\" checked"));
     }
 
     fn create_sensitive_facet(journal: &tempfile::TempDir) {
@@ -2222,7 +2232,7 @@ mod tests {
         let first_id = hidden_transaction_id(&body_text(&get));
         let verified = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code={}&scope=facets&category=transcripts",
+                "transaction_id={}&pairing_code={}",
                 query_value_encode(&first_id),
                 query_value_encode(&pairing.code)
             )),
@@ -2232,7 +2242,7 @@ mod tests {
         assert_eq!(verified.status, 200);
         assert!(header(&verified, "Location").is_none());
         let page = body_text(&verified);
-        assert!(page.contains("your code matched"));
+        assert!(page.contains("code matched"));
         assert!(page.contains("name=\"facet\" value=\"therapy\""));
         assert!(page.contains("Therapy with Dana"));
         assert!(!page.contains("name=\"pairing_code\""));
@@ -2242,7 +2252,7 @@ mod tests {
         // The identifier on the page served before the code was checked is spent.
         let stale = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&scope=facets&facet=therapy&category=transcripts",
+                "transaction_id={}&preset=custom&facet=therapy&category=transcripts",
                 query_value_encode(&first_id)
             )),
             SOURCE,
@@ -2253,7 +2263,7 @@ mod tests {
 
         let nothing_chosen = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&scope=facets&category=transcripts",
+                "transaction_id={}&preset=custom&category=transcripts",
                 query_value_encode(&verified_id)
             )),
             SOURCE,
@@ -2264,7 +2274,7 @@ mod tests {
 
         let chosen = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&scope=facets&facet=work&category=transcripts",
+                "transaction_id={}&preset=custom&facet=work&category=transcripts",
                 query_value_encode(&verified_id)
             )),
             SOURCE,
@@ -2437,12 +2447,23 @@ mod tests {
             &authorize_query(&[("state", "bound")]),
         )
         .await;
-        let transaction_id = hidden_transaction_id(&body_text(&get));
+        let first_id = hidden_transaction_id(&body_text(&get));
+        let step2 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}&redirect_uri={}&state=spoofed",
+                query_value_encode(&first_id),
+                query_value_encode(&pairing.code),
+                query_value_encode("http://127.0.0.1/evil"),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(step2.status, 200);
+        let verified_id = hidden_transaction_id(&body_text(&step2));
         let response = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts&redirect_uri={}&state=spoofed",
-                query_value_encode(&transaction_id),
-                query_value_encode(&pairing.code),
+                "transaction_id={}&preset=everyday&redirect_uri={}&state=spoofed",
+                query_value_encode(&verified_id),
                 query_value_encode("http://127.0.0.1/evil"),
             )),
             SOURCE,
@@ -2822,65 +2843,42 @@ mod tests {
             .unwrap();
 
         // Open a transaction for a new client whose CIMD name is North Client.
-        // The first page for a targeted code asks for the code alone.
+        // Step 1 asks for the code alone and never discloses whether the code is targeted.
         let get = get_with(&oauth, FakeIo::ok("North Client"), &authorize_query(&[])).await;
         let page_get = body_text(&get);
-        assert!(page_get.contains(r#"name="reconnect" value="1""#));
         assert!(!page_get.contains(r#"name="scope""#));
         assert!(!page_get.contains(r#"name="category""#));
         assert!(!page_get.contains("South Agent"));
+        assert!(!page_get.contains(&hex[..4]));
         let transaction_id = hidden_transaction_id(&page_get);
 
-        // Post the code with no scope and no category
-        let body_initial = format!(
-            "transaction_id={}&pairing_code={}",
-            query_value_encode(&transaction_id),
-            query_value_encode(&pairing.code),
-        );
-        let resp_initial = post_authorize(&post_request(&body_initial), SOURCE, &oauth);
-        assert_eq!(resp_initial.status, 200);
-        let page_initial = body_text(&resp_initial);
-        assert!(page_initial.contains(r#"name="reconnect" value="1""#));
-        assert!(page_initial.contains("<button type=\"submit\">continue</button>"));
-        assert!(!page_initial.contains("South Agent"));
-        assert!(!page_initial.contains(&hex[..4]));
-        assert!(!page_initial.contains("it keeps its"));
-
-        // Post that same code again with scope=whole_journal and category=transcripts in one body
+        // Posting the pairing code with spoofed Step 2 fields still advances only to
+        // the Step 2 confirm page and never issues a grant on Step 1.
         let grants_before = oauth.store.list_grants().unwrap();
-        let body_tamper = format!(
-            "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
+        let body_confirm = format!(
+            "transaction_id={}&pairing_code={}&preset=everything&category=transcripts",
             query_value_encode(&transaction_id),
             query_value_encode(&pairing.code),
         );
-        let resp_tamper = post_authorize(&post_request(&body_tamper), SOURCE, &oauth);
-        assert_eq!(resp_tamper.status, 200);
-        assert!(header(&resp_tamper, "Location").is_none());
+        let resp_confirm = post_authorize(&post_request(&body_confirm), SOURCE, &oauth);
+        assert_eq!(resp_confirm.status, 200);
+        assert!(header(&resp_confirm, "Location").is_none());
         assert_eq!(
             oauth.store.list_grants().unwrap().len(),
             grants_before.len()
         );
-
-        // Post of the code alone (transaction_id + pairing_code + reconnect=1)
-        let body_reconnect = format!(
-            "transaction_id={}&pairing_code={}&reconnect=1",
-            query_value_encode(&transaction_id),
-            query_value_encode(&pairing.code),
-        );
-        let resp_confirm = post_authorize(&post_request(&body_reconnect), SOURCE, &oauth);
-        assert_eq!(resp_confirm.status, 200);
         let page_confirm = body_text(&resp_confirm);
         let short_hex = &hex[..4];
         assert!(page_confirm.contains(&format!(
             "<h1>connect South Agent · {short_hex} again?</h1>"
         )));
-        assert!(page_confirm.contains(&format!(
-            "<button type=\"submit\">connect South Agent · {short_hex} again</button>"
-        )));
+        assert!(
+            page_confirm.contains(&format!("connect South Agent · {short_hex} again</button>"))
+        );
         assert!(!page_confirm.contains("connect North Client"));
         assert!(!page_confirm.contains("can recall its"));
         assert!(page_confirm.contains("stops working."));
-        assert!(page_confirm.contains(r#"name="scope""#));
+        assert!(page_confirm.contains(r#"name="all_facets""#));
     }
 
     #[tokio::test(start_paused = true)]
@@ -3053,20 +3051,30 @@ mod tests {
             .unwrap();
         let get = get_with(&oauth, FakeIo::ok("PlacesAgent"), &authorize_query(&[])).await;
         assert_eq!(get.status, 200);
-        let page = body_text(&get);
+        let tx = hidden_transaction_id(&body_text(&get));
+        let step2 = post_authorize(
+            &post_request(&format!(
+                "transaction_id={}&pairing_code={}",
+                query_value_encode(&tx),
+                query_value_encode(&pairing.code),
+            )),
+            SOURCE,
+            &oauth,
+        );
+        assert_eq!(step2.status, 200);
+        let page = body_text(&step2);
         // places stays unchecked by default; full precision is pre-selected for when places is ticked.
         assert!(page.contains(r#"value="places">"#));
         assert!(page.contains(r#"name="places_precision" value="full" checked>"#));
         assert!(page.contains(r#"name="places_precision" value="approx">"#));
         assert!(page.contains(r#"name="places_precision" value="names">"#));
 
-        // Submitting places + approx stores ["places", "places_approx"].
-        let tx = hidden_transaction_id(&page);
+        // Submitting custom places + approx stores ["places", "places_approx"].
+        let verified_tx = hidden_transaction_id(&page);
         let post = post_authorize(
             &post_request(&format!(
-                "transaction_id={}&pairing_code={}&scope=whole_journal&category=places&places_precision=approx",
-                query_value_encode(&tx),
-                query_value_encode(&pairing.code),
+                "transaction_id={}&preset=custom&all_facets=1&category=places&places_precision=approx",
+                query_value_encode(&verified_tx),
             )),
             SOURCE,
             &oauth,

@@ -1,0 +1,16 @@
+{
+  "description": "Clarifying note under all facets of your journal on the preset receipt.",
+  "context": "Browser authorization page. Subline explaining that whole-journal access includes unfiled entries and future facets.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b32fe043389a5dad6dbb62befa37c011c7731bd366c13311e0c3b2de32238a4",
+  "max_length": 140,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Helper description under the all facets of your journal checkbox.",
+  "context": "Browser authorization page and agents settings. Explains that unchecking reveals individual facets.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5f9a5960d99af8503a716c7d96635a32cdbe37c88a420239e93b8fd4a0bbebcf",
+  "max_length": 180,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

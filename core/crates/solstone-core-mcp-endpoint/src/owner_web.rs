@@ -1065,6 +1065,7 @@ fn state_value_with_iface_and_basis(
                     "label": copy.render_label(|id| text(locale, id)),
                     "description": copy.render_description(|id| text(locale, id)),
                     "checked_by_default": kind.checked_by_default,
+                    "group": kind.permission_group().as_str(),
                     "option_of": kind.option_of(),
                 })
             })

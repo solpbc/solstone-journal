@@ -1,0 +1,16 @@
+{
+  "description": "Screen-reader prefix before an excluded material kind.",
+  "context": "Browser authorization page. Visually hidden prefix read before a crossed-out kind in the access receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3efecd371529cabc45cde5cd7c6dca431c8cf8bded8cdd11903080f4c0138a58",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

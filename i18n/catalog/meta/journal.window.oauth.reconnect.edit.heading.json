@@ -1,0 +1,21 @@
+{
+  "description": "Disclosure summary label for expanding permission editing during reconnect.",
+  "context": "Browser authorization page when reconnecting an existing agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4a3e02851d41d4f0fa3f3500a6509d89c1c48bf1863875e4921341d9fee6ba2c",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

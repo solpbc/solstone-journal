@@ -1,0 +1,16 @@
+{
+  "description": "Label above the everyday / everything preset buttons in agents settings.",
+  "context": "Agents settings page when editing an agent's permissions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c65a3fd8aa354dbd50de749d61ef417db75fa02fe59015ba9d15325fdbde2cf",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Value describing that an agent can save its own notes.",
+  "context": "Browser authorization page. Plain owner wording for an agent's own saved notes.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cba2700598132817322b4d1c826cfeabb329a1dab3ce8b4152705f2478a6ef60",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

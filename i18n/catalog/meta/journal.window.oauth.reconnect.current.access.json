@@ -1,0 +1,16 @@
+{
+  "description": "Row label in the reconnect receipt summarizing existing permissions.",
+  "context": "Browser authorization page when reconnecting an existing agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f81b5218043828b9e66d513af390cc42a352497a89687301e72bdc496efe296c",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

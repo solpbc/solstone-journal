@@ -1,0 +1,21 @@
+{
+  "description": "Primary button label when the everything preset is selected.",
+  "context": "Browser authorization page. Submit button connecting the named agent with full access.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "client_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3d566a5d935bb89449beac17e2531106cd7ee6403c9d3c93e354a96d655e09af",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Preset tab granting all journal kinds including raw media and sensitive logs.",
+  "context": "Browser authorization page and agents settings. Short tab label for the everything preset.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cd8964b2c791177055a6cda1cca90320261abdff2bd86367053aba22a22c8aad",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

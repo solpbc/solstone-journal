@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder example format in the 8-character pairing-code field.",
+  "context": "Browser authorization page for connecting an agent. Monospace placeholder showing two groups of four characters.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1d00c457b61a5d50458693670a452a3c78f359abb84b81ceb732340848ff599",
+  "max_length": 16,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

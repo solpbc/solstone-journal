@@ -1,0 +1,16 @@
+{
+  "description": "Step indicator on the agent permissions page.",
+  "context": "Browser authorization page for connecting an agent. Step 2 of 2 label shown after pairing-code verification.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8e5dc0a38feb6252fadd1b9462d72d3fc0ae19e515736891f0dfe74ddb64debf",
+  "max_length": 32,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

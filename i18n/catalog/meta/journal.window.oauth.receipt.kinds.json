@@ -1,0 +1,16 @@
+{
+  "description": "Row label for the list of material kinds in the permission summary.",
+  "context": "Browser authorization page. Short row heading in the access receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a02b7e2870340a61a7a80916506aa5be3c5c62123856ca0d66276b23c8aea49f",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

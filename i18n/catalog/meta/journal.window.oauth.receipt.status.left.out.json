@@ -1,0 +1,16 @@
+{
+  "description": "Status word indicating a group of kinds is left out of the selected preset.",
+  "context": "Browser authorization page. Right-aligned status label beside a crossed-out excluded kind group.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "edc1ebab89f4f14ab192bf3219eb43426b6c92a7d652fb4ae74284e4eeb836d0",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Note shown when the owner unchecks all facets on a journal with no declared facets.",
+  "context": "Browser authorization page and agents settings. Guidance on an empty-facets journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26448f36ecaf64e098eaee8dd018769d0075a0714a19cc6e26d6bc4a3a30b500",
+  "max_length": 180,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

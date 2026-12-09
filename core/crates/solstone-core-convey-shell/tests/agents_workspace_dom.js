@@ -341,18 +341,9 @@ async function selectLandingCases() {
     await kit.settle();
     return p;
   }
-  // An agent's own page, with what it may see.
-  async function scopePage(answers) {
-    const p = await bootPage(answers);
-    p.press(p.q('[data-connection="oauth:g1"]'));
-    await kit.settle();
-    const select = p.byId('scope');
-    assert.ok(select && select.checkVisibility(), 'the scope select is shown');
-    return {p, select, value: 'facets'};
-  }
   // The activity page, with its agent filter.
-  async function activityPage() {
-    const p = await bootPage();
+  async function activityPage(answers) {
+    const p = await bootPage(answers);
     p.press(p.q('[data-route="activity"]'));
     await kit.settle();
     const select = p.byId('a-agent');
@@ -360,7 +351,7 @@ async function selectLandingCases() {
     return {p, select, value: 'oauth:g1'};
   }
 
-  for (const [label, open] of [['what an agent may see', scopePage], ['the activity agent filter', activityPage]]) {
+  for (const [label, open] of [['the activity agent filter', activityPage]]) {
     await test(`${label}: a pick on a phone keeps focus through the menu's late blur`, async () => {
       const {p, select, value} = await open();
       pick(p, select, value);
@@ -384,7 +375,7 @@ async function selectLandingCases() {
   }
 
   await test('leaving while a pick waits lands nothing and leaves nothing of the wait', async () => {
-    const {p, select, value} = await scopePage();
+    const {p, select, value} = await activityPage();
     const view = p.view;
     pick(p, select, value);
     p.leave();
@@ -398,7 +389,7 @@ async function selectLandingCases() {
   });
 
   // A solstone.me sign-up the enable poll follows; once it's done the page reads its state again,
-  // with a new facet, and draws the agent's page again: a new scope select.
+  // with a new facet, and draws the page again: a new agent filter select.
   function redrawJournal() {
     const box = {st: kit.agentsState(), op: {phase: 'waiting', portal_url: 'https://services.example/consent'}};
     const answers = kit.journal({'GET /app/agents/api/state': () => box.st, 'GET /app/agents/api/enable': () => ({operation: box.op})});
@@ -412,20 +403,26 @@ async function selectLandingCases() {
     assert.ok(out, 'the enable poll is out');
     return () => {
       box.op = {phase: 'enabled'};
-      box.st = {...box.st, facets: [{id: 'f1', name: 'work', title: 'work'}]};
+      box.st = {
+        ...box.st,
+        connections: [
+          ...box.st.connections,
+          {kind: 'oauth', id: 'g2', name: 'Second Agent', paused: false},
+        ],
+      };
       p.holds.length = 0;
       out.answer({operation: box.op});
     };
   }
 
-  await test('what an agent may see: drawn again before the late blur, focus is on the new select', async () => {
+  await test('the activity agent filter: drawn again before the late blur, focus is on the new select', async () => {
     const {box, answers} = redrawJournal();
-    const {p, select, value} = await scopePage(answers);
+    const {p, select, value} = await activityPage(answers);
     const finish = await heldPoll(p, box);
     pick(p, select, value);
     finish();
     await kit.settle();
-    const drawn = p.byId('scope');
+    const drawn = p.byId('a-agent');
     assert.ok(!select.isConnected && drawn && drawn !== select, 'the page drew a new select');
     assert.ok(p.doc.activeElement === drawn, 'the redraw keeps focus on the new select');
     p.clock.advance(865);
@@ -436,15 +433,15 @@ async function selectLandingCases() {
     assert.ok(captureListeners(p) === 0, 'no capture listener of the wait is left');
   });
 
-  await test('what an agent may see: drawn again inside the window, the late blur of the new select lands back on it', async () => {
+  await test('the activity agent filter: drawn again inside the window, the late blur of the new select lands back on it', async () => {
     const {box, answers} = redrawJournal();
-    const {p, select, value} = await scopePage(answers);
+    const {p, select, value} = await activityPage(answers);
     const capture = captureListeners(p);
     const finish = await heldPoll(p, box);
     pick(p, select, value);
     finish();
     await kit.settle();
-    const drawn = p.byId('scope');
+    const drawn = p.byId('a-agent');
     assert.ok(!select.isConnected && drawn && drawn !== select, 'the page drew a new select');
     assert.ok(p.doc.activeElement === drawn, 'the redraw puts focus on the new select');
     p.clock.advance(865);
@@ -457,9 +454,9 @@ async function selectLandingCases() {
     assert.ok(captureListeners(p) === capture, 'no capture listener of the wait is left');
   });
 
-  await test('what an agent may see: drawn again after the landing, focus is on the new select', async () => {
+  await test('the activity agent filter: drawn again after the landing, focus is on the new select', async () => {
     const {box, answers} = redrawJournal();
-    const {p, select, value} = await scopePage(answers);
+    const {p, select, value} = await activityPage(answers);
     const finish = await heldPoll(p, box);
     pick(p, select, value);
     p.clock.advance(865);
@@ -468,7 +465,7 @@ async function selectLandingCases() {
     assert.ok(p.doc.activeElement === select, 'focus is back on the select');
     finish();
     await kit.settle();
-    const drawn = p.byId('scope');
+    const drawn = p.byId('a-agent');
     assert.ok(!select.isConnected && drawn && drawn !== select, 'the page drew a new select');
     assert.ok(p.doc.activeElement === drawn, 'the redraw keeps focus on the new select');
   });

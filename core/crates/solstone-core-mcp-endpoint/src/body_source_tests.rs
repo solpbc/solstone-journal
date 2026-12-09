@@ -2840,8 +2840,12 @@ fn a_group_whose_day_is_hidden_is_found_by_no_group_reader() {
         },
     };
 
-    // The whole journal: one group, under DAY.
-    permit(root, ReadPermission::default_whole_journal());
+    // The whole journal (including body): one group, under DAY.
+    let whole_with_body = ReadPermission {
+        categories: solstone_core_format::content::kinds::everything_permission_words(),
+        scope: ReadScope::WholeJournal,
+    };
+    permit(root, whole_with_body.clone());
     let listed = body_activities(root);
     assert_eq!(listed.len(), 1, "{listed:?}");
     let reference = json!({"reference": listed[0]["reference"]});
@@ -2882,7 +2886,7 @@ fn a_group_whose_day_is_hidden_is_found_by_no_group_reader() {
 
     // While which days are hidden can't be read, no connection sees the group.
     hide_days(root, &[]);
-    permit(root, ReadPermission::default_whole_journal());
+    permit(root, whole_with_body);
     let listed = body_activities(root);
     assert_eq!(listed.len(), 1, "{listed:?}");
     let reference = json!({"reference": listed[0]["reference"]});

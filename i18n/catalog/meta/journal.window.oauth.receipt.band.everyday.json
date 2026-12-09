@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for everyday low-sensitivity journal kinds.",
+  "context": "Browser authorization page and agents settings. Group label above summaries, entities, transcripts, calendar, notes, and documents.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8c523e8c62b865f2005ba8461e71f835109d1c913bce5913529ff1eafd211981",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

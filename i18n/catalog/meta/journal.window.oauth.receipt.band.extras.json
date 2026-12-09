@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for optional nested permissions such as audio clips, screenshots, and cycle and pregnancy.",
+  "context": "Browser authorization page. Group label in the access receipt for extra kind options.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "760e44d5ea4266ab9bf6df44364989452f6da0ed408d19e122d62c6fc6f91611",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Scope label for granting access across every facet in the journal.",
+  "context": "Browser authorization page and agents settings. Label for whole-journal facet scope.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e10d85f4881ae80b98444863bdd0f3c0438e24dd4890168f4291d0558c8e80c8",
+  "max_length": 64,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

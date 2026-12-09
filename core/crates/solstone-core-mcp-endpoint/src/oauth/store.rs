@@ -607,35 +607,6 @@ impl OAuthStore {
         }))
     }
 
-    /// Whether a transaction that has not taken its pairing code yet still can:
-    /// its row is live and unused, and the code it started under is still the
-    /// open, unlocked code for this door. It only reads, so nothing is spent,
-    /// counted or pruned.
-    pub(crate) fn code_step_open(
-        &self,
-        transaction_id: &str,
-        binding: &super::RuntimeBinding,
-    ) -> Result<bool, OAuthStoreError> {
-        let now = current_time();
-        let store = self.read_store()?;
-        let Some(pairing) = store.pairing.as_ref() else {
-            return Ok(false);
-        };
-        if pairing.expires_at <= now || pairing.locked || !pairing_door_matches(pairing, binding) {
-            return Ok(false);
-        }
-        Ok(store.pending.iter().any(|pending| {
-            pending.transaction_id == transaction_id
-                && pending.resource == binding.canonical()
-                && pending.generation == binding.stored_grant_generation()
-                && pending.expires_at > now
-                && pending.authorization_code_verifier.is_none()
-                && !pending.pairing_verified
-                && pending.failure_count < MAX_TRANSACTION_FAILURES
-                && pending.pairing_window == Some(pairing.generation)
-        }))
-    }
-
     /// Return the live pairing generation, or 0 when none is active.
     pub(crate) fn pairing_generation(&self) -> Result<u64, OAuthStoreError> {
         Ok(self
@@ -920,6 +891,7 @@ impl OAuthStore {
         self.complete_pairing_with_permission(transaction_id, pairing_code, None, binding)
     }
 
+    #[cfg(test)]
     pub(crate) fn complete_pairing_with_permission(
         &self,
         transaction_id: &str,
@@ -936,6 +908,7 @@ impl OAuthStore {
         )
     }
 
+    #[cfg(test)]
     fn complete_pairing_with_random_and_permission(
         &self,
         transaction_id: &str,
@@ -1108,21 +1081,6 @@ impl OAuthStore {
             return Ok(None);
         };
         Ok(pending.reconnect_to.clone())
-    }
-
-    /// Whether the pairing code open for this door was made for an existing agent.
-    pub(crate) fn open_pairing_is_targeted(
-        &self,
-        binding: &super::RuntimeBinding,
-    ) -> Result<bool, OAuthStoreError> {
-        let store = self.read_store()?;
-        let now = current_time();
-        Ok(store.pairing.as_ref().is_some_and(|pairing| {
-            pairing.expires_at > now
-                && !pairing.locked
-                && pairing_door_matches(pairing, binding)
-                && pairing.reconnect_to.is_some()
-        }))
     }
 
     /// Classify a presented pairing code without consuming it or incrementing failures.

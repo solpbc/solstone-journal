@@ -1,0 +1,21 @@
+{
+  "description": "Primary button label when the everyday preset is selected.",
+  "context": "Browser authorization page. Submit button connecting the named agent with everyday access.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "client_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ee013fb2718e1115469bc8ed5e832ee03900c1de12d91f8ce097e57764fc02b0",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

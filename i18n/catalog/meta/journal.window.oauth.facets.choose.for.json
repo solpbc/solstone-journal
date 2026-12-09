@@ -1,0 +1,21 @@
+{
+  "description": "Prompt above the individual facet checkboxes when all facets is unchecked.",
+  "context": "Browser authorization page. Shown inline when the owner unchecks all facets of your journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "client_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9a5e998499eb32510d23dcd61b112430f402a2e6ba5f6b94fb88851ffe4e4c08",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

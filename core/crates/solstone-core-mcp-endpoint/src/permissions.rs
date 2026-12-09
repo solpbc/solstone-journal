@@ -764,8 +764,9 @@ mod tests {
                 "entities",
                 "profile_pics",
                 "facets",
-                "screen_text",
-                "body"
+                "notes",
+                "documents",
+                "calendar"
             ]
         );
     }
@@ -964,8 +965,9 @@ mod tests {
                     AdmittedCategory::Entities,
                     AdmittedCategory::ProfilePics,
                     AdmittedCategory::Facets,
-                    AdmittedCategory::ScreenText,
-                    AdmittedCategory::Body,
+                    AdmittedCategory::Notes,
+                    AdmittedCategory::Documents,
+                    AdmittedCategory::Calendar,
                 ]
                 .into_iter()
                 .collect(),
@@ -1088,9 +1090,9 @@ mod tests {
         let temp = TempDir::new_in(crate::test_scratch()).expect("temp dir");
         let store = PermissionStore::open(temp.path());
 
-        // Default whole-journal grant includes body but never womens_health.
+        // Default whole-journal grant keeps both body and womens_health opt-in.
         let defaults = ReadPermission::default_whole_journal();
-        assert!(defaults.categories.iter().any(|c| c == "body"));
+        assert!(!defaults.categories.iter().any(|c| c == "body"));
         assert!(!defaults.categories.iter().any(|c| c == "womens_health"));
 
         // Granting womens_health without body strips it on evaluation.

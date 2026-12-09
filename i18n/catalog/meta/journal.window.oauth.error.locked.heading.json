@@ -1,0 +1,16 @@
+{
+  "description": "Heading on the HTTP 429 locked pairing-code page.",
+  "context": "Browser authorization page shown after too many wrong pairing-code guesses.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "195df64c0454edda48fcc57c096b668e52a3fbe9748932aaa4dc9641df339e7b",
+  "max_length": 64,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

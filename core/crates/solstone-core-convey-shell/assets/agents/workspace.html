@@ -43,6 +43,7 @@
   .agents .door-lan{margin-top:16px;border-top:1px solid var(--hairline)}.agents .fp{font-size:.8rem;line-height:1.55;word-spacing:.12em;overflow-wrap:anywhere}.agents .addr-preview code{color:var(--muted)}
   .agents .seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.agents .ways{display:grid;grid-template-columns:1fr;gap:10px}.agents .byo-setup{overflow-wrap:anywhere}.agents .byo-setup .onlab{margin-top:14px}.agents .cmd-block{max-height:16rem;overflow:auto;white-space:pre;font-size:.74rem;line-height:1.35;padding:10px;border:1px solid var(--border, #e5dccb);border-radius:8px;margin:8px 0}.agents .records{width:100%;border-collapse:collapse;margin:8px 0}.agents .cmd-block code{background:none;padding:0;border:0}.agents .records td:first-child,.agents .records th:first-child{white-space:nowrap;width:3.5em}.agents .records td:last-child{white-space:nowrap;width:1%}.agents .records td,.agents .records th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border, #e5dccb);vertical-align:top;font-size:.85rem}
   .agents .picks{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.agents .pick{appearance:none;border:1.5px solid var(--hairline-2);border-radius:999px;background:var(--cream-bright);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;padding:5px 12px;cursor:pointer}.agents .pick.is{border-color:var(--orange);background:var(--paper)}.agents .pick:focus-visible{outline:2px solid var(--focus);outline-offset:2px}.agents .hint{margin:8px 0 0}.agents .hint .cmd{white-space:nowrap}
+  .agents .facets-card{margin-top:12px;padding:12px 14px;border:1px solid var(--hairline-2);border-radius:10px;background:var(--cream-bright)}.agents .facets-card .field{margin-top:10px;padding-top:10px;border-top:1px solid var(--hairline)}.agents .perm-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 2px}.agents .perm-presets .pick{min-height:44px;padding:8px 14px}.agents .perm-group-head{font-size:.82rem;font-weight:700;color:var(--muted);margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--hairline)}
   .agents .watch{display:flex;align-items:center;gap:.55em;margin:10px 0 0;font-size:.86rem}.agents .sdot.pulse{animation:agents-pulse 1.6s ease-in-out infinite}@keyframes agents-pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.agents .sdot.pulse{animation:none}}
   .agents .first{margin-top:14px}.agents .first .ag-row{cursor:default}.agents .first .ag-row:hover{background:none}.agents .first time{font-size:.8rem;color:var(--muted);white-space:nowrap}.agents .first .none{padding:16px}.agents .first .none p{margin:0;font-size:.88rem;color:var(--muted)}
   @media(max-width:700px){.agents .seg3{grid-template-columns:1fr}}
@@ -1279,10 +1280,15 @@
       return `<div class="modal" data-close-modal><article class="modal-card" role="dialog" aria-modal="true" aria-label="${window.JournalI18n.renderHtml(kind === 'me-off' ? 'journal.window.agents.section.heading.turn.off.solstone.me' : 'journal.window.agents.window.explanation.turn.off.agents.on.this.device')}">${body}</article></div>`;
     }
 
+    const EVERYDAY_GROUP_WORDS = new Set(['facets', 'entities', 'profile_pics', 'transcripts', 'audio_media', 'calendar', 'notes', 'documents']);
+    const EVERYDAY_ORDER = ['facets', 'entities', 'transcripts', 'calendar', 'notes', 'documents'];
+    const SENSITIVE_ORDER = ['messages', 'screen_text', 'body', 'places', 'photos', 'transactions', 'shared'];
+
     function picker(connection) {
       const read = connection?.permission?.read;
       const kinds = state.permission_kinds;
       const cats = read ? grantedWords(read) : kinds.filter(kind => kind.checked_by_default).map(kind => kind.word);
+      const isWhole = read?.scope?.kind !== 'facets';
       // An option of a kind shares its parent's cell, so the grid never sets it apart from what it depends on.
       const precision = placesPrecision(read);
       const precisionRadios = placesPrecisionOptions().map(opt =>
@@ -1290,18 +1296,32 @@
       ).join('');
       const precisionGroup = `<div id="places-precision-field" role="radiogroup" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.permission.places.precision.heading')}" style="padding-left:26px" class="${cats.includes('places') ? '' : 'hidden'}"><small class="meta">${window.JournalI18n.renderHtml('journal.window.agents.permission.places.precision.heading')}</small>${precisionRadios}</div>`;
       const cells = [];
-      for (const {word, label, description, option_of} of kinds) {
+      for (const kind of kinds) {
+        const {word, label, description, option_of} = kind;
+        const group = kind.group || (EVERYDAY_GROUP_WORDS.has(word) ? 'everyday' : 'sensitive');
         const parentOn = !option_of || cats.includes(option_of);
         const optionAttr = option_of ? ` data-option-of="${esc(option_of)}" style="padding-left:26px"` : '';
         const optionClass = option_of && !parentOn ? 'check hidden' : 'check';
         let html = `<label class="${optionClass}"${optionAttr}><input type="checkbox" name="category" value="${esc(word)}"${cats.includes(word) ? ' checked' : ''}${parentOn ? '' : ' disabled'}><span><strong>${esc(label)}</strong><small class="meta">${esc(description)}</small></span></label>`;
         if (word === 'places') html += precisionGroup;
         if (option_of && cells.length && cells[cells.length - 1].word === option_of) cells[cells.length - 1].html += html;
-        else cells.push({word, html});
+        else cells.push({word, group, html});
       }
-      const choices = cells.map(cell => `<div class="kind-cell">${cell.html}</div>`).join('');
+      const sortCells = (list, order) => list.slice().sort((a, b) => {
+        const ia = order.indexOf(a.word), ib = order.indexOf(b.word);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      });
+      const everydayCells = sortCells(cells.filter(c => c.group === 'everyday'), EVERYDAY_ORDER);
+      const sensitiveCells = sortCells(cells.filter(c => c.group !== 'everyday'), SENSITIVE_ORDER);
+      const renderGroup = (headingKey, list) => list.length
+        ? `<p class="perm-group-head">${window.JournalI18n.renderHtml(headingKey)}</p><div class="checks kind-checks">${list.map(cell => `<div class="kind-cell">${cell.html}</div>`).join('')}</div>`
+        : '';
       const facetMarkHtml = (facet) => window.ConveyFacetMark ? window.ConveyFacetMark.html(facet, 'sm') : `<span style="color:${esc(facet.color || 'var(--orange)')}">●</span>`;
-      return `<div class="field"><label for="scope">${window.JournalI18n.renderHtml('journal.window.agents.field.label.which.part.of.your.journal')}</label><select id="scope"><option value="whole_journal"${read?.scope?.kind !== 'facets' ? ' selected' : ''}>${window.JournalI18n.renderHtml('journal.window.agents.option.label.your.whole.journal')}</option><option value="facets"${read?.scope?.kind === 'facets' ? ' selected' : ''}>${window.JournalI18n.renderHtml('journal.window.agents.option.label.only.facets.you.choose')}</option></select><span class="meta" id="scope-gloss">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.whole.journal.includes.everything.now')}</span></div><div class="checks kind-checks" role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.what.kinds.of.material')}">${choices}</div><div class="field" id="facet-field"><span class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.facets')}</span><div class="checks">${state.facets.map(facet => `<label class="check"><input type="checkbox" name="facet" value="${esc(facet.name)}"${read?.scope?.ids?.includes(facet.id) ? ' checked' : ''}>${facetMarkHtml(facet)} ${esc(facet.title)}</label>`).join('')}</div></div>`;
+      const facetItems = state.facets.length
+        ? `<span class="meta">${window.JournalI18n.renderHtml('journal.window.agents.permission.facets.choose')}</span><div class="checks">${state.facets.map(facet => `<label class="check"><input type="checkbox" name="facet" value="${esc(facet.name)}"${read?.scope?.ids?.includes(facet.id) ? ' checked' : ''}>${facetMarkHtml(facet)} ${esc(facet.title)}</label>`).join('')}</div>`
+        : `<p class="meta">${window.JournalI18n.renderHtml('journal.window.oauth.facets.empty.hint')}</p>`;
+      const presetsBar = `<div class="perm-presets" role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.permission.presets.label')}"><span class="route-label">${window.JournalI18n.renderHtml('journal.window.agents.permission.presets.label')}:</span><button type="button" class="pick" data-perm-preset="everyday">${window.JournalI18n.renderHtml('journal.window.oauth.preset.everyday')}</button><button type="button" class="pick" data-perm-preset="everything">${window.JournalI18n.renderHtml('journal.window.oauth.preset.everything')}</button></div>`;
+      return `<div class="facets-card"><label class="check"><input type="checkbox" id="all-facets"${isWhole ? ' checked' : ''}><span><strong>${window.JournalI18n.renderHtml('journal.window.oauth.receipt.facets.all')}</strong><small class="meta">${window.JournalI18n.renderHtml('journal.window.oauth.facets.all.detail')}</small></span></label><div class="field${isWhole ? ' hidden' : ''}" id="facet-field">${facetItems}</div></div>${presetsBar}<div role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.agents.accessible.name.what.kinds.of.material')}">${renderGroup('journal.window.oauth.receipt.band.everyday', everydayCells)}${renderGroup('journal.window.oauth.receipt.band.sensitive', sensitiveCells)}</div>`;
     }
 
 
@@ -1815,6 +1835,33 @@
         if (el && el !== entry.node && el === document.activeElement) { try { el.setSelectionRange(...entry.caret); } catch (_) {} }
       }
     }
+    function syncPermissionControls() {
+      const allFacets = document.getElementById('all-facets');
+      const facetField = document.getElementById('facet-field');
+      if (allFacets && facetField) facetField.classList.toggle('hidden', Boolean(allFacets.checked));
+      const placesBox = view.querySelector?.('input[name=category][value=places]');
+      const placesPrecisionField = document.getElementById('places-precision-field');
+      if (placesBox && placesPrecisionField) {
+        const on = Boolean(placesBox.checked);
+        placesPrecisionField.classList.toggle('hidden', !on);
+        for (const radio of placesPrecisionField.querySelectorAll?.('input[name=places_precision]') || []) radio.disabled = !on;
+      }
+      const optionRows = [...(view.querySelectorAll?.('label[data-option-of]') || [])];
+      if (optionRows.length) {
+        const parents = new Set(optionRows.map(row => row.getAttribute('data-option-of')).filter(Boolean));
+        for (const parentWord of parents) {
+          const parentBox = view.querySelector?.(`input[name=category][value=${parentWord}]`);
+          if (!parentBox) continue;
+          const on = Boolean(parentBox.checked);
+          for (const row of optionRows) {
+            if (row.getAttribute('data-option-of') !== parentWord) continue;
+            row.classList?.toggle?.('hidden', !on);
+            const box = row.querySelector?.('input[name=category]');
+            if (box) box.disabled = !on;
+          }
+        }
+      }
+    }
     function draw(typed = []) {
       let page;
       if (route.name === 'connection') page = connectionPage(route.connection);
@@ -1826,7 +1873,10 @@
       // what's drawn: a time zone that changes while the page is open draws again.
       const clock = window.JournalClock;
       const note = clock?.placeNote && clock.differs?.() ? (clock.zoneNoteText?.() || '') : '';
-      const html = `${page}\u0000${box}\u0000${note}`;
+      const activityFields = route.name === 'activity'
+        ? `<div class="field"><label for="a-agent">${window.JournalI18n.renderHtml('journal.window.agents.field.label.agent')}</label><select id="a-agent"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.all.agents')}</option>${state.connections.map(connection => `<option value="${esc(connection.key)}">${esc(connection.name)}${connection.memory_source ? ` · ${esc(String(connection.memory_source).slice(0, 4))}` : ''}</option>`).join('')}</select></div><div class="field"><label for="a-from">${window.JournalI18n.renderHtml('journal.window.agents.field.label.from')}</label><input id="a-from" type="date"></div><div class="field"><label for="a-to">${window.JournalI18n.renderHtml('journal.window.agents.field.label.to')}</label><input id="a-to" type="date"></div>`
+        : '';
+      const html = `${page}\u0000${box}\u0000${note}\u0000${activityFields}`;
       if (stillDrawn(html)) return false;
       const scrolled = view.querySelector?.('.modal-card')?.scrollTop || 0;
       clearCopyResetTimers();
@@ -1834,43 +1884,18 @@
       if (box) view.insertAdjacentHTML('beforeend', box);
       if (scrolled) { const card = view.querySelector?.('.modal-card'); if (card) card.scrollTop = scrolled; }
       keepTyped(typed);
-      const scope = document.getElementById('scope');
-      const facetField = document.getElementById('facet-field');
-      if (scope && facetField) { const sync = () => facetField.classList.toggle('hidden', scope.value !== 'facets'); scope.addEventListener('change', sync); sync(); }
+      const allFacets = document.getElementById('all-facets');
+      if (allFacets) allFacets.addEventListener('change', syncPermissionControls);
       const placesBox = view.querySelector?.('input[name=category][value=places]');
-      const placesPrecisionField = document.getElementById('places-precision-field');
-      if (placesBox && placesPrecisionField) {
-        const syncPlaces = () => {
-          const on = Boolean(placesBox.checked);
-          placesPrecisionField.classList.toggle('hidden', !on);
-          for (const radio of placesPrecisionField.querySelectorAll?.('input[name=places_precision]') || []) radio.disabled = !on;
-        };
-        placesBox.addEventListener('change', syncPlaces);
-        syncPlaces();
-      }
+      if (placesBox) placesBox.addEventListener('change', syncPermissionControls);
       const optionRows = [...(view.querySelectorAll?.('label[data-option-of]') || [])];
-      if (optionRows.length) {
-        const parents = new Set(optionRows.map(row => row.getAttribute('data-option-of')).filter(Boolean));
-        for (const parentWord of parents) {
-          const parentBox = view.querySelector?.(`input[name=category][value=${parentWord}]`);
-          if (!parentBox) continue;
-          const children = optionRows.filter(row => row.getAttribute('data-option-of') === parentWord);
-          const syncOptions = () => {
-            const on = Boolean(parentBox.checked);
-            for (const row of children) {
-              row.classList?.toggle?.('hidden', !on);
-              const box = row.querySelector?.('input[name=category]');
-              if (box) box.disabled = !on;
-            }
-          };
-          parentBox.addEventListener('change', syncOptions);
-          syncOptions();
-        }
+      for (const parentWord of new Set(optionRows.map(row => row.getAttribute('data-option-of')).filter(Boolean))) {
+        const parentBox = view.querySelector?.(`input[name=category][value=${parentWord}]`);
+        if (parentBox) parentBox.addEventListener('change', syncPermissionControls);
       }
-      // A phone's late blur as a select's menu closes goes back to the select.
-      if (scope) scope.addEventListener('change', () => window.SolFocus.keepAfterPick(scope, ctx));
+      syncPermissionControls();
       if (route.name === 'activity') {
-        view.querySelector('.toolbar')?.insertAdjacentHTML('afterbegin', `<div class="field"><label for="a-agent">${window.JournalI18n.renderHtml('journal.window.agents.field.label.agent')}</label><select id="a-agent"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.all.agents')}</option>${state.connections.map(connection => `<option value="${esc(connection.key)}">${esc(connection.name)}${connection.memory_source ? ` · ${esc(String(connection.memory_source).slice(0, 4))}` : ''}</option>`).join('')}</select></div><div class="field"><label for="a-from">${window.JournalI18n.renderHtml('journal.window.agents.field.label.from')}</label><input id="a-from" type="date"></div><div class="field"><label for="a-to">${window.JournalI18n.renderHtml('journal.window.agents.field.label.to')}</label><input id="a-to" type="date"></div>`);
+        view.querySelector('.toolbar')?.insertAdjacentHTML('afterbegin', activityFields);
         for (const [key, value] of Object.entries(activityFilters)) document.getElementById(`a-${key}`).value = value;
         const agentFilter = document.getElementById('a-agent');
         agentFilter?.addEventListener('change', () => window.SolFocus.keepAfterPick(agentFilter, ctx));
@@ -2113,6 +2138,18 @@
       }
       if (target.dataset.activityConnection) { event.preventDefault(); await loadActivity(target.dataset.activityConnection); return; }
       if (target.dataset.connection) { event.preventDefault(); const [kind,id] = target.dataset.connection.split(':'); await openConnection(state.connections.find(item => item.kind === kind && item.id === id)); return; }
+      if (target.dataset.permPreset) {
+        const preset = target.dataset.permPreset;
+        const everydaySet = new Set((state?.permission_kinds || []).filter(k => k.checked_by_default).map(k => k.word));
+        for (const box of view.querySelectorAll('input[name=category]')) {
+          const want = preset === 'everything' ? box.value !== 'shared' : everydaySet.has(box.value);
+          box.checked = want;
+        }
+        const precisionRadio = view.querySelector(`input[name=places_precision][value=${preset === 'everything' ? 'full' : 'approx'}]`);
+        if (precisionRadio) precisionRadio.checked = true;
+        syncPermissionControls();
+        return;
+      }
       if (target.dataset.copyChip) {
         const btn = view.querySelector?.('[data-copy-code]') || target.parentElement?.querySelector?.('[data-copy-code]') || null;
         await copyWithFeedback(target.dataset.copyChip, btn);
@@ -2269,7 +2306,7 @@
           }
         }
         else if (action === 'filter-activity') { const filters = Object.fromEntries(Object.keys(activityFilters).map(key => [key, document.getElementById(`a-${key}`).value])); await applyActivityFilters(filters); }
-        else if (target.dataset.savePermission) { const [kind,id] = target.dataset.savePermission.split(':'); const categories = [...document.querySelectorAll('input[name=category]:checked')].filter(node => !node.disabled).map(node => node.value); const scope = document.getElementById('scope').value; const facets = [...document.querySelectorAll('input[name=facet]:checked')].map(node => node.value); const places_precision = categories.includes('places') ? (document.querySelectorAll('input[name=places_precision]:checked')[0]?.value || 'full') : undefined; const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets}; await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/permission`, jsonOptions('PUT', payload)); route = {name:'home'}; await reload(true); }
+        else if (target.dataset.savePermission) { const [kind,id] = target.dataset.savePermission.split(':'); const categories = [...document.querySelectorAll('input[name=category]:checked')].filter(node => !node.disabled).map(node => node.value); const scope = document.getElementById('all-facets')?.checked ? 'whole_journal' : 'facets'; const facets = [...document.querySelectorAll('input[name=facet]:checked')].map(node => node.value); const places_precision = categories.includes('places') ? (document.querySelectorAll('input[name=places_precision]:checked')[0]?.value || 'full') : undefined; const payload = places_precision ? {categories, scope, facets, places_precision} : {categories, scope, facets}; await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/permission`, jsonOptions('PUT', payload)); route = {name:'home'}; await reload(true); }
         else if (target.dataset.revoke) { const [kind,id] = target.dataset.revoke.split(':'); if (await window.SolQuestion.ask({ message: window.JournalI18n.render(kind === 'bearer' ? 'journal.window.agents.connection.revoke.key.confirmation' : 'journal.window.agents.connection.disconnect.agent.confirmation'), action: kind === 'bearer' ? window.JournalI18n.render('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.render('journal.window.agents.window.state.text.disconnect.agent'), signal: ctx.signal, opener: () => findKey(view, busy) }) && !ctx.disposed) { const order = state.connections.map(item => rowKey(item.kind, item.id)); const at = order.indexOf(rowKey(kind, id)); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, ownerOptions('DELETE')); landing = [order[at + 1], order[at - 1], '[data-agents-heading]']; route = {name:'home'}; await reload(true); } }
         else if (target.dataset.rename) { const id = target.dataset.rename; const name = await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.name.this.key'), action: window.JournalI18n.render('journal.window.agents.window.state.text.save.name'), value: route.connection.name, signal: ctx.signal, opener: () => findKey(view, busy) }); if (name && !ctx.disposed) { await api(`/app/agents/api/connections/bearer/${encodeURIComponent(id)}`, jsonOptions('PATCH', {name})); route = {name:'home'}; await reload(true); } }
       } catch (error) { notify(error.message || window.JournalI18n.render('journal.window.agents.status.text.that.change.did.not.finish')); }

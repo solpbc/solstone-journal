@@ -35,6 +35,22 @@ pub enum Kind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PermissionGroup {
+    Everyday,
+    Sensitive,
+}
+
+impl PermissionGroup {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Everyday => "everyday",
+            Self::Sensitive => "sensitive",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct KindSpec {
     pub kind: Kind,
     pub stored_word: &'static str,
@@ -196,7 +212,7 @@ pub const KINDS: &[KindSpec] = &[
             "journal.window.agents.permission.kind.screen.text.label",
             "journal.window.agents.permission.kind.screen.text.description",
         )),
-        checked_by_default: true,
+        checked_by_default: false,
     },
     KindSpec {
         kind: Kind::Screenshots,
@@ -218,7 +234,7 @@ pub const KINDS: &[KindSpec] = &[
             "journal.window.agents.permission.kind.body.label",
             "journal.window.agents.permission.kind.body.description",
         )),
-        checked_by_default: true,
+        checked_by_default: false,
     },
     KindSpec {
         kind: Kind::WomensHealth,
@@ -240,7 +256,7 @@ pub const KINDS: &[KindSpec] = &[
             "journal.window.agents.permission.kind.notes.label",
             "journal.window.agents.permission.kind.notes.description",
         )),
-        checked_by_default: false,
+        checked_by_default: true,
     },
     KindSpec {
         kind: Kind::Documents,
@@ -251,7 +267,7 @@ pub const KINDS: &[KindSpec] = &[
             "journal.window.agents.permission.kind.documents.label",
             "journal.window.agents.permission.kind.documents.description",
         )),
-        checked_by_default: false,
+        checked_by_default: true,
     },
     KindSpec {
         kind: Kind::Calendar,
@@ -262,7 +278,7 @@ pub const KINDS: &[KindSpec] = &[
             "journal.window.agents.permission.kind.calendar.label",
             "journal.window.agents.permission.kind.calendar.description",
         )),
-        checked_by_default: false,
+        checked_by_default: true,
     },
     KindSpec {
         kind: Kind::Places,
@@ -433,6 +449,20 @@ pub fn permission_words() -> impl Iterator<Item = &'static str> {
     permission_kinds().map(|spec| spec.stored_word)
 }
 
+/// All non-dev-gated permission words plus exact location precision, granted
+/// when an owner chooses the "everything" preset. `shared` crosses facet scope
+/// and remains opt-in under custom selection.
+#[must_use]
+pub fn everything_permission_words() -> Vec<String> {
+    let mut words: Vec<String> = permission_kinds()
+        .filter(|spec| spec.kind != Kind::Shared)
+        .map(|spec| spec.stored_word.to_owned())
+        .collect();
+    record_profile_pics_choice(&mut words);
+    record_places_precision_choice(&mut words, Some(PlacesPrecision::Full));
+    words
+}
+
 impl KindSpec {
     /// The kind this one is an option of, shown under it where an owner chooses.
     pub fn option_of(&self) -> Option<&'static str> {
@@ -442,6 +472,22 @@ impl KindSpec {
             Kind::Screenshots => Some("screen_text"),
             Kind::WomensHealth => Some("body"),
             _ => None,
+        }
+    }
+
+    /// Sensitivity grouping shown when an owner chooses permissions.
+    #[must_use]
+    pub const fn permission_group(&self) -> PermissionGroup {
+        match self.kind {
+            Kind::Facets
+            | Kind::Entities
+            | Kind::ProfilePics
+            | Kind::Transcripts
+            | Kind::AudioMedia
+            | Kind::Calendar
+            | Kind::Notes
+            | Kind::Documents => PermissionGroup::Everyday,
+            _ => PermissionGroup::Sensitive,
         }
     }
 }
@@ -936,9 +982,44 @@ mod tests {
                 "entities",
                 "profile_pics",
                 "facets",
-                "screen_text",
-                "body"
+                "notes",
+                "documents",
+                "calendar"
             ]
+        );
+        let everything = everything_permission_words();
+        for expected in [
+            "transcripts",
+            "audio_media",
+            "messages",
+            "transactions",
+            "entities",
+            "profile_pics",
+            "facets",
+            "screen_text",
+            "screenshots",
+            "body",
+            "womens_health",
+            "notes",
+            "documents",
+            "calendar",
+            "places",
+            "places_full",
+            "photos",
+        ] {
+            assert!(
+                everything.iter().any(|word| word == expected),
+                "missing {expected} in {everything:?}"
+            );
+        }
+        assert!(!everything.iter().any(|word| word == "shared"));
+        assert_eq!(
+            AdmittedCategory::Facets.kind_spec().permission_group(),
+            PermissionGroup::Everyday
+        );
+        assert_eq!(
+            AdmittedCategory::Body.kind_spec().permission_group(),
+            PermissionGroup::Sensitive
         );
         for word in ["video", "Video", "BODY", "Screen", "screen", "unknown"] {
             assert_eq!(AdmittedCategory::from_stored_word(word), None);

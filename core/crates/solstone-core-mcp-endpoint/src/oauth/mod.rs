@@ -43,7 +43,7 @@ pub(crate) const MAX_CLIENT_NAME_BYTES: usize = 256;
 pub(crate) const MAX_REDIRECT_URIS_PER_CLIENT: usize = 16;
 pub(crate) const MAX_STATE_BYTES: usize = 2 * 1024;
 pub(crate) const MAX_CODE_BYTES: usize = 512;
-const MAX_URLENCODED_PAIRS: usize = 32;
+const MAX_URLENCODED_PAIRS: usize = 128;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum RuntimeBinding {
@@ -367,7 +367,7 @@ mod tests {
         );
         assert_eq!(parse_urlencoded_pairs("a=%ZZ"), None);
         assert_eq!(parse_urlencoded_pairs("a=%80"), None);
-        let overflow = (0..33)
+        let overflow = (0..129)
             .map(|index| format!("k{index}=v"))
             .collect::<Vec<_>>()
             .join("&");

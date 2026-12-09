@@ -1,0 +1,16 @@
+{
+  "description": "Step indicator on the agent reconnect confirmation page.",
+  "context": "Browser authorization page for reconnecting an existing agent. Step 2 of 2 reconnect label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c2402ece0e5e46c683d6c9ee8c08cb6675940afd9170b869f7f202c1d7fce065",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

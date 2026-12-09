@@ -1,0 +1,16 @@
+{
+  "description": "Preset tab granting everyday journal context without sensitive kinds.",
+  "context": "Browser authorization page and agents settings. Short tab label for the everyday preset.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4717f489582980a0548abe68be770edf2e099091f23e6930177bdb081fe246cd",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

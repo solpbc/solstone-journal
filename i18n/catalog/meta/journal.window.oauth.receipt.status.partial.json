@@ -1,0 +1,25 @@
+{
+  "description": "Band status label when some kinds in a receipt band are included and others stay opt-in.",
+  "context": "Browser authorization page. Shown on the personal and sensitive band when everything includes most kinds while leaving opt-in kinds crossed out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "included",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3e8da1a79896a772b7c2e997b45d09140873693be4cb4cb6842548321c3a806c",
+  "max_length": 64,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

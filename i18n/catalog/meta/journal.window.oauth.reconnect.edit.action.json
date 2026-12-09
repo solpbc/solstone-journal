@@ -1,0 +1,16 @@
+{
+  "description": "Action link text on the right side of the reconnect edit disclosure.",
+  "context": "Browser authorization page when reconnecting an existing agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39cda548ce57b72fd010b8e8895ad0a78a1525289570ba6e51c2dad08c95bc86",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

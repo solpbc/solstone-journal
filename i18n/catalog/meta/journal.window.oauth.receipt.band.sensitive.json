@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for personal and sensitive journal kinds.",
+  "context": "Browser authorization page and agents settings. Group label above messages, screen text, body, places, photos, and transactions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "29f6dedec33b49c05156405a212dadb192902ceef6b35a1b110ad4a07d94a947",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

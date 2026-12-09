@@ -1,0 +1,21 @@
+{
+  "description": "Receipt summary count when every top-level journal kind is included.",
+  "context": "Browser authorization page. Dynamic count shown at the top of the kinds receipt when zero top-level kinds are left out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "424d13208a09db0441ca592e0958d1f99a430b08b174bdda02a8b0352311f2cf",
+  "max_length": 64,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "description": "Receipt summary count when some top-level journal kinds are included and others are left out.",
+  "context": "Browser authorization page. Dynamic count shown at the top of the kinds receipt showing included, total, and left-out top-level kinds.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "included",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    },
+    {
+      "name": "excluded",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "81ef52295325478dd53c1ee804449f83784e47b9fa200770c4c20af8dda3c0ff",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

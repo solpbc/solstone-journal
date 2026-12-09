@@ -1,0 +1,16 @@
+{
+  "description": "Accessible group label for the three-way access preset toggle.",
+  "context": "Browser authorization page for connecting an agent. ARIA label for the everyday / everything / custom radiogroup.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da619de1ebede49cff499be77736e784296cfa4e342c09a520764bbabb4d3dc4",
+  "max_length": 48,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

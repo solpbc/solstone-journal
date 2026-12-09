@@ -1,0 +1,16 @@
+{
+  "description": "Prompt above the facet checkboxes in agents settings when all facets is unchecked.",
+  "context": "Agents settings page when editing an agent's facet scope.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e9b14e4d235ce5a0b52dd7288116cadade1bed3eedba2bed97d7e3066bdbe464",
+  "max_length": 96,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

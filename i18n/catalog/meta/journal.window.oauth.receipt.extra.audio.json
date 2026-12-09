@@ -1,0 +1,16 @@
+{
+  "description": "Short label for transcript audio clips in the access receipt.",
+  "context": "Browser authorization page. Compact kind label for audio_media in the preset diff grid.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33df1a4ee76f1928c2969b78fe42d7733597a9092bab5ae9bc4eb9ba488dcc3d",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

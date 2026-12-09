@@ -1,0 +1,16 @@
+{
+  "description": "Badge confirming the owner's pairing code matched.",
+  "context": "Browser authorization page for connecting an agent. Status pill shown at the top of step 2 once the pairing code verifies.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5994f60dad44ffbf4810b98ce68910a67f6b13b2a8dd9c250f21586853b2e8fa",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

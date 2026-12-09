@@ -7175,7 +7175,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = download
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = eight random characters with nothing of yours in them. because the address gets a real certificate, it is written into public certificate logs. that record is permanent: it stays even if you turn solstone.me off, and it shows that an address existed, not whose.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = every connected agent can save and recall its own agent memories. these choices control other journal reads.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = every connected agent can save and recall its own notes. these choices control other journal reads.
 
 journal.window.agents.visible.text.facets = facets
 
@@ -21039,7 +21039,7 @@ journal.window.oauth.connect.heading = { $client_name } wants to connect to your
 
 journal.window.oauth.connect.return = when you're done, it returns to { $return_host }.
 
-journal.window.oauth.connect.return.and.scope = when you're done, it returns to { $return_host }. it can save and recall its own agent memories. other journal reads stay within what you choose.
+journal.window.oauth.connect.return.and.scope = when you're done, it returns to { $return_host }. it can save and recall its own notes. other journal reads stay within what you choose.
 
 journal.window.oauth.error.agent.code = this code no longer works for the agent it was made for. make a new one in the agents app, then connect from your agent again.
 
@@ -21085,9 +21085,9 @@ journal.window.oauth.reconnect.scope = choose what { $agent_name } may see.
 
 journal.window.oauth.reconnect.scope.live = here's what { $agent_name } may see now. change what it may see here or later in the agents app.
 
-journal.window.oauth.scope.choose.detail = your code matched. { $client_name } can save and recall its own agent memories. other journal reads stay within what you choose.
+journal.window.oauth.scope.choose.detail = { $client_name } can save its own notes. everything else stays within what you choose.
 
-journal.window.oauth.scope.choose.heading = choose what { $client_name } may see.
+journal.window.oauth.scope.choose.heading = connect { $client_name }?
 
 journal.window.oauth.scope.facets = only the facets you choose
 
@@ -21099,7 +21099,7 @@ journal.window.oauth.scope.heading = what { $client_name } may see
 
 journal.window.oauth.scope.kinds = what kinds of material
 
-journal.window.oauth.scope.required.after.code = choose your whole journal or at least one facet, and at least one kind of material.
+journal.window.oauth.scope.required.after.code = keep all facets of your journal checked or pick at least one facet, and choose at least one kind of material.
 
 journal.window.oauth.scope.required.before.code = pick your whole journal or only the facets you choose, and at least one kind of material. your code hasn't been used, so enter it again below.
 
@@ -30171,3 +30171,80 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = new thinking re
 journal.window.thinking.confidential.off.body.dynamic.local = new thinking returns to your local model. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 journal.window.thinking.confidential.off.body.dynamic.pause = new thinking pauses until you choose another way to think. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.oauth.step.one = step 1 of 2
+
+journal.window.oauth.step.two = step 2 of 2
+
+journal.window.oauth.step.two.reconnect = step 2 of 2 · reconnect
+
+journal.window.oauth.code.matched = code matched
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.preset.label = access level
+
+journal.window.oauth.preset.everyday = everyday
+
+journal.window.oauth.preset.everything = everything
+
+journal.window.oauth.preset.custom = custom
+
+journal.window.oauth.connect.with.everyday = connect { $client_name } with everyday access
+
+journal.window.oauth.connect.with.everything = connect { $client_name } with everything
+
+journal.window.oauth.receipt.facets.all = all facets of your journal
+
+journal.window.oauth.receipt.facets.note = covers your whole journal, including unfiled entries and any facets you add later
+
+journal.window.oauth.receipt.kinds = kinds
+
+journal.window.oauth.receipt.kinds.count.all = all { $total } included
+
+journal.window.oauth.receipt.kinds.count.partial = { $included } of { $total } included · { $excluded } left out
+
+journal.window.oauth.receipt.band.everyday = everyday context
+
+journal.window.oauth.receipt.band.sensitive = personal and sensitive
+
+journal.window.oauth.receipt.band.extras = extra options
+
+journal.window.oauth.receipt.status.included = included
+
+journal.window.oauth.receipt.status.left.out = left out
+
+journal.window.oauth.receipt.status.partial = { $included } of { $total } included
+
+journal.window.oauth.receipt.sr.included = included:
+
+journal.window.oauth.receipt.sr.not.included = not included:
+
+journal.window.oauth.receipt.extra.audio = audio clips
+
+journal.window.oauth.receipt.extra.screenshots = screenshots
+
+journal.window.oauth.receipt.extra.cycle = cycle and pregnancy
+
+journal.window.oauth.receipt.can.save = can save
+
+journal.window.oauth.receipt.own.notes = its own notes
+
+journal.window.oauth.facets.all.detail = covers your whole journal, including unfiled entries and any facets you add later. uncheck to limit this agent to specific facets.
+
+journal.window.oauth.facets.choose.for = choose which facets { $client_name } may see
+
+journal.window.oauth.facets.empty.hint = your journal has no facets yet. keep all facets of your journal checked until you create some.
+
+journal.window.oauth.reconnect.current.access = current access
+
+journal.window.oauth.reconnect.edit.heading = change what { $agent_name } may see
+
+journal.window.oauth.reconnect.edit.action = edit permissions
+
+journal.window.oauth.error.locked.heading = this pairing code is locked.
+
+journal.window.agents.permission.presets.label = quick presets
+
+journal.window.agents.permission.facets.choose = choose which facets this agent may see
+

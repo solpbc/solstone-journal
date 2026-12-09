@@ -1,0 +1,16 @@
+{
+  "description": "Preset tab opening individual facet and kind controls.",
+  "context": "Browser authorization page. Short tab label for choosing specific facets and material kinds.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89c32164dfe0dcc5dfc8d3ff2c837ae1cb32a200d3437728d75155f6a31ac336",
+  "max_length": 32,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1030,11 +1030,25 @@ mod full_tests {
         let html = String::from_utf8(body).unwrap();
         let tx_id = hidden_transaction_id(&html);
 
-        // 6. POST /authorize with pairing code
-        let auth_form = format!(
-            "transaction_id={}&pairing_code={}&scope=whole_journal&category=transcripts",
+        // 6. POST /authorize step 1 (verify pairing code) -> step 2 (choose permissions)
+        let code_form = format!(
+            "transaction_id={}&pairing_code={}",
             query_value_encode(&tx_id),
             query_value_encode(&pairing.code),
+        );
+        let (status, step2_body, _) = exchange_plain_http(
+            &addr,
+            &format!(
+                "POST /authorize HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\n\r\n{code_form}",
+                code_form.len()
+            ),
+        )
+        .await;
+        assert_eq!(status, 200);
+        let verified_tx = hidden_transaction_id(&String::from_utf8(step2_body).unwrap());
+        let auth_form = format!(
+            "transaction_id={}&preset=custom&all_facets=1&category=transcripts",
+            query_value_encode(&verified_tx),
         );
         let (status, _, head) = exchange_plain_http(
             &addr,

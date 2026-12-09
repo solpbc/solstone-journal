@@ -527,22 +527,22 @@ const ENTRY = {
 };
 
 const permissionKinds = [
-  ['transcripts', 'transcripts', true],
-  ['audio_media', 'include audio', false, 'transcripts'],
-  ['entities', 'entities', true],
-  ['profile_pics', 'profile pics', true, 'entities'],
-  ['facets', 'summaries', true],
-  ['screen_text', 'screen text', true],
-  ['screenshots', 'include screenshots', false, 'screen_text'],
-  ['body', 'body', true],
-  ['womens_health', 'cycle and pregnancy', false, 'body'],
-  ['notes', 'notes', false],
-  ['documents', 'documents', false],
-  ['calendar', 'calendar', false],
-  ['places', 'places', false],
-  ['photos', 'photos', false],
-].map(([word, label, checked_by_default, option_of = null]) => ({
-  word, label, checked_by_default, description: `description of ${label}`, option_of,
+  ['transcripts', 'transcripts', true, null, 'everyday'],
+  ['audio_media', 'include audio', false, 'transcripts', 'everyday'],
+  ['entities', 'entities', true, null, 'everyday'],
+  ['profile_pics', 'profile pics', true, 'entities', 'everyday'],
+  ['facets', 'summaries', true, null, 'everyday'],
+  ['screen_text', 'screen text', false, null, 'sensitive'],
+  ['screenshots', 'include screenshots', false, 'screen_text', 'sensitive'],
+  ['body', 'body', false, null, 'sensitive'],
+  ['womens_health', 'cycle and pregnancy', false, 'body', 'sensitive'],
+  ['notes', 'notes', true, null, 'everyday'],
+  ['documents', 'documents', true, null, 'everyday'],
+  ['calendar', 'calendar', true, null, 'everyday'],
+  ['places', 'places', false, null, 'sensitive'],
+  ['photos', 'photos', false, null, 'sensitive'],
+].map(([word, label, checked_by_default, option_of = null, group = 'sensitive']) => ({
+  word, label, checked_by_default, description: `description of ${label}`, option_of, group,
 }));
 
 function agentsState(overrides = {}) {
@@ -2274,6 +2274,49 @@ module.exports = async function agentsContractCases(manifestDir) {
     await settle();
     assert.strictEqual(p.q('.modal'), null, 'late auto-mint response does not reopen dialog');
     assert.strictEqual(p.clock.live(), baselineTimers, 'late auto-mint response starts no watch or countdown timer');
+  });
+
+  await test('permission editor uses all-facets checkbox, quick presets, and grouped sensitivity sections', async () => {
+    let saved = null;
+    const { answers } = living({
+      local_door: DOOR_ON,
+      facets: [{ id: 'f1', name: 'work', title: 'Work', color: '#3B82F6' }],
+    }, {
+      'PUT /app/agents/api/connections/oauth/g1/permission': (_box, _u, opts) => { saved = JSON.parse(opts.body); return { ok: true }; },
+    });
+    const p = await boot(env, '/app/agents/', { answers });
+    await goTo(p, 'oauth:g1');
+    assert.strictEqual(p.qa('.perm-group-head').length, 2, 'renders everyday and sensitive group headings');
+    const allFacets = p.byId('all-facets');
+    const facetField = p.byId('facet-field');
+    assert.ok(allFacets && allFacets.checked, 'all facets starts checked');
+    assert.ok(facetField.classList.contains('hidden'), 'individual facets stay hidden while all facets is checked');
+
+    // Uncheck all facets -> reveals facet list and saves facet-scoped payload.
+    allFacets.checked = false;
+    p.doc.dispatch(allFacets, { type: 'change' });
+    assert.ok(!facetField.classList.contains('hidden'), 'facet list reveals when all facets is unchecked');
+    const workFacet = p.q('input[name="facet"][value="work"]');
+    workFacet.checked = true;
+
+    // Quick preset "everything" checks all non-shared kinds including sensitive sub-options.
+    p.press(p.q('[data-perm-preset="everything"]'));
+    await settle();
+    assert.ok(p.q('input[name="category"][value="body"]').checked, 'everything turns on body');
+    assert.ok(p.q('input[name="category"][value="womens_health"]').checked, 'everything turns on cycle and pregnancy');
+    assert.ok(!p.byId('places-precision-field').classList.contains('hidden'), 'places precision reveals under everything');
+
+    // Quick preset "everyday" resets back to everyday defaults and hides sensitive children.
+    p.press(p.q('[data-perm-preset="everyday"]'));
+    await settle();
+    assert.ok(p.q('input[name="category"][value="calendar"]').checked, 'everyday includes calendar');
+    assert.ok(!p.q('input[name="category"][value="body"]').checked, 'everyday turns off body');
+    assert.ok(p.byId('places-precision-field').classList.contains('hidden'), 'places precision hides under everyday');
+
+    await keyPress(p, p.q('[data-save-permission="oauth:g1"]'));
+    assert.strictEqual(saved?.scope, 'facets', 'unchecked all facets saves facet scope');
+    assert.deepStrictEqual(saved?.facets, ['work'], 'saves selected facet');
+    assert.ok(saved.categories.includes('calendar') && !saved.categories.includes('body'), `everyday categories saved: ${JSON.stringify(saved.categories)}`);
   });
 
   return cases;
