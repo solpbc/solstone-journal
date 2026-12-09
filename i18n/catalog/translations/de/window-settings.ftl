@@ -4818,7 +4818,7 @@ journal.window.sources.catalog.sync.garmin.desc = Trainings, Schlaf und Körperm
 
 journal.window.sources.catalog.sync.granola.desc = Besprechungsnotizen und Transkripte von Granola
 
-journal.window.sources.catalog.sync.photos.desc = Fotos, die dein Journal aus deiner Fotos-Mediathek auf iPhone oder iPad auswählt
+journal.window.sources.catalog.sync.photos.desc = Fotos, die dein Journal aus deiner Fotos-Mediathek auswählt
 
 journal.window.sources.catalog.sync.plaud.desc = Sprachaufnahmen von Plaud
 
@@ -4833,6 +4833,8 @@ journal.window.sources.catalog.sync.status.available = nicht verbunden
 journal.window.sources.catalog.sync.status.connected = verbunden
 
 journal.window.sources.catalog.sync.status.disconnected = getrennt
+
+journal.window.sources.catalog.sync.status.off = aus
 
 journal.window.sources.catalog.sync.status.paused = pausiert
 
@@ -6070,7 +6072,7 @@ journal.window.sources.photos.off.note.stay =
 
 journal.window.sources.photos.off.reentry = um Fotos wieder einzuschalten, öffne "Fotos" in der solstone-App auf { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = um Fotos wieder einzuschalten, öffne "Fotos" in der solstone-App auf deinem iPhone oder iPad.
+journal.window.sources.photos.off.reentry.nodevice = um Fotos wieder einzuschalten, öffne Fotos in der solstone-App auf einem iPhone, iPad oder Mac.
 
 journal.window.sources.photos.paused.backfill =
     { $quantity ->
@@ -6110,7 +6112,9 @@ journal.window.sources.photos.picker.open.day = Tag öffnen
 
 journal.window.sources.photos.picker.select.aria = Foto von { $when } auswählen
 
-journal.window.sources.photos.ready.lede = schalte Fotos in der solstone-App auf deinem iPhone oder iPad ein, um deine Fotomediathek zu prüfen. erst wenn du hierher zurückkehrst und den Zeitraum auswählst, werden Fotos übernommen.
+journal.window.sources.photos.ready.lede = schalte Fotos in der solstone-App auf einem iPhone, iPad oder Mac ein, um deine Fotomediathek zu prüfen. erst wenn du hierher zurückkehrst und den Zeitraum auswählst, werden Fotos aus deiner Mediathek übernommen.
+
+journal.window.sources.photos.ready.lede.device = schalte Fotos in der solstone-App auf deinem { $device_kind } ein, um deine Fotomediathek zu prüfen. erst wenn du hierher zurückkehrst und den Zeitraum auswählst, werden Fotos aus deiner Mediathek übernommen.
 
 journal.window.sources.photos.ready.note = Originale bleiben in deiner Fotomediathek. ausgeblendete Fotos werden nie gelesen.
 
@@ -6174,7 +6178,7 @@ journal.window.sources.photos.row.paused.backfill =
 
 journal.window.sources.photos.row.paused.steady = pausiert. es werden keine Fotos übernommen.
 
-journal.window.sources.photos.row.ready = schalte Fotos in der solstone-App auf deinem iPhone oder iPad ein, um deine Fotomediathek zu prüfen.
+journal.window.sources.photos.row.ready = schalte Fotos in der solstone-App auf einem iPhone, iPad oder Mac ein, um deine Fotomediathek zu prüfen.
 
 journal.window.sources.photos.row.ready.device = schalte Fotos in der solstone-App auf deinem { $device_kind } ein, um deine Fotomediathek zu prüfen.
 

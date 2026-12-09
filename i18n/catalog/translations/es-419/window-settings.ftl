@@ -5664,7 +5664,7 @@ journal.window.sources.photos.title = fotos
 
 journal.window.sources.photos.devices.multi = { $devices } · los duplicados se omiten automáticamente
 
-journal.window.sources.photos.row.ready = activa fotos en la app de solstone en tu iphone o ipad para examinar tu fototeca.
+journal.window.sources.photos.row.ready = activa fotos en la app de solstone en un iphone, ipad o mac para examinar tu fototeca.
 
 journal.window.sources.photos.row.ready.device = activa fotos en la app de solstone en tu { $device_kind } para examinar tu fototeca.
 
@@ -5732,7 +5732,9 @@ journal.window.sources.photos.row.choose = elegir qué fotos agregar
 
 journal.window.sources.photos.row.manage = administrar fotos
 
-journal.window.sources.photos.ready.lede = activa fotos en la app de solstone en tu iphone o ipad para examinar tu fototeca. no se reciben fotos hasta que vuelvas aquí y elijas hasta qué fecha retroceder.
+journal.window.sources.photos.ready.lede = activa fotos en la app de solstone en un iphone, ipad o mac para examinar tu fototeca. no se reciben fotos de tu fototeca hasta que vuelvas aquí y elijas hasta qué fecha retroceder.
+
+journal.window.sources.photos.ready.lede.device = activa fotos en la app de solstone en tu { $device_kind } para examinar tu fototeca. no se reciben fotos de tu fototeca hasta que vuelvas aquí y elijas hasta qué fecha retroceder.
 
 journal.window.sources.photos.ready.note = los originales se quedan en tu fototeca y las fotos ocultas nunca se leen.
 
@@ -6050,7 +6052,7 @@ journal.window.sources.photos.off.note.none = fotos está desactivada y se quita
 
 journal.window.sources.photos.off.reentry = para volver a activarla, abre fotos en la app de solstone en { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = para volver a activarla, abre fotos en la app de solstone en tu iphone o ipad.
+journal.window.sources.photos.off.reentry.nodevice = para volver a activarla, abre fotos en la app de solstone en un iphone, ipad o mac.
 
 journal.window.sources.photos.attention.access = el acceso a fotos en { $device } está limitado o desactivado, así que no se pueden recibir fotos nuevas. permite el acceso completo en Configuración en { $device }. las fotos que ya están en tu diario se quedan.
 
@@ -6698,7 +6700,7 @@ journal.window.sources.catalog.category.all = todo
 
 journal.window.sources.catalog.sync.email.desc = correo de Gmail o IMAP
 
-journal.window.sources.catalog.sync.photos.desc = fotos que tu diario elige de tu fototeca en iphone o ipad
+journal.window.sources.catalog.sync.photos.desc = fotos que tu diario elige de tu fototeca
 
 journal.window.sources.catalog.sync.granola.desc = notas de reuniones y transcripciones de Granola
 
@@ -6719,6 +6721,8 @@ journal.window.sources.catalog.sync.status.attention.check = necesita atención
 journal.window.sources.catalog.sync.status.attention.expiring = la clave vence pronto
 
 journal.window.sources.catalog.sync.status.disconnected = desconectado
+
+journal.window.sources.catalog.sync.status.off = desactivado
 
 journal.window.sources.catalog.sync.status.available = sin conectar
 

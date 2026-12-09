@@ -4084,7 +4084,7 @@ journal.window.sources.catalog.sync.garmin.desc = 来自 Garmin 的体能训练�
 
 journal.window.sources.catalog.sync.granola.desc = 来自 Granola 的会议笔记和转写
 
-journal.window.sources.catalog.sync.photos.desc = 你的 journal 从 iphone 或 ipad 的“照片”图库中选取的照片
+journal.window.sources.catalog.sync.photos.desc = 你的 journal 从你的“照片”图库中选取的照片
 
 journal.window.sources.catalog.sync.plaud.desc = 来自 Plaud 的录音
 
@@ -4099,6 +4099,8 @@ journal.window.sources.catalog.sync.status.available = 未连接
 journal.window.sources.catalog.sync.status.connected = 已连接
 
 journal.window.sources.catalog.sync.status.disconnected = 已断开连接
+
+journal.window.sources.catalog.sync.status.off = 已关闭
 
 journal.window.sources.catalog.sync.status.paused = 已暂停
 
@@ -5300,7 +5302,7 @@ journal.window.sources.photos.off.note.stay = { $quantity ->
 
 journal.window.sources.photos.off.reentry = 要重新打开它，在 { $device } 的 solstone 应用中打开照片。
 
-journal.window.sources.photos.off.reentry.nodevice = 要重新打开它，在你的 iphone 或 ipad 的 solstone 应用中打开照片。
+journal.window.sources.photos.off.reentry.nodevice = 要重新打开它，在 iphone、ipad 或 mac 的 solstone 应用中打开照片。
 
 journal.window.sources.photos.paused.backfill = { $quantity ->
     *[other] 已在检查 { $done } / { $total } 张照片时暂停。在你继续之前，不会导入更多照片。
@@ -5338,7 +5340,9 @@ journal.window.sources.photos.picker.open.day = 打开该日
 
 journal.window.sources.photos.picker.select.aria = 选择来自 { $when } 的照片
 
-journal.window.sources.photos.ready.lede = 在你的 iphone 或 ipad 的 solstone 应用中打开照片以扫描你的图库。在你回到这里并选择追溯范围之前，不会导入任何照片。
+journal.window.sources.photos.ready.lede = 在 iphone、ipad 或 mac 的 solstone 应用中打开照片以扫描你的图库。在你回到这里并选择追溯范围之前，不会从你的图库中导入任何照片。
+
+journal.window.sources.photos.ready.lede.device = 在你的 { $device_kind } 的 solstone 应用中打开照片以扫描你的图库。在你回到这里并选择追溯范围之前，不会从你的图库中导入任何照片。
 
 journal.window.sources.photos.ready.note = 原始文件留在你的照片图库中，已隐藏的照片绝不会被读取。
 
@@ -5398,7 +5402,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.row.paused.steady = 已暂停，不会导入新照片。
 
-journal.window.sources.photos.row.ready = 在你的 iphone 或 ipad 的 solstone 应用中打开照片以扫描你的图库。
+journal.window.sources.photos.row.ready = 在 iphone、ipad 或 mac 的 solstone 应用中打开照片以扫描你的图库。
 
 journal.window.sources.photos.row.ready.device = 在你的 { $device_kind } 的 solstone 应用中打开照片以扫描你的图库。
 

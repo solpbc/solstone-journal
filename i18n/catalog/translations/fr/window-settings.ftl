@@ -4470,7 +4470,7 @@ journal.window.sources.catalog.sync.garmin.desc = entraînements, sommeil et mes
 
 journal.window.sources.catalog.sync.granola.desc = notes et transcriptions de réunion Granola
 
-journal.window.sources.catalog.sync.photos.desc = photos choisies par ton journal dans Photos sur iphone ou ipad
+journal.window.sources.catalog.sync.photos.desc = photos choisies par ton journal dans ta photothèque Photos
 
 journal.window.sources.catalog.sync.plaud.desc = enregistrements vocaux de Plaud
 
@@ -4485,6 +4485,8 @@ journal.window.sources.catalog.sync.status.available = non connectée
 journal.window.sources.catalog.sync.status.connected = connectée
 
 journal.window.sources.catalog.sync.status.disconnected = déconnectée
+
+journal.window.sources.catalog.sync.status.off = désactivée
 
 journal.window.sources.catalog.sync.status.paused = en pause
 
@@ -5722,7 +5724,7 @@ journal.window.sources.photos.off.note.stay = { $quantity ->
 
 journal.window.sources.photos.off.reentry = pour réactiver la source, ouvre les photos dans l’app solstone sur { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = pour réactiver la source, ouvre les photos dans l’app solstone sur ton iphone ou ton ipad.
+journal.window.sources.photos.off.reentry.nodevice = pour réactiver la source, ouvre les photos dans l’app solstone sur un iphone, un ipad ou un mac.
 
 journal.window.sources.photos.paused.backfill = { $quantity ->
         [one] pause à { $done } sur { $total } photo vérifiée. aucune autre photo n’arrive avant la reprise.
@@ -5762,7 +5764,9 @@ journal.window.sources.photos.picker.open.day = ouvrir la journée
 
 journal.window.sources.photos.picker.select.aria = sélectionner la photo de { $when }
 
-journal.window.sources.photos.ready.lede = active les photos dans l’app solstone sur ton iphone ou ton ipad pour analyser ta photothèque. aucune photo n’arrive avant que tu reviennes ici choisir la période.
+journal.window.sources.photos.ready.lede = active les photos dans l’app solstone sur un iphone, un ipad ou un mac pour analyser ta photothèque. aucune photo de ta photothèque n’arrive avant que tu reviennes ici choisir la période.
+
+journal.window.sources.photos.ready.lede.device = active les photos dans l’app solstone sur ton { $device_kind } pour analyser ta photothèque. aucune photo de ta photothèque n’arrive avant que tu reviennes ici choisir la période.
 
 journal.window.sources.photos.ready.note = les originaux restent dans ta photothèque. les photos masquées ne sont jamais lues.
 
@@ -5826,7 +5830,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.row.paused.steady = en pause. aucune photo n’est reçue.
 
-journal.window.sources.photos.row.ready = active les photos dans l’app solstone sur ton iphone ou ton ipad pour analyser ta photothèque.
+journal.window.sources.photos.row.ready = active les photos dans l’app solstone sur un iphone, un ipad ou un mac pour analyser ta photothèque.
 
 journal.window.sources.photos.row.ready.device = active les photos dans l’app solstone sur ton { $device_kind } pour analyser ta photothèque.
 

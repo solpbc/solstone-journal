@@ -4256,7 +4256,7 @@ journal.window.sources.catalog.sync.garmin.desc = Garmin से कसरत, �
 
 journal.window.sources.catalog.sync.granola.desc = Granola से मीटिंग के नोट और बातचीत का टेक्स्ट
 
-journal.window.sources.catalog.sync.photos.desc = वे फ़ोटो जिन्हें आपका जर्नल iPhone या iPad की फ़ोटो लाइब्रेरी से चुनता है
+journal.window.sources.catalog.sync.photos.desc = वे फ़ोटो जिन्हें आपका जर्नल आपकी फ़ोटो लाइब्रेरी से चुनता है
 
 journal.window.sources.catalog.sync.plaud.desc = Plaud से वॉइस रिकॉर्डिंग
 
@@ -4271,6 +4271,8 @@ journal.window.sources.catalog.sync.status.available = कनेक्ट नह
 journal.window.sources.catalog.sync.status.connected = कनेक्ट है
 
 journal.window.sources.catalog.sync.status.disconnected = डिस्कनेक्ट है
+
+journal.window.sources.catalog.sync.status.off = बंद है
 
 journal.window.sources.catalog.sync.status.paused = रुका है
 
@@ -5508,7 +5510,7 @@ journal.window.sources.photos.off.note.stay =
 
 journal.window.sources.photos.off.reentry = इसे फिर चालू करने के लिए { $device } पर solstone ऐप में फ़ोटो खोलें।
 
-journal.window.sources.photos.off.reentry.nodevice = इसे फिर चालू करने के लिए अपने iphone या ipad पर solstone ऐप में फ़ोटो खोलें।
+journal.window.sources.photos.off.reentry.nodevice = इसे फिर चालू करने के लिए किसी iphone, ipad या mac पर solstone ऐप में फ़ोटो खोलें।
 
 journal.window.sources.photos.paused.backfill =
     { $quantity ->
@@ -5548,7 +5550,9 @@ journal.window.sources.photos.picker.open.day = दिन खोलें
 
 journal.window.sources.photos.picker.select.aria = { $when } की फ़ोटो चुनें
 
-journal.window.sources.photos.ready.lede = लाइब्रेरी स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप में फ़ोटो चालू करें। यहाँ लौटकर कितनी पुरानी फ़ोटो लानी हैं, यह चुनने तक कोई फ़ोटो नहीं आती।
+journal.window.sources.photos.ready.lede = लाइब्रेरी स्कैन करने के लिए किसी iphone, ipad या mac पर solstone ऐप में फ़ोटो चालू करें। यहाँ लौटकर कितनी पुरानी फ़ोटो लानी हैं, यह चुनने तक आपकी लाइब्रेरी से कोई फ़ोटो नहीं आती।
+
+journal.window.sources.photos.ready.lede.device = लाइब्रेरी स्कैन करने के लिए अपने { $device_kind } पर solstone ऐप में फ़ोटो चालू करें। यहाँ लौटकर कितनी पुरानी फ़ोटो लानी हैं, यह चुनने तक आपकी लाइब्रेरी से कोई फ़ोटो नहीं आती।
 
 journal.window.sources.photos.ready.note = मूल फ़ोटो आपकी फ़ोटो लाइब्रेरी में रहती हैं और छिपी फ़ोटो कभी पढ़ी नहीं जातीं।
 
@@ -5612,7 +5616,7 @@ journal.window.sources.photos.row.paused.backfill =
 
 journal.window.sources.photos.row.paused.steady = रुका है। कोई फ़ोटो नहीं आ रही है।
 
-journal.window.sources.photos.row.ready = लाइब्रेरी स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप में फ़ोटो चालू करें।
+journal.window.sources.photos.row.ready = लाइब्रेरी स्कैन करने के लिए किसी iphone, ipad या mac पर solstone ऐप में फ़ोटो चालू करें।
 
 journal.window.sources.photos.row.ready.device = लाइब्रेरी स्कैन करने के लिए अपने { $device_kind } पर solstone ऐप में फ़ोटो चालू करें।
 

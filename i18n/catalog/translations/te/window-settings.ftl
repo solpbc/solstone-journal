@@ -4834,7 +4834,7 @@ journal.window.sources.catalog.sync.garmin.desc = Garmin నుండి వ్�
 
 journal.window.sources.catalog.sync.granola.desc = Granola నుండి సమావేశ నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు
 
-journal.window.sources.catalog.sync.photos.desc = iphone లేదా ipad లోని Photos లైబ్రరీ నుండి మీ జర్నల్ ఎంచుకునే ఫోటోలు
+journal.window.sources.catalog.sync.photos.desc = మీ Photos లైబ్రరీ నుండి మీ జర్నల్ ఎంచుకునే ఫోటోలు
 
 journal.window.sources.catalog.sync.plaud.desc = Plaud నుండి గొంతు రికార్డింగ్‌లు
 
@@ -4849,6 +4849,8 @@ journal.window.sources.catalog.sync.status.available = కనెక్ట్ అ
 journal.window.sources.catalog.sync.status.connected = కనెక్ట్ అయి ఉంది
 
 journal.window.sources.catalog.sync.status.disconnected = డిస్‌కనెక్ట్ అయింది
+
+journal.window.sources.catalog.sync.status.off = ఆఫ్‌లో ఉంది
 
 journal.window.sources.catalog.sync.status.paused = పాజ్ అయి ఉంది
 
@@ -6061,7 +6063,7 @@ journal.window.sources.photos.off.note.stay =
 
 journal.window.sources.photos.off.reentry = మళ్ళీ ఆన్ చేయడానికి { $device }లోని solstone యాప్‌లో ఫోటోలను తెరవండి.
 
-journal.window.sources.photos.off.reentry.nodevice = మళ్ళీ ఆన్ చేయడానికి మీ iPhone లేదా iPadలోని solstone యాప్‌లో ఫోటోలను తెరవండి.
+journal.window.sources.photos.off.reentry.nodevice = మళ్ళీ ఆన్ చేయడానికి iphone, ipad లేదా macలోని solstone యాప్‌లో ఫోటోలను తెరవండి.
 
 journal.window.sources.photos.paused.backfill =
     { $quantity ->
@@ -6101,7 +6103,9 @@ journal.window.sources.photos.picker.open.day = రోజును తెరవ�
 
 journal.window.sources.photos.picker.select.aria = { $when } నాటి ఫోటోను ఎంచుకోండి
 
-journal.window.sources.photos.ready.lede = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ iPhone లేదా iPadలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి. మీరు ఇక్కడికి తిరిగి వచ్చి ఎంత పాత ఫోటోల వరకు తీసుకురావాలో ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+journal.window.sources.photos.ready.lede = మీ లైబ్రరీని స్కాన్ చేయడానికి iphone, ipad లేదా macలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి. మీరు ఇక్కడికి తిరిగి వచ్చి ఎంత పాత ఫోటోల వరకు తీసుకురావాలో ఎంచుకునే వరకు మీ లైబ్రరీ నుండి ఫోటోలేవీ రావు.
+
+journal.window.sources.photos.ready.lede.device = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ { $device_kind }లోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి. మీరు ఇక్కడికి తిరిగి వచ్చి ఎంత పాత ఫోటోల వరకు తీసుకురావాలో ఎంచుకునే వరకు మీ లైబ్రరీ నుండి ఫోటోలేవీ రావు.
 
 journal.window.sources.photos.ready.note = ఒరిజినల్ ఫోటోలు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు.
 
@@ -6165,7 +6169,7 @@ journal.window.sources.photos.row.paused.backfill =
 
 journal.window.sources.photos.row.paused.steady = పాజ్ అయింది. ఫోటోలు రావడం లేదు.
 
-journal.window.sources.photos.row.ready = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ iPhone లేదా iPadలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి.
+journal.window.sources.photos.row.ready = మీ లైబ్రరీని స్కాన్ చేయడానికి iphone, ipad లేదా macలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి.
 
 journal.window.sources.photos.row.ready.device = మీ లైబ్రరీని స్కాన్ చేయడానికి మీ { $device_kind }లోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి.
 

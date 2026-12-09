@@ -3961,7 +3961,7 @@ journal.window.sources.catalog.sync.garmin.desc = Garmin မှ ကိုယ်�
 
 journal.window.sources.catalog.sync.granola.desc = Granola မှ အစည်းအဝေး မှတ်စုများနှင့် ကူးရေးစာများ
 
-journal.window.sources.catalog.sync.photos.desc = iphone သို့မဟုတ် ipad ရှိ Photos စုစည်းမှုမှ ဂျာနယ် ရွေးယူသည့် ဓာတ်ပုံများ
+journal.window.sources.catalog.sync.photos.desc = သင့် Photos စုစည်းမှုမှ ဂျာနယ် ရွေးယူသည့် ဓာတ်ပုံများ
 
 journal.window.sources.catalog.sync.plaud.desc = Plaud မှ အသံဖမ်းချက်များ
 
@@ -3976,6 +3976,8 @@ journal.window.sources.catalog.sync.status.available = မချိတ်ဆက�
 journal.window.sources.catalog.sync.status.connected = ချိတ်ဆက်ပြီး
 
 journal.window.sources.catalog.sync.status.disconnected = ချိတ်ဆက်မှု ဖြုတ်ထား
+
+journal.window.sources.catalog.sync.status.off = ပိတ်ထား
 
 journal.window.sources.catalog.sync.status.paused = ခဏရပ်ထား
 
@@ -5147,7 +5149,7 @@ journal.window.sources.photos.off.note.stay = { $quantity ->
 
 journal.window.sources.photos.off.reentry = ပြန်ဖွင့်ရန် { $device } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
 
-journal.window.sources.photos.off.reentry.nodevice = ပြန်ဖွင့်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
+journal.window.sources.photos.off.reentry.nodevice = ပြန်ဖွင့်ရန် iphone၊ ipad သို့မဟုတ် mac ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
 
 journal.window.sources.photos.paused.backfill = { $quantity ->
        *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး ခဏရပ်ထားသည်။ ပြန်မဆက်မချင်း ဓာတ်ပုံ ထပ်မဝင်ပါ။
@@ -5183,7 +5185,9 @@ journal.window.sources.photos.picker.open.day = ရက်ကို ဖွင့�
 
 journal.window.sources.photos.picker.select.aria = { $when } ရက်မှ ဓာတ်ပုံ ရွေး
 
-journal.window.sources.photos.ready.lede = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။ ဤနေရာသို့ ပြန်လာပြီး မည်မျှ နောက်ပြန်ယူမည်ကို မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+journal.window.sources.photos.ready.lede = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone၊ ipad သို့မဟုတ် mac ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။ ဤနေရာသို့ ပြန်လာပြီး မည်မျှ နောက်ပြန်ယူမည်ကို မရွေးမချင်း သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.photos.ready.lede.device = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် { $device_kind } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။ ဤနေရာသို့ ပြန်လာပြီး မည်မျှ နောက်ပြန်ယူမည်ကို မရွေးမချင်း သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မဝင်ပါ။
 
 journal.window.sources.photos.ready.note = မူရင်းများ ဓာတ်ပုံစုထဲတွင် ဆက်ရှိပြီး ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။
 
@@ -5239,7 +5243,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.row.paused.steady = ခဏရပ်ထားသည်။ ဓာတ်ပုံများ ဝင်မလာပါ။
 
-journal.window.sources.photos.row.ready = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
+journal.window.sources.photos.row.ready = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone၊ ipad သို့မဟုတ် mac ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
 
 journal.window.sources.photos.row.ready.device = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် { $device_kind } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
 

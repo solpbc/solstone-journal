@@ -3938,7 +3938,7 @@ journal.window.sources.catalog.sync.garmin.desc = การออกกำลั
 
 journal.window.sources.catalog.sync.granola.desc = โน้ตการประชุมและข้อความถอดเสียงจาก Granola
 
-journal.window.sources.catalog.sync.photos.desc = รูปภาพที่ journal เลือกจากคลังรูปภาพบน iphone หรือ ipad
+journal.window.sources.catalog.sync.photos.desc = รูปภาพที่ journal เลือกจากคลังรูปภาพของคุณ
 
 journal.window.sources.catalog.sync.plaud.desc = ไฟล์เสียงบันทึกจาก Plaud
 
@@ -3953,6 +3953,8 @@ journal.window.sources.catalog.sync.status.available = ยังไม่เช�
 journal.window.sources.catalog.sync.status.connected = เชื่อมต่อแล้ว
 
 journal.window.sources.catalog.sync.status.disconnected = ตัดการเชื่อมต่อแล้ว
+
+journal.window.sources.catalog.sync.status.off = ปิดอยู่
 
 journal.window.sources.catalog.sync.status.paused = พักอยู่
 
@@ -5122,7 +5124,7 @@ journal.window.sources.photos.off.note.stay = { $quantity ->
 
 journal.window.sources.photos.off.reentry = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน { $device }
 
-journal.window.sources.photos.off.reentry.nodevice = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน iphone หรือ ipad ของคุณ
+journal.window.sources.photos.off.reentry.nodevice = หากจะเปิดอีกครั้ง ให้เปิดหน้ารูปภาพในแอป solstone บน iphone, ipad หรือ mac
 
 journal.window.sources.photos.paused.backfill = { $quantity ->
        *[other] พักอยู่ที่ตรวจสอบ { $done } จาก { $total } รูป จะไม่นำเข้ารูปเพิ่มจนกว่าคุณจะทำต่อ
@@ -5158,7 +5160,9 @@ journal.window.sources.photos.picker.open.day = เปิดวันนั้�
 
 journal.window.sources.photos.picker.select.aria = เลือกรูปภาพจาก { $when }
 
-journal.window.sources.photos.ready.lede = เปิดรูปภาพในแอป solstone บน iphone หรือ ipad ของคุณเพื่อสแกนคลังรูปภาพ จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะกลับมาที่นี่และเลือกช่วงย้อนหลัง
+journal.window.sources.photos.ready.lede = เปิดรูปภาพในแอป solstone บน iphone, ipad หรือ mac เพื่อสแกนคลังรูปภาพ จะไม่มีรูปภาพจากคลังรูปภาพของคุณเข้ามาจนกว่าคุณจะกลับมาที่นี่และเลือกช่วงย้อนหลัง
+
+journal.window.sources.photos.ready.lede.device = เปิดรูปภาพในแอป solstone บน { $device_kind } ของคุณเพื่อสแกนคลังรูปภาพ จะไม่มีรูปภาพจากคลังรูปภาพของคุณเข้ามาจนกว่าคุณจะกลับมาที่นี่และเลือกช่วงย้อนหลัง
 
 journal.window.sources.photos.ready.note = ต้นฉบับจะอยู่ในคลังรูปภาพของคุณ และระบบจะไม่อ่านรูปที่ซ่อน
 
@@ -5214,7 +5218,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.row.paused.steady = พักอยู่ ไม่มีรูปภาพเข้ามา
 
-journal.window.sources.photos.row.ready = เปิดรูปภาพในแอป solstone บน iphone หรือ ipad ของคุณเพื่อสแกนคลังรูปภาพ
+journal.window.sources.photos.row.ready = เปิดรูปภาพในแอป solstone บน iphone, ipad หรือ mac เพื่อสแกนคลังรูปภาพ
 
 journal.window.sources.photos.row.ready.device = เปิดรูปภาพในแอป solstone บน { $device_kind } ของคุณเพื่อสแกนคลังรูปภาพ
 

@@ -5663,7 +5663,7 @@ journal.window.sources.photos.title = foto
 
 journal.window.sources.photos.devices.multi = { $devices } · i duplicati vengono ignorati automaticamente
 
-journal.window.sources.photos.row.ready = attiva foto nell’app solstone su iPhone o iPad per esaminare la libreria.
+journal.window.sources.photos.row.ready = attiva foto nell’app solstone su un iphone, ipad o mac per esaminare la libreria.
 
 journal.window.sources.photos.row.ready.device = attiva foto nell’app solstone su { $device_kind } per esaminare la libreria.
 
@@ -5731,7 +5731,9 @@ journal.window.sources.photos.row.choose = scegli cosa arriva
 
 journal.window.sources.photos.row.manage = gestisci le foto
 
-journal.window.sources.photos.ready.lede = attiva foto nell’app solstone su iPhone o iPad per esaminare la libreria. le foto arriveranno solo quando tornerai qui e sceglierai da quando importarle.
+journal.window.sources.photos.ready.lede = attiva foto nell’app solstone su un iphone, ipad o mac per esaminare la libreria. nessuna foto dalla tua libreria arriva finché non torni qui e scegli fino a quando risalire.
+
+journal.window.sources.photos.ready.lede.device = attiva foto nell’app solstone su { $device_kind } per esaminare la libreria. nessuna foto dalla tua libreria arriva finché non torni qui e scegli fino a quando risalire.
 
 journal.window.sources.photos.ready.note = gli originali restano nella libreria e le foto nascoste non vengono mai lette.
 
@@ -6049,7 +6051,7 @@ journal.window.sources.photos.off.note.none = la fonte foto è disattivata e le 
 
 journal.window.sources.photos.off.reentry = per riattivarla, apri foto nell’app solstone su { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = per riattivarla, apri foto nell’app solstone su iPhone o iPad.
+journal.window.sources.photos.off.reentry.nodevice = per riattivarla, apri foto nell’app solstone su un iphone, ipad o mac.
 
 journal.window.sources.photos.attention.access = su { $device } l’accesso alle foto è limitato o disattivato, quindi non possono arrivare nuove foto. consenti l’accesso completo in Impostazioni su { $device }. le foto già nel diario restano.
 
@@ -6587,7 +6589,7 @@ journal.window.sources.catalog.sync.garmin.desc = allenamenti, sonno e misurazio
 
 journal.window.sources.catalog.sync.granola.desc = note di riunioni e trascrizioni da Granola
 
-journal.window.sources.catalog.sync.photos.desc = foto scelte dal diario dalla tua libreria Foto su iphone o ipad
+journal.window.sources.catalog.sync.photos.desc = foto scelte dal diario dalla tua libreria Foto
 
 journal.window.sources.catalog.sync.plaud.desc = registrazioni vocali da Plaud
 
@@ -6602,6 +6604,8 @@ journal.window.sources.catalog.sync.status.available = non connesso
 journal.window.sources.catalog.sync.status.connected = connesso
 
 journal.window.sources.catalog.sync.status.disconnected = disconnesso
+
+journal.window.sources.catalog.sync.status.off = disattivato
 
 journal.window.sources.catalog.sync.status.paused = in pausa
 

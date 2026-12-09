@@ -22871,7 +22871,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6761726
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e6772616e6f6c612e64657363 = Besprechungsnotizen und Transkripte von Granola
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = photos your journal picks from your Photos library
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e70686f746f732e64657363 = Fotos, die dein Journal aus deiner Fotos-Mediathek auswählt
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e706c6175642e64657363 = Sprachaufnahmen von Plaud
 
@@ -22887,7 +22887,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e7374617
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e7374617475732e646973636f6e6e6563746564 = getrennt
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e7374617475732e6f6666 = off
+m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e7374617475732e6f6666 = aus
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e636174616c6f672e73796e632e7374617475732e706175736564 = pausiert
 
@@ -24559,7 +24559,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e6e6f74652e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e747279 = um Fotos wieder einzuschalten, öffne "Fotos" in der solstone-App auf { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app on an iphone, ipad, or mac.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = um Fotos wieder einzuschalten, öffne Fotos in der solstone-App auf einem iPhone, iPad oder Mac.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
     [one] pausiert bei { $done } von 1 Foto geprüft. erst wenn du fortsetzt, werden weitere Fotos übernommen.
@@ -24597,9 +24597,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6f706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e73656c6563742e61726961 = Foto von { $when } auswählen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library. no photos from your library come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = schalte Fotos in der solstone-App auf einem iPhone, iPad oder Mac ein, um deine Fotomediathek zu prüfen. erst wenn du hierher zurückkehrst und den Zeitraum auswählst, werden Fotos aus deiner Mediathek übernommen.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos from your library come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = schalte Fotos in der solstone-App auf deinem { $device_kind } ein, um deine Fotomediathek zu prüfen. erst wenn du hierher zurückkehrst und den Zeitraum auswählst, werden Fotos aus deiner Mediathek übernommen.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6e6f7465 = Originale bleiben in deiner Fotomediathek. ausgeblendete Fotos werden nie gelesen.
 
@@ -24661,7 +24661,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = paused. no photos are coming in from your library.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = schalte Fotos in der solstone-App auf einem iPhone, iPad oder Mac ein, um deine Fotomediathek zu prüfen.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e72656164792e646576696365 = schalte Fotos in der solstone-App auf deinem { $device_kind } ein, um deine Fotomediathek zu prüfen.
 
