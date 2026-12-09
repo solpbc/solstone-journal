@@ -31,6 +31,7 @@ use solstone_core_format::content::{
 };
 use solstone_core_format::objects::objects_overlay_for_locale;
 use solstone_core_format::segment::{segment_parse, without_segment_prefix};
+use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_processing_record::vocab;
 use solstone_core_system_health::{DataState, derive_modality_state};
 use solstone_core_time::Precision;
@@ -244,6 +245,12 @@ fn prepare_segment_localized(
         .flatten()
         .map(|entry| entry.path())
         .filter(|path| !private_still || crate::segment_media::independent_recording(path))
+        // The lines a repair set aside are not part of the segment.
+        .filter(|path| {
+            !path
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().contains(SET_ASIDE_MARKER))
+        })
         .collect::<Vec<_>>();
     files.sort();
     let placement = fs::read(dir.join(AUDIO_ARCHIVE_PLACEMENT_FILENAME))
@@ -4278,6 +4285,23 @@ mod tests {
         let chunks = value["chunks"].as_array().unwrap();
         assert_eq!(chunks.len(), 1, "{chunks:?}");
         assert_eq!(chunks[0]["source_ref"]["monitor"], "display_1");
+    }
+
+    #[test]
+    fn lines_a_repair_set_aside_are_not_read_as_part_of_the_segment() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let segment_dir = root.join("chronicle/20260101/browser/090000_300");
+        std::fs::create_dir_all(&segment_dir).unwrap();
+        std::fs::write(
+            segment_dir.join("browser_pages.wedged-1700000000-lines.jsonl"),
+            "{broken\n",
+        )
+        .unwrap();
+
+        let now = "2026-08-02T00:00:00Z".parse::<Timestamp>().unwrap();
+        let value = super::prepare_segment(root, "20260101", "browser", "090000_300", now).unwrap();
+        assert!(value.get("damaged_lines").is_none(), "{value}");
     }
 
     #[test]

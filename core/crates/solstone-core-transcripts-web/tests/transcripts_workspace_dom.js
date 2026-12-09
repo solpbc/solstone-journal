@@ -4993,6 +4993,24 @@ test('torn JSONL banner preserves valid turns, gates set-aside to allowlisted le
   assert.strictEqual(banner.classList.contains('visible'), false);
 });
 
+test('torn JSONL banner sends per-display and per-source transcripts and leaves set-aside lines out', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const segment = 'chronicle/20200115/room/114500_300';
+  const sent = ['114500_300_audio.jsonl', 'center_DP-3_screen.jsonl', 'mic_audio.jsonl'];
+  await env.releasePendingSegmentGets('analyzed', {
+    chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1, text: 'a turn' }],
+    damaged_lines: [...sent, 'browser_pages.wedged-1700000000-lines.jsonl'].map(leaf => (
+      { type: 'audio', file: `${segment}/${leaf}`, valid: 2, damaged: 1, truncated_tail: false, interior: 1 }
+    )),
+  });
+  const banner = env.doc.getElementById('trDamagedNotice');
+  banner.querySelector('button[data-action="set-aside-damaged"]').dispatchEvent({ type: 'click' });
+  await new Promise(r => setTimeout(r, 10));
+  const post = env.posts.find(p => p.url === '/app/health/api/integrity/set-aside-lines');
+  assert.deepStrictEqual(post.body, { paths: sent.map(leaf => `${segment}/${leaf}`) });
+});
+
 test('torn JSONL banner sends imported_audio.jsonl and excludes non-allowlisted leaves', async () => {
   const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
   getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
@@ -5024,7 +5042,7 @@ test('torn JSONL banner hides set-aside button when every damaged leaf is outsid
     damaged_lines: [
       { type: 'audio', file: 'chronicle/20200115/room/114500_300/events.jsonl', valid: 4, damaged: 1, truncated_tail: true, interior: 0 },
       { type: 'image', file: 'chronicle/20200115/room/114500_300/photo_01.jsonl', valid: 1, damaged: 1, truncated_tail: false, interior: 1 },
-      { type: 'audio', file: 'chronicle/20200115/room/114500_300/mic_audio.jsonl', valid: 1, damaged: 1, truncated_tail: false, interior: 1 },
+      { type: 'audio', file: 'chronicle/20200115/room/114500_300/mic_audio.wedged-1700000000-lines.jsonl', valid: 1, damaged: 1, truncated_tail: false, interior: 1 },
     ],
   });
 

@@ -43,7 +43,8 @@ use solstone_core_retention::receipt::Target;
 use solstone_core_segment::DEFAULT_STREAM;
 use solstone_core_system_health::integrity::{
     ChecksumVerifyOptions, IntegrityScanOptions, IntegrityScopeKind, OLDER_MISSING_CUTOFF_DAY,
-    read_integrity_receipt, run_integrity_scan, verify_kept_originals, write_integrity_receipt,
+    is_owner_transcript_jsonl, read_integrity_receipt, run_integrity_scan, verify_kept_originals,
+    write_integrity_receipt,
 };
 use solstone_core_trash::TrashError;
 
@@ -208,19 +209,6 @@ fn validate_single_component(name: &str) -> bool {
             Path::new(name).components().next(),
             Some(Component::Normal(_))
         )
-}
-
-fn is_owner_transcript_leaf(name: &str) -> bool {
-    if !validate_single_component(name) || !name.ends_with(".jsonl") {
-        return false;
-    }
-    name == "audio.jsonl"
-        || name == "screen.jsonl"
-        || name == "conversation_transcript.jsonl"
-        || name == "imported_audio.jsonl"
-        || name.starts_with("browser_")
-        || name.ends_with("_desktop_activity.jsonl")
-        || (name.starts_with('p') && name.len() > 7 && name.as_bytes()[1].is_ascii_digit())
 }
 
 fn is_raw_media_leaf(name: &str) -> bool {
@@ -431,7 +419,7 @@ async fn set_aside_lines(root: PathBuf, body: Option<Json<Value>>) -> Response {
                 "path must name a chronicle transcript file",
             );
         };
-        if !is_owner_transcript_leaf(&file) {
+        if !is_owner_transcript_jsonl(&file) {
             return error_response(
                 StatusCode::BAD_REQUEST,
                 "invalid_path",
@@ -1542,6 +1530,32 @@ mod tests {
         let todo = solstone_core_indexer_todo::inspect(root.path()).unwrap();
         assert!(todo.keys.iter().any(|k| k == "@scan-full"));
         assert!(todo.keys.iter().any(|k| k == "@rebuild"));
+    }
+
+    #[tokio::test]
+    async fn set_aside_lines_accepts_per_display_and_per_source_transcripts() {
+        let root = crate::test_support::root();
+        let rel = "chronicle/20261120/desktop/143022_300";
+        let seg = root.path().join(rel);
+        fs::create_dir_all(&seg).unwrap();
+        let paths = [
+            "center_DP-3_screen.jsonl",
+            "mic_audio.jsonl",
+            "143022_300_audio.jsonl",
+        ]
+        .map(|name| {
+            fs::write(seg.join(name), "{\"text\":\"keep\"}\n{bad\n").unwrap();
+            format!("{rel}/{name}")
+        });
+
+        let (status, ok) = post_json(
+            crate::routes(root.path().to_path_buf()),
+            "/app/health/api/integrity/set-aside-lines",
+            json!({"paths": paths}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{ok}");
+        assert_eq!(ok["results"].as_array().unwrap().len(), 3);
     }
 
     #[tokio::test]

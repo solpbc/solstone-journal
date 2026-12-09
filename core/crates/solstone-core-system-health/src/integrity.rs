@@ -28,14 +28,14 @@ use solstone_core_facets::{
 use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
 };
-use solstone_core_format::segment::is_date_key;
+use solstone_core_format::segment::{is_date_key, without_segment_prefix};
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 use solstone_core_journal_io::disk_space::{
     journal_disk_floor_bytes, journal_disk_is_low, journal_disk_percent_used,
     read_journal_disk_space,
 };
 use solstone_core_journal_io::durability::{
-    ArtifactId, DurableObservation, artifact, observe_json_durable,
+    ArtifactId, DurableObservation, SET_ASIDE_MARKER, artifact, observe_json_durable,
 };
 use solstone_core_journal_io::jsonl_integrity::{inspect_jsonl, operational_heal_recurrence};
 use solstone_core_processing_record::{MediaKind, media_kind};
@@ -1151,9 +1151,10 @@ fn inspect_chronicle_day(
                 }
             } else if is_owner_transcript_jsonl(&file_name) {
                 transcript_files.push(file_path.clone());
+                // These names say a recording belongs here, even when they name none.
                 if file_name == "audio.jsonl"
                     || file_name == "screen.jsonl"
-                    || file_name.starts_with('p')
+                    || is_archive_part_transcript(&file_name)
                 {
                     if file_name == "audio.jsonl" && is_granola_only_jsonl(&file_path) {
                         has_granola_only = true;
@@ -1163,6 +1164,13 @@ fn inspect_chronicle_day(
                             sidecar_expected_raw.insert(expected);
                         }
                     }
+                } else if file_name != "imported_audio.jsonl"
+                    && is_recording_transcript(&file_name)
+                    && let Some(expected) = sidecar_declared_raw_name(&file_path)
+                {
+                    // A per-source, per-display or terminal transcript only expects
+                    // an original it names.
+                    sidecar_expected_raw.insert(expected);
                 }
             }
         }
@@ -1588,17 +1596,33 @@ fn is_raw_media_file(path: &Path) -> bool {
         || solstone_core_doc_extract::is_supported_extension(&lower)
 }
 
-fn is_owner_transcript_jsonl(name: &str) -> bool {
-    if !name.ends_with(".jsonl") {
+/// Whether a segment file is a transcript the integrity scan reads and the owner
+/// can repair. The lines a repair sets aside are not one, or they would be
+/// reported damaged again.
+#[must_use]
+pub fn is_owner_transcript_jsonl(name: &str) -> bool {
+    if !name.ends_with(".jsonl") || name.contains(SET_ASIDE_MARKER) {
         return false;
     }
-    name == "audio.jsonl"
-        || name == "screen.jsonl"
+    is_recording_transcript(name)
         || name == "conversation_transcript.jsonl"
         || name == "imported_audio.jsonl"
         || name.starts_with("browser_")
         || name.ends_with("_desktop_activity.jsonl")
-        || (name.starts_with('p') && name.len() > 7 && name.as_bytes()[1].is_ascii_digit())
+        || is_archive_part_transcript(name)
+}
+
+/// `audio.jsonl` or `screen.jsonl`, alone or named for a source, a display or a segment.
+fn is_recording_transcript(name: &str) -> bool {
+    let name = without_segment_prefix(name);
+    name == "audio.jsonl"
+        || name == "screen.jsonl"
+        || name.ends_with("_audio.jsonl")
+        || name.ends_with("_screen.jsonl")
+}
+
+fn is_archive_part_transcript(name: &str) -> bool {
+    name.starts_with('p') && name.len() > 7 && name.as_bytes()[1].is_ascii_digit()
 }
 
 fn journal_relative_slash(base: &Path, path: &Path) -> Option<String> {
@@ -1932,6 +1956,122 @@ mod tests {
             f.kind == "checksum_mismatch"
                 && f.path.as_deref() == Some("chronicle/20261120/110000_60/audio.ogg")
         }));
+    }
+
+    fn full_scan(root: &Path) -> IntegrityReceipt {
+        run_integrity_scan(
+            root,
+            IntegrityScanOptions {
+                scope: IntegrityScopeKind::Full,
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    }
+
+    fn damaged_paths(receipt: &IntegrityReceipt) -> Vec<String> {
+        let mut paths: Vec<String> = receipt
+            .findings
+            .iter()
+            .filter(|f| f.kind == "damaged_transcript_jsonl")
+            .filter_map(|f| f.path.clone())
+            .collect();
+        paths.sort();
+        paths
+    }
+
+    #[test]
+    fn per_display_and_per_source_transcripts_are_checked_for_damage() {
+        let dir = tempfile::tempdir().unwrap();
+        seed_basic_journal(dir.path());
+        let rel = "chronicle/20261120/desktop/090000_60";
+        let seg = dir.path().join(rel);
+        fs::create_dir_all(&seg).unwrap();
+        let names = [
+            "090000_60_audio.jsonl",
+            "center_DP-3_screen.jsonl",
+            "mic_audio.jsonl",
+        ];
+        for name in names.iter().chain(&["events.jsonl"]) {
+            fs::write(seg.join(name), "{\"text\":\"ok\"}\n{broken\n").unwrap();
+        }
+
+        assert_eq!(
+            damaged_paths(&full_scan(dir.path())),
+            names.map(|name| format!("{rel}/{name}"))
+        );
+    }
+
+    #[test]
+    fn lines_a_repair_set_aside_are_not_reported_damaged_again() {
+        let dir = tempfile::tempdir().unwrap();
+        seed_basic_journal(dir.path());
+        let seg = dir.path().join("chronicle/20261120/desktop/090000_60");
+        fs::create_dir_all(&seg).unwrap();
+        for name in ["browser_pages.jsonl", "p0000_0123456789abcdef.jsonl"] {
+            fs::write(seg.join(name), "{\"text\":\"ok\"}\n{broken\n").unwrap();
+            solstone_core_journal_io::jsonl_integrity::quarantine_damaged_jsonl_lines(
+                &seg.join(name),
+            )
+            .unwrap();
+        }
+
+        assert!(damaged_paths(&full_scan(dir.path())).is_empty());
+    }
+
+    #[test]
+    fn a_transcript_expects_the_original_it_names_and_no_other() {
+        let dir = tempfile::tempdir().unwrap();
+        seed_basic_journal(dir.path());
+        let segment = |name: &str, file: &str, header: &str| {
+            let path = dir.path().join("chronicle/20261120/desktop").join(name);
+            fs::create_dir_all(&path).unwrap();
+            fs::write(path.join(file), format!("{header}\n")).unwrap();
+            path
+        };
+        // A display's transcript names its video, and the video is gone.
+        segment(
+            "090000_60",
+            "portrait_DP-1_screen.jsonl",
+            "{\"raw\":\"portrait_DP-1_screen.mp4\"}",
+        );
+        // The same, with the recording there.
+        let kept = segment(
+            "100000_60",
+            "mic_audio.jsonl",
+            "{\"raw\":\"mic_audio.flac\"}",
+        );
+        fs::write(kept.join("mic_audio.flac"), b"audio").unwrap();
+        // A terminal-only segment never had a recording, even one starting with "p".
+        segment("110000_60", "tmux_1_screen.jsonl", "{\"text\":\"ls\"}");
+        segment("111000_60", "primary_screen.jsonl", "{\"text\":\"ls\"}");
+        // An imported transcript's original is not kept beside it.
+        segment(
+            "120000_60",
+            "imported_audio.jsonl",
+            "{\"raw\":\"call.mp3\"}",
+        );
+
+        let receipt = full_scan(dir.path());
+        let missing: Vec<_> = receipt
+            .findings
+            .iter()
+            .filter(|f| f.kind == "missing_original")
+            .map(|f| {
+                (
+                    f.segment.clone().unwrap(),
+                    f.files.clone().unwrap_or_default(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            missing,
+            [(
+                "090000_60".to_owned(),
+                vec!["portrait_DP-1_screen.mp4".to_owned()]
+            )]
+        );
+        assert!(receipt.older_missing_originals.is_empty());
     }
 
     #[test]

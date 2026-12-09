@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 use std::fs;
-use std::io;
+use std::io::{self, BufRead};
 use std::path::Path;
 
 use serde_json::Value;
@@ -144,13 +144,15 @@ pub fn manifest_expected_raw_names(segment_dir: &Path) -> BTreeSet<String> {
 /// Read the `raw` filename declared in a transcript sidecar's first JSONL header, if any.
 #[must_use]
 pub fn sidecar_declared_raw_name(path: &Path) -> Option<String> {
-    let bytes = fs::read(path).ok()?;
-    for line in bytes.split(|&b| b == b'\n') {
-        let trimmed = std::str::from_utf8(line).ok()?.trim();
-        if trimmed.is_empty() {
+    // Only the header is read: a screen transcript can run to megabytes.
+    let mut reader = io::BufReader::new(fs::File::open(path).ok()?);
+    let mut line = String::new();
+    while reader.read_line(&mut line).ok()? != 0 {
+        if line.trim().is_empty() {
+            line.clear();
             continue;
         }
-        let value: Value = serde_json::from_str(trimmed).ok()?;
+        let value: Value = serde_json::from_str(line.trim()).ok()?;
         return value
             .get("raw")
             .and_then(Value::as_str)

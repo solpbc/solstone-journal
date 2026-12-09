@@ -1627,9 +1627,14 @@
     if (parts[0] !== 'chronicle' || !/^\d{8}$/.test(parts[1])) return false;
     if (parts[2] === 'observer' || parts[2] === 'health') return false;
     const leaf = parts[parts.length - 1];
-    if (!leaf.endsWith('.jsonl')) return false;
-    return leaf === 'audio.jsonl'
-      || leaf === 'screen.jsonl'
+    // The lines a repair set aside are not a transcript.
+    if (!leaf.endsWith('.jsonl') || leaf.includes('.wedged-')) return false;
+    // audio.jsonl or screen.jsonl, alone or named for a source, a display or a segment.
+    const recording = leaf.replace(/^\d{6}_\d+_(?=.)/, '');
+    return recording === 'audio.jsonl'
+      || recording === 'screen.jsonl'
+      || recording.endsWith('_audio.jsonl')
+      || recording.endsWith('_screen.jsonl')
       || leaf === 'conversation_transcript.jsonl'
       || leaf === 'imported_audio.jsonl'
       || leaf.startsWith('browser_')

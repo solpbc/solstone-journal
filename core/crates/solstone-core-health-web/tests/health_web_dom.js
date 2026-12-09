@@ -2767,6 +2767,23 @@ test('integrity findings wire recovery actions, confirm dialogs, non-chronicle i
   assert.strictEqual(env.summaryUpdates(), 1);
 });
 
+test('integrity offers the repair for per-display and per-source transcripts, not for set-aside lines', () => {
+  const offers = (leaf) => {
+    const env = createIntegrityEnvironment();
+    env.context.r = {
+      state: 'needs_attention', checked_at_ms: 1778760000000, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false,
+      findings: [{ tier: 1, kind: 'damaged_transcript_jsonl', path: `chronicle/20261120/desktop/090000_60/${leaf}`, day: '20261120', stream: 'desktop', segment: '090000_60', valid_lines: 3, damaged_lines: 1, truncated_tail: true, interior_damaged: 0 }],
+      older_missing_originals: [],
+    };
+    vm.runInContext('renderIntegrityCard(r, null);', env.context);
+    return env.findings.querySelector('[data-integrity-action="set-aside-lines"]') !== null;
+  };
+  for (const leaf of ['090000_60_audio.jsonl', 'center_DP-3_screen.jsonl', 'mic_audio.jsonl']) {
+    assert.ok(offers(leaf), leaf);
+  }
+  assert.ok(!offers('browser_pages.wedged-1700000000-lines.jsonl'));
+});
+
 test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity states', () => {
   const source = loadHealthSource();
   const context = vm.createContext({
