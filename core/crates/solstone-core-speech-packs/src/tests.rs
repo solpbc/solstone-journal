@@ -3617,4 +3617,216 @@ mod full_suite {
             HostPackReadinessState::Ready
         );
     }
+
+    #[test]
+    fn compensate_uncommitted_install_preserves_other_language_update_on_same_journal() {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let r1 = standard_r1();
+        let r2 = standard_r2_shared_weights(r1.blobs[&r1.weights_key].clone());
+        let mut blobs = r1.blobs.clone();
+        blobs.extend(r2.blobs.clone());
+        let server = LoopbackOriginServer::start(blobs);
+        let disk = Arc::new(FixedDisk {
+            available: 50 * 1024 * 1024,
+            same_vol: true,
+        });
+        let sc = scope("inst-same-journal-multi-lang", "journal-shared");
+        let hi_demand = || {
+            PackDemand::new(
+                "hi",
+                INDIC_600M_EXT2_FAMILY_ID,
+                crate::catalog::INDIC_600M_EXT2_R1_HI_PROFILE_ID,
+            )
+        };
+
+        // Case A: Telugu installs r1; catalog advances to r2; Hindi starts update (E_hi),
+        // Telugu ALSO starts & commits update (E_te > E_hi), r2 publishes; Hindi's Settings
+        // save fails and compensates (E_hi, pre_existing_usable=true) -> Telugu's r2 MUST stay active!
+        {
+            let mgr_r1 = make_manager(
+                paths.clone(),
+                sc.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1");
+
+            let mgr_r2 = make_manager(
+                paths.clone(),
+                sc.clone(),
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            // Hold install.lock so r2 does not publish before both languages admit claims.
+            let install_lock = hold_lock(
+                paths.install_lock_target(),
+                LockOptions {
+                    timeout: Duration::from_secs(2),
+                    ..LockOptions::default()
+                },
+            )
+            .expect("hold install lock");
+            let (_hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r2 admit");
+            let (_te_snap, te_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 admit");
+            assert!(te_epoch > hi_epoch);
+            drop(install_lock);
+            mgr_r2.join_background_workers();
+
+            assert_eq!(
+                mgr_r2
+                    .probe(&te_demand(), auto_intent())
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2.descriptor.descriptor_digest().as_str())
+            );
+
+            // Hindi's Settings save fails and compensates E_hi -> MUST preserve Telugu's r2!
+            let undone = mgr_r2
+                .compensate_uncommitted_install(&hi_demand(), hi_epoch, true)
+                .expect("compensate hi");
+            assert!(undone);
+            let te_after = mgr_r2.probe(&te_demand(), auto_intent());
+            assert_eq!(te_after.state, HostPackReadinessState::Ready);
+            assert_eq!(
+                te_after
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2.descriptor.descriptor_digest().as_str()),
+                "failed Hindi save must preserve Telugu's committed r2 update (E_te > E_hi)"
+            );
+            assert!(
+                mgr_r2
+                    .pending_cold_cancel_receipts()
+                    .expect("receipts")
+                    .is_empty()
+            );
+        }
+
+        // Case B: Reverse ordering (E_te < E_hi): Telugu starts & commits r2 first, then Hindi
+        // joins r2 while downloading, r2 publishes, Hindi's Settings save fails -> Telugu's r2
+        // MUST STILL stay active!
+        {
+            let tmp_b = TempDir::new().expect("tempdir b");
+            let paths_b =
+                SpeechPackPaths::new(tmp_b.path().join("cache"), tmp_b.path().join("state"));
+            let mgr_r1 = make_manager(
+                paths_b.clone(),
+                sc.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 b");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 b");
+
+            let mgr_r2 = make_manager(
+                paths_b.clone(),
+                sc.clone(),
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let install_lock = hold_lock(
+                paths_b.install_lock_target(),
+                LockOptions {
+                    timeout: Duration::from_secs(2),
+                    ..LockOptions::default()
+                },
+            )
+            .expect("hold install lock b");
+            let (_te_snap, te_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 admit b");
+            let (_hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r2 admit b");
+            assert!(hi_epoch > te_epoch);
+            drop(install_lock);
+            mgr_r2.join_background_workers();
+
+            let undone = mgr_r2
+                .compensate_uncommitted_install(&hi_demand(), hi_epoch, true)
+                .expect("compensate hi b");
+            assert!(undone);
+            let te_after = mgr_r2.probe(&te_demand(), auto_intent());
+            assert_eq!(te_after.state, HostPackReadinessState::Ready);
+            assert_eq!(
+                te_after
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2.descriptor.descriptor_digest().as_str()),
+                "failed Hindi save must preserve Telugu's committed r2 update (E_te < E_hi)"
+            );
+        }
+
+        // Case C: Suppressed Hindi (`pre_existing_usable = false`) attempts install while Telugu
+        // holds active r2; Hindi fails Settings save -> Hindi claim removed, Telugu's r2 untouched!
+        {
+            let tmp_c = TempDir::new().expect("tempdir c");
+            let paths_c =
+                SpeechPackPaths::new(tmp_c.path().join("cache"), tmp_c.path().join("state"));
+            let mgr_r2 = make_manager(
+                paths_c.clone(),
+                sc,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk,
+            );
+            let _ = mgr_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 c");
+            let (_hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi bind r2 c");
+            let undone = mgr_r2
+                .compensate_uncommitted_install(&hi_demand(), hi_epoch, false)
+                .expect("compensate suppressed hi");
+            assert!(undone);
+            let te_after = mgr_r2.probe(&te_demand(), auto_intent());
+            assert_eq!(te_after.state, HostPackReadinessState::Ready);
+            assert_eq!(
+                te_after
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2.descriptor.descriptor_digest().as_str()),
+                "failed suppressed Hindi save must keep Telugu's r2 intact"
+            );
+            assert!(
+                mgr_r2
+                    .pending_cold_cancel_receipts()
+                    .expect("receipts")
+                    .is_empty()
+            );
+        }
+    }
 }

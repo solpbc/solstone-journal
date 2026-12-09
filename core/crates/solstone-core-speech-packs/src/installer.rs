@@ -1204,7 +1204,24 @@ impl HostSpeechPackManager {
                     claim.operation_epoch = new_epoch;
                     claim.claim_epoch = new_epoch;
                 }
-                if let Some(fam) = journal.families.get_mut(&demand.family_id) {
+                // Preserve a family-wide update activated by another language on this same
+                // journal sharing the generation (whether admitted before or after this
+                // uncommitted attempt).
+                let pred_epoch = journal
+                    .families
+                    .get(&demand.family_id)
+                    .and_then(|f| f.predecessor.as_ref())
+                    .map(|p| p.published_epoch);
+                let other_lang_activated_update = journal.claims.iter().any(|(lang, c)| {
+                    lang != &demand.language_tag
+                        && c.desired
+                        && c.family_id == demand.family_id
+                        && (c.claim_epoch > expected_claim_epoch
+                            || pred_epoch.is_some_and(|pe| c.claim_epoch > pe))
+                });
+                if !other_lang_activated_update
+                    && let Some(fam) = journal.families.get_mut(&demand.family_id)
+                {
                     if target_digest.is_none()
                         && fam.predecessor.is_some()
                         && fam

@@ -368,7 +368,7 @@ impl Default for SpeechComponentInstaller {
 }
 
 impl SpeechComponentInstaller {
-    /// Construct a production installer backed by `updates.solstone.app` and OS disk checks.
+    /// Construct a production installer backed by origin-pinned HTTPS transport and OS disk checks.
     #[must_use]
     pub fn new() -> Self {
         #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
