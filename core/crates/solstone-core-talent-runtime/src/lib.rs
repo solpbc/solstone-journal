@@ -2550,11 +2550,16 @@ mod tests {
                         "{outcome:?}"
                     );
                     assert!(output.is_file());
-                    assert_eq!(
-                        serde_json::to_value(record.as_ref().unwrap()).unwrap()["failure_count"],
-                        0
-                    );
-                    assert!(record.unwrap().attempt.is_none());
+                    if granted {
+                        assert_eq!(
+                            serde_json::to_value(record.as_ref().unwrap()).unwrap()["failure_count"],
+                            0
+                        );
+                        assert!(record.unwrap().attempt.is_none());
+                    } else {
+                        // A clean first run has nothing to record.
+                        assert!(record.is_none(), "{record:?}");
+                    }
                 } else {
                     assert!(matches!(outcome, RuntimeOutcome::Cancelled), "{outcome:?}");
                     assert!(!output.exists());

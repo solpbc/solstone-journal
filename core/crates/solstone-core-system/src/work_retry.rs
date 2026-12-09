@@ -871,26 +871,34 @@ pub fn record_floor_outcome_checked(
     now_ms: i64,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), String> {
+    // A run that did nothing wrong has nothing to record. Only an existing
+    // record, from an earlier failure, needs its count reset.
+    checkpoint()?;
+    if failure.is_none() && read(journal, &unit.id()?)?.is_none() {
+        return Ok(());
+    }
     update_checked(journal, unit, checkpoint, |slot| {
-        let record = slot.get_or_insert_with(|| Record {
-            version: 1,
-            unit: unit.clone(),
-            held: false,
-            reason: "floor_failed".into(),
-            input: input.into(),
-            owner: None,
-            consumed: BTreeSet::from([input_cause(input)]),
-            attempt: None,
-            failure_count: 0,
-            first_failure_ms: None,
-        });
         match failure {
             None => {
-                record.held = false;
-                record.failure_count = 0;
-                record.first_failure_ms = None;
+                if let Some(record) = slot {
+                    record.held = false;
+                    record.failure_count = 0;
+                    record.first_failure_ms = None;
+                }
             }
             Some(reason) => {
+                let record = slot.get_or_insert_with(|| Record {
+                    version: 1,
+                    unit: unit.clone(),
+                    held: false,
+                    reason: reason.into(),
+                    input: input.into(),
+                    owner: None,
+                    consumed: BTreeSet::from([input_cause(input)]),
+                    attempt: None,
+                    failure_count: 0,
+                    first_failure_ms: None,
+                });
                 if record.input != input && !record.held {
                     record.failure_count = 0;
                     record.first_failure_ms = None;
@@ -1004,6 +1012,41 @@ mod tests {
         // There are no diagnostic logs in this journal at all.
         assert!(!root.path().join("chronicle").exists());
         assert_eq!(list(root.path()).0.len(), 1);
+    }
+
+    #[test]
+    fn a_clean_floor_run_leaves_no_record_and_resets_an_earlier_failure() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = Unit::Segment {
+            day: "20260101".into(),
+            stream: "desktop".into(),
+            segment: "120000_300".into(),
+            talent: "documents".into(),
+            direct: false,
+        };
+        let id = unit.id().unwrap();
+        let record_path = path(root.path(), &id).unwrap();
+        record_floor_outcome(root.path(), &unit, "input", None, 0).unwrap();
+        assert!(read(root.path(), &id).unwrap().is_none());
+        assert!(!record_path.exists());
+        assert!(!record_path.with_extension("json.lock").exists());
+        assert_eq!(
+            record_floor_outcome_checked(root.path(), &unit, "input", None, 0, &|| Err(
+                "cancelled".into()
+            )),
+            Err("cancelled".into())
+        );
+
+        record_floor_outcome(root.path(), &unit, "input", Some("schema_invalid"), 1).unwrap();
+        let failed = read(root.path(), &id).unwrap().unwrap();
+        assert_eq!(failed.reason, "schema_invalid");
+        assert_eq!(failed.failure_count, 1);
+        assert!(!failed.held);
+        record_floor_outcome(root.path(), &unit, "input", None, 2).unwrap();
+        let reset = read(root.path(), &id).unwrap().unwrap();
+        assert_eq!(reset.failure_count, 0);
+        assert_eq!(reset.first_failure_ms, None);
+        assert!(!reset.held);
     }
 
     #[test]

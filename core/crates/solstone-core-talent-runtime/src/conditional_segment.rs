@@ -48,6 +48,11 @@ pub fn skip_is_applicable(
         {
             ("screen", reason.as_str())
         }
+        // Documents reads only imported documents. A segment with nothing to
+        // read stops in prepare before the stream gate, and is the same no-op.
+        RuntimeOutcome::PrepareSkipped { talent, reason } if talent == "documents" => {
+            ("documents", reason.as_str())
+        }
         RuntimeOutcome::Skipped {
             stage,
             talent,
@@ -144,9 +149,15 @@ pub fn skip_is_applicable(
     )
     .map_err(|e| e.to_string())?;
     if name == "documents" {
-        return Ok(prepared.config.get("skip_reason").is_none()
-            && crate::documents::gate(&prepared, context).map_err(|e| e.to_string())?
-                == GateDecision::Skip("not a document import segment".into()));
+        let prepare_skip = match outcome {
+            RuntimeOutcome::PrepareSkipped { .. } => Some(skip_reason),
+            _ => None,
+        };
+        return Ok(
+            prepared.config.get("skip_reason").and_then(Value::as_str) == prepare_skip
+                && crate::documents::gate(&prepared, context).map_err(|e| e.to_string())?
+                    == GateDecision::Skip("not a document import segment".into()),
+        );
     }
     if name == "entities:detection" {
         let expected = request.get(DETECTION_INPUT_KEY).and_then(Value::as_str);
@@ -603,17 +614,10 @@ mod tests {
             let record =
                 solstone_core_system::work_retry::read(&context.journal, &unit.id().unwrap())
                     .unwrap();
-            if solstone_core_system_health::SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&name)
-            {
-                assert!(
-                    record.is_none(),
-                    "clean skip on {name} must not create a work_retry file"
-                );
-            } else {
-                let record = record.unwrap();
-                assert!(!record.held);
-                assert_eq!(serde_json::to_value(&record).unwrap()["failure_count"], 0);
-            }
+            assert!(
+                record.is_none(),
+                "clean skip on {name} must not create a work_retry file"
+            );
             let input =
                 solstone_core_system::work_retry::input::current(&context.journal, &unit).unwrap();
             solstone_core_system::work_retry::observe_held(
@@ -632,6 +636,62 @@ mod tests {
                     .unwrap()
                     .held
             );
+        }
+    }
+
+    #[test]
+    fn documents_on_a_segment_with_nothing_to_read_is_a_clean_skip_unless_it_is_an_import() {
+        for stream in ["notes", "import.document"] {
+            let (_root, paths, context, request) = fixture("documents", stream);
+            let segment = context
+                .journal
+                .join("chronicle/20260101")
+                .join(stream)
+                .join("090000_60");
+            fs::remove_file(segment.join("audio.jsonl")).unwrap();
+            let (outcome, events, calls) = run(&request, &paths, &context);
+            assert_eq!(calls, 0);
+            assert!(
+                matches!(
+                    &outcome,
+                    RuntimeOutcome::PrepareSkipped { talent, reason }
+                        if talent == "documents" && reason == "no_input"
+                ),
+                "{outcome:?}"
+            );
+            let import = stream == "import.document";
+            assert_eq!(
+                skip_is_applicable(&request, &paths, &context, &outcome),
+                Ok(!import)
+            );
+            assert_eq!(
+                receipt_is_applicable(
+                    &events,
+                    "conditional-use",
+                    "documents",
+                    "20260101",
+                    stream,
+                    "090000_60",
+                    &paths,
+                    &context
+                ),
+                Ok(!import),
+                "{events:?}"
+            );
+            let unit: solstone_core_system::work_retry::Unit =
+                serde_json::from_value(request["_work_unit"].clone()).unwrap();
+            let record =
+                solstone_core_system::work_retry::read(&context.journal, &unit.id().unwrap())
+                    .unwrap();
+            if import {
+                // An imported document with no readable text did not finish.
+                let record = record.unwrap();
+                assert_eq!(record.reason, "talent_unfinished");
+                assert_eq!(serde_json::to_value(&record).unwrap()["failure_count"], 1);
+                assert!(!record.held);
+            } else {
+                assert!(record.is_none(), "{record:?}");
+            }
         }
     }
 
