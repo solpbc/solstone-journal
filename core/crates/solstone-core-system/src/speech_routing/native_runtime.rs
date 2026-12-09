@@ -1,0 +1,1498 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Desktop-only sealed native speech-worker component verification, pre-ORT
+//! ONNX external-data inspection, and disjoint component-installer seam.
+//!
+//! Executable components live under `<data_root>/components/speech-worker/<manifest_sha256>/`,
+//! strictly separated from writable model caches (`<cache_root>`). Production defaults stay
+//! dark (`SpeechComponentPin::production_default() == None`) until explicit release pins are
+//! admitted.
+
+use std::collections::BTreeMap;
+use std::fmt;
+use std::fs;
+use std::io;
+use std::path::{Component, Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+
+use solstone_core_assets::RuntimeFetchHandle;
+use solstone_core_speech_component as comp;
+use solstone_core_speech_packs as sp;
+use solstone_core_speech_wire as wire;
+
+/// Component extraction and staging disk headroom (16 MiB), kept separate from
+/// compressed wire transfer estimates.
+pub const COMPONENT_DISK_HEADROOM_BYTES: u64 = 16 * 1024 * 1024;
+
+/// Maximum admitted byte size of any staged ONNX `ModelGraph` protobuf file (64 MiB).
+pub const MAX_STAGED_ONNX_GRAPH_BYTES: u64 = 64 * 1024 * 1024;
+
+/// Subdirectory layout under `<data_root>`.
+pub const COMPONENTS_SUBDIR: &str = "components";
+pub const SPEECH_WORKER_SUBDIR: &str = "speech-worker";
+
+/// Map the current host desktop platform to its sealed speech-component target string.
+#[must_use]
+pub fn host_speech_component_target() -> Option<&'static str> {
+    match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("linux", "x86_64") => Some("linux-x86_64"),
+        ("linux", "aarch64") => Some("linux-aarch64"),
+        ("macos", "aarch64") => Some("macos-arm64"),
+        ("windows", "x86_64") => Some("windows-x86_64"),
+        ("windows", "aarch64") => Some("windows-aarch64"),
+        _ => None,
+    }
+}
+
+/// Expected archive filename extension for a supported desktop speech-component target.
+#[must_use]
+pub fn expected_archive_extension_for_target(target: &str) -> Option<&'static str> {
+    match target {
+        "linux-x86_64" | "linux-aarch64" | "macos-arm64" => Some(".tar.zst"),
+        "windows-x86_64" | "windows-aarch64" => Some(".zip"),
+        _ => None,
+    }
+}
+
+/// Derive `<data_root>` from `SpeechPackPaths` (`state_root` is `<data_root>/speech-packs`).
+#[must_use]
+pub fn speech_component_data_root(paths: &sp::SpeechPackPaths) -> Option<PathBuf> {
+    paths
+        .state_root
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty() && p.is_absolute())
+        .map(Path::to_path_buf)
+}
+
+/// Executable speech-component root `<data_root>/components/speech-worker`.
+#[must_use]
+pub fn speech_components_root(data_root: &Path) -> PathBuf {
+    data_root.join(COMPONENTS_SUBDIR).join(SPEECH_WORKER_SUBDIR)
+}
+
+/// True when filesystem metadata describes a Unix/Windows symlink or a Windows reparse point
+/// (for example NTFS junctions or AppExecLink aliases).
+#[must_use]
+pub fn is_reparse_or_symlink(meta: &fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+        if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Return `true` only for on-disk component integrity/corruption errors that explicit
+/// owner-authorized repair (`POST /install` or `POST /retry`) may remediate.
+#[must_use]
+pub fn is_repairable_component_integrity_code(code: &str) -> bool {
+    matches!(
+        code,
+        "speech_runtime_manifest_mismatch" | "speech_runtime_component_invalid"
+    )
+}
+
+/// Map 2A catalog adapter enum onto `solstone-core-speech-wire`.
+#[must_use]
+pub fn map_adapter_kind(adapter: sp::AdapterKind) -> wire::AdapterKind {
+    match adapter {
+        sp::AdapterKind::SherpaNemoCtcV1 => wire::AdapterKind::SherpaNemoCtcV1,
+    }
+}
+
+/// Map 2A catalog helper protocol enum onto `solstone-core-speech-wire`.
+#[must_use]
+pub fn map_helper_protocol(protocol: sp::HelperProtocol) -> wire::HelperProtocol {
+    match protocol {
+        sp::HelperProtocol::SpeechWorkerV1 => wire::HelperProtocol::SpeechWorkerV1,
+    }
+}
+
+/// Check `data_root`, `data_root/components`, and `data_root/components/speech-worker`
+/// without creating directories or rejecting OS symlinks above `data_root` (such as macOS
+/// `/var -> /private/var`).
+pub fn check_component_ancestors(data_root: &Path) -> Result<(), &'static str> {
+    if !data_root.is_absolute() {
+        return Err("speech_runtime_manifest_pin_invalid");
+    }
+    let components = data_root.join(COMPONENTS_SUBDIR);
+    let worker_root = components.join(SPEECH_WORKER_SUBDIR);
+    for candidate in [data_root, components.as_path(), worker_root.as_path()] {
+        match fs::symlink_metadata(candidate) {
+            Ok(meta) => {
+                if !meta.file_type().is_dir() || is_reparse_or_symlink(&meta) {
+                    return Err("speech_runtime_ancestor_symlink");
+                }
+            }
+            Err(err) if err.kind() == io::ErrorKind::NotFound => break,
+            Err(_) => return Err("speech_runtime_ancestor_symlink"),
+        }
+    }
+    Ok(())
+}
+
+/// Normalize a possibly non-existent absolute path without creating directories:
+/// canonicalize the deepest existing ancestor, append remaining normal relative components,
+/// and ASCII-lowercase trailing non-existent segments on case-insensitive desktop targets.
+fn normalize_path_without_creating(path: &Path) -> Result<PathBuf, &'static str> {
+    if !path.is_absolute() {
+        return Err("speech_runtime_roots_overlap");
+    }
+    let mut existing = path.to_path_buf();
+    let mut tail: Vec<String> = Vec::new();
+    loop {
+        if existing.exists() {
+            let mut canonical = existing
+                .canonicalize()
+                .map_err(|_| "speech_runtime_roots_overlap")?;
+            for seg in tail.into_iter().rev() {
+                canonical.push(seg);
+            }
+            return Ok(canonical);
+        }
+        let Some(name) = existing.file_name() else {
+            return Err("speech_runtime_roots_overlap");
+        };
+        let seg = name.to_str().ok_or("speech_runtime_roots_overlap")?;
+        if seg.is_empty() || seg == "." || seg == ".." {
+            return Err("speech_runtime_roots_overlap");
+        }
+        #[cfg(any(target_os = "macos", windows))]
+        let seg = seg.to_ascii_lowercase();
+        #[cfg(not(any(target_os = "macos", windows)))]
+        let seg = seg.to_owned();
+        tail.push(seg);
+        let Some(parent) = existing.parent() else {
+            return Err("speech_runtime_roots_overlap");
+        };
+        existing = parent.to_path_buf();
+    }
+}
+
+fn path_components_eq_or_nested(a: &Path, b: &Path) -> bool {
+    let norm = |p: &Path| -> Vec<String> {
+        p.components()
+            .filter_map(|c| match c {
+                Component::Normal(s) => {
+                    let s = s.to_string_lossy();
+                    #[cfg(any(target_os = "macos", windows))]
+                    {
+                        Some(s.to_ascii_lowercase())
+                    }
+                    #[cfg(not(any(target_os = "macos", windows)))]
+                    {
+                        Some(s.into_owned())
+                    }
+                }
+                Component::RootDir => Some("/".to_owned()),
+                Component::Prefix(pre) => {
+                    Some(pre.as_os_str().to_string_lossy().to_ascii_lowercase())
+                }
+                Component::CurDir | Component::ParentDir => None,
+            })
+            .collect()
+    };
+    let ca = norm(a);
+    let cb = norm(b);
+    ca.starts_with(&cb) || cb.starts_with(&ca)
+}
+
+/// Pre-download disjointness check between the entire `<data_root>/components/speech-worker`
+/// tree and `<cache_root>` (never creating either directory, safe under macOS `/var -> /private/var`).
+pub fn verify_components_root_disjoint_from_cache(
+    data_root: &Path,
+    cache_root: &Path,
+) -> Result<(), &'static str> {
+    if !cache_root.is_absolute() {
+        return Err("speech_runtime_roots_overlap");
+    }
+    match fs::symlink_metadata(cache_root) {
+        Ok(meta) => {
+            if !meta.file_type().is_dir() || is_reparse_or_symlink(&meta) {
+                return Err("speech_runtime_roots_overlap");
+            }
+        }
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(_) => return Err("speech_runtime_roots_overlap"),
+    }
+    let comp_root = speech_components_root(data_root);
+    let norm_comp = normalize_path_without_creating(&comp_root)?;
+    let norm_cache = normalize_path_without_creating(cache_root)?;
+    if path_components_eq_or_nested(&norm_comp, &norm_cache) {
+        return Err("speech_runtime_roots_overlap");
+    }
+    Ok(())
+}
+
+fn is_safe_origin_key(origin_key: &str) -> bool {
+    if origin_key.is_empty()
+        || origin_key.starts_with('/')
+        || origin_key.ends_with('/')
+        || origin_key.contains('\\')
+        || origin_key.contains(':')
+        || origin_key.contains('\0')
+    {
+        return false;
+    }
+    let mut has_segment = false;
+    for seg in origin_key.split('/') {
+        if seg.is_empty() || seg == "." || seg == ".." {
+            return false;
+        }
+        has_segment = true;
+    }
+    has_segment
+}
+
+/// Single authoritative expected component pin (private fields + read-only getters).
+///
+/// Production defaults stay dark (`production_default() -> None`). Delegates manifest digest,
+/// schema validation, target-to-archive-format binding, and typed handle cross-checks to
+/// `solstone_core_speech_component::SpeechComponentSpec` with zero second pin catalog.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpeechComponentPin {
+    spec: comp::SpeechComponentSpec,
+    fetch_handle: Option<RuntimeFetchHandle>,
+}
+
+impl SpeechComponentPin {
+    /// Compiled production pin on `main` — strictly `None` while dark.
+    #[must_use]
+    pub fn production_default() -> Option<Self> {
+        None
+    }
+
+    /// Construct an immutable component pin from exact raw `component-manifest.json` bytes.
+    pub fn from_manifest_json(manifest_bytes: &[u8]) -> Result<Self, &'static str> {
+        let spec = comp::SpeechComponentSpec::from_manifest_json(manifest_bytes)?;
+        Ok(Self {
+            spec,
+            fetch_handle: None,
+        })
+    }
+
+    /// Attach pinned compressed archive size and SHA-256 (for read-only transfer projection
+    /// when a typed fetch handle is not yet minted).
+    pub fn with_archive_pin(
+        mut self,
+        bytes: u64,
+        sha256: impl Into<String>,
+    ) -> Result<Self, &'static str> {
+        let sha256 = sha256.into();
+        if let Some(handle) = &self.fetch_handle
+            && (handle.size_bytes() != bytes || handle.sha256() != sha256)
+        {
+            return Err("speech_runtime_manifest_pin_invalid");
+        }
+        self.spec = self.spec.with_archive_pin(bytes, sha256)?;
+        Ok(self)
+    }
+
+    /// Attach a typed [`RuntimeFetchHandle`] minted by `solstone-core-assets`.
+    pub fn with_fetch_handle(mut self, handle: RuntimeFetchHandle) -> Result<Self, &'static str> {
+        self.validate_fetch_handle(&handle)?;
+        self.spec = self
+            .spec
+            .with_archive_pin(handle.size_bytes(), handle.sha256())?;
+        self.fetch_handle = Some(handle);
+        Ok(self)
+    }
+
+    /// Validate a typed [`RuntimeFetchHandle`] against this pin's target extension and digests.
+    pub fn validate_fetch_handle(&self, handle: &RuntimeFetchHandle) -> Result<(), &'static str> {
+        let ext = expected_archive_extension_for_target(&self.spec.manifest().target)
+            .ok_or("speech_runtime_manifest_pin_invalid")?;
+        if !is_safe_origin_key(handle.origin_key()) || !handle.origin_key().ends_with(ext) {
+            return Err("speech_runtime_manifest_pin_invalid");
+        }
+        self.spec.validate_fetch_handle(handle)
+    }
+
+    /// Underlying immutable component specification consumed by `solstone-core-speech-component`.
+    #[must_use]
+    pub fn spec(&self) -> &comp::SpeechComponentSpec {
+        &self.spec
+    }
+
+    #[must_use]
+    pub fn manifest_sha256(&self) -> &str {
+        self.spec.manifest_sha256()
+    }
+
+    #[must_use]
+    pub fn manifest(&self) -> &wire::SpeechComponentManifest {
+        self.spec.manifest()
+    }
+
+    #[must_use]
+    pub fn manifest_raw_bytes_len(&self) -> u64 {
+        self.spec.manifest_raw_bytes_len()
+    }
+
+    #[must_use]
+    pub fn archive_bytes(&self) -> Option<u64> {
+        self.spec
+            .effective_archive_bytes(self.fetch_handle.as_ref())
+    }
+
+    #[must_use]
+    pub fn archive_sha256(&self) -> Option<&str> {
+        self.spec
+            .effective_archive_sha256(self.fetch_handle.as_ref())
+    }
+
+    #[must_use]
+    pub fn fetch_handle(&self) -> Option<&RuntimeFetchHandle> {
+        self.fetch_handle.as_ref()
+    }
+
+    /// Sealed component directory `<data_root>/components/speech-worker/<manifest_sha256>`.
+    #[must_use]
+    pub fn component_dir(&self, data_root: &Path) -> PathBuf {
+        self.spec.component_dir(data_root)
+    }
+
+    /// Compressed optional helper archive wire transfer size in bytes (when pinned).
+    #[must_use]
+    pub fn runtime_transfer_bytes(&self) -> Option<u64> {
+        self.spec
+            .effective_archive_bytes(self.fetch_handle.as_ref())
+    }
+
+    /// Exact unpacked component footprint in bytes (all declared members plus manifest bytes).
+    #[must_use]
+    pub fn unpacked_member_bytes(&self) -> u64 {
+        self.spec.unpacked_bytes()
+    }
+
+    /// Distinct disk requirement in bytes for acquiring and extracting this component:
+    /// remaining compressed archive bytes + unpacked members + staging headroom (`16 MiB`).
+    #[must_use]
+    pub fn estimated_disk_required_bytes(&self, resumable_archive_bytes: u64) -> u64 {
+        let remaining_archive = self
+            .runtime_transfer_bytes()
+            .map(|total| total.saturating_sub(resumable_archive_bytes))
+            .unwrap_or(0);
+        remaining_archive
+            .saturating_add(self.unpacked_member_bytes())
+            .saturating_add(COMPONENT_DISK_HEADROOM_BYTES)
+    }
+
+    /// Verify target match, pin validity, non-symlink ancestors, plain component dir, and exact
+    /// raw-byte `component-manifest.json` SHA-256 without hashing executable members yet.
+    ///
+    /// Used before `SpeechWorkerSession::open_verified_with_cancel` so full member verification
+    /// runs in a single pass with zero redundant hashing.
+    pub fn verify_manifest_bytes_only(&self, data_root: &Path) -> Result<PathBuf, &'static str> {
+        if host_speech_component_target() != Some(self.manifest().target.as_str()) {
+            return Err("speech_runtime_target_mismatch");
+        }
+        if !wire::is_valid_sha256_hex(self.manifest_sha256())
+            || wire::validate_component_manifest(self.manifest()).is_err()
+        {
+            return Err("speech_runtime_manifest_pin_invalid");
+        }
+        check_component_ancestors(data_root)?;
+        let dir = self.component_dir(data_root);
+        let dir_meta = fs::symlink_metadata(&dir).map_err(|err| {
+            if err.kind() == io::ErrorKind::NotFound {
+                "speech_runtime_missing"
+            } else {
+                "speech_runtime_component_invalid"
+            }
+        })?;
+        if !dir_meta.file_type().is_dir() || is_reparse_or_symlink(&dir_meta) {
+            return Err("speech_runtime_component_invalid");
+        }
+        let manifest_path = dir.join(wire::COMPONENT_MANIFEST_FILENAME);
+        let manifest_meta =
+            fs::symlink_metadata(&manifest_path).map_err(|_| "speech_runtime_manifest_mismatch")?;
+        // Require plain regular file before opening (FIFO/symlink/reparse-safe).
+        if !manifest_meta.file_type().is_file() || is_reparse_or_symlink(&manifest_meta) {
+            return Err("speech_runtime_manifest_mismatch");
+        }
+        if manifest_meta.len() == 0
+            || manifest_meta.len() > wire::MAX_COMPONENT_MANIFEST_BYTES
+            || manifest_meta.len() != self.manifest_raw_bytes_len()
+        {
+            return Err("speech_runtime_manifest_mismatch");
+        }
+        let raw = fs::read(&manifest_path).map_err(|_| "speech_runtime_manifest_mismatch")?;
+        if wire::sha256_hex(&raw) != self.manifest_sha256() {
+            return Err("speech_runtime_manifest_mismatch");
+        }
+        Ok(dir)
+    }
+
+    /// Full sealed verification of `<data_root>/components/speech-worker/<manifest_sha256>/`.
+    pub fn verify_installed_at(
+        &self,
+        data_root: &Path,
+    ) -> Result<wire::VerifiedComponent, &'static str> {
+        let dir = self.verify_manifest_bytes_only(data_root)?;
+        wire::verify_installed_component(&dir, self.manifest())
+            .map_err(|_| "speech_runtime_component_invalid")
+    }
+
+    /// Full sealed verification plus disjointness against a model generation directory.
+    pub fn verify_for_generation(
+        &self,
+        data_root: &Path,
+        generation_dir: &Path,
+    ) -> Result<wire::VerifiedComponent, &'static str> {
+        let verified = self.verify_installed_at(data_root)?;
+        wire::verify_disjoint_roots(&verified.root, generation_dir)
+            .map_err(|_| "speech_runtime_roots_overlap")?;
+        Ok(verified)
+    }
+}
+
+/// Read-only four-state classification of the host speech-worker component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SpeechComponentStatus {
+    /// Production dark default (`pin` or `data_root` absent).
+    Unpinned(&'static str),
+    /// Sealed component verified on disk (`0 B` incremental helper network or disk bytes).
+    Verified(Box<wire::VerifiedComponent>),
+    /// Target, adapter, and roots are valid; component directory is absent and eligible for
+    /// cold installation (`repair_corrupt: false`).
+    EligibleMissing {
+        archive_bytes: Option<u64>,
+        resumable_bytes: u64,
+        disk_required_bytes: u64,
+    },
+    /// Present-but-corrupt/tampered component, or non-repairable host/root/adapter mismatch.
+    IntegrityFailed {
+        code: &'static str,
+        repairable: bool,
+    },
+}
+
+/// Read-only inspection result for a missing or repairable component.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ComponentMissingPlan {
+    pub resumable_bytes: u64,
+    pub disk_required_bytes: u64,
+}
+
+/// Lifecycle phase emitted during helper component acquisition.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ComponentInstallPhase {
+    Downloading,
+    VerifyingArchive,
+    Extracting,
+    VerifyingInstalled,
+    Publishing,
+}
+
+/// Live progress event reported by [`HostSpeechComponentInstaller::ensure_installed`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ComponentInstallProgress {
+    pub phase: ComponentInstallPhase,
+    pub bytes_downloaded: u64,
+    pub archive_bytes: Option<u64>,
+    pub resumed_bytes: u64,
+}
+
+/// Request passed to [`HostSpeechComponentInstaller::ensure_installed`].
+pub struct ComponentInstallRequest {
+    pub pin: SpeechComponentPin,
+    pub data_root: PathBuf,
+    pub cache_root: PathBuf,
+    pub is_metered: bool,
+    pub allow_metered: bool,
+    pub repair_corrupt: bool,
+    pub additional_same_volume_disk_bytes: u64,
+    pub cancel: Arc<AtomicBool>,
+    pub on_progress: Option<Arc<dyn Fn(ComponentInstallProgress) + Send + Sync>>,
+}
+
+impl fmt::Debug for ComponentInstallRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ComponentInstallRequest")
+            .field("manifest_sha256", &self.pin.manifest_sha256())
+            .field("is_metered", &self.is_metered)
+            .field("allow_metered", &self.allow_metered)
+            .field("repair_corrupt", &self.repair_corrupt)
+            .field(
+                "additional_same_volume_disk_bytes",
+                &self.additional_same_volume_disk_bytes,
+            )
+            .finish_non_exhaustive()
+    }
+}
+
+/// Terminal outcome returned by [`HostSpeechComponentInstaller::ensure_installed`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ComponentInstallOutcome {
+    Installed {
+        verified: Box<wire::VerifiedComponent>,
+        cache_hit: bool,
+        network_bytes_transferred: u64,
+    },
+    MeteredBlocked,
+    LowDisk {
+        free_space_bytes: Option<u64>,
+        required_space_bytes: u64,
+    },
+    Offline(&'static str),
+    Cancelled,
+    /// Explicit repair was refused because an active worker holds the component use lease.
+    Busy,
+    Failed(&'static str),
+}
+
+/// Opaque RAII component use lease held across worker execution until strictly after child reap.
+pub type ComponentUseGuard = Box<dyn Send + Sync + 'static>;
+
+/// Injectable host-side optional speech-worker component installer seam.
+///
+/// Mirrors the disjoint `solstone-core-speech-component` service contract so 2B call sites
+/// coordinate cold install, explicit owner-authorized repair, shared-demand coalescing,
+/// live progress, per-caller cancellation, and paired use leases without a second catalog.
+pub trait HostSpeechComponentInstaller: Send + Sync {
+    /// Read-only inspection of any resumable partial archive and unpacked disk requirement.
+    /// Must perform zero directory creation, zero lock writes, and zero network I/O.
+    fn inspect_missing(&self, pin: &SpeechComponentPin, data_root: &Path) -> ComponentMissingPlan;
+
+    /// Acquire, extract, verify, and atomically publish the pinned component.
+    /// Must be invoked with zero `L1`–`L5` locks held.
+    fn ensure_installed(&self, request: ComponentInstallRequest) -> ComponentInstallOutcome;
+
+    /// Acquire a shared component use lease held until the worker process exits.
+    fn acquire_use_lease(
+        &self,
+        _pin: &SpeechComponentPin,
+        _data_root: &Path,
+        _cache_root: Option<&Path>,
+    ) -> Result<Option<ComponentUseGuard>, &'static str> {
+        Ok(None)
+    }
+}
+
+/// Concrete [`HostSpeechComponentInstaller`] backed by `solstone-core-speech-component`.
+#[derive(Clone, Default)]
+pub struct SpeechComponentInstallerAdapter {
+    inner: comp::SpeechComponentInstaller,
+}
+
+impl SpeechComponentInstallerAdapter {
+    /// Production component installer using origin-pinned HTTPS transport and OS disk checks.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            inner: comp::SpeechComponentInstaller::new(),
+        }
+    }
+
+    /// Wrap an existing configured [`comp::SpeechComponentInstaller`].
+    #[must_use]
+    pub fn from_installer(inner: comp::SpeechComponentInstaller) -> Self {
+        Self { inner }
+    }
+
+    /// Controlled-origin loopback installer for integration and qualification tests.
+    #[cfg(feature = "runtime-fetch-test")]
+    #[must_use]
+    pub fn with_loopback(loopback: solstone_core_artifact_download::RuntimeFetchLoopback) -> Self {
+        Self {
+            inner: comp::SpeechComponentInstaller::with_loopback(loopback),
+        }
+    }
+
+    /// Controlled-origin loopback installer with deterministic disk-space injection.
+    #[cfg(feature = "runtime-fetch-test")]
+    #[must_use]
+    pub fn with_loopback_and_disk_space(
+        loopback: solstone_core_artifact_download::RuntimeFetchLoopback,
+        disk_space: Arc<dyn comp::ComponentDiskSpaceProvider>,
+    ) -> Self {
+        Self {
+            inner: comp::SpeechComponentInstaller::with_loopback_and_disk_space(
+                loopback, disk_space,
+            ),
+        }
+    }
+}
+
+fn map_component_phase(phase: comp::ComponentInstallPhase) -> ComponentInstallPhase {
+    match phase {
+        comp::ComponentInstallPhase::Downloading => ComponentInstallPhase::Downloading,
+        comp::ComponentInstallPhase::VerifyingArchive => ComponentInstallPhase::VerifyingArchive,
+        comp::ComponentInstallPhase::Extracting => ComponentInstallPhase::Extracting,
+        comp::ComponentInstallPhase::VerifyingInstalled => {
+            ComponentInstallPhase::VerifyingInstalled
+        }
+        comp::ComponentInstallPhase::Publishing => ComponentInstallPhase::Publishing,
+    }
+}
+
+impl HostSpeechComponentInstaller for SpeechComponentInstallerAdapter {
+    fn inspect_missing(&self, pin: &SpeechComponentPin, data_root: &Path) -> ComponentMissingPlan {
+        let plan = self
+            .inner
+            .plan(data_root, pin.spec(), pin.fetch_handle(), None);
+        ComponentMissingPlan {
+            resumable_bytes: plan.retained_partial_bytes,
+            disk_required_bytes: plan.required_disk_bytes,
+        }
+    }
+
+    fn ensure_installed(&self, request: ComponentInstallRequest) -> ComponentInstallOutcome {
+        let Some(fetch_handle) = request.pin.fetch_handle().cloned() else {
+            return ComponentInstallOutcome::Failed("speech_runtime_manifest_pin_invalid");
+        };
+        let on_progress: Option<comp::ComponentProgressCallback> = request.on_progress.map(|cb| {
+            let mapped: comp::ComponentProgressCallback =
+                Arc::new(move |prog: comp::ComponentInstallProgress| {
+                    cb(ComponentInstallProgress {
+                        phase: map_component_phase(prog.phase),
+                        bytes_downloaded: prog.bytes_downloaded,
+                        archive_bytes: Some(prog.archive_bytes),
+                        resumed_bytes: prog.resumed_bytes,
+                    });
+                });
+            mapped
+        });
+        match self.inner.ensure_installed(comp::ComponentInstallRequest {
+            data_root: request.data_root,
+            cache_root: request.cache_root,
+            spec: request.pin.spec().clone(),
+            fetch_handle,
+            is_metered: request.is_metered,
+            allow_metered: request.allow_metered,
+            repair_corrupt: request.repair_corrupt,
+            additional_same_volume_disk_bytes: request.additional_same_volume_disk_bytes,
+            cancel: request.cancel,
+            on_progress,
+        }) {
+            comp::ComponentInstallOutcome::Installed {
+                verified,
+                cache_hit,
+                network_bytes_transferred,
+            } => ComponentInstallOutcome::Installed {
+                verified,
+                cache_hit,
+                network_bytes_transferred,
+            },
+            comp::ComponentInstallOutcome::MeteredBlocked => {
+                ComponentInstallOutcome::MeteredBlocked
+            }
+            comp::ComponentInstallOutcome::LowDisk {
+                free_space_bytes,
+                required_space_bytes,
+            } => ComponentInstallOutcome::LowDisk {
+                free_space_bytes,
+                required_space_bytes,
+            },
+            comp::ComponentInstallOutcome::Offline(code) => ComponentInstallOutcome::Offline(code),
+            comp::ComponentInstallOutcome::Cancelled => ComponentInstallOutcome::Cancelled,
+            comp::ComponentInstallOutcome::Busy => ComponentInstallOutcome::Busy,
+            comp::ComponentInstallOutcome::Failed(code) => ComponentInstallOutcome::Failed(code),
+        }
+    }
+
+    fn acquire_use_lease(
+        &self,
+        pin: &SpeechComponentPin,
+        data_root: &Path,
+        cache_root: Option<&Path>,
+    ) -> Result<Option<ComponentUseGuard>, &'static str> {
+        let (_verified, lease) = self
+            .inner
+            .acquire_use_lease(data_root, pin.spec(), cache_root)?;
+        Ok(Some(Box::new(lease)))
+    }
+}
+
+/// Typed distinction between runtime component failure and missing/invalid model generation dir.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SpeechRuntimeVerifyError {
+    RuntimeInvalid(&'static str),
+    GenerationMissingOrInvalid(&'static str),
+}
+
+impl SpeechRuntimeVerifyError {
+    #[must_use]
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::RuntimeInvalid(code) | Self::GenerationMissingOrInvalid(code) => code,
+        }
+    }
+}
+
+/// Desktop sealed runtime probe verifying `<data_root>/components/speech-worker/<manifest_sha256>/`,
+/// disjoint executable/model roots, and pre-ORT ONNX external-data graphs.
+#[derive(Clone)]
+pub struct NativeSpeechRuntimeProbe {
+    data_root: Option<PathBuf>,
+    pin: Option<SpeechComponentPin>,
+    installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
+}
+
+impl fmt::Debug for NativeSpeechRuntimeProbe {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("NativeSpeechRuntimeProbe")
+            .field("has_data_root", &self.data_root.is_some())
+            .field("has_pin", &self.pin.is_some())
+            .field("has_installer", &self.installer.is_some())
+            .finish()
+    }
+}
+
+impl NativeSpeechRuntimeProbe {
+    /// Production probe on dark `main` (`pin == None`, fails closed with zero component I/O;
+    /// concrete component installer wired for when release pins are admitted).
+    #[must_use]
+    pub fn production(data_root: Option<PathBuf>) -> Self {
+        Self {
+            data_root,
+            pin: SpeechComponentPin::production_default(),
+            installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
+        }
+    }
+
+    /// Construct a pinned runtime probe for controlled qualification or unit tests.
+    #[must_use]
+    pub fn with_pin(data_root: PathBuf, pin: SpeechComponentPin) -> Self {
+        Self {
+            data_root: Some(data_root),
+            pin: Some(pin),
+            installer: None,
+        }
+    }
+
+    /// Attach a disjoint host component installer for cold acquisition, repair, and use leases.
+    #[must_use]
+    pub fn with_installer(mut self, installer: Arc<dyn HostSpeechComponentInstaller>) -> Self {
+        self.installer = Some(installer);
+        self
+    }
+
+    #[must_use]
+    pub fn pin(&self) -> Option<&SpeechComponentPin> {
+        self.pin.as_ref()
+    }
+
+    #[must_use]
+    pub fn data_root(&self) -> Option<&Path> {
+        self.data_root.as_deref()
+    }
+
+    #[must_use]
+    pub fn installer(&self) -> Option<&Arc<dyn HostSpeechComponentInstaller>> {
+        self.installer.as_ref()
+    }
+
+    /// Read-only four-state inspection (`0` writes, `0` directory creation, `0` network I/O).
+    #[must_use]
+    pub fn inspect_component_status(
+        &self,
+        descriptor: &sp::FamilyDescriptor,
+        cache_root: Option<&Path>,
+    ) -> SpeechComponentStatus {
+        let (Some(pin), Some(data_root)) = (self.pin.as_ref(), self.data_root.as_deref()) else {
+            return SpeechComponentStatus::Unpinned("speech_runtime_not_pinned");
+        };
+        if host_speech_component_target() != Some(pin.manifest().target.as_str()) {
+            return SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_target_mismatch",
+                repairable: false,
+            };
+        }
+        if !wire::is_valid_sha256_hex(pin.manifest_sha256())
+            || wire::validate_component_manifest(pin.manifest()).is_err()
+        {
+            return SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_manifest_pin_invalid",
+                repairable: false,
+            };
+        }
+        let expected_proto = map_helper_protocol(descriptor.helper_protocol);
+        let expected_adapter = map_adapter_kind(descriptor.adapter);
+        if pin.manifest().helper_protocol != expected_proto
+            || !pin.manifest().adapters.contains(&expected_adapter)
+        {
+            return SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_adapter_unsupported",
+                repairable: false,
+            };
+        }
+        if let Err(code) = check_component_ancestors(data_root) {
+            return SpeechComponentStatus::IntegrityFailed {
+                code,
+                repairable: false,
+            };
+        }
+        if let Some(cache) = cache_root
+            && let Err(code) = verify_components_root_disjoint_from_cache(data_root, cache)
+        {
+            return SpeechComponentStatus::IntegrityFailed {
+                code,
+                repairable: false,
+            };
+        }
+
+        let dir = pin.component_dir(data_root);
+        match fs::symlink_metadata(&dir) {
+            Err(err) if err.kind() == io::ErrorKind::NotFound => {
+                let plan = match &self.installer {
+                    Some(inst) => inst.inspect_missing(pin, data_root),
+                    None => ComponentMissingPlan {
+                        resumable_bytes: 0,
+                        disk_required_bytes: pin.estimated_disk_required_bytes(0),
+                    },
+                };
+                SpeechComponentStatus::EligibleMissing {
+                    archive_bytes: pin.runtime_transfer_bytes(),
+                    resumable_bytes: plan.resumable_bytes,
+                    disk_required_bytes: plan.disk_required_bytes,
+                }
+            }
+            Err(_) => SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_component_invalid",
+                repairable: true,
+            },
+            Ok(_) => match pin.verify_installed_at(data_root) {
+                Ok(verified) => {
+                    if let Some(cache) = cache_root
+                        && cache.exists()
+                        && wire::verify_disjoint_roots(&verified.root, cache).is_err()
+                    {
+                        return SpeechComponentStatus::IntegrityFailed {
+                            code: "speech_runtime_roots_overlap",
+                            repairable: false,
+                        };
+                    }
+                    SpeechComponentStatus::Verified(Box::new(verified))
+                }
+                Err(code) => SpeechComponentStatus::IntegrityFailed {
+                    code,
+                    repairable: is_repairable_component_integrity_code(code),
+                },
+            },
+        }
+    }
+
+    /// Strict verification requiring an already-installed, verified component on disk.
+    pub fn verify_component_for_descriptor(
+        &self,
+        descriptor: &sp::FamilyDescriptor,
+        cache_root: Option<&Path>,
+    ) -> Result<wire::VerifiedComponent, &'static str> {
+        match self.inspect_component_status(descriptor, cache_root) {
+            SpeechComponentStatus::Verified(verified) => Ok(*verified),
+            SpeechComponentStatus::EligibleMissing { .. } => Err("speech_runtime_missing"),
+            SpeechComponentStatus::Unpinned(code)
+            | SpeechComponentStatus::IntegrityFailed { code, .. } => Err(code),
+        }
+    }
+
+    /// Verify the installed component FIRST, then verify `generation_dir` exists as a plain
+    /// non-symlink directory disjoint from the executable component root.
+    pub fn verify_runtime_for_family(
+        &self,
+        descriptor: &sp::FamilyDescriptor,
+        generation_dir: &Path,
+    ) -> Result<wire::VerifiedComponent, SpeechRuntimeVerifyError> {
+        let verified = self
+            .verify_component_for_descriptor(descriptor, None)
+            .map_err(SpeechRuntimeVerifyError::RuntimeInvalid)?;
+        let gen_meta = fs::symlink_metadata(generation_dir).map_err(|_| {
+            SpeechRuntimeVerifyError::GenerationMissingOrInvalid("generation_dir_missing")
+        })?;
+        if !gen_meta.file_type().is_dir() || is_reparse_or_symlink(&gen_meta) {
+            return Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
+                "generation_dir_invalid",
+            ));
+        }
+        wire::verify_disjoint_roots(&verified.root, generation_dir).map_err(|_| {
+            SpeechRuntimeVerifyError::RuntimeInvalid("speech_runtime_roots_overlap")
+        })?;
+        Ok(verified)
+    }
+
+    /// Acquire a shared component use lease (when an installer is wired) and return the
+    /// verified component + optional RAII guard.
+    pub fn acquire_use_lease(
+        &self,
+        descriptor: &sp::FamilyDescriptor,
+        cache_root: Option<&Path>,
+    ) -> Result<(wire::VerifiedComponent, Option<ComponentUseGuard>), &'static str> {
+        let (Some(pin), Some(data_root)) = (self.pin.as_ref(), self.data_root.as_deref()) else {
+            return Err("speech_runtime_not_pinned");
+        };
+        let guard = match &self.installer {
+            Some(inst) => inst.acquire_use_lease(pin, data_root, cache_root)?,
+            None => None,
+        };
+        let verified = self.verify_component_for_descriptor(descriptor, cache_root)?;
+        Ok((verified, guard))
+    }
+}
+
+impl sp::PackReadinessProbe for NativeSpeechRuntimeProbe {
+    fn verify_staged(
+        &self,
+        descriptor: &sp::FamilyDescriptor,
+        staged_dir: &Path,
+    ) -> Result<(), String> {
+        sp::StructuralNoticeProbe.verify_staged(descriptor, staged_dir)?;
+        self.verify_runtime_for_family(descriptor, staged_dir)
+            .map_err(|err| err.code().to_owned())?;
+
+        // Pre-ORT staged ONNX graph external-data and metadata verification.
+        let mut external_sizes: BTreeMap<String, u64> = BTreeMap::new();
+        for member in &descriptor.members {
+            if member.role == sp::MemberRole::Weights {
+                external_sizes.insert(member.filename.clone(), member.size_bytes);
+            }
+        }
+        for member in &descriptor.members {
+            if member.role != sp::MemberRole::ModelGraph {
+                continue;
+            }
+            let graph_path = staged_dir.join(&member.filename);
+            let meta = fs::symlink_metadata(&graph_path)
+                .map_err(|_| "staged_onnx_graph_missing".to_owned())?;
+            if !meta.file_type().is_file() || is_reparse_or_symlink(&meta) {
+                return Err("staged_onnx_graph_invalid_type".to_owned());
+            }
+            if meta.len() == 0
+                || meta.len() > MAX_STAGED_ONNX_GRAPH_BYTES
+                || meta.len() != member.size_bytes
+            {
+                return Err("staged_onnx_graph_size_invalid".to_owned());
+            }
+            let bytes =
+                fs::read(&graph_path).map_err(|_| "staged_onnx_graph_read_failed".to_owned())?;
+            let summary = wire::inspect_and_verify_onnx_graph(&bytes, &external_sizes)
+                .map_err(|_| "staged_onnx_graph_rejected".to_owned())?;
+            wire::verify_expected_model_metadata(
+                &summary,
+                descriptor.expected_vocab_size,
+                descriptor.expected_subsampling_factor,
+            )
+            .map_err(|_| "staged_onnx_metadata_mismatch".to_owned())?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sp::PackReadinessProbe;
+    use tempfile::TempDir;
+
+    fn encode_varint(mut v: u64, out: &mut Vec<u8>) {
+        loop {
+            let mut b = (v & 0x7f) as u8;
+            v >>= 7;
+            if v != 0 {
+                b |= 0x80;
+            }
+            out.push(b);
+            if v == 0 {
+                break;
+            }
+        }
+    }
+
+    fn encode_len_delim(field_num: u32, payload: &[u8], out: &mut Vec<u8>) {
+        encode_varint(((field_num as u64) << 3) | 2, out);
+        encode_varint(payload.len() as u64, out);
+        out.extend_from_slice(payload);
+    }
+
+    fn encode_varint_field(field_num: u32, v: u64, out: &mut Vec<u8>) {
+        encode_varint((field_num as u64) << 3, out);
+        encode_varint(v, out);
+    }
+
+    fn encode_kv(key: &str, value: &str) -> Vec<u8> {
+        let mut out = Vec::new();
+        encode_len_delim(1, key.as_bytes(), &mut out);
+        encode_len_delim(2, value.as_bytes(), &mut out);
+        out
+    }
+
+    /// Build a minimal valid ONNX `ModelProto` referencing `weights_name` within `weights_len`.
+    fn build_minimal_onnx(
+        domain: &str,
+        weights_name: &str,
+        offset: u64,
+        length: u64,
+        vocab_size: u32,
+        subsampling: u32,
+    ) -> Vec<u8> {
+        // TensorProto: external_data (field 13), data_location=1 (field 14)
+        let mut tensor = Vec::new();
+        encode_len_delim(13, &encode_kv("location", weights_name), &mut tensor);
+        encode_len_delim(13, &encode_kv("offset", &offset.to_string()), &mut tensor);
+        encode_len_delim(13, &encode_kv("length", &length.to_string()), &mut tensor);
+        encode_varint_field(14, 1, &mut tensor);
+
+        // GraphProto: initializer (field 5)
+        let mut graph = Vec::new();
+        encode_len_delim(5, &tensor, &mut graph);
+
+        // OperatorSetIdProto: domain (field 1), version (field 2)
+        let mut opset = Vec::new();
+        if !domain.is_empty() {
+            encode_len_delim(1, domain.as_bytes(), &mut opset);
+        }
+        encode_varint_field(2, 17, &mut opset);
+
+        // ModelProto: ir_version=9 (field 1), graph (field 7), opset_import (field 8), metadata_props (field 14)
+        let mut model = Vec::new();
+        encode_varint_field(1, 9, &mut model);
+        encode_len_delim(7, &graph, &mut model);
+        encode_len_delim(8, &opset, &mut model);
+        encode_len_delim(
+            14,
+            &encode_kv("vocab_size", &vocab_size.to_string()),
+            &mut model,
+        );
+        encode_len_delim(
+            14,
+            &encode_kv("subsampling_factor", &subsampling.to_string()),
+            &mut model,
+        );
+        model
+    }
+
+    fn write_test_component(
+        data_root: &Path,
+        target: &str,
+        adapters: Vec<wire::AdapterKind>,
+        archive_bytes: Option<u64>,
+    ) -> (SpeechComponentPin, PathBuf) {
+        let worker_bytes = b"#!/bin/sh\n# mock worker binary\n".to_vec();
+        let ort_bytes = b"mock-onnxruntime-library-bytes".to_vec();
+        let license_bytes = b"AGPL-3.0-only\n".to_vec();
+        let notice_bytes = b"Third-party notices\n".to_vec();
+        let source_bytes = b"Source directions\n".to_vec();
+
+        let worker_name = if cfg!(windows) {
+            "solstone-speech-worker.exe"
+        } else {
+            "solstone-speech-worker"
+        };
+        let ort_name = if cfg!(windows) {
+            "onnxruntime.dll"
+        } else if cfg!(target_os = "macos") {
+            "libonnxruntime.1.31.0.dylib"
+        } else {
+            "libonnxruntime.so.1.31.0"
+        };
+
+        let manifest = wire::SpeechComponentManifest {
+            schema: wire::COMPONENT_MANIFEST_SCHEMA.to_owned(),
+            component_id: "speech-worker-v1".to_owned(),
+            target: target.to_owned(),
+            helper_protocol: wire::HelperProtocol::SpeechWorkerV1,
+            protocol_version: wire::PROTOCOL_VERSION,
+            adapters,
+            worker_version: "0.1.0".to_owned(),
+            sherpa_onnx_version: "2.0.3".to_owned(),
+            onnxruntime_version: "1.31.0".to_owned(),
+            min_os: "test".to_owned(),
+            compiler: "test".to_owned(),
+            provider: "cpu".to_owned(),
+            enabled_ops: "ctc".to_owned(),
+            compressed_bytes: None,
+            files: vec![
+                wire::ComponentMember {
+                    role: wire::ComponentMemberRole::WorkerExecutable,
+                    path: worker_name.to_owned(),
+                    bytes: worker_bytes.len() as u64,
+                    sha256: wire::sha256_hex(&worker_bytes),
+                    executable: true,
+                },
+                wire::ComponentMember {
+                    role: wire::ComponentMemberRole::OnnxRuntimeLibrary,
+                    path: ort_name.to_owned(),
+                    bytes: ort_bytes.len() as u64,
+                    sha256: wire::sha256_hex(&ort_bytes),
+                    executable: cfg!(windows),
+                },
+                wire::ComponentMember {
+                    role: wire::ComponentMemberRole::License,
+                    path: "notices/LICENSE.txt".to_owned(),
+                    bytes: license_bytes.len() as u64,
+                    sha256: wire::sha256_hex(&license_bytes),
+                    executable: false,
+                },
+                wire::ComponentMember {
+                    role: wire::ComponentMemberRole::ThirdPartyNotices,
+                    path: "notices/THIRD-PARTY-NOTICES.txt".to_owned(),
+                    bytes: notice_bytes.len() as u64,
+                    sha256: wire::sha256_hex(&notice_bytes),
+                    executable: false,
+                },
+                wire::ComponentMember {
+                    role: wire::ComponentMemberRole::SourceDirections,
+                    path: "notices/SOURCE-DIRECTIONS.txt".to_owned(),
+                    bytes: source_bytes.len() as u64,
+                    sha256: wire::sha256_hex(&source_bytes),
+                    executable: false,
+                },
+            ],
+        };
+        let manifest_bytes = serde_json::to_vec(&manifest).expect("serialize manifest");
+        let mut pin = SpeechComponentPin::from_manifest_json(&manifest_bytes).expect("valid pin");
+        if let Some(ab) = archive_bytes {
+            pin = pin
+                .with_archive_pin(ab, wire::sha256_hex(b"mock-archive"))
+                .expect("archive pin");
+        }
+        let dir = pin.component_dir(data_root);
+        fs::create_dir_all(dir.join("notices")).expect("create notices dir");
+        fs::write(dir.join(wire::COMPONENT_MANIFEST_FILENAME), &manifest_bytes)
+            .expect("write manifest");
+        let worker_path = dir.join(worker_name);
+        fs::write(&worker_path, &worker_bytes).expect("write worker");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&worker_path, fs::Permissions::from_mode(0o755))
+                .expect("chmod worker");
+        }
+        fs::write(dir.join(ort_name), &ort_bytes).expect("write ort");
+        fs::write(dir.join("notices/LICENSE.txt"), &license_bytes).expect("write license");
+        fs::write(dir.join("notices/THIRD-PARTY-NOTICES.txt"), &notice_bytes)
+            .expect("write notices");
+        fs::write(dir.join("notices/SOURCE-DIRECTIONS.txt"), &source_bytes).expect("write source");
+        (pin, dir)
+    }
+
+    fn build_staged_pack(
+        staged_dir: &Path,
+        onnx_bytes: &[u8],
+        weights_bytes: &[u8],
+    ) -> sp::FamilyDescriptor {
+        let tokens = b"0 <blk>\n1 a\n".to_vec();
+        let notice = b"IndicConformer notice\n".to_vec();
+        fs::create_dir_all(staged_dir).expect("create staged dir");
+        fs::write(staged_dir.join("weights.bin"), weights_bytes).expect("write weights");
+        fs::write(staged_dir.join("te.onnx"), onnx_bytes).expect("write onnx");
+        fs::write(staged_dir.join("tokens.txt"), &tokens).expect("write tokens");
+        fs::write(staged_dir.join("NOTICE.txt"), &notice).expect("write notice");
+        let toml = format!(
+            r#"
+schema = 1
+unit = "speech-pack-indic-600m-ext2"
+family_id = "indic-600m-ext2"
+revision = "r1"
+upstream_repo = "example/indic"
+upstream_revision = "rev1"
+adapter = "sherpa-nemo-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 240000
+expected_vocab_size = 5633
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-te"
+language_tag = "te"
+graph_member = "te.onnx"
+
+[[members]]
+filename = "weights.bin"
+role = "weights"
+origin_key = "assets/speech-pack-indic-600m-ext2/r1/weights.bin"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "te.onnx"
+role = "model_graph"
+origin_key = "assets/speech-pack-indic-600m-ext2/r1/te.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-pack-indic-600m-ext2/r1/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-pack-indic-600m-ext2/r1/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+            weights_bytes.len(),
+            wire::sha256_hex(weights_bytes),
+            onnx_bytes.len(),
+            wire::sha256_hex(onnx_bytes),
+            tokens.len(),
+            wire::sha256_hex(&tokens),
+            notice.len(),
+            wire::sha256_hex(&notice),
+        );
+        sp::FamilyDescriptor::from_toml_str(&toml).expect("valid descriptor")
+    }
+
+    #[test]
+    fn ac1_production_default_is_dark_and_creates_no_directories() {
+        assert!(SpeechComponentPin::production_default().is_none());
+        let tmp = TempDir::new().expect("tempdir");
+        let data_root = tmp.path().join("data");
+        let staged_dir = tmp.path().join("staged");
+        let weights = vec![0u8; 1024];
+        let onnx = build_minimal_onnx("", "weights.bin", 0, 512, 5633, 8);
+        let desc = build_staged_pack(&staged_dir, &onnx, &weights);
+
+        let probe = NativeSpeechRuntimeProbe::production(Some(data_root.clone()));
+        assert_eq!(
+            probe.inspect_component_status(&desc, None),
+            SpeechComponentStatus::Unpinned("speech_runtime_not_pinned")
+        );
+        let err = probe
+            .verify_staged(&desc, &staged_dir)
+            .expect_err("dark probe must fail closed");
+        assert_eq!(err, "speech_runtime_not_pinned");
+        assert!(
+            !data_root.exists(),
+            "dark probe must never create data_root or components dir"
+        );
+    }
+
+    #[test]
+    fn ac2_native_probe_verifies_component_disjointness_and_onnx_negative_twins() {
+        let Some(target) = host_speech_component_target() else {
+            return;
+        };
+        let tmp = TempDir::new().expect("tempdir");
+        let data_root = tmp.path().join("data");
+        let cache_root = tmp.path().join("cache");
+        let staged_dir = tmp.path().join("staged");
+        let weights = vec![7u8; 1024];
+        let good_onnx = build_minimal_onnx("", "weights.bin", 0, 512, 5633, 8);
+        let desc = build_staged_pack(&staged_dir, &good_onnx, &weights);
+
+        let (pin, comp_dir) = write_test_component(
+            &data_root,
+            target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            Some(10_852_023),
+        );
+        let probe = NativeSpeechRuntimeProbe::with_pin(data_root.clone(), pin.clone());
+
+        // 1. Happy path verifies cleanly.
+        assert!(matches!(
+            probe.inspect_component_status(&desc, Some(&cache_root)),
+            SpeechComponentStatus::Verified(_)
+        ));
+        probe
+            .verify_staged(&desc, &staged_dir)
+            .expect("valid component + valid staged ONNX passes");
+
+        // 2. Missing component dir classifies as EligibleMissing (distinct from IntegrityFailed!)
+        //    with distinct transfer vs unpacked disk estimates and zero directory creation.
+        let empty_data = tmp.path().join("empty-data");
+        let empty_probe = NativeSpeechRuntimeProbe::with_pin(empty_data.clone(), pin.clone());
+        match empty_probe.inspect_component_status(&desc, Some(&cache_root)) {
+            SpeechComponentStatus::EligibleMissing {
+                archive_bytes,
+                resumable_bytes,
+                disk_required_bytes,
+            } => {
+                assert_eq!(archive_bytes, Some(10_852_023));
+                assert_eq!(resumable_bytes, 0);
+                assert!(disk_required_bytes > 10_852_023);
+            }
+            other => panic!("expected EligibleMissing, got {other:?}"),
+        }
+        assert!(!empty_data.exists());
+
+        // 3. Whole components_root overlap with cache_root fails closed pre-download without
+        //    creating cache_root.
+        let overlap_cache = speech_components_root(&empty_data).join(".staging");
+        assert_eq!(
+            empty_probe.inspect_component_status(&desc, Some(&overlap_cache)),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_roots_overlap",
+                repairable: false,
+            }
+        );
+        assert!(!overlap_cache.exists());
+
+        // 4. Re-formatted component-manifest.json (identical JSON, different raw SHA-256) fails.
+        let manifest_path = comp_dir.join(wire::COMPONENT_MANIFEST_FILENAME);
+        let orig_manifest = fs::read(&manifest_path).expect("read manifest");
+        let mut pretty = orig_manifest.clone();
+        pretty.push(b'\n');
+        fs::write(&manifest_path, &pretty).expect("write reformatted manifest");
+        assert_eq!(
+            probe.inspect_component_status(&desc, Some(&cache_root)),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_manifest_mismatch",
+                repairable: true,
+            }
+        );
+        fs::write(&manifest_path, &orig_manifest).expect("restore manifest");
+
+        // 5. Same-size 1-byte worker tamper fails closed as repairable IntegrityFailed.
+        let worker_name = if cfg!(windows) {
+            "solstone-speech-worker.exe"
+        } else {
+            "solstone-speech-worker"
+        };
+        let worker_path = comp_dir.join(worker_name);
+        let orig_worker = fs::read(&worker_path).expect("read worker");
+        let mut tampered = orig_worker.clone();
+        tampered[0] ^= 0xff;
+        fs::write(&worker_path, &tampered).expect("write tampered worker");
+        assert_eq!(
+            probe.inspect_component_status(&desc, Some(&cache_root)),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_component_invalid",
+                repairable: true,
+            }
+        );
+        fs::write(&worker_path, &orig_worker).expect("restore worker");
+
+        // 6. Undeclared file inside component dir fails closed.
+        let extra = comp_dir.join("undeclared.txt");
+        fs::write(&extra, b"extra").expect("write extra");
+        assert!(matches!(
+            probe.inspect_component_status(&desc, Some(&cache_root)),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_component_invalid",
+                repairable: true,
+            }
+        ));
+        fs::remove_file(&extra).expect("remove extra");
+
+        // 7. Missing generation_dir classifies as GenerationMissingOrInvalid, never overlap.
+        let missing_gen = tmp.path().join("no-such-gen");
+        assert_eq!(
+            probe.verify_runtime_for_family(&desc, &missing_gen),
+            Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
+                "generation_dir_missing"
+            ))
+        );
+
+        // 8. Target mismatch fails closed (non-repairable).
+        let wrong_target = if target == "linux-x86_64" {
+            "macos-arm64"
+        } else {
+            "linux-x86_64"
+        };
+        let (wrong_pin, _) = write_test_component(
+            &tmp.path().join("wrong-target"),
+            wrong_target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            None,
+        );
+        let wrong_probe =
+            NativeSpeechRuntimeProbe::with_pin(tmp.path().join("wrong-target"), wrong_pin);
+        assert_eq!(
+            wrong_probe.inspect_component_status(&desc, None),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_target_mismatch",
+                repairable: false,
+            }
+        );
+
+        // 9. Pre-ORT ONNX graph negative twins: forbidden domain, out-of-bounds offset, wrong vocab.
+        let bad_domain = build_minimal_onnx("com.evil.custom", "weights.bin", 0, 512, 5633, 8);
+        let bad_domain_dir = tmp.path().join("staged-bad-domain");
+        let desc_bd = build_staged_pack(&bad_domain_dir, &bad_domain, &weights);
+        assert_eq!(
+            probe.verify_staged(&desc_bd, &bad_domain_dir).unwrap_err(),
+            "staged_onnx_graph_rejected"
+        );
+
+        let oob = build_minimal_onnx("", "weights.bin", 512, 1024, 5633, 8);
+        let oob_dir = tmp.path().join("staged-oob");
+        let desc_oob = build_staged_pack(&oob_dir, &oob, &weights);
+        assert_eq!(
+            probe.verify_staged(&desc_oob, &oob_dir).unwrap_err(),
+            "staged_onnx_graph_rejected"
+        );
+
+        let bad_vocab = build_minimal_onnx("", "weights.bin", 0, 512, 9999, 8);
+        let bv_dir = tmp.path().join("staged-bad-vocab");
+        let desc_bv = build_staged_pack(&bv_dir, &bad_vocab, &weights);
+        assert_eq!(
+            probe.verify_staged(&desc_bv, &bv_dir).unwrap_err(),
+            "staged_onnx_metadata_mismatch"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn ac2_unix_fifo_and_ancestor_symlink_refusals_do_not_hang() {
+        use std::os::unix::fs::symlink;
+
+        let Some(target) = host_speech_component_target() else {
+            return;
+        };
+        let tmp = TempDir::new().expect("tempdir");
+        let real_parent = tmp.path().join("real-parent");
+        fs::create_dir_all(&real_parent).expect("create real parent");
+        // Symlink ABOVE data_root (simulating macOS /var -> /private/var) MUST be accepted!
+        let sym_parent = tmp.path().join("sym-parent");
+        symlink(&real_parent, &sym_parent).expect("symlink above data_root");
+        let data_via_sym_parent = sym_parent.join("data");
+        let cache_via_sym_parent = sym_parent.join("cache");
+        let (pin, comp_dir) = write_test_component(
+            &data_via_sym_parent,
+            target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            None,
+        );
+        let weights = vec![0u8; 256];
+        let onnx = build_minimal_onnx("", "weights.bin", 0, 128, 5633, 8);
+        let desc = build_staged_pack(&tmp.path().join("staged"), &onnx, &weights);
+        let probe = NativeSpeechRuntimeProbe::with_pin(data_via_sym_parent, pin.clone());
+        assert!(matches!(
+            probe.inspect_component_status(&desc, Some(&cache_via_sym_parent)),
+            SpeechComponentStatus::Verified(_)
+        ));
+
+        // Symlink AT data_root/components MUST be refused (non-repairable).
+        let bad_data = tmp.path().join("bad-data");
+        fs::create_dir_all(&bad_data).expect("create bad_data");
+        let decoy = tmp.path().join("decoy-components");
+        fs::create_dir_all(&decoy).expect("create decoy");
+        symlink(&decoy, bad_data.join("components")).expect("symlink components");
+        let bad_probe = NativeSpeechRuntimeProbe::with_pin(bad_data, pin.clone());
+        assert_eq!(
+            bad_probe.inspect_component_status(&desc, None),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_ancestor_symlink",
+                repairable: false,
+            }
+        );
+
+        // Replace component-manifest.json with a FIFO -> returns error immediately without blocking!
+        let manifest_path = comp_dir.join(wire::COMPONENT_MANIFEST_FILENAME);
+        fs::remove_file(&manifest_path).expect("remove manifest");
+        let mode = nix::sys::stat::Mode::from_bits_truncate(0o600);
+        nix::unistd::mkfifo(&manifest_path, mode).expect("mkfifo");
+        assert_eq!(
+            probe.inspect_component_status(&desc, None),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_manifest_mismatch",
+                repairable: true,
+            }
+        );
+    }
+}

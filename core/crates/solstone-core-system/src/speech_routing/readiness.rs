@@ -18,6 +18,15 @@ pub struct PackDemand {
     pub profile_id: String,
 }
 
+/// Verified sealed member inventory entry carried on a leased [`InstalledPackGeneration`].
+/// Never serialized into portable journal state or Convey HTTP responses.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VerifiedPackMember {
+    pub filename: String,
+    pub size_bytes: u64,
+    pub sha256: String,
+}
+
 /// Verified admitted pack generation installed on the host.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InstalledPackGeneration {
@@ -28,6 +37,13 @@ pub struct InstalledPackGeneration {
     /// Never serialized into portable journal state or Convey HTTP responses.
     #[serde(skip)]
     pub host_bundle_path: Option<PathBuf>,
+    /// Leased pack revision (for example `"r1"`), enabling exact withdrawal checks on both
+    /// current and retained predecessor generations. Never serialized on portable wire surfaces.
+    #[serde(skip)]
+    pub revision: Option<String>,
+    /// Verified sealed member inventory for the leased generation. Never serialized on wire.
+    #[serde(skip)]
+    pub verified_members: Vec<VerifiedPackMember>,
 }
 
 impl InstalledPackGeneration {

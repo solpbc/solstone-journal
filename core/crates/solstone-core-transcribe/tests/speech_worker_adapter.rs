@@ -1,0 +1,1809 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! End-to-end subprocess integration tests for `LiveAdditionalSpeechRecognizer`
+//! (`SPCH` v1 adapter, windowing, `WindowOnly` fallback, spacing, withdrawal
+//! asymmetry, strict raw precision enforcement, paired lease release ordering,
+//! prompt drop under `CloseRequest` hang, and content-free redaction).
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+fn main() {}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod desktop {
+    use std::env;
+    use std::fs::{self, OpenOptions};
+    use std::io::{self, BufReader, BufWriter, Write};
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::thread;
+    use std::time::{Duration, Instant};
+
+    use solstone_core_journal_config::speech_language::ReleaseCatalog;
+    use solstone_core_speech_packs::{
+        AdapterKind as PackAdapterKind, FamilyDescriptor, HelperProtocol as PackHelperProtocol,
+        MemberRole, PackMember, ProfileDescriptor, SpeechPackCatalog,
+    };
+    use solstone_core_speech_wire::{
+        AdapterKind, COMPONENT_MANIFEST_FILENAME, COMPONENT_MANIFEST_SCHEMA, CloseAck,
+        ComponentMember, ComponentMemberRole, DEFAULT_MAX_OUTPUT_BYTES, DecodePayload,
+        DecodeRequest, DecodeResponseHeader, DecodedFragment, ErrorCode, ErrorResponse, Frame,
+        HelperProtocol, MessageKind, NativePrecision, OpenRequest, PROTOCOL_VERSION, ReadyResponse,
+        SAMPLE_RATE, SpeechComponentManifest, SpeechWorkerLimits, VerifiedMemberDigest,
+        read_worker_request_frame, sha256_hex, write_frame,
+    };
+    use solstone_core_system::speech_routing::{
+        ComponentInstallOutcome, ComponentInstallRequest, ComponentMissingPlan, ComponentUseGuard,
+        GenerationLease, HostSpeechComponentInstaller, InstalledPackGeneration, SpeechComponentPin,
+        VerifiedPackMember, host_speech_component_target,
+    };
+    use solstone_core_transcribe::test_hooks::{
+        SpeechAdapterErrorDto, SpeechAdapterRecognizer, SpeechRecognitionDto, SpeechSpanDto,
+        statements_from_span_dtos, transcribe_retained_interval_dtos,
+    };
+    use tempfile::tempdir;
+
+    const MOCK_PREFIX: &str = "adapter-mock-";
+    const SECRET_STDERR: &str = "SECRET_ADAPTER_STDERR_CANARY_8a41";
+    const SECRET_ERR_MSG: &str = "SECRET_ADAPTER_WORKER_MSG_4c92";
+    const EVENTS_FILENAME: &str = "mock-worker-events.log";
+
+    fn hex_sha(fill: char) -> String {
+        std::iter::repeat_n(fill, 64).collect()
+    }
+
+    fn append_event(gen_dir: &str, line: &str) {
+        if let Some(parent) = Path::new(gen_dir).parent() {
+            let log_path = parent.join(EVENTS_FILENAME);
+            if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(&log_path) {
+                let _ = writeln!(f, "{line}");
+                let _ = f.flush();
+            }
+        }
+    }
+
+    fn send_err(
+        out: &mut dyn Write,
+        request_id: Option<u64>,
+        code: ErrorCode,
+        retryable: bool,
+        message: impl Into<String>,
+    ) {
+        let err = ErrorResponse::new(request_id, code, retryable, message);
+        if let Ok(frame) = Frame::encode_json(MessageKind::ErrorResponse, &err, Vec::new()) {
+            let _ = write_frame(out, &frame, 0);
+        }
+    }
+
+    fn detect_mock_scenario() -> Option<String> {
+        if env::args_os().len() == 1
+            && let Ok(bytes) = fs::read(COMPONENT_MANIFEST_FILENAME)
+            && let Ok(manifest) = serde_json::from_slice::<SpeechComponentManifest>(&bytes)
+            && let Some(rest) = manifest.component_id.strip_prefix(MOCK_PREFIX)
+        {
+            return Some(rest.to_owned());
+        }
+        None
+    }
+
+    fn frag(join: &str, start_s: f64, end_s: f64) -> DecodedFragment {
+        DecodedFragment {
+            join: join.to_owned(),
+            start_sample: (start_s * f64::from(SAMPLE_RATE)).round() as u32,
+            end_sample: (end_s * f64::from(SAMPLE_RATE)).round() as u32,
+            confidence: Some(0.95),
+        }
+    }
+
+    fn payload(precision: NativePrecision, frags: Vec<DecodedFragment>) -> DecodePayload {
+        let text = frags
+            .iter()
+            .map(|f| f.join.as_str())
+            .collect::<String>()
+            .trim()
+            .to_owned();
+        DecodePayload {
+            precision,
+            text,
+            fragments: frags,
+        }
+    }
+
+    fn run_mock_worker(scenario: &str) -> ! {
+        let manifest: SpeechComponentManifest =
+            serde_json::from_slice(&fs::read(COMPONENT_MANIFEST_FILENAME).unwrap()).unwrap();
+        let worker_sha = manifest
+            .files
+            .iter()
+            .find(|m| m.role == ComponentMemberRole::WorkerExecutable)
+            .unwrap()
+            .sha256
+            .clone();
+        let ort_sha = manifest
+            .files
+            .iter()
+            .find(|m| m.role == ComponentMemberRole::OnnxRuntimeLibrary)
+            .unwrap()
+            .sha256
+            .clone();
+
+        let mut stdin = BufReader::new(io::stdin().lock());
+        let mut stdout = BufWriter::new(io::stdout().lock());
+        let mut active_profile: Option<String> = None;
+        let mut active_max_window: Option<u32> = None;
+        let mut active_gen_dir = String::new();
+        let mut decode_call_idx: usize = 0;
+
+        loop {
+            let frame = match read_worker_request_frame(&mut stdin, active_max_window) {
+                Ok(Some(f)) => f,
+                Ok(None) => {
+                    append_event(&active_gen_dir, "EOF_EXIT");
+                    std::process::exit(0);
+                }
+                Err(err) => {
+                    send_err(&mut stdout, None, err.code, false, err.message);
+                    std::process::exit(4);
+                }
+            };
+
+            match frame.kind {
+                MessageKind::OpenRequest => {
+                    let open: OpenRequest = frame.decode_header().unwrap();
+                    active_gen_dir = open.generation_dir.clone();
+                    append_event(&active_gen_dir, "SPAWN");
+
+                    if scenario == "redaction-startup-runtime" {
+                        eprintln!("mock stderr leak {SECRET_STDERR} dir={active_gen_dir}");
+                        let _ = io::stderr().flush();
+                        send_err(
+                            &mut stdout,
+                            None,
+                            ErrorCode::RuntimeLoadFailed,
+                            false,
+                            format!("failed loading runtime: {SECRET_ERR_MSG} at {active_gen_dir}"),
+                        );
+                        std::process::exit(5);
+                    }
+                    if scenario == "redaction-startup-model" {
+                        eprintln!("mock stderr leak {SECRET_STDERR} dir={active_gen_dir}");
+                        let _ = io::stderr().flush();
+                        send_err(
+                            &mut stdout,
+                            None,
+                            ErrorCode::ModelLoadFailed,
+                            false,
+                            format!("bad graph bytes: {SECRET_ERR_MSG} at {active_gen_dir}"),
+                        );
+                        std::process::exit(6);
+                    }
+
+                    active_profile = Some(open.profile_id.clone());
+                    active_max_window = Some(open.max_window_samples);
+                    let ready = ReadyResponse {
+                        protocol_version: PROTOCOL_VERSION,
+                        helper_protocol: open.helper_protocol,
+                        profile_id: open.profile_id,
+                        generation_id: open.generation_id,
+                        adapter: open.adapter,
+                        worker_version: manifest.worker_version.clone(),
+                        worker_sha256: worker_sha.clone(),
+                        sherpa_version: manifest.sherpa_onnx_version.clone(),
+                        ort_version: manifest.onnxruntime_version.clone(),
+                        ort_sha256: ort_sha.clone(),
+                        provider: "cpu".to_owned(),
+                        telemetry_disabled: true,
+                        threads: open.num_threads,
+                        sample_rate: open.sample_rate,
+                        max_window_samples: open.max_window_samples,
+                        max_output_bytes: DEFAULT_MAX_OUTPUT_BYTES as u32,
+                        member_digests: open
+                            .members
+                            .iter()
+                            .map(|m| VerifiedMemberDigest {
+                                role: m.role,
+                                filename: m.filename.clone(),
+                                size_bytes: m.size_bytes,
+                                sha256: m.sha256.clone(),
+                            })
+                            .collect(),
+                        pid: std::process::id(),
+                    };
+                    let rf =
+                        Frame::encode_json(MessageKind::ReadyResponse, &ready, Vec::new()).unwrap();
+                    write_frame(&mut stdout, &rf, 0).unwrap();
+                    let _ = stdout.flush();
+                }
+                MessageKind::DecodeRequest => {
+                    let req: DecodeRequest = frame.decode_header().unwrap();
+                    let call = decode_call_idx;
+                    decode_call_idx += 1;
+                    append_event(
+                        &active_gen_dir,
+                        &format!("DECODE:{call}:{}", req.samples_len),
+                    );
+
+                    if scenario == "redaction-decode" {
+                        eprintln!("decode stderr leak {SECRET_STDERR} dir={active_gen_dir}");
+                        let _ = io::stderr().flush();
+                        send_err(
+                            &mut stdout,
+                            Some(req.request_id),
+                            ErrorCode::InferenceFailed,
+                            false,
+                            format!("onnx fault: {SECRET_ERR_MSG} at {active_gen_dir}"),
+                        );
+                        std::process::exit(7);
+                    }
+
+                    if scenario == "close-hang-cancel" {
+                        // Sleep longer than test cancel poll so checkpoint cancels mid-decode.
+                        thread::sleep(Duration::from_secs(5));
+                    }
+
+                    let dur_s = f64::from(req.samples_len) / f64::from(SAMPLE_RATE);
+                    let resp_payload = match scenario {
+                        "happy-slow-exit" => match call {
+                            // Interval 0 (20 s -> 2 overlapping windows: [0..15], [13.5..20])
+                            0 => payload(
+                                NativePrecision::TokenOnset,
+                                vec![
+                                    frag("నష్టం", 1.0, 1.0),
+                                    frag(" ఉన్న", 13.8, 13.8),
+                                    frag(" మాట", 14.3, 14.3),
+                                ],
+                            ),
+                            1 => payload(
+                                NativePrecision::TokenOnset,
+                                vec![
+                                    frag("ఉన్న", 0.3, 0.3),
+                                    frag(" మాట", 0.8, 0.8),
+                                    frag(" హోమాలు", 2.0, 2.0),
+                                ],
+                            ),
+                            // Interval 1 (short single window)
+                            _ => payload(NativePrecision::TokenOnset, vec![frag("మళ్ళీ", 0.4, 0.4)]),
+                        },
+                        "window-only-3win" => {
+                            // First call (call 0) triggers zero-overlap retry.
+                            // Calls 1, 2, 3 are the 3 non-overlapping windows [0..15], [15..30], [30..33].
+                            // Call 4 is a subsequent short interval (already overlap=0, no retry).
+                            let text = match call {
+                                0 => "మొదటి ప్రయత్నం",
+                                1 => "వార్త ఒకటి",
+                                2 => "వార్త రెండు",
+                                3 => "వార్త మూడు",
+                                _ => "తరువాత",
+                            };
+                            payload(NativePrecision::WindowOnly, vec![frag(text, 0.0, dur_s)])
+                        }
+                        "cross-interval-te" => match call {
+                            0 => payload(NativePrecision::TokenOnset, vec![frag("నష్టం", 0.1, 0.1)]),
+                            _ => payload(NativePrecision::TokenOnset, vec![frag("హోమాలు", 0.1, 0.1)]),
+                        },
+                        "midword-onset-first-half" => match call {
+                            0 => payload(
+                                NativePrecision::TokenOnset,
+                                vec![
+                                    frag("ఇది", 1.0, 1.0),
+                                    frag(" అటు", 13.6, 13.6),
+                                    frag("వంటిది", 13.8, 13.8),
+                                ],
+                            ),
+                            _ => payload(
+                                NativePrecision::TokenOnset,
+                                vec![frag("వంటిది", 0.30, 0.30), frag(" కాదా", 2.0, 2.0)],
+                            ),
+                        },
+                        "midword-onset-second-half" => match call {
+                            0 => payload(
+                                NativePrecision::TokenOnset,
+                                vec![
+                                    frag("ఇది", 1.0, 1.0),
+                                    frag(" అటు", 14.1, 14.1),
+                                    frag("వంటిది", 14.3, 14.3),
+                                ],
+                            ),
+                            _ => payload(
+                                NativePrecision::TokenOnset,
+                                vec![frag("వంటిది", 0.80, 0.80), frag(" కాదా", 2.0, 2.0)],
+                            ),
+                        },
+                        "midword-interval-first-half" => match call {
+                            0 => payload(
+                                NativePrecision::TokenInterval,
+                                vec![
+                                    frag("ఇది", 1.0, 1.2),
+                                    frag(" అటు", 13.6, 13.75),
+                                    frag("వంటిది", 13.8, 14.0),
+                                ],
+                            ),
+                            _ => payload(
+                                NativePrecision::TokenInterval,
+                                vec![frag("వంటిది", 0.30, 0.50), frag(" కాదా", 2.0, 2.4)],
+                            ),
+                        },
+                        "midword-interval-second-half" => match call {
+                            0 => payload(
+                                NativePrecision::TokenInterval,
+                                vec![
+                                    frag("ఇది", 1.0, 1.2),
+                                    frag(" అటు", 14.1, 14.25),
+                                    frag("వంటిది", 14.3, 14.5),
+                                ],
+                            ),
+                            _ => payload(
+                                NativePrecision::TokenInterval,
+                                vec![frag("వంటిది", 0.80, 1.0), frag(" కాదా", 2.0, 2.4)],
+                            ),
+                        },
+                        "silent-win0" => match call {
+                            0 => payload(NativePrecision::TokenOnset, vec![]),
+                            _ => payload(NativePrecision::TokenOnset, vec![frag("హోమాలు", 2.0, 2.0)]),
+                        },
+                        "fallback-discard-win0" => match call {
+                            // Window 0 has a single unit AFTER committed_end (14.25 s) -> keep_left == 0.
+                            // Window 1 has a distinct non-matching unit after committed_start -> fallback cut.
+                            0 => payload(NativePrecision::TokenOnset, vec![frag("కథ", 14.6, 14.6)]),
+                            _ => payload(NativePrecision::TokenOnset, vec![frag("హోమాలు", 2.0, 2.0)]),
+                        },
+                        "fallback-2win" => match call {
+                            // No overlap match: Window 0 unit before committed_end (14.25 s),
+                            // Window 1 unit at >= 0.75 s (owned by cur_win, skip_right == 0).
+                            0 => payload(NativePrecision::TokenOnset, vec![frag("నష్టం", 2.0, 2.0)]),
+                            _ => payload(NativePrecision::TokenOnset, vec![frag("హోమాలు", 1.0, 1.0)]),
+                        },
+                        "fallback-then-aligned-3win" => {
+                            // 3 overlapping windows: [0..15], [13.5..28.5], [27..33]
+                            // Use TokenInterval with start=27.70 (dist 0.05 to cut 27.75) and
+                            // end=28.05 (dist 0.30 to cut 27.75) so before-match strictly beats
+                            // after-match UNLESS `drops_leading_space` sees `' '` on `acc[1].text`!
+                            match call {
+                                0 => payload(
+                                    NativePrecision::TokenInterval,
+                                    vec![frag("నష్టం", 2.0, 2.3)],
+                                ),
+                                1 => payload(
+                                    NativePrecision::TokenInterval,
+                                    vec![frag("హోమాలు", 14.20, 14.55)],
+                                ),
+                                _ => payload(
+                                    NativePrecision::TokenInterval,
+                                    vec![frag("హోమాలు", 0.70, 1.05), frag(" చివర", 2.0, 2.4)],
+                                ),
+                            }
+                        }
+                        "overclaim-word" => {
+                            payload(NativePrecision::WordInterval, vec![frag("నష్టం", 0.1, 0.5)])
+                        }
+                        "mixed-onset-interval" => match call {
+                            0 => payload(NativePrecision::TokenOnset, vec![frag("నష్టం", 1.0, 1.0)]),
+                            _ => payload(
+                                NativePrecision::TokenInterval,
+                                vec![frag("హోమాలు", 1.0, 1.5)],
+                            ),
+                        },
+                        "mixed-onset-windowonly" => match call {
+                            0 => payload(NativePrecision::TokenOnset, vec![frag("నష్టం", 1.0, 1.0)]),
+                            _ => {
+                                payload(NativePrecision::WindowOnly, vec![frag("హోమాలు", 0.0, dur_s)])
+                            }
+                        },
+                        "close-hang-precision" => {
+                            payload(NativePrecision::WordInterval, vec![frag("నష్టం", 0.1, 0.5)])
+                        }
+                        _ => payload(NativePrecision::TokenOnset, vec![frag("నష్టం", 0.2, 0.2)]),
+                    };
+
+                    let body = serde_json::to_vec(&resp_payload).unwrap();
+                    let hdr = DecodeResponseHeader {
+                        request_id: req.request_id,
+                        profile_id: active_profile.clone().unwrap(),
+                        audio_sha256: req.audio_sha256,
+                        samples_len: req.samples_len,
+                        elapsed_ms: 1,
+                    };
+                    let rf = Frame::encode_json(MessageKind::DecodeResponse, &hdr, body).unwrap();
+                    write_frame(&mut stdout, &rf, DEFAULT_MAX_OUTPUT_BYTES).unwrap();
+                    let _ = stdout.flush();
+                }
+                MessageKind::CloseRequest => {
+                    append_event(&active_gen_dir, "CLOSE_REQUEST");
+                    if scenario.starts_with("close-hang-") {
+                        // Hang forever on CloseRequest to prove faulted/cancelled drop skips close().
+                        thread::sleep(Duration::from_secs(30));
+                        std::process::exit(99);
+                    }
+                    let ack = Frame::encode_json(MessageKind::CloseAck, &CloseAck {}, Vec::new())
+                        .unwrap();
+                    let _ = write_frame(&mut stdout, &ack, 0);
+                    let _ = stdout.flush();
+                    if scenario == "happy-slow-exit" {
+                        thread::sleep(Duration::from_millis(120));
+                    }
+                    append_event(&active_gen_dir, "EXITING");
+                    std::process::exit(0);
+                }
+                _ => {
+                    send_err(
+                        &mut stdout,
+                        None,
+                        ErrorCode::BadRequest,
+                        false,
+                        "unexpected frame kind",
+                    );
+                    std::process::exit(8);
+                }
+            }
+        }
+    }
+
+    // =========================================================================
+    // Test fixtures (sealed component dir + sealed model gen dir + leases)
+    // =========================================================================
+
+    struct TestFixture {
+        _tmp: tempfile::TempDir,
+        data_root: PathBuf,
+        gen_dir: PathBuf,
+        events_log: PathBuf,
+        pin: SpeechComponentPin,
+        catalog: SpeechPackCatalog,
+        family: FamilyDescriptor,
+    }
+
+    fn worker_filename() -> &'static str {
+        if cfg!(windows) {
+            "solstone-speech-worker.exe"
+        } else {
+            "solstone-speech-worker"
+        }
+    }
+
+    fn ort_filename() -> &'static str {
+        if cfg!(windows) {
+            "onnxruntime.dll"
+        } else if cfg!(target_os = "macos") {
+            "libonnxruntime.dylib"
+        } else {
+            "libonnxruntime.so"
+        }
+    }
+
+    fn make_family(
+        revision: &str,
+        graph_bytes: &[u8],
+        weights_bytes: &[u8],
+        tokens_bytes: &[u8],
+    ) -> FamilyDescriptor {
+        let notice_bytes = b"IndicConformer test notice\n";
+        let unit = "speech-pack-indic-600m-ext2";
+        FamilyDescriptor {
+            schema: 1,
+            unit: unit.to_owned(),
+            family_id: "indic-600m-ext2".to_owned(),
+            revision: revision.to_owned(),
+            upstream_repo: "ai4bharat/indic-conformer-600m-multilingual".to_owned(),
+            upstream_revision: "rev-test".to_owned(),
+            upstream_base_repo: None,
+            upstream_base_revision: None,
+            adapter: PackAdapterKind::SherpaNemoCtcV1,
+            helper_protocol: PackHelperProtocol::SpeechWorkerV1,
+            sample_rate_hz: SAMPLE_RATE,
+            max_window_samples: 240_000,
+            expected_vocab_size: Some(5633),
+            expected_subsampling_factor: Some(8),
+            profiles: vec![ProfileDescriptor {
+                profile_id: "indic-600m-ext2-r1-te".to_owned(),
+                language_tag: "te".to_owned(),
+                graph_member: "te.int8.onnx".to_owned(),
+            }],
+            members: vec![
+                PackMember {
+                    filename: "te.int8.onnx".to_owned(),
+                    role: MemberRole::ModelGraph,
+                    origin_key: format!("assets/{unit}/{revision}/te.int8.onnx"),
+                    size_bytes: graph_bytes.len() as u64,
+                    sha256: sha256_hex(graph_bytes),
+                },
+                PackMember {
+                    filename: "indic-conformer-600m.int8.weights".to_owned(),
+                    role: MemberRole::Weights,
+                    origin_key: format!(
+                        "assets/{unit}/{revision}/indic-conformer-600m.int8.weights"
+                    ),
+                    size_bytes: weights_bytes.len() as u64,
+                    sha256: sha256_hex(weights_bytes),
+                },
+                PackMember {
+                    filename: "tokens.txt".to_owned(),
+                    role: MemberRole::Tokenizer,
+                    origin_key: format!("assets/{unit}/{revision}/tokens.txt"),
+                    size_bytes: tokens_bytes.len() as u64,
+                    sha256: sha256_hex(tokens_bytes),
+                },
+                PackMember {
+                    filename: "NOTICE.txt".to_owned(),
+                    role: MemberRole::Notice,
+                    origin_key: format!("assets/{unit}/{revision}/NOTICE.txt"),
+                    size_bytes: notice_bytes.len() as u64,
+                    sha256: sha256_hex(notice_bytes),
+                },
+            ],
+        }
+    }
+
+    fn build_fixture(scenario: &str) -> TestFixture {
+        let tmp = tempdir().unwrap();
+        let data_root = tmp.path().join("data");
+        let cache_root = tmp.path().join("cache");
+        let gen_dir = cache_root.join("gen-r1");
+        fs::create_dir_all(&data_root).unwrap();
+        fs::create_dir_all(&gen_dir).unwrap();
+
+        let graph_bytes = b"mock-graph-r1";
+        let weights_bytes = b"mock-weights-r1";
+        let tokens_bytes = b"<blk> 0\n";
+        fs::write(gen_dir.join("te.int8.onnx"), graph_bytes).unwrap();
+        fs::write(
+            gen_dir.join("indic-conformer-600m.int8.weights"),
+            weights_bytes,
+        )
+        .unwrap();
+        fs::write(gen_dir.join("tokens.txt"), tokens_bytes).unwrap();
+        fs::write(gen_dir.join("NOTICE.txt"), b"IndicConformer test notice\n").unwrap();
+
+        let family = make_family("r1", graph_bytes, weights_bytes, tokens_bytes);
+        let catalog = SpeechPackCatalog::from_families(vec![family.clone()]).unwrap();
+
+        let self_exe = env::current_exe().unwrap();
+        let worker_bytes = fs::read(&self_exe).unwrap();
+        let ort_bytes = b"mock-ort-runtime-bytes-v1";
+        let license_bytes = b"AGPL-3.0-only\n";
+        let notice_bytes = b"Third-party notices\n";
+        let source_bytes = b"Source directions\n";
+        let manifest = SpeechComponentManifest {
+            schema: COMPONENT_MANIFEST_SCHEMA.to_owned(),
+            component_id: format!("{MOCK_PREFIX}{scenario}"),
+            target: host_speech_component_target().unwrap().to_owned(),
+            helper_protocol: HelperProtocol::SpeechWorkerV1,
+            protocol_version: PROTOCOL_VERSION,
+            adapters: vec![AdapterKind::SherpaNemoCtcV1],
+            worker_version: "0.1.0".to_owned(),
+            sherpa_onnx_version: "2.0.3".to_owned(),
+            onnxruntime_version: "1.31.0".to_owned(),
+            min_os: "test".to_owned(),
+            compiler: "rustc".to_owned(),
+            provider: "cpu".to_owned(),
+            enabled_ops: "test".to_owned(),
+            compressed_bytes: None,
+            files: vec![
+                ComponentMember {
+                    path: worker_filename().to_owned(),
+                    role: ComponentMemberRole::WorkerExecutable,
+                    bytes: worker_bytes.len() as u64,
+                    sha256: sha256_hex(&worker_bytes),
+                    executable: true,
+                },
+                ComponentMember {
+                    path: ort_filename().to_owned(),
+                    role: ComponentMemberRole::OnnxRuntimeLibrary,
+                    bytes: ort_bytes.len() as u64,
+                    sha256: sha256_hex(ort_bytes),
+                    executable: cfg!(windows),
+                },
+                ComponentMember {
+                    path: "notices/LICENSE.txt".to_owned(),
+                    role: ComponentMemberRole::License,
+                    bytes: license_bytes.len() as u64,
+                    sha256: sha256_hex(license_bytes),
+                    executable: false,
+                },
+                ComponentMember {
+                    path: "notices/THIRD-PARTY-NOTICES.txt".to_owned(),
+                    role: ComponentMemberRole::ThirdPartyNotices,
+                    bytes: notice_bytes.len() as u64,
+                    sha256: sha256_hex(notice_bytes),
+                    executable: false,
+                },
+                ComponentMember {
+                    path: "notices/SOURCE-DIRECTIONS.txt".to_owned(),
+                    role: ComponentMemberRole::SourceDirections,
+                    bytes: source_bytes.len() as u64,
+                    sha256: sha256_hex(source_bytes),
+                    executable: false,
+                },
+            ],
+        };
+        let manifest_bytes = serde_json::to_vec_pretty(&manifest).unwrap();
+        let pin = SpeechComponentPin::from_manifest_json(&manifest_bytes).unwrap();
+        let comp_dir = pin.component_dir(&data_root);
+        fs::create_dir_all(comp_dir.join("notices")).unwrap();
+        let worker_path = comp_dir.join(worker_filename());
+        fs::copy(&self_exe, &worker_path).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mut perms = fs::metadata(&worker_path).unwrap().permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&worker_path, perms).unwrap();
+        }
+        fs::write(comp_dir.join(ort_filename()), ort_bytes).unwrap();
+        fs::write(comp_dir.join("notices/LICENSE.txt"), license_bytes).unwrap();
+        fs::write(
+            comp_dir.join("notices/THIRD-PARTY-NOTICES.txt"),
+            notice_bytes,
+        )
+        .unwrap();
+        fs::write(comp_dir.join("notices/SOURCE-DIRECTIONS.txt"), source_bytes).unwrap();
+        fs::write(comp_dir.join(COMPONENT_MANIFEST_FILENAME), &manifest_bytes).unwrap();
+
+        let events_log = cache_root.join(EVENTS_FILENAME);
+        TestFixture {
+            _tmp: tmp,
+            data_root,
+            gen_dir,
+            events_log,
+            pin,
+            catalog,
+            family,
+        }
+    }
+
+    struct LeaseDropObserver {
+        dropped: Arc<AtomicBool>,
+        saw_exiting_marker: Arc<AtomicBool>,
+        events_log: PathBuf,
+    }
+
+    impl Drop for LeaseDropObserver {
+        fn drop(&mut self) {
+            let log = fs::read_to_string(&self.events_log).unwrap_or_default();
+            if log.contains("EXITING") {
+                self.saw_exiting_marker.store(true, Ordering::SeqCst);
+            }
+            self.dropped.store(true, Ordering::SeqCst);
+        }
+    }
+
+    struct TrackingLeaseInstaller {
+        acquire_calls: Arc<AtomicUsize>,
+        comp_dropped: Arc<AtomicBool>,
+        comp_saw_exiting: Arc<AtomicBool>,
+        events_log: PathBuf,
+    }
+
+    impl HostSpeechComponentInstaller for TrackingLeaseInstaller {
+        fn inspect_missing(
+            &self,
+            pin: &SpeechComponentPin,
+            _data_root: &Path,
+        ) -> ComponentMissingPlan {
+            ComponentMissingPlan {
+                resumable_bytes: 0,
+                disk_required_bytes: pin.estimated_disk_required_bytes(0),
+            }
+        }
+
+        fn ensure_installed(&self, _request: ComponentInstallRequest) -> ComponentInstallOutcome {
+            ComponentInstallOutcome::Failed("unexpected_install_call")
+        }
+
+        fn acquire_use_lease(
+            &self,
+            _pin: &SpeechComponentPin,
+            _data_root: &Path,
+            _cache_root: Option<&Path>,
+        ) -> Result<Option<ComponentUseGuard>, &'static str> {
+            self.acquire_calls.fetch_add(1, Ordering::SeqCst);
+            Ok(Some(Box::new(LeaseDropObserver {
+                dropped: Arc::clone(&self.comp_dropped),
+                saw_exiting_marker: Arc::clone(&self.comp_saw_exiting),
+                events_log: self.events_log.clone(),
+            })))
+        }
+    }
+
+    fn make_lease(
+        family: &FamilyDescriptor,
+        gen_dir: Option<PathBuf>,
+        revision: Option<String>,
+        with_members: bool,
+        guard: Arc<dyn Send + Sync>,
+    ) -> GenerationLease {
+        let verified_members = if with_members {
+            family
+                .members
+                .iter()
+                .map(|m| VerifiedPackMember {
+                    filename: m.filename.clone(),
+                    size_bytes: m.size_bytes,
+                    sha256: m.sha256.clone(),
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        GenerationLease::new(
+            InstalledPackGeneration {
+                generation_id: family.descriptor_digest(),
+                family_id: family.family_id.clone(),
+                profile_id: "indic-600m-ext2-r1-te".to_owned(),
+                host_bundle_path: gen_dir,
+                revision,
+                verified_members,
+            },
+            guard,
+        )
+    }
+
+    fn noop_guard() -> Arc<dyn Send + Sync> {
+        Arc::new(())
+    }
+
+    fn read_events(path: &Path) -> String {
+        fs::read_to_string(path).unwrap_or_default()
+    }
+
+    // =========================================================================
+    // Tests (AC1 + AC3)
+    // =========================================================================
+
+    fn t01_production_dark_fails_closed_with_zero_side_effects() {
+        assert!(SpeechComponentPin::production_default().is_none());
+        let recognizer = SpeechAdapterRecognizer::production_dark()
+            .expect("production_dark must succeed cleanly");
+        let fx = build_fixture("happy-slow-exit");
+        let empty_data = tempdir().unwrap();
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        let err = match recognizer.open_session("te", "indic-600m-ext2-r1-te", &lease) {
+            Ok(_) => panic!("dark recognizer must fail closed"),
+            Err(err) => err,
+        };
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                reason: "speech_pack_failed_runtime",
+                ..
+            }
+        ));
+        assert!(
+            !fx.events_log.exists(),
+            "dark open_session must not spawn a worker"
+        );
+        assert!(
+            !empty_data.path().join("components").exists(),
+            "dark open_session must not create components dir"
+        );
+    }
+
+    fn t02_single_process_reuse_close_request_and_paired_lease_release_after_exit() {
+        let fx = build_fixture("happy-slow-exit");
+        let gen_dropped = Arc::new(AtomicBool::new(false));
+        let gen_saw_exiting = Arc::new(AtomicBool::new(false));
+        let comp_dropped = Arc::new(AtomicBool::new(false));
+        let comp_saw_exiting = Arc::new(AtomicBool::new(false));
+        let acquire_calls = Arc::new(AtomicUsize::new(0));
+
+        let installer = Arc::new(TrackingLeaseInstaller {
+            acquire_calls: Arc::clone(&acquire_calls),
+            comp_dropped: Arc::clone(&comp_dropped),
+            comp_saw_exiting: Arc::clone(&comp_saw_exiting),
+            events_log: fx.events_log.clone(),
+        });
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default(),
+        )
+        .with_installer(installer);
+
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            Arc::new(LeaseDropObserver {
+                dropped: Arc::clone(&gen_dropped),
+                saw_exiting_marker: Arc::clone(&gen_saw_exiting),
+                events_log: fx.events_log.clone(),
+            }),
+        );
+
+        {
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session should succeed");
+            assert_eq!(acquire_calls.load(Ordering::SeqCst), 1);
+            assert!(!comp_dropped.load(Ordering::SeqCst));
+            assert!(!gen_dropped.load(Ordering::SeqCst));
+
+            // Multi-window interval (20 s -> 2 overlapping windows)
+            let pcm_20s = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+            let rec1 = session
+                .recognize_window(&pcm_20s, &|| false)
+                .expect("multi-window decode should succeed");
+            assert_eq!(rec1.text, "నష్టం ఉన్న మాట హోమాలు");
+
+            // Second short interval reuses the same worker process
+            let pcm_2s = vec![0.0_f32; 2 * SAMPLE_RATE as usize];
+            let rec2 = session
+                .recognize_window(&pcm_2s, &|| false)
+                .expect("second interval should reuse session");
+            assert_eq!(rec2.text, "మళ్ళీ");
+            assert!(
+                rec2.spans[0].text.starts_with(' '),
+                "second non-empty interval must prepend leading space for SherpaNemoCtcV1"
+            );
+
+            let info = session.model_info();
+            assert_eq!(info.model, "indic-600m-ext2-r1-te");
+            assert_eq!(info.device, "cpu");
+            assert_eq!(info.compute_type, "speech-worker-v1/sherpa-nemo-ctc-v1");
+            let prov = session.provenance();
+            assert_eq!(prov.spoken_tag, "te");
+            assert_eq!(prov.timing_precision, "token_starts");
+            assert_eq!(prov.profile_id, "indic-600m-ext2-r1-te");
+
+            assert!(!comp_dropped.load(Ordering::SeqCst));
+            assert!(!gen_dropped.load(Ordering::SeqCst));
+            // Drop session -> sends CloseRequest, waits for slow-exit child, THEN drops ComponentUseGuard!
+        }
+
+        // Component use lease dropped strictly after child exit.
+        assert!(comp_dropped.load(Ordering::SeqCst));
+        assert!(
+            comp_saw_exiting.load(Ordering::SeqCst),
+            "ComponentUseGuard must stay held until strictly after child exits"
+        );
+        // GenerationLease itself drops after session finishes holding `&lease`.
+        drop(lease);
+        assert!(gen_dropped.load(Ordering::SeqCst));
+        assert!(
+            gen_saw_exiting.load(Ordering::SeqCst),
+            "GenerationLease must stay held until strictly after child exits"
+        );
+
+        let log = read_events(&fx.events_log);
+        let spawns = log.lines().filter(|l| *l == "SPAWN").count();
+        assert_eq!(spawns, 1, "must spawn exactly 1 worker process: {log}");
+        assert!(
+            log.contains("CLOSE_REQUEST"),
+            "clean drop must send CloseRequest: {log}"
+        );
+        assert_eq!(
+            log.lines().filter(|l| l.starts_with("DECODE:")).count(),
+            3,
+            "2 windows + 1 interval = 3 decodes: {log}"
+        );
+
+        // Verify default `with_component_pin` wires the real `SpeechComponentInstallerAdapter`
+        // and holds the OS shared C2 `.use.lock` continuously until worker exit/drop!
+        let default_rec = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default(),
+        );
+        let default_lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            Arc::new(()),
+        );
+        let c2_lock_target = fx
+            .data_root
+            .join("components")
+            .join("speech-worker")
+            .join(".locks")
+            .join(format!("{}.use", fx.pin.manifest_sha256()));
+        {
+            let _session = default_rec
+                .open_session("te", "indic-600m-ext2-r1-te", &default_lease)
+                .expect("default real C2 open_session should succeed");
+            assert!(
+                solstone_core_journal_io::hold_lock(
+                    &c2_lock_target,
+                    solstone_core_journal_io::LockOptions {
+                        timeout: Duration::ZERO,
+                        ..solstone_core_journal_io::LockOptions::default()
+                    },
+                )
+                .is_err(),
+                "exclusive C2 lock must fail while real SpeechComponentInstallerAdapter holds shared use lease"
+            );
+        }
+        let exclusive_after = solstone_core_journal_io::hold_lock(
+            &c2_lock_target,
+            solstone_core_journal_io::LockOptions {
+                timeout: Duration::ZERO,
+                ..solstone_core_journal_io::LockOptions::default()
+            },
+        )
+        .expect("exclusive C2 lock must succeed immediately after session drop and child exit");
+        drop(exclusive_after);
+    }
+
+    fn t03_multi_window_window_only_auto_switches_to_zero_overlap_and_preserves_all_3_windows() {
+        let fx = build_fixture("window-only-3win");
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default(),
+        );
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        let mut session = recognizer
+            .open_session("te", "indic-600m-ext2-r1-te", &lease)
+            .expect("open_session");
+
+        let pcm_33s = vec![0.0_f32; 33 * SAMPLE_RATE as usize];
+        let rec = session
+            .recognize_window(&pcm_33s, &|| false)
+            .expect("WindowOnly 3-window retry should succeed");
+        assert_eq!(rec.text, "వార్త ఒకటి వార్త రెండు వార్త మూడు");
+        assert_eq!(rec.spans.len(), 3);
+        assert!(rec.spans.iter().all(|s| s.precision == "segment"));
+        assert!((rec.spans[0].start - 0.0).abs() < 1e-6);
+        assert!((rec.spans[0].end - 15.0).abs() < 1e-6);
+        assert!((rec.spans[1].start - 15.0).abs() < 1e-6);
+        assert!((rec.spans[1].end - 30.0).abs() < 1e-6);
+        assert!((rec.spans[2].start - 30.0).abs() < 1e-6);
+        assert!((rec.spans[2].end - 33.0).abs() < 1e-6);
+        assert_eq!(session.provenance().timing_precision, "segment");
+
+        // Subsequent 16 s interval uses overlap=0 immediately (no wasted overlapped call).
+        let pcm_16s = vec![0.0_f32; 16 * SAMPLE_RATE as usize];
+        let rec2 = session
+            .recognize_window(&pcm_16s, &|| false)
+            .expect("subsequent WindowOnly interval should not retry");
+        assert_eq!(rec2.spans.len(), 2);
+        drop(session);
+
+        let log = read_events(&fx.events_log);
+        // Call 0 (overlapped trigger) + calls 1,2,3 (zero-overlap 33s) + calls 4,5 (zero-overlap 16s) = 6
+        let decodes = log.lines().filter(|l| l.starts_with("DECODE:")).count();
+        assert_eq!(
+            decodes, 6,
+            "expected 1 trigger + 3 retry + 2 direct decodes: {log}"
+        );
+    }
+
+    fn t04_cross_interval_and_intra_interval_spacing_plus_midword_and_cjk_negative_twins() {
+        // (a) Cross-interval < 0.8 s pause -> single statement + combined.text `"నష్టం హోమాలు"`
+        {
+            let fx = build_fixture("cross-interval-te");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let audio = vec![0.0_f32; 4 * SAMPLE_RATE as usize];
+            let combined = transcribe_retained_interval_dtos(
+                &audio,
+                vec![(0.0, 0.5), (0.9, 1.5)], // pause = 0.4 s (< 0.8 s)
+                |slice| session.recognize_window(slice, &|| false),
+            )
+            .expect("transcribe_retained_intervals");
+            assert_eq!(combined.text, "నష్టం హోమాలు");
+            assert!(!combined.text.contains("  "));
+            let stmts = statements_from_span_dtos(&combined.spans);
+            assert_eq!(stmts.len(), 1);
+            assert_eq!(stmts[0]["text"], "నష్టం హోమాలు");
+        }
+
+        // (b) Cross-interval >= 0.8 s pause -> two clean trimmed statements
+        {
+            let fx = build_fixture("cross-interval-te");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let audio = vec![0.0_f32; 4 * SAMPLE_RATE as usize];
+            let combined = transcribe_retained_interval_dtos(
+                &audio,
+                vec![(0.0, 0.5), (2.0, 3.0)], // pause = 1.5 s (>= 0.8 s)
+                |slice| session.recognize_window(slice, &|| false),
+            )
+            .expect("transcribe_retained_intervals");
+            let stmts = statements_from_span_dtos(&combined.spans);
+            assert_eq!(stmts.len(), 2);
+            assert_eq!(stmts[0]["text"], "నష్టం");
+            assert_eq!(stmts[1]["text"], "హోమాలు");
+        }
+
+        // (c) All 4 mid-word BPE continuation negative twins (TokenOnset & TokenInterval x both halves)
+        for scenario in [
+            "midword-onset-first-half",
+            "midword-onset-second-half",
+            "midword-interval-first-half",
+            "midword-interval-second-half",
+        ] {
+            let fx = build_fixture(scenario);
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let pcm_20s = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+            let rec = session
+                .recognize_window(&pcm_20s, &|| false)
+                .unwrap_or_else(|e| panic!("{scenario} failed: {e:?}"));
+            assert_eq!(
+                rec.text, "ఇది అటువంటిది కాదా",
+                "{scenario} must never split mid-word BPE continuation"
+            );
+        }
+
+        // (d) Silent window 0 and window-0-discarded fallback (keep_left == 0): no leading whitespace!
+        for scenario in ["silent-win0", "fallback-discard-win0"] {
+            let fx = build_fixture(scenario);
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let pcm_20s = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+            let rec = session
+                .recognize_window(&pcm_20s, &|| false)
+                .unwrap_or_else(|e| panic!("{scenario} failed: {e:?}"));
+            assert_eq!(rec.text, "హోమాలు", "{scenario}");
+            assert!(
+                !rec.spans[0].text.starts_with(char::is_whitespace),
+                "{scenario} span 0 must not leak leading whitespace: {:?}",
+                rec.spans[0].text
+            );
+        }
+
+        // (e) Fallback-cut (keep_left > 0 && skip_right == 0) AND overlap == 0 2-window intervals
+        for overlap in [24_000usize, 0usize] {
+            let fx = build_fixture("fallback-2win");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            )
+            .with_overlap_samples(overlap);
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let pcm_20s = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+            let rec = session
+                .recognize_window(&pcm_20s, &|| false)
+                .expect("fallback/non-overlap 2win");
+            assert_eq!(
+                rec.text, "నష్టం హోమాలు",
+                "overlap={overlap} must not glue words across seam"
+            );
+        }
+
+        // (f) 3-window fallback-then-aligned interval (tests AtomicUnit.text sync for drops_leading_space!)
+        {
+            let fx = build_fixture("fallback-then-aligned-3win");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let pcm_33s = vec![0.0_f32; 33 * SAMPLE_RATE as usize];
+            let rec = session
+                .recognize_window(&pcm_33s, &|| false)
+                .expect("3-window fallback-then-aligned");
+            assert_eq!(
+                rec.text, "నష్టం హోమాలు చివర",
+                "3-window fallback-then-aligned must preserve space inserted at W0->W1 seam"
+            );
+        }
+
+        // (g) Unspaced CJK negative twin in transcribe_retained_intervals
+        {
+            let audio = vec![0.0_f32; 4 * SAMPLE_RATE as usize];
+            let mut idx = 0usize;
+            let combined =
+                transcribe_retained_interval_dtos(&audio, vec![(0.0, 0.5), (0.9, 1.5)], |_slice| {
+                    let word = if idx == 0 { "你好" } else { "世界" };
+                    idx += 1;
+                    Ok(SpeechRecognitionDto {
+                        spans: vec![SpeechSpanDto {
+                            text: word.to_owned(),
+                            start: 0.1,
+                            end: 0.2,
+                            probability: Some(0.99),
+                            precision: "token".to_owned(),
+                        }],
+                        text: word.to_owned(),
+                    })
+                })
+                .expect("CJK intervals");
+            assert_eq!(
+                combined.text, "你好世界",
+                "unspaced CJK token intervals must concatenate without an inserted ASCII space"
+            );
+        }
+    }
+
+    fn t05_retained_predecessor_and_withdrawal_asymmetry() {
+        let fx = build_fixture("happy-slow-exit");
+        let r1_family = fx.family.clone();
+        let r2_family = make_family("r2", b"mock-graph-r2", b"mock-weights-r2", b"<blk> 0\n");
+        let r2_digest = r2_family.descriptor_digest();
+        assert_ne!(r1_family.descriptor_digest(), r2_digest);
+
+        // 1. Retained r1 succeeds even when catalog's current r2 is withdrawn!
+        let mut cat_r2_withdrawn =
+            SpeechPackCatalog::from_families(vec![r2_family.clone()]).unwrap();
+        cat_r2_withdrawn.withdraw_family_revision(&r2_family.family_id, "r2");
+        cat_r2_withdrawn.withdraw_descriptor_digest(&r2_digest);
+        let rec_r2_withdrawn = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            cat_r2_withdrawn,
+            ReleaseCatalog::default(),
+        );
+        let lease_r1 = make_lease(
+            &r1_family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        {
+            let mut session = rec_r2_withdrawn
+                .open_session("te", "indic-600m-ext2-r1-te", &lease_r1)
+                .expect("retained r1 must still open when r2 is withdrawn");
+            let out = session
+                .recognize_window(&vec![0.0_f32; 15 * SAMPLE_RATE as usize], &|| false)
+                .expect("decode on retained r1");
+            assert_eq!(out.text, "నష్టం ఉన్న మాట");
+        }
+
+        // 2. Withdrawn r1 by digest under admitted r2 fails closed without spawning.
+        let _ = fs::remove_file(&fx.events_log);
+        let mut cat_r1_digest_withdrawn =
+            SpeechPackCatalog::from_families(vec![r2_family.clone()]).unwrap();
+        cat_r1_digest_withdrawn.withdraw_descriptor_digest(r1_family.descriptor_digest());
+        let rec = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            cat_r1_digest_withdrawn,
+            ReleaseCatalog::default(),
+        );
+        let err = match rec.open_session("te", "indic-600m-ext2-r1-te", &lease_r1) {
+            Ok(_) => panic!("withdrawn r1 by digest must fail closed"),
+            Err(e) => e,
+        };
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                reason: "speech_pack_withdrawn",
+                ..
+            }
+        ));
+        assert!(
+            !fx.events_log.exists(),
+            "must not spawn on withdrawn r1 digest"
+        );
+
+        // 3. Withdrawn r1 by (family_id, "r1") under admitted r2 fails closed without spawning.
+        let mut cat_r1_rev_withdrawn =
+            SpeechPackCatalog::from_families(vec![r2_family.clone()]).unwrap();
+        cat_r1_rev_withdrawn.withdraw_family_revision(&r1_family.family_id, "r1");
+        let rec = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            cat_r1_rev_withdrawn,
+            ReleaseCatalog::default(),
+        );
+        let err = match rec.open_session("te", "indic-600m-ext2-r1-te", &lease_r1) {
+            Ok(_) => panic!("withdrawn r1 by revision must fail closed"),
+            Err(e) => e,
+        };
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                reason: "speech_pack_withdrawn",
+                ..
+            }
+        ));
+        assert!(
+            !fx.events_log.exists(),
+            "must not spawn on withdrawn r1 revision"
+        );
+
+        // 4. Current-digest mismatched-revision negative twin:
+        //    catalog withdraws (family_id, "r2"), lease supplies r2 digest with revision="r1".
+        let mut cat_r2_rev_withdrawn =
+            SpeechPackCatalog::from_families(vec![r2_family.clone()]).unwrap();
+        cat_r2_rev_withdrawn.withdraw_family_revision(&r2_family.family_id, "r2");
+        let rec = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            cat_r2_rev_withdrawn,
+            ReleaseCatalog::default(),
+        );
+        let mismatched_rev_lease = make_lease(
+            &r2_family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        let err = match rec.open_session("te", "indic-600m-ext2-r1-te", &mismatched_rev_lease) {
+            Ok(_) => panic!("mismatched revision on current digest must fail closed"),
+            Err(e) => e,
+        };
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                reason: "speech_pack_generation_digest_mismatch",
+                ..
+            }
+        ));
+        assert!(
+            !fx.events_log.exists(),
+            "must not spawn on mismatched revision"
+        );
+
+        // 5. Unpopulated/mismatched generation_id without verified_members fails closed without spawn.
+        let cat_r2 = SpeechPackCatalog::from_families(vec![r2_family]).unwrap();
+        let rec = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            cat_r2,
+            ReleaseCatalog::default(),
+        );
+        let unpopulated_r1_lease = make_lease(
+            &r1_family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            false,
+            noop_guard(),
+        );
+        let err = match rec.open_session("te", "indic-600m-ext2-r1-te", &unpopulated_r1_lease) {
+            Ok(_) => panic!("predecessor lease without verified_members must fail closed"),
+            Err(e) => e,
+        };
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                reason: "speech_pack_generation_digest_mismatch",
+                ..
+            }
+        ));
+        assert!(
+            !fx.events_log.exists(),
+            "must not spawn without verified_members"
+        );
+    }
+
+    fn t06_strict_raw_precision_and_non_vacuous_prompt_drop_under_close_hang() {
+        // 1. Over-claimed WordInterval, TokenOnset+TokenInterval, and first-interval TokenOnset+WindowOnly
+        for scenario in [
+            "overclaim-word",
+            "mixed-onset-interval",
+            "mixed-onset-windowonly",
+        ] {
+            let fx = build_fixture(scenario);
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let pcm_20s = vec![0.0_f32; 20 * SAMPLE_RATE as usize];
+            let err = session
+                .recognize_window(&pcm_20s, &|| false)
+                .expect_err("must reject precision mismatch");
+            assert!(
+                matches!(
+                    err,
+                    SpeechAdapterErrorDto::DecodeFailed {
+                        reason: "speech_worker_precision_mismatch",
+                        ..
+                    }
+                ),
+                "{scenario} returned unexpected {err:?}"
+            );
+            drop(session);
+            if scenario == "mixed-onset-windowonly" {
+                let log = read_events(&fx.events_log);
+                let decodes = log.lines().filter(|l| l.starts_with("DECODE:")).count();
+                assert_eq!(
+                    decodes, 2,
+                    "mixed-onset-windowonly must NOT trigger WindowOnly retry pass: {log}"
+                );
+            }
+        }
+
+        // 2. Non-vacuous prompt drop on precision mismatch under CloseRequest hang (shutdown_timeout = 3 s)
+        {
+            let fx = build_fixture("close-hang-precision");
+            let comp_dropped = Arc::new(AtomicBool::new(false));
+            let comp_saw_exiting = Arc::new(AtomicBool::new(false));
+            let acquire_calls = Arc::new(AtomicUsize::new(0));
+            let installer = Arc::new(TrackingLeaseInstaller {
+                acquire_calls,
+                comp_dropped: Arc::clone(&comp_dropped),
+                comp_saw_exiting,
+                events_log: fx.events_log.clone(),
+            });
+            let limits = SpeechWorkerLimits {
+                shutdown_timeout: Duration::from_secs(3),
+                ..SpeechWorkerLimits::default()
+            };
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            )
+            .with_installer(installer)
+            .with_limits(limits);
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+
+            let started = Instant::now();
+            {
+                let mut session = recognizer
+                    .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                    .expect("open_session");
+                let err = session
+                    .recognize_window(&vec![0.0_f32; SAMPLE_RATE as usize], &|| false)
+                    .expect_err("precision mismatch");
+                assert!(matches!(
+                    err,
+                    SpeechAdapterErrorDto::DecodeFailed {
+                        reason: "speech_worker_precision_mismatch",
+                        ..
+                    }
+                ));
+                assert!(!comp_dropped.load(Ordering::SeqCst));
+            }
+            let elapsed = started.elapsed();
+            assert!(
+                elapsed < Duration::from_secs(1),
+                "faulted drop must bypass 3s shutdown_timeout; took {elapsed:?}"
+            );
+            assert!(comp_dropped.load(Ordering::SeqCst));
+            let log = read_events(&fx.events_log);
+            assert!(
+                !log.contains("CLOSE_REQUEST"),
+                "faulted drop must kill immediately without CloseRequest: {log}"
+            );
+        }
+
+        // 3. Non-vacuous prompt drop on pre-IPC AND mid-decode cancellation under CloseRequest hang
+        for pre_cancel in [true, false] {
+            let fx = build_fixture("close-hang-cancel");
+            let comp_dropped = Arc::new(AtomicBool::new(false));
+            let comp_saw_exiting = Arc::new(AtomicBool::new(false));
+            let installer = Arc::new(TrackingLeaseInstaller {
+                acquire_calls: Arc::new(AtomicUsize::new(0)),
+                comp_dropped: Arc::clone(&comp_dropped),
+                comp_saw_exiting,
+                events_log: fx.events_log.clone(),
+            });
+            let limits = SpeechWorkerLimits {
+                shutdown_timeout: Duration::from_secs(3),
+                ..SpeechWorkerLimits::default()
+            };
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            )
+            .with_installer(installer)
+            .with_limits(limits);
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+
+            let cancel_flag = Arc::new(AtomicBool::new(pre_cancel));
+            let cancel_bg = Arc::clone(&cancel_flag);
+            let cancel_handle = if !pre_cancel {
+                Some(thread::spawn(move || {
+                    thread::sleep(Duration::from_millis(80));
+                    cancel_bg.store(true, Ordering::SeqCst);
+                }))
+            } else {
+                None
+            };
+
+            let started = Instant::now();
+            {
+                let mut session = recognizer
+                    .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                    .expect("open_session");
+                let err = session
+                    .recognize_window(&vec![0.0_f32; SAMPLE_RATE as usize], &|| {
+                        cancel_flag.load(Ordering::SeqCst)
+                    })
+                    .expect_err("must cancel");
+                assert_eq!(err, SpeechAdapterErrorDto::Cancelled);
+            }
+            if let Some(h) = cancel_handle {
+                h.join().unwrap();
+            }
+            let elapsed = started.elapsed();
+            assert!(
+                elapsed < Duration::from_secs(1),
+                "cancelled drop (pre_cancel={pre_cancel}) must bypass 3s shutdown_timeout; took {elapsed:?}"
+            );
+            assert!(comp_dropped.load(Ordering::SeqCst));
+            let log = read_events(&fx.events_log);
+            assert!(
+                !log.contains("CLOSE_REQUEST"),
+                "cancelled drop must kill immediately without CloseRequest: {log}"
+            );
+        }
+    }
+
+    fn t07_missing_and_non_utf8_bundle_paths_fail_closed_without_spawn() {
+        let fx = build_fixture("happy-slow-exit");
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default(),
+        );
+
+        let missing_lease = make_lease(&fx.family, None, Some("r1".to_owned()), true, noop_guard());
+        let err = match recognizer.open_session("te", "indic-600m-ext2-r1-te", &missing_lease) {
+            Ok(_) => panic!("missing bundle path must fail closed"),
+            Err(e) => e,
+        };
+        assert!(matches!(
+            err,
+            SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                reason: "speech_pack_bundle_path_missing",
+                ..
+            }
+        ));
+        assert!(!fx.events_log.exists());
+
+        #[cfg(unix)]
+        {
+            use std::ffi::OsString;
+            use std::os::unix::ffi::OsStringExt;
+            let bad = PathBuf::from(OsString::from_vec(vec![b'/', b't', b'm', b'p', b'/', 0xff]));
+            let bad_lease = make_lease(
+                &fx.family,
+                Some(bad),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let err = match recognizer.open_session("te", "indic-600m-ext2-r1-te", &bad_lease) {
+                Ok(_) => panic!("non-utf8 bundle path must fail closed"),
+                Err(e) => e,
+            };
+            assert!(matches!(
+                err,
+                SpeechAdapterErrorDto::PrerequisiteUnavailable {
+                    reason: "speech_pack_bundle_path_non_utf8",
+                    ..
+                }
+            ));
+            assert!(!fx.events_log.exists());
+        }
+    }
+
+    fn t08_redaction_canary_strips_stderr_and_worker_messages() {
+        // 1. Startup RuntimeLoadFailed -> PrerequisiteUnavailable("speech_pack_failed_runtime")
+        {
+            let fx = build_fixture("redaction-startup-runtime");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let err = match recognizer.open_session("te", "indic-600m-ext2-r1-te", &lease) {
+                Ok(_) => panic!("must fail on RuntimeLoadFailed"),
+                Err(e) => e,
+            };
+            let SpeechAdapterErrorDto::PrerequisiteUnavailable { reason, detail } = err else {
+                panic!("expected PrerequisiteUnavailable, got {err:?}");
+            };
+            assert_eq!(reason, "speech_pack_failed_runtime");
+            let gen_str = fx.gen_dir.to_string_lossy();
+            for hay in [reason, detail.as_str()] {
+                assert!(!hay.contains(SECRET_STDERR));
+                assert!(!hay.contains(SECRET_ERR_MSG));
+                assert!(!hay.contains(gen_str.as_ref()));
+            }
+        }
+
+        // 2. Startup ModelLoadFailed -> PrerequisiteUnavailable("speech_pack_failed_integrity")
+        {
+            let fx = build_fixture("redaction-startup-model");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let err = match recognizer.open_session("te", "indic-600m-ext2-r1-te", &lease) {
+                Ok(_) => panic!("must fail on ModelLoadFailed"),
+                Err(e) => e,
+            };
+            let SpeechAdapterErrorDto::PrerequisiteUnavailable { reason, detail } = err else {
+                panic!("expected PrerequisiteUnavailable, got {err:?}");
+            };
+            assert_eq!(reason, "speech_pack_failed_integrity");
+            let gen_str = fx.gen_dir.to_string_lossy();
+            for hay in [reason, detail.as_str()] {
+                assert!(!hay.contains(SECRET_STDERR));
+                assert!(!hay.contains(SECRET_ERR_MSG));
+                assert!(!hay.contains(gen_str.as_ref()));
+            }
+        }
+
+        // 3. Decode InferenceFailed -> DecodeFailed("speech_worker_decode_failed")
+        {
+            let fx = build_fixture("redaction-decode");
+            let recognizer = SpeechAdapterRecognizer::with_component_pin(
+                fx.data_root.clone(),
+                fx.pin.clone(),
+                fx.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let lease = make_lease(
+                &fx.family,
+                Some(fx.gen_dir.clone()),
+                Some("r1".to_owned()),
+                true,
+                noop_guard(),
+            );
+            let mut session = recognizer
+                .open_session("te", "indic-600m-ext2-r1-te", &lease)
+                .expect("open_session");
+            let err = session
+                .recognize_window(&vec![0.0_f32; SAMPLE_RATE as usize], &|| false)
+                .expect_err("must fail on InferenceFailed");
+            let SpeechAdapterErrorDto::DecodeFailed { reason, detail } = err else {
+                panic!("expected DecodeFailed, got {err:?}");
+            };
+            assert_eq!(reason, "speech_worker_decode_failed");
+            let gen_str = fx.gen_dir.to_string_lossy();
+            for hay in [reason, detail.as_str()] {
+                assert!(!hay.contains(SECRET_STDERR));
+                assert!(!hay.contains(SECRET_ERR_MSG));
+                assert!(!hay.contains(gen_str.as_ref()));
+            }
+        }
+
+        // Suppress unused helper warning if needed.
+        let _ = hex_sha('0');
+    }
+
+    type TestFn = (&'static str, fn());
+
+    const TESTS: &[TestFn] = &[
+        (
+            "t01_production_dark_fails_closed_with_zero_side_effects",
+            t01_production_dark_fails_closed_with_zero_side_effects,
+        ),
+        (
+            "t02_single_process_reuse_close_request_and_paired_lease_release_after_exit",
+            t02_single_process_reuse_close_request_and_paired_lease_release_after_exit,
+        ),
+        (
+            "t03_multi_window_window_only_auto_switches_to_zero_overlap_and_preserves_all_3_windows",
+            t03_multi_window_window_only_auto_switches_to_zero_overlap_and_preserves_all_3_windows,
+        ),
+        (
+            "t04_cross_interval_and_intra_interval_spacing_plus_midword_and_cjk_negative_twins",
+            t04_cross_interval_and_intra_interval_spacing_plus_midword_and_cjk_negative_twins,
+        ),
+        (
+            "t05_retained_predecessor_and_withdrawal_asymmetry",
+            t05_retained_predecessor_and_withdrawal_asymmetry,
+        ),
+        (
+            "t06_strict_raw_precision_and_non_vacuous_prompt_drop_under_close_hang",
+            t06_strict_raw_precision_and_non_vacuous_prompt_drop_under_close_hang,
+        ),
+        (
+            "t07_missing_and_non_utf8_bundle_paths_fail_closed_without_spawn",
+            t07_missing_and_non_utf8_bundle_paths_fail_closed_without_spawn,
+        ),
+        (
+            "t08_redaction_canary_strips_stderr_and_worker_messages",
+            t08_redaction_canary_strips_stderr_and_worker_messages,
+        ),
+    ];
+
+    pub(crate) fn run_main() {
+        if let Some(scenario) = detect_mock_scenario() {
+            run_mock_worker(&scenario);
+        }
+
+        let mut list_only = false;
+        let mut exact = false;
+        let mut filters: Vec<String> = Vec::new();
+        let mut args = env::args().skip(1);
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--list" => list_only = true,
+                "--exact" => exact = true,
+                "--nocapture" | "--show-output" | "--quiet" | "-q" => {}
+                "--test-threads" | "--format" | "--color" => {
+                    let _ = args.next();
+                }
+                s if s.starts_with("--test-threads=")
+                    || s.starts_with("--format=")
+                    || s.starts_with("--color=") => {}
+                s if s.starts_with('-') => {}
+                filter => filters.push(filter.to_owned()),
+            }
+        }
+
+        let selected: Vec<&TestFn> = TESTS
+            .iter()
+            .filter(|(name, _)| {
+                if filters.is_empty() {
+                    true
+                } else if exact {
+                    filters.iter().any(|f| f == name)
+                } else {
+                    filters.iter().any(|f| name.contains(f.as_str()))
+                }
+            })
+            .collect();
+
+        if list_only {
+            for (name, _) in &selected {
+                println!("{name}: test");
+            }
+            return;
+        }
+
+        let filtered_out = TESTS.len() - selected.len();
+        println!("\nrunning {} tests", selected.len());
+        let started = Instant::now();
+        let mut passed = 0usize;
+        let mut failed = 0usize;
+
+        for (name, func) in selected {
+            let res = std::panic::catch_unwind(func);
+            match res {
+                Ok(()) => {
+                    println!("test {name} ... ok");
+                    passed += 1;
+                }
+                Err(_) => {
+                    println!("test {name} ... FAILED");
+                    failed += 1;
+                }
+            }
+        }
+
+        let status_word = if failed == 0 { "ok" } else { "FAILED" };
+        println!(
+            "\ntest result: {status_word}. {passed} passed; {failed} failed; 0 ignored; 0 measured; {filtered_out} filtered out; finished in {:.2}s\n",
+            started.elapsed().as_secs_f64()
+        );
+        if failed > 0 {
+            std::process::exit(101);
+        }
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn main() {
+    desktop::run_main();
+}

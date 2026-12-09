@@ -5633,6 +5633,8 @@ mod tests {
                 family_id: "indic-600m-ext2".to_owned(),
                 profile_id: "indic-600m-ext2-r1-te".to_owned(),
                 host_bundle_path: None,
+                revision: Some("r1".to_owned()),
+                verified_members: Vec::new(),
             }),
             predecessor_usable: true,
             update_status: PackUpdateStatus::Failed,

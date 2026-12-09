@@ -286,3 +286,319 @@ pub fn coreml_get_model_info(
         Err(error) => panic!("unexpected CoreML version-probe outcome: {error}"),
     }
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+mod speech_worker_hooks {
+    use std::path::PathBuf;
+    use std::sync::Arc;
+
+    use serde_json::{Map, Value};
+    use solstone_core_journal_config::speech_language::ReleaseCatalog;
+    use solstone_core_observe_audio::VadResult;
+    use solstone_core_speech_packs::SpeechPackCatalog;
+    use solstone_core_speech_wire::SpeechWorkerLimits;
+    use solstone_core_system::speech_routing::{
+        GenerationLease, HostSpeechComponentInstaller, SpeechComponentPin,
+    };
+
+    use crate::TranscribeError;
+    use crate::additional_recognizer::{
+        AdditionalRecognizeError, AdditionalSessionRequest, AdditionalSpeechRecognizer,
+        AdditionalSpeechSession,
+    };
+    use crate::backend::speech_worker::LiveAdditionalSpeechRecognizer;
+    use crate::speech::{ModelInfo, Precision, Recognition, SpeechSpan};
+    use crate::stage::{statements_from_spans, transcribe_retained_intervals};
+
+    #[doc(hidden)]
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct SpeechSpanDto {
+        pub text: String,
+        pub start: f64,
+        pub end: f64,
+        pub probability: Option<f64>,
+        pub precision: String,
+    }
+
+    #[doc(hidden)]
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct SpeechRecognitionDto {
+        pub spans: Vec<SpeechSpanDto>,
+        pub text: String,
+    }
+
+    #[doc(hidden)]
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct SpeechModelInfoDto {
+        pub model: String,
+        pub device: String,
+        pub compute_type: String,
+    }
+
+    #[doc(hidden)]
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub struct SpeechProvenanceDto {
+        pub spoken_tag: String,
+        pub timing_precision: String,
+        pub profile_id: String,
+    }
+
+    #[doc(hidden)]
+    #[derive(Clone, Debug, PartialEq, Eq)]
+    pub enum SpeechAdapterErrorDto {
+        PrerequisiteUnavailable {
+            reason: &'static str,
+            detail: String,
+        },
+        Cancelled,
+        DecodeFailed {
+            reason: &'static str,
+            detail: String,
+        },
+    }
+
+    fn precision_to_str(precision: Precision) -> &'static str {
+        match precision {
+            Precision::Word => "word",
+            Precision::Token => "token",
+            Precision::Segment => "segment",
+        }
+    }
+
+    fn precision_from_str(s: &str) -> Precision {
+        match s {
+            "word" => Precision::Word,
+            "token" => Precision::Token,
+            _ => Precision::Segment,
+        }
+    }
+
+    fn to_recognition_dto(rec: Recognition) -> SpeechRecognitionDto {
+        SpeechRecognitionDto {
+            spans: rec
+                .spans
+                .into_iter()
+                .map(|s| SpeechSpanDto {
+                    text: s.text,
+                    start: s.start,
+                    end: s.end,
+                    probability: s.probability,
+                    precision: precision_to_str(s.precision).to_owned(),
+                })
+                .collect(),
+            text: rec.text,
+        }
+    }
+
+    fn from_recognition_dto(dto: SpeechRecognitionDto) -> Recognition {
+        Recognition {
+            spans: dto
+                .spans
+                .into_iter()
+                .map(|s| SpeechSpan {
+                    text: s.text,
+                    start: s.start,
+                    end: s.end,
+                    probability: s.probability,
+                    precision: precision_from_str(&s.precision),
+                })
+                .collect(),
+            text: dto.text,
+        }
+    }
+
+    fn to_error_dto(err: AdditionalRecognizeError) -> SpeechAdapterErrorDto {
+        match err {
+            AdditionalRecognizeError::PrerequisiteUnavailable { reason, detail } => {
+                SpeechAdapterErrorDto::PrerequisiteUnavailable { reason, detail }
+            }
+            AdditionalRecognizeError::Cancelled => SpeechAdapterErrorDto::Cancelled,
+            AdditionalRecognizeError::DecodeFailed { reason, detail } => {
+                SpeechAdapterErrorDto::DecodeFailed { reason, detail }
+            }
+        }
+    }
+
+    #[doc(hidden)]
+    pub struct SpeechAdapterRecognizer {
+        inner: LiveAdditionalSpeechRecognizer,
+    }
+
+    impl SpeechAdapterRecognizer {
+        #[doc(hidden)]
+        pub fn production_dark() -> Result<Self, &'static str> {
+            Ok(Self {
+                inner: LiveAdditionalSpeechRecognizer::production_dark()?,
+            })
+        }
+
+        #[doc(hidden)]
+        pub fn with_component_pin(
+            data_root: PathBuf,
+            pin: SpeechComponentPin,
+            pack_catalog: SpeechPackCatalog,
+            release_catalog: ReleaseCatalog,
+        ) -> Self {
+            Self {
+                inner: LiveAdditionalSpeechRecognizer::with_component_pin(
+                    data_root,
+                    pin,
+                    pack_catalog,
+                    release_catalog,
+                ),
+            }
+        }
+
+        #[doc(hidden)]
+        pub fn with_installer(self, installer: Arc<dyn HostSpeechComponentInstaller>) -> Self {
+            Self {
+                inner: self.inner.with_installer(installer),
+            }
+        }
+
+        #[doc(hidden)]
+        pub fn with_limits(self, limits: SpeechWorkerLimits) -> Self {
+            Self {
+                inner: self.inner.with_limits(limits),
+            }
+        }
+
+        #[doc(hidden)]
+        pub fn with_overlap_samples(self, overlap_samples: usize) -> Self {
+            Self {
+                inner: self.inner.with_overlap_samples(overlap_samples),
+            }
+        }
+
+        #[doc(hidden)]
+        pub fn open_session<'a>(
+            &self,
+            language_tag: &'a str,
+            profile_id: &'a str,
+            lease: &'a GenerationLease,
+        ) -> Result<SpeechAdapterSession<'a>, SpeechAdapterErrorDto> {
+            let session = self
+                .inner
+                .open_session(AdditionalSessionRequest {
+                    language_tag,
+                    profile_id,
+                    lease,
+                })
+                .map_err(to_error_dto)?;
+            Ok(SpeechAdapterSession { inner: session })
+        }
+    }
+
+    #[doc(hidden)]
+    pub struct SpeechAdapterSession<'a> {
+        inner: Box<dyn AdditionalSpeechSession + 'a>,
+    }
+
+    impl SpeechAdapterSession<'_> {
+        #[doc(hidden)]
+        pub fn recognize_window(
+            &mut self,
+            pcm_16k_mono: &[f32],
+            should_cancel: &dyn Fn() -> bool,
+        ) -> Result<SpeechRecognitionDto, SpeechAdapterErrorDto> {
+            self.inner
+                .recognize_window(pcm_16k_mono, &|| {
+                    if should_cancel() {
+                        Err(TranscribeError::Cancelled)
+                    } else {
+                        Ok(())
+                    }
+                })
+                .map(to_recognition_dto)
+                .map_err(to_error_dto)
+        }
+
+        #[doc(hidden)]
+        pub fn model_info(&self) -> SpeechModelInfoDto {
+            let info = self.inner.model_info();
+            SpeechModelInfoDto {
+                model: info.model,
+                device: info.device,
+                compute_type: info.compute_type,
+            }
+        }
+
+        #[doc(hidden)]
+        pub fn provenance(&self) -> SpeechProvenanceDto {
+            let prov = self.inner.provenance();
+            SpeechProvenanceDto {
+                spoken_tag: prov.spoken_tag,
+                timing_precision: prov.timing_precision.as_str().to_owned(),
+                profile_id: prov.profile_id,
+            }
+        }
+    }
+
+    #[doc(hidden)]
+    pub fn statements_from_span_dtos(spans: &[SpeechSpanDto]) -> Vec<Map<String, Value>> {
+        let converted: Vec<SpeechSpan> = spans
+            .iter()
+            .map(|s| SpeechSpan {
+                text: s.text.clone(),
+                start: s.start,
+                end: s.end,
+                probability: s.probability,
+                precision: precision_from_str(&s.precision),
+            })
+            .collect();
+        statements_from_spans(&converted, None)
+    }
+
+    #[doc(hidden)]
+    pub fn transcribe_retained_interval_dtos<F>(
+        audio: &[f32],
+        speech_segments_s: Vec<(f64, f64)>,
+        mut dispatch: F,
+    ) -> Result<SpeechRecognitionDto, SpeechAdapterErrorDto>
+    where
+        F: FnMut(&[f32]) -> Result<SpeechRecognitionDto, SpeechAdapterErrorDto>,
+    {
+        let total_speech_s: f64 = speech_segments_s
+            .iter()
+            .map(|(s, e)| (e - s).max(0.0))
+            .sum();
+        let vad = VadResult {
+            duration_s: audio.len() as f64 / 16_000.0,
+            speech_duration_s: total_speech_s,
+            has_speech: !speech_segments_s.is_empty(),
+            speech_segments: speech_segments_s,
+            noisy_rms: None,
+            noisy_s: 0.0,
+            loud_windows: 0,
+            speech_loud_windows: 0,
+        };
+        let mut captured_err: Option<SpeechAdapterErrorDto> = None;
+        let result =
+            transcribe_retained_intervals(audio, None, &vad, |slice| match dispatch(slice) {
+                Ok(dto) => Ok((
+                    from_recognition_dto(dto),
+                    ModelInfo {
+                        model: "test".to_owned(),
+                        device: "cpu".to_owned(),
+                        compute_type: "speech-worker-v1/sherpa-nemo-ctc-v1".to_owned(),
+                    },
+                )),
+                Err(err) => {
+                    captured_err = Some(err);
+                    Err(TranscribeError::Cancelled)
+                }
+            });
+        match result {
+            Ok((rec, _)) => Ok(to_recognition_dto(rec)),
+            Err(_) => Err(captured_err.unwrap_or(SpeechAdapterErrorDto::Cancelled)),
+        }
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[doc(hidden)]
+pub use speech_worker_hooks::{
+    SpeechAdapterErrorDto, SpeechAdapterRecognizer, SpeechAdapterSession, SpeechModelInfoDto,
+    SpeechProvenanceDto, SpeechRecognitionDto, SpeechSpanDto, statements_from_span_dtos,
+    transcribe_retained_interval_dtos,
+};

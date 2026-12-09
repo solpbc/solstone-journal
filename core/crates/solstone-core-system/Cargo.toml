@@ -20,7 +20,11 @@ unsafe_code = "deny"
 social-memory-dev = ["solstone-core-facets/social-memory-dev"]
 full-tests = ["solstone-core-distribution/test-fixture-pin", "solstone-core-local/test-hooks"]
 test-hooks = ["solstone-core-journal-io/test-hooks", "solstone-core-installation-identity/test-hooks"]
-runtime-fetch-test = ["solstone-core-speech-packs/runtime-fetch-test"]
+runtime-fetch-test = [
+    "solstone-core-artifact-download/runtime-fetch-test",
+    "solstone-core-speech-packs/runtime-fetch-test",
+    "solstone-core-speech-component/runtime-fetch-test",
+]
 
 [dependencies]
 solstone-core-cli-copy.workspace = true
@@ -63,7 +67,6 @@ solstone-core-assets = { workspace = true }
 
 [dev-dependencies]
 solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
-solstone-core-artifact-download.workspace = true
 filetime = "0.2.29"
 minisign = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "signal"] }
@@ -71,6 +74,13 @@ tempfile = "3.24.0"
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 nix = { workspace = true, features = ["pthread"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dev-dependencies]
+ruzstd.workspace = true
+tar.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
 solstone-core-win-sid.workspace = true
@@ -130,6 +140,9 @@ name = "work_retry_read_only"
 path = "tests/work_retry_read_only.rs"
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
+solstone-core-artifact-download = { workspace = true }
 solstone-core-local-endpoint.workspace = true
 solstone-core-parakeet-wire.workspace = true
+solstone-core-speech-component = { workspace = true }
 solstone-core-speech-packs = { workspace = true }
+solstone-core-speech-wire = { workspace = true }

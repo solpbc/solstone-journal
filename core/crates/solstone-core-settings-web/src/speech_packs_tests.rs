@@ -123,6 +123,8 @@ fn ready_gen(id: &str) -> InstalledPackGeneration {
         family_id: INDIC_600M_EXT2_FAMILY_ID.to_owned(),
         profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.to_owned(),
         host_bundle_path: None,
+        revision: Some("r1".to_owned()),
+        verified_members: Vec::new(),
     }
 }
 
@@ -2312,6 +2314,166 @@ sha256 = "{}"
             live3.probe(&te_demand).state,
             HostPackReadinessState::Ready,
             "stale rollback must retain superseding claim"
+        );
+    }
+
+    #[tokio::test]
+    async fn ac2_pre_suppressed_503_preserves_suppression_and_failed_save_restart_preserves_policy()
+    {
+        let (toml, files) = make_recipe("r1", b"weights-b2-settings");
+        let server = StaticOrigin::start(files);
+        let catalog = ReleaseCatalog::default()
+            .with_language_release_state("te", ReleaseOfferState::LocalPilot);
+
+        // 1. Pre-suppressed `POST /install` when runtime is unpinned (no installer wired) returns
+        //    HTTP 503 speech_pack_unavailable, keeps `"te"` in suppressed_languages, writes zero
+        //    state.json mutation, and never returns a contradictory HTTP 200 payload!
+        let dir_sup = temp_journal(json!({
+            "setup": {"completed_at": 1},
+            "transcribe": {
+                "pilots": ["te"],
+                "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
+            }
+        }));
+        let tmp_sup = TempDir::new().unwrap();
+        let unpinned_probe = Arc::new(
+            solstone_core_system::speech_routing::NativeSpeechRuntimeProbe::production(Some(
+                tmp_sup.path().join("data"),
+            )),
+        );
+        let live_unpinned = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+            dir_sup.path().to_path_buf(),
+            tmp_sup.path().join("cache"),
+            tmp_sup.path().join("data").join("speech-packs"),
+            "inst-b2-503",
+            catalog.clone(),
+            &toml,
+            &server.base_url,
+            true,
+            false,
+            Some(unpinned_probe),
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let app_sup = routes_with_speech_packs(
+            dir_sup.path().to_path_buf(),
+            TargetUseOwner::new(dir_sup.path()),
+            LockOptions::default(),
+            settings_service_from_live(live_unpinned.clone(), catalog.clone()),
+        );
+        let (st, body) = send_json(
+            &app_sup,
+            Method::POST,
+            "/app/settings/api/speech-packs/install",
+            Some(json!({
+                "tag": "te",
+                "expected_journal_binding_id": journal_binding_id_for(dir_sup.path())
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+        assert_eq!(body["reason_code"], "speech_pack_unavailable");
+        assert_eq!(
+            read_disk_config(dir_sup.path())["transcribe"]["speech_packs"]["suppressed_languages"],
+            json!(["te"]),
+            "503 unavailable must keep te suppressed"
+        );
+        assert!(
+            !live_unpinned.manager().paths().state_file().exists(),
+            "503 unavailable must write zero state.json mutation"
+        );
+
+        // 2. Restart-after-failed-config-save recovery proof (per Integration review):
+        //    Journal starts unsuppressed (`auto_download: true`), host admits an explicit install,
+        //    portable config save fails -> `rollback_uncommitted_install` runs atomically with
+        //    ZERO owner-cancel receipts -> simulated restart (`reconcile_journal_speech_state` on
+        //    a fresh `LiveHostSpeechPackService`) MUST preserve `auto_download: true` with NO
+        //    ghost suppression of `"te"`!
+        let dir_restart = temp_journal(json!({
+            "setup": {"completed_at": 1},
+            "transcribe": {
+                "pilots": ["te"],
+                "speech_packs": {"auto_download": true}
+            }
+        }));
+        let tmp_restart = TempDir::new().unwrap();
+        let cache_r = tmp_restart.path().join("cache");
+        let state_r = tmp_restart.path().join("state");
+        let live_r1 = LiveHostSpeechPackService::for_loopback_test(
+            dir_restart.path().to_path_buf(),
+            cache_r.clone(),
+            state_r.clone(),
+            "inst-restart-comp",
+            catalog.clone(),
+            &toml,
+            &server.base_url,
+            true,
+            false,
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let te_demand = PackDemand {
+            language_tag: "te".to_owned(),
+            family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+            profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+        };
+        let b_r = live_r1.journal_binding_id().to_owned();
+        let admitted = live_r1.install(&b_r, &te_demand, false).unwrap();
+        assert!(admitted.claim_epoch.is_some());
+        live_r1.rollback_uncommitted_install(&b_r, &te_demand, &admitted, false);
+        live_r1.manager().join_background_workers();
+
+        // Zero pending cold-cancel receipts on disk even BEFORE restart!
+        assert!(
+            live_r1
+                .pending_cold_cancel_receipts(&b_r)
+                .unwrap()
+                .is_empty()
+        );
+
+        // Simulated restart with a brand-new LiveHostSpeechPackService instance:
+        let live_r2 = LiveHostSpeechPackService::for_loopback_test(
+            dir_restart.path().to_path_buf(),
+            cache_r,
+            state_r,
+            "inst-restart-comp",
+            catalog,
+            &toml,
+            &server.base_url,
+            true,
+            false,
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let rep = reconcile_journal_speech_state(&live_r2, None, LockOptions::default()).unwrap();
+        assert_eq!(rep.materialized_cold_cancels, 0);
+        let cfg_after = read_disk_config(dir_restart.path());
+        assert_eq!(
+            cfg_after["transcribe"]["speech_packs"]["auto_download"],
+            json!(true),
+            "restart after failed config save must preserve prior auto_download=true"
+        );
+        assert!(
+            cfg_after["transcribe"]["speech_packs"]
+                .get("suppressed_languages")
+                .is_none(),
+            "restart after failed config save must NOT synthesize a ghost opt-out"
+        );
+        assert_eq!(
+            live_r2.probe(&te_demand).state,
+            HostPackReadinessState::NotInstalledAuto
         );
     }
 }

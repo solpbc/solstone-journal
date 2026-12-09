@@ -8,6 +8,8 @@ pub mod hosted_caps;
 pub mod intent;
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub mod live_host;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub mod native_runtime;
 pub mod readiness;
 pub mod wake;
 
@@ -56,10 +58,21 @@ pub use readiness::{
     HostPackSnapshot, HostSpeechPackControl, HostSpeechReadiness, InstalledPackGeneration,
     MeteredConnectionState, PackDemand, PackTransferEstimate, PackUpdateStatus,
     PendingColdCancelReceipt, SpeechPackCancelResult, SpeechPackControlError,
-    SpeechPackNoticeBundle, SpeechPackRemoveResult, thinking_local_speech_state,
+    SpeechPackNoticeBundle, SpeechPackRemoveResult, VerifiedPackMember,
+    thinking_local_speech_state,
 };
 pub use wake::{
     CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, WakeReport,
+};
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub use native_runtime::{
+    COMPONENT_DISK_HEADROOM_BYTES, ComponentInstallOutcome, ComponentInstallPhase,
+    ComponentInstallProgress, ComponentInstallRequest, ComponentMissingPlan, ComponentUseGuard,
+    HostSpeechComponentInstaller, NativeSpeechRuntimeProbe, SpeechComponentInstallerAdapter,
+    SpeechComponentPin, SpeechComponentStatus, SpeechRuntimeVerifyError,
+    host_speech_component_target, is_repairable_component_integrity_code, map_adapter_kind,
+    map_helper_protocol, speech_component_data_root,
 };
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
@@ -936,6 +949,8 @@ pub fn read_settings_speech_projections(
                             family_id: "parakeet-v3".to_owned(),
                             profile_id: avail.profile_id.to_owned(),
                             host_bundle_path: None,
+                            revision: None,
+                            verified_members: Vec::new(),
                         }),
                     predecessor_usable: false,
                     update_status: PackUpdateStatus::None,
@@ -1849,6 +1864,8 @@ mod tests {
                 family_id: INDIC_600M_EXT2_FAMILY_ID.into(),
                 profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.into(),
                 host_bundle_path: Some(PathBuf::from("/fake/gen/r1")),
+                revision: Some("r1".into()),
+                verified_members: Vec::new(),
             },
             PackTransferEstimate::partial_model_only(Some(INDIC_600M_EXT2_MODEL_BYTES)),
         ));
@@ -2016,6 +2033,8 @@ mod tests {
                 family_id: INDIC_600M_EXT2_FAMILY_ID.into(),
                 profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.into(),
                 host_bundle_path: Some(PathBuf::from("/fake/r1")),
+                revision: Some("r1".into()),
+                verified_members: Vec::new(),
             },
             PackTransferEstimate::complete(
                 INDIC_600M_EXT2_MODEL_BYTES,
@@ -2155,6 +2174,8 @@ mod tests {
                 family_id: INDIC_600M_EXT2_FAMILY_ID.into(),
                 profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.into(),
                 host_bundle_path: Some(PathBuf::from("/fake/r1")),
+                revision: Some("r1".into()),
+                verified_members: Vec::new(),
             }),
             predecessor_usable: true,
             update_status: PackUpdateStatus::Failed,
@@ -2328,6 +2349,8 @@ mod tests {
                 family_id: INDIC_600M_EXT2_FAMILY_ID.into(),
                 profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.into(),
                 host_bundle_path: Some(PathBuf::from("/host-b/cache/r1")),
+                revision: Some("r1".into()),
+                verified_members: Vec::new(),
             },
             PackTransferEstimate::partial_model_only(Some(INDIC_600M_EXT2_MODEL_BYTES)),
         ));
@@ -2852,6 +2875,8 @@ mod tests {
                     family_id: INDIC_600M_EXT2_FAMILY_ID.to_owned(),
                     profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.to_owned(),
                     host_bundle_path: None,
+                    revision: Some("r1".to_owned()),
+                    verified_members: Vec::new(),
                 }),
                 predecessor_usable: true,
                 update_status: PackUpdateStatus::Downloading,

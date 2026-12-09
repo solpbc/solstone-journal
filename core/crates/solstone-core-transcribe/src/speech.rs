@@ -134,10 +134,23 @@ impl StreamingNfc {
 }
 
 /// Decode one retained interval. A failed window discards the entire interval.
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn recognize_windows<E>(
     pcm: &[f32],
     policy: solstone_core_parakeet_wire::chunk::AcousticWindows,
+    decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
+) -> Result<Recognition, E> {
+    recognize_windows_with_spacing(pcm, policy, false, decode)
+}
+
+/// Decode one retained interval across bounded acoustic windows, optionally
+/// inserting a single space across non-overlapping and fallback-cut seams for
+/// space-delimited token-precision adapters whose token 0 omits leading whitespace.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) fn recognize_windows_with_spacing<E>(
+    pcm: &[f32],
+    policy: solstone_core_parakeet_wire::chunk::AcousticWindows,
+    space_delimited_seams: bool,
     mut decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
 ) -> Result<Recognition, E> {
     let windows = policy.plan(pcm.len());
@@ -171,16 +184,25 @@ pub(crate) fn recognize_windows<E>(
     let mut iter = window_units.into_iter();
     let mut acc = iter.next().unwrap_or_default();
     let mut min_left_idx = 0usize;
-    for (idx, next_units) in iter.enumerate() {
+    for (idx, mut next_units) in iter.enumerate() {
         let prev_win = windows[idx];
         let cur_win = windows[idx + 1];
         if prev_win.slice_end <= cur_win.slice_start {
             // Non-overlapping windows share no PCM; never deduplicate across them.
+            if space_delimited_seams && !acc.is_empty() {
+                prepend_space_if_needed(acc.last(), &mut next_units);
+            }
             min_left_idx = acc.len();
             acc.extend(next_units);
         } else {
-            min_left_idx =
-                reconcile_overlap_pair(&mut acc, next_units, prev_win, cur_win, min_left_idx);
+            min_left_idx = reconcile_overlap_pair(
+                &mut acc,
+                next_units,
+                prev_win,
+                cur_win,
+                min_left_idx,
+                space_delimited_seams,
+            );
         }
     }
 
@@ -203,7 +225,24 @@ pub(crate) fn recognize_windows<E>(
     Ok(normalize_recognition_nfc(Recognition { spans, text }))
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn prepend_space_if_needed(prev_last: Option<&AtomicUnit>, next_units: &mut [AtomicUnit]) {
+    let Some(prev) = prev_last else {
+        return;
+    };
+    let Some(first) = next_units.first_mut() else {
+        return;
+    };
+    if prev.text.ends_with(char::is_whitespace) || first.text.starts_with(char::is_whitespace) {
+        return;
+    }
+    if let Some(first_span) = first.spans.first_mut() {
+        first_span.text.insert(0, ' ');
+    }
+    first.text.insert(0, ' ');
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[derive(Clone, Debug)]
 struct AtomicUnit {
     spans: Vec<SpeechSpan>,
@@ -213,7 +252,7 @@ struct AtomicUnit {
     end: f64,
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn has_grapheme_boundary(left: &str, right: &str) -> bool {
     if left.is_empty() || right.is_empty() {
         return true;
@@ -227,7 +266,7 @@ fn has_grapheme_boundary(left: &str, right: &str) -> bool {
         .any(|(offset, _)| offset == split_at)
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
     let mut units: Vec<AtomicUnit> = Vec::with_capacity(spans.len());
     for span in spans {
@@ -282,7 +321,7 @@ fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
     units
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 struct GraphemeEntry {
     cluster: String,
     unit_idx: usize,
@@ -293,7 +332,7 @@ struct GraphemeEntry {
     end_s: f64,
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn flatten_graphemes(units: &[AtomicUnit], idx_offset: usize) -> Vec<GraphemeEntry> {
     let mut entries = Vec::new();
     for (local_idx, unit) in units.iter().enumerate() {
@@ -321,7 +360,7 @@ fn flatten_graphemes(units: &[AtomicUnit], idx_offset: usize) -> Vec<GraphemeEnt
     entries
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn trim_leading_non_ws_graphemes(unit: &mut AtomicUnit, mut to_drop: usize) -> bool {
     if to_drop == 0 {
         return !unit.spans.is_empty();
@@ -365,13 +404,14 @@ fn trim_leading_non_ws_graphemes(unit: &mut AtomicUnit, mut to_drop: usize) -> b
     true
 }
 
-#[cfg(any(target_os = "linux", windows, all(test, target_os = "macos")))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn reconcile_overlap_pair(
     acc: &mut Vec<AtomicUnit>,
-    next_units: Vec<AtomicUnit>,
+    mut next_units: Vec<AtomicUnit>,
     prev_win: solstone_core_parakeet_wire::chunk::PcmChunk,
     cur_win: solstone_core_parakeet_wire::chunk::PcmChunk,
     min_left_idx: usize,
+    space_delimited_seams: bool,
 ) -> usize {
     const MAX_CANDIDATE_UNITS: usize = 256;
     const MATCH_BASE_SCORE: i32 = 10;
@@ -587,6 +627,9 @@ fn reconcile_overlap_pair(
         skip_right += 1;
     }
     acc.truncate(keep_left);
+    if space_delimited_seams && keep_left > 0 && skip_right == 0 {
+        prepend_space_if_needed(acc.last(), &mut next_units);
+    }
     acc.extend(next_units.into_iter().skip(skip_right));
     keep_left
 }

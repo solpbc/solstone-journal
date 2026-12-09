@@ -406,10 +406,17 @@ fn run_cli_in_with_policy(
             solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
         )
         .ok();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let worker_additional_recognizer =
+        backend::speech_worker::LiveAdditionalSpeechRecognizer::production_dark().ok();
     let mut speech_runtime = additional_recognizer::SpeechRuntime::dark_default();
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if let Some(service) = worker_speech_service.as_deref() {
         speech_runtime.readiness = service;
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if let Some(recognizer) = worker_additional_recognizer.as_ref() {
+        speech_runtime.recognizer = recognizer;
     }
     if parsed.all {
         return run_all(

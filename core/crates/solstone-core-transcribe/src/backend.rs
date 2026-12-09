@@ -8,6 +8,8 @@ pub(crate) mod confidential_v2;
 #[cfg(unix)]
 pub(crate) mod parakeet_coreml;
 pub(crate) mod parakeet_cpp;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) mod speech_worker;
 
 use std::env;
 

@@ -2596,12 +2596,14 @@ where
             word.start = (word.start + start_s).clamp(start_s, end_s);
             word.end = (word.end + start_s).clamp(start_s, end_s);
         }
-        if transcript
-            .spans
-            .first()
-            .is_none_or(|span| span.precision == crate::speech::Precision::Word)
-            && !combined.text.is_empty()
+        if !combined.text.is_empty()
             && !transcript.text.is_empty()
+            && !combined.text.ends_with(char::is_whitespace)
+            && !transcript.text.starts_with(char::is_whitespace)
+            && transcript.spans.first().is_none_or(|span| {
+                span.precision == crate::speech::Precision::Word
+                    || span.text.starts_with(char::is_whitespace)
+            })
         {
             combined.text.push(' ');
         }
@@ -6692,6 +6694,8 @@ mod tests {
                             family_id: demand.family_id.clone(),
                             profile_id: demand.profile_id.clone(),
                             host_bundle_path: Some(PathBuf::from("/fake/host/bundle/indic")),
+                            revision: Some("r1".to_owned()),
+                            verified_members: Vec::new(),
                         })
                 } else {
                     None
@@ -7584,6 +7588,8 @@ mod tests {
                             family_id: demand.family_id.clone(),
                             profile_id: demand.profile_id.clone(),
                             host_bundle_path: None,
+                            revision: Some("r1".to_owned()),
+                            verified_members: Vec::new(),
                         },
                         PackTransferEstimate::partial_model_only(Some(660_678_093)),
                     )
