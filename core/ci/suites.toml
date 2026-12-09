@@ -5083,6 +5083,19 @@ required_features = []
 runtime = "none"
 
 [[suites]]
+id = "solstone-core-system::work_retry_read_only"
+package = "solstone-core-system"
+target = "work_retry_read_only"
+set = "component"
+areas = ["system"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
 id = "solstone-core-system-health::system_health_state_contracts"
 package = "solstone-core-system-health"
 target = "system_health_state_contracts"

@@ -785,37 +785,39 @@ fn raw_retries(
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
         .date();
     let mut tasks = Vec::new();
-    for talent in solstone_core_system_health::SEGMENT_FLOOR_TALENTS {
-        let unit = Unit::Segment {
-            day: day.into(),
-            stream: segment.stream.clone(),
-            segment: segment.key.clone(),
-            talent: (*talent).into(),
-            direct: matches!(
-                segment.stream_layout,
-                solstone_core_journal_io::SegmentLayout::Direct
-            ),
-        };
-        // Only a capped talent is observed here, so test that before reading.
-        if capped.contains(&solstone_core_system_health::TerminalUnit {
-            day: day.into(),
-            mode: "segment".into(),
-            name: (*talent).into(),
-            facet: None,
-            stream: Some(segment.stream.clone()),
-            segment: Some(segment.key.clone()),
-            activity: None,
-        }) && work_retry::read(journal, &unit.id()?)?.is_none()
-        {
-            match work_retry::input::current(journal, &unit) {
-                Ok(input) => work_retry::observe_held_checked(
-                    journal,
-                    &unit,
-                    "floor_failed",
-                    &input,
-                    checkpoint,
-                )?,
-                Err(error) => report.unreadable.push(error),
+    if segment.stream != solstone_core_format::content::strava_body::STRAVA_STREAM {
+        for talent in solstone_core_system_health::SEGMENT_FLOOR_TALENTS {
+            let unit = Unit::Segment {
+                day: day.into(),
+                stream: segment.stream.clone(),
+                segment: segment.key.clone(),
+                talent: (*talent).into(),
+                direct: matches!(
+                    segment.stream_layout,
+                    solstone_core_journal_io::SegmentLayout::Direct
+                ),
+            };
+            // Only a capped talent is observed here, so test that before reading.
+            if capped.contains(&solstone_core_system_health::TerminalUnit {
+                day: day.into(),
+                mode: "segment".into(),
+                name: (*talent).into(),
+                facet: None,
+                stream: Some(segment.stream.clone()),
+                segment: Some(segment.key.clone()),
+                activity: None,
+            }) && work_retry::read(journal, &unit.id()?)?.is_none()
+            {
+                match work_retry::input::current(journal, &unit) {
+                    Ok(input) => work_retry::observe_held_checked(
+                        journal,
+                        &unit,
+                        "floor_failed",
+                        &input,
+                        checkpoint,
+                    )?,
+                    Err(error) => report.unreadable.push(error),
+                }
             }
         }
     }
@@ -8365,6 +8367,186 @@ mod tests {
         let (work4, _) = run_inspect();
         assert!(work4.candidates.is_empty());
         assert!(work4.pending_email_attachments.is_empty());
+        q.shutdown();
+    }
+
+    #[test]
+    fn retiring_settled_strava_documents_record_does_not_reseed_hold_while_non_strava_does() {
+        use solstone_core_format::content::strava_body::STRAVA_STREAM;
+        use solstone_core_journal_io::JournalRoot;
+        use solstone_core_journal_io::operational_log::{OplogFormat, create_oplog_at};
+        use std::io::Write;
+
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990101";
+
+        let strava_seg = journal
+            .join("chronicle")
+            .join(day)
+            .join(STRAVA_STREAM)
+            .join("120000_60");
+        let notes_seg = journal
+            .join("chronicle")
+            .join(day)
+            .join("notes")
+            .join("120500_60");
+        for seg in [&strava_seg, &notes_seg] {
+            std::fs::create_dir_all(seg.join("talents")).unwrap();
+            std::fs::write(
+                seg.join("talents/sense.json"),
+                r#"{"density":"active","content_type":"work"}"#,
+            )
+            .unwrap();
+            std::fs::write(seg.join("activity_transcript.md"), "activity text\n").unwrap();
+        }
+
+        // Prove scan_day actually surfaces the STRAVA_STREAM segment (non-vacuity).
+        let (_, _, scanned) = solstone_core_system_health::scan_day(
+            &solstone_core_system_health::FilesystemSegmentSource,
+            journal,
+            day,
+            jiff::Timestamp::now(),
+        )
+        .unwrap();
+        assert!(
+            scanned
+                .iter()
+                .any(|seg| seg.stream == STRAVA_STREAM && seg.key == "120000_60"),
+            "scan_day must surface the Strava fixture segment: {scanned:?}"
+        );
+        assert!(
+            scanned
+                .iter()
+                .any(|seg| seg.stream == "notes" && seg.key == "120500_60"),
+            "scan_day must surface the non-Strava twin: {scanned:?}"
+        );
+
+        // Seed floor-capped `documents` health logs (6 trailing failures over >2h)
+        // for both segments.
+        let mut log = create_oplog_at(
+            JournalRoot::open(journal).unwrap(),
+            "think",
+            "segment",
+            OplogFormat::Jsonl,
+            &solstone_core_time::at_offset(
+                solstone_core_time::parse_day(day)
+                    .unwrap()
+                    .at(12, 0, 0, 0)
+                    .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                    .unwrap()
+                    .timestamp(),
+                jiff::tz::Offset::UTC,
+            ),
+        )
+        .unwrap();
+        let base_ts: i64 = 1_760_000_000_000;
+        for (stream, key) in [(STRAVA_STREAM, "120000_60"), ("notes", "120500_60")] {
+            for attempt in 0..6 {
+                let ts = base_ts + attempt * 3_600_000;
+                let use_id = format!("use-{stream}-{attempt}");
+                writeln!(
+                    log,
+                    "{}",
+                    serde_json::json!({
+                        "event": "talent.dispatch",
+                        "ts": ts,
+                        "mode": "segment",
+                        "stream": stream,
+                        "segment": key,
+                        "name": "documents",
+                        "use_id": use_id,
+                    })
+                )
+                .unwrap();
+                writeln!(
+                    log,
+                    "{}",
+                    serde_json::json!({
+                        "event": "talent.fail",
+                        "ts": ts + 1,
+                        "mode": "segment",
+                        "stream": stream,
+                        "segment": key,
+                        "name": "documents",
+                        "use_id": use_id,
+                        "reason_code": "floor_failed",
+                    })
+                )
+                .unwrap();
+            }
+        }
+
+        // Seed settled (`observe_held` then `reconcile_accepted`) `documents` records
+        // for both segments, then retire them via housekeeping.
+        let strava_unit = Unit::Segment {
+            day: day.into(),
+            stream: STRAVA_STREAM.into(),
+            segment: "120000_60".into(),
+            talent: "documents".into(),
+            direct: false,
+        };
+        let notes_unit = Unit::Segment {
+            day: day.into(),
+            stream: "notes".into(),
+            segment: "120500_60".into(),
+            talent: "documents".into(),
+            direct: false,
+        };
+        for unit in [&strava_unit, &notes_unit] {
+            let input = work_retry::input::current(journal, unit).unwrap();
+            work_retry::observe_held(journal, unit, "floor_failed", &input).unwrap();
+            work_retry::reconcile_accepted(journal, unit).unwrap();
+        }
+        let retired =
+            work_retry::retire_inert_at_checked(journal, base_ts + 100_000_000, &|| Ok(()))
+                .unwrap();
+        assert_eq!(retired.records_removed, 2);
+        assert!(
+            work_retry::read(journal, &strava_unit.id().unwrap())
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            work_retry::read(journal, &notes_unit.id().unwrap())
+                .unwrap()
+                .is_none()
+        );
+
+        let q = queue(journal);
+        let policy = WorkPolicy::read(journal).unwrap();
+        let mut report = WorkInventory::default();
+        inspect_day(
+            journal,
+            day,
+            &q,
+            None,
+            DaySources {
+                imports: &[],
+                archive_coordinates: &BTreeSet::new(),
+                roots: None,
+                coverage_pass: None,
+                day_health: None,
+                ask: Default::default(),
+            },
+            policy,
+            &mut report,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(report.unreadable.is_empty(), "{:?}", report.unreadable);
+        assert!(
+            work_retry::read(journal, &strava_unit.id().unwrap())
+                .unwrap()
+                .is_none(),
+            "retired Strava documents record must not be re-seeded as held"
+        );
+        assert!(
+            work_retry::read(journal, &notes_unit.id().unwrap())
+                .unwrap()
+                .is_some_and(|record| record.held),
+            "non-Strava positive twin must still re-seed held from capped floor logs"
+        );
         q.shutdown();
     }
 }

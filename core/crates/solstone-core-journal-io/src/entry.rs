@@ -113,6 +113,109 @@ pub fn remove_file(root: &Path, rel: &str) -> Result<Removed, PathError> {
     }
 }
 
+/// Remove a single system-internal file immediately without leaving a delete-pending
+/// directory entry on NTFS when another handle holds it open with `FILE_SHARE_DELETE`.
+///
+/// Owner experience data must still route through `solstone-core-removals`. Callers
+/// must verify parent containment separately before calling this helper. Symlinks
+/// (including dangling symlinks) are unlinked directly without following the leaf;
+/// directories are refused.
+#[cfg(unix)]
+pub fn remove_file_immediate(path: &Path) -> io::Result<Removed> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(Removed::Unlinked),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Removed::AlreadyAbsent),
+        Err(error) => Err(error),
+    }
+}
+
+#[cfg(any(windows, test))]
+const WIN32_ERROR_INVALID_FUNCTION: i32 = 1;
+#[cfg(any(windows, test))]
+const WIN32_ERROR_NOT_SUPPORTED: i32 = 50;
+#[cfg(any(windows, test))]
+const WIN32_ERROR_INVALID_PARAMETER: i32 = 87;
+
+#[cfg(any(windows, test))]
+fn should_fallback_to_legacy_disposition(raw_os_error: Option<i32>) -> bool {
+    matches!(
+        raw_os_error,
+        Some(
+            WIN32_ERROR_INVALID_FUNCTION
+                | WIN32_ERROR_NOT_SUPPORTED
+                | WIN32_ERROR_INVALID_PARAMETER
+        )
+    )
+}
+
+/// Remove a single system-internal file immediately using NTFS POSIX delete semantics
+/// when supported, falling back to legacy delete-on-close only on filesystems that do
+/// not implement `FileDispositionInfoEx`.
+#[cfg(windows)]
+pub fn remove_file_immediate(path: &Path) -> io::Result<Removed> {
+    use std::mem::size_of;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::{
+        DELETE, FILE_DISPOSITION_FLAG_DELETE, FILE_DISPOSITION_FLAG_POSIX_SEMANTICS,
+        FILE_DISPOSITION_INFO, FILE_DISPOSITION_INFO_EX, FILE_FLAG_OPEN_REPARSE_POINT,
+        FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, FileDispositionInfo,
+        FileDispositionInfoEx, SetFileInformationByHandle,
+    };
+
+    // Omitting FILE_FLAG_BACKUP_SEMANTICS refuses directories, and
+    // FILE_FLAG_OPEN_REPARSE_POINT unlinks symlinks without following targets.
+    let file = match fs::OpenOptions::new()
+        .access_mode(DELETE)
+        .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)
+    {
+        Ok(file) => file,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Removed::AlreadyAbsent),
+        Err(error) => return Err(error),
+    };
+
+    let posix = FILE_DISPOSITION_INFO_EX {
+        Flags: FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS,
+    };
+    // SAFETY: `file` is a valid handle opened with DELETE access and `posix` is an
+    // initialized `FILE_DISPOSITION_INFO_EX` of the declared byte size.
+    #[allow(unsafe_code)]
+    let mut set = unsafe {
+        SetFileInformationByHandle(
+            file.as_raw_handle(),
+            FileDispositionInfoEx,
+            (&posix as *const FILE_DISPOSITION_INFO_EX).cast(),
+            size_of::<FILE_DISPOSITION_INFO_EX>() as u32,
+        )
+    };
+    if set == 0 {
+        let first_error = io::Error::last_os_error();
+        if !should_fallback_to_legacy_disposition(first_error.raw_os_error()) {
+            return Err(first_error);
+        }
+        let legacy = FILE_DISPOSITION_INFO { DeleteFile: true };
+        // SAFETY: as above, with the legacy disposition structure for filesystems
+        // without POSIX delete semantics.
+        #[allow(unsafe_code)]
+        let retried = unsafe {
+            SetFileInformationByHandle(
+                file.as_raw_handle(),
+                FileDispositionInfo,
+                (&legacy as *const FILE_DISPOSITION_INFO).cast(),
+                size_of::<FILE_DISPOSITION_INFO>() as u32,
+            )
+        };
+        set = retried;
+    }
+    if set == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    drop(file);
+    Ok(Removed::Unlinked)
+}
+
 /// Rename `from_rel` to `to_rel`, both contained below `root`.
 ///
 /// Both ends' parents are resolved immediately before the syscall, because
@@ -276,6 +379,84 @@ mod windows_tests {
         fs::write(temporary.path().join("file"), b"bytes").unwrap();
         assert!(sync_dir(temporary.path(), "file").is_err());
         assert!(sync_dir(temporary.path(), "absent").is_err());
+    }
+
+    #[test]
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "tests of the removal primitives themselves"
+    )]
+    fn remove_file_immediate_unlinks_name_while_reader_handle_is_open_on_windows() {
+        use windows_sys::Win32::Foundation::{
+            ERROR_ACCESS_DENIED, ERROR_INVALID_FUNCTION, ERROR_INVALID_PARAMETER,
+            ERROR_NOT_SUPPORTED, ERROR_SHARING_VIOLATION,
+        };
+
+        assert_eq!(WIN32_ERROR_INVALID_FUNCTION, ERROR_INVALID_FUNCTION as i32);
+        assert_eq!(WIN32_ERROR_NOT_SUPPORTED, ERROR_NOT_SUPPORTED as i32);
+        assert_eq!(
+            WIN32_ERROR_INVALID_PARAMETER,
+            ERROR_INVALID_PARAMETER as i32
+        );
+        assert!(!should_fallback_to_legacy_disposition(Some(
+            ERROR_ACCESS_DENIED as i32
+        )));
+        assert!(!should_fallback_to_legacy_disposition(Some(
+            ERROR_SHARING_VIOLATION as i32
+        )));
+
+        let temporary = TempDir::new();
+        let file_path = temporary.path().join("record.json");
+        fs::write(&file_path, b"first").unwrap();
+        let dir_path = temporary.path().join("subdir");
+        fs::create_dir(&dir_path).unwrap();
+
+        assert!(remove_file_immediate(&dir_path).is_err());
+        assert_eq!(
+            remove_file_immediate(&temporary.path().join("missing.json")).unwrap(),
+            Removed::AlreadyAbsent
+        );
+
+        let reader = fs::File::open(&file_path).unwrap();
+        assert_eq!(
+            remove_file_immediate(&file_path).unwrap(),
+            Removed::Unlinked
+        );
+        assert!(!file_path.exists());
+        let remaining: Vec<_> = fs::read_dir(temporary.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        assert_eq!(remaining, vec![std::ffi::OsString::from("subdir")]);
+        assert_eq!(
+            remove_file_immediate(&file_path).unwrap(),
+            Removed::AlreadyAbsent
+        );
+        fs::write(&file_path, b"second").unwrap();
+        assert_eq!(fs::read(&file_path).unwrap(), b"second");
+        drop(reader);
+    }
+}
+
+#[cfg(test)]
+mod immediate_unlink_tests {
+    use super::*;
+
+    #[test]
+    fn windows_posix_delete_fallback_classifier_only_matches_unsupported_fs_codes() {
+        assert!(should_fallback_to_legacy_disposition(Some(
+            WIN32_ERROR_INVALID_FUNCTION
+        )));
+        assert!(should_fallback_to_legacy_disposition(Some(
+            WIN32_ERROR_NOT_SUPPORTED
+        )));
+        assert!(should_fallback_to_legacy_disposition(Some(
+            WIN32_ERROR_INVALID_PARAMETER
+        )));
+        // ERROR_ACCESS_DENIED (5) and ERROR_SHARING_VIOLATION (32) must never fall back.
+        assert!(!should_fallback_to_legacy_disposition(Some(5)));
+        assert!(!should_fallback_to_legacy_disposition(Some(32)));
+        assert!(!should_fallback_to_legacy_disposition(None));
     }
 }
 
@@ -497,5 +678,36 @@ mod tests {
             ),
             "got {error:?}"
         );
+    }
+
+    #[test]
+    fn remove_file_immediate_handles_regular_missing_directory_and_symlinks() {
+        let temporary = journal();
+        let file = temporary.path().join("regular.json");
+        fs::write(&file, b"payload").unwrap();
+        assert_eq!(remove_file_immediate(&file).unwrap(), Removed::Unlinked);
+        assert!(!file.exists());
+        assert_eq!(
+            remove_file_immediate(&file).unwrap(),
+            Removed::AlreadyAbsent
+        );
+
+        let dir = temporary.path().join("dir");
+        fs::create_dir(&dir).unwrap();
+        assert!(remove_file_immediate(&dir).is_err());
+        assert!(dir.is_dir());
+
+        let target = temporary.path().join("target.json");
+        fs::write(&target, b"survives").unwrap();
+        let link = temporary.path().join("link.json");
+        symlink(&target, &link).unwrap();
+        assert_eq!(remove_file_immediate(&link).unwrap(), Removed::Unlinked);
+        assert!(!path_lexists(&link).unwrap());
+        assert_eq!(fs::read(&target).unwrap(), b"survives");
+
+        let dangling = temporary.path().join("dangling.json");
+        symlink("/nonexistent/target", &dangling).unwrap();
+        assert_eq!(remove_file_immediate(&dangling).unwrap(), Removed::Unlinked);
+        assert!(!path_lexists(&dangling).unwrap());
     }
 }

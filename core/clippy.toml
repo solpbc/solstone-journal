@@ -11,6 +11,7 @@
 # entries.
 disallowed-methods = [
   { path = "solstone_core_journal_io::entry::remove_file", reason = "owner removals go through solstone-core-removals (Removal::commit), which records them; a system-internal removal says so with #[expect(clippy::disallowed_methods, reason = \"system internal: ...\")]" },
+  { path = "solstone_core_journal_io::entry::remove_file_immediate", reason = "owner removals go through solstone-core-removals (Removal::commit), which records them; a system-internal removal says so with #[expect(clippy::disallowed_methods, reason = \"system internal: ...\")]" },
   { path = "solstone_core_journal_io::removal::remove_dir_all", reason = "owner removals go through solstone-core-removals (Removal::commit), which records them; a system-internal removal says so with #[expect(clippy::disallowed_methods, reason = \"system internal: ...\")]" },
   { path = "solstone_core_journal_io::removal::remove_contained_tree", reason = "owner removals go through solstone-core-removals (Removal::commit), which records them; a system-internal removal says so with #[expect(clippy::disallowed_methods, reason = \"system internal: ...\")]" },
 ]

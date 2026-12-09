@@ -9,13 +9,18 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use solstone_core_journal_io::{JsonWriteOptions, LockOptions, hold_lock, write_json};
+use solstone_core_journal_io::{
+    JsonWriteOptions, LockOptions, hold_lock, path_lexists, read_only_locks_enabled,
+    remove_file_immediate, write_json,
+};
 use solstone_core_window_catalog::{ENGLISH, text};
 
 pub mod daily;
 pub mod input;
 pub mod raw;
+mod retire;
 pub use raw::RetryContext;
+pub use retire::{RetireError, RetireReport, retire_inert_at_checked, retire_inert_checked};
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -258,7 +263,7 @@ pub struct Attempt {
     pub reason: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct Record {
     version: u32,
     pub unit: Unit,
@@ -414,6 +419,24 @@ fn directory(journal: &Path) -> PathBuf {
     journal.join("health/work-retry")
 }
 
+fn records_lock_base(journal: &Path) -> PathBuf {
+    directory(journal).join("records")
+}
+
+fn execution_claims_lock_base(journal: &Path) -> PathBuf {
+    directory(journal).join("execution-claims")
+}
+
+fn claims_directory(journal: &Path) -> PathBuf {
+    directory(journal).join("claims")
+}
+
+fn execution_claim_base(journal: &Path, id: &str) -> PathBuf {
+    claims_directory(journal).join(format!("{id}.execution"))
+}
+
+const EXECUTION_CLAIM_DROP_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(250);
+
 fn path(journal: &Path, id: &str) -> Result<PathBuf, ReadFailure> {
     if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(ReadFailure::InvalidId);
@@ -486,7 +509,7 @@ fn update_checked_in<T>(
     let id = unit.id_typed().map_err(|error| error.render(locale))?;
     let path = path(journal, &id).map_err(|e| e.render(locale))?;
     std::fs::create_dir_all(directory(journal)).map_err(|e| e.to_string())?;
-    let _lock = hold_lock(&path, LockOptions::default())
+    let _lock = hold_lock(records_lock_base(journal), LockOptions::default())
         .map_err(|error| solstone_core_journal_io::cli_diagnostics::lock_detail(locale, &error))?;
     checkpoint()?;
     let mut record = read_in(journal, &id, locale)?;
@@ -630,24 +653,90 @@ pub fn list_named<'a>(
     (records, errors)
 }
 
+/// Exclusive execution claim for one retry-tracked unit.
+///
+/// Releasing the guard drops its OS lock handle and unlinks its per-unit claim
+/// sidecar under the persistent coordinator lock so completed work does not
+/// accumulate lock files.
+#[derive(Debug)]
+pub struct ExecutionClaim {
+    inner: Option<solstone_core_journal_io::FileLock>,
+    work_retry_dir: PathBuf,
+    coord_lock_base: PathBuf,
+    sidecar_path: PathBuf,
+}
+
+impl ExecutionClaim {
+    fn noop() -> Self {
+        Self {
+            inner: None,
+            work_retry_dir: PathBuf::new(),
+            coord_lock_base: PathBuf::new(),
+            sidecar_path: PathBuf::new(),
+        }
+    }
+}
+
+impl Drop for ExecutionClaim {
+    fn drop(&mut self) {
+        let Some(inner) = self.inner.take() else {
+            return;
+        };
+        let dir_present =
+            std::fs::symlink_metadata(&self.work_retry_dir).is_ok_and(|metadata| metadata.is_dir());
+        let sidecar_present = matches!(path_lexists(&self.sidecar_path), Ok(true));
+        if read_only_locks_enabled() || !dir_present || !sidecar_present {
+            drop(inner);
+            return;
+        }
+        let coord = hold_lock(
+            &self.coord_lock_base,
+            LockOptions {
+                timeout: EXECUTION_CLAIM_DROP_TIMEOUT,
+                ..LockOptions::default()
+            },
+        );
+        // Release the per-unit OS handle before unlinking so Windows holds zero
+        // open handles on the claim file while the coordinator lock holds exclusion.
+        drop(inner);
+        let Ok(_coord) = coord else {
+            return;
+        };
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "system internal: remove released work-retry execution claim sidecar"
+        )]
+        let _ = remove_file_immediate(&self.sidecar_path);
+    }
+}
+
 /// Generic talent execution exclusion. Daily and native writers use their
 /// existing domain claims. Never hold the record lock while acquiring it.
-pub fn execution_claim(
-    journal: &Path,
-    unit: &Unit,
-) -> Result<solstone_core_journal_io::FileLock, String> {
-    let path = path(journal, &unit.id()?)
-        .map_err(|e| e.render(ENGLISH))?
-        .with_extension("execution");
-    std::fs::create_dir_all(directory(journal)).map_err(|e| e.to_string())?;
-    hold_lock(
-        path,
+pub fn execution_claim(journal: &Path, unit: &Unit) -> Result<ExecutionClaim, String> {
+    let id = unit.id()?;
+    if read_only_locks_enabled() {
+        return Ok(ExecutionClaim::noop());
+    }
+    let work_retry_dir = directory(journal);
+    let coord_lock_base = execution_claims_lock_base(journal);
+    let _coord = hold_lock(&coord_lock_base, LockOptions::default()).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(claims_directory(journal)).map_err(|e| e.to_string())?;
+    let claim_base = execution_claim_base(journal, &id);
+    let sidecar_path = claims_directory(journal).join(format!("{id}.execution.lock"));
+    let inner = hold_lock(
+        &claim_base,
         LockOptions {
             timeout: std::time::Duration::ZERO,
             ..LockOptions::default()
         },
     )
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?;
+    Ok(ExecutionClaim {
+        inner: Some(inner),
+        work_retry_dir,
+        coord_lock_base,
+        sidecar_path,
+    })
 }
 
 pub fn request(journal: &Path, unit: &Unit) -> Result<String, String> {
@@ -835,6 +924,9 @@ pub fn reconcile_accepted_checked(
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), String> {
     checkpoint()?;
+    if read(journal, &unit.id()?)?.is_none() {
+        return Ok(());
+    }
     update_checked(journal, unit, checkpoint, |slot| {
         if let Some(record) = slot {
             record.held = false;
@@ -939,7 +1031,8 @@ mod tests {
                 consume(root.path(), &unit, &grant, "schema_invalid", "input-a", &[]).unwrap();
                 let path = path(root.path(), &id).unwrap();
                 let before = std::fs::read(&path).unwrap();
-                let held = hold_lock(&path, LockOptions::default()).unwrap();
+                let held =
+                    hold_lock(records_lock_base(root.path()), LockOptions::default()).unwrap();
                 let cancelled = Arc::new(AtomicBool::new(false));
                 let flag = cancelled.clone();
                 let journal = root.path().to_path_buf();
@@ -1030,6 +1123,12 @@ mod tests {
         assert!(read(root.path(), &id).unwrap().is_none());
         assert!(!record_path.exists());
         assert!(!record_path.with_extension("json.lock").exists());
+        assert!(!directory(root.path()).exists());
+        assert!(
+            !records_lock_base(root.path())
+                .with_extension("lock")
+                .exists()
+        );
         assert_eq!(
             record_floor_outcome_checked(root.path(), &unit, "input", None, 0, &|| Err(
                 "cancelled".into()
@@ -1555,5 +1654,305 @@ mod tests {
         assert!(restored.consumed.contains(&first.cause));
         assert!(restored.held);
         assert!(restored.attempt.is_none());
+    }
+
+    #[test]
+    fn record_mutations_use_single_store_lock_and_create_no_per_record_lock_sidecar() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = unit();
+        let id = unit.id().unwrap();
+        let per_record_lock = path(root.path(), &id).unwrap().with_extension("json.lock");
+        let store_lock = directory(root.path()).join("records.lock");
+
+        observe_held(root.path(), &unit, "schema_invalid", "input-a").unwrap();
+        assert!(store_lock.is_file());
+        assert!(!per_record_lock.exists());
+
+        request(root.path(), &unit).unwrap();
+        assert!(!per_record_lock.exists());
+
+        let owner_id = "0".repeat(32);
+        request_with_id(root.path(), &unit, &owner_id).unwrap();
+        assert!(!per_record_lock.exists());
+
+        let grant = read(root.path(), &id)
+            .unwrap()
+            .unwrap()
+            .permission("input-a", &[])
+            .unwrap();
+        consume(root.path(), &unit, &grant, "schema_invalid", "input-a", &[]).unwrap();
+        assert!(!per_record_lock.exists());
+
+        finish(root.path(), &unit, &grant, Some("schema_invalid")).unwrap();
+        assert!(!per_record_lock.exists());
+
+        reconcile_accepted(root.path(), &unit).unwrap();
+        assert!(!per_record_lock.exists());
+
+        record_floor_outcome(root.path(), &unit, "input-a", Some("schema_invalid"), 1).unwrap();
+        assert!(store_lock.is_file());
+        assert!(!per_record_lock.exists());
+    }
+
+    #[test]
+    fn reconcile_accepted_fast_path_skips_absent_records_and_propagates_errors() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = unit();
+        let id = unit.id().unwrap();
+
+        reconcile_accepted(root.path(), &unit).unwrap();
+        assert!(!directory(root.path()).exists());
+        assert!(!directory(root.path()).join("records.lock").exists());
+
+        assert_eq!(
+            reconcile_accepted_checked(root.path(), &unit, &|| Err("cancelled".into())),
+            Err("cancelled".into())
+        );
+        assert!(!directory(root.path()).exists());
+
+        // Corrupt JSON must still surface as an error rather than being treated as absent.
+        std::fs::create_dir_all(directory(root.path())).unwrap();
+        std::fs::write(path(root.path(), &id).unwrap(), "{not-json").unwrap();
+        assert!(reconcile_accepted(root.path(), &unit).is_err());
+
+        // An existing held record with consumed owner ask still reconciles cleanly.
+        let clean_root = tempfile::tempdir().unwrap();
+        observe_held(clean_root.path(), &unit, "schema_invalid", "input-a").unwrap();
+        request(clean_root.path(), &unit).unwrap();
+        let grant = read(clean_root.path(), &id)
+            .unwrap()
+            .unwrap()
+            .permission("input-a", &[])
+            .unwrap();
+        consume(
+            clean_root.path(),
+            &unit,
+            &grant,
+            "schema_invalid",
+            "input-a",
+            &[],
+        )
+        .unwrap();
+        reconcile_accepted(clean_root.path(), &unit).unwrap();
+        let reconciled = read(clean_root.path(), &id).unwrap().unwrap();
+        assert!(!reconciled.held);
+        assert!(reconciled.attempt.is_none());
+        assert!(reconciled.owner.is_none());
+    }
+
+    #[test]
+    fn execution_claim_excludes_same_unit_cleans_up_on_drop_and_orders_dir_creation() {
+        let root = tempfile::tempdir().unwrap();
+        let unit_a = Unit::Segment {
+            day: "20260101".into(),
+            stream: "desktop".into(),
+            segment: "120000_300".into(),
+            talent: "documents".into(),
+            direct: false,
+        };
+        let unit_b = Unit::Segment {
+            day: "20260101".into(),
+            stream: "desktop".into(),
+            segment: "120500_300".into(),
+            talent: "documents".into(),
+            direct: false,
+        };
+        let id_a = unit_a.id().unwrap();
+        let sidecar_a = claims_directory(root.path()).join(format!("{id_a}.execution.lock"));
+        let coord_lock = directory(root.path()).join("execution-claims.lock");
+
+        let claim_a = execution_claim(root.path(), &unit_a).unwrap();
+        assert!(coord_lock.is_file());
+        assert!(sidecar_a.is_file());
+
+        // Contention must fail immediately and leave the active holder's claim intact.
+        assert!(execution_claim(root.path(), &unit_a).is_err());
+        assert!(sidecar_a.is_file());
+        assert!(execution_claim(root.path(), &unit_a).is_err());
+
+        // Different unit succeeds concurrently.
+        let claim_b = execution_claim(root.path(), &unit_b).unwrap();
+        drop(claim_b);
+        drop(claim_a);
+
+        assert!(!sidecar_a.exists());
+        assert!(coord_lock.is_file());
+        let reacquired = execution_claim(root.path(), &unit_a).unwrap();
+        assert!(sidecar_a.is_file());
+        drop(reacquired);
+        assert!(!sidecar_a.exists());
+
+        // A failed coordinator lock must not create claims/ ahead of time.
+        let broken = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(directory(broken.path()).join("execution-claims.lock")).unwrap();
+        assert!(execution_claim(broken.path(), &unit_a).is_err());
+        assert!(!claims_directory(broken.path()).exists());
+    }
+
+    #[test]
+    fn execution_claim_acquire_blocks_while_coordinator_lock_is_held() {
+        use std::sync::mpsc;
+        use std::time::Duration;
+
+        let root = tempfile::tempdir().unwrap();
+        let unit = unit();
+        std::fs::create_dir_all(directory(root.path())).unwrap();
+        let held_coord = hold_lock(
+            execution_claims_lock_base(root.path()),
+            LockOptions::default(),
+        )
+        .unwrap();
+        let (started_tx, started_rx) = mpsc::channel();
+        let (done_tx, done_rx) = mpsc::channel();
+        let journal = root.path().to_path_buf();
+        let worker_unit = unit.clone();
+        let worker = std::thread::spawn(move || {
+            started_tx.send(()).unwrap();
+            let claim = execution_claim(&journal, &worker_unit).unwrap();
+            done_tx.send(()).unwrap();
+            drop(claim);
+        });
+        started_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert!(
+            done_rx.recv_timeout(Duration::from_millis(100)).is_err(),
+            "execution_claim must wait on execution-claims.lock"
+        );
+        drop(held_coord);
+        done_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        worker.join().unwrap();
+        let id = unit.id().unwrap();
+        assert!(
+            !claims_directory(root.path())
+                .join(format!("{id}.execution.lock"))
+                .exists()
+        );
+    }
+
+    #[test]
+    fn execution_claim_multithreaded_contention_never_overlaps_and_leaves_no_sidecars() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, Barrier};
+        use std::time::Duration;
+
+        let root = tempfile::tempdir().unwrap();
+        let unit = unit();
+        let thread_count = 6;
+        let iterations = 8;
+        let barrier = Arc::new(Barrier::new(thread_count));
+        let active = Arc::new(AtomicUsize::new(0));
+        let max_active = Arc::new(AtomicUsize::new(0));
+        let contended = Arc::new(AtomicUsize::new(0));
+        let acquired = Arc::new(AtomicUsize::new(0));
+
+        let handles: Vec<_> = (0..thread_count)
+            .map(|_| {
+                let journal = root.path().to_path_buf();
+                let unit = unit.clone();
+                let barrier = barrier.clone();
+                let active = active.clone();
+                let max_active = max_active.clone();
+                let contended = contended.clone();
+                let acquired = acquired.clone();
+                std::thread::spawn(move || {
+                    for _ in 0..iterations {
+                        barrier.wait();
+                        match execution_claim(&journal, &unit) {
+                            Ok(claim) => {
+                                acquired.fetch_add(1, Ordering::SeqCst);
+                                let now = active.fetch_add(1, Ordering::SeqCst) + 1;
+                                max_active.fetch_max(now, Ordering::SeqCst);
+                                std::thread::sleep(Duration::from_millis(5));
+                                active.fetch_sub(1, Ordering::SeqCst);
+                                drop(claim);
+                            }
+                            Err(_) => {
+                                contended.fetch_add(1, Ordering::SeqCst);
+                            }
+                        }
+                    }
+                })
+            })
+            .collect();
+        for handle in handles {
+            handle.join().unwrap();
+        }
+        assert_eq!(max_active.load(Ordering::SeqCst), 1);
+        assert!(acquired.load(Ordering::SeqCst) >= iterations);
+        assert!(
+            contended.load(Ordering::SeqCst) > 0,
+            "threads must actually contend under the barrier"
+        );
+        let leftovers: Vec<_> = std::fs::read_dir(claims_directory(root.path()))
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert!(leftovers.is_empty(), "leftover claim files: {leftovers:?}");
+    }
+
+    #[test]
+    fn execution_claim_drop_times_out_promptly_under_held_coordinator_and_handles_deleted_dir() {
+        use std::time::{Duration, Instant};
+
+        let root = tempfile::tempdir().unwrap();
+        let unit = unit();
+        let id = unit.id().unwrap();
+        let claim = execution_claim(root.path(), &unit).unwrap();
+        let sidecar = claims_directory(root.path()).join(format!("{id}.execution.lock"));
+        let claim_base = execution_claim_base(root.path(), &id);
+        assert!(solstone_core_journal_io::lock_is_held_by_any(&claim_base).unwrap());
+
+        let held_coord = hold_lock(
+            execution_claims_lock_base(root.path()),
+            LockOptions::default(),
+        )
+        .unwrap();
+        let started = Instant::now();
+        drop(claim);
+        let elapsed = started.elapsed();
+        drop(held_coord);
+
+        assert!(
+            (Duration::from_millis(200)..Duration::from_secs(3)).contains(&elapsed),
+            "drop should honor the short bounded coordinator timeout, took {elapsed:?}"
+        );
+        assert!(
+            sidecar.is_file(),
+            "sidecar stays on disk when coordinator lock times out on drop"
+        );
+        assert!(
+            !solstone_core_journal_io::lock_is_held_by_any(&claim_base).unwrap(),
+            "inner OS lock must still be released on drop timeout"
+        );
+
+        // Dropping after journal removal must neither panic nor recreate the directory.
+        let temp = tempfile::tempdir().unwrap();
+        let vanished_path = temp.path().to_path_buf();
+        let claim_in_vanished = execution_claim(&vanished_path, &unit).unwrap();
+        drop(temp);
+        drop(claim_in_vanished);
+        assert!(!vanished_path.exists());
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn execution_claim_rapid_acquire_drop_cycles_leave_no_sidecars() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = unit();
+        let id = unit.id().unwrap();
+        for _ in 0..100 {
+            let claim = execution_claim(root.path(), &unit).unwrap();
+            drop(claim);
+        }
+        assert!(
+            !claims_directory(root.path())
+                .join(format!("{id}.execution.lock"))
+                .exists()
+        );
+        assert_eq!(
+            std::fs::read_dir(claims_directory(root.path()))
+                .unwrap()
+                .count(),
+            0
+        );
     }
 }

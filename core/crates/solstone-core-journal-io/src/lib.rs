@@ -194,7 +194,7 @@ pub use disk_space::{
 };
 #[cfg(unix)]
 pub use entry::sync_root;
-pub use entry::{Removed, remove_file, rename_within, sync_dir};
+pub use entry::{Removed, remove_file, remove_file_immediate, rename_within, sync_dir};
 pub use errors::{
     AppendError, AtomicWriteError, ClaimDurability, ClaimRemovalError, ClaimRemovalOutcome,
     ClaimUnchangedReason, ExistingParentLockError, FlatDirectoryError, IdentityChangeDisposition,

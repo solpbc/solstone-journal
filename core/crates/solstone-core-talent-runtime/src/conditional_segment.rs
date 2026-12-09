@@ -696,6 +696,57 @@ mod tests {
     }
 
     #[test]
+    fn clean_documents_and_detection_skips_leave_zero_per_unit_work_retry_files() {
+        // Clean `documents` no-input skip on a fresh journal leaves no per-unit records
+        // or locks: only the O(1) coordinator lock and an empty `claims/` directory.
+        let (_root_doc, paths_doc, context_doc, request_doc) = fixture("documents", "notes");
+        let doc_seg = context_doc
+            .journal
+            .join("chronicle/20260101/notes/090000_60");
+        fs::remove_file(doc_seg.join("audio.jsonl")).unwrap();
+        let (doc_outcome, _, doc_calls) = run(&request_doc, &paths_doc, &context_doc);
+        assert_eq!(doc_calls, 0);
+        assert!(matches!(
+            doc_outcome,
+            RuntimeOutcome::PrepareSkipped { ref talent, ref reason }
+                if talent == "documents" && reason == "no_input"
+        ));
+
+        // Clean `entities:detection` empty skip on a fresh journal leaves the same
+        // O(1) footprint: no per-unit json/lock files, no `records.lock`, empty `claims/`.
+        let (_root_det, paths_det, context_det, request_det) =
+            fixture("entities:detection", "notes");
+        let (det_outcome, det_events, det_calls) = run(&request_det, &paths_det, &context_det);
+        assert_eq!(det_calls, 0);
+        let mut validated_det = request_det.clone();
+        validated_det.insert(
+            DETECTION_INPUT_KEY.into(),
+            det_events[1][DETECTION_INPUT_KEY].clone(),
+        );
+        assert_eq!(
+            skip_is_applicable(&validated_det, &paths_det, &context_det, &det_outcome),
+            Ok(true),
+            "{det_outcome:?}"
+        );
+
+        for journal in [&context_doc.journal, &context_det.journal] {
+            let work_retry = journal.join("health/work-retry");
+            let mut names: Vec<String> = fs::read_dir(&work_retry)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+            names.sort();
+            assert_eq!(
+                names,
+                vec!["claims".to_owned(), "execution-claims.lock".to_owned()],
+                "unexpected files in {}",
+                work_retry.display()
+            );
+            assert_eq!(fs::read_dir(work_retry.join("claims")).unwrap().count(), 0);
+        }
+    }
+
+    #[test]
     fn empty_detection_receipt_requires_exact_use_and_early_terminal() {
         let (_root, paths, context, request) = fixture("entities:detection", "notes");
         let (_, events, calls) = run(&request, &paths, &context);

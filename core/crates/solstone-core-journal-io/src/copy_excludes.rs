@@ -81,6 +81,8 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "health/scheduler.json",
     // The model-call line's waiting tickets belong to this computer's processes.
     "health/model-calls",
+    // Live execution claims for retry-tracked work units belong to this host.
+    "health/work-retry/claims",
     // Transient coalesced dirty-day markers for automatic activity media matching.
     "health/activity-media-pending",
     // What a model wrote before it ran out, kept about a week for diagnosis. A
@@ -504,6 +506,26 @@ mod tests {
             "imports/item/tiles/staging/meta.json",
         ] {
             assert!(!copy_excluded(kept), "should be kept: {kept}");
+        }
+    }
+
+    #[test]
+    fn work_retry_claims_are_left_out_and_retry_records_stay() {
+        let id = "a".repeat(64);
+        for excluded in [
+            "health/work-retry/claims".to_owned(),
+            "health/work-retry/claims/sentinel".to_owned(),
+            format!("health/work-retry/claims/{id}.execution.lock"),
+            "health/work-retry/records.lock".to_owned(),
+            "health/work-retry/execution-claims.lock".to_owned(),
+        ] {
+            assert!(copy_excluded(&excluded), "should be excluded: {excluded}");
+        }
+        for kept in [
+            "health/work-retry/claims-notes/record.json".to_owned(),
+            format!("health/work-retry/{id}.json"),
+        ] {
+            assert!(!copy_excluded(&kept), "should be kept: {kept}");
         }
     }
 }

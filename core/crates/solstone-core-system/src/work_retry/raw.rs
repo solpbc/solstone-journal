@@ -684,7 +684,11 @@ mod tests {
             std::fs::write(&output, format!("{receipt}\n")).unwrap();
             let path = super::super::path(root.path(), &context.unit_id).unwrap();
             let before = std::fs::read(&path).unwrap();
-            let held = hold_lock(&path, LockOptions::default()).unwrap();
+            let held = hold_lock(
+                super::super::records_lock_base(root.path()),
+                LockOptions::default(),
+            )
+            .unwrap();
             let cancelled = Arc::new(AtomicBool::new(false));
             let flag = cancelled.clone();
             let journal = root.path().to_path_buf();

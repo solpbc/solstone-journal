@@ -66,12 +66,23 @@ pub(crate) fn run_checked_in(
         "health:prune-logs" => {
             let run = prune_logs(copy, args, journal, services, checkpoint);
             // Daily housekeeping also carries the quiet structural repairs. They
-            // add nothing to the routine's output and never run on a dry run.
-            let dry_run = matches!(parse_prune_args(args), Ok((true, _)));
-            if !dry_run && journal.is_dir() && checkpoint().is_ok() {
+            // add nothing to the routine's output and never run on a dry run,
+            // invalid arguments, or a failed prune.
+            let non_dry_run = matches!(parse_prune_args(args), Ok((false, _)));
+            if run.exit_code == 0
+                && run.stderr.is_empty()
+                && non_dry_run
+                && journal.is_dir()
+                && checkpoint().is_ok()
+            {
                 let today = services.now.to_zoned_datetime(services.zone.clone()).date();
                 let day = today.strftime("%Y%m%d").to_string();
-                crate::bodies::self_heal::run_self_heal(journal, &day);
+                crate::bodies::self_heal::run_self_heal_checked(
+                    journal,
+                    &day,
+                    services.now.as_millisecond(),
+                    checkpoint,
+                );
             }
             run
         }
@@ -1471,5 +1482,282 @@ mod tests {
         Offset::UTC
             .to_timestamp(jiff::civil::date(year, month, day).at(hour, minute, second, 0))
             .unwrap()
+    }
+
+    struct SeededWorkRetry {
+        class1: std::path::PathBuf,
+        class2_old: std::path::PathBuf,
+        class2_recent: std::path::PathBuf,
+        legacy_lock: std::path::PathBuf,
+    }
+
+    fn seed_work_retry_fixtures(journal: &std::path::Path, now_ms: i64) -> SeededWorkRetry {
+        use solstone_core_journal_io::{JsonWriteOptions, write_json};
+        use solstone_core_system::work_retry::Unit;
+
+        let dir = journal.join("health/work-retry");
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let write_rec = |segment: &str, reason: &str, failure_count: u32, first_ms: Option<i64>| {
+            let unit = Unit::Segment {
+                day: "20260301".into(),
+                stream: "desktop".into(),
+                segment: segment.into(),
+                talent: "documents".into(),
+                direct: false,
+            };
+            let id = unit.id().unwrap();
+            let path = dir.join(format!("{id}.json"));
+            let value = json!({
+                "version": 1,
+                "unit": unit,
+                "held": false,
+                "reason": reason,
+                "input": "input-a",
+                "owner": null,
+                "consumed": ["input:input-a"],
+                "attempt": null,
+                "failure_count": failure_count,
+                "first_failure_ms": first_ms,
+            });
+            write_json(&path, &value, JsonWriteOptions::default()).unwrap();
+            path
+        };
+
+        let class1 = write_rec("100000_60", "floor_failed", 0, None);
+        let class2_old = write_rec(
+            "100100_60",
+            "talent_unfinished",
+            1,
+            Some(now_ms - 86_400_000),
+        );
+        let class2_recent = write_rec(
+            "100200_60",
+            "talent_unfinished",
+            1,
+            Some(now_ms - 86_400_000 + 1),
+        );
+        let legacy_lock = dir.join(format!("{}.json.lock", "a".repeat(64)));
+        std::fs::write(&legacy_lock, b"").unwrap();
+        SeededWorkRetry {
+            class1,
+            class2_old,
+            class2_recent,
+            legacy_lock,
+        }
+    }
+
+    #[test]
+    fn prune_logs_retires_inert_work_retry_with_injected_clock_even_when_retention_disabled() {
+        let journal = tempfile::tempdir().unwrap();
+        write_config(
+            journal.path(),
+            json!({
+                "retention": { "journal_logs": { "enabled": false, "days": 14 } }
+            }),
+        );
+        // Fixed past timestamp far below wall clock so wall-clock fallback would misclassify.
+        let services = HealthServices {
+            now: utc(2024, 6, 15, 12, 0, 0),
+            zone: TimeZone::UTC,
+        };
+        let seeded = seed_work_retry_fixtures(journal.path(), services.now.as_millisecond());
+
+        let result = run("health:prune-logs", &[], journal.path(), &services);
+        assert_eq!(result.exit_code, 0);
+        assert_eq!(result.stdout, "prune-logs: disabled\n");
+        assert!(!seeded.class1.exists());
+        assert!(!seeded.class2_old.exists());
+        assert!(
+            seeded.class2_recent.is_file(),
+            "Class 2 record aged 24h - 1ms relative to services.now must be preserved"
+        );
+        assert!(!seeded.legacy_lock.exists());
+    }
+
+    #[test]
+    fn prune_logs_skips_work_retry_cleanup_on_dry_run_invalid_args_and_failed_prune() {
+        let services = HealthServices {
+            now: utc(2026, 3, 2, 12, 0, 0),
+            zone: TimeZone::UTC,
+        };
+
+        // 1. --dry-run
+        let dry = tempfile::tempdir().unwrap();
+        write_config(
+            dry.path(),
+            json!({"retention": {"journal_logs": {"enabled": true, "days": 14}}}),
+        );
+        let seeded = seed_work_retry_fixtures(dry.path(), services.now.as_millisecond());
+        let dry_res = run(
+            "health:prune-logs",
+            &["--dry-run".to_owned()],
+            dry.path(),
+            &services,
+        );
+        assert_eq!(dry_res.exit_code, 0);
+        assert!(
+            seeded.class1.is_file() && seeded.class2_old.is_file() && seeded.legacy_lock.is_file()
+        );
+
+        // 2. Invalid CLI arguments (--days 0 and --unknown)
+        for bad_args in [
+            vec!["--days".to_owned(), "0".to_owned()],
+            vec!["--unknown".to_owned()],
+        ] {
+            let bad = tempfile::tempdir().unwrap();
+            write_config(
+                bad.path(),
+                json!({"retention": {"journal_logs": {"enabled": true, "days": 14}}}),
+            );
+            let seeded = seed_work_retry_fixtures(bad.path(), services.now.as_millisecond());
+            let res = run("health:prune-logs", &bad_args, bad.path(), &services);
+            assert_ne!(res.exit_code, 0);
+            assert!(
+                seeded.class1.is_file()
+                    && seeded.class2_old.is_file()
+                    && seeded.legacy_lock.is_file()
+            );
+        }
+
+        // 3. Failed prune_logs (malformed config/journal.json -> prune_unavailable on stderr)
+        let corrupt = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(corrupt.path().join("config")).unwrap();
+        std::fs::write(corrupt.path().join("config/journal.json"), "{broken").unwrap();
+        let seeded = seed_work_retry_fixtures(corrupt.path(), services.now.as_millisecond());
+        let corrupt_res = run("health:prune-logs", &[], corrupt.path(), &services);
+        assert!(!corrupt_res.stderr.is_empty());
+        assert!(
+            seeded.class1.is_file() && seeded.class2_old.is_file() && seeded.legacy_lock.is_file()
+        );
+    }
+
+    #[test]
+    fn prune_logs_mid_sweep_cancellation_halts_remaining_work_retry_and_subsequent_self_heal_passes()
+     {
+        let services = HealthServices {
+            now: utc(2026, 3, 2, 12, 0, 0),
+            zone: TimeZone::UTC,
+        };
+
+        let seed_journal = || {
+            let journal = tempfile::tempdir().unwrap();
+            write_config(
+                journal.path(),
+                json!({"retention": {"journal_logs": {"enabled": false, "days": 14}}}),
+            );
+            // Seed 4 inert work-retry records.
+            let dir = journal.path().join("health/work-retry");
+            std::fs::create_dir_all(&dir).unwrap();
+            for idx in 0..4 {
+                let unit = solstone_core_system::work_retry::Unit::Segment {
+                    day: "20260301".into(),
+                    stream: "desktop".into(),
+                    segment: format!("10000{idx}_60"),
+                    talent: "documents".into(),
+                    direct: false,
+                };
+                let id = unit.id().unwrap();
+                solstone_core_journal_io::write_json(
+                    dir.join(format!("{id}.json")),
+                    &json!({
+                        "version": 1,
+                        "unit": unit,
+                        "held": false,
+                        "reason": "floor_failed",
+                        "input": "input-a",
+                        "owner": null,
+                        "consumed": ["input:input-a"],
+                        "attempt": null,
+                        "failure_count": 0,
+                        "first_failure_ms": null,
+                    }),
+                    solstone_core_journal_io::JsonWriteOptions::default(),
+                )
+                .unwrap();
+            }
+            // Seed a repairable downstream stream-tail target (marker without streams/phone.json).
+            let marker_dir = journal.path().join("chronicle/20260301/phone/120000_60");
+            std::fs::create_dir_all(&marker_dir).unwrap();
+            std::fs::write(
+                marker_dir.join("stream.json"),
+                r#"{"stream":"phone","seq":1}"#,
+            )
+            .unwrap();
+            journal
+        };
+
+        // Entry-cancelled checkpoint skips self_heal entirely.
+        let at_entry = seed_journal();
+        let res = super::run_checked(
+            "health:prune-logs",
+            &[],
+            at_entry.path(),
+            &services,
+            &|| Err("cancelled".into()),
+        );
+        assert_eq!(res.exit_code, 0);
+        assert_eq!(
+            std::fs::read_dir(at_entry.path().join("health/work-retry"))
+                .unwrap()
+                .filter_map(|e| e.ok())
+                .filter(|e| e.file_name().to_str().is_some_and(|n| n.ends_with(".json")))
+                .count(),
+            4
+        );
+        assert!(!at_entry.path().join("streams/phone.json").exists());
+
+        // Mid-sweep cancellation after removing the first record halts remaining records
+        // AND prevents subsequent self_heal passes (heal_stream_tails) from running.
+        let mid_sweep = seed_journal();
+        let mid_res = super::run_checked(
+            "health:prune-logs",
+            &[],
+            mid_sweep.path(),
+            &services,
+            &|| {
+                let remaining = std::fs::read_dir(mid_sweep.path().join("health/work-retry"))
+                    .unwrap()
+                    .filter_map(|e| e.ok())
+                    .filter(|e| e.file_name().to_str().is_some_and(|n| n.ends_with(".json")))
+                    .count();
+                if remaining < 4 {
+                    Err("mid-sweep-stop".into())
+                } else {
+                    Ok(())
+                }
+            },
+        );
+        assert_eq!(mid_res.exit_code, 0);
+        let remaining_after = std::fs::read_dir(mid_sweep.path().join("health/work-retry"))
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_str().is_some_and(|n| n.ends_with(".json")))
+            .count();
+        assert!(
+            (1..4).contains(&remaining_after),
+            "expected partial halt, remaining={remaining_after}"
+        );
+        assert!(
+            !mid_sweep.path().join("streams/phone.json").exists(),
+            "subsequent heal_stream_tails pass must not run after mid-sweep cancellation"
+        );
+
+        // Positive twin: without cancellation, all 4 records are removed AND heal_stream_tails runs.
+        let uncancelled = seed_journal();
+        let ok_res = run("health:prune-logs", &[], uncancelled.path(), &services);
+        assert_eq!(ok_res.exit_code, 0);
+        assert_eq!(
+            std::fs::read_dir(uncancelled.path().join("health/work-retry"))
+                .unwrap()
+                .filter_map(|e| e.ok())
+                .filter(|e| e.file_name().to_str().is_some_and(|n| n.ends_with(".json")))
+                .count(),
+            0
+        );
+        assert!(
+            uncancelled.path().join("streams/phone.json").is_file(),
+            "positive twin must confirm heal_stream_tails repairs the seeded stream when uncancelled"
+        );
     }
 }

@@ -121,6 +121,12 @@ path = "tests/system_provider_runtime.rs"
 name = "system_schedule_queue"
 path = "tests/system_schedule_queue.rs"
 
+# Read-only lock mode is a process-global AtomicBool and cannot share a harness
+# with tests that write retry records or claims concurrently.
+[[test]]
+name = "work_retry_read_only"
+path = "tests/work_retry_read_only.rs"
+
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 solstone-core-local-endpoint.workspace = true
 solstone-core-parakeet-wire.workspace = true
