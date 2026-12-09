@@ -21,7 +21,7 @@ default = []
 native-sherpa = ["dep:cc"]
 
 [dependencies]
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["preserve_order", "float_roundtrip"] }
 sha2 = "=0.10.9"
 solstone-core-speech-wire = { path = "../crates/solstone-core-speech-wire" }
