@@ -42,6 +42,7 @@ echo === cargo build --locked (solstone-ci landing planner) ===
 cargo build --manifest-path core\Cargo.toml --locked --offline -p solstone-core-repository-contracts --bin solstone-ci || exit /b 1
 
 if not exist core\target mkdir core\target
+if not exist "%SystemDrive%\var\tmp" mkdir "%SystemDrive%\var\tmp" || ( echo ERROR: could not create %SystemDrive%\var\tmp & exit /b 1 )
 set "JOURNAL_WIN_CI_LANDING_PLAN=core\target\win-ci-landing-plan.json"
 set "JOURNAL_WIN_CI_LANDING_RESULT=core\target\win-ci-landing-result.json"
 del /q "%JOURNAL_WIN_CI_LANDING_PLAN%" "%JOURNAL_WIN_CI_LANDING_RESULT%" >nul 2>&1
