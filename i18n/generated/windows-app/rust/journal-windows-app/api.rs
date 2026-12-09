@@ -5,6 +5,7 @@ use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
 use fluent_bundle::concurrent::FluentBundle;
 use std::{collections::HashSet, sync::OnceLock};
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value<'a> {
     String(&'a str),
@@ -13,6 +14,7 @@ pub enum Value<'a> {
     Cardinal(i64),
 }
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum RenderError {
     UnknownLocale,
@@ -25,7 +27,7 @@ pub enum RenderError {
     FormatFailed,
 }
 
-#[allow(non_camel_case_types)]
+#[allow(dead_code, non_camel_case_types)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub enum MessageId {
     m6a6f75726e616c2e77696e646f77732e6164642e646576696365,
@@ -304,6 +306,17 @@ pub enum MessageId {
     m6a6f75726e616c2e77696e646f77732e796f75722e64657669636573,
 }
 
+static FTL_0: &[u8] = include_bytes!("en-US.ftl.lz4");
+static FTL_1: &[u8] = include_bytes!("es-419.ftl.lz4");
+static FTL_2: &[u8] = include_bytes!("de.ftl.lz4");
+static FTL_3: &[u8] = include_bytes!("it.ftl.lz4");
+static FTL_4: &[u8] = include_bytes!("te.ftl.lz4");
+static FTL_5: &[u8] = include_bytes!("th.ftl.lz4");
+static FTL_6: &[u8] = include_bytes!("my.ftl.lz4");
+static FTL_7: &[u8] = include_bytes!("hi.ftl.lz4");
+static FTL_8: &[u8] = include_bytes!("zh-Hans.ftl.lz4");
+static FTL_9: &[u8] = include_bytes!("fr.ftl.lz4");
+
 #[allow(dead_code, unused_parens)]
 fn plural_category(family: Option<&str>, count: i64) -> &'static str {
     let n = count.unsigned_abs();
@@ -318,293 +331,300 @@ fn plural_category(family: Option<&str>, count: i64) -> &'static str {
     }
 }
 
+#[allow(dead_code)]
 pub fn render_dotted(locale: &str, dotted_id: &str, args: &[(&str, Value)]) -> Result<String, RenderError> { render_dotted_with_options(locale, dotted_id, args, true) }
 
+#[allow(dead_code)]
 pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, Value)], use_isolating: bool) -> Result<String, RenderError> {
-    static IDS: &[(&str, MessageId)] = &[
-        ("journal.windows.add.device", MessageId::m6a6f75726e616c2e77696e646f77732e6164642e646576696365),
-        ("journal.windows.admin.terminal", MessageId::m6a6f75726e616c2e77696e646f77732e61646d696e2e7465726d696e616c),
-        ("journal.windows.adopt.landing.line", MessageId::m6a6f75726e616c2e77696e646f77732e61646f70742e6c616e64696e672e6c696e65),
-        ("journal.windows.backup.line", MessageId::m6a6f75726e616c2e77696e646f77732e6261636b75702e6c696e65),
-        ("journal.windows.backup.title", MessageId::m6a6f75726e616c2e77696e646f77732e6261636b75702e7469746c65),
-        ("journal.windows.brand", MessageId::m6a6f75726e616c2e77696e646f77732e6272616e64),
-        ("journal.windows.browser.failed", MessageId::m6a6f75726e616c2e77696e646f77732e62726f777365722e6661696c6564),
-        ("journal.windows.browser.line", MessageId::m6a6f75726e616c2e77696e646f77732e62726f777365722e6c696e65),
-        ("journal.windows.browser.title", MessageId::m6a6f75726e616c2e77696e646f77732e62726f777365722e7469746c65),
-        ("journal.windows.cancel", MessageId::m6a6f75726e616c2e77696e646f77732e63616e63656c),
-        ("journal.windows.choose.location", MessageId::m6a6f75726e616c2e77696e646f77732e63686f6f73652e6c6f636174696f6e),
-        ("journal.windows.close", MessageId::m6a6f75726e616c2e77696e646f77732e636c6f7365),
-        ("journal.windows.confirmed.line", MessageId::m6a6f75726e616c2e77696e646f77732e636f6e6669726d65642e6c696e65),
-        ("journal.windows.continue.button", MessageId::m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e627574746f6e),
-        ("journal.windows.continue.in.solstone", MessageId::m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e696e2e736f6c73746f6e65),
-        ("journal.windows.copied", MessageId::m6a6f75726e616c2e77696e646f77732e636f70696564),
-        ("journal.windows.copied.about", MessageId::m6a6f75726e616c2e77696e646f77732e636f706965642e61626f7574),
-        ("journal.windows.copy.about", MessageId::m6a6f75726e616c2e77696e646f77732e636f70792e61626f7574),
-        ("journal.windows.copy.about.failed", MessageId::m6a6f75726e616c2e77696e646f77732e636f70792e61626f75742e6661696c6564),
-        ("journal.windows.copy.link", MessageId::m6a6f75726e616c2e77696e646f77732e636f70792e6c696e6b),
-        ("journal.windows.countdown", MessageId::m6a6f75726e616c2e77696e646f77732e636f756e74646f776e),
-        ("journal.windows.devices.empty.body", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e626f6479),
-        ("journal.windows.devices.empty.title", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e7469746c65),
-        ("journal.windows.devices.load.failed", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f61642e6661696c6564),
-        ("journal.windows.devices.loading", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f6164696e67),
-        ("journal.windows.devices.not.running.body", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e626f6479),
-        ("journal.windows.devices.not.running.title", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e7469746c65),
-        ("journal.windows.devices.peer", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e70656572),
-        ("journal.windows.devices.title", MessageId::m6a6f75726e616c2e77696e646f77732e646576696365732e7469746c65),
-        ("journal.windows.disk.used", MessageId::m6a6f75726e616c2e77696e646f77732e6469736b2e75736564),
-        ("journal.windows.display.not.running", MessageId::m6a6f75726e616c2e77696e646f77732e646973706c61792e6e6f742e72756e6e696e67),
-        ("journal.windows.display.other.account", MessageId::m6a6f75726e616c2e77696e646f77732e646973706c61792e6f746865722e6163636f756e74),
-        ("journal.windows.display.running", MessageId::m6a6f75726e616c2e77696e646f77732e646973706c61792e72756e6e696e67),
-        ("journal.windows.display.starting", MessageId::m6a6f75726e616c2e77696e646f77732e646973706c61792e7374617274696e67),
-        ("journal.windows.display.stopped", MessageId::m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f70706564),
-        ("journal.windows.display.stopping", MessageId::m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f7070696e67),
-        ("journal.windows.download.solstone", MessageId::m6a6f75726e616c2e77696e646f77732e646f776e6c6f61642e736f6c73746f6e65),
-        ("journal.windows.downloads.progress", MessageId::m6a6f75726e616c2e77696e646f77732e646f776e6c6f6164732e70726f6772657373),
-        ("journal.windows.error.boot.parameter", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e626f6f742e706172616d65746572),
-        ("journal.windows.error.cli.no.reason", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e6e6f2e726561736f6e),
-        ("journal.windows.error.cli.run", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e),
-        ("journal.windows.error.download.changed", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e646f776e6c6f61642e6368616e676564),
-        ("journal.windows.error.flow.intent", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74),
-        ("journal.windows.error.folder.missing", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67),
-        ("journal.windows.error.folder.required", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564),
-        ("journal.windows.error.handoff.failed", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564),
-        ("journal.windows.error.icon.bytes", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6279746573),
-        ("journal.windows.error.icon.count", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e636f756e74),
-        ("journal.windows.error.icon.empty", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e656d707479),
-        ("journal.windows.error.icon.no.image", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e696d616765),
-        ("journal.windows.error.icon.no.size", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e73697a65),
-        ("journal.windows.error.icon.png", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e706e67),
-        ("journal.windows.error.icon.size", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e73697a65),
-        ("journal.windows.error.journal.address", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e61646472657373),
-        ("journal.windows.error.journal.offline", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e6f66666c696e65),
-        ("journal.windows.error.journal.response", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365),
-        ("journal.windows.error.mark.changed", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564),
-        ("journal.windows.error.operation.busy", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e6f7065726174696f6e2e62757379),
-        ("journal.windows.error.page.unsupported", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e706167652e756e737570706f72746564),
-        ("journal.windows.error.pairing.link", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e70616972696e672e6c696e6b),
-        ("journal.windows.error.parameter.missing", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e706172616d657465722e6d697373696e67),
-        ("journal.windows.error.prefs.unreadable", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e70726566732e756e7265616461626c65),
-        ("journal.windows.error.redirect", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7265646972656374),
-        ("journal.windows.error.request.unknown", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e726571756573742e756e6b6e6f776e),
-        ("journal.windows.error.route.unknown", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e726f7574652e756e6b6e6f776e),
-        ("journal.windows.error.runtime.missing", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e72756e74696d652e6d697373696e67),
-        ("journal.windows.error.setup.actions", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73),
-        ("journal.windows.error.setup.continuation", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e),
-        ("journal.windows.error.setup.copy", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079),
-        ("journal.windows.error.setup.sequence", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73657175656e6365),
-        ("journal.windows.error.setup.start", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274),
-        ("journal.windows.error.setup.state", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617465),
-        ("journal.windows.error.setup.unfinished", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e756e66696e6973686564),
-        ("journal.windows.error.setup.wait", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974),
-        ("journal.windows.error.shell.open", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e),
-        ("journal.windows.error.signin.open", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e),
-        ("journal.windows.error.signin.write", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465),
-        ("journal.windows.error.status.missing", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67),
-        ("journal.windows.error.status.schema", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e736368656d61),
-        ("journal.windows.error.step.save", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e737465702e73617665),
-        ("journal.windows.error.terminal.open", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e),
-        ("journal.windows.error.thinking.choice", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e63686f696365),
-        ("journal.windows.error.thinking.unavailable", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c61626c65),
-        ("journal.windows.error.window.open", MessageId::m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e),
-        ("journal.windows.health", MessageId::m6a6f75726e616c2e77696e646f77732e6865616c7468),
-        ("journal.windows.healthy", MessageId::m6a6f75726e616c2e77696e646f77732e6865616c746879),
-        ("journal.windows.home.line", MessageId::m6a6f75726e616c2e77696e646f77732e686f6d652e6c696e65),
-        ("journal.windows.home.title", MessageId::m6a6f75726e616c2e77696e646f77732e686f6d652e7469746c65),
-        ("journal.windows.journal.found", MessageId::m6a6f75726e616c2e77696e646f77732e6a6f75726e616c2e666f756e64),
-        ("journal.windows.last.seen", MessageId::m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e),
-        ("journal.windows.last.seen.just.now", MessageId::m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f77),
-        ("journal.windows.last.seen.just.now.paired", MessageId::m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f772e706169726564),
-        ("journal.windows.last.seen.paired", MessageId::m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e706169726564),
-        ("journal.windows.last.seen.unknown", MessageId::m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e),
-        ("journal.windows.last.seen.unknown.paired", MessageId::m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e2e706169726564),
-        ("journal.windows.link.expired.body", MessageId::m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e626f6479),
-        ("journal.windows.link.expired.title", MessageId::m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65),
-        ("journal.windows.location", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e),
-        ("journal.windows.location.leave.setup.confirm", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d),
-        ("journal.windows.location.new.journal.hosted.share", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265),
-        ("journal.windows.location.other.journals", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73),
-        ("journal.windows.location.same.mark", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b),
-        ("journal.windows.location.shared.hosted", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564),
-        ("journal.windows.location.start.new.journal", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c),
-        ("journal.windows.location.start.new.journal.confirm", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d),
-        ("journal.windows.location.start.new.journal.confirm.title", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65),
-        ("journal.windows.location.start.new.journal.help", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70),
-        ("journal.windows.location.switch.button", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e627574746f6e),
-        ("journal.windows.location.switch.confirm", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d),
-        ("journal.windows.location.switch.confirm.title", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65),
-        ("journal.windows.location.switch.to.journal", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c),
-        ("journal.windows.location.title", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7469746c65),
-        ("journal.windows.lock.action", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636b2e616374696f6e),
-        ("journal.windows.lock.body", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636b2e626f6479),
-        ("journal.windows.lock.clear", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172),
-        ("journal.windows.lock.failed", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564),
-        ("journal.windows.lock.off", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666),
-        ("journal.windows.lock.title", MessageId::m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65),
-        ("journal.windows.mark.empty.name", MessageId::m6a6f75726e616c2e77696e646f77732e6d61726b2e656d7074792e6e616d65),
-        ("journal.windows.mark.name", MessageId::m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65),
-        ("journal.windows.mark.placeholder.words", MessageId::m6a6f75726e616c2e77696e646f77732e6d61726b2e706c616365686f6c6465722e776f726473),
-        ("journal.windows.mark.unavailable.name", MessageId::m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e6e616d65),
-        ("journal.windows.mark.unavailable.words", MessageId::m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e776f726473),
-        ("journal.windows.models.downloading", MessageId::m6a6f75726e616c2e77696e646f77732e6d6f64656c732e646f776e6c6f6164696e67),
-        ("journal.windows.models.missing", MessageId::m6a6f75726e616c2e77696e646f77732e6d6f64656c732e6d697373696e67),
-        ("journal.windows.network.close.confirm", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e636f6e6669726d),
-        ("journal.windows.network.close.cta", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e637461),
-        ("journal.windows.network.closed", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f736564),
-        ("journal.windows.network.closed.help", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70),
-        ("journal.windows.network.closed.help.windows", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773),
-        ("journal.windows.network.failed", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564),
-        ("journal.windows.network.not.reachable", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6e6f742e726561636861626c65),
-        ("journal.windows.network.open", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e),
-        ("journal.windows.network.open.agents", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e7473),
-        ("journal.windows.network.open.agents.windows", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e74732e77696e646f7773),
-        ("journal.windows.network.open.cta", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e637461),
-        ("journal.windows.network.open.direct", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e646972656374),
-        ("journal.windows.network.open.direct.windows", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6469726563742e77696e646f7773),
-        ("journal.windows.network.open.until", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c),
-        ("journal.windows.network.open.until.windows", MessageId::m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c2e77696e646f7773),
-        ("journal.windows.never.connected", MessageId::m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e6563746564),
-        ("journal.windows.never.connected.paired", MessageId::m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e65637465642e706169726564),
-        ("journal.windows.open.backup", MessageId::m6a6f75726e616c2e77696e646f77732e6f70656e2e6261636b7570),
-        ("journal.windows.open.browser", MessageId::m6a6f75726e616c2e77696e646f77732e6f70656e2e62726f77736572),
-        ("journal.windows.open.fresh.link", MessageId::m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b),
-        ("journal.windows.open.journal", MessageId::m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c),
-        ("journal.windows.other.account.body", MessageId::m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479),
-        ("journal.windows.other.account.title", MessageId::m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65),
-        ("journal.windows.pair.this.pc", MessageId::m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063),
-        ("journal.windows.paired.done", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e646f6e65),
-        ("journal.windows.paired.heading", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67),
-        ("journal.windows.paired.heading.unnamed", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e672e756e6e616d6564),
-        ("journal.windows.paired.note", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f7465),
-        ("journal.windows.paired.note.anywhere", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e616e797768657265),
-        ("journal.windows.paired.note.this.pc", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e746869732e7063),
-        ("journal.windows.paired.remove.failed", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f76652e6661696c6564),
-        ("journal.windows.paired.removed", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f766564),
-        ("journal.windows.paired.unpair", MessageId::m6a6f75726e616c2e77696e646f77732e7061697265642e756e70616972),
-        ("journal.windows.pairing.closed", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564),
-        ("journal.windows.pairing.code", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e636f6465),
-        ("journal.windows.pairing.failed.title", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e6661696c65642e7469746c65),
-        ("journal.windows.pairing.instructions", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e696e737472756374696f6e73),
-        ("journal.windows.pairing.opening", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e6f70656e696e67),
-        ("journal.windows.pairing.this.pc", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e7063),
-        ("journal.windows.pairing.this.pc.copy", MessageId::m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e70632e636f7079),
-        ("journal.windows.panes.backup", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e6261636b7570),
-        ("journal.windows.panes.devices", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e64657669636573),
-        ("journal.windows.panes.home", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e686f6d65),
-        ("journal.windows.panes.journal", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e6a6f75726e616c),
-        ("journal.windows.panes.run", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e72756e),
-        ("journal.windows.panes.startup", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e73746172747570),
-        ("journal.windows.panes.updates", MessageId::m6a6f75726e616c2e77696e646f77732e70616e65732e75706461746573),
-        ("journal.windows.peer.journals", MessageId::m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73),
-        ("journal.windows.quit", MessageId::m6a6f75726e616c2e77696e646f77732e71756974),
-        ("journal.windows.quitting", MessageId::m6a6f75726e616c2e77696e646f77732e7175697474696e67),
-        ("journal.windows.relay.setup", MessageId::m6a6f75726e616c2e77696e646f77732e72656c61792e7365747570),
-        ("journal.windows.remove", MessageId::m6a6f75726e616c2e77696e646f77732e72656d6f7665),
-        ("journal.windows.remove.body", MessageId::m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479),
-        ("journal.windows.remove.failed", MessageId::m6a6f75726e616c2e77696e646f77732e72656d6f76652e6661696c6564),
-        ("journal.windows.remove.title", MessageId::m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65),
-        ("journal.windows.restart", MessageId::m6a6f75726e616c2e77696e646f77732e72657374617274),
-        ("journal.windows.run.state.link", MessageId::m6a6f75726e616c2e77696e646f77732e72756e2e73746174652e6c696e6b),
-        ("journal.windows.setup.app.term", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e6170702e7465726d),
-        ("journal.windows.setup.app.text", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e6170702e74657874),
-        ("journal.windows.setup.band", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e62616e64),
-        ("journal.windows.setup.fits.title", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e666974732e7469746c65),
-        ("journal.windows.setup.folder.label", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6c6162656c),
-        ("journal.windows.setup.folder.overlaps", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6f7665726c617073),
-        ("journal.windows.setup.folder.text", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e74657874),
-        ("journal.windows.setup.folder.title", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e7469746c65),
-        ("journal.windows.setup.go.back.to.journal", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c),
-        ("journal.windows.setup.journal.term", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e7465726d),
-        ("journal.windows.setup.journal.text", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e74657874),
-        ("journal.windows.setup.local.desc", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e6c6f63616c2e64657363),
-        ("journal.windows.setup.on.this.pc", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063),
-        ("journal.windows.setup.restore.from.backup", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e726573746f72652e66726f6d2e6261636b7570),
-        ("journal.windows.setup.sign.in", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7369676e2e696e),
-        ("journal.windows.setup.start", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7374617274),
-        ("journal.windows.setup.step", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e73746570),
-        ("journal.windows.setup.stopped", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e73746f70706564),
-        ("journal.windows.setup.subtitle", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7375627469746c65),
-        ("journal.windows.setup.thinking.lead", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e6c656164),
-        ("journal.windows.setup.thinking.term", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7465726d),
-        ("journal.windows.setup.thinking.text", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e74657874),
-        ("journal.windows.setup.thinking.title", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7469746c65),
-        ("journal.windows.setup.title", MessageId::m6a6f75726e616c2e77696e646f77732e73657475702e7469746c65),
-        ("journal.windows.show.in.explorer", MessageId::m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572),
-        ("journal.windows.signin.failed", MessageId::m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564),
-        ("journal.windows.size.bytes", MessageId::m6a6f75726e616c2e77696e646f77732e73697a652e6279746573),
-        ("journal.windows.size.gb", MessageId::m6a6f75726e616c2e77696e646f77732e73697a652e6762),
-        ("journal.windows.size.kb", MessageId::m6a6f75726e616c2e77696e646f77732e73697a652e6b62),
-        ("journal.windows.size.mb", MessageId::m6a6f75726e616c2e77696e646f77732e73697a652e6d62),
-        ("journal.windows.size.tb", MessageId::m6a6f75726e616c2e77696e646f77732e73697a652e7462),
-        ("journal.windows.start", MessageId::m6a6f75726e616c2e77696e646f77732e7374617274),
-        ("journal.windows.start.at.sign.in", MessageId::m6a6f75726e616c2e77696e646f77732e73746172742e61742e7369676e2e696e),
-        ("journal.windows.startup.title", MessageId::m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65),
-        ("journal.windows.status.failed", MessageId::m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564),
-        ("journal.windows.steps.brain", MessageId::m6a6f75726e616c2e77696e646f77732e73746570732e627261696e),
-        ("journal.windows.steps.doctor", MessageId::m6a6f75726e616c2e77696e646f77732e73746570732e646f63746f72),
-        ("journal.windows.steps.install.models", MessageId::m6a6f75726e616c2e77696e646f77732e73746570732e696e7374616c6c2e6d6f64656c73),
-        ("journal.windows.steps.journal", MessageId::m6a6f75726e616c2e77696e646f77732e73746570732e6a6f75726e616c),
-        ("journal.windows.steps.service", MessageId::m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365),
-        ("journal.windows.stop", MessageId::m6a6f75726e616c2e77696e646f77732e73746f70),
-        ("journal.windows.title", MessageId::m6a6f75726e616c2e77696e646f77732e7469746c65),
-        ("journal.windows.try.again", MessageId::m6a6f75726e616c2e77696e646f77732e7472792e616761696e),
-        ("journal.windows.unknown", MessageId::m6a6f75726e616c2e77696e646f77732e756e6b6e6f776e),
-        ("journal.windows.unnamed.device", MessageId::m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365),
-        ("journal.windows.updates.auto.check", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e636865636b),
-        ("journal.windows.updates.auto.download", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e646f776e6c6f6164),
-        ("journal.windows.updates.automatic", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f6d61746963),
-        ("journal.windows.updates.available.subtitle", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7375627469746c65),
-        ("journal.windows.updates.available.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65),
-        ("journal.windows.updates.check.again", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e616761696e),
-        ("journal.windows.updates.check.now", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e6e6f77),
-        ("journal.windows.updates.checking", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e67),
-        ("journal.windows.updates.checking.with.downloaded", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e672e776974682e646f776e6c6f61646564),
-        ("journal.windows.updates.day", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646179),
-        ("journal.windows.updates.deferral.metered", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e6d657465726564),
-        ("journal.windows.updates.deferral.restricted", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e72657374726963746564),
-        ("journal.windows.updates.deferral.roaming", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e726f616d696e67),
-        ("journal.windows.updates.deferral.unknown", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e756e6b6e6f776e),
-        ("journal.windows.updates.download", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164),
-        ("journal.windows.updates.downloading.retains.downloaded", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e72657461696e732e646f776e6c6f61646564),
-        ("journal.windows.updates.downloading.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e7469746c65),
-        ("journal.windows.updates.failure.check.body", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e626f6479),
-        ("journal.windows.updates.failure.check.retained.body", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e72657461696e65642e626f6479),
-        ("journal.windows.updates.failure.check.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e7469746c65),
-        ("journal.windows.updates.failure.download.body", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e626f6479),
-        ("journal.windows.updates.failure.download.retained.body", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e72657461696e65642e626f6479),
-        ("journal.windows.updates.failure.download.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e7469746c65),
-        ("journal.windows.updates.failure.install.body", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e626f6479),
-        ("journal.windows.updates.failure.install.missing", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e6d697373696e67),
-        ("journal.windows.updates.failure.install.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e7469746c65),
-        ("journal.windows.updates.failure.stop.body", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e626f6479),
-        ("journal.windows.updates.failure.stop.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e7469746c65),
-        ("journal.windows.updates.header", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e686561646572),
-        ("journal.windows.updates.how.often", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e686f772e6f6674656e),
-        ("journal.windows.updates.install", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c),
-        ("journal.windows.updates.installing.subtitle", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7375627469746c65),
-        ("journal.windows.updates.installing.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7469746c65),
-        ("journal.windows.updates.just.now", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6a7573742e6e6f77),
-        ("journal.windows.updates.last.checked", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6c6173742e636865636b6564),
-        ("journal.windows.updates.month", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6d6f6e7468),
-        ("journal.windows.updates.never.checked", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e6e657665722e636865636b6564),
-        ("journal.windows.updates.privacy", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379),
-        ("journal.windows.updates.ready.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65),
-        ("journal.windows.updates.retry.check", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b),
-        ("journal.windows.updates.retry.download", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e646f776e6c6f6164),
-        ("journal.windows.updates.unavailable.subtitle", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7375627469746c65),
-        ("journal.windows.updates.unavailable.title", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7469746c65),
-        ("journal.windows.updates.up.to.date", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e75702e746f2e64617465),
-        ("journal.windows.updates.week", MessageId::m6a6f75726e616c2e77696e646f77732e757064617465732e7765656b),
-        ("journal.windows.what.happened", MessageId::m6a6f75726e616c2e77696e646f77732e776861742e68617070656e6564),
-        ("journal.windows.your.devices", MessageId::m6a6f75726e616c2e77696e646f77732e796f75722e64657669636573),
+    static IDS: &[(&str, usize)] = &[
+        ("journal.windows.add.device", 0),
+        ("journal.windows.admin.terminal", 1),
+        ("journal.windows.adopt.landing.line", 2),
+        ("journal.windows.backup.line", 3),
+        ("journal.windows.backup.title", 4),
+        ("journal.windows.brand", 5),
+        ("journal.windows.browser.failed", 6),
+        ("journal.windows.browser.line", 7),
+        ("journal.windows.browser.title", 8),
+        ("journal.windows.cancel", 9),
+        ("journal.windows.choose.location", 10),
+        ("journal.windows.close", 11),
+        ("journal.windows.confirmed.line", 12),
+        ("journal.windows.continue.button", 13),
+        ("journal.windows.continue.in.solstone", 14),
+        ("journal.windows.copied", 15),
+        ("journal.windows.copied.about", 16),
+        ("journal.windows.copy.about", 17),
+        ("journal.windows.copy.about.failed", 18),
+        ("journal.windows.copy.link", 19),
+        ("journal.windows.countdown", 20),
+        ("journal.windows.devices.empty.body", 21),
+        ("journal.windows.devices.empty.title", 22),
+        ("journal.windows.devices.load.failed", 23),
+        ("journal.windows.devices.loading", 24),
+        ("journal.windows.devices.not.running.body", 25),
+        ("journal.windows.devices.not.running.title", 26),
+        ("journal.windows.devices.peer", 27),
+        ("journal.windows.devices.title", 28),
+        ("journal.windows.disk.used", 29),
+        ("journal.windows.display.not.running", 30),
+        ("journal.windows.display.other.account", 31),
+        ("journal.windows.display.running", 32),
+        ("journal.windows.display.starting", 33),
+        ("journal.windows.display.stopped", 34),
+        ("journal.windows.display.stopping", 35),
+        ("journal.windows.download.solstone", 36),
+        ("journal.windows.downloads.progress", 37),
+        ("journal.windows.error.boot.parameter", 38),
+        ("journal.windows.error.cli.no.reason", 39),
+        ("journal.windows.error.cli.run", 40),
+        ("journal.windows.error.download.changed", 41),
+        ("journal.windows.error.flow.intent", 42),
+        ("journal.windows.error.folder.missing", 43),
+        ("journal.windows.error.folder.required", 44),
+        ("journal.windows.error.handoff.failed", 45),
+        ("journal.windows.error.icon.bytes", 46),
+        ("journal.windows.error.icon.count", 47),
+        ("journal.windows.error.icon.empty", 48),
+        ("journal.windows.error.icon.no.image", 49),
+        ("journal.windows.error.icon.no.size", 50),
+        ("journal.windows.error.icon.png", 51),
+        ("journal.windows.error.icon.size", 52),
+        ("journal.windows.error.journal.address", 53),
+        ("journal.windows.error.journal.offline", 54),
+        ("journal.windows.error.journal.response", 55),
+        ("journal.windows.error.mark.changed", 56),
+        ("journal.windows.error.operation.busy", 57),
+        ("journal.windows.error.page.unsupported", 58),
+        ("journal.windows.error.pairing.link", 59),
+        ("journal.windows.error.parameter.missing", 60),
+        ("journal.windows.error.prefs.unreadable", 61),
+        ("journal.windows.error.redirect", 62),
+        ("journal.windows.error.request.unknown", 63),
+        ("journal.windows.error.route.unknown", 64),
+        ("journal.windows.error.runtime.missing", 65),
+        ("journal.windows.error.setup.actions", 66),
+        ("journal.windows.error.setup.continuation", 67),
+        ("journal.windows.error.setup.copy", 68),
+        ("journal.windows.error.setup.sequence", 69),
+        ("journal.windows.error.setup.start", 70),
+        ("journal.windows.error.setup.state", 71),
+        ("journal.windows.error.setup.unfinished", 72),
+        ("journal.windows.error.setup.wait", 73),
+        ("journal.windows.error.shell.open", 74),
+        ("journal.windows.error.signin.open", 75),
+        ("journal.windows.error.signin.write", 76),
+        ("journal.windows.error.status.missing", 77),
+        ("journal.windows.error.status.schema", 78),
+        ("journal.windows.error.step.save", 79),
+        ("journal.windows.error.terminal.open", 80),
+        ("journal.windows.error.thinking.choice", 81),
+        ("journal.windows.error.thinking.unavailable", 82),
+        ("journal.windows.error.window.open", 83),
+        ("journal.windows.health", 84),
+        ("journal.windows.healthy", 85),
+        ("journal.windows.home.line", 86),
+        ("journal.windows.home.title", 87),
+        ("journal.windows.journal.found", 88),
+        ("journal.windows.last.seen", 89),
+        ("journal.windows.last.seen.just.now", 90),
+        ("journal.windows.last.seen.just.now.paired", 91),
+        ("journal.windows.last.seen.paired", 92),
+        ("journal.windows.last.seen.unknown", 93),
+        ("journal.windows.last.seen.unknown.paired", 94),
+        ("journal.windows.link.expired.body", 95),
+        ("journal.windows.link.expired.title", 96),
+        ("journal.windows.location", 97),
+        ("journal.windows.location.leave.setup.confirm", 98),
+        ("journal.windows.location.new.journal.hosted.share", 99),
+        ("journal.windows.location.other.journals", 100),
+        ("journal.windows.location.same.mark", 101),
+        ("journal.windows.location.shared.hosted", 102),
+        ("journal.windows.location.start.new.journal", 103),
+        ("journal.windows.location.start.new.journal.confirm", 104),
+        ("journal.windows.location.start.new.journal.confirm.title", 105),
+        ("journal.windows.location.start.new.journal.help", 106),
+        ("journal.windows.location.switch.button", 107),
+        ("journal.windows.location.switch.confirm", 108),
+        ("journal.windows.location.switch.confirm.title", 109),
+        ("journal.windows.location.switch.to.journal", 110),
+        ("journal.windows.location.title", 111),
+        ("journal.windows.lock.action", 112),
+        ("journal.windows.lock.body", 113),
+        ("journal.windows.lock.clear", 114),
+        ("journal.windows.lock.failed", 115),
+        ("journal.windows.lock.off", 116),
+        ("journal.windows.lock.title", 117),
+        ("journal.windows.mark.empty.name", 118),
+        ("journal.windows.mark.name", 119),
+        ("journal.windows.mark.placeholder.words", 120),
+        ("journal.windows.mark.unavailable.name", 121),
+        ("journal.windows.mark.unavailable.words", 122),
+        ("journal.windows.models.downloading", 123),
+        ("journal.windows.models.missing", 124),
+        ("journal.windows.network.close.confirm", 125),
+        ("journal.windows.network.close.cta", 126),
+        ("journal.windows.network.closed", 127),
+        ("journal.windows.network.closed.help", 128),
+        ("journal.windows.network.closed.help.windows", 129),
+        ("journal.windows.network.failed", 130),
+        ("journal.windows.network.not.reachable", 131),
+        ("journal.windows.network.open", 132),
+        ("journal.windows.network.open.agents", 133),
+        ("journal.windows.network.open.agents.windows", 134),
+        ("journal.windows.network.open.cta", 135),
+        ("journal.windows.network.open.direct", 136),
+        ("journal.windows.network.open.direct.windows", 137),
+        ("journal.windows.network.open.until", 138),
+        ("journal.windows.network.open.until.windows", 139),
+        ("journal.windows.never.connected", 140),
+        ("journal.windows.never.connected.paired", 141),
+        ("journal.windows.open.backup", 142),
+        ("journal.windows.open.browser", 143),
+        ("journal.windows.open.fresh.link", 144),
+        ("journal.windows.open.journal", 145),
+        ("journal.windows.other.account.body", 146),
+        ("journal.windows.other.account.title", 147),
+        ("journal.windows.pair.this.pc", 148),
+        ("journal.windows.paired.done", 149),
+        ("journal.windows.paired.heading", 150),
+        ("journal.windows.paired.heading.unnamed", 151),
+        ("journal.windows.paired.note", 152),
+        ("journal.windows.paired.note.anywhere", 153),
+        ("journal.windows.paired.note.this.pc", 154),
+        ("journal.windows.paired.remove.failed", 155),
+        ("journal.windows.paired.removed", 156),
+        ("journal.windows.paired.unpair", 157),
+        ("journal.windows.pairing.closed", 158),
+        ("journal.windows.pairing.code", 159),
+        ("journal.windows.pairing.failed.title", 160),
+        ("journal.windows.pairing.instructions", 161),
+        ("journal.windows.pairing.opening", 162),
+        ("journal.windows.pairing.this.pc", 163),
+        ("journal.windows.pairing.this.pc.copy", 164),
+        ("journal.windows.panes.backup", 165),
+        ("journal.windows.panes.devices", 166),
+        ("journal.windows.panes.home", 167),
+        ("journal.windows.panes.journal", 168),
+        ("journal.windows.panes.run", 169),
+        ("journal.windows.panes.startup", 170),
+        ("journal.windows.panes.updates", 171),
+        ("journal.windows.peer.journals", 172),
+        ("journal.windows.quit", 173),
+        ("journal.windows.quitting", 174),
+        ("journal.windows.relay.setup", 175),
+        ("journal.windows.remove", 176),
+        ("journal.windows.remove.body", 177),
+        ("journal.windows.remove.failed", 178),
+        ("journal.windows.remove.title", 179),
+        ("journal.windows.restart", 180),
+        ("journal.windows.run.state.link", 181),
+        ("journal.windows.setup.app.term", 182),
+        ("journal.windows.setup.app.text", 183),
+        ("journal.windows.setup.band", 184),
+        ("journal.windows.setup.fits.title", 185),
+        ("journal.windows.setup.folder.label", 186),
+        ("journal.windows.setup.folder.overlaps", 187),
+        ("journal.windows.setup.folder.text", 188),
+        ("journal.windows.setup.folder.title", 189),
+        ("journal.windows.setup.go.back.to.journal", 190),
+        ("journal.windows.setup.journal.term", 191),
+        ("journal.windows.setup.journal.text", 192),
+        ("journal.windows.setup.local.desc", 193),
+        ("journal.windows.setup.on.this.pc", 194),
+        ("journal.windows.setup.restore.from.backup", 195),
+        ("journal.windows.setup.sign.in", 196),
+        ("journal.windows.setup.start", 197),
+        ("journal.windows.setup.step", 198),
+        ("journal.windows.setup.stopped", 199),
+        ("journal.windows.setup.subtitle", 200),
+        ("journal.windows.setup.thinking.lead", 201),
+        ("journal.windows.setup.thinking.term", 202),
+        ("journal.windows.setup.thinking.text", 203),
+        ("journal.windows.setup.thinking.title", 204),
+        ("journal.windows.setup.title", 205),
+        ("journal.windows.show.in.explorer", 206),
+        ("journal.windows.signin.failed", 207),
+        ("journal.windows.size.bytes", 208),
+        ("journal.windows.size.gb", 209),
+        ("journal.windows.size.kb", 210),
+        ("journal.windows.size.mb", 211),
+        ("journal.windows.size.tb", 212),
+        ("journal.windows.start", 213),
+        ("journal.windows.start.at.sign.in", 214),
+        ("journal.windows.startup.title", 215),
+        ("journal.windows.status.failed", 216),
+        ("journal.windows.steps.brain", 217),
+        ("journal.windows.steps.doctor", 218),
+        ("journal.windows.steps.install.models", 219),
+        ("journal.windows.steps.journal", 220),
+        ("journal.windows.steps.service", 221),
+        ("journal.windows.stop", 222),
+        ("journal.windows.title", 223),
+        ("journal.windows.try.again", 224),
+        ("journal.windows.unknown", 225),
+        ("journal.windows.unnamed.device", 226),
+        ("journal.windows.updates.auto.check", 227),
+        ("journal.windows.updates.auto.download", 228),
+        ("journal.windows.updates.automatic", 229),
+        ("journal.windows.updates.available.subtitle", 230),
+        ("journal.windows.updates.available.title", 231),
+        ("journal.windows.updates.check.again", 232),
+        ("journal.windows.updates.check.now", 233),
+        ("journal.windows.updates.checking", 234),
+        ("journal.windows.updates.checking.with.downloaded", 235),
+        ("journal.windows.updates.day", 236),
+        ("journal.windows.updates.deferral.metered", 237),
+        ("journal.windows.updates.deferral.restricted", 238),
+        ("journal.windows.updates.deferral.roaming", 239),
+        ("journal.windows.updates.deferral.unknown", 240),
+        ("journal.windows.updates.download", 241),
+        ("journal.windows.updates.downloading.retains.downloaded", 242),
+        ("journal.windows.updates.downloading.title", 243),
+        ("journal.windows.updates.failure.check.body", 244),
+        ("journal.windows.updates.failure.check.retained.body", 245),
+        ("journal.windows.updates.failure.check.title", 246),
+        ("journal.windows.updates.failure.download.body", 247),
+        ("journal.windows.updates.failure.download.retained.body", 248),
+        ("journal.windows.updates.failure.download.title", 249),
+        ("journal.windows.updates.failure.install.body", 250),
+        ("journal.windows.updates.failure.install.missing", 251),
+        ("journal.windows.updates.failure.install.title", 252),
+        ("journal.windows.updates.failure.stop.body", 253),
+        ("journal.windows.updates.failure.stop.title", 254),
+        ("journal.windows.updates.header", 255),
+        ("journal.windows.updates.how.often", 256),
+        ("journal.windows.updates.install", 257),
+        ("journal.windows.updates.installing.subtitle", 258),
+        ("journal.windows.updates.installing.title", 259),
+        ("journal.windows.updates.just.now", 260),
+        ("journal.windows.updates.last.checked", 261),
+        ("journal.windows.updates.month", 262),
+        ("journal.windows.updates.never.checked", 263),
+        ("journal.windows.updates.privacy", 264),
+        ("journal.windows.updates.ready.title", 265),
+        ("journal.windows.updates.retry.check", 266),
+        ("journal.windows.updates.retry.download", 267),
+        ("journal.windows.updates.unavailable.subtitle", 268),
+        ("journal.windows.updates.unavailable.title", 269),
+        ("journal.windows.updates.up.to.date", 270),
+        ("journal.windows.updates.week", 271),
+        ("journal.windows.what.happened", 272),
+        ("journal.windows.your.devices", 273),
     ];
-    let index = IDS.binary_search_by_key(&dotted_id, |(name, _)| *name).map_err(|_| RenderError::UnknownMessage)?;
-    let id = IDS[index].1;
-    render_with_options(locale, id, args, use_isolating)
+    let pos = IDS.binary_search_by_key(&dotted_id, |(name, _)| *name).map_err(|_| RenderError::UnknownMessage)?;
+    render_index(locale, IDS[pos].1, args, use_isolating)
 }
 
+#[allow(dead_code)]
 pub fn render(locale: &str, id: MessageId, args: &[(&str, Value)]) -> Result<String, RenderError> { render_with_options(locale, id, args, true) }
 
+#[allow(dead_code)]
 pub fn render_with_options(locale: &str, id: MessageId, args: &[(&str, Value)], use_isolating: bool) -> Result<String, RenderError> {
+    render_index(locale, id as usize, args, use_isolating)
+}
+
+fn render_index(locale: &str, index: usize, args: &[(&str, Value)], use_isolating: bool) -> Result<String, RenderError> {
     let mut seen = HashSet::new();
     for (name, _) in args {
         if !seen.insert(*name) {
@@ -615,89 +635,88 @@ pub fn render_with_options(locale: &str, id: MessageId, args: &[(&str, Value)], 
     let (bundle, cardinal_rule) = match (locale, use_isolating) {
         ("en-US", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("en-US.ftl"), false)), Some("en"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_0, false)), Some("en"))
         }
         ("en-US", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("en-US.ftl"), true)), Some("en"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_0, true)), Some("en"))
         }
         ("es-419", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("es-419.ftl"), false)), Some("one-many"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_1, false)), Some("one-many"))
         }
         ("es-419", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("es-419.ftl"), true)), Some("one-many"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_1, true)), Some("one-many"))
         }
         ("de", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("de.ftl"), false)), Some("en"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_2, false)), Some("en"))
         }
         ("de", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("de.ftl"), true)), Some("en"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_2, true)), Some("en"))
         }
         ("it", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("it.ftl"), false)), Some("one-many"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_3, false)), Some("one-many"))
         }
         ("it", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("it.ftl"), true)), Some("one-many"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_3, true)), Some("one-many"))
         }
         ("te", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("te.ftl"), false)), Some("en"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_4, false)), Some("en"))
         }
         ("te", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("te.ftl"), true)), Some("en"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_4, true)), Some("en"))
         }
         ("th", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("th.ftl"), false)), Some("other"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_5, false)), Some("other"))
         }
         ("th", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("th.ftl"), true)), Some("other"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_5, true)), Some("other"))
         }
         ("my", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("my.ftl"), false)), Some("other"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_6, false)), Some("other"))
         }
         ("my", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("my.ftl"), true)), Some("other"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_6, true)), Some("other"))
         }
         ("hi", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("hi.ftl"), false)), Some("one-zero"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_7, false)), Some("one-zero"))
         }
         ("hi", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("hi.ftl"), true)), Some("one-zero"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_7, true)), Some("one-zero"))
         }
         ("zh-Hans", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("zh-Hans.ftl"), false)), Some("other"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_8, false)), Some("other"))
         }
         ("zh-Hans", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("zh-Hans.ftl"), true)), Some("other"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_8, true)), Some("other"))
         }
         ("fr", false) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("fr.ftl"), false)), Some("one-zero-many"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_9, false)), Some("one-zero-many"))
         }
         ("fr", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
-            (BUNDLE.get_or_init(|| load_bundle(include_str!("fr.ftl"), true)), Some("one-zero-many"))
+            (BUNDLE.get_or_init(|| load_bundle(FTL_9, true)), Some("one-zero-many"))
         }
         _ => return Err(RenderError::UnknownLocale),
     };
 
-    let (key, prepare) = MESSAGES[id as usize];
-    let (res_key, fluent_args) = prepare(key, args, cardinal_rule)?;
+    let (res_key, fluent_args) = prepare_message(&MESSAGES[index], args, cardinal_rule)?;
     let bundle = bundle.as_ref().map_err(Clone::clone)?;
     let msg = bundle.get_message(res_key).ok_or(RenderError::FormatFailed)?;
     let pattern = msg.value().ok_or(RenderError::FormatFailed)?;
@@ -709,1174 +728,551 @@ pub fn render_with_options(locale: &str, id: MessageId, args: &[(&str, Value)], 
     Ok(formatted.into_owned())
 }
 
-type Prepared = Result<(&'static str, FluentArgs<'static>), RenderError>;
-type Prepare = fn(&'static str, &[(&str, Value)], Option<&str>) -> Prepared;
-static MESSAGES: &[(&str, Prepare)] = &[
-    ("m6a6f75726e616c2e77696e646f77732e6164642e646576696365", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e61646d696e2e7465726d696e616c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e61646f70742e6c616e64696e672e6c696e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6261636b75702e6c696e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6261636b75702e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6272616e64", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e62726f777365722e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e62726f777365722e6c696e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e62726f777365722e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e63616e63656c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e63686f6f73652e6c6f636174696f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636c6f7365", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f6e6669726d65642e6c696e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e627574746f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e696e2e736f6c73746f6e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f70696564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f706965642e61626f7574", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f70792e61626f7574", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f70792e61626f75742e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f70792e6c696e6b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e636f756e74646f776e", prepare_m6a6f75726e616c2e77696e646f77732e636f756e74646f776e),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f61642e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f6164696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e70656572", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646576696365732e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6469736b2e75736564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646973706c61792e6e6f742e72756e6e696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646973706c61792e6f746865722e6163636f756e74", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646973706c61792e72756e6e696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646973706c61792e7374617274696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f70706564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f7070696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646f776e6c6f61642e736f6c73746f6e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e646f776e6c6f6164732e70726f6772657373", prepare_m6a6f75726e616c2e77696e646f77732e646f776e6c6f6164732e70726f6772657373),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e626f6f742e706172616d65746572", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e6e6f2e726561736f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e646f776e6c6f61642e6368616e676564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6279746573", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e636f756e74", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e656d707479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e696d616765", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e73697a65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e706e67", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e706e67),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e73697a65", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e73697a65),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e61646472657373", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e6f66666c696e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e6f7065726174696f6e2e62757379", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e706167652e756e737570706f72746564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e70616972696e672e6c696e6b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e706172616d657465722e6d697373696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e70726566732e756e7265616461626c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7265646972656374", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e726571756573742e756e6b6e6f776e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e726571756573742e756e6b6e6f776e),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e726f7574652e756e6b6e6f776e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e726f7574652e756e6b6e6f776e),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e72756e74696d652e6d697373696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73657175656e6365", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617465", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e756e66696e6973686564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e736368656d61", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e736368656d61),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e737465702e73617665", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e63686f696365", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c61626c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e", prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e),
-    ("m6a6f75726e616c2e77696e646f77732e6865616c7468", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6865616c746879", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e686f6d652e6c696e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e686f6d652e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6a6f75726e616c2e666f756e64", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e", prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e),
-    ("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f77", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f772e706169726564", prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f772e706169726564),
-    ("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e706169726564", prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e706169726564),
-    ("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e2e706169726564", prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e2e706169726564),
-    ("m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564", prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d", prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e627574746f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d", prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65", prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636b2e616374696f6e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636b2e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6d61726b2e656d7074792e6e616d65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65", prepare_m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65),
-    ("m6a6f75726e616c2e77696e646f77732e6d61726b2e706c616365686f6c6465722e776f726473", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e6e616d65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e776f726473", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6d6f64656c732e646f776e6c6f6164696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6d6f64656c732e6d697373696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e636f6e6669726d", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e637461", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f736564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6e6f742e726561636861626c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e7473", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e74732e77696e646f7773", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e637461", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e646972656374", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6469726563742e77696e646f7773", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c2e77696e646f7773", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e6563746564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e65637465642e706169726564", prepare_m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e65637465642e706169726564),
-    ("m6a6f75726e616c2e77696e646f77732e6f70656e2e6261636b7570", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6f70656e2e62726f77736572", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e646f6e65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67", prepare_m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e672e756e6e616d6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f7465", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e616e797768657265", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e746869732e7063", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f76652e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f766564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7061697265642e756e70616972", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e636f6465", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e6661696c65642e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e696e737472756374696f6e73", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e6f70656e696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e7063", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e70632e636f7079", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e6261636b7570", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e64657669636573", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e686f6d65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e6a6f75726e616c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e72756e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e73746172747570", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e70616e65732e75706461746573", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e71756974", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7175697474696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e72656c61792e7365747570", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e72656d6f7665", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479", prepare_m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479),
-    ("m6a6f75726e616c2e77696e646f77732e72656d6f76652e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65", prepare_m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65),
-    ("m6a6f75726e616c2e77696e646f77732e72657374617274", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e72756e2e73746174652e6c696e6b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e6170702e7465726d", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e6170702e74657874", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e62616e64", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e666974732e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6c6162656c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6f7665726c617073", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e74657874", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c", prepare_m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e7465726d", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e74657874", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e6c6f63616c2e64657363", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e726573746f72652e66726f6d2e6261636b7570", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7369676e2e696e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7374617274", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e73746570", prepare_m6a6f75726e616c2e77696e646f77732e73657475702e73746570),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e73746f70706564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7375627469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e6c656164", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7465726d", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e74657874", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73657475702e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73697a652e6279746573", prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6279746573),
-    ("m6a6f75726e616c2e77696e646f77732e73697a652e6762", prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6762),
-    ("m6a6f75726e616c2e77696e646f77732e73697a652e6b62", prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6b62),
-    ("m6a6f75726e616c2e77696e646f77732e73697a652e6d62", prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6d62),
-    ("m6a6f75726e616c2e77696e646f77732e73697a652e7462", prepare_m6a6f75726e616c2e77696e646f77732e73697a652e7462),
-    ("m6a6f75726e616c2e77696e646f77732e7374617274", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746172742e61742e7369676e2e696e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746570732e627261696e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746570732e646f63746f72", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746570732e696e7374616c6c2e6d6f64656c73", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746570732e6a6f75726e616c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e73746f70", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e7472792e616761696e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e756e6b6e6f776e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e636865636b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e646f776e6c6f6164", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f6d61746963", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7375627469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e616761696e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e6e6f77", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e672e776974682e646f776e6c6f61646564", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e672e776974682e646f776e6c6f61646564),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646179", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e6d657465726564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e72657374726963746564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e726f616d696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e756e6b6e6f776e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e72657461696e732e646f776e6c6f61646564", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e72657461696e732e646f776e6c6f61646564),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e7469746c65", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e7469746c65),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e72657461696e65642e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e72657461696e65642e626f6479", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e72657461696e65642e626f6479),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e6d697373696e67", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e626f6479", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e686561646572", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e686561646572),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e686f772e6f6674656e", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7375627469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7469746c65", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7469746c65),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6a7573742e6e6f77", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6c6173742e636865636b6564", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e6c6173742e636865636b6564),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6d6f6e7468", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e6e657665722e636865636b6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65", prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e646f776e6c6f6164", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7375627469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7469746c65", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e75702e746f2e64617465", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e757064617465732e7765656b", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e776861742e68617070656e6564", no_arguments),
-    ("m6a6f75726e616c2e77696e646f77732e796f75722e64657669636573", no_arguments),
+#[allow(dead_code)]
+#[derive(Clone, Copy)]
+enum ArgType {
+    String,
+    Boolean,
+    Integer,
+    Cardinal,
+}
+
+#[allow(dead_code)]
+#[derive(Clone, Copy)]
+struct ArgDesc {
+    name: &'static str,
+    kind: ArgType,
+    min: i64,
+    max: i64,
+}
+
+#[allow(dead_code)]
+#[derive(Clone, Copy)]
+enum Intent {
+    Text,
+    Enum {
+        selector_idx: usize,
+        variants: &'static [(&'static str, &'static str)],
+        default_key: &'static str,
+    },
+    Cardinal {
+        selector_idx: usize,
+        inline_selectors: &'static [(&'static str, usize)],
+    },
+}
+
+#[allow(dead_code)]
+#[derive(Clone, Copy)]
+struct MessageDesc {
+    key: &'static str,
+    args: &'static [ArgDesc],
+    intent: Intent,
+}
+
+#[allow(dead_code)]
+const fn text_msg(key: &'static str, args: &'static [ArgDesc]) -> MessageDesc {
+    MessageDesc { key, args, intent: Intent::Text }
+}
+
+#[allow(dead_code)]
+const fn arg_s(name: &'static str) -> ArgDesc {
+    ArgDesc { name, kind: ArgType::String, min: 0, max: 0 }
+}
+
+#[allow(dead_code)]
+const fn arg_b(name: &'static str) -> ArgDesc {
+    ArgDesc { name, kind: ArgType::Boolean, min: 0, max: 0 }
+}
+
+#[allow(dead_code)]
+const fn arg_i(name: &'static str, min: i64, max: i64) -> ArgDesc {
+    ArgDesc { name, kind: ArgType::Integer, min, max }
+}
+
+#[allow(dead_code)]
+const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
+    ArgDesc { name, kind: ArgType::Cardinal, min, max }
+}
+
+static MESSAGES: &[MessageDesc] = &[
+    text_msg("m6a6f75726e616c2e77696e646f77732e6164642e646576696365", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e61646d696e2e7465726d696e616c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e61646f70742e6c616e64696e672e6c696e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6261636b75702e6c696e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6261636b75702e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6272616e64", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e62726f777365722e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e62726f777365722e6c696e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e62726f777365722e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e63616e63656c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e63686f6f73652e6c6f636174696f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636c6f7365", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f6e6669726d65642e6c696e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e627574746f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e696e2e736f6c73746f6e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f70696564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f706965642e61626f7574", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f70792e61626f7574", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f70792e61626f75742e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f70792e6c696e6b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e636f756e74646f776e", &[arg_s("time")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f61642e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f6164696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e70656572", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6469736b2e75736564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e6e6f742e72756e6e696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e6f746865722e6163636f756e74", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e72756e6e696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e7374617274696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f70706564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f7070696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646f776e6c6f61642e736f6c73746f6e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e646f776e6c6f6164732e70726f6772657373", &[arg_s("done"), arg_s("total")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e626f6f742e706172616d65746572", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e6e6f2e726561736f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e", &[arg_s("error")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e646f776e6c6f61642e6368616e676564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74", &[arg_s("intent")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6279746573", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e636f756e74", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e656d707479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e696d616765", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e73697a65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e706e67", &[arg_s("side")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e73697a65", &[arg_s("side")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e61646472657373", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e6f66666c696e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365", &[arg_s("status")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6f7065726174696f6e2e62757379", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e706167652e756e737570706f72746564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e70616972696e672e6c696e6b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e706172616d657465722e6d697373696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e70726566732e756e7265616461626c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7265646972656374", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e726571756573742e756e6b6e6f776e", &[arg_s("command")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e726f7574652e756e6b6e6f776e", &[arg_s("method"), arg_s("path")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e72756e74696d652e6d697373696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079", &[arg_s("error")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73657175656e6365", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274", &[arg_s("error")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617465", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e756e66696e6973686564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974", &[arg_s("error")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e", &[arg_s("target")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e", &[arg_s("opened")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465", &[arg_s("result")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e736368656d61", &[arg_s("schema")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e737465702e73617665", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e", &[arg_s("error")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e63686f696365", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c61626c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e", &[arg_s("reason")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6865616c7468", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6865616c746879", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e686f6d652e6c696e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e686f6d652e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6a6f75726e616c2e666f756e64", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e", &[arg_s("relative")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f77", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f772e706169726564", &[arg_s("date")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e706169726564", &[arg_s("relative"), arg_s("date")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e2e706169726564", &[arg_s("date")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564", &[arg_s("path")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d", &[arg_s("path")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e627574746f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d", &[arg_s("path")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65", &[arg_s("path")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e616374696f6e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e656d7074792e6e616d65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65", &[arg_s("first"), arg_s("second"), arg_s("words")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e706c616365686f6c6465722e776f726473", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e6e616d65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e776f726473", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d6f64656c732e646f776e6c6f6164696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6d6f64656c732e6d697373696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e636f6e6669726d", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e637461", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f736564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6e6f742e726561636861626c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e7473", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e74732e77696e646f7773", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e637461", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e646972656374", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6469726563742e77696e646f7773", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c2e77696e646f7773", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e6563746564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e65637465642e706169726564", &[arg_s("date")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e6261636b7570", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e62726f77736572", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e646f6e65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67", &[arg_s("label")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e672e756e6e616d6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f7465", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e616e797768657265", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e746869732e7063", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f76652e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f766564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e756e70616972", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e636f6465", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e6661696c65642e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e696e737472756374696f6e73", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e6f70656e696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e7063", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e70632e636f7079", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e6261636b7570", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e64657669636573", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e686f6d65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e6a6f75726e616c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e72756e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e73746172747570", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e75706461746573", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e71756974", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7175697474696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72656c61792e7365747570", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f7665", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479", &[arg_s("name")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f76652e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65", &[arg_s("name")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72657374617274", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e72756e2e73746174652e6c696e6b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6170702e7465726d", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6170702e74657874", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e62616e64", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666974732e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6c6162656c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6f7665726c617073", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e74657874", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c", &[arg_s("path")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e7465726d", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e74657874", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6c6f63616c2e64657363", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e726573746f72652e66726f6d2e6261636b7570", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7369676e2e696e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7374617274", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e73746570", &[arg_s("n")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e73746f70706564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7375627469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e6c656164", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7465726d", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e74657874", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564", &[]),
+    MessageDesc { key: "m6a6f75726e616c2e77696e646f77732e73697a652e6279746573", args: &[arg_c("quantity", -2147483648, 2147483647)], intent: Intent::Cardinal { selector_idx: 0, inline_selectors: &[] } },
+    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e6762", &[arg_s("value")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e6b62", &[arg_s("value")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e6d62", &[arg_s("value")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e7462", &[arg_s("value")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7374617274", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746172742e61742e7369676e2e696e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e627261696e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e646f63746f72", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e696e7374616c6c2e6d6f64656c73", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e6a6f75726e616c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e73746f70", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e7472792e616761696e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e756e6b6e6f776e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e636865636b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e646f776e6c6f6164", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f6d61746963", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7375627469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65", &[arg_s("target")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e616761696e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e6e6f77", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e672e776974682e646f776e6c6f61646564", &[arg_s("downloaded")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646179", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e6d657465726564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e72657374726963746564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e726f616d696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e756e6b6e6f776e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e72657461696e732e646f776e6c6f61646564", &[arg_s("downloaded")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e7469746c65", &[arg_s("target")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e72657461696e65642e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e72657461696e65642e626f6479", &[arg_s("downloaded")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e6d697373696e67", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e626f6479", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e686561646572", &[arg_s("version")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e686f772e6f6674656e", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7375627469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7469746c65", &[arg_s("downloaded")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6a7573742e6e6f77", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6c6173742e636865636b6564", &[arg_s("relative")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6d6f6e7468", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6e657665722e636865636b6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65", &[arg_s("downloaded")]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e646f776e6c6f6164", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7375627469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7469746c65", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e75702e746f2e64617465", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e7765656b", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e776861742e68617070656e6564", &[]),
+    text_msg("m6a6f75726e616c2e77696e646f77732e796f75722e64657669636573", &[]),
 ];
 
-fn no_arguments(key: &'static str, args: &[(&str, Value)], _: Option<&str>) -> Prepared {
-    if let Some((name, _)) = args.first() { return Err(RenderError::UnknownArgument((*name).to_owned())); }
-    Ok((key, FluentArgs::new()))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e636f756e74646f776e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["time"];
+fn prepare_message(
+    desc: &MessageDesc,
+    args: &[(&str, Value)],
+    cardinal_rule: Option<&str>,
+) -> Result<(&'static str, FluentArgs<'static>), RenderError> {
     for (name, _) in args {
-        if !DECLARED.contains(name) {
+        if !desc.args.iter().any(|arg| arg.name == *name) {
             return Err(RenderError::UnknownArgument((*name).to_string()));
         }
     }
-    #[allow(unused_mut)]
     let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "time").ok_or_else(|| RenderError::MissingArgument("time".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("time".to_string())),
-    };
-    f_args.set("time", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
+    let mut enum_selector: Option<&str> = None;
+    let mut numeric_values: Vec<(usize, i64)> = Vec::new();
+    let track_numeric = matches!(desc.intent, Intent::Cardinal { .. });
 
-fn prepare_m6a6f75726e616c2e77696e646f77732e646f776e6c6f6164732e70726f6772657373(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["done", "total"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
+    for (idx, arg) in desc.args.iter().enumerate() {
+        let val = &args
+            .iter()
+            .find(|(n, _)| *n == arg.name)
+            .ok_or_else(|| RenderError::MissingArgument(arg.name.to_string()))?
+            .1;
+        match arg.kind {
+            ArgType::String => match val {
+                Value::String(s) => {
+                    if matches!(desc.intent, Intent::Enum { selector_idx, .. } if selector_idx == idx) {
+                        enum_selector = Some(*s);
+                    }
+                    f_args.set(arg.name, FluentValue::from((*s).to_string()));
+                }
+                _ => return Err(RenderError::InvalidArgumentType(arg.name.to_string())),
+            },
+            ArgType::Boolean => match val {
+                Value::Boolean(b) => {
+                    f_args.set(arg.name, FluentValue::from(if *b { "true" } else { "false" }));
+                }
+                _ => return Err(RenderError::InvalidArgumentType(arg.name.to_string())),
+            },
+            ArgType::Integer => match val {
+                Value::Integer(i) => {
+                    if *i < arg.min || *i > arg.max {
+                        return Err(RenderError::OutOfRange(arg.name.to_string()));
+                    }
+                    if track_numeric {
+                        numeric_values.push((idx, *i));
+                    }
+                    f_args.set(arg.name, FluentValue::from(*i));
+                }
+                _ => return Err(RenderError::InvalidArgumentType(arg.name.to_string())),
+            },
+            ArgType::Cardinal => match val {
+                Value::Cardinal(c) => {
+                    if *c < arg.min || *c > arg.max {
+                        return Err(RenderError::OutOfRange(arg.name.to_string()));
+                    }
+                    if track_numeric {
+                        numeric_values.push((idx, *c));
+                    }
+                    f_args.set(arg.name, FluentValue::from(*c));
+                }
+                _ => return Err(RenderError::InvalidArgumentType(arg.name.to_string())),
+            },
         }
     }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "done").ok_or_else(|| RenderError::MissingArgument("done".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("done".to_string())),
-    };
-    f_args.set("done", FluentValue::from(v0.clone()));
-    let val_v1 = args.iter().find(|(n, _)| *n == "total").ok_or_else(|| RenderError::MissingArgument("total".to_string()))?.1.clone();
-    let v1 = match val_v1 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("total".to_string())),
-    };
-    f_args.set("total", FluentValue::from(v1.clone()));
-    Ok((_resource_key, f_args))
-}
 
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["error"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
+    match desc.intent {
+        Intent::Text => Ok((desc.key, f_args)),
+        Intent::Enum {
+            variants,
+            default_key,
+            ..
+        } => {
+            let selected = enum_selector.ok_or(RenderError::FormatFailed)?;
+            let target_key = variants
+                .iter()
+                .find(|(variant, _)| *variant == selected)
+                .map_or(default_key, |(_, key)| *key);
+            Ok((target_key, f_args))
+        }
+        Intent::Cardinal {
+            selector_idx,
+            inline_selectors,
+        } => {
+            let count = numeric_values
+                .iter()
+                .find(|(idx, _)| *idx == selector_idx)
+                .map(|(_, value)| *value)
+                .ok_or(RenderError::FormatFailed)?;
+            f_args.set("i18nCategory", plural_category(cardinal_rule, count));
+            for (inline_arg, inline_idx) in inline_selectors {
+                let inline_count = numeric_values
+                    .iter()
+                    .find(|(idx, _)| *idx == *inline_idx)
+                    .map(|(_, value)| *value)
+                    .ok_or(RenderError::FormatFailed)?;
+                f_args.set(*inline_arg, plural_category(cardinal_rule, inline_count));
+            }
+            Ok((desc.key, f_args))
         }
     }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
-    };
-    f_args.set("error", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
 }
 
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["intent"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
+fn decompress_lz4(input: &[u8]) -> Result<String, RenderError> {
+    const MAX_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
+    if input.len() < 4 {
+        return Err(RenderError::FormatFailed);
+    }
+    let expected_len = u32::from_le_bytes([input[0], input[1], input[2], input[3]]) as usize;
+    if expected_len > MAX_DECOMPRESSED_BYTES {
+        return Err(RenderError::FormatFailed);
+    }
+    if expected_len == 0 {
+        return if input.len() == 4 {
+            Ok(String::new())
+        } else {
+            Err(RenderError::FormatFailed)
+        };
+    }
+    let mut out = Vec::with_capacity(expected_len);
+    let mut pos = 4usize;
+    while pos < input.len() {
+        if out.len() >= expected_len {
+            return Err(RenderError::FormatFailed);
+        }
+        let token = input[pos];
+        pos += 1;
+        let mut lit_len = (token >> 4) as usize;
+        if lit_len == 15 {
+            loop {
+                if pos >= input.len() {
+                    return Err(RenderError::FormatFailed);
+                }
+                let extra = input[pos] as usize;
+                pos += 1;
+                lit_len = lit_len.checked_add(extra).ok_or(RenderError::FormatFailed)?;
+                if extra != 255 {
+                    break;
+                }
+            }
+        }
+        let lit_end = pos.checked_add(lit_len).ok_or(RenderError::FormatFailed)?;
+        if lit_end > input.len() {
+            return Err(RenderError::FormatFailed);
+        }
+        if out.len().checked_add(lit_len).is_none_or(|n| n > expected_len) {
+            return Err(RenderError::FormatFailed);
+        }
+        out.extend_from_slice(&input[pos..lit_end]);
+        pos = lit_end;
+        if pos == input.len() {
+            if (token & 0x0f) != 0 {
+                return Err(RenderError::FormatFailed);
+            }
+            break;
+        }
+        if pos + 2 > input.len() {
+            return Err(RenderError::FormatFailed);
+        }
+        let offset = u16::from_le_bytes([input[pos], input[pos + 1]]) as usize;
+        pos += 2;
+        if offset == 0 || offset > out.len() {
+            return Err(RenderError::FormatFailed);
+        }
+        let mut match_len = (token & 0x0f) as usize + 4;
+        if (token & 0x0f) == 15 {
+            loop {
+                if pos >= input.len() {
+                    return Err(RenderError::FormatFailed);
+                }
+                let extra = input[pos] as usize;
+                pos += 1;
+                match_len = match_len.checked_add(extra).ok_or(RenderError::FormatFailed)?;
+                if extra != 255 {
+                    break;
+                }
+            }
+        }
+        if out.len().checked_add(match_len).is_none_or(|n| n > expected_len) {
+            return Err(RenderError::FormatFailed);
+        }
+        let start = out.len() - offset;
+        if offset >= match_len {
+            out.extend_from_within(start..start + match_len);
+        } else {
+            for i in 0..match_len {
+                let b = out[start + i];
+                out.push(b);
+            }
         }
     }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "intent").ok_or_else(|| RenderError::MissingArgument("intent".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("intent".to_string())),
-    };
-    f_args.set("intent", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e706e67(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["side"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
+    if out.len() != expected_len {
+        return Err(RenderError::FormatFailed);
     }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "side").ok_or_else(|| RenderError::MissingArgument("side".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("side".to_string())),
-    };
-    f_args.set("side", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
+    String::from_utf8(out).map_err(|_| RenderError::FormatFailed)
 }
 
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e73697a65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["side"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "side").ok_or_else(|| RenderError::MissingArgument("side".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("side".to_string())),
-    };
-    f_args.set("side", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["status"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "status").ok_or_else(|| RenderError::MissingArgument("status".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("status".to_string())),
-    };
-    f_args.set("status", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e726571756573742e756e6b6e6f776e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["command"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "command").ok_or_else(|| RenderError::MissingArgument("command".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("command".to_string())),
-    };
-    f_args.set("command", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e726f7574652e756e6b6e6f776e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["method", "path"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "method").ok_or_else(|| RenderError::MissingArgument("method".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("method".to_string())),
-    };
-    f_args.set("method", FluentValue::from(v0.clone()));
-    let val_v1 = args.iter().find(|(n, _)| *n == "path").ok_or_else(|| RenderError::MissingArgument("path".to_string()))?.1.clone();
-    let v1 = match val_v1 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("path".to_string())),
-    };
-    f_args.set("path", FluentValue::from(v1.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["error"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
-    };
-    f_args.set("error", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["error"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
-    };
-    f_args.set("error", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["error"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
-    };
-    f_args.set("error", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["target"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "target").ok_or_else(|| RenderError::MissingArgument("target".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("target".to_string())),
-    };
-    f_args.set("target", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["opened"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "opened").ok_or_else(|| RenderError::MissingArgument("opened".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("opened".to_string())),
-    };
-    f_args.set("opened", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["result"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "result").ok_or_else(|| RenderError::MissingArgument("result".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("result".to_string())),
-    };
-    f_args.set("result", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e736368656d61(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["schema"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "schema").ok_or_else(|| RenderError::MissingArgument("schema".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("schema".to_string())),
-    };
-    f_args.set("schema", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["error"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
-    };
-    f_args.set("error", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["reason"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "reason").ok_or_else(|| RenderError::MissingArgument("reason".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("reason".to_string())),
-    };
-    f_args.set("reason", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["relative"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "relative").ok_or_else(|| RenderError::MissingArgument("relative".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("relative".to_string())),
-    };
-    f_args.set("relative", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f772e706169726564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["date"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "date").ok_or_else(|| RenderError::MissingArgument("date".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("date".to_string())),
-    };
-    f_args.set("date", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e706169726564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["relative", "date"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "relative").ok_or_else(|| RenderError::MissingArgument("relative".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("relative".to_string())),
-    };
-    f_args.set("relative", FluentValue::from(v0.clone()));
-    let val_v1 = args.iter().find(|(n, _)| *n == "date").ok_or_else(|| RenderError::MissingArgument("date".to_string()))?.1.clone();
-    let v1 = match val_v1 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("date".to_string())),
-    };
-    f_args.set("date", FluentValue::from(v1.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e2e706169726564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["date"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "date").ok_or_else(|| RenderError::MissingArgument("date".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("date".to_string())),
-    };
-    f_args.set("date", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["path"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "path").ok_or_else(|| RenderError::MissingArgument("path".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("path".to_string())),
-    };
-    f_args.set("path", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["path"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "path").ok_or_else(|| RenderError::MissingArgument("path".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("path".to_string())),
-    };
-    f_args.set("path", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["path"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "path").ok_or_else(|| RenderError::MissingArgument("path".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("path".to_string())),
-    };
-    f_args.set("path", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["path"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "path").ok_or_else(|| RenderError::MissingArgument("path".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("path".to_string())),
-    };
-    f_args.set("path", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["first", "second", "words"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "first").ok_or_else(|| RenderError::MissingArgument("first".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("first".to_string())),
-    };
-    f_args.set("first", FluentValue::from(v0.clone()));
-    let val_v1 = args.iter().find(|(n, _)| *n == "second").ok_or_else(|| RenderError::MissingArgument("second".to_string()))?.1.clone();
-    let v1 = match val_v1 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("second".to_string())),
-    };
-    f_args.set("second", FluentValue::from(v1.clone()));
-    let val_v2 = args.iter().find(|(n, _)| *n == "words").ok_or_else(|| RenderError::MissingArgument("words".to_string()))?.1.clone();
-    let v2 = match val_v2 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("words".to_string())),
-    };
-    f_args.set("words", FluentValue::from(v2.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e65637465642e706169726564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["date"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "date").ok_or_else(|| RenderError::MissingArgument("date".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("date".to_string())),
-    };
-    f_args.set("date", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["label"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "label").ok_or_else(|| RenderError::MissingArgument("label".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("label".to_string())),
-    };
-    f_args.set("label", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["name"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "name").ok_or_else(|| RenderError::MissingArgument("name".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("name".to_string())),
-    };
-    f_args.set("name", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["name"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "name").ok_or_else(|| RenderError::MissingArgument("name".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("name".to_string())),
-    };
-    f_args.set("name", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["path"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "path").ok_or_else(|| RenderError::MissingArgument("path".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("path".to_string())),
-    };
-    f_args.set("path", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73657475702e73746570(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["n"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "n").ok_or_else(|| RenderError::MissingArgument("n".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("n".to_string())),
-    };
-    f_args.set("n", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6279746573(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["quantity"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "quantity").ok_or_else(|| RenderError::MissingArgument("quantity".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::Cardinal(c) => c,
-        _ => return Err(RenderError::InvalidArgumentType("quantity".to_string())),
-    };
-    if v0 < -2147483648_i64 || v0 > 2147483647_i64 { return Err(RenderError::OutOfRange("quantity".to_string())); }
-    f_args.set("quantity", FluentValue::from(v0));
-    f_args.set("i18nCategory", plural_category(_cardinal_rule, v0));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6762(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["value"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "value").ok_or_else(|| RenderError::MissingArgument("value".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("value".to_string())),
-    };
-    f_args.set("value", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6b62(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["value"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "value").ok_or_else(|| RenderError::MissingArgument("value".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("value".to_string())),
-    };
-    f_args.set("value", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73697a652e6d62(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["value"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "value").ok_or_else(|| RenderError::MissingArgument("value".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("value".to_string())),
-    };
-    f_args.set("value", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e73697a652e7462(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["value"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "value").ok_or_else(|| RenderError::MissingArgument("value".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("value".to_string())),
-    };
-    f_args.set("value", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["target"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "target").ok_or_else(|| RenderError::MissingArgument("target".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("target".to_string())),
-    };
-    f_args.set("target", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e672e776974682e646f776e6c6f61646564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["downloaded"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "downloaded").ok_or_else(|| RenderError::MissingArgument("downloaded".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("downloaded".to_string())),
-    };
-    f_args.set("downloaded", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e72657461696e732e646f776e6c6f61646564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["downloaded"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "downloaded").ok_or_else(|| RenderError::MissingArgument("downloaded".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("downloaded".to_string())),
-    };
-    f_args.set("downloaded", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e7469746c65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["target"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "target").ok_or_else(|| RenderError::MissingArgument("target".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("target".to_string())),
-    };
-    f_args.set("target", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e72657461696e65642e626f6479(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["downloaded"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "downloaded").ok_or_else(|| RenderError::MissingArgument("downloaded".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("downloaded".to_string())),
-    };
-    f_args.set("downloaded", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e686561646572(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["version"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "version").ok_or_else(|| RenderError::MissingArgument("version".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("version".to_string())),
-    };
-    f_args.set("version", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7469746c65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["downloaded"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "downloaded").ok_or_else(|| RenderError::MissingArgument("downloaded".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("downloaded".to_string())),
-    };
-    f_args.set("downloaded", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e6c6173742e636865636b6564(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["relative"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "relative").ok_or_else(|| RenderError::MissingArgument("relative".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("relative".to_string())),
-    };
-    f_args.set("relative", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn prepare_m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
-    const DECLARED: &[&str] = &["downloaded"];
-    for (name, _) in args {
-        if !DECLARED.contains(name) {
-            return Err(RenderError::UnknownArgument((*name).to_string()));
-        }
-    }
-    #[allow(unused_mut)]
-    let mut f_args = FluentArgs::new();
-    let val_v0 = args.iter().find(|(n, _)| *n == "downloaded").ok_or_else(|| RenderError::MissingArgument("downloaded".to_string()))?.1.clone();
-    let v0 = match val_v0 {
-        Value::String(s) => s.to_string(),
-        _ => return Err(RenderError::InvalidArgumentType("downloaded".to_string())),
-    };
-    f_args.set("downloaded", FluentValue::from(v0.clone()));
-    Ok((_resource_key, f_args))
-}
-
-fn load_bundle(ftl: &str, use_isolating: bool) -> Result<FluentBundle<FluentResource>, RenderError> {
+fn load_bundle(compressed: &[u8], use_isolating: bool) -> Result<FluentBundle<FluentResource>, RenderError> {
+    let ftl = decompress_lz4(compressed)?;
     let lang = "und".parse().map_err(|_| RenderError::FormatFailed)?;
     let mut bundle = FluentBundle::new_concurrent(vec![lang]);
     bundle.set_use_isolating(use_isolating);
     let _ = bundle.add_builtins();
-    let resource = FluentResource::try_new(ftl.to_owned()).map_err(|_| RenderError::FormatFailed)?;
+    let resource = FluentResource::try_new(ftl).map_err(|_| RenderError::FormatFailed)?;
     bundle.add_resource(resource).map_err(|_| RenderError::FormatFailed)?;
     Ok(bundle)
 }

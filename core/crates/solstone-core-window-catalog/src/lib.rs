@@ -154,8 +154,9 @@ mod tests {
 
     #[test]
     fn the_packaged_catalog_renders_on_a_small_stack() {
-        // Windows debug executables have a 1 MiB main stack. Leave room for
-        // the shell build script or service that calls the renderer.
+        // Windows debug executables have a 1 MiB main stack. Cold-initialize and
+        // render every packaged locale (including the largest scripts) for both
+        // isolation modes inside a 512 KiB stack thread.
         std::thread::Builder::new()
             .stack_size(512 * 1024)
             .spawn(|| {
@@ -174,6 +175,25 @@ mod tests {
                     ),
                     "Request failed (HTTP 502)"
                 );
+                let locales = packaged_locales();
+                assert!(!locales.is_empty());
+                for &locale in locales {
+                    for isolate in [false, true] {
+                        let rendered = compiled::render_dotted_with_options(
+                            locale,
+                            "journal.window.shared.api.request.failed.http",
+                            &[("http_status", Value::String("502"))],
+                            isolate,
+                        )
+                        .unwrap_or_else(|error| {
+                            panic!("window catalog {locale} (isolate={isolate}): {error:?}")
+                        });
+                        assert!(
+                            rendered.contains("502"),
+                            "expected status in {locale} (isolate={isolate}): {rendered:?}"
+                        );
+                    }
+                }
             })
             .unwrap()
             .join()

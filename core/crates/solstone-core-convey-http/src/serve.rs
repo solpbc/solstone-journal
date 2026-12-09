@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::pin::Pin;
+use std::task::{Context, Poll};
+
 use axum::Router;
+use axum::body::{Body, Bytes, HttpBody};
 use axum::extract::Extension;
 use axum::http::header::{
     CACHE_CONTROL, CONTENT_ENCODING, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ETAG, X_FRAME_OPTIONS,
 };
 use axum::http::{Extensions, HeaderMap, HeaderValue, StatusCode, Version};
 use axum::response::Response;
+use hyper::body::{Frame, SizeHint};
 use hyper::server::conn::http1;
 use hyper_util::rt::TokioIo;
 use hyper_util::service::TowerToHyperService;
@@ -40,6 +45,62 @@ pub const CONVEY_CONTENT_SECURITY_POLICY: &str = "default-src 'self'; script-src
 /// Responses smaller than this are sent as they are; gzip framing outweighs the
 /// saving below about a kilobyte.
 pub const COMPRESSION_MIN_BYTES: u16 = 1024;
+
+struct LazyBytesBody {
+    exact_len: usize,
+    produce: Option<Box<dyn FnOnce() -> Bytes + Send>>,
+}
+
+impl HttpBody for LazyBytesBody {
+    type Data = Bytes;
+    type Error = std::io::Error;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Self::Data>, Self::Error>>> {
+        if self.exact_len == 0 {
+            self.produce = None;
+            return Poll::Ready(None);
+        }
+        let Some(produce) = self.produce.take() else {
+            return Poll::Ready(None);
+        };
+        let bytes = produce();
+        if bytes.len() != self.exact_len {
+            return Poll::Ready(Some(Err(std::io::Error::other(format!(
+                "lazy body length mismatch: expected {} bytes, got {}",
+                self.exact_len,
+                bytes.len()
+            )))));
+        }
+        Poll::Ready(Some(Ok(Frame::data(bytes))))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.exact_len == 0 || self.produce.is_none()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        if self.exact_len == 0 || self.produce.is_none() {
+            SizeHint::with_exact(0)
+        } else {
+            SizeHint::with_exact(self.exact_len as u64)
+        }
+    }
+}
+
+/// Construct an HTTP body whose exact length is reported via [`HttpBody::size_hint`]
+/// without invoking `produce` until a consumer actually polls its frame.
+pub fn lazy_bytes_body<F>(exact_len: usize, produce: F) -> Body
+where
+    F: FnOnce() -> Bytes + Send + 'static,
+{
+    Body::new(LazyBytesBody {
+        exact_len,
+        produce: Some(Box::new(produce)),
+    })
+}
 
 /// Whether a response's content type is text that gzip shrinks. An allowlist,
 /// so media, archives and anything streamed byte-for-byte never get re-encoded;
@@ -500,5 +561,57 @@ mod tests {
                 assert_eq!(names.len(), count, "{path} repeats a header: {head}");
             }
         }
+    }
+
+    #[tokio::test]
+    async fn lazy_bytes_body_defers_materialization_and_checks_exact_length() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        use axum::body::{Bytes, HttpBody};
+
+        use super::lazy_bytes_body;
+
+        // Dropping unread never invokes produce, while size_hint reports exact_len.
+        let unread_hits = Arc::new(AtomicUsize::new(0));
+        let unread_hits_clone = Arc::clone(&unread_hits);
+        let unread = lazy_bytes_body(12, move || {
+            unread_hits_clone.fetch_add(1, Ordering::SeqCst);
+            Bytes::from_static(b"hello world!")
+        });
+        assert_eq!(unread.size_hint().exact(), Some(12));
+        assert!(!unread.is_end_stream());
+        assert_eq!(unread_hits.load(Ordering::SeqCst), 0);
+        drop(unread);
+        assert_eq!(unread_hits.load(Ordering::SeqCst), 0);
+
+        // Collecting invokes produce exactly once and yields exact bytes.
+        let read_hits = Arc::new(AtomicUsize::new(0));
+        let read_hits_clone = Arc::clone(&read_hits);
+        let readable = lazy_bytes_body(12, move || {
+            read_hits_clone.fetch_add(1, Ordering::SeqCst);
+            Bytes::from_static(b"hello world!")
+        });
+        assert_eq!(readable.size_hint().exact(), Some(12));
+        let collected = axum::body::to_bytes(readable, usize::MAX).await.unwrap();
+        assert_eq!(collected.as_ref(), b"hello world!");
+        assert_eq!(read_hits.load(Ordering::SeqCst), 1);
+
+        // Zero-length body polled to completion never invokes produce.
+        let zero_hits = Arc::new(AtomicUsize::new(0));
+        let zero_hits_clone = Arc::clone(&zero_hits);
+        let zero = lazy_bytes_body(0, move || {
+            zero_hits_clone.fetch_add(1, Ordering::SeqCst);
+            Bytes::new()
+        });
+        assert_eq!(zero.size_hint().exact(), Some(0));
+        assert!(zero.is_end_stream());
+        let empty = axum::body::to_bytes(zero, usize::MAX).await.unwrap();
+        assert!(empty.is_empty());
+        assert_eq!(zero_hits.load(Ordering::SeqCst), 0);
+
+        // Length mismatch errors rather than yielding a lying frame.
+        let bad = lazy_bytes_body(10, || Bytes::from_static(b"short"));
+        assert!(axum::body::to_bytes(bad, usize::MAX).await.is_err());
     }
 }

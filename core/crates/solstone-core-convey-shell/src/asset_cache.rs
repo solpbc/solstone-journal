@@ -164,13 +164,13 @@ pub(crate) async fn apply(
     if !head
         && is_html(response.headers())
         && let Some(shell) = assets::lookup("/static/shell.html")
-        && exact_length(&response) == Some(shell.bytes.len())
+        && exact_length(&response) == Some(shell.uncompressed_len())
     {
         let (parts, bytes) = body_bytes(response).await;
         let Some(bytes) = bytes else {
             return failed(parts);
         };
-        if bytes == shell.bytes
+        if bytes.as_ref() == shell.bytes().as_ref()
             && tokio::task::spawn_blocking(move || {
                 solstone_core_journal_config::dashboard_lock::enabled(&root).unwrap_or(true)
             })
@@ -436,7 +436,7 @@ async fn shell_page(
     let Some(bytes) = bytes else {
         return Err(failed(parts));
     };
-    if bytes != source.bytes {
+    if bytes.as_ref() != source.bytes().as_ref() {
         return Err(with_body(parts, bytes));
     }
     if let Some((_, page)) = assets::localized_shell(locale) {

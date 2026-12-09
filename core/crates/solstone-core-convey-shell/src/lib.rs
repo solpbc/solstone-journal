@@ -2691,11 +2691,27 @@ pub(crate) fn asset_response_with_status(path: &str, status: StatusCode) -> Resp
     let Some(asset) = lookup(path) else {
         return not_found_response();
     };
-    Response::builder()
-        .status(status)
-        .header(header::CONTENT_TYPE, asset.content_type)
-        .body(Body::from(asset.bytes))
-        .expect("embedded asset response builds")
+    #[cfg(not(test))]
+    {
+        Response::builder()
+            .status(status)
+            .header(header::CONTENT_TYPE, asset.content_type)
+            .body(asset.to_body())
+            .expect("embedded asset response builds")
+    }
+    #[cfg(test)]
+    {
+        let (body, probe) = asset.to_body_with_probe();
+        let mut response = Response::builder()
+            .status(status)
+            .header(header::CONTENT_TYPE, asset.content_type)
+            .body(body)
+            .expect("embedded asset response builds");
+        if let Some(probe) = probe {
+            response.extensions_mut().insert(probe);
+        }
+        response
+    }
 }
 
 pub(crate) use solstone_core_convey_http::window_catalog::not_found_response;

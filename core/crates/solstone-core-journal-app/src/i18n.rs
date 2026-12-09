@@ -162,7 +162,8 @@ fn preferred_languages() -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        ENGLISH, compiled, is_rtl_locale, negotiate, non_english_locale_for, render_for_locale,
+        AVAILABLE, ENGLISH, compiled, is_rtl_locale, negotiate, non_english_locale_for,
+        render_for_locale,
     };
 
     #[test]
@@ -247,5 +248,33 @@ mod tests {
                 "RTL locale {rtl:?} omitted bidi isolate marks: {out:?}"
             );
         }
+    }
+
+    #[test]
+    fn every_packaged_windows_app_locale_initializes_and_renders_on_a_small_stack() {
+        const FULL_ID: &str = "journal.windows.error.journal.response";
+        assert!(!AVAILABLE.is_empty());
+        std::thread::Builder::new()
+            .stack_size(512 * 1024)
+            .spawn(|| {
+                let args = &[("status", compiled::Value::String("502"))];
+                for &locale in AVAILABLE {
+                    for isolate in [false, true] {
+                        let rendered = compiled::render_dotted_with_options(
+                            locale, FULL_ID, args, isolate,
+                        )
+                        .unwrap_or_else(|error| {
+                            panic!("windows app catalog {locale} (isolate={isolate}): {error:?}")
+                        });
+                        assert!(
+                            rendered.contains("502"),
+                            "expected status in {locale} (isolate={isolate}): {rendered:?}"
+                        );
+                    }
+                }
+            })
+            .unwrap()
+            .join()
+            .unwrap();
     }
 }

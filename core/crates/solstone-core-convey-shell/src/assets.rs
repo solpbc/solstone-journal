@@ -1,11 +1,116 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::borrow::Cow;
+use std::io::Read;
+#[cfg(test)]
+use std::sync::Arc;
+#[cfg(test)]
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use axum::body::{Body, Bytes};
+
+/// Storage backing an [`EmbeddedAsset`].
+#[derive(Clone, Copy)]
+pub enum AssetPayload {
+    Raw(&'static [u8]),
+    Gzip {
+        gzip: &'static [u8],
+        uncompressed_len: usize,
+    },
+}
+
 /// A compile-time embedded response asset.
 pub struct EmbeddedAsset {
     pub path: &'static str,
     pub content_type: &'static str,
-    pub bytes: &'static [u8],
+    pub payload: AssetPayload,
+}
+
+#[cfg(test)]
+#[derive(Clone, Debug)]
+pub(crate) struct DecompressionProbe(Arc<AtomicUsize>);
+
+#[cfg(test)]
+impl DecompressionProbe {
+    pub(crate) fn count(&self) -> usize {
+        self.0.load(Ordering::SeqCst)
+    }
+}
+
+fn gunzip_embedded(gzip: &[u8]) -> Vec<u8> {
+    let mut plain = Vec::new();
+    flate2::read::GzDecoder::new(gzip)
+        .read_to_end(&mut plain)
+        .expect("build-time gzipped embedded asset decompresses");
+    plain
+}
+
+impl EmbeddedAsset {
+    pub fn uncompressed_len(&self) -> usize {
+        match self.payload {
+            AssetPayload::Raw(bytes) => bytes.len(),
+            AssetPayload::Gzip {
+                uncompressed_len, ..
+            } => uncompressed_len,
+        }
+    }
+
+    pub fn bytes(&self) -> Cow<'static, [u8]> {
+        match self.payload {
+            AssetPayload::Raw(bytes) => Cow::Borrowed(bytes),
+            AssetPayload::Gzip {
+                gzip,
+                uncompressed_len,
+            } => {
+                let plain = gunzip_embedded(gzip);
+                debug_assert_eq!(plain.len(), uncompressed_len);
+                Cow::Owned(plain)
+            }
+        }
+    }
+
+    #[cfg(not(test))]
+    pub(crate) fn to_body(&self) -> Body {
+        match self.payload {
+            AssetPayload::Raw(bytes) => Body::from(bytes),
+            AssetPayload::Gzip {
+                gzip,
+                uncompressed_len,
+            } => solstone_core_convey_http::serve::lazy_bytes_body(uncompressed_len, move || {
+                Bytes::from(gunzip_embedded(gzip))
+            }),
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn to_body_with_probe(&self) -> (Body, Option<DecompressionProbe>) {
+        match self.payload {
+            AssetPayload::Raw(bytes) => (Body::from(bytes), None),
+            AssetPayload::Gzip {
+                gzip,
+                uncompressed_len,
+            } => {
+                let hits = Arc::new(AtomicUsize::new(0));
+                let counter = Arc::clone(&hits);
+                let body = solstone_core_convey_http::serve::lazy_bytes_body(
+                    uncompressed_len,
+                    move || {
+                        counter.fetch_add(1, Ordering::SeqCst);
+                        Bytes::from(gunzip_embedded(gzip))
+                    },
+                );
+                (body, Some(DecompressionProbe(hits)))
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+#[derive(Clone, Copy)]
+pub(crate) enum AssetTestSource {
+    Raw(&'static [u8]),
+    Gzip(&'static [u8]),
 }
 
 /// How a dashboard asset's response relates to its embedded bytes.
@@ -43,7 +148,17 @@ pub struct AssetRecord {
     /// The Brotli copy of a cold Home asset; empty for every other asset.
     pub brotli: &'static [u8],
     #[cfg(test)]
-    pub bytes: &'static [u8],
+    pub(crate) source: AssetTestSource,
+}
+
+#[cfg(test)]
+impl AssetRecord {
+    pub fn source_bytes(&self) -> Cow<'static, [u8]> {
+        match self.source {
+            AssetTestSource::Raw(bytes) => Cow::Borrowed(bytes),
+            AssetTestSource::Gzip(gzip) => Cow::Owned(gunzip_embedded(gzip)),
+        }
+    }
 }
 
 include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
@@ -138,7 +253,7 @@ pub fn trees() -> &'static [(&'static str, &'static str)] {
 #[cfg(test)]
 pub fn served_bytes(path: &str) -> Vec<u8> {
     let record = record(path).unwrap_or_else(|| panic!("no asset record for {path}"));
-    crate::asset_cache::rewrite_source(record.bytes, record.edits)
+    crate::asset_cache::rewrite_source(&record.source_bytes(), record.edits)
 }
 
 /// The bytes the composed dashboard serves for an embedded file, given the

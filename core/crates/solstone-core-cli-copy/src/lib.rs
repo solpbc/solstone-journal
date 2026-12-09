@@ -414,7 +414,7 @@ impl std::error::Error for MessageDetail {}
 
 #[cfg(test)]
 mod tests {
-    use super::{Diagnostic, ENGLISH};
+    use super::{Diagnostic, ENGLISH, Value, compiled};
 
     #[test]
     fn saved_diagnostic_renders_its_detail_when_the_locale_is_unknown() {
@@ -425,5 +425,35 @@ mod tests {
         let english = diagnostic.render(ENGLISH);
         assert!(english.contains("catalog fixture detail"));
         assert_eq!(diagnostic.render("x-catalog-fixture"), english);
+    }
+
+    #[test]
+    fn every_packaged_cli_locale_initializes_and_renders_on_a_small_stack() {
+        const LOCALES: &[&str] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+        assert!(!LOCALES.is_empty());
+        std::thread::Builder::new()
+            .stack_size(512 * 1024)
+            .spawn(|| {
+                for &locale in LOCALES {
+                    for isolate in [false, true] {
+                        let rendered = compiled::render_dotted_with_options(
+                            locale,
+                            "journal.cli.doctor.context.failed",
+                            &[("error", Value::String("disk full"))],
+                            isolate,
+                        )
+                        .unwrap_or_else(|error| {
+                            panic!("cli catalog {locale} (isolate={isolate}): {error:?}")
+                        });
+                        assert!(
+                            rendered.contains("disk full"),
+                            "expected detail in {locale} (isolate={isolate}): {rendered:?}"
+                        );
+                    }
+                }
+            })
+            .unwrap()
+            .join()
+            .unwrap();
     }
 }

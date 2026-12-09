@@ -311,15 +311,6 @@ fn main() {
     let home_address = Value::Object(read_object(&pairing_config));
     let not_in_new_voices = required_string(&speakers_copy, &speakers, "TR_NOT_IN_NEW_VOICES");
 
-    let mut generated = String::from("pub(super) static GENERATED_ASSETS: &[EmbeddedAsset] = &[\n");
-    for (route, path) in &assets {
-        generated.push_str(&format!(
-            "    EmbeddedAsset {{ path: {route:?}, content_type: {:?}, bytes: include_bytes!({:?}) }},\n",
-            content_type(path),
-            path,
-        ));
-    }
-    generated.push_str("];\n");
     let mut window_resources = Vec::new();
     collect_files(&window_rust, &mut window_resources);
     let locales: Vec<_> = window_resources
@@ -335,7 +326,27 @@ fn main() {
         locales.contains(&SOURCE_LOCALE),
         "window catalog requires en-US"
     );
-    generated.push_str(&inventory(&assets, &shell_tags, &output, &locales));
+    let release = env::var("PROFILE").as_deref() == Ok("release");
+    let (shared_statics, inventory_code, compressed_own) =
+        inventory(&assets, &shell_tags, &output, &locales, release);
+
+    let mut generated = shared_statics;
+    generated.push_str("pub(super) static GENERATED_ASSETS: &[EmbeddedAsset] = &[\n");
+    for (route, path) in &assets {
+        let payload_expr = if let Some((gzip_ident, uncompressed_len)) = compressed_own.get(route) {
+            format!(
+                "AssetPayload::Gzip {{ gzip: {gzip_ident}, uncompressed_len: {uncompressed_len} }}"
+            )
+        } else {
+            format!("AssetPayload::Raw(include_bytes!({path:?}))")
+        };
+        generated.push_str(&format!(
+            "    EmbeddedAsset {{ path: {route:?}, content_type: {:?}, payload: {payload_expr} }},\n",
+            content_type(path),
+        ));
+    }
+    generated.push_str("];\n");
+    generated.push_str(&inventory_code);
     generated.push_str("pub(super) static SHELL_BUNDLE_SEGMENTS: &[(&str, &str)] = &[\n");
     for tag in &shell_tags.styles {
         generated.push_str(&format!("    ({SHELL_STYLE_BUNDLE:?}, {:?}),\n", tag.path));
@@ -545,10 +556,19 @@ fn compressible(content_type: &str) -> bool {
 /// Below this the server sends a response as it is (its compression layer's
 /// threshold).
 const GZIP_MIN_BYTES: usize = 1024;
+/// Unedited compressible files at or above this threshold embed only their
+/// shared build-time gzip artifact instead of repeating multi-megabyte raw
+/// buffers across `GENERATED_ASSETS` and `#[cfg(test)]` `INVENTORY`.
+const COMPRESSED_ONLY_MIN_BYTES: usize = 65_536;
 
-fn gzip(bytes: &[u8]) -> Vec<u8> {
+fn gzip(bytes: &[u8], release: bool) -> Vec<u8> {
     use std::io::Write;
-    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+    let level = if release {
+        flate2::Compression::best()
+    } else {
+        flate2::Compression::fast()
+    };
+    let mut encoder = flate2::write::GzEncoder::new(Vec::new(), level);
     encoder.write_all(bytes).expect("gzip writes");
     encoder.finish().expect("gzip finishes")
 }
@@ -564,9 +584,9 @@ const BROTLI_ASSETS: &[&str] = &[
     "/static/vendor/dompurify/dompurify.min.js",
 ];
 
-fn brotli(mut bytes: &[u8]) -> Vec<u8> {
+fn brotli(mut bytes: &[u8], release: bool) -> Vec<u8> {
     let params = brotli::enc::BrotliEncoderParams {
-        quality: 11,
+        quality: if release { 11 } else { 1 },
         size_hint: bytes.len(),
         ..Default::default()
     };
@@ -575,10 +595,14 @@ fn brotli(mut bytes: &[u8]) -> Vec<u8> {
     packed
 }
 
-fn compressed_asset_field(file: PathBuf, packed: Vec<u8>) -> String {
-    if fs::read(&file).ok().as_deref() != Some(packed.as_slice()) {
-        fs::write(&file, &packed).expect("compressed asset copy writes");
+fn write_compressed_asset(file: &Path, packed: &[u8]) {
+    if fs::read(file).ok().as_deref() != Some(packed) {
+        fs::write(file, packed).expect("compressed asset copy writes");
     }
+}
+
+fn compressed_asset_field(file: PathBuf, packed: Vec<u8>) -> String {
+    write_compressed_asset(&file, &packed);
     format!("include_bytes!({file:?})")
 }
 
@@ -694,7 +718,9 @@ fn inventory(
     shell_tags: &ShellPageTags,
     output: &Path,
     locales: &[&str],
-) -> String {
+    release: bool,
+) -> (String, String, BTreeMap<String, (String, usize)>) {
+    let own_routes: BTreeSet<&str> = own.iter().map(|(route, _)| route.as_str()).collect();
     let mut sources: Vec<(Kind, String, String, PathBuf)> = own
         .iter()
         .map(|(route, path)| {
@@ -916,6 +942,8 @@ fn inventory(
     fs::create_dir_all(&gzip_directory).expect("gzip directory");
     let brotli_directory = output.join("brotli");
     fs::create_dir_all(&brotli_directory).expect("Brotli directory");
+    let mut shared_statics = String::new();
+    let mut compressed_own: BTreeMap<String, (String, usize)> = BTreeMap::new();
     let mut generated = String::from("pub static INVENTORY: &[AssetRecord] = &[\n");
     let mut hashed_index = Vec::new();
     for (position, record) in records.iter().enumerate() {
@@ -927,21 +955,26 @@ fn inventory(
         if let Some(hashed) = &hashed {
             hashed_index.push((hashed.clone(), position));
         }
-        let mut gzip_field = "&[]".to_owned();
+        let emitted_edits = edits_of(record, &hashes, SOURCE_LOCALE);
+        let mut gzip_ident: Option<String> = None;
         let mut brotli_field = "&[]".to_owned();
         let etag = match record.kind {
             Kind::File => {
                 let served = served_of(record, &hashes, SOURCE_LOCALE);
                 // Compressed once here, so no request spends a worker on it.
                 if compressible(&record.content_type) && served.len() >= GZIP_MIN_BYTES {
-                    gzip_field = compressed_asset_field(
-                        gzip_directory.join(format!("{position}.gz")),
-                        gzip(&served),
-                    );
+                    let gz_path = gzip_directory.join(format!("{position}.gz"));
+                    let packed = gzip(&served, release);
+                    write_compressed_asset(&gz_path, &packed);
+                    let ident = format!("GZIP_{position}");
+                    shared_statics.push_str(&format!(
+                        "static {ident}: &[u8] = include_bytes!({gz_path:?});\n"
+                    ));
+                    gzip_ident = Some(ident);
                     if BROTLI_ASSETS.contains(&record.route.as_str()) {
                         brotli_field = compressed_asset_field(
                             brotli_directory.join(format!("{position}.br")),
-                            brotli(&served),
+                            brotli(&served, release),
                         );
                     }
                 }
@@ -949,7 +982,31 @@ fn inventory(
             }
             Kind::Template | Kind::Dynamic => String::new(),
         };
-        let edits: Vec<String> = edits_of(record, &hashes, SOURCE_LOCALE)
+        let gzip_field = gzip_ident.as_deref().unwrap_or("&[]");
+        let compressed_only = record.kind == Kind::File
+            && emitted_edits.is_empty()
+            && record.bytes.len() >= COMPRESSED_ONLY_MIN_BYTES
+            && gzip_ident.is_some();
+        if compressed_only && own_routes.contains(record.route.as_str()) {
+            compressed_own.insert(
+                record.route.clone(),
+                (
+                    gzip_ident.clone().expect("compressed_only requires gzip"),
+                    record.bytes.len(),
+                ),
+            );
+        }
+        let test_source_field = if compressed_only {
+            format!(
+                "AssetTestSource::Gzip({})",
+                gzip_ident
+                    .as_deref()
+                    .expect("compressed_only requires gzip")
+            )
+        } else {
+            format!("AssetTestSource::Raw(include_bytes!({:?}))", record.file)
+        };
+        let edits: Vec<String> = emitted_edits
             .iter()
             .map(|(start, end, text)| format!("({start}, {end}, {text:?})"))
             .collect();
@@ -959,14 +1016,13 @@ fn inventory(
             Kind::Dynamic => "AssetKind::Dynamic",
         };
         generated.push_str(&format!(
-            "    AssetRecord {{ path: {:?}, content_type: {:?}, byte_len: {}, sha256: {raw:?}, kind: {kind}, tree: {:?}, hashed: {:?}, etag: {etag:?}, edits: &[{}], gzip: {gzip_field}, brotli: {brotli_field}, #[cfg(test)] bytes: include_bytes!({:?}) }},\n",
+            "    AssetRecord {{ path: {:?}, content_type: {:?}, byte_len: {}, sha256: {raw:?}, kind: {kind}, tree: {:?}, hashed: {:?}, etag: {etag:?}, edits: &[{}], gzip: {gzip_field}, brotli: {brotli_field}, #[cfg(test)] source: {test_source_field} }},\n",
             record.route,
             record.content_type,
             record.bytes.len(),
             record.tree,
             hashed,
             edits.join(", "),
-            record.file,
         ));
     }
     generated.push_str("];\n");
@@ -1018,7 +1074,7 @@ fn inventory(
         generated.push_str(&format!("    ({locale:?}, include_bytes!({file:?})),\n"));
     }
     generated.push_str("];\n");
-    generated
+    (shared_statics, generated, compressed_own)
 }
 
 fn shell_message_edits(page: &str, locale: &str) -> Vec<(usize, usize, String)> {

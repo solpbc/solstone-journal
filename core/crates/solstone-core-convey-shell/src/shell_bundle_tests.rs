@@ -5,6 +5,7 @@
 //! compressed copies, and `/api/shell`'s per-request part. Answers go through the
 //! same layers a connection serves them with, compression included.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::io::Read;
 
@@ -76,8 +77,11 @@ fn one_line_per_header(path: &str, headers: &HeaderMap) {
     }
 }
 
-fn source(path: &str) -> &'static str {
-    std::str::from_utf8(assets::record(path).unwrap().bytes).unwrap()
+fn source(path: &str) -> Cow<'static, str> {
+    match assets::record(path).unwrap().source_bytes() {
+        Cow::Borrowed(bytes) => Cow::Borrowed(std::str::from_utf8(bytes).unwrap()),
+        Cow::Owned(bytes) => Cow::Owned(String::from_utf8(bytes).unwrap()),
+    }
 }
 
 fn files_of<'a>(tags: &'a [bundle::BundledTag], which: &str) -> Vec<&'a bundle::BundledTag> {
@@ -97,7 +101,7 @@ fn assert_bundle_holds(text: &str, files: &[&bundle::BundledTag]) {
             + cursor;
         let body = source(&tag.path);
         let body_at = text[at..]
-            .find(body)
+            .find(body.as_ref())
             .unwrap_or_else(|| panic!("{} isn't in the bundle unchanged", tag.path))
             + at;
         cursor = body_at + body.len();
@@ -109,7 +113,8 @@ fn assert_bundle_holds(text: &str, files: &[&bundle::BundledTag]) {
     assert_eq!(table.len(), files.len());
     for ((line, name), tag) in table.iter().zip(files) {
         assert_eq!(format!("/{name}"), tag.path);
-        let first = source(&tag.path).split('\n').next().unwrap();
+        let segment = source(&tag.path);
+        let first = segment.split('\n').next().unwrap();
         assert_eq!(lines[line - 1], first, "{name}");
     }
 }
@@ -117,14 +122,14 @@ fn assert_bundle_holds(text: &str, files: &[&bundle::BundledTag]) {
 #[test]
 fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
     let page = source("/static/shell.html");
-    let tags = bundle::shell_page_tags(page).unwrap();
+    let tags = bundle::shell_page_tags(&page).unwrap();
     let boot = files_of(&tags.scripts, bundle::SHELL_SCRIPT_BUNDLE);
     let rest = files_of(&tags.scripts, bundle::SHELL_REST_BUNDLE);
     assert!(boot.len() >= 20 && !rest.is_empty() && tags.styles.len() == 3);
     let script = source("/static/shell.js");
     let rest_script = source("/static/shell-rest.js");
-    assert_bundle_holds(script, &boot);
-    assert_bundle_holds(rest_script, &rest);
+    assert_bundle_holds(&script, &boot);
+    assert_bundle_holds(&rest_script, &rest);
     assert!(script.contains("SOL_SHELL_REGISTRY"));
     assert!(!rest_script.contains("SOL_SHELL_REGISTRY"));
     assert!(!script.contains("/* file: /static/sunarc.js */"));
@@ -140,7 +145,7 @@ fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
             + cursor;
         let body = source(&tag.path);
         let body_at = style[at..]
-            .find(body)
+            .find(body.as_ref())
             .unwrap_or_else(|| panic!("{} isn't in the bundle unchanged", tag.path))
             + at;
         cursor = body_at + body.len();
@@ -379,7 +384,7 @@ fn the_bundle_refuses_a_shared_or_reserved_top_level_name() {
 
 #[test]
 fn a_stylesheet_with_a_media_query_keeps_it_and_its_place() {
-    let tags = bundle::shell_page_tags(source("/static/shell.html")).unwrap();
+    let tags = bundle::shell_page_tags(&source("/static/shell.html")).unwrap();
     let dark = tags
         .styles
         .iter()
@@ -402,14 +407,16 @@ fn a_stylesheet_with_a_media_query_keeps_it_and_its_place() {
 }
 
 fn assert_source_map(script_path: &str, map_path: &str, which: &str) {
-    let map: Value = serde_json::from_str(source(map_path)).unwrap();
+    let map_text = source(map_path);
+    let map: Value = serde_json::from_str(&map_text).unwrap();
     let sources: Vec<&str> = map["sources"]
         .as_array()
         .unwrap()
         .iter()
         .map(|value| value.as_str().unwrap())
         .collect();
-    let tags = bundle::shell_page_tags(source("/static/shell.html")).unwrap();
+    let shell_html = source("/static/shell.html");
+    let tags = bundle::shell_page_tags(&shell_html).unwrap();
     let paths: Vec<&str> = tags
         .scripts
         .iter()
@@ -418,7 +425,8 @@ fn assert_source_map(script_path: &str, map_path: &str, which: &str) {
         .collect();
     assert_eq!(sources, paths, "{map_path}");
     // Decode: every mapped line names a file and a line holding the same text.
-    let lines: Vec<&str> = source(script_path).split('\n').collect();
+    let script_text = source(script_path);
+    let lines: Vec<&str> = script_text.split('\n').collect();
     let decode = |segment: &str| -> Vec<i64> {
         let mut values = Vec::new();
         let (mut value, mut shift) = (0i64, 0);
@@ -444,9 +452,10 @@ fn assert_source_map(script_path: &str, map_path: &str, which: &str) {
     };
     // Split each file once: looking a line up from the top of its file for
     // every mapped line made this the slowest unit test in the workspace.
-    let originals: Vec<Vec<&str>> = sources
+    let original_texts: Vec<Cow<'static, str>> = sources.iter().map(|path| source(path)).collect();
+    let originals: Vec<Vec<&str>> = original_texts
         .iter()
-        .map(|path| source(path).split('\n').collect())
+        .map(|text| text.split('\n').collect())
         .collect();
     let (mut file, mut line) = (0i64, 0i64);
     let mut mapped = 0;
@@ -461,9 +470,9 @@ fn assert_source_map(script_path: &str, map_path: &str, which: &str) {
         assert_eq!(lines[index], original, "bundle line {}", index + 1);
         mapped += 1;
     }
-    let source_lines: usize = paths
+    let source_lines: usize = original_texts
         .iter()
-        .map(|path| source(path).matches('\n').count())
+        .map(|text| text.matches('\n').count())
         .sum();
     assert!(
         mapped * 2 > source_lines,
@@ -493,13 +502,13 @@ fn a_tags_part_chooses_its_bundle() {
         "<script src=\"/static/sunarc.js\" defer data-shell-part=\"boot\"></script>",
         1,
     );
-    assert_ne!(moved, page);
+    assert_ne!(moved, page.as_ref());
     let build = |page: &str| {
         let tags = bundle::shell_page_tags(page).unwrap();
         let files: Vec<_> = tags
             .scripts
             .iter()
-            .map(|tag| (tag.clone(), source(&tag.path).to_owned()))
+            .map(|tag| (tag.clone(), source(&tag.path).into_owned()))
             .collect();
         let boot: Vec<_> = files
             .iter()
@@ -524,7 +533,7 @@ fn a_tags_part_chooses_its_bundle() {
                 .text,
         )
     };
-    let (boot, rest) = build(page);
+    let (boot, rest) = build(&page);
     assert!(rest.contains("/* file: /static/sunarc.js */"));
     assert!(!boot.contains("/* file: /static/sunarc.js */"));
     let (boot, rest) = build(&moved);
@@ -1049,4 +1058,266 @@ async fn every_declared_first_read_is_one_the_views_code_asks_for() {
         }
     }
     assert!(checked >= 6, "the declared reads were found");
+}
+
+#[tokio::test]
+async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_preserve_gates() {
+    use crate::assets::{AssetPayload, DecompressionProbe};
+
+    async fn send(
+        app: &Router,
+        method: axum::http::Method,
+        path: &str,
+        headers: &[(&str, &str)],
+    ) -> (StatusCode, HeaderMap, Vec<u8>, Option<usize>) {
+        let mut request = Request::builder()
+            .method(method)
+            .uri(path)
+            .extension(solstone_core_convey_http::identity::AccessBasis::Localhost);
+        for (name, value) in headers {
+            request = request.header(*name, *value);
+        }
+        let response = app
+            .clone()
+            .oneshot(request.body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let status = response.status();
+        let headers = response.headers().clone();
+        let probe = response.extensions().get::<DecompressionProbe>().cloned();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap()
+            .to_vec();
+        (status, headers, body, probe.map(|p| p.count()))
+    }
+
+    // Confirm huge unedited files actually use compressed-only storage.
+    for path in [
+        "/static/shell.js",
+        "/static/journal-catalog.js",
+        "/app/thinking/static/thinking.js",
+    ] {
+        let asset = assets::lookup(path).unwrap_or_else(|| panic!("{path} embedded"));
+        assert!(
+            matches!(asset.payload, AssetPayload::Gzip { .. }),
+            "{path} must be stored compressed-only"
+        );
+        assert_eq!(
+            asset.bytes().as_ref(),
+            assets::served_bytes(path).as_slice()
+        );
+    }
+    // Dynamic (/init), Template, and small/edited files retain exact source bytes.
+    let init = assets::record("/init").unwrap();
+    assert_eq!(init.kind, AssetKind::Dynamic);
+    assert_eq!(init.source_bytes().len(), init.byte_len);
+
+    let journal = established_journal();
+    let app = served(journal.path());
+
+    let shell_record = assets::record("/static/shell.js").unwrap();
+    let shell_hashed = shell_record.hashed.unwrap();
+    let shell_plain = assets::served_bytes("/static/shell.js");
+    let catalog_record = assets::record("/static/journal-catalog.js").unwrap();
+    let thinking_record = assets::record("/app/thinking/static/thinking.js").unwrap();
+    let thinking_plain = assets::served_bytes("/app/thinking/static/thinking.js");
+
+    // 1. Precompressed GET (gzip and brotli) -> 0 decompressions.
+    let (status, headers, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/static/shell.js",
+        &[("accept-encoding", "gzip")],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "gzip");
+    assert_eq!(body, shell_record.gzip);
+    assert_eq!(hits, Some(0));
+
+    let (status, headers, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/static/shell.js",
+        &[("accept-encoding", "br, gzip")],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "br");
+    assert_eq!(body, shell_record.brotli);
+    assert_eq!(hits, Some(0));
+
+    let (status, headers, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        shell_hashed,
+        &[("accept-encoding", "gzip")],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "gzip");
+    assert_eq!(body, shell_record.gzip);
+    assert_eq!(hits, Some(0));
+
+    let (status, headers, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/static/journal-catalog.js",
+        &[("accept-encoding", "gzip")],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "gzip");
+    assert_eq!(body, catalog_record.gzip);
+    assert_eq!(hits, Some(0));
+
+    // Authenticated gated asset inside session_gate/run_admitted (tokio::spawn):
+    // precompressed gzip -> 0 decompressions.
+    let (status, headers, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/app/thinking/static/thinking.js",
+        &[("accept-encoding", "gzip")],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "gzip");
+    assert_eq!(body, thinking_record.gzip);
+    assert_eq!(hits, Some(0));
+
+    // 2. Identity HEAD -> 0 decompressions, empty body, exact Content-Length.
+    for (path, expected_len) in [
+        ("/static/shell.js", shell_record.byte_len),
+        (shell_hashed, shell_record.byte_len),
+        ("/static/journal-catalog.js", catalog_record.byte_len),
+        ("/app/thinking/static/thinking.js", thinking_record.byte_len),
+    ] {
+        let (status, headers, body, hits) = send(&app, axum::http::Method::HEAD, path, &[]).await;
+        assert_eq!(status, StatusCode::OK, "HEAD {path}");
+        assert!(body.is_empty(), "HEAD {path} body must be empty");
+        assert_eq!(
+            headers
+                .get(header::CONTENT_LENGTH)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse::<usize>().ok()),
+            Some(expected_len),
+            "HEAD {path} Content-Length"
+        );
+        assert_eq!(hits, Some(0), "HEAD {path} must not decompress");
+    }
+
+    // 3. Matching If-None-Match (304) -> 0 decompressions.
+    let shell_gzip_etag = format!("\"{}-gzip\"", shell_record.etag.trim_matches('"'));
+    let (status, _, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/static/shell.js",
+        &[
+            ("accept-encoding", "gzip"),
+            ("if-none-match", &shell_gzip_etag),
+        ],
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_MODIFIED);
+    assert!(body.is_empty());
+    assert_eq!(hits, Some(0));
+
+    let (status, _, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/app/thinking/static/thinking.js",
+        &[("if-none-match", thinking_record.etag)],
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_MODIFIED);
+    assert!(body.is_empty());
+    assert_eq!(hits, Some(0));
+
+    // 4. Identity GET -> 1 decompression and exact uncompressed bytes (including
+    //    spawn-crossing authenticated route, hashed + If-None-Match, and Brotli
+    //    stable path with mismatched encoded If-None-Match).
+    let (status, _, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/app/thinking/static/thinking.js",
+        &[],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, thinking_plain);
+    assert_eq!(
+        hits,
+        Some(1),
+        "probe must observe decompression across session_gate tokio::spawn"
+    );
+
+    let (status, _, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        shell_hashed,
+        &[("if-none-match", shell_record.etag)],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, shell_plain);
+    assert_eq!(hits, Some(1));
+
+    for mismatched in [
+        shell_gzip_etag.as_str(),
+        &format!("\"{}-br\"", shell_record.etag.trim_matches('"')),
+    ] {
+        let (status, _, body, hits) = send(
+            &app,
+            axum::http::Method::GET,
+            "/static/shell.js",
+            &[("if-none-match", mismatched)],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "identity GET with {mismatched}");
+        assert_eq!(body, shell_plain);
+        assert_eq!(hits, Some(1));
+    }
+
+    // 5. Direct asset_response outside asset_cache::apply decompresses cleanly.
+    let direct = crate::asset_response("/static/shell.js");
+    assert_eq!(direct.status(), StatusCode::OK);
+    let direct_probe = direct.extensions().get::<DecompressionProbe>().cloned();
+    let direct_body = axum::body::to_bytes(direct.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    assert_eq!(direct_body.as_ref(), shell_plain.as_slice());
+    assert_eq!(direct_probe.map(|p| p.count()), Some(1));
+
+    // 6. Session/mount gates stay intact and never invoke the handler (probe = None).
+    let unestablished = tempfile::tempdir().unwrap();
+    let gated_app = served(unestablished.path());
+    for gated in [
+        "/app/entities/workspace",
+        "/app/thinking/static/thinking.js",
+    ] {
+        let (status, headers, _, hits) = send(
+            &gated_app,
+            axum::http::Method::GET,
+            gated,
+            &[("accept-encoding", "gzip")],
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::FOUND,
+            "{gated} must redirect before setup"
+        );
+        assert_eq!(headers.get(header::LOCATION).unwrap(), "/init");
+        assert_eq!(hits, None, "handler must not execute behind session gate");
+    }
+    let (status, _, _, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/app/agents/workspace",
+        &[("accept-encoding", "gzip")],
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(hits, None);
 }

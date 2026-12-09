@@ -5,6 +5,7 @@
 //! served, resolves through this build's manifest to a hashed path, or is on the
 //! explicit list below with the reason it stays on its stable path.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 
 use regex::Regex;
@@ -120,9 +121,10 @@ fn served_text(path: &str) -> String {
     let bytes = match record.kind {
         AssetKind::File => assets::served_bytes(path),
         AssetKind::Template => {
-            rewrite_references(path, std::str::from_utf8(record.bytes).unwrap()).into_bytes()
+            let raw = record.source_bytes();
+            rewrite_references(path, std::str::from_utf8(&raw).unwrap()).into_bytes()
         }
-        AssetKind::Dynamic => record.bytes.to_vec(),
+        AssetKind::Dynamic => record.source_bytes().into_owned(),
     };
     String::from_utf8(bytes).expect("text asset UTF-8")
 }
@@ -159,7 +161,7 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
     let mut referenced = BTreeSet::new();
     let mut drift = BTreeSet::new();
     for asset in INVENTORY {
-        assert_eq!(asset.byte_len, asset.bytes.len());
+        assert_eq!(asset.byte_len, asset.source_bytes().len());
         assert_eq!(asset.sha256.len(), 64);
         if !["text/html", "text/javascript", "text/css"]
             .iter()
@@ -211,7 +213,8 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
     );
 
     // The instrument: the shell page's source, unrewritten, is drift.
-    let raw = std::str::from_utf8(assets::record("/static/shell.html").unwrap().bytes).unwrap();
+    let raw_bytes = assets::record("/static/shell.html").unwrap().source_bytes();
+    let raw = std::str::from_utf8(&raw_bytes).unwrap();
     let unhashed = reference_spans(raw)
         .into_iter()
         .filter_map(|(start, end)| resolve_reference("/static/shell.html", &raw[start..end]))
@@ -231,7 +234,8 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
         referenced.insert((*path).to_owned());
     }
     for (from, reference) in SAME_TREE_ABSOLUTE {
-        let source = std::str::from_utf8(assets::record(from).unwrap().bytes).unwrap();
+        let raw_bytes = assets::record(from).unwrap().source_bytes();
+        let source = std::str::from_utf8(&raw_bytes).unwrap();
         assert!(source.contains(reference), "{from} still names {reference}");
     }
     for (path, reason) in UNREWRITTEN_DOCUMENTS {
@@ -243,7 +247,8 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
         );
     }
     let websocket = assets::record("/static/websocket.js").unwrap();
-    let source = std::str::from_utf8(websocket.bytes).unwrap();
+    let websocket_bytes = websocket.source_bytes();
+    let source = std::str::from_utf8(&websocket_bytes).unwrap();
     for capture in Regex::new(r#""variant": "([^"]+)""#)
         .unwrap()
         .captures_iter(source)
@@ -302,8 +307,11 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
     }
 }
 
-fn source_of(path: &str) -> &'static str {
-    std::str::from_utf8(assets::record(path).unwrap().bytes).unwrap_or("")
+fn source_of(path: &str) -> Cow<'static, str> {
+    match assets::record(path).unwrap().source_bytes() {
+        Cow::Borrowed(bytes) => Cow::Borrowed(std::str::from_utf8(bytes).unwrap_or("")),
+        Cow::Owned(bytes) => Cow::Owned(String::from_utf8(bytes).unwrap_or_default()),
+    }
 }
 
 /// What a view's fragment and its own scripts use from the libraries the shell
@@ -340,13 +348,13 @@ fn every_view_declares_the_shared_code_it_uses() {
         let view = fragment.path.trim_end_matches("/workspace");
         let own = format!("{view}/static/");
         let html = source_of(fragment.path);
-        let code: Vec<&str> = INVENTORY
+        let code: Vec<Cow<'static, str>> = INVENTORY
             .iter()
             .filter(|asset| {
                 asset.path.starts_with(&own) && asset.content_type.starts_with("text/javascript")
             })
             .map(|asset| source_of(asset.path))
-            .chain([html])
+            .chain([html.clone()])
             .collect();
         for (uses, declares) in NEEDS {
             if !uses
@@ -421,7 +429,7 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
         let html = source_of(asset.path);
         let mut saw_bundle = false;
         let mut saw_runtime = false;
-        for capture in script_tag.captures_iter(html) {
+        for capture in script_tag.captures_iter(&html) {
             let raw_src = capture
                 .get(1)
                 .or_else(|| capture.get(2))
@@ -448,14 +456,14 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
                 ));
                 continue;
             };
-            if uses_catalog(source_of(record.path)) && !(saw_bundle && saw_runtime) {
+            if uses_catalog(&source_of(record.path)) && !(saw_bundle && saw_runtime) {
                 violations.push(format!(
                     "{} loads {} before {BUNDLE} and {RUNTIME}",
                     asset.path, record.path
                 ));
             }
         }
-        if uses_catalog(html) && !(saw_bundle && saw_runtime) {
+        if uses_catalog(&html) && !(saw_bundle && saw_runtime) {
             violations.push(format!(
                 "{} uses the window catalog inline without loading {BUNDLE} and {RUNTIME}",
                 asset.path
@@ -483,7 +491,7 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
             boot_saw_runtime = true;
             continue;
         }
-        if uses_catalog(source_of(file)) && !(boot_saw_bundle && boot_saw_runtime) {
+        if uses_catalog(&source_of(file)) && !(boot_saw_bundle && boot_saw_runtime) {
             violations.push(format!(
                 "/static/shell.js bundles {file} before {BUNDLE} and {RUNTIME}"
             ));

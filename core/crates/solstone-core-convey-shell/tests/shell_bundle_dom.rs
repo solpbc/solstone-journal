@@ -81,8 +81,8 @@ fn shell_bundle_dom_contract() {
         .expect("the shell serves its rest script");
     let bundle_path = scratch.path().join("shell.js");
     let rest_path = scratch.path().join("shell-rest.js");
-    std::fs::write(&bundle_path, shipped.bytes).expect("bundle writes");
-    std::fs::write(&rest_path, shipped_rest.bytes).expect("rest bundle writes");
+    std::fs::write(&bundle_path, shipped.bytes().as_ref()).expect("bundle writes");
+    std::fs::write(&rest_path, shipped_rest.bytes().as_ref()).expect("rest bundle writes");
     let isolation_path = scratch.path().join("isolation.js");
     std::fs::write(&isolation_path, isolation_bundle()).expect("isolation bundle writes");
     let (split_boot, split_rest) = split_bundles();

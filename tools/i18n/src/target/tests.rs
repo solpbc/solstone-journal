@@ -57,15 +57,26 @@ mod tests {
     #[cfg(feature = "full-tests")]
     fn find_fluent_bundle_rlib() -> Option<PathBuf> {
         let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let candidates = [
-            manifest_dir.join("target/debug/deps"),
+        let mut candidates = Vec::new();
+        if let Ok(exe) = std::env::current_exe()
+            && let Some(parent) = exe.parent()
+        {
+            candidates.push(parent.to_path_buf());
+        }
+        if let Some(target_dir) = std::env::var_os("CARGO_TARGET_DIR")
+            && !target_dir.is_empty()
+        {
+            candidates.push(PathBuf::from(target_dir).join("debug/deps"));
+        }
+        candidates.push(manifest_dir.join("target/debug/deps"));
+        candidates.push(
             manifest_dir
                 .parent()
                 .unwrap()
                 .parent()
                 .unwrap()
                 .join("target/debug/deps"),
-        ];
+        );
         for dir in &candidates {
             if let Ok(entries) = fs::read_dir(dir) {
                 for entry in entries.flatten() {
@@ -259,6 +270,8 @@ fn main() {
         let deps_dir = rlib.parent().unwrap();
         let compile_status = Command::new("rustc")
             .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
             .arg("-L")
             .arg(deps_dir)
             .arg("--extern")
@@ -296,6 +309,8 @@ fn main() {
         let combo_bin_path = combo_dir.join("test_bin");
         let compile_combo = Command::new("rustc")
             .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
             .arg("-L")
             .arg(deps_dir)
             .arg("--extern")
@@ -562,6 +577,8 @@ fn main() {
         let deps_dir = rlib.parent().unwrap();
         let compile_status = Command::new("rustc")
             .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
             .arg("-L")
             .arg(deps_dir)
             .arg("--extern")
@@ -3236,6 +3253,498 @@ assert.equal(negotiateAcceptLanguage("zz", undefined, { fallback: null }), null)
             "node ESM vector check failed:\nstdout:\n{}\nstderr:\n{}",
             String::from_utf8_lossy(&out.stdout),
             String::from_utf8_lossy(&out.stderr)
+        );
+    }
+
+    #[test]
+    fn test_lz4_block_roundtrip_and_rejection() {
+        use crate::target::rust::{compress_lz4_block, decompress_lz4_block};
+
+        // Empty input produces canonical 4-byte header [0, 0, 0, 0].
+        let empty = compress_lz4_block(b"").unwrap();
+        assert_eq!(empty, vec![0, 0, 0, 0]);
+        assert_eq!(decompress_lz4_block(&empty).unwrap(), b"");
+
+        // Short literal-only inputs (< 12 bytes).
+        for sample in [&b"a"[..], &b"hello"[..], &b"0123456789a"[..]] {
+            let packed = compress_lz4_block(sample).unwrap();
+            assert_eq!(decompress_lz4_block(&packed).unwrap(), sample);
+        }
+
+        // Overlapping RLE match (repeated single byte and 3-byte period).
+        let rle_a = vec![b'A'; 4096];
+        let packed_rle_a = compress_lz4_block(&rle_a).unwrap();
+        assert!(packed_rle_a.len() < 128, "RLE must compress tightly");
+        assert_eq!(decompress_lz4_block(&packed_rle_a).unwrap(), rle_a);
+
+        let rle_3: Vec<u8> = b"xyz".iter().copied().cycle().take(3000).collect();
+        let packed_rle_3 = compress_lz4_block(&rle_3).unwrap();
+        assert_eq!(decompress_lz4_block(&packed_rle_3).unwrap(), rle_3);
+
+        // Exact 65,535-byte window boundary and > 65,535-byte input ensuring offset never wraps u16.
+        let mut window_exact = Vec::with_capacity(70_000);
+        window_exact.extend_from_slice(b"UNIQUE_MARKER_START_0123456789");
+        let mut state = 0x1234_5678_u32;
+        while window_exact.len() < 65_535 {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            window_exact.push((state >> 24) as u8);
+        }
+        window_exact.extend_from_slice(b"UNIQUE_MARKER_START_0123456789");
+        window_exact.extend_from_slice(b"TAIL_BYTES");
+        let packed_exact = compress_lz4_block(&window_exact).unwrap();
+        assert_eq!(decompress_lz4_block(&packed_exact).unwrap(), window_exact);
+
+        let mut beyond_window = Vec::with_capacity(72_000);
+        beyond_window.extend_from_slice(b"OUT_OF_WINDOW_TOKEN_ABCDEFGHIJ");
+        let mut state2 = 0x9e37_79b9_u32;
+        while beyond_window.len() < 66_000 {
+            state2 = state2.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            beyond_window.push((state2 >> 24) as u8);
+        }
+        beyond_window.extend_from_slice(b"OUT_OF_WINDOW_TOKEN_ABCDEFGHIJ");
+        let packed_beyond = compress_lz4_block(&beyond_window).unwrap();
+        assert_eq!(decompress_lz4_block(&packed_beyond).unwrap(), beyond_window);
+
+        // Multibyte UTF-8 / real FTL sample (deterministic output on repeat calls).
+        let ftl =
+            "m001 = こんにちは世界 { $name }\nm002 = မင်္ဂလာပါ { $name }\nm003 = నమస్కారం { $name }\n"
+                .repeat(40);
+        let packed_ftl_1 = compress_lz4_block(ftl.as_bytes()).unwrap();
+        let packed_ftl_2 = compress_lz4_block(ftl.as_bytes()).unwrap();
+        assert_eq!(
+            packed_ftl_1, packed_ftl_2,
+            "compression must be deterministic"
+        );
+        assert_eq!(decompress_lz4_block(&packed_ftl_1).unwrap(), ftl.as_bytes());
+
+        // Rejection tests:
+        // 1. Short header (< 4 bytes).
+        assert!(decompress_lz4_block(&[1, 2, 3]).is_err());
+        // 2. Empty header with trailing byte.
+        assert!(decompress_lz4_block(&[0, 0, 0, 0, 0x00]).is_err());
+        // 3. Expected length > 64 MiB cap (rejected before allocation).
+        let over_cap = ((64 * 1024 * 1024 + 1) as u32).to_le_bytes();
+        assert!(decompress_lz4_block(&over_cap).is_err());
+        // 4. Truncated final literal block with non-zero match nibble (token & 0x0f != 0).
+        assert!(decompress_lz4_block(&[2, 0, 0, 0, 0x21, b'a', b'b']).is_err());
+        // 5. Offset == 0.
+        assert!(decompress_lz4_block(&[6, 0, 0, 0, 0x20, b'a', b'b', 0x00, 0x00]).is_err());
+        // 6. Offset > out.len().
+        assert!(decompress_lz4_block(&[6, 0, 0, 0, 0x20, b'a', b'b', 0x05, 0x00]).is_err());
+        // 7. Mid-stream extended match length exceeding expected_len (no huge allocation).
+        let mut bomb = vec![5, 0, 0, 0, 0x1f, b'a', 0x01, 0x00];
+        bomb.extend(std::iter::repeat_n(255u8, 100));
+        bomb.push(0);
+        assert!(decompress_lz4_block(&bomb).is_err());
+        // 8. Mid-stream literal length exceeding expected_len.
+        assert!(decompress_lz4_block(&[1, 0, 0, 0, 0x30, b'a', b'b', b'c']).is_err());
+        // 9. Truncated input (literal length claims more bytes than present).
+        assert!(decompress_lz4_block(&[5, 0, 0, 0, 0x50, b'a', b'b']).is_err());
+        // 10. Trailing unconsumed bytes after output already complete.
+        assert!(decompress_lz4_block(&[1, 0, 0, 0, 0x10, b'a', 0x00]).is_err());
+        // 11. Incomplete output (out.len() < expected_len).
+        assert!(decompress_lz4_block(&[4, 0, 0, 0, 0x20, b'a', b'b']).is_err());
+    }
+
+    #[test]
+    fn test_rust_api_structure_table_driven_and_single_lz4_embed() {
+        let cat_dir = Path::new("fixtures/targets");
+        let catalog =
+            LoadedCatalog::load_and_validate(cat_dir, Channel::Development, None).unwrap();
+        let owned_out_dir = TestDirectory::new("test_rust_api_structure");
+        let out_dir = owned_out_dir.path();
+        publish(
+            &catalog,
+            Channel::Development,
+            None,
+            &[Target::Rust],
+            out_dir,
+        )
+        .unwrap();
+
+        let bundle_dir = out_dir.join("rust/target-operator");
+        let api_rs = fs::read_to_string(bundle_dir.join("api.rs")).unwrap();
+        assert!(
+            api_rs.contains("fn prepare_message("),
+            "generated api.rs must provide a single table-driven fn prepare_message"
+        );
+        assert_eq!(
+            api_rs.matches("fn prepare_").count(),
+            1,
+            "generated api.rs must use table-driven prepare_message with zero per-message fn prepare_* functions"
+        );
+        assert!(
+            !api_rs.contains("include_str!"),
+            "generated api.rs must embed compressed .ftl.lz4 via include_bytes!, not raw include_str!"
+        );
+        let lz4_embeds = api_rs.matches(".ftl.lz4").count();
+        let locale_count = catalog.registry.locales.len();
+        assert!(
+            lz4_embeds >= 1 && lz4_embeds <= locale_count,
+            "expected at most one .ftl.lz4 embed per locale (found {lz4_embeds}, locales {locale_count})"
+        );
+        // Raw .ftl remains on disk alongside .ftl.lz4 for inspection and locale discovery.
+        assert!(bundle_dir.join("en-x-synth.ftl").is_file());
+        assert!(bundle_dir.join("en-x-synth.ftl.lz4").is_file());
+    }
+
+    #[test]
+    #[cfg(feature = "full-tests")]
+    fn test_rust_runtime_contract_expected_json_precedence_and_inline_selectors() {
+        let cat_dir = Path::new("fixtures/runtime-contract");
+        let catalog =
+            LoadedCatalog::load_and_validate(cat_dir, Channel::Development, None).unwrap();
+        let owned_out_dir = TestDirectory::new("test_rust_runtime_contract");
+        let out_dir = owned_out_dir.path();
+        publish(
+            &catalog,
+            Channel::Development,
+            None,
+            &[Target::Rust],
+            out_dir,
+        )
+        .unwrap();
+
+        let expected_path = cat_dir.join("expected-rust.json");
+        let expected_doc: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&expected_path).unwrap()).unwrap();
+        let cases = expected_doc["cases"].as_array().unwrap();
+
+        let mut runner = String::from("mod api;\nuse api::*;\n\nfn main() {\n");
+        let mut float_conversion_rejects = 0usize;
+        let mut boolean_string_type_case = 0usize;
+
+        for (case_idx, case) in cases.iter().enumerate() {
+            let locale = case["locale"].as_str().unwrap();
+            let msg_id = case["message_id"].as_str().unwrap();
+            let args = case["arguments"].as_array().unwrap();
+            let expected_err = case
+                .get("expected_error")
+                .and_then(serde_json::Value::as_bool)
+                .unwrap_or(false);
+
+            let mut arg_exprs = Vec::new();
+            let mut unrepresentable_float = false;
+            for pair in args {
+                let arr = pair.as_array().unwrap();
+                let name = arr[0].as_str().unwrap();
+                let raw_val = &arr[1];
+                let expr = if let Some(s) = raw_val.as_str() {
+                    if msg_id == "synth.notes.mixedprobe" && name == "open" && s == "true" {
+                        boolean_string_type_case += 1;
+                    }
+                    format!("({name:?}, Value::String({s:?}))")
+                } else if let Some(b) = raw_val.as_bool() {
+                    format!("({name:?}, Value::Boolean({b}))")
+                } else if let Some(obj) = raw_val.as_object() {
+                    let ty = obj["type"].as_str().unwrap();
+                    let num = &obj["value"];
+                    if let Some(i) = num.as_i64() {
+                        match ty {
+                            "integer" => format!("({name:?}, Value::Integer({i}_i64))"),
+                            "cardinal" => format!("({name:?}, Value::Cardinal({i}_i64))"),
+                            other => panic!("unexpected numeric wrapper type {other}"),
+                        }
+                    } else {
+                        assert!(
+                            expected_err,
+                            "case {case_idx} has non-integer JSON value {num} but expected_error is false"
+                        );
+                        unrepresentable_float = true;
+                        float_conversion_rejects += 1;
+                        break;
+                    }
+                } else {
+                    panic!("unexpected argument JSON in case {case_idx}: {raw_val}");
+                };
+                arg_exprs.push(expr);
+            }
+
+            if unrepresentable_float {
+                continue;
+            }
+
+            let args_literal = format!("&[{}]", arg_exprs.join(", "));
+            if expected_err {
+                if msg_id == "synth.notes.mixedprobe"
+                    && args
+                        .iter()
+                        .any(|p| p[0].as_str() == Some("open") && p[1].as_str() == Some("true"))
+                {
+                    runner.push_str(&format!(
+                        "    assert_eq!(render_dotted({locale:?}, {msg_id:?}, {args_literal}), Err(RenderError::InvalidArgumentType(\"open\".to_string())), \"case {case_idx}\");\n"
+                    ));
+                } else {
+                    runner.push_str(&format!(
+                        "    assert!(render_dotted({locale:?}, {msg_id:?}, {args_literal}).is_err(), \"case {case_idx} expected error\");\n"
+                    ));
+                }
+            } else {
+                let expected_text = case["expected"].as_str().unwrap();
+                runner.push_str(&format!(
+                    "    assert_eq!(render_dotted({locale:?}, {msg_id:?}, {args_literal}).unwrap(), {expected_text:?}, \"case {case_idx}\");\n"
+                ));
+            }
+        }
+
+        // Verify exact counts of special expected-rust.json fixtures.
+        assert_eq!(
+            float_conversion_rejects, 2,
+            "expected exactly two non-integer float fixtures (1.25 and 1.5)"
+        );
+        assert_eq!(
+            boolean_string_type_case, 1,
+            "expected boolean string negative case (\"open\", \"true\") to execute in compiled api.rs"
+        );
+
+        // Explicit error precedence: DuplicateArgument -> UnknownLocale -> UnknownArgument -> declaration-order arg checks.
+        runner.push_str(
+            r#"
+    // DuplicateArgument precedes UnknownLocale and UnknownArgument.
+    assert_eq!(
+        render_dotted("zz-QQ", "synth.notes.mixedprobe", &[("dup", Value::Integer(1)), ("dup", Value::Integer(2))]),
+        Err(RenderError::DuplicateArgument("dup".to_string()))
+    );
+    // UnknownLocale precedes UnknownArgument and MissingArgument.
+    assert_eq!(
+        render_dotted("zz-QQ", "synth.notes.mixedprobe", &[("bogus", Value::Integer(1))]),
+        Err(RenderError::UnknownLocale)
+    );
+    // UnknownArgument precedes MissingArgument.
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.notes.mixedprobe", &[("bogus", Value::Integer(1))]),
+        Err(RenderError::UnknownArgument("bogus".to_string()))
+    );
+    // Declaration-order MissingArgument / InvalidArgumentType / OutOfRange (mixedprobe declares: name, open, n).
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.notes.mixedprobe", &[("open", Value::Boolean(true)), ("name", Value::String("ok"))]),
+        Err(RenderError::MissingArgument("n".to_string()))
+    );
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.notes.mixedprobe", &[("n", Value::Integer(9007199254740992)), ("open", Value::String("bad")), ("name", Value::String("ok"))]),
+        Err(RenderError::InvalidArgumentType("open".to_string()))
+    );
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.notes.mixedprobe", &[("n", Value::Integer(9007199254740992)), ("open", Value::Boolean(true)), ("name", Value::String("ok"))]),
+        Err(RenderError::OutOfRange("n".to_string()))
+    );
+    // Enum unknown variant falls back to default_key.
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.notes.enumprobe", &[("a-b", Value::String("not-listed")), ("a_b", Value::String("second"))]).unwrap(),
+        "upper \u{2068}not-listed\u{2069} / \u{2068}second\u{2069}"
+    );
+}
+"#,
+        );
+
+        let bundle_dir = out_dir.join("rust/synth-app");
+        let runner_rs = bundle_dir.join("main.rs");
+        fs::write(&runner_rs, runner.as_bytes()).unwrap();
+        let bin_path = bundle_dir.join("runtime_contract_bin");
+        let rlib = find_fluent_bundle_rlib().expect("fluent_bundle rlib must exist in deps");
+        let deps_dir = rlib.parent().unwrap();
+        let compile = Command::new("rustc")
+            .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
+            .arg("-L")
+            .arg(deps_dir)
+            .arg("--extern")
+            .arg(format!("fluent_bundle={}", rlib.display()))
+            .arg("-o")
+            .arg(&bin_path)
+            .arg(&runner_rs)
+            .output()
+            .expect("invoke rustc for runtime-contract");
+        assert!(
+            compile.status.success(),
+            "rustc failed:\n{}",
+            String::from_utf8_lossy(&compile.stderr)
+        );
+        let exec = Command::new(&bin_path)
+            .output()
+            .expect("execute runtime-contract binary");
+        assert!(
+            exec.status.success(),
+            "runtime-contract binary failed:\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&exec.stdout),
+            String::from_utf8_lossy(&exec.stderr)
+        );
+
+        // Multi-quantity inline_selectors cardinal message test (compiling real targets catalog).
+        let targets_catalog = LoadedCatalog::load_and_validate(
+            Path::new("fixtures/targets"),
+            Channel::Development,
+            None,
+        )
+        .unwrap();
+        let loc_en = targets_catalog
+            .registry
+            .locales
+            .iter()
+            .find(|l| l.tag == "en-x-synth")
+            .unwrap()
+            .clone();
+        let mut translations = std::collections::HashMap::new();
+        let inline_ftl = "synth.test.two = { $a ->\n    [one] one { $a } and { $b ->\n        [one] one { $b }\n       *[other] many { $b }\n    }\n   *[other] many { $a } and { $b ->\n        [one] one { $b }\n       *[other] many { $b }\n    }\n}\n";
+        let parsed = crate::admit::parse_ftl_resource(inline_ftl, "en-x-synth").unwrap();
+        translations.insert(
+            "en-x-synth".to_string(),
+            parsed.messages.get("synth.test.two").unwrap().clone(),
+        );
+        let inline_bundle = crate::target::model::TargetBundle {
+            id: "inline-plural-app".to_string(),
+            locales: vec![loc_en],
+            messages: vec![crate::target::model::TargetMessage {
+                id: "synth.test.two".to_string(),
+                resource_key: "mtwo".to_string(),
+                meta: crate::metadata::MessageMetadata {
+                    description: "Two cardinals".to_string(),
+                    context: "Test".to_string(),
+                    surfaces: vec!["test".to_string()],
+                    bundles: vec!["inline-plural-app".to_string()],
+                    arguments: vec![
+                        crate::model::ArgumentSpec {
+                            name: "a".to_string(),
+                            arg_type: crate::vocab::ScalarType::Cardinal,
+                            numeric_style: None,
+                            min: None,
+                            max: None,
+                        },
+                        crate::model::ArgumentSpec {
+                            name: "b".to_string(),
+                            arg_type: crate::vocab::ScalarType::Cardinal,
+                            numeric_style: None,
+                            min: None,
+                            max: None,
+                        },
+                    ],
+                    format_intent: crate::vocab::FormatIntent::Cardinal,
+                    selector: Some(crate::model::SelectorSpec {
+                        name: "a".to_string(),
+                        selector_type: "cardinal".to_string(),
+                        enum_values: vec![],
+                        enum_default: None,
+                    }),
+                    protected_slots: vec![],
+                    source_revision: "".to_string(),
+                    max_length: 120,
+                    risk: crate::vocab::Risk::Routine,
+                    auto_merge: false,
+                    approval: None,
+                    webextension: false,
+                },
+                translations,
+            }],
+        };
+        crate::target::rust::generate_rust_target(&inline_bundle, out_dir).unwrap();
+        let inline_dir = out_dir.join("rust/inline-plural-app");
+        let inline_runner = r#"
+mod api;
+use api::*;
+
+fn main() {
+    let r11 = render_dotted_with_options("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(1)), ("b", Value::Cardinal(1))], false).unwrap();
+    assert_eq!(r11, "one 1 and one 1");
+    let r12 = render_dotted_with_options("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(1)), ("b", Value::Cardinal(2))], false).unwrap();
+    assert_eq!(r12, "one 1 and many 2");
+    let r21 = render_dotted_with_options("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(2)), ("b", Value::Cardinal(1))], false).unwrap();
+    assert_eq!(r21, "many 2 and one 1");
+    let r25 = render_dotted_with_options("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(2)), ("b", Value::Cardinal(5))], false).unwrap();
+    assert_eq!(r25, "many 2 and many 5");
+}
+"#;
+        let inline_rs = inline_dir.join("main.rs");
+        fs::write(&inline_rs, inline_runner.as_bytes()).unwrap();
+        let inline_bin = inline_dir.join("inline_bin");
+        let compile_inline = Command::new("rustc")
+            .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
+            .arg("-L")
+            .arg(deps_dir)
+            .arg("--extern")
+            .arg(format!("fluent_bundle={}", rlib.display()))
+            .arg("-o")
+            .arg(&inline_bin)
+            .arg(&inline_rs)
+            .output()
+            .expect("invoke rustc for inline_selectors");
+        assert!(
+            compile_inline.status.success(),
+            "rustc inline_selectors failed:\n{}",
+            String::from_utf8_lossy(&compile_inline.stderr)
+        );
+        let exec_inline = Command::new(&inline_bin)
+            .output()
+            .expect("execute inline_selectors binary");
+        assert!(
+            exec_inline.status.success(),
+            "inline_selectors binary failed:\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&exec_inline.stdout),
+            String::from_utf8_lossy(&exec_inline.stderr)
+        );
+
+        // Corrupt UTF-8 inside .ftl.lz4: argument errors must still precede FormatFailed,
+        // and valid arguments must surface RenderError::FormatFailed.
+        let bad_utf8_dir = out_dir.join("rust/inline-plural-app-bad-utf8");
+        fs::create_dir_all(&bad_utf8_dir).unwrap();
+        fs::copy(inline_dir.join("api.rs"), bad_utf8_dir.join("api.rs")).unwrap();
+        fs::write(
+            bad_utf8_dir.join("en-x-synth.ftl.lz4"),
+            [2u8, 0, 0, 0, 0x20, 0xff, 0xfe],
+        )
+        .unwrap();
+        let bad_utf8_runner = r#"
+mod api;
+use api::*;
+
+fn main() {
+    // Argument validation precedes bundle FormatFailed.
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(1))]),
+        Err(RenderError::MissingArgument("b".to_string()))
+    );
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.test.two", &[("a", Value::String("x")), ("b", Value::Cardinal(1))]),
+        Err(RenderError::InvalidArgumentType("a".to_string()))
+    );
+    // Valid arguments surface FormatFailed from invalid UTF-8 in compressed FTL.
+    assert_eq!(
+        render_dotted("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(1)), ("b", Value::Cardinal(1))]),
+        Err(RenderError::FormatFailed)
+    );
+}
+"#;
+        let bad_rs = bad_utf8_dir.join("main.rs");
+        fs::write(&bad_rs, bad_utf8_runner.as_bytes()).unwrap();
+        let bad_bin = bad_utf8_dir.join("bad_utf8_bin");
+        let compile_bad = Command::new("rustc")
+            .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
+            .arg("-L")
+            .arg(deps_dir)
+            .arg("--extern")
+            .arg(format!("fluent_bundle={}", rlib.display()))
+            .arg("-o")
+            .arg(&bad_bin)
+            .arg(&bad_rs)
+            .output()
+            .expect("invoke rustc for corrupt-utf8 test");
+        assert!(
+            compile_bad.status.success(),
+            "rustc bad_utf8 failed:\n{}",
+            String::from_utf8_lossy(&compile_bad.stderr)
+        );
+        let exec_bad = Command::new(&bad_bin)
+            .output()
+            .expect("execute bad_utf8 binary");
+        assert!(
+            exec_bad.status.success(),
+            "bad_utf8 binary failed:\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&exec_bad.stdout),
+            String::from_utf8_lossy(&exec_bad.stderr)
         );
     }
 }
