@@ -7,13 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- if your journal can't open to devices on your network right away, the devices pane and pairing window now let you try again directly instead of asking you to restart your journal.
+
+## [2.0.104 (build 156)] - 2026-12-08
+
 ### Added
 
 - the journal app on your mac now follows your mac's language across nine additional languages: Latin American Spanish, German, Italian, French, Thai, Hindi, Telugu, Burmese, and Simplified Chinese.
 
-### Fixed
+### Changed
 
-- if your journal can't open to devices on your network right away, the devices pane and pairing window now let you try again directly instead of asking you to restart your journal.
+- updated the bundled journal to [2.0.104](https://solstone.app/releases#v2.0.104) →
 
 ## [2.0.103 (build 155)] - 2026-12-07
 
