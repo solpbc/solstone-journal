@@ -3912,17 +3912,37 @@ mod tests {
         let tmp = TempDir::new().expect("tempdir");
         let home = tmp.path().join("home");
         let prefix = tmp.path().join("prefix");
-        let version_bin = prefix.join("versions/2.0.105/bin");
         fs::create_dir_all(&home).expect("home");
-        fs::create_dir_all(&version_bin).expect("version bin");
+
         #[cfg(unix)]
-        std::os::unix::fs::symlink(prefix.join("versions/2.0.105"), prefix.join("current"))
-            .expect("symlink current");
+        let (version_bin, binding_root) = {
+            let bin = prefix.join("versions/2.0.105/bin");
+            fs::create_dir_all(&bin).expect("version bin");
+            std::os::unix::fs::symlink(prefix.join("versions/2.0.105"), prefix.join("current"))
+                .expect("symlink current");
+            (bin, prefix.clone())
+        };
+        #[cfg(windows)]
+        let (version_bin, binding_root) = {
+            let bin = prefix.join("bin");
+            let share = prefix.join("share");
+            fs::create_dir_all(&bin).expect("install bin");
+            for anchor in [
+                solstone_core_journal::LAYOUT_BUNDLE_ANCHOR,
+                solstone_core_journal::LAYOUT_LAYOUT_ANCHOR,
+                solstone_core_journal::LAYOUT_TEMPLATE_ANCHOR,
+            ] {
+                let path = share.join(anchor);
+                fs::create_dir_all(path.parent().expect("anchor parent")).expect("anchor dir");
+                fs::write(&path, b"{}").expect("anchor file");
+            }
+            (bin, share)
+        };
 
         let owner = OwnerBase::at_home(home, PlatformTag::current()).expect("owner base");
 
-        // Unadopted versioned prefix: literal current/bin and dereferenced versions/.../bin match
-        // and carry zero raw path text.
+        // Unadopted shipped install layout: yields opaque root:<hex> carrying zero raw path text
+        // (and on Unix, literal current/bin and dereferenced versions/.../bin match).
         let unadopted_version =
             derive_speech_pack_installation_id_for_executable_dir(&version_bin, Some(&owner));
         assert!(unadopted_version.starts_with("root:"));
@@ -3938,21 +3958,41 @@ mod tests {
 
         // Distinct unadopted prefix yields distinct root:<hex>.
         let prefix_b = tmp.path().join("prefix-b");
-        let version_b_bin = prefix_b.join("versions/2.0.105/bin");
-        fs::create_dir_all(&version_b_bin).expect("version b bin");
         #[cfg(unix)]
-        std::os::unix::fs::symlink(prefix_b.join("versions/2.0.105"), prefix_b.join("current"))
-            .expect("symlink current b");
+        let version_b_bin = {
+            let bin = prefix_b.join("versions/2.0.105/bin");
+            fs::create_dir_all(&bin).expect("version b bin");
+            std::os::unix::fs::symlink(prefix_b.join("versions/2.0.105"), prefix_b.join("current"))
+                .expect("symlink current b");
+            bin
+        };
+        #[cfg(windows)]
+        let version_b_bin = {
+            let bin = prefix_b.join("bin");
+            let share = prefix_b.join("share");
+            fs::create_dir_all(&bin).expect("install b bin");
+            for anchor in [
+                solstone_core_journal::LAYOUT_BUNDLE_ANCHOR,
+                solstone_core_journal::LAYOUT_LAYOUT_ANCHOR,
+                solstone_core_journal::LAYOUT_TEMPLATE_ANCHOR,
+            ] {
+                let path = share.join(anchor);
+                fs::create_dir_all(path.parent().expect("anchor b parent")).expect("anchor b dir");
+                fs::write(&path, b"{}").expect("anchor b file");
+            }
+            bin
+        };
         let unadopted_b =
             derive_speech_pack_installation_id_for_executable_dir(&version_b_bin, Some(&owner));
+        assert!(unadopted_b.starts_with("root:"));
         assert_ne!(unadopted_b, unadopted_version);
 
-        // Adopted binding returns exact 32-hex binding.id.as_hex() for both current/bin and version/bin.
+        // Adopted binding returns exact 32-hex binding.id.as_hex() for the shipped install layout.
         let j_a = tmp.path().join("journal-a");
         let j_b = tmp.path().join("journal-b");
         fs::create_dir_all(&j_a).expect("ja");
         fs::create_dir_all(&j_b).expect("jb");
-        let root_token = root_token_from_path(&prefix).expect("root token");
+        let root_token = root_token_from_path(&binding_root).expect("root token");
         let j_token = journal_token_from_path(&j_a).expect("journal token");
         let admission = admit_setup(SetupAdmissionRequest {
             owner: owner.clone(),
