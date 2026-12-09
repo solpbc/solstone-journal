@@ -3119,8 +3119,17 @@ mod tests {
         assert!(crate::config::no_thinking_engine(
             &crate::config::read_config(temp.path())
         ));
+        // The fake transcriber writes what the real one writes for a
+        // recording with no speech: a header carrying its processing record.
+        // A bare `{}` is another program's note, which transcribe re-enters.
         let fixture = temp.path().join("transcribe-fixture");
-        std::fs::write(&fixture, "#!/bin/sh\nprintf '{}\\n' > \"${2%.*}.jsonl\"\n").unwrap();
+        std::fs::write(
+            &fixture,
+            r#"#!/bin/sh
+printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processing.v1","state":"empty","reason_code":"no_speech","handler":"transcribe","input_size":5,"attempted_at":"2026-08-12T12:00:00Z"}}\n' > "${2%.*}.jsonl"
+"#,
+        )
+        .unwrap();
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&fixture, std::fs::Permissions::from_mode(0o755)).unwrap();
         let (outbound, receiver) = mpsc::channel();
