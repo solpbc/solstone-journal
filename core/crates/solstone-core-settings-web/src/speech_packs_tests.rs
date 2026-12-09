@@ -2888,11 +2888,11 @@ sha256 = "{}"
             );
         }
 
-        // Case 4: Production single-language enrolled Telugu release (`ReleaseCatalog::default()`
-        // with `transcribe.pilots: ["te"]`, Hindi strictly Dark). Verifies full reclaimable_bytes,
-        // empty shared_with_offered_tags, dark Hindi refusal, legacy state.json upgrade (without
-        // `activated_generation_digest`) through a failed settings save on r2 reverting to r1,
-        // and full byte reclaim on remove.
+        // Case 4: Production single-language enrolled Telugu journal (`ReleaseCatalog::default()`
+        // with `transcribe.pilots: ["te"]`, Hindi strictly unenrolled/pilot_dark). Verifies full
+        // reclaimable_bytes, empty shared_with_offered_tags, unenrolled Hindi refusal, legacy
+        // state.json upgrade (without `activated_generation_digest`) through a failed settings
+        // save on r2 reverting to r1, and full byte reclaim on remove.
         {
             let tmp = TempDir::new().unwrap();
             let cache = tmp.path().join("cache");
@@ -3295,6 +3295,169 @@ sha256 = "{}"
                 json!(r2_digest),
                 "HTTP failed same-r2 rebind save must preserve te's committed r2 activation"
             );
+        }
+
+        // Case 6: Production four-posture pilot isolation (`none`, `te`-only, `hi`-only, dual
+        // `te`+`hi`) on `ReleaseCatalog::default()` — proves empty-default darkness, strict
+        // sibling non-leakage on single-language enrollments, `en-US` writing-language
+        // independence for Hindi, `local.multilingual` backend description gating, and warm 0-HTTP
+        // shared-family reuse + safe single-language release on dual enrollment.
+        {
+            let tmp = TempDir::new().unwrap();
+            let cache = tmp.path().join("cache");
+            let state = tmp.path().join("state");
+            let prod_catalog = ReleaseCatalog::default();
+            let make_app = |j_path: PathBuf, inst: &str| {
+                let live = LiveHostSpeechPackService::for_loopback_test(
+                    j_path.clone(),
+                    cache.clone(),
+                    state.clone(),
+                    inst,
+                    prod_catalog.clone(),
+                    &r1_toml,
+                    &server.base_url,
+                    true,
+                    false,
+                    Some(1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(NoopSink),
+                );
+                let app = routes_with_speech_packs(
+                    j_path.clone(),
+                    TargetUseOwner::new(&j_path),
+                    fast_lock,
+                    settings_service_from_live(live.clone(), prod_catalog.clone()),
+                );
+                (live, app)
+            };
+
+            // (a) `none` (unenrolled default): 100% dark, omits speech_language & speech_packs.
+            let j_none = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "identity": {"language": "hi"}
+            }));
+            let (_live_none, app_none) = make_app(j_none.path().to_path_buf(), "inst-p6-none");
+            let (st, none_body) =
+                send_json(&app_none, Method::GET, "/app/settings/api/transcribe", None).await;
+            assert_eq!(st, StatusCode::OK);
+            assert!(none_body.get("speech_language").is_none());
+            assert!(none_body.get("speech_packs").is_none());
+            assert!(
+                !cache.exists() && !state.exists(),
+                "unenrolled GET must create zero host dirs"
+            );
+
+            // (b) `hi`-only with `identity.language: "en-US"`, `transcribe.language: "hi"`:
+            //     exposes ONLY `hi`, refuses `te`, keeps English UI + Hindi spoken route.
+            let j_hi = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "identity": {"language": "en-US"},
+                "transcribe": {"language": "hi", "pilots": ["hi"]}
+            }));
+            let (live_hi, app_hi) = make_app(j_hi.path().to_path_buf(), "inst-p6-hi");
+            let hi_binding = live_hi.journal_binding_id().to_owned();
+            let (st, hi_body) =
+                send_json(&app_hi, Method::GET, "/app/settings/api/transcribe", None).await;
+            assert_eq!(st, StatusCode::OK);
+            assert_eq!(hi_body["speech_language"]["effective_tag"], "hi");
+            assert_eq!(hi_body["speech_language"]["configured_mode"], "explicit");
+            assert_eq!(hi_body["speech_language"]["offer_state"], "pilot_enrolled");
+            assert_eq!(hi_body["speech_language"]["route_tier"], "local_pilot");
+            assert_eq!(
+                hi_body["speech_language"]["route_eligibility"]["confidential"],
+                "unsupported_image"
+            );
+            let hi_packs = hi_body["speech_packs"]["packs"].as_array().unwrap();
+            assert_eq!(hi_packs.len(), 1);
+            assert_eq!(hi_packs[0]["tag"], "hi");
+            assert_eq!(hi_packs[0]["shared_with_offered_tags"], json!([]));
+            let (st_te_refused, te_err) = send_json(
+                &app_hi,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": hi_binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            assert_eq!(st_te_refused, StatusCode::BAD_REQUEST, "{te_err}");
+            assert_eq!(te_err["reason_code"], "unsupported_language");
+
+            // (c) Dual `te`+`hi`: install `te`, then warm-install `hi` with 0 extra fetches,
+            //     then remove `hi` while keeping `te` ready with full reclaimable_bytes.
+            let j_dual = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "identity": {"language": "en-US"},
+                "transcribe": {"language": "hi", "pilots": ["te", "hi"]}
+            }));
+            let (live_dual, app_dual) = make_app(j_dual.path().to_path_buf(), "inst-p6-dual");
+            let dual_binding = live_dual.journal_binding_id().to_owned();
+            let (st_i_te, _) = send_json(
+                &app_dual,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": dual_binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            assert_eq!(st_i_te, StatusCode::OK);
+            live_dual.manager().join_background_workers();
+
+            let (st_i_hi, _) = send_json(
+                &app_dual,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "hi",
+                    "expected_journal_binding_id": dual_binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            assert_eq!(st_i_hi, StatusCode::OK);
+            live_dual.manager().join_background_workers();
+
+            let (st_both, both_body) =
+                send_json(&app_dual, Method::GET, "/app/settings/api/transcribe", None).await;
+            assert_eq!(st_both, StatusCode::OK);
+            let both_packs = both_body["speech_packs"]["packs"].as_array().unwrap();
+            assert_eq!(both_packs.len(), 2);
+            for p in both_packs {
+                assert_eq!(p["state"], "ready");
+                assert_eq!(p["shared_with_other_languages"], true);
+                assert_eq!(p["reclaimable_bytes"], 0);
+            }
+
+            let (st_rm_hi, _) = send_json(
+                &app_dual,
+                Method::POST,
+                "/app/settings/api/speech-packs/remove",
+                Some(json!({
+                    "tag": "hi",
+                    "expected_journal_binding_id": dual_binding
+                })),
+            )
+            .await;
+            assert_eq!(st_rm_hi, StatusCode::OK);
+
+            let (st_after, after_body) =
+                send_json(&app_dual, Method::GET, "/app/settings/api/transcribe", None).await;
+            assert_eq!(st_after, StatusCode::OK);
+            let packs_after = after_body["speech_packs"]["packs"].as_array().unwrap();
+            let te_after = packs_after.iter().find(|p| p["tag"] == "te").unwrap();
+            let hi_after = packs_after.iter().find(|p| p["tag"] == "hi").unwrap();
+            assert_eq!(te_after["state"], "ready");
+            assert_eq!(te_after["shared_with_other_languages"], false);
+            assert_eq!(te_after["reclaimable_bytes"], r1_total_bytes);
+            assert_eq!(hi_after["state"], "suppressed");
         }
     }
 }

@@ -1731,6 +1731,38 @@ impl StopWaitRuntime {
     }
 }
 
+fn home_speech_note_transfer(
+    snap: &solstone_core_system::speech_routing::HostPackSnapshot,
+) -> solstone_core_home_web::SpeechNoteTransfer {
+    let transfer = snap.transfer.clone().normalized();
+    if snap.usable_now()
+        && snap.update_status == solstone_core_system::speech_routing::PackUpdateStatus::None
+    {
+        return solstone_core_home_web::SpeechNoteTransfer {
+            model_bytes: transfer.model_bytes,
+            incremental_bytes: Some(0),
+            total_bytes_complete: true,
+        };
+    }
+    if matches!(
+        snap.state,
+        solstone_core_system::speech_routing::HostPackReadinessState::FailedRuntime
+            | solstone_core_system::speech_routing::HostPackReadinessState::FailedIntegrity
+            | solstone_core_system::speech_routing::HostPackReadinessState::Unknown
+    ) {
+        return solstone_core_home_web::SpeechNoteTransfer {
+            model_bytes: None,
+            incremental_bytes: None,
+            total_bytes_complete: false,
+        };
+    }
+    solstone_core_home_web::SpeechNoteTransfer {
+        model_bytes: transfer.model_bytes,
+        incremental_bytes: transfer.incremental_bytes,
+        total_bytes_complete: transfer.total_bytes_complete,
+    }
+}
+
 struct SpeechShellBundle {
     catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
@@ -2588,13 +2620,26 @@ fn router_with_roots_and_options(
         None => solstone_core_home_web::Clock::system(),
     };
     let search = badges::search_problem_reader(backup_deps.clone());
+    let home_speech_probe: solstone_core_home_web::SpeechNoteReadinessProbe = {
+        let readiness = Arc::clone(&speech.readiness);
+        Arc::new(move |tag, family_id, profile_id| {
+            let demand = solstone_core_system::speech_routing::PackDemand {
+                language_tag: tag.to_owned(),
+                family_id: family_id.to_owned(),
+                profile_id: profile_id.to_owned(),
+            };
+            let snap = readiness.probe(&demand);
+            home_speech_note_transfer(&snap)
+        })
+    };
     let home_routes = solstone_core_home_web::routes_with_backup_deps_and_speech(
         backup_deps.clone(),
         home_clock,
         source_link::reference_is_moment,
         speech.catalog.clone(),
     )
-    .layer(Extension(Arc::clone(&search)));
+    .layer(Extension(Arc::clone(&search)))
+    .layer(Extension(home_speech_probe));
     let home_routes = match home_setup_reader {
         Some(reader) => home_routes.layer(Extension(reader)),
         None => home_routes,
@@ -5001,6 +5046,14 @@ sha256 = "{}"
             "ready"
         );
 
+        let (st, pulse_after) =
+            req_json(app.clone(), Method::GET, "/app/home/api/pulse", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(pulse_after["language_note"]["tag"], "te");
+        assert_eq!(pulse_after["language_note"]["kind"], "local_pilot");
+        assert_eq!(pulse_after["language_note"]["incremental_bytes"], 0);
+        assert_eq!(pulse_after["language_note"]["total_bytes_complete"], true);
+
         // 4. Read-only router with set_read_only_locks(true) serves GETs cleanly, rejects POST with
         //    405 read_only, and writes ZERO files under fresh state_root.
         let ro_state_root = tmp.path().join("ro-state");
@@ -5067,5 +5120,62 @@ sha256 = "{}"
 
         stop.store(true, Ordering::Release);
         let _ = server_thread.join();
+    }
+
+    #[test]
+    fn home_speech_note_transfer_never_claims_zero_extra_on_terminal_error_states() {
+        use solstone_core_system::speech_routing::{
+            HostPackReadinessState, HostPackSnapshot, MeteredConnectionState, PackTransferEstimate,
+            PackUpdateStatus,
+        };
+
+        let make_snap = |state: HostPackReadinessState| HostPackSnapshot {
+            state,
+            usable_generation: None,
+            predecessor_usable: false,
+            update_status: PackUpdateStatus::None,
+            upgrade_error_code: None,
+            metered_connection: MeteredConnectionState::Unmetered,
+            metered_detection_supported: true,
+            transfer: PackTransferEstimate::complete(
+                660_678_093,
+                0,
+                2_121,
+                0,
+                None,
+                Some(660_680_214),
+            ),
+            disk_used_bytes: 0,
+            reclaimable_bytes: 0,
+            peak_install_bytes: None,
+            shared_with_other_languages: false,
+            shared_with_other_journals: false,
+            rollback_available: false,
+            notices_available: false,
+            operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
+            reason_code: None,
+        };
+
+        // Warm NotInstalledAuto preserves 0 B complete reuse.
+        let warm =
+            super::home_speech_note_transfer(&make_snap(HostPackReadinessState::NotInstalledAuto));
+        assert_eq!(warm.incremental_bytes, Some(0));
+        assert!(warm.total_bytes_complete);
+        assert_eq!(warm.model_bytes, Some(660_678_093));
+
+        // Terminal runtime/integrity/unknown errors never claim total_bytes_complete=true, 0 B,
+        // or a misleading model_bytes estimate.
+        for err_state in [
+            HostPackReadinessState::FailedRuntime,
+            HostPackReadinessState::FailedIntegrity,
+            HostPackReadinessState::Unknown,
+        ] {
+            let t = super::home_speech_note_transfer(&make_snap(err_state));
+            assert_eq!(t.model_bytes, None, "{err_state:?}");
+            assert_eq!(t.incremental_bytes, None, "{err_state:?}");
+            assert!(!t.total_bytes_complete, "{err_state:?}");
+        }
     }
 }

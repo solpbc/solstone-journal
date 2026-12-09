@@ -29,6 +29,20 @@ use solstone_core_journal_io::LockOptions;
 
 const SEEN_KEY: &str = "language_note_seen";
 
+/// Read-only transfer estimate for Today's optional local speech-pack note.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SpeechNoteTransfer {
+    pub model_bytes: Option<u64>,
+    pub incremental_bytes: Option<u64>,
+    pub total_bytes_complete: bool,
+}
+
+/// Read-only host readiness probe injected by the dashboard shell so Today's
+/// `language_note` reflects exact cold or warm-reused (`0 B`) transfer sizes
+/// without mutating host state or starting downloads.
+pub type SpeechNoteReadinessProbe =
+    std::sync::Arc<dyn Fn(&str, &str, &str) -> SpeechNoteTransfer + Send + Sync>;
+
 fn active_lane_for_home_note(
     config: Option<&Map<String, Value>>,
     os: &str,
@@ -125,12 +139,37 @@ pub(crate) fn note_language(
 
 /// Serialize the Today Note A value for a given catalog and optional complete transfer size.
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub(crate) fn language_note_value_with(
     config: Option<&Map<String, Value>>,
     interface_locale: &str,
     catalog: &ReleaseCatalog,
     hosted_admits_language: impl Fn(&str) -> bool,
     complete_incremental_bytes: Option<u64>,
+    os: &str,
+    arch: &str,
+) -> Value {
+    language_note_value_with_probe(
+        config,
+        interface_locale,
+        catalog,
+        hosted_admits_language,
+        complete_incremental_bytes,
+        None,
+        os,
+        arch,
+    )
+}
+
+/// Serialize the Today Note A value using an optional read-only host readiness probe.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn language_note_value_with_probe(
+    config: Option<&Map<String, Value>>,
+    interface_locale: &str,
+    catalog: &ReleaseCatalog,
+    hosted_admits_language: impl Fn(&str) -> bool,
+    complete_incremental_bytes: Option<u64>,
+    probe: Option<&SpeechNoteReadinessProbe>,
     os: &str,
     arch: &str,
 ) -> Value {
@@ -150,35 +189,62 @@ pub(crate) fn language_note_value_with(
             "name": decision.name,
         }),
         LanguageNoteKind::LocalPilot | LanguageNoteKind::HostedUnavailableLocalPilot => {
+            let (model_bytes, incremental_bytes, total_bytes_complete) = match probe {
+                Some(probe) => {
+                    let transfer = catalog
+                        .offer_for(decision.tag)
+                        .and_then(|offer| {
+                            offer
+                                .family_id
+                                .map(|family_id| probe(decision.tag, family_id, offer.profile_id))
+                        })
+                        .unwrap_or_default();
+                    let complete =
+                        transfer.total_bytes_complete && transfer.incremental_bytes.is_some();
+                    (
+                        transfer.model_bytes,
+                        complete.then_some(transfer.incremental_bytes).flatten(),
+                        complete,
+                    )
+                }
+                None => (
+                    decision.model_bytes,
+                    complete_incremental_bytes,
+                    complete_incremental_bytes.is_some(),
+                ),
+            };
             json!({
                 "tag": decision.tag,
                 "name": decision.name,
                 "kind": decision.kind.as_str(),
                 "offer_state": decision.offer_state.as_str(),
                 "active_lane": decision.active_lane.as_str(),
-                "model_bytes": decision.model_bytes,
-                "incremental_bytes": complete_incremental_bytes,
-                "total_bytes_complete": complete_incremental_bytes.is_some(),
+                "model_bytes": model_bytes,
+                "incremental_bytes": incremental_bytes,
+                "total_bytes_complete": total_bytes_complete,
                 "settings_href": "/app/settings/#transcription",
             })
         }
     }
 }
 
-/// The value the pulse payload carries as `language_note` using an injected [`ReleaseCatalog`].
+/// The value the pulse payload carries as `language_note` using an injected [`ReleaseCatalog`]
+/// and optional read-only [`SpeechNoteReadinessProbe`].
 pub(crate) fn pulse_value_with(
     journal_root: &Path,
     interface_locale: &str,
     catalog: &ReleaseCatalog,
+    probe: Option<&SpeechNoteReadinessProbe>,
 ) -> Value {
     let read = read_journal_config(journal_root).ok();
     let config = read.as_ref().and_then(|read| read.config.as_ref());
-    language_note_value_with(
+    language_note_value_with_probe(
         config,
         interface_locale,
         catalog,
         |_| false,
         None,
+        probe,
         std::env::consts::OS,
         std::env::consts::ARCH,
     )
@@ -188,7 +254,12 @@ pub(crate) fn pulse_value_with(
 #[cfg(test)]
 #[allow(dead_code)]
 pub(crate) fn pulse_value(journal_root: &Path, interface_locale: &str) -> Value {
-    pulse_value_with(journal_root, interface_locale, &ReleaseCatalog::default())
+    pulse_value_with(
+        journal_root,
+        interface_locale,
+        &ReleaseCatalog::default(),
+        None,
+    )
 }
 
 fn mark_seen(config: &mut Map<String, Value>) -> Result<bool, ()> {
@@ -353,5 +424,133 @@ mod tests {
         );
         assert_eq!(pilot_hosted["kind"], "hosted_unavailable_local_pilot");
         assert_eq!(pilot_hosted["active_lane"], "confidential");
+    }
+
+    #[test]
+    fn readiness_probe_projects_cold_warm_zero_and_unknown_without_probing_dark() {
+        use solstone_core_journal_config::speech_language::{ReleaseCatalog, ReleaseOfferState};
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        // Dark/unenrolled journal never calls the readiness probe.
+        let dark_calls = Arc::new(AtomicUsize::new(0));
+        let dark_probe: super::SpeechNoteReadinessProbe = {
+            let calls = Arc::clone(&dark_calls);
+            Arc::new(move |_, _, _| {
+                calls.fetch_add(1, Ordering::SeqCst);
+                super::SpeechNoteTransfer {
+                    model_bytes: Some(123),
+                    incremental_bytes: Some(0),
+                    total_bytes_complete: true,
+                }
+            })
+        };
+        let dark_cfg = config(json!({ "identity": { "language": "hi" } }));
+        let dark_note = super::language_note_value_with_probe(
+            Some(&dark_cfg),
+            "en-US",
+            &ReleaseCatalog::default(),
+            |_| false,
+            None,
+            Some(&dark_probe),
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(dark_note, json!({ "tag": "hi", "name": "हिन्दी" }));
+        assert_eq!(dark_calls.load(Ordering::SeqCst), 0);
+
+        // Warm shared-family reuse (e.g. Telugu already installed, Hindi enrolled) projects 0 B complete.
+        let enrolled_hi = config(json!({
+            "identity": { "language": "hi" },
+            "transcribe": { "pilots": ["hi"] }
+        }));
+        let warm_probe: super::SpeechNoteReadinessProbe = Arc::new(|tag, family, profile| {
+            assert_eq!(tag, "hi");
+            assert_eq!(family, "indic-600m-ext2");
+            assert_eq!(profile, "indic-600m-ext2-r1-hi");
+            super::SpeechNoteTransfer {
+                model_bytes: Some(660_678_093),
+                incremental_bytes: Some(0),
+                total_bytes_complete: true,
+            }
+        });
+        let warm_note = super::language_note_value_with_probe(
+            Some(&enrolled_hi),
+            "en-US",
+            &ReleaseCatalog::default(),
+            |_| false,
+            None,
+            Some(&warm_probe),
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(warm_note["tag"], "hi");
+        assert_eq!(warm_note["kind"], "local_pilot");
+        assert_eq!(warm_note["model_bytes"], 660_678_093);
+        assert_eq!(warm_note["incremental_bytes"], 0);
+        assert_eq!(warm_note["total_bytes_complete"], true);
+
+        // Cold enrolled journal projects exact measured complete total.
+        let cold_probe: super::SpeechNoteReadinessProbe =
+            Arc::new(|_, _, _| super::SpeechNoteTransfer {
+                model_bytes: Some(660_678_093),
+                incremental_bytes: Some(671_532_237),
+                total_bytes_complete: true,
+            });
+        let cold_note = super::language_note_value_with_probe(
+            Some(&enrolled_hi),
+            "en-US",
+            &ReleaseCatalog::default(),
+            |_| false,
+            None,
+            Some(&cold_probe),
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(cold_note["incremental_bytes"], 671_532_237);
+        assert_eq!(cold_note["total_bytes_complete"], true);
+
+        // Malformed or error/unknown probe (complete=true with incremental_bytes=None, model_bytes=None)
+        // fails closed and preserves model_bytes: null so Today shows no-estimate copy.
+        let bad_probe: super::SpeechNoteReadinessProbe =
+            Arc::new(|_, _, _| super::SpeechNoteTransfer {
+                model_bytes: None,
+                incremental_bytes: None,
+                total_bytes_complete: true,
+            });
+        let bad_note = super::language_note_value_with_probe(
+            Some(&enrolled_hi),
+            "en-US",
+            &ReleaseCatalog::default(),
+            |_| false,
+            None,
+            Some(&bad_probe),
+            "linux",
+            "x86_64",
+        );
+        assert!(bad_note["model_bytes"].is_null());
+        assert!(bad_note["incremental_bytes"].is_null());
+        assert_eq!(bad_note["total_bytes_complete"], false);
+
+        // Future family with unknown model_bytes preserves null model_bytes cleanly.
+        let th_catalog = ReleaseCatalog::dark()
+            .with_language_release_state("th", ReleaseOfferState::LocalPilot)
+            .with_pilot_enrolled_tag("th");
+        // Mark th desktop-local only via offer override? th has supports_desktop_local=false in dark(),
+        // so test unknown model_bytes via the probe returning None when catalog model_bytes is None
+        // on a catalog entry without a family. Since th has supports_desktop_local=false, verify it stays Unsupported.
+        let th_cfg = config(json!({ "identity": { "language": "th" } }));
+        let th_note = super::language_note_value_with_probe(
+            Some(&th_cfg),
+            "en-US",
+            &th_catalog,
+            |_| false,
+            None,
+            Some(&dark_probe),
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(th_note, json!({ "tag": "th", "name": "ไทย" }));
+        assert_eq!(dark_calls.load(Ordering::SeqCst), 0);
     }
 }

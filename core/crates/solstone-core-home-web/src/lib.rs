@@ -25,6 +25,7 @@ mod removals;
 mod week;
 
 pub use clock::Clock;
+pub use language_note::{SpeechNoteReadinessProbe, SpeechNoteTransfer};
 
 /// Router-owned search check shared with the navigation badge.
 pub type SearchProblemReader =
@@ -139,6 +140,7 @@ pub fn routes_with_speech(
                 move |RawQuery(query): RawQuery,
                       locale: Option<Extension<ResponseLocale>>,
                       search: Option<Extension<SearchProblemReader>>,
+                      speech_probe: Option<Extension<SpeechNoteReadinessProbe>>,
                       deps: Option<Extension<solstone_core_backup_web::BackupWebDeps>>| {
                     pulse(
                         pulse_root.clone(),
@@ -147,6 +149,7 @@ pub fn routes_with_speech(
                         query,
                         deps.map(|Extension(deps)| deps),
                         search.map(|Extension(reader)| reader),
+                        speech_probe.map(|Extension(probe)| probe),
                         response_locale(locale),
                     )
                 },
@@ -204,6 +207,7 @@ async fn first_minutes(
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn pulse(
     journal_root: PathBuf,
     clock: Clock,
@@ -211,13 +215,15 @@ async fn pulse(
     query: Option<String>,
     backup: Option<solstone_core_backup_web::BackupWebDeps>,
     search: Option<SearchProblemReader>,
+    speech_probe: Option<SpeechNoteReadinessProbe>,
     locale: &'static str,
 ) -> Response {
     let now = clock.now();
     spawn_blocking_response(OwnerReadRole::HomePulse, move || {
         let originals_total = removals::originals_total(&journal_root);
         let facets = home_facet_marks(&journal_root);
-        let language_note = language_note::pulse_value_with(&journal_root, locale, &catalog);
+        let language_note =
+            language_note::pulse_value_with(&journal_root, locale, &catalog, speech_probe.as_ref());
         let context = HomeContext::new(journal_root, now).with_locale(locale);
         let account_time = requested_account_time(&context, query.as_deref());
         let mut payload = match search {
@@ -1042,6 +1048,59 @@ mod tests {
             .cloned()
             .collect::<BTreeSet<_>>();
         assert_eq!(&keys, expected, "{path}");
+    }
+
+    #[tokio::test]
+    async fn pulse_layers_read_only_speech_note_probe_for_warm_zero_extra_bytes() {
+        use axum::Extension;
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let root = TempDir::new().expect("temporary journal");
+        fs::create_dir_all(root.path().join("config")).expect("config directory");
+        fs::write(
+            root.path().join("config/journal.json"),
+            br#"{"setup":{"completed_at":1700000000000},"identity":{"language":"hi"},"transcribe":{"pilots":["hi"]}}"#,
+        )
+        .expect("enrolled config");
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let probe: super::SpeechNoteReadinessProbe = {
+            let calls = Arc::clone(&calls);
+            Arc::new(move |tag, family, profile| {
+                calls.fetch_add(1, Ordering::SeqCst);
+                assert_eq!(tag, "hi");
+                assert_eq!(family, "indic-600m-ext2");
+                assert_eq!(profile, "indic-600m-ext2-r1-hi");
+                super::SpeechNoteTransfer {
+                    model_bytes: Some(660_678_093),
+                    incremental_bytes: Some(0),
+                    total_bytes_complete: true,
+                }
+            })
+        };
+        let app: Router =
+            super::routes(root.path().to_path_buf(), super::Clock::system(), |_| false)
+                .layer(Extension(probe));
+
+        let resp = app
+            .oneshot(
+                Request::builder()
+                    .uri("/app/home/api/pulse")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let body: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        assert_eq!(body["language_note"]["tag"], "hi");
+        assert_eq!(body["language_note"]["kind"], "local_pilot");
+        assert_eq!(body["language_note"]["model_bytes"], 660_678_093);
+        assert_eq!(body["language_note"]["incremental_bytes"], 0);
+        assert_eq!(body["language_note"]["total_bytes_complete"], true);
     }
 
     fn tree_entries(root: &Path) -> Vec<String> {

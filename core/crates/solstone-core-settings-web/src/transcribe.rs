@@ -50,8 +50,24 @@ pub(crate) fn get_payload_with_speech(
         config_value.get("transcribe").cloned().unwrap_or(json!({})),
         true,
     );
+    let speech_projections = solstone_core_system::speech_routing::read_settings_speech_projections(
+        journal_root,
+        Some(&config_value),
+        catalog,
+        readiness,
+        hosted_caps,
+        os,
+        arch,
+    );
+    let has_local_multilingual = speech_projections
+        .speech_language
+        .as_ref()
+        .and_then(|sl| sl.get("availability_summary"))
+        .and_then(|summary| summary.get("local_enabled_tags"))
+        .and_then(serde_json::Value::as_array)
+        .is_some_and(|tags| !tags.is_empty());
     let mut response = json!({
-        "backends": backend_metadata(locale, os, arch),
+        "backends": backend_metadata(locale, os, arch, has_local_multilingual),
         "api_keys": {"parakeet": true, "parakeet-cpp": true},
         "config": transcribe,
         "runtime_label": runtime_label(locale, os, arch),
@@ -70,15 +86,6 @@ pub(crate) fn get_payload_with_speech(
     if parakeet_uses_cpp(os, arch) && parakeet_cpp_bundled_on(os) {
         response["parakeet_cpp_bundled"] = json!(true);
     }
-    let speech_projections = solstone_core_system::speech_routing::read_settings_speech_projections(
-        journal_root,
-        Some(&config_value),
-        catalog,
-        readiness,
-        hosted_caps,
-        os,
-        arch,
-    );
     if let Some(speech_language) = speech_projections.speech_language {
         response["speech_language"] = speech_language;
     }
@@ -129,13 +136,23 @@ fn parakeet_embedded(os: &str, arch: &str) -> bool {
     stt_host_policy(os, arch).runtime_kind == Some(SttRuntimeKind::MobileEmbeddedCpp)
 }
 
-fn backend_metadata(locale: &str, os: &str, arch: &str) -> serde_json::Value {
+fn backend_metadata(
+    locale: &str,
+    os: &str,
+    arch: &str,
+    has_local_multilingual: bool,
+) -> serde_json::Value {
     let mut backends = if parakeet_embedded(os, arch) {
         // Keep the legacy explicit C++ choice visible only when already saved;
         // both names reach the same embedded recognizer on mobile.
         json!([
             {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.parakeet.local.processing", "description": "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with", "env_key": null, "settings": []},
             {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing", "description": "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with", "env_key": null, "settings": []},
+        ])
+    } else if has_local_multilingual {
+        json!([
+        {"name": "parakeet", "label": "journal.window.settings.transcribe.backend.label.parakeet.local.processing", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["model_version", "device", "timeout_sec"]},
+        {"name": "parakeet-cpp", "label": "journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows", "description": "journal.window.settings.transcribe.backend.description.local.multilingual", "env_key": null, "settings": ["device"]},
         ])
     } else {
         json!([
@@ -193,7 +210,10 @@ mod tests {
                 transcribe_resource(ENGLISH, os, "aarch64", None)["needs_setup"],
                 false
             );
-            for entry in backend_metadata(ENGLISH, os, "aarch64").as_array().unwrap() {
+            for entry in backend_metadata(ENGLISH, os, "aarch64", false)
+                .as_array()
+                .unwrap()
+            {
                 assert_eq!(entry["settings"], serde_json::json!([]));
                 assert!(matches!(
                     entry["name"].as_str(),
@@ -384,6 +404,11 @@ mod tests {
         );
         assert!(dark.get("speech_language").is_none());
         assert!(dark.get("speech_packs").is_none());
+        let expected_dark_desc = solstone_core_convey_http::window_catalog::text(
+            ENGLISH,
+            "journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt",
+        );
+        assert_eq!(dark["backends"][0]["description"], expected_dark_desc);
 
         // Active Telugu pilot matches canonical wire contract and never calls ensure_demand.
         let readiness = RecordingReadiness {
@@ -445,5 +470,31 @@ mod tests {
             sp["packs"][0]["shared_with_offered_tags"],
             serde_json::json!([])
         );
+        let expected_multilingual_desc = solstone_core_convey_http::window_catalog::text(
+            ENGLISH,
+            "journal.window.settings.transcribe.backend.description.local.multilingual",
+        );
+        for backend in pilot["backends"].as_array().unwrap() {
+            assert_eq!(backend["description"], expected_multilingual_desc);
+        }
+
+        // Mobile embedded keeps embedded description even when an enrolled catalog is supplied.
+        let mobile_pilot = super::get_payload_with_speech(
+            ENGLISH,
+            tmp.path(),
+            &ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled),
+            &readiness,
+            &HostedSpeechCapabilities::production_default(),
+            "ios",
+            "aarch64",
+            None,
+        );
+        let expected_embedded_desc = solstone_core_convey_http::window_catalog::text(
+            ENGLISH,
+            "journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with",
+        );
+        for backend in mobile_pilot["backends"].as_array().unwrap() {
+            assert_eq!(backend["description"], expected_embedded_desc);
+        }
     }
 }
