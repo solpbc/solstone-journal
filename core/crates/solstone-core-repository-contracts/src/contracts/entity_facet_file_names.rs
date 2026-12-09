@@ -248,6 +248,13 @@ const LISTED: &[(&str, &str, &str, usize, &str)] = &[
         "derived: lists every entity folder's archive by path shape for the wipe, which moves it to the trash under the trust lock and the archive's lock; reads none",
     ),
     (
+        "core/crates/solstone-core-speaker-resolve/src/backfill.rs",
+        "owner_voice_absent",
+        "owner_centroid.npz",
+        1,
+        "derived: asks whether the admitted owner's folder, from the backfill's one read of the people, holds a saved voice, by path shape beside the identity file; reads none",
+    ),
+    (
         "core/crates/solstone-core-speaker-resolve/src/repair_inventory.rs",
         "survey_repair_inventory",
         "entity.json",
