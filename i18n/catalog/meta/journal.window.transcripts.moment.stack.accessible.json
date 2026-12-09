@@ -1,0 +1,25 @@
+{
+  "description": "Accessible label for a collapsed stack block of photos or screenshots on the transcripts detail timeline.",
+  "context": "Journal window, transcripts view. aria-label on a collapsed stack button on the detail timeline. summary is the counted kind (e.g. '14 photos') and details is the time span, stream label, and optional status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "summary",
+      "type": "string"
+    },
+    {
+      "name": "details",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "232e5026ef1b8b5795e971b576502cf7df6c5928a57ff54303c96c63807d7e38",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -521,6 +521,65 @@
   font-variant-numeric: tabular-nums;
 }
 
+.tr-moment-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  background: var(--cream-bright);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm, 9px);
+}
+
+.tr-moment-bar[hidden] {
+  display: none;
+}
+
+.tr-moment-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tr-moment-nav-btn:hover:not(:disabled) {
+  background: var(--cream);
+  border-color: var(--ink-faint);
+}
+
+.tr-moment-nav-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tr-moment-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tr-moment-pos {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 6.5ch;
+}
+
 .tr-tabs {
   gap: 8px;
   padding: 8px 0;
@@ -1430,6 +1489,124 @@
   border-color: var(--danger);
 }
 
+/* Dense same-stream moment cluster collapsed into one selectable block. */
+.tr-zoom-pill-stack {
+  --tr-kind-mix: 36%;
+  --tr-stack-shadow: 0 2px 0 0 var(--paper), 0 3px 0 0 var(--tr-kind);
+  min-height: 24px;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--ink);
+  container-type: inline-size;
+  box-shadow: var(--tr-stack-shadow), 0 3px 5px rgba(0, 0, 0, 0.08);
+}
+
+.tr-zoom-pill-stack-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 0 5px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.tr-zoom-pill-stack-inner svg {
+  flex-shrink: 0;
+}
+
+.tr-zoom-pill-count {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tr-zoom-pill-stack:hover {
+  box-shadow: var(--tr-stack-shadow), 0 4px 6px rgba(0, 0, 0, 0.12);
+}
+
+.tr-zoom-pill-stack.tr-active {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 50%, transparent), var(--tr-stack-shadow);
+}
+
+.tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner::after {
+  content: "\2713";
+  font: 700 12px/1 system-ui;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.tr-zoom-pill-stack.tr-picked-partial {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 38%, transparent), var(--tr-stack-shadow);
+}
+
+.tr-zoom-pill-stack.tr-zoom-pill-awaiting {
+  box-shadow: inset 0 0 0 1px var(--tr-kind), var(--tr-stack-shadow);
+}
+
+.tr-zoom-pill-stack.tr-zoom-pill-awaiting:hover {
+  box-shadow: inset 0 0 0 1px var(--tr-kind), var(--tr-stack-shadow), 0 4px 6px rgba(0, 0, 0, 0.12);
+}
+
+.tr-zoom-pill-stack.tr-zoom-pill-awaiting.tr-active {
+  box-shadow: inset 0 0 0 1px var(--tr-kind), 0 0 0 2px color-mix(in srgb, var(--focus) 50%, transparent), var(--tr-stack-shadow);
+}
+
+.tr-zoom-pill-stack.tr-zoom-pill-awaiting.tr-picked-partial {
+  box-shadow: inset 0 0 0 1px var(--tr-kind), 0 0 0 2px color-mix(in srgb, var(--focus) 38%, transparent), var(--tr-stack-shadow);
+}
+
+@keyframes tr-analyzing-stack-pulse {
+  0%, 100% { background-color: color-mix(in srgb, var(--ink-faint) 44%, transparent); }
+  50% { background-color: color-mix(in srgb, var(--ink-faint) 18%, transparent); }
+}
+
+.tr-zoom-pill-stack.tr-zoom-pill-analyzing {
+  opacity: 1;
+  animation: tr-analyzing-stack-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-zoom-pill-stack.tr-zoom-pill-analyzing {
+    animation: none;
+  }
+}
+
+@container (max-width: 60px) {
+  .tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner svg {
+    display: none;
+  }
+  .tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner {
+    padding: 0 3px;
+    gap: 2px;
+  }
+}
+
+@container (max-width: 48px) {
+  .tr-zoom-pill-stack-inner svg {
+    display: none;
+  }
+  .tr-zoom-pill-stack-inner {
+    padding: 0 2px;
+    gap: 2px;
+  }
+}
+
+@container (max-width: 36px) {
+  .tr-zoom-pill-stack.tr-picked .tr-zoom-pill-stack-inner::after {
+    content: none;
+  }
+  .tr-zoom-pill-stack-inner {
+    padding: 0 1px;
+  }
+}
+
 /* Dragging state */
 .tr-dragging {
   user-select: none;
@@ -1888,7 +2065,7 @@
 .tr-pick-btn { padding: .4em .9em; font-size: .9em; font-weight: 600; border: 0; border-radius: 6px; background: var(--cream-bright); color: var(--ink-soft); cursor: pointer; }
 .tr-pick-btn:hover { background: var(--hairline); }
 .tr-pick-btn[hidden], .tr-pick-panel[hidden] { display: none; }
-.tr-picking > .tr-tabs, .tr-picking > .tr-warning-notice, .tr-picking > .tr-panel, .tr-picking .tr-head-actions { display: none !important; }
+.tr-picking > .tr-moment-bar, .tr-picking > .tr-tabs, .tr-picking > .tr-warning-notice, .tr-picking > .tr-panel, .tr-picking .tr-head-actions { display: none !important; }
 .tr-pick-panel .log-entries { max-height: none; overflow: visible; padding: 0; }
 .tr-pick-panel .trash-bar { position: sticky; top: 0; z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border-bottom: 1px solid var(--hairline); background: var(--cream); border-radius: 8px 8px 0 0; }
 .tr-pick-panel .trash-bar:focus { outline: none; }
@@ -1909,6 +2086,7 @@
 .tr-pick-panel .removal-qual::before { content: "\00b7"; margin: 0 0.4em; }
 .tr-pick-note { margin-top: .25em; color: var(--ink-soft); font-size: .95em; }
 .tr-zoom-pill.tr-picked::after { content: "\2713"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 700 12px/1 system-ui; color: var(--ink); }
+.tr-zoom-pill-stack.tr-picked::after { content: none; }
 @media (max-width: 768px) {
   .tr-picking .tr-segment-picker { display: none; }
 }
@@ -3810,6 +3988,17 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
           </button>
         </span>
       </div>
+      <nav id="trMomentBar" class="tr-moment-bar" aria-label="{{journal.window.transcripts.moment.nav.label}}" hidden>
+        <button type="button" id="trMomentPrev" class="tr-moment-nav-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>{{journal.window.shared.date.nav.accessible.name.previous}}</span>
+        </button>
+        <span id="trMomentPos" class="tr-moment-pos" aria-live="polite" aria-atomic="true"></span>
+        <button type="button" id="trMomentNext" class="tr-moment-nav-btn">
+          <span>{{journal.window.shared.date.nav.accessible.name.next}}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </nav>
       <div class="tr-tabs" id="trTabs"></div>
       <div id="trDamagedNotice" class="tr-damaged-notice" role="status" aria-live="polite" hidden></div>
 	      <div id="trWarningNotice" class="tr-warning-notice" aria-expanded="false">

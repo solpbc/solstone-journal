@@ -1,0 +1,30 @@
+{
+  "description": "Count summary for a collapsed stack of photos on the transcripts detail timeline.",
+  "context": "Journal window, transcripts view. Used in the tooltip and accessible name of a collapsed stack block holding photos.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f6216738c63683fa2e636e44f657dda7adf07e83130bf128ea2fcb7c7b927ed9",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

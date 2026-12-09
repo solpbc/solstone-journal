@@ -1,0 +1,16 @@
+{
+  "description": "Accessible landmark name for the previous/next navigation bar stepping through photos or screenshots grouped at the same time on the transcripts page.",
+  "context": "Journal window, transcripts view. aria-label on the nav bar shown above a photo or screenshot when two or more overlapping items share the same time cluster.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "79e3ce34b4ccf672135659d4d7e3309d5dbc6a53cc9751461c966f8677a8e312",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

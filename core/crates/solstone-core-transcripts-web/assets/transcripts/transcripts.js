@@ -510,6 +510,19 @@
       });
     }
     const rangeText = document.getElementById('trRangeText');
+    const momentBar = document.getElementById('trMomentBar');
+    const momentPrevBtn = document.getElementById('trMomentPrev');
+    const momentNextBtn = document.getElementById('trMomentNext');
+    const momentPosEl = document.getElementById('trMomentPos');
+    if (momentPrevBtn) momentPrevBtn.addEventListener('click', () => stepMoment(-1));
+    if (momentNextBtn) momentNextBtn.addEventListener('click', () => stepMoment(1));
+    if (momentBar) {
+      momentBar.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        stepMoment(e.key === 'ArrowRight' ? 1 : -1);
+      });
+    }
     const tabsContainer = document.getElementById('trTabs');
     tabsContainer.addEventListener('keydown', e => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -680,16 +693,17 @@
       return device ? `${PHOTO_COPY.label} · ${device}` : PHOTO_COPY.label;
     }
 
-    // A photo moment: an imported image segment, library photo segment, or image-only zero-duration segment.
+    // A photo moment: an imported image segment, library photo segment, or image-only non-folder segment.
     function isPhotoSegment(seg) {
-      if (!seg) return false;
+      if (!seg || isFolderSegment(seg)) return false;
       if (seg.stream === 'import.image' || isPhotosLibraryStream(seg.stream)) return true;
-      const types = seg.types || [];
-      return types.includes('image') && !types.includes('audio') && !types.includes('screen') && seg.start === seg.end;
+      const types = Array.isArray(seg.types) ? seg.types : [];
+      return types.includes('image') && !['audio', 'screen', 'markdown', 'browser'].some((kind) => types.includes(kind));
     }
 
     function isMomentSegment(seg) {
-      return Boolean(seg) && (isScreenshotsStream(seg.stream) || isPhotoSegment(seg));
+      return Boolean(seg) && !isFolderSegment(seg) && !isDateOnlyImport(seg)
+        && (isScreenshotsStream(seg.stream) || isPhotoSegment(seg));
     }
 
     // The device a screenshot came from, by the name the journal already
@@ -2472,6 +2486,234 @@
       });
     }
 
+    const MOMENT_STACK_THRESHOLD = 4;
+    const MOMENT_PILL_HEIGHT = 18;
+    const MOMENT_OVERLAP_PX = 20;
+    const MOMENT_STACK_MIN_HEIGHT = 24;
+    const pillMembers = new WeakMap();
+
+    function sameSegmentId(a, b) {
+      return Boolean(a && b) && a.key === b.key && a.stream === b.stream;
+    }
+
+    function pillMatchesSegment(pill, key, stream) {
+      if (!pill || pill.dataset.stream !== stream) return false;
+      const members = pillMembers.get(pill);
+      if (members) return members.some(m => m.key === key && m.stream === stream);
+      return pill.dataset.key === key;
+    }
+
+    function isShotMoment(seg) {
+      return Boolean(seg) && (seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream));
+    }
+
+    function clusterStreamMoments(segments, stream) {
+      const usePixels = Number.isFinite(zoomPpm) && zoomPpm > 0;
+      const moments = segments
+        .filter(seg => seg.stream === stream && isMomentSegment(seg))
+        .map(seg => ({ seg, minute: parseTime(seg.start) }))
+        .sort((a, b) => (a.minute - b.minute) || String(a.seg.key).localeCompare(String(b.seg.key)));
+      const clusters = [];
+      let i = 0;
+      while (i < moments.length) {
+        let j = i + 1;
+        let maxBottom = moments[i].minute * (usePixels ? zoomPpm : 0) + MOMENT_OVERLAP_PX;
+        while (j < moments.length && (usePixels
+          ? (moments[j].minute * zoomPpm) < maxBottom
+          : moments[j].seg.start === moments[i].seg.start)) {
+          if (usePixels) {
+            maxBottom = Math.max(maxBottom, moments[j].minute * zoomPpm + MOMENT_OVERLAP_PX);
+          }
+          j += 1;
+        }
+        clusters.push(moments.slice(i, j).map(item => item.seg));
+        i = j;
+      }
+      return clusters;
+    }
+
+    function momentGroupFor(seg) {
+      if (!seg || seg.locationRow || !isMomentSegment(seg)) return null;
+      const clusters = clusterStreamMoments(allSegments, seg.stream);
+      const match = clusters.find(group => group.some(m => sameSegmentId(m, seg)));
+      return match && match.length >= 2 ? match : null;
+    }
+
+    function updateMomentBar() {
+      if (!momentBar || !momentPrevBtn || !momentNextBtn || !momentPosEl) return;
+      if (segPick.on || !selectedSegment || selectedSegment.locationRow) {
+        momentBar.hidden = true;
+        return;
+      }
+      const group = momentGroupFor(selectedSegment);
+      if (!group) {
+        momentBar.hidden = true;
+        return;
+      }
+      const idx = group.findIndex(m => sameSegmentId(m, selectedSegment));
+      if (idx < 0) {
+        momentBar.hidden = true;
+        return;
+      }
+      momentBar.hidden = false;
+      momentPosEl.textContent = window.JournalI18n.render('journal.window.transcripts.moment.nav.position', [
+        ['current', String(idx + 1)],
+        ['total', String(group.length)],
+      ]);
+      const prevDisabled = idx === 0;
+      const nextDisabled = idx === group.length - 1;
+      // Enable the newly available button first so focus() succeeds on 2-item
+      // groups (1 of 2 <-> 2 of 2), then move focus before disabling.
+      if (!prevDisabled) momentPrevBtn.disabled = false;
+      if (!nextDisabled) momentNextBtn.disabled = false;
+      if (prevDisabled && document.activeElement === momentPrevBtn && !nextDisabled) {
+        momentNextBtn.focus();
+      } else if (nextDisabled && document.activeElement === momentNextBtn && !prevDisabled) {
+        momentPrevBtn.focus();
+      }
+      if (prevDisabled) momentPrevBtn.disabled = true;
+      if (nextDisabled) momentNextBtn.disabled = true;
+    }
+
+    function stepMoment(delta) {
+      if (segPick.on || !selectedSegment || selectedSegment.locationRow) return;
+      const group = momentGroupFor(selectedSegment);
+      if (!group) return;
+      const idx = group.findIndex(m => sameSegmentId(m, selectedSegment));
+      if (idx < 0) return;
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= group.length) return;
+      selectSegment(group[nextIdx]);
+    }
+
+    function stackTimelineState(members) {
+      const states = members.map(segmentTimelineState);
+      const firstOf = (kind) => states.find(s => s.kind === kind);
+      const analyzing = firstOf('analyzing');
+      if (analyzing) return analyzing;
+      const failed = firstOf('failed');
+      if (failed) return failed;
+      const pending = firstOf('pending');
+      if (pending) return pending;
+      if (states.length > 0 && states.every(s => s.kind === 'empty')) return states[0];
+      if (states.length > 0 && states.every(s => s.kind === 'empty' || s.kind === 'purged')) {
+        return firstOf('purged') || states[0];
+      }
+      const awaiting = firstOf('awaiting');
+      if (awaiting) return awaiting;
+      return { kind: 'analyzed', label: '' };
+    }
+
+    function createMomentStackPill(members, stream, streams, colCount) {
+      const pill = document.createElement('div');
+      pill.className = 'tr-zoom-pill tr-zoom-pill-stack';
+      pill.setAttribute('role', 'button');
+      pill.setAttribute('tabindex', '0');
+
+      if (colCount > 1) {
+        const colIdx = streams.indexOf(stream);
+        const colWidth = 100 / colCount;
+        const gap = 0.5;
+        pill.style.left = (colIdx * colWidth + gap / 2) + '%';
+        pill.style.right = 'auto';
+        pill.style.width = (colWidth - gap) + '%';
+      }
+
+      const allShots = members.every(isShotMoment);
+      const allPhotos = members.every(seg => !isShotMoment(seg));
+      const kindKey = allShots
+        ? 'journal.window.transcripts.moment.stack.screenshots'
+        : allPhotos
+          ? 'journal.window.transcripts.moment.stack.photos'
+          : 'journal.window.transcripts.moment.stack.items';
+
+      if (allShots) {
+        pill.classList.add('tr-zoom-pill-screen', 'tr-zoom-pill-shot');
+      } else {
+        pill.classList.add('tr-zoom-pill-image', 'tr-zoom-pill-photo');
+      }
+
+      const timelineState = stackTimelineState(members);
+      if (timelineState.kind === 'analyzing') pill.classList.add('tr-zoom-pill-analyzing');
+      else if (timelineState.kind === 'failed') pill.classList.add('tr-zoom-pill-failed');
+      else if (timelineState.kind === 'pending') pill.classList.add('tr-zoom-pill-pending');
+      else if (timelineState.kind === 'empty') pill.classList.add('tr-zoom-pill-empty');
+      else if (timelineState.kind === 'purged') pill.classList.add('tr-zoom-pill-purged');
+      else if (timelineState.kind === 'awaiting') pill.classList.add('tr-zoom-pill-awaiting');
+
+      const inner = document.createElement('span');
+      inner.className = 'tr-zoom-pill-stack-inner';
+      inner.innerHTML = allShots ? SCREENSHOT_GLYPH : PHOTO_GLYPH;
+      const countEl = document.createElement('span');
+      countEl.className = 'tr-zoom-pill-count';
+      countEl.textContent = String(members.length);
+      inner.appendChild(countEl);
+      pill.appendChild(inner);
+
+      if (segPick.on) {
+        const pickedCount = members.filter(m => segPick.chosen.has(segmentChoiceId(m))).length;
+        const allPicked = pickedCount === members.length;
+        const somePicked = pickedCount > 0 && !allPicked;
+        pill.classList.toggle('tr-active', allPicked);
+        pill.classList.toggle('tr-picked', allPicked);
+        pill.classList.toggle('tr-picked-partial', somePicked);
+        pill.setAttribute('aria-pressed', allPicked ? 'true' : somePicked ? 'mixed' : 'false');
+      } else if (selectedSegment && !selectedSegment.locationRow && members.some(m => sameSegmentId(m, selectedSegment))) {
+        pill.classList.add('tr-active');
+      }
+
+      const firstStart = Math.max(parseTime(members[0].start), range.start);
+      const lastStart = Math.max(parseTime(members[members.length - 1].start), range.start);
+      const firstTop = zoomY(firstStart);
+      const lastTop = zoomY(lastStart);
+      const rawHeight = Math.max(MOMENT_STACK_MIN_HEIGHT, Math.round(lastTop - firstTop + MOMENT_PILL_HEIGHT));
+      const clipLimit = Math.max(MOMENT_STACK_MIN_HEIGHT, zoomHeight + RAIL_BOTTOM - 4);
+      const clampedHeight = Math.min(rawHeight, clipLimit);
+      const clampedTop = Math.max(0, Math.min(firstTop, clipLimit - clampedHeight));
+      pill.style.top = clampedTop + 'px';
+      pill.style.height = clampedHeight + 'px';
+
+      const spanStart = members[0].start;
+      const spanEnd = members[members.length - 1].start;
+      const span = spanStart === spanEnd ? spanStart : `${spanStart} \u2013 ${spanEnd}`;
+      const summary = window.JournalI18n.render(kindKey, transcriptCount('count', members.length));
+      const streamLabel = humanizeStreamName(stream);
+      const statusLabel = timelineState.label;
+      const statusSuffix = statusLabel ? ' · ' + statusLabel : '';
+      const ariaStatusSuffix = statusLabel ? ', ' + statusLabel : '';
+      pill.title = `${summary} · ${span} · ${streamLabel}${statusSuffix} (${stream})`;
+      pill.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.moment.stack.accessible', [
+        ['summary', summary],
+        ['details', `${span}, ${streamLabel}${ariaStatusSuffix}`],
+      ]));
+
+      pill.dataset.key = members[0].key;
+      pill.dataset.stream = stream;
+      pill.dataset.stackCount = String(members.length);
+      pill.dataset.showKind = showKind(members[0]);
+      if (dayShowsSwitch() && showFilter !== 'everything' && !shownUnder(members[0])) {
+        pill.classList.add('tr-show-dim');
+      }
+      pillMembers.set(pill, members);
+
+      const activate = () => {
+        if (segPick.on) {
+          const allPicked = members.every(m => segPick.chosen.has(segmentChoiceId(m)));
+          setSegsPicked(members, !allPicked);
+        } else if (!(selectedSegment && !selectedSegment.locationRow && members.some(m => sameSegmentId(m, selectedSegment)))) {
+          selectSegment(members[0]);
+        }
+      };
+      pill.addEventListener('click', activate);
+      pill.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+      return pill;
+    }
+
     function buildZoomSegments() {
       const filtered = filterSegmentsInRange();
       const timed = filtered.filter(seg => !isDateOnlyImport(seg));
@@ -2509,144 +2751,152 @@
 
       if (timed.length === 0) {
         zoomSegments.innerHTML = `<div class="tr-zoom-empty">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.nothing.in.this.range')}</div>`;
+        updateMomentBar();
         return;
       }
 
-      // Same-stream moment pills (e.g. burst photos taken in the same minute)
-      // subdivide their stream column so none sit unreachable underneath another.
+      // Same-stream moment pills: small bursts (2-3) subdivide horizontally so
+      // each stays directly clickable; denser clusters (4+) collapse into a
+      // single full-column stack block stepped via #trMomentBar.
       const momentSlots = new Map();
+      const burstGroups = new Map();
+      const collapsedStacks = new Map();
+      const skippedMoments = new Set();
       for (const stream of streams) {
-        const moments = timed
-          .filter(seg => seg.stream === stream && isMomentSegment(seg))
-          .map(seg => ({ seg, top: zoomY(Math.max(parseTime(seg.start), range.start)) }))
-          .sort((a, b) => a.top - b.top || String(a.seg.key).localeCompare(String(b.seg.key)));
-        let i = 0;
-        while (i < moments.length) {
-          let j = i + 1;
-          let maxBottom = moments[i].top + 20;
-          while (j < moments.length && moments[j].top < maxBottom) {
-            maxBottom = Math.max(maxBottom, moments[j].top + 20);
-            j += 1;
-          }
-          const count = j - i;
-          if (count > 1) {
-            for (let k = 0; k < count; k += 1) {
-              momentSlots.set(moments[i + k].seg, { idx: k, count });
+        for (const members of clusterStreamMoments(timed, stream)) {
+          if (members.length >= MOMENT_STACK_THRESHOLD) {
+            collapsedStacks.set(members[0], members);
+            for (let k = 1; k < members.length; k += 1) {
+              skippedMoments.add(members[k]);
+            }
+          } else if (members.length > 1) {
+            burstGroups.set(members[0], members);
+            for (let k = 0; k < members.length; k += 1) {
+              momentSlots.set(members[k], { idx: k, count: members.length });
+              if (k > 0) skippedMoments.add(members[k]);
             }
           }
-          i = j;
         }
       }
 
-      timed.forEach(seg => {
-        const segStart = parseTime(seg.start);
-        const segEnd = parseTime(seg.end);
-
-        // Clamp to visible range
-        const visStart = Math.max(segStart, range.start);
-        const visEnd = Math.min(segEnd, range.end);
-
-        const pill = document.createElement('div');
-        pill.className = 'tr-zoom-pill';
-        pill.setAttribute('role', 'button');
-        pill.setAttribute('tabindex', '0');
-
-        const slot = momentSlots.get(seg);
-        if (colCount > 1 || slot) {
-          const colIdx = streams.indexOf(seg.stream);
-          const colWidth = 100 / colCount;
-          const subIdx = slot ? slot.idx : 0;
-          const subCount = slot ? slot.count : 1;
-          const subWidth = colWidth / subCount;
-          const gap = 0.5;
-          pill.style.left = (colIdx * colWidth + subIdx * subWidth + gap / 2) + '%';
-          pill.style.right = 'auto';
-          pill.style.width = (subWidth - gap) + '%';
+      timed.forEach(entry => {
+        if (skippedMoments.has(entry)) return;
+        if (collapsedStacks.has(entry)) {
+          zoomSegments.appendChild(createMomentStackPill(collapsedStacks.get(entry), entry.stream, streams, colCount));
+          return;
         }
+        const toRender = burstGroups.get(entry) || [entry];
+        toRender.forEach(seg => {
+          const segStart = parseTime(seg.start);
+          const segEnd = parseTime(seg.end);
 
-        // Determine pill type based on content
-        const hasAudio = seg.types.includes('audio');
-        const hasScreen = seg.types.includes('screen');
-        const hasMarkdown = seg.types.includes('markdown');
-        const hasBrowser = seg.types.includes('browser');
-        const hasImage = seg.types.includes('image');
-        const isWritten = isWrittenOrUnplaced(seg) && !hasAudio && !hasScreen;
-        const isPhotoOnly = hasImage && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !isFolderSegment(seg);
-        const isShotOnly = seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream);
-        const isFolderSeg = isFolderSegment(seg);
-        const isActivityOnly = seg.types.includes('desktop_activity') && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !hasImage;
-        const timelineState = segmentTimelineState(seg);
-        pill.classList.add('tr-zoom-pill-' + pillKind(seg));
-        if (timelineState.kind === 'analyzing') {
-          pill.classList.add('tr-zoom-pill-analyzing');
-        } else if (timelineState.kind === 'failed') {
-          pill.classList.add('tr-zoom-pill-failed');
-        } else if (timelineState.kind === 'pending') {
-          pill.classList.add('tr-zoom-pill-pending');
-        } else if (timelineState.kind === 'empty') {
-          pill.classList.add('tr-zoom-pill-empty');
-        } else if (timelineState.kind === 'purged') {
-          pill.classList.add('tr-zoom-pill-purged');
-        } else if (timelineState.kind === 'awaiting') {
-          pill.classList.add('tr-zoom-pill-awaiting');
-        }
-        const isMoment = isShotOnly || isPhotoOnly;
-        if (isShotOnly) {
-          pill.classList.add('tr-zoom-pill-shot');
-          pill.innerHTML = SCREENSHOT_GLYPH;
-        } else if (isPhotoOnly) {
-          pill.classList.add('tr-zoom-pill-photo');
-          pill.innerHTML = PHOTO_GLYPH;
-        } else if (isFolderSeg) {
-          pill.classList.add('tr-zoom-pill-folder');
-          pill.innerHTML = FOLDER_GLYPH;
-        }
+          // Clamp to visible range
+          const visStart = Math.max(segStart, range.start);
+          const visEnd = Math.min(segEnd, range.end);
 
-        // In select mode the ring marks what is chosen, not what is open.
-        if (segPick.on) {
-          const picked = segPick.chosen.has(segmentChoiceId(seg));
-          pill.classList.toggle('tr-active', picked);
-          pill.classList.toggle('tr-picked', picked);
-        } else if (selectedSegment && selectedSegment.key === seg.key && selectedSegment.stream === seg.stream) {
-          pill.classList.add('tr-active');
-        }
+          const pill = document.createElement('div');
+          pill.className = 'tr-zoom-pill';
+          pill.setAttribute('role', 'button');
+          pill.setAttribute('tabindex', '0');
 
-        pill.style.top = zoomY(visStart) + 'px';
-        pill.style.height = Math.max(isMoment ? 18 : isFolderSeg ? 18 : 4, zoomY(visEnd) - zoomY(visStart)) + 'px';
-        const duration = Math.round(visEnd - visStart);
-        const typeDesc = isFolderSeg ? folderStreamKind : isShotOnly ? screenshotStreamKind : (hasAudio && hasScreen) ? 'audio + screen' : hasAudio ? 'audio' : (hasMarkdown || isWritten) ? 'import' : hasBrowser ? 'pages' : isPhotoOnly ? 'photo' : isActivityOnly ? 'desktop activity' : 'screen';
-        const typeLabel = hasAudio && hasScreen && !isShotOnly
-          ? window.JournalI18n.render('journal.window.transcripts.kind.audio.and.screen') : segmentTypeLabel(typeDesc);
-        const segmentStatusLabel = timelineState.label;
-        const statusSuffix = segmentStatusLabel ? ' · ' + segmentStatusLabel : '';
-        const ariaStatusSuffix = segmentStatusLabel ? ', ' + segmentStatusLabel : '';
-        const itemLabel = importItemLabel(seg);
-        const label = itemLabel || humanizeStreamName(seg.stream);
-        const omitType = Boolean(itemLabel) || shouldOmitStreamType(seg.stream, typeDesc);
-        const typeTitlePart = omitType ? '' : ' · ' + segmentTypeLabel(typeDesc);
-        const typeAriaPart = omitType ? '' : ', ' + typeLabel;
-        // A screenshot or photo is a moment, not a stretch: its time alone, no length.
-        const titleSpan = isMoment ? seg.start : seg.start + ' – ' + seg.end + ' · ' + window.JournalI18n.render('journal.window.shared.date.format.duration.minute.count', [['quantity', window.JournalI18n.cardinalQuantity(duration)], ['minutes', String(duration)]]);
-        const ariaSpan = isMoment ? seg.start : seg.start + ' \u2013 ' + seg.end;
-        pill.title = itemLabel ? datedImportLabel(itemLabel, titleSpan) + statusSuffix :
-          titleSpan + typeTitlePart + ' · ' + label + statusSuffix + ' (' + seg.stream + ')';
-        if (itemLabel) pill.setAttribute('aria-label', datedImportLabel(itemLabel, ariaSpan) + ariaStatusSuffix);
-        else pill.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.segment.accessible', [['details', ariaSpan + typeAriaPart + ', ' + label + ariaStatusSuffix]]));
-        pill.dataset.key = seg.key;
-        pill.dataset.stream = seg.stream;
-        pill.dataset.showKind = showKind(seg);
-        if (dayShowsSwitch() && showFilter !== 'everything' && !shownUnder(seg)) pill.classList.add('tr-show-dim');
-
-        pill.addEventListener('click', () => (segPick.on ? toggleSegPick(seg) : selectSegment(seg)));
-        pill.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            if (segPick.on) toggleSegPick(seg);
-            else selectSegment(seg);
+          const slot = momentSlots.get(seg);
+          if (colCount > 1 || slot) {
+            const colIdx = streams.indexOf(seg.stream);
+            const colWidth = 100 / colCount;
+            const subIdx = slot ? slot.idx : 0;
+            const subCount = slot ? slot.count : 1;
+            const subWidth = colWidth / subCount;
+            const gap = 0.5;
+            pill.style.left = (colIdx * colWidth + subIdx * subWidth + gap / 2) + '%';
+            pill.style.right = 'auto';
+            pill.style.width = (subWidth - gap) + '%';
           }
+
+          // Determine pill type based on content
+          const hasAudio = seg.types.includes('audio');
+          const hasScreen = seg.types.includes('screen');
+          const hasMarkdown = seg.types.includes('markdown');
+          const hasBrowser = seg.types.includes('browser');
+          const hasImage = seg.types.includes('image');
+          const isWritten = isWrittenOrUnplaced(seg) && !hasAudio && !hasScreen;
+          const isPhotoOnly = hasImage && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !isFolderSegment(seg);
+          const isShotOnly = seg.item?.kind === 'screen_text' || isScreenshotsStream(seg.stream);
+          const isFolderSeg = isFolderSegment(seg);
+          const isActivityOnly = seg.types.includes('desktop_activity') && !hasAudio && !hasScreen && !hasMarkdown && !hasBrowser && !hasImage;
+          const timelineState = segmentTimelineState(seg);
+          pill.classList.add('tr-zoom-pill-' + pillKind(seg));
+          if (timelineState.kind === 'analyzing') {
+            pill.classList.add('tr-zoom-pill-analyzing');
+          } else if (timelineState.kind === 'failed') {
+            pill.classList.add('tr-zoom-pill-failed');
+          } else if (timelineState.kind === 'pending') {
+            pill.classList.add('tr-zoom-pill-pending');
+          } else if (timelineState.kind === 'empty') {
+            pill.classList.add('tr-zoom-pill-empty');
+          } else if (timelineState.kind === 'purged') {
+            pill.classList.add('tr-zoom-pill-purged');
+          } else if (timelineState.kind === 'awaiting') {
+            pill.classList.add('tr-zoom-pill-awaiting');
+          }
+          const isMoment = isShotOnly || isPhotoOnly;
+          if (isShotOnly) {
+            pill.classList.add('tr-zoom-pill-shot');
+            pill.innerHTML = SCREENSHOT_GLYPH;
+          } else if (isPhotoOnly) {
+            pill.classList.add('tr-zoom-pill-photo');
+            pill.innerHTML = PHOTO_GLYPH;
+          } else if (isFolderSeg) {
+            pill.classList.add('tr-zoom-pill-folder');
+            pill.innerHTML = FOLDER_GLYPH;
+          }
+
+          // In select mode the ring marks what is chosen, not what is open.
+          if (segPick.on) {
+            const picked = segPick.chosen.has(segmentChoiceId(seg));
+            pill.classList.toggle('tr-active', picked);
+            pill.classList.toggle('tr-picked', picked);
+          } else if (selectedSegment && !selectedSegment.locationRow && sameSegmentId(selectedSegment, seg)) {
+            pill.classList.add('tr-active');
+          }
+
+          pill.style.top = zoomY(visStart) + 'px';
+          pill.style.height = Math.max(isMoment ? 18 : isFolderSeg ? 18 : 4, zoomY(visEnd) - zoomY(visStart)) + 'px';
+          const duration = Math.round(visEnd - visStart);
+          const typeDesc = isFolderSeg ? folderStreamKind : isShotOnly ? screenshotStreamKind : (hasAudio && hasScreen) ? 'audio + screen' : hasAudio ? 'audio' : (hasMarkdown || isWritten) ? 'import' : hasBrowser ? 'pages' : isPhotoOnly ? 'photo' : isActivityOnly ? 'desktop activity' : 'screen';
+          const typeLabel = hasAudio && hasScreen && !isShotOnly
+            ? window.JournalI18n.render('journal.window.transcripts.kind.audio.and.screen') : segmentTypeLabel(typeDesc);
+          const segmentStatusLabel = timelineState.label;
+          const statusSuffix = segmentStatusLabel ? ' · ' + segmentStatusLabel : '';
+          const ariaStatusSuffix = segmentStatusLabel ? ', ' + segmentStatusLabel : '';
+          const itemLabel = importItemLabel(seg);
+          const label = itemLabel || humanizeStreamName(seg.stream);
+          const omitType = Boolean(itemLabel) || shouldOmitStreamType(seg.stream, typeDesc);
+          const typeTitlePart = omitType ? '' : ' · ' + segmentTypeLabel(typeDesc);
+          const typeAriaPart = omitType ? '' : ', ' + typeLabel;
+          // A screenshot or photo is a moment, not a stretch: its time alone, no length.
+          const titleSpan = isMoment ? seg.start : seg.start + ' – ' + seg.end + ' · ' + window.JournalI18n.render('journal.window.shared.date.format.duration.minute.count', [['quantity', window.JournalI18n.cardinalQuantity(duration)], ['minutes', String(duration)]]);
+          const ariaSpan = isMoment ? seg.start : seg.start + ' \u2013 ' + seg.end;
+          pill.title = itemLabel ? datedImportLabel(itemLabel, titleSpan) + statusSuffix :
+            titleSpan + typeTitlePart + ' · ' + label + statusSuffix + ' (' + seg.stream + ')';
+          if (itemLabel) pill.setAttribute('aria-label', datedImportLabel(itemLabel, ariaSpan) + ariaStatusSuffix);
+          else pill.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.timeline.segment.accessible', [['details', ariaSpan + typeAriaPart + ', ' + label + ariaStatusSuffix]]));
+          pill.dataset.key = seg.key;
+          pill.dataset.stream = seg.stream;
+          pill.dataset.showKind = showKind(seg);
+          if (dayShowsSwitch() && showFilter !== 'everything' && !shownUnder(seg)) pill.classList.add('tr-show-dim');
+
+          pill.addEventListener('click', () => (segPick.on ? toggleSegPick(seg) : selectSegment(seg)));
+          pill.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (segPick.on) toggleSegPick(seg);
+              else selectSegment(seg);
+            }
+          });
+          zoomSegments.appendChild(pill);
         });
-        zoomSegments.appendChild(pill);
       });
+      updateMomentBar();
     }
 
     // A link to one second of a recording: `#<key>/<tab>/<HHMMSS>`, the clock
@@ -2692,7 +2942,10 @@
       // while the rail shows midday), recenter the range to contain it.
       const segStart = parseTime(seg.start);
       const segEnd = parseTime(seg.end);
-      if (!isDateOnlyImport(seg) && (segStart < range.start || segEnd > range.end)) {
+      const outOfRange = segStart === segEnd
+        ? (segStart < range.start || segStart >= range.end)
+        : (segStart < range.start || segEnd > range.end);
+      if (!isDateOnlyImport(seg) && outOfRange) {
         const rangeLen = range.end - range.start;
         const segMid = (segStart + segEnd) / 2;
         let newStart = snap(Math.max(timelineStart, segMid - rangeLen / 2));
@@ -2717,7 +2970,7 @@
 
       // Update active state in zoom view
       zoomSegments.querySelectorAll('.tr-zoom-pill').forEach(pill => {
-        pill.classList.toggle('tr-active', pill.dataset.key === seg.key && pill.dataset.stream === seg.stream);
+        pill.classList.toggle('tr-active', pillMatchesSegment(pill, seg.key, seg.stream));
       });
 
       titleEl.textContent = importItemLabel(seg) || humanizeStreamName(seg.stream);
@@ -2725,6 +2978,7 @@
       if (copyStreamBtn) copyStreamBtn.style.display = '';
       selectedSegmentZone = null;
       updateSegmentEntryCount(null);
+      updateMomentBar();
 
       // Show delete button when segment is selected
       deleteBtn.classList.add('visible');
@@ -2931,6 +3185,7 @@
       selectedSegmentZone = null;
       rangeText.textContent = seg.start;
       deleteBtn.classList.add('visible');
+      updateMomentBar();
 
       loadSegmentContent(selectedSegment);
     }
@@ -7257,7 +7512,9 @@
       return allSegments
         .filter(seg => (seg.types || []).includes('screen') || (seg.types || []).includes('image'))
         .slice()
-        .sort((a, b) => (parseTime(a.start) - parseTime(b.start)) || String(a.stream).localeCompare(String(b.stream)));
+        .sort((a, b) => (parseTime(a.start) - parseTime(b.start))
+          || String(a.stream).localeCompare(String(b.stream))
+          || String(a.key).localeCompare(String(b.key)));
     }
 
     function viewerFrame(chunk, files, seg) {
@@ -7678,7 +7935,15 @@
     function railFocus() {
       const el = document.activeElement;
       if (!el) return null;
-      if (el.parentElement === zoomSegments) return { lane: zoomSegments, key: el.dataset.key, stream: el.dataset.stream };
+      if (el.parentElement === zoomSegments) {
+        const members = pillMembers.get(el);
+        return {
+          lane: zoomSegments,
+          key: el.dataset.key,
+          keys: members ? members.map(m => m.key) : [el.dataset.key],
+          stream: el.dataset.stream,
+        };
+      }
       if (el.parentElement === segmentsLane) return { lane: segmentsLane, start: el.dataset.startMinute, col: el.classList.contains('tr-seg-col-1') };
       return null;
     }
@@ -7686,7 +7951,8 @@
     function restoreRailFocus(focused) {
       if (!focused) return;
       const match = [...focused.lane.children].find(el => (focused.lane === zoomSegments
-        ? el.dataset.key === focused.key && el.dataset.stream === focused.stream
+        ? el.dataset.stream === focused.stream
+          && (focused.keys || [focused.key]).some(key => pillMatchesSegment(el, key, focused.stream))
         : el.dataset.startMinute === focused.start && el.classList.contains('tr-seg-col-1') === focused.col));
       if (match) match.focus({ preventScroll: true });
     }
@@ -8564,13 +8830,6 @@
       if (!audio && !screen && kind === 'conversation') return { conversation: true };
       if (!audio && !screen) return null;
       return { audio, screen, transcript: true };
-    }
-
-    function isPhotoSegment(seg) {
-      if (!seg) return false;
-      if (seg.stream === 'import.image' || isPhotosLibraryStream(seg.stream)) return true;
-      const types = Array.isArray(seg.types) ? seg.types : [];
-      return types.includes('image') && !['audio', 'screen', 'markdown', 'browser'].some((kind) => types.includes(kind));
     }
 
     function segmentParts(segs, holdsLoc) {
@@ -9576,6 +9835,7 @@
       zoomSegments.querySelectorAll('.tr-zoom-pill').forEach(pill => {
         pill.classList.remove('tr-active');
       });
+      updateMomentBar();
     }
 
     function clearSegmentSelection() {
@@ -9649,12 +9909,24 @@
       paintSegPickBar();
     }
 
-    function setSegPicked(seg, picked) {
-      const id = segmentChoiceId(seg);
-      if (picked) segPick.chosen.set(id, seg);
-      else segPick.chosen.delete(id);
-      segPick.notes.delete(id);
+    function setSegsPicked(segs, picked) {
+      const focused = railFocus();
+      const targetPicked = Boolean(picked);
+      for (const seg of segs) {
+        const id = segmentChoiceId(seg);
+        const wasPicked = segPick.chosen.has(id);
+        if (targetPicked) segPick.chosen.set(id, seg);
+        else segPick.chosen.delete(id);
+        if (wasPicked !== targetPicked) {
+          segPick.notes.delete(id);
+        }
+      }
       buildZoomSegments();
+      restoreRailFocus(focused);
+    }
+
+    function setSegPicked(seg, picked) {
+      setSegsPicked([seg], picked);
     }
 
     function toggleSegPick(seg) {

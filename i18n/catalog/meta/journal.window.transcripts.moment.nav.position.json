@@ -1,0 +1,25 @@
+{
+  "description": "Position counter in the transcripts view stepper showing which grouped photo or screenshot is open out of the total in the cluster.",
+  "context": "Journal window, transcripts view. Shown between previous and next buttons when stepping through overlapping photos or screenshots. current is the 1-based index and total is the group size.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c637a4008408d9bc482210bd89d3be89d38b2d0ed80db5a31ecfbb068ef5e026",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

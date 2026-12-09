@@ -723833,6 +723833,48 @@
       ]
     },
     {
+      "id": "journal.window.transcripts.moment.nav.label",
+      "source": "79e3ce34b4ccf672135659d4d7e3309d5dbc6a53cc9751461c966f8677a8e312",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.moment.nav.position",
+      "source": "c637a4008408d9bc482210bd89d3be89d38b2d0ed80db5a31ecfbb068ef5e026",
+      "contract": "a2534bc93ba5da07f5844a8a7ab57401442f35f436a45121bb12a26766ea3796",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.moment.stack.accessible",
+      "source": "232e5026ef1b8b5795e971b576502cf7df6c5928a57ff54303c96c63807d7e38",
+      "contract": "0c4fdacf3a6bdc6c1d09ecd7256787a57d68a46ea545f9c9485316dcd96ec1bd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.moment.stack.items",
+      "source": "cab03722fa36a5da752e22b19597b13325108e5fecedd916d7c360fd163c5923",
+      "contract": "ce4af251cb272a1be0f389a7521003d2b1b165608cf3e419815cd9dbecbfdb00",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.moment.stack.photos",
+      "source": "f6216738c63683fa2e636e44f657dda7adf07e83130bf128ea2fcb7c7b927ed9",
+      "contract": "ce4af251cb272a1be0f389a7521003d2b1b165608cf3e419815cd9dbecbfdb00",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.transcripts.moment.stack.screenshots",
+      "source": "7893b247e3d463628f068c68fcb98b5df975bb69ee1df8b41790761dd72637ab",
+      "contract": "ce4af251cb272a1be0f389a7521003d2b1b165608cf3e419815cd9dbecbfdb00",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.transcripts.notice.age.days",
       "source": "c203af329e930b1a5a9f918f3c0d4f74fabccf8ed51d02254865d388a6d82276",
       "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",

@@ -1,0 +1,30 @@
+{
+  "description": "Count summary for a collapsed stack of screenshots on the transcripts detail timeline.",
+  "context": "Journal window, transcripts view. Used in the tooltip and accessible name of a collapsed stack block holding screenshots.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "7893b247e3d463628f068c68fcb98b5df975bb69ee1df8b41790761dd72637ab",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

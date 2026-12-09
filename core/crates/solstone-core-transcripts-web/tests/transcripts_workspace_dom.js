@@ -187,7 +187,7 @@ class Element {
     this.classList = new ClassList(this);
     this.style = {};
     this.value = '';
-    this.disabled = false;
+    this._disabled = false;
     this.isContentEditable = false;
     this._textContent = '';
     this.clientHeight = 0;
@@ -205,6 +205,13 @@ class Element {
   set className(value) { this.setAttribute('class', value); }
   get hidden() { return this.hasAttribute('hidden'); }
   set hidden(value) { if (value) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); }
+  get disabled() { return this._disabled; }
+  set disabled(value) {
+    this._disabled = Boolean(value);
+    if (this._disabled && this.ownerDocument && this.ownerDocument.activeElement === this) {
+      this.ownerDocument.activeElement = this.ownerDocument.body;
+    }
+  }
   get firstChild() { return this.children[0] || null; }
   play() { this._playing = true; }
   pause() { this._playing = false; }
@@ -365,7 +372,7 @@ class Element {
     return !event.defaultPrevented;
   }
 
-  focus() { this.ownerDocument.activeElement = this; }
+  focus() { if (!this._disabled) this.ownerDocument.activeElement = this; }
   blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body; }
   // In the page when its ancestors reach the document's root.
   get isConnected() {
@@ -572,7 +579,7 @@ function seededJournalClock(tz) {
 const apiSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/api.js'), 'utf8');
 const drawerSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/drawer.js'), 'utf8');
 
-function createTranscriptsDOM() {
+function createTranscriptsDOM(options = {}) {
   const doc = new Document();
 
   // The page's key, as workspace.html lays it out: one item per kind, hidden
@@ -633,7 +640,7 @@ function createTranscriptsDOM() {
 
   const zoom = doc.createElement('div');
   zoom.id = 'trZoom';
-  zoom.clientHeight = 800;
+  zoom.clientHeight = options.zoomClientHeight !== undefined ? options.zoomClientHeight : 800;
   zoom.clientWidth = 1000;
   doc.body.appendChild(zoom);
 
@@ -676,6 +683,24 @@ function createTranscriptsDOM() {
   const rangeText = doc.createElement('div');
   rangeText.id = 'trRangeText';
   doc.body.appendChild(rangeText);
+
+  const momentBar = doc.createElement('nav');
+  momentBar.id = 'trMomentBar';
+  momentBar.className = 'tr-moment-bar';
+  momentBar.hidden = true;
+  const momentPrev = doc.createElement('button');
+  momentPrev.id = 'trMomentPrev';
+  momentPrev.className = 'tr-moment-nav-btn';
+  const momentPos = doc.createElement('span');
+  momentPos.id = 'trMomentPos';
+  momentPos.className = 'tr-moment-pos';
+  const momentNext = doc.createElement('button');
+  momentNext.id = 'trMomentNext';
+  momentNext.className = 'tr-moment-nav-btn';
+  momentBar.appendChild(momentPrev);
+  momentBar.appendChild(momentPos);
+  momentBar.appendChild(momentNext);
+  doc.body.appendChild(momentBar);
 
   const tabsContainer = doc.createElement('div');
   tabsContainer.id = 'trTabs';
@@ -791,7 +816,7 @@ async function createEnvironment(
   segments = null,
   options = {}
 ) {
-  const doc = createTranscriptsDOM();
+  const doc = createTranscriptsDOM(options);
   const storage = new MockStorage();
   const notifications = [];
   const intervals = new Map();
@@ -1037,6 +1062,7 @@ async function createEnvironment(
                 md_files: payloadOverride?.md_files,
                 folder_activity: payloadOverride?.folder_activity,
                 data_state: dataState,
+                item: payloadOverride?.item,
                 holds_location: payloadOverride?.holds_location,
                 media_sizes: payloadOverride?.media_sizes,
                 media_purged: payloadOverride?.media_purged,
@@ -1160,6 +1186,7 @@ async function createEnvironment(
     Object,
     Set,
     Map,
+    WeakMap,
     WeakRef,
     JSON,
     Promise,
@@ -5798,4 +5825,745 @@ test('multi-source independence, statement seek, timeupdate isolation, wait stat
   assert.strictEqual(env.doc.querySelector('#trPanel .tr-speech-source'), null);
   assert.strictEqual(env.doc.querySelector('#trPanel .tr-speech-provenance'), null);
   assert.ok(!env.requested.slice(fetchesBefore).some((u) => u.includes('/reprocess') || u.includes('speech-packs')));
+});
+
+function photoMomentSeg(key, start = '08:30', extra = {}) {
+  return {
+    key,
+    stream: 'import.image',
+    start,
+    end: start,
+    types: ['image'],
+    data_state: { image: 'analyzed' },
+    ...extra,
+  };
+}
+
+function renderMomentPos(env, current, total) {
+  return env.window.JournalI18n.render('journal.window.transcripts.moment.nav.position', [
+    ['current', String(current)],
+    ['total', String(total)],
+  ]);
+}
+
+function renderStackCount(env, kind, count) {
+  return env.window.JournalI18n.render(`journal.window.transcripts.moment.stack.${kind}`, [
+    ['count_quantity', env.window.JournalI18n.cardinalQuantity(count)],
+    ['count', String(count)],
+  ]);
+}
+
+function dragZoomWindow(env, deltaY) {
+  const sel = env.doc.querySelector('#trSelWrap .tr-sel');
+  sel.dispatchEvent({ type: 'pointerdown', clientY: 100, target: sel, preventDefault() {}, stopPropagation() {} });
+  (env.windowListeners.pointermove || []).slice().forEach((fn) => fn({ clientY: 100 + deltaY, preventDefault() {} }));
+  (env.windowListeners.pointerup || []).slice().forEach((fn) => fn({}));
+}
+
+test('moment stack: out-of-order 3-photo burst stays split in ascending key order and steps via #trMomentBar', async () => {
+  const env = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115',
+    'analyzed',
+    false,
+    [
+      photoMomentSeg('083002_0', '08:30'),
+      photoMomentSeg('083000_0', '08:30'),
+      photoMomentSeg('083001_0', '08:30'),
+    ],
+  );
+  const pills = getZoomPills(env.doc);
+  assert.strictEqual(pills.length, 3, '3-photo burst remains 3 individual pills');
+  assert.deepStrictEqual(pills.map((p) => p.dataset.key), ['083000_0', '083001_0', '083002_0'], 'split pills render in ascending key order');
+  assert.ok(pills.every((p) => !p.classList.contains('tr-zoom-pill-stack')));
+
+  const bar = env.doc.getElementById('trMomentBar');
+  const prev = env.doc.getElementById('trMomentPrev');
+  const next = env.doc.getElementById('trMomentNext');
+  const pos = env.doc.getElementById('trMomentPos');
+  assert.strictEqual(bar.hidden, true, 'stepper hidden before selection');
+
+  pills[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(bar.hidden, false, 'stepper appears for 3-photo burst');
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 3));
+  assert.strictEqual(prev.disabled, true);
+  assert.strictEqual(next.disabled, false);
+
+  next.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.ok(env.window.location.hash.startsWith('#083001_0/'));
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 3));
+
+  next.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.ok(env.window.location.hash.startsWith('#083002_0/'));
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 3, 3));
+  assert.strictEqual(next.disabled, true);
+
+  // 2-item burst: stepping 1 of 2 -> 2 of 2 -> 1 of 2 must enable the opposite
+  // button before calling focus() so real browsers never drop focus to body.
+  const env2 = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115',
+    'analyzed',
+    false,
+    [photoMomentSeg('083000_0', '08:30'), photoMomentSeg('083001_0', '08:30')],
+  );
+  const prev2 = env2.doc.getElementById('trMomentPrev');
+  const next2 = env2.doc.getElementById('trMomentNext');
+  getZoomPills(env2.doc)[0].dispatchEvent({ type: 'click' });
+  await env2.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(prev2.disabled, true);
+  next2.focus();
+  next2.dispatchEvent({ type: 'click' });
+  await env2.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(next2.disabled, true);
+  assert.strictEqual(prev2.disabled, false);
+  assert.strictEqual(env2.doc.activeElement, prev2, '2-item step 1->2 transfers focus to newly enabled prev');
+  prev2.dispatchEvent({ type: 'click' });
+  await env2.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(prev2.disabled, true);
+  assert.strictEqual(next2.disabled, false);
+  assert.strictEqual(env2.doc.activeElement, next2, '2-item step 2->1 transfers focus to newly enabled next');
+});
+
+test('moment stack: 14 and 250 same-minute imports collapse with positive width, multi-stream multi-minute geometry, and bottom-edge clamp', async () => {
+  // 14 same-minute imported photos
+  const fourteen = Array.from({ length: 14 }, (_, i) => photoMomentSeg(`0830${String(i).padStart(2, '0')}_0`, '08:30'));
+  const env14 = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, fourteen);
+  const pills14 = getZoomPills(env14.doc);
+  assert.strictEqual(pills14.length, 1, '14 same-minute photos collapse into 1 stack pill');
+  assert.ok(pills14[0].classList.contains('tr-zoom-pill-stack'));
+  assert.strictEqual(pills14[0].querySelector('.tr-zoom-pill-count').textContent, '14');
+  assert.ok(parseFloat(pills14[0].style.height) >= 24, 'stack pill height clears 24px');
+
+  // 250 same-minute imported photos (stress case where old subWidth - gap <= 0%)
+  const twoFifty = Array.from({ length: 250 }, (_, i) => photoMomentSeg(`0830${String(i).padStart(3, '0')}_0`, '08:30'));
+  const env250 = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, twoFifty);
+  const pills250 = getZoomPills(env250.doc);
+  assert.strictEqual(pills250.length, 1, '250 same-minute photos collapse into 1 stack pill');
+  assert.strictEqual(pills250[0].querySelector('.tr-zoom-pill-count').textContent, '250');
+  assert.ok(!pills250[0].style.width || parseFloat(pills250[0].style.width) > 0, 'single-column stack uses full column width');
+
+  // Multi-stream (colCount = 2) with out-of-order multi-minute burst (08:30 + 08:31)
+  const multi = [
+    { key: '082500_300', stream: 'room', start: '08:25', end: '08:30', types: ['audio'], data_state: { audio: 'analyzed' } },
+    photoMomentSeg('083101_0', '08:31'),
+    photoMomentSeg('083002_0', '08:30'),
+    photoMomentSeg('083000_0', '08:30'),
+    photoMomentSeg('083100_0', '08:31'),
+  ];
+  const envMulti = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, multi);
+  const stackMulti = getZoomPills(envMulti.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
+  assert.ok(stackMulti, 'multi-minute overlapping cluster collapses into one stack pill');
+  assert.strictEqual(stackMulti.dataset.key, '083000_0', 'lowest key is anchor');
+  assert.strictEqual(parseFloat(stackMulti.style.width), 49.5, 'multi-stream stack spans full stream column minus 0.5% gap');
+  assert.ok(parseFloat(stackMulti.style.height) > 24, 'multi-minute stack spans vertically beyond 24px');
+  assert.ok(stackMulti.title.includes('08:30 \u2013 08:31'), 'tooltip carries start-to-end minute span');
+  assert.ok(stackMulti.getAttribute('aria-label').includes('08:30 \u2013 08:31'), 'aria-label carries start-to-end minute span');
+
+  // Bottom-edge clamp on short mobile rail (clientHeight = 388 -> zoomHeight = 342, RAIL_BOTTOM = 12 -> max 350)
+  // Default range for 00:30..23:30 day is 11:30..12:30, so 12:29 sits at range.end - 1.
+  const bottomEdge = [
+    { key: '113200_300', stream: 'room', start: '11:32', end: '11:37', types: ['audio'], data_state: { audio: 'analyzed' } },
+    ...Array.from({ length: 5 }, (_, i) => photoMomentSeg(`12290${i}_0`, '12:29')),
+  ];
+  const envShort = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115',
+    'analyzed',
+    false,
+    bottomEdge,
+    { zoomClientHeight: 388 },
+  );
+  const shortStack = getZoomPills(envShort.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
+  assert.ok(shortStack, 'bottom-edge stack renders');
+  const bottomPx = parseFloat(shortStack.style.top) + parseFloat(shortStack.style.height);
+  assert.ok(bottomPx <= 350, `bottom-edge stack (${bottomPx}px) stays within mobile clip bounds (<= 350px)`);
+});
+
+test('moment stack: stepping preserves active state across data.item clones and live ticks, hands off focus before disable, skips reload on re-click, and blocks arrow leak', async () => {
+  const initialSegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`12150${i}_0`, '12:15', {
+    item: { kind: 'photos', source: 'imported' },
+  }));
+  const live = {
+    audio: [{ start: '00:30', end: '23:30', streams: ['room'], state: 'analyzed' }],
+    screen: [],
+    segments: JSON.parse(JSON.stringify(initialSegs)),
+  };
+  const env = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115',
+    'analyzed',
+    false,
+    initialSegs,
+    {
+      journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
+      journalClock: clockAt(),
+      dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }),
+    },
+  );
+  const bar = env.doc.getElementById('trMomentBar');
+  const prev = env.doc.getElementById('trMomentPrev');
+  const next = env.doc.getElementById('trMomentNext');
+  const pos = env.doc.getElementById('trMomentPos');
+  const picker = env.doc.getElementById('trSegmentPicker');
+
+  // Click stack -> opens member 0
+  let stack = getZoomPills(env.doc)[0];
+  stack.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { image: 'analyzed' },
+    item: { kind: 'photos', source: 'imported' },
+  });
+  assert.strictEqual(bar.hidden, false);
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 4));
+  assert.strictEqual(prev.disabled, true);
+  assert.strictEqual(next.disabled, false);
+  assert.ok(stack.classList.contains('tr-active'));
+  assert.strictEqual(picker.value, JSON.stringify(['import.image', '121500_0']));
+
+  // ArrowLeft at 1 of 4 dispatched on enabled next button must still preventDefault (blocking date-nav)
+  next.focus();
+  const leftAtStart = { type: 'keydown', key: 'ArrowLeft', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  next.dispatchEvent(leftAtStart);
+  assert.strictEqual(leftAtStart.defaultPrevented, true, 'ArrowLeft at 1 of N prevents document date-nav');
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 4));
+
+  // ArrowRight steps to member 1, returning data.item (which clones selectedSegment)
+  const rightStep = { type: 'keydown', key: 'ArrowRight', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  next.dispatchEvent(rightStep);
+  assert.strictEqual(rightStep.defaultPrevented, true);
+  await env.releasePendingSegmentGets('analyzed', {
+    data_state: { image: 'analyzed' },
+    item: { kind: 'photos', source: 'imported' },
+  });
+  assert.ok(env.window.location.hash.startsWith('#121501_0/'));
+  assert.strictEqual(picker.value, JSON.stringify(['import.image', '121501_0']));
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 4));
+  assert.ok(getZoomPills(env.doc)[0].classList.contains('tr-active'), 'stack stays active for member k > 0');
+
+  // Clicking stack again while member 1 (cloned via data.item) is open must NOT reset to 0 or re-fetch
+  const getsBeforeReclick = env.segmentGetRequests.length;
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.segmentGetRequests.length, getsBeforeReclick, 're-clicking active stack does not re-fetch');
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 4));
+
+  // Live today tick updates member 1's data_state (replacing its object in allSegments)
+  live.segments[1].data_state = { image: 'pending' };
+  for (const cb of env.intervals.values()) cb();
+  await settle();
+  stack = getZoomPills(env.doc)[0];
+  assert.ok(stack.classList.contains('tr-active'), 'rebuilt stack pill retains .tr-active after live tick');
+  assert.strictEqual(bar.hidden, false, 'stepper stays visible after live tick');
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 2, 4));
+
+  // Step forward to 4 of 4 with focus on next -> focus must hand off to prev before next disables
+  next.focus();
+  next.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 3, 4));
+  next.focus();
+  next.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 4, 4));
+  assert.strictEqual(next.disabled, true);
+  assert.strictEqual(env.doc.activeElement, prev, 'focus hands off to prev before next disables');
+
+  // ArrowRight at N of N on focused prev button still prevents document date-nav
+  const rightAtEnd = { type: 'keydown', key: 'ArrowRight', bubbles: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  prev.dispatchEvent(rightAtEnd);
+  assert.strictEqual(rightAtEnd.defaultPrevented, true, 'ArrowRight at N of N prevents document date-nav');
+
+  // Step back to 1 of 4 with focus on prev -> focus hands off to next before prev disables
+  prev.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  prev.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  prev.focus();
+  prev.dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(pos.textContent, renderMomentPos(env, 1, 4));
+  assert.strictEqual(prev.disabled, true);
+  assert.strictEqual(env.doc.activeElement, next, 'focus hands off to next before prev disables');
+});
+
+test('moment stack: classifies screenshot streams, pure triaged-screenshot import.image, photo stacks, and mixed stacks', async () => {
+  // 1. Pure screenshot stream
+  const shotStreamSegs = Array.from({ length: 4 }, (_, i) => ({
+    key: `08300${i}_0`,
+    stream: 'phone_screenshots',
+    start: '08:30',
+    end: '08:30',
+    types: ['screen'],
+    data_state: { screen: 'analyzed' },
+  }));
+  const envShots = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, shotStreamSegs, {
+    journalFormat: {
+      stream: (s) => (s === 'phone_screenshots' ? 'your phone · screenshots' : String(s ?? '')),
+      streamSays: (s) => (s === 'phone_screenshots' ? { what: 'screenshots', imported: false } : { what: null, imported: false }),
+    },
+  });
+  const shotPill = getZoomPills(envShots.doc)[0];
+  assert.ok(shotPill.classList.contains('tr-zoom-pill-screen') && shotPill.classList.contains('tr-zoom-pill-shot'));
+  assert.ok(shotPill.getAttribute('aria-label').includes(renderStackCount(envShots, 'screenshots', 4)));
+
+  // 2. Pure triaged-screenshot import.image (must NOT fall back to grey .tr-zoom-pill-image via pillKind)
+  const triagedShotSegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30', {
+    item: { kind: 'screen_text', source: 'imported' },
+  }));
+  const envTriaged = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, triagedShotSegs, {
+    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
+  });
+  const triagedPill = getZoomPills(envTriaged.doc)[0];
+  assert.ok(triagedPill.classList.contains('tr-zoom-pill-screen') && triagedPill.classList.contains('tr-zoom-pill-shot'), 'pure triaged-screenshot import.image uses screen+shot styling');
+  assert.ok(!triagedPill.classList.contains('tr-zoom-pill-image'));
+  assert.ok(triagedPill.getAttribute('aria-label').includes(renderStackCount(envTriaged, 'screenshots', 4)));
+
+  // 3. Pure photo stack
+  const photoSegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30'));
+  const envPhotos = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, photoSegs);
+  const photoPill = getZoomPills(envPhotos.doc)[0];
+  assert.ok(photoPill.classList.contains('tr-zoom-pill-image') && photoPill.classList.contains('tr-zoom-pill-photo'));
+  assert.ok(photoPill.getAttribute('aria-label').includes(renderStackCount(envPhotos, 'photos', 4)));
+
+  // 4. Mixed import.image stack (photos + triaged screenshot)
+  const mixedSegs = [
+    photoMomentSeg('083000_0', '08:30'),
+    photoMomentSeg('083001_0', '08:30', { item: { kind: 'screen_text', source: 'imported' } }),
+    photoMomentSeg('083002_0', '08:30'),
+    photoMomentSeg('083003_0', '08:30'),
+  ];
+  const envMixed = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mixedSegs, {
+    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
+  });
+  const mixedPill = getZoomPills(envMixed.doc)[0];
+  assert.ok(mixedPill.classList.contains('tr-zoom-pill-image') && mixedPill.classList.contains('tr-zoom-pill-photo'));
+  assert.ok(mixedPill.getAttribute('aria-label').includes(renderStackCount(envMixed, 'items', 4)));
+});
+
+test('moment stack: aggregate timeline state priority on non-first members and negative twin for partial empty/purged', async () => {
+  const mk = (overrides) => Array.from({ length: 14 }, (_, i) => photoMomentSeg(
+    `0830${String(i).padStart(2, '0')}_0`,
+    '08:30',
+    overrides[i] || {},
+  ));
+
+  // analyzing beats failed_final (both on non-first members)
+  const envAn = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
+    2: { data_state: { image: 'failed_final' } },
+    5: { data_state: { image: 'analyzing' } },
+  }));
+  const anPill = getZoomPills(envAn.doc)[0];
+  assert.ok(anPill.classList.contains('tr-zoom-pill-analyzing'));
+  const anLabel = envAn.window.JournalI18n.render('journal.window.transcripts.analysis.state.analyzing');
+  assert.ok(anPill.title.includes(anLabel) && anPill.getAttribute('aria-label').includes(anLabel));
+
+  // failed_final beats pending
+  const envFail = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
+    2: { data_state: { image: 'pending' } },
+    3: { data_state: { image: 'failed_final' } },
+  }));
+  const failPill = getZoomPills(envFail.doc)[0];
+  assert.ok(failPill.classList.contains('tr-zoom-pill-failed'));
+  const failLabel = envFail.window.JournalI18n.render('journal.window.transcripts.analysis.state.failed.other');
+  assert.ok(failPill.title.includes(failLabel) && failPill.getAttribute('aria-label').includes(failLabel));
+
+  // pending beats awaiting
+  const envPend = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
+    2: { think: 'awaiting' },
+    4: { data_state: { image: 'pending' } },
+  }));
+  assert.ok(getZoomPills(envPend.doc)[0].classList.contains('tr-zoom-pill-pending'));
+
+  // 13 analyzed + 1 awaiting -> awaiting
+  const envAwait = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
+    7: { think: 'awaiting' },
+  }));
+  const awaitPill = getZoomPills(envAwait.doc)[0];
+  assert.ok(awaitPill.classList.contains('tr-zoom-pill-awaiting'));
+  const awaitLabel = envAwait.window.JournalI18n.render('journal.window.transcripts.awaiting.thinking.label.label.awaiting.thinking');
+  assert.ok(awaitPill.title.includes(awaitLabel) && awaitPill.getAttribute('aria-label').includes(awaitLabel));
+
+  // Negative twin: 13 analyzed + 1 empty (and separately + 1 purged) stay normal analyzed
+  const envMixEmpty = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
+    6: { data_state: { image: 'empty' } },
+  }));
+  const mixEmptyPill = getZoomPills(envMixEmpty.doc)[0];
+  assert.ok(!mixEmptyPill.classList.contains('tr-zoom-pill-empty') && !mixEmptyPill.classList.contains('tr-zoom-pill-purged'));
+
+  const envMixPurged = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, mk({
+    6: { data_state: { image: 'purged' } },
+  }));
+  const mixPurgedPill = getZoomPills(envMixPurged.doc)[0];
+  assert.ok(!mixPurgedPill.classList.contains('tr-zoom-pill-empty') && !mixPurgedPill.classList.contains('tr-zoom-pill-purged'));
+
+  // All empty -> empty; all empty/purged -> purged
+  const allEmpty = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30', { data_state: { image: 'empty' } }));
+  const envAllEmpty = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, allEmpty);
+  assert.ok(getZoomPills(envAllEmpty.doc)[0].classList.contains('tr-zoom-pill-empty'));
+
+  const allEmptyPurged = [
+    photoMomentSeg('083000_0', '08:30', { data_state: { image: 'empty' } }),
+    photoMomentSeg('083001_0', '08:30', { data_state: { image: 'purged' } }),
+    photoMomentSeg('083002_0', '08:30', { data_state: { image: 'empty' } }),
+    photoMomentSeg('083003_0', '08:30', { data_state: { image: 'purged' } }),
+  ];
+  const envAllPurged = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, allEmptyPurged);
+  assert.ok(getZoomPills(envAllPurged.doc)[0].classList.contains('tr-zoom-pill-purged'));
+});
+
+test('moment stack: select mode hides #trMomentBar, restores rail focus on Space/Enter, handles partial state and partial refusal notes', async () => {
+  const segs = Array.from({ length: 6 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30'));
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs, {
+    postResponse: (record) => {
+      if (record.url.endsWith('/app/transcripts/api/segments/delete')) {
+        const done = [];
+        const failed = [];
+        for (const segment of record.body.segments) {
+          if (segment.key === '083000_0' || segment.key === '083001_0') {
+            done.push({ segment, trash: { id: 'trash_' + segment.key, erase_at: '2020-01-22T09:00:00Z' }, erased: false });
+          } else {
+            failed.push({ segment, key: 'busy', reason: 'synthetic busy' });
+          }
+        }
+        return { status: 200, body: { done, failed } };
+      }
+      return { status: 200, body: { done: record.body?.ids || [], failed: [] } };
+    },
+  });
+  const $ = (id) => env.doc.getElementById(id);
+
+  // Open member 0 -> stepper visible, no aria-pressed in normal mode
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual($('trMomentBar').hidden, false);
+  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), null);
+
+  // Enter select mode -> stepper hidden
+  $('trSelectBtn').dispatchEvent({ type: 'click' });
+  assert.strictEqual($('trMomentBar').hidden, true, 'entering select mode hides #trMomentBar');
+  let stack = getZoomPills(env.doc)[0];
+  assert.strictEqual(stack.getAttribute('aria-pressed'), 'false');
+
+  // Keyboard Space toggles all 6 on and restores focus onto rebuilt stack pill
+  stack.focus();
+  stack.dispatchEvent({ type: 'keydown', key: ' ', preventDefault() {} });
+  stack = getZoomPills(env.doc)[0];
+  assert.strictEqual(env.doc.activeElement, stack, 'Space toggle keeps focus on rebuilt stack pill');
+  assert.ok(stack.classList.contains('tr-active') && stack.classList.contains('tr-picked'));
+  assert.ok(!stack.classList.contains('tr-picked-partial'));
+  assert.strictEqual(stack.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual($('trMomentBar').hidden, true);
+
+  // Uncheck one row in #trPickList -> checkbox keeps focus, stack becomes .tr-picked-partial (mixed)
+  const firstBox = pickRows(env.doc)[0].querySelector('input');
+  firstBox.focus();
+  firstBox.checked = false;
+  firstBox.dispatchEvent({ type: 'change' });
+  assert.strictEqual(env.doc.activeElement, firstBox, 'checkbox change does not steal focus onto rail');
+  stack = getZoomPills(env.doc)[0];
+  assert.ok(stack.classList.contains('tr-picked-partial'));
+  assert.ok(!stack.classList.contains('tr-active') && !stack.classList.contains('tr-picked'));
+  assert.strictEqual(stack.getAttribute('aria-pressed'), 'mixed');
+
+  // Re-activate partial stack -> picks remaining members
+  stack.dispatchEvent({ type: 'click' });
+  stack = getZoomPills(env.doc)[0];
+  assert.strictEqual(stack.getAttribute('aria-pressed'), 'true');
+
+  // Clicking fully picked stack clears all 6
+  stack.dispatchEvent({ type: 'click' });
+  stack = getZoomPills(env.doc)[0];
+  assert.strictEqual(stack.getAttribute('aria-pressed'), 'false');
+
+  // Re-pick all 6 and exit select mode before deletion -> #trMomentBar restores, aria-pressed removed
+  stack.dispatchEvent({ type: 'click' });
+  $('trPickDoneSome').dispatchEvent({ type: 'click' });
+  assert.strictEqual($('trMomentBar').hidden, false, 'exiting select mode restores #trMomentBar when open photo remains');
+  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), null, 'normal-mode stack pill omits aria-pressed');
+
+  // Partial bulk-delete refusal: re-enter select mode, pick all 6, delete -> 0 & 1 delete (including open 0), 2..5 refused
+  $('trSelectBtn').dispatchEvent({ type: 'click' });
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  $('trPickDelete').dispatchEvent({ type: 'click' });
+  $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
+  await settle();
+  assert.ok($('trContent').classList.contains('tr-picking'), 'partial refusal stays in select mode');
+  stack = getZoomPills(env.doc)[0];
+  assert.strictEqual(stack.querySelector('.tr-zoom-pill-count').textContent, '4', '4 refused items remain in stack');
+  assert.strictEqual(stack.getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, 4, 'all 4 refused rows carry refusal note');
+
+  // Uncheck 1 refused row (makes stack partial), then click stack pill to re-pick it -> other 3 refused rows keep their notes
+  const row0Box = pickRows(env.doc)[0].querySelector('input');
+  row0Box.checked = false;
+  row0Box.dispatchEvent({ type: 'change' });
+  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), 'mixed');
+  assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, 3);
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  assert.strictEqual(getZoomPills(env.doc)[0].getAttribute('aria-pressed'), 'true');
+  assert.strictEqual(env.doc.querySelectorAll('#trPickList .tr-pick-note').length, 3, 'batch re-pick preserves refusal notes on already-picked refused rows');
+
+  // Exit select mode -> previously open member 0 was deleted, so #trMomentBar stays hidden
+  $('trPickDoneSome').dispatchEvent({ type: 'click' });
+  assert.strictEqual($('trMomentBar').hidden, true, 'exiting select mode keeps #trMomentBar hidden after open member deleted');
+});
+
+test('moment stack: delete uncollapses 4->3, sibling delete shifts index 2/4->1/3 with focus handoff, and recover re-collapses 3->4', async () => {
+  const segs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`08300${i}_0`, '08:30'));
+  // Case A: delete open member 0 from 4-stack -> uncollapses to 3 pills & hides #trMomentBar
+  const envA = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs);
+  getZoomPills(envA.doc)[0].dispatchEvent({ type: 'click' });
+  await envA.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  envA.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
+  envA.doc.getElementById('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
+  await settle();
+  assert.strictEqual(getZoomPills(envA.doc).length, 3, 'deleting open member uncollapses 4->3');
+  assert.ok(getZoomPills(envA.doc).every((p) => !p.classList.contains('tr-zoom-pill-stack')));
+  assert.strictEqual(envA.doc.getElementById('trMomentBar').hidden, true);
+
+  // Case B: open member 1 (2 of 4), delete member 0 in select mode -> uncollapses 4->3, shifts to 1 of 3, recover restores 2 of 4
+  const envB = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs, {
+    postResponse: ({ url, body }) => (url.endsWith('/app/settings/api/trash/recover')
+      ? { status: 200, body: { done: body.ids } }
+      : { status: 200, body: { ok: true } }),
+  });
+  const $ = (id) => envB.doc.getElementById(id);
+  getZoomPills(envB.doc)[0].dispatchEvent({ type: 'click' });
+  await envB.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  $('trMomentNext').dispatchEvent({ type: 'click' });
+  await envB.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual($('trMomentPos').textContent, renderMomentPos(envB, 2, 4));
+
+  // Delete member 0 via select mode while member 1 remains open
+  $('trSelectBtn').dispatchEvent({ type: 'click' });
+  const box0 = pickRows(envB.doc)[0].querySelector('input');
+  box0.checked = true;
+  box0.dispatchEvent({ type: 'change' });
+  $('trPickDelete').dispatchEvent({ type: 'click' });
+  $('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
+  await settle();
+  const pillsAfterDel = getZoomPills(envB.doc);
+  assert.strictEqual(pillsAfterDel.length, 3, 'deleting sibling uncollapses 4->3');
+  assert.ok(pillsAfterDel[0].dataset.key === '083001_0' && pillsAfterDel[0].classList.contains('tr-active'), 'open sibling retains .tr-active');
+  assert.strictEqual($('trMomentBar').hidden, false);
+  assert.strictEqual($('trMomentPos').textContent, renderMomentPos(envB, 1, 3), 'position shifts 2 of 4 -> 1 of 3');
+  assert.strictEqual($('trMomentPrev').disabled, true);
+
+  // Recover member 0 from toast receipt -> re-collapses 3->4, preserves .tr-active, restores 2 of 4
+  await receiptButton(envB.notifications.at(-1), TRASH_COPY.buttons.recover).onClick();
+  await settle();
+  const pillsAfterRec = getZoomPills(envB.doc);
+  assert.strictEqual(pillsAfterRec.length, 1, 'recovering sibling re-collapses 3->4');
+  assert.ok(pillsAfterRec[0].classList.contains('tr-zoom-pill-stack') && pillsAfterRec[0].classList.contains('tr-active'));
+  assert.strictEqual($('trMomentPos').textContent, renderMomentPos(envB, 2, 4), 'position restores 2 of 4');
+  assert.strictEqual($('trMomentPrev').disabled, false);
+});
+
+test('moment stack: boundary consistency, empty range, zero-duration range.end recenter, zoomHeight=0, folder/date-only exclusion, show-dim, and focus survival', async () => {
+  // 1. Singleton photo hides #trMomentBar
+  const envSingle = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, [photoMomentSeg('083000_0', '08:30')]);
+  getZoomPills(envSingle.doc)[0].dispatchEvent({ type: 'click' });
+  await envSingle.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(envSingle.doc.getElementById('trMomentBar').hidden, true);
+
+  // 2. Date-only import.image items (4+) never cluster or open #trMomentBar
+  const dateOnlySegs = Array.from({ length: 4 }, (_, i) => photoMomentSeg(`00000${i}_0`, '00:00', {
+    item: { kind: 'documents', source: 'imported' },
+  }));
+  const envDateOnly = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, dateOnlySegs, {
+    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
+  });
+  const pickerDO = envDateOnly.doc.getElementById('trSegmentPicker');
+  pickerDO.value = JSON.stringify(['import.image', '000000_0']);
+  pickerDO.dispatchEvent({ type: 'change' });
+  await envDateOnly.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(envDateOnly.doc.getElementById('trMomentBar').hidden, true, 'date-only imports never show #trMomentBar');
+
+  // 3. Folder segments with types: ['image', 'folder_activity'] never collapse into a moment stack
+  const folderImageSegs = Array.from({ length: 4 }, (_, i) => ({
+    key: `08300${i}_0`,
+    stream: 'laptop_folder_0123456789ab',
+    start: '08:30',
+    end: '08:30',
+    types: ['image', 'folder_activity'],
+    data_state: { folder_activity: 'analyzed', image: 'analyzed' },
+    folder: { folder_id: 'f1', folder_name: 'Pictures', file_count: 1, content_count: 1, details_only_count: 0, activity_only: false, kinds: ['photos'], facet: null },
+  }));
+  const envFolder = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, folderImageSegs);
+  assert.ok(getZoomPills(envFolder.doc).every((p) => !p.classList.contains('tr-zoom-pill-stack')), 'folder segments never collapse into moment stack');
+
+  // 4. zoomClientHeight = 0 (zoomPpm <= 0) keeps distinct minutes separate
+  const distinctMinSegs = [
+    photoMomentSeg('083000_0', '08:30'),
+    photoMomentSeg('083100_0', '08:31'),
+    photoMomentSeg('083200_0', '08:32'),
+    photoMomentSeg('083300_0', '08:33'),
+  ];
+  const envZeroH = await createEnvironment(
+    'https://journal.example/app/transcripts/20200115',
+    'analyzed',
+    false,
+    distinctMinSegs,
+    { zoomClientHeight: 0 },
+  );
+  assert.strictEqual(getZoomPills(envZeroH.doc).length, 4, 'zoomPpm <= 0 does not collapse distinct minutes');
+
+  // 5. Range-boundary straddling cluster (11:29 x3 + 11:30 x2 with default range 11:30-12:30)
+  //    stays consistent on drag to empty hour and back, and stepping to a zero-duration moment at range.end recenters the rail
+  const straddleSegs = [
+    photoMomentSeg('112900_0', '11:29'),
+    photoMomentSeg('112901_0', '11:29'),
+    photoMomentSeg('112902_0', '11:29'),
+    photoMomentSeg('113000_0', '11:30'),
+    photoMomentSeg('113001_0', '11:30'),
+    { key: '140000_300', stream: 'room', start: '14:00', end: '14:05', types: ['audio'], data_state: { audio: 'analyzed' } },
+  ];
+  const envStraddle = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, straddleSegs);
+  // Default range is 11:30-12:30 (11:29 is just outside range.start, 11:30 is inside)
+  const p1130 = getZoomPills(envStraddle.doc).find((p) => p.dataset.key === '113000_0');
+  assert.ok(p1130, '11:30 photo is visible in default 11:30-12:30 window');
+  p1130.dispatchEvent({ type: 'click' });
+  await envStraddle.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.strictEqual(envStraddle.doc.getElementById('trMomentPos').textContent, renderMomentPos(envStraddle, 4, 5), 'straddling cluster reports consistent 4 of 5 in range');
+
+  // Drag range down to an empty hour (timed.length === 0)
+  dragZoomWindow(envStraddle, 160);
+  assert.strictEqual(getZoomPills(envStraddle.doc).length, 0, 'dragged onto empty hour');
+  assert.strictEqual(envStraddle.doc.getElementById('trMomentBar').hidden, false);
+  assert.strictEqual(envStraddle.doc.getElementById('trMomentPos').textContent, renderMomentPos(envStraddle, 4, 5), 'empty range keeps identical 4 of 5 cluster');
+
+  // Step prev -> selects 112902_0 and recenters zoom rail onto it
+  envStraddle.doc.getElementById('trMomentPrev').dispatchEvent({ type: 'click' });
+  await envStraddle.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.ok(envStraddle.window.location.hash.startsWith('#112902_0/'));
+  const recenteredStack = getZoomPills(envStraddle.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
+  assert.ok(recenteredStack && recenteredStack.classList.contains('tr-active'), 'stepping recenters rail onto full 5-photo stack');
+
+  // Zero-duration moment sitting exactly at range.end (12:30 when default range is 11:30-12:30) recenters on step
+  const edgeSegs = [
+    photoMomentSeg('122900_0', '12:29'),
+    photoMomentSeg('123000_0', '12:30'),
+  ];
+  const envEdge = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, edgeSegs);
+  assert.ok(!getZoomPills(envEdge.doc).some((p) => p.dataset.key === '123000_0'), '12:30 sits outside half-open [11:30, 12:30)');
+  getZoomPills(envEdge.doc).find((p) => p.dataset.key === '122900_0').dispatchEvent({ type: 'click' });
+  await envEdge.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  envEdge.doc.getElementById('trMomentNext').dispatchEvent({ type: 'click' });
+  await envEdge.releasePendingSegmentGets('analyzed', { data_state: { image: 'analyzed' } });
+  assert.ok(getZoomPills(envEdge.doc).some((p) => p.dataset.key === '123000_0'), 'stepping to zero-duration moment at range.end recenters into visible zoom rail');
+
+  // 6. ?show=messages keeps .tr-show-dim on stack pills across post-load rebuilds
+  const showSegs = [
+    { key: '114000_0', stream: 'import.email', start: '11:40', end: '11:40', types: ['markdown'], data_state: { markdown: 'analyzed' }, conversation_items: [{ content_kind: 'messages', source: 'email' }] },
+    ...Array.from({ length: 4 }, (_, i) => photoMomentSeg(`12000${i}_0`, '12:00')),
+  ];
+  const envShow = await createEnvironment('https://journal.example/app/transcripts/20200115?show=messages', 'analyzed', false, showSegs, {
+    journalFormat: seededJournalFormat({ 'import.email': 'email', 'import.image': 'imported · images' }, { 'import.email': { what: null, imported: true }, 'import.image': { what: null, imported: true } }),
+  });
+  let showStack = getZoomPills(envShow.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
+  assert.ok(showStack && showStack.classList.contains('tr-show-dim'), 'stack pill dimmed under ?show=messages');
+  // Trigger a rebuild via zoomResizeObserver
+  envShow.zoomResizeObserver([{ contentRect: { width: 200, height: 800 } }]);
+  showStack = getZoomPills(envShow.doc).find((p) => p.classList.contains('tr-zoom-pill-stack'));
+  assert.ok(showStack && showStack.classList.contains('tr-show-dim'), 'stack pill stays dimmed after post-load rebuild');
+
+  // 7. restoreRailFocus survives 3->4 collapse (non-first focused) and 5->4 / 4->3 removing members[0]
+  const focusLive = {
+    audio: [{ start: '00:30', end: '23:30', streams: ['room'], state: 'analyzed' }],
+    screen: [],
+    segments: [
+      photoMomentSeg('121500_0', '12:15'),
+      photoMomentSeg('121501_0', '12:15'),
+      photoMomentSeg('121502_0', '12:15'),
+    ],
+  };
+  const envFocus = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, focusLive.segments, {
+    journalClock: clockAt(),
+    journalFormat: seededJournalFormat({ 'import.image': 'imported · images' }, { 'import.image': { what: null, imported: true } }),
+    dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(focusLive)) }),
+  });
+  // Focus non-first member (121502_0), then live tick adds 4th -> collapses 3->4
+  getZoomPills(envFocus.doc)[2].focus();
+  focusLive.segments.push(photoMomentSeg('121503_0', '12:15'));
+  for (const cb of envFocus.intervals.values()) cb();
+  await settle();
+  const collapsedPill = getZoomPills(envFocus.doc)[0];
+  assert.ok(collapsedPill.classList.contains('tr-zoom-pill-stack'));
+  assert.strictEqual(envFocus.doc.activeElement, collapsedPill, 'focus transfers from non-first burst pill to collapsed stack');
+
+  // Add 5th, then remove members[0] (5->4 shrink) -> focus stays on stack pill
+  focusLive.segments.push(photoMomentSeg('121504_0', '12:15'));
+  for (const cb of envFocus.intervals.values()) cb();
+  await settle();
+  focusLive.segments.shift(); // removes 121500_0
+  for (const cb of envFocus.intervals.values()) cb();
+  await settle();
+  const shrunkPill = getZoomPills(envFocus.doc)[0];
+  assert.strictEqual(shrunkPill.dataset.key, '121501_0');
+  assert.strictEqual(envFocus.doc.activeElement, shrunkPill, 'focus survives 5->4 shrink removing members[0]');
+
+  // Remove new members[0] (4->3 uncollapse) -> focus lands on remaining member pill
+  focusLive.segments.shift(); // removes 121501_0
+  for (const cb of envFocus.intervals.values()) cb();
+  await settle();
+  const uncollapsed = getZoomPills(envFocus.doc);
+  assert.strictEqual(uncollapsed.length, 3);
+  assert.strictEqual(envFocus.doc.activeElement, uncollapsed[0], 'focus survives 4->3 uncollapse removing members[0]');
+});
+
+test('moment stack: lightbox traverses out-of-order same-minute photos in ascending key order matching #trMomentBar', async () => {
+  const segs = [
+    photoMomentSeg('083002_0', '08:30'),
+    photoMomentSeg('083000_0', '08:30'),
+    photoMomentSeg('083001_0', '08:30'),
+    photoMomentSeg('083003_0', '08:30'),
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false, segs);
+  const photoPayload = (key) => ({
+    data_state: { image: 'analyzed' },
+    image_files: { 'original.jpg': `/app/transcripts/api/media/20200115/import.image/${key}/original.jpg` },
+    chunks: [{
+      type: 'image',
+      time: '08:30:00',
+      markdown: `desc ${key}`,
+      source_ref: { raw: 'original.jpg' },
+      photo: { width: 800, height: 600, description: `desc ${key}`, description_state: 'described', is_screenshot: false },
+    }],
+  });
+
+  // Open stack -> selects 083000_0
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets('analyzed', photoPayload('083000_0'));
+
+  // Open lightbox and step next twice -> must visit 083000_0 -> 083001_0 -> 083002_0
+  env.doc.querySelector('#trPanel button.tr-entry-shot-open').dispatchEvent({ type: 'click', bubbles: true });
+  assert.strictEqual(env.doc.querySelector('#trModalImage').getAttribute('src'), '/app/transcripts/api/media/20200115/import.image/083000_0/original.jpg');
+
+  const stepLightbox = async (expectedKey) => {
+    env.doc.dispatchEvent({ type: 'keydown', key: 'ArrowRight' });
+    await settle();
+    const pending = env.segmentGetRequests.filter((r) => !r.fulfilled && !r.aborted);
+    for (const req of pending) {
+      const m = req.url.match(/\/([^/]+)$/);
+      req.resolve('analyzed', photoPayload(m ? m[1] : expectedKey));
+    }
+    await settle();
+    assert.strictEqual(env.doc.querySelector('#trModalImage').getAttribute('src'), `/app/transcripts/api/media/20200115/import.image/${expectedKey}/original.jpg`);
+  };
+  await stepLightbox('083001_0');
+  await stepLightbox('083002_0');
+});
+
+test('moment stack: workspace.html places #trMomentBar between .tr-header and #trTabs and preserves contrast, shadow composition, and 44px targets', async () => {
+  const html = fs.readFileSync(path.join(crateDir, 'assets/transcripts/workspace.html'), 'utf8');
+  const contentIdx = html.indexOf('<div class="tr-content" id="trContent">');
+  const headerIdx = html.indexOf('<div class="tr-header">', contentIdx);
+  const barIdx = html.indexOf('<nav id="trMomentBar"', contentIdx);
+  const tabsIdx = html.indexOf('<div class="tr-tabs" id="trTabs">', contentIdx);
+  assert.ok(contentIdx > 0 && headerIdx > contentIdx && barIdx > headerIdx && tabsIdx > barIdx, '#trMomentBar sits in #trContent between .tr-header and #trTabs');
+  assert.ok(html.includes('.tr-picking > .tr-moment-bar'), 'select mode hides #trMomentBar via CSS');
+  assert.ok(/\.tr-zoom-pill-stack\s*\{[^}]*--tr-kind-mix:\s*36%/.test(html), 'stack pill overrides --tr-kind-mix to 36% for dark-mode screenshot contrast');
+  assert.ok(/\.tr-zoom-pill-stack\.tr-zoom-pill-awaiting\.tr-active/.test(html), 'stack pill composes shadows with awaiting + active');
+  assert.ok(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.tr-zoom-pill-stack\.tr-zoom-pill-analyzing/.test(html), 'analyzing stack pulse respects prefers-reduced-motion');
+  assert.ok(/@container\s*\(max-width:/.test(html), 'narrow multi-stream stack pills compact via container queries');
+  assert.ok(/\.tr-moment-nav-btn\s*\{[^}]*min-height:\s*44px[^}]*min-width:\s*44px/.test(html), 'stepper buttons enforce 44x44 minimum targets');
 });

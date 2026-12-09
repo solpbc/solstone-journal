@@ -15986,6 +15986,27 @@ journal.window.transcripts.message.words.before = { $words_quantity ->
 
 journal.window.transcripts.message.you = you
 
+journal.window.transcripts.moment.nav.label = items at this time
+
+journal.window.transcripts.moment.nav.position = { $current } of { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+        [one] { $count } item
+       *[other] { $count } items
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+        [one] { $count } photo
+       *[other] { $count } photos
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+        [one] { $count } screenshot
+       *[other] { $count } screenshots
+    }
+
 journal.window.transcripts.raw.json.summary = raw { $json_label }, { $summary }
 
 journal.window.transcripts.segment.range.entries = { $entries_quantity ->
