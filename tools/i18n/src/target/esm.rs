@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use crate::fault::Fault;
-use crate::target::ftl::generate_bundle_ftl;
+use crate::target::ftl::{compact_enum_variant_key, compact_message_key, generate_bundle_ftl};
 use crate::target::model::TargetBundle;
 use std::fs;
 use std::path::Path;
@@ -103,6 +103,14 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {
 }
 
 pub(super) fn generate_esm_api_code(bundle: &TargetBundle) -> Result<String, Vec<Fault>> {
+    generate_js_api_code(bundle, false)
+}
+
+pub(super) fn generate_compact_js_api_code(bundle: &TargetBundle) -> Result<String, Vec<Fault>> {
+    generate_js_api_code(bundle, true)
+}
+
+fn generate_js_api_code(bundle: &TargetBundle, compact_keys: bool) -> Result<String, Vec<Fault>> {
     let mut s = String::new();
     s.push_str("// SPDX-License-Identifier: AGPL-3.0-only\n");
     s.push_str("// Copyright (c) 2026 sol pbc\n\n");
@@ -152,9 +160,14 @@ pub(super) fn generate_esm_api_code(bundle: &TargetBundle) -> Result<String, Vec
     s.push_str("};\n\n");
 
     s.push_str("const MESSAGES = {\n");
-    for msg in &bundle.messages {
+    for (msg_idx, msg) in bundle.messages.iter().enumerate() {
+        let base_key = if compact_keys {
+            compact_message_key(msg_idx)
+        } else {
+            msg.resource_key.clone()
+        };
         s.push_str(&format!("  \"{}\": {{\n", msg.id));
-        s.push_str(&format!("    resourceKey: \"{}\",\n", msg.resource_key));
+        s.push_str(&format!("    resourceKey: \"{base_key}\",\n"));
         s.push_str(&format!(
             "    formatIntent: \"{}\",\n",
             msg.meta.format_intent.as_str()
@@ -189,13 +202,25 @@ pub(super) fn generate_esm_api_code(bundle: &TargetBundle) -> Result<String, Vec
                 .ok_or_else(|| vec![Fault::new("enum-variant", "*", &msg.id)])?;
             s.push_str(&format!("    enumDefault: \"{}\",\n", def));
             s.push_str("    variantKeys: {\n");
-            for val in &sel.enum_values {
-                let var_key =
-                    crate::target::model::enum_variant_resource_key(&msg.resource_key, val);
+            for (var_idx, val) in sel.enum_values.iter().enumerate() {
+                let var_key = if compact_keys {
+                    compact_enum_variant_key(msg_idx, var_idx)
+                } else {
+                    crate::target::model::enum_variant_resource_key(&msg.resource_key, val)
+                };
                 s.push_str(&format!("      \"{}\": \"{}\",\n", val, var_key));
             }
             s.push_str("    },\n");
-            let def_key = crate::target::model::enum_variant_resource_key(&msg.resource_key, def);
+            let def_key = if compact_keys {
+                let def_idx = sel
+                    .enum_values
+                    .iter()
+                    .position(|v| v == def)
+                    .ok_or_else(|| vec![Fault::new("enum-variant", "*", &msg.id)])?;
+                compact_enum_variant_key(msg_idx, def_idx)
+            } else {
+                crate::target::model::enum_variant_resource_key(&msg.resource_key, def)
+            };
             s.push_str(&format!("    defaultKey: \"{}\",\n", def_key));
         }
         s.push_str("    arguments: [\n");

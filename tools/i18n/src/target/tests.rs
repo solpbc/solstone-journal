@@ -3257,97 +3257,483 @@ assert.equal(negotiateAcceptLanguage("zz", undefined, { fallback: null }), null)
     }
 
     #[test]
-    fn test_lz4_block_roundtrip_and_rejection() {
-        use crate::target::rust::{compress_lz4_block, decompress_lz4_block};
+    fn test_deflate_roundtrip_and_rfc1951_rejection() {
+        use crate::target::deflate::{compress_deflate, decompress_deflate};
 
-        // Empty input produces canonical 4-byte header [0, 0, 0, 0].
-        let empty = compress_lz4_block(b"").unwrap();
-        assert_eq!(empty, vec![0, 0, 0, 0]);
-        assert_eq!(decompress_lz4_block(&empty).unwrap(), b"");
+        // 1. Empty input.
+        let empty = compress_deflate(b"").unwrap();
+        assert_eq!(decompress_deflate(&empty).unwrap(), b"");
 
-        // Short literal-only inputs (< 12 bytes).
+        // 2. Short literal-only inputs.
         for sample in [&b"a"[..], &b"hello"[..], &b"0123456789a"[..]] {
-            let packed = compress_lz4_block(sample).unwrap();
-            assert_eq!(decompress_lz4_block(&packed).unwrap(), sample);
+            let packed = compress_deflate(sample).unwrap();
+            assert_eq!(decompress_deflate(&packed).unwrap(), sample);
         }
 
-        // Overlapping RLE match (repeated single byte and 3-byte period).
+        // 3. Overlapping RLE matches (d=1 and d=3) plus max match length 258 (code 285).
         let rle_a = vec![b'A'; 4096];
-        let packed_rle_a = compress_lz4_block(&rle_a).unwrap();
+        let packed_rle_a = compress_deflate(&rle_a).unwrap();
         assert!(packed_rle_a.len() < 128, "RLE must compress tightly");
-        assert_eq!(decompress_lz4_block(&packed_rle_a).unwrap(), rle_a);
+        assert_eq!(decompress_deflate(&packed_rle_a).unwrap(), rle_a);
 
         let rle_3: Vec<u8> = b"xyz".iter().copied().cycle().take(3000).collect();
-        let packed_rle_3 = compress_lz4_block(&rle_3).unwrap();
-        assert_eq!(decompress_lz4_block(&packed_rle_3).unwrap(), rle_3);
+        let packed_rle_3 = compress_deflate(&rle_3).unwrap();
+        assert_eq!(decompress_deflate(&packed_rle_3).unwrap(), rle_3);
 
-        // Exact 65,535-byte window boundary and > 65,535-byte input ensuring offset never wraps u16.
-        let mut window_exact = Vec::with_capacity(70_000);
-        window_exact.extend_from_slice(b"UNIQUE_MARKER_START_0123456789");
+        // Exact length-258 repeat (symbol 285).
+        let mut len258 = Vec::with_capacity(600);
+        len258.extend_from_slice(b"HEAD");
+        len258.extend(std::iter::repeat_n(b'Z', 259));
+        len258.extend_from_slice(b"TAIL");
+        let packed_258 = compress_deflate(&len258).unwrap();
+        assert_eq!(decompress_deflate(&packed_258).unwrap(), len258);
+
+        // 4. Exact 32,768-byte DEFLATE window boundary (distance codes 28-29) and >32,768 bytes.
+        let mut window_exact = Vec::with_capacity(34_000);
+        window_exact.extend_from_slice(b"UNIQUE_MARKER_32768_START_0123456789");
         let mut state = 0x1234_5678_u32;
-        while window_exact.len() < 65_535 {
+        while window_exact.len() < 32_768 {
             state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             window_exact.push((state >> 24) as u8);
         }
-        window_exact.extend_from_slice(b"UNIQUE_MARKER_START_0123456789");
+        window_exact.extend_from_slice(b"UNIQUE_MARKER_32768_START_0123456789");
         window_exact.extend_from_slice(b"TAIL_BYTES");
-        let packed_exact = compress_lz4_block(&window_exact).unwrap();
-        assert_eq!(decompress_lz4_block(&packed_exact).unwrap(), window_exact);
+        let packed_exact = compress_deflate(&window_exact).unwrap();
+        assert_eq!(decompress_deflate(&packed_exact).unwrap(), window_exact);
 
-        let mut beyond_window = Vec::with_capacity(72_000);
+        let mut beyond_window = Vec::with_capacity(40_000);
         beyond_window.extend_from_slice(b"OUT_OF_WINDOW_TOKEN_ABCDEFGHIJ");
         let mut state2 = 0x9e37_79b9_u32;
-        while beyond_window.len() < 66_000 {
+        while beyond_window.len() < 34_000 {
             state2 = state2.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             beyond_window.push((state2 >> 24) as u8);
         }
         beyond_window.extend_from_slice(b"OUT_OF_WINDOW_TOKEN_ABCDEFGHIJ");
-        let packed_beyond = compress_lz4_block(&beyond_window).unwrap();
-        assert_eq!(decompress_lz4_block(&packed_beyond).unwrap(), beyond_window);
+        let packed_beyond = compress_deflate(&beyond_window).unwrap();
+        assert_eq!(decompress_deflate(&packed_beyond).unwrap(), beyond_window);
 
-        // Multibyte UTF-8 / real FTL sample (deterministic output on repeat calls).
-        let ftl =
-            "m001 = こんにちは世界 { $name }\nm002 = မင်္ဂလာပါ { $name }\nm003 = నమస్కారం { $name }\n"
-                .repeat(40);
-        let packed_ftl_1 = compress_lz4_block(ftl.as_bytes()).unwrap();
-        let packed_ftl_2 = compress_lz4_block(ftl.as_bytes()).unwrap();
+        // 5. Incompressible pseudo-random >64 KiB (exercises stored blocks and multi-block stream).
+        let mut rand_buf = Vec::with_capacity(70_000);
+        let mut rng = 0xCAFE_BABE_1234_5678_u64;
+        for _ in 0..70_000 {
+            rng = rng
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            rand_buf.push((rng >> 56) as u8);
+        }
+        let packed_rand = compress_deflate(&rand_buf).unwrap();
+        assert_eq!(decompress_deflate(&packed_rand).unwrap(), rand_buf);
+
+        // 6. Multi-block compressible stream with matches crossing block boundaries (>140 KiB).
+        let mut multi = Vec::with_capacity(150_000);
+        for i in 0..2400 {
+            multi.extend_from_slice(
+                format!("k{i} = localized entry {i} with shared prefix and payload {{ $val }}\n")
+                    .as_bytes(),
+            );
+        }
+        let packed_multi = compress_deflate(&multi).unwrap();
+        assert!(packed_multi.len() < multi.len() / 4);
+        assert_eq!(decompress_deflate(&packed_multi).unwrap(), multi);
+
+        // 7. Fibonacci-like skewed symbol frequencies forcing length-limited Huffman (<=15 / <=7).
+        let mut fib_data = Vec::new();
+        let mut a = 1usize;
+        let mut b = 1usize;
+        for sym in 0u8..26 {
+            let count = a.min(8000);
+            fib_data.extend(std::iter::repeat_n(sym, count));
+            let next = a.saturating_add(b);
+            a = b;
+            b = next;
+        }
+        let packed_fib = compress_deflate(&fib_data).unwrap();
+        assert_eq!(decompress_deflate(&packed_fib).unwrap(), fib_data);
+
+        // 8. Multibyte UTF-8 across scripts (deterministic output on repeat calls).
+        let ftl = concat!(
+            "k0 = Hallo Welt { $name }\n",
+            "k1 = Hola mundo { $name }\n",
+            "k2 = Bonjour le monde { $name }\n",
+            "k3 = नमस्ते दुनिया { $name }\n",
+            "k4 = Ciao mondo { $name }\n",
+            "k5 = မင်္ဂလာပါ { $name }\n",
+            "k6 = నమస్కారం { $name }\n",
+            "k7 = สวัสดีชาวโลก { $name }\n",
+            "k8 = 你好世界 { $name }\n",
+        )
+        .repeat(40);
+        let packed_ftl_1 = compress_deflate(ftl.as_bytes()).unwrap();
+        let packed_ftl_2 = compress_deflate(ftl.as_bytes()).unwrap();
         assert_eq!(
             packed_ftl_1, packed_ftl_2,
-            "compression must be deterministic"
+            "DEFLATE compression must be deterministic"
         );
-        assert_eq!(decompress_lz4_block(&packed_ftl_1).unwrap(), ftl.as_bytes());
+        assert_eq!(decompress_deflate(&packed_ftl_1).unwrap(), ftl.as_bytes());
 
-        // Rejection tests:
-        // 1. Short header (< 4 bytes).
-        assert!(decompress_lz4_block(&[1, 2, 3]).is_err());
-        // 2. Empty header with trailing byte.
-        assert!(decompress_lz4_block(&[0, 0, 0, 0, 0x00]).is_err());
-        // 3. Expected length > 64 MiB cap (rejected before allocation).
-        let over_cap = ((64 * 1024 * 1024 + 1) as u32).to_le_bytes();
-        assert!(decompress_lz4_block(&over_cap).is_err());
-        // 4. Truncated final literal block with non-zero match nibble (token & 0x0f != 0).
-        assert!(decompress_lz4_block(&[2, 0, 0, 0, 0x21, b'a', b'b']).is_err());
-        // 5. Offset == 0.
-        assert!(decompress_lz4_block(&[6, 0, 0, 0, 0x20, b'a', b'b', 0x00, 0x00]).is_err());
-        // 6. Offset > out.len().
-        assert!(decompress_lz4_block(&[6, 0, 0, 0, 0x20, b'a', b'b', 0x05, 0x00]).is_err());
-        // 7. Mid-stream extended match length exceeding expected_len (no huge allocation).
-        let mut bomb = vec![5, 0, 0, 0, 0x1f, b'a', 0x01, 0x00];
-        bomb.extend(std::iter::repeat_n(255u8, 100));
-        bomb.push(0);
-        assert!(decompress_lz4_block(&bomb).is_err());
-        // 8. Mid-stream literal length exceeding expected_len.
-        assert!(decompress_lz4_block(&[1, 0, 0, 0, 0x30, b'a', b'b', b'c']).is_err());
-        // 9. Truncated input (literal length claims more bytes than present).
-        assert!(decompress_lz4_block(&[5, 0, 0, 0, 0x50, b'a', b'b']).is_err());
-        // 10. Trailing unconsumed bytes after output already complete.
-        assert!(decompress_lz4_block(&[1, 0, 0, 0, 0x10, b'a', 0x00]).is_err());
-        // 11. Incomplete output (out.len() < expected_len).
-        assert!(decompress_lz4_block(&[4, 0, 0, 0, 0x20, b'a', b'b']).is_err());
+        // 9. Committed external RFC 1951 vectors (no runtime tool shell-out; poison-safe):
+        // Stored empty + non-empty, fixed Huffman, dynamic Huffman (zlib level 6),
+        // non-byte-aligned stored + zero-len stored, 0-code distance tree,
+        // single-length-1 distance tree, and cross-table code-length RLE.
+        assert_eq!(decompress_deflate(&[1, 0, 0, 255, 255]).unwrap(), b"");
+        let stored_hello = [
+            1, 27, 0, 228, 255, 104, 101, 108, 108, 111, 32, 115, 116, 111, 114, 101, 100, 32, 100,
+            101, 102, 108, 97, 116, 101, 32, 119, 111, 114, 108, 100, 33,
+        ];
+        assert_eq!(
+            decompress_deflate(&stored_hello).unwrap(),
+            b"hello stored deflate world!"
+        );
+        let fixed_short = [
+            203, 72, 205, 201, 201, 87, 72, 203, 172, 72, 77, 81, 200, 40, 77, 75, 203, 77, 204,
+            83, 200, 192, 34, 102, 104, 100, 108, 98, 10, 0,
+        ];
+        assert_eq!(
+            decompress_deflate(&fixed_short).unwrap(),
+            b"hello fixed huffman hello fixed huffman 12345"
+        );
+        let dynamic_zlib_raw = concat!(
+            "k0 = alpha beta gamma delta epsilon zeta eta theta!\n",
+            "k1 = alpha beta gamma delta kappa lambda mu nu xi!\n",
+            "k2 = omicron pi rho sigma tau upsilon phi chi psi omega!\n",
+            "k3 = alpha gamma epsilon eta iota lambda nu omicron rho tau phi psi!\n",
+            "k4 = beta delta zeta theta kappa mu xi pi sigma upsilon chi omega!\n",
+            "k5 = alpha beta delta epsilon zeta theta kappa lambda mu nu xi pi!\n",
+        );
+        let dynamic_zlib = [
+            117, 144, 75, 14, 195, 32, 12, 5, 247, 57, 197, 235, 13, 250, 93, 246, 48, 78, 130,
+            130, 21, 8, 40, 1, 169, 202, 233, 107, 151, 16, 181, 85, 187, 48, 2, 129, 231, 141, 25,
+            143, 184, 131, 92, 180, 132, 214, 36, 194, 64, 222, 19, 122, 227, 100, 111, 226, 194,
+            46, 76, 88, 245, 66, 43, 89, 89, 15, 205, 120, 250, 223, 51, 82, 140, 4, 71, 190, 237,
+            9, 62, 99, 202, 120, 176, 180, 156, 165, 37, 120, 238, 102, 225, 69, 198, 108, 3, 22,
+            30, 164, 45, 81, 70, 222, 130, 162, 101, 116, 82, 114, 148, 199, 102, 208, 172, 203,
+            158, 85, 98, 170, 148, 6, 115, 72, 123, 150, 4, 85, 190, 194, 21, 27, 11, 74, 32, 87,
+            129, 188, 84, 139, 228, 186, 15, 179, 249, 122, 181, 84, 175, 226, 84, 125, 212, 165,
+            122, 220, 62, 103, 254, 241, 67, 239, 192, 175, 15, 16, 244, 161, 121, 2,
+        ];
+        assert_eq!(dynamic_zlib[0] & 7, 5, "vector must be BFINAL=1 BTYPE=10");
+        assert_eq!(
+            decompress_deflate(&dynamic_zlib).unwrap(),
+            dynamic_zlib_raw.as_bytes()
+        );
+        // RFC 1951 §3.2.7: 0-code distance tree, single-length-1 distance tree, cross-table CL RLE.
+        let zero_dist_tree = [5, 192, 1, 9, 0, 0, 0, 128, 160, 109, 245, 127, 148, 116, 3];
+        assert_eq!(decompress_deflate(&zero_dist_tree).unwrap(), b"ABAB");
+        let single_dist_tree = [13, 192, 1, 9, 0, 0, 0, 128, 160, 109, 253, 63, 149, 198];
+        assert_eq!(decompress_deflate(&single_dist_tree).unwrap(), b"AAAA");
+        let cross_table_rle = [13, 195, 5, 1, 0, 0, 0, 128, 160, 109, 254, 63, 133, 213, 0];
+        assert_eq!(decompress_deflate(&cross_table_rle).unwrap(), b"AAAA");
+        // Non-byte-aligned stored block (after a 10-bit non-final fixed EOB block) + zero-len stored block.
+        let non_aligned_stored = [
+            0x02, 0x00, 0x00, 0x00, 0xff, 0xff, 0x01, 0x02, 0x00, 0xfd, 0xff, b'o', b'k',
+        ];
+        assert_eq!(decompress_deflate(&non_aligned_stored).unwrap(), b"ok");
+
+        // 10. Malformed and bomb rejection tests (AC2):
+        struct Bits {
+            out: Vec<u8>,
+            acc: u64,
+            n: u32,
+        }
+        impl Bits {
+            fn new() -> Self {
+                Self {
+                    out: Vec::new(),
+                    acc: 0,
+                    n: 0,
+                }
+            }
+            fn push(&mut self, val: u32, bits: u32) {
+                self.acc |= (val as u64 & ((1u64 << bits) - 1)) << self.n;
+                self.n += bits;
+                while self.n >= 8 {
+                    self.out.push((self.acc & 0xff) as u8);
+                    self.acc >>= 8;
+                    self.n -= 8;
+                }
+            }
+            fn finish(mut self) -> Vec<u8> {
+                if self.n > 0 {
+                    self.out.push((self.acc & 0xff) as u8);
+                }
+                self.out
+            }
+        }
+
+        // a) Empty / truncated stream.
+        assert!(decompress_deflate(&[]).is_err());
+        assert!(decompress_deflate(&[0x01, 0x02, 0x00]).is_err());
+        // b) Missing BFINAL (non-final stored block then EOF).
+        assert!(decompress_deflate(&[0x00, 0x00, 0x00, 0xff, 0xff]).is_err());
+        // c) Reserved block type btype=3.
+        assert!(decompress_deflate(&[0x07]).is_err());
+        // d) Stored LEN != !NLEN.
+        assert!(decompress_deflate(&[0x01, 0x02, 0x00, 0x00, 0x00, b'a', b'b']).is_err());
+        // e) HLIT > 29 (hlit_raw = 30 -> 287 symbols > 286).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(30, 5);
+            b.push(0, 5);
+            b.push(0, 4);
+            b.push(0, 12);
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // f) HDIST > 29 (hdist_raw = 30 -> 31 symbols > 30).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(0, 5);
+            b.push(30, 5);
+            b.push(0, 4);
+            b.push(0, 12);
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // g) Missing EOB (litlen[256] == 0): litlen[65]=1, litlen[66]=1, litlen[256]=0.
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(0, 5); // hlit=257
+            b.push(0, 5); // hdist=1
+            b.push(14, 4); // hclen=18
+            let cl_order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1];
+            for s in cl_order {
+                let l = match s {
+                    18 => 1,
+                    0 | 1 => 2,
+                    _ => 0,
+                };
+                b.push(l, 3);
+            }
+            b.push(0, 1);
+            b.push(65 - 11, 7); // 0..64 = 0
+            b.push(0b11, 2); // 65 = len 1
+            b.push(0b11, 2); // 66 = len 1
+            b.push(0, 1);
+            b.push(138 - 11, 7); // 67..204 = 0
+            b.push(0, 1);
+            b.push(52 - 11, 7); // 205..256 = 0 (256=EOB is 0!)
+            b.push(0b01, 2); // dist[0] = 0
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // h) Oversubscribed CL tree (3 codes of length 1).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(0, 5);
+            b.push(0, 5);
+            b.push(0, 4); // hclen=4
+            b.push(1, 3);
+            b.push(1, 3);
+            b.push(1, 3);
+            b.push(0, 3);
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // i) Illegal incomplete CL tree (single code of length 2 -> unused space > 0).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(0, 5);
+            b.push(0, 5);
+            b.push(0, 4); // hclen=4
+            b.push(2, 3);
+            b.push(0, 3);
+            b.push(0, 3);
+            b.push(0, 3);
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // j) Code-length repeat 16 at index 0 (no previous length).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(0, 5);
+            b.push(0, 5);
+            b.push(0, 4); // hclen=4: [16, 17, 18, 0]
+            b.push(1, 3); // sym 16 -> 0 (1b)
+            b.push(0, 3);
+            b.push(0, 3);
+            b.push(1, 3); // sym 0 -> 1 (1b)
+            b.push(0, 1); // emit sym 16 at index 0!
+            b.push(0, 2); // extra
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // k) RLE overflow past hlit + hdist (258 total, emit 138 + 138 = 276).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(2, 2);
+            b.push(0, 5); // hlit=257
+            b.push(0, 5); // hdist=1 -> total 258
+            b.push(0, 4); // hclen=4: [16, 17, 18, 0]
+            b.push(0, 3);
+            b.push(0, 3);
+            b.push(1, 3); // sym 18 -> 0 (1b)
+            b.push(1, 3); // sym 0 -> 1 (1b)
+            b.push(0, 1);
+            b.push(127, 7); // 138 zeros
+            b.push(0, 1);
+            b.push(127, 7); // +138 = 276 > 258!
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // l) Fixed-Huffman illegal lit/len symbols 286 and 287 (8-bit codes 0b11000110 and 0b11000111).
+        for sym_code in [0b1100_0110u32, 0b1100_0111u32] {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(1, 2); // fixed
+            let rev8 = (sym_code as u8).reverse_bits() as u32;
+            b.push(rev8, 8);
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // m) Fixed-Huffman illegal distance symbols 30 and 31 (5-bit codes 30 and 31).
+        for dist_sym in [30u32, 31u32] {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(1, 2); // fixed
+            b.push((113u8).reverse_bits() as u32, 8); // 'A'
+            b.push(0b100_0000, 7); // sym 257 (len=3)
+            let rev5 = ((dist_sym as u8).reverse_bits() >> 3) as u32;
+            b.push(rev5, 5);
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // n) Distance exceeding output length (dist=2 when only 1 byte emitted).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(1, 2); // fixed
+            b.push((113u8).reverse_bits() as u32, 8); // 'A'
+            b.push(0b100_0000, 7); // sym 257 (len=3)
+            b.push((1u8.reverse_bits() >> 3) as u32, 5); // dist sym 1 => dist=2 > out.len()=1
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
+        // o) Trailing unconsumed bytes after final block.
+        assert!(decompress_deflate(&[1, 0, 0, 255, 255, 0x00]).is_err());
+        // p) Stored >64 MiB bomb (rejected cleanly without exceeding MAX_OUT).
+        {
+            let mut stored_bomb = Vec::new();
+            let block_len: u16 = 65_535;
+            let nlen: u16 = !block_len;
+            for i in 0..1026 {
+                stored_bomb.push(if i == 1025 { 1 } else { 0 });
+                stored_bomb.extend_from_slice(&block_len.to_le_bytes());
+                stored_bomb.extend_from_slice(&nlen.to_le_bytes());
+                stored_bomb.resize(stored_bomb.len() + block_len as usize, b'x');
+            }
+            assert!(decompress_deflate(&stored_bomb).is_err());
+        }
+        // q) Compressed >64 MiB bomb (small DEFLATE stream expanding past 64 MiB).
+        {
+            let mut b = Bits::new();
+            b.push(1, 1);
+            b.push(1, 2); // fixed
+            b.push((113u8).reverse_bits() as u32, 8); // 'A'
+            let sym285_rev = (197u8).reverse_bits() as u32;
+            for _ in 0..265_000 {
+                b.push(sym285_rev, 8);
+                b.push(0, 5); // dist sym 0 -> dist=1
+            }
+            b.push(0, 7); // EOB
+            assert!(decompress_deflate(&b.finish()).is_err());
+        }
     }
 
     #[test]
-    fn test_rust_api_structure_table_driven_and_single_lz4_embed() {
+    #[cfg(feature = "full-tests")]
+    fn test_deflate_bidirectional_node_zlib_interop() {
+        use crate::target::deflate::{compress_deflate, decompress_deflate};
+
+        let samples: Vec<Vec<u8>> = vec![
+            b"".to_vec(),
+            b"short".to_vec(),
+            vec![b'Q'; 5000],
+            "k0 = Hallo { $n }\nk1 = မင်္ဂလာပါ { $n }\nk2 = 你好 { $n }\n"
+                .repeat(120)
+                .into_bytes(),
+            (0u32..40_000)
+                .map(|i| (i.wrapping_mul(1_664_525).wrapping_add(1_013_904_223) >> 24) as u8)
+                .collect(),
+        ];
+
+        let dir = TestDirectory::new("deflate-node-interop");
+        fs::create_dir_all(dir.path()).unwrap();
+
+        // Direction 1: our compress_deflate -> Node zlib.inflateRawSync.
+        for (idx, raw) in samples.iter().enumerate() {
+            let compressed = compress_deflate(raw).unwrap();
+            let raw_path = dir.path().join(format!("raw_{idx}.bin"));
+            let comp_path = dir.path().join(format!("comp_{idx}.deflate"));
+            fs::write(&raw_path, raw).unwrap();
+            fs::write(&comp_path, &compressed).unwrap();
+            let out = Command::new("node")
+                .arg("-e")
+                .arg(
+                    "import fs from 'node:fs'; import zlib from 'node:zlib'; \
+                     const raw = fs.readFileSync(process.argv[1]); \
+                     const comp = fs.readFileSync(process.argv[2]); \
+                     const dec = zlib.inflateRawSync(comp); \
+                     if (!dec.equals(raw)) process.exit(2);",
+                )
+                .arg(&raw_path)
+                .arg(&comp_path)
+                .output()
+                .expect("spawn node for inflateRawSync");
+            assert!(
+                out.status.success(),
+                "node inflateRawSync rejected sample {idx}: {}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
+
+        // Direction 2: Node zlib.deflateRawSync (levels 0, 1, 6, 9, Z_FIXED, Z_HUFFMAN_ONLY) -> our decompress_deflate.
+        for (idx, raw) in samples.iter().enumerate() {
+            let raw_path = dir.path().join(format!("raw_{idx}.bin"));
+            for mode in ["l0", "l1", "l6", "l9", "fixed", "huff"] {
+                let comp_path = dir.path().join(format!("node_{idx}_{mode}.deflate"));
+                let out = Command::new("node")
+                    .arg("-e")
+                    .arg(
+                        "import fs from 'node:fs'; import zlib from 'node:zlib'; \
+                         const raw = fs.readFileSync(process.argv[1]); \
+                         const mode = process.argv[2]; \
+                         const opts = mode === 'l0' ? { level: 0 } \
+                           : mode === 'l1' ? { level: 1 } \
+                           : mode === 'l6' ? { level: 6 } \
+                           : mode === 'l9' ? { level: 9 } \
+                           : mode === 'fixed' ? { strategy: zlib.constants.Z_FIXED } \
+                           : { strategy: zlib.constants.Z_HUFFMAN_ONLY }; \
+                         fs.writeFileSync(process.argv[3], zlib.deflateRawSync(raw, opts));",
+                    )
+                    .arg(&raw_path)
+                    .arg(mode)
+                    .arg(&comp_path)
+                    .output()
+                    .expect("spawn node for deflateRawSync");
+                assert!(
+                    out.status.success(),
+                    "node deflateRawSync failed on sample {idx} mode {mode}: {}",
+                    String::from_utf8_lossy(&out.stderr)
+                );
+                let node_bytes = fs::read(&comp_path).unwrap();
+                let decoded = decompress_deflate(&node_bytes).unwrap_or_else(|()| {
+                    panic!("decompress_deflate failed for sample {idx} mode {mode}")
+                });
+                assert_eq!(
+                    decoded, *raw,
+                    "round-trip mismatch for sample {idx} mode {mode}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_rust_api_structure_table_driven_and_single_deflate_embed() {
+        use crate::target::deflate::decompress_deflate;
+
         let cat_dir = Path::new("fixtures/targets");
         let catalog =
             LoadedCatalog::load_and_validate(cat_dir, Channel::Development, None).unwrap();
@@ -3375,17 +3761,241 @@ assert.equal(negotiateAcceptLanguage("zz", undefined, { fallback: null }), null)
         );
         assert!(
             !api_rs.contains("include_str!"),
-            "generated api.rs must embed compressed .ftl.lz4 via include_bytes!, not raw include_str!"
+            "generated api.rs must embed compressed .ftl.deflate via include_bytes!, not raw include_str!"
         );
-        let lz4_embeds = api_rs.matches(".ftl.lz4").count();
+        assert!(
+            !api_rs.contains(".ftl.lz4"),
+            "generated api.rs must not reference legacy .ftl.lz4 artifacts"
+        );
+        let deflate_embeds = api_rs.matches(".ftl.deflate").count();
         let locale_count = catalog.registry.locales.len();
         assert!(
-            lz4_embeds >= 1 && lz4_embeds <= locale_count,
-            "expected at most one .ftl.lz4 embed per locale (found {lz4_embeds}, locales {locale_count})"
+            deflate_embeds >= 1 && deflate_embeds <= locale_count,
+            "expected at most one .ftl.deflate embed per locale (found {deflate_embeds}, locales {locale_count})"
         );
-        // Raw .ftl remains on disk alongside .ftl.lz4 for inspection and locale discovery.
+        // Raw .ftl remains on disk alongside .ftl.deflate for inspection and locale discovery.
         assert!(bundle_dir.join("en-x-synth.ftl").is_file());
-        assert!(bundle_dir.join("en-x-synth.ftl.lz4").is_file());
+        assert!(bundle_dir.join("en-x-synth.ftl.deflate").is_file());
+        assert!(!bundle_dir.join("en-x-synth.ftl.lz4").exists());
+        // Embedded .ftl.deflate decodes to compact k{i} / k{i}v{j} keys.
+        let compact_bytes =
+            decompress_deflate(&fs::read(bundle_dir.join("en-x-synth.ftl.deflate")).unwrap())
+                .unwrap();
+        let compact_ftl = String::from_utf8(compact_bytes).unwrap();
+        assert!(compact_ftl.contains("k0 = "));
+        assert!(
+            !compact_ftl.contains("m73796e74682e"),
+            "compressed Rust FTL must use compact keys rather than hex resource keys"
+        );
+    }
+
+    #[test]
+    fn test_classic_compact_keys_and_esm_hex_keys_pin() {
+        let cat_dir = Path::new("fixtures/targets");
+        let catalog =
+            LoadedCatalog::load_and_validate(cat_dir, Channel::Development, None).unwrap();
+        let owned_out_dir = TestDirectory::new("test_classic_compact_esm_hex");
+        let out_dir = owned_out_dir.path();
+        publish(
+            &catalog,
+            Channel::Development,
+            None,
+            &[Target::Classic, Target::Esm],
+            out_dir,
+        )
+        .unwrap();
+
+        let classic_js =
+            fs::read_to_string(out_dir.join("classic/target-operator/api.js")).unwrap();
+        assert!(
+            classic_js.is_ascii(),
+            "classic api.js must remain pure ASCII"
+        );
+        assert!(
+            classic_js.contains("k0 = "),
+            "classic api.js must embed compact k{{i}} FTL keys"
+        );
+        assert!(
+            !classic_js.contains("m73796e74682e"),
+            "classic api.js must not embed hex m<hex> resource keys"
+        );
+        assert!(
+            classic_js.contains("synth.notes.anchor"),
+            "classic api.js messageIds must preserve dotted message IDs"
+        );
+
+        let esm_mjs = fs::read_to_string(out_dir.join("esm/target-operator/api.mjs")).unwrap();
+        let esm_ftl =
+            fs::read_to_string(out_dir.join("esm/target-operator/en-x-synth.ftl")).unwrap();
+        assert!(
+            esm_mjs.contains("m73796e74682e") && esm_ftl.contains("m73796e74682e"),
+            "ESM target must retain its m<hex> key scheme"
+        );
+    }
+
+    #[test]
+    #[cfg(feature = "full-tests")]
+    fn test_reordered_enum_branches_compact_keys_rust_and_classic() {
+        let cat_dir = Path::new("fixtures/targets");
+        let catalog =
+            LoadedCatalog::load_and_validate(cat_dir, Channel::Development, None).unwrap();
+        let loc_entry = catalog
+            .registry
+            .locales
+            .iter()
+            .find(|l| l.tag == "en-x-synth")
+            .unwrap()
+            .clone();
+
+        // Branches appear in REVERSE order relative to selector.enum_values (["first", "second", "third"]).
+        let mut translations = std::collections::HashMap::new();
+        translations.insert(
+            "en-x-synth".to_string(),
+            crate::admit::ParsedMessage {
+                id: "synth.test.reorder".to_string(),
+                selector_var: Some("kind".to_string()),
+                branches: vec![
+                    crate::model::Branch {
+                        key: Some("third".to_string()),
+                        default: false,
+                        pattern: vec![crate::model::PatternElement {
+                            kind: crate::model::ElementKind::Text,
+                            value: "branch-third".to_string(),
+                        }],
+                    },
+                    crate::model::Branch {
+                        key: Some("second".to_string()),
+                        default: true,
+                        pattern: vec![crate::model::PatternElement {
+                            kind: crate::model::ElementKind::Text,
+                            value: "branch-second".to_string(),
+                        }],
+                    },
+                    crate::model::Branch {
+                        key: Some("first".to_string()),
+                        default: false,
+                        pattern: vec![crate::model::PatternElement {
+                            kind: crate::model::ElementKind::Text,
+                            value: "branch-first".to_string(),
+                        }],
+                    },
+                ],
+            },
+        );
+        let bundle = crate::target::model::TargetBundle {
+            id: "reorder-app".to_string(),
+            locales: vec![loc_entry],
+            messages: vec![crate::target::model::TargetMessage {
+                id: "synth.test.reorder".to_string(),
+                resource_key: "mreorder".to_string(),
+                meta: crate::metadata::MessageMetadata {
+                    description: "Reordered enum branches".to_string(),
+                    context: "Test".to_string(),
+                    surfaces: vec!["test".to_string()],
+                    bundles: vec!["reorder-app".to_string()],
+                    arguments: vec![crate::model::ArgumentSpec {
+                        name: "kind".to_string(),
+                        arg_type: crate::vocab::ScalarType::String,
+                        numeric_style: None,
+                        min: None,
+                        max: None,
+                    }],
+                    format_intent: crate::vocab::FormatIntent::Enum,
+                    selector: Some(crate::model::SelectorSpec {
+                        name: "kind".to_string(),
+                        selector_type: "enum".to_string(),
+                        enum_values: vec![
+                            "first".to_string(),
+                            "second".to_string(),
+                            "third".to_string(),
+                        ],
+                        enum_default: Some("second".to_string()),
+                    }),
+                    protected_slots: vec![],
+                    source_revision: "".to_string(),
+                    max_length: 100,
+                    risk: crate::vocab::Risk::Routine,
+                    auto_merge: false,
+                    approval: None,
+                    webextension: false,
+                },
+                translations,
+            }],
+        };
+
+        let owned_out = TestDirectory::new("test_reordered_enum_compact");
+        let out_dir = owned_out.path();
+        crate::target::rust::generate_rust_target(&bundle, out_dir).unwrap();
+        crate::target::classic::generate_classic_target(
+            &bundle,
+            out_dir,
+            Path::new("vendor/fluent-js"),
+        )
+        .unwrap();
+
+        // 1. Verify Rust target compiles and resolves every enum value + default fallback accurately.
+        let rlib = find_fluent_bundle_rlib().expect("fluent_bundle rlib must exist in deps");
+        let rust_dir = out_dir.join("rust/reorder-app");
+        let runner_src = r#"
+mod api;
+use api::*;
+fn main() {
+    assert_eq!(render_dotted("en-x-synth", "synth.test.reorder", &[("kind", Value::String("first"))]).unwrap(), "branch-first");
+    assert_eq!(render_dotted("en-x-synth", "synth.test.reorder", &[("kind", Value::String("second"))]).unwrap(), "branch-second");
+    assert_eq!(render_dotted("en-x-synth", "synth.test.reorder", &[("kind", Value::String("third"))]).unwrap(), "branch-third");
+    assert_eq!(render_dotted("en-x-synth", "synth.test.reorder", &[("kind", Value::String("other"))]).unwrap(), "branch-second");
+}
+"#;
+        let runner_rs = rust_dir.join("main.rs");
+        fs::write(&runner_rs, runner_src.as_bytes()).unwrap();
+        let bin_path = rust_dir.join("reorder_bin");
+        let compile = Command::new("rustc")
+            .arg("--edition=2024")
+            .arg("-D")
+            .arg("warnings")
+            .arg("-L")
+            .arg(rlib.parent().unwrap())
+            .arg("--extern")
+            .arg(format!("fluent_bundle={}", rlib.display()))
+            .arg("-o")
+            .arg(&bin_path)
+            .arg(&runner_rs)
+            .output()
+            .expect("invoke rustc for reordered enum test");
+        assert!(
+            compile.status.success(),
+            "rustc failed:\n{}",
+            String::from_utf8_lossy(&compile.stderr)
+        );
+        let exec = Command::new(&bin_path).output().expect("run reorder_bin");
+        assert!(
+            exec.status.success(),
+            "reorder_bin failed:\n{}",
+            String::from_utf8_lossy(&exec.stderr)
+        );
+
+        // 2. Verify Classic JS target resolves every enum value + default fallback accurately.
+        let classic_api = out_dir.join("classic/reorder-app/api.js");
+        let node_out = Command::new("node")
+            .arg("-e")
+            .arg(
+                "import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; \
+                 const ctx = { globalThis: {} }; ctx.globalThis = ctx; \
+                 vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), ctx); \
+                 const api = ctx.SolstoneI18nBundles['reorder-app']; \
+                 assert.equal(api.render('en-x-synth', 'synth.test.reorder', [['kind', 'first']]), 'branch-first'); \
+                 assert.equal(api.render('en-x-synth', 'synth.test.reorder', [['kind', 'second']]), 'branch-second'); \
+                 assert.equal(api.render('en-x-synth', 'synth.test.reorder', [['kind', 'third']]), 'branch-third'); \
+                 assert.equal(api.render('en-x-synth', 'synth.test.reorder', [['kind', 'other']]), 'branch-second');",
+            )
+            .arg(&classic_api)
+            .output()
+            .expect("run node classic reordered enum check");
+        assert!(
+            node_out.status.success(),
+            "classic reordered enum check failed:\n{}",
+            String::from_utf8_lossy(&node_out.stderr)
+        );
     }
 
     #[test]
@@ -3685,17 +4295,17 @@ fn main() {
             String::from_utf8_lossy(&exec_inline.stderr)
         );
 
-        // Corrupt UTF-8 inside .ftl.lz4: argument errors must still precede FormatFailed,
-        // and valid arguments must surface RenderError::FormatFailed.
-        let bad_utf8_dir = out_dir.join("rust/inline-plural-app-bad-utf8");
-        fs::create_dir_all(&bad_utf8_dir).unwrap();
-        fs::copy(inline_dir.join("api.rs"), bad_utf8_dir.join("api.rs")).unwrap();
-        fs::write(
-            bad_utf8_dir.join("en-x-synth.ftl.lz4"),
-            [2u8, 0, 0, 0, 0x20, 0xff, 0xfe],
-        )
-        .unwrap();
-        let bad_utf8_runner = r#"
+        // Corrupt UTF-8 and corrupt DEFLATE bytes inside .ftl.deflate: argument errors must
+        // still precede FormatFailed, and valid arguments must surface RenderError::FormatFailed.
+        for (label, payload) in [
+            ("bad-utf8", vec![0x01, 0x02, 0x00, 0xfd, 0xff, 0xff, 0xfe]),
+            ("bad-deflate", vec![0xff, 0xff]),
+        ] {
+            let bad_dir = out_dir.join(format!("rust/inline-plural-app-{label}"));
+            fs::create_dir_all(&bad_dir).unwrap();
+            fs::copy(inline_dir.join("api.rs"), bad_dir.join("api.rs")).unwrap();
+            fs::write(bad_dir.join("en-x-synth.ftl.deflate"), &payload).unwrap();
+            let bad_runner = r#"
 mod api;
 use api::*;
 
@@ -3709,42 +4319,43 @@ fn main() {
         render_dotted("en-x-synth", "synth.test.two", &[("a", Value::String("x")), ("b", Value::Cardinal(1))]),
         Err(RenderError::InvalidArgumentType("a".to_string()))
     );
-    // Valid arguments surface FormatFailed from invalid UTF-8 in compressed FTL.
+    // Valid arguments surface FormatFailed from corrupt compressed FTL or invalid UTF-8.
     assert_eq!(
         render_dotted("en-x-synth", "synth.test.two", &[("a", Value::Cardinal(1)), ("b", Value::Cardinal(1))]),
         Err(RenderError::FormatFailed)
     );
 }
 "#;
-        let bad_rs = bad_utf8_dir.join("main.rs");
-        fs::write(&bad_rs, bad_utf8_runner.as_bytes()).unwrap();
-        let bad_bin = bad_utf8_dir.join("bad_utf8_bin");
-        let compile_bad = Command::new("rustc")
-            .arg("--edition=2024")
-            .arg("-D")
-            .arg("warnings")
-            .arg("-L")
-            .arg(deps_dir)
-            .arg("--extern")
-            .arg(format!("fluent_bundle={}", rlib.display()))
-            .arg("-o")
-            .arg(&bad_bin)
-            .arg(&bad_rs)
-            .output()
-            .expect("invoke rustc for corrupt-utf8 test");
-        assert!(
-            compile_bad.status.success(),
-            "rustc bad_utf8 failed:\n{}",
-            String::from_utf8_lossy(&compile_bad.stderr)
-        );
-        let exec_bad = Command::new(&bad_bin)
-            .output()
-            .expect("execute bad_utf8 binary");
-        assert!(
-            exec_bad.status.success(),
-            "bad_utf8 binary failed:\nstdout:\n{}\nstderr:\n{}",
-            String::from_utf8_lossy(&exec_bad.stdout),
-            String::from_utf8_lossy(&exec_bad.stderr)
-        );
+            let bad_rs = bad_dir.join("main.rs");
+            fs::write(&bad_rs, bad_runner.as_bytes()).unwrap();
+            let bad_bin = bad_dir.join("bad_bin");
+            let compile_bad = Command::new("rustc")
+                .arg("--edition=2024")
+                .arg("-D")
+                .arg("warnings")
+                .arg("-L")
+                .arg(deps_dir)
+                .arg("--extern")
+                .arg(format!("fluent_bundle={}", rlib.display()))
+                .arg("-o")
+                .arg(&bad_bin)
+                .arg(&bad_rs)
+                .output()
+                .expect("invoke rustc for corrupt-deflate test");
+            assert!(
+                compile_bad.status.success(),
+                "rustc {label} failed:\n{}",
+                String::from_utf8_lossy(&compile_bad.stderr)
+            );
+            let exec_bad = Command::new(&bad_bin)
+                .output()
+                .expect("execute corrupt-deflate binary");
+            assert!(
+                exec_bad.status.success(),
+                "{label} binary failed:\nstdout:\n{}\nstderr:\n{}",
+                String::from_utf8_lossy(&exec_bad.stdout),
+                String::from_utf8_lossy(&exec_bad.stderr)
+            );
+        }
     }
 }

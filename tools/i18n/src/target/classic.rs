@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use crate::fault::Fault;
-use crate::target::{esm, ftl::generate_bundle_ftl, model::TargetBundle};
+use crate::target::{esm, ftl::generate_compact_bundle_ftl, model::TargetBundle};
 use std::{fs, path::Path};
 
 /// Bundle the pinned local Fluent modules without eval, imports or a build-time JS dependency.
@@ -63,7 +63,7 @@ pub fn generate_classic_target(
     code.push_str(&vendor_code(vendor)?);
     code.push_str("const CATALOGS = {\n");
     for locale in &bundle.locales {
-        let ftl = generate_bundle_ftl(bundle, &locale.tag).map_err(|f| vec![f])?;
+        let ftl = generate_compact_bundle_ftl(bundle, &locale.tag).map_err(|f| vec![f])?;
         code.push_str(&format!(
             "{}: {},\n",
             serde_json::to_string(&locale.tag).unwrap(),
@@ -71,7 +71,7 @@ pub fn generate_classic_target(
         ));
     }
     code.push_str("};\n");
-    let api = esm::generate_esm_api_code(bundle)?;
+    let api = esm::generate_compact_js_api_code(bundle)?;
     for line in api.lines() {
         if !line.starts_with("import ") {
             code.push_str(line.strip_prefix("export ").unwrap_or(line));

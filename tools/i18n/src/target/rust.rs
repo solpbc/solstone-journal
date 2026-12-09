@@ -2,209 +2,15 @@
 // Copyright (c) 2026 sol pbc
 
 use crate::fault::Fault;
-use crate::target::ftl::generate_bundle_ftl;
+use crate::target::deflate::{EMITTED_DECOMPRESS_DEFLATE_RS, compress_deflate, decompress_deflate};
+use crate::target::ftl::{
+    compact_enum_variant_key, compact_message_key, generate_bundle_ftl, generate_compact_bundle_ftl,
+};
 use crate::target::model::TargetBundle;
 use crate::vocab::{FormatIntent, ScalarType};
+use fluent_bundle::{FluentBundle, FluentResource};
 use std::fs;
 use std::path::Path;
-
-const LZ4_HASH_LOG: u32 = 12;
-const LZ4_HASH_SIZE: usize = 1 << LZ4_HASH_LOG;
-const LZ4_MIN_MATCH: usize = 4;
-const LZ4_MAX_DISTANCE: usize = 65_535;
-const LZ4_LAST_LITERALS: usize = 5;
-const LZ4_MF_LIMIT: usize = 12;
-const LZ4_MAX_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
-
-#[inline]
-fn lz4_hash4(input: &[u8], pos: usize) -> usize {
-    let val = u32::from_le_bytes([input[pos], input[pos + 1], input[pos + 2], input[pos + 3]]);
-    (val.wrapping_mul(2_654_435_761) >> (32 - LZ4_HASH_LOG)) as usize
-}
-
-fn push_extended_len(out: &mut Vec<u8>, mut extra: usize) {
-    while extra >= 255 {
-        out.push(255);
-        extra -= 255;
-    }
-    out.push(extra as u8);
-}
-
-/// Deterministic, zero-dependency LZ4-block compressor with a 4-byte little-endian
-/// uncompressed length header.
-pub(crate) fn compress_lz4_block(input: &[u8]) -> Result<Vec<u8>, Fault> {
-    let Ok(len_u32) = u32::try_from(input.len()) else {
-        return Err(Fault::catalog("io-error"));
-    };
-    let mut out = Vec::with_capacity(4 + input.len() / 2);
-    out.extend_from_slice(&len_u32.to_le_bytes());
-    if input.is_empty() {
-        return Ok(out);
-    }
-
-    let mut table = [u32::MAX; LZ4_HASH_SIZE];
-    let mut anchor = 0usize;
-    let mut pos = 0usize;
-
-    if input.len() >= LZ4_MF_LIMIT {
-        let mf_limit = input.len() - LZ4_MF_LIMIT;
-        let match_limit = input.len() - LZ4_LAST_LITERALS;
-        while pos <= mf_limit {
-            let h = lz4_hash4(input, pos);
-            let candidate = table[h];
-            table[h] = pos as u32;
-
-            let mut matched = None;
-            if candidate != u32::MAX {
-                let cand = candidate as usize;
-                let dist = pos - cand;
-                if (1..=LZ4_MAX_DISTANCE).contains(&dist)
-                    && input[cand..cand + LZ4_MIN_MATCH] == input[pos..pos + LZ4_MIN_MATCH]
-                {
-                    let mut mlen = LZ4_MIN_MATCH;
-                    while pos + mlen < match_limit && input[cand + mlen] == input[pos + mlen] {
-                        mlen += 1;
-                    }
-                    matched = Some((dist, mlen));
-                }
-            }
-
-            if let Some((dist, mlen)) = matched {
-                let lit_len = pos - anchor;
-                let ml_code = mlen - LZ4_MIN_MATCH;
-                let token = ((lit_len.min(15) as u8) << 4) | (ml_code.min(15) as u8);
-                out.push(token);
-                if lit_len >= 15 {
-                    push_extended_len(&mut out, lit_len - 15);
-                }
-                out.extend_from_slice(&input[anchor..pos]);
-                out.extend_from_slice(&(dist as u16).to_le_bytes());
-                if ml_code >= 15 {
-                    push_extended_len(&mut out, ml_code - 15);
-                }
-                pos += mlen;
-                anchor = pos;
-                if pos <= mf_limit && pos >= 2 {
-                    let prev = pos - 2;
-                    table[lz4_hash4(input, prev)] = prev as u32;
-                }
-            } else {
-                pos += 1;
-            }
-        }
-    }
-
-    let lit_len = input.len() - anchor;
-    let token = (lit_len.min(15) as u8) << 4;
-    out.push(token);
-    if lit_len >= 15 {
-        push_extended_len(&mut out, lit_len - 15);
-    }
-    out.extend_from_slice(&input[anchor..]);
-    Ok(out)
-}
-
-/// Companion decoder matching the emitted `decompress_lz4` function in generated `api.rs`.
-pub(crate) fn decompress_lz4_block(input: &[u8]) -> Result<Vec<u8>, ()> {
-    if input.len() < 4 {
-        return Err(());
-    }
-    let expected_len = u32::from_le_bytes([input[0], input[1], input[2], input[3]]) as usize;
-    if expected_len > LZ4_MAX_DECOMPRESSED_BYTES {
-        return Err(());
-    }
-    if expected_len == 0 {
-        return if input.len() == 4 {
-            Ok(Vec::new())
-        } else {
-            Err(())
-        };
-    }
-    let mut out = Vec::with_capacity(expected_len);
-    let mut pos = 4usize;
-    while pos < input.len() {
-        if out.len() >= expected_len {
-            return Err(());
-        }
-        let token = input[pos];
-        pos += 1;
-        let mut lit_len = (token >> 4) as usize;
-        if lit_len == 15 {
-            loop {
-                if pos >= input.len() {
-                    return Err(());
-                }
-                let extra = input[pos] as usize;
-                pos += 1;
-                lit_len = lit_len.checked_add(extra).ok_or(())?;
-                if extra != 255 {
-                    break;
-                }
-            }
-        }
-        let lit_end = pos.checked_add(lit_len).ok_or(())?;
-        if lit_end > input.len() {
-            return Err(());
-        }
-        if out
-            .len()
-            .checked_add(lit_len)
-            .is_none_or(|n| n > expected_len)
-        {
-            return Err(());
-        }
-        out.extend_from_slice(&input[pos..lit_end]);
-        pos = lit_end;
-        if pos == input.len() {
-            if (token & 0x0f) != 0 {
-                return Err(());
-            }
-            break;
-        }
-        if pos + 2 > input.len() {
-            return Err(());
-        }
-        let offset = u16::from_le_bytes([input[pos], input[pos + 1]]) as usize;
-        pos += 2;
-        if offset == 0 || offset > out.len() {
-            return Err(());
-        }
-        let mut match_len = (token & 0x0f) as usize + LZ4_MIN_MATCH;
-        if (token & 0x0f) == 15 {
-            loop {
-                if pos >= input.len() {
-                    return Err(());
-                }
-                let extra = input[pos] as usize;
-                pos += 1;
-                match_len = match_len.checked_add(extra).ok_or(())?;
-                if extra != 255 {
-                    break;
-                }
-            }
-        }
-        if out
-            .len()
-            .checked_add(match_len)
-            .is_none_or(|n| n > expected_len)
-        {
-            return Err(());
-        }
-        let start = out.len() - offset;
-        if offset >= match_len {
-            out.extend_from_within(start..start + match_len);
-        } else {
-            for i in 0..match_len {
-                let b = out[start + i];
-                out.push(b);
-            }
-        }
-    }
-    if out.len() != expected_len {
-        return Err(());
-    }
-    Ok(out)
-}
 
 pub fn generate_rust_target(bundle: &TargetBundle, dest_dir: &Path) -> Result<(), Vec<Fault>> {
     for msg in &bundle.messages {
@@ -219,21 +25,23 @@ pub fn generate_rust_target(bundle: &TargetBundle, dest_dir: &Path) -> Result<()
     fs::create_dir_all(&bundle_dir).map_err(|_| vec![Fault::catalog("io-error")])?;
 
     // 1. Generate raw .ftl (retained on disk for inspection and locale discovery)
-    //    and compressed .ftl.lz4 (embedded once per locale in api.rs).
+    //    and compact-keyed RFC 1951 DEFLATE .ftl.deflate (embedded once per locale in api.rs).
     for loc in &bundle.locales {
         let ftl_content = generate_bundle_ftl(bundle, &loc.tag).map_err(|f| vec![f])?;
         let ftl_path = bundle_dir.join(format!("{}.ftl", loc.tag));
         fs::write(&ftl_path, ftl_content.as_bytes())
             .map_err(|_| vec![Fault::catalog("io-error")])?;
 
-        let compressed = compress_lz4_block(ftl_content.as_bytes()).map_err(|f| vec![f])?;
+        let compact_ftl = generate_compact_bundle_ftl(bundle, &loc.tag).map_err(|f| vec![f])?;
+        let compressed = compress_deflate(compact_ftl.as_bytes()).map_err(|f| vec![f])?;
         let verified =
-            decompress_lz4_block(&compressed).map_err(|()| vec![Fault::catalog("io-error")])?;
-        if verified != ftl_content.as_bytes() {
+            decompress_deflate(&compressed).map_err(|()| vec![Fault::catalog("io-error")])?;
+        if verified != compact_ftl.as_bytes() {
             return Err(vec![Fault::catalog("io-error")]);
         }
-        let lz4_path = bundle_dir.join(format!("{}.ftl.lz4", loc.tag));
-        fs::write(&lz4_path, &compressed).map_err(|_| vec![Fault::catalog("io-error")])?;
+        verify_compact_ftl_alignment(bundle, &compact_ftl).map_err(|f| vec![f])?;
+        let deflate_path = bundle_dir.join(format!("{}.ftl.deflate", loc.tag));
+        fs::write(&deflate_path, &compressed).map_err(|_| vec![Fault::catalog("io-error")])?;
     }
 
     // 2. Generate table-driven api.rs
@@ -241,6 +49,42 @@ pub fn generate_rust_target(bundle: &TargetBundle, dest_dir: &Path) -> Result<()
     let api_path = bundle_dir.join("api.rs");
     fs::write(&api_path, api_code.as_bytes()).map_err(|_| vec![Fault::catalog("io-error")])?;
 
+    Ok(())
+}
+
+fn verify_compact_ftl_alignment(bundle: &TargetBundle, compact_ftl: &str) -> Result<(), Fault> {
+    let resource = FluentResource::try_new(compact_ftl.to_string())
+        .map_err(|_| Fault::catalog("resource-format"))?;
+    let lang = "en"
+        .parse()
+        .map_err(|_| Fault::catalog("resource-format"))?;
+    let mut check_bundle = FluentBundle::new(vec![lang]);
+    check_bundle
+        .add_resource(resource)
+        .map_err(|_| Fault::catalog("resource-format"))?;
+    for (msg_idx, msg) in bundle.messages.iter().enumerate() {
+        match msg.meta.format_intent {
+            FormatIntent::Text | FormatIntent::Cardinal => {
+                let key = compact_message_key(msg_idx);
+                if check_bundle.get_message(&key).is_none() {
+                    return Err(Fault::catalog("io-error"));
+                }
+            }
+            FormatIntent::Enum => {
+                let sel = msg
+                    .meta
+                    .selector
+                    .as_ref()
+                    .ok_or_else(|| Fault::catalog("invalid-metadata"))?;
+                for var_idx in 0..sel.enum_values.len() {
+                    let key = compact_enum_variant_key(msg_idx, var_idx);
+                    if check_bundle.get_message(&key).is_none() {
+                        return Err(Fault::catalog("io-error"));
+                    }
+                }
+            }
+        }
+    }
     Ok(())
 }
 
@@ -314,7 +158,7 @@ fn generate_rust_api_code(bundle: &TargetBundle) -> Result<String, Fault> {
     // Single compressed FTL embed per locale shared across isolate=false and isolate=true.
     for (idx, loc) in bundle.locales.iter().enumerate() {
         s.push_str(&format!(
-            "static FTL_{idx}: &[u8] = include_bytes!(\"{tag}.ftl.lz4\");\n",
+            "static FTL_{idx}: &[u8] = include_bytes!(\"{tag}.ftl.deflate\");\n",
             tag = loc.tag,
         ));
     }
@@ -465,7 +309,8 @@ const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
     const CARD_MAX: i64 = 2_147_483_647;
 
     s.push_str("static MESSAGES: &[MessageDesc] = &[\n");
-    for msg in &bundle.messages {
+    for (msg_idx, msg) in bundle.messages.iter().enumerate() {
+        let compact_key = compact_message_key(msg_idx);
         let args_expr = if msg.meta.arguments.is_empty() {
             "&[]".to_string()
         } else {
@@ -491,10 +336,7 @@ const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
 
         match msg.meta.format_intent {
             FormatIntent::Text => {
-                s.push_str(&format!(
-                    "    text_msg(\"{}\", {}),\n",
-                    msg.resource_key, args_expr
-                ));
+                s.push_str(&format!("    text_msg(\"{compact_key}\", {args_expr}),\n"));
             }
             FormatIntent::Enum => {
                 let sel = msg
@@ -513,20 +355,19 @@ const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
                     .position(|a| a.name == sel.name)
                     .ok_or_else(|| Fault::catalog("invalid-metadata"))?;
                 let mut variants = Vec::with_capacity(sel.enum_values.len());
-                for val in &sel.enum_values {
-                    let var_key =
-                        crate::target::model::enum_variant_resource_key(&msg.resource_key, val);
+                for (var_idx, val) in sel.enum_values.iter().enumerate() {
+                    let var_key = compact_enum_variant_key(msg_idx, var_idx);
                     variants.push(format!("(\"{val}\", \"{var_key}\")"));
                 }
-                let def_key =
-                    crate::target::model::enum_variant_resource_key(&msg.resource_key, def_val);
+                let def_idx = sel
+                    .enum_values
+                    .iter()
+                    .position(|v| v == def_val)
+                    .ok_or_else(|| Fault::new("enum-variant", "*", &msg.id))?;
+                let def_key = compact_enum_variant_key(msg_idx, def_idx);
                 s.push_str(&format!(
-                    "    MessageDesc {{ key: \"{}\", args: {}, intent: Intent::Enum {{ selector_idx: {}, variants: &[{}], default_key: \"{}\" }} }},\n",
-                    msg.resource_key,
-                    args_expr,
-                    sel_idx,
+                    "    MessageDesc {{ key: \"{compact_key}\", args: {args_expr}, intent: Intent::Enum {{ selector_idx: {sel_idx}, variants: &[{}], default_key: \"{def_key}\" }} }},\n",
                     variants.join(", "),
-                    def_key
                 ));
             }
             FormatIntent::Cardinal => {
@@ -553,10 +394,7 @@ const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
                     inlines.push(format!("(\"{inline_arg}\", {inline_idx})"));
                 }
                 s.push_str(&format!(
-                    "    MessageDesc {{ key: \"{}\", args: {}, intent: Intent::Cardinal {{ selector_idx: {}, inline_selectors: &[{}] }} }},\n",
-                    msg.resource_key,
-                    args_expr,
-                    sel_idx,
+                    "    MessageDesc {{ key: \"{compact_key}\", args: {args_expr}, intent: Intent::Cardinal {{ selector_idx: {sel_idx}, inline_selectors: &[{}] }} }},\n",
                     inlines.join(", ")
                 ));
             }
@@ -666,102 +504,10 @@ const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
     }}
 }}
 
-fn decompress_lz4(input: &[u8]) -> Result<String, RenderError> {{
-    const MAX_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
-    if input.len() < 4 {{
-        return Err(RenderError::FormatFailed);
-    }}
-    let expected_len = u32::from_le_bytes([input[0], input[1], input[2], input[3]]) as usize;
-    if expected_len > MAX_DECOMPRESSED_BYTES {{
-        return Err(RenderError::FormatFailed);
-    }}
-    if expected_len == 0 {{
-        return if input.len() == 4 {{
-            Ok(String::new())
-        }} else {{
-            Err(RenderError::FormatFailed)
-        }};
-    }}
-    let mut out = Vec::with_capacity(expected_len);
-    let mut pos = 4usize;
-    while pos < input.len() {{
-        if out.len() >= expected_len {{
-            return Err(RenderError::FormatFailed);
-        }}
-        let token = input[pos];
-        pos += 1;
-        let mut lit_len = (token >> 4) as usize;
-        if lit_len == 15 {{
-            loop {{
-                if pos >= input.len() {{
-                    return Err(RenderError::FormatFailed);
-                }}
-                let extra = input[pos] as usize;
-                pos += 1;
-                lit_len = lit_len.checked_add(extra).ok_or(RenderError::FormatFailed)?;
-                if extra != 255 {{
-                    break;
-                }}
-            }}
-        }}
-        let lit_end = pos.checked_add(lit_len).ok_or(RenderError::FormatFailed)?;
-        if lit_end > input.len() {{
-            return Err(RenderError::FormatFailed);
-        }}
-        if out.len().checked_add(lit_len).is_none_or(|n| n > expected_len) {{
-            return Err(RenderError::FormatFailed);
-        }}
-        out.extend_from_slice(&input[pos..lit_end]);
-        pos = lit_end;
-        if pos == input.len() {{
-            if (token & 0x0f) != 0 {{
-                return Err(RenderError::FormatFailed);
-            }}
-            break;
-        }}
-        if pos + 2 > input.len() {{
-            return Err(RenderError::FormatFailed);
-        }}
-        let offset = u16::from_le_bytes([input[pos], input[pos + 1]]) as usize;
-        pos += 2;
-        if offset == 0 || offset > out.len() {{
-            return Err(RenderError::FormatFailed);
-        }}
-        let mut match_len = (token & 0x0f) as usize + 4;
-        if (token & 0x0f) == 15 {{
-            loop {{
-                if pos >= input.len() {{
-                    return Err(RenderError::FormatFailed);
-                }}
-                let extra = input[pos] as usize;
-                pos += 1;
-                match_len = match_len.checked_add(extra).ok_or(RenderError::FormatFailed)?;
-                if extra != 255 {{
-                    break;
-                }}
-            }}
-        }}
-        if out.len().checked_add(match_len).is_none_or(|n| n > expected_len) {{
-            return Err(RenderError::FormatFailed);
-        }}
-        let start = out.len() - offset;
-        if offset >= match_len {{
-            out.extend_from_within(start..start + match_len);
-        }} else {{
-            for i in 0..match_len {{
-                let b = out[start + i];
-                out.push(b);
-            }}
-        }}
-    }}
-    if out.len() != expected_len {{
-        return Err(RenderError::FormatFailed);
-    }}
-    String::from_utf8(out).map_err(|_| RenderError::FormatFailed)
-}}
+{inflate_fn}
 
 fn load_bundle(compressed: &[u8], use_isolating: bool) -> Result<FluentBundle<FluentResource>, RenderError> {{
-    let ftl = decompress_lz4(compressed)?;
+    let ftl = decompress_deflate(compressed)?;
     let lang = "und".parse().map_err(|_| RenderError::FormatFailed)?;
     let mut bundle = FluentBundle::new_concurrent(vec![lang]);
     bundle.set_use_isolating(use_isolating);
@@ -772,6 +518,7 @@ fn load_bundle(compressed: &[u8], use_isolating: bool) -> Result<FluentBundle<Fl
 }}
 "#,
         cat_arg = crate::plural::CATEGORY_ARGUMENT,
+        inflate_fn = EMITTED_DECOMPRESS_DEFLATE_RS,
     ));
 
     Ok(s)

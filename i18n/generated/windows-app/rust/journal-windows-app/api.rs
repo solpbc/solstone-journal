@@ -306,16 +306,16 @@ pub enum MessageId {
     m6a6f75726e616c2e77696e646f77732e796f75722e64657669636573,
 }
 
-static FTL_0: &[u8] = include_bytes!("en-US.ftl.lz4");
-static FTL_1: &[u8] = include_bytes!("es-419.ftl.lz4");
-static FTL_2: &[u8] = include_bytes!("de.ftl.lz4");
-static FTL_3: &[u8] = include_bytes!("it.ftl.lz4");
-static FTL_4: &[u8] = include_bytes!("te.ftl.lz4");
-static FTL_5: &[u8] = include_bytes!("th.ftl.lz4");
-static FTL_6: &[u8] = include_bytes!("my.ftl.lz4");
-static FTL_7: &[u8] = include_bytes!("hi.ftl.lz4");
-static FTL_8: &[u8] = include_bytes!("zh-Hans.ftl.lz4");
-static FTL_9: &[u8] = include_bytes!("fr.ftl.lz4");
+static FTL_0: &[u8] = include_bytes!("en-US.ftl.deflate");
+static FTL_1: &[u8] = include_bytes!("es-419.ftl.deflate");
+static FTL_2: &[u8] = include_bytes!("de.ftl.deflate");
+static FTL_3: &[u8] = include_bytes!("it.ftl.deflate");
+static FTL_4: &[u8] = include_bytes!("te.ftl.deflate");
+static FTL_5: &[u8] = include_bytes!("th.ftl.deflate");
+static FTL_6: &[u8] = include_bytes!("my.ftl.deflate");
+static FTL_7: &[u8] = include_bytes!("hi.ftl.deflate");
+static FTL_8: &[u8] = include_bytes!("zh-Hans.ftl.deflate");
+static FTL_9: &[u8] = include_bytes!("fr.ftl.deflate");
 
 #[allow(dead_code, unused_parens)]
 fn plural_category(family: Option<&str>, count: i64) -> &'static str {
@@ -795,280 +795,280 @@ const fn arg_c(name: &'static str, min: i64, max: i64) -> ArgDesc {
 }
 
 static MESSAGES: &[MessageDesc] = &[
-    text_msg("m6a6f75726e616c2e77696e646f77732e6164642e646576696365", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e61646d696e2e7465726d696e616c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e61646f70742e6c616e64696e672e6c696e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6261636b75702e6c696e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6261636b75702e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6272616e64", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e62726f777365722e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e62726f777365722e6c696e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e62726f777365722e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e63616e63656c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e63686f6f73652e6c6f636174696f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636c6f7365", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f6e6669726d65642e6c696e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e627574746f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f6e74696e75652e696e2e736f6c73746f6e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f70696564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f706965642e61626f7574", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f70792e61626f7574", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f70792e61626f75742e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f70792e6c696e6b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e636f756e74646f776e", &[arg_s("time")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e656d7074792e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f61642e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6c6f6164696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e6e6f742e72756e6e696e672e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e70656572", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646576696365732e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6469736b2e75736564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e6e6f742e72756e6e696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e6f746865722e6163636f756e74", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e72756e6e696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e7374617274696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f70706564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646973706c61792e73746f7070696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646f776e6c6f61642e736f6c73746f6e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e646f776e6c6f6164732e70726f6772657373", &[arg_s("done"), arg_s("total")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e626f6f742e706172616d65746572", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e6e6f2e726561736f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e636c692e72756e", &[arg_s("error")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e646f776e6c6f61642e6368616e676564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e666c6f772e696e74656e74", &[arg_s("intent")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e6d697373696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e666f6c6465722e7265717569726564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e68616e646f66662e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6279746573", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e636f756e74", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e656d707479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e696d616765", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e6e6f2e73697a65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e706e67", &[arg_s("side")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e69636f6e2e73697a65", &[arg_s("side")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e61646472657373", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e6f66666c696e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6a6f75726e616c2e726573706f6e7365", &[arg_s("status")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6d61726b2e6368616e676564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e6f7065726174696f6e2e62757379", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e706167652e756e737570706f72746564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e70616972696e672e6c696e6b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e706172616d657465722e6d697373696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e70726566732e756e7265616461626c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7265646972656374", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e726571756573742e756e6b6e6f776e", &[arg_s("command")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e726f7574652e756e6b6e6f776e", &[arg_s("method"), arg_s("path")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e72756e74696d652e6d697373696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f7079", &[arg_s("error")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e73657175656e6365", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617274", &[arg_s("error")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e7374617465", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e756e66696e6973686564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e77616974", &[arg_s("error")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7368656c6c2e6f70656e", &[arg_s("target")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e6f70656e", &[arg_s("opened")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7369676e696e2e7772697465", &[arg_s("result")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e6d697373696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7374617475732e736368656d61", &[arg_s("schema")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e737465702e73617665", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7465726d696e616c2e6f70656e", &[arg_s("error")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e63686f696365", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e7468696e6b696e672e756e617661696c61626c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6572726f722e77696e646f772e6f70656e", &[arg_s("reason")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6865616c7468", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6865616c746879", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e686f6d652e6c696e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e686f6d652e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6a6f75726e616c2e666f756e64", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e", &[arg_s("relative")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f77", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e6a7573742e6e6f772e706169726564", &[arg_s("date")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e706169726564", &[arg_s("relative"), arg_s("date")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6173742e7365656e2e756e6b6e6f776e2e706169726564", &[arg_s("date")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c696e6b2e657870697265642e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564", &[arg_s("path")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d", &[arg_s("path")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e627574746f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d", &[arg_s("path")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65", &[arg_s("path")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e616374696f6e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e636c656172", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e6f6666", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6c6f636b2e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e656d7074792e6e616d65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e6e616d65", &[arg_s("first"), arg_s("second"), arg_s("words")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e706c616365686f6c6465722e776f726473", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e6e616d65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d61726b2e756e617661696c61626c652e776f726473", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d6f64656c732e646f776e6c6f6164696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6d6f64656c732e6d697373696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e636f6e6669726d", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f73652e637461", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f736564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c70", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e636c6f7365642e68656c702e77696e646f7773", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6e6f742e726561636861626c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e7473", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6167656e74732e77696e646f7773", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e637461", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e646972656374", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e6469726563742e77696e646f7773", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e6574776f726b2e6f70656e2e756e74696c2e77696e646f7773", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e6563746564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6e657665722e636f6e6e65637465642e706169726564", &[arg_s("date")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e6261636b7570", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e62726f77736572", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e66726573682e6c696e6b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6f70656e2e6a6f75726e616c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e6f746865722e6163636f756e742e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e706169722e746869732e7063", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e646f6e65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e67", &[arg_s("label")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e68656164696e672e756e6e616d6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f7465", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e616e797768657265", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e6e6f74652e746869732e7063", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f76652e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e72656d6f766564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7061697265642e756e70616972", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e636c6f736564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e636f6465", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e6661696c65642e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e696e737472756374696f6e73", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e6f70656e696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e7063", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616972696e672e746869732e70632e636f7079", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e6261636b7570", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e64657669636573", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e686f6d65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e6a6f75726e616c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e72756e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e73746172747570", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e70616e65732e75706461746573", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e706565722e6a6f75726e616c73", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e71756974", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7175697474696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72656c61792e7365747570", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f7665", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f76652e626f6479", &[arg_s("name")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f76652e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72656d6f76652e7469746c65", &[arg_s("name")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72657374617274", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e72756e2e73746174652e6c696e6b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6170702e7465726d", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6170702e74657874", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e62616e64", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666974732e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6c6162656c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6f7665726c617073", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e74657874", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c", &[arg_s("path")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e7465726d", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6a6f75726e616c2e74657874", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6c6f63616c2e64657363", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e726573746f72652e66726f6d2e6261636b7570", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7369676e2e696e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7374617274", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e73746570", &[arg_s("n")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e73746f70706564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7375627469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e6c656164", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7465726d", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e74657874", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7468696e6b696e672e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73657475702e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73686f772e696e2e6578706c6f726572", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7369676e696e2e6661696c6564", &[]),
-    MessageDesc { key: "m6a6f75726e616c2e77696e646f77732e73697a652e6279746573", args: &[arg_c("quantity", -2147483648, 2147483647)], intent: Intent::Cardinal { selector_idx: 0, inline_selectors: &[] } },
-    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e6762", &[arg_s("value")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e6b62", &[arg_s("value")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e6d62", &[arg_s("value")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73697a652e7462", &[arg_s("value")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7374617274", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746172742e61742e7369676e2e696e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e737461727475702e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7374617475732e6661696c6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e627261696e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e646f63746f72", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e696e7374616c6c2e6d6f64656c73", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e6a6f75726e616c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746570732e73657276696365", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e73746f70", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e7472792e616761696e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e756e6b6e6f776e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e756e6e616d65642e646576696365", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e636865636b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f2e646f776e6c6f6164", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6175746f6d61746963", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7375627469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e617661696c61626c652e7469746c65", &[arg_s("target")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e616761696e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b2e6e6f77", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e636865636b696e672e776974682e646f776e6c6f61646564", &[arg_s("downloaded")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646179", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e6d657465726564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e72657374726963746564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e726f616d696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646566657272616c2e756e6b6e6f776e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e72657461696e732e646f776e6c6f61646564", &[arg_s("downloaded")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e646f776e6c6f6164696e672e7469746c65", &[arg_s("target")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e72657461696e65642e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e636865636b2e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e72657461696e65642e626f6479", &[arg_s("downloaded")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e646f776e6c6f61642e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e6d697373696e67", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e696e7374616c6c2e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e626f6479", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6661696c7572652e73746f702e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e686561646572", &[arg_s("version")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e686f772e6f6674656e", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7375627469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e696e7374616c6c696e672e7469746c65", &[arg_s("downloaded")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6a7573742e6e6f77", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6c6173742e636865636b6564", &[arg_s("relative")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6d6f6e7468", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e6e657665722e636865636b6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e70726976616379", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e72656164792e7469746c65", &[arg_s("downloaded")]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e636865636b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e72657472792e646f776e6c6f6164", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7375627469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e756e617661696c61626c652e7469746c65", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e75702e746f2e64617465", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e757064617465732e7765656b", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e776861742e68617070656e6564", &[]),
-    text_msg("m6a6f75726e616c2e77696e646f77732e796f75722e64657669636573", &[]),
+    text_msg("k0", &[]),
+    text_msg("k1", &[]),
+    text_msg("k2", &[]),
+    text_msg("k3", &[]),
+    text_msg("k4", &[]),
+    text_msg("k5", &[]),
+    text_msg("k6", &[]),
+    text_msg("k7", &[]),
+    text_msg("k8", &[]),
+    text_msg("k9", &[]),
+    text_msg("k10", &[]),
+    text_msg("k11", &[]),
+    text_msg("k12", &[]),
+    text_msg("k13", &[]),
+    text_msg("k14", &[]),
+    text_msg("k15", &[]),
+    text_msg("k16", &[]),
+    text_msg("k17", &[]),
+    text_msg("k18", &[]),
+    text_msg("k19", &[]),
+    text_msg("k20", &[arg_s("time")]),
+    text_msg("k21", &[]),
+    text_msg("k22", &[]),
+    text_msg("k23", &[]),
+    text_msg("k24", &[]),
+    text_msg("k25", &[]),
+    text_msg("k26", &[]),
+    text_msg("k27", &[]),
+    text_msg("k28", &[]),
+    text_msg("k29", &[]),
+    text_msg("k30", &[]),
+    text_msg("k31", &[]),
+    text_msg("k32", &[]),
+    text_msg("k33", &[]),
+    text_msg("k34", &[]),
+    text_msg("k35", &[]),
+    text_msg("k36", &[]),
+    text_msg("k37", &[arg_s("done"), arg_s("total")]),
+    text_msg("k38", &[]),
+    text_msg("k39", &[]),
+    text_msg("k40", &[arg_s("error")]),
+    text_msg("k41", &[]),
+    text_msg("k42", &[arg_s("intent")]),
+    text_msg("k43", &[]),
+    text_msg("k44", &[]),
+    text_msg("k45", &[]),
+    text_msg("k46", &[]),
+    text_msg("k47", &[]),
+    text_msg("k48", &[]),
+    text_msg("k49", &[]),
+    text_msg("k50", &[]),
+    text_msg("k51", &[arg_s("side")]),
+    text_msg("k52", &[arg_s("side")]),
+    text_msg("k53", &[]),
+    text_msg("k54", &[]),
+    text_msg("k55", &[arg_s("status")]),
+    text_msg("k56", &[]),
+    text_msg("k57", &[]),
+    text_msg("k58", &[]),
+    text_msg("k59", &[]),
+    text_msg("k60", &[]),
+    text_msg("k61", &[]),
+    text_msg("k62", &[]),
+    text_msg("k63", &[arg_s("command")]),
+    text_msg("k64", &[arg_s("method"), arg_s("path")]),
+    text_msg("k65", &[]),
+    text_msg("k66", &[]),
+    text_msg("k67", &[]),
+    text_msg("k68", &[arg_s("error")]),
+    text_msg("k69", &[]),
+    text_msg("k70", &[arg_s("error")]),
+    text_msg("k71", &[]),
+    text_msg("k72", &[]),
+    text_msg("k73", &[arg_s("error")]),
+    text_msg("k74", &[arg_s("target")]),
+    text_msg("k75", &[arg_s("opened")]),
+    text_msg("k76", &[arg_s("result")]),
+    text_msg("k77", &[]),
+    text_msg("k78", &[arg_s("schema")]),
+    text_msg("k79", &[]),
+    text_msg("k80", &[arg_s("error")]),
+    text_msg("k81", &[]),
+    text_msg("k82", &[]),
+    text_msg("k83", &[arg_s("reason")]),
+    text_msg("k84", &[]),
+    text_msg("k85", &[]),
+    text_msg("k86", &[]),
+    text_msg("k87", &[]),
+    text_msg("k88", &[]),
+    text_msg("k89", &[arg_s("relative")]),
+    text_msg("k90", &[]),
+    text_msg("k91", &[arg_s("date")]),
+    text_msg("k92", &[arg_s("relative"), arg_s("date")]),
+    text_msg("k93", &[]),
+    text_msg("k94", &[arg_s("date")]),
+    text_msg("k95", &[]),
+    text_msg("k96", &[]),
+    text_msg("k97", &[]),
+    text_msg("k98", &[]),
+    text_msg("k99", &[]),
+    text_msg("k100", &[]),
+    text_msg("k101", &[]),
+    text_msg("k102", &[arg_s("path")]),
+    text_msg("k103", &[]),
+    text_msg("k104", &[arg_s("path")]),
+    text_msg("k105", &[]),
+    text_msg("k106", &[]),
+    text_msg("k107", &[]),
+    text_msg("k108", &[arg_s("path")]),
+    text_msg("k109", &[arg_s("path")]),
+    text_msg("k110", &[]),
+    text_msg("k111", &[]),
+    text_msg("k112", &[]),
+    text_msg("k113", &[]),
+    text_msg("k114", &[]),
+    text_msg("k115", &[]),
+    text_msg("k116", &[]),
+    text_msg("k117", &[]),
+    text_msg("k118", &[]),
+    text_msg("k119", &[arg_s("first"), arg_s("second"), arg_s("words")]),
+    text_msg("k120", &[]),
+    text_msg("k121", &[]),
+    text_msg("k122", &[]),
+    text_msg("k123", &[]),
+    text_msg("k124", &[]),
+    text_msg("k125", &[]),
+    text_msg("k126", &[]),
+    text_msg("k127", &[]),
+    text_msg("k128", &[]),
+    text_msg("k129", &[]),
+    text_msg("k130", &[]),
+    text_msg("k131", &[]),
+    text_msg("k132", &[]),
+    text_msg("k133", &[]),
+    text_msg("k134", &[]),
+    text_msg("k135", &[]),
+    text_msg("k136", &[]),
+    text_msg("k137", &[]),
+    text_msg("k138", &[]),
+    text_msg("k139", &[]),
+    text_msg("k140", &[]),
+    text_msg("k141", &[arg_s("date")]),
+    text_msg("k142", &[]),
+    text_msg("k143", &[]),
+    text_msg("k144", &[]),
+    text_msg("k145", &[]),
+    text_msg("k146", &[]),
+    text_msg("k147", &[]),
+    text_msg("k148", &[]),
+    text_msg("k149", &[]),
+    text_msg("k150", &[arg_s("label")]),
+    text_msg("k151", &[]),
+    text_msg("k152", &[]),
+    text_msg("k153", &[]),
+    text_msg("k154", &[]),
+    text_msg("k155", &[]),
+    text_msg("k156", &[]),
+    text_msg("k157", &[]),
+    text_msg("k158", &[]),
+    text_msg("k159", &[]),
+    text_msg("k160", &[]),
+    text_msg("k161", &[]),
+    text_msg("k162", &[]),
+    text_msg("k163", &[]),
+    text_msg("k164", &[]),
+    text_msg("k165", &[]),
+    text_msg("k166", &[]),
+    text_msg("k167", &[]),
+    text_msg("k168", &[]),
+    text_msg("k169", &[]),
+    text_msg("k170", &[]),
+    text_msg("k171", &[]),
+    text_msg("k172", &[]),
+    text_msg("k173", &[]),
+    text_msg("k174", &[]),
+    text_msg("k175", &[]),
+    text_msg("k176", &[]),
+    text_msg("k177", &[arg_s("name")]),
+    text_msg("k178", &[]),
+    text_msg("k179", &[arg_s("name")]),
+    text_msg("k180", &[]),
+    text_msg("k181", &[]),
+    text_msg("k182", &[]),
+    text_msg("k183", &[]),
+    text_msg("k184", &[]),
+    text_msg("k185", &[]),
+    text_msg("k186", &[]),
+    text_msg("k187", &[]),
+    text_msg("k188", &[]),
+    text_msg("k189", &[]),
+    text_msg("k190", &[arg_s("path")]),
+    text_msg("k191", &[]),
+    text_msg("k192", &[]),
+    text_msg("k193", &[]),
+    text_msg("k194", &[]),
+    text_msg("k195", &[]),
+    text_msg("k196", &[]),
+    text_msg("k197", &[]),
+    text_msg("k198", &[arg_s("n")]),
+    text_msg("k199", &[]),
+    text_msg("k200", &[]),
+    text_msg("k201", &[]),
+    text_msg("k202", &[]),
+    text_msg("k203", &[]),
+    text_msg("k204", &[]),
+    text_msg("k205", &[]),
+    text_msg("k206", &[]),
+    text_msg("k207", &[]),
+    MessageDesc { key: "k208", args: &[arg_c("quantity", -2147483648, 2147483647)], intent: Intent::Cardinal { selector_idx: 0, inline_selectors: &[] } },
+    text_msg("k209", &[arg_s("value")]),
+    text_msg("k210", &[arg_s("value")]),
+    text_msg("k211", &[arg_s("value")]),
+    text_msg("k212", &[arg_s("value")]),
+    text_msg("k213", &[]),
+    text_msg("k214", &[]),
+    text_msg("k215", &[]),
+    text_msg("k216", &[]),
+    text_msg("k217", &[]),
+    text_msg("k218", &[]),
+    text_msg("k219", &[]),
+    text_msg("k220", &[]),
+    text_msg("k221", &[]),
+    text_msg("k222", &[]),
+    text_msg("k223", &[]),
+    text_msg("k224", &[]),
+    text_msg("k225", &[]),
+    text_msg("k226", &[]),
+    text_msg("k227", &[]),
+    text_msg("k228", &[]),
+    text_msg("k229", &[]),
+    text_msg("k230", &[]),
+    text_msg("k231", &[arg_s("target")]),
+    text_msg("k232", &[]),
+    text_msg("k233", &[]),
+    text_msg("k234", &[]),
+    text_msg("k235", &[arg_s("downloaded")]),
+    text_msg("k236", &[]),
+    text_msg("k237", &[]),
+    text_msg("k238", &[]),
+    text_msg("k239", &[]),
+    text_msg("k240", &[]),
+    text_msg("k241", &[]),
+    text_msg("k242", &[arg_s("downloaded")]),
+    text_msg("k243", &[arg_s("target")]),
+    text_msg("k244", &[]),
+    text_msg("k245", &[]),
+    text_msg("k246", &[]),
+    text_msg("k247", &[]),
+    text_msg("k248", &[arg_s("downloaded")]),
+    text_msg("k249", &[]),
+    text_msg("k250", &[]),
+    text_msg("k251", &[]),
+    text_msg("k252", &[]),
+    text_msg("k253", &[]),
+    text_msg("k254", &[]),
+    text_msg("k255", &[arg_s("version")]),
+    text_msg("k256", &[]),
+    text_msg("k257", &[]),
+    text_msg("k258", &[]),
+    text_msg("k259", &[arg_s("downloaded")]),
+    text_msg("k260", &[]),
+    text_msg("k261", &[arg_s("relative")]),
+    text_msg("k262", &[]),
+    text_msg("k263", &[]),
+    text_msg("k264", &[]),
+    text_msg("k265", &[arg_s("downloaded")]),
+    text_msg("k266", &[]),
+    text_msg("k267", &[]),
+    text_msg("k268", &[]),
+    text_msg("k269", &[]),
+    text_msg("k270", &[]),
+    text_msg("k271", &[]),
+    text_msg("k272", &[]),
+    text_msg("k273", &[]),
 ];
 
 fn prepare_message(
@@ -1172,102 +1172,368 @@ fn prepare_message(
     }
 }
 
-fn decompress_lz4(input: &[u8]) -> Result<String, RenderError> {
-    const MAX_DECOMPRESSED_BYTES: usize = 64 * 1024 * 1024;
-    if input.len() < 4 {
-        return Err(RenderError::FormatFailed);
+fn decompress_deflate(input: &[u8]) -> Result<String, RenderError> {
+    const MAX_OUT: usize = 64 * 1024 * 1024;
+    const LUT_BITS: u32 = 9;
+    const LUT_SIZE: usize = 1 << LUT_BITS;
+    const LUT_MASK: u32 = (LUT_SIZE as u32) - 1;
+    const LEN_BASE: [usize; 29] = [
+        3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115,
+        131, 163, 195, 227, 258,
+    ];
+    const LEN_EXTRA: [u32; 29] = [
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
+    ];
+    const DIST_BASE: [usize; 30] = [
+        1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537,
+        2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
+    ];
+    const DIST_EXTRA: [u32; 30] = [
+        0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12,
+        13, 13,
+    ];
+    const CL_ORDER: [usize; 19] = [
+        16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
+    ];
+
+    struct BitReader<'a> {
+        data: &'a [u8],
+        pos: usize,
+        buf: u64,
+        bits: u32,
     }
-    let expected_len = u32::from_le_bytes([input[0], input[1], input[2], input[3]]) as usize;
-    if expected_len > MAX_DECOMPRESSED_BYTES {
-        return Err(RenderError::FormatFailed);
-    }
-    if expected_len == 0 {
-        return if input.len() == 4 {
-            Ok(String::new())
-        } else {
-            Err(RenderError::FormatFailed)
-        };
-    }
-    let mut out = Vec::with_capacity(expected_len);
-    let mut pos = 4usize;
-    while pos < input.len() {
-        if out.len() >= expected_len {
-            return Err(RenderError::FormatFailed);
-        }
-        let token = input[pos];
-        pos += 1;
-        let mut lit_len = (token >> 4) as usize;
-        if lit_len == 15 {
-            loop {
-                if pos >= input.len() {
-                    return Err(RenderError::FormatFailed);
-                }
-                let extra = input[pos] as usize;
-                pos += 1;
-                lit_len = lit_len.checked_add(extra).ok_or(RenderError::FormatFailed)?;
-                if extra != 255 {
-                    break;
-                }
+    impl<'a> BitReader<'a> {
+        #[inline]
+        fn ensure(&mut self, n: u32) -> bool {
+            while self.bits < n && self.pos < self.data.len() {
+                self.buf |= (self.data[self.pos] as u64) << self.bits;
+                self.pos += 1;
+                self.bits += 8;
             }
+            self.bits >= n
         }
-        let lit_end = pos.checked_add(lit_len).ok_or(RenderError::FormatFailed)?;
-        if lit_end > input.len() {
-            return Err(RenderError::FormatFailed);
-        }
-        if out.len().checked_add(lit_len).is_none_or(|n| n > expected_len) {
-            return Err(RenderError::FormatFailed);
-        }
-        out.extend_from_slice(&input[pos..lit_end]);
-        pos = lit_end;
-        if pos == input.len() {
-            if (token & 0x0f) != 0 {
+        #[inline]
+        fn read_bits(&mut self, n: u32) -> Result<u32, RenderError> {
+            if n == 0 {
+                return Ok(0);
+            }
+            if !self.ensure(n) {
                 return Err(RenderError::FormatFailed);
             }
-            break;
+            let val = (self.buf as u32) & ((1u32 << n) - 1);
+            self.buf >>= n;
+            self.bits -= n;
+            Ok(val)
         }
-        if pos + 2 > input.len() {
-            return Err(RenderError::FormatFailed);
+        fn align_to_byte(&mut self) {
+            let drop = self.bits & 7;
+            self.buf >>= drop;
+            self.bits -= drop;
         }
-        let offset = u16::from_le_bytes([input[pos], input[pos + 1]]) as usize;
-        pos += 2;
-        if offset == 0 || offset > out.len() {
-            return Err(RenderError::FormatFailed);
+        fn read_aligned_u16(&mut self) -> Result<u16, RenderError> {
+            let lo = self.read_bits(8)? as u16;
+            let hi = self.read_bits(8)? as u16;
+            Ok(lo | (hi << 8))
         }
-        let mut match_len = (token & 0x0f) as usize + 4;
-        if (token & 0x0f) == 15 {
-            loop {
-                if pos >= input.len() {
-                    return Err(RenderError::FormatFailed);
-                }
-                let extra = input[pos] as usize;
-                pos += 1;
-                match_len = match_len.checked_add(extra).ok_or(RenderError::FormatFailed)?;
-                if extra != 255 {
-                    break;
-                }
+        fn read_aligned_slice(&mut self, len: usize) -> Result<&'a [u8], RenderError> {
+            self.align_to_byte();
+            let buffered_bytes = (self.bits / 8) as usize;
+            self.pos -= buffered_bytes;
+            self.buf = 0;
+            self.bits = 0;
+            let end = self.pos.checked_add(len).ok_or(RenderError::FormatFailed)?;
+            if end > self.data.len() {
+                return Err(RenderError::FormatFailed);
             }
+            let slice = &self.data[self.pos..end];
+            self.pos = end;
+            Ok(slice)
         }
-        if out.len().checked_add(match_len).is_none_or(|n| n > expected_len) {
-            return Err(RenderError::FormatFailed);
-        }
-        let start = out.len() - offset;
-        if offset >= match_len {
-            out.extend_from_within(start..start + match_len);
-        } else {
-            for i in 0..match_len {
-                let b = out[start + i];
-                out.push(b);
-            }
+        fn has_trailing_bytes(&self) -> bool {
+            ((self.data.len() - self.pos) + (self.bits / 8) as usize) > 0
         }
     }
-    if out.len() != expected_len {
+
+    struct HuffTree {
+        counts: [u16; 16],
+        symbols: Vec<u16>,
+        lut: Vec<u32>,
+        empty: bool,
+    }
+    impl HuffTree {
+        fn build(
+            lengths: &[u8],
+            allow_empty: bool,
+            allow_single_len1: bool,
+        ) -> Result<Self, RenderError> {
+            let mut counts = [0u16; 16];
+            let mut used = 0usize;
+            for &l in lengths {
+                if l > 15 {
+                    return Err(RenderError::FormatFailed);
+                }
+                if l > 0 {
+                    counts[l as usize] += 1;
+                    used += 1;
+                }
+            }
+            if used == 0 {
+                return if allow_empty {
+                    Ok(Self {
+                        counts,
+                        symbols: Vec::new(),
+                        lut: Vec::new(),
+                        empty: true,
+                    })
+                } else {
+                    Err(RenderError::FormatFailed)
+                };
+            }
+            let mut left = 1i32;
+            for &c in &counts[1..=15] {
+                left = (left << 1) - (c as i32);
+                if left < 0 {
+                    return Err(RenderError::FormatFailed);
+                }
+            }
+            if left > 0 && !(allow_single_len1 && used == 1 && counts[1] == 1) {
+                return Err(RenderError::FormatFailed);
+            }
+            let mut offsets = [0usize; 16];
+            let mut sum = 0usize;
+            for bits in 1..=15 {
+                offsets[bits] = sum;
+                sum += counts[bits] as usize;
+            }
+            let mut symbols = vec![0u16; sum];
+            let mut cursor = offsets;
+            for (sym, &l) in lengths.iter().enumerate() {
+                if l > 0 {
+                    symbols[cursor[l as usize]] = sym as u16;
+                    cursor[l as usize] += 1;
+                }
+            }
+            let mut lut = vec![0u32; LUT_SIZE];
+            let mut code = 0u32;
+            let mut sym_idx = 0usize;
+            for (bits, &count) in counts
+                .iter()
+                .enumerate()
+                .take(LUT_BITS as usize + 1)
+                .skip(1)
+            {
+                let c = count as usize;
+                for _ in 0..c {
+                    let sym = symbols[sym_idx] as u32;
+                    sym_idx += 1;
+                    let mut rev = 0u32;
+                    let mut tmp = code;
+                    for _ in 0..bits {
+                        rev = (rev << 1) | (tmp & 1);
+                        tmp >>= 1;
+                    }
+                    let step = 1usize << bits;
+                    let entry = ((bits as u32) << 16) | sym;
+                    let mut fill = rev as usize;
+                    while fill < LUT_SIZE {
+                        lut[fill] = entry;
+                        fill += step;
+                    }
+                    code += 1;
+                }
+                code <<= 1;
+            }
+            Ok(Self {
+                counts,
+                symbols,
+                lut,
+                empty: false,
+            })
+        }
+
+        #[inline]
+        fn decode(&self, br: &mut BitReader<'_>) -> Result<u16, RenderError> {
+            if self.empty {
+                return Err(RenderError::FormatFailed);
+            }
+            if br.bits < LUT_BITS {
+                br.ensure(LUT_BITS);
+            }
+            if br.bits > 0 {
+                let entry = self.lut[(br.buf as u32 & LUT_MASK) as usize];
+                let len = entry >> 16;
+                if len > 0 && len <= br.bits {
+                    br.buf >>= len;
+                    br.bits -= len;
+                    return Ok((entry & 0xffff) as u16);
+                }
+            }
+            let mut code = 0i32;
+            let mut first = 0i32;
+            let mut index = 0usize;
+            for bits in 1..=15 {
+                code |= br.read_bits(1)? as i32;
+                let count = self.counts[bits] as i32;
+                if code - count < first {
+                    return Ok(self.symbols[index + (code - first) as usize]);
+                }
+                index += count as usize;
+                first = (first + count) << 1;
+                code <<= 1;
+            }
+            Err(RenderError::FormatFailed)
+        }
+    }
+
+    let mut br = BitReader {
+        data: input,
+        pos: 0,
+        buf: 0,
+        bits: 0,
+    };
+    let mut out = Vec::new();
+    let mut fixed_trees: Option<(HuffTree, HuffTree)> = None;
+
+    loop {
+        let bfinal = br.read_bits(1)?;
+        let btype = br.read_bits(2)?;
+        match btype {
+            0 => {
+                br.align_to_byte();
+                let len = br.read_aligned_u16()? as usize;
+                let nlen = br.read_aligned_u16()?;
+                if (len as u16) != !nlen {
+                    return Err(RenderError::FormatFailed);
+                }
+                if out.len().checked_add(len).is_none_or(|n| n > MAX_OUT) {
+                    return Err(RenderError::FormatFailed);
+                }
+                let raw = br.read_aligned_slice(len)?;
+                out.extend_from_slice(raw);
+            }
+            1 | 2 => {
+                let dyn_trees;
+                let (ll_tree, dist_tree) = if btype == 1 {
+                    let (ll, dist) = fixed_trees.get_or_insert_with(|| {
+                        let mut ll_lens = [0u8; 288];
+                        ll_lens[0..144].fill(8);
+                        ll_lens[144..256].fill(9);
+                        ll_lens[256..280].fill(7);
+                        ll_lens[280..288].fill(8);
+                        let dist_lens = [5u8; 32];
+                        (
+                            HuffTree::build(&ll_lens, false, false).expect("fixed ll"),
+                            HuffTree::build(&dist_lens, false, false).expect("fixed dist"),
+                        )
+                    });
+                    (&*ll, &*dist)
+                } else {
+                    let hlit = br.read_bits(5)? as usize + 257;
+                    let hdist = br.read_bits(5)? as usize + 1;
+                    let hclen = br.read_bits(4)? as usize + 4;
+                    if hlit > 286 || hdist > 30 {
+                        return Err(RenderError::FormatFailed);
+                    }
+                    let mut cl_lens = [0u8; 19];
+                    for &sym in &CL_ORDER[..hclen] {
+                        cl_lens[sym] = br.read_bits(3)? as u8;
+                    }
+                    let cl_tree = HuffTree::build(&cl_lens, false, true)?;
+                    let total = hlit + hdist;
+                    let mut all_lens = Vec::with_capacity(total);
+                    while all_lens.len() < total {
+                        let sym = cl_tree.decode(&mut br)?;
+                        match sym {
+                            0..=15 => all_lens.push(sym as u8),
+                            16 => {
+                                let &prev = all_lens.last().ok_or(RenderError::FormatFailed)?;
+                                let rep = br.read_bits(2)? as usize + 3;
+                                if all_lens.len() + rep > total {
+                                    return Err(RenderError::FormatFailed);
+                                }
+                                all_lens.resize(all_lens.len() + rep, prev);
+                            }
+                            17 => {
+                                let rep = br.read_bits(3)? as usize + 3;
+                                if all_lens.len() + rep > total {
+                                    return Err(RenderError::FormatFailed);
+                                }
+                                all_lens.resize(all_lens.len() + rep, 0);
+                            }
+                            18 => {
+                                let rep = br.read_bits(7)? as usize + 11;
+                                if all_lens.len() + rep > total {
+                                    return Err(RenderError::FormatFailed);
+                                }
+                                all_lens.resize(all_lens.len() + rep, 0);
+                            }
+                            _ => return Err(RenderError::FormatFailed),
+                        }
+                    }
+                    if all_lens.get(256).copied().unwrap_or(0) == 0 {
+                        return Err(RenderError::FormatFailed);
+                    }
+                    let ll = HuffTree::build(&all_lens[..hlit], false, true)?;
+                    let dist = HuffTree::build(&all_lens[hlit..], true, true)?;
+                    dyn_trees = (ll, dist);
+                    (&dyn_trees.0, &dyn_trees.1)
+                };
+
+                loop {
+                    let sym = ll_tree.decode(&mut br)?;
+                    match sym {
+                        0..=255 => {
+                            if out.len() >= MAX_OUT {
+                                return Err(RenderError::FormatFailed);
+                            }
+                            out.push(sym as u8);
+                        }
+                        256 => break,
+                        257..=285 => {
+                            let lidx = (sym - 257) as usize;
+                            let mlen = LEN_BASE[lidx] + br.read_bits(LEN_EXTRA[lidx])? as usize;
+                            let dsym = dist_tree.decode(&mut br)?;
+                            if dsym >= 30 {
+                                return Err(RenderError::FormatFailed);
+                            }
+                            let didx = dsym as usize;
+                            let dist = DIST_BASE[didx] + br.read_bits(DIST_EXTRA[didx])? as usize;
+                            if dist == 0 || dist > out.len() {
+                                return Err(RenderError::FormatFailed);
+                            }
+                            if out.len().checked_add(mlen).is_none_or(|n| n > MAX_OUT) {
+                                return Err(RenderError::FormatFailed);
+                            }
+                            let start = out.len() - dist;
+                            if dist >= mlen {
+                                out.extend_from_within(start..start + mlen);
+                            } else {
+                                out.reserve(mlen);
+                                for i in 0..mlen {
+                                    let b = out[start + i];
+                                    out.push(b);
+                                }
+                            }
+                        }
+                        _ => return Err(RenderError::FormatFailed),
+                    }
+                }
+            }
+            _ => return Err(RenderError::FormatFailed),
+        }
+        if bfinal == 1 {
+            break;
+        }
+    }
+
+    if br.has_trailing_bytes() {
         return Err(RenderError::FormatFailed);
     }
     String::from_utf8(out).map_err(|_| RenderError::FormatFailed)
 }
 
 fn load_bundle(compressed: &[u8], use_isolating: bool) -> Result<FluentBundle<FluentResource>, RenderError> {
-    let ftl = decompress_lz4(compressed)?;
+    let ftl = decompress_deflate(compressed)?;
     let lang = "und".parse().map_err(|_| RenderError::FormatFailed)?;
     let mut bundle = FluentBundle::new_concurrent(vec![lang]);
     bundle.set_use_isolating(use_isolating);

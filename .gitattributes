@@ -22,7 +22,7 @@ core/distribution/mobile/*.patch whitespace=-blank-at-eol
 # Vendored Leaflet keeps its exact upstream bytes.
 core/crates/solstone-core-convey-shell/assets/static/vendor/leaflet/* -text -whitespace
 
-i18n/generated/**/*.ftl.lz4 binary
+i18n/generated/**/*.ftl.deflate binary
 i18n/generated/window/** -text
 i18n/generated/window/rust/journal-window/*.ftl whitespace=-blank-at-eof
 i18n/generated/cli/** -text

@@ -7,19 +7,47 @@ use crate::plural::CATEGORY_ARGUMENT;
 use crate::target::model::{TargetBundle, TargetMessage};
 use crate::vocab::{FormatIntent, NumericStyle, ScalarType};
 
+pub fn compact_message_key(msg_idx: usize) -> String {
+    format!("k{msg_idx}")
+}
+
+pub fn compact_enum_variant_key(msg_idx: usize, var_idx: usize) -> String {
+    format!("k{msg_idx}v{var_idx}")
+}
+
 pub fn generate_bundle_ftl(bundle: &TargetBundle, locale: &str) -> Result<String, Fault> {
+    generate_bundle_ftl_inner(bundle, locale, false)
+}
+
+/// Emit the bundle FTL using short sequential internal identifiers (`k0`, `k1`, ...,
+/// and `k{i}v{j}` where `j` is indexed by `selector.enum_values`, never translation branch order).
+pub fn generate_compact_bundle_ftl(bundle: &TargetBundle, locale: &str) -> Result<String, Fault> {
+    generate_bundle_ftl_inner(bundle, locale, true)
+}
+
+fn generate_bundle_ftl_inner(
+    bundle: &TargetBundle,
+    locale: &str,
+    compact_keys: bool,
+) -> Result<String, Fault> {
     let mut out = String::new();
 
-    for msg in &bundle.messages {
+    for (msg_idx, msg) in bundle.messages.iter().enumerate() {
         let parsed = match msg.translations.get(locale) {
             Some(p) => p,
             None => return Err(Fault::new("missing-translation", locale, &msg.id)),
         };
 
+        let base_key = if compact_keys {
+            compact_message_key(msg_idx)
+        } else {
+            msg.resource_key.clone()
+        };
+
         match msg.meta.format_intent {
             FormatIntent::Text => {
                 let pattern_str = render_ftl_pattern(&parsed.branches[0].pattern, msg, true, "")?;
-                out.push_str(&format!("{} = {}\n\n", msg.resource_key, pattern_str));
+                out.push_str(&format!("{base_key} = {pattern_str}\n\n"));
             }
             FormatIntent::Cardinal => {
                 // The reader selects the category from the plural table and passes it in.
@@ -28,25 +56,35 @@ pub fn generate_bundle_ftl(bundle: &TargetBundle, locale: &str) -> Result<String
                 }) {
                     return Err(Fault::new("argument-parity", locale, &msg.id));
                 }
-                out.push_str(&format!(
-                    "{} = {{ ${} ->\n",
-                    msg.resource_key, CATEGORY_ARGUMENT
-                ));
+                out.push_str(&format!("{base_key} = {{ ${CATEGORY_ARGUMENT} ->\n"));
                 for b in &parsed.branches {
                     let key = b.key.as_deref().unwrap_or("other");
                     let prefix = if b.default { "   *" } else { "    " };
                     let pattern_str = render_ftl_pattern(&b.pattern, msg, false, "    ")?;
-                    out.push_str(&format!("{}[{}] {}\n", prefix, key, pattern_str));
+                    out.push_str(&format!("{prefix}[{key}] {pattern_str}\n"));
                 }
                 out.push_str("}\n\n");
             }
             FormatIntent::Enum => {
+                let sel = msg
+                    .meta
+                    .selector
+                    .as_ref()
+                    .ok_or_else(|| Fault::catalog("invalid-metadata"))?;
                 for b in &parsed.branches {
                     let variant = b.key.as_deref().unwrap_or("default");
-                    let var_key =
-                        crate::target::model::enum_variant_resource_key(&msg.resource_key, variant);
+                    let var_key = if compact_keys {
+                        let var_idx = sel
+                            .enum_values
+                            .iter()
+                            .position(|v| v == variant)
+                            .ok_or_else(|| Fault::new("enum-variant", locale, &msg.id))?;
+                        compact_enum_variant_key(msg_idx, var_idx)
+                    } else {
+                        crate::target::model::enum_variant_resource_key(&msg.resource_key, variant)
+                    };
                     let pattern_str = render_ftl_pattern(&b.pattern, msg, true, "")?;
-                    out.push_str(&format!("{} = {}\n\n", var_key, pattern_str));
+                    out.push_str(&format!("{var_key} = {pattern_str}\n\n"));
                 }
             }
         }

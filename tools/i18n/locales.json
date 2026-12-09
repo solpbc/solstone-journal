@@ -137,7 +137,7 @@
       "cardinal": "one-many",
       "android_qualifier": "b+es+419",
       "webextension_folder": "es_419",
-      "description": "Spanish (Latin America) draft translation; excluded from production."
+      "description": "Spanish (Latin America) production translation."
     },
     {
       "tag": "de",
@@ -148,7 +148,7 @@
       "cardinal": "en",
       "android_qualifier": "de",
       "webextension_folder": "de",
-      "description": "German draft translation; excluded from production."
+      "description": "German production translation."
     },
     {
       "tag": "it",
@@ -159,7 +159,7 @@
       "cardinal": "one-many",
       "android_qualifier": "it",
       "webextension_folder": "it",
-      "description": "Italian draft translation; excluded from production."
+      "description": "Italian production translation."
     },
     {
       "tag": "te",
@@ -170,7 +170,7 @@
       "cardinal": "en",
       "android_qualifier": "te",
       "webextension_folder": "te",
-      "description": "Telugu draft translation; excluded from production."
+      "description": "Telugu production translation."
     },
     {
       "tag": "th",
@@ -181,7 +181,7 @@
       "cardinal": "other",
       "android_qualifier": "th",
       "webextension_folder": "th",
-      "description": "Thai draft translation; excluded from production."
+      "description": "Thai production translation."
     },
     {
       "tag": "my",
@@ -191,7 +191,7 @@
       "production": "released",
       "cardinal": "other",
       "android_qualifier": "my",
-      "description": "Burmese draft translation; excluded from production."
+      "description": "Burmese production translation."
     },
     {
       "tag": "hi",
@@ -202,7 +202,7 @@
       "cardinal": "one-zero",
       "android_qualifier": "hi",
       "webextension_folder": "hi",
-      "description": "Hindi draft translation; excluded from production."
+      "description": "Hindi production translation."
     },
     {
       "tag": "zh-Hans",
@@ -213,7 +213,7 @@
       "cardinal": "other",
       "android_qualifier": "b+zh+Hans",
       "webextension_folder": "zh_CN",
-      "description": "Simplified Chinese draft translation; excluded from production."
+      "description": "Simplified Chinese production translation."
     },
     {
       "tag": "fr",
@@ -224,7 +224,7 @@
       "cardinal": "one-zero-many",
       "android_qualifier": "fr",
       "webextension_folder": "fr",
-      "description": "French draft translation; excluded from production."
+      "description": "French production translation."
     }
   ],
   "namespaces": [
