@@ -1407,32 +1407,56 @@ mod hosted_callback_tests {
                     assert_eq!(refused.status, 400);
                     assert!(header(&refused, "Location").is_none());
                 }
+                let assert_callback_csp = |response: &HttpResponse| {
+                    let csp = header(response, "Content-Security-Policy").unwrap();
+                    assert!(csp.contains(&format!("form-action 'self' {callback_origin};")));
+                    for other_origin in [
+                        "https://oauth-redirect.googleusercontent.com",
+                        "https://chatgpt.com",
+                        "https://claude.ai",
+                        "https://grok.com",
+                    ] {
+                        if other_origin != callback_origin {
+                            assert!(!csp.contains(other_origin));
+                        }
+                    }
+                };
+                let extract_transaction = |response: &HttpResponse| {
+                    let body = String::from_utf8(response.body.clone()).unwrap();
+                    let marker = "name=\"transaction_id\" value=\"";
+                    let remainder = body.split_once(marker).unwrap().1;
+                    remainder.split_once('"').unwrap().0.to_owned()
+                };
                 let consent = authorize(&oauth, client, callback, "S256", state).await;
                 assert_eq!(consent.status, 200);
-                let csp = header(&consent, "Content-Security-Policy").unwrap();
-                assert!(csp.contains(&format!("form-action 'self' {callback_origin};")));
-                for other_origin in [
-                    "https://oauth-redirect.googleusercontent.com",
-                    "https://chatgpt.com",
-                    "https://claude.ai",
-                    "https://grok.com",
-                ] {
-                    if other_origin != callback_origin {
-                        assert!(!csp.contains(other_origin));
-                    }
-                }
-                let body = String::from_utf8(consent.body).unwrap();
-                let marker = "name=\"transaction_id\" value=\"";
-                let remainder = body.split_once(marker).unwrap().1;
-                let transaction = remainder.split_once('"').unwrap().0;
+                assert_callback_csp(&consent);
+                let transaction = extract_transaction(&consent);
+                let step2 = crate::oauth::authorize::post_authorize(
+                    &request(
+                        "POST",
+                        "/authorize",
+                        &encoded(&[
+                            ("transaction_id", &transaction),
+                            ("pairing_code", &pairing.code),
+                        ]),
+                    )
+                    .await,
+                    SOURCE,
+                    &oauth,
+                );
+                assert_eq!(step2.status, 200);
+                assert!(header(&step2, "Location").is_none());
+                assert_callback_csp(&step2);
+                let verified_transaction = extract_transaction(&step2);
+                assert_ne!(verified_transaction, transaction);
                 let completed = crate::oauth::authorize::post_authorize(
                     &request(
                         "POST",
                         "/authorize",
                         &encoded(&[
-                            ("transaction_id", transaction),
-                            ("pairing_code", &pairing.code),
-                            ("scope", "whole_journal"),
+                            ("transaction_id", &verified_transaction),
+                            ("preset", "custom"),
+                            ("all_facets", "1"),
                             ("category", "transcripts"),
                         ]),
                     )
