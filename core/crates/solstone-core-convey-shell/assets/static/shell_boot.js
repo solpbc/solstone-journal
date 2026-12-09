@@ -22,7 +22,12 @@
     return (shell?.apps || []).find((app) => app.name === appName) || null;
   }
 
-  const escapeHtml = window.AppServices.escapeHtml;
+  const escapeHtml = window.AppServices?.escapeHtml || ((value) => String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;'));
 
   function applyChromeCopy() {
     const statusLink = document.getElementById('status-pane-console-link');
@@ -77,16 +82,47 @@
     }
   }
 
+  function bootErrorHtml(target, messageId, dataKey, fallback) {
+    if (window.JournalI18n && window.CONVEY_COPY) {
+      try {
+        return window.JournalI18n.renderHtml(messageId);
+      } catch (_) {}
+    }
+    const preset = target?.dataset?.[dataKey]
+      || (typeof target?.getAttribute === 'function'
+        ? target.getAttribute('data-' + dataKey.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()))
+        : null);
+    return escapeHtml(preset || fallback);
+  }
+
   function showShellError(retry, detail) {
     const target = document.getElementById('main-content') || document.body;
-    if (window.SurfaceState) {
+    if (window.SurfaceState && window.JournalI18n && window.CONVEY_COPY) {
       target.innerHTML = window.SurfaceState.error({ retry: true, detail });
     } else {
+      const heading = bootErrorHtml(
+        target,
+        'journal.window.shared.shell.boot.section.heading.couldn.t.load.this.section',
+        'bootErrorHeading',
+        "couldn't load this section"
+      );
+      const desc = bootErrorHtml(
+        target,
+        'journal.window.shared.shell.boot.visible.text.reload.to.try.again',
+        'bootErrorDesc',
+        'reload to try again'
+      );
+      const retryLabel = bootErrorHtml(
+        target,
+        'journal.window.shared.shell.boot.button.label.try.again',
+        'bootErrorRetry',
+        'try again'
+      );
       target.innerHTML =
         '<div class="surface-state surface-state--error" role="alert">' +
-        `<h2 class="surface-state-heading">${window.JournalI18n.renderHtml('journal.window.shared.shell.boot.section.heading.couldn.t.load.this.section')}</h2>` +
-        `<p class="surface-state-desc">${window.JournalI18n.renderHtml('journal.window.shared.shell.boot.visible.text.reload.to.try.again')}</p>` +
-        `<button type="button" class="surface-state-retry">${window.JournalI18n.renderHtml('journal.window.shared.shell.boot.button.label.try.again')}</button>` +
+        `<h2 class="surface-state-heading">${heading}</h2>` +
+        `<p class="surface-state-desc">${desc}</p>` +
+        `<button type="button" class="surface-state-retry">${retryLabel}</button>` +
         '</div>';
     }
     const button = target.querySelector('.surface-state-retry');
@@ -619,6 +655,7 @@
   // slow first read does not hold the rest of the page. The flag latches
   // only once the address is known.
   const SHELL_REST_AFTER_MS = 3000;
+  const CATALOG_PROBE_DEADLINE_MS = 3000;
   let shellRestRequested = false;
   function loadShellRest() {
     if (shellRestRequested) return;
@@ -632,10 +669,64 @@
     document.head.appendChild(el);
   }
   window.loadShellRest = loadShellRest;
-  setTimeout(loadShellRest, SHELL_REST_AFTER_MS);
+  const shellRestTimer = setTimeout(loadShellRest, SHELL_REST_AFTER_MS);
+
+  function probeStaleCatalogAssets() {
+    if (typeof window.recoverFromStaleAsset !== 'function'
+      || typeof document.querySelectorAll !== 'function') {
+      return Promise.resolve(false);
+    }
+    const urls = Array.from(document.querySelectorAll('script[data-shell-part="catalog"]'))
+      .map((script) => (typeof script?.getAttribute === 'function' ? script.getAttribute('src') : null) || script?.src || '')
+      .filter(Boolean);
+    if (!urls.length) {
+      return Promise.resolve(false);
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      let pending = urls.length;
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const finish = (reloaded) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        controller?.abort();
+        resolve(reloaded);
+      };
+      const timer = setTimeout(() => finish(false), CATALOG_PROBE_DEADLINE_MS);
+      const onSettled = (reloaded) => {
+        if (reloaded) {
+          finish(true);
+        } else if (--pending === 0) {
+          finish(false);
+        }
+      };
+      for (const url of urls) {
+        let probe;
+        try {
+          probe = Promise.resolve(
+            window.recoverFromStaleAsset(url, controller ? { signal: controller.signal } : undefined)
+          );
+        } catch (_) {
+          onSettled(false);
+          continue;
+        }
+        probe.then(onSettled, () => onSettled(false));
+      }
+    });
+  }
 
   async function boot() {
     performance.mark('shell:scripts-loaded');
+    if (!window.JournalI18n || !window.CONVEY_COPY) {
+      clearTimeout(shellRestTimer);
+      window.settleEarly?.();
+      if (await probeStaleCatalogAssets()) {
+        return;
+      }
+      showShellError(() => window.location.reload(), new Error('Catalog unavailable'));
+      return;
+    }
     const startedAt = Date.now();
     // The provenance table loads beside the shell API; the workspace mounts
     // once it settles or 1500 ms after boot began, whichever is first.

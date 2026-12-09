@@ -2462,17 +2462,56 @@ async function runTests(manifestDir) {
     sandbox.top = sandbox;
     const context = vm.createContext(sandbox);
 
-    const resolveStaticScript = (src) => {
+    const splitApiCache = new Map();
+    const readInitStaticScript = (src) => {
       assert.ok(src.startsWith('/static/'), `unexpected init.html script src: ${src}`);
-      if (src === '/static/journal-catalog.js') {
-        return path.resolve(manifestDir, '../../../i18n/generated/window/classic/journal-window/api.js');
+      if (src === '/static/journal-catalog.js' || src.startsWith('/static/journal-catalog/')) {
+        if (!splitApiCache.size) {
+          const apiSource = fs.readFileSync(
+            path.resolve(manifestDir, '../../../i18n/generated/window/classic/journal-window/api.js'),
+            'utf8'
+          );
+          const openMarker = '\nconst CATALOGS = {\n';
+          const closeMarker = '\n};\n';
+          const openAt = apiSource.indexOf(openMarker);
+          const bodyStart = openAt + openMarker.length;
+          const closeAt = apiSource.indexOf(closeMarker, bodyStart);
+          assert.ok(openAt >= 0 && closeAt > bodyStart, 'api.js has CATALOGS block');
+          splitApiCache.set(
+            '/static/journal-catalog.js',
+            apiSource.slice(0, openAt)
+              + '\nconst CATALOGS = ((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))["journal-window"] ??= Object.create(null));\n'
+              + apiSource.slice(closeAt + closeMarker.length)
+          );
+          for (const line of apiSource.slice(bodyStart, closeAt).split('\n')) {
+            const entry = line.trim().replace(/,$/, '');
+            const colon = entry.indexOf(':');
+            const locale = JSON.parse(entry.slice(0, colon).trim());
+            const literal = entry.slice(colon + 1).trim();
+            splitApiCache.set(
+              `/static/journal-catalog/${locale}.js`,
+              `((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))["journal-window"] ??= Object.create(null))[${JSON.stringify(locale)}] = ${literal};\n`
+            );
+          }
+        }
+        assert.ok(splitApiCache.has(src), `unknown split catalog asset: ${src}`);
+        return splitApiCache.get(src);
       }
-      return path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', src.slice('/static/'.length));
+      return fs.readFileSync(
+        path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', src.slice('/static/'.length)),
+        'utf8'
+      );
     };
 
+    assert.ok(scriptSources.includes('/static/journal-catalog/en-US.js'));
+    assert.ok(scriptSources.includes('/static/journal-catalog.js'));
+    assert.ok(
+      scriptSources.indexOf('/static/journal-catalog/en-US.js') < scriptSources.indexOf('/static/journal-catalog.js'),
+      'en-US catalog precedes catalog runtime'
+    );
+
     for (const src of scriptSources) {
-      const filePath = resolveStaticScript(src);
-      vm.runInContext(fs.readFileSync(filePath, 'utf8'), context, { filename: src });
+      vm.runInContext(readInitStaticScript(src), context, { filename: src });
     }
     vm.runInContext(scriptCode, context, { filename: '/init' });
 
@@ -2752,19 +2791,57 @@ async function runTests(manifestDir) {
     while ((tagMatch = scriptTagPattern.exec(markup)) !== null) {
       scriptSources.push(tagMatch[1]);
     }
+    assert.ok(scriptSources.includes('/static/journal-catalog/en-US.js'));
     assert.ok(scriptSources.includes('/static/journal-catalog.js'));
+    assert.ok(
+      scriptSources.indexOf('/static/journal-catalog/en-US.js') < scriptSources.indexOf('/static/journal-catalog.js'),
+      'en-US catalog precedes catalog runtime'
+    );
     assert.ok(scriptSources.includes('/static/convey_copy.js'));
 
-    const resolveStaticScript = (src) => {
+    const splitApiCache = new Map();
+    const readInitStaticScript = (src) => {
       assert.ok(src.startsWith('/static/'), `unexpected init.html script src: ${src}`);
-      if (src === '/static/journal-catalog.js') {
-        return path.resolve(manifestDir, '../../../i18n/generated/window/classic/journal-window/api.js');
+      if (src === '/static/journal-catalog.js' || src.startsWith('/static/journal-catalog/')) {
+        if (!splitApiCache.size) {
+          const apiSource = fs.readFileSync(
+            path.resolve(manifestDir, '../../../i18n/generated/window/classic/journal-window/api.js'),
+            'utf8'
+          );
+          const openMarker = '\nconst CATALOGS = {\n';
+          const closeMarker = '\n};\n';
+          const openAt = apiSource.indexOf(openMarker);
+          const bodyStart = openAt + openMarker.length;
+          const closeAt = apiSource.indexOf(closeMarker, bodyStart);
+          assert.ok(openAt >= 0 && closeAt > bodyStart, 'api.js has CATALOGS block');
+          splitApiCache.set(
+            '/static/journal-catalog.js',
+            apiSource.slice(0, openAt)
+              + '\nconst CATALOGS = ((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))["journal-window"] ??= Object.create(null));\n'
+              + apiSource.slice(closeAt + closeMarker.length)
+          );
+          for (const line of apiSource.slice(bodyStart, closeAt).split('\n')) {
+            const entry = line.trim().replace(/,$/, '');
+            const colon = entry.indexOf(':');
+            const locale = JSON.parse(entry.slice(0, colon).trim());
+            const literal = entry.slice(colon + 1).trim();
+            splitApiCache.set(
+              `/static/journal-catalog/${locale}.js`,
+              `((globalThis.__SOLSTONE_I18N_CATALOGS ??= Object.create(null))["journal-window"] ??= Object.create(null))[${JSON.stringify(locale)}] = ${literal};\n`
+            );
+          }
+        }
+        assert.ok(splitApiCache.has(src), `unknown split catalog asset: ${src}`);
+        return splitApiCache.get(src);
       }
-      return path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', src.slice('/static/'.length));
+      return fs.readFileSync(
+        path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', src.slice('/static/'.length)),
+        'utf8'
+      );
     };
     const loadedScripts = scriptSources.map(src => ({
       src,
-      code: fs.readFileSync(resolveStaticScript(src), 'utf8'),
+      code: readInitStaticScript(src),
     }));
 
     const makeResponse = (status, body, url = 'http://127.0.0.1:42791/init/api/restore') => {

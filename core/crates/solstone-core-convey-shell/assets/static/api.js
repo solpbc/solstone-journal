@@ -303,13 +303,17 @@
     }
   }
 
-  async function recoverFromStaleAsset(value) {
+  async function recoverFromStaleAsset(value, options) {
     if (!isHashedAssetUrl(value)) {
       return false;
     }
     let response;
     try {
-      response = await fetch(value, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
+      const fetchOptions = { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' };
+      if (options?.signal) {
+        fetchOptions.signal = options.signal;
+      }
+      response = await fetch(value, fetchOptions);
     } catch (_) {
       return false;
     }

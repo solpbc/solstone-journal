@@ -19,6 +19,7 @@ use crate::assets::{self, AssetKind};
 use crate::registry::{served_apps, shell_payload_using, shell_registry, shell_registry_using};
 
 mod bundle {
+    include!("../../../build-support/convey_journal_catalog.rs");
     include!("../../../build-support/convey_shell_bundle.rs");
     include!("../../../build-support/convey_entry_table.rs");
 }
@@ -123,6 +124,7 @@ fn assert_bundle_holds(text: &str, files: &[&bundle::BundledTag]) {
 fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
     let page = source("/static/shell.html");
     let tags = bundle::shell_page_tags(&page).unwrap();
+    bundle::validate_shell_catalog_tags(&tags.catalog).unwrap();
     let boot = files_of(&tags.scripts, bundle::SHELL_SCRIPT_BUNDLE);
     let rest = files_of(&tags.scripts, bundle::SHELL_REST_BUNDLE);
     assert!(boot.len() >= 20 && !rest.is_empty() && tags.styles.len() == 3);
@@ -132,6 +134,14 @@ fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
     assert_bundle_holds(&rest_script, &rest);
     assert!(script.contains("SOL_SHELL_REGISTRY"));
     assert!(!rest_script.contains("SOL_SHELL_REGISTRY"));
+    assert!(!script.contains("/* file: /static/journal-catalog.js */"));
+    assert!(!script.contains("/* file: /static/journal-catalog/"));
+    for (_, file) in assets::shell_bundle_segments() {
+        assert!(
+            *file != "/static/journal-catalog.js" && !file.starts_with("/static/journal-catalog/"),
+            "split catalog asset {file} must not be embedded in shell bundles"
+        );
+    }
     assert!(!script.contains("/* file: /static/sunarc.js */"));
     assert!(rest_script.contains("/* file: /static/sunarc.js */"));
     let mut cursor = 0;
@@ -155,17 +165,45 @@ fn the_bundles_hold_the_shell_page_files_in_order_one_banner_each_unchanged() {
 #[test]
 fn the_served_shell_page_loads_the_two_bundles_and_keeps_its_inline_scripts() {
     let page = String::from_utf8(assets::served_bytes("/static/shell.html")).unwrap();
+    let en_catalog = assets::record("/static/journal-catalog/en-US.js")
+        .unwrap()
+        .hashed
+        .unwrap();
+    let catalog_runtime = assets::record("/static/journal-catalog.js")
+        .unwrap()
+        .hashed
+        .unwrap();
     let script = assets::record("/static/shell.js").unwrap().hashed.unwrap();
     let rest = assets::record("/static/shell-rest.js")
         .unwrap()
         .hashed
         .unwrap();
     let style = assets::record("/static/shell.css").unwrap().hashed.unwrap();
-    assert_eq!(page.matches("<script src=").count(), 1, "{page}");
+    assert_eq!(page.matches("<script src=").count(), 3, "{page}");
     assert_eq!(page.matches("rel=\"stylesheet\"").count(), 1, "{page}");
-    assert!(page.contains(&format!(
-        "<script src=\"{script}\" defer data-shell-part=\"boot\"></script>"
-    )));
+    let en_tag =
+        format!("<script src=\"{en_catalog}\" defer data-shell-part=\"catalog\"></script>");
+    let runtime_tag =
+        format!("<script src=\"{catalog_runtime}\" defer data-shell-part=\"catalog\"></script>");
+    let boot_tag = format!("<script src=\"{script}\" defer data-shell-part=\"boot\"></script>");
+    let en_at = page.find(&en_tag).expect("en-US catalog tag");
+    let runtime_at = page.find(&runtime_tag).expect("catalog runtime tag");
+    let boot_at = page.find(&boot_tag).expect("boot script tag");
+    assert!(en_at < runtime_at && runtime_at < boot_at);
+    for locale in solstone_core_journal_config::packaged_locales()
+        .iter()
+        .copied()
+        .filter(|locale| *locale != "en-US")
+    {
+        assert!(
+            !page.contains(&format!("/journal-catalog/{locale}.js")),
+            "English shell must not load {locale} catalog"
+        );
+    }
+    assert!(!page.contains("{{journal.window."));
+    assert!(page.contains("data-boot-error-heading="));
+    assert!(page.contains("data-boot-error-desc="));
+    assert!(page.contains("data-boot-error-retry="));
     let rest_tag = format!("<script data-shell-part=\"rest\" data-src=\"{rest}\"></script>");
     assert!(page.contains(&rest_tag), "{page}");
     assert!(!rest_tag.contains(" src="));
@@ -184,9 +222,331 @@ fn the_served_shell_page_loads_the_two_bundles_and_keeps_its_inline_scripts() {
         "every inline script stays"
     );
     // The stylesheet bundle sits where the first stylesheet was, and the
-    // script bundle where the first script was.
+    // catalog + script bundle where the scripts were.
     assert!(page.find(style).unwrap() < page.find("rel=\"icon\"").unwrap());
-    assert!(page.find(script).unwrap() < page.find("</head>").unwrap());
+    assert!(boot_at < page.find("</head>").unwrap());
+}
+
+#[tokio::test]
+async fn localized_shell_pages_load_only_english_and_their_own_catalog_over_http() {
+    let en_catalog = assets::record("/static/journal-catalog/en-US.js")
+        .unwrap()
+        .hashed
+        .unwrap();
+    let catalog_runtime = assets::record("/static/journal-catalog.js")
+        .unwrap()
+        .hashed
+        .unwrap();
+    let boot_js = assets::record("/static/shell.js").unwrap().hashed.unwrap();
+    let rest_js = assets::record("/static/shell-rest.js")
+        .unwrap()
+        .hashed
+        .unwrap();
+    let all_locales = solstone_core_journal_config::packaged_locales();
+    let english_shell = String::from_utf8(assets::served_bytes("/static/shell.html")).unwrap();
+    let english_heading_attr = english_shell
+        .split("data-boot-error-heading=\"")
+        .nth(1)
+        .and_then(|s| s.split('"').next())
+        .expect("English shell has boot error heading");
+
+    for (locale, bytes) in assets::LOCALIZED_SHELL_PAGES {
+        let page = std::str::from_utf8(bytes).expect("localized shell UTF-8");
+        let locale_route = bundle::journal_catalog_locale_route(locale);
+        let locale_hashed = assets::record(&locale_route).unwrap().hashed.unwrap();
+        assert_eq!(page.matches("<script src=").count(), 4, "{locale}");
+        let en_at = page
+            .find(&format!(
+                "<script src=\"{en_catalog}\" defer data-shell-part=\"catalog\"></script>"
+            ))
+            .unwrap_or_else(|| panic!("{locale} missing en-US catalog"));
+        let loc_at = page
+            .find(&format!(
+                "<script src=\"{locale_hashed}\" defer data-shell-part=\"catalog\"></script>"
+            ))
+            .unwrap_or_else(|| panic!("{locale} missing {locale} catalog"));
+        let runtime_at = page
+            .find(&format!(
+                "<script src=\"{catalog_runtime}\" defer data-shell-part=\"catalog\"></script>"
+            ))
+            .unwrap_or_else(|| panic!("{locale} missing catalog runtime"));
+        let boot_at = page
+            .find(&format!(
+                "<script src=\"{boot_js}\" defer data-shell-part=\"boot\"></script>"
+            ))
+            .unwrap_or_else(|| panic!("{locale} missing boot bundle"));
+        assert!(
+            en_at < loc_at && loc_at < runtime_at && runtime_at < boot_at,
+            "{locale} script order"
+        );
+        assert!(
+            page.contains(&format!(
+                "<script data-shell-part=\"rest\" data-src=\"{rest_js}\"></script>"
+            )),
+            "{locale} missing rest placeholder"
+        );
+        for other in all_locales
+            .iter()
+            .copied()
+            .filter(|other| *other != "en-US" && other != locale)
+        {
+            assert!(
+                !page.contains(&format!("/journal-catalog/{other}.js")),
+                "{locale} must not load {other}"
+            );
+        }
+        assert!(
+            !page.contains("{{journal.window."),
+            "{locale} has unresolved template token"
+        );
+        for attr in [
+            "data-boot-error-heading=\"",
+            "data-boot-error-desc=\"",
+            "data-boot-error-retry=\"",
+        ] {
+            let value = page
+                .split(attr)
+                .nth(1)
+                .and_then(|s| s.split('"').next())
+                .unwrap_or("");
+            assert!(!value.is_empty(), "{locale} missing {attr}");
+        }
+        let heading = page
+            .split("data-boot-error-heading=\"")
+            .nth(1)
+            .and_then(|s| s.split('"').next())
+            .unwrap();
+        assert_ne!(
+            heading, english_heading_attr,
+            "{locale} boot error heading should be localized"
+        );
+    }
+
+    let journal = established_journal();
+    let app = served(journal.path());
+    let (status, _, body) = get(&app, "/app/home/", &[("x-solstone-locale", "my")]).await;
+    assert_eq!(status, StatusCode::OK);
+    let page = std::str::from_utf8(&body).unwrap();
+    let my_hashed = assets::record("/static/journal-catalog/my.js")
+        .unwrap()
+        .hashed
+        .unwrap();
+    let expected = [en_catalog, my_hashed, catalog_runtime, boot_js];
+    let positions: Vec<usize> = expected
+        .iter()
+        .map(|url| {
+            page.find(url)
+                .unwrap_or_else(|| panic!("served my shell missing {url}"))
+        })
+        .collect();
+    assert!(positions.windows(2).all(|w| w[0] < w[1]), "{positions:?}");
+    for url in expected {
+        let (status, headers, _) = get(&app, url, &[("accept-encoding", "gzip")]).await;
+        assert_eq!(status, StatusCode::OK, "GET {url}");
+        assert_eq!(
+            headers[header::CACHE_CONTROL],
+            "public, max-age=31536000, immutable",
+            "{url}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn unestablished_init_page_scripts_are_served_without_session_redirect() {
+    let unestablished = tempfile::tempdir().unwrap();
+    let app = served(unestablished.path());
+    let (status, _, body) = get(&app, "/init", &[("x-solstone-locale", "my")]).await;
+    assert_eq!(status, StatusCode::OK);
+    let html = std::str::from_utf8(&body).unwrap();
+    let en_at = html
+        .find(r#"<script src="/static/journal-catalog/en-US.js"></script>"#)
+        .expect("/init loads en-US catalog");
+    let my_at = html
+        .find(r#"<script src="/static/journal-catalog/my.js"></script>"#)
+        .expect("/init loads my catalog");
+    let runtime_at = html
+        .find(r#"<script src="/static/journal-catalog.js"></script>"#)
+        .expect("/init loads catalog runtime");
+    assert!(en_at < my_at && my_at < runtime_at);
+    let script_tag = regex::Regex::new(r#"(?i)<script\b[^>]*\bsrc="([^"]+)""#).unwrap();
+    let srcs: Vec<&str> = script_tag
+        .captures_iter(html)
+        .map(|capture| capture.get(1).unwrap().as_str())
+        .collect();
+    assert!(srcs.len() >= 7, "expected /init scripts, got {srcs:?}");
+    for src in srcs {
+        let (status, _, script_bytes) = get(&app, src, &[]).await;
+        assert_eq!(status, StatusCode::OK, "unestablished GET {src}");
+        assert!(!script_bytes.is_empty(), "{src} is non-empty");
+    }
+}
+
+#[test]
+fn journal_catalog_assets_are_ascii_compressed_only_and_split_fails_closed() {
+    use crate::assets::AssetPayload;
+
+    let packaged: BTreeSet<&str> = solstone_core_journal_config::packaged_locales()
+        .iter()
+        .copied()
+        .collect();
+    let embedded_locale_routes: BTreeSet<&str> = assets::INVENTORY
+        .iter()
+        .filter_map(|record| {
+            record
+                .path
+                .strip_prefix("/static/journal-catalog/")
+                .and_then(|rest| rest.strip_suffix(".js"))
+        })
+        .collect();
+    assert_eq!(embedded_locale_routes, packaged);
+
+    for path in std::iter::once("/static/journal-catalog.js".to_owned()).chain(
+        packaged
+            .iter()
+            .map(|locale| bundle::journal_catalog_locale_route(locale)),
+    ) {
+        let record = assets::record(&path).unwrap_or_else(|| panic!("{path} in INVENTORY"));
+        assert_eq!(record.tree, Some("/static"), "{path}");
+        let embedded = assets::lookup(&path).unwrap_or_else(|| panic!("{path} embedded"));
+        assert!(
+            matches!(embedded.payload, AssetPayload::Gzip { .. }),
+            "{path} must use compressed-only storage"
+        );
+        let plain = embedded.bytes();
+        assert!(
+            plain.is_ascii(),
+            "{path} must remain strictly ASCII for Safari admission"
+        );
+    }
+
+    let valid = "/* header */\nconst CATALOGS = {\n\"en-US\": \"k0 = hi\",\n\"fr\": \"k0 = salut\",\n};\n/* tail */\n";
+    let split = bundle::split_journal_catalog(valid, &["en-US", "fr"]).unwrap();
+    assert!(
+        split
+            .runtime_js
+            .contains("globalThis.__SOLSTONE_I18N_CATALOGS")
+    );
+    assert!(!split.runtime_js.contains("k0 = hi"));
+    assert_eq!(split.locales.len(), 2);
+
+    // Every fail-closed grammar rejection path.
+    for (label, input, expected) in [
+        (
+            "non-ASCII",
+            "/* \u{2019} */\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\n",
+            &["en-US"][..],
+        ),
+        ("missing open", "/* no catalogs */\n", &["en-US"][..]),
+        (
+            "duplicate open",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "missing close",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n",
+            &["en-US"][..],
+        ),
+        (
+            "empty block",
+            "\nconst CATALOGS = {\n\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "blank line inside block",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "comment line inside block",
+            "\nconst CATALOGS = {\n// note\n\"en-US\": \"a\",\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "trailing junk after comma",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\", // junk\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "double trailing comma",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",,\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "malformed JSON key",
+            "\nconst CATALOGS = {\nen-US: \"a\",\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "malformed JSON value",
+            "\nconst CATALOGS = {\n\"en-US\": 123,\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "duplicate locale key",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n\"en-US\": \"b\",\n};\n",
+            &["en-US"][..],
+        ),
+        (
+            "path traversal locale tag",
+            "\nconst CATALOGS = {\n\"../evil\": \"a\",\n};\n",
+            &["../evil"][..],
+        ),
+        (
+            "underscore locale tag",
+            "\nconst CATALOGS = {\n\"en_US\": \"a\",\n};\n",
+            &["en_US"][..],
+        ),
+        (
+            "locale mismatch (missing expected)",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n};\n",
+            &["en-US", "fr"][..],
+        ),
+        (
+            "locale mismatch (extra unexpected)",
+            "\nconst CATALOGS = {\n\"en-US\": \"a\",\n\"fr\": \"b\",\n};\n",
+            &["en-US"][..],
+        ),
+    ] {
+        assert!(
+            bundle::split_journal_catalog(input, expected).is_err(),
+            "expected split_journal_catalog to reject: {label}"
+        );
+    }
+
+    // shell_page_tags must reject catalog scripts placed after boot or rest.
+    let catalog_after_boot = "<link rel=\"stylesheet\" href=\"/static/app.css\">\n\
+        <script src=\"/static/error-handler.js\" defer data-shell-part=\"boot\"></script>\n\
+        <script src=\"/static/journal-catalog.js\" defer data-shell-part=\"catalog\"></script>\n";
+    assert!(bundle::shell_page_tags(catalog_after_boot).is_err());
+    let catalog_after_rest = "<link rel=\"stylesheet\" href=\"/static/app.css\">\n\
+        <script src=\"/static/sunarc.js\" defer data-shell-part=\"rest\"></script>\n\
+        <script src=\"/static/journal-catalog.js\" defer data-shell-part=\"catalog\"></script>\n";
+    assert!(bundle::shell_page_tags(catalog_after_rest).is_err());
+
+    // validate_shell_catalog_tags must reject extra or reordered catalog tags.
+    let mk_tag = |path: &str| bundle::BundledTag {
+        start: 0,
+        end: 0,
+        path: path.to_owned(),
+        media: None,
+        part: "catalog".to_owned(),
+    };
+    assert!(
+        bundle::validate_shell_catalog_tags(&[
+            mk_tag("/static/journal-catalog/en-US.js"),
+            mk_tag("/static/journal-catalog.js"),
+            mk_tag("/static/extra.js"),
+        ])
+        .is_err()
+    );
+    assert!(
+        bundle::validate_shell_catalog_tags(&[
+            mk_tag("/static/journal-catalog.js"),
+            mk_tag("/static/journal-catalog/en-US.js"),
+        ])
+        .is_err()
+    );
 }
 
 #[tokio::test]
@@ -237,12 +597,71 @@ async fn dashboard_documents_recheck_pin_policy_before_using_any_cached_shell() 
             );
             assert!(!headers.contains_key(header::ETAG));
             let page = std::str::from_utf8(&bytes).unwrap();
+            let en_catalog = assets::record("/static/journal-catalog/en-US.js")
+                .unwrap()
+                .hashed
+                .unwrap();
+            let catalog_runtime = assets::record("/static/journal-catalog.js")
+                .unwrap()
+                .hashed
+                .unwrap();
+            let boot_js = assets::record("/static/shell.js").unwrap().hashed.unwrap();
+            let rest_js = assets::record("/static/shell-rest.js")
+                .unwrap()
+                .hashed
+                .unwrap();
+            let host_js = assets::record("/static/journal-web-host.js")
+                .unwrap()
+                .hashed
+                .unwrap();
+            let lock_js = assets::record("/static/dashboard-lock.js")
+                .unwrap()
+                .hashed
+                .unwrap();
             assert!(page.contains(r#"data-solstone-shell="spa" data-dashboard-covered"#));
-            assert!(page.contains("<script data-dashboard-boot="));
-            assert!(
-                page.find("/journal-web-host.js").unwrap()
-                    < page.find("/dashboard-lock.js").unwrap()
+            assert!(page.contains("@view-transition { navigation: none; }"));
+            assert_eq!(page.matches("<script src=").count(), 2, "{path} {locale}");
+            let host_at = page
+                .find(&format!("<script src=\"{host_js}\" defer></script>"))
+                .expect("protected host script");
+            let lock_at = page
+                .find(&format!("<script src=\"{lock_js}\" defer></script>"))
+                .expect("protected lock script");
+            assert!(host_at < lock_at);
+            let mut expected_before = vec![en_catalog];
+            let negotiated = crate::window_catalog::packaged_locale(Some(locale));
+            if negotiated != "en-US" {
+                expected_before.push(
+                    assets::record(&bundle::journal_catalog_locale_route(negotiated))
+                        .unwrap()
+                        .hashed
+                        .unwrap(),
+                );
+            }
+            expected_before.push(catalog_runtime);
+            assert_eq!(
+                page.matches("<script data-dashboard-boot-before=").count(),
+                expected_before.len(),
+                "{path} {locale}"
             );
+            let mut cursor = lock_at;
+            for url in &expected_before {
+                let tag = format!("<script data-dashboard-boot-before=\"{url}\"></script>");
+                let at = page
+                    .find(&tag)
+                    .unwrap_or_else(|| panic!("{path} {locale} missing {tag}"));
+                assert!(at > cursor, "{path} {locale} ordering for {url}");
+                cursor = at;
+            }
+            let boot_tag = format!("<script data-dashboard-boot=\"{boot_js}\"></script>");
+            let boot_at = page
+                .find(&boot_tag)
+                .unwrap_or_else(|| panic!("{path} {locale} missing {boot_tag}"));
+            assert!(boot_at > cursor);
+            assert!(page.contains(&format!(
+                "<script data-shell-part=\"rest\" data-src=\"{rest_js}\"></script>"
+            )));
+            assert!(!page.contains(r#"defer data-shell-part="catalog""#));
             assert!(!page.contains(r#"defer data-shell-part="boot""#));
         }
     }
@@ -1092,12 +1511,17 @@ async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_pres
         (status, headers, body, probe.map(|p| p.count()))
     }
 
-    // Confirm huge unedited files actually use compressed-only storage.
-    for path in [
-        "/static/shell.js",
-        "/static/journal-catalog.js",
-        "/app/thinking/static/thinking.js",
-    ] {
+    // Confirm huge unedited files (including all split locale catalogs) use
+    // compressed-only storage.
+    let mut compressed_paths: Vec<String> = vec![
+        "/static/shell.js".to_owned(),
+        "/static/journal-catalog.js".to_owned(),
+        "/app/thinking/static/thinking.js".to_owned(),
+    ];
+    for locale in solstone_core_journal_config::packaged_locales() {
+        compressed_paths.push(bundle::journal_catalog_locale_route(locale));
+    }
+    for path in &compressed_paths {
         let asset = assets::lookup(path).unwrap_or_else(|| panic!("{path} embedded"));
         assert!(
             matches!(asset.payload, AssetPayload::Gzip { .. }),
@@ -1120,6 +1544,9 @@ async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_pres
     let shell_hashed = shell_record.hashed.unwrap();
     let shell_plain = assets::served_bytes("/static/shell.js");
     let catalog_record = assets::record("/static/journal-catalog.js").unwrap();
+    let en_catalog_record = assets::record("/static/journal-catalog/en-US.js").unwrap();
+    let my_catalog_record = assets::record("/static/journal-catalog/my.js").unwrap();
+    let my_catalog_plain = assets::served_bytes("/static/journal-catalog/my.js");
     let thinking_record = assets::record("/app/thinking/static/thinking.js").unwrap();
     let thinking_plain = assets::served_bytes("/app/thinking/static/thinking.js");
 
@@ -1160,17 +1587,27 @@ async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_pres
     assert_eq!(body, shell_record.gzip);
     assert_eq!(hits, Some(0));
 
-    let (status, headers, body, hits) = send(
-        &app,
-        axum::http::Method::GET,
-        "/static/journal-catalog.js",
-        &[("accept-encoding", "gzip")],
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "gzip");
-    assert_eq!(body, catalog_record.gzip);
-    assert_eq!(hits, Some(0));
+    for (path, record) in [
+        ("/static/journal-catalog.js", catalog_record),
+        ("/static/journal-catalog/en-US.js", en_catalog_record),
+        ("/static/journal-catalog/my.js", my_catalog_record),
+    ] {
+        let (status, headers, body, hits) = send(
+            &app,
+            axum::http::Method::GET,
+            path,
+            &[("accept-encoding", "gzip")],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "gzip GET {path}");
+        assert_eq!(headers.get(header::CONTENT_ENCODING).unwrap(), "gzip");
+        assert_eq!(body, record.gzip);
+        assert_eq!(
+            hits,
+            Some(0),
+            "precompressed GET {path} must not decompress"
+        );
+    }
 
     // Authenticated gated asset inside session_gate/run_admitted (tokio::spawn):
     // precompressed gzip -> 0 decompressions.
@@ -1191,6 +1628,11 @@ async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_pres
         ("/static/shell.js", shell_record.byte_len),
         (shell_hashed, shell_record.byte_len),
         ("/static/journal-catalog.js", catalog_record.byte_len),
+        (
+            "/static/journal-catalog/en-US.js",
+            en_catalog_record.byte_len,
+        ),
+        ("/static/journal-catalog/my.js", my_catalog_record.byte_len),
         ("/app/thinking/static/thinking.js", thinking_record.byte_len),
     ] {
         let (status, headers, body, hits) = send(&app, axum::http::Method::HEAD, path, &[]).await;
@@ -1251,6 +1693,17 @@ async fn compressed_assets_skip_decompression_on_precompressed_head_304_and_pres
         Some(1),
         "probe must observe decompression across session_gate tokio::spawn"
     );
+
+    let (status, _, body, hits) = send(
+        &app,
+        axum::http::Method::GET,
+        "/static/journal-catalog/my.js",
+        &[],
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, my_catalog_plain);
+    assert_eq!(hits, Some(1));
 
     let (status, _, body, hits) = send(
         &app,

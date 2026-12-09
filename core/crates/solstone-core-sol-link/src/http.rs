@@ -23,7 +23,9 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::{error_envelope, not_found_fallback};
 use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
-use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, strings, text};
+use solstone_core_convey_http::window_catalog::{
+    ENGLISH, packaged_locale, response_locale, strings, text,
+};
 use solstone_core_journal_config::{IDENTITY_LANGUAGE_KEY, load_mutation_base};
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, mutate_journal_config,
@@ -973,6 +975,7 @@ fn local_unavailable_reason(row: &str, locale: &str) -> String {
 }
 
 pub(crate) fn injected_init_html(locale: &str) -> String {
+    let locale = packaged_locale(Some(locale));
     let copy = solstone_core_thinking_copy::localized_setup_copy(
         &solstone_core_thinking_copy::current_setup_facts(),
         locale,
@@ -981,15 +984,21 @@ pub(crate) fn injected_init_html(locale: &str) -> String {
         .unwrap_or_default()
         .replace('<', "\\u003c");
     const TARGET: &str = "<script type=\"application/json\" id=\"setup-copy-bootstrap\"></script>";
+    const CATALOG_MARKER: &str = "<!-- setup-locale-catalog -->";
+    const HEADER_MARKER: &str = "/* setup-locale-header */";
+    assert!(
+        INIT_HTML.contains(CATALOG_MARKER),
+        "init.html must carry the locale catalog injection marker"
+    );
     let replacement = format!(
         "<script type=\"application/json\" id=\"setup-copy-bootstrap\">{serialized}</script>"
     );
     let page = INIT_HTML.replace(TARGET, &replacement);
-    const HEADER_MARKER: &str = "/* setup-locale-header */";
     if locale == ENGLISH {
-        return page.replace(HEADER_MARKER, "");
+        return page.replace(CATALOG_MARKER, "").replace(HEADER_MARKER, "");
     }
-    let page = page.replace(
+    let locale_script = format!("<script src=\"/static/journal-catalog/{locale}.js\"></script>");
+    let page = page.replace(CATALOG_MARKER, &locale_script).replace(
         HEADER_MARKER,
         "opts.headers = new Headers(opts.headers); opts.headers.set('X-Solstone-Locale', document.documentElement.lang);",
     );
@@ -3464,6 +3473,75 @@ mod recovery_route_tests {
                     .and_then(Value::as_str),
                 expected
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod init_html_tests {
+    use super::{INIT_HTML, injected_init_html};
+
+    #[test]
+    fn init_html_contains_locale_catalog_marker() {
+        assert!(INIT_HTML.contains("<!-- setup-locale-catalog -->"));
+    }
+
+    #[test]
+    fn injected_init_html_normalizes_locale_consistently_for_html_copy_and_catalog_scripts() {
+        let english = injected_init_html("en-US");
+        assert!(english.contains("<html lang=\"en\">"));
+        let en_at = english
+            .find(r#"<script src="/static/journal-catalog/en-US.js"></script>"#)
+            .expect("en-US catalog script");
+        let runtime_at = english
+            .find(r#"<script src="/static/journal-catalog.js"></script>"#)
+            .expect("catalog runtime script");
+        assert!(en_at < runtime_at);
+        assert!(!english.contains("<!-- setup-locale-catalog -->"));
+        assert!(!english.contains("/* setup-locale-header */"));
+        assert!(!english.contains("X-Solstone-Locale"));
+        assert_eq!(
+            english.matches("/static/journal-catalog/").count(),
+            1,
+            "English /init loads only en-US catalog"
+        );
+
+        let french = injected_init_html("fr-CA");
+        assert!(french.contains("<html lang=\"fr\">"));
+        assert!(!french.contains("<html lang=\"fr-CA\">"));
+        let fr_en_at = french
+            .find(r#"<script src="/static/journal-catalog/en-US.js"></script>"#)
+            .expect("en-US catalog script");
+        let fr_at = french
+            .find(r#"<script src="/static/journal-catalog/fr.js"></script>"#)
+            .expect("fr catalog script");
+        let fr_runtime_at = french
+            .find(r#"<script src="/static/journal-catalog.js"></script>"#)
+            .expect("catalog runtime script");
+        assert!(fr_en_at < fr_at && fr_at < fr_runtime_at);
+        assert!(french.contains("X-Solstone-Locale"));
+        assert!(!french.contains("<!-- setup-locale-catalog -->"));
+        assert!(!french.contains("/* setup-locale-header */"));
+        let french_copy =
+            serde_json::to_string(&solstone_core_thinking_copy::localized_setup_copy(
+                &solstone_core_thinking_copy::current_setup_facts(),
+                "fr",
+            ))
+            .unwrap()
+            .replace('<', "\\u003c");
+        assert!(french.contains(&french_copy));
+
+        let zh = injected_init_html("zh-CN");
+        assert!(zh.contains("<html lang=\"zh-Hans\">"));
+        assert!(zh.contains(r#"<script src="/static/journal-catalog/zh-Hans.js"></script>"#));
+
+        for invalid in ["xx-ZZ", "en\" onload=\"x"] {
+            let fallback = injected_init_html(invalid);
+            assert_eq!(
+                fallback, english,
+                "invalid locale {invalid:?} must fall back cleanly to English /init HTML"
+            );
+            assert!(!fallback.contains(invalid));
         }
     }
 }

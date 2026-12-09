@@ -25,7 +25,7 @@ pub struct BundledTag {
     pub path: String,
     /// A stylesheet's `media` query, if any.
     pub media: Option<String>,
-    /// `boot` or `rest` for a script. Empty for a stylesheet.
+    /// `catalog`, `boot` or `rest` for a script. Empty for a stylesheet.
     pub part: String,
 }
 
@@ -33,7 +33,29 @@ pub struct BundledTag {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ShellPageTags {
     pub styles: Vec<BundledTag>,
+    pub catalog: Vec<BundledTag>,
     pub scripts: Vec<BundledTag>,
+}
+
+/// The exact catalog scripts the shell page declares ahead of its bundles.
+#[allow(dead_code)]
+pub const EXPECTED_SHELL_CATALOG_SCRIPTS: &[&str] = &[
+    "/static/journal-catalog/en-US.js",
+    "/static/journal-catalog.js",
+];
+
+/// Refuse any unrecognized or reordered `data-shell-part="catalog"` set so an
+/// added catalog script can never be silently dropped during page generation.
+#[allow(dead_code)]
+pub fn validate_shell_catalog_tags(catalog: &[BundledTag]) -> Result<(), String> {
+    let actual: Vec<&str> = catalog.iter().map(|tag| tag.path.as_str()).collect();
+    if actual != EXPECTED_SHELL_CATALOG_SCRIPTS {
+        return Err(format!(
+            "the shell page must list exactly {EXPECTED_SHELL_CATALOG_SCRIPTS:?} as \
+             data-shell-part=\"catalog\" scripts, found {actual:?}"
+        ));
+    }
+    Ok(())
 }
 
 /// The served path of each bundle.
@@ -122,7 +144,9 @@ pub fn shell_page_tags(page: &str) -> Result<ShellPageTags, String> {
             .ok_or_else(|| "the shell page has an unclosed tag".to_owned())?;
         let tag = &page[start..close];
         if is_link {
-            let rel = attribute(tag, "rel").unwrap_or_default().to_ascii_lowercase();
+            let rel = attribute(tag, "rel")
+                .unwrap_or_default()
+                .to_ascii_lowercase();
             if rel.split_whitespace().any(|word| word == "stylesheet") {
                 let href = attribute(tag, "href")
                     .ok_or_else(|| format!("stylesheet tag {tag} has no href"))?;
@@ -158,23 +182,34 @@ pub fn shell_page_tags(page: &str) -> Result<ShellPageTags, String> {
             || attribute(tag, "defer").is_none()
             || attribute(tag, "async").is_some()
             || attribute(tag, "type").is_some()
-            || (part != "boot" && part != "rest")
+            || (part != "catalog" && part != "boot" && part != "rest")
             || !page[close..end_tag].trim().is_empty()
         {
             return Err(format!(
                 "the shell page loads script {src} in a way the bundle can't keep in order; \
                  every shell script is a plain deferred /static file with \
-                 data-shell-part=\"boot\" or \"rest\""
+                 data-shell-part=\"catalog\", \"boot\" or \"rest\""
             ));
         }
         let (start, end) = whole_line(page, start, cursor);
-        tags.scripts.push(BundledTag {
+        let bundled = BundledTag {
             start,
             end,
             path: src.to_owned(),
             media: None,
             part: part.to_owned(),
-        });
+        };
+        if part == "catalog" {
+            if !tags.scripts.is_empty() {
+                return Err(format!(
+                    "the shell page loads catalog script {src} after a boot or rest script; \
+                     every data-shell-part=\"catalog\" script must precede boot and rest scripts"
+                ));
+            }
+            tags.catalog.push(bundled);
+        } else {
+            tags.scripts.push(bundled);
+        }
     }
     if tags.styles.is_empty() || tags.scripts.is_empty() {
         return Err("the shell page has no stylesheets or no scripts to bundle".to_owned());
@@ -204,8 +239,20 @@ struct Lexed {
 }
 
 const REGEX_AFTER_WORDS: &[&str] = &[
-    "return", "typeof", "instanceof", "in", "of", "new", "delete", "void", "throw", "case",
-    "do", "else", "yield", "await",
+    "return",
+    "typeof",
+    "instanceof",
+    "in",
+    "of",
+    "new",
+    "delete",
+    "void",
+    "throw",
+    "case",
+    "do",
+    "else",
+    "yield",
+    "await",
 ];
 
 /// Whether a `/` starts a regular expression or divides. The lexer fails
@@ -442,7 +489,11 @@ fn lex_js(path: &str, source: &str) -> Result<Vec<Lexed>, String> {
                         &format!(
                             "'{}' closes the '{}' opened on line {open_line}",
                             c as char,
-                            match open { b'T' => '$', b'C' => '(', other => other as char }
+                            match open {
+                                b'T' => '$',
+                                b'C' => '(',
+                                other => other as char,
+                            }
                         ),
                     ));
                 }
@@ -457,13 +508,20 @@ fn lex_js(path: &str, source: &str) -> Result<Vec<Lexed>, String> {
             _ => {
                 return Err(fail(
                     token_line,
-                    &format!("a character the bundle's lexer doesn't know: {:?}", c as char),
+                    &format!(
+                        "a character the bundle's lexer doesn't know: {:?}",
+                        c as char
+                    ),
                 ));
             }
         }
     }
     if let Some((open, open_line)) = stack.pop() {
-        let what = if open == b'T' { "a template substitution" } else { "a bracket" };
+        let what = if open == b'T' {
+            "a template substitution"
+        } else {
+            "a bracket"
+        };
         return Err(fail(open_line, &format!("{what} opened here never closes")));
     }
     Ok(out)
@@ -543,8 +601,7 @@ pub fn script_facts(path: &str, source: &str) -> Result<ScriptFacts, String> {
                 facts.top_level.push(name_after(at)?);
                 index = at + 1;
             }
-            "async"
-                if matches!(tokens.get(index + 1), Some(Lexed { tok: Tok::Ident(next), newline_before: false, .. }) if next == "function") =>
+            "async" if matches!(tokens.get(index + 1), Some(Lexed { tok: Tok::Ident(next), newline_before: false, .. }) if next == "function") =>
             {
                 let mut at = index + 2;
                 if tokens.get(at).map(|t| &t.tok) == Some(&Tok::Punct('*')) {
@@ -897,7 +954,11 @@ pub fn script_bundle(
 
 fn vlq(value: i64, out: &mut String) {
     const DIGITS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut v = if value < 0 { ((-value) << 1) | 1 } else { value << 1 };
+    let mut v = if value < 0 {
+        ((-value) << 1) | 1
+    } else {
+        value << 1
+    };
     loop {
         let mut digit = (v & 31) as usize;
         v >>= 5;
@@ -946,5 +1007,7 @@ pub fn line_source_map(bundle: &Bundle, files: &[(BundledTag, String)], file: &s
         .map(|(path, _)| format!("{path:?}"))
         .collect::<Vec<_>>()
         .join(",");
-    format!("{{\"version\":3,\"file\":{file:?},\"sources\":[{sources}],\"names\":[],\"mappings\":\"{mappings}\"}}\n")
+    format!(
+        "{{\"version\":3,\"file\":{file:?},\"sources\":[{sources}],\"names\":[],\"mappings\":\"{mappings}\"}}\n"
+    )
 }

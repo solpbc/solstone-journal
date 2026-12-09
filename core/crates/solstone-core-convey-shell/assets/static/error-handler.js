@@ -265,9 +265,17 @@
 
   function ownerSummary(message) {
     const copy = window.CONVEY_COPY || {};
-    return NETWORK_FAILURE.test(String(message || ''))
-      ? (copy.CONSOLE_SUMMARY_LOAD_FAILED || window.JournalI18n.render('journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this'))
-      : (copy.CONSOLE_SUMMARY_UNEXPECTED || window.JournalI18n.render('journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t'));
+    const network = NETWORK_FAILURE.test(String(message || ''));
+    if (network && copy.CONSOLE_SUMMARY_LOAD_FAILED) return copy.CONSOLE_SUMMARY_LOAD_FAILED;
+    if (!network && copy.CONSOLE_SUMMARY_UNEXPECTED) return copy.CONSOLE_SUMMARY_UNEXPECTED;
+    try {
+      if (window.JournalI18n) {
+        return network
+          ? window.JournalI18n.render('journal.window.shared.error.handler.window.explanation.couldn.t.load.part.of.this')
+          : window.JournalI18n.render('journal.window.shared.error.handler.window.explanation.something.on.this.page.didn.t');
+      }
+    } catch (_) {}
+    return network ? "couldn't load part of this page" : "something on this page didn't work";
   }
 
   // X-01: the guards above all key on a signal that arrives *before* the
@@ -289,7 +297,13 @@
   const deferredAborts = new Map();
   function noteNavigationAbort(error, context) {
     if (window.console && typeof window.console.debug === 'function') {
-      window.console.debug(window.JournalI18n.render('journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read'), error, context || '');
+      let label = 'navigation aborted a read';
+      try {
+        if (window.JournalI18n) {
+          label = window.JournalI18n.render('journal.window.shared.error.handler.window.explanation.navigation.aborted.a.read');
+        }
+      } catch (_) {}
+      window.console.debug(label, error, context || '');
     }
   }
   function dropDeferredAborts() {

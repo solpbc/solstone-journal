@@ -11,6 +11,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 include!("../../build-support/convey_asset_refs.rs");
+include!("../../build-support/convey_journal_catalog.rs");
 include!("../../build-support/convey_shell_bundle.rs");
 include!("../../build-support/convey_entry_table.rs");
 
@@ -287,30 +288,6 @@ fn main() {
         assets.push(("/app/tiles/workspace".to_owned(), tiles_workspace));
         assets.push(("/app/tiles/static/tiles.js".to_owned(), tiles_static));
     }
-    for (route, filename) in [
-        ("/static/journal-catalog.js", "api.js"),
-        ("/static/LICENSE.fluent", "LICENSE.fluent"),
-    ] {
-        let file = window_classic.join(filename);
-        println!("cargo:rerun-if-changed={}", file.display());
-        assets.push((route.to_owned(), file));
-    }
-
-    let output = PathBuf::from(env::var_os("OUT_DIR").expect("output dir"));
-    let shell_page_path = static_root.join("shell.html");
-    let shell_tags = shell_bundles(&shell_page_path, &output, &mut assets);
-    assets.sort_by(|left, right| left.0.cmp(&right.0));
-
-    let speakers = read_object(&speakers_copy);
-    let speaker_copy = Value::Object(prefixed_object(&speakers, "SPK_"));
-    let network_copy = Value::Object(read_object(&network_copy));
-    // Handoff guidance is rendered from its ID and facts when the operation is read.
-    let mut outcome_labels = read_object(&outcomes);
-    outcome_labels.retain(|_, value| value.is_string());
-    let outcomes = Value::Object(outcome_labels);
-    let home_address = Value::Object(read_object(&pairing_config));
-    let not_in_new_voices = required_string(&speakers_copy, &speakers, "TR_NOT_IN_NEW_VOICES");
-
     let mut window_resources = Vec::new();
     collect_files(&window_rust, &mut window_resources);
     let locales: Vec<_> = window_resources
@@ -326,7 +303,24 @@ fn main() {
         locales.contains(&SOURCE_LOCALE),
         "window catalog requires en-US"
     );
-    let release = env::var("PROFILE").as_deref() == Ok("release");
+
+    let output = PathBuf::from(env::var_os("OUT_DIR").expect("output dir"));
+    write_split_journal_catalog(&window_classic, &output, &locales, &mut assets);
+
+    let shell_page_path = static_root.join("shell.html");
+    let shell_tags = shell_bundles(&shell_page_path, &output, &mut assets);
+    assets.sort_by(|left, right| left.0.cmp(&right.0));
+
+    let speakers = read_object(&speakers_copy);
+    let speaker_copy = Value::Object(prefixed_object(&speakers, "SPK_"));
+    let network_copy = Value::Object(read_object(&network_copy));
+    // Handoff guidance is rendered from its ID and facts when the operation is read.
+    let mut outcome_labels = read_object(&outcomes);
+    outcome_labels.retain(|_, value| value.is_string());
+    let outcomes = Value::Object(outcome_labels);
+    let home_address = Value::Object(read_object(&pairing_config));
+    let not_in_new_voices = required_string(&speakers_copy, &speakers, "TR_NOT_IN_NEW_VOICES");
+
     let (shared_statics, inventory_code, compressed_own) =
         inventory(&assets, &shell_tags, &output, &locales, release);
 
@@ -376,8 +370,69 @@ fn main() {
     }
     generated.push_str("];\n");
 
-    fs::write(output.join("embedded_assets.rs"), generated)
-        .expect("generated embedded asset source writes");
+    write_if_changed(&output.join("embedded_assets.rs"), generated.as_bytes());
+}
+
+fn write_if_changed(path: &Path, bytes: &[u8]) {
+    if fs::read(path).ok().as_deref() != Some(bytes) {
+        fs::write(path, bytes)
+            .unwrap_or_else(|error| panic!("generated file {} writes: {error}", path.display()));
+    }
+}
+
+/// Split `i18n/generated/window/classic/journal-window/api.js` into a shared
+/// runtime script and one static script per packaged locale under
+/// `OUT_DIR/journal-catalog/`.
+fn write_split_journal_catalog(
+    window_classic: &Path,
+    output: &Path,
+    locales: &[&str],
+    assets: &mut Vec<(String, PathBuf)>,
+) {
+    let api_file = window_classic.join("api.js");
+    let license_file = window_classic.join("LICENSE.fluent");
+    println!("cargo:rerun-if-changed={}", api_file.display());
+    println!("cargo:rerun-if-changed={}", license_file.display());
+    assets.push(("/static/LICENSE.fluent".to_owned(), license_file));
+
+    let source = fs::read_to_string(&api_file).unwrap_or_else(|error| {
+        panic!(
+            "journal catalog source {} is readable: {error}",
+            api_file.display()
+        )
+    });
+    let split = split_journal_catalog(&source, locales)
+        .unwrap_or_else(|error| panic!("cannot split {}: {error}", api_file.display()));
+
+    let directory = output.join("journal-catalog");
+    fs::create_dir_all(&directory).expect("journal catalog directory");
+    let mut expected_files = BTreeSet::new();
+
+    let runtime_name = "journal-catalog.js".to_owned();
+    let runtime_path = directory.join(&runtime_name);
+    write_if_changed(&runtime_path, split.runtime_js.as_bytes());
+    expected_files.insert(runtime_name);
+    assets.push((JOURNAL_CATALOG_RUNTIME.to_owned(), runtime_path));
+
+    for (locale, locale_js) in split.locales {
+        let filename = format!("{locale}.js");
+        let path = directory.join(&filename);
+        write_if_changed(&path, locale_js.as_bytes());
+        expected_files.insert(filename);
+        assets.push((journal_catalog_locale_route(&locale), path));
+    }
+
+    if let Ok(entries) = fs::read_dir(&directory) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) == Some("js")
+                && let Some(name) = path.file_name().and_then(|name| name.to_str())
+                && !expected_files.contains(name)
+            {
+                let _ = fs::remove_file(&path);
+            }
+        }
+    }
 }
 
 /// Concatenate the shell page's stylesheets into one file and its scripts into
@@ -391,6 +446,14 @@ fn shell_bundles(
 ) -> ShellPageTags {
     let page = fs::read_to_string(page_path).expect("shell page is readable");
     let tags = shell_page_tags(&page).unwrap_or_else(|error| panic!("{error}"));
+    validate_shell_catalog_tags(&tags.catalog).unwrap_or_else(|error| panic!("{error}"));
+    for tag in &tags.catalog {
+        assert!(
+            assets.iter().any(|(route, _)| route == &tag.path),
+            "{} is an embedded shell catalog asset",
+            tag.path
+        );
+    }
     let read = |tag: &BundledTag| -> (BundledTag, String) {
         let (_, file) = assets
             .iter()
@@ -466,17 +529,33 @@ fn shell_bundles(
     tags
 }
 
-/// The edits that make the served shell page load the bundles: the first
-/// stylesheet becomes the style bundle, the first boot script becomes the
-/// boot bundle, and the first rest script becomes a placeholder whose
+enum ShellScriptMode<'a> {
+    Standard {
+        catalog: &'a [String],
+        boot_js: &'a str,
+        rest_js: &'a str,
+    },
+    Protected {
+        host_js: &'a str,
+        lock_js: &'a str,
+        before: &'a [String],
+        boot_js: &'a str,
+        rest_js: &'a str,
+    },
+}
+
+/// The edits that make the served shell page load the catalog scripts and
+/// bundles: the first stylesheet becomes the style bundle, the catalog slot
+/// becomes either the per-locale deferred catalog scripts or the lock-screen
+/// bootstrap tags, the first boot script becomes the boot bundle (or empty on
+/// a protected page), and the first rest script becomes a placeholder whose
 /// address the boot script fetches when the first view is ready, or about
 /// three seconds after boot, whichever is first.
 fn bundle_edits(
     page: &str,
     tags: &ShellPageTags,
     css: &str,
-    boot_js: &str,
-    rest_js: &str,
+    mode: ShellScriptMode<'_>,
 ) -> Vec<(usize, usize, String)> {
     let indent = |tag: &BundledTag| -> String {
         page[tag.start..tag.end]
@@ -504,6 +583,53 @@ fn bundle_edits(
         };
         edits.push((tag.start, tag.end, text));
     }
+    for (index, tag) in tags.catalog.iter().enumerate() {
+        let text = if index == 0 {
+            match mode {
+                ShellScriptMode::Standard { catalog, .. } => {
+                    let prefix = indent(tag);
+                    let suffix = newline(tag);
+                    let mut out = String::new();
+                    for url in catalog {
+                        out.push_str(&format!(
+                            "{prefix}<script src=\"{url}\" defer data-shell-part=\"catalog\"></script>{suffix}"
+                        ));
+                    }
+                    out
+                }
+                ShellScriptMode::Protected {
+                    host_js,
+                    lock_js,
+                    before,
+                    boot_js,
+                    ..
+                } => {
+                    let mut out = format!(
+                        "{}<script src=\"{host_js}\" defer></script><script src=\"{lock_js}\" defer></script>",
+                        indent(tag)
+                    );
+                    for url in before {
+                        out.push_str(&format!(
+                            "<script data-dashboard-boot-before=\"{url}\"></script>"
+                        ));
+                    }
+                    out.push_str(&format!(
+                        "<script data-dashboard-boot=\"{boot_js}\"></script>{}",
+                        newline(tag)
+                    ));
+                    out
+                }
+            }
+        } else {
+            String::new()
+        };
+        edits.push((tag.start, tag.end, text));
+    }
+    let rest_js = match mode {
+        ShellScriptMode::Standard { rest_js, .. } | ShellScriptMode::Protected { rest_js, .. } => {
+            rest_js
+        }
+    };
     let mut boot_placed = false;
     let mut rest_placed = false;
     for tag in &tags.scripts {
@@ -518,15 +644,22 @@ fn bundle_edits(
                     newline(tag)
                 )
             }
-        } else if boot_placed {
-            String::new()
         } else {
-            boot_placed = true;
-            format!(
-                "{}<script src=\"{boot_js}\" defer data-shell-part=\"boot\"></script>{}",
-                indent(tag),
-                newline(tag)
-            )
+            match mode {
+                ShellScriptMode::Standard { boot_js, .. } => {
+                    if boot_placed {
+                        String::new()
+                    } else {
+                        boot_placed = true;
+                        format!(
+                            "{}<script src=\"{boot_js}\" defer data-shell-part=\"boot\"></script>{}",
+                            indent(tag),
+                            newline(tag)
+                        )
+                    }
+                }
+                ShellScriptMode::Protected { .. } => String::new(),
+            }
         };
         edits.push((tag.start, tag.end, text));
     }
@@ -870,11 +1003,22 @@ fn inventory(
             .expect("target is a tree file");
         hashed_path(tree, &hashes[tree], target)
     };
+    let catalog_urls_of = |locale: &str, hashes: &BTreeMap<String, String>| -> Vec<String> {
+        let mut urls = Vec::with_capacity(if locale == SOURCE_LOCALE { 2 } else { 3 });
+        urls.push(hashed_of(JOURNAL_CATALOG_ENGLISH, hashes));
+        if locale != SOURCE_LOCALE {
+            urls.push(hashed_of(&journal_catalog_locale_route(locale), hashes));
+        }
+        urls.push(hashed_of(JOURNAL_CATALOG_RUNTIME, hashes));
+        urls
+    };
     // Every edit to a record's source, with each reference's hashed path. The
-    // shell page also loads the bundles in place of the files they hold.
+    // shell page also loads the per-locale catalog scripts and bundles in place
+    // of the files they hold.
     let edits_of = |record: &Record,
                     hashes: &BTreeMap<String, String>,
-                    locale: &str|
+                    locale: &str,
+                    protected: bool|
      -> Vec<(usize, usize, String)> {
         let mut edits: Vec<(usize, usize, String)> = record
             .edits
@@ -886,7 +1030,34 @@ fn inventory(
             let css = hashed_of(SHELL_STYLE_BUNDLE, hashes);
             let js = hashed_of(SHELL_SCRIPT_BUNDLE, hashes);
             let rest = hashed_of(SHELL_REST_BUNDLE, hashes);
-            let replaced = bundle_edits(page, shell_tags, &css, &js, &rest);
+            let catalog = catalog_urls_of(locale, hashes);
+            let replaced = if protected {
+                let host_js = hashed_of("/static/journal-web-host.js", hashes);
+                let lock_js = hashed_of("/static/dashboard-lock.js", hashes);
+                bundle_edits(
+                    page,
+                    shell_tags,
+                    &css,
+                    ShellScriptMode::Protected {
+                        host_js: &host_js,
+                        lock_js: &lock_js,
+                        before: &catalog,
+                        boot_js: &js,
+                        rest_js: &rest,
+                    },
+                )
+            } else {
+                bundle_edits(
+                    page,
+                    shell_tags,
+                    &css,
+                    ShellScriptMode::Standard {
+                        catalog: &catalog,
+                        boot_js: &js,
+                        rest_js: &rest,
+                    },
+                )
+            };
             edits.retain(|(start, end, _)| {
                 !replaced
                     .iter()
@@ -900,12 +1071,44 @@ fn inventory(
                 edits.push((at, at + ENTRY_TABLE_MARKER.len(), table.clone()));
             }
             edits.extend(shell_message_edits(page, locale));
+            if protected {
+                const SPA_ATTR: &str = r#"data-solstone-shell="spa""#;
+                let spa_at = page
+                    .find(SPA_ATTR)
+                    .expect("the shell page has data-solstone-shell=\"spa\"");
+                edits.push((
+                    spa_at,
+                    spa_at + SPA_ATTR.len(),
+                    r#"data-solstone-shell="spa" data-dashboard-covered"#.to_owned(),
+                ));
+                const VIEW_TRANSITION: &str = "@view-transition { navigation: auto; }";
+                let vt_at = page
+                    .find(VIEW_TRANSITION)
+                    .expect("the shell page has view-transition opt-in");
+                edits.push((
+                    vt_at,
+                    vt_at + VIEW_TRANSITION.len(),
+                    "@view-transition { navigation: none; }".to_owned(),
+                ));
+            }
             edits.sort();
+            for pair in edits.windows(2) {
+                assert!(
+                    pair[0].1 <= pair[1].0,
+                    "overlapping edits on /static/shell.html: {:?} vs {:?}",
+                    pair[0],
+                    pair[1]
+                );
+            }
         }
         edits
     };
-    let served_of = |record: &Record, hashes: &BTreeMap<String, String>, locale: &str| -> Vec<u8> {
-        let edits = edits_of(record, hashes, locale);
+    let served_of = |record: &Record,
+                     hashes: &BTreeMap<String, String>,
+                     locale: &str,
+                     protected: bool|
+     -> Vec<u8> {
+        let edits = edits_of(record, hashes, locale, protected);
         let borrowed: Vec<(usize, usize, &str)> =
             edits.iter().map(|(s, e, t)| (*s, *e, t.as_str())).collect();
         apply_edits(&record.bytes, &borrowed)
@@ -917,7 +1120,7 @@ fn inventory(
             .map(|record| {
                 (
                     record.route.clone(),
-                    served_of(record, &hashes, SOURCE_LOCALE),
+                    served_of(record, &hashes, SOURCE_LOCALE, false),
                 )
             })
             .collect();
@@ -955,12 +1158,12 @@ fn inventory(
         if let Some(hashed) = &hashed {
             hashed_index.push((hashed.clone(), position));
         }
-        let emitted_edits = edits_of(record, &hashes, SOURCE_LOCALE);
+        let emitted_edits = edits_of(record, &hashes, SOURCE_LOCALE, false);
         let mut gzip_ident: Option<String> = None;
         let mut brotli_field = "&[]".to_owned();
         let etag = match record.kind {
             Kind::File => {
-                let served = served_of(record, &hashes, SOURCE_LOCALE);
+                let served = served_of(record, &hashes, SOURCE_LOCALE, false);
                 // Compressed once here, so no request spends a worker on it.
                 if compressible(&record.content_type) && served.len() >= GZIP_MIN_BYTES {
                     let gz_path = gzip_directory.join(format!("{position}.gz"));
@@ -1041,36 +1244,26 @@ fn inventory(
     let shell = &records[index["/static/shell.html"]];
     for locale in locales.iter().filter(|locale| **locale != SOURCE_LOCALE) {
         let file = output.join(format!("shell-{locale}.html"));
-        fs::write(&file, served_of(shell, &hashes, locale)).expect("localized shell writes");
+        let served = served_of(shell, &hashes, locale, false);
+        write_if_changed(&file, &served);
         generated.push_str(&format!("    ({locale:?}, include_bytes!({file:?})),\n"));
     }
     generated.push_str("];\n");
     // A protected page runs the data-only host declarations before the native
-    // DOMContentLoaded handshake, then the lock controller. Its regular shell
-    // bundle (including the live stream) starts after local admission.
-    let boot_js = hashed_of(SHELL_SCRIPT_BUNDLE, &hashes);
-    let lock_js = hashed_of("/static/dashboard-lock.js", &hashes);
-    let host_js = hashed_of("/static/journal-web-host.js", &hashes);
-    let boot = format!(r#"<script src="{boot_js}" defer data-shell-part="boot"></script>"#);
-    let guarded = format!(
-        r#"<script src="{host_js}" defer></script><script src="{lock_js}" defer></script><script data-dashboard-boot="{boot_js}"></script>"#
-    );
+    // DOMContentLoaded handshake, then the lock controller. Its catalog scripts
+    // and regular shell bundle (including the live stream) start after local
+    // admission.
     generated.push_str("pub(super) static PROTECTED_SHELL_PAGES: &[(&str, &[u8])] = &[\n");
     for locale in locales {
-        let page = String::from_utf8(served_of(shell, &hashes, locale)).expect("shell is UTF-8");
-        assert!(page.contains(&boot));
-        let page = page
-            .replace(&boot, &guarded)
-            .replace(
-                "data-solstone-shell=\"spa\"",
-                "data-solstone-shell=\"spa\" data-dashboard-covered",
-            )
-            .replace(
-                "@view-transition { navigation: auto; }",
-                "@view-transition { navigation: none; }",
-            );
+        let served = served_of(shell, &hashes, locale, true);
+        let page = std::str::from_utf8(&served).expect("protected shell is UTF-8");
+        assert!(page.contains("data-dashboard-covered"));
+        assert!(page.contains("<script data-dashboard-boot-before="));
+        assert!(page.contains("<script data-dashboard-boot="));
+        assert!(!page.contains(r#"data-shell-part="catalog""#));
+        assert!(!page.contains(r#"data-shell-part="boot""#));
         let file = output.join(format!("protected-shell-{locale}.html"));
-        fs::write(&file, page).expect("protected shell writes");
+        write_if_changed(&file, &served);
         generated.push_str(&format!("    ({locale:?}, include_bytes!({file:?})),\n"));
     }
     generated.push_str("];\n");

@@ -94,6 +94,21 @@
       escapeMarkup(restricted ? renderEnglish(id) : render(id)));
   }
 
+  // Validate both the active locale and English before publishing either
+  // global, so a partially loaded split catalog never leaves JournalI18n
+  // half-initialized or lets a non-English page boot without en-US fallback.
+  const staticChromeIds = bundle.messageIds
+    .filter(id => id.startsWith(prefix) && !dynamicMessages.has(id.slice(prefix.length)));
+  if (staticChromeIds.length > 0 && language !== sourceLocale) {
+    renderEnglish(staticChromeIds[0]);
+  }
+  const conveyCopy = Object.freeze(Object.fromEntries(
+    staticChromeIds.map(id => {
+      const key = id.slice(prefix.length);
+      return [key.replaceAll('.', '_').toUpperCase(), render(id)];
+    }),
+  ));
+
   window.JournalI18n = Object.freeze({
     render,
     renderEnglish,
@@ -106,12 +121,5 @@
     locale: language,
     formatLocale: language === sourceLocale ? undefined : language,
   });
-  window.CONVEY_COPY = Object.freeze(Object.fromEntries(
-    bundle.messageIds
-      .filter(id => id.startsWith(prefix) && !dynamicMessages.has(id.slice(prefix.length)))
-      .map(id => {
-        const key = id.slice(prefix.length);
-        return [key.replaceAll('.', '_').toUpperCase(), render(id)];
-      }),
-  ));
+  window.CONVEY_COPY = conveyCopy;
 })();

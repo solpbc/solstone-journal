@@ -160,6 +160,36 @@ fn the_scanner_finds_resource_forms_and_resolves_relative_paths() {
 fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
     let mut referenced = BTreeSet::new();
     let mut drift = BTreeSet::new();
+    let check_references = |label: &str,
+                            base: &str,
+                            source: &str,
+                            referenced: &mut BTreeSet<String>,
+                            drift: &mut BTreeSet<String>| {
+        for (start, end) in reference_spans(source) {
+            let reference = &source[start..end];
+            if SAME_TREE_ABSOLUTE.contains(&(label, reference)) {
+                continue;
+            }
+            if !is_resource(reference) {
+                continue;
+            }
+            let Some(path) = resolve_reference(base, reference) else {
+                continue;
+            };
+            if let Some(target) = assets::hashed_record(&path) {
+                referenced.insert(target.path.to_owned());
+            } else if has_tree_hash_shape(&path) {
+                drift.insert(format!("{label} -> {reference}: not a hash of this build"));
+            } else if let Some(target) = assets::record(&path) {
+                referenced.insert(target.path.to_owned());
+                if target.hashed.is_some() {
+                    drift.insert(format!("{label} -> {reference}: served unhashed"));
+                }
+            } else {
+                drift.insert(format!("{label} -> {reference}: no such asset"));
+            }
+        }
+    };
     for asset in INVENTORY {
         assert_eq!(asset.byte_len, asset.source_bytes().len());
         assert_eq!(asset.sha256.len(), 64);
@@ -178,33 +208,27 @@ fn every_served_reference_resolves_to_a_hashed_path_or_is_listed() {
         // A tree file's relative references resolve from its hashed address.
         let base = asset.hashed.unwrap_or(asset.path);
         let source = served_text(asset.path);
-        for (start, end) in reference_spans(&source) {
-            let reference = &source[start..end];
-            if SAME_TREE_ABSOLUTE.contains(&(asset.path, reference)) {
-                continue;
-            }
-            if !is_resource(reference) {
-                continue;
-            }
-            let Some(path) = resolve_reference(base, reference) else {
-                continue;
-            };
-            if let Some(target) = assets::hashed_record(&path) {
-                referenced.insert(target.path.to_owned());
-            } else if has_tree_hash_shape(&path) {
-                drift.insert(format!(
-                    "{} -> {reference}: not a hash of this build",
-                    asset.path
-                ));
-            } else if let Some(target) = assets::record(&path) {
-                referenced.insert(target.path.to_owned());
-                if target.hashed.is_some() {
-                    drift.insert(format!("{} -> {reference}: served unhashed", asset.path));
-                }
-            } else {
-                drift.insert(format!("{} -> {reference}: no such asset", asset.path));
-            }
-        }
+        check_references(asset.path, base, &source, &mut referenced, &mut drift);
+    }
+    for (locale, bytes) in assets::LOCALIZED_SHELL_PAGES {
+        let source = std::str::from_utf8(bytes).expect("localized shell is UTF-8");
+        check_references(
+            &format!("localized-shell:{locale}"),
+            "/static/shell.html",
+            source,
+            &mut referenced,
+            &mut drift,
+        );
+    }
+    for (locale, bytes) in assets::PROTECTED_SHELL_PAGES {
+        let source = std::str::from_utf8(bytes).expect("protected shell is UTF-8");
+        check_references(
+            &format!("protected-shell:{locale}"),
+            "/static/shell.html",
+            source,
+            &mut referenced,
+            &mut drift,
+        );
     }
     assert!(
         drift.is_empty(),
@@ -404,17 +428,33 @@ fn no_shell_script_calls_render_markdown() {
 
 /// Any standalone HTML page that loads shared scripts using `JournalI18n` or
 /// `CONVEY_COPY` (such as `api.js` or `error-handler.js`) must load
-/// `/static/journal-catalog.js` and `/static/convey_copy.js` first, in that
-/// order, so error handling and shared UI formatting never dereference an
-/// undefined catalog.
+/// `/static/journal-catalog/en-US.js`, `/static/journal-catalog.js`, and
+/// `/static/convey_copy.js` first, in that order, so error handling and shared
+/// UI formatting never dereference an undefined catalog. Served shell pages
+/// (English, localized, and PIN-protected) must preserve that catalog order
+/// ahead of `/static/shell.js`.
 #[test]
 fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
-    const BUNDLE: &str = "/static/journal-catalog.js";
-    const RUNTIME: &str = "/static/convey_copy.js";
-    let script_tag = Regex::new(r#"(?i)<script\b[^>]*\bsrc=(?:"([^"]+)"|'([^']+)')"#).unwrap();
+    const ENGLISH_CATALOG: &str = "/static/journal-catalog/en-US.js";
+    const CATALOG_RUNTIME: &str = "/static/journal-catalog.js";
+    const COPY_RUNTIME: &str = "/static/convey_copy.js";
+    let script_tag = Regex::new(r#"(?i)<script\b[^>]*\ssrc=(?:"([^"]+)"|'([^']+)')"#).unwrap();
+    let boot_before_tag =
+        Regex::new(r#"(?i)<script\b[^>]*\sdata-dashboard-boot-before=(?:"([^"]+)"|'([^']+)')"#)
+            .unwrap();
+    let boot_tag =
+        Regex::new(r#"(?i)<script\b[^>]*\sdata-dashboard-boot=(?:"([^"]+)"|'([^']+)')"#).unwrap();
 
     let uses_catalog =
         |source: &str| source.contains("JournalI18n") || source.contains("CONVEY_COPY");
+    let resolve_served = |raw_src: &str| -> Option<String> {
+        let resolved = resolve_reference("/static/shell.html", raw_src)?;
+        if let Some(target) = assets::hashed_record(&resolved) {
+            Some(target.path.to_owned())
+        } else {
+            Some(resolved)
+        }
+    };
 
     let mut violations = Vec::new();
     let mut checked_pages = 0usize;
@@ -427,8 +467,9 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
         }
         checked_pages += 1;
         let html = source_of(asset.path);
-        let mut saw_bundle = false;
-        let mut saw_runtime = false;
+        let mut saw_english = false;
+        let mut saw_catalog = false;
+        let mut saw_copy = false;
         for capture in script_tag.captures_iter(&html) {
             let raw_src = capture
                 .get(1)
@@ -438,15 +479,28 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
             let Some(script_path) = resolve_reference(asset.path, raw_src) else {
                 continue;
             };
-            if script_path == BUNDLE {
-                saw_bundle = true;
+            if script_path == ENGLISH_CATALOG {
+                saw_english = true;
                 continue;
             }
-            if script_path == RUNTIME {
-                if !saw_bundle {
-                    violations.push(format!("{} loads {RUNTIME} before {BUNDLE}", asset.path));
+            if script_path == CATALOG_RUNTIME {
+                if !saw_english {
+                    violations.push(format!(
+                        "{} loads {CATALOG_RUNTIME} before {ENGLISH_CATALOG}",
+                        asset.path
+                    ));
                 }
-                saw_runtime = true;
+                saw_catalog = true;
+                continue;
+            }
+            if script_path == COPY_RUNTIME {
+                if !(saw_english && saw_catalog) {
+                    violations.push(format!(
+                        "{} loads {COPY_RUNTIME} before {ENGLISH_CATALOG} and {CATALOG_RUNTIME}",
+                        asset.path
+                    ));
+                }
+                saw_copy = true;
                 continue;
             }
             let Some(record) = assets::record(&script_path) else {
@@ -456,46 +510,124 @@ fn every_standalone_page_loads_the_window_catalog_before_scripts_that_use_it() {
                 ));
                 continue;
             };
-            if uses_catalog(&source_of(record.path)) && !(saw_bundle && saw_runtime) {
+            if uses_catalog(&source_of(record.path)) && !(saw_english && saw_catalog && saw_copy) {
                 violations.push(format!(
-                    "{} loads {} before {BUNDLE} and {RUNTIME}",
+                    "{} loads {} before {ENGLISH_CATALOG}, {CATALOG_RUNTIME} and {COPY_RUNTIME}",
                     asset.path, record.path
                 ));
             }
         }
-        if uses_catalog(&html) && !(saw_bundle && saw_runtime) {
+        if uses_catalog(&html) && !(saw_english && saw_catalog && saw_copy) {
             violations.push(format!(
-                "{} uses the window catalog inline without loading {BUNDLE} and {RUNTIME}",
+                "{} uses the window catalog inline without loading {ENGLISH_CATALOG}, {CATALOG_RUNTIME} and {COPY_RUNTIME}",
                 asset.path
             ));
         }
     }
 
-    // The shell boot bundle must preserve the same ordering after concatenation.
-    let mut boot_saw_bundle = false;
-    let mut boot_saw_runtime = false;
+    // Served English and localized shell pages must load the catalog scripts in
+    // exact order ahead of /static/shell.js.
+    let expected_shell_scripts = |locale: &str| -> Vec<String> {
+        let mut expected = vec![ENGLISH_CATALOG.to_owned()];
+        if locale != "en-US" {
+            expected.push(format!("/static/journal-catalog/{locale}.js"));
+        }
+        expected.push(CATALOG_RUNTIME.to_owned());
+        expected.push("/static/shell.js".to_owned());
+        expected
+    };
+    let served_english = served_text("/static/shell.html");
+    let english_scripts: Vec<String> = script_tag
+        .captures_iter(&served_english)
+        .filter_map(|c| resolve_served(c.get(1).or_else(|| c.get(2)).unwrap().as_str()))
+        .collect();
+    if english_scripts != expected_shell_scripts("en-US") {
+        violations.push(format!(
+            "served /static/shell.html script order mismatch: got {english_scripts:?}"
+        ));
+    }
+    for (locale, bytes) in assets::LOCALIZED_SHELL_PAGES {
+        let html = std::str::from_utf8(bytes).expect("localized shell is UTF-8");
+        let scripts: Vec<String> = script_tag
+            .captures_iter(html)
+            .filter_map(|c| resolve_served(c.get(1).or_else(|| c.get(2)).unwrap().as_str()))
+            .collect();
+        if scripts != expected_shell_scripts(locale) {
+            violations.push(format!(
+                "localized shell ({locale}) script order mismatch: got {scripts:?}"
+            ));
+        }
+    }
+
+    // Protected shell pages run only host+lock eagerly (neither may reference
+    // JournalI18n/CONVEY_COPY), and defer the exact catalog sequence ahead of
+    // data-dashboard-boot.
+    for (locale, bytes) in assets::PROTECTED_SHELL_PAGES {
+        let html = std::str::from_utf8(bytes).expect("protected shell is UTF-8");
+        let eager: Vec<String> = script_tag
+            .captures_iter(html)
+            .filter_map(|c| resolve_served(c.get(1).or_else(|| c.get(2)).unwrap().as_str()))
+            .collect();
+        if eager
+            != vec![
+                "/static/journal-web-host.js".to_owned(),
+                "/static/dashboard-lock.js".to_owned(),
+            ]
+        {
+            violations.push(format!(
+                "protected shell ({locale}) eager scripts mismatch: got {eager:?}"
+            ));
+        }
+        for path in &eager {
+            if uses_catalog(&source_of(path)) {
+                violations.push(format!(
+                    "protected shell ({locale}) eager script {path} must not use JournalI18n or CONVEY_COPY"
+                ));
+            }
+        }
+        let mut deferred: Vec<String> = boot_before_tag
+            .captures_iter(html)
+            .filter_map(|c| resolve_served(c.get(1).or_else(|| c.get(2)).unwrap().as_str()))
+            .collect();
+        let boot_matches: Vec<String> = boot_tag
+            .captures_iter(html)
+            .filter_map(|c| resolve_served(c.get(1).or_else(|| c.get(2)).unwrap().as_str()))
+            .collect();
+        if boot_matches != vec!["/static/shell.js".to_owned()] {
+            violations.push(format!(
+                "protected shell ({locale}) data-dashboard-boot mismatch: got {boot_matches:?}"
+            ));
+        }
+        deferred.extend(boot_matches);
+        if deferred != expected_shell_scripts(locale) {
+            violations.push(format!(
+                "protected shell ({locale}) deferred boot order mismatch: got {deferred:?}"
+            ));
+        }
+    }
+
+    // Inside /static/shell.js, journal-catalog* must not be bundled, and
+    // convey_copy.js must still precede every boot script that uses it.
+    let mut boot_saw_copy = false;
     for (bundle, file) in assets::shell_bundle_segments() {
+        if *file == CATALOG_RUNTIME || file.starts_with("/static/journal-catalog/") {
+            violations.push(format!("{bundle} must not embed split catalog file {file}"));
+        }
         if *bundle != "/static/shell.js" {
             continue;
         }
-        if *file == BUNDLE {
-            boot_saw_bundle = true;
+        if *file == COPY_RUNTIME {
+            boot_saw_copy = true;
             continue;
         }
-        if *file == RUNTIME {
-            if !boot_saw_bundle {
-                violations.push(format!(
-                    "/static/shell.js bundles {RUNTIME} before {BUNDLE}"
-                ));
-            }
-            boot_saw_runtime = true;
-            continue;
-        }
-        if uses_catalog(&source_of(file)) && !(boot_saw_bundle && boot_saw_runtime) {
+        if uses_catalog(&source_of(file)) && !boot_saw_copy {
             violations.push(format!(
-                "/static/shell.js bundles {file} before {BUNDLE} and {RUNTIME}"
+                "/static/shell.js bundles {file} before {COPY_RUNTIME}"
             ));
         }
+    }
+    if !boot_saw_copy {
+        violations.push(format!("/static/shell.js is missing {COPY_RUNTIME}"));
     }
 
     assert!(

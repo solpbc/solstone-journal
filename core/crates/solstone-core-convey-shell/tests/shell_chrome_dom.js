@@ -2771,20 +2771,26 @@ function dashboardLockHarness(cold = false, options = {}) {
   context.Date = class extends Date { static now() { return clock; } };
   const verified = [];
   const requests = [];
+  let reloads = 0;
   context.location.host = 'localhost:8123';
-  context.fetch = async (url, options) => {
+  context.location.reload = () => { reloads += 1; };
+  context.fetch = async (url, fetchOptions) => {
     requests.push(url);
-    if (url.endsWith('/verify')) verified.push(JSON.parse(options.body).pin);
+    if (options.fetch) return options.fetch(url, fetchOptions);
+    if (url.endsWith('/verify')) verified.push(JSON.parse(fetchOptions.body).pin);
     return { status: 200, json: async () => ({ ...policy }) };
   };
   let booted = false;
   if (cold) {
     document.documentElement.setAttribute('data-dashboard-covered', '');
     window.solDeferredDashboardEntry = () => { booted = true; };
+    for (const src of options.bootBefore || []) {
+      addStaticElement(document, 'script', { 'data-dashboard-boot-before': src });
+    }
     addStaticElement(document, 'script', { 'data-dashboard-boot': '/static/test-boot.js' });
   }
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets/static/dashboard-lock.js'), 'utf8'), context);
-  return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted, advance: ms => { clock += ms; } };
+  return { document, window, policy, timers, pin, form, verified, requests, booted: () => booted, reloads: () => reloads, advance: ms => { clock += ms; } };
 }
 
 function deviceHarness(pinEnabled, storage, hidden = false) {
@@ -3293,6 +3299,176 @@ testCase('external-navigation carries configured portal language on clicks, rewr
     'https://services.solstone.app/enable/backup?nonce=n1&intent=restore-v2&lang=my',
     'https://services.solstone.app/services/solstone-me?lang=my',
   ]);
+});
+
+asyncCase('protected reveal preloads shell.js and waits for all data-dashboard-boot-before scripts in order', async () => {
+  const beforeUrls = [
+    '/static/0123456789abcdef/journal-catalog/en-US.js',
+    '/static/0123456789abcdef/journal-catalog/my.js',
+    '/static/0123456789abcdef/journal-catalog.js',
+  ];
+  const h = dashboardLockHarness(true, { bootBefore: beforeUrls });
+  await h.window.solDashboardLock.refresh();
+  h.pin.value = '06';
+  await h.form.listeners.submit[0](event('submit'));
+  assert.strictEqual(h.window.solDashboardLock.covered, false);
+  assert.ok(h.booted());
+
+  // Preload link is appended BEFORE any before-script fires onload.
+  const links = h.document.head.children.filter(el => el.tagName === 'LINK');
+  assert.strictEqual(links.length, 1);
+  assert.strictEqual(links[0].rel, 'preload');
+  assert.strictEqual(links[0].as, 'script');
+  assert.strictEqual(links[0].href, '/static/test-boot.js');
+
+  const scriptsBeforeLoad = h.document.head.children.filter(el => el.tagName === 'SCRIPT');
+  assert.deepStrictEqual(scriptsBeforeLoad.map(s => s.src), beforeUrls);
+  assert.ok(scriptsBeforeLoad.every(s => s.async === false));
+
+  // Out-of-order onload must not append shell.js until the last remaining script finishes.
+  scriptsBeforeLoad[2].onload();
+  scriptsBeforeLoad[0].onload();
+  assert.strictEqual(
+    h.document.head.children.filter(el => el.tagName === 'SCRIPT' && el.src === '/static/test-boot.js').length,
+    0,
+    'boot script must wait until all before scripts load'
+  );
+  scriptsBeforeLoad[1].onload();
+  const bootScripts = h.document.head.children.filter(el => el.tagName === 'SCRIPT' && el.src === '/static/test-boot.js');
+  assert.strictEqual(bootScripts.length, 1);
+  assert.strictEqual(bootScripts[0].async, false);
+
+  // If bootSrc itself subsequently fires onerror, bootFailed latches offline recovery.
+  bootScripts[0].onerror();
+  assert.strictEqual(h.window.solDashboardLock.covered, true);
+  assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
+  assert.strictEqual(h.form.hidden, true);
+  h.window.dispatchEvent(event('online'));
+  await h.window.solDashboardLock.refresh();
+  assert.strictEqual(h.window.solDashboardLock.covered, true);
+  assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
+  const fetchesBeforeRetry = h.requests.length;
+  h.document.getElementById('dashboard-lock-retry').dispatchEvent(event('click'));
+  assert.strictEqual(h.reloads(), 1);
+  assert.strictEqual(h.requests.length, fetchesBeforeRetry, 'retry after boot failure reloads instead of refreshing');
+});
+
+asyncCase('protected boot-before failure aborts shell.js, moves focus off hidden pin, and latches offline across concurrent refreshes', async () => {
+  const beforeUrls = [
+    '/static/0123456789abcdef/journal-catalog/en-US.js',
+    '/static/0123456789abcdef/journal-catalog.js',
+  ];
+  const pendingFetches = [];
+  const host = {
+    version: 2,
+    types: ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'],
+    send() {},
+  };
+  let mode = 'immediate';
+  const h = dashboardLockHarness(true, {
+    host,
+    bootBefore: beforeUrls,
+    fetch: (url, opts) => {
+      if (url.endsWith('/verify')) {
+        return Promise.resolve({ status: 200, json: async () => ({ ...h.policy }) });
+      }
+      if (mode === 'hold') {
+        return new Promise((resolve) => pendingFetches.push(resolve));
+      }
+      return Promise.resolve({ status: 200, json: async () => ({ ...h.policy }) });
+    },
+  });
+  const gate = h.window.solDashboardLock;
+  await gate.refresh();
+  h.pin.focus();
+  assert.strictEqual(h.document.activeElement, h.pin);
+  h.pin.value = '06';
+  await h.form.listeners.submit[0](event('submit'));
+
+  // Start an in-flight refresh (via visibility resume) while before scripts are downloading.
+  mode = 'hold';
+  h.document.hidden = true;
+  h.document.dispatchEvent(event('visibilitychange'));
+  h.document.hidden = false;
+  h.document.dispatchEvent(event('visibilitychange'));
+  assert.strictEqual(pendingFetches.length, 1, 'refresh is in flight');
+  // Put focus back on pin beforehand to verify cover() moves focus off hidden pin.
+  h.pin.focus();
+
+  const beforeScripts = h.document.head.children.filter(el => el.tagName === 'SCRIPT');
+  assert.strictEqual(beforeScripts.length, 2);
+  beforeScripts[0].onerror();
+  beforeScripts[1].onload();
+
+  // bootSrc must never be appended and focus must leave hidden pin.
+  assert.strictEqual(
+    h.document.head.children.filter(el => el.tagName === 'SCRIPT' && el.src === '/static/test-boot.js').length,
+    0
+  );
+  assert.notStrictEqual(h.document.activeElement, h.pin);
+  assert.strictEqual(gate.covered, true);
+  assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
+  assert.strictEqual(h.form.hidden, true);
+
+  // Resolving the in-flight refresh with 200 OK must not clear offline or uncover.
+  pendingFetches.shift()({ status: 200, json: async () => ({ ...h.policy }) });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.strictEqual(gate.covered, true);
+  assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
+  assert.strictEqual(h.form.hidden, true);
+
+  // changed(), deviceState(unlocked), online, visibility resume, and refresh() all stay latched.
+  gate.changed({ ...h.policy, revision: 'newer' });
+  gate.deviceState({ version: 1, supported: true, enabled: true, unlocked: true });
+  mode = 'immediate';
+  h.window.dispatchEvent(event('online'));
+  h.document.hidden = true;
+  h.document.dispatchEvent(event('visibilitychange'));
+  h.document.hidden = false;
+  h.document.dispatchEvent(event('visibilitychange'));
+  await gate.refresh();
+  assert.strictEqual(gate.covered, true);
+  assert.strictEqual(h.document.getElementById('dashboard-lock-offline').hidden, false);
+  assert.strictEqual(h.form.hidden, true);
+
+  // Sibling check: in-flight dashboard_lock_invalid response also stays latched with offline visible.
+  const pendingInvalid = [];
+  let holdInvalid = false;
+  const h2 = dashboardLockHarness(true, {
+    bootBefore: beforeUrls,
+    fetch: (url) => {
+      if (url.endsWith('/verify')) {
+        return Promise.resolve({ status: 200, json: async () => ({ ...h2.policy }) });
+      }
+      if (holdInvalid) {
+        return new Promise((resolve) => pendingInvalid.push(resolve));
+      }
+      return Promise.resolve({ status: 200, json: async () => ({ ...h2.policy }) });
+    },
+  });
+  await h2.window.solDashboardLock.refresh();
+  h2.pin.value = '06';
+  await h2.form.listeners.submit[0](event('submit'));
+  holdInvalid = true;
+  h2.document.hidden = true;
+  h2.document.dispatchEvent(event('visibilitychange'));
+  h2.document.hidden = false;
+  h2.document.dispatchEvent(event('visibilitychange'));
+  assert.strictEqual(pendingInvalid.length, 1);
+  h2.document.head.children.filter(el => el.tagName === 'SCRIPT')[0].onerror();
+  pendingInvalid.shift()({ status: 500, json: async () => ({ reason_code: 'dashboard_lock_invalid' }) });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.strictEqual(h2.window.solDashboardLock.covered, true);
+  assert.strictEqual(h2.document.getElementById('dashboard-lock-offline').hidden, false);
+  assert.strictEqual(h2.form.hidden, true);
+
+  // Clicking retry invokes location.reload() without issuing another fetch.
+  const fetchesBefore = h.requests.length;
+  h.document.getElementById('dashboard-lock-retry').dispatchEvent(event('click'));
+  assert.strictEqual(h.reloads(), 1);
+  assert.strictEqual(h.requests.length, fetchesBefore);
 });
 
 async function runAsyncCases() {

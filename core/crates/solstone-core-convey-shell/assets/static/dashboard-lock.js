@@ -26,6 +26,7 @@
   let policyWrite = null;
   let suspended = false;
   let offline = false;
+  let bootFailed = false;
   let localGrant = null;
   let storageBlocked = false;
   let title = null;
@@ -158,15 +159,24 @@
     }
     document.title = node('heading').textContent;
     if (!screen.open && typeof screen.showModal === 'function') screen.showModal();
+    const hiddenFocus = form.hidden && form.contains(document.activeElement);
     if (!document.hidden && focusPinOnPrompt && !form.hidden && !pin.disabled) {
       pin.focus({ preventScroll: true });
       focusPinOnPrompt = false;
-    } else if (!document.hidden && !screen.contains(document.activeElement)) {
+    } else if (!document.hidden && (!screen.contains(document.activeElement) || hiddenFocus)) {
       node('heading').focus({ preventScroll: true });
     }
   }
+  function onBootError() {
+    if (bootFailed) return;
+    bootFailed = true;
+    supersede();
+    offline = true;
+    render();
+    cover();
+  }
   function reveal() {
-    if (document.hidden || suspended || !covered()) return;
+    if (document.hidden || suspended || !covered() || bootFailed) return;
     // Set the class synchronously. The deferred bundle is loaded exactly once;
     // subsequent covers keep the in-progress view and its native picker alive.
     root.removeAttribute('data-dashboard-covered');
@@ -178,10 +188,38 @@
       window.solDeferredDashboardEntry();
       delete window.solDeferredDashboardEntry;
       const tag = document.querySelector('script[data-dashboard-boot]');
-      const script = document.createElement('script');
-      script.src = tag.dataset.dashboardBoot;
-      script.onerror = () => { cover(); offline = true; render(); node('retry').onclick = () => location.reload(); };
-      document.head.appendChild(script);
+      const bootSrc = tag.dataset.dashboardBoot;
+      const before = Array.from(document.querySelectorAll('script[data-dashboard-boot-before]'))
+        .map(el => el.dataset.dashboardBootBefore || el.getAttribute('data-dashboard-boot-before'))
+        .filter(Boolean);
+      const appendBoot = () => {
+        if (bootFailed) return;
+        const script = document.createElement('script');
+        script.async = false;
+        script.src = bootSrc;
+        script.onerror = onBootError;
+        document.head.appendChild(script);
+      };
+      if (!before.length) {
+        appendBoot();
+      } else {
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'script';
+        preload.href = bootSrc;
+        document.head.appendChild(preload);
+        let remaining = before.length;
+        for (const src of before) {
+          const script = document.createElement('script');
+          script.async = false;
+          script.src = src;
+          script.onload = () => {
+            if (!bootFailed && --remaining === 0) appendBoot();
+          };
+          script.onerror = onBootError;
+          document.head.appendChild(script);
+        }
+      }
     } else {
       if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true });
       window.dispatchEvent(new Event('sol-dashboard-unlocked'));
@@ -200,8 +238,9 @@
     for (const control of form.elements) control.disabled = !enabled;
   }
   function render() {
-    form.hidden = !policy?.enabled || deviceEnabled || offline;
-    node('offline').hidden = !offline;
+    const blocked = offline || bootFailed;
+    form.hidden = !policy?.enabled || deviceEnabled || blocked;
+    node('offline').hidden = !blocked;
     node('import').hidden = !location.pathname.startsWith('/app/import/') || !location.hash;
     const mark = policy?.mark;
     node('words').textContent = Array.isArray(mark?.words) && mark.words.length ? mark.words.join('·') : location.host;
@@ -221,6 +260,7 @@
 
   function assess() {
     clearTimeout(timer);
+    if (bootFailed) { render(); cover(); return; }
     const time = now();
     const backwards = time < lastClock;
     lastClock = time;
@@ -252,6 +292,7 @@
   }
 
   function accept(next) {
+    if (bootFailed) return;
     if (typeof next?.enabled !== 'boolean' || typeof next.revision !== 'string'
         || (next.enabled && (!next.journal_id || ![0, 60, 300, 900].includes(next.timeout_seconds)))) {
       throw new Error('dashboard policy unavailable');
@@ -290,11 +331,13 @@
     } finally { clearTimeout(deadline); }
   }
   function failed(invalid) {
+    if (bootFailed) return;
     offline = true;
     cover(); clearEntry(); render();
     if (invalid) { node('forgot').open = true; node('offline').hidden = true; }
   }
   function refresh() {
+    if (bootFailed) return;
     if (policyWrite && !covered() && !suspended) {
       policyWrite.recheck = true;
       return;
@@ -374,6 +417,7 @@
     return { signal: controller.signal, finish };
   }
   function changed(next) {
+    if (bootFailed) return;
     supersede(); accept(next);
     if (policy.enabled && !deviceEnabled) {
       pinRequiredHere = false;
@@ -397,7 +441,7 @@
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!covered() || document.hidden || deviceEnabled || verifying || cooldownTimer !== null || !policy?.enabled || offline || !/^[0-9]+$/.test(pin.value)) return;
+    if (!covered() || document.hidden || deviceEnabled || verifying || cooldownTimer !== null || !policy?.enabled || offline || bootFailed || !/^[0-9]+$/.test(pin.value)) return;
     const ticket = ++sequence;
     pending = null;
     verifying = true; setFormEnabled(false);
@@ -433,7 +477,10 @@
   document.addEventListener('click', event => {
     if (event.target.closest?.('#dashboard-lock-now, [data-sol-lock-now]')) lock();
   });
-  node('retry').addEventListener('click', refresh);
+  node('retry').addEventListener('click', () => {
+    if (bootFailed) location.reload();
+    else refresh();
+  });
   screen.addEventListener('cancel', event => event.preventDefault());
   screen.addEventListener('keydown', event => event.stopPropagation());
 

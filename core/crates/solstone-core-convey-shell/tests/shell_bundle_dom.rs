@@ -91,6 +91,28 @@ fn shell_bundle_dom_contract() {
     std::fs::write(&split_boot_path, split_boot).expect("split boot writes");
     std::fs::write(&split_rest_path, split_rest).expect("split rest writes");
 
+    let catalog_dir = scratch.path().join("journal-catalog");
+    std::fs::create_dir_all(&catalog_dir).expect("catalog scratch directory");
+    let catalog_runtime = solstone_core_convey_shell::assets::lookup("/static/journal-catalog.js")
+        .expect("the shell serves its split catalog runtime");
+    std::fs::write(
+        catalog_dir.join("journal-catalog.js"),
+        catalog_runtime.bytes().as_ref(),
+    )
+    .expect("catalog runtime writes");
+    let locales = solstone_core_journal_config::packaged_locales();
+    for locale in locales {
+        let route = format!("/static/journal-catalog/{locale}.js");
+        let asset = solstone_core_convey_shell::assets::lookup(&route)
+            .unwrap_or_else(|| panic!("the shell serves {route}"));
+        std::fs::write(
+            catalog_dir.join(format!("{locale}.js")),
+            asset.bytes().as_ref(),
+        )
+        .expect("locale catalog writes");
+    }
+    let locale_list = locales.join(",");
+
     let output = Command::new("node")
         .arg(format!("{manifest}/tests/shell_bundle_dom.js"))
         .arg(&bundle_path)
@@ -99,6 +121,8 @@ fn shell_bundle_dom_contract() {
         .arg(&isolation_path)
         .arg(&split_boot_path)
         .arg(&split_rest_path)
+        .arg(&catalog_dir)
+        .arg(&locale_list)
         .output()
         .expect("shell bundle DOM harness starts (requires node)");
     let stdout = String::from_utf8_lossy(&output.stdout);

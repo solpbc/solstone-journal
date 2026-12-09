@@ -22,11 +22,12 @@ const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
 
-const [bundlePath, restPath, staticDir, isolationPath, splitBootPath, splitRestPath] = process.argv.slice(2);
+const [bundlePath, restPath, staticDir, isolationPath, splitBootPath, splitRestPath, catalogDir, localeList] = process.argv.slice(2);
 const bundle = fs.readFileSync(bundlePath, 'utf8');
 const restBundle = fs.readFileSync(restPath, 'utf8');
 const splitBoot = fs.readFileSync(splitBootPath, 'utf8');
 const splitRest = fs.readFileSync(splitRestPath, 'utf8');
+const packagedLocales = (localeList || '').split(',').filter(Boolean);
 let passed = 0;
 
 function check(name, fn) {
@@ -89,9 +90,8 @@ function checkBundle(label, text, minSegments) {
   check(`every file in ${label} parses on its own`, () => {
     assert(table.length >= minSegments, `${label} has only ${table.length} segments`);
     for (const [, name] of table) {
-      const sourcePath = name === 'static/journal-catalog.js'
-        ? path.resolve(staticDir, '../../../../../i18n/generated/window/classic/journal-window/api.js')
-        : path.join(staticDir, name.replace(/^static\//, ''));
+      assert.notStrictEqual(name, 'static/journal-catalog.js', `${label} must not bundle journal-catalog.js`);
+      const sourcePath = path.join(staticDir, name.replace(/^static\//, ''));
       const source = fs.readFileSync(sourcePath, 'utf8');
       try {
         new vm.Script(source, { filename: '/' + name });
@@ -111,9 +111,7 @@ check('each file hands over exactly the names it declares at its top level', () 
   for (const [text, table] of [[bundle, bootTable], [restBundle, restTable]]) {
     const lines = text.split('\n');
     for (const [line, name] of table) {
-      const sourcePath = name === 'static/journal-catalog.js'
-        ? path.resolve(staticDir, '../../../../../i18n/generated/window/classic/journal-window/api.js')
-        : path.join(staticDir, name.replace(/^static\//, ''));
+      const sourcePath = path.join(staticDir, name.replace(/^static\//, ''));
       const source = fs.readFileSync(sourcePath, 'utf8');
       const header = lines[line - 2];
       assert(header.startsWith('try { (function () {'), `/${name}'s wrapper`);
@@ -124,6 +122,123 @@ check('each file hands over exactly the names it declares at its top level', () 
   }
   assert(total >= 20, `only ${total} names handed over`);
   assert(bootTable.length + restTable.length >= 25, 'a shell file is in neither bundle');
+});
+
+check('compiled split catalog assets match monolithic api.js across all packaged locales', () => {
+  assert(catalogDir && packagedLocales.length >= 10, `expected packaged locales, got ${packagedLocales.join(',')}`);
+  const asciiOnly = /^[\x00-\x7f]*$/;
+  const runtimeSource = fs.readFileSync(path.join(catalogDir, 'journal-catalog.js'), 'utf8');
+  assert(asciiOnly.test(runtimeSource), 'compiled journal-catalog.js must be ASCII');
+  new vm.Script(runtimeSource, { filename: '/static/journal-catalog.js' });
+
+  const enSource = fs.readFileSync(path.join(catalogDir, 'en-US.js'), 'utf8');
+  assert(asciiOnly.test(enSource), 'compiled en-US.js must be ASCII');
+  const conveyCopySource = fs.readFileSync(path.join(staticDir, 'convey_copy.js'), 'utf8');
+  const monolithicSource = fs.readFileSync(
+    path.resolve(staticDir, '../../../../../i18n/generated/window/classic/journal-window/api.js'),
+    'utf8'
+  );
+  const monolithicScript = new vm.Script(monolithicSource, { filename: 'monolithic/api.js' });
+  const copyScript = new vm.Script(conveyCopySource, { filename: '/static/convey_copy.js' });
+  const runtimeScript = new vm.Script(runtimeSource, { filename: '/static/journal-catalog.js' });
+  const enScript = new vm.Script(enSource, { filename: '/static/journal-catalog/en-US.js' });
+
+  // Reference oracle evaluated once; each locale gets its own convey_copy context over it.
+  const oracleHome = vm.createContext({});
+  monolithicScript.runInContext(oracleHome);
+  const oracleBundle = oracleHome.SolstoneI18nBundles['journal-window'];
+
+  for (const locale of packagedLocales) {
+    const localeSource = fs.readFileSync(path.join(catalogDir, `${locale}.js`), 'utf8');
+    assert(asciiOnly.test(localeSource), `compiled ${locale}.js must be ASCII`);
+    const langAttr = locale === 'en-US' ? 'en' : locale;
+
+    const splitSandbox = { document: { documentElement: { lang: langAttr } } };
+    splitSandbox.window = splitSandbox;
+    const splitCtx = vm.createContext(splitSandbox);
+    enScript.runInContext(splitCtx);
+    if (locale !== 'en-US') {
+      vm.runInContext(localeSource, splitCtx, { filename: `/static/journal-catalog/${locale}.js` });
+    }
+    runtimeScript.runInContext(splitCtx);
+    copyScript.runInContext(splitCtx);
+
+    const oracleSandbox = { document: { documentElement: { lang: langAttr } } };
+    oracleSandbox.window = oracleSandbox;
+    const oracleCtx = vm.createContext(oracleSandbox);
+    vm.runInContext('globalThis.SolstoneI18nBundles = Object.create(null);', oracleCtx);
+    vm.runInContext('globalThis', oracleCtx).SolstoneI18nBundles['journal-window'] = oracleBundle;
+    copyScript.runInContext(oracleCtx);
+
+    const splitI18n = splitCtx.window.JournalI18n;
+    const oracleI18n = oracleCtx.window.JournalI18n;
+    assert.strictEqual(splitI18n.locale, oracleI18n.locale, locale);
+    assert.strictEqual(
+      splitI18n.render('journal.window.shell.title'),
+      oracleI18n.render('journal.window.shell.title'),
+      `${locale} plain`
+    );
+    assert.strictEqual(
+      splitI18n.render('journal.window.shared.api.request.failed.http', [['http_status', '503']]),
+      oracleI18n.render('journal.window.shared.api.request.failed.http', [['http_status', '503']]),
+      `${locale} parameterized`
+    );
+    for (const count of [1, 5]) {
+      const args = [['quantity', splitI18n.cardinalQuantity(count)], ['count', String(count)]];
+      assert.strictEqual(
+        splitI18n.render('journal.window.agents.activity.summary.count.partial', args),
+        oracleI18n.render('journal.window.agents.activity.summary.count.partial', args),
+        `${locale} cardinal ${count}`
+      );
+    }
+    for (const route of ['local', 'relay']) {
+      assert.strictEqual(
+        splitI18n.render('journal.window.agents.connection.route', [['route', route]]),
+        oracleI18n.render('journal.window.agents.connection.route', [['route', route]]),
+        `${locale} enum ${route}`
+      );
+    }
+    assert.strictEqual(
+      splitI18n.renderEnglish('journal.window.shell.title'),
+      oracleI18n.renderEnglish('journal.window.shell.title'),
+      `${locale} renderEnglish`
+    );
+    assert.deepStrictEqual(
+      JSON.parse(JSON.stringify(splitCtx.window.CONVEY_COPY)),
+      JSON.parse(JSON.stringify(oracleCtx.window.CONVEY_COPY)),
+      `${locale} CONVEY_COPY`
+    );
+
+    // An unloaded sibling locale must throw Unknown catalog.
+    const unloaded = packagedLocales.find((other) => other !== 'en-US' && other !== locale);
+    assert.throws(
+      () => vm.runInContext(
+        `globalThis.SolstoneI18nBundles['journal-window'].render(${JSON.stringify(unloaded)}, 'journal.window.shell.title')`,
+        splitCtx
+      ),
+      /Unknown catalog/,
+      `${locale} must not have ${unloaded} loaded`
+    );
+  }
+
+  // Negative twin: non-English locale without en-US.js throws Unknown catalog
+  // on direct English render AND prevents convey_copy.js from publishing half-initialized globals.
+  const frSource = fs.readFileSync(path.join(catalogDir, 'fr.js'), 'utf8');
+  const noEnSandbox = { document: { documentElement: { lang: 'fr' } } };
+  noEnSandbox.window = noEnSandbox;
+  const noEnCtx = vm.createContext(noEnSandbox);
+  vm.runInContext(frSource, noEnCtx, { filename: '/static/journal-catalog/fr.js' });
+  runtimeScript.runInContext(noEnCtx);
+  assert.throws(
+    () => vm.runInContext(
+      `globalThis.SolstoneI18nBundles['journal-window'].render('en-US', 'journal.window.shell.title')`,
+      noEnCtx
+    ),
+    /Unknown catalog/
+  );
+  assert.throws(() => copyScript.runInContext(noEnCtx), /Unknown catalog/);
+  assert.strictEqual(noEnCtx.window.JournalI18n, undefined);
+  assert.strictEqual(noEnCtx.window.CONVEY_COPY, undefined);
 });
 
 const isolation = fs.readFileSync(isolationPath, 'utf8');
@@ -395,10 +510,238 @@ async function staleAssetCase() {
   passed += 1;
 }
 
-staleAssetCase().then(() => {
-  console.log(`DOM CASES: ${passed} passed`);
-}).catch((error) => {
-  console.error(`FAIL a rest file that 404s reloads once, and a network failure does not: ${error && error.stack || error}`);
-  process.exitCode = 1;
-  console.log(`DOM CASES: ${passed} passed`);
-});
+async function partialCatalogRecoveryCases() {
+  const runtimeSource = fs.readFileSync(path.join(catalogDir, 'journal-catalog.js'), 'utf8');
+  const frSource = fs.readFileSync(path.join(catalogDir, 'fr.js'), 'utf8');
+  const conveyCopySource = fs.readFileSync(path.join(staticDir, 'convey_copy.js'), 'utf8');
+  const errorHandlerSource = fs.readFileSync(path.join(staticDir, 'error-handler.js'), 'utf8');
+  const apiSource = fs.readFileSync(path.join(staticDir, 'api.js'), 'utf8');
+  const shellBootSource = fs.readFileSync(path.join(staticDir, 'shell_boot.js'), 'utf8');
+
+  function makeShellBootSandbox({ lang = 'en', catalogUrls = [], fetchImpl = null } = {}) {
+    const timers = new Map();
+    let nextTimerId = 1;
+    const createdScripts = [];
+    const debugLogs = [];
+    let settleEarlyCalls = 0;
+    let reloads = 0;
+    let retryHandler = null;
+    const restHolder = { getAttribute: (name) => (name === 'data-src' ? '/static/0123456789abcdef/shell-rest.js' : null) };
+    const catalogNodes = catalogUrls.map((src) => ({
+      getAttribute(name) { return name === 'src' ? src : null; },
+    }));
+    const main = {
+      innerHTML: '<div id="shell-first-paint-loading">loading</div>',
+      dataset: {
+        bootErrorHeading: 'localized heading',
+        bootErrorDesc: 'localized detail',
+        bootErrorRetry: 'localized retry',
+      },
+      querySelector(selector) {
+        if (selector === '.surface-state-retry' && this.innerHTML.includes('surface-state-retry')) {
+          return {
+            addEventListener(type, fn) {
+              if (type === 'click') retryHandler = fn;
+            },
+          };
+        }
+        return null;
+      },
+    };
+    const store = new Map();
+    const sandbox = {
+      console: {
+        warn() {},
+        error() {},
+        debug(...args) { debugLogs.push(args); },
+      },
+      setTimeout(fn, ms) {
+        const id = nextTimerId++;
+        timers.set(id, { fn, ms });
+        return id;
+      },
+      clearTimeout(id) {
+        timers.delete(id);
+      },
+      URL,
+      AbortController,
+      performance: { mark() {} },
+      sessionStorage: {
+        getItem(k) { return store.has(k) ? store.get(k) : null; },
+        setItem(k, v) { store.set(k, String(v)); },
+      },
+      location: {
+        pathname: '/app/home/',
+        href: 'http://journal.test/app/home/',
+        origin: 'http://journal.test',
+        reload() { reloads += 1; },
+      },
+      addEventListener() {},
+      settleEarly() { settleEarlyCalls += 1; },
+      fetch: fetchImpl || (async () => { throw new Error('offline'); }),
+      document: {
+        readyState: 'complete',
+        baseURI: 'http://journal.test/',
+        visibilityState: 'visible',
+        documentElement: { lang },
+        addEventListener() {},
+        getElementById(id) { return id === 'main-content' ? main : null; },
+        querySelector(selector) {
+          if (selector === 'script[data-shell-part="rest"]') return restHolder;
+          return null;
+        },
+        querySelectorAll(selector) {
+          if (selector === 'script[data-shell-part="catalog"]') return catalogNodes;
+          return [];
+        },
+        createElement() {
+          const el = { async: true, src: '' };
+          createdScripts.push(el);
+          return el;
+        },
+        head: { appendChild() {} },
+        body: main,
+      },
+    };
+    sandbox.window = sandbox;
+    const context = vm.createContext(sandbox);
+    return {
+      context,
+      timers,
+      createdScripts,
+      debugLogs,
+      main,
+      reloads: () => reloads,
+      settleEarlyCalls: () => settleEarlyCalls,
+      clickRetry: () => { if (retryHandler) retryHandler(); },
+      fireAllTimers: () => {
+        for (const [id, entry] of [...timers.entries()]) {
+          timers.delete(id);
+          entry.fn();
+        }
+      },
+    };
+  }
+
+  // 1. Locale-file failure while journal-catalog.js loaded (English without en-US.js,
+  //    French without fr.js, and French with fr.js but without en-US.js):
+  //    convey_copy.js must not publish half-initialized globals; error-handler.js
+  //    must survive both ownerSummary and noteNavigationAbort without throwing.
+  for (const scenario of [
+    { label: 'en missing en-US.js', lang: 'en', preload: [] },
+    { label: 'fr missing fr.js', lang: 'fr', preload: [] },
+    { label: 'fr missing en-US.js', lang: 'fr', preload: [frSource] },
+  ]) {
+    const env = makeShellBootSandbox({ lang: scenario.lang });
+    for (const src of scenario.preload) {
+      vm.runInContext(src, env.context);
+    }
+    vm.runInContext(runtimeSource, env.context, { filename: '/static/journal-catalog.js' });
+    assert.throws(
+      () => vm.runInContext(conveyCopySource, env.context, { filename: '/static/convey_copy.js' }),
+      /Unknown catalog/,
+      scenario.label
+    );
+    assert.strictEqual(env.context.window.JournalI18n, undefined, scenario.label);
+    assert.strictEqual(env.context.window.CONVEY_COPY, undefined, scenario.label);
+
+    vm.runInContext(errorHandlerSource, env.context, { filename: '/static/error-handler.js' });
+    env.context.window.logError(new Error('bundle segment broke'), { kind: 'test' });
+    env.context.window.logError({ name: 'AbortError', message: 'aborted' }, { kind: 'nav' });
+    assert(env.debugLogs.length >= 1, `${scenario.label}: noteNavigationAbort logged cleanly`);
+    assert(env.context.window.convey.pendingDiagnostics.length >= 1, `${scenario.label}: ownerSummary recorded`);
+
+    // Throwing-JournalI18n twin for error-handler.js (ownerSummary + noteNavigationAbort).
+    env.context.window.JournalI18n = { render() { throw new Error('Unknown catalog: broken'); } };
+    env.context.window.logError(new Error('Failed to fetch'), { kind: 'net' });
+    env.context.window.logError({ name: 'AbortError', message: 'aborted again' }, { kind: 'nav2' });
+    delete env.context.window.JournalI18n;
+
+    // shell_boot.js with zero catalog tags settles immediately without arming a 3 s probe timer.
+    vm.runInContext(shellBootSource, env.context, { filename: '/static/shell_boot.js' });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.strictEqual(env.timers.size, 0, `${scenario.label}: no lingering shellRest or probe timers`);
+    assert.strictEqual(env.settleEarlyCalls(), 1, `${scenario.label}: settleEarly called`);
+    assert(env.main.innerHTML.includes('surface-state--error'), `${scenario.label}: rendered error state`);
+    assert(env.main.innerHTML.includes('localized heading'), `${scenario.label}: used server-localized heading`);
+    assert(env.main.innerHTML.includes('localized retry'), `${scenario.label}: used server-localized retry`);
+    env.clickRetry();
+    assert.strictEqual(env.reloads(), 1, `${scenario.label}: retry button reloads`);
+    env.fireAllTimers();
+    assert.strictEqual(env.createdScripts.length, 0, `${scenario.label}: shell-rest.js never appended`);
+  }
+  passed += 1;
+
+  // 2. Parallel short-circuit probe: probe #1 stalls indefinitely while probe #2 returns 404.
+  //    Must reload once immediately, clear the 3 s probe timer, cancel shellRest, and not render error.
+  const drainMicrotasks = () => new Promise((resolve) => setImmediate(resolve));
+  {
+    const url1 = '/static/0123456789abcdef/journal-catalog/en-US.js';
+    const url2 = '/static/0123456789abcdef/journal-catalog/my.js';
+    const env = makeShellBootSandbox({
+      lang: 'my',
+      catalogUrls: [url1, url2],
+      fetchImpl: (url) => {
+        if (String(url).includes('en-US.js')) {
+          return new Promise(() => {});
+        }
+        return Promise.resolve({ status: 404 });
+      },
+    });
+    vm.runInContext(apiSource, env.context, { filename: '/static/api.js' });
+    let settleCalls = 0;
+    const realSettle = env.context.window.settleEarly;
+    env.context.window.settleEarly = () => { settleCalls += 1; return realSettle(); };
+    vm.runInContext(shellBootSource, env.context, { filename: '/static/shell_boot.js' });
+    await drainMicrotasks();
+    assert.strictEqual(env.reloads(), 1, '404 on probe #2 triggers immediate one-shot reload');
+    assert.strictEqual(env.timers.size, 0, 'both shellRest and 3 s probe timers cleared');
+    assert.strictEqual(settleCalls, 1, 'settleEarly called');
+    assert(!env.main.innerHTML.includes('surface-state--error'), 'did not render error when reloading');
+  }
+  passed += 1;
+
+  // 3. All probes stalled: renders localized error state once the 3 s deadline fires.
+  {
+    const url1 = '/static/0123456789abcdef/journal-catalog/en-US.js';
+    const url2 = '/static/0123456789abcdef/journal-catalog.js';
+    const env = makeShellBootSandbox({
+      lang: 'en',
+      catalogUrls: [url1, url2],
+      fetchImpl: () => new Promise(() => {}),
+    });
+    vm.runInContext(apiSource, env.context, { filename: '/static/api.js' });
+    let settleCalls = 0;
+    const realSettle = env.context.window.settleEarly;
+    env.context.window.settleEarly = () => { settleCalls += 1; return realSettle(); };
+    vm.runInContext(shellBootSource, env.context, { filename: '/static/shell_boot.js' });
+    await drainMicrotasks();
+    assert.strictEqual(env.reloads(), 0);
+    assert.strictEqual(settleCalls, 1, 'settleEarly called');
+    assert(!env.main.innerHTML.includes('surface-state--error'), 'waits for probe deadline');
+    const probeTimers = [...env.timers.entries()].filter(([, entry]) => entry.ms === 3000);
+    assert.strictEqual(probeTimers.length, 1, 'only the 3 s probe deadline timer remains among 3 s timers');
+    env.timers.delete(probeTimers[0][0]);
+    probeTimers[0][1].fn();
+    await drainMicrotasks();
+    assert.strictEqual(env.timers.size, 0, 'aborting stalled probes clears boundedFetch timers too');
+    assert(env.main.innerHTML.includes('surface-state--error'), 'renders error after 3 s deadline');
+    assert.strictEqual(env.createdScripts.length, 0, 'shell-rest.js never appended');
+    env.clickRetry();
+    assert.strictEqual(env.reloads(), 1, 'retry button triggers reload');
+  }
+  passed += 1;
+}
+
+Promise.resolve()
+  .then(staleAssetCase)
+  .then(partialCatalogRecoveryCases)
+  .then(() => {
+    console.log(`DOM CASES: ${passed} passed`);
+  })
+  .catch((error) => {
+    console.error(`FAIL async shell bundle case: ${error && error.stack || error}`);
+    process.exitCode = 1;
+    console.log(`DOM CASES: ${passed} passed`);
+  });

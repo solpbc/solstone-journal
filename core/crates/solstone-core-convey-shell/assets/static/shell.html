@@ -164,7 +164,8 @@
   <link rel="stylesheet" href="/static/app.css">
   <link rel="icon" href="/favicon.ico">
 
-  <script src="/static/journal-catalog.js" defer data-shell-part="boot"></script>
+  <script src="/static/journal-catalog/en-US.js" defer data-shell-part="catalog"></script>
+  <script src="/static/journal-catalog.js" defer data-shell-part="catalog"></script>
   <script src="/static/dashboard-lock.js" defer data-shell-part="boot"></script>
   <script src="/static/convey_copy.js" defer data-shell-part="boot"></script>
   <script src="/static/error-handler.js" defer data-shell-part="boot"></script>
@@ -331,7 +332,10 @@
 <div id="view-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
 
-<main id="main-content" class="workspace" tabindex="-1">
+<main id="main-content" class="workspace" tabindex="-1"
+  data-boot-error-heading="{{journal.window.shared.shell.boot.section.heading.couldn.t.load.this.section}}"
+  data-boot-error-desc="{{journal.window.shared.shell.boot.visible.text.reload.to.try.again}}"
+  data-boot-error-retry="{{journal.window.shared.shell.boot.button.label.try.again}}">
   <div class="surface-state surface-state--loading" role="status" aria-busy="true">
     <div class="surface-state-spinner" aria-hidden="true"></div>
     <span class="surface-state-text" data-role="loading-status" id="shell-first-paint-loading"
