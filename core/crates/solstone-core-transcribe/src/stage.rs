@@ -1934,8 +1934,9 @@ fn admit_desktop_speech(
     speech_runtime: &SpeechRuntime<'_>,
 ) -> Result<AdmittedSpeechRoute, TranscribeError> {
     use solstone_core_journal_config::speech_language::{
-        ResolvedSpeechLanguage, SpeechSelectionInput, explicit_transcribe_language,
-        raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
+        ResolvedSpeechLanguage, SpeechSelectionInput, catalog_with_optional_journal_pilots,
+        explicit_transcribe_language, raw_identity_language, read_journal_speech_pack_policy,
+        resolve_speech_language,
     };
     use solstone_core_system::speech_routing::{
         HostPackReadinessState, SpeechRouteDecision, bind_intent_at_admission, claimant_id_for,
@@ -1958,7 +1959,10 @@ fn admit_desktop_speech(
     )
     .ok();
     let unit_id_opt = unit_opt.as_ref().and_then(|unit| unit.id().ok());
-    let enforce_intent_lock = speech_runtime.catalog.has_any_additional_offer() || has_intent_dir;
+    let effective_catalog =
+        catalog_with_optional_journal_pilots(speech_runtime.catalog, config.config.as_ref());
+    let catalog = &effective_catalog;
+    let enforce_intent_lock = catalog.has_any_additional_offer() || has_intent_dir;
 
     // Zero-byte raw files never bind a speech intent or request a pack download.
     if input_size == 0 {
@@ -1976,10 +1980,7 @@ fn admit_desktop_speech(
 
     // Strict zero-footprint fast path on dark builds when no explicit speech setting and no
     // speech-intent directory exist: creates zero directories/locks and never touches readiness.
-    if !has_intent_dir
-        && explicit_lang.is_none()
-        && !speech_runtime.catalog.has_any_additional_offer()
-    {
+    if !has_intent_dir && explicit_lang.is_none() && !catalog.has_any_additional_offer() {
         return Ok(AdmittedSpeechRoute::Baseline {
             guard: SpeechPublicationGuard {
                 unit_id: unit_id_opt,
@@ -2021,8 +2022,7 @@ fn admit_desktop_speech(
         };
 
     if let (Some(stale), Some(unit_id)) = (existing_stale.as_ref(), unit_id_opt.as_deref())
-        && let Some(stale_demand) =
-            pack_demand_for_language(speech_runtime.catalog, &stale.language)
+        && let Some(stale_demand) = pack_demand_for_language(catalog, &stale.language)
     {
         let claimant_id = claimant_id_for(journal_path, unit_id);
         speech_runtime
@@ -2050,7 +2050,7 @@ fn admit_desktop_speech(
         .hosted_caps
         .enforcing_production_pins(solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS);
     let mut decision = evaluate_speech_route(
-        speech_runtime.catalog,
+        catalog,
         &resolved,
         active_lane,
         speech_runtime.os,
@@ -2064,9 +2064,7 @@ fn admit_desktop_speech(
     // Persist an initial portable per-source intent for non-baseline non-dark-follow recordings.
     let should_bind_intent = bound_record.is_none()
         && !resolved.is_baseline()
-        && !speech_runtime
-            .catalog
-            .keeps_legacy_dark_follow_mode(&resolved);
+        && !catalog.keeps_legacy_dark_follow_mode(&resolved);
     if should_bind_intent
         && let (Some(unit), Some(raw_name)) = (
             unit_opt.as_ref(),
@@ -2108,7 +2106,7 @@ fn admit_desktop_speech(
                     ..Default::default()
                 });
                 decision = evaluate_speech_route(
-                    speech_runtime.catalog,
+                    catalog,
                     &resolved,
                     active_lane,
                     speech_runtime.os,

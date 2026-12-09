@@ -16,7 +16,8 @@ use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
     ADDITIONAL_LANGUAGE_TAGS, ActiveSpeechLane, CanonicalizeOutcome, OfferState, ReleaseCatalog,
     ReleaseOfferState, ResolvedSpeechLanguage, RouteTier, SpeechSelectionInput,
-    TRANSCRIBE_SPEECH_PACKS_KEY, canonicalize_speech_language, desktop_local_target_supported,
+    TRANSCRIBE_SPEECH_PACKS_KEY, canonicalize_speech_language, catalog_with_journal_pilots,
+    catalog_with_optional_journal_pilots, desktop_local_target_supported,
     explicit_transcribe_language, raw_identity_language, resolve_speech_language,
 };
 use solstone_core_journal_config_write::{
@@ -24,8 +25,9 @@ use solstone_core_journal_config_write::{
 };
 
 pub use solstone_core_journal_config::speech_language::{
-    JournalSpeechPackPolicy, PICKER_B_BASELINE_TAGS, apply_journal_speech_pack_policy,
-    read_journal_speech_pack_policy,
+    JournalSpeechPackPolicy, PICKER_B_BASELINE_TAGS, TRANSCRIBE_PILOTS_KEY,
+    apply_journal_speech_pack_policy, catalog_with_journal_pilots as overlay_journal_speech_pilots,
+    read_journal_speech_pack_policy, read_journal_speech_pilots,
 };
 
 pub use hosted_caps::{
@@ -47,8 +49,8 @@ pub use readiness::{
     DarkHostSpeechPackControl, DarkHostSpeechReadiness, GenerationLease, HostPackReadinessState,
     HostPackSnapshot, HostSpeechPackControl, HostSpeechReadiness, InstalledPackGeneration,
     MeteredConnectionState, PackDemand, PackTransferEstimate, PackUpdateStatus,
-    SpeechPackCancelResult, SpeechPackControlError, SpeechPackNoticeBundle, SpeechPackRemoveResult,
-    thinking_local_speech_state,
+    PendingColdCancelReceipt, SpeechPackCancelResult, SpeechPackControlError,
+    SpeechPackNoticeBundle, SpeechPackRemoveResult, thinking_local_speech_state,
 };
 pub use wake::{
     CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, WakeReport,
@@ -571,6 +573,8 @@ pub fn read_speech_packs_projection(
     os: &str,
     arch: &str,
 ) -> Value {
+    let effective_catalog = catalog_with_optional_journal_pilots(catalog, config);
+    let catalog = &effective_catalog;
     let waiting_counts = current_journal_waiting_counts(journal_root);
     let active_lane = active_speech_lane_from_config(config, os, arch);
     let explicit_lang = config.and_then(explicit_transcribe_language);
@@ -698,6 +702,8 @@ pub fn read_settings_speech_projections(
     os: &str,
     arch: &str,
 ) -> SettingsSpeechProjections {
+    let effective_catalog = catalog_with_optional_journal_pilots(catalog, config);
+    let catalog = &effective_catalog;
     let explicit_lang = config.and_then(explicit_transcribe_language);
     let policy = config
         .map(read_journal_speech_pack_policy)
@@ -1083,6 +1089,8 @@ pub fn read_thinking_speech_fallback(
     os: &str,
     arch: &str,
 ) -> ThinkingSpeechFallback {
+    let effective_catalog = catalog_with_journal_pilots(catalog, config);
+    let catalog = &effective_catalog;
     let explicit_lang = explicit_transcribe_language(config);
     let raw_journal_lang = raw_identity_language(config);
     let resolved = resolve_speech_language(SpeechSelectionInput {
@@ -2471,6 +2479,7 @@ mod tests {
                         snapshot: st.snapshot.clone(),
                         cancelled_update_only: update_only,
                         idempotent_replay: true,
+                        operation_epoch: None,
                     });
                 }
                 if st.active_op_id.as_deref() != Some(expected_operation_id) {
@@ -2491,6 +2500,7 @@ mod tests {
                     snapshot: st.snapshot.clone(),
                     cancelled_update_only: update_only,
                     idempotent_replay: false,
+                    operation_epoch: None,
                 })
             }
             fn retry(
@@ -2517,6 +2527,7 @@ mod tests {
                 };
                 Ok(SpeechPackRemoveResult {
                     reclaimed_bytes: reclaimed,
+                    deferred_reclaim: false,
                     suppressed: true,
                 })
             }

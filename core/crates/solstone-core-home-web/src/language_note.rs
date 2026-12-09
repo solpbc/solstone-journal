@@ -22,7 +22,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_journal_config::read_journal_config;
 use solstone_core_journal_config::speech_language::{
     ActiveSpeechLane, LanguageNoteDecision, LanguageNoteKind, ReleaseCatalog,
-    desktop_local_target_supported, raw_identity_language,
+    catalog_with_optional_journal_pilots, desktop_local_target_supported, raw_identity_language,
 };
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 use solstone_core_journal_io::LockOptions;
@@ -88,6 +88,8 @@ pub(crate) fn note_decision_with(
     if config.is_some_and(seen) {
         return None;
     }
+    let effective_catalog = catalog_with_optional_journal_pilots(catalog, config);
+    let catalog = &effective_catalog;
     let active_lane = active_lane_for_home_note(config, os, arch);
     let from_journal = config.and_then(raw_identity_language).and_then(|raw| {
         catalog.language_note_for(raw, os, arch, active_lane, hosted_admits_language(raw))

@@ -63,6 +63,8 @@ mod processing;
 mod request_body;
 mod retention;
 mod retention_executor;
+pub mod speech_packs;
+pub use speech_packs::SpeechPacksService;
 mod state;
 mod storage;
 mod sync;
@@ -81,26 +83,93 @@ pub fn routes_with_target_use(
     journal_root: PathBuf,
     target_use: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
 ) -> Router {
-    let service = email::EmailService::live_with_target_use(journal_root.clone(), target_use);
-    routes_with_email_service(journal_root, LockOptions::default(), service)
+    routes_with_speech_packs(
+        journal_root,
+        target_use,
+        LockOptions::default(),
+        SpeechPacksService::dark(),
+    )
 }
 
 pub fn routes_with_lock_options(journal_root: PathBuf, config_lock_options: LockOptions) -> Router {
-    let email_service = email::EmailService::live(journal_root.clone());
-    routes_with_email_service(journal_root, config_lock_options, email_service)
+    let target_use =
+        solstone_core_journal_io::whole_journal_restore::TargetUseOwner::new(&journal_root);
+    routes_with_speech_packs(
+        journal_root,
+        target_use,
+        config_lock_options,
+        SpeechPacksService::dark(),
+    )
 }
 
+pub fn routes_with_speech_packs(
+    journal_root: PathBuf,
+    target_use: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
+    config_lock_options: LockOptions,
+    speech_packs: SpeechPacksService,
+) -> Router {
+    let email_service =
+        email::EmailService::live_with_target_use(journal_root.clone(), target_use.clone());
+    routes_with_services(
+        journal_root,
+        target_use,
+        config_lock_options,
+        email_service,
+        speech_packs,
+    )
+}
+
+#[cfg(test)]
 pub(crate) fn routes_with_email_service(
     journal_root: PathBuf,
     config_lock_options: LockOptions,
     email_service: email::EmailService,
 ) -> Router {
+    let target_use =
+        solstone_core_journal_io::whole_journal_restore::TargetUseOwner::new(&journal_root);
+    routes_with_services(
+        journal_root,
+        target_use,
+        config_lock_options,
+        email_service,
+        SpeechPacksService::dark(),
+    )
+}
+
+pub(crate) fn routes_with_services(
+    journal_root: PathBuf,
+    target_use: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
+    config_lock_options: LockOptions,
+    email_service: email::EmailService,
+    speech_packs: SpeechPacksService,
+) -> Router {
     let config_get_root = journal_root.clone();
     let journal_language_root = journal_root.clone();
     let config_put_root = journal_root.clone();
+    let config_put_target = target_use.clone();
+    let config_put_speech = speech_packs.clone();
     let config_post_root = journal_root.clone();
+    let config_post_target = target_use.clone();
+    let config_post_speech = speech_packs.clone();
     let convey_root = journal_root.clone();
     let transcribe_root = journal_root.clone();
+    let transcribe_speech = speech_packs.clone();
+    let speech_install_root = journal_root.clone();
+    let speech_install_target = target_use.clone();
+    let speech_install_service = speech_packs.clone();
+    let speech_cancel_root = journal_root.clone();
+    let speech_cancel_target = target_use.clone();
+    let speech_cancel_service = speech_packs.clone();
+    let speech_retry_root = journal_root.clone();
+    let speech_retry_target = target_use.clone();
+    let speech_retry_service = speech_packs.clone();
+    let speech_remove_root = journal_root.clone();
+    let speech_remove_target = target_use.clone();
+    let speech_remove_service = speech_packs.clone();
+    let speech_rollback_root = journal_root.clone();
+    let speech_rollback_target = target_use.clone();
+    let speech_rollback_service = speech_packs.clone();
+    let speech_notices_service = speech_packs;
     let processing_root = journal_root.clone();
     let keys_root = journal_root.clone();
     let vision_get_root = journal_root.clone();
@@ -292,18 +361,22 @@ pub(crate) fn routes_with_email_service(
                 config::get(response_locale(locale), config_get_root.clone())
             })
             .put(move |locale: Option<Extension<ResponseLocale>>, body| {
-                config::update(
+                config::update_with_speech_packs(
                     response_locale(locale),
                     config_put_root.clone(),
+                    config_put_target.clone(),
                     config_lock_options,
+                    config_put_speech.clone(),
                     body,
                 )
             })
             .post(move |locale: Option<Extension<ResponseLocale>>, body| {
-                config::update(
+                config::update_with_speech_packs(
                     response_locale(locale),
                     config_post_root.clone(),
+                    config_post_target.clone(),
                     config_lock_options,
+                    config_post_speech.clone(),
                     body,
                 )
             }),
@@ -319,8 +392,76 @@ pub(crate) fn routes_with_email_service(
         .route(
             "/app/settings/api/transcribe",
             get(move |locale: Option<Extension<ResponseLocale>>| {
-                transcribe::get(response_locale(locale), transcribe_root.clone())
+                transcribe::get_with_speech_packs(
+                    response_locale(locale),
+                    transcribe_root.clone(),
+                    transcribe_speech.clone(),
+                )
             }),
+        )
+        .route(
+            "/app/settings/api/speech-packs/install",
+            post(move |body| {
+                speech_packs::install(
+                    speech_install_root.clone(),
+                    speech_install_target.clone(),
+                    config_lock_options,
+                    speech_install_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/speech-packs/cancel",
+            post(move |body| {
+                speech_packs::cancel(
+                    speech_cancel_root.clone(),
+                    speech_cancel_target.clone(),
+                    config_lock_options,
+                    speech_cancel_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/speech-packs/retry",
+            post(move |body| {
+                speech_packs::retry(
+                    speech_retry_root.clone(),
+                    speech_retry_target.clone(),
+                    config_lock_options,
+                    speech_retry_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/speech-packs/remove",
+            post(move |body| {
+                speech_packs::remove(
+                    speech_remove_root.clone(),
+                    speech_remove_target.clone(),
+                    config_lock_options,
+                    speech_remove_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/speech-packs/rollback",
+            post(move |body| {
+                speech_packs::rollback(
+                    speech_rollback_root.clone(),
+                    speech_rollback_target.clone(),
+                    config_lock_options,
+                    speech_rollback_service.clone(),
+                    body,
+                )
+            }),
+        )
+        .route(
+            "/app/settings/api/speech-packs/notices/{tag}",
+            get(move |path| speech_packs::notices(speech_notices_service.clone(), path)),
         )
         .route(
             "/app/settings/api/transcribe/owner-voice",
@@ -580,5 +721,7 @@ mod retention_tests;
 mod router_contracts;
 #[cfg(test)]
 mod settings_corpus_divergence;
+#[cfg(test)]
+mod speech_packs_tests;
 #[cfg(test)]
 mod test_support;

@@ -517,6 +517,16 @@ pub struct SpeechPackNoticeBundle {
     pub text: String,
 }
 
+/// Unacknowledged durable cold-cancel receipt emitted by the host speech-pack manager when a
+/// cold download was cancelled on host before the caller finished persisting portable
+/// `suppressed_languages` into `config/journal.json`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PendingColdCancelReceipt {
+    pub language_tag: String,
+    pub operation_id: String,
+    pub operation_epoch: u64,
+}
+
 /// Result of an accepted or idempotently replayed host speech-pack cancel for one journal binding.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpeechPackCancelResult {
@@ -528,12 +538,17 @@ pub struct SpeechPackCancelResult {
     /// True when this request replayed an already-completed cancel for the same
     /// `expected_operation_id` with no newer job started (idempotent `200`, zero further mutation).
     pub idempotent_replay: bool,
+    /// Host-committed operation epoch for this cancel receipt, allowing callers to acknowledge
+    /// durable outbox receipts after persisting portable `suppressed_languages`.
+    pub operation_epoch: Option<u64>,
 }
 
 /// Result of an accepted host speech-pack removal for one journal binding.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SpeechPackRemoveResult {
     pub reclaimed_bytes: u64,
+    #[serde(default)]
+    pub deferred_reclaim: bool,
     pub suppressed: bool,
 }
 
@@ -637,6 +652,27 @@ pub trait HostSpeechPackControl: Send + Sync {
     /// changed (for example pausing active automatic transfers at a resumable boundary when turned
     /// off while leaving installed verified packs usable offline).
     fn on_auto_download_changed(&self, _journal_binding_id: &str, _auto_download: bool) {}
+
+    /// List durable unacknowledged cold-cancel receipts recorded on host for `journal_binding_id`
+    /// so callers can materialize portable `suppressed_languages` into `config/journal.json`
+    /// before admitting any subsequent operation or automatic demand.
+    fn pending_cold_cancel_receipts(
+        &self,
+        _journal_binding_id: &str,
+    ) -> Result<Vec<PendingColdCancelReceipt>, SpeechPackControlError> {
+        Ok(Vec::new())
+    }
+
+    /// Acknowledge a durable cold-cancel receipt once portable `suppressed_languages` has been
+    /// committed to `config/journal.json`.
+    fn acknowledge_cancel_receipt(
+        &self,
+        _journal_binding_id: &str,
+        _language_tag: &str,
+        _operation_epoch: u64,
+    ) -> Result<(), SpeechPackControlError> {
+        Ok(())
+    }
 }
 
 /// Default dark production host-control adapter: fails closed with zero I/O or network traffic.

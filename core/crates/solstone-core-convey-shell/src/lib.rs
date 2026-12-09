@@ -2552,13 +2552,10 @@ fn router_with_roots_and_options(
         .merge(folders_source::router())
         .merge(sources_catalog::router(import_route.clone()))
         .merge(solstone_core_entities::api_router(journal_root.clone()))
-        .merge(match import_route.clone() {
-            Some(_) => solstone_core_settings_web::routes_with_target_use(
-                journal_root.clone(),
-                target_use.clone(),
-            ),
-            None => solstone_core_settings_web::routes(journal_root.clone()),
-        })
+        .merge(solstone_core_settings_web::routes_with_target_use(
+            journal_root.clone(),
+            target_use.clone(),
+        ))
         .merge(solstone_core_health_web::routes_with_clock(
             journal_root.clone(),
             match fixed_now {

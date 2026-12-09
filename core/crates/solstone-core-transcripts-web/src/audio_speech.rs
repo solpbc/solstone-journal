@@ -15,8 +15,9 @@ use axum::response::{IntoResponse, Response};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
     ADDITIONAL_LANGUAGE_TAGS, CanonicalizeOutcome, PICKER_B_BASELINE_TAGS, ReleaseCatalog,
-    SpeechSelectionInput, canonicalize_speech_language, explicit_transcribe_language,
-    raw_identity_language, read_journal_speech_pack_policy, resolve_speech_language,
+    SpeechSelectionInput, canonicalize_speech_language, catalog_with_optional_journal_pilots,
+    explicit_transcribe_language, raw_identity_language, read_journal_speech_pack_policy,
+    resolve_speech_language,
 };
 use solstone_core_processing_record::{MediaKind, media_kind, vocab};
 use solstone_core_system::speech_routing::{
@@ -283,8 +284,20 @@ pub(crate) fn build_segment_audio_speech(
     }
 
     // Strictly omit `audio_speech` on dark baseline segments with zero intents and zero
-    // additional-language provenance.
-    if !speech.catalog.has_any_additional_offer()
+    // additional-language provenance (avoiding extra config I/O when no pilot/GA offer exists).
+    if !speech.catalog.has_any_pilot_or_available_offer()
+        && segment_intents.is_empty()
+        && !has_any_explicit_provenance
+    {
+        return None;
+    }
+
+    let config_map = solstone_core_journal_config::read_journal_config(root)
+        .ok()
+        .and_then(|read| read.config);
+    let effective_catalog =
+        catalog_with_optional_journal_pilots(&speech.catalog, config_map.as_ref());
+    if !effective_catalog.has_any_additional_offer()
         && segment_intents.is_empty()
         && !has_any_explicit_provenance
     {
@@ -305,9 +318,6 @@ pub(crate) fn build_segment_audio_speech(
         return None;
     }
 
-    let config_map = solstone_core_journal_config::read_journal_config(root)
-        .ok()
-        .and_then(|read| read.config);
     let active_lane = active_speech_lane_from_config(config_map.as_ref(), speech.os, speech.arch);
     let explicit_lang = config_map.as_ref().and_then(explicit_transcribe_language);
     let raw_journal_lang = config_map.as_ref().and_then(raw_identity_language);
@@ -323,9 +333,7 @@ pub(crate) fn build_segment_audio_speech(
     let mut retarget_options = Vec::new();
     for baseline_tag in PICKER_B_BASELINE_TAGS {
         let Some(avail) =
-            speech
-                .catalog
-                .evaluate(baseline_tag, speech.os, speech.arch, active_lane, true)
+            effective_catalog.evaluate(baseline_tag, speech.os, speech.arch, active_lane, true)
         else {
             continue;
         };
@@ -342,7 +350,7 @@ pub(crate) fn build_segment_audio_speech(
         }));
     }
     for tag in ADDITIONAL_LANGUAGE_TAGS {
-        let hosted_admits = speech.catalog.offer_for(tag).is_some_and(|offer| {
+        let hosted_admits = effective_catalog.offer_for(tag).is_some_and(|offer| {
             speech.hosted_caps.is_offered_by_any_admitted_profile(
                 tag,
                 offer.profile_id,
@@ -350,16 +358,14 @@ pub(crate) fn build_segment_audio_speech(
             )
         });
         let Some(avail) =
-            speech
-                .catalog
-                .evaluate(tag, speech.os, speech.arch, active_lane, hosted_admits)
+            effective_catalog.evaluate(tag, speech.os, speech.arch, active_lane, hosted_admits)
         else {
             continue;
         };
         if !avail.is_selectable() {
             continue;
         }
-        let snapshot = pack_demand_for_language(&speech.catalog, tag)
+        let snapshot = pack_demand_for_language(&effective_catalog, tag)
             .map(|demand| speech.readiness.probe(&demand))
             .unwrap_or_else(|| HostPackSnapshot::dark_unsupported(avail.model_bytes));
         let transfer = snapshot.transfer.normalized();
@@ -477,8 +483,7 @@ pub(crate) fn build_segment_audio_speech(
         };
 
         let wait_json = if state == "missing_original" {
-            let model_bytes = speech
-                .catalog
+            let model_bytes = effective_catalog
                 .offer_for(&bound_tag)
                 .and_then(|offer| offer.model_bytes);
             json!({
@@ -500,7 +505,7 @@ pub(crate) fn build_segment_audio_speech(
             })
         } else if state == "pending" {
             match evaluate_speech_route(
-                &speech.catalog,
+                &effective_catalog,
                 &resolved,
                 active_lane,
                 speech.os,
@@ -511,8 +516,7 @@ pub(crate) fn build_segment_audio_speech(
                 intent.is_some(),
             ) {
                 SpeechRouteDecision::Wait(wait) => {
-                    let offer_model = speech
-                        .catalog
+                    let offer_model = effective_catalog
                         .offer_for(&bound_tag)
                         .and_then(|offer| offer.model_bytes);
                     let raw_snapshot = wait
@@ -524,8 +528,7 @@ pub(crate) fn build_segment_audio_speech(
                         apply_portable_policy_to_snapshot(&bound_tag, &policy, raw_snapshot);
                     let transfer = snapshot.transfer.normalized();
                     let reason = snapshot.reason_code.as_deref().unwrap_or(wait.reason_code);
-                    let local_eligible = speech
-                        .catalog
+                    let local_eligible = effective_catalog
                         .evaluate(&bound_tag, speech.os, speech.arch, active_lane, false)
                         .is_some_and(|avail| avail.is_optional_local_eligible());
                     json!({
@@ -562,7 +565,7 @@ pub(crate) fn build_segment_audio_speech(
             && original_available
             && !stem_collides
             && !tombstoned
-            && (speech.catalog.has_any_additional_offer() || intent.is_some());
+            && (effective_catalog.has_any_additional_offer() || intent.is_some());
 
         if first_any.is_none() {
             first_any = Some(source_id.clone());
@@ -777,6 +780,8 @@ fn execute_retarget_blocking(
     let config_map = solstone_core_journal_config::read_journal_config(journal_root)
         .ok()
         .and_then(|read| read.config);
+    let effective_catalog =
+        catalog_with_optional_journal_pilots(&speech.catalog, config_map.as_ref());
     let active_lane = active_speech_lane_from_config(config_map.as_ref(), speech.os, speech.arch);
     let hosted_admits_language = match canonicalize_speech_language(language) {
         CanonicalizeOutcome::Known {
@@ -788,7 +793,7 @@ fn execute_retarget_blocking(
             true
         }
         CanonicalizeOutcome::Known { canonical, .. } => {
-            speech.catalog.offer_for(canonical).is_some_and(|offer| {
+            effective_catalog.offer_for(canonical).is_some_and(|offer| {
                 speech.hosted_caps.is_offered_by_any_admitted_profile(
                     canonical,
                     offer.profile_id,
@@ -801,7 +806,7 @@ fn execute_retarget_blocking(
 
     let outcome = retarget_pending_source(
         journal_root,
-        &speech.catalog,
+        &effective_catalog,
         RetargetRequest {
             day,
             stream,
@@ -838,8 +843,8 @@ fn execute_retarget_blocking(
         let claimant_id = claimant_id_for(journal_root, &unit_id);
         let old_demand = previous_language
             .as_deref()
-            .and_then(|lang| pack_demand_for_language(&speech.catalog, lang));
-        let new_demand = pack_demand_for_language(&speech.catalog, &record.language);
+            .and_then(|lang| pack_demand_for_language(&effective_catalog, lang));
+        let new_demand = pack_demand_for_language(&effective_catalog, &record.language);
         if let Some(old_d) = old_demand
             && Some(&old_d) != new_demand.as_ref()
         {
@@ -855,7 +860,7 @@ fn execute_retarget_blocking(
             ..Default::default()
         });
         match evaluate_speech_route(
-            &speech.catalog,
+            &effective_catalog,
             &resolved,
             active_lane,
             speech.os,

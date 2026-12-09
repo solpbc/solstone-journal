@@ -9,8 +9,11 @@ use axum::{body::Bytes, response::Response};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::is_path_shaped_name;
 use solstone_core_journal_config_write::{
-    JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
+    BoundConfigRefusal, JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
+    mutate_journal_config_at_root_checked,
 };
+use solstone_core_journal_io::ExistingParentLockError;
+use solstone_core_journal_io::whole_journal_restore::TargetUseOwner;
 use solstone_core_system::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
 
 use crate::{
@@ -19,6 +22,11 @@ use crate::{
         missing_required_field, owner_voice_consent_required, settings_operation_failed,
     },
     request_body::{JsonBody, json_body},
+    speech_packs::{
+        SpeechPacksService, begin_bound_speech_use,
+        drive_waiting_intents_after_auto_download_enabled, hold_speech_pack_policy_lock,
+        revalidate_root, speech_error,
+    },
 };
 
 // Compatibility-only declaration retained by the 2026-09-10 support-client
@@ -242,22 +250,22 @@ fn normalize_transcribe_language_with(
     }
 }
 
-pub async fn update(
+pub(crate) async fn update_with_speech_packs(
     locale: &str,
     journal_root: PathBuf,
+    target_use: TargetUseOwner,
     lock_options: LockOptions,
+    speech_packs: SpeechPacksService,
     body: Bytes,
 ) -> Response {
-    update_with_packaged_and_speech(
+    update_inner(
         locale,
         journal_root,
+        target_use,
         lock_options,
         body,
         solstone_core_journal_config::packaged_locales(),
-        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-        solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
-        std::env::consts::OS,
-        std::env::consts::ARCH,
+        speech_packs,
     )
     .await
 }
@@ -270,21 +278,21 @@ async fn update_with_packaged(
     body: Bytes,
     packaged: &[&'static str],
 ) -> Response {
-    update_with_packaged_and_speech(
+    let target_use = TargetUseOwner::new(&journal_root);
+    update_inner(
         locale,
         journal_root,
+        target_use,
         lock_options,
         body,
         packaged,
-        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-        solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
-        std::env::consts::OS,
-        std::env::consts::ARCH,
+        SpeechPacksService::dark(),
     )
     .await
 }
 
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 async fn update_with_packaged_and_speech(
     locale: &str,
     journal_root: PathBuf,
@@ -295,6 +303,34 @@ async fn update_with_packaged_and_speech(
     hosted_caps: solstone_core_system::speech_routing::HostedSpeechCapabilities,
     os: &'static str,
     arch: &'static str,
+) -> Response {
+    let target_use = TargetUseOwner::new(&journal_root);
+    let mut service = SpeechPacksService::dark();
+    service.catalog = speech_catalog;
+    service.hosted_caps = hosted_caps;
+    service.os = os;
+    service.arch = arch;
+    update_inner(
+        locale,
+        journal_root,
+        target_use,
+        lock_options,
+        body,
+        packaged,
+        service,
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn update_inner(
+    locale: &str,
+    journal_root: PathBuf,
+    target_use: TargetUseOwner,
+    lock_options: LockOptions,
+    body: Bytes,
+    packaged: &[&'static str],
+    speech_packs: SpeechPacksService,
 ) -> Response {
     let JsonBody::Value(request) = json_body(body) else {
         return missing_request_body(locale);
@@ -388,6 +424,17 @@ async fn update_with_packaged_and_speech(
         }
     };
     if section == "transcribe" {
+        // Explicit operator-seeded pilot enrollment (`transcribe.pilots`) is never writable
+        // through generic Settings config updates. Reject atomically before writing any sibling.
+        if data.contains_key(solstone_core_journal_config::speech_language::TRANSCRIBE_PILOTS_KEY) {
+            return invalid_config_value(
+                locale,
+                text(
+                    locale,
+                    "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                ),
+            );
+        }
         if let Some(error) = data.get("backend").and_then(|value| {
             backend_validation_error_on(locale, value, std::env::consts::OS, std::env::consts::ARCH)
         }) {
@@ -587,224 +634,121 @@ async fn update_with_packaged_and_speech(
         );
     }
     let section_for_write = section.clone();
-    let result = mutate_journal_config(&journal_root, lock_options, move |config| {
-        let transcribe_language_change = if section_for_write == "transcribe"
-            && let Some(raw_lang) = data_for_write
-                .get(solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY)
-        {
-            let mut effective_config = config.clone();
-            {
-                let transcribe_obj = effective_config
-                    .entry("transcribe".to_owned())
-                    .or_insert_with(|| Value::Object(Map::new()));
-                if let Some(obj) = transcribe_obj.as_object_mut() {
-                    for key in ["backend", "confidential_audio"] {
-                        if let Some(value) = data_for_write.get(key) {
-                            obj.insert(key.to_owned(), value.clone());
-                        }
+    let touches_speech_packs = section == "transcribe"
+        && data_for_write.contains_key(
+            solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY,
+        );
+
+    let (config, changed_fields) = if touches_speech_packs {
+        let locale_owned = locale.to_owned();
+        let journal_root_blocking = journal_root.clone();
+        let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
+            let (_target_guard, root) =
+                begin_bound_speech_use(&target_use, &journal_root_blocking)?;
+            let _policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
+            let root_for_checkpoint = std::sync::Arc::clone(&root);
+            let checkpoint = move || {
+                root_for_checkpoint
+                    .revalidate_canonical_binding()
+                    .map_err(|_| "journal_binding_mismatch".to_owned())
+            };
+            let tx =
+                mutate_journal_config_at_root_checked(&root, lock_options, &checkpoint, |config| {
+                    apply_settings_config_mutation(
+                        config,
+                        &locale_owned,
+                        &section_for_write,
+                        allowed,
+                        &data_for_write,
+                        owner_voice_consent,
+                        &speech_packs.catalog,
+                        &speech_packs.hosted_caps,
+                        speech_packs.os,
+                        speech_packs.arch,
+                    )
+                })
+                .map_err(|error| {
+                    if root.revalidate_canonical_binding().is_err() {
+                        return Box::new(speech_error(
+                            axum::http::StatusCode::CONFLICT,
+                            "journal_binding_mismatch",
+                            "This settings view is showing a different journal.",
+                            "journal root binding changed during config write",
+                        ));
                     }
+                    Box::new(match error {
+                        BoundConfigRefusal::Lock(ExistingParentLockError::Timeout(_)) => {
+                            config_busy(&locale_owned)
+                        }
+                        _ => settings_operation_failed(&locale_owned),
+                    })
+                })?;
+            let values = match tx.value {
+                Ok(values) => values,
+                Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
+                    return Err(Box::new(owner_voice_consent_required(&locale_owned)));
+                }
+                Err(error) => return Err(Box::new(invalid_config_value(&locale_owned, error))),
+            };
+            if values.old_auto_download != values.new_auto_download {
+                revalidate_root(&root)?;
+                let serving_binding = solstone_core_system::speech_routing::journal_binding_id_for(
+                    root.canonical_path(),
+                );
+                speech_packs
+                    .control
+                    .on_auto_download_changed(&serving_binding, values.new_auto_download);
+                if values.new_auto_download {
+                    drive_waiting_intents_after_auto_download_enabled(
+                        &root,
+                        &values.config,
+                        &speech_packs,
+                    );
                 }
             }
-            let active_lane = solstone_core_system::speech_routing::active_speech_lane_from_config(
-                Some(&effective_config),
-                os,
-                arch,
-            );
-            match normalize_transcribe_language_with(
-                raw_lang,
-                &speech_catalog,
-                os,
-                arch,
-                active_lane,
-                &hosted_caps,
-            ) {
-                Ok(change) => Some(change),
-                Err(()) => {
-                    return JournalConfigMutation {
-                        changed: false,
-                        value: Err(text(
-                            locale,
-                            "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
-                        )),
-                    };
-                }
-            }
-        } else {
-            None
-        };
-        let target = config
-            .entry(section_for_write.clone())
-            .or_insert_with(|| Value::Object(Map::new()));
-        let Some(target) = target.as_object_mut() else {
-            return JournalConfigMutation {
-                changed: false,
-                value: Err(text(
-                    locale,
-                    "journal.window.settings.config.detail.section.must.be.an.object",
-                )),
-            };
-        };
-        let mut changed = false;
-        let mut changed_fields = Map::new();
-        // Turning voice-only transcription on needs the owner's confirmation, decided here
-        // against the stored value so concurrent writes cannot slip past it.
-        if section_for_write == "transcribe"
-            && data_for_write.get("owner_voice_only") == Some(&Value::Bool(true))
-            && target.get("owner_voice_only") != Some(&Value::Bool(true))
-            && !owner_voice_consent
-        {
-            return JournalConfigMutation {
-                changed: false,
-                value: Err(OWNER_VOICE_CONSENT_REFUSAL.to_owned()),
-            };
+            Ok((values.config, values.changed_fields))
+        })
+        .await;
+        match blocking_result {
+            Ok(Ok(values)) => values,
+            Ok(Err(response)) => return *response,
+            Err(_) => return settings_operation_failed(locale),
         }
-        if section_for_write == "processing" {
-            let before = Value::Object(target.clone());
-            let mut proposed = target.clone();
-            merge_processing(&mut proposed, &data_for_write);
-            if let Err(error) = solstone_core_journal_config::processing::validate_processing_typed(
-                Some(&Value::Object(proposed.clone())),
-            ) {
-                return JournalConfigMutation {
-                    changed: false,
-                    value: Err(processing_validation_detail(locale, error)),
+    } else {
+        let speech_catalog = speech_packs.catalog;
+        let hosted_caps = speech_packs.hosted_caps;
+        let os = speech_packs.os;
+        let arch = speech_packs.arch;
+        let result = mutate_journal_config(&journal_root, lock_options, move |config| {
+            apply_settings_config_mutation(
+                config,
+                locale,
+                &section_for_write,
+                allowed,
+                &data_for_write,
+                owner_voice_consent,
+                &speech_catalog,
+                &hosted_caps,
+                os,
+                arch,
+            )
+        });
+        match result {
+            Ok(value) => match value.value {
+                Ok(values) => (values.config, values.changed_fields),
+                Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
+                    return owner_voice_consent_required(locale);
+                }
+                Err(error) => return invalid_config_value(locale, error),
+            },
+            Err(error) => {
+                return match error {
+                    solstone_core_journal_config_write::ConfigMutationError::Lock(
+                        LockError::Timeout(_),
+                    ) => config_busy(locale),
+                    _ => settings_operation_failed(locale),
                 };
             }
-            *target = proposed;
-            changed = before != Value::Object(target.clone());
-            if changed {
-                changed_fields.insert(
-                    "processing".to_owned(),
-                    json!({"old": before, "new": Value::Object(target.clone())}),
-                );
-            }
-        } else {
-            for key in allowed {
-                if section_for_write == "transcribe"
-                    && *key
-                        == solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY
-                {
-                    if let Some(change) = transcribe_language_change.as_ref() {
-                        match change {
-                            NormalizedTranscribeLanguage::Clear => {
-                                if let Some(old) = target.remove(*key) {
-                                    changed_fields.insert(
-                                        (*key).to_owned(),
-                                        json!({"old": old, "new": null}),
-                                    );
-                                    changed = true;
-                                }
-                            }
-                            NormalizedTranscribeLanguage::Set(canonical) => {
-                                let new_value = Value::String(canonical.clone());
-                                let old = target.get(*key).cloned();
-                                if old.as_ref() != Some(&new_value) {
-                                    changed_fields.insert(
-                                        (*key).to_owned(),
-                                        json!({"old": old, "new": new_value}),
-                                    );
-                                    changed = true;
-                                }
-                                target.insert((*key).to_owned(), new_value);
-                            }
-                        }
-                    }
-                    continue;
-                }
-                if section_for_write == "transcribe"
-                    && *key
-                        == solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY
-                {
-                    if let Some(auto_download) = data_for_write
-                        .get(*key)
-                        .and_then(Value::as_object)
-                        .and_then(|obj| {
-                            obj.get(
-                                solstone_core_journal_config::speech_language::SPEECH_PACKS_AUTO_DOWNLOAD_KEY,
-                            )
-                        })
-                        .and_then(Value::as_bool)
-                    {
-                        let old = target.get(*key).cloned();
-                        let mut policy = solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(
-                            &Map::from_iter([("transcribe".to_owned(), Value::Object(target.clone()))]),
-                        );
-                        policy.auto_download = auto_download;
-                        if solstone_core_journal_config::speech_language::apply_journal_speech_pack_policy(
-                            target,
-                            &policy,
-                        ) {
-                            changed_fields.insert(
-                                (*key).to_owned(),
-                                json!({"old": old, "new": target.get(*key).cloned()}),
-                            );
-                            changed = true;
-                        }
-                    }
-                    continue;
-                }
-                if let Some(value) = data_for_write.get(*key) {
-                    let old = target.get(*key).cloned();
-                    if old.as_ref() != Some(value) {
-                        changed_fields.insert((*key).to_owned(), json!({"old": old, "new": value}));
-                        changed = true;
-                    }
-                    target.insert((*key).to_owned(), value.clone());
-                }
-            }
-            if section_for_write == "transcribe" {
-                for backend in ["parakeet", "parakeet-cpp"] {
-                    if let Some(nested) = data_for_write.get(backend).and_then(Value::as_object) {
-                        let inner = target
-                            .entry(backend.to_owned())
-                            .or_insert_with(|| Value::Object(Map::new()))
-                            .as_object_mut()
-                            .expect("created object");
-                        for (key, value) in nested {
-                            if ["model_version", "device", "timeout_sec"].contains(&key.as_str()) {
-                                let old = inner.get(key).cloned();
-                                if old.as_ref() != Some(value) {
-                                    changed_fields.insert(
-                                        format!("{backend}.{key}"),
-                                        json!({"old": old, "new": value}),
-                                    );
-                                    changed = true;
-                                }
-                                inner.insert(key.clone(), value.clone());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if section_for_write == "env"
-            && data_for_write.contains_key("PLAUD_ACCESS_TOKEN")
-            && let Some(validation) = config
-                .get_mut("service_key_validation")
-                .and_then(Value::as_object_mut)
-        {
-            changed |= validation.remove("plaud").is_some();
-        }
-        JournalConfigMutation {
-            changed,
-            value: Ok((config.clone(), changed_fields)),
-        }
-    });
-    let (config, changed_fields) = match result {
-        Ok(value) => match value.value {
-            Ok(config) => config,
-            Err(error) if error == OWNER_VOICE_CONSENT_REFUSAL => {
-                return owner_voice_consent_required(locale);
-            }
-            Err(error) => return invalid_config_value(locale, error),
-        },
-        Err(error) => {
-            return match error {
-                solstone_core_journal_config_write::ConfigMutationError::Lock(
-                    LockError::Timeout(_),
-                ) => config_busy(locale),
-                _ => settings_operation_failed(locale),
-            };
         }
     };
     if section == "identity"
@@ -863,6 +807,245 @@ async fn update_with_packaged_and_speech(
             json!({"config": public, "key_validation": key_validation, "success": true}),
         ),
         Err(()) => settings_operation_failed(locale),
+    }
+}
+
+type ConfigBlockingResult = Result<(Map<String, Value>, Map<String, Value>), Box<Response>>;
+
+struct ConfigMutationValues {
+    config: Map<String, Value>,
+    changed_fields: Map<String, Value>,
+    old_auto_download: bool,
+    new_auto_download: bool,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn apply_settings_config_mutation(
+    config: &mut Map<String, Value>,
+    locale: &str,
+    section_for_write: &str,
+    allowed: &[&str],
+    data_for_write: &Map<String, Value>,
+    owner_voice_consent: bool,
+    speech_catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
+    hosted_caps: &solstone_core_system::speech_routing::HostedSpeechCapabilities,
+    os: &str,
+    arch: &str,
+) -> JournalConfigMutation<Result<ConfigMutationValues, String>> {
+    let old_auto_download =
+        solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(config)
+            .auto_download;
+    let transcribe_language_change = if section_for_write == "transcribe"
+        && let Some(raw_lang) = data_for_write
+            .get(solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY)
+    {
+        let mut effective_config = config.clone();
+        {
+            let transcribe_obj = effective_config
+                .entry("transcribe".to_owned())
+                .or_insert_with(|| Value::Object(Map::new()));
+            if let Some(obj) = transcribe_obj.as_object_mut() {
+                for key in ["backend", "confidential_audio"] {
+                    if let Some(value) = data_for_write.get(key) {
+                        obj.insert(key.to_owned(), value.clone());
+                    }
+                }
+            }
+        }
+        let active_lane = solstone_core_system::speech_routing::active_speech_lane_from_config(
+            Some(&effective_config),
+            os,
+            arch,
+        );
+        let effective_catalog =
+            solstone_core_journal_config::speech_language::catalog_with_journal_pilots(
+                speech_catalog,
+                &effective_config,
+            );
+        match normalize_transcribe_language_with(
+            raw_lang,
+            &effective_catalog,
+            os,
+            arch,
+            active_lane,
+            hosted_caps,
+        ) {
+            Ok(change) => Some(change),
+            Err(()) => {
+                return JournalConfigMutation {
+                    changed: false,
+                    value: Err(text(
+                        locale,
+                        "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                    )),
+                };
+            }
+        }
+    } else {
+        None
+    };
+    let target = config
+        .entry(section_for_write.to_owned())
+        .or_insert_with(|| Value::Object(Map::new()));
+    let Some(target) = target.as_object_mut() else {
+        return JournalConfigMutation {
+            changed: false,
+            value: Err(text(
+                locale,
+                "journal.window.settings.config.detail.section.must.be.an.object",
+            )),
+        };
+    };
+    let mut changed = false;
+    let mut changed_fields = Map::new();
+    // Turning voice-only transcription on needs the owner's confirmation, decided here
+    // against the stored value so concurrent writes cannot slip past it.
+    if section_for_write == "transcribe"
+        && data_for_write.get("owner_voice_only") == Some(&Value::Bool(true))
+        && target.get("owner_voice_only") != Some(&Value::Bool(true))
+        && !owner_voice_consent
+    {
+        return JournalConfigMutation {
+            changed: false,
+            value: Err(OWNER_VOICE_CONSENT_REFUSAL.to_owned()),
+        };
+    }
+    if section_for_write == "processing" {
+        let before = Value::Object(target.clone());
+        let mut proposed = target.clone();
+        merge_processing(&mut proposed, data_for_write);
+        if let Err(error) = solstone_core_journal_config::processing::validate_processing_typed(
+            Some(&Value::Object(proposed.clone())),
+        ) {
+            return JournalConfigMutation {
+                changed: false,
+                value: Err(processing_validation_detail(locale, error)),
+            };
+        }
+        *target = proposed;
+        changed = before != Value::Object(target.clone());
+        if changed {
+            changed_fields.insert(
+                "processing".to_owned(),
+                json!({"old": before, "new": Value::Object(target.clone())}),
+            );
+        }
+    } else {
+        for key in allowed {
+            if section_for_write == "transcribe"
+                && *key == solstone_core_journal_config::speech_language::TRANSCRIBE_LANGUAGE_KEY
+            {
+                if let Some(change) = transcribe_language_change.as_ref() {
+                    match change {
+                        NormalizedTranscribeLanguage::Clear => {
+                            if let Some(old) = target.remove(*key) {
+                                changed_fields
+                                    .insert((*key).to_owned(), json!({"old": old, "new": null}));
+                                changed = true;
+                            }
+                        }
+                        NormalizedTranscribeLanguage::Set(canonical) => {
+                            let new_value = Value::String(canonical.clone());
+                            let old = target.get(*key).cloned();
+                            if old.as_ref() != Some(&new_value) {
+                                changed_fields.insert(
+                                    (*key).to_owned(),
+                                    json!({"old": old, "new": new_value}),
+                                );
+                                changed = true;
+                            }
+                            target.insert((*key).to_owned(), new_value);
+                        }
+                    }
+                }
+                continue;
+            }
+            if section_for_write == "transcribe"
+                && *key
+                    == solstone_core_journal_config::speech_language::TRANSCRIBE_SPEECH_PACKS_KEY
+            {
+                if let Some(auto_download) = data_for_write
+                    .get(*key)
+                    .and_then(Value::as_object)
+                    .and_then(|obj| {
+                        obj.get(
+                            solstone_core_journal_config::speech_language::SPEECH_PACKS_AUTO_DOWNLOAD_KEY,
+                        )
+                    })
+                    .and_then(Value::as_bool)
+                {
+                    let old = target.get(*key).cloned();
+                    let mut policy =
+                        solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(
+                            &Map::from_iter([("transcribe".to_owned(), Value::Object(target.clone()))]),
+                        );
+                    policy.auto_download = auto_download;
+                    if solstone_core_journal_config::speech_language::apply_journal_speech_pack_policy(
+                        target,
+                        &policy,
+                    ) {
+                        changed_fields.insert(
+                            (*key).to_owned(),
+                            json!({"old": old, "new": target.get(*key).cloned()}),
+                        );
+                        changed = true;
+                    }
+                }
+                continue;
+            }
+            if let Some(value) = data_for_write.get(*key) {
+                let old = target.get(*key).cloned();
+                if old.as_ref() != Some(value) {
+                    changed_fields.insert((*key).to_owned(), json!({"old": old, "new": value}));
+                    changed = true;
+                }
+                target.insert((*key).to_owned(), value.clone());
+            }
+        }
+        if section_for_write == "transcribe" {
+            for backend in ["parakeet", "parakeet-cpp"] {
+                if let Some(nested) = data_for_write.get(backend).and_then(Value::as_object) {
+                    let inner = target
+                        .entry(backend.to_owned())
+                        .or_insert_with(|| Value::Object(Map::new()))
+                        .as_object_mut()
+                        .expect("created object");
+                    for (key, value) in nested {
+                        if ["model_version", "device", "timeout_sec"].contains(&key.as_str()) {
+                            let old = inner.get(key).cloned();
+                            if old.as_ref() != Some(value) {
+                                changed_fields.insert(
+                                    format!("{backend}.{key}"),
+                                    json!({"old": old, "new": value}),
+                                );
+                                changed = true;
+                            }
+                            inner.insert(key.clone(), value.clone());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if section_for_write == "env"
+        && data_for_write.contains_key("PLAUD_ACCESS_TOKEN")
+        && let Some(validation) = config
+            .get_mut("service_key_validation")
+            .and_then(Value::as_object_mut)
+    {
+        changed |= validation.remove("plaud").is_some();
+    }
+    let new_auto_download =
+        solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(config)
+            .auto_download;
+    JournalConfigMutation {
+        changed,
+        value: Ok(ConfigMutationValues {
+            config: config.clone(),
+            changed_fields,
+            old_auto_download,
+            new_auto_download,
+        }),
     }
 }
 

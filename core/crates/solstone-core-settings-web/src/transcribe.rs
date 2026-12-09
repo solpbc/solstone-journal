@@ -10,18 +10,22 @@ use serde_json::json;
 use solstone_core_sense::memory::{MemoryProbe, SystemMemoryProbe};
 use solstone_core_system::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
 
-use crate::{config, http::json_response};
+use crate::{config, http::json_response, speech_packs::SpeechPacksService};
 
-pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
+pub(crate) async fn get_with_speech_packs(
+    locale: &str,
+    journal_root: PathBuf,
+    speech_packs: SpeechPacksService,
+) -> Response {
     let available = SystemMemoryProbe.available_bytes();
     let response = get_payload_with_speech(
         locale,
         &journal_root,
-        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-        &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
-        &solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
-        std::env::consts::OS,
-        std::env::consts::ARCH,
+        &speech_packs.catalog,
+        speech_packs.readiness.as_ref(),
+        &speech_packs.hosted_caps,
+        speech_packs.os,
+        speech_packs.arch,
         available,
     );
     json_response(response)

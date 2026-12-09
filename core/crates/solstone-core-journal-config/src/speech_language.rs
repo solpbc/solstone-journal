@@ -27,6 +27,10 @@ pub const SPEECH_PACKS_AUTO_DOWNLOAD_KEY: &str = "auto_download";
 /// Portable per-language opt-out list inside `transcribe.speech_packs` (defaults to empty).
 pub const SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY: &str = "suppressed_languages";
 
+/// Explicit operator-seeded per-journal pilot enrollment list inside `config/journal.json` →
+/// `transcribe.pilots` (defaults to empty; never writable through generic Settings config PUT).
+pub const TRANSCRIBE_PILOTS_KEY: &str = "pilots";
+
 /// Individual packaged European languages exposed directly in spoken-language pickers (Variant B),
 /// each backed by the existing multilingual Parakeet v3 baseline recognizer.
 pub const PICKER_B_BASELINE_TAGS: [&str; 5] = ["en-US", "de", "es-419", "fr", "it"];
@@ -283,6 +287,7 @@ pub struct LanguageOffer {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
     pub pilot_admission: PilotAdmission,
+    pilot_enrolled_tags: BTreeSet<String>,
     offers: Vec<LanguageOffer>,
 }
 
@@ -745,6 +750,63 @@ pub fn explicit_transcribe_language(config: &Map<String, Value>) -> Option<&str>
         .filter(|value| !value.is_empty())
 }
 
+/// Read explicit per-journal operator pilot language tags from `config/journal.json` →
+/// `transcribe.pilots`.
+///
+/// Canonicalizes valid non-baseline tags and degrades cleanly (ignoring non-array, non-string,
+/// baseline, or invalid entries without panicking) so malformed values never break ordinary
+/// config loading.
+pub fn read_journal_speech_pilots(config: &Map<String, Value>) -> BTreeSet<String> {
+    let mut enrolled = BTreeSet::new();
+    let Some(items) = config
+        .get("transcribe")
+        .and_then(Value::as_object)
+        .and_then(|transcribe| transcribe.get(TRANSCRIBE_PILOTS_KEY))
+        .and_then(Value::as_array)
+    else {
+        return enrolled;
+    };
+    for item in items {
+        let Some(raw) = item.as_str().map(str::trim).filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        if let CanonicalizeOutcome::Known {
+            canonical,
+            is_baseline: false,
+            ..
+        } = canonicalize_speech_language(raw)
+        {
+            enrolled.insert(canonical.to_owned());
+        }
+    }
+    enrolled
+}
+
+/// Overlay per-journal `transcribe.pilots` onto `base` without changing any offer's compiled
+/// [`ReleaseOfferState`] (a [`ReleaseOfferState::Dark`] language remains dark even if named in
+/// `transcribe.pilots`).
+pub fn catalog_with_journal_pilots(
+    base: &ReleaseCatalog,
+    config: &Map<String, Value>,
+) -> ReleaseCatalog {
+    let pilots = read_journal_speech_pilots(config);
+    if pilots.is_empty() {
+        return base.clone();
+    }
+    base.clone().with_pilot_enrolled_tags(pilots)
+}
+
+/// Convenience variant of [`catalog_with_journal_pilots`] accepting `Option<&Map<String, Value>>`.
+pub fn catalog_with_optional_journal_pilots(
+    base: &ReleaseCatalog,
+    config: Option<&Map<String, Value>>,
+) -> ReleaseCatalog {
+    match config {
+        Some(map) => catalog_with_journal_pilots(base, map),
+        None => base.clone(),
+    }
+}
+
 /// Canonicalize a spoken-language tag using explicit tag and alias rules only.
 ///
 /// Rejects incompatible scripts and unrecognized tags as [`CanonicalizeOutcome::Unsupported`]
@@ -1043,6 +1105,7 @@ impl ReleaseCatalog {
         ]);
         Self {
             pilot_admission: PilotAdmission::NotEnrolled,
+            pilot_enrolled_tags: BTreeSet::new(),
             offers,
         }
     }
@@ -1080,6 +1143,59 @@ impl ReleaseCatalog {
         self
     }
 
+    /// Enroll one canonical additional language tag in its compiled [`ReleaseOfferState::LocalPilot`]
+    /// offer without enrolling unrelated pilot languages or changing any [`ReleaseOfferState::Dark`]
+    /// language.
+    pub fn with_pilot_enrolled_tag(mut self, tag: &str) -> Self {
+        if let CanonicalizeOutcome::Known {
+            canonical,
+            is_baseline: false,
+            ..
+        } = canonicalize_speech_language(tag)
+        {
+            self.pilot_enrolled_tags.insert(canonical.to_owned());
+        }
+        self
+    }
+
+    /// Enroll an iterator of additional language tags in their compiled
+    /// [`ReleaseOfferState::LocalPilot`] offers.
+    pub fn with_pilot_enrolled_tags<I, S>(mut self, tags: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        for tag in tags {
+            if let CanonicalizeOutcome::Known {
+                canonical,
+                is_baseline: false,
+                ..
+            } = canonicalize_speech_language(tag.as_ref())
+            {
+                self.pilot_enrolled_tags.insert(canonical.to_owned());
+            }
+        }
+        self
+    }
+
+    /// Whether `canonical_tag` is pilot-enrolled (either globally or explicitly per-tag).
+    pub fn is_pilot_enrolled_for(&self, canonical_tag: &str) -> bool {
+        self.pilot_admission == PilotAdmission::Enrolled
+            || self.pilot_enrolled_tags.contains(canonical_tag)
+    }
+
+    /// True if any additional language in this compiled catalog is `LocalPilot` or `Available`
+    /// (regardless of whether a specific journal has enrolled yet). Used to skip config-pilot
+    /// checks in O(1) on strictly dark builds.
+    pub fn has_any_pilot_or_available_offer(&self) -> bool {
+        self.offers.iter().any(|offer| {
+            matches!(
+                offer.release_state,
+                ReleaseOfferState::LocalPilot | ReleaseOfferState::Available
+            )
+        })
+    }
+
     /// All offers in deterministic catalog order.
     pub fn offers(&self) -> &[LanguageOffer] {
         &self.offers
@@ -1090,11 +1206,11 @@ impl ReleaseCatalog {
         self.offers.iter().find(|offer| offer.tag == canonical_tag)
     }
 
-    /// Whether zero additional languages are offered and admitted in this catalog.
+    /// Whether any additional language is offered and admitted in this catalog.
     pub fn has_any_additional_offer(&self) -> bool {
         self.offers.iter().any(|offer| match offer.release_state {
             ReleaseOfferState::Available => true,
-            ReleaseOfferState::LocalPilot => self.pilot_admission == PilotAdmission::Enrolled,
+            ReleaseOfferState::LocalPilot => self.is_pilot_enrolled_for(offer.tag),
             ReleaseOfferState::Baseline | ReleaseOfferState::Dark => false,
         })
     }
@@ -1128,7 +1244,7 @@ impl ReleaseCatalog {
             .filter(|offer| exclude_tag != Some(offer.tag))
             .filter(|offer| match offer.release_state {
                 ReleaseOfferState::Available => true,
-                ReleaseOfferState::LocalPilot => self.pilot_admission == PilotAdmission::Enrolled,
+                ReleaseOfferState::LocalPilot => self.is_pilot_enrolled_for(offer.tag),
                 ReleaseOfferState::Baseline | ReleaseOfferState::Dark => false,
             })
             .map(|offer| offer.tag)
@@ -1182,10 +1298,13 @@ impl ReleaseCatalog {
         let offer_state = match offer.release_state {
             ReleaseOfferState::Baseline => OfferState::Baseline,
             ReleaseOfferState::Dark => OfferState::NotOffered,
-            ReleaseOfferState::LocalPilot => match self.pilot_admission {
-                PilotAdmission::Enrolled => OfferState::PilotEnrolled,
-                PilotAdmission::NotEnrolled => OfferState::PilotDark,
-            },
+            ReleaseOfferState::LocalPilot => {
+                if self.is_pilot_enrolled_for(offer.tag) {
+                    OfferState::PilotEnrolled
+                } else {
+                    OfferState::PilotDark
+                }
+            }
             ReleaseOfferState::Available => OfferState::Ga,
         };
 
@@ -1339,7 +1458,7 @@ impl ReleaseCatalog {
                     offer.release_state,
                     ReleaseOfferState::Dark | ReleaseOfferState::LocalPilot
                 ) && !(offer.release_state == ReleaseOfferState::LocalPilot
-                    && self.pilot_admission == PilotAdmission::Enrolled)
+                    && self.is_pilot_enrolled_for(offer.tag))
             }),
             _ => false,
         }
@@ -1803,5 +1922,79 @@ mod tests {
             hi_and_te.family_shared_offered_tags(INDIC_600M_EXT2_FAMILY_ID, Some("te")),
             vec!["hi"]
         );
+    }
+
+    #[test]
+    fn per_tag_journal_pilots_enroll_only_listed_pilot_tags_and_never_override_dark() {
+        // Catalog with two compiled LocalPilot languages ("te" and "my") and dark "hi", default NotEnrolled.
+        let base = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::NotEnrolled)
+            .with_language_release_state("my", ReleaseOfferState::LocalPilot);
+
+        // Absent transcribe.pilots leaves both "te" and "my" strictly pilot_dark, even when identity.language == "te".
+        let empty_cfg = map(json!({"identity": {"language": "te"}}));
+        let unchanged = catalog_with_journal_pilots(&base, &empty_cfg);
+        assert!(!unchanged.has_any_additional_offer());
+        assert_eq!(
+            unchanged
+                .evaluate("te", "linux", "x86_64", ActiveSpeechLane::Local, false)
+                .unwrap()
+                .offer_state,
+            OfferState::PilotDark
+        );
+
+        // Journal with English interface and transcribe.pilots: ["te", "hi", "en-US", "bogus"]
+        // enrolls ONLY "te" (LocalPilot), keeps "my" strictly pilot_dark, and keeps dark "hi" not_offered.
+        let cfg = map(json!({
+            "identity": {"language": "en-US"},
+            "transcribe": {"pilots": ["te-IN", "hi", "en-US", "bogus", 42, null]}
+        }));
+        let enrolled = catalog_with_journal_pilots(&base, &cfg);
+        assert!(enrolled.has_any_additional_offer());
+        let te_local = enrolled
+            .evaluate("te", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(te_local.offer_state, OfferState::PilotEnrolled);
+        assert!(te_local.is_selectable());
+
+        let te_unsupported_target = enrolled
+            .evaluate("te", "ios", "aarch64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(
+            te_unsupported_target.route_tier,
+            RouteTier::UnsupportedTarget
+        );
+        assert!(!te_unsupported_target.is_selectable());
+
+        let te_confidential = enrolled
+            .evaluate(
+                "te",
+                "linux",
+                "x86_64",
+                ActiveSpeechLane::Confidential,
+                false,
+            )
+            .unwrap();
+        assert_eq!(te_confidential.route_tier, RouteTier::UnsupportedLane);
+        assert!(!te_confidential.is_selectable());
+
+        let my_local = enrolled
+            .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(my_local.offer_state, OfferState::PilotDark);
+        assert!(!my_local.is_selectable());
+
+        let hi_local = enrolled
+            .evaluate("hi", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(hi_local.offer_state, OfferState::NotOffered);
+        assert!(!hi_local.is_selectable());
+
+        // Strictly dark base catalog never enrolls anything regardless of transcribe.pilots.
+        let still_dark = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
+        assert!(!still_dark.has_any_additional_offer());
+
+        // Malformed non-array transcribe.pilots degrades cleanly without panicking.
+        let malformed = map(json!({"transcribe": {"pilots": "te"}}));
+        assert!(read_journal_speech_pilots(&malformed).is_empty());
     }
 }

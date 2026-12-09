@@ -1839,3 +1839,186 @@ fn search_day_dedup_keeps_the_best_admitted_hit_per_day_across_pages_and_scopes(
     }
     assert_eq!(paged, dates(&after_delete));
 }
+
+#[test]
+fn telugu_multivoice_speech_search_and_speaker_filter_oracle() {
+    let journal = fixture("solstone-mcp-telugu-oracle-");
+    add_entity(
+        journal.path(),
+        "william_shakespeare",
+        "William Shakespeare",
+        true,
+        "alpha",
+    );
+    add_entity(journal.path(), "ananya_rao", "Ananya Rao", false, "alpha");
+    add_entity(journal.path(), "ravi_kumar", "Ravi Kumar", false, "alpha");
+
+    let dir = segment_dir(journal.path(), "20260812", "field", "120000_60");
+    fs::write(
+        dir.join("talents/facets.json"),
+        json!([{"facet": "alpha"}]).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        dir.join("audio.jsonl"),
+        concat!(
+            "{\"raw\":\"telugu-multivoice-dialogue-v1.wav\",\"timing_granularity\":\"token_starts\"}\n",
+            "{\"start\":\"12:00:00\",\"speaker\":1,\"sentence_id\":1,\"text\":\"సామూహిక భజనలు పూజాది కార్యక్రమాలు అనేవి ఇది వరకిలాగా కాకుండా విడివిడిగా ఎందుకు చేసుకోవాల్సి వస్తుంది అంటే\"}\n",
+            "{\"start\":\"12:00:13\",\"speaker\":2,\"sentence_id\":2,\"text\":\"వ్యవసాయం నుండి మేము పొందుతున్నయి రైతు బంధు రైతు బీమా\"}\n",
+            "{\"start\":\"12:00:20\",\"speaker\":1,\"sentence_id\":3,\"text\":\"ఇంట్లోనే పూజలు హోమాలు భజనలు చేసుకోవడం వలన\"}\n",
+            "{\"start\":\"12:00:28\",\"speaker\":2,\"sentence_id\":4,\"text\":\"ఈ రైతు బంధు రైతు బీమానే కా రైతు భరోసాలే కాకుండా రైతులకు నష్ట పంట నష్ట పంట నష్టం మరియు\"}\n",
+        ),
+    )
+    .unwrap();
+    fs::write(
+        dir.join("talents/speaker_labels.json"),
+        json!({
+            "attribution_policy": 2,
+            "labels": [
+                {"sentence_id": 1, "speaker": "ananya_rao", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 2, "speaker": "ravi_kumar", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 3, "speaker": "ananya_rao", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 4, "speaker": "ravi_kumar", "method": "acoustic", "confidence": "high", "attribution_policy": 2}
+            ]
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    grant(journal.path(), &["transcripts"], ReadScope::WholeJournal);
+
+    // 1. Owner normal indexer query entry point: unambiguous final-turn term after silence + overlap + silence.
+    let owner_req = solstone_core_indexer_query::SearchRequest::new(
+        "నష్టం",
+        solstone_core_indexer_query::Order::Relevance,
+    );
+    let owner_res = solstone_core_indexer_query::search(
+        journal.path(),
+        solstone_core_indexer_query::OwnerBoundary,
+        &owner_req,
+        jiff::civil::date(2026, 8, 12),
+    )
+    .unwrap();
+    assert_eq!(owner_res.results.len(), 1);
+    assert!(owner_res.results[0].metadata.path.ends_with("audio.jsonl"));
+
+    // 2. MCP speech search + speaker filter on unambiguous final-turn term (నష్టం) and mid-dialogue terms.
+    let nashtam_all = probe(
+        journal.path(),
+        "search",
+        json!({"query": "నష్టం", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    let nashtam_hits = nashtam_all["results"].as_array().unwrap();
+    assert_eq!(nashtam_hits.len(), 1);
+    assert_eq!(nashtam_hits[0]["time"], "12:00:28");
+    assert_eq!(nashtam_hits[0]["speaker"], "Ravi Kumar");
+
+    let nashtam_ravi = probe(
+        journal.path(),
+        "search",
+        json!({"query": "నష్టం", "speaker": "Ravi Kumar", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(nashtam_ravi["results"].as_array().unwrap().len(), 1);
+    assert_eq!(nashtam_ravi["results"][0]["time"], "12:00:28");
+
+    let nashtam_ananya = probe(
+        journal.path(),
+        "search",
+        json!({"query": "నష్టం", "speaker": "Ananya Rao", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(nashtam_ananya["results"].as_array().unwrap().len(), 0);
+
+    // Statement 3 (Speaker A after silence + overlap): హోమాలు
+    let homalu_ananya = probe(
+        journal.path(),
+        "search",
+        json!({"query": "హోమాలు", "speaker": "Ananya Rao", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(homalu_ananya["results"].as_array().unwrap().len(), 1);
+    assert_eq!(homalu_ananya["results"][0]["time"], "12:00:20");
+    let homalu_ravi = probe(
+        journal.path(),
+        "search",
+        json!({"query": "హోమాలు", "speaker": "Ravi Kumar", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(homalu_ravi["results"].as_array().unwrap().len(), 0);
+
+    // Statement 2 (Speaker B after 3.5s silence): వ్యవసాయం
+    let vyavasayam_ravi = probe(
+        journal.path(),
+        "search",
+        json!({"query": "వ్యవసాయం", "speaker": "Ravi Kumar", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(vyavasayam_ravi["results"].as_array().unwrap().len(), 1);
+    assert_eq!(vyavasayam_ravi["results"][0]["time"], "12:00:13");
+    let vyavasayam_ananya = probe(
+        journal.path(),
+        "search",
+        json!({"query": "వ్యవసాయం", "speaker": "Ananya Rao", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(vyavasayam_ananya["results"].as_array().unwrap().len(), 0);
+
+    // Multi-turn same speaker (Statements 1 & 3, Speaker A): భజనలు
+    let bhajanalu_ananya = probe(
+        journal.path(),
+        "search",
+        json!({"query": "భజనలు", "speaker": "Ananya Rao", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    let mut bhajanalu_times: Vec<&str> = bhajanalu_ananya["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["time"].as_str().unwrap())
+        .collect();
+    bhajanalu_times.sort();
+    assert_eq!(bhajanalu_times, vec!["12:00:00", "12:00:20"]);
+    let bhajanalu_ravi = probe(
+        journal.path(),
+        "search",
+        json!({"query": "భజనలు", "speaker": "Ravi Kumar", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(bhajanalu_ravi["results"].as_array().unwrap().len(), 0);
+
+    // Confirm unicode61 consonant-skeleton behavior without forcing a schema reindex:
+    // బీమా matches Statement 2 (whole word) AND Statement 4 (inflected బీమానే).
+    let bima = probe(
+        journal.path(),
+        "search",
+        json!({"query": "బీమా", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    let mut bima_times: Vec<&str> = bima["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["time"].as_str().unwrap())
+        .collect();
+    bima_times.sort();
+    assert_eq!(bima_times, vec!["12:00:13", "12:00:28"]);
+
+    // Vowel-sign variant భజనలి matches the same two turns as భజనలు under unicode61.
+    let vowel_variant = probe(
+        journal.path(),
+        "search",
+        json!({"query": "భజనలి", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    let mut vowel_times: Vec<&str> = vowel_variant["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["time"].as_str().unwrap())
+        .collect();
+    vowel_times.sort();
+    assert_eq!(vowel_times, vec!["12:00:00", "12:00:20"]);
+}
