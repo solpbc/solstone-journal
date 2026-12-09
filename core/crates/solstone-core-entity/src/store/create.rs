@@ -205,16 +205,8 @@ pub fn owner_name_configured(
         .is_some_and(|name| !super::journal_entities::is_placeholder_name(name)))
 }
 
-/// The owner's configured email addresses, trimmed, without blanks. Empty
-/// when the config is absent; an unreadable config is an error, so a caller
-/// can tell "none set" from "could not read".
-pub fn journal_identity_emails(
-    journal_root: &Path,
-) -> Result<Vec<String>, solstone_core_journal_config::ConfigLoadError> {
-    let read = solstone_core_journal_config::read_journal_config(journal_root)?;
-    Ok(read
-        .config
-        .as_ref()
+fn extract_identity_emails(config: Option<&Map<String, Value>>) -> Vec<String> {
+    config
         .and_then(|config| config.get("identity"))
         .and_then(Value::as_object)
         .and_then(|identity| identity.get("email_addresses"))
@@ -228,7 +220,31 @@ pub fn journal_identity_emails(
                 .map(str::to_owned)
                 .collect()
         })
-        .unwrap_or_default())
+        .unwrap_or_default()
+}
+
+/// The owner's configured email addresses, trimmed, without blanks. Empty
+/// when the config is absent; an unreadable config is an error, so a caller
+/// can tell "none set" from "could not read".
+pub fn journal_identity_emails(
+    journal_root: &Path,
+) -> Result<Vec<String>, solstone_core_journal_config::ConfigLoadError> {
+    let read = solstone_core_journal_config::read_journal_config(journal_root)?;
+    Ok(extract_identity_emails(read.config.as_ref()))
+}
+
+/// The owner's configured names (preferred, full name, aliases) and email
+/// addresses, trimmed, without blanks or duplicate names. Both lists are empty
+/// when the config is absent; an unreadable or malformed config is an error so
+/// callers can fail closed in one config read.
+pub fn journal_identity_names_and_emails(
+    journal_root: &Path,
+) -> Result<(Vec<String>, Vec<String>), solstone_core_journal_config::ConfigLoadError> {
+    let read = solstone_core_journal_config::read_journal_config(journal_root)?;
+    Ok((
+        extract_identity_names(read.config.as_ref()),
+        extract_identity_emails(read.config.as_ref()),
+    ))
 }
 
 pub(crate) fn read_owner_names_for_principal_grant(

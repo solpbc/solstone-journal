@@ -112,17 +112,20 @@ pub use experiences::{
     set_experience_hidden, update_experience_direct, upsert_detected_experience,
     upsert_detected_experience_outcome, write_experience_file,
 };
-#[cfg(any(test, feature = "test-hooks"))]
-pub use facet_entities::create_facet_entity_if_absent_with_hook;
 pub use facet_entities::{
-    FacetEntityAttachResult, FacetEntityCreateOutcome, PreparedReviewAttachment,
-    PreparedReviewPromotion, ScopedFacetEntity, add_entity_aka, attach_or_reactivate_entity,
-    attach_or_reactivate_entity_for_owner, create_facet_entity_if_absent, detach_facet_entity,
+    FacetEntityAttachResult, FacetEntityCreateOutcome, FacetEntityEnsureOutcome,
+    PreparedReviewAttachment, PreparedReviewPromotion, ScopedFacetEntity, add_entity_aka,
+    attach_or_reactivate_entity, attach_or_reactivate_entity_for_owner,
+    create_facet_entity_if_absent, create_or_attach_facet_entity, detach_facet_entity,
     list_scoped_facet_entities, list_scoped_facet_entities_tolerant,
     list_scoped_facet_entities_tolerant_with_resolved_ids,
     list_scoped_facet_entities_with_identities, list_scoped_facet_entities_with_resolved_ids,
     prepare_review_promotion, publish_review_aliases, publish_review_attachment,
     review_promotion_snapshot, update_facet_entity_description, update_facet_entity_identity,
+};
+#[cfg(any(test, feature = "test-hooks"))]
+pub use facet_entities::{
+    create_facet_entity_if_absent_with_hook, create_or_attach_facet_entity_with_hook,
 };
 pub use facet_entity_move::{
     FacetEntityMoveOptions, FacetEntityMoveResult, move_facet_entity,

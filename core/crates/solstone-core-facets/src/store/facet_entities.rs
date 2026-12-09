@@ -4,6 +4,7 @@
 //! Facet-scoped entity reads and write-owner operations.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::io;
 use std::path::Path;
 
 use jiff::Timestamp;
@@ -12,10 +13,7 @@ use solstone_core_entity::{
     EntityOperationContext, EntityOperationKind, ReviewOwnerConflictKind, ReviewOwnerError,
     read_entity_identity, read_identity_group_map, read_identity_map, save_entity_identity,
 };
-use solstone_core_entity_matching::{
-    ConfidentMatcher, EntityNameCandidate, EntityNameMatchOutcome, entity_slug,
-    normalize_resolution_query,
-};
+use solstone_core_entity_matching::{entity_slug, normalize_resolution_query};
 use solstone_core_time::Precision;
 
 use crate::hold_facet_trust_lock;
@@ -429,29 +427,32 @@ fn attach_or_reactivate(
                 )
             })?
         };
-        create_identity(journal_root, facet_dir, entity_id, entity_type, name)?
+        let (entity_id, _, stored) =
+            create_identity(journal_root, facet_dir, entity_id, entity_type, name)?;
+        (entity_id, stored)
     };
     if identity.get("blocked") == Some(&Value::Bool(true)) {
         return Err(FacetEntityWriteError::EntityBlocked { entity_id });
     }
     let _ = created;
-    let object = link_new(journal_root, facet_dir, &entity_id, name, description)?;
+    let (_, object) = link_new(journal_root, facet_dir, &entity_id, name, description)?;
     Ok(FacetEntityAttachResult {
         relationship: Value::Object(object),
         reactivated: false,
     })
 }
 
-/// Save a fresh identity under `entity_id`, returning its id and the identity
-/// as stored. The facet's link folder is checked first, so a refusal leaves no
-/// entity behind without a link. Callers hold facet and entity trust.
+/// Save a fresh identity under `entity_id`, returning its id, directory name,
+/// and the identity as stored. The facet's link folder is checked first, so a
+/// refusal leaves no entity behind without a link. Callers hold facet and
+/// entity trust.
 fn create_identity(
     journal_root: &Path,
     facet_dir: &str,
     entity_id: String,
     entity_type: &str,
     name: &str,
-) -> Result<(String, Value), FacetEntityWriteError> {
+) -> Result<(String, String, Value), FacetEntityWriteError> {
     LinkDirs::for_facet(journal_root, facet_dir).check_placeable(&entity_id)?;
     let mut identity =
         json!({"id": entity_id, "name": name, "type": entity_type, "created_at": now_iso()});
@@ -470,10 +471,11 @@ fn create_identity(
         .expect("saved identity exists")
         .value()
         .clone();
-    Ok((entity_id, stored))
+    Ok((entity_id, saved.entity_dir, stored))
 }
 
-/// Link `entity_id` into the facet as a new relationship. A link lives in the
+/// Link `entity_id` into the facet as a new relationship, returning the placed
+/// relationship folder name and relationship object. A link lives in the
 /// folder named by the entity's id; notes already written under the name's
 /// own folder come with it.
 fn link_new(
@@ -482,11 +484,11 @@ fn link_new(
     entity_id: &str,
     name: &str,
     description: &str,
-) -> Result<Map<String, Value>, FacetEntityWriteError> {
+) -> Result<(String, Map<String, Value>), FacetEntityWriteError> {
     let relationship = json!({"entity_id": entity_id, "description": description, "attached_at": now_iso(), "updated_at": now_iso()});
     let object = object_clone(&relationship)?;
-    place_link(journal_root, facet_dir, entity_id, name, &object)?;
-    Ok(object)
+    let relationship_dir = place_link(journal_root, facet_dir, entity_id, name, &object)?;
+    Ok((relationship_dir, object))
 }
 
 /// What [`create_facet_entity_if_absent`] did.
@@ -502,6 +504,40 @@ pub enum FacetEntityCreateOutcome {
     Exists,
 }
 
+/// What [`create_or_attach_facet_entity`] did.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FacetEntityEnsureOutcome {
+    /// A new identity was created and linked into the facet.
+    Created {
+        entity_id: String,
+        entity_dir: String,
+        relationship_dir: String,
+        relationship: Value,
+        identity: Value,
+    },
+    /// An existing unblocked, same-type identity was linked into the facet
+    /// without modifying its journal identity file.
+    Attached {
+        entity_id: String,
+        entity_dir: String,
+        relationship_dir: String,
+        relationship: Value,
+        identity: Value,
+    },
+    /// The matched identity already has an active link in this facet. Nothing
+    /// was written.
+    AlreadyAttached {
+        entity_id: String,
+        entity_dir: String,
+        relationship_dir: String,
+        identity: Value,
+    },
+    /// The name was declined (ambiguous, detached in this facet, blocked,
+    /// hidden, owner/principal, cross-type, collided, merged retired id, or
+    /// empty slug). Nothing was written.
+    Declined,
+}
+
 /// Create a new entity and link it into `facet_dir`, only when the name is
 /// no one's yet. Unlike [`attach_or_reactivate_entity`], this never touches an
 /// existing entity: it doesn't attach, reactivate, retype or redescribe one.
@@ -511,13 +547,13 @@ pub enum FacetEntityCreateOutcome {
 ///   whatever facets link it and whether it is attached, detached or hidden;
 ///   a tie between identities counts, since either may be the one meant;
 /// - its slug is a live identity's id, or one merged away;
-/// - it is one of the owner's configured names and `entity_type` is `Person`.
-///   The owner's principal entity is covered by the first rule.
+/// - it is one of the owner's configured names or emails and `entity_type` is
+///   `Person`. The owner's principal entity is covered by the first rule.
 ///
 /// A slug kept from a deleted entity isn't taken: the new entity is made
 /// under the next free id, so it never inherits what still names the one
-/// deleted. A record of retired ids that can't be read is an error: nothing
-/// is created while it can't be checked.
+/// deleted. A record of retired ids or journal config that can't be read is an
+/// error: nothing is created while it can't be checked.
 ///
 /// The check and the create happen under facet trust and entity trust, taken
 /// in the order every attach takes them, so no attach, detach or hide can land
@@ -572,82 +608,313 @@ fn create_facet_entity_if_absent_inner(
     let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
     hook();
     let slug = entity_slug(name);
-    if name_is_taken(journal_root, entity_type, name, &slug)? {
+    let NameClaim::Unclaimed { deleted_slug } =
+        classify_name_claim(journal_root, entity_type, name, &slug)?
+    else {
         return Ok(FacetEntityCreateOutcome::Exists);
-    }
-    let entity_id = new_entity_id(journal_root, &slug).map_err(|detail| {
-        FacetEntityWriteError::EntityWrite(
-            solstone_core_entity::EntityWriteError::InvalidIdentity {
-                identity_id: slug.clone(),
-                detail,
-            },
-        )
-    })?;
-    let (entity_id, _) = create_identity(journal_root, facet_dir, entity_id, entity_type, name)?;
-    let relationship = link_new(journal_root, facet_dir, &entity_id, name, description)?;
+    };
+    let entity_id = allocate_new_entity_id(journal_root, &slug, deleted_slug)?;
+    let (entity_id, _, _) = create_identity(journal_root, facet_dir, entity_id, entity_type, name)?;
+    let (_, relationship) = link_new(journal_root, facet_dir, &entity_id, name, description)?;
     Ok(FacetEntityCreateOutcome::Created {
         entity_id,
         relationship: Value::Object(relationship),
     })
 }
 
-/// Whether `name` already belongs to someone, for
-/// [`create_facet_entity_if_absent`].
-fn name_is_taken(
+/// Atomically create a new entity or attach a uniquely matched existing
+/// same-type identity into `facet_dir` under facet and entity trust locks.
+///
+/// Unlike [`attach_or_reactivate_entity`], this matches across display name,
+/// alias, email, and id/slug in one pass, never reactivates a detached link,
+/// never modifies an existing identity on attach, never crosses entity types,
+/// declines hidden, blocked, owner/principal, ambiguous, collided, or merged
+/// retired names, and fails closed when hidden names, journal config, or
+/// retired-entity records cannot be read.
+pub fn create_or_attach_facet_entity(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_type: &str,
+    name: &str,
+    description: &str,
+) -> Result<FacetEntityEnsureOutcome, FacetEntityWriteError> {
+    create_or_attach_facet_entity_inner(
+        journal_root,
+        facet_dir,
+        entity_type,
+        name,
+        description,
+        || {},
+    )
+}
+
+/// [`create_or_attach_facet_entity`] with `hook` called once both locks are
+/// held, before the hidden-name and name checks run.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn create_or_attach_facet_entity_with_hook(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_type: &str,
+    name: &str,
+    description: &str,
+    hook: impl FnOnce(),
+) -> Result<FacetEntityEnsureOutcome, FacetEntityWriteError> {
+    create_or_attach_facet_entity_inner(
+        journal_root,
+        facet_dir,
+        entity_type,
+        name,
+        description,
+        hook,
+    )
+}
+
+fn create_or_attach_facet_entity_inner(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_type: &str,
+    name: &str,
+    description: &str,
+    hook: impl FnOnce(),
+) -> Result<FacetEntityEnsureOutcome, FacetEntityWriteError> {
+    let _facet_trust = hold_facet_trust_lock(journal_root)?;
+    let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)?;
+    hook();
+
+    let hides = solstone_core_entity::hidden_names::facet_hidden_keys(journal_root, facet_dir)?;
+    if !name.trim().is_empty() && hides.is_hidden(name) {
+        return Ok(FacetEntityEnsureOutcome::Declined);
+    }
+
+    let slug = entity_slug(name);
+    match classify_name_claim(journal_root, entity_type, name, &slug)? {
+        NameClaim::Unavailable => Ok(FacetEntityEnsureOutcome::Declined),
+        NameClaim::MatchedWinner {
+            entity_id,
+            entity_dir,
+            identity,
+        } => {
+            if solstone_core_entity::entity_is_hidden(&identity)
+                || solstone_core_entity::identity_is_principal(&identity)
+            {
+                return Ok(FacetEntityEnsureOutcome::Declined);
+            }
+            if identity.get("type").and_then(Value::as_str) != Some(entity_type) {
+                return Ok(FacetEntityEnsureOutcome::Declined);
+            }
+            let display_name = identity_display_name(&identity);
+            let aliases = identity_aliases(&identity);
+            let emails = identity_emails(&identity);
+            let matched_hidden = std::iter::once(entity_id.as_str())
+                .chain(std::iter::once(display_name.as_str()))
+                .chain(aliases.iter().map(String::as_str))
+                .chain(emails.iter().map(String::as_str))
+                .any(|value| !value.trim().is_empty() && hides.is_hidden(value));
+            if matched_hidden {
+                return Ok(FacetEntityEnsureOutcome::Declined);
+            }
+            let links =
+                LinkDirs::for_facet(journal_root, facet_dir).folders_for_strict(&entity_id)?;
+            if let Some(active) = links.iter().find(|link| !link.detached()) {
+                return Ok(FacetEntityEnsureOutcome::AlreadyAttached {
+                    entity_id,
+                    entity_dir,
+                    relationship_dir: active.dir.clone(),
+                    identity,
+                });
+            }
+            if !links.is_empty() {
+                return Ok(FacetEntityEnsureOutcome::Declined);
+            }
+            let (relationship_dir, relationship) =
+                link_new(journal_root, facet_dir, &entity_id, name, description)?;
+            Ok(FacetEntityEnsureOutcome::Attached {
+                entity_id,
+                entity_dir,
+                relationship_dir,
+                relationship: Value::Object(relationship),
+                identity,
+            })
+        }
+        NameClaim::Unclaimed { deleted_slug } => {
+            if slug.is_empty() {
+                return Ok(FacetEntityEnsureOutcome::Declined);
+            }
+            let entity_id = allocate_new_entity_id(journal_root, &slug, deleted_slug)?;
+            let (entity_id, entity_dir, stored) =
+                create_identity(journal_root, facet_dir, entity_id, entity_type, name)?;
+            let (relationship_dir, relationship) =
+                link_new(journal_root, facet_dir, &entity_id, name, description)?;
+            Ok(FacetEntityEnsureOutcome::Created {
+                entity_id,
+                entity_dir,
+                relationship_dir,
+                relationship: Value::Object(relationship),
+                identity: stored,
+            })
+        }
+    }
+}
+
+fn allocate_new_entity_id(
+    journal_root: &Path,
+    slug: &str,
+    deleted_slug: bool,
+) -> Result<String, FacetEntityWriteError> {
+    if deleted_slug {
+        solstone_core_entity::fresh_entity_id(journal_root, slug)
+            .map_err(|detail| FacetEntityWriteError::Io(io::Error::other(detail)))
+    } else {
+        Ok(slug.to_owned())
+    }
+}
+
+enum NameClaim {
+    Unclaimed {
+        deleted_slug: bool,
+    },
+    MatchedWinner {
+        entity_id: String,
+        entity_dir: String,
+        identity: Value,
+    },
+    Unavailable,
+}
+
+struct ClaimMatch {
+    entity_id: String,
+    entity_dir: String,
+    identity: Value,
+    is_winner: bool,
+    group_collided: bool,
+}
+
+/// Classify who owns `name` across live identities, retired ids, and owner
+/// config under facet and entity trust locks.
+fn classify_name_claim(
     journal_root: &Path,
     entity_type: &str,
     name: &str,
     slug: &str,
-) -> Result<bool, FacetEntityWriteError> {
-    let groups = read_identity_group_map(journal_root)?;
-    if groups.groups.contains_key(slug) {
-        return Ok(true);
+) -> Result<NameClaim, FacetEntityWriteError> {
+    let query_norm = normalize_resolution_query(name);
+    let query_is_email = name.contains('@');
+
+    let (owner_names, owner_emails) = if entity_type == "Person" {
+        solstone_core_entity::journal_identity_names_and_emails(journal_root)
+            .map_err(|error| FacetEntityWriteError::Io(io::Error::other(error.to_string())))?
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    let owner_matches_name = |value: &str| -> bool {
+        if value.is_empty() {
+            return false;
+        }
+        let norm = normalize_resolution_query(value);
+        let val_slug = entity_slug(value);
+        owner_names.iter().any(|owner_name| {
+            owner_name == value
+                || (!norm.is_empty() && normalize_resolution_query(owner_name) == norm)
+                || (!val_slug.is_empty() && entity_slug(owner_name) == val_slug)
+        })
+    };
+    let owner_matches_email = |value: &str| -> bool {
+        if !value.contains('@') {
+            return false;
+        }
+        let norm = normalize_resolution_query(value);
+        !norm.is_empty()
+            && owner_emails
+                .iter()
+                .any(|owner_email| normalize_resolution_query(owner_email) == norm)
+    };
+    if entity_type == "Person" && (owner_matches_name(name) || owner_matches_email(name)) {
+        return Ok(NameClaim::Unavailable);
     }
-    let mut candidates = Vec::new();
+
+    let groups = read_identity_group_map(journal_root)?;
+    let mut matches = Vec::new();
     for directories in groups.groups.values() {
-        for entity_dir in directories {
+        let group_collided = directories.len() > 1;
+        for (index, entity_dir) in directories.iter().enumerate() {
             let Some(identity) = read_entity_identity(journal_root, entity_dir)? else {
                 continue;
             };
-            candidates.push(EntityNameCandidate {
-                id: Some(identity.entity_id().to_owned()),
-                name: identity_display_name(identity.value()),
-                aka: identity_aliases(identity.value()),
-                emails: identity_emails(identity.value()),
-            });
+            let entity_id = identity.entity_id();
+            let display_name = identity_display_name(identity.value());
+            let aliases = identity_aliases(identity.value());
+            let emails = identity_emails(identity.value());
+
+            let text_matches = |value: &str| -> bool {
+                !value.is_empty()
+                    && (value == name
+                        || (!query_norm.is_empty()
+                            && normalize_resolution_query(value) == query_norm))
+            };
+            let matched = text_matches(&display_name)
+                || aliases.iter().any(|alias| text_matches(alias))
+                || text_matches(entity_id)
+                || (query_is_email
+                    && !query_norm.is_empty()
+                    && emails.iter().any(|email| {
+                        !email.is_empty() && normalize_resolution_query(email) == query_norm
+                    }))
+                || (!slug.is_empty() && entity_id == slug);
+
+            if matched {
+                matches.push(ClaimMatch {
+                    entity_id: entity_id.to_owned(),
+                    entity_dir: entity_dir.clone(),
+                    identity: identity.value().clone(),
+                    is_winner: index == 0,
+                    group_collided,
+                });
+            }
         }
     }
-    if matches!(
-        ConfidentMatcher::new(&candidates).outcome(name),
-        Some(EntityNameMatchOutcome::Matched { .. } | EntityNameMatchOutcome::Ambiguous { .. })
-    ) {
-        return Ok(true);
+
+    if matches.len() > 1 {
+        return Ok(NameClaim::Unavailable);
     }
-    let retired = solstone_core_entity::retired_state(journal_root, slug).map_err(|detail| {
-        FacetEntityWriteError::EntityWrite(
-            solstone_core_entity::EntityWriteError::InvalidIdentity {
-                identity_id: slug.to_owned(),
-                detail,
-            },
-        )
-    })?;
-    // A merged name redirects; one kept from a delete is created anew.
-    if matches!(
-        retired,
-        Some(solstone_core_entity::RetiredState::Merged { .. })
-    ) {
-        return Ok(true);
-    }
-    if entity_type == "Person" {
-        let query = normalize_resolution_query(name);
-        if solstone_core_entity::journal_identity_names(journal_root)
-            .iter()
-            .any(|owner_name| normalize_resolution_query(owner_name) == query)
-        {
-            return Ok(true);
+    if let Some(matched) = matches.pop() {
+        if !matched.is_winner || matched.group_collided {
+            return Ok(NameClaim::Unavailable);
         }
+        if entity_type == "Person" {
+            let display_name = identity_display_name(&matched.identity);
+            let aliases = identity_aliases(&matched.identity);
+            let emails = identity_emails(&matched.identity);
+            let matches_owner = owner_matches_name(&matched.entity_id)
+                || owner_matches_name(&display_name)
+                || aliases
+                    .iter()
+                    .any(|alias| owner_matches_name(alias) || owner_matches_email(alias))
+                || emails.iter().any(|email| owner_matches_email(email));
+            if matches_owner {
+                return Ok(NameClaim::Unavailable);
+            }
+        }
+        return Ok(NameClaim::MatchedWinner {
+            entity_id: matched.entity_id,
+            entity_dir: matched.entity_dir,
+            identity: matched.identity,
+        });
     }
-    Ok(false)
+
+    let mut deleted_slug = false;
+    if !slug.is_empty() {
+        let retired = solstone_core_entity::retired_state(journal_root, slug)
+            .map_err(|detail| FacetEntityWriteError::Io(io::Error::other(detail)))?;
+        // A merged name redirects; one kept from a delete is created anew.
+        if matches!(
+            retired,
+            Some(solstone_core_entity::RetiredState::Merged { .. })
+        ) {
+            return Ok(NameClaim::Unavailable);
+        }
+        deleted_slug = matches!(retired, Some(solstone_core_entity::RetiredState::Deleted));
+    }
+    Ok(NameClaim::Unclaimed { deleted_slug })
 }
 
 /// Attach a live entity found by id, reusing its link in this facet when one
@@ -700,7 +967,7 @@ fn attach_existing_identity(
             reactivated: true,
         });
     }
-    let object = link_new(journal_root, facet_dir, entity_id, name, description)?;
+    let (_, object) = link_new(journal_root, facet_dir, entity_id, name, description)?;
     Ok(FacetEntityAttachResult {
         relationship: Value::Object(object),
         reactivated: false,
@@ -1487,14 +1754,15 @@ fn identity_emails(identity: &Value) -> Vec<String> {
         .collect()
 }
 /// Create an entity's link in the folder named by its id, bringing along the
-/// notes already written under the name's own folder.
+/// notes already written under the name's own folder. Returns the placed
+/// relationship folder name.
 fn place_link(
     journal_root: &Path,
     facet_dir: &str,
     entity_id: &str,
     name: &str,
     link: &Map<String, Value>,
-) -> Result<(), FacetEntityWriteError> {
+) -> Result<String, FacetEntityWriteError> {
     let _trust = hold_facet_trust_lock(journal_root)?;
     let name_folder = solstone_core_entity::facet_links::adoptable_name_folder(
         journal_root,
@@ -1502,13 +1770,13 @@ fn place_link(
         entity_id,
         name,
     )?;
-    LinkDirs::for_facet(journal_root, facet_dir).place(
+    let (relationship_dir, _) = LinkDirs::for_facet(journal_root, facet_dir).place(
         entity_id,
         name_folder.as_deref(),
         link,
         &mut |_| Ok(()),
     )?;
-    Ok(())
+    Ok(relationship_dir)
 }
 
 fn object_clone(value: &Value) -> Result<Map<String, Value>, FacetEntityWriteError> {

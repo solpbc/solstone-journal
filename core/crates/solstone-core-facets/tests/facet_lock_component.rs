@@ -16,8 +16,10 @@ use solstone_core_entity::{
 };
 use solstone_core_facets::{
     EntityDeleteGuardOutcome, EntityHistoryReference, FacetEntityCreateOutcome,
-    block_journal_entity_with_hook, create_facet, create_facet_entity_if_absent_with_hook,
+    FacetEntityEnsureOutcome, block_journal_entity_with_hook, create_facet,
+    create_facet_entity_if_absent_with_hook, create_or_attach_facet_entity_with_hook,
     delete_created_entity_if_unreferenced_with_hook, delete_journal_entity_with_hook,
+    hold_facet_trust_lock,
 };
 use solstone_core_indexer_store::db::open_index;
 
@@ -290,4 +292,86 @@ fn create_if_absent_holds_entity_trust_from_check_to_create() {
         settled,
         "an entity write may not land between the name check and the create"
     );
+}
+
+fn facet_contender_sees_settled_state<T: Send + 'static>(
+    root: &Path,
+    operation: impl FnOnce(Box<dyn FnOnce() + Send>) -> T + Send + 'static,
+    settled: impl Fn(&Path) -> bool + Send + 'static,
+) -> (T, bool) {
+    const CONTENDER_GRACE: Duration = Duration::from_secs(1);
+    assert!(
+        !settled(root),
+        "the settled check must see the journal before the operation as unsettled"
+    );
+    let (hook_reached_sender, hook_reached) = mpsc::channel();
+    let (contender_done_sender, contender_done) = mpsc::channel::<()>();
+    let hook: Box<dyn FnOnce() + Send> = Box::new(move || {
+        hook_reached_sender.send(()).unwrap();
+        let _ = contender_done.recv_timeout(CONTENDER_GRACE);
+    });
+    let worker = thread::spawn(move || operation(hook));
+
+    let contender_root = root.to_path_buf();
+    let contender = thread::spawn(move || {
+        hook_reached.recv().unwrap();
+        let _trust = hold_facet_trust_lock(&contender_root).unwrap();
+        let settled = settled(&contender_root);
+        let _ = contender_done_sender.send(());
+        settled
+    });
+
+    let result = worker.join().unwrap();
+    (result, contender.join().unwrap())
+}
+
+/// The atomic ensure primitive holds both entity trust and facet trust from
+/// name classification through `link_new` on the attach path.
+#[test]
+fn create_or_attach_holds_entity_and_facet_trust_from_check_to_attach() {
+    for contend_on_facet in [false, true] {
+        let temporary = TempDir::new();
+        create_test_facet(temporary.path(), "personal");
+        create_test_facet(temporary.path(), "work");
+        write_json(
+            temporary.path(),
+            "entities/s_chen/entity.json",
+            &json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": ["Sammy C"]}),
+        );
+        write_facet_relationship(
+            temporary.path(),
+            "personal",
+            "s_chen",
+            json!({"entity_id": "s_chen"}),
+        );
+
+        let root = temporary.path().to_path_buf();
+        let op = move |hook: Box<dyn FnOnce() + Send>| {
+            create_or_attach_facet_entity_with_hook(
+                &root,
+                "work",
+                "Person",
+                "Sammy C",
+                "attached across facets",
+                hook,
+            )
+        };
+        let is_settled = |root: &Path| {
+            root.join("facets/work/entities/s_chen/entity.json")
+                .exists()
+        };
+        let (result, settled) = if contend_on_facet {
+            facet_contender_sees_settled_state(temporary.path(), op, is_settled)
+        } else {
+            contender_sees_settled_state(temporary.path(), op, is_settled)
+        };
+        assert!(matches!(
+            result.unwrap(),
+            FacetEntityEnsureOutcome::Attached { ref entity_id, .. } if entity_id == "s_chen"
+        ));
+        assert!(
+            settled,
+            "contend_on_facet={contend_on_facet}: neither entity trust nor facet trust may release between check and link_new"
+        );
+    }
 }

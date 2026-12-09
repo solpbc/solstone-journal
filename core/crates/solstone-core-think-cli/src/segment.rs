@@ -2900,22 +2900,29 @@ fn exchange_account(lines: &[Value]) -> Option<String> {
 }
 
 /// Read owner email addresses from `config/email/account.json` (`account` and
-/// `owner_aliases`), returning lowercased addresses containing `@`.
-fn read_email_owner_aliases(journal: &std::path::Path) -> Vec<String> {
-    let Ok(bytes) = std::fs::read(journal.join("config/email/account.json")) else {
-        return Vec::new();
+/// `owner_aliases`), returning lowercased addresses containing `@`. Absent
+/// config returns `Ok(Vec::new())`; unreadable, malformed, or non-object JSON
+/// returns `Err` so strict callers fail closed.
+fn read_email_owner_aliases_strict(journal: &std::path::Path) -> Result<Vec<String>, String> {
+    let path = journal.join("config/email/account.json");
+    let bytes = match std::fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(format!("{}: {error}", path.display())),
     };
-    let Ok(value) = serde_json::from_slice::<Value>(&bytes) else {
-        return Vec::new();
+    let value = serde_json::from_slice::<Value>(&bytes)
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    let Some(object) = value.as_object() else {
+        return Err(format!("{}: expected JSON object", path.display()));
     };
     let mut out = BTreeSet::new();
-    if let Some(account) = value.get("account").and_then(Value::as_str) {
+    if let Some(account) = object.get("account").and_then(Value::as_str) {
         let lower = account.trim().to_lowercase();
         if lower.contains('@') {
             out.insert(lower);
         }
     }
-    if let Some(aliases) = value.get("owner_aliases").and_then(Value::as_array) {
+    if let Some(aliases) = object.get("owner_aliases").and_then(Value::as_array) {
         for alias in aliases.iter().filter_map(Value::as_str) {
             let lower = alias.trim().to_lowercase();
             if lower.contains('@') {
@@ -2923,7 +2930,13 @@ fn read_email_owner_aliases(journal: &std::path::Path) -> Vec<String> {
             }
         }
     }
-    out.into_iter().collect()
+    Ok(out.into_iter().collect())
+}
+
+/// Read owner email addresses from `config/email/account.json` (`account` and
+/// `owner_aliases`), returning lowercased addresses containing `@`.
+fn read_email_owner_aliases(journal: &std::path::Path) -> Vec<String> {
+    read_email_owner_aliases_strict(journal).unwrap_or_default()
 }
 
 /// Pass-scoped cache for [`populate_backfill_activity_defaults_with_cache`] so
@@ -3581,6 +3594,8 @@ fn backfill_span_fingerprint(
     backfill_days: &[String],
     enabled_facets: &[String],
 ) -> Value {
+    use sha2::{Digest, Sha256};
+
     let mut max_mtime_ns = 0_u128;
     let mut total_bytes = 0_u64;
     let mut stat_path = |p: &std::path::Path| {
@@ -3593,8 +3608,20 @@ fn backfill_span_fingerprint(
             }
         }
     };
+    let digest_path = |p: &std::path::Path| -> Value {
+        match std::fs::read(p) {
+            Ok(bytes) => Value::String(format!("{:x}", Sha256::digest(bytes))),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Value::Null,
+            Err(error) => Value::String(format!("err:{}", error.kind())),
+        }
+    };
+    let journal_config_digest = digest_path(&journal.join("config/journal.json"));
+    let email_account_digest = digest_path(&journal.join("config/email/account.json"));
+    let retired_entities_digest =
+        digest_path(&journal.join(solstone_core_entity::RETIRED_ENTITIES_FILE));
     stat_path(&journal.join("config/journal.json"));
     stat_path(&journal.join("config/email/account.json"));
+    stat_path(&journal.join(solstone_core_entity::RETIRED_ENTITIES_FILE));
     for facet in enabled_facets {
         let facet_dir = journal.join("facets").join(facet);
         stat_path(&facet_dir.join(solstone_core_entity::hidden_names::HIDDEN_NAMES_FILE));
@@ -3626,6 +3653,9 @@ fn backfill_span_fingerprint(
         "enabled_facets": enabled_facets,
         "total_bytes": total_bytes,
         "max_mtime_ns": max_mtime_ns.to_string(),
+        "journal_config": journal_config_digest,
+        "email_account": email_account_digest,
+        "retired_entities": retired_entities_digest,
     })
 }
 
@@ -3914,66 +3944,73 @@ fn consolidate_span_days(
     }
 
     let mut owner_or_blocked = solstone_core_entity_matching::ExclusionKeys::default();
-    if let Ok(bytes) = std::fs::read(journal.join("config/journal.json"))
-        && let Ok(cfg) = serde_json::from_slice::<Value>(&bytes)
-        && let Some(ident) = cfg.get("identity").and_then(Value::as_object)
-    {
-        for k in ["name", "preferred"] {
-            if let Some(s) = ident
-                .get(k)
-                .and_then(Value::as_str)
-                .filter(|s| !s.trim().is_empty())
-            {
-                owner_or_blocked.add_candidate(
-                    &solstone_core_entity_matching::EntityNameCandidate {
-                        id: None,
-                        name: s.trim().to_owned(),
-                        aka: Vec::new(),
-                        emails: Vec::new(),
-                    },
-                );
-            }
-        }
-    }
-    for alias in read_email_owner_aliases(journal) {
-        owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
-            id: None,
-            name: alias.clone(),
-            aka: Vec::new(),
-            emails: vec![alias],
-        });
-    }
-    // Read entities/*/identity.json once across the entire consolidation pass
-    // for owner/blocked exclusions, resolved identity map, and per-facet joins.
-    let (resolved_identities, mut resolved_ids) = if enabled_facets.is_empty() {
-        (
-            std::collections::HashMap::new(),
-            std::collections::HashMap::new(),
-        )
+    // Read owner configs and entities/*/entity.json once across the entire
+    // consolidation pass; without owner/blocked exclusions nobody can be
+    // promoted safely, so fail closed before reading any facet.
+    let mut resolved_identities = if enabled_facets.is_empty() {
+        std::collections::HashMap::new()
     } else {
+        let (owner_names, owner_emails) =
+            match solstone_core_entity::journal_identity_names_and_emails(journal) {
+                Ok(pair) => pair,
+                Err(error) => {
+                    failures.push(format!("journal config: {error}"));
+                    return failures;
+                }
+            };
+        for name in owner_names {
+            owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
+                id: None,
+                name,
+                aka: Vec::new(),
+                emails: Vec::new(),
+            });
+        }
+        for email in owner_emails {
+            owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
+                id: None,
+                name: email.clone(),
+                aka: Vec::new(),
+                emails: vec![email],
+            });
+        }
+        let email_aliases = match read_email_owner_aliases_strict(journal) {
+            Ok(aliases) => aliases,
+            Err(error) => {
+                failures.push(format!("email account config: {error}"));
+                return failures;
+            }
+        };
+        for alias in email_aliases {
+            owner_or_blocked.add_candidate(&solstone_core_entity_matching::EntityNameCandidate {
+                id: None,
+                name: alias.clone(),
+                aka: Vec::new(),
+                emails: vec![alias],
+            });
+        }
         match solstone_core_entity::every_journal_entity_with_resolved_identities(journal) {
             Ok((entities, resolved_identities)) => {
                 for entity in entities {
                     if entity.is_principal() || entity.is_blocked() {
                         let res = entity.resolution_entity();
+                        let name = if res.name.is_empty() {
+                            entity.id.clone()
+                        } else {
+                            res.name
+                        };
                         owner_or_blocked.add_candidate(
                             &solstone_core_entity_matching::EntityNameCandidate {
-                                id: res.id,
-                                name: res.name,
+                                id: res.id.or(Some(entity.id)),
+                                name,
                                 aka: res.aka,
                                 emails: res.emails,
                             },
                         );
                     }
                 }
-                let resolved_ids = resolved_identities
-                    .iter()
-                    .map(|(id, (dir, _))| (id.clone(), dir.clone()))
-                    .collect();
-                (resolved_identities, resolved_ids)
+                resolved_identities
             }
-            // Without the owner and the blocked names nobody can be promoted
-            // safely, so no facet is read.
             Err(error) => {
                 failures.push(format!("entities: {error}"));
                 return failures;
@@ -3996,7 +4033,121 @@ fn consolidate_span_days(
         entity_id: String,
         entity_dir: String,
         relationship_dir: String,
+        entity_type: String,
     }
+
+    enum ActiveLookup {
+        Absent,
+        Unique(ActiveFacetTarget),
+        Ambiguous,
+    }
+
+    #[derive(Default)]
+    struct ActiveFacetIndex {
+        by_norm: std::collections::HashMap<String, Option<ActiveFacetTarget>>,
+        by_id: std::collections::HashMap<String, Option<ActiveFacetTarget>>,
+    }
+
+    impl ActiveFacetIndex {
+        fn insert_slot(
+            map: &mut std::collections::HashMap<String, Option<ActiveFacetTarget>>,
+            key: String,
+            target: &ActiveFacetTarget,
+        ) {
+            if key.is_empty() {
+                return;
+            }
+            match map.entry(key) {
+                std::collections::hash_map::Entry::Vacant(slot) => {
+                    slot.insert(Some(target.clone()));
+                }
+                std::collections::hash_map::Entry::Occupied(mut slot) => {
+                    if let Some(existing) = slot.get()
+                        && existing.entity_id != target.entity_id
+                    {
+                        slot.insert(None);
+                    }
+                }
+            }
+        }
+
+        fn insert_norm(&mut self, value: &str, target: &ActiveFacetTarget) {
+            let key = solstone_core_entity_matching::normalize_resolution_query(value);
+            Self::insert_slot(&mut self.by_norm, key, target);
+        }
+
+        fn insert_email(&mut self, email: &str, target: &ActiveFacetTarget) {
+            if email.contains('@') {
+                self.insert_norm(email, target);
+            }
+        }
+
+        fn insert_entity(&mut self, target: &ActiveFacetTarget, identity: &Value) {
+            Self::insert_slot(&mut self.by_id, target.entity_id.clone(), target);
+            self.insert_norm(&target.entity_id, target);
+            if let Some(name) = identity.get("name").and_then(Value::as_str) {
+                self.insert_norm(name, target);
+            }
+            for aka in identity
+                .get("aka")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                self.insert_norm(aka, target);
+            }
+            for email in identity
+                .get("emails")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                self.insert_email(email, target);
+            }
+        }
+
+        fn lookup(&self, canonical_name: &str) -> ActiveLookup {
+            let norm = solstone_core_entity_matching::normalize_resolution_query(canonical_name);
+            let slug = solstone_core_entity_matching::entity_slug(canonical_name);
+            let mut found: Option<&ActiveFacetTarget> = None;
+            for entry in [
+                (!norm.is_empty())
+                    .then(|| self.by_norm.get(&norm))
+                    .flatten(),
+                (!slug.is_empty()).then(|| self.by_id.get(&slug)).flatten(),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                let Some(target) = entry.as_ref() else {
+                    return ActiveLookup::Ambiguous;
+                };
+                match found {
+                    None => found = Some(target),
+                    Some(prev) if prev.entity_id == target.entity_id => {}
+                    Some(_) => return ActiveLookup::Ambiguous,
+                }
+            }
+            match found {
+                Some(target) => ActiveLookup::Unique(target.clone()),
+                None => ActiveLookup::Absent,
+            }
+        }
+    }
+
+    let normalized_emails_of = |identity: &Value| -> BTreeSet<String> {
+        identity
+            .get("emails")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(|s| s.trim().to_lowercase())
+            .filter(|s| !s.is_empty())
+            .collect()
+    };
 
     for facet in enabled_facets {
         if stopped() {
@@ -4023,10 +4174,8 @@ fn consolidate_span_days(
             }
         };
         let mut detached_or_blocked = solstone_core_entity_matching::ExclusionKeys::default();
-        let mut already_attached = solstone_core_entity_matching::ExclusionKeys::default();
-        let mut active_by_key: std::collections::HashMap<String, ActiveFacetTarget> =
-            std::collections::HashMap::new();
-        let mut active_by_rel_dir: std::collections::HashMap<String, ActiveFacetTarget> =
+        let mut active_index = ActiveFacetIndex::default();
+        let mut claimed_by_entity: std::collections::HashMap<String, BTreeSet<String>> =
             std::collections::HashMap::new();
         for item in &scoped {
             let strings = |key: &str| -> Vec<String> {
@@ -4046,73 +4195,40 @@ fn consolidate_span_days(
                 .unwrap_or_default()
                 .to_owned();
             let item_aka = strings("aka");
-            let cand = solstone_core_entity_matching::EntityNameCandidate {
-                id: Some(item.entity_id.clone()),
-                name: item_name.clone(),
-                aka: item_aka.clone(),
-                emails: strings("emails"),
-            };
+            let item_emails = strings("emails");
             if item.detached || item.blocked {
-                detached_or_blocked.add_candidate(&cand);
+                let exclusion_name = if item_name.is_empty() {
+                    item.entity_id.clone()
+                } else {
+                    item_name
+                };
+                detached_or_blocked.add_candidate(
+                    &solstone_core_entity_matching::EntityNameCandidate {
+                        id: Some(item.entity_id.clone()),
+                        name: exclusion_name,
+                        aka: item_aka,
+                        emails: item_emails,
+                    },
+                );
             } else {
-                already_attached.add_candidate(&cand);
                 let target = ActiveFacetTarget {
                     entity_id: item.entity_id.clone(),
                     entity_dir: item.entity_dir.clone(),
                     relationship_dir: item.relationship_dir.clone(),
+                    entity_type: item
+                        .identity
+                        .get("type")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned(),
                 };
-                active_by_rel_dir.insert(item.relationship_dir.clone(), target.clone());
-                active_by_key.insert(
-                    solstone_core_entity_matching::normalize_resolution_query(&item.entity_id),
-                    target.clone(),
-                );
-                if !item_name.is_empty() {
-                    active_by_key.insert(
-                        solstone_core_entity_matching::normalize_resolution_query(&item_name),
-                        target.clone(),
-                    );
-                    let slug = solstone_core_entity_matching::entity_slug(&item_name);
-                    if !slug.is_empty() {
-                        active_by_key.entry(slug).or_insert_with(|| target.clone());
-                    }
-                }
-                for alias in &item_aka {
-                    let norm = solstone_core_entity_matching::normalize_resolution_query(alias);
-                    if !norm.is_empty() {
-                        active_by_key.entry(norm).or_insert_with(|| target.clone());
-                    }
-                }
+                active_index.insert_entity(&target, &item.identity);
+                claimed_by_entity
+                    .entry(item.entity_id.clone())
+                    .or_default()
+                    .extend(normalized_emails_of(&item.identity));
             }
         }
-
-        // The addresses of the attached entity that goes by exactly `name`.
-        let attached_addresses = |name: &str| -> Option<BTreeSet<String>> {
-            let key = solstone_core_facets::hidden_names::hidden_name_key(name);
-            let strings = |item: &Value, field: &str| -> Vec<String> {
-                item.get(field)
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .map(|s| s.trim().to_lowercase())
-                    .collect()
-            };
-            scoped
-                .iter()
-                .filter(|item| !item.detached && !item.blocked)
-                .find(|item| {
-                    item.identity
-                        .get("name")
-                        .and_then(Value::as_str)
-                        .into_iter()
-                        .map(str::to_owned)
-                        .chain(strings(&item.identity, "aka"))
-                        .any(|held| {
-                            solstone_core_facets::hidden_names::hidden_name_key(&held) == key
-                        })
-                })
-                .map(|item| strings(&item.identity, "emails").into_iter().collect())
-        };
 
         // A person is one address where an exchange gives one, and one name
         // where none does: two senders who share a display name stay two.
@@ -4338,8 +4454,6 @@ fn consolidate_span_days(
             }
         }
 
-        // The addresses behind each name this pass gave an entity or added to.
-        let mut claimed: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for cand in groups.into_values() {
             let Some(canonical_name) = cand
                 .names
@@ -4349,26 +4463,6 @@ fn consolidate_span_days(
             else {
                 continue;
             };
-            // An entity is held by name, so the facet can hold one person of
-            // a name. Where the one it holds, from before or from this pass,
-            // writes from other addresses, this is someone else of the same
-            // name: they get no entity, and nothing of theirs is added to the
-            // other's.
-            let name_key = solstone_core_facets::hidden_names::hidden_name_key(&canonical_name);
-            let held = claimed
-                .get(&name_key)
-                .cloned()
-                .or_else(|| attached_addresses(&canonical_name));
-            if !cand.emails.is_empty()
-                && held
-                    .as_ref()
-                    .is_some_and(|held| !held.is_empty() && held.is_disjoint(&cand.emails))
-            {
-                continue;
-            }
-            // Someone the facet already holds needs no promotion.
-            let is_existing =
-                already_attached.contains(&canonical_name) || claimed.contains_key(&name_key);
             let meets_promotion = match cand.entity_type.as_str() {
                 "Person" => cand.days.len() >= SPAN_PERSON_MIN_DAYS,
                 "Company" | "Project" => {
@@ -4381,156 +4475,115 @@ fn consolidate_span_days(
                 }
                 _ => false,
             };
-            if !is_existing && !meets_promotion {
-                continue;
-            }
-            let latest_desc = cand
-                .day_notes
-                .values()
-                .next_back()
-                .cloned()
-                .unwrap_or_else(|| {
-                    format!(
-                        "Recurring {} across journal history.",
-                        cand.entity_type.to_ascii_lowercase()
-                    )
-                });
 
-            let mut created_entity_id: Option<String> = None;
-            if !is_existing {
-                let created = match solstone_core_facets::create_facet_entity_if_absent(
-                    journal,
-                    facet,
-                    &cand.entity_type,
-                    &canonical_name,
-                    &latest_desc,
-                ) {
-                    Ok(solstone_core_facets::FacetEntityCreateOutcome::Created {
-                        entity_id,
-                        ..
-                    }) => {
-                        resolved_ids.insert(entity_id.clone(), entity_id.clone());
-                        let target = ActiveFacetTarget {
-                            entity_id: entity_id.clone(),
-                            entity_dir: entity_id.clone(),
-                            relationship_dir: entity_id.clone(),
-                        };
-                        active_by_rel_dir.insert(entity_id.clone(), target.clone());
-                        active_by_key.insert(
-                            solstone_core_entity_matching::normalize_resolution_query(&entity_id),
-                            target.clone(),
-                        );
-                        active_by_key.insert(
-                            solstone_core_entity_matching::normalize_resolution_query(
-                                &canonical_name,
-                            ),
-                            target.clone(),
-                        );
-                        let slug = solstone_core_entity_matching::entity_slug(&canonical_name);
-                        if !slug.is_empty() {
-                            active_by_key.entry(slug).or_insert(target);
-                        }
-                        created_entity_id = Some(entity_id);
-                        Ok(())
-                    }
-                    Ok(solstone_core_facets::FacetEntityCreateOutcome::Exists)
-                    | Err(solstone_core_facets::FacetEntityWriteError::EntityExists { .. })
-                        if !detached_or_blocked.contains(&canonical_name) =>
-                    {
-                        solstone_core_facets::attach_or_reactivate_entity(
-                            journal,
-                            facet,
-                            &cand.entity_type,
-                            &canonical_name,
-                            &latest_desc,
-                        )
-                        .map(|attached| {
-                            if let Some(eid) = attached
-                                .relationship
-                                .get("entity_id")
-                                .or_else(|| attached.relationship.get("id"))
-                                .and_then(Value::as_str)
-                                .filter(|s| !s.is_empty())
-                            {
-                                created_entity_id = Some(eid.to_owned());
-                            }
-                        })
-                    }
-                    Ok(_) => Ok(()),
-                    Err(error) => Err(error),
-                };
-                match created {
-                    Ok(()) => {}
-                    Err(error) if entity_write_declined(&error) => continue,
-                    Err(error) => {
-                        failures.push(format!("{facet}: {error}"));
+            let (target, fresh_identity) = match active_index.lookup(&canonical_name) {
+                ActiveLookup::Ambiguous => continue,
+                ActiveLookup::Unique(target) => {
+                    if target.entity_type != cand.entity_type {
                         continue;
                     }
+                    (target, None)
                 }
-            }
-
-            let norm_query =
-                solstone_core_entity_matching::normalize_resolution_query(&canonical_name);
-            let slug_query = solstone_core_entity_matching::entity_slug(&canonical_name);
-            let resolved_target: Option<ActiveFacetTarget> = created_entity_id
-                .as_deref()
-                .and_then(|eid| {
-                    active_by_key
-                        .get(&solstone_core_entity_matching::normalize_resolution_query(
-                            eid,
-                        ))
-                        .cloned()
-                })
-                .or_else(|| active_by_key.get(&norm_query).cloned())
-                .or_else(|| active_by_key.get(&slug_query).cloned())
-                .or_else(|| {
-                    let Ok(solstone_core_facets::ObservationEntityResolution::Resolved {
-                        entity_dir: rel_dir,
-                    }) = solstone_core_facets::resolve_observation_entity_dir_with_resolved_ids(
+                ActiveLookup::Absent => {
+                    if !meets_promotion {
+                        continue;
+                    }
+                    let latest_desc =
+                        cand.day_notes
+                            .values()
+                            .next_back()
+                            .cloned()
+                            .unwrap_or_else(|| {
+                                format!(
+                                    "Recurring {} across journal history.",
+                                    cand.entity_type.to_ascii_lowercase()
+                                )
+                            });
+                    match solstone_core_facets::create_or_attach_facet_entity(
                         journal,
                         facet,
+                        &cand.entity_type,
                         &canonical_name,
-                        &resolved_ids,
-                    )
-                    else {
-                        return None;
-                    };
-                    if let Some(target) = active_by_rel_dir.get(&rel_dir) {
-                        return Some(target.clone());
+                        &latest_desc,
+                    ) {
+                        Ok(
+                            solstone_core_facets::FacetEntityEnsureOutcome::Created {
+                                entity_id,
+                                entity_dir,
+                                relationship_dir,
+                                identity,
+                                ..
+                            }
+                            | solstone_core_facets::FacetEntityEnsureOutcome::Attached {
+                                entity_id,
+                                entity_dir,
+                                relationship_dir,
+                                identity,
+                                ..
+                            },
+                        ) => {
+                            let target = ActiveFacetTarget {
+                                entity_id: entity_id.clone(),
+                                entity_dir: entity_dir.clone(),
+                                relationship_dir,
+                                entity_type: identity
+                                    .get("type")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_owned(),
+                            };
+                            resolved_identities.insert(entity_id, (entity_dir, identity.clone()));
+                            active_index.insert_entity(&target, &identity);
+                            (target, Some(identity))
+                        }
+                        Ok(solstone_core_facets::FacetEntityEnsureOutcome::AlreadyAttached {
+                            entity_id,
+                            entity_dir,
+                            relationship_dir,
+                            identity,
+                        }) => {
+                            let target = ActiveFacetTarget {
+                                entity_id: entity_id.clone(),
+                                entity_dir: entity_dir.clone(),
+                                relationship_dir,
+                                entity_type: identity
+                                    .get("type")
+                                    .and_then(Value::as_str)
+                                    .unwrap_or_default()
+                                    .to_owned(),
+                            };
+                            resolved_identities
+                                .insert(entity_id.clone(), (entity_dir, identity.clone()));
+                            active_index.insert_entity(&target, &identity);
+                            claimed_by_entity
+                                .entry(entity_id)
+                                .or_insert_with(|| normalized_emails_of(&identity));
+                            (target, Some(identity))
+                        }
+                        Ok(solstone_core_facets::FacetEntityEnsureOutcome::Declined) => continue,
+                        Err(error) if entity_write_declined(&error) => continue,
+                        Err(error) => {
+                            failures.push(format!("{facet}: {error}"));
+                            continue;
+                        }
                     }
-                    let link =
-                        solstone_core_facets::read_facet_entity_link(journal, facet, &rel_dir)
-                            .ok()
-                            .flatten()?;
-                    if link.value().get("detached") == Some(&Value::Bool(true)) {
-                        return None;
-                    }
-                    let entity_id = link.entity_id().to_owned();
-                    let entity_dir = resolved_ids
-                        .get(&entity_id)
-                        .cloned()
-                        .unwrap_or_else(|| entity_id.clone());
-                    let identity = solstone_core_entity::read_entity_identity(journal, &entity_dir)
-                        .ok()
-                        .flatten()?;
-                    if identity.value().get("blocked") == Some(&Value::Bool(true)) {
-                        return None;
-                    }
-                    let target = ActiveFacetTarget {
-                        entity_id,
-                        entity_dir,
-                        relationship_dir: rel_dir.clone(),
-                    };
-                    active_by_rel_dir.insert(rel_dir, target.clone());
-                    active_by_key.insert(norm_query.clone(), target.clone());
-                    Some(target)
-                });
-            let Some(target) = resolved_target else {
-                continue;
+                }
             };
-            claimed
-                .entry(name_key)
-                .or_insert_with(|| held.unwrap_or_default())
+
+            // An entity is held by id in this facet. Where the one it holds,
+            // from before or from this pass, writes from other addresses, this
+            // is someone else of the same name or alias: they get no entity,
+            // and nothing of theirs is added to the other's.
+            if !cand.emails.is_empty()
+                && claimed_by_entity
+                    .get(&target.entity_id)
+                    .is_some_and(|held| !held.is_empty() && held.is_disjoint(&cand.emails))
+            {
+                continue;
+            }
+            claimed_by_entity
+                .entry(target.entity_id.clone())
+                .or_default()
                 .extend(cand.emails.iter().cloned());
 
             let mut incoming = Vec::new();
@@ -4574,53 +4627,79 @@ fn consolidate_span_days(
             let canonical_slug = solstone_core_entity_matching::entity_slug(&canonical_name);
             // A span is consolidated again each time its walk ends, and adding
             // a name reads every identity in the journal four times over: a
-            // name the entity already has is left alone.
-            let held_names: BTreeSet<String> =
+            // name the entity already holds (display name or alias) is left
+            // alone.
+            let current_identity = fresh_identity.or_else(|| {
                 solstone_core_entity::read_entity_identity(journal, &target.entity_dir)
                     .ok()
                     .flatten()
-                    .map(|identity| {
-                        (identity.value().get("aka").and_then(Value::as_array))
-                            .into_iter()
-                            .flatten()
-                            .filter_map(Value::as_str)
-                            .map(str::to_owned)
-                            .collect()
-                    })
-                    .unwrap_or_default();
+                    .map(|identity| identity.value().clone())
+            });
+            let mut held_names: BTreeSet<String> = current_identity
+                .as_ref()
+                .map(|identity| {
+                    identity
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .into_iter()
+                        .chain(
+                            identity
+                                .get("aka")
+                                .and_then(Value::as_array)
+                                .into_iter()
+                                .flatten()
+                                .filter_map(Value::as_str),
+                        )
+                        .map(solstone_core_entity_matching::normalize_resolution_query)
+                        .filter(|value| !value.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default();
             for alias in cand.names.keys() {
+                let alias_norm = solstone_core_entity_matching::normalize_resolution_query(alias);
                 if alias != &canonical_name
-                    && !held_names.contains(alias)
+                    && !held_names.contains(&alias_norm)
                     && alias.split_whitespace().count() >= 2
                     && solstone_core_entity_matching::entity_slug(alias) != canonical_slug
-                    && let Err(error) = solstone_core_facets::add_entity_aka(
+                {
+                    match solstone_core_facets::add_entity_aka(
                         journal,
                         facet,
                         &target.entity_id,
                         alias,
                         serde_json::json!({}),
                         |_| Ok(()),
-                    )
-                    && !entity_write_declined(&error)
-                {
-                    failures.push(format!("{facet}: {error}"));
+                    ) {
+                        Ok(aliases) => {
+                            held_names.insert(alias_norm);
+                            active_index.insert_norm(alias, &target);
+                            if let Some((_, cached)) =
+                                resolved_identities.get_mut(&target.entity_id)
+                                && let Some(obj) = cached.as_object_mut()
+                            {
+                                obj.insert("aka".to_owned(), serde_json::json!(aliases));
+                            }
+                        }
+                        Err(error) if entity_write_declined(&error) => {}
+                        Err(error) => failures.push(format!("{facet}: {error}")),
+                    }
                 }
             }
             if cand.emails.is_empty() {
                 continue;
             }
-            let saved = (|| -> Result<(), String> {
+            let saved = (|| -> Result<Option<(Vec<String>, Value)>, String> {
                 let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal)
                     .map_err(|error| error.to_string())?;
                 let Some(snapshot) =
                     solstone_core_entity::read_entity_identity(journal, &target.entity_dir)
                         .map_err(|error| error.to_string())?
                 else {
-                    return Ok(());
+                    return Ok(None);
                 };
                 let mut updated = snapshot.value().clone();
                 let Some(obj) = updated.as_object_mut() else {
-                    return Ok(());
+                    return Ok(None);
                 };
                 let mut emails: BTreeSet<String> = obj
                     .get("emails")
@@ -4630,10 +4709,14 @@ fn consolidate_span_days(
                     .filter_map(Value::as_str)
                     .map(|s| s.trim().to_lowercase())
                     .collect();
-                let before_len = emails.len();
-                emails.extend(cand.emails.iter().cloned());
-                if emails.len() == before_len {
-                    return Ok(());
+                let added: Vec<String> = cand
+                    .emails
+                    .iter()
+                    .filter(|email| emails.insert((*email).clone()))
+                    .cloned()
+                    .collect();
+                if added.is_empty() {
+                    return Ok(None);
                 }
                 obj.insert(
                     "emails".to_owned(),
@@ -4646,17 +4729,27 @@ fn consolidate_span_days(
                     &updated,
                     None,
                 ) {
-                    Ok(_)
-                    | Err(
+                    Ok(_) => Ok(Some((added, updated))),
+                    Err(
                         Refused::EntityHidden { .. }
                         | Refused::IdentityMerged { .. }
                         | Refused::IdentityDeleted { .. },
-                    ) => Ok(()),
+                    ) => Ok(None),
                     Err(error) => Err(error.to_string()),
                 }
             })();
-            if let Err(error) = saved {
-                failures.push(format!("{facet}: {error}"));
+            match saved {
+                Ok(Some((added, updated))) => {
+                    for email in &added {
+                        active_index.insert_email(email, &target);
+                    }
+                    resolved_identities.insert(
+                        target.entity_id.clone(),
+                        (target.entity_dir.clone(), updated),
+                    );
+                }
+                Ok(None) => {}
+                Err(error) => failures.push(format!("{facet}: {error}")),
             }
         }
     }
@@ -8920,4 +9013,1142 @@ fn unmanaged_import_image_retry_runs_before_already_thought_honors_backoff_cap_a
     )
     .unwrap();
     assert_eq!(z3.calls.load(Ordering::SeqCst), 0);
+}
+
+#[cfg(test)]
+fn span_write_entity(journal: &std::path::Path, dir: &str, value: Value) {
+    let path = journal.join("entities").join(dir).join("entity.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, serde_json::to_vec_pretty(&value).unwrap()).unwrap();
+}
+
+#[cfg(test)]
+fn span_write_link(journal: &std::path::Path, facet: &str, folder: &str, value: Value) {
+    let path = journal
+        .join("facets")
+        .join(facet)
+        .join("entities")
+        .join(folder)
+        .join("entity.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, serde_json::to_vec_pretty(&value).unwrap()).unwrap();
+}
+
+#[cfg(test)]
+fn span_entity_ids(journal: &std::path::Path) -> Vec<String> {
+    let mut ids: Vec<String> = solstone_core_entity::live_journal_entities(journal)
+        .unwrap()
+        .into_iter()
+        .map(|(_, e)| e.id)
+        .collect();
+    ids.sort();
+    ids
+}
+
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
+fn span_email_in_facet(
+    journal: &std::path::Path,
+    facet: &str,
+    day: &str,
+    seg: &str,
+    act: &str,
+    name: &str,
+    address: &str,
+    summary: &str,
+) {
+    use std::io::Write;
+    span_exchange(
+        &journal
+            .join("chronicle")
+            .join(day)
+            .join("import.email")
+            .join(seg),
+        &[(name, address)],
+    );
+    let acts = journal.join("facets").join(facet).join("activities");
+    std::fs::create_dir_all(&acts).unwrap();
+    let row = serde_json::json!({
+        "id": act,
+        "facet": facet,
+        "activity": "email",
+        "stream": "import.email",
+        "segments": [seg],
+        "summary": summary,
+        "participation": [{
+            "name": name,
+            "role": "corresponded",
+            "source": "transcript",
+            "confidence": 1.0,
+            "context": summary,
+        }]
+    });
+    let mut file = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(acts.join(format!("{day}.jsonl")))
+        .unwrap();
+    writeln!(file, "{row}").unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_attaches_existing_entity_by_alias_without_duplicate_or_self_alias() {
+    let root = span_journal();
+    let journal = root.path();
+    solstone_core_facets::create_facet(journal, "personal", "personal", "", "", "", None).unwrap();
+    // Mismatched entity directory (`sam_folder`) with effective id `s_chen`.
+    span_write_entity(
+        journal,
+        "sam_folder",
+        serde_json::json!({
+            "id": "s_chen",
+            "name": "Sam Chen",
+            "type": "Person",
+            "aka": ["Sammy C"],
+            "emails": ["sammy.personal@example.com"],
+        }),
+    );
+    span_write_link(
+        journal,
+        "personal",
+        "s_chen",
+        serde_json::json!({"entity_id": "s_chen", "description": "Friend"}),
+    );
+
+    // "Sammy C" appears twice and "Sam Chen" once under the same work email, so
+    // "Sammy C" wins canonical_name and "Sam Chen" reaches the alias loop.
+    span_email_in_facet(
+        journal,
+        "work",
+        "20210510",
+        "100000_0",
+        "act_1",
+        "Sammy C",
+        "sammy.work@example.com",
+        "Work note one.",
+    );
+    span_email_in_facet(
+        journal,
+        "work",
+        "20210517",
+        "100000_0",
+        "act_2",
+        "Sammy C",
+        "sammy.work@example.com",
+        "Work note two.",
+    );
+    span_email_in_facet(
+        journal,
+        "work",
+        "20210524",
+        "100000_0",
+        "act_3",
+        "Sam Chen",
+        "sammy.work@example.com",
+        "Work note three.",
+    );
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+    assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+    assert!(
+        !journal.join("entities/s_chen").exists(),
+        "must update existing folder entities/sam_folder, never create entities/s_chen"
+    );
+    let identity: Value = serde_json::from_slice(
+        &std::fs::read(journal.join("entities/sam_folder/entity.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        identity["emails"],
+        serde_json::json!(["sammy.personal@example.com", "sammy.work@example.com"])
+    );
+    assert_eq!(
+        identity["aka"],
+        serde_json::json!(["Sammy C"]),
+        "entity's own display name must not be duplicated into aka"
+    );
+    let obs =
+        std::fs::read_to_string(journal.join("facets/work/entities/s_chen/observations.jsonl"))
+            .unwrap();
+    assert!(obs.contains("Work note one."), "{obs}");
+    assert!(obs.contains("Work note two."), "{obs}");
+    assert!(obs.contains("Work note three."), "{obs}");
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_routes_existing_entity_by_bare_email_on_attach_and_when_already_attached() {
+    let root = span_journal();
+    let journal = root.path();
+    solstone_core_facets::create_facet(journal, "personal", "personal", "", "", "", None).unwrap();
+    span_write_entity(
+        journal,
+        "s_chen",
+        serde_json::json!({
+            "id": "s_chen",
+            "name": "Sam Chen",
+            "type": "Person",
+            "emails": ["sammy@example.com"],
+        }),
+    );
+    span_write_link(
+        journal,
+        "personal",
+        "s_chen",
+        serde_json::json!({"entity_id": "s_chen"}),
+    );
+
+    span_email_in_facet(
+        journal,
+        "work",
+        "20210510",
+        "100000_0",
+        "act_1",
+        "sammy@example.com",
+        "sammy@example.com",
+        "Bare email first.",
+    );
+    span_email_in_facet(
+        journal,
+        "work",
+        "20210517",
+        "100000_0",
+        "act_2",
+        "sammy@example.com",
+        "sammy@example.com",
+        "Bare email second.",
+    );
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+    let obs_path = journal.join("facets/work/entities/s_chen/observations.jsonl");
+    let obs = std::fs::read_to_string(&obs_path).unwrap();
+    assert!(obs.contains("Bare email first."), "{obs}");
+    assert!(obs.contains("Bare email second."), "{obs}");
+
+    // Now s_chen is already attached in `work`; add a third bare-email day and
+    // re-run consolidation after clearing the stamp to exercise the active index.
+    span_email_in_facet(
+        journal,
+        "work",
+        "20210524",
+        "100000_0",
+        "act_3",
+        "sammy@example.com",
+        "sammy@example.com",
+        "Bare email third.",
+    );
+    std::fs::remove_file(journal.join("awareness/backfill_span_state.json")).unwrap();
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+    assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+    let obs = std::fs::read_to_string(&obs_path).unwrap();
+    assert!(obs.contains("Bare email third."), "{obs}");
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_declines_ambiguous_alias_and_name_ties_without_duplicates() {
+    // Case C: two entities sharing an alias (same case AND case-differing).
+    for (aka_a, aka_b) in [("Sam", "Sam"), ("Sam", "sam")] {
+        let root = span_journal();
+        let journal = root.path();
+        span_write_entity(
+            journal,
+            "s_chen",
+            serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": [aka_a]}),
+        );
+        span_write_entity(
+            journal,
+            "s_lee",
+            serde_json::json!({"id": "s_lee", "name": "Sam Lee", "type": "Person", "aka": [aka_b]}),
+        );
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Sam",
+            "sam@x.example",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Sam",
+            "sam@x.example",
+        );
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["s_chen", "s_lee"]);
+        assert_eq!(span_people(journal), vec![]);
+    }
+
+    // Case D: one entity's display name ties another entity's alias.
+    let root = span_journal();
+    let journal = root.path();
+    span_write_entity(
+        journal,
+        "sam_one",
+        serde_json::json!({"id": "sam_one", "name": "Sam", "type": "Person"}),
+    );
+    span_write_entity(
+        journal,
+        "s_chen",
+        serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": ["Sam"]}),
+    );
+    span_email(
+        journal,
+        "20210510",
+        "100000_0",
+        "act_1",
+        "Sam",
+        "sam@x.example",
+    );
+    span_email(
+        journal,
+        "20210517",
+        "100000_0",
+        "act_2",
+        "Sam",
+        "sam@x.example",
+    );
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+    assert_eq!(span_entity_ids(journal), vec!["s_chen", "sam_one"]);
+    assert_eq!(span_people(journal), vec![]);
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_excludes_owner_aliases_owner_emails_and_nameless_blocked_or_detached_entities() {
+    let root = span_journal();
+    let journal = root.path();
+    std::fs::write(
+        journal.join("config/journal.json"),
+        r#"{"identity":{"name":"Jordan Hale","preferred":"Jordan","aliases":["Jordy"],"email_addresses":["jordan@example.com"],"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    // Nameless blocked entity holding an email address.
+    span_write_entity(
+        journal,
+        "blocked_anon",
+        serde_json::json!({
+            "id": "blocked_anon",
+            "name": "",
+            "type": "Person",
+            "blocked": true,
+            "emails": ["blocked@example.com"],
+        }),
+    );
+    // Nameless detached entity in `work` holding an alias.
+    span_write_entity(
+        journal,
+        "detached_anon",
+        serde_json::json!({
+            "id": "detached_anon",
+            "name": "",
+            "type": "Person",
+            "aka": ["Ghost Alias"],
+        }),
+    );
+    span_write_link(
+        journal,
+        "work",
+        "detached_anon",
+        serde_json::json!({"entity_id": "detached_anon", "detached": true, "detached_by": "owner"}),
+    );
+
+    for (day, act_prefix) in [("20210510", "d1"), ("20210517", "d2")] {
+        // Owner alias
+        span_email(
+            journal,
+            day,
+            "100000_0",
+            &format!("{act_prefix}_alias"),
+            "Jordy",
+            "alt@example.com",
+        );
+        // Bare owner email
+        span_email(
+            journal,
+            day,
+            "110000_0",
+            &format!("{act_prefix}_bare"),
+            "jordan@example.com",
+            "jordan@example.com",
+        );
+        // Display name paired with owner email
+        span_email(
+            journal,
+            day,
+            "120000_0",
+            &format!("{act_prefix}_disp"),
+            "Other Name",
+            "jordan@example.com",
+        );
+        // Display name paired with nameless blocked entity's email
+        span_email(
+            journal,
+            day,
+            "130000_0",
+            &format!("{act_prefix}_blk"),
+            "Display Name",
+            "blocked@example.com",
+        );
+        // Nameless detached entity's alias
+        span_email(
+            journal,
+            day,
+            "140000_0",
+            &format!("{act_prefix}_det"),
+            "Ghost Alias",
+            "ghost@example.com",
+        );
+    }
+
+    consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+
+    assert_eq!(
+        span_entity_ids(journal),
+        vec!["blocked_anon", "detached_anon"]
+    );
+    assert_eq!(span_people(journal), vec![]);
+    let det_link: Value = serde_json::from_slice(
+        &std::fs::read(journal.join("facets/work/entities/detached_anon/entity.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(det_link["detached"], true);
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_declines_cross_type_attach_and_separates_active_index_namespaces() {
+    // 1. Cross-type: Company "Chase" unlinked/other-facet must not attach or duplicate on Person "Chase".
+    {
+        let root = span_journal();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "personal", "personal", "", "", "", None)
+            .unwrap();
+        span_write_entity(
+            journal,
+            "chase",
+            serde_json::json!({"id": "chase", "name": "Chase", "type": "Company"}),
+        );
+        span_write_link(
+            journal,
+            "personal",
+            "chase",
+            serde_json::json!({"entity_id": "chase"}),
+        );
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Chase",
+            "chase@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Chase",
+            "chase@example.com",
+        );
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["chase"]);
+        assert_eq!(span_people(journal), vec![]);
+    }
+
+    // 2. Cross-type: Company "Chase" ALREADY attached in `work` must not take Person notes/emails.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_write_entity(
+            journal,
+            "chase",
+            serde_json::json!({"id": "chase", "name": "Chase", "type": "Company"}),
+        );
+        span_write_link(
+            journal,
+            "work",
+            "chase",
+            serde_json::json!({"entity_id": "chase"}),
+        );
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Chase",
+            "chase@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Chase",
+            "chase@example.com",
+        );
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["chase"]);
+        let company: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("entities/chase/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert!(company.get("emails").is_none());
+        assert!(
+            !journal
+                .join("facets/work/entities/chase/observations.jsonl")
+                .exists()
+        );
+    }
+
+    // 3. Cross-namespace active index: e1 (`id: "alice_1"`, `aka: ["sam_chen"]`) and
+    //    e2 (`id: "s_chen"`, `name: "Sam Chen"`) in `work` — "Sam Chen" must route to e2.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_write_entity(
+            journal,
+            "alice_1",
+            serde_json::json!({"id": "alice_1", "name": "Alice", "type": "Person", "aka": ["sam_chen"]}),
+        );
+        span_write_entity(
+            journal,
+            "s_chen",
+            serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person"}),
+        );
+        span_write_link(
+            journal,
+            "work",
+            "alice_1",
+            serde_json::json!({"entity_id": "alice_1"}),
+        );
+        span_write_link(
+            journal,
+            "work",
+            "s_chen",
+            serde_json::json!({"entity_id": "s_chen"}),
+        );
+
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Sam Chen",
+            "sam@example.com",
+            "Note for e2.",
+        );
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        let obs =
+            std::fs::read_to_string(journal.join("facets/work/entities/s_chen/observations.jsonl"))
+                .unwrap();
+        assert!(obs.contains("Note for e2."), "{obs}");
+        assert!(
+            !journal
+                .join("facets/work/entities/alice_1/observations.jsonl")
+                .exists()
+        );
+    }
+
+    // 4. Detached-by-alias regression control: s_chen detached in `work`, seen as "Sammy C".
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_write_entity(
+            journal,
+            "s_chen",
+            serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": ["Sammy C"]}),
+        );
+        span_write_link(
+            journal,
+            "work",
+            "s_chen",
+            serde_json::json!({"entity_id": "s_chen", "detached": true, "detached_by": "owner"}),
+        );
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Sammy C",
+            "sammy@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Sammy C",
+            "sammy@example.com",
+        );
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+        assert_eq!(span_people(journal), vec![]);
+        let link: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("facets/work/entities/s_chen/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(link["detached"], true);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_enforces_disjoint_email_guard_and_live_mid_loop_index_updates() {
+    // 1. Cross-facet attach ordering 1: "Sammy C" <a_sammy@example.com> sorts before "Sam Chen" <z_other@example.com>.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "personal", "personal", "", "", "", None)
+            .unwrap();
+        span_write_entity(
+            journal,
+            "s_chen",
+            serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": ["Sammy C"]}),
+        );
+        span_write_link(
+            journal,
+            "personal",
+            "s_chen",
+            serde_json::json!({"entity_id": "s_chen"}),
+        );
+        for (day, idx) in [("20210510", "1"), ("20210517", "2")] {
+            span_email_in_facet(
+                journal,
+                "work",
+                day,
+                "100000_0",
+                &format!("a_{idx}"),
+                "Sammy C",
+                "a_sammy@example.com",
+                &format!("Winner note {idx}."),
+            );
+            span_email_in_facet(
+                journal,
+                "work",
+                day,
+                "110000_0",
+                &format!("z_{idx}"),
+                "Sam Chen",
+                "z_other@example.com",
+                &format!("Loser note {idx}."),
+            );
+        }
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+        let ent: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("entities/s_chen/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(ent["emails"], serde_json::json!(["a_sammy@example.com"]));
+        let obs =
+            std::fs::read_to_string(journal.join("facets/work/entities/s_chen/observations.jsonl"))
+                .unwrap();
+        assert!(
+            obs.contains("Winner note 1.") && !obs.contains("Loser note"),
+            "{obs}"
+        );
+    }
+
+    // 2. Cross-facet attach ordering 2: "Sam Chen" <a_other@example.com> sorts before "Sammy C" <z_sammy@example.com>.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        solstone_core_facets::create_facet(journal, "personal", "personal", "", "", "", None)
+            .unwrap();
+        span_write_entity(
+            journal,
+            "s_chen",
+            serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": ["Sammy C"]}),
+        );
+        span_write_link(
+            journal,
+            "personal",
+            "s_chen",
+            serde_json::json!({"entity_id": "s_chen"}),
+        );
+        for (day, idx) in [("20210510", "1"), ("20210517", "2")] {
+            span_email_in_facet(
+                journal,
+                "work",
+                day,
+                "100000_0",
+                &format!("a_{idx}"),
+                "Sam Chen",
+                "a_other@example.com",
+                &format!("First note {idx}."),
+            );
+            span_email_in_facet(
+                journal,
+                "work",
+                day,
+                "110000_0",
+                &format!("z_{idx}"),
+                "Sammy C",
+                "z_sammy@example.com",
+                &format!("Second note {idx}."),
+            );
+        }
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["s_chen"]);
+        let ent: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("entities/s_chen/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(ent["emails"], serde_json::json!(["a_other@example.com"]));
+        let obs =
+            std::fs::read_to_string(journal.join("facets/work/entities/s_chen/observations.jsonl"))
+                .unwrap();
+        assert!(
+            obs.contains("First note 1.") && !obs.contains("Second note"),
+            "{obs}"
+        );
+    }
+
+    // 3. Already-attached in `work` with `emails: []`: "Sammy C" <a@example.com> vs "Sam Chen" <b@example.com>.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_write_entity(
+            journal,
+            "s_chen",
+            serde_json::json!({"id": "s_chen", "name": "Sam Chen", "type": "Person", "aka": ["Sammy C"], "emails": []}),
+        );
+        span_write_link(
+            journal,
+            "work",
+            "s_chen",
+            serde_json::json!({"entity_id": "s_chen"}),
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "100000_0",
+            "a1",
+            "Sammy C",
+            "a@example.com",
+            "Kept note.",
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "110000_0",
+            "b1",
+            "Sam Chen",
+            "b@example.com",
+            "Rejected note.",
+        );
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        let ent: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("entities/s_chen/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(ent["emails"], serde_json::json!(["a@example.com"]));
+        let obs =
+            std::fs::read_to_string(journal.join("facets/work/entities/s_chen/observations.jsonl"))
+                .unwrap();
+        assert!(
+            obs.contains("Kept note.") && !obs.contains("Rejected note."),
+            "{obs}"
+        );
+    }
+
+    // 4. Already-attached with mixed-case stored email `A@Example.com`, queried by id/slug ("sam_chen" / "Sam-Chen").
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_write_entity(
+            journal,
+            "sam_chen",
+            serde_json::json!({"id": "sam_chen", "name": "Sam Chen", "type": "Person", "emails": ["A@Example.com"]}),
+        );
+        span_write_link(
+            journal,
+            "work",
+            "sam_chen",
+            serde_json::json!({"entity_id": "sam_chen"}),
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "100000_0",
+            "id_bad",
+            "sam_chen",
+            "b@example.com",
+            "Disjoint by id.",
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "110000_0",
+            "slug_bad",
+            "Sam-Chen",
+            "c@example.com",
+            "Disjoint by slug.",
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210517",
+            "100000_0",
+            "ok",
+            "Sam-Chen",
+            "a@example.com",
+            "Matching mixed case.",
+        );
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        let ent: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("entities/sam_chen/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(ent["emails"], serde_json::json!(["A@Example.com"]));
+        let obs = std::fs::read_to_string(
+            journal.join("facets/work/entities/sam_chen/observations.jsonl"),
+        )
+        .unwrap();
+        assert!(obs.contains("Matching mixed case."), "{obs}");
+        assert!(
+            !obs.contains("Disjoint by id.") && !obs.contains("Disjoint by slug."),
+            "{obs}"
+        );
+    }
+
+    // 5. Single-facet live mid-loop alias and email index updates.
+    {
+        use std::io::Write;
+        let root = span_journal();
+        let journal = root.path();
+        // Candidate 1 (<a@example.com>, 2 days): "Sam Chen" x2 + "Sammy C" x1 -> creates sam_chen,
+        // adds alias "Sammy C" via add_entity_aka, and saves "a@example.com".
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "100000_0",
+            "c1_1",
+            "Sam Chen",
+            "a@example.com",
+            "C1 day 1.",
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210517",
+            "100000_0",
+            "c1_2",
+            "Sam Chen",
+            "a@example.com",
+            "C1 day 2.",
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210517",
+            "103000_0",
+            "c1_3",
+            "Sammy C",
+            "a@example.com",
+            "C1 alias.",
+        );
+        // Candidate 2 (<z@example.com>, 2 days): "Sammy C" -> prevents pre-loop unaddressed merge
+        // of "Sammy C" AND must be rejected by the disjoint-email guard after C1 adds alias "Sammy C".
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210510",
+            "110000_0",
+            "c2_1",
+            "Sammy C",
+            "z@example.com",
+            "C2 rejected 1.",
+        );
+        span_email_in_facet(
+            journal,
+            "work",
+            "20210517",
+            "110000_0",
+            "c2_2",
+            "Sammy C",
+            "z@example.com",
+            "C2 rejected 2.",
+        );
+        // Candidate 3: 1-day unaddressed "Sammy C" (meets_promotion == false; only lands via live alias update).
+        std::fs::create_dir_all(journal.join("chronicle/20210524/import.notes/100000_0")).unwrap();
+        let acts_path = journal.join("facets/work/activities/20210524.jsonl");
+        let mut acts = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&acts_path)
+            .unwrap();
+        writeln!(
+            acts,
+            "{}",
+            serde_json::json!({
+                "id": "c3_1",
+                "facet": "work",
+                "activity": "meeting",
+                "stream": "import.notes",
+                "segments": ["100000_0"],
+                "summary": "C3 live alias note.",
+                "participation": [{"name": "Sammy C", "role": "attendee", "context": "C3 live alias note."}]
+            })
+        )
+        .unwrap();
+        // Candidate 4: 1-day detected entity named "a@example.com" (meets_promotion == false;
+        // only lands via live email index update).
+        let det_dir = journal.join("facets/work/entities");
+        std::fs::create_dir_all(&det_dir).unwrap();
+        std::fs::write(
+            det_dir.join("20210524.jsonl"),
+            format!(
+                "{}\n",
+                serde_json::json!({
+                    "id": "a-email",
+                    "type": "Person",
+                    "name": "a@example.com",
+                    "description": "C4 live email note.",
+                    "centrality": "high",
+                    "segments": ["import.notes/100000_0"]
+                })
+            ),
+        )
+        .unwrap();
+
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(span_entity_ids(journal), vec!["sam_chen"]);
+        let ent: Value = serde_json::from_slice(
+            &std::fs::read(journal.join("entities/sam_chen/entity.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(ent["emails"], serde_json::json!(["a@example.com"]));
+        let obs = std::fs::read_to_string(
+            journal.join("facets/work/entities/sam_chen/observations.jsonl"),
+        )
+        .unwrap();
+        assert!(
+            obs.contains("C3 live alias note."),
+            "live alias update missed: {obs}"
+        );
+        assert!(
+            obs.contains("C4 live email note."),
+            "live email update missed: {obs}"
+        );
+        assert!(
+            !obs.contains("C2 rejected"),
+            "disjoint candidate leaked: {obs}"
+        );
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn consolidation_fails_closed_on_damaged_config_or_retired_files_and_recovers_via_content_digest() {
+    let rewrite_same_len_same_mtime = |path: &std::path::Path, bad: &[u8], good: &[u8]| {
+        assert_eq!(bad.len(), good.len(), "test requires identical byte length");
+        let meta_before = std::fs::metadata(path).unwrap();
+        let mtime = filetime::FileTime::from_last_modification_time(&meta_before);
+        std::fs::write(path, good).unwrap();
+        filetime::set_file_mtime(path, mtime).unwrap();
+    };
+
+    // 1. Malformed config/journal.json -> fails closed, same-length same-mtime repair recovers.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        let cfg = journal.join("config/journal.json");
+        let bad = br#"{broken   "#;
+        let good = br#"{"a":1   }"#;
+        std::fs::write(&cfg, bad).unwrap();
+        assert!(consolidate_historical_backfill_span(journal, SPAN_NOW).is_err());
+        assert!(
+            solstone_core_system::backfill_span_state::read_failure(journal)
+                .unwrap()
+                .is_some()
+        );
+        assert_eq!(span_entity_ids(journal), Vec::<String>::new());
+
+        let days = vec!["20210510".to_owned(), "20210517".to_owned()];
+        let facets = vec!["work".to_owned()];
+        let fp_bad = backfill_span_fingerprint(journal, &days, &facets);
+        rewrite_same_len_same_mtime(&cfg, bad, good);
+        assert_ne!(backfill_span_fingerprint(journal, &days, &facets), fp_bad);
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(
+            solstone_core_system::backfill_span_state::read_failure(journal),
+            Ok(None)
+        );
+        assert_eq!(span_entity_ids(journal), vec!["elena_vance"]);
+    }
+
+    // 2. Malformed AND non-object (`[]`, `null`) config/email/account.json -> fails closed, recovers.
+    for bad in [
+        br#"{bad"#.as_slice(),
+        br#"[]  "#.as_slice(),
+        br#"null"#.as_slice(),
+    ] {
+        let root = span_journal();
+        let journal = root.path();
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        let acct = journal.join("config/email/account.json");
+        std::fs::create_dir_all(acct.parent().unwrap()).unwrap();
+        let good = br#"{}  "#;
+        std::fs::write(&acct, bad).unwrap();
+        assert!(consolidate_historical_backfill_span(journal, SPAN_NOW).is_err());
+        assert!(
+            solstone_core_system::backfill_span_state::read_failure(journal)
+                .unwrap()
+                .is_some()
+        );
+        assert_eq!(span_entity_ids(journal), Vec::<String>::new());
+
+        let days = vec!["20210510".to_owned(), "20210517".to_owned()];
+        let facets = vec!["work".to_owned()];
+        let fp_bad = backfill_span_fingerprint(journal, &days, &facets);
+        rewrite_same_len_same_mtime(&acct, bad, good);
+        assert_ne!(backfill_span_fingerprint(journal, &days, &facets), fp_bad);
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(
+            solstone_core_system::backfill_span_state::read_failure(journal),
+            Ok(None)
+        );
+        assert_eq!(span_entity_ids(journal), vec!["elena_vance"]);
+    }
+
+    // 3. 0-byte corrupt entities/retired.json -> fails closed; deleting it recovers.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        let retired = journal.join("entities/retired.json");
+        std::fs::create_dir_all(retired.parent().unwrap()).unwrap();
+        std::fs::write(&retired, b"").unwrap();
+        assert!(consolidate_historical_backfill_span(journal, SPAN_NOW).is_err());
+        assert!(
+            solstone_core_system::backfill_span_state::read_failure(journal)
+                .unwrap()
+                .is_some()
+        );
+        assert_eq!(span_entity_ids(journal), Vec::<String>::new());
+
+        let days = vec!["20210510".to_owned(), "20210517".to_owned()];
+        let facets = vec!["work".to_owned()];
+        let fp_zero = backfill_span_fingerprint(journal, &days, &facets);
+        std::fs::remove_file(&retired).unwrap();
+        assert_ne!(backfill_span_fingerprint(journal, &days, &facets), fp_zero);
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(
+            solstone_core_system::backfill_span_state::read_failure(journal),
+            Ok(None)
+        );
+        assert_eq!(span_entity_ids(journal), vec!["elena_vance"]);
+    }
+
+    // 4. Malformed entities/retired.json -> same-length same-mtime repair recovers.
+    {
+        let root = span_journal();
+        let journal = root.path();
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Elena Vance",
+            "elena@example.com",
+        );
+        let retired = journal.join("entities/retired.json");
+        std::fs::create_dir_all(retired.parent().unwrap()).unwrap();
+        let bad = br#"{notjson  "#;
+        let good = br#"{"ids":{}}"#;
+        std::fs::write(&retired, bad).unwrap();
+        assert!(consolidate_historical_backfill_span(journal, SPAN_NOW).is_err());
+        assert!(
+            solstone_core_system::backfill_span_state::read_failure(journal)
+                .unwrap()
+                .is_some()
+        );
+        assert_eq!(span_entity_ids(journal), Vec::<String>::new());
+
+        let days = vec!["20210510".to_owned(), "20210517".to_owned()];
+        let facets = vec!["work".to_owned()];
+        let fp_bad = backfill_span_fingerprint(journal, &days, &facets);
+        rewrite_same_len_same_mtime(&retired, bad, good);
+        assert_ne!(backfill_span_fingerprint(journal, &days, &facets), fp_bad);
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        assert_eq!(
+            solstone_core_system::backfill_span_state::read_failure(journal),
+            Ok(None)
+        );
+        assert_eq!(span_entity_ids(journal), vec!["elena_vance"]);
+    }
 }

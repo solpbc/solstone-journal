@@ -446,7 +446,7 @@ pub fn execute_backfill_member(
         &segment_key.stream,
         &segment_key.segment_key,
         segment_key.stream_layout,
-        false,
+        !commit,
         now_ms,
     );
 
@@ -1263,6 +1263,167 @@ mod tests {
         assert!(error.is_some());
     }
 
+    fn report_only_resolving_fixture(root: &Path) -> (PathBuf, BackfillSegmentKey) {
+        use std::io::{Cursor, Write};
+        principal(root);
+        let mut owner_vec = vec![0.0_f32; 256];
+        owner_vec[0] = 1.0;
+        crate::owner_centroid::write_owner_centroid(
+            root,
+            "owner",
+            &crate::owner_centroid::OwnerCentroidWriteInput {
+                centroid: owner_vec,
+                cluster_size: 1,
+                timestamp: "2026-08-08T00:00:00Z".into(),
+                evidence_tier: "test".into(),
+            },
+        )
+        .unwrap();
+
+        let alice_dir = root.join("entities/alice_smith");
+        fs::create_dir_all(&alice_dir).unwrap();
+        fs::write(
+            alice_dir.join("entity.json"),
+            serde_json::json!({"id":"alice_smith","name":"Alice Smith","type":"Person"})
+                .to_string(),
+        )
+        .unwrap();
+        let mut alice_vec = vec![0.0_f32; 256];
+        alice_vec[1] = 1.0;
+        solstone_core_entity::save_voiceprints_batch(
+            root,
+            "alice_smith",
+            &[solstone_core_entity::VoiceprintItem {
+                embedding: alice_vec,
+                metadata: serde_json::json!({
+                    "day": "20260807",
+                    "segment_key": "100000_300",
+                    "source": "audio",
+                    "stream": "mic",
+                    "sentence_id": 1,
+                }),
+            }],
+            &solstone_core_entity::EncoderIdentity {
+                id: "wespeaker-resnet34-256".to_owned(),
+                sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+                    .to_owned(),
+                width: 256,
+            },
+        )
+        .unwrap();
+
+        let evidence_path = root.join("awareness/voiceprint_evidence.json");
+        fs::create_dir_all(evidence_path.parent().unwrap()).unwrap();
+        fs::write(&evidence_path, br#"{"stale":true}"#).unwrap();
+
+        let segment = root.join("chronicle/20260808/mic/120000_300");
+        fs::create_dir_all(segment.join("talents")).unwrap();
+        let mut seg_vec = vec![0.0_f32; 256];
+        seg_vec[2] = 1.0;
+        let floats = seg_vec
+            .iter()
+            .flat_map(|value| value.to_le_bytes())
+            .collect::<Vec<_>>();
+        let mut archive = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        archive.start_file("embeddings.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy("<f4", "(1, 256)", &floats))
+            .unwrap();
+        archive.start_file("statement_ids.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<i4",
+                "(1,)",
+                &1_i32.to_le_bytes(),
+            ))
+            .unwrap();
+        archive.start_file("encoder.npy", options).unwrap();
+        archive
+            .write_all(&solstone_core_npy::write_npy(
+                "<U22",
+                "()",
+                &"wespeaker-resnet34-256"
+                    .chars()
+                    .flat_map(|c| u32::from(c).to_le_bytes())
+                    .collect::<Vec<_>>(),
+            ))
+            .unwrap();
+        fs::write(
+            segment.join("audio.npz"),
+            archive.finish().unwrap().into_inner(),
+        )
+        .unwrap();
+        fs::write(segment.join("talents/speakers.json"), r#"["Alice"]"#).unwrap();
+
+        let key = BackfillSegmentKey {
+            day: "20260808".to_owned(),
+            stream: "mic".to_owned(),
+            segment_key: "120000_300".to_owned(),
+            stream_layout: SegmentLayout::Named,
+        };
+        (segment, key)
+    }
+
+    fn filtered_journal_snapshot(
+        root: &Path,
+        ignore_backfill_ledger: bool,
+    ) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+        let locks_dir = root.join("health").join("locks");
+        let ledger = root.join("speakers").join("backfill-operations.jsonl");
+        let ledger_lock = root.join("speakers").join("backfill-operations.jsonl.lock");
+        collect_all_files(root)
+            .into_iter()
+            .filter(|(path, _)| {
+                if path.starts_with(&locks_dir) {
+                    return false;
+                }
+                if ignore_backfill_ledger && (path == &ledger || path == &ledger_lock) {
+                    return false;
+                }
+                true
+            })
+            .collect()
+    }
+
+    #[test]
+    fn execute_backfill_member_report_only_leaves_journal_unchanged_and_commit_writes() {
+        let temp = Temp::new();
+        let (segment, key) = report_only_resolving_fixture(temp.path());
+        let evidence_path = temp.path().join("awareness/voiceprint_evidence.json");
+        let stale_evidence = fs::read(&evidence_path).unwrap();
+        let before = filtered_journal_snapshot(temp.path(), false);
+
+        let (outcome, err) = execute_backfill_member(temp.path(), &key, &segment, false, false, 1);
+        assert_eq!(outcome, BackfillCheckpointOutcome::Processed, "err={err:?}");
+        assert!(err.is_none());
+
+        let after = filtered_journal_snapshot(temp.path(), false);
+        assert_eq!(
+            after, before,
+            "report-only backfill must not mutate any journal file"
+        );
+        assert!(!temp.path().join("entities/ambiguities.jsonl").exists());
+        assert!(!temp.path().join("entities/ambiguities.jsonl.lock").exists());
+        assert!(!segment.join("talents/speaker_labels.json").exists());
+        assert_eq!(fs::read(&evidence_path).unwrap(), stale_evidence);
+
+        // Positive control: commit=true on the same fixture writes labels,
+        // ambiguity observation, and refreshed voiceprint evidence.
+        let (commit_outcome, commit_err) =
+            execute_backfill_member(temp.path(), &key, &segment, true, false, 1);
+        assert_eq!(
+            commit_outcome,
+            BackfillCheckpointOutcome::Processed,
+            "err={commit_err:?}"
+        );
+        assert!(commit_err.is_none());
+        assert!(segment.join("talents/speaker_labels.json").exists());
+        assert!(temp.path().join("entities/ambiguities.jsonl").exists());
+        assert_ne!(fs::read(&evidence_path).unwrap(), stale_evidence);
+    }
+
     #[cfg(all(test, feature = "full-tests"))]
     #[test]
     fn report_only_mode_only_changes_backfill_operations_ledger() {
@@ -1270,18 +1431,11 @@ mod tests {
             .lock()
             .unwrap_or_else(|e| e.into_inner());
         let temp = Temp::new();
-        let seg1 = temp.path().join("chronicle/20260808/mic/120000_300");
-        fs::create_dir_all(seg1.join("talents")).unwrap();
-        fs::write(
-            seg1.join("talents/speaker_labels.json"),
-            r#"{"labels": [], "skipped": true}"#,
-        )
-        .unwrap();
-        fs::write(seg1.join("audio.npz"), b"fake npz").unwrap();
+        let (segment, key) = report_only_resolving_fixture(temp.path());
+        let evidence_path = temp.path().join("awareness/voiceprint_evidence.json");
+        let stale_evidence = fs::read(&evidence_path).unwrap();
+        let before = filtered_journal_snapshot(temp.path(), true);
 
-        let initial_journal_files = collect_all_files(temp.path());
-
-        // Run coordinator with commit = false (report-only)
         let req = crate::backfill_coordinator::StartBackfillRequest {
             operation_id: Some("bfop-report-only".to_owned()),
             commit: false,
@@ -1289,33 +1443,30 @@ mod tests {
             accumulation: false,
             now_ms: 1,
         };
-        let _ = crate::backfill_coordinator::start_backfill(temp.path(), &req).unwrap();
+        let status = crate::backfill_coordinator::run_backfill_blocking(temp.path(), &req).unwrap();
+        assert_eq!(status.status, BackfillStatusKind::Done);
+        assert_eq!(status.error_count, 0);
 
-        for _ in 0..50 {
-            std::thread::sleep(Duration::from_millis(20));
-            if let Some(s) =
-                crate::backfill_coordinator::backfill_status(temp.path(), "bfop-report-only")
-                    .unwrap()
-                && s.status == BackfillStatusKind::Done
-            {
-                break;
-            }
-        }
+        let ledger_path = crate::backfill_operations::backfill_operations_path(temp.path());
+        let rows = crate::backfill_operations::load_backfill_operations(&ledger_path).unwrap();
+        let folded = crate::backfill_operations::fold_backfill_operation(&rows, "bfop-report-only")
+            .unwrap()
+            .expect("folded operation");
+        assert_eq!(
+            folded.checkpointed_segments.get(&key),
+            Some(&BackfillCheckpointOutcome::Processed),
+            "segment must be Processed (not Skipped) so resolve() actually ran"
+        );
 
-        let final_journal_files = collect_all_files(temp.path());
-        // Only speakers/backfill-operations.jsonl (and lock files) was added
-        for p in final_journal_files.keys() {
-            if p.ends_with(Path::new("speakers").join("backfill-operations.jsonl"))
-                || p.ends_with(Path::new("speakers").join("backfill-operations.jsonl.lock"))
-                || p.starts_with(temp.path().join("health").join("locks"))
-            {
-                continue;
-            }
-            assert!(
-                initial_journal_files.contains_key(p),
-                "unexpected new file in report-only: {p:?}"
-            );
-        }
+        let after = filtered_journal_snapshot(temp.path(), true);
+        assert_eq!(
+            after, before,
+            "report-only coordinator must not create, modify, or delete files outside backfill-operations.jsonl*"
+        );
+        assert!(!temp.path().join("entities/ambiguities.jsonl").exists());
+        assert!(!temp.path().join("entities/ambiguities.jsonl.lock").exists());
+        assert!(!segment.join("talents/speaker_labels.json").exists());
+        assert_eq!(fs::read(&evidence_path).unwrap(), stale_evidence);
     }
 
     #[test]
