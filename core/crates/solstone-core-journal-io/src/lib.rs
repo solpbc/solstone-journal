@@ -276,7 +276,7 @@ pub use paths::{
     iter_segments, iter_segments_skipping_unreadable_streams, iter_segments_with_stream_filter,
     iter_stream_segments, list_dir_entries, list_dir_entries_bounded, path_lexists,
     realpath_non_strict, resolve_configured_journal, resolve_journal_path, same_directory,
-    segment_origin, segment_path, utf8_identities,
+    segment_key_os, segment_origin, segment_path, utf8_identities,
 };
 #[cfg(unix)]
 pub use readers::read_bytes_bound;

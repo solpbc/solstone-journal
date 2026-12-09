@@ -1124,6 +1124,116 @@ fn extracted_pdf_is_not_reported_in_either_layout() {
     assert_eq!(status("orphan_segment_pdf", &c), Status::Ok);
 }
 #[test]
+fn orphan_pdf_single_pass_parity_boundaries_and_isolation() {
+    let c = fixture();
+    let day = c.journal_path.join("chronicle").join("20260102");
+    // 1. Suffixed direct segment with uppercase .PDF -> detected
+    let direct_orphan = day.join("093000_300_summary");
+    fs::create_dir_all(&direct_orphan).unwrap();
+    fs::write(direct_orphan.join("scan.PDF"), b"pdf").unwrap();
+    // 2. Sibling direct segment WITH transcript -> NOT detected (tests per-segment transcript isolation)
+    let direct_done = day.join("094500_300");
+    fs::create_dir_all(&direct_done).unwrap();
+    fs::write(direct_done.join("done.pdf"), b"pdf").unwrap();
+    fs::write(direct_done.join("x_transcript.md"), b"# done\n").unwrap();
+    // 3. Non-segment depth-1 dirs (health, notes, word-attached foo090000_300) -> NOT detected
+    for non_seg in ["health", "notes", "foo090000_300"] {
+        let dir = day.join(non_seg);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("ignored.pdf"), b"pdf").unwrap();
+    }
+    // 4. Same-stream transcript isolation: paired + orphan siblings under import.document
+    let stream_done = day.join("import.document").join("100000_300");
+    fs::create_dir_all(&stream_done).unwrap();
+    fs::write(stream_done.join("done.pdf"), b"pdf").unwrap();
+    fs::write(stream_done.join("doc_transcript.md"), b"# ok\n").unwrap();
+    let stream_orphan = day.join("import.document").join("101500_300");
+    fs::create_dir_all(&stream_orphan).unwrap();
+    fs::write(stream_orphan.join("orphan.pdf"), b"pdf").unwrap();
+    // 5. Depth-3 subdir inside a direct segment -> parity preserved
+    let nested = direct_done.join("sub");
+    fs::create_dir_all(&nested).unwrap();
+    fs::write(nested.join("nested.pdf"), b"pdf").unwrap();
+
+    let found = result("orphan_segment_pdf", &c);
+    assert_eq!(found.status, Status::Warn);
+    let expect_direct: PathBuf = ["chronicle", "20260102", "093000_300_summary", "scan.PDF"]
+        .iter()
+        .collect();
+    let expect_stream: PathBuf = [
+        "chronicle",
+        "20260102",
+        "import.document",
+        "101500_300",
+        "orphan.pdf",
+    ]
+    .iter()
+    .collect();
+    let expect_nested: PathBuf = ["chronicle", "20260102", "094500_300", "sub", "nested.pdf"]
+        .iter()
+        .collect();
+    assert!(
+        found.detail.contains(&expect_direct.display().to_string()),
+        "{}",
+        found.detail
+    );
+    assert!(
+        found.detail.contains(&expect_stream.display().to_string()),
+        "{}",
+        found.detail
+    );
+    assert!(
+        found.detail.contains(&expect_nested.display().to_string()),
+        "{}",
+        found.detail
+    );
+    assert!(!found.detail.contains("done.pdf"), "{}", found.detail);
+    assert!(!found.detail.contains("ignored.pdf"), "{}", found.detail);
+}
+#[cfg(unix)]
+#[test]
+fn orphan_pdf_single_pass_symlinks_and_unreadable_dirs() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    struct RestoreMode(PathBuf);
+    impl Drop for RestoreMode {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+        }
+    }
+    let c = fixture();
+    let day = c.journal_path.join("chronicle").join("20260103");
+    let target_dir = c.journal_path.join("external");
+    fs::create_dir_all(&target_dir).unwrap();
+    let real_pdf = target_dir.join("linked.pdf");
+    fs::write(&real_pdf, b"pdf").unwrap();
+    let real_seg = target_dir.join("real_seg");
+    fs::create_dir_all(&real_seg).unwrap();
+    fs::write(real_seg.join("via_dir.pdf"), b"pdf").unwrap();
+
+    // Symlinked PDF + broken PDF symlink in a stream segment
+    let seg_a = day.join("import.document").join("110000_300");
+    fs::create_dir_all(&seg_a).unwrap();
+    symlink(&real_pdf, seg_a.join("linked.pdf")).unwrap();
+    symlink(target_dir.join("missing.pdf"), seg_a.join("broken.pdf")).unwrap();
+    // Symlinked segment dir
+    symlink(&real_seg, day.join("import.document").join("111500_300")).unwrap();
+    // Unreadable stream dir + unreadable segment dir skipped without hiding siblings
+    let locked_stream = day.join("locked.stream");
+    fs::create_dir_all(locked_stream.join("120000_300")).unwrap();
+    fs::set_permissions(&locked_stream, fs::Permissions::from_mode(0o000)).unwrap();
+    let _restore_stream = RestoreMode(locked_stream);
+    let locked_seg = day.join("import.document").join("113000_300");
+    fs::create_dir_all(&locked_seg).unwrap();
+    fs::set_permissions(&locked_seg, fs::Permissions::from_mode(0o000)).unwrap();
+    let _restore_seg = RestoreMode(locked_seg);
+
+    let found = result("orphan_segment_pdf", &c);
+    assert_eq!(found.status, Status::Warn);
+    assert!(found.detail.contains("linked.pdf"), "{}", found.detail);
+    assert!(found.detail.contains("via_dir.pdf"), "{}", found.detail);
+    assert!(!found.detail.contains("broken.pdf"), "{}", found.detail);
+}
+#[test]
 fn no_enabled_clients_skip_client_delivery_and_ingest_checks() {
     let c = fixture();
     for name in [

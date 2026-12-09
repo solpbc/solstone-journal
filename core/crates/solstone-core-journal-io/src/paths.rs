@@ -886,7 +886,8 @@ pub fn is_day_key(value: &str) -> bool {
     value.len() == 8 && value.bytes().all(|byte| byte.is_ascii_digit())
 }
 
-fn segment_key_os(name: &OsStr) -> Option<&str> {
+/// Extract the canonical `HHMMSS_<digits>` segment key from a directory name, if present.
+pub fn segment_key_os(name: &OsStr) -> Option<&str> {
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;

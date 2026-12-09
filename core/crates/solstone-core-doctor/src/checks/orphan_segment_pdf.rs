@@ -17,15 +17,7 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
-    let mut orphans = pdf_segment_files(&context.journal_path, &chronicle)
-        .into_iter()
-        .filter(|path| !has_transcript(path.parent().unwrap_or(Path::new(""))))
-        .filter_map(|path| {
-            path.strip_prefix(&context.journal_path)
-                .ok()
-                .map(|path| path.display().to_string())
-        })
-        .collect::<Vec<_>>();
+    let mut orphans = orphan_pdf_paths(&context.journal_path, &chronicle);
     orphans.sort();
     orphans.dedup();
     if orphans.is_empty() {
@@ -75,63 +67,77 @@ fn entry_is_file(entry: &std::fs::DirEntry) -> bool {
     }
 }
 
-/// PDF files held directly in a chronicle segment, in both layouts: a segment
-/// under a stream directory (`<day>/<stream>/<segment>/`) and a default-stream
-/// segment that sits directly in the day (`<day>/<segment>/`).
-fn pdf_segment_files(journal: &Path, chronicle: &Path) -> Vec<PathBuf> {
-    let mut files = Vec::new();
+/// Single-pass walk over `chronicle/` collecting orphaned PDF paths from both
+/// layouts: named-stream segments (`<day>/<stream>/<segment>/*.pdf`) and direct
+/// default-stream segments (`<day>/<segment>/*.pdf`, plus any depth-3 nested
+/// subdirectories matching the prior depth-3 walk). Each segment directory is
+/// read once to collect `.pdf` files and check for a sibling `*_transcript.md`.
+fn orphan_pdf_paths(journal: &Path, chronicle: &Path) -> Vec<String> {
+    let mut orphans = Vec::new();
     let Ok(days) = std::fs::read_dir(chronicle) else {
-        return files;
+        return orphans;
     };
     for day_entry in days.filter_map(Result::ok) {
         if !entry_is_dir(&day_entry) {
             continue;
         }
-        let day_path = day_entry.path();
-        visit_pdfs(&day_path, 1, &mut files);
-        if let Ok(segments) = solstone_core_journal_io::iter_segments_skipping_unreadable_streams(
-            journal,
-            solstone_core_journal_io::PathOrDay::Directory(&day_path),
-        ) {
-            for segment in segments
-                .iter()
-                .filter(|segment| segment.stream().is_direct())
-            {
-                let Ok(entries) = std::fs::read_dir(segment.path()) else {
-                    continue;
-                };
-                for entry in entries.filter_map(Result::ok) {
-                    if is_pdf_name(&entry.file_name()) && entry_is_file(&entry) {
-                        files.push(entry.path());
+        let Ok(depth1_entries) = std::fs::read_dir(day_entry.path()) else {
+            continue;
+        };
+        for depth1 in depth1_entries.filter_map(Result::ok) {
+            if !entry_is_dir(&depth1) {
+                continue;
+            }
+            let is_direct = solstone_core_journal_io::segment_key_os(&depth1.file_name()).is_some();
+            let Ok(depth2_entries) = std::fs::read_dir(depth1.path()) else {
+                continue;
+            };
+            let mut direct_pdfs: Vec<PathBuf> = Vec::new();
+            let mut direct_has_transcript = false;
+            for depth2 in depth2_entries.filter_map(Result::ok) {
+                if is_direct {
+                    let name = depth2.file_name();
+                    if name.to_string_lossy().ends_with("_transcript.md") {
+                        direct_has_transcript = true;
+                    } else if is_pdf_name(&name) && entry_is_file(&depth2) {
+                        direct_pdfs.push(depth2.path());
+                    }
+                }
+                if entry_is_dir(&depth2) {
+                    collect_segment_dir_orphans(journal, &depth2.path(), &mut orphans);
+                }
+            }
+            if is_direct && !direct_has_transcript {
+                for pdf in direct_pdfs {
+                    if let Ok(rel) = pdf.strip_prefix(journal) {
+                        orphans.push(rel.display().to_string());
                     }
                 }
             }
         }
     }
-    files
+    orphans
 }
 
-fn visit_pdfs(root: &Path, depth: usize, files: &mut Vec<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(root) else {
+fn collect_segment_dir_orphans(journal: &Path, segment_dir: &Path, orphans: &mut Vec<String>) {
+    let Ok(entries) = std::fs::read_dir(segment_dir) else {
         return;
     };
+    let mut pdfs: Vec<PathBuf> = Vec::new();
+    let mut has_transcript = false;
     for entry in entries.filter_map(Result::ok) {
-        if depth == 3 {
-            if is_pdf_name(&entry.file_name()) && entry_is_file(&entry) {
-                files.push(entry.path());
-            }
-        } else if entry_is_dir(&entry) {
-            visit_pdfs(&entry.path(), depth + 1, files);
+        let name = entry.file_name();
+        if name.to_string_lossy().ends_with("_transcript.md") {
+            has_transcript = true;
+        } else if is_pdf_name(&name) && entry_is_file(&entry) {
+            pdfs.push(entry.path());
         }
     }
-}
-fn has_transcript(parent: &Path) -> bool {
-    std::fs::read_dir(parent).ok().is_some_and(|entries| {
-        entries.filter_map(Result::ok).any(|entry| {
-            entry
-                .file_name()
-                .to_string_lossy()
-                .ends_with("_transcript.md")
-        })
-    })
+    if !has_transcript {
+        for pdf in pdfs {
+            if let Ok(rel) = pdf.strip_prefix(journal) {
+                orphans.push(rel.display().to_string());
+            }
+        }
+    }
 }
