@@ -24,9 +24,10 @@ use solstone_core_spp_ratls::ratls::http::{
 };
 use solstone_core_spp_ratls::{
     AdmissionClock, AttestationFailureKind, AttestationSession, AttestationState,
-    AttestationStateStore, AttestedIo, ChannelAdmission, CompositeVerdict, NvattestEnsureStatus,
-    PRODUCTION_PCR_SHA256_PINS, RatlsEndpoint, Trailing, append_bearer_header,
-    perform_fresh_reattest_with, send_admission_probe,
+    AttestationStateStore, AttestedIo, ChannelAdmission, CompositeVerdict,
+    FreshAdmittedChannelWith, NvattestEnsureStatus, PRODUCTION_PCR_SHA256_PINS, RatlsEndpoint,
+    Trailing, append_bearer_header, perform_fresh_reattest_admitted_with_clock,
+    send_admission_probe,
 };
 #[cfg(test)]
 pub(crate) use solstone_core_system::speech_routing::COMPILED_HOSTED_SPEECH_CAPABILITIES;
@@ -1165,11 +1166,14 @@ where
 /// Establish one freshly attested hosted speech v2 session, enforcing:
 /// 1. pre-channel compiled capability check (zero egress on dark default),
 /// 2. confidential lane + `confidential_audio` opt-in policy + credential,
-/// 3. fresh RA-TLS attestation,
-/// 4. post-attestation measured PCR capability admission + optional recording-contract
-///    match + `ChannelAdmission` strictly BEFORE `clear_transcription_verification`,
-///    `send_admission_probe`, and any request body,
-/// 5. single entitlement admission probe for the recording session.
+/// 3. fresh RA-TLS attestation carrying the verifier's authoritative session
+///    timestamps and original `ChannelAdmission`,
+/// 4. pre-probe freshness verification, measured PCR capability admission, and
+///    optional recording-contract match strictly BEFORE
+///    `clear_transcription_verification`, `send_admission_probe`, and any
+///    request body,
+/// 5. single entitlement admission probe for the recording session followed by
+///    a post-probe freshness check before returning the live session.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn open_hosted_v2_session_with<R, E, S, C>(
     language_tag: &str,
@@ -1188,7 +1192,12 @@ where
     R: FnOnce(&Path) -> NvattestEnsureStatus,
     S: AttestedIo,
     C: AdmissionClock,
-    E: FnOnce(&RatlsEndpoint, &Path, Duration) -> Result<(CompositeVerdict, S), &'static str>,
+    E: FnOnce(
+        &RatlsEndpoint,
+        &Path,
+        Duration,
+        &dyn AdmissionClock,
+    ) -> Result<(CompositeVerdict, ChannelAdmission, S), &'static str>,
 {
     open_hosted_v2_session_matching(
         language_tag,
@@ -1225,7 +1234,12 @@ where
     R: FnOnce(&Path) -> NvattestEnsureStatus,
     S: AttestedIo,
     C: AdmissionClock,
-    E: FnOnce(&RatlsEndpoint, &Path, Duration) -> Result<(CompositeVerdict, S), &'static str>,
+    E: FnOnce(
+        &RatlsEndpoint,
+        &Path,
+        Duration,
+        &dyn AdmissionClock,
+    ) -> Result<(CompositeVerdict, ChannelAdmission, S), &'static str>,
 {
     (control.checkpoint)()?;
     if !supports_any_image(hosted_caps, language_tag, profile_id) {
@@ -1248,11 +1262,12 @@ where
     };
 
     let now_before = clock.now_system();
-    let mut channel = perform_fresh_reattest_with(
+    let channel = perform_fresh_reattest_admitted_with_clock(
         state,
         &endpoint.base_url,
         nvattest_dir,
         ATTESTED_CHANNEL_TIMEOUT,
+        &clock,
         readiness,
         establish,
     )
@@ -1276,14 +1291,58 @@ where
         deferred_from_attestation(state, now_before)
     })?;
 
-    // Anchor the returned session's cadence timestamps to the caller's AdmissionClock
-    // (a no-op under production SystemAdmissionClock, deterministic under FakeClock).
-    let session_now = clock.now_system();
-    channel.session.started_at = session_now;
-    channel.session.tpm_heartbeat_at = session_now;
-    channel.session.gpu_reattest_at = session_now;
+    finalize_hosted_v2_session(
+        channel,
+        credential,
+        language_tag,
+        profile_id,
+        journal_path,
+        state,
+        hosted_caps,
+        expected_tuple,
+        clock,
+        control,
+    )
+}
 
+fn check_channel_freshness(
+    session: &AttestationSession,
+    admission: &ChannelAdmission,
+    clock: &dyn AdmissionClock,
+    state: &AttestationStateStore,
+) -> Result<(), TranscribeError> {
+    let now_sys = clock.now_system();
+    let now_mono = clock.now_monotonic();
+    if session.status(now_sys) != "verified" || !admission.permits_new_request(now_sys, now_mono) {
+        state.clear_active_session();
+        return Err(deferred(
+            "attestation_stale",
+            "attested speech v2 channel window expired; fresh attestation required",
+        ));
+    }
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn finalize_hosted_v2_session<S, C>(
+    mut channel: FreshAdmittedChannelWith<S>,
+    credential: String,
+    language_tag: &str,
+    profile_id: &str,
+    journal_path: &Path,
+    state: &AttestationStateStore,
+    hosted_caps: &HostedSpeechCapabilities,
+    expected_tuple: Option<&HostedSpeechCapability>,
+    clock: C,
+    control: HostedV2Control<'_>,
+) -> Result<HostedV2Session<S, C>, TranscribeError>
+where
+    S: AttestedIo,
+    C: AdmissionClock,
+{
     (control.checkpoint)()?;
+    check_channel_freshness(&channel.session, &channel.admission, &clock, state)?;
+
     let tuple = admit_verdict(
         hosted_caps,
         &channel.session.verdict,
@@ -1298,17 +1357,6 @@ where
             "re-attested image speech v2 parameters diverged mid-recording",
         ));
     }
-    let admission = ChannelAdmission::admit(
-        channel.session.verdict.gpu.status,
-        session_now,
-        clock.now_monotonic(),
-    )
-    .map_err(|_| {
-        deferred(
-            "attestation_failed",
-            "attested GPU status window is insufficient for hosted speech",
-        )
-    })?;
 
     let _ = solstone_core_brain::clear_transcription_verification(journal_path);
 
@@ -1321,6 +1369,7 @@ where
         return Err(deferred(code, "the confidential admission probe failed"));
     }
     (control.checkpoint)()?;
+    check_channel_freshness(&channel.session, &channel.admission, &clock, state)?;
 
     let _ = control.locale;
     Ok(HostedV2Session {
@@ -1328,7 +1377,7 @@ where
         credential,
         stream: channel.stream,
         session: channel.session,
-        admission,
+        admission: channel.admission,
         tuple,
         clock,
         timeout: TRANSCRIBE_V2_TIMEOUT,
@@ -1371,7 +1420,9 @@ mod tests {
         snp::{CpuAppraisal, CpuTcb, TcbVersion},
     };
     use solstone_core_spp_ratls::{
-        AdmissionClock, AttestationStateStore, AttestedIo, CompositeVerdict, NvattestEnsureStatus,
+        AdmissionClock, AttestationFailure, AttestationFailureKind, AttestationSession,
+        AttestationStateStore, AttestedIo, ChannelAdmission, ChannelStatus, CompositeVerdict,
+        FreshAdmittedChannelWith, GPU_REATTEST_INTERVAL, NvattestEnsureStatus,
         OFFLINE_STATUS_MIN_REMAINING, OFFLINE_STATUS_REQUEST_WINDOW, PRODUCTION_PCR_SHA256_PINS,
         SESSION_CAP, TPM_HEARTBEAT_INTERVAL, Trailing,
     };
@@ -1399,6 +1450,8 @@ mod tests {
         precision: HostedV2Precision::TokenOnset,
     }];
 
+    const FIXED_BASE_UNIX_SECS: u64 = 1_700_000_000;
+
     #[derive(Clone)]
     struct FakeClock {
         sys: Arc<Mutex<SystemTime>>,
@@ -1408,7 +1461,9 @@ mod tests {
     impl FakeClock {
         fn new() -> Self {
             Self {
-                sys: Arc::new(Mutex::new(SystemTime::now())),
+                sys: Arc::new(Mutex::new(
+                    UNIX_EPOCH + Duration::from_secs(FIXED_BASE_UNIX_SECS),
+                )),
                 mono: Arc::new(Mutex::new(Instant::now())),
             }
         }
@@ -1417,6 +1472,32 @@ mod tests {
             *self.sys.lock().unwrap() += delta;
             *self.mono.lock().unwrap() += delta;
         }
+
+        fn advance_system(&self, delta: Duration) {
+            *self.sys.lock().unwrap() += delta;
+        }
+
+        fn rewind_system(&self, delta: Duration) {
+            *self.sys.lock().unwrap() -= delta;
+        }
+
+        fn advance_monotonic(&self, delta: Duration) {
+            *self.mono.lock().unwrap() += delta;
+        }
+    }
+
+    fn admit_mock<S>(
+        verdict: CompositeVerdict,
+        stream: S,
+        clock: &dyn AdmissionClock,
+    ) -> Result<(CompositeVerdict, ChannelAdmission, S), &'static str> {
+        let admission = ChannelAdmission::admit(
+            verdict.gpu.status,
+            clock.now_system(),
+            clock.now_monotonic(),
+        )
+        .map_err(|error| error.reason_code)?;
+        Ok((verdict, admission, stream))
     }
 
     impl AdmissionClock for FakeClock {
@@ -1535,6 +1616,7 @@ mod tests {
         call_index: usize,
         last_trailing: Trailing,
         fail_trailing_with: Option<io::ErrorKind>,
+        on_probe: Option<Box<dyn FnMut() + Send>>,
     }
 
     impl EchoingV2Stream {
@@ -1554,11 +1636,17 @@ mod tests {
                 call_index: 0,
                 last_trailing: Trailing::None,
                 fail_trailing_with: None,
+                on_probe: None,
             }
         }
 
         fn with_trailing_error(mut self, kind: io::ErrorKind) -> Self {
             self.fail_trailing_with = Some(kind);
+            self
+        }
+
+        fn with_on_probe(mut self, hook: impl FnMut() + Send + 'static) -> Self {
+            self.on_probe = Some(Box::new(hook));
             self
         }
 
@@ -1570,6 +1658,9 @@ mod tests {
                 if self.write_buf.windows(4).any(|w| w == b"\r\n\r\n") {
                     self.write_buf.clear();
                     self.probe_done = true;
+                    if let Some(on_probe) = self.on_probe.as_mut() {
+                        on_probe();
+                    }
                     self.pending_read = http_resp(404, b"{\"error\":\"not found\"}", &[]);
                     self.read_offset = 0;
                     self.last_trailing = Trailing::None;
@@ -1900,29 +1991,37 @@ mod tests {
         let dark_caps = HostedSpeechCapabilities::production_default();
         assert!(!supports_any_image(&dark_caps, "en-US", TE_PROFILE));
         for tag in ["xx-canary", "en-US"] {
-            let err = open_hosted_v2_session_with(
-                tag,
-                TE_PROFILE,
-                Path::new("/unused"),
-                Path::new("/unused"),
-                &active_config(),
-                &store,
-                &dark_caps,
-                clock.clone(),
-                |_| NvattestEnsureStatus::AlreadyInstalled,
-                |_, _, _| -> Result<(CompositeVerdict, MockV2Stream), &'static str> {
-                    attempts.fetch_add(1, Ordering::SeqCst);
-                    panic!("dark table must never establish a channel")
-                },
-                HostedV2Control {
-                    locale: "en-US",
-                    observation: None,
-                    checkpoint: &|| Ok(()),
-                    service_io: &|_| {},
-                },
-            )
-            .err()
-            .unwrap();
+            let err =
+                open_hosted_v2_session_with(
+                    tag,
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &store,
+                    &dark_caps,
+                    clock.clone(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    |_,
+                     _,
+                     _,
+                     _|
+                     -> Result<
+                        (CompositeVerdict, ChannelAdmission, MockV2Stream),
+                        &'static str,
+                    > {
+                        attempts.fetch_add(1, Ordering::SeqCst);
+                        panic!("dark table must never establish a channel")
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+                .err()
+                .unwrap();
             assert_prerequisite_deferred_and_sanitized(
                 &err,
                 "hosted_language_unavailable",
@@ -1962,7 +2061,7 @@ mod tests {
             &caps,
             clock,
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            |_, _, _| -> Result<(CompositeVerdict, MockV2Stream), &'static str> {
+            |_, _, _, _| -> Result<(CompositeVerdict, ChannelAdmission, MockV2Stream), &'static str> {
                 attempts.fetch_add(1, Ordering::SeqCst);
                 panic!("disabled confidential_audio must never establish a channel")
             },
@@ -2069,14 +2168,14 @@ mod tests {
                 &caps,
                 FakeClock::new(),
                 |_| NvattestEnsureStatus::AlreadyInstalled,
-                move |_, _, _| {
+                move |_, _, _, establish_clock| {
                     let mut v = make_verdict(pcr, verified, GpuStatusAuthorization::OnlineNonce);
                     if bad_legs {
                         v.legs = ["cpu", "none"];
                     }
                     // Even if the mock server would send 200 OK with spoofed X-Sol-Profile headers,
                     // admission MUST abort before writing a single byte!
-                    Ok((
+                    admit_mock(
                         v,
                         MockV2Stream::new(
                             vec![ScriptedResponse {
@@ -2090,7 +2189,8 @@ mod tests {
                             written_ref,
                             reqs,
                         ),
-                    ))
+                        establish_clock,
+                    )
                 },
                 HostedV2Control {
                     locale: "en-US",
@@ -2144,14 +2244,15 @@ mod tests {
             &caps,
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                Ok((
+            move |_, _, _, establish_clock| {
+                admit_mock(
                     make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                     EchoingV2Stream::new(written, captured, |_, _| ScriptedResponse {
                         raw_bytes: http_resp(404, b"{\"error\":\"not found\"}", &[]),
                         trailing: Trailing::None,
                     }),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2414,8 +2515,8 @@ mod tests {
             &test_caps(),
             clock.clone(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                Ok((
+            move |_, _, _, establish_clock| {
+                admit_mock(
                     make_verdict(
                         TEST_IMAGE_8_PCR,
                         true,
@@ -2443,7 +2544,8 @@ mod tests {
                         ),
                         trailing: Trailing::None,
                     }),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2482,8 +2584,8 @@ mod tests {
             &test_caps(),
             clock2.clone(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                Ok((
+            move |_, _, _, establish_clock| {
+                admit_mock(
                     make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                     EchoingV2Stream::new(written2_ref, captured2, |_, meta| ScriptedResponse {
                         raw_bytes: http_resp(
@@ -2504,7 +2606,8 @@ mod tests {
                         ),
                         trailing: Trailing::None,
                     }),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2540,8 +2643,8 @@ mod tests {
             &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                Ok((
+            move |_, _, _, establish_clock| {
+                admit_mock(
                     make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                     EchoingV2Stream::new(written3, captured3, |_, meta| ScriptedResponse {
                         raw_bytes: http_resp(
@@ -2562,7 +2665,8 @@ mod tests {
                         ),
                         trailing: Trailing::Surplus,
                     }),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2597,9 +2701,9 @@ mod tests {
                 &test_caps(),
                 FakeClock::new(),
                 |_| NvattestEnsureStatus::AlreadyInstalled,
-                move |_, _, _| {
+                move |_, _, _, establish_clock| {
                     let hdrs = extra_hdrs.clone();
-                    Ok((
+                    admit_mock(
                         make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                         EchoingV2Stream::new(written4_ref, captured4, move |_, meta| {
                             ScriptedResponse {
@@ -2622,7 +2726,8 @@ mod tests {
                                 trailing,
                             }
                         }),
-                    ))
+                        establish_clock,
+                    )
                 },
                 HostedV2Control {
                     locale: "en-US",
@@ -2671,8 +2776,8 @@ mod tests {
             &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                Ok((
+            move |_, _, _, establish_clock| {
+                admit_mock(
                     make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                     EchoingV2Stream::new(written, captured_ref, |idx, meta| {
                         let (text, fragments) = if idx == 0 {
@@ -2722,7 +2827,8 @@ mod tests {
                             trailing: Trailing::None,
                         }
                     }),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2808,16 +2914,17 @@ mod tests {
             &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
+            move |_, _, _, establish_clock| {
                 cancelled_ref.store(true, Ordering::SeqCst);
-                Ok((
+                admit_mock(
                     make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                     MockV2Stream::new(
                         Vec::new(),
                         written_cancel_ref,
                         Arc::new(Mutex::new(Vec::new())),
                     ),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2850,8 +2957,8 @@ mod tests {
             &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                Ok((
+            move |_, _, _, establish_clock| {
+                admit_mock(
                     make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
                     EchoingV2Stream::new(
                         Arc::new(Mutex::new(Vec::new())),
@@ -2889,7 +2996,8 @@ mod tests {
                             }
                         },
                     ),
-                ))
+                    establish_clock,
+                )
             },
             HostedV2Control {
                 locale: "en-US",
@@ -2961,8 +3069,8 @@ mod tests {
                     expected,
                     FakeClock::new(),
                     |_| NvattestEnsureStatus::AlreadyInstalled,
-                    move |_, _, _| {
-                        Ok((
+                    move |_, _, _, establish_clock| {
+                        admit_mock(
                             make_verdict(
                                 TEST_IMAGE_8_PCR,
                                 true,
@@ -2977,7 +3085,8 @@ mod tests {
                                 },
                             )
                             .with_trailing_error(io::ErrorKind::InvalidData),
-                        ))
+                            establish_clock,
+                        )
                     },
                     HostedV2Control {
                         locale: "en-US",
@@ -3018,8 +3127,8 @@ mod tests {
                     expected,
                     FakeClock::new(),
                     |_| NvattestEnsureStatus::AlreadyInstalled,
-                    move |_, _, _| {
-                        Ok((
+                    move |_, _, _, establish_clock| {
+                        admit_mock(
                             make_verdict(
                                 TEST_IMAGE_8_PCR,
                                 true,
@@ -3034,7 +3143,8 @@ mod tests {
                                 },
                             )
                             .with_trailing_error(io::ErrorKind::InvalidData),
-                        ))
+                            establish_clock,
+                        )
                     },
                     HostedV2Control {
                         locale: "en-US",
@@ -3155,7 +3265,7 @@ mod tests {
                         expected,
                         clk,
                         |_| NvattestEnsureStatus::AlreadyInstalled,
-                        move |_, _, _| {
+                        move |_, _, _, establish_clock| {
                             let hdrs: Vec<(&str, &str)> = match (cause, conn_idx) {
                                 (ReopenCause::ConnectionClose, 0) => {
                                     vec![("Connection", "close")]
@@ -3166,7 +3276,7 @@ mod tests {
                                 (ReopenCause::TrailingEof, 0) => Trailing::Eof,
                                 _ => Trailing::None,
                             };
-                            Ok((
+                            admit_mock(
                                 make_verdict(TEST_IMAGE_8_PCR, true, status),
                                 EchoingV2Stream::new(wbuf, cap, move |_, meta| ScriptedResponse {
                                     raw_bytes: http_resp(
@@ -3176,7 +3286,8 @@ mod tests {
                                     ),
                                     trailing,
                                 }),
-                            ))
+                                establish_clock,
+                            )
                         },
                         HostedV2Control {
                             locale: "en-US",
@@ -3288,13 +3399,13 @@ mod tests {
                         expected,
                         FakeClock::new(),
                         |_| NvattestEnsureStatus::AlreadyInstalled,
-                        move |_, _, _| {
+                        move |_, _, _, establish_clock| {
                             let pcr = if idx == 0 {
                                 TEST_IMAGE_8_PCR
                             } else {
                                 pcr_divergent
                             };
-                            Ok((
+                            admit_mock(
                                 make_verdict(pcr, true, GpuStatusAuthorization::OnlineNonce),
                                 EchoingV2Stream::new(
                                     wbuf,
@@ -3308,7 +3419,8 @@ mod tests {
                                         trailing: Trailing::None,
                                     },
                                 ),
-                            ))
+                                establish_clock,
+                            )
                         },
                         HostedV2Control {
                             locale: "en-US",
@@ -3336,6 +3448,1425 @@ mod tests {
                 solstone_core_brain::read_transcription_verification(journal_path).is_some(),
                 "pre-existing verification marker must NOT be cleared when Connection 2 diverges"
             );
+        }
+    }
+
+    fn ok_empty_v2_stream(written: Arc<Mutex<Vec<u8>>>) -> EchoingV2Stream {
+        EchoingV2Stream::new(written, Arc::new(Mutex::new(Vec::new())), |_, meta| {
+            ScriptedResponse {
+                raw_bytes: http_resp(
+                    200,
+                    &serde_json::to_vec(&json!({
+                        "protocol_version": 2,
+                        "request_id": meta["request_id"],
+                        "profile_id": TE_PROFILE,
+                        "sample_rate": 16000,
+                        "samples_len": meta["samples_len"],
+                        "audio_sha256": meta["audio_sha256"],
+                        "precision": "token_onset",
+                        "text": "",
+                        "fragments": []
+                    }))
+                    .unwrap(),
+                    &[],
+                ),
+                trailing: Trailing::None,
+            }
+        })
+    }
+
+    fn seed_verification_marker(journal_path: &Path) {
+        solstone_core_brain::record_transcription_verification(
+            journal_path,
+            "prior_refusal",
+            "https://endpoint",
+        )
+        .unwrap();
+        assert!(solstone_core_brain::read_transcription_verification(journal_path).is_some());
+    }
+
+    fn seed_store(
+        verified_at: SystemTime,
+        seed_failure: bool,
+    ) -> (
+        AttestationStateStore,
+        AttestationSession,
+        Option<AttestationFailure>,
+    ) {
+        let state = AttestationStateStore::new();
+        let prior_verified = AttestationSession {
+            verdict: make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+            started_at: verified_at,
+            tpm_heartbeat_at: verified_at,
+            gpu_reattest_at: verified_at,
+        };
+        state.record_attestation_verified(prior_verified.clone());
+        let prior_failure = if seed_failure {
+            state.record_attestation_failed(AttestationFailureKind::Failed, "certificate_invalid");
+            Some(AttestationFailure {
+                kind: AttestationFailureKind::Failed,
+                reason_code: "certificate_invalid",
+            })
+        } else {
+            None
+        };
+        (state, prior_verified, prior_failure)
+    }
+
+    #[test]
+    fn preserves_authoritative_timestamps_and_enforces_pre_probe_freshness_ordering() {
+        let caps = test_caps();
+
+        // 1. Aged-but-still-current verification at fixed T_verify = T0 - 5 min through
+        //    open_hosted_v2_session_with preserves exact T_verify in both HostedV2Session
+        //    and AttestationStateStore, clears a pre-existing verification marker, allows
+        //    Window 1 at T0 + 5 min - 1s, and rejects Window 2 at T0 + 5 min with 0 bytes.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let m0 = clock.now_monotonic();
+            let t_verify = t0 - Duration::from_secs(5 * 60);
+            let state = AttestationStateStore::new();
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+
+            let mut session = open_hosted_v2_session_with(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                clock.clone(),
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, _| {
+                    let verdict =
+                        make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce);
+                    let admission =
+                        ChannelAdmission::admit(verdict.gpu.status, t_verify, m0).unwrap();
+                    Ok((verdict, admission, ok_empty_v2_stream(written_ref)))
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .expect("aged-but-current verification must succeed");
+
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_none());
+            assert_eq!(session.session.started_at, t_verify);
+            assert_eq!(session.session.tpm_heartbeat_at, t_verify);
+            assert_eq!(session.session.gpu_reattest_at, t_verify);
+            assert_eq!(
+                state.get_attestation_state().session,
+                Some(session.session.clone())
+            );
+
+            clock.advance(Duration::from_secs(5 * 60 - 1));
+            assert!(
+                session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .is_ok()
+            );
+            let bytes_after_w1 = written.lock().unwrap().len();
+
+            clock.advance(Duration::from_secs(1));
+            let err = session
+                .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                .unwrap_err();
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert_eq!(written.lock().unwrap().len(), bytes_after_w1);
+        }
+
+        // 2a. Pre-probe expiry when establish returns T0 - TPM_HEARTBEAT_INTERVAL under
+        //     both a prior-live-session store and a prior-failure store.
+        for seed_failure in [false, true] {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let m0 = clock.now_monotonic();
+            let (state, prior_verified, _) = seed_store(t0, seed_failure);
+            let state_before = state.get_attestation_state();
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, _| {
+                    let verdict =
+                        make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce);
+                    let admission = ChannelAdmission::admit(
+                        verdict.gpu.status,
+                        t0 - TPM_HEARTBEAT_INTERVAL,
+                        m0,
+                    )
+                    .unwrap();
+                    Ok((verdict, admission, ok_empty_v2_stream(written_ref)))
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| panic!("pre-probe expiry must have zero service I/O"),
+                },
+            )
+            .err()
+            .expect("expired verification must fail pre-probe");
+
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert!(written.lock().unwrap().is_empty());
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_some());
+            let snapshot = state.get_attestation_state();
+            assert!(snapshot.session.is_none());
+            if seed_failure {
+                assert_eq!(snapshot, state_before);
+            } else {
+                assert_eq!(snapshot.failure, None);
+                assert_eq!(snapshot.last_verified, Some(prior_verified));
+            }
+        }
+
+        // 2b. Post-establish checkpoint advances clock by +TPM_HEARTBEAT_INTERVAL.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let (state, _, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let calls = AtomicUsize::new(0);
+            let clock_cp = clock.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    admit_mock(
+                        make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+                        ok_empty_v2_stream(written_ref),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| {
+                        if calls.fetch_add(1, Ordering::SeqCst) == 1 {
+                            clock_cp.advance(TPM_HEARTBEAT_INTERVAL);
+                        }
+                        Ok(())
+                    },
+                    service_io: &|_| panic!("pre-probe expiry must have zero service I/O"),
+                },
+            )
+            .err()
+            .expect("post-establish TPM expiry must fail pre-probe");
+
+            assert_eq!(calls.load(Ordering::SeqCst), 2);
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert!(written.lock().unwrap().is_empty());
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_some());
+            assert!(state.get_attestation_state().session.is_none());
+        }
+
+        // 2c. Post-establish checkpoint advances clock by +121s on a live OfflineUntil
+        //     admission (deadline = T0 + 240s, still well inside TPM_HEARTBEAT_INTERVAL).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let (state, _, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let calls = AtomicUsize::new(0);
+            let clock_cp = clock.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    admit_mock(
+                        make_verdict(
+                            TEST_IMAGE_8_PCR,
+                            true,
+                            GpuStatusAuthorization::OfflineSignedAge {
+                                verified_at: t0,
+                                deadline: t0 + Duration::from_secs(240),
+                            },
+                        ),
+                        ok_empty_v2_stream(written_ref),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| {
+                        if calls.fetch_add(1, Ordering::SeqCst) == 1 {
+                            clock_cp
+                                .advance(OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1));
+                        }
+                        Ok(())
+                    },
+                    service_io: &|_| panic!("pre-probe expiry must have zero service I/O"),
+                },
+            )
+            .err()
+            .expect("post-establish offline window expiry must fail pre-probe");
+
+            assert_eq!(calls.load(Ordering::SeqCst), 2);
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert!(written.lock().unwrap().is_empty());
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_some());
+            assert!(state.get_attestation_state().session.is_none());
+        }
+
+        // 2d. Expired verification paired with incompatible PCR (IMAGE_6_PCR), both
+        //     directly from establish and via post-establish checkpoint, MUST return
+        //     ConfidentialDeferred("attestation_stale") rather than
+        //     SpeechPrerequisiteDeferred("hosted_profile_not_attested").
+        for via_checkpoint in [false, true] {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let m0 = clock.now_monotonic();
+            let (state, _, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let calls = AtomicUsize::new(0);
+            let clock_cp = clock.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    let verdict =
+                        make_verdict(IMAGE_6_PCR, true, GpuStatusAuthorization::OnlineNonce);
+                    if via_checkpoint {
+                        admit_mock(verdict, ok_empty_v2_stream(written_ref), establish_clock)
+                    } else {
+                        let admission = ChannelAdmission::admit(
+                            verdict.gpu.status,
+                            t0 - TPM_HEARTBEAT_INTERVAL,
+                            m0,
+                        )
+                        .unwrap();
+                        Ok((verdict, admission, ok_empty_v2_stream(written_ref)))
+                    }
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| {
+                        if calls.fetch_add(1, Ordering::SeqCst) == 1 && via_checkpoint {
+                            clock_cp.advance(TPM_HEARTBEAT_INTERVAL);
+                        }
+                        Ok(())
+                    },
+                    service_io: &|_| panic!("pre-probe expiry must have zero service I/O"),
+                },
+            )
+            .err()
+            .expect("expired incompatible verdict must fail with attestation_stale");
+
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert!(written.lock().unwrap().is_empty());
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_some());
+            assert!(state.get_attestation_state().session.is_none());
+        }
+    }
+
+    #[test]
+    fn independent_attestation_session_clocks_enforce_freshness_at_exact_boundaries() {
+        #[derive(Clone, Copy)]
+        enum SessionClock {
+            TpmHeartbeat,
+            GpuReattest,
+            SessionCap,
+        }
+
+        let caps = test_caps();
+        for (kind, limit) in [
+            (SessionClock::TpmHeartbeat, TPM_HEARTBEAT_INTERVAL),
+            (SessionClock::GpuReattest, GPU_REATTEST_INTERVAL),
+            (SessionClock::SessionCap, SESSION_CAP),
+        ] {
+            let make_session = |t0: SystemTime, target_age: Duration| {
+                let target_ts = t0 - target_age;
+                let fresh_a = t0;
+                let fresh_b = t0 - Duration::from_secs(1);
+                let (started_at, tpm_heartbeat_at, gpu_reattest_at) = match kind {
+                    SessionClock::TpmHeartbeat => (fresh_a, target_ts, fresh_b),
+                    SessionClock::GpuReattest => (fresh_a, fresh_b, target_ts),
+                    SessionClock::SessionCap => (target_ts, fresh_a, fresh_b),
+                };
+                assert_ne!(started_at, tpm_heartbeat_at);
+                assert_ne!(tpm_heartbeat_at, gpu_reattest_at);
+                assert_ne!(started_at, gpu_reattest_at);
+                AttestationSession {
+                    verdict: make_verdict(
+                        TEST_IMAGE_8_PCR,
+                        true,
+                        GpuStatusAuthorization::OnlineNonce,
+                    ),
+                    started_at,
+                    tpm_heartbeat_at,
+                    gpu_reattest_at,
+                }
+            };
+
+            // -1s boundary: finalization succeeds, clears marker, preserves all 3 distinct
+            // timestamps verbatim, completes Window 1, and fails Window 2 after +1s with 0 bytes.
+            {
+                let tmp = tempfile::tempdir().unwrap();
+                let journal_path = tmp.path();
+                seed_verification_marker(journal_path);
+
+                let clock = FakeClock::new();
+                let t0 = clock.now_system();
+                let m0 = clock.now_monotonic();
+                let expected_session = make_session(t0, limit - Duration::from_secs(1));
+                let admission =
+                    ChannelAdmission::admit(GpuStatusAuthorization::OnlineNonce, t0, m0).unwrap();
+                let written = Arc::new(Mutex::new(Vec::new()));
+                let state = AttestationStateStore::new();
+                state.record_attestation_verified(expected_session.clone());
+
+                let mut session = finalize_hosted_v2_session(
+                    FreshAdmittedChannelWith {
+                        host: "endpoint".to_owned(),
+                        stream: ok_empty_v2_stream(written.clone()),
+                        session: expected_session.clone(),
+                        admission,
+                    },
+                    "endpoint-credential".to_owned(),
+                    "te",
+                    TE_PROFILE,
+                    journal_path,
+                    &state,
+                    &caps,
+                    None,
+                    clock.clone(),
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+                .expect("session 1s below cadence limit must finalize");
+
+                assert!(
+                    solstone_core_brain::read_transcription_verification(journal_path).is_none()
+                );
+                assert_eq!(session.session.started_at, expected_session.started_at);
+                assert_eq!(
+                    session.session.tpm_heartbeat_at,
+                    expected_session.tpm_heartbeat_at
+                );
+                assert_eq!(
+                    session.session.gpu_reattest_at,
+                    expected_session.gpu_reattest_at
+                );
+
+                assert!(
+                    session
+                        .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                        .is_ok()
+                );
+                let bytes_after_w1 = written.lock().unwrap().len();
+
+                clock.advance(Duration::from_secs(1));
+                let err = session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .unwrap_err();
+                assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+                assert_eq!(written.lock().unwrap().len(), bytes_after_w1);
+            }
+
+            // +0s boundary: finalization fails pre-probe with 0 wire bytes, marker intact,
+            // state.session cleared, and prior failure / last_verified preserved bit-for-bit.
+            for seed_failure in [false, true] {
+                let tmp = tempfile::tempdir().unwrap();
+                let journal_path = tmp.path();
+                seed_verification_marker(journal_path);
+
+                let clock = FakeClock::new();
+                let t0 = clock.now_system();
+                let m0 = clock.now_monotonic();
+                let (state, prior_verified, _) = seed_store(t0, seed_failure);
+                let state_before = state.get_attestation_state();
+                let expired_session = make_session(t0, limit);
+                let admission =
+                    ChannelAdmission::admit(GpuStatusAuthorization::OnlineNonce, t0, m0).unwrap();
+                let written = Arc::new(Mutex::new(Vec::new()));
+
+                let err = finalize_hosted_v2_session(
+                    FreshAdmittedChannelWith {
+                        host: "endpoint".to_owned(),
+                        stream: ok_empty_v2_stream(written.clone()),
+                        session: expired_session,
+                        admission,
+                    },
+                    "endpoint-credential".to_owned(),
+                    "te",
+                    TE_PROFILE,
+                    journal_path,
+                    &state,
+                    &caps,
+                    None,
+                    clock,
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| panic!("expired session must have zero service I/O"),
+                    },
+                )
+                .err()
+                .expect("session at exact cadence limit must fail pre-probe");
+
+                assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+                assert!(written.lock().unwrap().is_empty());
+                assert!(
+                    solstone_core_brain::read_transcription_verification(journal_path).is_some()
+                );
+                let snapshot = state.get_attestation_state();
+                assert!(snapshot.session.is_none());
+                if seed_failure {
+                    assert_eq!(snapshot, state_before);
+                } else {
+                    assert_eq!(snapshot.failure, None);
+                    assert_eq!(snapshot.last_verified, Some(prior_verified));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn channel_admission_preserved_and_all_offline_clocks_and_headroom_enforced() {
+        let caps = test_caps();
+
+        // 1. Aged OfflineSignedAge: establish admits at (T0, M0) and advances clock to
+        //    (T0 + 60s, M0 + 60s) before returning. Admission and session timestamps stay
+        //    anchored at (T0, M0), windows succeed at +60s and +120s, and fail at +121s.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let m0 = clock.now_monotonic();
+            let deadline = t0 + Duration::from_secs(240);
+            let state = AttestationStateStore::new();
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let clock_est = clock.clone();
+
+            let mut session = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock.clone(),
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    let verdict = make_verdict(
+                        TEST_IMAGE_8_PCR,
+                        true,
+                        GpuStatusAuthorization::OfflineSignedAge {
+                            verified_at: t0,
+                            deadline,
+                        },
+                    );
+                    let admission = ChannelAdmission::admit(
+                        verdict.gpu.status,
+                        establish_clock.now_system(),
+                        establish_clock.now_monotonic(),
+                    )
+                    .unwrap();
+                    clock_est.advance(Duration::from_secs(60));
+                    Ok((verdict, admission, ok_empty_v2_stream(written_ref)))
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .expect("aged offline admission within 120s window must succeed");
+
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_none());
+            assert_eq!(session.admission.at_system, t0);
+            assert_eq!(session.admission.at_monotonic, m0);
+            assert_eq!(session.session.started_at, t0);
+            assert_eq!(session.session.tpm_heartbeat_at, t0);
+            assert_eq!(session.session.gpu_reattest_at, t0);
+            assert_eq!(
+                state.get_attestation_state().session,
+                Some(session.session.clone())
+            );
+
+            assert!(
+                session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .is_ok()
+            );
+            clock.advance(Duration::from_secs(60)); // +120s total
+            assert!(
+                session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .is_ok()
+            );
+            let bytes_after_w2 = written.lock().unwrap().len();
+
+            clock.advance(Duration::from_secs(1)); // +121s total
+            let err = session
+                .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                .unwrap_err();
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert_eq!(written.lock().unwrap().len(), bytes_after_w2);
+        }
+
+        // 2. Independent offline clocks (deadline = T0 + 240s, strictly past +121s):
+        //    positive +120s wall-only & mono-only twins, plus negative wall-only (+121s),
+        //    mono-only (+121s), and backward-wall (-1s) pre-probe and between-window twins.
+        #[derive(Clone, Copy)]
+        enum OfflineAxis {
+            WallOnly,
+            MonoOnly,
+            BackwardWall,
+        }
+
+        for axis in [OfflineAxis::WallOnly, OfflineAxis::MonoOnly] {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            seed_verification_marker(journal_path);
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let (state, _, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let clock_est = clock.clone();
+
+            let mut session = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock.clone(),
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    let verdict = make_verdict(
+                        TEST_IMAGE_8_PCR,
+                        true,
+                        GpuStatusAuthorization::OfflineSignedAge {
+                            verified_at: t0,
+                            deadline: t0 + Duration::from_secs(240),
+                        },
+                    );
+                    let admission = ChannelAdmission::admit(
+                        verdict.gpu.status,
+                        establish_clock.now_system(),
+                        establish_clock.now_monotonic(),
+                    )
+                    .unwrap();
+                    match axis {
+                        OfflineAxis::WallOnly => {
+                            clock_est.advance_system(OFFLINE_STATUS_REQUEST_WINDOW)
+                        }
+                        OfflineAxis::MonoOnly => {
+                            clock_est.advance_monotonic(OFFLINE_STATUS_REQUEST_WINDOW)
+                        }
+                        OfflineAxis::BackwardWall => unreachable!(),
+                    }
+                    Ok((verdict, admission, ok_empty_v2_stream(written_ref)))
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .expect("+120s single-axis offline admission must succeed");
+
+            assert!(solstone_core_brain::read_transcription_verification(journal_path).is_none());
+            assert!(
+                session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .is_ok()
+            );
+            let bytes_after_w1 = written.lock().unwrap().len();
+
+            match axis {
+                OfflineAxis::WallOnly => clock.advance_system(Duration::from_secs(1)),
+                OfflineAxis::MonoOnly => clock.advance_monotonic(Duration::from_secs(1)),
+                OfflineAxis::BackwardWall => unreachable!(),
+            }
+            let err = session
+                .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                .unwrap_err();
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            assert_eq!(written.lock().unwrap().len(), bytes_after_w1);
+        }
+
+        for axis in [
+            OfflineAxis::WallOnly,
+            OfflineAxis::MonoOnly,
+            OfflineAxis::BackwardWall,
+        ] {
+            // 2a. Pre-probe expiry on single axis
+            {
+                let tmp = tempfile::tempdir().unwrap();
+                let journal_path = tmp.path();
+                seed_verification_marker(journal_path);
+
+                let clock = FakeClock::new();
+                let t0 = clock.now_system();
+                let (state, prior_verified, _) = seed_store(t0, false);
+                let written = Arc::new(Mutex::new(Vec::new()));
+                let written_ref = written.clone();
+                let clock_est = clock.clone();
+
+                let err = open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    journal_path,
+                    Path::new("/unused"),
+                    &active_config(),
+                    &state,
+                    &caps,
+                    None,
+                    clock,
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, establish_clock| {
+                        let verdict = make_verdict(
+                            TEST_IMAGE_8_PCR,
+                            true,
+                            GpuStatusAuthorization::OfflineSignedAge {
+                                verified_at: t0,
+                                deadline: t0 + Duration::from_secs(240),
+                            },
+                        );
+                        let admission = ChannelAdmission::admit(
+                            verdict.gpu.status,
+                            establish_clock.now_system(),
+                            establish_clock.now_monotonic(),
+                        )
+                        .unwrap();
+                        match axis {
+                            OfflineAxis::WallOnly => clock_est.advance_system(
+                                OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1),
+                            ),
+                            OfflineAxis::MonoOnly => clock_est.advance_monotonic(
+                                OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1),
+                            ),
+                            OfflineAxis::BackwardWall => {
+                                clock_est.rewind_system(Duration::from_secs(1))
+                            }
+                        }
+                        Ok((verdict, admission, ok_empty_v2_stream(written_ref)))
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| panic!("expired offline admission must have zero I/O"),
+                    },
+                )
+                .err()
+                .expect("single-axis offline expiry must fail pre-probe");
+
+                assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+                assert!(written.lock().unwrap().is_empty());
+                assert!(
+                    solstone_core_brain::read_transcription_verification(journal_path).is_some()
+                );
+                let snapshot = state.get_attestation_state();
+                assert!(snapshot.session.is_none());
+                assert_eq!(snapshot.last_verified, Some(prior_verified));
+            }
+
+            // 2b. Between-window expiry on single axis
+            {
+                let tmp = tempfile::tempdir().unwrap();
+                let journal_path = tmp.path();
+                seed_verification_marker(journal_path);
+
+                let clock = FakeClock::new();
+                let t0 = clock.now_system();
+                let state = AttestationStateStore::new();
+                let written = Arc::new(Mutex::new(Vec::new()));
+                let written_ref = written.clone();
+
+                let mut session = open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    journal_path,
+                    Path::new("/unused"),
+                    &active_config(),
+                    &state,
+                    &caps,
+                    None,
+                    clock.clone(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, establish_clock| {
+                        admit_mock(
+                            make_verdict(
+                                TEST_IMAGE_8_PCR,
+                                true,
+                                GpuStatusAuthorization::OfflineSignedAge {
+                                    verified_at: t0,
+                                    deadline: t0 + Duration::from_secs(240),
+                                },
+                            ),
+                            ok_empty_v2_stream(written_ref),
+                            establish_clock,
+                        )
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+                .expect("fresh offline session must open");
+
+                assert!(
+                    session
+                        .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                        .is_ok()
+                );
+                let bytes_after_w1 = written.lock().unwrap().len();
+
+                match axis {
+                    OfflineAxis::WallOnly => {
+                        clock.advance_system(OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1))
+                    }
+                    OfflineAxis::MonoOnly => clock
+                        .advance_monotonic(OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1)),
+                    OfflineAxis::BackwardWall => clock.rewind_system(Duration::from_secs(1)),
+                }
+                let err = session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .unwrap_err();
+                assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+                assert_eq!(written.lock().unwrap().len(), bytes_after_w1);
+            }
+        }
+
+        // 3. Tight synthetic OfflineUntil(T0 + 5s) paired with non-tight verdict status
+        //    proves ChannelAdmission is preserved verbatim (never dropped or re-minted).
+        for verdict_is_online in [true, false] {
+            let make_non_tight_status = |t0: SystemTime| {
+                if verdict_is_online {
+                    GpuStatusAuthorization::OnlineNonce
+                } else {
+                    GpuStatusAuthorization::OfflineSignedAge {
+                        verified_at: t0,
+                        deadline: t0 + Duration::from_secs(240),
+                    }
+                }
+            };
+
+            // Positive at T0 + 4s -> succeeds, clears marker, Window 1 ok; +1s -> Window 2 fails.
+            {
+                let tmp = tempfile::tempdir().unwrap();
+                let journal_path = tmp.path();
+                seed_verification_marker(journal_path);
+
+                let clock = FakeClock::new();
+                let t0 = clock.now_system();
+                let m0 = clock.now_monotonic();
+                let tight_admission = ChannelAdmission {
+                    at_system: t0,
+                    at_monotonic: m0,
+                    status: ChannelStatus::OfflineUntil(t0 + Duration::from_secs(5)),
+                };
+                let state = AttestationStateStore::new();
+                let written = Arc::new(Mutex::new(Vec::new()));
+                let written_ref = written.clone();
+                let clock_est = clock.clone();
+
+                let mut session = open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    journal_path,
+                    Path::new("/unused"),
+                    &active_config(),
+                    &state,
+                    &caps,
+                    None,
+                    clock.clone(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, _| {
+                        clock_est.advance(Duration::from_secs(4));
+                        Ok((
+                            make_verdict(TEST_IMAGE_8_PCR, true, make_non_tight_status(t0)),
+                            tight_admission,
+                            ok_empty_v2_stream(written_ref),
+                        ))
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+                .expect("tight OfflineUntil at T0+4s must succeed");
+
+                assert!(
+                    solstone_core_brain::read_transcription_verification(journal_path).is_none()
+                );
+                assert_eq!(session.admission, tight_admission);
+                assert!(
+                    session
+                        .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                        .is_ok()
+                );
+                let bytes_after_w1 = written.lock().unwrap().len();
+
+                clock.advance(Duration::from_secs(1)); // T0 + 5s
+                let err = session
+                    .recognize_window(&[0.0; 160], &|| Ok(()), &|_| {})
+                    .unwrap_err();
+                assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+                assert_eq!(written.lock().unwrap().len(), bytes_after_w1);
+            }
+
+            // Negative pre-probe at T0 + 5s -> fails pre-probe, 0 bytes, marker intact, session cleared.
+            {
+                let tmp = tempfile::tempdir().unwrap();
+                let journal_path = tmp.path();
+                seed_verification_marker(journal_path);
+
+                let clock = FakeClock::new();
+                let t0 = clock.now_system();
+                let m0 = clock.now_monotonic();
+                let tight_admission = ChannelAdmission {
+                    at_system: t0,
+                    at_monotonic: m0,
+                    status: ChannelStatus::OfflineUntil(t0 + Duration::from_secs(5)),
+                };
+                let (state, prior_verified, _) = seed_store(t0, false);
+                let written = Arc::new(Mutex::new(Vec::new()));
+                let written_ref = written.clone();
+                let clock_est = clock.clone();
+
+                let err = open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    journal_path,
+                    Path::new("/unused"),
+                    &active_config(),
+                    &state,
+                    &caps,
+                    None,
+                    clock,
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, _| {
+                        clock_est.advance(Duration::from_secs(5));
+                        Ok((
+                            make_verdict(TEST_IMAGE_8_PCR, true, make_non_tight_status(t0)),
+                            tight_admission,
+                            ok_empty_v2_stream(written_ref),
+                        ))
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| panic!("expired tight deadline must have zero I/O"),
+                    },
+                )
+                .err()
+                .expect("tight OfflineUntil at T0+5s must fail pre-probe");
+
+                assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+                assert!(written.lock().unwrap().is_empty());
+                assert!(
+                    solstone_core_brain::read_transcription_verification(journal_path).is_some()
+                );
+                let snapshot = state.get_attestation_state();
+                assert!(snapshot.session.is_none());
+                assert_eq!(snapshot.last_verified, Some(prior_verified));
+            }
+        }
+
+        // 4. Insufficient offline headroom (< 130s: deadline = T0 + 129s) through
+        //    open_hosted_v2_session_matching records exact reason_code in state.failure
+        //    and transcription_verification, clearing prior live session.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let (state, prior_verified, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    admit_mock(
+                        make_verdict(
+                            TEST_IMAGE_8_PCR,
+                            true,
+                            GpuStatusAuthorization::OfflineSignedAge {
+                                verified_at: t0,
+                                deadline: t0 + Duration::from_secs(129),
+                            },
+                        ),
+                        ok_empty_v2_stream(written_ref),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| panic!("insufficient headroom must have zero service I/O"),
+                },
+            )
+            .err()
+            .expect("deadline < 130s must fail admission");
+
+            assert_deferred_and_sanitized(&err, "attestation_failed", &[TE_PROFILE]);
+            assert!(written.lock().unwrap().is_empty());
+            let snapshot = state.get_attestation_state();
+            assert!(snapshot.session.is_none());
+            assert_eq!(snapshot.last_verified, Some(prior_verified));
+            assert_eq!(
+                snapshot.failure,
+                Some(AttestationFailure {
+                    kind: AttestationFailureKind::Failed,
+                    reason_code: "status_deadline_insufficient",
+                })
+            );
+            let marker = solstone_core_brain::read_transcription_verification(journal_path)
+                .expect("verification marker must record refusal reason");
+            assert_eq!(marker.reason, "attestation_rejected");
+        }
+    }
+
+    #[test]
+    fn post_probe_expiry_and_multi_window_reopen_keep_shared_store_honest() {
+        let caps = test_caps();
+
+        // 1a. Direct open_hosted_v2_session_matching expires during send_admission_probe
+        //     (OfflineUntil +121s, deadline = T0 + 240s).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let (state, _, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let clock_probe = clock.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    admit_mock(
+                        make_verdict(
+                            TEST_IMAGE_8_PCR,
+                            true,
+                            GpuStatusAuthorization::OfflineSignedAge {
+                                verified_at: t0,
+                                deadline: t0 + Duration::from_secs(240),
+                            },
+                        ),
+                        ok_empty_v2_stream(written_ref).with_on_probe(move || {
+                            clock_probe
+                                .advance(OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1));
+                        }),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .err()
+            .expect("expiry during send_admission_probe must fail post-probe");
+
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            let wire = String::from_utf8_lossy(&written.lock().unwrap()).into_owned();
+            assert!(wire.contains("GET /solstone-admission"));
+            assert!(!wire.contains("POST /v2/audio/transcriptions"));
+            assert!(state.get_attestation_state().session.is_none());
+        }
+
+        // 1b. Direct open_hosted_v2_session_matching expires during post-probe checkpoint
+        //     (+TPM_HEARTBEAT_INTERVAL).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            let clock = FakeClock::new();
+            let t0 = clock.now_system();
+            let (state, _, _) = seed_store(t0, false);
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let written_ref = written.clone();
+            let calls = AtomicUsize::new(0);
+            let clock_cp = clock.clone();
+
+            let err = open_hosted_v2_session_matching(
+                "te",
+                TE_PROFILE,
+                journal_path,
+                Path::new("/unused"),
+                &active_config(),
+                &state,
+                &caps,
+                None,
+                clock,
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    admit_mock(
+                        make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+                        ok_empty_v2_stream(written_ref),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| {
+                        if calls.fetch_add(1, Ordering::SeqCst) == 2 {
+                            clock_cp.advance(TPM_HEARTBEAT_INTERVAL);
+                        }
+                        Ok(())
+                    },
+                    service_io: &|_| {},
+                },
+            )
+            .err()
+            .expect("expiry during post-probe checkpoint must fail post-probe");
+
+            assert_eq!(calls.load(Ordering::SeqCst), 3);
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+            let wire = String::from_utf8_lossy(&written.lock().unwrap()).into_owned();
+            assert!(wire.contains("GET /solstone-admission"));
+            assert!(!wire.contains("POST /v2/audio/transcriptions"));
+            assert!(state.get_attestation_state().session.is_none());
+        }
+
+        // 2. recognize_retained_audio_with_reopen sharing ONE &AttestationStateStore across
+        //    Connection 1 (Connection: close, leaving Conn 1 verified in store) and
+        //    Connection 2 under pre-probe expiry, probe-time expiry, and post-probe
+        //    checkpoint expiry.
+        #[derive(Clone, Copy)]
+        enum Conn2Expiry {
+            PreProbeExpired,
+            DuringAdmissionProbeOffline,
+            DuringPostProbeCheckpointTpm,
+        }
+
+        let audio_25s = vec![0.05f32; 400_000];
+        for mode in [
+            Conn2Expiry::PreProbeExpired,
+            Conn2Expiry::DuringAdmissionProbeOffline,
+            Conn2Expiry::DuringPostProbeCheckpointTpm,
+        ] {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            let shared_state = AttestationStateStore::new();
+            let conn_idx = Arc::new(AtomicUsize::new(0));
+            let conn1_session: Arc<Mutex<Option<AttestationSession>>> = Arc::new(Mutex::new(None));
+            let conn2_written = Arc::new(Mutex::new(Vec::new()));
+            let conn2_open_returned_stale = Arc::new(AtomicBool::new(false));
+            let mut session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+            let mut pinned = None;
+
+            let conn_idx_cb = conn_idx.clone();
+            let conn1_session_cb = conn1_session.clone();
+            let conn2_written_cb = conn2_written.clone();
+            let conn2_stale_cb = conn2_open_returned_stale.clone();
+
+            let err = recognize_retained_audio_with_reopen(
+                &mut session,
+                &mut pinned,
+                &audio_25s,
+                |expected| {
+                    let idx = conn_idx_cb.fetch_add(1, Ordering::SeqCst);
+                    if idx == 0 {
+                        let clock = FakeClock::new();
+                        let res = open_hosted_v2_session_matching(
+                            "te",
+                            TE_PROFILE,
+                            journal_path,
+                            Path::new("/unused"),
+                            &active_config(),
+                            &shared_state,
+                            &caps,
+                            expected,
+                            clock,
+                            |_| NvattestEnsureStatus::AlreadyInstalled,
+                            move |_, _, _, establish_clock| {
+                                admit_mock(
+                                    make_verdict(
+                                        TEST_IMAGE_8_PCR,
+                                        true,
+                                        GpuStatusAuthorization::OnlineNonce,
+                                    ),
+                                    EchoingV2Stream::new(
+                                        Arc::new(Mutex::new(Vec::new())),
+                                        Arc::new(Mutex::new(Vec::new())),
+                                        |_, meta| ScriptedResponse {
+                                            raw_bytes: http_resp(
+                                                200,
+                                                &serde_json::to_vec(&json!({
+                                                    "protocol_version": 2,
+                                                    "request_id": meta["request_id"],
+                                                    "profile_id": TE_PROFILE,
+                                                    "sample_rate": 16000,
+                                                    "samples_len": meta["samples_len"],
+                                                    "audio_sha256": meta["audio_sha256"],
+                                                    "precision": "token_onset",
+                                                    "text": "ఈ",
+                                                    "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                                }))
+                                                .unwrap(),
+                                                &[("Connection", "close")],
+                                            ),
+                                            trailing: Trailing::None,
+                                        },
+                                    ),
+                                    establish_clock,
+                                )
+                            },
+                            HostedV2Control {
+                                locale: "en-US",
+                                observation: None,
+                                checkpoint: &|| Ok(()),
+                                service_io: &|_| {},
+                            },
+                        );
+                        let opened = res.expect("Connection 1 must succeed");
+                        *conn1_session_cb.lock().unwrap() = Some(opened.session.clone());
+                        Ok(opened)
+                    } else {
+                        let expected_conn1 = conn1_session_cb
+                            .lock()
+                            .unwrap()
+                            .clone()
+                            .expect("Connection 1 session recorded");
+                        assert_eq!(
+                            shared_state.get_attestation_state().session,
+                            Some(expected_conn1)
+                        );
+                        if matches!(mode, Conn2Expiry::PreProbeExpired) {
+                            seed_verification_marker(journal_path);
+                        }
+
+                        let clock = FakeClock::new();
+                        let t0 = clock.now_system();
+                        let m0 = clock.now_monotonic();
+                        let clock_probe = clock.clone();
+                        let clock_cp = clock.clone();
+                        let cp_calls = AtomicUsize::new(0);
+                        let wbuf = conn2_written_cb.clone();
+
+                        let res = open_hosted_v2_session_matching(
+                            "te",
+                            TE_PROFILE,
+                            journal_path,
+                            Path::new("/unused"),
+                            &active_config(),
+                            &shared_state,
+                            &caps,
+                            expected,
+                            clock,
+                            |_| NvattestEnsureStatus::AlreadyInstalled,
+                            move |_, _, _, establish_clock| match mode {
+                                Conn2Expiry::PreProbeExpired => {
+                                    let verdict = make_verdict(
+                                        TEST_IMAGE_8_PCR,
+                                        true,
+                                        GpuStatusAuthorization::OnlineNonce,
+                                    );
+                                    let admission = ChannelAdmission::admit(
+                                        verdict.gpu.status,
+                                        t0 - TPM_HEARTBEAT_INTERVAL,
+                                        m0,
+                                    )
+                                    .unwrap();
+                                    Ok((verdict, admission, ok_empty_v2_stream(wbuf)))
+                                }
+                                Conn2Expiry::DuringAdmissionProbeOffline => admit_mock(
+                                    make_verdict(
+                                        TEST_IMAGE_8_PCR,
+                                        true,
+                                        GpuStatusAuthorization::OfflineSignedAge {
+                                            verified_at: t0,
+                                            deadline: t0 + Duration::from_secs(240),
+                                        },
+                                    ),
+                                    ok_empty_v2_stream(wbuf).with_on_probe(move || {
+                                        clock_probe.advance(
+                                            OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1),
+                                        );
+                                    }),
+                                    establish_clock,
+                                ),
+                                Conn2Expiry::DuringPostProbeCheckpointTpm => admit_mock(
+                                    make_verdict(
+                                        TEST_IMAGE_8_PCR,
+                                        true,
+                                        GpuStatusAuthorization::OnlineNonce,
+                                    ),
+                                    ok_empty_v2_stream(wbuf),
+                                    establish_clock,
+                                ),
+                            },
+                            HostedV2Control {
+                                locale: "en-US",
+                                observation: None,
+                                checkpoint: &|| {
+                                    if cp_calls.fetch_add(1, Ordering::SeqCst) == 2
+                                        && matches!(mode, Conn2Expiry::DuringPostProbeCheckpointTpm)
+                                    {
+                                        clock_cp.advance(TPM_HEARTBEAT_INTERVAL);
+                                    }
+                                    Ok(())
+                                },
+                                service_io: &|_| {},
+                            },
+                        );
+                        if matches!(
+                            res,
+                            Err(TranscribeError::ConfidentialDeferred { ref reason, .. })
+                                if reason == "attestation_stale"
+                        ) {
+                            conn2_stale_cb.store(true, Ordering::SeqCst);
+                        }
+                        if matches!(mode, Conn2Expiry::DuringPostProbeCheckpointTpm) {
+                            assert_eq!(cp_calls.load(Ordering::SeqCst), 3);
+                        }
+                        res
+                    }
+                },
+                &|| Ok(()),
+                &|_| {},
+            )
+            .unwrap_err();
+
+            assert_eq!(conn_idx.load(Ordering::SeqCst), 2);
+            assert!(
+                conn2_open_returned_stale.load(Ordering::SeqCst),
+                "open_hosted_v2_session_matching itself must return attestation_stale"
+            );
+            assert_deferred_and_sanitized(&err, "attestation_stale", &[TE_PROFILE]);
+
+            let snapshot = shared_state.get_attestation_state();
+            assert!(snapshot.session.is_none());
+
+            let conn2_bytes = conn2_written.lock().unwrap().clone();
+            match mode {
+                Conn2Expiry::PreProbeExpired => {
+                    assert!(conn2_bytes.is_empty());
+                    assert!(
+                        solstone_core_brain::read_transcription_verification(journal_path)
+                            .is_some()
+                    );
+                    assert_eq!(snapshot.last_verified, *conn1_session.lock().unwrap());
+                }
+                Conn2Expiry::DuringAdmissionProbeOffline
+                | Conn2Expiry::DuringPostProbeCheckpointTpm => {
+                    let wire = String::from_utf8_lossy(&conn2_bytes);
+                    assert!(wire.contains("GET /solstone-admission"));
+                    assert!(!wire.contains("POST /v2/audio/transcriptions"));
+                }
+            }
         }
     }
 }

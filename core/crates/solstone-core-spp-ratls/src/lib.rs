@@ -26,11 +26,13 @@ pub use error::{
 };
 #[cfg(windows)]
 pub use fresh::resolve_nvattest_dir;
-pub use fresh::{FreshAttestedChannel, perform_fresh_reattest, resolve_ratls_target};
 #[doc(hidden)]
 pub use fresh::{
-    FreshAttestedChannelWith, establish_fresh_production_channel, perform_fresh_reattest_with,
+    FreshAdmittedChannelWith, FreshAttestedChannelWith, establish_fresh_production_channel,
+    establish_fresh_production_channel_with_clock, perform_fresh_reattest_admitted_with_clock,
+    perform_fresh_reattest_with,
 };
+pub use fresh::{FreshAttestedChannel, perform_fresh_reattest, resolve_ratls_target};
 pub use installed::{
     NvattestPaths, NvattestRefusal, android_nvattest_refusal, refusal_for_installed_payload,
     resolve_installed_nvattest, resolve_nvattest_from_current_exe,

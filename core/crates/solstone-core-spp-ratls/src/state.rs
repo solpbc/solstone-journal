@@ -55,6 +55,12 @@ impl AttestationStateStore {
         state.session = None;
         state.failure = Some(AttestationFailure { kind, reason_code });
     }
+    pub fn clear_active_session(&self) {
+        self.state
+            .lock()
+            .expect("attestation state lock poisoned")
+            .session = None;
+    }
     pub fn clear_attestation_state(&self) {
         let mut state = self.state.lock().expect("attestation state lock poisoned");
         state.session = None;
@@ -178,5 +184,35 @@ mod tests {
         );
         store.delete_attestation_state();
         assert_eq!(store.get_attestation_state(), AttestationState::default());
+    }
+
+    #[test]
+    fn clear_active_session_clears_session_while_preserving_failure_and_last_verified() {
+        let store = AttestationStateStore::new();
+        let verified = session();
+        store.record_attestation_verified(verified.clone());
+        store.clear_active_session();
+        assert_eq!(
+            store.get_attestation_state(),
+            AttestationState {
+                session: None,
+                failure: None,
+                last_verified: Some(verified.clone()),
+            }
+        );
+
+        store.record_attestation_failed(AttestationFailureKind::Failed, "certificate_invalid");
+        let failed_state = store.get_attestation_state();
+        store.clear_active_session();
+        assert_eq!(store.get_attestation_state(), failed_state);
+        assert_eq!(failed_state.session, None);
+        assert_eq!(failed_state.last_verified, Some(verified));
+        assert_eq!(
+            failed_state.failure,
+            Some(AttestationFailure {
+                kind: AttestationFailureKind::Failed,
+                reason_code: "certificate_invalid",
+            })
+        );
     }
 }

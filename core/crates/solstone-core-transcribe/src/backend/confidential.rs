@@ -38,6 +38,7 @@ use solstone_core_observe_audio::{SAMPLE_RATE, audio_to_wav_bytes};
 use solstone_core_spp_ratls::{
     AttestationFailureKind, AttestationState, AttestationStateStore, AttestedIo,
     NvattestEnsureStatus, SystemAdmissionClock, establish_fresh_production_channel,
+    establish_fresh_production_channel_with_clock,
 };
 use solstone_core_system::speech_routing::{HostedSpeechCapabilities, HostedSpeechCapability};
 
@@ -526,7 +527,7 @@ fn open_hosted_v2_runner_session(
         expected_tuple,
         SystemAdmissionClock,
         platform_nvattest_readiness,
-        establish_fresh_production_channel,
+        establish_fresh_production_channel_with_clock,
         control,
     )
 }
@@ -666,12 +667,18 @@ fn open_hosted_v2_runner_session(
                     (transport.readiness)(dir)
                 })
             },
-            |endpoint, dir, timeout| {
+            |endpoint, dir, timeout, establish_clock| {
                 HOSTED_V2_TEST_TRANSPORT.with(|cell| {
                     let mut slot = cell.borrow_mut();
                     let transport = slot.as_mut().expect("test transport installed");
-                    (transport.establish)(endpoint, dir, timeout)
-                        .map(|(verdict, stream)| (verdict, BoxedAttestedIo(stream)))
+                    let (verdict, stream) = (transport.establish)(endpoint, dir, timeout)?;
+                    let admission = solstone_core_spp_ratls::ChannelAdmission::admit(
+                        verdict.gpu.status,
+                        establish_clock.now_system(),
+                        establish_clock.now_monotonic(),
+                    )
+                    .map_err(|error| error.reason_code)?;
+                    Ok((verdict, admission, BoxedAttestedIo(stream)))
                 })
             },
             control,
@@ -688,9 +695,9 @@ fn open_hosted_v2_runner_session(
         expected_tuple,
         BoxedAdmissionClock(Box::new(SystemAdmissionClock)),
         platform_nvattest_readiness,
-        |endpoint, dir, timeout| {
-            establish_fresh_production_channel(endpoint, dir, timeout)
-                .map(|(verdict, ch)| (verdict, BoxedAttestedIo(Box::new(ch))))
+        |endpoint, dir, timeout, establish_clock| {
+            establish_fresh_production_channel_with_clock(endpoint, dir, timeout, establish_clock)
+                .map(|(verdict, admission, ch)| (verdict, admission, BoxedAttestedIo(Box::new(ch))))
         },
         control,
     )
