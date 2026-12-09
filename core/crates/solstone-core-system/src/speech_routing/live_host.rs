@@ -296,7 +296,7 @@ pub fn emit_speech_pack_demand(journal_root: &Path, demand: &PackDemand) -> Resu
     let mut line = serde_json::to_string(&envelope).map_err(|error| error.to_string())?;
     line.push('\n');
     let sender = CallosumOneShotSender::new(
-        journal_root.join("health/callosum.sock"),
+        journal_root.join("health").join("callosum.sock"),
         DEMAND_SIGNAL_CALLOSUM_TIMEOUT,
     );
     sender.send_line(&line).map_err(|error| error.to_string())
@@ -2702,6 +2702,32 @@ pub fn reconcile_journal_speech_state(
         return Ok(report);
     };
     let root = guard.root();
+
+    // Strict zero-footprint fast path when no host speech-pack state or portable
+    // speech-intent directory exists and no additional language is offered/enrolled:
+    // never create `health/speech-pack-policy.lock` or any host cache/state directory
+    // on dark European or unenrolled journals.
+    let paths = service.manager.paths();
+    let has_host_state = paths.state_root.join("state.json").exists()
+        || paths.state_root.join(COMPONENT_INTENTS_FILENAME).exists()
+        || paths.cache_root.join("job.json").exists();
+    let has_intent_dir = service
+        .journal_root
+        .join("config")
+        .join("speech-intent")
+        .exists();
+    if !has_host_state && !has_intent_dir {
+        if !service.catalog.has_any_pilot_or_available_offer() {
+            return Ok(report);
+        }
+        if let Ok(cfg) = read_journal_config_bound(root.as_ref()) {
+            let effective =
+                catalog_with_optional_journal_pilots(&service.catalog, cfg.config.as_ref());
+            if !effective.has_any_additional_offer() {
+                return Ok(report);
+            }
+        }
+    }
 
     // -------------------------------------------------------------------------
     // Step A (L1 + L2): fail-closed config validation -> outbox -> suppressed-claim cleanup
@@ -6691,6 +6717,55 @@ sha256 = "{}"
                 6,
                 "metered second journal on cached helper+model must spend 0 HTTP"
             );
+        }
+
+        #[test]
+        fn reconcile_dark_and_unenrolled_journals_leave_zero_policy_lock_and_zero_host_dirs() {
+            use solstone_core_journal_config::speech_language::PilotAdmission;
+            for (label, catalog) in [
+                ("dark_default", ReleaseCatalog::default()),
+                (
+                    "unenrolled_pilot",
+                    ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::NotEnrolled),
+                ),
+            ] {
+                let tmp = tempfile::tempdir().expect("tempdir");
+                let journal = tmp.path().join("journal");
+                let cache_root = tmp.path().join("cache").join("speech-packs");
+                let state_root = tmp.path().join("data").join("speech-packs");
+                setup_journal(&journal, Some(r#"{"identity":{"language":"en-US"}}"#));
+
+                let service = LiveHostSpeechPackService::for_loopback_test(
+                    journal.clone(),
+                    cache_root.clone(),
+                    state_root.clone(),
+                    "inst-zero-footprint",
+                    catalog,
+                    sp::INDIC_600M_EXT2_R1_RECIPE_TOML,
+                    "http://127.0.0.1:9",
+                    true,
+                    false,
+                    Some(2 * 1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(RecordingWakeSink::new(false)) as Arc<dyn SpeechWakeSink>,
+                );
+                let report = reconcile_journal_speech_state(&service, None, LockOptions::default())
+                    .expect("reconcile dark/unenrolled journal");
+                assert!(service.shutdown_and_join_bounded(Duration::from_secs(5)));
+                assert!(!report.aborted_corrupt_config, "{label}");
+                assert!(
+                    !journal
+                        .join("health")
+                        .join("speech-pack-policy.lock")
+                        .exists(),
+                    "{label}: dark/unenrolled reconcile must not create health/speech-pack-policy.lock"
+                );
+                assert!(!cache_root.exists(), "{label}: must not create cache_root");
+                assert!(!state_root.exists(), "{label}: must not create state_root");
+            }
         }
     }
 }
