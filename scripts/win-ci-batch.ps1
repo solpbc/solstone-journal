@@ -102,8 +102,6 @@ function Parse-WinCiTargets {
             $tok = Parse-CmdTokens $Matches[1]
             $feat = if ($tok.Count -ge 4) { Normalize-FeatureKey $tok[3] } else { '' }
             $rows.Add([pscustomobject]@{ features = $feat; pkg = $tok[0]; kind = 'bin'; target = $tok[1] })
-        } elseif ($s -match '^call\s+:require_journal_test\s+(.+?)(?:\s*\|\|.*)?$') {
-            $rows.Add([pscustomobject]@{ features = ''; pkg = 'solstone-core-journal'; kind = 'lib'; target = '' })
         } elseif ($s -match '^call\s+:run_suite\s+(.+?)(?:\s*\|\|.*)?$') {
             $tok = Parse-CmdTokens $Matches[1]
             $feat = if ($tok.Count -ge 4) { Normalize-FeatureKey $tok[3] } else { '' }
@@ -252,11 +250,9 @@ if ($Mode -ceq 'build') {
     $entries = [ordered]@{}
 
     foreach ($featKey in @($groups.Keys | Sort-Object)) {
-        # Leave test-fixture-pin isolated (early payload sanity runs before prebuild).
-        if ($featKey -ceq 'test-fixture-pin') { continue }
         $bucketRows = @($groups[$featKey])
         $pkgs = @($bucketRows | ForEach-Object { $_.pkg } | Sort-Object -Unique)
-        if ($pkgs.Count -lt 2) { continue }
+        if ($pkgs.Count -lt 2 -and $bucketRows.Count -lt 2) { continue }
 
         $needLib = (@($bucketRows | Where-Object { $_.kind -ceq 'lib' })).Count -gt 0
         $bins = @($bucketRows | Where-Object { $_.kind -ceq 'bin' } | ForEach-Object { $_.target } | Sort-Object -Unique)
