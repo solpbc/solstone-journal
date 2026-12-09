@@ -14,6 +14,9 @@ use solstone_core_repository_contracts::prebuilt::{
     PrebuiltEntry, load_verified_manifest, prebuild as run_prebuild,
 };
 use solstone_core_repository_contracts::release_manifest::{ManifestSelection, run_manifest_check};
+use solstone_core_repository_contracts::windows_landing::{
+    build_landing_plan, load_workspace_metadata, parse_package_list,
+};
 use solstone_core_repository_contracts::windows_package::{
     capture_child, execute_windows_packages,
 };
@@ -146,6 +149,30 @@ fn run() -> Result<i32, String> {
             }
             Ok(0)
         }
+        "windows-landing-plan" => {
+            let mut packages_csv: Option<String> = None;
+            while let Some(flag) = args.next() {
+                let value = args
+                    .next()
+                    .ok_or_else(|| format!("{flag} requires a value"))?;
+                match flag.as_str() {
+                    "--packages" if packages_csv.is_none() => packages_csv = Some(value),
+                    _ => {
+                        return Err(format!(
+                            "unknown or duplicate windows-landing-plan option {flag}"
+                        ));
+                    }
+                }
+            }
+            let csv = packages_csv.ok_or("--packages is required")?;
+            let packages = parse_package_list(&csv)?;
+            let registry = load_registry(&registry_path)?;
+            let metadata = load_workspace_metadata(&repo)?;
+            let plan = build_landing_plan(&registry, &metadata, &packages)?;
+            let json = serde_json::to_string_pretty(&plan).map_err(|error| error.to_string())?;
+            println!("{json}");
+            Ok(0)
+        }
         "windows-plan" => {
             let options = parse_windows_options(args)?;
             let reg_path = options.registry.unwrap_or(registry_path);
@@ -201,7 +228,7 @@ fn run() -> Result<i32, String> {
         }
         "help" | "--help" | "-h" => {
             println!(
-                "usage: solstone-ci <validate|prebuild|plan|run|classified|unit-targets|boundary-snapshot|release-manifest-check|advisory-audit|windows-plan|windows-run> [options]"
+                "usage: solstone-ci <validate|prebuild|plan|run|classified|unit-targets|boundary-snapshot|release-manifest-check|advisory-audit|windows-landing-plan|windows-plan|windows-run> [options]"
             );
             println!("selectors union within a dimension and intersect across dimensions");
             Ok(0)

@@ -6,15 +6,27 @@ set -eu
 
 GIT=${GIT:-git}
 SCP=${SCP:-scp}
+WIN_SYNC_SHALLOW=${WIN_SYNC_SHALLOW:-0}
 
 phase=initialize
 snapshot_sha=
 cargo_lock_sha256=
 did_create_sync_ref=0
 bundle_file=
+tar_file=
+bare_dir=
 binding_temp_file=
 cargo_lock_temp_file=
 status_temp_file=
+
+case "$WIN_SYNC_SHALLOW" in
+  ''|0) WIN_SYNC_SHALLOW=0 ;;
+  1) ;;
+  *)
+    echo "ERROR: sync-win-host: WIN_SYNC_SHALLOW must be unset, empty, 0, or 1" >&2
+    exit 1
+    ;;
+esac
 
 cleanup() {
   original_status=$1
@@ -28,6 +40,7 @@ cleanup() {
   fi
   for cleanup_file in \
     "$bundle_file" \
+    "$tar_file" \
     "$binding_temp_file" \
     "$cargo_lock_temp_file" \
     "$status_temp_file"
@@ -36,6 +49,9 @@ cleanup() {
       echo "WARNING: sync-win-host: cleanup failed for $cleanup_file; preserving $phase exit $original_status" >&2
     fi
   done
+  if [ -n "$bare_dir" ] && ! rm -rf "$bare_dir"; then
+    echo "WARNING: sync-win-host: cleanup failed for $bare_dir; preserving $phase exit $original_status" >&2
+  fi
 
   exit "$original_status"
 }
@@ -64,6 +80,28 @@ is_lower_hex() {
   case "$candidate" in
     *[!0123456789abcdef]*) return 1 ;;
   esac
+}
+
+path_to_file_uri() {
+  printf 'file://'
+  printf '%s' "$1" | od -An -tx1 -v | LC_ALL=C awk '
+    BEGIN {
+      chars = "0123456789abcdef"
+      for (i = 0; i < 16; i++) hex[substr(chars, i + 1, 1)] = i
+    }
+    {
+      for (i = 1; i <= NF; i++) {
+        h = tolower($i)
+        v = hex[substr(h, 1, 1)] * 16 + hex[substr(h, 2, 1)]
+        if (v == 45 || v == 46 || v == 47 || v == 95 || v == 126 ||
+            (v >= 48 && v <= 57) || (v >= 65 && v <= 90) || (v >= 97 && v <= 122)) {
+          printf "%c", v
+        } else {
+          printf "%%%s", toupper(h)
+        }
+      }
+    }
+  '
 }
 
 if script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) &&
@@ -162,27 +200,66 @@ else
   fail_phase "$phase" "$?"
 fi
 
-phase=create-bundle
-if bundle_file=$(mktemp "$repo_root/target/win-host-ci.bundle.XXXXXX") &&
-  "$GIT" bundle create "$bundle_file" refs/heads/__sjwsync; then
-  :
-else
-  fail_phase "$phase" "$?"
-fi
+if [ "$WIN_SYNC_SHALLOW" -eq 1 ]; then
+  phase=create-shallow
+  if bare_dir=$(mktemp -d "$repo_root/target/win-host-ci.shallow-bare.XXXXXX") &&
+    repo_uri=$(path_to_file_uri "$repo_root") &&
+    "$GIT" init --quiet --bare "$bare_dir" &&
+    "$GIT" -C "$bare_dir" fetch --quiet --no-tags --depth=1 "$repo_uri" "refs/heads/__sjwsync:refs/heads/__sjwsync" &&
+    "$GIT" -C "$bare_dir" symbolic-ref HEAD refs/heads/__sjwsync; then
+    :
+  else
+    fail_phase "$phase" "$?"
+  fi
 
-phase=verify-bundle
-if "$GIT" bundle verify "$bundle_file"; then
-  :
+  phase=verify-shallow
+  if shallow_head=$("$GIT" -C "$bare_dir" rev-parse refs/heads/__sjwsync) &&
+    shallow_tags=$("$GIT" -C "$bare_dir" tag -l) &&
+    shallow_lock_sha=$("$GIT" -C "$bare_dir" show "$snapshot_sha:core/Cargo.lock" | sha256sum | awk '{ print $1 }'); then
+    :
+  else
+    fail_phase "$phase" "$?"
+  fi
+  if [ "$shallow_head" != "$snapshot_sha" ] || [ -n "$shallow_tags" ] || [ "$shallow_lock_sha" != "$cargo_lock_sha256" ]; then
+    fail_phase "$phase" 1
+  fi
+
+  phase=pack-shallow
+  if tar_file=$(mktemp "$repo_root/target/win-host-ci.shallow.tar.XXXXXX") &&
+    tar -cf "$tar_file" -C "$bare_dir" .; then
+    :
+  else
+    fail_phase "$phase" "$?"
+  fi
+  rm -rf "$bare_dir"
+  bare_dir=
+  transfer_file=$tar_file
+  remote_artifact=sjbuild.shallow.tar
 else
-  fail_phase "$phase" "$?"
-fi
-if bundle_heads=$("$GIT" bundle list-heads "$bundle_file"); then
-  :
-else
-  fail_phase "$phase" "$?"
-fi
-if [ "$bundle_heads" != "$snapshot_sha refs/heads/__sjwsync" ]; then
-  fail_phase "$phase" 1
+  phase=create-bundle
+  if bundle_file=$(mktemp "$repo_root/target/win-host-ci.bundle.XXXXXX") &&
+    "$GIT" bundle create "$bundle_file" refs/heads/__sjwsync; then
+    :
+  else
+    fail_phase "$phase" "$?"
+  fi
+
+  phase=verify-bundle
+  if "$GIT" bundle verify "$bundle_file"; then
+    :
+  else
+    fail_phase "$phase" "$?"
+  fi
+  if bundle_heads=$("$GIT" bundle list-heads "$bundle_file"); then
+    :
+  else
+    fail_phase "$phase" "$?"
+  fi
+  if [ "$bundle_heads" != "$snapshot_sha refs/heads/__sjwsync" ]; then
+    fail_phase "$phase" 1
+  fi
+  transfer_file=$bundle_file
+  remote_artifact=sjbuild.bundle
 fi
 
 phase=delete-temp-ref
@@ -214,8 +291,8 @@ if "$SCP" \
   -o ControlMaster=auto \
   -o "ControlPath=/tmp/sj-%r@%h:%p" \
   -o ControlPersist=60s \
-  "$bundle_file" \
-  "$WIN_REMOTE_HOST:sjbuild.bundle"; then
+  "$transfer_file" \
+  "$WIN_REMOTE_HOST:$remote_artifact"; then
   :
 else
   fail_phase "$phase" "$?"
@@ -234,4 +311,8 @@ else
 fi
 
 phase=success
-echo "SYNC_WIN_HOST_OK commit=$snapshot_sha cargo_lock_sha256=$cargo_lock_sha256 remote=sjbuild.bundle binding=journal-win-host-ci-source-binding.json"
+if [ "$WIN_SYNC_SHALLOW" -eq 1 ]; then
+  echo "SYNC_WIN_HOST_OK commit=$snapshot_sha cargo_lock_sha256=$cargo_lock_sha256 remote=$remote_artifact binding=journal-win-host-ci-source-binding.json format=shallow"
+else
+  echo "SYNC_WIN_HOST_OK commit=$snapshot_sha cargo_lock_sha256=$cargo_lock_sha256 remote=$remote_artifact binding=journal-win-host-ci-source-binding.json"
+fi

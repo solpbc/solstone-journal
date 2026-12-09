@@ -14,7 +14,19 @@ backup_restic=${SOLSTONE_NATIVE_RESTIC:-}
 backup_rclone=${SOLSTONE_NATIVE_RCLONE:-}
 refs_root=${SOLSTONE_JOURNAL_WIN_REFS_ROOT:-}
 owner_account=${SOLSTONE_JOURNAL_WIN_OWNER_ACCOUNT:-}
+sync_shallow=${WIN_SYNC_SHALLOW:-0}
 refs_publication=1
+
+case "$sync_shallow" in
+  ''|0) sync_shallow=0 ;;
+  1) ;;
+  *) echo "ERROR: win-host-ci: WIN_SYNC_SHALLOW must be unset, empty, 0, or 1" >&2; exit 1 ;;
+esac
+sync_format_environment=
+if [ "$sync_shallow" -eq 1 ]; then
+  sync_format_environment="\$env:JOURNAL_WIN_CI_SYNC_FORMAT = 'shallow'
+"
+fi
 
 case "$backup_test" in
   '') backup_test=0 ;;
@@ -236,6 +248,7 @@ echo "win-host-ci: acquired lock $sync_lock_path"
 if WIN_REMOTE_HOST="${WIN_REMOTE_HOST:-}" \
   WIN_CI_BINDING_FILE="$WIN_CI_BINDING_FILE" \
   EXPECTED_WIN_COMMIT="${EXPECTED_WIN_COMMIT:-}" \
+  WIN_SYNC_SHALLOW="$sync_shallow" \
   GIT="$GIT" \
   SCP="$SCP" \
   sh "$script_dir/sync-win-host.sh"; then
@@ -283,7 +296,7 @@ else
   echo "ERROR: win-host-ci: SSH output file creation failed" >&2
   exit 1
 fi
-remote_command="$train_environment\$env:EXPECTED_JOURNAL_COMMIT = '$snapshot_sha'
+remote_command="$sync_format_environment$train_environment\$env:EXPECTED_JOURNAL_COMMIT = '$snapshot_sha'
 \$env:EXPECTED_JOURNAL_CARGO_LOCK_SHA256 = '$cargo_lock_sha256'
 $backup_environment
 \$env:JOURNAL_WIN_CI_RUN_CLOUD_SYNC_TEST = '$cloud_sync_test'

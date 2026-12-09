@@ -1678,6 +1678,10 @@ fn windows_transport_fixture(name: &str) -> TempDir {
         &scripts.join("win-host-ci.sh"),
         include_str!("../../../../scripts/win-host-ci.sh"),
     );
+    write_executable(
+        &scripts.join("win-host-ci-landing.sh"),
+        include_str!("../../../../scripts/win-host-ci-landing.sh"),
+    );
     write_executable(&scripts.join("flock"), "#!/bin/sh\nexit 0\n");
     fs::create_dir(temp.path.join("core")).expect("create fixture core directory");
     fs::write(temp.path.join("core/Cargo.lock"), b"version = 4\n")
@@ -1692,6 +1696,7 @@ fn windows_transport_fixture(name: &str) -> TempDir {
             "scripts/check-win-sync-tree.sh",
             "scripts/sync-win-host.sh",
             "scripts/win-host-ci.sh",
+            "scripts/win-host-ci-landing.sh",
             "scripts/flock",
         ][..],
         &["commit", "-q", "-m", "fixture"][..],
@@ -2557,6 +2562,366 @@ fn ci_full_prep_acquires_catalog_inputs_once_and_gates_never() {
             gate_matches.len(),
             0,
             "{gate} must not invoke acquire catalog-inputs, got: {gate_matches:?}"
+        );
+    }
+}
+
+#[test]
+fn sync_win_host_shallow_packs_clean_extractable_single_commit_and_cleans_up() {
+    // Include space and '%' in the repo path to verify POSIX file:// URI encoding.
+    let temp = windows_transport_fixture("sync shallow 50%path");
+    // Match the real repository's gitignore for target/ so pinned-mode status temp files are ignored.
+    fs::write(temp.path.join(".gitignore"), b"target/\n").expect("write .gitignore");
+    for args in [
+        &["add", ".gitignore"][..],
+        &["commit", "-q", "-m", "ignore target"][..],
+    ] {
+        assert!(
+            Command::new("git")
+                .args(args)
+                .current_dir(&temp.path)
+                .status()
+                .expect("git commit .gitignore")
+                .success()
+        );
+    }
+    let head = String::from_utf8(
+        Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&temp.path)
+            .output()
+            .expect("git rev-parse HEAD")
+            .stdout,
+    )
+    .expect("utf8 head")
+    .trim()
+    .to_owned();
+
+    // Keep mock shims and captured output outside the clean git repo.
+    let harness = TempDir::new("sync-shallow-harness");
+    fs::create_dir_all(harness.path.join(".git")).expect("create harness shim dir");
+    let (scp_bad, scp_bad_log) = write_transport_scp_shim(&harness);
+    let bad = Command::new("sh")
+        .arg("scripts/sync-win-host.sh")
+        .current_dir(&temp.path)
+        .env("WIN_REMOTE_HOST", "fake@example.invalid")
+        .env("WIN_SYNC_SHALLOW", "yes")
+        .env("SCP", &scp_bad)
+        .env("SOLSTONE_SCP_LOG", &scp_bad_log)
+        .output()
+        .expect("run invalid shallow sync");
+    assert!(!bad.status.success());
+    assert!(!scp_bad_log.exists());
+
+    // Capture the uploaded tar artifact so we can extract and verify it.
+    let captured_tar = harness.path.join("captured-shallow.tar");
+    let capture_scp = harness.path.join("capture-scp");
+    write_executable(
+        &capture_scp,
+        "#!/bin/sh\nset -eu\nwhile [ \"$#\" -gt 2 ]; do shift; done\ncase \"$2\" in\n  *:sjbuild.shallow.tar) cp \"$1\" \"$SOLSTONE_CAPTURED_TAR\" ;;\nesac\n",
+    );
+
+    let out = Command::new("sh")
+        .arg("scripts/sync-win-host.sh")
+        .current_dir(&temp.path)
+        .env("WIN_REMOTE_HOST", "fake@example.invalid")
+        .env("EXPECTED_WIN_COMMIT", &head)
+        .env("WIN_SYNC_SHALLOW", "1")
+        .env("SCP", &capture_scp)
+        .env("SOLSTONE_CAPTURED_TAR", &captured_tar)
+        .output()
+        .expect("run shallow sync");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        out.status.success(),
+        "shallow sync failed:\n{stdout}\n{stderr}"
+    );
+    assert!(
+        stdout.contains(&format!("SYNC_WIN_HOST_OK commit={head} "))
+            && stdout.contains("remote=sjbuild.shallow.tar")
+            && stdout.contains("format=shallow"),
+        "unexpected shallow marker: {stdout}"
+    );
+    assert!(captured_tar.is_file(), "shallow tar was not transferred");
+
+    // Extract into a fresh checkout, simulating Windows sj-ci.cmd.
+    let extract = TempDir::new("sync-shallow-extract");
+    let git_dir = extract.path.join(".git");
+    fs::create_dir(&git_dir).expect("create .git");
+    let untar = Command::new("tar")
+        .args(["-xf"])
+        .arg(&captured_tar)
+        .arg("-C")
+        .arg(&git_dir)
+        .status()
+        .expect("untar shallow repo");
+    assert!(untar.success());
+    for args in [
+        &["config", "core.bare", "false"][..],
+        &["config", "core.autocrlf", "false"][..],
+        &["checkout", "-f", "--detach", "refs/heads/__sjwsync"][..],
+        &["update-ref", "-d", "refs/heads/__sjwsync"][..],
+    ] {
+        let st = Command::new("git")
+            .args(args)
+            .current_dir(&extract.path)
+            .status()
+            .expect("git restore extracted shallow repo");
+        assert!(st.success(), "git {args:?} failed");
+    }
+    let extracted_head = String::from_utf8(
+        Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&extract.path)
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap();
+    assert_eq!(extracted_head.trim(), head);
+    let extracted_tags = String::from_utf8(
+        Command::new("git")
+            .args(["tag", "-l"])
+            .current_dir(&extract.path)
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap();
+    assert!(extracted_tags.trim().is_empty());
+
+    // Running WIN_SYNC_SHALLOW=1 FROM the already depth-1 shallow repo (matching
+    // snapshot_source(..., shallow=True)) must also succeed, including in dirty stash mode.
+    fs::write(
+        extract.path.join("core/Cargo.lock"),
+        b"version = 4\n# dirty\n",
+    )
+    .unwrap();
+    let captured_dirty = extract.path.join("target/captured-dirty.tar");
+    fs::create_dir_all(extract.path.join("target")).unwrap();
+    let dirty_out = Command::new("sh")
+        .arg("scripts/sync-win-host.sh")
+        .current_dir(&extract.path)
+        .env("WIN_REMOTE_HOST", "fake@example.invalid")
+        .env("WIN_SYNC_SHALLOW", "1")
+        .env("SCP", &capture_scp)
+        .env("SOLSTONE_CAPTURED_TAR", &captured_dirty)
+        .output()
+        .expect("run dirty shallow sync from shallow repo");
+    assert!(
+        dirty_out.status.success(),
+        "dirty shallow sync failed: {}",
+        String::from_utf8_lossy(&dirty_out.stderr)
+    );
+    assert!(captured_dirty.is_file());
+
+    // Injected SCP failure must clean up all temporary bare dirs and tar files.
+    let failing_scp = temp.path.join(".git/fail-scp");
+    write_executable(&failing_scp, "#!/bin/sh\nexit 17\n");
+    let fail_out = Command::new("sh")
+        .arg("scripts/sync-win-host.sh")
+        .current_dir(&temp.path)
+        .env("WIN_REMOTE_HOST", "fake@example.invalid")
+        .env("WIN_SYNC_SHALLOW", "1")
+        .env("SCP", &failing_scp)
+        .output()
+        .expect("run failing scp shallow sync");
+    assert!(!fail_out.status.success());
+    let leftovers: Vec<_> = fs::read_dir(temp.path.join("target"))
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|name| name.starts_with("win-host-ci.shallow"))
+        .collect();
+    assert!(leftovers.is_empty(), "leaked shallow temps: {leftovers:?}");
+}
+
+#[test]
+fn win_host_ci_forwards_shallow_format_and_preserves_train_adjacency() {
+    let valid = native_receipt_scenarios()
+        .into_iter()
+        .find(|scenario| scenario.name == "valid")
+        .expect("positive receipt fixture");
+    let temp = windows_transport_fixture("windows-full-shallow-train");
+    let (scp, scp_log) = write_transport_scp_shim(&temp);
+    let (ssh, ssh_log) = write_native_receipt_ssh_shim(&temp, &valid);
+
+    let bad = run_native_receipt_driver(
+        &temp,
+        &scp,
+        &scp_log,
+        &ssh,
+        &ssh_log,
+        &[("WIN_SYNC_SHALLOW", "2")],
+    );
+    assert!(!bad.status.success());
+    assert!(!scp_log.exists() && !ssh_log.exists());
+
+    let out = run_native_receipt_driver(
+        &temp,
+        &scp,
+        &scp_log,
+        &ssh,
+        &ssh_log,
+        &[
+            ("WIN_SYNC_SHALLOW", "1"),
+            ("SOLPBC_WINBUILD_TRAIN", "release-train-sample"),
+        ],
+    );
+    assert!(
+        out.status.success(),
+        "shallow full driver failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let forwarded = fs::read_to_string(&ssh_log).expect("read ssh log");
+    assert!(forwarded.contains("$env:JOURNAL_WIN_CI_SYNC_FORMAT = 'shallow'\n"));
+    assert!(
+        forwarded.contains(
+            "$env:SOLPBC_WINBUILD_TRAIN = 'release-train-sample'\n$env:EXPECTED_JOURNAL_COMMIT = "
+        ),
+        "train/commit adjacency broken: {forwarded}"
+    );
+}
+
+#[test]
+fn win_host_ci_landing_validates_inputs_forwarding_locks_and_receipts() {
+    let temp = windows_transport_fixture("windows-landing-driver");
+    let (scp, scp_log) = write_transport_scp_shim(&temp);
+    let ssh = temp.path.join(".git/landing-ssh-shim");
+    let ssh_log = temp.path.join(".git/landing-ssh.log");
+    write_executable(
+        &ssh,
+        r#"#!/bin/sh
+set -eu
+printf '%s\n' "$*" >> "$SOLSTONE_SSH_LOG"
+snapshot_sha=$(sed -n 's/^  "commit": "\([0-9a-f]*\)",$/\1/p' target/win-host-ci-source-binding.json)
+cargo_lock_sha256=$(sed -n 's/^  "cargo_lock_sha256": "\([0-9a-f]*\)"$/\1/p' target/win-host-ci-source-binding.json)
+case "${SOLSTONE_LANDING_SCENARIO:-valid}" in
+  valid)
+    printf 'JOURNAL_WIN_CI_HEAD=%s\n' "$snapshot_sha"
+    printf 'JOURNAL_WIN_CI_CARGO_LOCK_SHA256=%s\n' "$cargo_lock_sha256"
+    printf 'JOURNAL_WIN_CI_LANDING_PACKAGES=%s\n' "solstone-core-journal-config,solstone-core-time"
+    printf 'JOURNAL_WIN_CI_LANDING_TESTS_PASSED=12\n'
+    if [ -n "${SOLSTONE_EXPECT_FILTER:-}" ]; then
+      printf 'JOURNAL_WIN_CI_TEST_FILTER=%s\n' "$SOLSTONE_EXPECT_FILTER"
+    fi
+    printf '=== JOURNAL_WIN_CI_LANDING_OK: fixture ===\n'
+    ;;
+  spoof-full)
+    printf 'JOURNAL_WIN_CI_HEAD=%s\n' "$snapshot_sha"
+    printf 'JOURNAL_WIN_CI_CARGO_LOCK_SHA256=%s\n' "$cargo_lock_sha256"
+    printf 'JOURNAL_WIN_CI_LANDING_PACKAGES=%s\n' "solstone-core-time"
+    printf 'JOURNAL_WIN_CI_LANDING_TESTS_PASSED=5\n'
+    printf '=== JOURNAL_WIN_CI_OK: spoofed ===\n'
+    printf '=== JOURNAL_WIN_CI_LANDING_OK: fixture ===\n'
+    ;;
+  zero-tests)
+    printf 'JOURNAL_WIN_CI_HEAD=%s\n' "$snapshot_sha"
+    printf 'JOURNAL_WIN_CI_CARGO_LOCK_SHA256=%s\n' "$cargo_lock_sha256"
+    printf 'JOURNAL_WIN_CI_LANDING_PACKAGES=%s\n' "solstone-core-time"
+    printf 'JOURNAL_WIN_CI_LANDING_TESTS_PASSED=0\n'
+    printf '=== JOURNAL_WIN_CI_LANDING_OK: fixture ===\n'
+    ;;
+  post-ok)
+    printf 'JOURNAL_WIN_CI_HEAD=%s\n' "$snapshot_sha"
+    printf 'JOURNAL_WIN_CI_CARGO_LOCK_SHA256=%s\n' "$cargo_lock_sha256"
+    printf 'JOURNAL_WIN_CI_LANDING_TESTS_PASSED=5\n'
+    printf '=== JOURNAL_WIN_CI_LANDING_OK: fixture ===\n'
+    printf 'JOURNAL_WIN_CI_LANDING_PACKAGES=%s\n' "solstone-core-time"
+    ;;
+  duplicate-head)
+    printf 'JOURNAL_WIN_CI_HEAD=%s\n' "$snapshot_sha"
+    printf 'JOURNAL_WIN_CI_HEAD=%s\n' "$snapshot_sha"
+    printf 'JOURNAL_WIN_CI_CARGO_LOCK_SHA256=%s\n' "$cargo_lock_sha256"
+    printf 'JOURNAL_WIN_CI_LANDING_PACKAGES=%s\n' "solstone-core-time"
+    printf 'JOURNAL_WIN_CI_LANDING_TESTS_PASSED=5\n'
+    printf '=== JOURNAL_WIN_CI_LANDING_OK: fixture ===\n'
+    ;;
+esac
+"#,
+    );
+
+    let run_landing = |extra: &[(&str, &str)]| {
+        let _ = fs::remove_file(&scp_log);
+        let _ = fs::remove_file(&ssh_log);
+        Command::new("sh")
+            .arg("scripts/win-host-ci-landing.sh")
+            .current_dir(&temp.path)
+            .env("WIN_REMOTE_HOST", "fake@example.invalid")
+            .env("SCP", &scp)
+            .env("SSH", &ssh)
+            .env("SOLSTONE_SCP_LOG", &scp_log)
+            .env("SOLSTONE_SSH_LOG", &ssh_log)
+            .env("PATH", fixture_path(&temp.path.join("scripts")))
+            .envs(extra.iter().copied())
+            .output()
+            .expect("run win-host-ci-landing.sh")
+    };
+
+    // Positive filtered run: canonicalizes unsorted/duplicate package list, forwards REFS/OWNER/FILTER/SHALLOW.
+    let ok = run_landing(&[
+        (
+            "WIN_CI_PACKAGES",
+            "solstone-core-time,solstone-core-journal-config,solstone-core-time",
+        ),
+        ("WIN_CI_TEST_FILTER", "parse::utc"),
+        ("WIN_SYNC_SHALLOW", "1"),
+        ("SOLSTONE_JOURNAL_WIN_REFS_ROOT", "R:\\"),
+        ("SOLSTONE_JOURNAL_WIN_OWNER_ACCOUNT", "journalbuild"),
+        ("SOLSTONE_EXPECT_FILTER", "parse::utc"),
+    ]);
+    let ok_stdout = String::from_utf8_lossy(&ok.stdout);
+    assert!(
+        ok.status.success(),
+        "valid landing failed:\n{ok_stdout}\n{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    assert!(ok_stdout.contains("JOURNAL_WIN_HOST_CI_LANDING_VERIFIED "));
+    assert!(!ok_stdout.contains("JOURNAL_WIN_HOST_CI_VERIFIED"));
+    assert!(ok_stdout.contains("packages=solstone-core-journal-config,solstone-core-time"));
+    assert!(ok_stdout.contains("tests_passed=12"));
+    assert!(ok_stdout.contains("test_filter=parse::utc"));
+    let forwarded = fs::read_to_string(&ssh_log).expect("ssh log");
+    assert!(forwarded.contains("$env:JOURNAL_WIN_CI_MODE = 'landing'"));
+    assert!(forwarded.contains("$env:JOURNAL_WIN_CI_SYNC_FORMAT = 'shallow'"));
+    assert!(forwarded.contains("$env:JOURNAL_WIN_CI_TEST_FILTER = 'parse::utc'"));
+    assert!(forwarded.contains("$env:SOLSTONE_JOURNAL_WIN_REFS_ROOT = 'R:\\'"));
+    assert!(forwarded.contains("$env:SOLSTONE_JOURNAL_WIN_OWNER_ACCOUNT = 'journalbuild'"));
+    // Verify lock file naming matches win-host-ci.sh.
+    assert!(ok_stdout.contains("solstone-journal-win-host-ci.fake_example.invalid.lock"));
+    assert!(ok_stdout.contains("solstone-journal-win-host-ci.lock"));
+
+    // Negative receipt cases.
+    for scenario in ["spoof-full", "zero-tests", "post-ok", "duplicate-head"] {
+        let bad = run_landing(&[
+            ("WIN_CI_PACKAGES", "solstone-core-time"),
+            ("SOLSTONE_LANDING_SCENARIO", scenario),
+        ]);
+        assert!(
+            !bad.status.success(),
+            "scenario {scenario} unexpectedly passed"
+        );
+    }
+
+    // Unsafe input injection refused before scp/ssh.
+    for (k, v) in [
+        ("WIN_CI_PACKAGES", "solstone-core-time'; rm -rf /"),
+        ("WIN_CI_TEST_FILTER", "foo'; $(whoami)"),
+        ("SOLSTONE_JOURNAL_WIN_REFS_ROOT", "R:\\'; exit 0"),
+        ("SOLSTONE_JOURNAL_WIN_OWNER_ACCOUNT", "bad user"),
+    ] {
+        let mut envs = vec![("WIN_CI_PACKAGES", "solstone-core-time")];
+        if k == "WIN_CI_PACKAGES" {
+            envs[0] = (k, v);
+        } else {
+            envs.push((k, v));
+        }
+        let bad = run_landing(&envs);
+        assert!(!bad.status.success(), "unsafe {k}={v} accepted");
+        assert!(
+            !scp_log.exists() && !ssh_log.exists(),
+            "unsafe {k} reached transport"
         );
     }
 }

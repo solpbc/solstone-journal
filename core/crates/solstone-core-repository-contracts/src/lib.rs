@@ -8,6 +8,7 @@ mod payload_inventory;
 pub mod prebuilt;
 pub mod release_manifest;
 pub mod windows_crosscheck;
+pub mod windows_landing;
 pub mod windows_package;
 pub mod windows_suite;
 

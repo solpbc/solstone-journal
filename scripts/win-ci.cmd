@@ -11,6 +11,7 @@
 :: validated from child logs; the runner never synthesizes receipt markers.
 :: Keep this runner CRLF-materialized: cmd.exe label calls fail on LF-only rewrites.
 setlocal enableextensions
+if /i "%JOURNAL_WIN_CI_MODE%"=="landing" ( echo ERROR: JOURNAL_WIN_CI_MODE=landing requires updated sj-ci.cmd routing to scripts\win-ci-landing.cmd & exit /b 1 )
 cd /d "%~dp0.." || exit /b 1
 
 set "PATH=%USERPROFILE%\.cargo\bin;%PATH%"
