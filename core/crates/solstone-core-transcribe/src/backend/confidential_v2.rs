@@ -28,164 +28,103 @@ use solstone_core_spp_ratls::{
     PRODUCTION_PCR_SHA256_PINS, RatlsEndpoint, Trailing, append_bearer_header,
     perform_fresh_reattest_with, send_admission_probe,
 };
+#[cfg(test)]
+pub(crate) use solstone_core_system::speech_routing::COMPILED_HOSTED_SPEECH_CAPABILITIES;
+pub(crate) use solstone_core_system::speech_routing::{
+    HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES, HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE,
+    HostedSpeechCapabilities, HostedSpeechCapability, HostedSpeechCapabilityTuple,
+    HostedV2Precision, is_lowercase_hex, is_valid_hosted_capability_tuple,
+};
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::TranscribeError;
 use crate::backend::confidential::{ConfidentialIoPhase, refuse_confidential_egress};
 use crate::speech::{ModelInfo, Precision, Recognition, SpeechSpan};
 
-pub(crate) const PROTOCOL_VERSION: u16 = 2;
+pub(crate) const PROTOCOL_VERSION: u16 = HOSTED_SPEECH_V2_PROTOCOL;
 pub(crate) const V2_TRANSCRIPTIONS_PATH: &str = "/v2/audio/transcriptions";
 pub(crate) const MAX_V2_REQUEST_BODY_BYTES: usize = 2 * 1024 * 1024;
 pub(crate) const MAX_V2_META_BYTES: usize = 2048;
 pub(crate) const MAX_V2_RESPONSE_HEADERS: usize = 16 * 1024;
 pub(crate) const MAX_V2_RESPONSE_BODY_BYTES: usize = 4 * 1024 * 1024;
 pub(crate) const MAX_V2_FRAGMENTS: usize = 4096;
-pub(crate) const MAX_V2_WINDOW_SAMPLES: u32 = 240_000;
-pub(crate) const CANONICAL_V2_SAMPLE_RATE: u32 = 16_000;
+pub(crate) const MAX_V2_WINDOW_SAMPLES: u32 = HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES;
+pub(crate) const CANONICAL_V2_SAMPLE_RATE: u32 = HOSTED_SPEECH_V2_SAMPLE_RATE;
 
 const ATTESTED_CHANNEL_TIMEOUT: Duration = Duration::from_secs(120);
 const TRANSCRIBE_V2_TIMEOUT: Duration = Duration::from_secs(30);
 const MULTIPART_BOUNDARY_PREFIX: &str = "solstone-confidential-v2-";
 
-/// Timing precision declared by a hosted speech v2 profile.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum HostedV2Precision {
-    WordInterval,
-    TokenInterval,
-    TokenOnset,
-    WindowOnly,
-}
-
-impl HostedV2Precision {
-    pub(crate) const fn as_wire_str(self) -> &'static str {
-        match self {
-            Self::WordInterval => "word_interval",
-            Self::TokenInterval => "token_interval",
-            Self::TokenOnset => "token_onset",
-            Self::WindowOnly => "window_only",
-        }
-    }
-
-    pub(crate) fn from_wire_str(value: &str) -> Option<Self> {
-        match value {
-            "word_interval" => Some(Self::WordInterval),
-            "token_interval" => Some(Self::TokenInterval),
-            "token_onset" => Some(Self::TokenOnset),
-            "window_only" => Some(Self::WindowOnly),
-            _ => None,
-        }
-    }
-
-    pub(crate) const fn to_speech_precision(self) -> Precision {
-        match self {
-            Self::WordInterval => Precision::Word,
-            Self::TokenInterval | Self::TokenOnset => Precision::Token,
-            Self::WindowOnly => Precision::Segment,
-        }
+const fn precision_to_speech_precision(precision: HostedV2Precision) -> Precision {
+    match precision {
+        HostedV2Precision::WordInterval => Precision::Word,
+        HostedV2Precision::TokenInterval | HostedV2Precision::TokenOnset => Precision::Token,
+        HostedV2Precision::WindowOnly => Precision::Segment,
     }
 }
 
-/// One compiled, measured hosted speech capability binding an attested engine
-/// PCR fingerprint to the exact v2 profile contract it was qualified to serve.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct HostedSpeechCapabilityTuple {
-    pub(crate) image_pcr_sha256: &'static str,
-    pub(crate) language_tag: &'static str,
-    pub(crate) profile_id: &'static str,
-    pub(crate) protocol_version: u16,
-    pub(crate) sample_rate: u32,
-    pub(crate) max_window_samples: u32,
-    pub(crate) overlap_samples: u32,
-    pub(crate) precision: HostedV2Precision,
-}
-
-/// Dark on `main`: no production engine measurement is admitted for speech v2
-/// until post-reboot hardware qualification and explicit cutover add it.
-pub(crate) const COMPILED_HOSTED_SPEECH_CAPABILITIES: &[HostedSpeechCapabilityTuple] = &[];
-
-/// Compiled capability table evaluated both pre-channel and post-attestation.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct HostedCapabilityTable<'a> {
-    pub(crate) tuples: &'a [HostedSpeechCapabilityTuple],
-    pub(crate) require_production_pin: bool,
-}
-
-impl HostedCapabilityTable<'static> {
-    pub(crate) const fn production() -> Self {
-        Self {
-            tuples: COMPILED_HOSTED_SPEECH_CAPABILITIES,
-            require_production_pin: true,
-        }
+pub(crate) fn hosted_v2_model_info() -> ModelInfo {
+    ModelInfo {
+        model: "confidential".to_owned(),
+        device: "confidential".to_owned(),
+        compute_type: "remote".to_owned(),
     }
 }
 
-impl<'a> HostedCapabilityTable<'a> {
-    pub(crate) fn supports_any_image(&self, language_tag: &str, profile_id: &str) -> bool {
-        self.tuples.iter().any(|tuple| {
-            tuple.language_tag == language_tag
-                && tuple.profile_id == profile_id
-                && is_valid_tuple(tuple)
-                && (!self.require_production_pin
-                    || PRODUCTION_PCR_SHA256_PINS.contains(&tuple.image_pcr_sha256))
-        })
-    }
+pub(crate) fn supports_any_image(
+    caps: &HostedSpeechCapabilities,
+    language_tag: &str,
+    profile_id: &str,
+) -> bool {
+    let enforced = caps.enforcing_production_pins(PRODUCTION_PCR_SHA256_PINS);
+    enforced.has_any_admitted_v2_profile(language_tag, profile_id, PROTOCOL_VERSION)
+}
 
-    pub(crate) fn admit_verdict(
-        &self,
-        verdict: &CompositeVerdict,
-        language_tag: &str,
-        profile_id: &str,
-    ) -> Result<HostedSpeechCapabilityTuple, TranscribeError> {
-        if !verdict.verified || verdict.legs != ["cpu", "gpu"] {
-            return Err(deferred(
-                "hosted_profile_not_attested",
-                "the attested channel did not verify both hardware legs",
-            ));
-        }
-        let pcr = verdict.cpu.pcr_sha256.as_str();
-        if !is_lowercase_hex(pcr, 64) {
-            return Err(deferred(
-                "hosted_profile_not_attested",
-                "the attested image measurement is malformed",
-            ));
-        }
-        if self.require_production_pin && !PRODUCTION_PCR_SHA256_PINS.contains(&pcr) {
-            return Err(deferred(
-                "hosted_profile_not_attested",
-                "the attested image measurement is not an admitted production pin",
-            ));
-        }
-        let matched = self.tuples.iter().copied().find(|tuple| {
-            tuple.image_pcr_sha256 == pcr
-                && tuple.language_tag == language_tag
-                && tuple.profile_id == profile_id
-                && is_valid_tuple(tuple)
-        });
-        matched.ok_or_else(|| {
-            deferred(
+pub(crate) fn admit_verdict(
+    caps: &HostedSpeechCapabilities,
+    verdict: &CompositeVerdict,
+    language_tag: &str,
+    profile_id: &str,
+) -> Result<HostedSpeechCapability, TranscribeError> {
+    if !verdict.verified || verdict.legs != ["cpu", "gpu"] {
+        return Err(prerequisite_deferred(
+            "hosted_profile_not_attested",
+            "the attested channel did not verify both hardware legs",
+        ));
+    }
+    let pcr = verdict.cpu.pcr_sha256.as_str();
+    if !is_lowercase_hex(pcr, 64) {
+        return Err(prerequisite_deferred(
+            "hosted_profile_not_attested",
+            "the attested image measurement is malformed",
+        ));
+    }
+    if caps.require_production_pin() && !PRODUCTION_PCR_SHA256_PINS.contains(&pcr) {
+        return Err(prerequisite_deferred(
+            "hosted_profile_not_attested",
+            "the attested image measurement is not an admitted production pin",
+        ));
+    }
+    let enforced = caps.enforcing_production_pins(PRODUCTION_PCR_SHA256_PINS);
+    enforced
+        .lookup_attested_capability(pcr, language_tag, profile_id, PROTOCOL_VERSION)
+        .cloned()
+        .ok_or_else(|| {
+            prerequisite_deferred(
                 "hosted_profile_not_attested",
                 "the attested image does not admit the requested hosted speech profile",
             )
         })
-    }
 }
 
-pub(crate) fn is_valid_tuple(tuple: &HostedSpeechCapabilityTuple) -> bool {
-    is_lowercase_hex(tuple.image_pcr_sha256, 64)
-        && !tuple.language_tag.is_empty()
-        && !tuple.profile_id.is_empty()
-        && tuple.protocol_version == PROTOCOL_VERSION
-        && tuple.sample_rate == CANONICAL_V2_SAMPLE_RATE
-        && (1..=MAX_V2_WINDOW_SAMPLES).contains(&tuple.max_window_samples)
-        && tuple.overlap_samples < tuple.max_window_samples
-}
-
-fn is_lowercase_hex(value: &str, expected_len: usize) -> bool {
-    value.len() == expected_len
-        && value
-            .bytes()
-            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+fn capabilities_match_recording_contract(
+    expected: &HostedSpeechCapability,
+    actual: &HostedSpeechCapability,
+) -> bool {
+    expected.sample_rate == actual.sample_rate
+        && expected.max_window_samples == actual.max_window_samples
+        && expected.overlap_samples == actual.overlap_samples
+        && expected.precision == actual.precision
 }
 
 fn hex_encode_lower(bytes: &[u8]) -> String {
@@ -200,6 +139,13 @@ fn hex_encode_lower(bytes: &[u8]) -> String {
 
 fn deferred(reason: &'static str, detail: &'static str) -> TranscribeError {
     TranscribeError::ConfidentialDeferred {
+        reason: reason.to_owned(),
+        detail: crate::TranscribeDetail::from(detail),
+    }
+}
+
+fn prerequisite_deferred(reason: &'static str, detail: &'static str) -> TranscribeError {
+    TranscribeError::SpeechPrerequisiteDeferred {
         reason: reason.to_owned(),
         detail: crate::TranscribeDetail::from(detail),
     }
@@ -265,7 +211,7 @@ fn header_safe_nonempty(value: &str) -> bool {
 
 pub(crate) fn prepare_v2_window_request(
     pcm_16k_mono: &[f32],
-    tuple: &HostedSpeechCapabilityTuple,
+    tuple: &HostedSpeechCapability,
 ) -> Result<PreparedV2Request, TranscribeError> {
     let request_id = random_hex_16()?;
     let boundary = format!("{MULTIPART_BOUNDARY_PREFIX}{}", random_hex_16()?);
@@ -274,7 +220,7 @@ pub(crate) fn prepare_v2_window_request(
 
 pub(crate) fn prepare_v2_window_request_with_ids(
     pcm_16k_mono: &[f32],
-    tuple: &HostedSpeechCapabilityTuple,
+    tuple: &HostedSpeechCapability,
     request_id: String,
     boundary: String,
 ) -> Result<PreparedV2Request, TranscribeError> {
@@ -330,7 +276,10 @@ pub(crate) fn prepare_v2_window_request_with_ids(
         Value::from(tuple.protocol_version),
     );
     meta_map.insert("request_id".to_owned(), Value::from(request_id.as_str()));
-    meta_map.insert("profile_id".to_owned(), Value::from(tuple.profile_id));
+    meta_map.insert(
+        "profile_id".to_owned(),
+        Value::from(tuple.profile_id.as_str()),
+    );
     meta_map.insert("sample_rate".to_owned(), Value::from(tuple.sample_rate));
     meta_map.insert("samples_len".to_owned(), Value::from(samples_len));
     meta_map.insert(
@@ -381,7 +330,7 @@ pub(crate) fn prepare_v2_window_request_with_ids(
 
     Ok(PreparedV2Request {
         request_id,
-        profile_id: tuple.profile_id.to_owned(),
+        profile_id: tuple.profile_id.clone(),
         sample_rate: tuple.sample_rate,
         samples_len,
         expected_precision: tuple.precision,
@@ -700,7 +649,7 @@ pub(crate) struct HostedV2Session<S, C> {
     stream: S,
     session: AttestationSession,
     admission: ChannelAdmission,
-    tuple: HostedSpeechCapabilityTuple,
+    tuple: HostedSpeechCapability,
     clock: C,
     timeout: Duration,
     poisoned: bool,
@@ -708,20 +657,30 @@ pub(crate) struct HostedV2Session<S, C> {
 }
 
 impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
-    pub(crate) fn tuple(&self) -> HostedSpeechCapabilityTuple {
-        self.tuple
+    pub(crate) fn tuple(&self) -> &HostedSpeechCapability {
+        &self.tuple
     }
 
     pub(crate) fn model_info(&self) -> ModelInfo {
-        ModelInfo {
-            model: "confidential".to_owned(),
-            device: "confidential".to_owned(),
-            compute_type: "remote".to_owned(),
-        }
+        hosted_v2_model_info()
     }
 
     pub(crate) fn is_reusable(&self) -> bool {
         !self.poisoned && !self.closed
+    }
+
+    pub(crate) fn is_poisoned(&self) -> bool {
+        self.poisoned
+    }
+
+    pub(crate) fn can_accept_next_window(&self) -> bool {
+        if self.poisoned || self.closed {
+            return false;
+        }
+        let now_sys = self.clock.now_system();
+        let now_mono = self.clock.now_monotonic();
+        self.admission.permits_new_request(now_sys, now_mono)
+            && self.session.status(now_sys) == "verified"
     }
 
     /// Decode one bounded audio window over the attested keep-alive channel.
@@ -786,16 +745,25 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
                 ));
             }
             Ok(Trailing::None) => {
+                self.poisoned = false;
                 if peer_wants_close {
                     self.closed = true;
-                } else {
-                    self.poisoned = false;
                 }
             }
-            Ok(Trailing::Eof) | Err(_) => {
-                // Complete 200 OK followed by close: keep this window result,
-                // never reuse this stream.
+            Ok(Trailing::Eof) => {
+                // Complete 200 OK followed by clean EOF: keep this window result,
+                // never reuse this stream (caller may establish a fresh attested session).
+                self.poisoned = false;
                 self.closed = true;
+            }
+            Err(_) => {
+                // Transport or TLS alert/record failure during post-body peek: fail closed
+                // and keep the stream poisoned so no transcript is published and no reopen runs.
+                self.closed = true;
+                return Err(deferred(
+                    "hosted_transcribe_unreachable",
+                    "hosted speech v2 channel reported a transport or TLS error after response body",
+                ));
             }
         }
         Ok(decoded)
@@ -900,7 +868,7 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
         }
 
         let sample_rate = f64::from(self.tuple.sample_rate);
-        let precision = self.tuple.precision.to_speech_precision();
+        let precision = precision_to_speech_precision(self.tuple.precision);
         let mut text = String::new();
         let mut spans = Vec::with_capacity(merged_fragments.len());
         for (join, start_abs, end_abs, confidence) in merged_fragments {
@@ -935,7 +903,7 @@ fn map_bounded_http_error(error: BoundedHttpError) -> TranscribeError {
 
 fn window_to_recognition(decoded: DecodedV2Window, sample_rate: u32) -> Recognition {
     let rate = f64::from(sample_rate);
-    let precision = decoded.precision.to_speech_precision();
+    let precision = precision_to_speech_precision(decoded.precision);
     let spans = decoded
         .fragments
         .into_iter()
@@ -1057,13 +1025,150 @@ fn group_atomic_grapheme_clusters(
     groups
 }
 
+/// Decode an arbitrarily long retained interval across overlapping integer-sample windows,
+/// reusing an open keep-alive session when valid and establishing ONE fresh attested session
+/// (repeating pre-channel check, RA-TLS attestation, `admit_verdict`, pre-probe expected-tuple
+/// verification, `ChannelAdmission`, and `send_admission_probe`) when no session is open or the
+/// prior session closed cleanly / reached cadence expiry.
+///
+/// Never reopens after a poisoned error and never retries a failed window.
+pub(crate) fn recognize_retained_audio_with_reopen<S, C, F>(
+    session: &mut Option<HostedV2Session<S, C>>,
+    pinned_tuple: &mut Option<HostedSpeechCapability>,
+    pcm_16k_mono: &[f32],
+    mut open_fresh: F,
+    checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
+    service_io: &dyn Fn(ConfidentialIoPhase),
+) -> Result<(Recognition, ModelInfo), TranscribeError>
+where
+    S: AttestedIo,
+    C: AdmissionClock,
+    F: FnMut(Option<&HostedSpeechCapability>) -> Result<HostedV2Session<S, C>, TranscribeError>,
+{
+    checkpoint()?;
+    if pcm_16k_mono.is_empty() {
+        return Ok((
+            Recognition {
+                text: String::new(),
+                spans: Vec::new(),
+            },
+            hosted_v2_model_info(),
+        ));
+    }
+
+    let tuple = ensure_ready_session(session, pinned_tuple, &mut open_fresh)?;
+    let plan = plan_integer_windows(
+        pcm_16k_mono.len(),
+        tuple.max_window_samples as usize,
+        tuple.overlap_samples as usize,
+    );
+    if plan.len() == 1 {
+        let active = session.as_mut().expect("session ensured");
+        let rec = active.recognize_window(pcm_16k_mono, checkpoint, service_io)?;
+        return Ok((rec, active.model_info()));
+    }
+
+    let mut merged_fragments: Vec<(String, usize, usize, Option<f64>)> = Vec::new();
+    for (idx, window) in plan.into_iter().enumerate() {
+        if idx > 0 {
+            ensure_ready_session(session, pinned_tuple, &mut open_fresh)?;
+        }
+        let active = session.as_mut().expect("session ensured");
+        let decoded = active.recognize_window_raw(
+            &pcm_16k_mono[window.slice_start..window.slice_end],
+            checkpoint,
+            service_io,
+        )?;
+        let clusters = group_atomic_grapheme_clusters(&decoded.fragments, window.slice_start);
+        for cluster in clusters {
+            let owns = if window.is_last {
+                cluster.base_start >= window.keep_start && cluster.base_start <= window.keep_end
+            } else {
+                cluster.base_start >= window.keep_start && cluster.base_start < window.keep_end
+            };
+            if owns {
+                for frag in cluster.fragments {
+                    merged_fragments.push(frag);
+                }
+            }
+        }
+    }
+
+    let sample_rate = f64::from(tuple.sample_rate);
+    let precision = precision_to_speech_precision(tuple.precision);
+    let mut text = String::new();
+    let mut spans = Vec::with_capacity(merged_fragments.len());
+    for (join, start_abs, end_abs, confidence) in merged_fragments {
+        text.push_str(&join);
+        spans.push(SpeechSpan {
+            text: join,
+            start: start_abs as f64 / sample_rate,
+            end: end_abs as f64 / sample_rate,
+            probability: confidence,
+            precision,
+        });
+    }
+    Ok((
+        Recognition {
+            text: text.trim().to_owned(),
+            spans,
+        },
+        hosted_v2_model_info(),
+    ))
+}
+
+fn ensure_ready_session<S, C, F>(
+    session: &mut Option<HostedV2Session<S, C>>,
+    pinned_tuple: &mut Option<HostedSpeechCapability>,
+    open_fresh: &mut F,
+) -> Result<HostedSpeechCapability, TranscribeError>
+where
+    S: AttestedIo,
+    C: AdmissionClock,
+    F: FnMut(Option<&HostedSpeechCapability>) -> Result<HostedV2Session<S, C>, TranscribeError>,
+{
+    if let Some(active) = session.as_ref() {
+        if active.is_poisoned() {
+            return Err(deferred(
+                "hosted_transcribe_unreachable",
+                "attested speech v2 channel is poisoned; cannot reopen",
+            ));
+        }
+        if active.can_accept_next_window() {
+            return Ok(active.tuple().clone());
+        }
+        *session = None;
+    }
+
+    let fresh = open_fresh(pinned_tuple.as_ref())?;
+    let fresh_tuple = fresh.tuple().clone();
+    if let Some(expected) = pinned_tuple.as_ref() {
+        if !capabilities_match_recording_contract(expected, &fresh_tuple) {
+            return Err(prerequisite_deferred(
+                "hosted_profile_not_attested",
+                "re-attested image speech v2 parameters diverged mid-recording",
+            ));
+        }
+    } else {
+        *pinned_tuple = Some(fresh_tuple.clone());
+    }
+    if !fresh.can_accept_next_window() {
+        return Err(deferred(
+            "attestation_stale",
+            "freshly attested speech v2 channel window is already expired",
+        ));
+    }
+    *session = Some(fresh);
+    Ok(fresh_tuple)
+}
+
 /// Establish one freshly attested hosted speech v2 session, enforcing:
 /// 1. pre-channel compiled capability check (zero egress on dark default),
 /// 2. confidential lane + `confidential_audio` opt-in policy + credential,
 /// 3. fresh RA-TLS attestation,
-/// 4. post-attestation measured PCR capability admission + `ChannelAdmission`
-///    strictly BEFORE `clear_transcription_verification`, `send_admission_probe`,
-///    and any request body,
+/// 4. post-attestation measured PCR capability admission + optional recording-contract
+///    match + `ChannelAdmission` strictly BEFORE `clear_transcription_verification`,
+///    `send_admission_probe`, and any request body,
 /// 5. single entitlement admission probe for the recording session.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn open_hosted_v2_session_with<R, E, S, C>(
@@ -1073,7 +1178,44 @@ pub(crate) fn open_hosted_v2_session_with<R, E, S, C>(
     nvattest_dir: &Path,
     config: &JournalConfigRead,
     state: &AttestationStateStore,
-    capability_table: HostedCapabilityTable<'_>,
+    hosted_caps: &HostedSpeechCapabilities,
+    clock: C,
+    readiness: R,
+    establish: E,
+    control: HostedV2Control<'_>,
+) -> Result<HostedV2Session<S, C>, TranscribeError>
+where
+    R: FnOnce(&Path) -> NvattestEnsureStatus,
+    S: AttestedIo,
+    C: AdmissionClock,
+    E: FnOnce(&RatlsEndpoint, &Path, Duration) -> Result<(CompositeVerdict, S), &'static str>,
+{
+    open_hosted_v2_session_matching(
+        language_tag,
+        profile_id,
+        journal_path,
+        nvattest_dir,
+        config,
+        state,
+        hosted_caps,
+        None,
+        clock,
+        readiness,
+        establish,
+        control,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn open_hosted_v2_session_matching<R, E, S, C>(
+    language_tag: &str,
+    profile_id: &str,
+    journal_path: &Path,
+    nvattest_dir: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    hosted_caps: &HostedSpeechCapabilities,
+    expected_tuple: Option<&HostedSpeechCapability>,
     clock: C,
     readiness: R,
     establish: E,
@@ -1086,8 +1228,8 @@ where
     E: FnOnce(&RatlsEndpoint, &Path, Duration) -> Result<(CompositeVerdict, S), &'static str>,
 {
     (control.checkpoint)()?;
-    if !capability_table.supports_any_image(language_tag, profile_id) {
-        return Err(deferred(
+    if !supports_any_image(hosted_caps, language_tag, profile_id) {
+        return Err(prerequisite_deferred(
             "hosted_language_unavailable",
             "no admitted confidential engine image supports this speech profile",
         ));
@@ -1134,12 +1276,31 @@ where
         deferred_from_attestation(state, now_before)
     })?;
 
+    // Anchor the returned session's cadence timestamps to the caller's AdmissionClock
+    // (a no-op under production SystemAdmissionClock, deterministic under FakeClock).
+    let session_now = clock.now_system();
+    channel.session.started_at = session_now;
+    channel.session.tpm_heartbeat_at = session_now;
+    channel.session.gpu_reattest_at = session_now;
+
     (control.checkpoint)()?;
-    let tuple =
-        capability_table.admit_verdict(&channel.session.verdict, language_tag, profile_id)?;
+    let tuple = admit_verdict(
+        hosted_caps,
+        &channel.session.verdict,
+        language_tag,
+        profile_id,
+    )?;
+    if let Some(expected) = expected_tuple
+        && !capabilities_match_recording_contract(expected, &tuple)
+    {
+        return Err(prerequisite_deferred(
+            "hosted_profile_not_attested",
+            "re-attested image speech v2 parameters diverged mid-recording",
+        ));
+    }
     let admission = ChannelAdmission::admit(
         channel.session.verdict.gpu.status,
-        clock.now_system(),
+        session_now,
         clock.now_monotonic(),
     )
     .map_err(|_| {
@@ -1181,7 +1342,7 @@ where
 pub(crate) fn verify_compiled_table_invariants(table: &[HostedSpeechCapabilityTuple]) -> bool {
     let mut keys = BTreeSet::new();
     for tuple in table {
-        if !is_valid_tuple(tuple) {
+        if !is_valid_hosted_capability_tuple(tuple) {
             return false;
         }
         if !PRODUCTION_PCR_SHA256_PINS.contains(&tuple.image_pcr_sha256) {
@@ -1373,6 +1534,7 @@ mod tests {
         responder: V2Responder,
         call_index: usize,
         last_trailing: Trailing,
+        fail_trailing_with: Option<io::ErrorKind>,
     }
 
     impl EchoingV2Stream {
@@ -1391,7 +1553,13 @@ mod tests {
                 responder: Box::new(responder),
                 call_index: 0,
                 last_trailing: Trailing::None,
+                fail_trailing_with: None,
             }
+        }
+
+        fn with_trailing_error(mut self, kind: io::ErrorKind) -> Self {
+            self.fail_trailing_with = Some(kind);
+            self
         }
 
         fn maybe_prepare_response(&mut self) {
@@ -1472,6 +1640,11 @@ mod tests {
         }
 
         fn trailing_after_body(&mut self) -> io::Result<Trailing> {
+            if let Some(kind) = self.fail_trailing_with
+                && self.call_index > 0
+            {
+                return Err(io::Error::new(kind, "tls_rejected"));
+            }
             Ok(self.last_trailing)
         }
     }
@@ -1607,6 +1780,37 @@ mod tests {
         }
     }
 
+    fn assert_prerequisite_deferred_and_sanitized(
+        err: &TranscribeError,
+        expected_reason: &str,
+        forbidden_substrings: &[&str],
+    ) {
+        match err {
+            TranscribeError::SpeechPrerequisiteDeferred { reason, .. } => {
+                assert_eq!(reason, expected_reason, "unexpected reason: {err}");
+            }
+            other => {
+                panic!("expected SpeechPrerequisiteDeferred({expected_reason}), got {other:?}")
+            }
+        }
+        assert_eq!(err.exit_code(), 69);
+        let rendered = err.render("en-US");
+        let displayed = err.to_string();
+        let debugged = format!("{err:?}");
+        for text in [&rendered, &displayed, &debugged] {
+            for needle in forbidden_substrings {
+                assert!(
+                    !text.contains(needle),
+                    "forbidden substring {needle:?} leaked in {text:?}"
+                );
+            }
+        }
+    }
+
+    fn test_caps() -> HostedSpeechCapabilities {
+        HostedSpeechCapabilities::from_compiled_tuples(TEST_TUPLES, false)
+    }
+
     fn golden_tone_f32() -> Vec<f32> {
         (0_i32..16_000)
             .map(|i| (((i * 97) % 2000) - 1000) as f32 / 32_768.0)
@@ -1619,7 +1823,11 @@ mod tests {
         assert!(verify_compiled_table_invariants(
             COMPILED_HOSTED_SPEECH_CAPABILITIES
         ));
-        assert!(!HostedCapabilityTable::production().supports_any_image("te", TE_PROFILE));
+        assert!(!supports_any_image(
+            &HostedSpeechCapabilities::production_default(),
+            "te",
+            TE_PROFILE
+        ));
 
         // Unpinned PCR fails verify_compiled_table_invariants even if tuple is structurally valid
         assert!(!verify_compiled_table_invariants(TEST_TUPLES));
@@ -1670,17 +1878,14 @@ mod tests {
         ];
         for bad in bad_cases {
             let slice = [bad];
-            let table = HostedCapabilityTable {
-                tuples: &slice,
-                require_production_pin: false,
-            };
-            assert!(!table.supports_any_image("te", TE_PROFILE));
+            let caps = HostedSpeechCapabilities::from_compiled_tuples(&slice, false);
+            assert!(!supports_any_image(&caps, "te", TE_PROFILE));
             let verdict = make_verdict(
                 bad.image_pcr_sha256,
                 true,
                 GpuStatusAuthorization::OnlineNonce,
             );
-            assert!(table.admit_verdict(&verdict, "te", TE_PROFILE).is_err());
+            assert!(admit_verdict(&caps, &verdict, "te", TE_PROFILE).is_err());
         }
     }
 
@@ -1690,36 +1895,41 @@ mod tests {
         let attempts = AtomicUsize::new(0);
         let clock = FakeClock::new();
 
-        // 1. Dark production table -> hosted_language_unavailable, 0 channel attempts
-        let err = open_hosted_v2_session_with(
-            "te",
-            TE_PROFILE,
-            Path::new("/unused"),
-            Path::new("/unused"),
-            &active_config(),
-            &store,
-            HostedCapabilityTable::production(),
-            clock.clone(),
-            |_| NvattestEnsureStatus::AlreadyInstalled,
-            |_, _, _| -> Result<(CompositeVerdict, MockV2Stream), &'static str> {
-                attempts.fetch_add(1, Ordering::SeqCst);
-                panic!("dark table must never establish a channel")
-            },
-            HostedV2Control {
-                locale: "en-US",
-                observation: None,
-                checkpoint: &|| Ok(()),
-                service_io: &|_| {},
-            },
-        )
-        .err()
-        .unwrap();
-        assert_deferred_and_sanitized(
-            &err,
-            "hosted_language_unavailable",
-            &[TE_PROFILE, HI_PROFILE],
-        );
-        assert_eq!(attempts.load(Ordering::SeqCst), 0);
+        // 1. Dark production table -> SpeechPrerequisiteDeferred("hosted_language_unavailable"), 0 channel attempts
+        //    (applies to both unknown/additional tags and baseline tags passed directly to v2 transport)
+        let dark_caps = HostedSpeechCapabilities::production_default();
+        assert!(!supports_any_image(&dark_caps, "en-US", TE_PROFILE));
+        for tag in ["xx-canary", "en-US"] {
+            let err = open_hosted_v2_session_with(
+                tag,
+                TE_PROFILE,
+                Path::new("/unused"),
+                Path::new("/unused"),
+                &active_config(),
+                &store,
+                &dark_caps,
+                clock.clone(),
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                |_, _, _| -> Result<(CompositeVerdict, MockV2Stream), &'static str> {
+                    attempts.fetch_add(1, Ordering::SeqCst);
+                    panic!("dark table must never establish a channel")
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .err()
+            .unwrap();
+            assert_prerequisite_deferred_and_sanitized(
+                &err,
+                "hosted_language_unavailable",
+                &[tag, TE_PROFILE, HI_PROFILE],
+            );
+            assert_eq!(attempts.load(Ordering::SeqCst), 0);
+        }
 
         // 2. transcribe.confidential_audio = false -> confidential_audio_disabled, 0 attempts
         let disabled_cfg = make_config(json!({
@@ -1741,6 +1951,7 @@ mod tests {
             },
             "transcribe": {"confidential_audio": false}
         }));
+        let caps = test_caps();
         let err = open_hosted_v2_session_with(
             "te",
             TE_PROFILE,
@@ -1748,10 +1959,7 @@ mod tests {
             Path::new("/unused"),
             &disabled_cfg,
             &store,
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &caps,
             clock,
             |_| NvattestEnsureStatus::AlreadyInstalled,
             |_, _, _| -> Result<(CompositeVerdict, MockV2Stream), &'static str> {
@@ -1773,7 +1981,7 @@ mod tests {
 
     #[test]
     fn golden_telugu_and_silence_fixture_parity() {
-        let tuple = TEST_TUPLES[0];
+        let tuple = HostedSpeechCapability::from(TEST_TUPLES[0]);
         let tone = golden_tone_f32();
         let req = prepare_v2_window_request_with_ids(
             &tone,
@@ -1842,10 +2050,7 @@ mod tests {
 
     #[test]
     fn test_a_incompatible_attested_channel_writes_zero_bytes_even_with_spoofed_headers() {
-        let table = HostedCapabilityTable {
-            tuples: TEST_TUPLES,
-            require_production_pin: false,
-        };
+        let caps = test_caps();
         for (pcr, verified, bad_legs) in [
             (IMAGE_6_PCR, true, false),
             (TEST_IMAGE_8_PCR, false, false),
@@ -1861,7 +2066,7 @@ mod tests {
                 Path::new("/unused"),
                 &active_config(),
                 &AttestationStateStore::new(),
-                table,
+                &caps,
                 FakeClock::new(),
                 |_| NvattestEnsureStatus::AlreadyInstalled,
                 move |_, _, _| {
@@ -1896,7 +2101,11 @@ mod tests {
             )
             .err()
             .unwrap();
-            assert_deferred_and_sanitized(&err, "hosted_profile_not_attested", &[TE_PROFILE]);
+            assert_prerequisite_deferred_and_sanitized(
+                &err,
+                "hosted_profile_not_attested",
+                &[TE_PROFILE],
+            );
             assert!(
                 written.lock().unwrap().is_empty(),
                 "zero bytes may be written to an incompatible attested channel"
@@ -1904,19 +2113,19 @@ mod tests {
         }
 
         // Withdrawn production pin: tuple present, require_production_pin=true -> rejected pre-channel
-        let withdrawn_table = HostedCapabilityTable {
-            tuples: TEST_TUPLES,
-            require_production_pin: true,
-        };
-        assert!(!withdrawn_table.supports_any_image("te", TE_PROFILE));
-        assert!(
-            withdrawn_table
-                .admit_verdict(
-                    &make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
-                    "te",
-                    TE_PROFILE,
-                )
-                .is_err()
+        let withdrawn_caps = HostedSpeechCapabilities::from_compiled_tuples(TEST_TUPLES, true);
+        assert!(!supports_any_image(&withdrawn_caps, "te", TE_PROFILE));
+        let withdrawn_err = admit_verdict(
+            &withdrawn_caps,
+            &make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+            "te",
+            TE_PROFILE,
+        )
+        .unwrap_err();
+        assert_prerequisite_deferred_and_sanitized(
+            &withdrawn_err,
+            "hosted_profile_not_attested",
+            &[TE_PROFILE],
         );
     }
 
@@ -1924,6 +2133,7 @@ mod tests {
     fn test_b_old_gateway_404_and_all_status_mappings_and_parser_negatives() {
         let written = Arc::new(Mutex::new(Vec::new()));
         let captured = Arc::new(Mutex::new(Vec::new()));
+        let caps = test_caps();
         let mut session = open_hosted_v2_session_with(
             "te",
             TE_PROFILE,
@@ -1931,10 +2141,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &caps,
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -1962,7 +2169,7 @@ mod tests {
         assert!(!session.is_reusable());
 
         // Full status mapping + error-string leak assertions
-        let tuple = TEST_TUPLES[0];
+        let tuple = HostedSpeechCapability::from(TEST_TUPLES[0]);
         let req = prepare_v2_window_request(&[0.0f32; 160], &tuple).unwrap();
         let forbidden = [TE_PROFILE, HI_PROFILE, "ఈ", "LEAKED_SERVER_MSG"];
         for (status, body, expected) in [
@@ -2169,7 +2376,7 @@ mod tests {
 
     #[test]
     fn pre_egress_rejections_and_header_validation() {
-        let tuple = TEST_TUPLES[0];
+        let tuple = HostedSpeechCapability::from(TEST_TUPLES[0]);
         assert!(prepare_v2_window_request(&[], &tuple).is_err());
         assert!(prepare_v2_window_request(&vec![0.0; 240_001], &tuple).is_err());
         assert!(prepare_v2_window_request(&[0.0, f32::NAN, 0.0], &tuple).is_err());
@@ -2177,10 +2384,9 @@ mod tests {
         assert!(prepare_v2_window_request(&[f32::NEG_INFINITY], &tuple).is_err());
 
         // Oversize meta (> 2048 B) rejected pre-egress
-        let huge_profile = "p".repeat(2050);
-        let huge_tuple = HostedSpeechCapabilityTuple {
-            profile_id: Box::leak(huge_profile.into_boxed_str()),
-            ..tuple
+        let huge_tuple = HostedSpeechCapability {
+            profile_id: "p".repeat(2050),
+            ..tuple.clone()
         };
         assert!(prepare_v2_window_request(&[0.0; 16], &huge_tuple).is_err());
 
@@ -2205,10 +2411,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &test_caps(),
             clock.clone(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -2276,10 +2479,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &test_caps(),
             clock2.clone(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -2337,10 +2537,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -2397,10 +2594,7 @@ mod tests {
                 Path::new("/unused"),
                 &active_config(),
                 &AttestationStateStore::new(),
-                HostedCapabilityTable {
-                    tuples: TEST_TUPLES,
-                    require_production_pin: false,
-                },
+                &test_caps(),
                 FakeClock::new(),
                 |_| NvattestEnsureStatus::AlreadyInstalled,
                 move |_, _, _| {
@@ -2474,10 +2668,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -2614,10 +2805,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -2659,10 +2847,7 @@ mod tests {
             Path::new("/unused"),
             &active_config(),
             &AttestationStateStore::new(),
-            HostedCapabilityTable {
-                tuples: TEST_TUPLES,
-                require_production_pin: false,
-            },
+            &test_caps(),
             FakeClock::new(),
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
@@ -2730,5 +2915,427 @@ mod tests {
                 ConfidentialIoPhase::ResponseFinished,
             ]
         );
+    }
+
+    #[test]
+    fn trailing_tls_error_fails_closed_on_single_and_multi_window_with_zero_reopen() {
+        let caps = test_caps();
+        let make_ok_body = |meta: &Value| {
+            http_resp(
+                200,
+                &serde_json::to_vec(&json!({
+                    "protocol_version": 2,
+                    "request_id": meta["request_id"],
+                    "profile_id": TE_PROFILE,
+                    "sample_rate": 16000,
+                    "samples_len": meta["samples_len"],
+                    "audio_sha256": meta["audio_sha256"],
+                    "precision": "token_onset",
+                    "text": "ఈ",
+                    "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                }))
+                .unwrap(),
+                &[],
+            )
+        };
+
+        // 1. Single-window recording: trailing_after_body() == Err(InvalidData) fails closed
+        //    immediately rather than returning Ok(decoded).
+        let opens_1 = AtomicUsize::new(0);
+        let mut session_1: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+        let mut pinned_1 = None;
+        let err_1 = recognize_retained_audio_with_reopen(
+            &mut session_1,
+            &mut pinned_1,
+            &[0.05f32; 16_000],
+            |expected| {
+                opens_1.fetch_add(1, Ordering::SeqCst);
+                open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &AttestationStateStore::new(),
+                    &caps,
+                    expected,
+                    FakeClock::new(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _| {
+                        Ok((
+                            make_verdict(
+                                TEST_IMAGE_8_PCR,
+                                true,
+                                GpuStatusAuthorization::OnlineNonce,
+                            ),
+                            EchoingV2Stream::new(
+                                Arc::new(Mutex::new(Vec::new())),
+                                Arc::new(Mutex::new(Vec::new())),
+                                move |_, meta| ScriptedResponse {
+                                    raw_bytes: make_ok_body(meta),
+                                    trailing: Trailing::None,
+                                },
+                            )
+                            .with_trailing_error(io::ErrorKind::InvalidData),
+                        ))
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+            },
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_1, "hosted_transcribe_unreachable", &[TE_PROFILE]);
+        assert_eq!(opens_1.load(Ordering::SeqCst), 1);
+        assert!(session_1.as_ref().unwrap().is_poisoned());
+
+        // 2. Two-window recording: window 0 TLS error poisons session with 0 reopen attempts,
+        //    and a subsequent call against that poisoned session also fails closed with 0 reopens.
+        let opens_2 = AtomicUsize::new(0);
+        let mut session_2: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+        let mut pinned_2 = None;
+        let audio_25s = vec![0.05f32; 400_000];
+        let err_2 = recognize_retained_audio_with_reopen(
+            &mut session_2,
+            &mut pinned_2,
+            &audio_25s,
+            |expected| {
+                opens_2.fetch_add(1, Ordering::SeqCst);
+                open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &AttestationStateStore::new(),
+                    &caps,
+                    expected,
+                    FakeClock::new(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _| {
+                        Ok((
+                            make_verdict(
+                                TEST_IMAGE_8_PCR,
+                                true,
+                                GpuStatusAuthorization::OnlineNonce,
+                            ),
+                            EchoingV2Stream::new(
+                                Arc::new(Mutex::new(Vec::new())),
+                                Arc::new(Mutex::new(Vec::new())),
+                                move |_, meta| ScriptedResponse {
+                                    raw_bytes: make_ok_body(meta),
+                                    trailing: Trailing::None,
+                                },
+                            )
+                            .with_trailing_error(io::ErrorKind::InvalidData),
+                        ))
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+            },
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_2, "hosted_transcribe_unreachable", &[TE_PROFILE]);
+        assert_eq!(opens_2.load(Ordering::SeqCst), 1);
+        assert!(session_2.as_ref().unwrap().is_poisoned());
+
+        let err_3 = recognize_retained_audio_with_reopen(
+            &mut session_2,
+            &mut pinned_2,
+            &[0.05f32; 16_000],
+            |_| {
+                opens_2.fetch_add(1, Ordering::SeqCst);
+                panic!("poisoned session must never reopen")
+            },
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_3, "hosted_transcribe_unreachable", &[TE_PROFILE]);
+        assert_eq!(opens_2.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn reopen_on_clean_close_and_cadence_expiry_repeats_checks_and_rejects_divergent_tuple_pre_probe()
+     {
+        let caps = test_caps();
+        let audio_25s = vec![0.05f32; 400_000];
+        let ok_for_window = |idx: usize, meta: &Value| {
+            let (text, fragments) = if idx == 0 {
+                (
+                    "ఈ",
+                    json!([{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]),
+                )
+            } else {
+                (
+                    "లు",
+                    json!([{"join": " లు", "start_sample": 20_000, "end_sample": 20_000, "confidence": null}]),
+                )
+            };
+            serde_json::to_vec(&json!({
+                "protocol_version": 2,
+                "request_id": meta["request_id"],
+                "profile_id": TE_PROFILE,
+                "sample_rate": 16000,
+                "samples_len": meta["samples_len"],
+                "audio_sha256": meta["audio_sha256"],
+                "precision": "token_onset",
+                "text": text,
+                "fragments": fragments
+            }))
+            .unwrap()
+        };
+
+        #[derive(Clone, Copy)]
+        enum ReopenCause {
+            ConnectionClose,
+            TrailingEof,
+            OfflineStatusWindow,
+            TpmHeartbeatCadence,
+        }
+        for cause in [
+            ReopenCause::ConnectionClose,
+            ReopenCause::TrailingEof,
+            ReopenCause::OfflineStatusWindow,
+            ReopenCause::TpmHeartbeatCadence,
+        ] {
+            let clock = FakeClock::new();
+            let establishes = Arc::new(AtomicUsize::new(0));
+            let captured = Arc::new(Mutex::new(Vec::new()));
+            let written_conns = Arc::new(Mutex::new(Vec::<Arc<Mutex<Vec<u8>>>>::new()));
+            let mut session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+            let mut pinned = None;
+            let clock_cb = clock.clone();
+            let establishes_cb = establishes.clone();
+            let captured_cb = captured.clone();
+            let written_conns_cb = written_conns.clone();
+            let (rec, _) = recognize_retained_audio_with_reopen(
+                &mut session,
+                &mut pinned,
+                &audio_25s,
+                |expected| {
+                    let conn_idx = establishes_cb.fetch_add(1, Ordering::SeqCst);
+                    let wbuf = Arc::new(Mutex::new(Vec::new()));
+                    written_conns_cb.lock().unwrap().push(wbuf.clone());
+                    let cap = captured_cb.clone();
+                    let clk = clock_cb.clone();
+                    let status = match cause {
+                        ReopenCause::OfflineStatusWindow => {
+                            let deadline = clk.now_system()
+                                + OFFLINE_STATUS_MIN_REMAINING
+                                + Duration::from_secs(60);
+                            GpuStatusAuthorization::OfflineSignedAge {
+                                deadline,
+                                verified_at: UNIX_EPOCH,
+                            }
+                        }
+                        _ => GpuStatusAuthorization::OnlineNonce,
+                    };
+                    open_hosted_v2_session_matching(
+                        "te",
+                        TE_PROFILE,
+                        Path::new("/unused"),
+                        Path::new("/unused"),
+                        &active_config(),
+                        &AttestationStateStore::new(),
+                        &caps,
+                        expected,
+                        clk,
+                        |_| NvattestEnsureStatus::AlreadyInstalled,
+                        move |_, _, _| {
+                            let hdrs: Vec<(&str, &str)> = match (cause, conn_idx) {
+                                (ReopenCause::ConnectionClose, 0) => {
+                                    vec![("Connection", "close")]
+                                }
+                                _ => Vec::new(),
+                            };
+                            let trailing = match (cause, conn_idx) {
+                                (ReopenCause::TrailingEof, 0) => Trailing::Eof,
+                                _ => Trailing::None,
+                            };
+                            Ok((
+                                make_verdict(TEST_IMAGE_8_PCR, true, status),
+                                EchoingV2Stream::new(wbuf, cap, move |_, meta| ScriptedResponse {
+                                    raw_bytes: http_resp(
+                                        200,
+                                        &ok_for_window(conn_idx, meta),
+                                        &hdrs,
+                                    ),
+                                    trailing,
+                                }),
+                            ))
+                        },
+                        HostedV2Control {
+                            locale: "en-US",
+                            observation: None,
+                            checkpoint: &|| Ok(()),
+                            service_io: &|_| {},
+                        },
+                    )
+                },
+                &|| Ok(()),
+                &|phase| {
+                    if phase == ConfidentialIoPhase::ResponseFinished
+                        && establishes.load(Ordering::SeqCst) == 1
+                    {
+                        match cause {
+                            ReopenCause::OfflineStatusWindow => {
+                                clock.advance(
+                                    OFFLINE_STATUS_REQUEST_WINDOW + Duration::from_secs(1),
+                                );
+                            }
+                            ReopenCause::TpmHeartbeatCadence => {
+                                clock.advance(TPM_HEARTBEAT_INTERVAL + Duration::from_secs(1));
+                            }
+                            _ => {}
+                        }
+                    }
+                },
+            )
+            .expect("clean close or cadence expiry must reopen cleanly");
+
+            assert_eq!(establishes.load(Ordering::SeqCst), 2);
+            assert_eq!(captured.lock().unwrap().len(), 2);
+            assert_eq!(rec.text, "ఈ లు");
+            let conns = written_conns.lock().unwrap();
+            assert_eq!(conns.len(), 2);
+            for buf in conns.iter() {
+                let wire = String::from_utf8_lossy(&buf.lock().unwrap()).into_owned();
+                let probe_pos = wire
+                    .find("GET /solstone-admission")
+                    .expect("admission probe");
+                let v2_pos = wire
+                    .find("POST /v2/audio/transcriptions")
+                    .expect("v2 transcription POST");
+                assert!(probe_pos < v2_pos);
+                assert!(!wire.contains("/v1/audio/transcriptions"));
+            }
+        }
+
+        // Mid-recording reopen onto a different admitted PCR whose max_window_samples /
+        // overlap_samples / precision diverges from Connection 1's pinned tuple MUST abort
+        // strictly pre-probe with SpeechPrerequisiteDeferred("hosted_profile_not_attested"),
+        // 0 bytes written on Connection 2, and pre-existing verification refusal marker intact.
+        let pcr_divergent = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+        for divergent in [
+            HostedSpeechCapabilityTuple {
+                image_pcr_sha256: pcr_divergent,
+                max_window_samples: 160_000,
+                ..TEST_TUPLES[0]
+            },
+            HostedSpeechCapabilityTuple {
+                image_pcr_sha256: pcr_divergent,
+                overlap_samples: 16_000,
+                ..TEST_TUPLES[0]
+            },
+            HostedSpeechCapabilityTuple {
+                image_pcr_sha256: pcr_divergent,
+                precision: HostedV2Precision::WordInterval,
+                ..TEST_TUPLES[0]
+            },
+        ] {
+            let tmp = tempfile::tempdir().unwrap();
+            let journal_path = tmp.path();
+            let dual_tuples = [TEST_TUPLES[0], divergent];
+            let dual_caps = HostedSpeechCapabilities::from_compiled_tuples(&dual_tuples, false);
+            let conn_idx = Arc::new(AtomicUsize::new(0));
+            let conn2_written = Arc::new(Mutex::new(Vec::new()));
+            let mut session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+            let mut pinned = None;
+            let conn_idx_cb = conn_idx.clone();
+            let conn2_written_cb = conn2_written.clone();
+
+            let err = recognize_retained_audio_with_reopen(
+                &mut session,
+                &mut pinned,
+                &audio_25s,
+                |expected| {
+                    let idx = conn_idx_cb.fetch_add(1, Ordering::SeqCst);
+                    if idx == 1 {
+                        solstone_core_brain::record_transcription_verification(
+                            journal_path,
+                            "attestation_failed",
+                            "https://endpoint",
+                        )
+                        .unwrap();
+                    }
+                    let wbuf = if idx == 0 {
+                        Arc::new(Mutex::new(Vec::new()))
+                    } else {
+                        conn2_written_cb.clone()
+                    };
+                    open_hosted_v2_session_matching(
+                        "te",
+                        TE_PROFILE,
+                        journal_path,
+                        Path::new("/unused"),
+                        &active_config(),
+                        &AttestationStateStore::new(),
+                        &dual_caps,
+                        expected,
+                        FakeClock::new(),
+                        |_| NvattestEnsureStatus::AlreadyInstalled,
+                        move |_, _, _| {
+                            let pcr = if idx == 0 {
+                                TEST_IMAGE_8_PCR
+                            } else {
+                                pcr_divergent
+                            };
+                            Ok((
+                                make_verdict(pcr, true, GpuStatusAuthorization::OnlineNonce),
+                                EchoingV2Stream::new(
+                                    wbuf,
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    move |_, meta| ScriptedResponse {
+                                        raw_bytes: http_resp(
+                                            200,
+                                            &ok_for_window(0, meta),
+                                            &[("Connection", "close")],
+                                        ),
+                                        trailing: Trailing::None,
+                                    },
+                                ),
+                            ))
+                        },
+                        HostedV2Control {
+                            locale: "en-US",
+                            observation: None,
+                            checkpoint: &|| Ok(()),
+                            service_io: &|_| {},
+                        },
+                    )
+                },
+                &|| Ok(()),
+                &|_| {},
+            )
+            .unwrap_err();
+            assert_prerequisite_deferred_and_sanitized(
+                &err,
+                "hosted_profile_not_attested",
+                &[TE_PROFILE],
+            );
+            assert_eq!(conn_idx.load(Ordering::SeqCst), 2);
+            assert!(
+                conn2_written.lock().unwrap().is_empty(),
+                "divergent tuple on Connection 2 must write 0 bytes (pre-probe abort)"
+            );
+            assert!(
+                solstone_core_brain::read_transcription_verification(journal_path).is_some(),
+                "pre-existing verification marker must NOT be cleared when Connection 2 diverges"
+            );
+        }
     }
 }

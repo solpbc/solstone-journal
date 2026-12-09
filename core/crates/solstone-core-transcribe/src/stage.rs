@@ -1343,43 +1343,42 @@ pub(crate) fn process_one_with_speech_runtime(
         } => {
             let lang = *language_tag;
             let profile = *profile_id;
-            let result = dispatch_confidential_with_cap(
-                statement_audio.len(),
-                reduced_seconds.unwrap_or(audio_seconds),
-                || {
-                    transcribe_retained_intervals(
-                        statement_audio,
-                        reduction.as_ref(),
-                        &vad,
-                        |samples| {
-                            asr_at.get_or_insert_with(Instant::now);
-                            dispatch_after_egress_gate(config, "confidential", || {
-                                confidential::transcribe_for_language(
-                                    locale,
-                                    samples,
-                                    journal_path,
-                                    config,
-                                    attestation_state,
-                                    Some(confidential::HostedLanguageGuard {
-                                        language_tag: lang,
-                                        profile_id: profile,
-                                        protocol_version:
-                                            solstone_core_system::speech_routing::HOSTED_SPEECH_V2_PROTOCOL,
-                                        hosted_caps: speech_runtime.hosted_caps,
-                                    }),
-                                )
-                            })
-                        },
-                    )
-                },
+            let mut runner = confidential::HostedV2Runner::new(
+                lang,
+                profile,
+                locale,
+                journal_path,
+                config,
+                attestation_state,
+                speech_runtime.hosted_caps,
+                &checkpoint,
+                &|_| {},
+                None,
             );
+            let result = dispatch_after_egress_gate(config, "confidential", || {
+                transcribe_retained_intervals(
+                    statement_audio,
+                    reduction.as_ref(),
+                    &vad,
+                    |samples| {
+                        asr_at.get_or_insert_with(Instant::now);
+                        runner.recognize_interval(samples)
+                    },
+                )
+            });
+            let admitted_precision = runner
+                .admitted_tuple()
+                .map(|tuple| tuple.precision.to_timing_precision());
             result.and_then(|(recognition, info)| {
-                let timing_precision = speech_runtime
-                    .catalog
-                    .offer_for(lang)
-                    .map(|offer| offer.timing_precision)
+                let timing_precision = admitted_precision
+                    .or_else(|| {
+                        speech_runtime
+                            .catalog
+                            .offer_for(lang)
+                            .map(|offer| offer.timing_precision)
+                    })
                     .unwrap_or(
-                        solstone_core_journal_config::speech_language::SpeechTimingPrecision::WordBounds,
+                        solstone_core_journal_config::speech_language::SpeechTimingPrecision::TokenStarts,
                     );
                 let provenance = crate::additional_recognizer::AdditionalProvenance {
                     spoken_tag: lang.to_owned(),
@@ -2047,6 +2046,9 @@ fn admit_desktop_speech(
         raw_configured_journal_language: raw_identity_lang,
         ..Default::default()
     });
+    let effective_hosted_caps = speech_runtime
+        .hosted_caps
+        .enforcing_production_pins(solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS);
     let mut decision = evaluate_speech_route(
         speech_runtime.catalog,
         &resolved,
@@ -2055,7 +2057,7 @@ fn admit_desktop_speech(
         speech_runtime.arch,
         &policy,
         speech_runtime.readiness,
-        speech_runtime.hosted_caps,
+        &effective_hosted_caps,
         bound_record.is_some(),
     );
 
@@ -2113,7 +2115,7 @@ fn admit_desktop_speech(
                     speech_runtime.arch,
                     &policy,
                     speech_runtime.readiness,
-                    speech_runtime.hosted_caps,
+                    &effective_hosted_caps,
                     true,
                 );
             }
@@ -7601,6 +7603,1667 @@ mod tests {
                 race_host.ensure_calls.lock().unwrap().is_empty(),
                 "lease eviction race in manual mode must never trigger automatic ensure_demand"
             );
+        }
+
+        // ---- Hosted Speech v2 Stage Integration Tests ----
+
+        const V2_TEST_PCR: &str =
+            "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        const V2_LEGACY_PCR: &str =
+            "1111111111111111111111111111111111111111111111111111111111111111";
+        const V2_TE_PROFILE: &str = "indic-600m-ext2-r1-te";
+        const V2_GOLDEN_TONE_SHA256: &str =
+            "8f3d0f04b99e518c7923f4ffea9f10d1276c162ee70727ebb8a0a6a0bdb653e2";
+        const V2_GOLDEN_SILENCE_SHA256: &str =
+            "0c92bddb4e96f3ea9ec9f0f64a668255a6c15527ac09f6f119cafde60c7c4a39";
+
+        fn hosted_v2_config(language: Option<&str>) -> JournalConfigRead {
+            let mut transcribe = serde_json::Map::new();
+            transcribe.insert("confidential_audio".to_owned(), json!(true));
+            if let Some(lang) = language {
+                transcribe.insert("language".to_owned(), json!(lang));
+            }
+            config_read(json!({
+                "transcribe": Value::Object(transcribe),
+                "services": {
+                    "confidential": {
+                        "device": "abc",
+                        "endpoint_url": "https://endpoint",
+                        "served_model_id": "served",
+                        "credential_fingerprint_sha256": "cca56da30e3c8a13a11277193fd3263961e2e3d6d9f98038a91dac05e8fde16a"
+                    }
+                },
+                "providers": {
+                    "active": {"provider": "local", "model": "served"},
+                    "local": {
+                        "endpoint_url": "https://endpoint",
+                        "served_model_id": "served",
+                        "credential": "endpoint-credential"
+                    }
+                }
+            }))
+        }
+
+        fn hosted_v2_verdict(pcr: &str) -> solstone_core_spp_ratls::CompositeVerdict {
+            use solstone_core_spp_attest::{
+                nvgpu::claims::{GpuAppraisal, GpuStatusAuthorization},
+                snp::{CpuAppraisal, CpuTcb, TcbVersion},
+            };
+            let tcb = TcbVersion {
+                boot_loader: None,
+                tee: None,
+                snp: None,
+                microcode: None,
+                fmc: None,
+            };
+            solstone_core_spp_ratls::CompositeVerdict {
+                verified: true,
+                legs: ["cpu", "gpu"],
+                substrate: "test".into(),
+                checked_at: std::time::UNIX_EPOCH,
+                cpu: CpuAppraisal {
+                    steps: Vec::new(),
+                    hcla_version: 0,
+                    report_version: 0,
+                    cpuid_family: None,
+                    cpuid_model: None,
+                    cpuid_step: None,
+                    tcb: CpuTcb {
+                        current: tcb.clone(),
+                        reported: tcb.clone(),
+                        committed: tcb.clone(),
+                        launch: tcb,
+                    },
+                    pcr_sha256: pcr.to_owned(),
+                    host_data_hex: String::new(),
+                    measurement_hex: String::new(),
+                    chip_id_hex: String::new(),
+                },
+                gpu: GpuAppraisal {
+                    steps: Vec::new(),
+                    driver_version: String::new(),
+                    vbios_version: String::new(),
+                    hwmodel: "H100".into(),
+                    ueid: String::new(),
+                    oemid: String::new(),
+                    eat_nonce: String::new(),
+                    claims_version: String::new(),
+                    arch: String::new(),
+                    envelope_gpu_uuid: String::new(),
+                    status: GpuStatusAuthorization::OnlineNonce,
+                },
+            }
+        }
+
+        fn te_capability_for(
+            pcr: &str,
+        ) -> solstone_core_system::speech_routing::HostedSpeechCapability {
+            solstone_core_system::speech_routing::HostedSpeechCapability {
+                image_pcr_sha256: pcr.to_owned(),
+                language_tag: "te".to_owned(),
+                profile_id: V2_TE_PROFILE.to_owned(),
+                protocol_version: solstone_core_system::speech_routing::HOSTED_SPEECH_V2_PROTOCOL,
+                sample_rate: solstone_core_system::speech_routing::HOSTED_SPEECH_V2_SAMPLE_RATE,
+                max_window_samples:
+                    solstone_core_system::speech_routing::HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+                overlap_samples: 24_000,
+                precision: solstone_core_system::speech_routing::HostedV2Precision::TokenOnset,
+            }
+        }
+
+        fn v2_http_response(status: u16, body: &[u8], extra_headers: &[(&str, &str)]) -> Vec<u8> {
+            let reason = match status {
+                200 => "OK",
+                400 => "Bad Request",
+                401 => "Unauthorized",
+                404 => "Not Found",
+                500 => "Internal Server Error",
+                _ => "Status",
+            };
+            let mut head = format!(
+                "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n",
+                body.len()
+            );
+            for (k, v) in extra_headers {
+                head.push_str(&format!("{k}: {v}\r\n"));
+            }
+            head.push_str("\r\n");
+            let mut out = head.into_bytes();
+            out.extend_from_slice(body);
+            out
+        }
+
+        struct CapturedV2WireRequest {
+            request_line: String,
+            part_names: Vec<String>,
+            meta: Value,
+            wav_bytes: usize,
+            raw_body_len: usize,
+        }
+
+        fn parse_captured_v2_request(head_bytes: &[u8], body: &[u8]) -> CapturedV2WireRequest {
+            let head = std::str::from_utf8(head_bytes).unwrap();
+            let request_line = head.lines().next().unwrap().to_owned();
+            let content_type = head
+                .lines()
+                .find_map(|line| {
+                    let (k, v) = line.split_once(':')?;
+                    k.eq_ignore_ascii_case("content-type").then(|| v.trim())
+                })
+                .expect("content-type header");
+            let boundary = content_type
+                .split("boundary=")
+                .nth(1)
+                .expect("multipart boundary");
+            let delim = format!("--{boundary}").into_bytes();
+            let mut parts: Vec<&[u8]> = Vec::new();
+            let mut cursor = 0;
+            while let Some(pos) = body[cursor..]
+                .windows(delim.len())
+                .position(|w| w == delim.as_slice())
+            {
+                let start = cursor + pos + delim.len();
+                if body[start..].starts_with(b"--") {
+                    break;
+                }
+                let content_start = if body[start..].starts_with(b"\r\n") {
+                    start + 2
+                } else {
+                    start
+                };
+                let next_rel = body[content_start..]
+                    .windows(delim.len())
+                    .position(|w| w == delim.as_slice())
+                    .expect("closing boundary");
+                let part_end = content_start + next_rel;
+                let trimmed_end = if part_end >= 2 && &body[part_end - 2..part_end] == b"\r\n" {
+                    part_end - 2
+                } else {
+                    part_end
+                };
+                parts.push(&body[content_start..trimmed_end]);
+                cursor = content_start + next_rel;
+            }
+            let mut part_names = Vec::new();
+            let mut meta = Value::Null;
+            let mut wav_bytes = 0;
+            for part in parts {
+                let split = part
+                    .windows(4)
+                    .position(|w| w == b"\r\n\r\n")
+                    .expect("part header separator");
+                let part_head = std::str::from_utf8(&part[..split]).unwrap();
+                let part_body = &part[split + 4..];
+                let name = part_head
+                    .split("name=\"")
+                    .nth(1)
+                    .and_then(|rest| rest.split('"').next())
+                    .expect("part name")
+                    .to_owned();
+                if name == "meta" {
+                    meta = serde_json::from_slice(part_body).expect("valid meta json");
+                } else if name == "file" {
+                    wav_bytes = part_body.len();
+                }
+                part_names.push(name);
+            }
+            CapturedV2WireRequest {
+                request_line,
+                part_names,
+                meta,
+                wav_bytes,
+                raw_body_len: body.len(),
+            }
+        }
+
+        type StageV2Responder =
+            Box<dyn FnMut(usize, &CapturedV2WireRequest) -> Vec<u8> + Send + 'static>;
+
+        struct StageMockV2Stream {
+            probe_status: u16,
+            probe_done: bool,
+            pending_read: Vec<u8>,
+            read_offset: usize,
+            write_buf: Vec<u8>,
+            written: Arc<Mutex<Vec<u8>>>,
+            captured: Arc<Mutex<Vec<CapturedV2WireRequest>>>,
+            responder: StageV2Responder,
+            call_index: usize,
+            fail_trailing_with: Option<std::io::ErrorKind>,
+        }
+
+        impl StageMockV2Stream {
+            fn new(
+                probe_status: u16,
+                written: Arc<Mutex<Vec<u8>>>,
+                captured: Arc<Mutex<Vec<CapturedV2WireRequest>>>,
+                responder: impl FnMut(usize, &CapturedV2WireRequest) -> Vec<u8> + Send + 'static,
+            ) -> Self {
+                Self {
+                    probe_status,
+                    probe_done: false,
+                    pending_read: Vec::new(),
+                    read_offset: 0,
+                    write_buf: Vec::new(),
+                    written,
+                    captured,
+                    responder: Box::new(responder),
+                    call_index: 0,
+                    fail_trailing_with: None,
+                }
+            }
+
+            fn with_trailing_error(mut self, kind: std::io::ErrorKind) -> Self {
+                self.fail_trailing_with = Some(kind);
+                self
+            }
+
+            fn maybe_prepare_response(&mut self) {
+                if self.read_offset < self.pending_read.len() {
+                    return;
+                }
+                if !self.probe_done {
+                    if self.write_buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                        self.write_buf.clear();
+                        self.probe_done = true;
+                        let body = if self.probe_status == 401 {
+                            b"{\"error\":\"unauthorized\"}".as_slice()
+                        } else {
+                            b"{\"error\":\"not found\"}".as_slice()
+                        };
+                        self.pending_read = v2_http_response(self.probe_status, body, &[]);
+                        self.read_offset = 0;
+                    }
+                    return;
+                }
+                if let Some(split) = self.write_buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                    let head = self.write_buf[..split].to_vec();
+                    let content_len = std::str::from_utf8(&head)
+                        .unwrap()
+                        .lines()
+                        .find_map(|line| {
+                            let (k, v) = line.split_once(':')?;
+                            k.eq_ignore_ascii_case("content-length")
+                                .then(|| v.trim().parse::<usize>().ok())?
+                        })
+                        .unwrap_or(0);
+                    let body_start = split + 4;
+                    if self.write_buf.len() >= body_start + content_len {
+                        let body = self.write_buf[body_start..body_start + content_len].to_vec();
+                        self.write_buf.clear();
+                        let req = parse_captured_v2_request(&head, &body);
+                        let idx = self.call_index;
+                        self.call_index += 1;
+                        let resp = (self.responder)(idx, &req);
+                        self.captured.lock().unwrap().push(req);
+                        self.pending_read = resp;
+                        self.read_offset = 0;
+                    }
+                }
+            }
+        }
+
+        impl std::io::Read for StageMockV2Stream {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                self.maybe_prepare_response();
+                if self.read_offset >= self.pending_read.len() {
+                    return Ok(0);
+                }
+                let avail = &self.pending_read[self.read_offset..];
+                let n = avail.len().min(buf.len());
+                buf[..n].copy_from_slice(&avail[..n]);
+                self.read_offset += n;
+                Ok(n)
+            }
+        }
+
+        impl std::io::Write for StageMockV2Stream {
+            fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+                self.written.lock().unwrap().extend_from_slice(buf);
+                self.write_buf.extend_from_slice(buf);
+                Ok(buf.len())
+            }
+
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+
+        impl solstone_core_spp_ratls::AttestedIo for StageMockV2Stream {
+            fn set_io_timeout(
+                &mut self,
+                _timeout: Option<std::time::Duration>,
+            ) -> std::io::Result<()> {
+                Ok(())
+            }
+
+            fn set_io_deadline(
+                &mut self,
+                _deadline: Option<std::time::Instant>,
+            ) -> std::io::Result<()> {
+                Ok(())
+            }
+
+            fn trailing_after_body(
+                &mut self,
+            ) -> std::io::Result<solstone_core_spp_ratls::Trailing> {
+                if let Some(kind) = self.fail_trailing_with
+                    && self.call_index > 0
+                {
+                    return Err(std::io::Error::new(kind, "tls_rejected"));
+                }
+                Ok(solstone_core_spp_ratls::Trailing::None)
+            }
+        }
+
+        struct ConfidentialHookReset;
+        impl Drop for ConfidentialHookReset {
+            fn drop(&mut self) {
+                crate::backend::confidential::set_confidential_send_hook(false);
+            }
+        }
+
+        #[test]
+        fn normal_production_entry_and_enrolled_empty_table_defer_before_network_and_preserve_retry()
+         {
+            let _v1_reset = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            let establishes = Arc::new(AtomicUsize::new(0));
+            let establishes_ref = establishes.clone();
+            let _transport_guard = crate::backend::confidential::install_hosted_v2_test_transport(
+                crate::backend::confidential::HostedV2TestTransport {
+                    readiness: Box::new(|_| {
+                        solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                    }),
+                    establish: Box::new(move |_, _, _| {
+                        establishes_ref.fetch_add(1, Ordering::SeqCst);
+                        panic!("dark/empty capability table must never open a channel")
+                    }),
+                    make_clock: Box::new(|| {
+                        Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                    }),
+                },
+            );
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("170000_60");
+            fs::create_dir_all(&seg).unwrap();
+            let wav = seg.join("mic_audio.wav");
+            write_wav(&wav, 1);
+            let jsonl = wav.with_extension("jsonl");
+            let cfg_te = hosted_v2_config(Some("te"));
+
+            // 1. Normal production entry point (`process_one_with_in` -> `SpeechRuntime::dark_default()`)
+            //    defers pre-channel with SpeechPrerequisiteDeferred("hosted_language_unavailable").
+            let attestation = AttestationStateStore::new();
+            let err_prod = crate::stage::process_one_with_in(
+                solstone_core_cli_copy::ENGLISH,
+                &wav,
+                root,
+                false,
+                Some("confidential"),
+                &cfg_te,
+                &attestation,
+                #[cfg(windows)]
+                &solstone_core_system::process::ChildLaunchContext::default(),
+                #[cfg(all(feature = "embedded", unix))]
+                None,
+                None,
+            )
+            .unwrap_err();
+            assert_eq!(err_prod.exit_code(), 69);
+            assert!(matches!(
+                err_prod,
+                TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                    if reason == "hosted_language_unavailable"
+            ));
+            assert_eq!(establishes.load(Ordering::SeqCst), 0);
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+            assert!(!jsonl.exists());
+
+            // 2. Enrolled Telugu catalog + PRODUCTION_HOSTED_CAPS (isolating the empty capability table
+            //    from the dark catalog) with BOTH uncommitted owner retry AND a held `resumed_attempt`:
+            //    defers pre-channel, releases `resumed_attempt`, leaves exhausted .jsonl untouched.
+            let wav_size = fs::metadata(&wav).unwrap().len();
+            let prior_failed = format!(
+                "{}\n",
+                json!({
+                    "raw": "mic_audio.wav",
+                    "_solstone_processing": {
+                        "schema": vocab::SCHEMA,
+                        "handler": vocab::HANDLER_TRANSCRIBE,
+                        "state": vocab::STATE_FAILED,
+                        "reason_code": "hosted_transcribe_unreachable",
+                        "attempts": 3,
+                        "input_size": wav_size,
+                        "attempted_at": "2026-08-12T17:00:05Z"
+                    }
+                })
+            );
+            fs::write(&jsonl, &prior_failed).unwrap();
+            let evidence = work_retry::raw::inspect_output(root, &jsonl)
+                .unwrap()
+                .expect("exhausted evidence");
+            work_retry::raw::observe(root, &evidence).unwrap();
+            let _ = work_retry::request(root, &evidence.unit).unwrap();
+            let retry_ctx =
+                work_retry::raw::context_for_output(root, &jsonl, vocab::HANDLER_TRANSCRIBE)
+                    .unwrap()
+                    .expect("retry context");
+            // Simulate a previously held/consumed attempt (`resumed_attempt`).
+            let consumed = work_retry::raw::consume_context(
+                root,
+                &jsonl,
+                vocab::HANDLER_TRANSCRIBE,
+                &retry_ctx,
+            )
+            .unwrap();
+            assert!(consumed.is_some());
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let dark_runtime = SpeechRuntime::dark_default();
+            let enrolled_empty_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: dark_runtime.hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let err_empty = run_stage(
+                &wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                Some(&retry_ctx),
+                &enrolled_empty_runtime,
+            )
+            .unwrap_err();
+            assert_eq!(err_empty.exit_code(), 69);
+            assert!(matches!(
+                err_empty,
+                TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                    if reason == "hosted_language_unavailable"
+            ));
+            assert_eq!(establishes.load(Ordering::SeqCst), 0);
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+            assert!(readiness.ensure_calls.lock().unwrap().is_empty());
+            assert_eq!(fs::read_to_string(&jsonl).unwrap(), prior_failed);
+            let rec_after = work_retry::read(root, &retry_ctx.unit_id)
+                .unwrap()
+                .expect("retry preserved");
+            assert!(rec_after.held);
+            assert_eq!(rec_after.attempt, None);
+            assert!(rec_after.permission(&evidence.input, &[]).is_some());
+
+            // 3. Unfiltered production-pinned table passed in SpeechRuntime.hosted_caps succeeds
+            //    via admit_desktop_speech enforcing PRODUCTION_PCR_SHA256_PINS.
+            drop(_transport_guard);
+            let pinned_pcr = solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS[0];
+            let unfiltered_pinned_caps = HostedSpeechCapabilities::from_compiled_tuples(
+                &[solstone_core_system::speech_routing::HostedSpeechCapabilityTuple {
+                    image_pcr_sha256: pinned_pcr,
+                    language_tag: "te",
+                    profile_id: V2_TE_PROFILE,
+                    protocol_version:
+                        solstone_core_system::speech_routing::HOSTED_SPEECH_V2_PROTOCOL,
+                    sample_rate:
+                        solstone_core_system::speech_routing::HOSTED_SPEECH_V2_SAMPLE_RATE,
+                    max_window_samples:
+                        solstone_core_system::speech_routing::HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+                    overlap_samples: 24_000,
+                    precision: solstone_core_system::speech_routing::HostedV2Precision::TokenOnset,
+                }],
+                true,
+            );
+            assert!(!unfiltered_pinned_caps.pins_enforced());
+            let written_pin = Arc::new(Mutex::new(Vec::new()));
+            let captured_pin = Arc::new(Mutex::new(Vec::new()));
+            let written_pin_cb = written_pin.clone();
+            let captured_pin_cb = captured_pin.clone();
+            let _pin_guard = crate::backend::confidential::install_hosted_v2_test_transport(
+                crate::backend::confidential::HostedV2TestTransport {
+                    readiness: Box::new(|_| {
+                        solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                    }),
+                    establish: Box::new(move |_, _, _| {
+                        Ok((
+                            hosted_v2_verdict(pinned_pcr),
+                            Box::new(StageMockV2Stream::new(
+                                404,
+                                written_pin_cb.clone(),
+                                captured_pin_cb.clone(),
+                                |_, req| {
+                                    v2_http_response(
+                                        200,
+                                        &serde_json::to_vec(&json!({
+                                            "protocol_version": 2,
+                                            "request_id": req.meta["request_id"],
+                                            "profile_id": V2_TE_PROFILE,
+                                            "sample_rate": 16000,
+                                            "samples_len": req.meta["samples_len"],
+                                            "audio_sha256": req.meta["audio_sha256"],
+                                            "precision": "token_onset",
+                                            "text": "ఈ",
+                                            "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                        }))
+                                        .unwrap(),
+                                        &[],
+                                    )
+                                },
+                            )),
+                        ))
+                    }),
+                    make_clock: Box::new(|| {
+                        Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                    }),
+                },
+            );
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.5,
+                speech_segments: vec![(0.0, 0.5)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            install_passthrough_speakers(|| {});
+            let pinned_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &unfiltered_pinned_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let outcome = run_stage(
+                &wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                Some(&retry_ctx),
+                &pinned_runtime,
+            )
+            .expect("admit_desktop_speech enforces production pins and dispatches v2");
+            assert_eq!(outcome, ProcessOutcome::Transcribed);
+            assert_eq!(captured_pin.lock().unwrap().len(), 1);
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+        }
+
+        #[test]
+        fn real_dispatcher_matches_hosted_v2_wire_fixture_golden_telugu_and_silence() {
+            let _v1_reset = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("171000_60");
+            fs::create_dir_all(&seg).unwrap();
+
+            // Canonical 1.0 s Telugu PCM16LE fixture generator from hosted-v2-wire-fixture.json.
+            let golden_samples: Vec<f32> = (0_i32..16_000)
+                .map(|i| (((i * 97) % 2000) - 1000) as f32 / 32_768.0)
+                .collect();
+            let golden_wav = seg.join("golden_te.wav");
+            let golden_bytes = audio_to_wav_bytes(&golden_samples, 16_000).unwrap();
+            assert_eq!(golden_bytes.len(), 32_044);
+            fs::write(&golden_wav, &golden_bytes).unwrap();
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let hosted_caps =
+                HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
+            let runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let cfg_te = hosted_v2_config(Some("te"));
+
+            let establishes = Arc::new(AtomicUsize::new(0));
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let captured = Arc::new(Mutex::new(Vec::new()));
+            let establishes_cb = establishes.clone();
+            let written_cb = written.clone();
+            let captured_cb = captured.clone();
+
+            let _guard = crate::backend::confidential::install_hosted_v2_test_transport(
+                crate::backend::confidential::HostedV2TestTransport {
+                    readiness: Box::new(|_| {
+                        solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                    }),
+                    establish: Box::new(move |_, _, _| {
+                        establishes_cb.fetch_add(1, Ordering::SeqCst);
+                        Ok((
+                            hosted_v2_verdict(V2_TEST_PCR),
+                            Box::new(StageMockV2Stream::new(
+                                404,
+                                written_cb.clone(),
+                                captured_cb.clone(),
+                                |_, req| {
+                                    let resp_json = if req.meta["audio_sha256"]
+                                        == V2_GOLDEN_SILENCE_SHA256
+                                    {
+                                        json!({
+                                            "protocol_version": 2,
+                                            "request_id": req.meta["request_id"],
+                                            "profile_id": V2_TE_PROFILE,
+                                            "sample_rate": 16000,
+                                            "samples_len": req.meta["samples_len"],
+                                            "audio_sha256": req.meta["audio_sha256"],
+                                            "precision": "token_onset",
+                                            "text": "",
+                                            "fragments": []
+                                        })
+                                    } else {
+                                        json!({
+                                            "protocol_version": 2,
+                                            "request_id": req.meta["request_id"],
+                                            "profile_id": V2_TE_PROFILE,
+                                            "sample_rate": 16000,
+                                            "samples_len": req.meta["samples_len"],
+                                            "audio_sha256": req.meta["audio_sha256"],
+                                            "precision": "token_onset",
+                                            "text": "ఈ దృశ్యాలు",
+                                            "fragments": [
+                                                {"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null},
+                                                {"join": " ద", "start_sample": 2560, "end_sample": 2560, "confidence": null},
+                                                {"join": "ృ", "start_sample": 3840, "end_sample": 3840, "confidence": null},
+                                                {"join": "శ", "start_sample": 6400, "end_sample": 6400, "confidence": null},
+                                                {"join": "్యా", "start_sample": 8960, "end_sample": 8960, "confidence": null},
+                                                {"join": "లు", "start_sample": 10240, "end_sample": 10240, "confidence": null}
+                                            ]
+                                        })
+                                    };
+                                    v2_http_response(
+                                        200,
+                                        &serde_json::to_vec(&resp_json).unwrap(),
+                                        &[],
+                                    )
+                                },
+                            )),
+                        ))
+                    }),
+                    make_clock: Box::new(|| {
+                        Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                    }),
+                },
+            );
+
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 1.0,
+                speech_segments: vec![(0.0, 1.0)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            install_passthrough_speakers(|| {});
+
+            let outcome = run_stage(
+                &golden_wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                None,
+                &runtime,
+            )
+            .expect("golden wire fixture exchange must succeed");
+            assert_eq!(outcome, ProcessOutcome::Transcribed);
+            assert_eq!(establishes.load(Ordering::SeqCst), 1);
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+
+            // Verify raw wire contract: admission probe then POST /v2/audio/transcriptions,
+            // zero /v1, exact ["meta", "file"] part order, 32_044 WAV bytes, exact meta JSON.
+            let wire = String::from_utf8_lossy(&written.lock().unwrap()).into_owned();
+            assert_eq!(wire.matches("GET /solstone-admission HTTP/1.1").count(), 1);
+            assert_eq!(
+                wire.matches("POST /v2/audio/transcriptions HTTP/1.1")
+                    .count(),
+                1
+            );
+            assert!(!wire.contains("/v1/audio/transcriptions"));
+            {
+                let reqs = captured.lock().unwrap();
+                assert_eq!(reqs.len(), 1);
+                assert_eq!(
+                    reqs[0].request_line,
+                    "POST /v2/audio/transcriptions HTTP/1.1"
+                );
+                assert_eq!(
+                    reqs[0].part_names,
+                    vec!["meta".to_owned(), "file".to_owned()]
+                );
+                assert_eq!(reqs[0].wav_bytes, 32_044);
+                assert_eq!(reqs[0].meta["protocol_version"], 2);
+                assert_eq!(reqs[0].meta["profile_id"], V2_TE_PROFILE);
+                assert_eq!(reqs[0].meta["sample_rate"], 16_000);
+                assert_eq!(reqs[0].meta["samples_len"], 16_000);
+                assert_eq!(reqs[0].meta["expected_precision"], "token_onset");
+                assert_eq!(reqs[0].meta["audio_sha256"], V2_GOLDEN_TONE_SHA256);
+            }
+
+            // Verify published JSONL header, provenance, text, and exact token_onset timings.
+            let lines = read_jsonl_lines(&golden_wav.with_extension("jsonl"));
+            assert_eq!(lines.len(), 2);
+            let header = &lines[0];
+            assert_eq!(header["backend"], "confidential");
+            assert_eq!(
+                header["speech_provenance"],
+                json!({
+                    "spoken_tag": "te",
+                    "timing_precision": "token_starts",
+                    "profile_id": V2_TE_PROFILE,
+                })
+            );
+            let stmt = &lines[1];
+            assert_eq!(stmt["text"], "ఈ దృశ్యాలు");
+            assert_eq!(stmt["timing_granularity"], "token");
+            assert!((stmt["timing"]["start"].as_f64().unwrap() - 0.0).abs() < 1e-9);
+            assert!((stmt["timing"]["end"].as_f64().unwrap() - 0.64).abs() < 1e-9);
+            let tokens = stmt["tokens"].as_array().unwrap();
+            assert_eq!(tokens.len(), 6);
+            let expected_ts = [0.0, 0.16, 0.24, 0.4, 0.56, 0.64];
+            for (tok, expected) in tokens.iter().zip(expected_ts.iter()) {
+                assert!((tok["start"].as_f64().unwrap() - expected).abs() < 1e-9);
+                assert!((tok["end"].as_f64().unwrap() - expected).abs() < 1e-9);
+            }
+            let golden_unit =
+                unit_for_segment_raw("20260812", "field", "171000_60", "golden_te.wav", false)
+                    .unwrap();
+            assert!(!intent_path(root, &golden_unit.id().unwrap()).exists());
+
+            // Silence fixture Path A: single-VAD silence -> 0 establishes, Preserved, intent removed.
+            let silence_samples = vec![0.0_f32; 16_000];
+            let sil_vad_wav = seg.join("silence_vad.wav");
+            fs::write(
+                &sil_vad_wav,
+                audio_to_wav_bytes(&silence_samples, 16_000).unwrap(),
+            )
+            .unwrap();
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.0,
+                speech_segments: vec![],
+                has_speech: false,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let sil_vad_out = run_stage(
+                &sil_vad_wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                None,
+                &runtime,
+            )
+            .unwrap();
+            assert_eq!(sil_vad_out, ProcessOutcome::Preserved);
+            assert_eq!(establishes.load(Ordering::SeqCst), 1);
+            let sil_vad_unit =
+                unit_for_segment_raw("20260812", "field", "171000_60", "silence_vad.wav", false)
+                    .unwrap();
+            assert!(!intent_path(root, &sil_vad_unit.id().unwrap()).exists());
+
+            // Silence fixture Path B: speech-flagged VAD -> v2 returns 200 empty fragments ->
+            // Preserved, state == "empty", exact silence SHA-256, no speech_provenance.
+            let sil_direct_wav = seg.join("silence_direct.wav");
+            fs::write(
+                &sil_direct_wav,
+                audio_to_wav_bytes(&silence_samples, 16_000).unwrap(),
+            )
+            .unwrap();
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 1.0,
+                speech_segments: vec![(0.0, 1.0)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let sil_direct_out = run_stage(
+                &sil_direct_wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                None,
+                &runtime,
+            )
+            .unwrap();
+            assert_eq!(sil_direct_out, ProcessOutcome::Preserved);
+            assert_eq!(establishes.load(Ordering::SeqCst), 2);
+            assert_eq!(
+                captured.lock().unwrap().last().unwrap().meta["audio_sha256"],
+                V2_GOLDEN_SILENCE_SHA256
+            );
+            let sil_header = &read_jsonl_lines(&sil_direct_wav.with_extension("jsonl"))[0];
+            assert_eq!(sil_header["_solstone_processing"]["state"], "empty");
+            assert!(sil_header.get("speech_provenance").is_none());
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+        }
+
+        #[test]
+        fn injected_capability_gates_attestation_probe_failures_fresh_conns_and_retry_wake_resume()
+        {
+            use solstone_core_system::speech_routing::{
+                SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink,
+            };
+
+            struct VecWakeSink(Mutex<Vec<SpeechWakeEnvelope>>);
+            impl SpeechWakeSink for VecWakeSink {
+                fn emit_wake(&self, envelope: &SpeechWakeEnvelope) -> Result<(), String> {
+                    self.0.lock().unwrap().push(envelope.clone());
+                    Ok(())
+                }
+            }
+
+            let _v1_reset = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("172000_60");
+            fs::create_dir_all(&seg).unwrap();
+            let wav = seg.join("retry_te.wav");
+            write_wav(&wav, 1);
+            let jsonl = wav.with_extension("jsonl");
+            let wav_size = fs::metadata(&wav).unwrap().len();
+            let exhausted_text = format!(
+                "{}\n",
+                json!({
+                    "raw": "retry_te.wav",
+                    "_solstone_processing": {
+                        "schema": vocab::SCHEMA,
+                        "handler": vocab::HANDLER_TRANSCRIBE,
+                        "state": vocab::STATE_FAILED,
+                        "reason_code": "hosted_transcribe_unreachable",
+                        "attempts": 3,
+                        "input_size": wav_size,
+                        "attempted_at": "2026-08-12T17:20:05Z"
+                    }
+                })
+            );
+            fs::write(&jsonl, &exhausted_text).unwrap();
+            let evidence = work_retry::raw::inspect_output(root, &jsonl)
+                .unwrap()
+                .expect("exhausted evidence");
+            work_retry::raw::observe(root, &evidence).unwrap();
+            let _ = work_retry::request(root, &evidence.unit).unwrap();
+            let retry_ctx =
+                work_retry::raw::context_for_output(root, &jsonl, vocab::HANDLER_TRANSCRIBE)
+                    .unwrap()
+                    .expect("retry context");
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let hosted_caps =
+                HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
+            let dark_runtime = SpeechRuntime::dark_default();
+            let empty_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: dark_runtime.hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let enabled_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let cfg_te = hosted_v2_config(Some("te"));
+            let cfg_map = cfg_te.config.as_ref().unwrap();
+
+            // Seed a pre-existing verification refusal marker that must survive post-attestation
+            // capability mismatch (`hosted_profile_not_attested`).
+            solstone_core_brain::record_transcription_verification(
+                root,
+                "attestation_failed",
+                "https://endpoint",
+            )
+            .unwrap();
+
+            // 1. Pre-channel deferral -> SpeechPrerequisiteDeferred("hosted_language_unavailable"),
+            //    exhausted .jsonl & owner retry untouched, wake_runnable preserves intent.
+            let err_pre = run_stage(
+                &wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                Some(&retry_ctx),
+                &empty_runtime,
+            )
+            .unwrap_err();
+            assert_eq!(err_pre.exit_code(), 69);
+            assert!(matches!(
+                err_pre,
+                TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                    if reason == "hosted_language_unavailable"
+            ));
+            assert_eq!(fs::read_to_string(&jsonl).unwrap(), exhausted_text);
+            let rec_pre = work_retry::read(root, &retry_ctx.unit_id)
+                .unwrap()
+                .expect("retry preserved");
+            assert!(rec_pre.held);
+            assert_eq!(rec_pre.attempt, None);
+            assert!(rec_pre.permission(&evidence.input, &[]).is_some());
+            assert!(intent_path(root, &retry_ctx.unit_id).exists());
+
+            let wake = SpeechWakeCoordinator::new();
+            let wake_sink = VecWakeSink(Mutex::new(Vec::new()));
+            let r_wait = wake.wake_runnable(
+                root,
+                Some(cfg_map),
+                &pilot,
+                &readiness,
+                dark_runtime.hosted_caps,
+                &wake_sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_wait.pruned_intents, 0);
+            assert_eq!(r_wait.waiting_files, 1);
+
+            // 2. Post-attestation mismatched PCR (Image #6) -> SpeechPrerequisiteDeferred("hosted_profile_not_attested"),
+            //    0 bytes written on channel, verification marker intact, 0 v1 sends, exhausted .jsonl untouched,
+            //    uncommitted owner retry released back to held=true, attempt=None.
+            let mismatch_written = Arc::new(Mutex::new(Vec::new()));
+            let mismatch_written_cb = mismatch_written.clone();
+            {
+                let _g = crate::backend::confidential::install_hosted_v2_test_transport(
+                    crate::backend::confidential::HostedV2TestTransport {
+                        readiness: Box::new(|_| {
+                            solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                        }),
+                        establish: Box::new(move |_, _, _| {
+                            Ok((
+                                hosted_v2_verdict(V2_LEGACY_PCR),
+                                Box::new(StageMockV2Stream::new(
+                                    404,
+                                    mismatch_written_cb.clone(),
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    |_, _| panic!("incompatible PCR must write 0 bytes"),
+                                )),
+                            ))
+                        }),
+                        make_clock: Box::new(|| {
+                            Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                        }),
+                    },
+                );
+                install_vad(VadResult {
+                    duration_s: 1.0,
+                    speech_duration_s: 0.5,
+                    speech_segments: vec![(0.0, 0.5)],
+                    has_speech: true,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                let err_post = run_stage(
+                    &wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    Some(&retry_ctx),
+                    &enabled_runtime,
+                )
+                .unwrap_err();
+                assert_eq!(err_post.exit_code(), 69);
+                assert!(matches!(
+                    err_post,
+                    TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                        if reason == "hosted_profile_not_attested"
+                ));
+            }
+            assert!(mismatch_written.lock().unwrap().is_empty());
+            assert!(solstone_core_brain::read_transcription_verification(root).is_some());
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+            assert_eq!(fs::read_to_string(&jsonl).unwrap(), exhausted_text);
+            let rec_post = work_retry::read(root, &retry_ctx.unit_id)
+                .unwrap()
+                .expect("retry preserved after post-attestation deferral");
+            assert!(rec_post.held);
+            assert_eq!(rec_post.attempt, None);
+            assert!(rec_post.permission(&evidence.input, &[]).is_some());
+            assert!(intent_path(root, &retry_ctx.unit_id).exists());
+
+            // 3. Eligible wake + subsequent run with matching PCR succeeds, removes intent,
+            //    and finishes work_retry (held == false && attempt == None).
+            let r_wake = wake.wake_runnable(
+                root,
+                Some(cfg_map),
+                &pilot,
+                &readiness,
+                &hosted_caps,
+                &wake_sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_wake.pruned_intents, 0);
+            assert_eq!(r_wake.dispatched_files, 1);
+
+            let establishes = Arc::new(AtomicUsize::new(0));
+            let conn_wires = Arc::new(Mutex::new(Vec::<Arc<Mutex<Vec<u8>>>>::new()));
+            {
+                let est_cb = establishes.clone();
+                let wires_cb = conn_wires.clone();
+                let _g = crate::backend::confidential::install_hosted_v2_test_transport(
+                    crate::backend::confidential::HostedV2TestTransport {
+                        readiness: Box::new(|_| {
+                            solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                        }),
+                        establish: Box::new(move |_, _, _| {
+                            est_cb.fetch_add(1, Ordering::SeqCst);
+                            let wbuf = Arc::new(Mutex::new(Vec::new()));
+                            wires_cb.lock().unwrap().push(wbuf.clone());
+                            Ok((
+                                hosted_v2_verdict(V2_TEST_PCR),
+                                Box::new(StageMockV2Stream::new(
+                                    404,
+                                    wbuf,
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    |_, req| {
+                                        v2_http_response(
+                                            200,
+                                            &serde_json::to_vec(&json!({
+                                                "protocol_version": 2,
+                                                "request_id": req.meta["request_id"],
+                                                "profile_id": V2_TE_PROFILE,
+                                                "sample_rate": 16000,
+                                                "samples_len": req.meta["samples_len"],
+                                                "audio_sha256": req.meta["audio_sha256"],
+                                                "precision": "token_onset",
+                                                "text": "ఈ",
+                                                "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                            }))
+                                            .unwrap(),
+                                            &[],
+                                        )
+                                    },
+                                )),
+                            ))
+                        }),
+                        make_clock: Box::new(|| {
+                            Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                        }),
+                    },
+                );
+                install_vad(VadResult {
+                    duration_s: 1.0,
+                    speech_duration_s: 0.5,
+                    speech_segments: vec![(0.0, 0.5)],
+                    has_speech: true,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                install_passthrough_speakers(|| {});
+                let out_ok = run_stage(
+                    &wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    Some(&retry_ctx),
+                    &enabled_runtime,
+                )
+                .expect("eligible retry wake must complete via v2");
+                assert_eq!(out_ok, ProcessOutcome::Transcribed);
+
+                // Second recording proves a fresh connection repeats attestation + probe before audio.
+                let wav2 = seg.join("fresh_conn_2.wav");
+                write_wav(&wav2, 1);
+                install_vad(VadResult {
+                    duration_s: 1.0,
+                    speech_duration_s: 0.5,
+                    speech_segments: vec![(0.0, 0.5)],
+                    has_speech: true,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                install_passthrough_speakers(|| {});
+                assert_eq!(
+                    run_stage(
+                        &wav2,
+                        root,
+                        Some("confidential"),
+                        &cfg_te,
+                        None,
+                        &enabled_runtime
+                    )
+                    .unwrap(),
+                    ProcessOutcome::Transcribed
+                );
+            }
+            assert_eq!(establishes.load(Ordering::SeqCst), 2);
+            for buf in conn_wires.lock().unwrap().iter() {
+                let wire = String::from_utf8_lossy(&buf.lock().unwrap()).into_owned();
+                let probe_pos = wire.find("GET /solstone-admission").expect("probe");
+                let v2_pos = wire.find("POST /v2/audio/transcriptions").expect("v2 POST");
+                assert!(probe_pos < v2_pos);
+                assert!(!wire.contains("/v1/audio/transcriptions"));
+            }
+            assert!(!intent_path(root, &retry_ctx.unit_id).exists());
+            let rec_done = work_retry::read(root, &retry_ctx.unit_id)
+                .unwrap()
+                .expect("retry record finished");
+            assert!(!rec_done.held);
+            assert_eq!(rec_done.attempt, None);
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+
+            // 4. Admission probe 401 -> writes ONLY GET /solstone-admission (0 v2/RIFF/WAVE, 0 v1),
+            //    returns operational ConfidentialDeferred("confidential_access_ended") and writes failed .jsonl.
+            let probe_wav = seg.join("probe_401.wav");
+            write_wav(&probe_wav, 1);
+            let probe_written = Arc::new(Mutex::new(Vec::new()));
+            {
+                let pw_cb = probe_written.clone();
+                let _g = crate::backend::confidential::install_hosted_v2_test_transport(
+                    crate::backend::confidential::HostedV2TestTransport {
+                        readiness: Box::new(|_| {
+                            solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                        }),
+                        establish: Box::new(move |_, _, _| {
+                            Ok((
+                                hosted_v2_verdict(V2_TEST_PCR),
+                                Box::new(StageMockV2Stream::new(
+                                    401,
+                                    pw_cb.clone(),
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    |_, _| panic!("401 probe must block audio egress"),
+                                )),
+                            ))
+                        }),
+                        make_clock: Box::new(|| {
+                            Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                        }),
+                    },
+                );
+                install_vad(VadResult {
+                    duration_s: 1.0,
+                    speech_duration_s: 0.5,
+                    speech_segments: vec![(0.0, 0.5)],
+                    has_speech: true,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                let err_401 = run_stage(
+                    &probe_wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    None,
+                    &enabled_runtime,
+                )
+                .unwrap_err();
+                assert!(matches!(
+                    err_401,
+                    TranscribeError::ConfidentialDeferred { ref reason, .. }
+                        if reason == "confidential_access_ended"
+                ));
+            }
+            let probe_bytes = probe_written.lock().unwrap().clone();
+            let probe_str = String::from_utf8_lossy(&probe_bytes);
+            assert!(probe_str.contains("GET /solstone-admission"));
+            assert!(!probe_str.contains("/v2/audio/transcriptions"));
+            assert!(!probe_str.contains("/v1/audio/transcriptions"));
+            assert!(!probe_bytes.windows(4).any(|w| w == b"RIFF" || w == b"WAVE"));
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+            let probe_header = &read_jsonl_lines(&probe_wav.with_extension("jsonl"))[0];
+            assert_eq!(probe_header["_solstone_processing"]["state"], "failed");
+            assert_eq!(probe_header["_solstone_processing"]["attempts"], 1);
+            assert_eq!(
+                probe_header["_solstone_processing"]["reason_code"],
+                "confidential_access_ended"
+            );
+
+            // 5. v2 operational failures (404, 400 profile_not_supported, 500) + trailing TLS error:
+            //    each fails closed with exact ConfidentialDeferred reason, 0 retries, 0 v1 sends,
+            //    and writes a failed .jsonl (never publishing Transcribed).
+            for (name, status, body, expected_reason, trailing_err) in [
+                (
+                    "v2_404.wav",
+                    404_u16,
+                    r#"{"error":"not found"}"#,
+                    "hosted_v2_route_unavailable",
+                    false,
+                ),
+                (
+                    "v2_400.wav",
+                    400_u16,
+                    r#"{"protocol_version":2,"reason":"profile_not_supported","error":"no"}"#,
+                    "hosted_profile_unsupported",
+                    false,
+                ),
+                (
+                    "v2_500.wav",
+                    500_u16,
+                    r#"{"protocol_version":2,"reason":"inference_failed","error":"fail"}"#,
+                    "hosted_transcribe_unexpected_status",
+                    false,
+                ),
+                (
+                    "v2_tls_err.wav",
+                    200_u16,
+                    "",
+                    "hosted_transcribe_unreachable",
+                    true,
+                ),
+            ] {
+                let f_wav = seg.join(name);
+                write_wav(&f_wav, 1);
+                let f_est = Arc::new(AtomicUsize::new(0));
+                let f_cap = Arc::new(Mutex::new(Vec::new()));
+                {
+                    let est_cb = f_est.clone();
+                    let cap_cb = f_cap.clone();
+                    let body_owned = body.to_owned();
+                    let _g = crate::backend::confidential::install_hosted_v2_test_transport(
+                        crate::backend::confidential::HostedV2TestTransport {
+                            readiness: Box::new(|_| {
+                                solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                            }),
+                            establish: Box::new(move |_, _, _| {
+                                est_cb.fetch_add(1, Ordering::SeqCst);
+                                let b = body_owned.clone();
+                                let mut stream = StageMockV2Stream::new(
+                                    404,
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    cap_cb.clone(),
+                                    move |_, req| {
+                                        if trailing_err {
+                                            v2_http_response(
+                                                200,
+                                                &serde_json::to_vec(&json!({
+                                                    "protocol_version": 2,
+                                                    "request_id": req.meta["request_id"],
+                                                    "profile_id": V2_TE_PROFILE,
+                                                    "sample_rate": 16000,
+                                                    "samples_len": req.meta["samples_len"],
+                                                    "audio_sha256": req.meta["audio_sha256"],
+                                                    "precision": "token_onset",
+                                                    "text": "ఈ",
+                                                    "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                                }))
+                                                .unwrap(),
+                                                &[],
+                                            )
+                                        } else {
+                                            v2_http_response(status, b.as_bytes(), &[])
+                                        }
+                                    },
+                                );
+                                if trailing_err {
+                                    stream =
+                                        stream.with_trailing_error(std::io::ErrorKind::InvalidData);
+                                }
+                                Ok((hosted_v2_verdict(V2_TEST_PCR), Box::new(stream)))
+                            }),
+                            make_clock: Box::new(|| {
+                                Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                            }),
+                        },
+                    );
+                    install_vad(VadResult {
+                        duration_s: 1.0,
+                        speech_duration_s: 0.5,
+                        speech_segments: vec![(0.0, 0.5)],
+                        has_speech: true,
+                        noisy_rms: None,
+                        noisy_s: 0.0,
+                        loud_windows: 0,
+                        speech_loud_windows: 0,
+                    });
+                    let err = run_stage(
+                        &f_wav,
+                        root,
+                        Some("confidential"),
+                        &cfg_te,
+                        None,
+                        &enabled_runtime,
+                    )
+                    .unwrap_err();
+                    assert!(
+                        matches!(
+                            err,
+                            TranscribeError::ConfidentialDeferred { ref reason, .. }
+                                if reason == expected_reason
+                        ),
+                        "{name}: expected ConfidentialDeferred({expected_reason}), got {err:?}"
+                    );
+                }
+                assert_eq!(f_est.load(Ordering::SeqCst), 1);
+                assert_eq!(f_cap.lock().unwrap().len(), 1);
+                assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+                let hdr = &read_jsonl_lines(&f_wav.with_extension("jsonl"))[0];
+                assert_eq!(hdr["_solstone_processing"]["state"], "failed");
+                assert_eq!(hdr["_solstone_processing"]["reason_code"], expected_reason);
+            }
+        }
+
+        #[test]
+        fn desktop_v2_long_recording_exceeding_11mib_cap_restores_exact_timestamps_and_preserves_baseline_v1()
+         {
+            let _v1_reset = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("173000_60");
+            fs::create_dir_all(&seg).unwrap();
+
+            // 420 s mono 16 kHz WAV (6,720,000 samples = 13.44 MiB) with a 30 s silence gap
+            // between 195.0 s and 225.0 s -> two retained intervals totaling > 11 MiB PCM16!
+            let full_audio = vec![0.05_f32; 16_000 * 420];
+            let long_wav = seg.join("long_te.wav");
+            fs::write(&long_wav, audio_to_wav_bytes(&full_audio, 16_000).unwrap()).unwrap();
+
+            let long_vad = VadResult {
+                duration_s: 420.0,
+                speech_duration_s: 390.0,
+                speech_segments: vec![(0.0, 195.0), (225.0, 420.0)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            };
+            let (expected_reduced, expected_mapping) =
+                solstone_core_observe_audio::reduce_audio(&full_audio, &long_vad)
+                    .expect("30 s interior silence gap must reduce");
+            assert_eq!(expected_mapping.segments.len(), 2);
+            assert!(
+                !crate::backend::confidential::confidential_request_fits(expected_reduced.len()),
+                "retained audio must exceed legacy 11 MiB v1 single-request cap"
+            );
+
+            // Compute exact expected window count per interval (240_000 max, 24_000 overlap -> 216_000 stride).
+            let expected_windows_for = |samples: usize| -> usize {
+                if samples <= 240_000 {
+                    1
+                } else {
+                    let mut n = 0;
+                    let mut start = 0;
+                    while start < samples {
+                        n += 1;
+                        let end = (start + 240_000).min(samples);
+                        if end == samples {
+                            break;
+                        }
+                        start += 216_000;
+                    }
+                    n
+                }
+            };
+            let seg0_samples = (expected_mapping.segments[0].reduced_end_s * 16_000.0).round()
+                as usize
+                - (expected_mapping.segments[0].reduced_start_s * 16_000.0).round() as usize;
+            let seg1_samples = (expected_mapping.segments[1].reduced_end_s * 16_000.0).round()
+                as usize
+                - (expected_mapping.segments[1].reduced_start_s * 16_000.0).round() as usize;
+            let seg0_windows = expected_windows_for(seg0_samples);
+            let seg1_windows = expected_windows_for(seg1_samples);
+            assert!(seg0_windows >= 10 && seg1_windows >= 10);
+            let total_expected_windows = seg0_windows + seg1_windows;
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let hosted_caps =
+                HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
+            let runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+
+            let establishes = Arc::new(AtomicUsize::new(0));
+            let written = Arc::new(Mutex::new(Vec::new()));
+            let captured = Arc::new(Mutex::new(Vec::new()));
+            let est_cb = establishes.clone();
+            let written_cb = written.clone();
+            let cap_cb = captured.clone();
+
+            // Emit Telugu tokens on window 0 AND window 2 of Interval 0, AND window 0 AND window 2
+            // of Interval 1, at offset 16_000 samples (1.0 s into each window, safely inside keep bounds).
+            let target_w0_i0 = 0_usize;
+            let target_w2_i0 = 2_usize;
+            let target_w0_i1 = seg0_windows;
+            let target_w2_i1 = seg0_windows + 2;
+
+            let _guard = crate::backend::confidential::install_hosted_v2_test_transport(
+                crate::backend::confidential::HostedV2TestTransport {
+                    readiness: Box::new(|_| {
+                        solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                    }),
+                    establish: Box::new(move |_, _, _| {
+                        est_cb.fetch_add(1, Ordering::SeqCst);
+                        Ok((
+                            hosted_v2_verdict(V2_TEST_PCR),
+                            Box::new(StageMockV2Stream::new(
+                                404,
+                                written_cb.clone(),
+                                cap_cb.clone(),
+                                move |idx, req| {
+                                    let (text, fragments) = if idx == target_w0_i0
+                                        || idx == target_w2_i0
+                                        || idx == target_w0_i1
+                                        || idx == target_w2_i1
+                                    {
+                                        (
+                                            "ఈ",
+                                            json!([{
+                                                "join": " ఈ",
+                                                "start_sample": 16_000,
+                                                "end_sample": 16_000,
+                                                "confidence": null
+                                            }]),
+                                        )
+                                    } else {
+                                        ("", json!([]))
+                                    };
+                                    v2_http_response(
+                                        200,
+                                        &serde_json::to_vec(&json!({
+                                            "protocol_version": 2,
+                                            "request_id": req.meta["request_id"],
+                                            "profile_id": V2_TE_PROFILE,
+                                            "sample_rate": 16000,
+                                            "samples_len": req.meta["samples_len"],
+                                            "audio_sha256": req.meta["audio_sha256"],
+                                            "precision": "token_onset",
+                                            "text": text,
+                                            "fragments": fragments
+                                        }))
+                                        .unwrap(),
+                                        &[],
+                                    )
+                                },
+                            )),
+                        ))
+                    }),
+                    make_clock: Box::new(|| {
+                        Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                    }),
+                },
+            );
+
+            let cfg_te = hosted_v2_config(Some("te"));
+            install_vad(long_vad.clone());
+            install_passthrough_speakers(|| {});
+            let out = run_stage(
+                &long_wav,
+                root,
+                Some("confidential"),
+                &cfg_te,
+                None,
+                &runtime,
+            )
+            .expect("desktop v2 long recording (> 11 MiB) must succeed across bounded windows");
+            assert_eq!(out, ProcessOutcome::Transcribed);
+            assert_eq!(
+                establishes.load(Ordering::SeqCst),
+                1,
+                "single keep-alive connection must serve every window across both intervals"
+            );
+            assert!(crate::backend::confidential::take_confidential_sends().is_empty());
+
+            let wire = String::from_utf8_lossy(&written.lock().unwrap()).into_owned();
+            assert_eq!(wire.matches("GET /solstone-admission HTTP/1.1").count(), 1);
+            assert!(!wire.contains("/v1/audio/transcriptions"));
+            {
+                let reqs = captured.lock().unwrap();
+                assert_eq!(reqs.len(), total_expected_windows);
+                for req in reqs.iter() {
+                    assert_eq!(req.request_line, "POST /v2/audio/transcriptions HTTP/1.1");
+                    let samples_len = req.meta["samples_len"].as_u64().unwrap();
+                    assert!((1..=240_000).contains(&samples_len));
+                    assert!(req.raw_body_len <= 2 * 1024 * 1024);
+                }
+            }
+
+            // Verify exact restored original-WAV timestamps on all 4 tokens (window 0 + window 2
+            // of Interval 0 AND window 0 + window 2 of Interval 1 across the 30 s gap).
+            let lines = read_jsonl_lines(&long_wav.with_extension("jsonl"));
+            assert_eq!(
+                lines[0]["speech_provenance"],
+                json!({
+                    "spoken_tag": "te",
+                    "timing_precision": "token_starts",
+                    "profile_id": V2_TE_PROFILE,
+                })
+            );
+            let mut observed_token_starts: Vec<f64> = Vec::new();
+            for stmt in &lines[1..] {
+                let s_start = stmt["timing"]["start"].as_f64().unwrap();
+                let s_end = stmt["timing"]["end"].as_f64().unwrap();
+                assert!((s_start - s_end).abs() < 1e-9);
+                for tok in stmt["tokens"].as_array().unwrap() {
+                    let t_start = tok["start"].as_f64().unwrap();
+                    let t_end = tok["end"].as_f64().unwrap();
+                    assert!((t_start - t_end).abs() < 1e-9);
+                    observed_token_starts.push(t_start);
+                }
+            }
+            let seg0_reduced_start = expected_mapping.segments[0].reduced_start_s;
+            let seg1_reduced_start = expected_mapping.segments[1].reduced_start_s;
+            let stride_s = 216_000.0 / 16_000.0; // 13.5 s
+            let expected_restored = [
+                expected_mapping.restore_timestamp(seg0_reduced_start + 1.0),
+                expected_mapping.restore_timestamp(seg0_reduced_start + 2.0 * stride_s + 1.0),
+                expected_mapping.restore_timestamp(seg1_reduced_start + 1.0),
+                expected_mapping.restore_timestamp(seg1_reduced_start + 2.0 * stride_s + 1.0),
+            ];
+            assert_eq!(observed_token_starts.len(), 4);
+            // Sanity: interval 1 tokens must sit past the 30 s silence gap (> 224 s)!
+            assert!(expected_restored[2] > 224.0);
+            assert!(expected_restored[3] > 250.0);
+            for (actual, expected) in observed_token_starts.iter().zip(expected_restored.iter()) {
+                assert!(
+                    (actual - expected).abs() < 1e-6,
+                    "restored timestamp mismatch: actual={actual} expected={expected}"
+                );
+            }
+
+            // Baseline v1 regression under the EXACT SAME enabled Telugu v2 SpeechRuntime:
+            // 1) en-US > 11 MiB STILL fails with ConfidentialDeferred("confidential_audio_too_long")
+            let cfg_en = hosted_v2_config(Some("en-US"));
+            let long_en_wav = seg.join("long_en.wav");
+            fs::copy(&long_wav, &long_en_wav).unwrap();
+            install_vad(long_vad);
+            let err_en_long = run_stage(
+                &long_en_wav,
+                root,
+                Some("confidential"),
+                &cfg_en,
+                None,
+                &runtime,
+            )
+            .unwrap_err();
+            assert!(matches!(
+                err_en_long,
+                TranscribeError::ConfidentialDeferred { ref reason, .. }
+                    if reason == "confidential_audio_too_long"
+            ));
+            assert_eq!(establishes.load(Ordering::SeqCst), 1);
+
+            // 2) short en-US takes baseline v1 (1 v1 send, 0 v2 establishes, no speech_provenance)
+            let short_en_wav = seg.join("short_en.wav");
+            write_wav(&short_en_wav, 1);
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.5,
+                speech_segments: vec![(0.0, 0.5)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            install_passthrough_speakers(|| {});
+            let out_en = run_stage(
+                &short_en_wav,
+                root,
+                Some("confidential"),
+                &cfg_en,
+                None,
+                &runtime,
+            )
+            .unwrap();
+            assert_eq!(out_en, ProcessOutcome::Transcribed);
+            assert_eq!(
+                crate::backend::confidential::take_confidential_sends().len(),
+                1
+            );
+            assert_eq!(establishes.load(Ordering::SeqCst), 1);
+            let en_header = &read_jsonl_lines(&short_en_wav.with_extension("jsonl"))[0];
+            assert!(en_header.get("speech_provenance").is_none());
         }
     }
 }

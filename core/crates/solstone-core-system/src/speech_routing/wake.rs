@@ -25,7 +25,7 @@ use super::{
     HostedSpeechCapabilities, SpeechRouteDecision, active_speech_lane_from_config,
     evaluate_speech_route, pack_demand_for_language,
 };
-use crate::work_retry::Unit;
+use crate::work_retry::{self, Unit};
 
 /// Grouped Sense-compatible wake payload for one segment (`day`, optional `stream`, `segment`)
 /// carrying all runnable audio filenames together so Sense's `SegmentKey` deduplication never
@@ -219,10 +219,25 @@ impl SpeechWakeCoordinator {
                 let live_size = raw_meta.as_ref().map(|m| m.len()).unwrap_or(0);
                 if source_is_analyzed(&segment_dir, &record.raw_name, live_size) {
                     Some("already_analyzed")
-                } else if source_is_exhausted_failed(&segment_dir, &record.raw_name, live_size) {
-                    Some("exhausted_failed")
                 } else if live_size != record.input_size {
                     Some("size_changed")
+                } else if source_is_exhausted_failed(&segment_dir, &record.raw_name, live_size) {
+                    match classify_owner_retry_state(
+                        journal_root,
+                        &segment_dir,
+                        &record.raw_name,
+                        &unit_id,
+                        &record.input_sha256,
+                    ) {
+                        OwnerRetryState::Active => None,
+                        OwnerRetryState::Inactive => Some("exhausted_failed"),
+                        OwnerRetryState::ReadError(detail) => {
+                            report.errors.push(format!(
+                                "skipped speech intent pruning on retry read error: {detail}"
+                            ));
+                            continue;
+                        }
+                    }
                 } else {
                     None
                 }
@@ -441,5 +456,43 @@ impl SpeechWakeCoordinator {
                 Err(error)
             }
         }
+    }
+}
+
+enum OwnerRetryState {
+    Active,
+    Inactive,
+    ReadError(String),
+}
+
+fn classify_owner_retry_state(
+    journal_root: &Path,
+    segment_dir: &Path,
+    raw_name: &str,
+    unit_id: &str,
+    input_sha256: &str,
+) -> OwnerRetryState {
+    let output_path = segment_dir.join(Path::new(raw_name).with_extension("jsonl"));
+    match work_retry::raw::context_for_output(
+        journal_root,
+        &output_path,
+        solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE,
+    ) {
+        Ok(Some(_)) => return OwnerRetryState::Active,
+        Err(detail) => return OwnerRetryState::ReadError(detail),
+        Ok(None) => {}
+    }
+    match work_retry::read(journal_root, unit_id) {
+        Ok(Some(rec))
+            if rec.held
+                && rec
+                    .attempt
+                    .as_ref()
+                    .is_some_and(|attempt| attempt.input == input_sha256) =>
+        {
+            OwnerRetryState::Active
+        }
+        Ok(_) => OwnerRetryState::Inactive,
+        Err(detail) => OwnerRetryState::ReadError(detail),
     }
 }

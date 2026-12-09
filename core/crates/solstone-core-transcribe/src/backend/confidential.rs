@@ -12,24 +12,11 @@ pub enum ConfidentialIoPhase {
     ResponseFinished,
 }
 
-/// Exact post-attestation `(language_tag, profile_id, protocol_version)` guard enforced
-/// after real RA-TLS attestation succeeds and before any admission probe or audio bytes leave.
-#[derive(Clone, Copy)]
-pub(crate) struct HostedLanguageGuard<'a> {
-    pub(crate) language_tag: &'a str,
-    pub(crate) profile_id: &'a str,
-    pub(crate) protocol_version: u16,
-    pub(crate) hosted_caps: &'a solstone_core_system::speech_routing::HostedSpeechCapabilities,
-}
-
 struct TranscribeControl<'a> {
     locale: &'a str,
     observation: Option<&'a solstone_core_brain::BrainObservationSink>,
     checkpoint: &'a dyn Fn() -> Result<(), TranscribeError>,
     service_io: &'a dyn Fn(ConfidentialIoPhase),
-    /// Optional spoken-language capability guard evaluated strictly AFTER real RA-TLS
-    /// attestation succeeds and BEFORE any admission probe or audio bytes are transmitted.
-    language_guard: Option<HostedLanguageGuard<'a>>,
 }
 
 struct ResponseObservation<'a>(&'a dyn Fn(ConfidentialIoPhase));
@@ -40,7 +27,7 @@ impl Drop for ResponseObservation<'_> {
     }
 }
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use getrandom::fill as fill_random;
@@ -50,10 +37,15 @@ use solstone_core_local::{ByoEndpoint, LocalEndpointResolution, resolve_local_en
 use solstone_core_observe_audio::{SAMPLE_RATE, audio_to_wav_bytes};
 use solstone_core_spp_ratls::{
     AttestationFailureKind, AttestationState, AttestationStateStore, AttestedIo,
-    NvattestEnsureStatus, establish_fresh_production_channel,
+    NvattestEnsureStatus, SystemAdmissionClock, establish_fresh_production_channel,
 };
+use solstone_core_system::speech_routing::{HostedSpeechCapabilities, HostedSpeechCapability};
 
 use crate::TranscribeError;
+use crate::backend::confidential_v2::{
+    HostedV2Control, HostedV2Session, open_hosted_v2_session_matching,
+    recognize_retained_audio_with_reopen,
+};
 use crate::backend::parakeet_cpp::{WordContractError, parse_verbose_json};
 use crate::speech::{ModelInfo, Recognition};
 
@@ -195,46 +187,38 @@ where
             observation: None,
             checkpoint: &|| Ok(()),
             service_io: &|_| {},
-            language_guard: None,
         },
     )
 }
 
-#[cfg(test)]
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn transcribe_with_language_guard<R, E, S>(
-    audio: &[f32],
-    journal_path: &Path,
-    config: &JournalConfigRead,
-    state: &AttestationStateStore,
-    language_guard: HostedLanguageGuard<'_>,
-    readiness: R,
-    establish: E,
-) -> Result<(Recognition, ModelInfo), TranscribeError>
-where
-    R: FnOnce(&Path) -> NvattestEnsureStatus,
-    S: AttestedIo,
-    E: FnOnce(
-        &solstone_core_spp_ratls::RatlsEndpoint,
-        &Path,
-        Duration,
-    ) -> Result<(solstone_core_spp_ratls::CompositeVerdict, S), &'static str>,
-{
-    transcribe_with_checkpoint(
-        audio,
-        journal_path,
-        config,
-        state,
-        readiness,
-        establish,
-        TranscribeControl {
-            locale: solstone_core_cli_copy::ENGLISH,
-            observation: None,
-            checkpoint: &|| Ok(()),
-            service_io: &|_| {},
-            language_guard: Some(language_guard),
-        },
-    )
+fn platform_nvattest_dir(config: &JournalConfigRead, journal_path: &Path) -> PathBuf {
+    #[cfg(not(windows))]
+    {
+        let _ = (config, journal_path);
+        PathBuf::new()
+    }
+    #[cfg(windows)]
+    {
+        solstone_core_spp_ratls::resolve_nvattest_dir(config.config.as_ref(), journal_path)
+    }
+}
+
+fn platform_nvattest_readiness(dir: &Path) -> NvattestEnsureStatus {
+    #[cfg(not(windows))]
+    {
+        let _ = dir;
+        match solstone_core_spp_ratls::resolve_nvattest_from_current_exe() {
+            Ok(_) => NvattestEnsureStatus::AlreadyInstalled,
+            Err(refusal) => match refusal.failure.reason_code {
+                "nvattest_integrity_failed" => NvattestEnsureStatus::IntegrityFailed,
+                _ => NvattestEnsureStatus::Unavailable,
+            },
+        }
+    }
+    #[cfg(windows)]
+    {
+        solstone_core_spp_ratls::check_nvattest_readiness(dir)
+    }
 }
 
 fn transcribe_with_checkpoint<R, E, S>(
@@ -273,11 +257,7 @@ where
         )
     })?;
     let now = SystemTime::now();
-    #[cfg(not(windows))]
-    let nvattest_dir = std::path::PathBuf::new();
-    #[cfg(windows)]
-    let nvattest_dir =
-        solstone_core_spp_ratls::resolve_nvattest_dir(config.config.as_ref(), journal_path);
+    let nvattest_dir = platform_nvattest_dir(config, journal_path);
     let mut channel = solstone_core_spp_ratls::perform_fresh_reattest_with(
         state,
         &endpoint.base_url,
@@ -315,26 +295,6 @@ where
         deferred_from_attestation(state, now)
     })?;
     (control.checkpoint)()?;
-    if let Some(guard) = control.language_guard {
-        let attested_pin = channel.session.verdict.cpu.pcr_sha256.as_str();
-        if !channel.session.verdict.verified
-            || !guard.hosted_caps.is_admitted_by_attested_image(
-                attested_pin,
-                guard.language_tag,
-                guard.profile_id,
-                guard.protocol_version,
-            )
-        {
-            return Err(TranscribeError::SpeechPrerequisiteDeferred {
-                reason: "hosted_profile_not_attested".to_owned(),
-                detail: format!(
-                    "attested confidential image does not admit profile '{}' (v{}) for spoken language '{}'",
-                    guard.profile_id, guard.protocol_version, guard.language_tag
-                )
-                .into(),
-            });
-        }
-    }
     if let Err(error) = solstone_core_brain::clear_transcription_verification(journal_path) {
         log::warn!(
             "{}",
@@ -372,7 +332,7 @@ where
     hosted_response(response)
 }
 
-/// Send one hosted transcription over a freshly attested channel.
+/// Send one baseline hosted v1 transcription over a freshly attested channel.
 pub(crate) fn transcribe(
     locale: &str,
     audio: &[f32],
@@ -380,20 +340,7 @@ pub(crate) fn transcribe(
     config: &JournalConfigRead,
     state: &AttestationStateStore,
 ) -> Result<(Recognition, ModelInfo), TranscribeError> {
-    transcribe_for_language(locale, audio, journal_path, config, state, None)
-}
-
-/// Send one hosted transcription over a freshly attested channel with an optional
-/// post-attestation spoken-language profile/protocol capability check.
-pub(crate) fn transcribe_for_language(
-    locale: &str,
-    audio: &[f32],
-    journal_path: &Path,
-    config: &JournalConfigRead,
-    state: &AttestationStateStore,
-    language_guard: Option<HostedLanguageGuard<'_>>,
-) -> Result<(Recognition, ModelInfo), TranscribeError> {
-    transcribe_cancellable_with_language(
+    transcribe_cancellable(
         locale,
         audio,
         journal_path,
@@ -402,7 +349,6 @@ pub(crate) fn transcribe_for_language(
         &|| Ok(()),
         &|_| {},
         None,
-        language_guard,
     )
 }
 
@@ -416,31 +362,6 @@ pub(crate) fn transcribe_cancellable(
     checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
     service_io: &dyn Fn(ConfidentialIoPhase),
     observation: Option<&solstone_core_brain::BrainObservationSink>,
-) -> Result<(Recognition, ModelInfo), TranscribeError> {
-    transcribe_cancellable_with_language(
-        locale,
-        audio,
-        journal_path,
-        config,
-        state,
-        checkpoint,
-        service_io,
-        observation,
-        None,
-    )
-}
-
-#[allow(clippy::too_many_arguments)]
-fn transcribe_cancellable_with_language(
-    locale: &str,
-    audio: &[f32],
-    journal_path: &Path,
-    config: &JournalConfigRead,
-    state: &AttestationStateStore,
-    checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
-    service_io: &dyn Fn(ConfidentialIoPhase),
-    observation: Option<&solstone_core_brain::BrainObservationSink>,
-    language_guard: Option<HostedLanguageGuard<'_>>,
 ) -> Result<(Recognition, ModelInfo), TranscribeError> {
     #[cfg(all(test, feature = "full-tests"))]
     if CONFIDENTIAL_SEND_HOOK.with(|cell| cell.get()) {
@@ -463,30 +384,315 @@ fn transcribe_cancellable_with_language(
             },
         ));
     }
-    #[cfg(not(windows))]
-    let readiness = |_: &Path| match solstone_core_spp_ratls::resolve_nvattest_from_current_exe() {
-        Ok(_) => NvattestEnsureStatus::AlreadyInstalled,
-        Err(refusal) => match refusal.failure.reason_code {
-            "nvattest_integrity_failed" => NvattestEnsureStatus::IntegrityFailed,
-            _ => NvattestEnsureStatus::Unavailable,
-        },
-    };
-    #[cfg(windows)]
-    let readiness = |dir: &Path| solstone_core_spp_ratls::check_nvattest_readiness(dir);
     transcribe_with_checkpoint(
         audio,
         journal_path,
         config,
         state,
-        readiness,
+        platform_nvattest_readiness,
         establish_fresh_production_channel,
         TranscribeControl {
             locale,
             observation,
             checkpoint,
             service_io,
-            language_guard,
         },
+    )
+}
+
+#[cfg(not(all(test, feature = "full-tests")))]
+type ActiveHostedV2Session =
+    HostedV2Session<solstone_core_spp_ratls::AttestedChannel, SystemAdmissionClock>;
+
+#[cfg(all(test, feature = "full-tests"))]
+type ActiveHostedV2Session = HostedV2Session<BoxedAttestedIo, BoxedAdmissionClock>;
+
+/// Recording-scoped hosted speech v2 runner that keeps additional-language transcription
+/// strictly on `POST /v2/audio/transcriptions` with zero v1 fallback.
+pub(crate) struct HostedV2Runner<'a> {
+    language_tag: &'a str,
+    profile_id: &'a str,
+    locale: &'a str,
+    journal_path: &'a Path,
+    config: &'a JournalConfigRead,
+    state: &'a AttestationStateStore,
+    hosted_caps: &'a HostedSpeechCapabilities,
+    checkpoint: &'a dyn Fn() -> Result<(), TranscribeError>,
+    service_io: &'a dyn Fn(ConfidentialIoPhase),
+    observation: Option<&'a solstone_core_brain::BrainObservationSink>,
+    session: Option<ActiveHostedV2Session>,
+    pinned_tuple: Option<HostedSpeechCapability>,
+}
+
+impl<'a> HostedV2Runner<'a> {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn new(
+        language_tag: &'a str,
+        profile_id: &'a str,
+        locale: &'a str,
+        journal_path: &'a Path,
+        config: &'a JournalConfigRead,
+        state: &'a AttestationStateStore,
+        hosted_caps: &'a HostedSpeechCapabilities,
+        checkpoint: &'a dyn Fn() -> Result<(), TranscribeError>,
+        service_io: &'a dyn Fn(ConfidentialIoPhase),
+        observation: Option<&'a solstone_core_brain::BrainObservationSink>,
+    ) -> Self {
+        Self {
+            language_tag,
+            profile_id,
+            locale,
+            journal_path,
+            config,
+            state,
+            hosted_caps,
+            checkpoint,
+            service_io,
+            observation,
+            session: None,
+            pinned_tuple: None,
+        }
+    }
+
+    pub(crate) fn admitted_tuple(&self) -> Option<&HostedSpeechCapability> {
+        self.pinned_tuple.as_ref()
+    }
+
+    pub(crate) fn recognize_interval(
+        &mut self,
+        pcm_16k_mono: &[f32],
+    ) -> Result<(Recognition, ModelInfo), TranscribeError> {
+        let language_tag = self.language_tag;
+        let profile_id = self.profile_id;
+        let locale = self.locale;
+        let journal_path = self.journal_path;
+        let config = self.config;
+        let state = self.state;
+        let hosted_caps = self.hosted_caps;
+        let checkpoint = self.checkpoint;
+        let service_io = self.service_io;
+        let observation = self.observation;
+        let nvattest_dir = platform_nvattest_dir(config, journal_path);
+
+        recognize_retained_audio_with_reopen(
+            &mut self.session,
+            &mut self.pinned_tuple,
+            pcm_16k_mono,
+            |expected_tuple| {
+                open_hosted_v2_runner_session(
+                    language_tag,
+                    profile_id,
+                    journal_path,
+                    &nvattest_dir,
+                    config,
+                    state,
+                    hosted_caps,
+                    expected_tuple,
+                    HostedV2Control {
+                        locale,
+                        observation,
+                        checkpoint,
+                        service_io,
+                    },
+                )
+            },
+            checkpoint,
+            service_io,
+        )
+    }
+}
+
+#[cfg(not(all(test, feature = "full-tests")))]
+#[allow(clippy::too_many_arguments)]
+fn open_hosted_v2_runner_session(
+    language_tag: &str,
+    profile_id: &str,
+    journal_path: &Path,
+    nvattest_dir: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    hosted_caps: &HostedSpeechCapabilities,
+    expected_tuple: Option<&HostedSpeechCapability>,
+    control: HostedV2Control<'_>,
+) -> Result<ActiveHostedV2Session, TranscribeError> {
+    open_hosted_v2_session_matching(
+        language_tag,
+        profile_id,
+        journal_path,
+        nvattest_dir,
+        config,
+        state,
+        hosted_caps,
+        expected_tuple,
+        SystemAdmissionClock,
+        platform_nvattest_readiness,
+        establish_fresh_production_channel,
+        control,
+    )
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) struct BoxedAttestedIo(pub(crate) Box<dyn AttestedIo>);
+
+#[cfg(all(test, feature = "full-tests"))]
+impl std::io::Read for BoxedAttestedIo {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        self.0.read(buf)
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+impl std::io::Write for BoxedAttestedIo {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.write(buf)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.0.flush()
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+impl AttestedIo for BoxedAttestedIo {
+    fn set_io_timeout(&mut self, timeout: Option<Duration>) -> std::io::Result<()> {
+        self.0.set_io_timeout(timeout)
+    }
+
+    fn set_io_deadline(&mut self, deadline: Option<std::time::Instant>) -> std::io::Result<()> {
+        self.0.set_io_deadline(deadline)
+    }
+
+    fn trailing_after_body(&mut self) -> std::io::Result<solstone_core_spp_ratls::Trailing> {
+        self.0.trailing_after_body()
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) struct BoxedAdmissionClock(pub(crate) Box<dyn solstone_core_spp_ratls::AdmissionClock>);
+
+#[cfg(all(test, feature = "full-tests"))]
+impl solstone_core_spp_ratls::AdmissionClock for BoxedAdmissionClock {
+    fn now_system(&self) -> SystemTime {
+        self.0.now_system()
+    }
+
+    fn now_monotonic(&self) -> std::time::Instant {
+        self.0.now_monotonic()
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) type HostedV2TestEstablishResult = Result<
+    (
+        solstone_core_spp_ratls::CompositeVerdict,
+        Box<dyn AttestedIo>,
+    ),
+    &'static str,
+>;
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) type HostedV2TestEstablishFn = Box<
+    dyn FnMut(
+        &solstone_core_spp_ratls::RatlsEndpoint,
+        &Path,
+        Duration,
+    ) -> HostedV2TestEstablishResult,
+>;
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) struct HostedV2TestTransport {
+    pub(crate) readiness: Box<dyn FnMut(&Path) -> NvattestEnsureStatus>,
+    pub(crate) establish: HostedV2TestEstablishFn,
+    pub(crate) make_clock: Box<dyn FnMut() -> Box<dyn solstone_core_spp_ratls::AdmissionClock>>,
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) struct HostedV2TestTransportGuard {
+    previous: Option<HostedV2TestTransport>,
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+impl Drop for HostedV2TestTransportGuard {
+    fn drop(&mut self) {
+        let prev = self.previous.take();
+        HOSTED_V2_TEST_TRANSPORT.with(|cell| {
+            *cell.borrow_mut() = prev;
+        });
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn install_hosted_v2_test_transport(
+    transport: HostedV2TestTransport,
+) -> HostedV2TestTransportGuard {
+    let previous = HOSTED_V2_TEST_TRANSPORT.with(|cell| cell.borrow_mut().replace(transport));
+    HostedV2TestTransportGuard { previous }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[allow(clippy::too_many_arguments)]
+fn open_hosted_v2_runner_session(
+    language_tag: &str,
+    profile_id: &str,
+    journal_path: &Path,
+    nvattest_dir: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    hosted_caps: &HostedSpeechCapabilities,
+    expected_tuple: Option<&HostedSpeechCapability>,
+    control: HostedV2Control<'_>,
+) -> Result<ActiveHostedV2Session, TranscribeError> {
+    let has_test_transport = HOSTED_V2_TEST_TRANSPORT.with(|cell| cell.borrow().is_some());
+    if has_test_transport {
+        let clock = HOSTED_V2_TEST_TRANSPORT.with(|cell| {
+            let mut slot = cell.borrow_mut();
+            let transport = slot.as_mut().expect("checked above");
+            BoxedAdmissionClock((transport.make_clock)())
+        });
+        return open_hosted_v2_session_matching(
+            language_tag,
+            profile_id,
+            journal_path,
+            nvattest_dir,
+            config,
+            state,
+            hosted_caps,
+            expected_tuple,
+            clock,
+            |dir| {
+                HOSTED_V2_TEST_TRANSPORT.with(|cell| {
+                    let mut slot = cell.borrow_mut();
+                    let transport = slot.as_mut().expect("test transport installed");
+                    (transport.readiness)(dir)
+                })
+            },
+            |endpoint, dir, timeout| {
+                HOSTED_V2_TEST_TRANSPORT.with(|cell| {
+                    let mut slot = cell.borrow_mut();
+                    let transport = slot.as_mut().expect("test transport installed");
+                    (transport.establish)(endpoint, dir, timeout)
+                        .map(|(verdict, stream)| (verdict, BoxedAttestedIo(stream)))
+                })
+            },
+            control,
+        );
+    }
+    open_hosted_v2_session_matching(
+        language_tag,
+        profile_id,
+        journal_path,
+        nvattest_dir,
+        config,
+        state,
+        hosted_caps,
+        expected_tuple,
+        BoxedAdmissionClock(Box::new(SystemAdmissionClock)),
+        platform_nvattest_readiness,
+        |endpoint, dir, timeout| {
+            establish_fresh_production_channel(endpoint, dir, timeout)
+                .map(|(verdict, ch)| (verdict, BoxedAttestedIo(Box::new(ch))))
+        },
+        control,
     )
 }
 
@@ -494,6 +700,7 @@ fn transcribe_cancellable_with_language(
 thread_local! {
     static CONFIDENTIAL_SEND_HOOK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static CONFIDENTIAL_SENDS: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+    static HOSTED_V2_TEST_TRANSPORT: std::cell::RefCell<Option<HostedV2TestTransport>> = const { std::cell::RefCell::new(None) };
 }
 
 /// Full-tests stand-in: record each confidential send and return a canned transcript.
@@ -968,7 +1175,6 @@ mod tests {
                 observation: Some(&sink),
                 checkpoint: &|| Ok(()),
                 service_io: &|_| panic!("refusal must not send audio"),
-                language_guard: None,
             },
         )
         .unwrap_err();
@@ -1028,7 +1234,6 @@ mod tests {
                     }
                 },
                 service_io: &|_| panic!("cancelled request must have no service I/O"),
-                language_guard: None,
             },
         )
         .unwrap_err();
@@ -2726,96 +2931,12 @@ mod tests {
     }
 
     #[test]
-    fn post_attestation_language_guard_refuses_legacy_image_with_zero_bytes_written() {
-        use solstone_core_system::speech_routing::{
-            HOSTED_SPEECH_V2_PROTOCOL, HostedSpeechCapabilities,
-        };
-
+    fn baseline_v1_transcribe_with_targets_v1_transcriptions_path() {
         let store = AttestationStateStore::new();
         let active = active_config();
         let audio = [0.0_f32; 160];
         let written = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let written_clone = written.clone();
-
-        let make_stream =
-            |responses: Vec<Vec<u8>>, written_buf: std::sync::Arc<std::sync::Mutex<Vec<u8>>>| {
-                MockAttestedStream::with_responses(
-                    responses,
-                    written_buf,
-                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
-                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
-                )
-            };
-
-        // Production default admits zero additional languages on any legacy image PCR.
-        let dark_caps = HostedSpeechCapabilities::production_default();
-        let error = super::transcribe_with_language_guard(
-            &audio,
-            Path::new("/unused"),
-            &active,
-            &store,
-            super::HostedLanguageGuard {
-                language_tag: "te",
-                profile_id: "indic-600m-ext2-r1-te",
-                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
-                hosted_caps: &dark_caps,
-            },
-            |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                let stream = make_stream(
-                    vec![b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}".to_vec()],
-                    written_clone,
-                );
-                Ok((verdict(), stream))
-            },
-        )
-        .unwrap_err();
-
-        assert_eq!(error.exit_code(), 69);
-        assert!(matches!(
-            error,
-            TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
-                if reason == "hosted_profile_not_attested"
-        ));
-        // Neither admission probe nor multipart audio bytes were written on the channel.
-        assert!(written.lock().unwrap().is_empty());
-
-        // Wrong profile on an admitted PCR (sibling Hindi when only Telugu is admitted)
-        // must also be refused with zero bytes written.
-        let pcr = verdict().cpu.pcr_sha256.clone();
-        let te_only_caps = HostedSpeechCapabilities::with_image_profile(
-            &pcr,
-            "te",
-            "indic-600m-ext2-r1-te",
-            HOSTED_SPEECH_V2_PROTOCOL,
-        );
-        let written_hi = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-        let written_hi_clone = written_hi.clone();
-        let hi_error = super::transcribe_with_language_guard(
-            &audio,
-            Path::new("/unused"),
-            &active,
-            &store,
-            super::HostedLanguageGuard {
-                language_tag: "hi",
-                profile_id: "indic-600m-ext2-r1-hi",
-                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
-                hosted_caps: &te_only_caps,
-            },
-            |_| NvattestEnsureStatus::AlreadyInstalled,
-            move |_, _, _| {
-                let stream = make_stream(Vec::new(), written_hi_clone);
-                Ok((verdict(), stream))
-            },
-        )
-        .unwrap_err();
-        assert_eq!(hi_error.exit_code(), 69);
-        assert!(written_hi.lock().unwrap().is_empty());
-
-        // Positive twin: exact (pcr, "te", "indic-600m-ext2-r1-te", 2) passes post-attestation
-        // check and transmits on the attested channel.
-        let written_ok = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-        let written_ok_clone = written_ok.clone();
         let admission_ok = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}".to_vec();
         let body = r#"{"text":"hello","words":[{"word":"hello","start":0.0,"end":0.5}]}"#;
         let transcribe_ok = format!(
@@ -2824,25 +2945,34 @@ mod tests {
             body
         )
         .into_bytes();
-        let (recognition, _) = super::transcribe_with_language_guard(
+
+        let (recognition, _) = super::transcribe_with(
             &audio,
             Path::new("/unused"),
             &active,
             &store,
-            super::HostedLanguageGuard {
-                language_tag: "te",
-                profile_id: "indic-600m-ext2-r1-te",
-                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
-                hosted_caps: &te_only_caps,
-            },
             |_| NvattestEnsureStatus::AlreadyInstalled,
             move |_, _, _| {
-                let stream = make_stream(vec![admission_ok, transcribe_ok], written_ok_clone);
+                let stream = MockAttestedStream::with_responses(
+                    vec![admission_ok, transcribe_ok],
+                    written_clone,
+                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                    std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                );
                 Ok((verdict(), stream))
             },
         )
-        .expect("admitted image/profile/protocol passes post-attestation check");
+        .expect("baseline v1 transcription succeeds");
+
         assert_eq!(recognition.text, "hello");
-        assert!(!written_ok.lock().unwrap().is_empty());
+        let wire = String::from_utf8_lossy(&written.lock().unwrap()).into_owned();
+        let probe_pos = wire
+            .find("GET /solstone-admission HTTP/1.1")
+            .expect("baseline v1 admission probe");
+        let v1_pos = wire
+            .find("POST /v1/audio/transcriptions HTTP/1.1")
+            .expect("baseline v1 transcription route");
+        assert!(probe_pos < v1_pos);
+        assert!(!wire.contains("/v2/audio/transcriptions"));
     }
 }

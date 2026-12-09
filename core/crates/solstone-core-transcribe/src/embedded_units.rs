@@ -6401,4 +6401,121 @@ mod tests {
         let detail = header["sound_tag_status"]["detail"].as_str().unwrap();
         assert!(detail.contains("ced-tiny-q8_0.gguf"), "{detail}");
     }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn embedded_processing_stays_baseline_only_even_with_telugu_configured_and_v2_runtime_enabled()
+    {
+        use solstone_core_journal_config::JournalConfigRead;
+        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
+        use solstone_core_system::speech_routing::{
+            DarkHostSpeechReadiness, HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+            HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
+            HostedSpeechCapability, HostedV2Precision, intent_dir_exists,
+        };
+
+        let _hooks = ClearEmbeddedHooks::arm();
+        crate::speakers::set_embedded_unit_speaker_empty(true);
+        set_embedded_vad_sticky(Some(speech_vad));
+
+        let v2_establishes = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let v2_establishes_cb = v2_establishes.clone();
+        let _v2_guard = crate::backend::confidential::install_hosted_v2_test_transport(
+            crate::backend::confidential::HostedV2TestTransport {
+                readiness: Box::new(|_| {
+                    solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                }),
+                establish: Box::new(move |_, _, _| {
+                    v2_establishes_cb.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    panic!("mobile embedded must never open a hosted v2 channel")
+                }),
+                make_clock: Box::new(|| Box::new(solstone_core_spp_ratls::SystemAdmissionClock)),
+            },
+        );
+
+        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let cfg_text = r#"{"transcribe":{"backend":"confidential","confidential_audio":true,"language":"te"},"services":{"confidential":{"device":"abc","endpoint_url":"https://endpoint","served_model_id":"served"}},"providers":{"active":{"provider":"local","model":"served"},"local":{"endpoint_url":"https://endpoint","served_model_id":"served","credential":"cred"}}}"#;
+        write_config(root.path(), cfg_text);
+
+        // 1. Public `process_embedded` entry point (via `run_file`): executes baseline v1
+        //    rather than deferring exit 69, writes 0 speech-intent dirs, omits speech_provenance.
+        crate::backend::confidential::set_confidential_send_hook(true);
+        let _ = crate::backend::confidential::take_confidential_sends();
+        let (audio_pub, _) = write_pcm_wav(root.path(), "120000_290", 32_000);
+        let file = run_file(&audio_pub, root.path(), &PanicAsr, &|| false)
+            .expect("public embedded entry must stay baseline-only for transcribe.language=te");
+        assert_eq!(file.outcome, crate::TranscribeOutcome::Transcribed);
+        assert!(!crate::backend::confidential::take_confidential_sends().is_empty());
+        assert_eq!(v2_establishes.load(std::sync::atomic::Ordering::SeqCst), 0);
+        assert!(!intent_dir_exists(root.path()));
+        let pub_header =
+            solstone_core_processing_record::read_jsonl_header(&audio_pub.with_extension("jsonl"))
+                .unwrap();
+        assert!(pub_header.get("speech_provenance").is_none());
+
+        // 2. Direct `process_one_with_speech_runtime` with an ENABLED Telugu v2 SpeechRuntime
+        //    and `embedded: Some(&ctx)`: proves `is_embedded` bypasses `HostedAdditional`.
+        let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let hosted_caps = HostedSpeechCapabilities::with_capability(HostedSpeechCapability {
+            image_pcr_sha256: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+                .to_owned(),
+            language_tag: "te".to_owned(),
+            profile_id: "indic-600m-ext2-r1-te".to_owned(),
+            protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+            sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+            max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+            overlap_samples: 24_000,
+            precision: HostedV2Precision::TokenOnset,
+        });
+        let enabled_runtime = crate::additional_recognizer::SpeechRuntime {
+            catalog: &pilot,
+            readiness: &DarkHostSpeechReadiness,
+            hosted_caps: &hosted_caps,
+            recognizer: &crate::additional_recognizer::UnavailableAdditionalRecognizer,
+            os: "ios",
+            arch: "aarch64",
+        };
+        let scratch = root.path().join("embedded-scratch");
+        std::fs::create_dir_all(&scratch).unwrap();
+        let embedded_ctx = crate::embedded::EmbeddedContext {
+            observation: None,
+            models: root.path(),
+            scratch: &scratch,
+            asr: &PanicAsr,
+            cancel: &|| false,
+            service_io: &|_| {},
+            owner_original_deleted: &|| {},
+        };
+        let cfg_value: Value = serde_json::from_str(cfg_text).unwrap();
+        let cfg = JournalConfigRead {
+            present: true,
+            sha256: None,
+            config: cfg_value.as_object().cloned(),
+        };
+        let attestation = solstone_core_spp_ratls::AttestationStateStore::new();
+        crate::backend::confidential::set_confidential_send_hook(true);
+        let _ = crate::backend::confidential::take_confidential_sends();
+        let (audio_rt, _) = write_pcm_wav(root.path(), "120000_291", 32_000);
+        let outcome = crate::stage::process_one_with_speech_runtime(
+            solstone_core_cli_copy::ENGLISH,
+            &audio_rt,
+            root.path(),
+            false,
+            Some("confidential"),
+            &cfg,
+            &attestation,
+            Some(&embedded_ctx),
+            None,
+            &enabled_runtime,
+        )
+        .expect("embedded stage call must bypass HostedAdditional even when v2 runtime is enabled");
+        assert_eq!(outcome, crate::stage::ProcessOutcome::Transcribed);
+        assert!(!crate::backend::confidential::take_confidential_sends().is_empty());
+        assert_eq!(v2_establishes.load(std::sync::atomic::Ordering::SeqCst), 0);
+        assert!(!intent_dir_exists(root.path()));
+        let rt_header =
+            solstone_core_processing_record::read_jsonl_header(&audio_rt.with_extension("jsonl"))
+                .unwrap();
+        assert!(rt_header.get("speech_provenance").is_none());
+    }
 }

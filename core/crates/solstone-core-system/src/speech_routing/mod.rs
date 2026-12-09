@@ -4,6 +4,7 @@
 //! Spoken-language routing, portable per-source bindings, host-pack readiness contracts,
 //! hosted capability gates, coalesced wakes, and read-only Convey projections.
 
+pub mod hosted_caps;
 pub mod intent;
 pub mod readiness;
 pub mod wake;
@@ -27,6 +28,12 @@ pub use solstone_core_journal_config::speech_language::{
     read_journal_speech_pack_policy,
 };
 
+pub use hosted_caps::{
+    COMPILED_HOSTED_SPEECH_CAPABILITIES, HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+    HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
+    HostedSpeechCapability, HostedSpeechCapabilityTuple, HostedV2Precision, is_lowercase_hex,
+    is_valid_hosted_capability_tuple,
+};
 pub use intent::{
     RawFileDigest, RetargetError, RetargetOutcome, RetargetRequest, SPEECH_INTENT_DIR,
     SPEECH_INTENT_VERSION, SPEECH_JOURNAL_BINDING_DOMAIN, SpeechIntentError, SpeechIntentRecord,
@@ -46,162 +53,6 @@ pub use readiness::{
 pub use wake::{
     CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, WakeReport,
 };
-
-/// Protocol version required for additional-language confidential hosted speech routes.
-pub const HOSTED_SPEECH_V2_PROTOCOL: u16 = 2;
-
-/// Exact compiled profile + protocol admission bound to one attested hosted image PCR.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct HostedSpeechAdmission {
-    pub language_tag: String,
-    pub profile_id: String,
-    pub protocol_version: u16,
-}
-
-/// Admitted hosted-language capability table layered strictly inside existing confidential
-/// attestation and entitlement checks.
-///
-/// This structure only restricts additional-language hosted egress; it never grants egress
-/// authority or bypasses attestation on baseline or additional languages.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct HostedSpeechCapabilities {
-    /// Map of attested image PCR SHA-256 fingerprint -> exact `(language_tag, profile_id,
-    /// protocol_version)` admissions qualified on that sealed image (baseline European Parakeet
-    /// v1 is handled by existing attestation policy and is always allowed once attestation passes).
-    admitted_additional_by_image: BTreeMap<String, BTreeSet<HostedSpeechAdmission>>,
-}
-
-impl HostedSpeechCapabilities {
-    /// Compiled production default: current admitted sealed images serve baseline European speech
-    /// only (zero additional languages admitted on hosted confidential lane).
-    pub fn production_default() -> Self {
-        Self::default()
-    }
-
-    /// Construct a capability table admitting exact `(language_tag, profile_id, protocol_version)`
-    /// tuples only for the specified attested image PCR fingerprint.
-    pub fn with_image_admissions<I>(pcr_sha256: &str, admissions: I) -> Self
-    where
-        I: IntoIterator<Item = HostedSpeechAdmission>,
-    {
-        let mut map = BTreeMap::new();
-        map.insert(
-            pcr_sha256.to_ascii_lowercase(),
-            admissions.into_iter().collect(),
-        );
-        Self {
-            admitted_additional_by_image: map,
-        }
-    }
-
-    /// Convenience constructor admitting one `(language_tag, profile_id, protocol_version)` tuple
-    /// on a single attested image PCR fingerprint.
-    pub fn with_image_profile(
-        pcr_sha256: &str,
-        language_tag: &str,
-        profile_id: &str,
-        protocol_version: u16,
-    ) -> Self {
-        let mut caps = Self::default();
-        caps.insert_image_profile(pcr_sha256, language_tag, profile_id, protocol_version);
-        caps
-    }
-
-    /// Record one exact `(language_tag, profile_id, protocol_version)` admission bound to
-    /// `pcr_sha256`.
-    pub fn insert_image_profile(
-        &mut self,
-        pcr_sha256: &str,
-        language_tag: &str,
-        profile_id: &str,
-        protocol_version: u16,
-    ) {
-        self.admitted_additional_by_image
-            .entry(pcr_sha256.to_ascii_lowercase())
-            .or_default()
-            .insert(HostedSpeechAdmission {
-                language_tag: language_tag.to_owned(),
-                profile_id: profile_id.to_owned(),
-                protocol_version,
-            });
-    }
-
-    /// Whether ANY admitted hosted image in this capability table offers `canonical_tag` on v2+.
-    pub fn is_offered_by_any_admitted_image(&self, canonical_tag: &str) -> bool {
-        if matches!(
-            canonicalize_speech_language(canonical_tag),
-            CanonicalizeOutcome::Known {
-                is_baseline: true,
-                ..
-            }
-        ) {
-            return true;
-        }
-        self.admitted_additional_by_image.values().any(|entries| {
-            entries.iter().any(|entry| {
-                entry.language_tag == canonical_tag
-                    && entry.protocol_version >= HOSTED_SPEECH_V2_PROTOCOL
-            })
-        })
-    }
-
-    /// Whether ANY admitted hosted image offers exact `(canonical_tag, profile_id, protocol_version)`.
-    pub fn is_offered_by_any_admitted_profile(
-        &self,
-        canonical_tag: &str,
-        profile_id: &str,
-        protocol_version: u16,
-    ) -> bool {
-        if matches!(
-            canonicalize_speech_language(canonical_tag),
-            CanonicalizeOutcome::Known {
-                is_baseline: true,
-                ..
-            }
-        ) {
-            return true;
-        }
-        self.admitted_additional_by_image.values().any(|entries| {
-            entries.iter().any(|entry| {
-                entry.language_tag == canonical_tag
-                    && entry.profile_id == profile_id
-                    && entry.protocol_version == protocol_version
-            })
-        })
-    }
-
-    /// Whether a specific actually attested image (`pcr_sha256`) admits exact
-    /// `(canonical_tag, profile_id, protocol_version)`.
-    ///
-    /// Note: caller must have already verified `pcr_sha256` through composite attestation
-    /// (`verdict.verified == true`).
-    pub fn is_admitted_by_attested_image(
-        &self,
-        pcr_sha256: &str,
-        canonical_tag: &str,
-        profile_id: &str,
-        protocol_version: u16,
-    ) -> bool {
-        if matches!(
-            canonicalize_speech_language(canonical_tag),
-            CanonicalizeOutcome::Known {
-                is_baseline: true,
-                ..
-            }
-        ) {
-            return true;
-        }
-        self.admitted_additional_by_image
-            .get(&pcr_sha256.to_ascii_lowercase())
-            .is_some_and(|entries| {
-                entries.iter().any(|entry| {
-                    entry.language_tag == canonical_tag
-                        && entry.profile_id == profile_id
-                        && entry.protocol_version == protocol_version
-                })
-            })
-    }
-}
 
 /// Check whether any admitted hosted image supports `canonical_tag`'s exact compiled
 /// `ReleaseCatalog` profile on v2+.
@@ -578,7 +429,7 @@ pub fn evaluate_speech_route(
         };
     }
 
-    let hosted_admits = hosted_caps.is_offered_by_any_admitted_image(tag);
+    let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, tag);
     let Some(availability) = catalog.evaluate(tag, os, arch, active_lane, hosted_admits) else {
         return SpeechRouteDecision::Wait(SpeechWait {
             state: HostPackReadinessState::TargetUnsupported,
@@ -2865,5 +2716,452 @@ mod tests {
             update_host.probe(&demand).operation_id.as_deref(),
             Some(next_upd_op.as_str())
         );
+    }
+
+    #[test]
+    fn evaluate_route_and_projections_enforce_exact_profile_and_fail_closed_unverified_pins() {
+        let root = tempfile::tempdir().unwrap();
+        let catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let policy = JournalSpeechPackPolicy::default();
+        let readiness = DarkHostSpeechReadiness;
+        let resolved = resolve_speech_language(SpeechSelectionInput {
+            explicit_transcribe_language: Some("te"),
+            ..Default::default()
+        });
+        let pcr_pinned = "1111111111111111111111111111111111111111111111111111111111111111";
+        let pcr_unpinned = "2222222222222222222222222222222222222222222222222222222222222222";
+        let te_tuple = |pcr: &'static str, profile: &'static str| HostedSpeechCapabilityTuple {
+            image_pcr_sha256: pcr,
+            language_tag: "te",
+            profile_id: profile,
+            protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+            sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+            max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+            overlap_samples: 24_000,
+            precision: HostedV2Precision::TokenOnset,
+        };
+
+        // 1. Unverified production-pinned table fails closed in evaluate_speech_route and projections.
+        let unverified = HostedSpeechCapabilities::from_compiled_tuples(
+            &[te_tuple(pcr_pinned, INDIC_600M_EXT2_TE_PROFILE_ID)],
+            true,
+        );
+        let wait_unverified = evaluate_speech_route(
+            &catalog,
+            &resolved,
+            ActiveSpeechLane::Confidential,
+            "linux",
+            "x86_64",
+            &policy,
+            &readiness,
+            &unverified,
+            false,
+        );
+        assert!(matches!(
+            wait_unverified,
+            SpeechRouteDecision::Wait(ref w)
+                if w.state == HostPackReadinessState::HostedUnavailable
+                    && w.reason_code == "hosted_language_unavailable"
+        ));
+
+        // 2. Wrong profile_id for "te" is rejected by BOTH catalog.evaluate (hosted_admits_catalog_tag)
+        //    and evaluate_speech_route -> Wait(HostedUnavailable), confidential_status == "unsupported_image".
+        let wrong_profile = HostedSpeechCapabilities::with_capability(
+            HostedSpeechCapability::from(te_tuple(pcr_pinned, "wrong-profile")),
+        );
+        assert!(!hosted_admits_catalog_tag(&catalog, &wrong_profile, "te"));
+        let wait_wrong = evaluate_speech_route(
+            &catalog,
+            &resolved,
+            ActiveSpeechLane::Confidential,
+            "linux",
+            "x86_64",
+            &policy,
+            &readiness,
+            &wrong_profile,
+            false,
+        );
+        assert!(matches!(
+            wait_wrong,
+            SpeechRouteDecision::Wait(ref w) if w.state == HostPackReadinessState::HostedUnavailable
+        ));
+        let conf_cfg = json!({
+            "transcribe": {"language": "te", "confidential_audio": true},
+            "services": {"confidential": {"device": "d1"}}
+        });
+        let conf_map = conf_cfg.as_object().unwrap();
+        let proj_wrong = read_settings_speech_projections(
+            root.path(),
+            Some(conf_map),
+            &catalog,
+            &readiness,
+            &wrong_profile,
+            "linux",
+            "x86_64",
+        );
+        let sl_wrong = proj_wrong.speech_language.unwrap();
+        assert_eq!(
+            sl_wrong["route_eligibility"]["confidential"],
+            "unsupported_image"
+        );
+        let te_wrong = sl_wrong["options"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["tag"] == "te")
+            .unwrap();
+        assert_eq!(te_wrong["confidential_status"], "unsupported_image");
+
+        // 3. Pin-enforced mixed table admits pinned tuple across route and projections, drops unpinned,
+        //    and re-enforcement against an empty pin slice fails closed again.
+        let mixed = HostedSpeechCapabilities::from_compiled_tuples(
+            &[
+                te_tuple(pcr_pinned, INDIC_600M_EXT2_TE_PROFILE_ID),
+                te_tuple(pcr_unpinned, INDIC_600M_EXT2_TE_PROFILE_ID),
+            ],
+            true,
+        );
+        let enforced = mixed.enforcing_production_pins(&[pcr_pinned]);
+        let admitted = evaluate_speech_route(
+            &catalog,
+            &resolved,
+            ActiveSpeechLane::Confidential,
+            "linux",
+            "x86_64",
+            &policy,
+            &readiness,
+            &enforced,
+            false,
+        );
+        assert_eq!(
+            admitted,
+            SpeechRouteDecision::HostedAdditional {
+                language_tag: "te",
+                profile_id: INDIC_600M_EXT2_TE_PROFILE_ID,
+            }
+        );
+        assert!(!enforced.is_admitted_by_attested_image(
+            pcr_unpinned,
+            "te",
+            INDIC_600M_EXT2_TE_PROFILE_ID,
+            HOSTED_SPEECH_V2_PROTOCOL
+        ));
+        let proj_ok = read_settings_speech_projections(
+            root.path(),
+            Some(conf_map),
+            &catalog,
+            &readiness,
+            &enforced,
+            "linux",
+            "x86_64",
+        );
+        let sl_ok = proj_ok.speech_language.unwrap();
+        assert_eq!(sl_ok["route_eligibility"]["confidential"], "ga");
+        let te_ok = sl_ok["options"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["tag"] == "te")
+            .unwrap();
+        assert_eq!(te_ok["confidential_status"], "ga");
+
+        let re_enforced_empty = enforced.enforcing_production_pins(&[]);
+        let wait_re = evaluate_speech_route(
+            &catalog,
+            &resolved,
+            ActiveSpeechLane::Confidential,
+            "linux",
+            "x86_64",
+            &policy,
+            &readiness,
+            &re_enforced_empty,
+            false,
+        );
+        assert!(matches!(
+            wait_re,
+            SpeechRouteDecision::Wait(ref w) if w.state == HostPackReadinessState::HostedUnavailable
+        ));
+    }
+
+    #[test]
+    fn wake_runnable_preserves_exhausted_failed_intents_only_for_valid_owner_retries() {
+        use crate::work_retry;
+        use solstone_core_processing_record::vocab;
+
+        let catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let readiness = DarkHostSpeechReadiness;
+        let pcr_v2 = "3333333333333333333333333333333333333333333333333333333333333333";
+        let conf_cfg = json!({
+            "transcribe": {"language": "te", "confidential_audio": true},
+            "services": {"confidential": {"device": "d1"}}
+        });
+        let conf_map = conf_cfg.as_object().unwrap();
+
+        let seed_exhausted = |root: &Path, raw_name: &str, bytes: &[u8]| {
+            let raw_path = make_raw(
+                root,
+                "20260812",
+                Some("field"),
+                "140000_60",
+                raw_name,
+                bytes,
+            );
+            let jsonl_path = raw_path.with_extension("jsonl");
+            let header = json!({
+                "raw": raw_name,
+                "_solstone_processing": {
+                    "schema": vocab::SCHEMA,
+                    "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_FAILED,
+                    "reason_code": "hosted_transcribe_unreachable",
+                    "attempts": 3,
+                    "input_size": bytes.len(),
+                    "attempted_at": "2026-08-12T14:00:05Z"
+                }
+            });
+            std::fs::write(&jsonl_path, format!("{header}\n")).unwrap();
+            let unit =
+                unit_for_segment_raw("20260812", "field", "140000_60", raw_name, false).unwrap();
+            let unit_id = unit.id().unwrap();
+            let digest = hash_raw_file(&raw_path).unwrap();
+            bind_intent_at_admission(
+                root,
+                &unit,
+                raw_name,
+                &digest.sha256,
+                digest.size,
+                "te",
+                SpeechLanguageOrigin::ExplicitSetting,
+            )
+            .unwrap();
+            (raw_path, jsonl_path, unit, unit_id)
+        };
+
+        // 1. Negative twin: exhausted-failed with NO owner retry -> pruned.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (_, _, _, unit_id) = seed_exhausted(tmp.path(), "no_retry.wav", b"audio-no-retry");
+            let wake = SpeechWakeCoordinator::new();
+            let sink = RecordingSink::new();
+            let report = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &HostedSpeechCapabilities::production_default(),
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(report.pruned_intents, 1);
+            assert_eq!(report.waiting_files, 0);
+            assert!(!intent_path(tmp.path(), &unit_id).exists());
+        }
+
+        // 2. Active uncommitted owner retry -> preserved while unavailable/unverified, wakes once eligible.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (_, jsonl, _, unit_id) = seed_exhausted(tmp.path(), "retry.wav", b"audio-retry");
+            let evidence = work_retry::raw::inspect_output(tmp.path(), &jsonl)
+                .unwrap()
+                .expect("exhausted evidence");
+            work_retry::raw::observe(tmp.path(), &evidence).unwrap();
+            let _ = work_retry::request(tmp.path(), &evidence.unit).unwrap();
+
+            let wake = SpeechWakeCoordinator::new();
+            let sink = RecordingSink::new();
+            // Dark default -> waits, never prunes.
+            let r_dark = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &HostedSpeechCapabilities::production_default(),
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_dark.pruned_intents, 0);
+            assert_eq!(r_dark.waiting_files, 1);
+            assert_eq!(r_dark.dispatched_files, 0);
+            assert!(intent_path(tmp.path(), &unit_id).exists());
+
+            // Unverified production-pinned table -> fails closed, waits, never prunes.
+            let unverified = HostedSpeechCapabilities::from_compiled_tuples(
+                &[HostedSpeechCapabilityTuple {
+                    image_pcr_sha256: pcr_v2,
+                    language_tag: "te",
+                    profile_id: INDIC_600M_EXT2_TE_PROFILE_ID,
+                    protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                    sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+                    max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+                    overlap_samples: 24_000,
+                    precision: HostedV2Precision::TokenOnset,
+                }],
+                true,
+            );
+            let r_unverified = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &unverified,
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_unverified.pruned_intents, 0);
+            assert_eq!(r_unverified.waiting_files, 1);
+            assert_eq!(r_unverified.dispatched_files, 0);
+
+            // Pin-enforced table admitting pcr_v2 -> wakes cleanly without pruning.
+            let eligible = unverified.enforcing_production_pins(&[pcr_v2]);
+            let r_wake = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &eligible,
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_wake.pruned_intents, 0);
+            assert_eq!(r_wake.dispatched_files, 1);
+            let envelopes = sink.take();
+            assert_eq!(envelopes.len(), 1);
+            assert_eq!(envelopes[0].files, vec!["retry.wav".to_owned()]);
+        }
+
+        // 3. Held in-flight retry matching input_sha256 -> preserved; stale held retry -> pruned.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (_, jsonl, _, unit_id) = seed_exhausted(tmp.path(), "held.wav", b"audio-held");
+            let evidence = work_retry::raw::inspect_output(tmp.path(), &jsonl)
+                .unwrap()
+                .expect("exhausted evidence");
+            work_retry::raw::observe(tmp.path(), &evidence).unwrap();
+            let _ = work_retry::request(tmp.path(), &evidence.unit).unwrap();
+            let ctx =
+                work_retry::raw::context_for_output(tmp.path(), &jsonl, vocab::HANDLER_TRANSCRIBE)
+                    .unwrap()
+                    .unwrap();
+            let consumed = work_retry::raw::consume_context(
+                tmp.path(),
+                &jsonl,
+                vocab::HANDLER_TRANSCRIBE,
+                &ctx,
+            )
+            .unwrap();
+            assert!(consumed.is_some());
+
+            let wake = SpeechWakeCoordinator::new();
+            let sink = RecordingSink::new();
+            let r_held = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &HostedSpeechCapabilities::production_default(),
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_held.pruned_intents, 0);
+            assert_eq!(r_held.waiting_files, 1);
+            assert!(intent_path(tmp.path(), &unit_id).exists());
+
+            // Corrupt the held retry's attempt/input digest to simulate a stale held attempt for
+            // different bytes (while keeping valid work_retry record invariants) -> must prune!
+            let retry_path = tmp
+                .path()
+                .join("health/work-retry")
+                .join(format!("{unit_id}.json"));
+            let mut rec: Value =
+                serde_json::from_slice(&std::fs::read(&retry_path).unwrap()).unwrap();
+            let old_input = rec["input"].as_str().unwrap().to_owned();
+            let stale_input = "f".repeat(64);
+            assert_ne!(old_input, stale_input);
+            rec["input"] = json!(stale_input);
+            rec["attempt"]["input"] = json!(stale_input);
+            let stale_cause = format!("input:{stale_input}");
+            rec["attempt"]["cause"] = json!(stale_cause);
+            // Keep the live input cause consumed (no new permission) while adding the stale
+            // held attempt's cause so the record satisfies work_retry invariants.
+            if let Some(consumed_arr) = rec["consumed"].as_array_mut() {
+                consumed_arr.push(json!(stale_cause));
+            }
+            std::fs::write(&retry_path, serde_json::to_vec(&rec).unwrap()).unwrap();
+            let parsed_stale = work_retry::read(tmp.path(), &unit_id)
+                .expect("stale held retry fixture must remain structurally valid")
+                .expect("retry present");
+            assert!(parsed_stale.held && parsed_stale.attempt.is_some());
+            let r_stale = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &HostedSpeechCapabilities::production_default(),
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_stale.pruned_intents, 1);
+            assert!(!intent_path(tmp.path(), &unit_id).exists());
+        }
+
+        // 4. Size-changed raw file even with an active owner retry -> pruned as size_changed.
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (raw_path, jsonl, _, unit_id) =
+                seed_exhausted(tmp.path(), "resized.wav", b"audio-orig");
+            let evidence = work_retry::raw::inspect_output(tmp.path(), &jsonl)
+                .unwrap()
+                .expect("exhausted evidence");
+            work_retry::raw::observe(tmp.path(), &evidence).unwrap();
+            let _ = work_retry::request(tmp.path(), &evidence.unit).unwrap();
+            // Replace raw bytes with different size.
+            std::fs::write(&raw_path, b"audio-orig-extended-bytes").unwrap();
+
+            let wake = SpeechWakeCoordinator::new();
+            let sink = RecordingSink::new();
+            let r_resized = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &HostedSpeechCapabilities::production_default(),
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_resized.pruned_intents, 1);
+            assert!(!intent_path(tmp.path(), &unit_id).exists());
+        }
+
+        // 5. Transient work_retry read error -> fail safe (do NOT prune, push error).
+        {
+            let tmp = tempfile::tempdir().unwrap();
+            let (_, _, _, unit_id) = seed_exhausted(tmp.path(), "err.wav", b"audio-err");
+            let retry_dir = tmp.path().join("health/work-retry");
+            std::fs::create_dir_all(&retry_dir).unwrap();
+            std::fs::write(retry_dir.join(format!("{unit_id}.json")), b"{corrupt-json").unwrap();
+
+            let wake = SpeechWakeCoordinator::new();
+            let sink = RecordingSink::new();
+            let r_err = wake.wake_runnable(
+                tmp.path(),
+                Some(conf_map),
+                &catalog,
+                &readiness,
+                &HostedSpeechCapabilities::production_default(),
+                &sink,
+                "linux",
+                "x86_64",
+            );
+            assert_eq!(r_err.pruned_intents, 0);
+            assert!(!r_err.errors.is_empty());
+            assert!(intent_path(tmp.path(), &unit_id).exists());
+        }
     }
 }

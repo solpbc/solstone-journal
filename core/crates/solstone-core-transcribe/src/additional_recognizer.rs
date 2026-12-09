@@ -136,38 +136,11 @@ static DARK_CATALOG: std::sync::LazyLock<ReleaseCatalog> =
 static DARK_READINESS: DarkHostSpeechReadiness = DarkHostSpeechReadiness;
 static PRODUCTION_HOSTED_CAPS: std::sync::LazyLock<HostedSpeechCapabilities> =
     std::sync::LazyLock::new(|| {
-        hosted_capabilities_from_table(
-            &crate::backend::confidential_v2::HostedCapabilityTable::production(),
-        )
+        HostedSpeechCapabilities::production_default()
+            .enforcing_production_pins(solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS)
+            .into_owned()
     });
 static UNAVAILABLE_RECOGNIZER: UnavailableAdditionalRecognizer = UnavailableAdditionalRecognizer;
-
-/// Derive pre-channel and post-attestation [`HostedSpeechCapabilities`] directly from the
-/// single compiled `confidential_v2` capability table, admitting only valid tuples whose PCR
-/// belongs to `PRODUCTION_PCR_SHA256_PINS` when `require_production_pin` holds.
-pub(crate) fn hosted_capabilities_from_table(
-    table: &crate::backend::confidential_v2::HostedCapabilityTable<'_>,
-) -> HostedSpeechCapabilities {
-    let mut caps = HostedSpeechCapabilities::production_default();
-    for tuple in table.tuples {
-        if !crate::backend::confidential_v2::is_valid_tuple(tuple) {
-            continue;
-        }
-        if table.require_production_pin
-            && !solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS
-                .contains(&tuple.image_pcr_sha256)
-        {
-            continue;
-        }
-        caps.insert_image_profile(
-            tuple.image_pcr_sha256,
-            tuple.language_tag,
-            tuple.profile_id,
-            tuple.protocol_version,
-        );
-    }
-    caps
-}
 
 impl SpeechRuntime<'static> {
     /// Strictly dark production runtime: zero optional offers, zero pack I/O, zero worker link.
@@ -185,21 +158,24 @@ impl SpeechRuntime<'static> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::backend::confidential_v2::{
-        CANONICAL_V2_SAMPLE_RATE, HostedCapabilityTable, HostedSpeechCapabilityTuple,
-        HostedV2Precision, PROTOCOL_VERSION,
+    use solstone_core_system::speech_routing::{
+        COMPILED_HOSTED_SPEECH_CAPABILITIES, HOSTED_SPEECH_V2_PROTOCOL,
+        HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilityTuple, HostedV2Precision,
     };
 
+    use super::*;
+
     #[test]
-    fn production_hosted_caps_derives_dark_empty_from_compiled_v2_table() {
-        let caps = hosted_capabilities_from_table(&HostedCapabilityTable::production());
-        assert!(!caps.is_offered_by_any_admitted_image("te"));
-        assert!(caps.is_offered_by_any_admitted_image("en-US"));
+    fn production_hosted_caps_derives_dark_empty_from_single_compiled_table() {
+        assert!(COMPILED_HOSTED_SPEECH_CAPABILITIES.is_empty());
+        assert!(!PRODUCTION_HOSTED_CAPS.is_offered_by_any_admitted_image("te"));
+        assert!(PRODUCTION_HOSTED_CAPS.is_offered_by_any_admitted_image("en-US"));
+        assert!(PRODUCTION_HOSTED_CAPS.require_production_pin());
+        assert!(PRODUCTION_HOSTED_CAPS.pins_enforced());
     }
 
     #[test]
-    fn hosted_caps_table_derivation_enforces_production_pcr_pins() {
+    fn hosted_caps_enforces_production_pcr_pins() {
         let unpinned = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         let pinned = solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS[0];
         let tuples = [
@@ -207,8 +183,8 @@ mod tests {
                 image_pcr_sha256: unpinned,
                 language_tag: "hi",
                 profile_id: "indic-600m-ext2-r1-hi",
-                protocol_version: PROTOCOL_VERSION,
-                sample_rate: CANONICAL_V2_SAMPLE_RATE,
+                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
                 max_window_samples: 240_000,
                 overlap_samples: 24_000,
                 precision: HostedV2Precision::TokenOnset,
@@ -217,31 +193,32 @@ mod tests {
                 image_pcr_sha256: pinned,
                 language_tag: "te",
                 profile_id: "indic-600m-ext2-r1-te",
-                protocol_version: PROTOCOL_VERSION,
-                sample_rate: CANONICAL_V2_SAMPLE_RATE,
+                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
                 max_window_samples: 240_000,
                 overlap_samples: 24_000,
                 precision: HostedV2Precision::TokenOnset,
             },
         ];
-        let table = HostedCapabilityTable {
-            tuples: &tuples,
-            require_production_pin: true,
-        };
-        let caps = hosted_capabilities_from_table(&table);
+        let unverified = HostedSpeechCapabilities::from_compiled_tuples(&tuples, true);
+        assert!(!unverified.is_offered_by_any_admitted_image("te"));
+        assert!(!unverified.is_offered_by_any_admitted_image("hi"));
+
+        let caps = unverified
+            .enforcing_production_pins(solstone_core_spp_ratls::PRODUCTION_PCR_SHA256_PINS);
         assert!(caps.is_offered_by_any_admitted_image("te"));
         assert!(caps.is_admitted_by_attested_image(
             pinned,
             "te",
             "indic-600m-ext2-r1-te",
-            PROTOCOL_VERSION
+            HOSTED_SPEECH_V2_PROTOCOL
         ));
         assert!(!caps.is_offered_by_any_admitted_image("hi"));
         assert!(!caps.is_admitted_by_attested_image(
             unpinned,
             "hi",
             "indic-600m-ext2-r1-hi",
-            PROTOCOL_VERSION
+            HOSTED_SPEECH_V2_PROTOCOL
         ));
     }
 }
