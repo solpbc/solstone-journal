@@ -9176,25 +9176,61 @@ async function runSpeechPackAction({ action, pack, allowMetered = false, binding
       packRemoveConfirmOpen.delete(tag);
       packMeteredOverride.delete(tag);
       let msg = '';
-      const settledReady = (body.status === 'ready' || body.state === 'ready')
-        && body.update_status !== 'downloading'
-        && body.update_status !== 'verifying';
-      if (action === 'install') {
-        msg = window.JournalI18n.render(
-          settledReady
-            ? 'journal.window.settings.speech.packs.receipt.install.ready'
-            : 'journal.window.settings.speech.packs.receipt.download.started',
-          [['language', autonym]]
-        );
-      } else if (action === 'retry') {
-        msg = window.JournalI18n.render(
-          settledReady
-            ? 'journal.window.settings.speech.packs.receipt.install.ready'
-            : ((wasUsableRetry || body.update_status === 'downloading' || body.update_status === 'verifying')
+      const resState = body.status || body.state || '';
+      const updateStatus = body.update_status;
+      const refreshedPack = Array.isArray(body.speech_packs?.packs)
+        ? body.speech_packs.packs.find((p) => p && p.tag === tag)
+        : null;
+      const effectivePack = refreshedPack || pack;
+      const diskUsedStr = formatSpeechBytes(effectivePack?.disk_used_bytes || effectivePack?.model_bytes || 0);
+      const savedBytes = Number(effectivePack?.resumable_bytes || effectivePack?.bytes_received || 0);
+      if (action === 'install' || action === 'retry') {
+        if (resState === 'ready' || body.usable_now === true) {
+          if (!updateStatus || updateStatus === 'none') {
+            msg = window.JournalI18n.render(
+              'journal.window.settings.speech.packs.receipt.install.ready',
+              [['language', autonym]]
+            );
+          } else if (updateStatus === 'downloading' || updateStatus === 'verifying') {
+            msg = window.JournalI18n.render(
+              'journal.window.settings.speech.packs.receipt.update.started',
+              [['language', autonym]]
+            );
+          } else if (updateStatus === 'metered_hold') {
+            msg = window.JournalI18n.render('journal.window.settings.speech.packs.error.metered.hold');
+          } else if (updateStatus === 'failed') {
+            msg = window.JournalI18n.render(
+              'journal.window.settings.speech.packs.state.installed.update.failed',
+              [['disk_used', diskUsedStr]]
+            );
+          } else {
+            msg = window.JournalI18n.render('journal.window.settings.speech.packs.state.failed');
+          }
+        } else if (resState === 'downloading' || resState === 'verifying') {
+          msg = window.JournalI18n.render(
+            wasUsableRetry
               ? 'journal.window.settings.speech.packs.receipt.update.started'
-              : 'journal.window.settings.speech.packs.receipt.download.started'),
-          [['language', autonym]]
-        );
+              : 'journal.window.settings.speech.packs.receipt.download.started',
+            [['language', autonym]]
+          );
+        } else if (resState === 'low_disk') {
+          msg = window.JournalI18n.render(
+            'journal.window.settings.speech.packs.error.low.disk',
+            [['language', autonym]]
+          );
+        } else if (resState === 'metered_hold') {
+          packMeteredOverride.add(tag);
+          msg = window.JournalI18n.render('journal.window.settings.speech.packs.error.metered.hold');
+        } else if (resState === 'offline_retrying') {
+          msg = savedBytes > 0
+            ? window.JournalI18n.render(
+              'journal.window.settings.speech.packs.state.offline',
+              [['saved', formatSpeechBytes(savedBytes)]]
+            )
+            : window.JournalI18n.render('journal.window.settings.speech.packs.state.offline.zero.saved');
+        } else {
+          msg = window.JournalI18n.render('journal.window.settings.speech.packs.state.failed');
+        }
       } else if (action === 'cancel') {
         msg = window.JournalI18n.render(
           body.cancelled_update_only === true

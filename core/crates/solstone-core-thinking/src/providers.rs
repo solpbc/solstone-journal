@@ -107,6 +107,30 @@ pub fn payload_at(
     locale: &str,
     now: jiff::Timestamp,
 ) -> Value {
+    payload_at_with_speech_readiness(
+        journal,
+        config,
+        local_model,
+        confidential_operation,
+        locale,
+        now,
+        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+    )
+}
+
+/// The same payload with injected spoken-language catalog and host speech-pack readiness.
+#[allow(clippy::too_many_arguments)]
+pub fn payload_at_with_speech_readiness(
+    journal: &Path,
+    config: &Map<String, Value>,
+    local_model: &str,
+    confidential_operation: Value,
+    locale: &str,
+    now: jiff::Timestamp,
+    speech_catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: &dyn solstone_core_system::speech_routing::HostSpeechReadiness,
+) -> Value {
     let endpoint = resolve_local_endpoint(config);
     let spp_configured =
         matches!(&endpoint, LocalEndpointResolution::Byo(value) if value.is_confidential);
@@ -167,7 +191,13 @@ pub fn payload_at(
         // The owner's one thinking choice for their own model, normalized: 0 is off.
         "byo_thinking_budget":solstone_core_generate_wire::byo_thinking(config).budget(),
         "active_lane":active_lane,
-        "confidential_fallback":confidential_fallback_preview(config, std::env::consts::OS, std::env::consts::ARCH),
+        "confidential_fallback":confidential_fallback_preview_with(
+            config,
+            speech_catalog,
+            speech_readiness,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+        ),
         "brain":brain_view["brain"],"provider_status":status,"local":local::bootstrap_status(journal, local_model),"local_runtime":local::runtime(journal),"local_override":endpoint_view,"local_backend":if cfg!(target_os="macos") {"metal"} else {"local"},"configuration_guidance":google_exact_model_advisory(config)
     })
 }
@@ -1944,16 +1974,6 @@ fn default_model_for(provider: &str) -> &'static str {
 
 fn confidential_audio(config: &Map<String, Value>) -> bool {
     crate::brain::confidential_audio_enabled(config)
-}
-
-fn confidential_fallback_preview(config: &Map<String, Value>, os: &str, arch: &str) -> Value {
-    confidential_fallback_preview_with(
-        config,
-        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-        &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
-        os,
-        arch,
-    )
 }
 
 fn confidential_fallback_preview_with(
@@ -5582,6 +5602,8 @@ mod tests {
             rollback_available: false,
             notices_available: false,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         });
         let preview_wait = super::confidential_fallback_preview_with(
@@ -5625,6 +5647,8 @@ mod tests {
             rollback_available: true,
             notices_available: true,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         });
         let preview_ready = super::confidential_fallback_preview_with(

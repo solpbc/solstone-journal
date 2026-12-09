@@ -35,12 +35,41 @@ pub fn routes_with_backup_deps(
     clock: Clock,
     is_moment: fn(&str) -> bool,
 ) -> Router {
-    routes(deps.journal_root.clone(), clock, is_moment).layer(Extension(deps))
+    routes_with_backup_deps_and_speech(
+        deps,
+        clock,
+        is_moment,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+    )
+}
+
+pub fn routes_with_backup_deps_and_speech(
+    deps: solstone_core_backup_web::BackupWebDeps,
+    clock: Clock,
+    is_moment: fn(&str) -> bool,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+) -> Router {
+    routes_with_speech(deps.journal_root.clone(), clock, is_moment, catalog).layer(Extension(deps))
 }
 
 pub fn routes(journal_root: PathBuf, clock: Clock, is_moment: fn(&str) -> bool) -> Router {
+    routes_with_speech(
+        journal_root,
+        clock,
+        is_moment,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+    )
+}
+
+pub fn routes_with_speech(
+    journal_root: PathBuf,
+    clock: Clock,
+    is_moment: fn(&str) -> bool,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+) -> Router {
     let pulse_root = journal_root.clone();
     let pulse_clock = clock.clone();
+    let pulse_catalog = catalog;
     let first_minutes_root = journal_root.clone();
     let first_minutes_clock = clock.clone();
     let briefing_root = journal_root.clone();
@@ -114,6 +143,7 @@ pub fn routes(journal_root: PathBuf, clock: Clock, is_moment: fn(&str) -> bool) 
                     pulse(
                         pulse_root.clone(),
                         pulse_clock.clone(),
+                        pulse_catalog.clone(),
                         query,
                         deps.map(|Extension(deps)| deps),
                         search.map(|Extension(reader)| reader),
@@ -177,6 +207,7 @@ async fn first_minutes(
 async fn pulse(
     journal_root: PathBuf,
     clock: Clock,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
     query: Option<String>,
     backup: Option<solstone_core_backup_web::BackupWebDeps>,
     search: Option<SearchProblemReader>,
@@ -186,7 +217,7 @@ async fn pulse(
     spawn_blocking_response(OwnerReadRole::HomePulse, move || {
         let originals_total = removals::originals_total(&journal_root);
         let facets = home_facet_marks(&journal_root);
-        let language_note = language_note::pulse_value(&journal_root, locale);
+        let language_note = language_note::pulse_value_with(&journal_root, locale, &catalog);
         let context = HomeContext::new(journal_root, now).with_locale(locale);
         let account_time = requested_account_time(&context, query.as_deref());
         let mut payload = match search {

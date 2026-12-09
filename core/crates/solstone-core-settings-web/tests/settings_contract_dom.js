@@ -3655,5 +3655,252 @@ module.exports = async function settingsContractCases(crateDir) {
       t('journal.window.settings.speech.packs.receipt.install.ready', [['language', 'తెలుగు']]),
     );
   });
+
+  await test('speech packs fast settlement receipts and terminal failures', async () => {
+    const BINDING = 'bind-fast-settle-01';
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+    const makePayload = (packOverrides = {}, packsTop = {}) => ({
+      backends: [],
+      owner_voice: null,
+      speech_language: {
+        schema_version: 1,
+        configured_mode: 'explicit',
+        configured_tag: 'te',
+        journal_language_raw: 'en-US',
+        effective_tag: 'te',
+        effective_autonym: 'తెలుగు',
+        active_lane: 'local',
+        target_eligible: true,
+        offer_state: 'pilot_enrolled',
+        route_tier: 'local_pilot',
+        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        readiness: {
+          state: 'ready',
+          usable_now: true,
+          update_status: 'none',
+          waiting_count: 0,
+          transfer: {
+            model_bytes: 660678093,
+            runtime_bytes: 0,
+            notices_bytes: 2121,
+            incremental_bytes: 0,
+            bytes_received: null,
+            bytes_total: 660680214,
+            total_bytes_complete: true,
+            resumable_bytes: 0,
+          },
+        },
+        options: [
+          { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: true },
+        ],
+      },
+      speech_packs: {
+        schema_version: 1,
+        journal_binding_id: BINDING,
+        auto_download: true,
+        suppressed_languages: [],
+        metered_connection: 'unmetered',
+        metered_detection_supported: true,
+        total_disk_used_bytes: 660678093,
+        packs: [{
+          tag: 'te',
+          autonym: 'తెలుగు',
+          tier: 'local_pilot',
+          offer_state: 'pilot_enrolled',
+          family_id: 'indic-600m-ext2',
+          shared_with_offered_tags: [],
+          shared_with_other_journals: false,
+          state: 'ready',
+          usable_now: true,
+          predecessor_usable: true,
+          update_status: 'failed',
+          suppressed: false,
+          waiting_count: 0,
+          model_bytes: 660678093,
+          incremental_bytes: 0,
+          bytes_received: 0,
+          bytes_total: 660678093,
+          total_bytes_complete: true,
+          resumable_bytes: 0,
+          disk_used_bytes: 660678093,
+          reclaimable_bytes: 660678093,
+          peak_install_bytes: 1400000000,
+          rollback_available: false,
+          notices_available: true,
+          operation_id: null,
+          ...packOverrides,
+        }],
+        ...packsTop,
+      },
+    });
+
+    let current = makePayload({ state: 'ready', usable_now: true, update_status: 'failed', operation_id: null });
+    let nextActionResp = null;
+    const baseAnswers = journal();
+
+    const p = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        const method = String(opts?.method || 'GET').toUpperCase();
+        if (u.pathname === '/app/settings/api/transcribe' && method === 'GET') {
+          return dup(current);
+        }
+        if (u.pathname.startsWith('/app/settings/api/speech-packs/') && method === 'POST') {
+          return dup(nextActionResp);
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    const t = (id, args) => p.window.JournalI18n.render(id, args);
+
+    // 1. ready + update_status: 'failed' on retry keeps predecessor usable, renders formatted $disk_used,
+    //    never renders raw {$...} placeholder, and exposes zero Cancel button / fabricated operation_id.
+    current = makePayload({ state: 'ready', usable_now: true, update_status: 'failed', operation_id: null });
+    nextActionResp = {
+      status: 'ready',
+      tag: 'te',
+      usable_now: true,
+      update_status: 'failed',
+      journal_binding_id: BINDING,
+      operation_id: null,
+      speech_packs: current.speech_packs,
+    };
+    p.doc.dispatch(p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]'), { type: 'click' });
+    await settle();
+    const updFailReceipt = p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent;
+    assert.strictEqual(
+      updFailReceipt,
+      t('journal.window.settings.speech.packs.state.installed.update.failed', [['disk_used', '661 MB']]),
+    );
+    assert.ok(!updFailReceipt.includes('{$'), 'receipt must never contain raw Fluent placeholders');
+    assert.ok(!p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]'), 'no Cancel button when operation_id is null');
+    assert.ok(p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]'), 'Retry stays available');
+
+    // 2. ready + update_status: 'metered_hold' keeps predecessor usable and reports metered hold.
+    current = makePayload({ state: 'ready', usable_now: true, update_status: 'metered_hold', operation_id: null });
+    nextActionResp = {
+      status: 'ready',
+      tag: 'te',
+      usable_now: true,
+      update_status: 'metered_hold',
+      journal_binding_id: BINDING,
+      operation_id: null,
+      speech_packs: current.speech_packs,
+    };
+    p.doc.dispatch(p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.error.metered.hold'),
+    );
+    assert.ok(!p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]'));
+
+    // 3. ready + update_status: 'none' (immediate success) renders receipt.install.ready.
+    current = makePayload({ state: 'ready', usable_now: true, update_status: 'none', operation_id: null });
+    nextActionResp = {
+      status: 'ready',
+      tag: 'te',
+      usable_now: true,
+      update_status: 'none',
+      journal_binding_id: BINDING,
+      operation_id: null,
+      speech_packs: current.speech_packs,
+    };
+    p.doc.dispatch(p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.receipt.install.ready', [['language', 'తెలుగు']]),
+    );
+
+    // 4. Cold fast terminal failures on HTTP 200 (via install) must NEVER claim "started downloading"
+    //    and must never fabricate operation_id.
+    const coldCases = [
+      {
+        state: 'low_disk',
+        resumable_bytes: 0,
+        expected: t('journal.window.settings.speech.packs.error.low.disk', [['language', 'తెలుగు']]),
+      },
+      {
+        state: 'metered_hold',
+        resumable_bytes: 0,
+        expected: t('journal.window.settings.speech.packs.error.metered.hold'),
+      },
+      {
+        state: 'offline_retrying',
+        resumable_bytes: 42000000,
+        expected: t('journal.window.settings.speech.packs.state.offline', [['saved', '42 MB']]),
+      },
+      {
+        state: 'offline_retrying',
+        resumable_bytes: 0,
+        expected: t('journal.window.settings.speech.packs.state.offline.zero.saved'),
+      },
+      {
+        state: 'failed_integrity',
+        resumable_bytes: 0,
+        expected: t('journal.window.settings.speech.packs.state.failed'),
+      },
+      {
+        state: 'failed_runtime',
+        resumable_bytes: 0,
+        expected: t('journal.window.settings.speech.packs.state.failed'),
+      },
+    ];
+
+    for (const c of coldCases) {
+      let coldCurrent = makePayload({
+        state: 'not_installed_manual',
+        usable_now: false,
+        predecessor_usable: false,
+        update_status: 'none',
+        disk_used_bytes: 0,
+        resumable_bytes: c.resumable_bytes,
+        operation_id: null,
+      }, { auto_download: false, total_disk_used_bytes: 0 });
+      const nextPack = makePayload({
+        state: c.state,
+        usable_now: false,
+        predecessor_usable: false,
+        update_status: 'none',
+        disk_used_bytes: 0,
+        resumable_bytes: c.resumable_bytes,
+        operation_id: null,
+      }, { auto_download: false, total_disk_used_bytes: 0 });
+      const coldResp = {
+        status: c.state,
+        tag: 'te',
+        usable_now: false,
+        update_status: 'none',
+        suppressed: false,
+        journal_binding_id: BINDING,
+        operation_id: null,
+        speech_packs: nextPack.speech_packs,
+      };
+      const cp = await boot(env, '/app/settings/#transcription', {
+        answers: (url, opts) => {
+          const u = new URL(url, ORIGIN);
+          const method = String(opts?.method || 'GET').toUpperCase();
+          if (u.pathname === '/app/settings/api/transcribe' && method === 'GET') {
+            return dup(coldCurrent);
+          }
+          if (u.pathname === '/app/settings/api/speech-packs/install' && method === 'POST') {
+            coldCurrent = nextPack;
+            return dup(coldResp);
+          }
+          return baseAnswers(url, opts);
+        },
+      });
+      const btn = cp.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="install"]');
+      assert.ok(btn, `expected install button before ${c.state}`);
+      cp.doc.dispatch(btn, { type: 'click' });
+      await settle();
+      const receipt = cp.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent;
+      assert.strictEqual(receipt, c.expected, `cold fast state ${c.state} (saved=${c.resumable_bytes})`);
+      assert.ok(!receipt.includes('{$'), `no raw placeholder for ${c.state}`);
+      assert.ok(!cp.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]'), `no Cancel button for ${c.state}`);
+    }
+  });
   return cases;
 };

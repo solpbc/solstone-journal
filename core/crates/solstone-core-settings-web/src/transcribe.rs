@@ -344,6 +344,8 @@ mod tests {
                     rollback_available: false,
                     notices_available: false,
                     operation_id: None,
+                    operation_epoch: 0,
+                    claim_epoch: None,
                     reason_code: None,
                 }
             }

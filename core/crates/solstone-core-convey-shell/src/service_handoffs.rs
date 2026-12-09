@@ -613,6 +613,8 @@ mod tests {
             app,
             backup,
             None,
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            None,
         )
         .await
         .unwrap()

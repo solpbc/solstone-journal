@@ -77,10 +77,17 @@ pub struct CallosumSpeechWakeSink {
 
 impl CallosumSpeechWakeSink {
     pub fn for_journal(journal_root: &Path) -> Self {
+        Self::for_journal_with_timeout(journal_root, Duration::from_secs(2))
+    }
+
+    /// Construct a Callosum wake sink with a caller-bounded send timeout (for example `250 ms`
+    /// when invoked from a host-installer callback so short transient bus stalls fail fast and
+    /// retry asynchronously outside installer locks).
+    pub fn for_journal_with_timeout(journal_root: &Path, timeout: Duration) -> Self {
         Self {
             sender: CallosumOneShotSender::new(
                 journal_root.join("health").join("callosum.sock"),
-                Duration::from_secs(2),
+                timeout,
             ),
         }
     }

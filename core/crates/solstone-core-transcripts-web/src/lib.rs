@@ -82,6 +82,30 @@ pub fn router(journal_root: PathBuf, clock: Clock, shared_shell: fn() -> Respons
     router_with_delete_window(journal_root, clock, shared_shell, Duration::from_secs(10))
 }
 
+/// Build the transcript routes with an injected spoken-language catalog and host readiness view.
+pub fn router_with_speech(
+    journal_root: PathBuf,
+    clock: Clock,
+    shared_shell: fn() -> Response,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+) -> Router {
+    let speech = Arc::new(audio_speech::SpeechWebDeps::with_catalog_and_readiness(
+        &journal_root,
+        catalog,
+        readiness,
+    ));
+    router_with_dependencies_and_speech(
+        journal_root,
+        clock,
+        shared_shell,
+        Duration::from_secs(10),
+        Arc::new(reprocess::ProcessSenseSpawner),
+        speech,
+        true,
+    )
+}
+
 /// Read-only variant of [`router`] that skips the startup trash sweep so
 /// mounting performs zero disk writes and spawns no background thread.
 pub fn router_read_only(
@@ -89,12 +113,35 @@ pub fn router_read_only(
     clock: Clock,
     shared_shell: fn() -> Response,
 ) -> Router {
-    router_with_dependencies(
+    router_read_only_with_speech(
+        journal_root,
+        clock,
+        shared_shell,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+    )
+}
+
+/// Read-only variant of [`router_with_speech`] skipping startup trash sweep.
+pub fn router_read_only_with_speech(
+    journal_root: PathBuf,
+    clock: Clock,
+    shared_shell: fn() -> Response,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+) -> Router {
+    let speech = Arc::new(audio_speech::SpeechWebDeps::with_catalog_and_readiness(
+        &journal_root,
+        catalog,
+        readiness,
+    ));
+    router_with_dependencies_and_speech(
         journal_root,
         clock,
         shared_shell,
         Duration::from_secs(10),
         Arc::new(reprocess::ProcessSenseSpawner),
+        speech,
         false,
     )
 }

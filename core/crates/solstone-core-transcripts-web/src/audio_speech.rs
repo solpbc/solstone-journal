@@ -47,9 +47,23 @@ impl SpeechWebDeps {
     /// Strictly dark production dependencies: zero optional offers, read-only dark readiness,
     /// zero hosted additional admissions, non-destructive Callosum single-source wake sink.
     pub(crate) fn dark_production(journal_root: &Path) -> Self {
+        Self::with_catalog_and_readiness(
+            journal_root,
+            ReleaseCatalog::default(),
+            Arc::new(DarkHostSpeechReadiness),
+        )
+    }
+
+    /// Injectable catalog and host readiness dependencies paired with the production non-destructive
+    /// Callosum wake sink.
+    pub(crate) fn with_catalog_and_readiness(
+        journal_root: &Path,
+        catalog: ReleaseCatalog,
+        readiness: Arc<dyn HostSpeechReadiness>,
+    ) -> Self {
         Self {
-            catalog: ReleaseCatalog::default(),
-            readiness: Arc::new(DarkHostSpeechReadiness),
+            catalog,
+            readiness,
             hosted_caps: HostedSpeechCapabilities::production_default(),
             wake_sink: Arc::new(CallosumSpeechWakeSink::for_journal(journal_root)),
             os: std::env::consts::OS,
@@ -1035,6 +1049,8 @@ mod tests {
                 rollback_available: false,
                 notices_available: false,
                 operation_id: None,
+                operation_epoch: 0,
+                claim_epoch: None,
                 reason_code: (self.state == HostPackReadinessState::OfflineRetrying)
                     .then(|| "offline".to_owned()),
             }

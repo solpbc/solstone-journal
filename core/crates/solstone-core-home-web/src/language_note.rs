@@ -165,19 +165,30 @@ pub(crate) fn language_note_value_with(
     }
 }
 
-/// The value the pulse payload carries as `language_note`.
-pub(crate) fn pulse_value(journal_root: &Path, interface_locale: &str) -> Value {
+/// The value the pulse payload carries as `language_note` using an injected [`ReleaseCatalog`].
+pub(crate) fn pulse_value_with(
+    journal_root: &Path,
+    interface_locale: &str,
+    catalog: &ReleaseCatalog,
+) -> Value {
     let read = read_journal_config(journal_root).ok();
     let config = read.as_ref().and_then(|read| read.config.as_ref());
     language_note_value_with(
         config,
         interface_locale,
-        &ReleaseCatalog::default(),
+        catalog,
         |_| false,
         None,
         std::env::consts::OS,
         std::env::consts::ARCH,
     )
+}
+
+/// The value the pulse payload carries as `language_note`.
+#[cfg(test)]
+#[allow(dead_code)]
+pub(crate) fn pulse_value(journal_root: &Path, interface_locale: &str) -> Value {
+    pulse_value_with(journal_root, interface_locale, &ReleaseCatalog::default())
 }
 
 fn mark_seen(config: &mut Map<String, Value>) -> Result<bool, ()> {

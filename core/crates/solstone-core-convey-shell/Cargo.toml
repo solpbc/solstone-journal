@@ -196,6 +196,7 @@ workspace = true
 
 [features]
 full-tests = ["solstone-core-thinking/test-hooks", "solstone-core-sol-link/test-hooks"]
+runtime-fetch-test = ["solstone-core-system/runtime-fetch-test"]
 # The experiences sharing screens. Shipped journals enable it through
 # solstone-core's `social-memory-dev`.
 social-memory-dev = ["solstone-core-facets-web/social-memory-dev"]

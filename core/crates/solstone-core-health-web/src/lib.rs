@@ -56,6 +56,20 @@ pub fn routes(journal_root: PathBuf) -> Router {
 }
 
 pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
+    routes_with_clock_and_speech(
+        journal_root,
+        clock,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+    )
+}
+
+pub fn routes_with_clock_and_speech(
+    journal_root: PathBuf,
+    clock: Clock,
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+) -> Router {
     let state_root = journal_root.clone();
     let state_clock = clock.clone();
     let media_root = journal_root.clone();
@@ -70,6 +84,8 @@ pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
     let speech_root = journal_root.clone();
     let speech_clock = clock.clone();
     let speech_packs_root = journal_root.clone();
+    let speech_packs_catalog = speech_catalog;
+    let speech_packs_readiness = speech_readiness;
     let router = Router::new();
     #[cfg(any(unix, windows))]
     let router = router.merge(storage_privacy::routes(journal_root.clone()));
@@ -113,7 +129,13 @@ pub fn routes_with_clock(journal_root: PathBuf, clock: Clock) -> Router {
         )
         .route(
             "/app/health/api/speech-packs",
-            get(move || speech_packs(speech_packs_root.clone())),
+            get(move || {
+                speech_packs(
+                    speech_packs_root.clone(),
+                    speech_packs_catalog.clone(),
+                    Arc::clone(&speech_packs_readiness),
+                )
+            }),
         )
         .route(
             "/app/health/api/brain/check",
@@ -162,7 +184,11 @@ async fn speech_setup(root: PathBuf, clock: Clock) -> Response {
     .await
 }
 
-async fn speech_packs(root: PathBuf) -> Response {
+async fn speech_packs(
+    root: PathBuf,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+) -> Response {
     spawn_blocking_response(OwnerReadRole::HealthSpeechPacks, move || {
         let config = solstone_core_journal_config::read_journal_config(&root)
             .ok()
@@ -170,8 +196,8 @@ async fn speech_packs(root: PathBuf) -> Response {
         let payload = solstone_core_system::speech_routing::read_speech_packs_projection(
             &root,
             config.as_ref(),
-            &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
-            &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+            &catalog,
+            readiness.as_ref(),
             &solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
             std::env::consts::OS,
             std::env::consts::ARCH,

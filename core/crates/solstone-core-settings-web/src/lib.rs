@@ -169,6 +169,7 @@ pub(crate) fn routes_with_services(
     let speech_rollback_root = journal_root.clone();
     let speech_rollback_target = target_use.clone();
     let speech_rollback_service = speech_packs.clone();
+    let speech_notices_root = journal_root.clone();
     let speech_notices_service = speech_packs;
     let processing_root = journal_root.clone();
     let keys_root = journal_root.clone();
@@ -461,7 +462,13 @@ pub(crate) fn routes_with_services(
         )
         .route(
             "/app/settings/api/speech-packs/notices/{tag}",
-            get(move |path| speech_packs::notices(speech_notices_service.clone(), path)),
+            get(move |path| {
+                speech_packs::notices(
+                    speech_notices_root.clone(),
+                    speech_notices_service.clone(),
+                    path,
+                )
+            }),
         )
         .route(
             "/app/settings/api/transcribe/owner-voice",

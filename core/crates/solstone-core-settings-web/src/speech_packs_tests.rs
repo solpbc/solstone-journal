@@ -24,6 +24,7 @@ use solstone_core_system::speech_routing::{
     SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, bind_intent_at_admission,
     hash_raw_file, journal_binding_id_for, unit_for_segment_raw,
 };
+use tempfile::TempDir;
 use tower::ServiceExt;
 
 use crate::{SpeechPacksService, routes_with_speech_packs};
@@ -150,6 +151,8 @@ fn sample_snapshot(state: HostPackReadinessState, op_id: Option<&str>) -> HostPa
         rollback_available: false,
         notices_available: true,
         operation_id: op_id.map(str::to_owned),
+        operation_epoch: 0,
+        claim_epoch: None,
         reason_code: None,
     }
 }
@@ -1648,4 +1651,667 @@ async fn ac5_per_tag_pilots_atomic_config_refusal_and_multi_pilot_isolation() {
     assert_eq!(st, StatusCode::OK);
     assert!(tr_dark.get("speech_language").is_none());
     assert!(tr_dark.get("speech_packs").is_none());
+}
+
+#[tokio::test]
+async fn part_b1_strict_corrupt_config_dark_notices_and_cold_immediate_failure_truthful_suppressed()
+{
+    // 1. Strict corrupt transcribe.speech_packs fails closed on install, retry, rollback, and PUT /config
+    //    without overwriting the corrupt config file on disk.
+    let corrupt_body = r#"{"setup":{"completed_at":1},"transcribe":{"pilots":["te"],"speech_packs":{"auto_download":"bad","suppressed_languages":["te"]}}}"#;
+    let dir = TempDir::new().unwrap();
+    fs::create_dir_all(dir.path().join("config")).unwrap();
+    fs::create_dir_all(dir.path().join("health")).unwrap();
+    fs::write(dir.path().join("config/journal.json"), corrupt_body).unwrap();
+    let binding = journal_binding_id_for(dir.path());
+    let host = MockHost::new(sample_snapshot(
+        HostPackReadinessState::NotInstalledAuto,
+        None,
+    ));
+    let app = routes_with_speech_packs(
+        dir.path().to_path_buf(),
+        TargetUseOwner::new(dir.path()),
+        LockOptions::default(),
+        enrolled_telugu_service(host.clone()),
+    );
+
+    for (method, path, payload) in [
+        (
+            Method::POST,
+            "/app/settings/api/speech-packs/install",
+            json!({"tag": "te", "expected_journal_binding_id": binding}),
+        ),
+        (
+            Method::POST,
+            "/app/settings/api/speech-packs/retry",
+            json!({"tag": "te", "expected_journal_binding_id": binding}),
+        ),
+        (
+            Method::POST,
+            "/app/settings/api/speech-packs/rollback",
+            json!({"tag": "te", "expected_journal_binding_id": binding}),
+        ),
+        (
+            Method::PUT,
+            "/app/settings/api/config",
+            json!({"section": "transcribe", "data": {"speech_packs": {"auto_download": false}}}),
+        ),
+    ] {
+        let (st, _) = send_json(&app, method, path, Some(payload)).await;
+        assert!(
+            !st.is_success(),
+            "corrupt speech_packs must fail closed on {path}, got {st}"
+        );
+        assert_eq!(
+            fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
+            corrupt_body,
+            "{path} must never overwrite corrupt journal.json"
+        );
+    }
+
+    // 2. Dark and PilotDark journals both return 404 notices_unavailable on GET /notices/te,
+    //    while enrolled PilotEnrolled returns 200.
+    let dark_dir = temp_journal(json!({"setup": {"completed_at": 1}}));
+    let dark_host = MockHost::new(sample_snapshot(
+        HostPackReadinessState::NotInstalledAuto,
+        None,
+    ));
+    let mut dark_service = enrolled_telugu_service(dark_host.clone());
+    dark_service.catalog = ReleaseCatalog::default();
+    let dark_app = routes_with_speech_packs(
+        dark_dir.path().to_path_buf(),
+        TargetUseOwner::new(dark_dir.path()),
+        LockOptions::default(),
+        dark_service,
+    );
+    let (st, body) = send_json(
+        &dark_app,
+        Method::GET,
+        "/app/settings/api/speech-packs/notices/te",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::NOT_FOUND, "dark notices: {body}");
+    assert_eq!(body["reason_code"], "notices_unavailable");
+
+    let pilot_dark_dir = temp_journal(json!({"setup": {"completed_at": 1}}));
+    let pilot_dark_app = routes_with_speech_packs(
+        pilot_dark_dir.path().to_path_buf(),
+        TargetUseOwner::new(pilot_dark_dir.path()),
+        LockOptions::default(),
+        enrolled_telugu_service(dark_host.clone()),
+    );
+    let (st, body) = send_json(
+        &pilot_dark_app,
+        Method::GET,
+        "/app/settings/api/speech-packs/notices/te",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::NOT_FOUND, "pilot_dark notices: {body}");
+    assert_eq!(body["reason_code"], "notices_unavailable");
+
+    let enrolled_dir = temp_journal(json!({
+        "setup": {"completed_at": 1},
+        "transcribe": {"pilots": ["te"]}
+    }));
+    let enrolled_app = routes_with_speech_packs(
+        enrolled_dir.path().to_path_buf(),
+        TargetUseOwner::new(enrolled_dir.path()),
+        LockOptions::default(),
+        enrolled_telugu_service(dark_host),
+    );
+    let (st, body) = send_json(
+        &enrolled_app,
+        Method::GET,
+        "/app/settings/api/speech-packs/notices/te",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "enrolled notices: {body}");
+    assert_eq!(body["tag"], "te");
+
+    // 3. Cold immediate terminal failure on suppressed journal preserves suppressed_languages AND
+    //    reports truthful "suppressed": true matching disk.
+    let fail_dir = temp_journal(json!({
+        "setup": {"completed_at": 1},
+        "transcribe": {
+            "pilots": ["te"],
+            "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
+        }
+    }));
+    let fail_binding = journal_binding_id_for(fail_dir.path());
+    let fail_host = MockHost::new(sample_snapshot(HostPackReadinessState::FailedRuntime, None));
+    fail_host.state.lock().unwrap().install_result = Some(Ok(sample_snapshot(
+        HostPackReadinessState::FailedRuntime,
+        None,
+    )));
+    let fail_app = routes_with_speech_packs(
+        fail_dir.path().to_path_buf(),
+        TargetUseOwner::new(fail_dir.path()),
+        LockOptions::default(),
+        enrolled_telugu_service(fail_host),
+    );
+    let (st, body) = send_json(
+        &fail_app,
+        Method::POST,
+        "/app/settings/api/speech-packs/install",
+        Some(json!({"tag": "te", "expected_journal_binding_id": fail_binding})),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{body}");
+    assert_eq!(body["status"], "failed_runtime");
+    assert_eq!(body["suppressed"], true);
+    assert_eq!(
+        read_disk_config(fail_dir.path())["transcribe"]["speech_packs"]["suppressed_languages"],
+        json!(["te"])
+    );
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(all(
+    feature = "runtime-fetch-test",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+mod part_b1_live_host_tests {
+    use super::*;
+    use std::collections::BTreeMap;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread;
+    use std::time::Duration;
+
+    use sha2::{Digest, Sha256};
+    use solstone_core_speech_packs as sp;
+    use solstone_core_system::speech_routing::{
+        LiveHostSpeechPackService, MeteredConnectionState, SpeechWakeEnvelope, SpeechWakeSink,
+        reconcile_journal_speech_state,
+    };
+
+    struct StaticOrigin {
+        base_url: String,
+        stop: Arc<AtomicBool>,
+        handle: Option<thread::JoinHandle<()>>,
+    }
+
+    impl StaticOrigin {
+        fn start(files: BTreeMap<String, Vec<u8>>) -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            listener.set_nonblocking(true).unwrap();
+            let addr = listener.local_addr().unwrap();
+            let stop = Arc::new(AtomicBool::new(false));
+            let st = Arc::clone(&stop);
+            let handle = thread::spawn(move || {
+                while !st.load(Ordering::Acquire) {
+                    match listener.accept() {
+                        Ok((mut stream, _)) => {
+                            let files_c = files.clone();
+                            thread::spawn(move || {
+                                let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                                let mut buf = [0u8; 4096];
+                                let Ok(n) = stream.read(&mut buf) else {
+                                    return;
+                                };
+                                let req = String::from_utf8_lossy(&buf[..n]);
+                                let path = req
+                                    .lines()
+                                    .next()
+                                    .unwrap_or("")
+                                    .split_whitespace()
+                                    .nth(1)
+                                    .unwrap_or("/")
+                                    .trim_start_matches('/')
+                                    .to_owned();
+                                let Some(body) = files_c.get(&path) else {
+                                    let _ = stream.write_all(
+                                        b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                                    );
+                                    return;
+                                };
+                                let hdr = format!(
+                                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                    body.len()
+                                );
+                                let _ = stream.write_all(hdr.as_bytes());
+                                let _ = stream.write_all(body);
+                            });
+                        }
+                        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                            thread::sleep(Duration::from_millis(10));
+                        }
+                        Err(_) => break,
+                    }
+                }
+            });
+            Self {
+                base_url: format!("http://127.0.0.1:{}", addr.port()),
+                stop,
+                handle: Some(handle),
+            }
+        }
+    }
+
+    impl Drop for StaticOrigin {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Release);
+            if let Some(h) = self.handle.take() {
+                let _ = h.join();
+            }
+        }
+    }
+
+    struct NoopSink;
+    impl SpeechWakeSink for NoopSink {
+        fn emit_wake(&self, _envelope: &SpeechWakeEnvelope) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    fn make_recipe(revision: &str, weights: &[u8]) -> (String, BTreeMap<String, Vec<u8>>) {
+        let sha = |b: &[u8]| format!("{:x}", Sha256::digest(b));
+        let notice = sp::INDIC_600M_EXT2_R1_NOTICE_BYTES.to_vec();
+        let tokens = b"0 <blk>\n1 a\n".to_vec();
+        let graph_te = format!("te-{revision}").into_bytes();
+        let graph_hi = format!("hi-{revision}").into_bytes();
+        let unit = "speech-pack-indic-600m-ext2";
+        let mut files = BTreeMap::new();
+        files.insert(
+            format!("assets/{unit}/{revision}/weights.bin"),
+            weights.to_vec(),
+        );
+        files.insert(
+            format!("assets/{unit}/{revision}/te.onnx"),
+            graph_te.clone(),
+        );
+        files.insert(
+            format!("assets/{unit}/{revision}/hi.onnx"),
+            graph_hi.clone(),
+        );
+        files.insert(
+            format!("assets/{unit}/{revision}/tokens.txt"),
+            tokens.clone(),
+        );
+        files.insert(
+            format!("assets/{unit}/{revision}/NOTICE.txt"),
+            notice.clone(),
+        );
+        let toml = format!(
+            r#"
+schema = 1
+unit = "{unit}"
+family_id = "indic-600m-ext2"
+revision = "{revision}"
+upstream_repo = "example/indic"
+upstream_revision = "rev-{revision}"
+adapter = "sherpa-nemo-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-te"
+language_tag = "te"
+graph_member = "te.onnx"
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-hi"
+language_tag = "hi"
+graph_member = "hi.onnx"
+
+[[members]]
+filename = "weights.bin"
+role = "weights"
+origin_key = "assets/{unit}/{revision}/weights.bin"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "te.onnx"
+role = "model_graph"
+origin_key = "assets/{unit}/{revision}/te.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "hi.onnx"
+role = "model_graph"
+origin_key = "assets/{unit}/{revision}/hi.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/{unit}/{revision}/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/{unit}/{revision}/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+            weights.len(),
+            sha(weights),
+            graph_te.len(),
+            sha(&graph_te),
+            graph_hi.len(),
+            sha(&graph_hi),
+            tokens.len(),
+            sha(&tokens),
+            notice.len(),
+            sha(&notice),
+        );
+        (toml, files)
+    }
+
+    fn settings_service_from_live(
+        live: Arc<LiveHostSpeechPackService>,
+        catalog: ReleaseCatalog,
+    ) -> SpeechPacksService {
+        SpeechPacksService {
+            catalog,
+            readiness: live.clone(),
+            control: live.clone(),
+            hosted_caps: HostedSpeechCapabilities::production_default(),
+            wake_coordinator: live.wake_coordinator().clone(),
+            wake_sink: Some(live.wake_sink().clone()),
+            os: std::env::consts::OS,
+            arch: std::env::consts::ARCH,
+        }
+    }
+
+    #[tokio::test]
+    async fn ac4_3_put_config_auto_download_false_to_true_no_deadlock_and_outbox_first() {
+        let dir = temp_journal(json!({
+            "setup": {"completed_at": 1},
+            "transcribe": {
+                "pilots": ["te", "hi"],
+                "speech_packs": {"auto_download": false}
+            }
+        }));
+        // Seed waiting intents for both "te" (has pending cold-cancel receipt) and "hi" (unsuppressed).
+        for (raw, lang) in [("clip_te.wav", "te"), ("clip_hi.wav", "hi")] {
+            let seg = dir.path().join("chronicle/20261208/field/090000_300");
+            fs::create_dir_all(&seg).unwrap();
+            let raw_path = seg.join(raw);
+            fs::write(&raw_path, b"RIFF0000WAVEfmt ").unwrap();
+            let digest = solstone_core_system::speech_routing::hash_raw_file(&raw_path).unwrap();
+            let unit = solstone_core_system::speech_routing::unit_for_segment_raw(
+                "20261208",
+                "field",
+                "090000_300",
+                raw,
+                false,
+            )
+            .unwrap();
+            solstone_core_system::speech_routing::bind_intent_at_admission(
+                dir.path(),
+                &unit,
+                raw,
+                &digest.sha256,
+                digest.size,
+                lang,
+                solstone_core_journal_config::speech_language::SpeechLanguageOrigin::ExplicitSetting,
+            )
+            .unwrap();
+        }
+
+        let (toml, files) = make_recipe("r1", b"weights-ac43");
+        let server = StaticOrigin::start(files);
+        let host_tmp = TempDir::new().unwrap();
+        let catalog = ReleaseCatalog::default()
+            .with_language_release_state("te", ReleaseOfferState::LocalPilot)
+            .with_language_release_state("hi", ReleaseOfferState::LocalPilot);
+        let live = LiveHostSpeechPackService::for_loopback_test(
+            dir.path().to_path_buf(),
+            host_tmp.path().join("cache"),
+            host_tmp.path().join("state"),
+            "inst-ac43",
+            catalog.clone(),
+            &toml,
+            &server.base_url,
+            true,
+            false,
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+
+        // Seed unacknowledged cold-cancel receipt for "te".
+        let mut st = sp::RegistryState {
+            epoch: 4,
+            ..Default::default()
+        };
+        let rec = st.journal_mut(live.scope());
+        rec.last_operation_epochs.insert("te".to_owned(), 4);
+        rec.last_cancel_receipts.insert(
+            "te".to_owned(),
+            sp::CancelReceipt {
+                operation_epoch: 4,
+                language_tag: "te".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                kept_usable_active: false,
+                cancelled_shared_transfer: true,
+                portable_policy_acked: false,
+            },
+        );
+        fs::create_dir_all(host_tmp.path().join("state")).unwrap();
+        fs::write(
+            live.manager().paths().state_file(),
+            serde_json::to_vec_pretty(&st).unwrap(),
+        )
+        .unwrap();
+
+        let app = routes_with_speech_packs(
+            dir.path().to_path_buf(),
+            TargetUseOwner::new(dir.path()),
+            LockOptions::default(),
+            settings_service_from_live(live.clone(), catalog),
+        );
+
+        // PUT auto_download: true must complete promptly (ZERO L2 deadlock!), suppress "te", and install "hi"!
+        let (status, body) = tokio::time::timeout(
+            Duration::from_secs(10),
+            send_json(
+                &app,
+                Method::PUT,
+                "/app/settings/api/config",
+                Some(json!({"section": "transcribe", "data": {"speech_packs": {"auto_download": true}}})),
+            ),
+        )
+        .await
+        .expect("PUT /config must not deadlock on L2 policy lock");
+        assert_eq!(status, StatusCode::OK, "{body}");
+        live.manager().join_background_workers();
+
+        let cfg = read_disk_config(dir.path());
+        assert_eq!(
+            cfg["transcribe"]["speech_packs"]["suppressed_languages"],
+            json!(["te"])
+        );
+        let hi_demand = PackDemand {
+            language_tag: "hi".to_owned(),
+            family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+            profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
+        };
+        let te_demand = PackDemand {
+            language_tag: "te".to_owned(),
+            family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+            profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+        };
+        assert_eq!(live.probe(&hi_demand).state, HostPackReadinessState::Ready);
+        assert_eq!(
+            live.probe(&te_demand).state,
+            HostPackReadinessState::Suppressed
+        );
+    }
+
+    #[tokio::test]
+    async fn ac5_5_admission_before_low_disk_and_epoch_scoped_step4_compensation() {
+        let (toml, files) = make_recipe("r1", b"weights-ac55");
+        let server = StaticOrigin::start(files);
+        let catalog = ReleaseCatalog::default()
+            .with_language_release_state("te", ReleaseOfferState::LocalPilot);
+
+        // 1. Unmintable pack on low-disk host returns 400 unsupported_language (NOT 409 low_disk).
+        let dir1 = temp_journal(json!({
+            "setup": {"completed_at": 1},
+            "transcribe": {"pilots": ["te"]}
+        }));
+        let tmp1 = TempDir::new().unwrap();
+        let live_unmintable = LiveHostSpeechPackService::for_loopback_test(
+            dir1.path().to_path_buf(),
+            tmp1.path().join("cache"),
+            tmp1.path().join("state"),
+            "inst-unmint",
+            catalog.clone(),
+            &toml,
+            &server.base_url,
+            false,
+            false,
+            Some(1),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let app1 = routes_with_speech_packs(
+            dir1.path().to_path_buf(),
+            TargetUseOwner::new(dir1.path()),
+            LockOptions::default(),
+            settings_service_from_live(live_unmintable, catalog.clone()),
+        );
+        let (st, body) = send_json(
+            &app1,
+            Method::POST,
+            "/app/settings/api/speech-packs/install",
+            Some(json!({"tag": "te", "expected_journal_binding_id": journal_binding_id_for(dir1.path())})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["reason_code"], "unsupported_language");
+
+        // 2. Admitted suppressed pack on low-disk host returns synchronous 409 low_disk, preserves
+        //    suppressed_languages, and writes zero claims.
+        let dir2 = temp_journal(json!({
+            "setup": {"completed_at": 1},
+            "transcribe": {
+                "pilots": ["te"],
+                "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
+            }
+        }));
+        let tmp2 = TempDir::new().unwrap();
+        let live_low_disk = LiveHostSpeechPackService::for_loopback_test(
+            dir2.path().to_path_buf(),
+            tmp2.path().join("cache"),
+            tmp2.path().join("state"),
+            "inst-lowdisk",
+            catalog.clone(),
+            &toml,
+            &server.base_url,
+            true,
+            false,
+            Some(1),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let app2 = routes_with_speech_packs(
+            dir2.path().to_path_buf(),
+            TargetUseOwner::new(dir2.path()),
+            LockOptions::default(),
+            settings_service_from_live(live_low_disk.clone(), catalog.clone()),
+        );
+        let (st, body) = send_json(
+            &app2,
+            Method::POST,
+            "/app/settings/api/speech-packs/install",
+            Some(json!({"tag": "te", "expected_journal_binding_id": journal_binding_id_for(dir2.path())})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["reason_code"], "low_disk");
+        assert_eq!(
+            read_disk_config(dir2.path())["transcribe"]["speech_packs"]["suppressed_languages"],
+            json!(["te"])
+        );
+        assert!(!live_low_disk.manager().paths().state_file().exists());
+
+        // 3. Step-4 compensation direct epoch fencing on LiveHostSpeechPackService:
+        //    (a) fast-publish of OUR exact claim_epoch IS rolled back;
+        //    (b) superseding newer claim_epoch IS retained;
+        //    (c) cold cancel during compensation acknowledges receipt so reconcile leaves zero ghost opt-out.
+        let dir3 = temp_journal(json!({
+            "setup": {"completed_at": 1},
+            "transcribe": {"pilots": ["te"]}
+        }));
+        let tmp3 = TempDir::new().unwrap();
+        let live3 = LiveHostSpeechPackService::for_loopback_test(
+            dir3.path().to_path_buf(),
+            tmp3.path().join("cache"),
+            tmp3.path().join("state"),
+            "inst-comp",
+            catalog.clone(),
+            &toml,
+            &server.base_url,
+            true,
+            false,
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let te_demand = PackDemand {
+            language_tag: "te".to_owned(),
+            family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+            profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+        };
+        let b3 = live3.journal_binding_id().to_owned();
+
+        // (a) Fast-publish of our exact admitted claim_epoch -> rolled back cleanly!
+        let snap_a = live3.install(&b3, &te_demand, false).unwrap();
+        live3.manager().join_background_workers();
+        assert_eq!(live3.probe(&te_demand).state, HostPackReadinessState::Ready);
+        assert!(snap_a.claim_epoch.is_some());
+        live3.rollback_uncommitted_install(&b3, &te_demand, &snap_a, false);
+        assert_ne!(live3.probe(&te_demand).state, HostPackReadinessState::Ready);
+        assert!(live3.pending_cold_cancel_receipts(&b3).unwrap().is_empty());
+        let rep = reconcile_journal_speech_state(&live3, None, LockOptions::default()).unwrap();
+        assert_eq!(rep.materialized_cold_cancels, 0);
+        let cfg3 = read_disk_config(dir3.path());
+        assert!(
+            cfg3["transcribe"].get("speech_packs").is_none(),
+            "compensation must never create ghost opt-out on unsuppressed journal"
+        );
+
+        // (b) Superseding newer claim_epoch -> original rollback MUST retain the superseding claim!
+        let snap_old = live3.install(&b3, &te_demand, false).unwrap();
+        live3.manager().join_background_workers();
+        let _snap_newer = live3.install(&b3, &te_demand, false).unwrap();
+        live3.manager().join_background_workers();
+        // Bump claim_epoch in state.json via a clean remove + reinstall to simulate supersession
+        // with a strictly greater claim_epoch than snap_old.claim_epoch.
+        let _ = live3.remove(&b3, &te_demand).unwrap();
+        let snap_superseding = live3.install(&b3, &te_demand, false).unwrap();
+        live3.manager().join_background_workers();
+        assert_ne!(snap_old.claim_epoch, snap_superseding.claim_epoch);
+        live3.rollback_uncommitted_install(&b3, &te_demand, &snap_old, false);
+        assert_eq!(
+            live3.probe(&te_demand).state,
+            HostPackReadinessState::Ready,
+            "stale rollback must retain superseding claim"
+        );
+    }
 }

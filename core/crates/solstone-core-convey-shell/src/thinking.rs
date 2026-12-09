@@ -389,18 +389,67 @@ fn poll_success_body(body: Result<String, ureq::Error>, portal_base: &str) -> Po
     }
 }
 
+#[derive(Clone)]
+struct SpeechThinkingBundle {
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+}
+
+impl Default for SpeechThinkingBundle {
+    fn default() -> Self {
+        Self {
+            catalog: solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+            readiness: Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+        }
+    }
+}
+
+#[cfg(test)]
 pub fn router(journal: Arc<JournalRoot>) -> Router {
-    router_with_roots(
+    router_with_speech(
         journal,
-        crate::thinking_sol_reads::TalentRoots::production()
-            .unwrap_or_else(|error| panic!("{error}")),
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
     )
 }
 
+pub fn router_with_speech(
+    journal: Arc<JournalRoot>,
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+) -> Router {
+    router_with_roots_and_speech(
+        journal,
+        crate::thinking_sol_reads::TalentRoots::production()
+            .unwrap_or_else(|error| panic!("{error}")),
+        speech_catalog,
+        speech_readiness,
+    )
+}
+
+#[allow(dead_code)]
 pub(crate) fn router_with_roots(
     journal: Arc<JournalRoot>,
     roots: crate::thinking_sol_reads::TalentRoots,
 ) -> Router {
+    router_with_roots_and_speech(
+        journal,
+        roots,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+    )
+}
+
+pub(crate) fn router_with_roots_and_speech(
+    journal: Arc<JournalRoot>,
+    roots: crate::thinking_sol_reads::TalentRoots,
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+) -> Router {
+    let speech_bundle = SpeechThinkingBundle {
+        catalog: speech_catalog,
+        readiness: speech_readiness,
+    };
     let confidential_runtime = ConfidentialRuntime {
         portal_base_url: std::env::var("SERVICES_PORTAL_URL")
             .unwrap_or_else(|_| DEFAULT_PORTAL_URL.to_owned())
@@ -536,6 +585,7 @@ pub(crate) fn router_with_roots(
         .layer(Extension(Arc::new(roots)))
         .layer(Extension(Arc::new(OperationRegistry::default())))
         .layer(Extension(confidential_runtime))
+        .layer(Extension(speech_bundle))
         .layer(Extension(Arc::new(std::sync::Mutex::new(
             AccessCache::default(),
         ))))
@@ -583,6 +633,7 @@ async fn state(
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
     Extension(runtime): Extension<ConfidentialRuntime>,
+    Extension(speech): Extension<SpeechThinkingBundle>,
     Extension(access_cache): Extension<Arc<std::sync::Mutex<AccessCache>>>,
     override_runtime: Option<Extension<ConfidentialRuntimeOverride>>,
     access_client: Option<Extension<AccessClientHandle>>,
@@ -621,18 +672,21 @@ async fn state(
             };
             let portal_language =
                 solstone_core_journal_config::configured_language_from_config(&config);
-            let providers_payload = solstone_core_thinking::providers::payload_at(
-                &journal.0,
-                &config,
-                solstone_core_thinking::local::default_model(),
-                crate::window_catalog::localize_handoff(
-                    operations.operation(SERVICE_SPP),
+            let providers_payload =
+                solstone_core_thinking::providers::payload_at_with_speech_readiness(
+                    &journal.0,
+                    &config,
+                    solstone_core_thinking::local::default_model(),
+                    crate::window_catalog::localize_handoff(
+                        operations.operation(SERVICE_SPP),
+                        locale,
+                        portal_language,
+                    ),
                     locale,
-                    portal_language,
-                ),
-                locale,
-                now,
-            );
+                    now,
+                    &speech.catalog,
+                    speech.readiness.as_ref(),
+                );
             let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
             let mut state_json = json!({
                 "providers": providers_payload,
@@ -892,6 +946,7 @@ async fn providers(
     locale: Option<Extension<ResponseLocale>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
+    Extension(speech): Extension<SpeechThinkingBundle>,
     fixed_clock: Option<Extension<crate::FixedClock>>,
     Query(query): Query<HashMap<String, String>>,
 ) -> Response {
@@ -911,18 +966,22 @@ async fn providers(
         ));
     };
     match config(&journal.0) {
-        Ok(config) => json_response(solstone_core_thinking::providers::payload_at(
-            &journal.0,
-            &config,
-            model,
-            crate::window_catalog::localize_handoff(
-                operations.operation(SERVICE_SPP),
+        Ok(config) => json_response(
+            solstone_core_thinking::providers::payload_at_with_speech_readiness(
+                &journal.0,
+                &config,
+                model,
+                crate::window_catalog::localize_handoff(
+                    operations.operation(SERVICE_SPP),
+                    locale,
+                    solstone_core_journal_config::configured_language_from_config(&config),
+                ),
                 locale,
-                solstone_core_journal_config::configured_language_from_config(&config),
+                now,
+                &speech.catalog,
+                speech.readiness.as_ref(),
             ),
-            locale,
-            now,
-        )),
+        ),
         Err(response) => *response,
     }
 }

@@ -20,6 +20,7 @@ unsafe_code = "deny"
 social-memory-dev = ["solstone-core-facets/social-memory-dev"]
 full-tests = ["solstone-core-distribution/test-fixture-pin", "solstone-core-local/test-hooks"]
 test-hooks = ["solstone-core-journal-io/test-hooks", "solstone-core-installation-identity/test-hooks"]
+runtime-fetch-test = ["solstone-core-speech-packs/runtime-fetch-test"]
 
 [dependencies]
 solstone-core-cli-copy.workspace = true
@@ -131,3 +132,4 @@ path = "tests/work_retry_read_only.rs"
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 solstone-core-local-endpoint.workspace = true
 solstone-core-parakeet-wire.workspace = true
+solstone-core-speech-packs = { workspace = true }

@@ -645,7 +645,16 @@ async fn update_inner(
         let blocking_result = tokio::task::spawn_blocking(move || -> ConfigBlockingResult {
             let (_target_guard, root) =
                 begin_bound_speech_use(&target_use, &journal_root_blocking)?;
-            let _policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
+            let policy_lock = hold_speech_pack_policy_lock(&root, lock_options)?;
+            revalidate_root(&root)?;
+            let serving_binding =
+                solstone_core_system::speech_routing::journal_binding_id_for(root.canonical_path());
+            crate::speech_packs::materialize_pending_cold_cancel_receipts(
+                &root,
+                &serving_binding,
+                &speech_packs,
+                lock_options,
+            )?;
             let root_for_checkpoint = std::sync::Arc::clone(&root);
             let checkpoint = move || {
                 root_for_checkpoint
@@ -692,19 +701,18 @@ async fn update_inner(
             };
             if values.old_auto_download != values.new_auto_download {
                 revalidate_root(&root)?;
-                let serving_binding = solstone_core_system::speech_routing::journal_binding_id_for(
-                    root.canonical_path(),
-                );
                 speech_packs
                     .control
                     .on_auto_download_changed(&serving_binding, values.new_auto_download);
+                // Release ONLY L2 policy lock while keeping L1 `_target_guard` held so
+                // `ensure_demand` acquires L2 cleanly without self-deadlock and restore stays
+                // fenced across waiting-intent scans and wakes.
+                drop(policy_lock);
                 if values.new_auto_download {
-                    drive_waiting_intents_after_auto_download_enabled(
-                        &root,
-                        &values.config,
-                        &speech_packs,
-                    );
+                    drive_waiting_intents_after_auto_download_enabled(&root, &speech_packs);
                 }
+            } else {
+                drop(policy_lock);
             }
             Ok((values.config, values.changed_fields))
         })
@@ -975,10 +983,20 @@ fn apply_settings_config_mutation(
                     .and_then(Value::as_bool)
                 {
                     let old = target.get(*key).cloned();
-                    let mut policy =
-                        solstone_core_journal_config::speech_language::read_journal_speech_pack_policy(
-                            &Map::from_iter([("transcribe".to_owned(), Value::Object(target.clone()))]),
-                        );
+                    let synthetic =
+                        Map::from_iter([("transcribe".to_owned(), Value::Object(target.clone()))]);
+                    let mut policy = match solstone_core_system::speech_routing::read_journal_speech_pack_policy_strict(&synthetic) {
+                        Ok(policy) => policy,
+                        Err(_) => {
+                            return JournalConfigMutation {
+                                changed: false,
+                                value: Err(text(
+                                    locale,
+                                    "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                                )),
+                            };
+                        }
+                    };
                     policy.auto_download = auto_download;
                     if solstone_core_journal_config::speech_language::apply_journal_speech_pack_policy(
                         target,

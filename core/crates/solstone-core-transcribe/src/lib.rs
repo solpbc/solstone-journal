@@ -399,6 +399,18 @@ fn run_cli_in_with_policy(
     #[cfg(windows)]
     let generation_context = _generation.child_launch_context();
     let attestation_state = AttestationStateStore::new();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let worker_speech_service =
+        solstone_core_system::speech_routing::LiveHostSpeechPackService::production_worker(
+            journal_path.to_path_buf(),
+            solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        )
+        .ok();
+    let mut speech_runtime = additional_recognizer::SpeechRuntime::dark_default();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    if let Some(service) = worker_speech_service.as_deref() {
+        speech_runtime.readiness = service;
+    }
     if parsed.all {
         return run_all(
             terminal,
@@ -408,12 +420,13 @@ fn run_cli_in_with_policy(
             &config,
             &attestation_state,
             on_day,
+            &speech_runtime,
             #[cfg(windows)]
             &generation_context,
         );
     }
     let audio_path = single_audio_path.expect("single audio path was validated");
-    let outcome = stage::process_one_in(
+    let outcome = stage::process_one_in_with_speech_runtime(
         terminal,
         &audio_path,
         journal_path,
@@ -423,6 +436,7 @@ fn run_cli_in_with_policy(
         &attestation_state,
         #[cfg(windows)]
         &generation_context,
+        &speech_runtime,
     )
     .map_err(CliRunError::Transcribe)?;
     Ok(single_file_result_in(locale, outcome, &audio_path))
@@ -502,7 +516,7 @@ fn requested_backend_in<'a>(
     }
 }
 
-#[cfg_attr(windows, allow(clippy::too_many_arguments))]
+#[allow(clippy::too_many_arguments)]
 fn run_all(
     terminal: Option<&str>,
     journal_path: &Path,
@@ -511,6 +525,7 @@ fn run_all(
     config: &solstone_core_journal_config::JournalConfigRead,
     attestation_state: &AttestationStateStore,
     on_day: &mut dyn FnMut(&Path),
+    speech_runtime: &additional_recognizer::SpeechRuntime<'_>,
     #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<CliRun, CliRunError> {
     let locale = terminal.unwrap_or(solstone_core_cli_copy::ENGLISH);
@@ -522,7 +537,7 @@ fn run_all(
         }),
         redo,
         |audio_path| {
-            stage::process_one_in(
+            stage::process_one_in_with_speech_runtime(
                 terminal,
                 audio_path,
                 journal_path,
@@ -532,6 +547,7 @@ fn run_all(
                 attestation_state,
                 #[cfg(windows)]
                 generation,
+                speech_runtime,
             )
         },
     )?;

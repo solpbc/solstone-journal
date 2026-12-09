@@ -423,6 +423,11 @@ pub struct EmbeddedConveyHandle {
     weekly_heads_up_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
     location_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
     sign_in_holder_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    speech_pack_task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    speech_pack_service:
+        Option<Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>>,
     renewal_shutdown: tokio::sync::watch::Sender<bool>,
     backup_deps: solstone_core_backup_web::BackupWebDeps,
     /// The journal whose calendar background work this handle retires.
@@ -516,6 +521,16 @@ impl EmbeddedConveyHandle {
         join_embedded_renewal(&self.weekly_heads_up_task).await;
         join_embedded_renewal(&self.location_task).await;
         join_embedded_renewal(&self.sign_in_holder_task).await;
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        {
+            join_embedded_renewal(&self.speech_pack_task).await;
+            if let Some(service) = self.speech_pack_service.clone() {
+                let _ = tokio::task::spawn_blocking(move || {
+                    service.shutdown_and_join_bounded(Duration::from_secs(3));
+                })
+                .await;
+            }
+        }
         // The transcript calendar folds days on its own threads, each taking
         // the journal. Stop and join them here so none can run after the
         // embedding app releases its journal.
@@ -638,7 +653,10 @@ pub async fn bind_embedded_device_door_with_root(
     backup_deps.verification_submitter = startup.backup_verification.clone();
     backup_deps.offload_dispatch_probe = startup.backup_offload_dispatch.clone();
     backup_deps.install_restore_lifecycle(Arc::new(recovery_drain::EmbeddedRestoreLifecycle));
-    let app = router_with_roots(
+    let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let live_speech = speech_bundle.live_service.clone();
+    let app = router_with_roots_and_options(
         journal_root.clone(),
         None,
         Some(agents_routes),
@@ -646,10 +664,22 @@ pub async fn bind_embedded_device_door_with_root(
         Some(backup_deps.clone()),
         import_route,
         startup.packaged_speech.clone(),
+        None,
+        false,
+        speech_bundle,
     );
     root.revalidate_canonical_binding()
         .map_err(ConveyServeError::EmbeddedRoot)?;
-    bind_embedded_router(journal_root, address, app, backup_deps, Some(startup)).await
+    bind_embedded_router(
+        journal_root,
+        address,
+        app,
+        backup_deps,
+        Some(startup),
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_speech,
+    )
+    .await
 }
 
 #[cfg(feature = "host")]
@@ -672,7 +702,10 @@ async fn bind_embedded_with_dependencies(
         .as_ref()
         .and_then(|s| s.backup_offload_dispatch.clone());
     backup_deps.install_restore_lifecycle(Arc::new(recovery_drain::EmbeddedRestoreLifecycle));
-    let app = router_with_roots(
+    let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let live_speech = speech_bundle.live_service.clone();
+    let app = router_with_roots_and_options(
         journal_root.clone(),
         None,
         agents_routes,
@@ -682,8 +715,20 @@ async fn bind_embedded_with_dependencies(
         startup
             .as_ref()
             .and_then(|startup| startup.packaged_speech.clone()),
+        None,
+        false,
+        speech_bundle,
     );
-    bind_embedded_router(journal_root, address, app, backup_deps, startup).await
+    bind_embedded_router(
+        journal_root,
+        address,
+        app,
+        backup_deps,
+        startup,
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_speech,
+    )
+    .await
 }
 
 #[cfg(feature = "host")]
@@ -693,6 +738,9 @@ async fn bind_embedded_router(
     app: Router,
     backup_deps: solstone_core_backup_web::BackupWebDeps,
     startup: Option<EmbeddedStartup>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))] live_speech: Option<
+        Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+    >,
 ) -> Result<EmbeddedConveyHandle, ConveyServeError> {
     use solstone_core_sol_link::ledger::AuthorizedClientsRead;
     use tokio::sync::watch;
@@ -854,6 +902,8 @@ async fn bind_embedded_router(
     let location_recovery =
         recovery_watch::RecoveryWatch::new("map-maintenance", Arc::clone(&producer_root));
     let location_changes = location_recovery.subscribe();
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let speech_pack_stop = renewal_stop.clone();
     let location_task = tokio::spawn(async move {
         let _recovery = location_recovery;
         solstone_core_map_web::run_maintenance_until_stopped(
@@ -863,6 +913,13 @@ async fn bind_embedded_router(
             location_changes,
         )
         .await;
+    });
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let speech_pack_task = live_speech.as_ref().map(|service| {
+        tokio::spawn(speech_pack_coordinator_task(
+            Arc::clone(service),
+            speech_pack_stop,
+        ))
     });
     let handle = EmbeddedConveyHandle {
         service_handoffs,
@@ -875,6 +932,10 @@ async fn bind_embedded_router(
         weekly_heads_up_task: tokio::sync::Mutex::new(Some(weekly_heads_up_task)),
         location_task: tokio::sync::Mutex::new(Some(location_task)),
         sign_in_holder_task: tokio::sync::Mutex::new(Some(sign_in_holder_task)),
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        speech_pack_task: tokio::sync::Mutex::new(speech_pack_task),
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        speech_pack_service: live_speech,
         renewal_shutdown,
         backup_deps,
         calendar_root,
@@ -1303,10 +1364,24 @@ fn run_convey_bound(
     let (authorization_sender, authorization_receiver) = watch::channel(
         DeviceDoorAuthorization::from(AuthorizedClientsRead::Missing),
     );
+    let speech_bundle = SpeechShellBundle::production_host(&journal_root, false);
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let live_speech = speech_bundle.live_service.clone();
     let loopback_router = {
         // Setup retains this executor to join native restore work on status, retry and stop.
         let _entered = runtime.enter();
-        router_with_hosted_parent(journal_root.clone(), hosted_parent.clone(), agents_routes)
+        router_with_roots_and_options(
+            journal_root.clone(),
+            hosted_parent.clone(),
+            agents_routes,
+            None,
+            None,
+            None,
+            None,
+            None,
+            false,
+            speech_bundle,
+        )
     };
     // Location search documents follow the segments they come from; see
     // `solstone-core-location::projection`.
@@ -1344,6 +1419,14 @@ fn run_convey_bound(
             authorization_sender,
         ))
         .map_err(|error| error.to_string())?;
+    // Spawn the speech-pack coordinator ONLY AFTER bind_with_authorization succeeds so early
+    // loopback bind failures never leak an orphan background task. RAII guard guarantees clean
+    // coordinator stop and bounded worker join on every exit path.
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    let mut speech_guard = live_speech.map(|service| {
+        let _entered = runtime.enter();
+        SpeechPackCoordinatorGuard::spawn(service)
+    });
     // The door outcome is the ONLY signal an operator gets that linked devices can
     // reach this journal, and until now `serve` computed it and `run_convey` dropped
     // it on the floor -- so a door that refused was indistinguishable from one that
@@ -1383,7 +1466,12 @@ fn run_convey_bound(
         Ok(DirectDoorPublishResult::Published) => {}
         Ok(DirectDoorPublishResult::RejectedStale) => {
             return finish_convey_shutdown(
-                || {},
+                || {
+                    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                    if let Some(guard) = speech_guard.as_mut() {
+                        guard.shutdown_sync();
+                    }
+                },
                 || {
                     handle.shutdown();
                     drop(handle);
@@ -1394,7 +1482,12 @@ fn run_convey_bound(
         }
         Err(error) => {
             return finish_convey_shutdown(
-                || {},
+                || {
+                    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                    if let Some(guard) = speech_guard.as_mut() {
+                        guard.shutdown_sync();
+                    }
+                },
                 || {
                     handle.shutdown();
                     drop(handle);
@@ -1410,7 +1503,12 @@ fn run_convey_bound(
     }
     if let Err(error) = write_port_file(&journal_root, handle.loopback_ipv4_addr().port()) {
         return finish_convey_shutdown(
-            || {},
+            || {
+                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                if let Some(guard) = speech_guard.as_mut() {
+                    guard.shutdown_sync();
+                }
+            },
             || {
                 handle.shutdown();
                 drop(handle);
@@ -1426,6 +1524,10 @@ fn run_convey_bound(
         stop_runtime.wait_for_hosted_stop(&parent);
         return finish_convey_shutdown(
             || {
+                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                if let Some(guard) = speech_guard.as_mut() {
+                    guard.shutdown_sync();
+                }
                 // Stop archive children (restic) before the process goes, rather than
                 // leave them running after it; a few seconds bounds the wait.
                 let _ = solstone_core_backup_web::stop_archive_work(Duration::from_secs(5));
@@ -1465,7 +1567,11 @@ fn run_convey_bound(
     {
         stop_runtime.wait_for_signal_stop();
         finish_convey_shutdown(
-            || {},
+            || {
+                if let Some(guard) = speech_guard.as_mut() {
+                    guard.shutdown_sync();
+                }
+            },
             || {
                 handle.shutdown();
                 drop(handle);
@@ -1475,7 +1581,23 @@ fn run_convey_bound(
         )
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-    stop_runtime.block_on(handle.await_forever())
+    {
+        stop_runtime.wait_for_signal_stop();
+        finish_convey_shutdown(
+            || {
+                #[cfg(windows)]
+                if let Some(guard) = speech_guard.as_mut() {
+                    guard.shutdown_sync();
+                }
+            },
+            || {
+                handle.shutdown();
+                drop(handle);
+            },
+            runtime,
+            || remove_port_file(&journal_root),
+        )
+    }
 }
 
 /// Maximum time Convey waits for in-flight async worker and `spawn_blocking`
@@ -1603,14 +1725,232 @@ impl StopWaitRuntime {
         });
     }
 
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-    fn block_on<F: std::future::Future>(self, future: F) -> F::Output {
-        self.runtime.block_on(future)
-    }
-
     #[cfg(all(test, feature = "full-tests"))]
     fn wait_with<F: std::future::Future<Output = ()>>(self, future: F) {
         self.runtime.block_on(future);
+    }
+}
+
+struct SpeechShellBundle {
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+    control: Arc<dyn solstone_core_system::speech_routing::HostSpeechPackControl>,
+    wake_coordinator: Arc<solstone_core_system::speech_routing::SpeechWakeCoordinator>,
+    wake_sink: Option<Arc<dyn solstone_core_system::speech_routing::SpeechWakeSink>>,
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    live_service: Option<Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>>,
+}
+
+impl SpeechShellBundle {
+    fn dark() -> Self {
+        Self {
+            catalog: solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+            readiness: Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+            control: Arc::new(solstone_core_system::speech_routing::DarkHostSpeechPackControl),
+            wake_coordinator: Arc::new(
+                solstone_core_system::speech_routing::SpeechWakeCoordinator::new(),
+            ),
+            wake_sink: None,
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            live_service: None,
+        }
+    }
+
+    #[cfg(feature = "host")]
+    fn production_host(journal_root: &FsPath, read_only: bool) -> Self {
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        {
+            let catalog = solstone_core_journal_config::speech_language::ReleaseCatalog::default();
+            match solstone_core_system::speech_routing::LiveHostSpeechPackService::production_host(
+                journal_root.to_path_buf(),
+                catalog.clone(),
+                read_only,
+            ) {
+                Ok(service) => {
+                    let control: Arc<
+                        dyn solstone_core_system::speech_routing::HostSpeechPackControl,
+                    > = if read_only {
+                        Arc::new(solstone_core_system::speech_routing::DarkHostSpeechPackControl)
+                    } else {
+                        service.clone()
+                    };
+                    let wake_coordinator = service.wake_coordinator().clone();
+                    let wake_sink = Some(service.wake_sink().clone());
+                    let live_service = (!read_only).then(|| Arc::clone(&service));
+                    Self {
+                        catalog,
+                        readiness: service,
+                        control,
+                        wake_coordinator,
+                        wake_sink,
+                        live_service,
+                    }
+                }
+                Err(_) => Self::dark(),
+            }
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+        {
+            let _ = (journal_root, read_only);
+            Self::dark()
+        }
+    }
+}
+
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+struct SpeechPackCoordinatorGuard {
+    stop: tokio::sync::watch::Sender<bool>,
+    task: Option<tokio::task::JoinHandle<()>>,
+    service: Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+    stopped: bool,
+}
+
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+impl SpeechPackCoordinatorGuard {
+    fn spawn(
+        service: Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+    ) -> Self {
+        let (stop, stop_rx) = tokio::sync::watch::channel(false);
+        let task = tokio::spawn(speech_pack_coordinator_task(Arc::clone(&service), stop_rx));
+        Self {
+            stop,
+            task: Some(task),
+            service,
+            stopped: false,
+        }
+    }
+
+    fn shutdown_sync(&mut self) {
+        if self.stopped {
+            return;
+        }
+        self.stopped = true;
+        let _ = self.stop.send(true);
+        if let Some(task) = self.task.take() {
+            task.abort();
+        }
+        let _ = self
+            .service
+            .shutdown_and_join_bounded(Duration::from_secs(3));
+    }
+}
+
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+impl Drop for SpeechPackCoordinatorGuard {
+    fn drop(&mut self) {
+        self.shutdown_sync();
+    }
+}
+
+#[cfg(all(
+    feature = "host",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+async fn speech_pack_coordinator_task(
+    service: Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>,
+    mut stop: tokio::sync::watch::Receiver<bool>,
+) {
+    use solstone_core_callosum::{
+        CallosumConnectionPhase, CallosumReceiveEvent, CallosumSocketConnection,
+    };
+    use solstone_core_system::speech_routing::{
+        SPEECH_PACK_DEMAND_EVENT, SPEECH_PACK_DEMAND_TRACT, reconcile_journal_speech_state,
+    };
+
+    if *stop.borrow() || service.is_read_only() {
+        return;
+    }
+
+    let run_reconcile =
+        |svc: &Arc<solstone_core_system::speech_routing::LiveHostSpeechPackService>| {
+            let svc = Arc::clone(svc);
+            async move {
+                let _ = tokio::task::spawn_blocking(move || {
+                    let _ = reconcile_journal_speech_state(
+                        &svc,
+                        None,
+                        solstone_core_journal_io::LockOptions::default(),
+                    );
+                })
+                .await;
+            }
+        };
+
+    // Boot convergence before entering steady-state Callosum event loop.
+    run_reconcile(&service).await;
+
+    let wake_retry = service.wake_retry_notify();
+    let socket_path = service.journal_root().join("health/callosum.sock");
+    let mut connection = Some({
+        let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
+        conn.start();
+        conn
+    });
+    let mut backoff_secs: u64 = 5;
+
+    loop {
+        if *stop.borrow() {
+            break;
+        }
+        let needs_retry = service.has_pending_retry_or_wake();
+        let reconnect_wait = connection.is_none();
+
+        tokio::select! {
+            _ = stop.changed() => {
+                if *stop.borrow() {
+                    break;
+                }
+            }
+            _ = wake_retry.notified() => {
+                backoff_secs = 5;
+                run_reconcile(&service).await;
+            }
+            message = async {
+                match connection.as_mut() {
+                    Some(conn) => conn.next_event().await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                match message {
+                    Some(CallosumReceiveEvent::Continuity {
+                        phase: CallosumConnectionPhase::Connected,
+                        ..
+                    }) => {
+                        backoff_secs = 5;
+                        run_reconcile(&service).await;
+                    }
+                    Some(CallosumReceiveEvent::Envelope { envelope, .. })
+                        if envelope.tract == SPEECH_PACK_DEMAND_TRACT
+                            && envelope.event == SPEECH_PACK_DEMAND_EVENT =>
+                    {
+                        backoff_secs = 5;
+                        run_reconcile(&service).await;
+                    }
+                    Some(_) => {}
+                    None => {
+                        connection = None;
+                    }
+                }
+            }
+            _ = tokio::time::sleep(Duration::from_secs(2)), if reconnect_wait => {
+                let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
+                conn.start();
+                connection = Some(conn);
+            }
+            _ = tokio::time::sleep(Duration::from_secs(backoff_secs)), if needs_retry => {
+                run_reconcile(&service).await;
+                backoff_secs = (backoff_secs.saturating_mul(2)).min(60);
+            }
+        }
     }
 }
 
@@ -1805,11 +2145,86 @@ pub fn read_only_router_with_payload_root(
     ))
 }
 
+/// Test hook: compose the full Convey router with an injected speech-pack catalog, readiness,
+/// control, and wake bundle across all five Convey surfaces and navigation badges.
+#[cfg(any(test, feature = "test-hooks"))]
+#[allow(clippy::too_many_arguments)]
+pub fn router_with_speech_packs_for_test(
+    journal_root: PathBuf,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+    control: Arc<dyn solstone_core_system::speech_routing::HostSpeechPackControl>,
+    wake_coordinator: Arc<solstone_core_system::speech_routing::SpeechWakeCoordinator>,
+    wake_sink: Option<Arc<dyn solstone_core_system::speech_routing::SpeechWakeSink>>,
+) -> Router {
+    let speech = SpeechShellBundle {
+        catalog,
+        readiness,
+        control,
+        wake_coordinator,
+        wake_sink,
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_service: None,
+    };
+    router_with_roots_and_options(
+        journal_root,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        false,
+        speech,
+    )
+}
+
+/// Test hook: compose the read-only Convey router with an injected read-only speech-pack catalog
+/// and readiness bundle (`DarkHostSpeechPackControl`, zero coordinator task, zero disk writes).
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn read_only_router_with_speech_packs_for_test(
+    journal_root: PathBuf,
+    catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+) -> Router {
+    let speech = SpeechShellBundle {
+        catalog,
+        readiness,
+        control: Arc::new(solstone_core_system::speech_routing::DarkHostSpeechPackControl),
+        wake_coordinator: Arc::new(
+            solstone_core_system::speech_routing::SpeechWakeCoordinator::new(),
+        ),
+        wake_sink: None,
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        live_service: None,
+    };
+    read_only_router_with_roots_and_speech(journal_root, None, fixed_now, allow_hosts, speech)
+}
+
 fn read_only_router_with_roots(
     journal_root: PathBuf,
     payload_roots: Option<thinking_sol_reads::TalentRoots>,
     fixed_now: Option<jiff::Timestamp>,
     allow_hosts: Vec<String>,
+) -> Router {
+    read_only_router_with_roots_and_speech(
+        journal_root,
+        payload_roots,
+        fixed_now,
+        allow_hosts,
+        SpeechShellBundle::dark(),
+    )
+}
+
+fn read_only_router_with_roots_and_speech(
+    journal_root: PathBuf,
+    payload_roots: Option<thinking_sol_reads::TalentRoots>,
+    fixed_now: Option<jiff::Timestamp>,
+    allow_hosts: Vec<String>,
+    speech: SpeechShellBundle,
 ) -> Router {
     let state = ReadOnlyGuardState {
         allow_hosts: Arc::from(allow_hosts),
@@ -1824,6 +2239,7 @@ fn read_only_router_with_roots(
         None,
         fixed_now,
         true,
+        speech,
     )
     .layer(axum::middleware::from_fn_with_state(state, read_only_guard))
 }
@@ -1925,7 +2341,14 @@ async fn bind_read_only_with_roots(
     payload_roots: Option<thinking_sol_reads::TalentRoots>,
 ) -> Result<ReadOnlyConveyHandle, String> {
     validate_read_only_journal(&journal_root)?;
-    let router = read_only_router_with_roots(journal_root, payload_roots, fixed_now, allow_hosts);
+    let speech = SpeechShellBundle::production_host(&journal_root, true);
+    let router = read_only_router_with_roots_and_speech(
+        journal_root,
+        payload_roots,
+        fixed_now,
+        allow_hosts,
+        speech,
+    );
     bind_read_only_router(router, bind, port).await
 }
 
@@ -2098,6 +2521,7 @@ fn router_with_roots(
         packaged_speech,
         None,
         false,
+        SpeechShellBundle::dark(),
     )
 }
 
@@ -2112,6 +2536,7 @@ fn router_with_roots_and_options(
     packaged_speech: Option<Arc<dyn PackagedSpeechSetup>>,
     fixed_now: Option<jiff::Timestamp>,
     read_only: bool,
+    speech: SpeechShellBundle,
 ) -> Router {
     let include_agents = agents_routes.is_some();
     let dashboard_lock_changed = Arc::new(tokio::sync::Notify::new());
@@ -2163,10 +2588,11 @@ fn router_with_roots_and_options(
         None => solstone_core_home_web::Clock::system(),
     };
     let search = badges::search_problem_reader(backup_deps.clone());
-    let home_routes = solstone_core_home_web::routes_with_backup_deps(
+    let home_routes = solstone_core_home_web::routes_with_backup_deps_and_speech(
         backup_deps.clone(),
         home_clock,
         source_link::reference_is_moment,
+        speech.catalog.clone(),
     )
     .layer(Extension(Arc::clone(&search)));
     let home_routes = match home_setup_reader {
@@ -2179,10 +2605,12 @@ fn router_with_roots_and_options(
         .route("/static/{*path}", get(static_asset))
         .route("/api/shell", get(shell_api))
         .route("/api/streams/labels", get(streams_labels_api))
-        .merge(badges::routes(
+        .merge(badges::routes_with_speech(
             backup_deps.clone(),
             import_route.clone(),
             search,
+            speech.catalog.clone(),
+            Arc::clone(&speech.readiness),
         ));
     #[cfg(feature = "host")]
     {
@@ -2552,16 +2980,29 @@ fn router_with_roots_and_options(
         .merge(folders_source::router())
         .merge(sources_catalog::router(import_route.clone()))
         .merge(solstone_core_entities::api_router(journal_root.clone()))
-        .merge(solstone_core_settings_web::routes_with_target_use(
+        .merge(solstone_core_settings_web::routes_with_speech_packs(
             journal_root.clone(),
             target_use.clone(),
+            solstone_core_journal_io::LockOptions::default(),
+            solstone_core_settings_web::SpeechPacksService {
+                catalog: speech.catalog.clone(),
+                readiness: Arc::clone(&speech.readiness),
+                control: Arc::clone(&speech.control),
+                hosted_caps: solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+                wake_coordinator: Arc::clone(&speech.wake_coordinator),
+                wake_sink: speech.wake_sink.clone(),
+                os: std::env::consts::OS,
+                arch: std::env::consts::ARCH,
+            },
         ))
-        .merge(solstone_core_health_web::routes_with_clock(
+        .merge(solstone_core_health_web::routes_with_clock_and_speech(
             journal_root.clone(),
             match fixed_now {
                 Some(ts) => solstone_core_health_web::Clock::fixed(ts),
                 None => solstone_core_health_web::Clock::real(),
             },
+            speech.catalog.clone(),
+            Arc::clone(&speech.readiness),
         ))
         .merge(solstone_core_profile_web::routes(journal_root.clone()))
         .merge(solstone_core_stats_web::routes_with_talent_roots(
@@ -2608,16 +3049,20 @@ fn router_with_roots_and_options(
                 None => solstone_core_transcripts_web::Clock::system(),
             };
             if read_only {
-                solstone_core_transcripts_web::router_read_only(
+                solstone_core_transcripts_web::router_read_only_with_speech(
                     journal_root.clone(),
                     transcripts_clock,
                     || asset_response("/static/shell.html"),
+                    speech.catalog.clone(),
+                    Arc::clone(&speech.readiness),
                 )
             } else {
-                solstone_core_transcripts_web::router(
+                solstone_core_transcripts_web::router_with_speech(
                     journal_root.clone(),
                     transcripts_clock,
                     || asset_response("/static/shell.html"),
+                    speech.catalog.clone(),
+                    Arc::clone(&speech.readiness),
                 )
             }
         })
@@ -2632,8 +3077,17 @@ fn router_with_roots_and_options(
         .route("/app/{app}/{*tail}", get(not_found).fallback(not_found))
         .merge(solstone_core_records_web::api_router(journal_root.clone()))
         .merge(match payload_roots {
-            Some(roots) => thinking::router_with_roots(route_journal_root.clone(), roots),
-            None => thinking::router(route_journal_root.clone()),
+            Some(roots) => thinking::router_with_roots_and_speech(
+                route_journal_root.clone(),
+                roots,
+                speech.catalog.clone(),
+                Arc::clone(&speech.readiness),
+            ),
+            None => thinking::router_with_speech(
+                route_journal_root.clone(),
+                speech.catalog.clone(),
+                Arc::clone(&speech.readiness),
+            ),
         })
         .merge(solstone_core_sol_link::http::init_router_with_host(
             journal_root.clone(),
@@ -4182,5 +4636,436 @@ mod bounded_stop_tests {
                 "after_runtime_stopped",
             ]
         );
+    }
+
+    #[cfg(all(
+        feature = "host",
+        feature = "runtime-fetch-test",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    #[tokio::test]
+    async fn ac6_all_five_convey_surfaces_badges_and_read_only_observe_shared_live_speech_service()
+    {
+        use std::collections::BTreeMap;
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::thread;
+
+        use crate::{
+            read_only_router_with_speech_packs_for_test, router_with_speech_packs_for_test,
+        };
+        use axum::body::{Body, to_bytes};
+        use axum::http::{Method, Request, StatusCode};
+        use serde_json::Value;
+        use sha2::{Digest, Sha256};
+        use solstone_core_convey_http::identity::AccessBasis;
+        use solstone_core_journal_config::speech_language::{
+            ReleaseCatalog, ReleaseOfferState, SpeechLanguageOrigin,
+        };
+        use solstone_core_system::speech_routing::{
+            LiveHostSpeechPackService, MeteredConnectionState, SpeechWakeCoordinator,
+            SpeechWakeEnvelope, SpeechWakeSink, bind_intent_at_admission, hash_raw_file,
+            journal_binding_id_for, unit_for_segment_raw,
+        };
+        use tower::ServiceExt;
+
+        struct NoopSink;
+        impl SpeechWakeSink for NoopSink {
+            fn emit_wake(&self, _envelope: &SpeechWakeEnvelope) -> Result<(), String> {
+                Ok(())
+            }
+        }
+
+        let notice = b"IndicConformer test notice\n".to_vec();
+        let notice_sha = format!("{:x}", Sha256::digest(&notice));
+        let weights = b"weights-ac6-0123456789".to_vec();
+        let graph = b"graph-ac6-te".to_vec();
+        let tokens = b"0 <blk>\n1 a\n".to_vec();
+        let sha = |b: &[u8]| format!("{:x}", Sha256::digest(b));
+        let unit = "speech-pack-indic-600m-ext2";
+        let mut files = BTreeMap::new();
+        files.insert(format!("assets/{unit}/r1/weights.bin"), weights.clone());
+        files.insert(format!("assets/{unit}/r1/te.onnx"), graph.clone());
+        files.insert(format!("assets/{unit}/r1/tokens.txt"), tokens.clone());
+        files.insert(format!("assets/{unit}/r1/NOTICE.txt"), notice.clone());
+        let recipe = format!(
+            r#"
+schema = 1
+unit = "{unit}"
+family_id = "indic-600m-ext2"
+revision = "r1"
+upstream_repo = "example/indic"
+upstream_revision = "rev-r1"
+adapter = "sherpa-nemo-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-te"
+language_tag = "te"
+graph_member = "te.onnx"
+
+[[members]]
+filename = "weights.bin"
+role = "weights"
+origin_key = "assets/{unit}/r1/weights.bin"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "te.onnx"
+role = "model_graph"
+origin_key = "assets/{unit}/r1/te.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/{unit}/r1/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/{unit}/r1/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+            weights.len(),
+            sha(&weights),
+            graph.len(),
+            sha(&graph),
+            tokens.len(),
+            sha(&tokens),
+            notice.len(),
+            notice_sha,
+        );
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let stop = Arc::new(AtomicBool::new(false));
+        let st_clone = Arc::clone(&stop);
+        let server_thread = thread::spawn(move || {
+            while !st_clone.load(Ordering::Acquire) {
+                match listener.accept() {
+                    Ok((mut stream, _)) => {
+                        let files_c = files.clone();
+                        thread::spawn(move || {
+                            let mut buf = [0u8; 4096];
+                            let Ok(n) = stream.read(&mut buf) else { return };
+                            let req = String::from_utf8_lossy(&buf[..n]);
+                            let path = req
+                                .lines()
+                                .next()
+                                .unwrap_or("")
+                                .split_whitespace()
+                                .nth(1)
+                                .unwrap_or("/")
+                                .trim_start_matches('/')
+                                .to_owned();
+                            if let Some(body) = files_c.get(&path) {
+                                let hdr = format!(
+                                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                    body.len()
+                                );
+                                let _ = stream.write_all(hdr.as_bytes());
+                                let _ = stream.write_all(body);
+                            }
+                        });
+                    }
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                        thread::sleep(Duration::from_millis(10));
+                    }
+                    Err(_) => break,
+                }
+            }
+        });
+
+        let tmp = tempfile::TempDir::new().unwrap();
+        let journal = tmp.path().join("journal");
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::create_dir_all(journal.join("health")).unwrap();
+        let now = jiff::Timestamp::now();
+        std::fs::write(
+            journal.join("config/journal.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "setup": {"completed_at": now.as_second()},
+                "identity": {"language": "te"},
+                "transcribe": {"language": "te", "pilots": ["te"]}
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        // Seed one audio file + bound intent for Transcripts segment inspection.
+        let seg_dir = journal.join("chronicle/20261208/field/090000_300");
+        std::fs::create_dir_all(&seg_dir).unwrap();
+        let raw_path = seg_dir.join("clip.wav");
+        std::fs::write(&raw_path, b"RIFF0000WAVEfmt ").unwrap();
+        let digest = hash_raw_file(&raw_path).unwrap();
+        let raw_unit =
+            unit_for_segment_raw("20261208", "field", "090000_300", "clip.wav", false).unwrap();
+        let _ = bind_intent_at_admission(
+            &journal,
+            &raw_unit,
+            "clip.wav",
+            &digest.sha256,
+            digest.size,
+            "te",
+            SpeechLanguageOrigin::ExplicitSetting,
+        )
+        .unwrap();
+
+        let catalog = ReleaseCatalog::default()
+            .with_language_release_state("te", ReleaseOfferState::LocalPilot);
+        let cache_root = tmp.path().join("cache");
+        let state_root = tmp.path().join("state");
+        let live = LiveHostSpeechPackService::for_loopback_test(
+            journal.clone(),
+            cache_root.clone(),
+            state_root.clone(),
+            "inst-ac6",
+            catalog.clone(),
+            &recipe,
+            format!("http://127.0.0.1:{port}"),
+            true,
+            false,
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            false,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+
+        let app = router_with_speech_packs_for_test(
+            journal.clone(),
+            catalog.clone(),
+            live.clone(),
+            live.clone(),
+            live.wake_coordinator().clone(),
+            Some(live.wake_sink().clone()),
+        );
+
+        let req_json = |router: Router, method: Method, uri: &str, body: Option<Value>| {
+            let uri = uri.to_owned();
+            async move {
+                let mut builder = Request::builder()
+                    .method(method)
+                    .uri(uri)
+                    .header("host", "127.0.0.1");
+                let bytes = match body {
+                    Some(v) => {
+                        builder = builder.header("content-type", "application/json");
+                        Body::from(v.to_string())
+                    }
+                    None => Body::empty(),
+                };
+                let mut req = builder.body(bytes).unwrap();
+                req.extensions_mut().insert(AccessBasis::Localhost);
+                let resp = router.oneshot(req).await.unwrap();
+                let status = resp.status();
+                let raw = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+                let parsed: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+                (status, parsed)
+            }
+        };
+
+        // 1. Home/Today pulse observes local_pilot language_note.
+        let (st, pulse) = req_json(app.clone(), Method::GET, "/app/home/api/pulse", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(pulse["language_note"]["kind"], "local_pilot");
+        assert_eq!(pulse["language_note"]["tag"], "te");
+
+        // 2. Settings + Health + Transcripts + Thinking + Badges all observe NotInstalledAuto before install.
+        let (st, tr) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/transcribe",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(
+            tr["speech_packs"]["packs"][0]["state"],
+            "not_installed_auto"
+        );
+
+        let (st, health_sp) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/health/api/speech-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(health_sp["visible"], true);
+        assert_eq!(health_sp["items"][0]["state"], "not_installed_auto");
+
+        let (st, seg) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/transcripts/api/segment/20261208/field/090000_300",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(seg["audio_speech"]["default_language"]["tag"], "te");
+        assert_eq!(
+            seg["audio_speech"]["sources"][0]["wait"]["state"],
+            "not_installed_auto"
+        );
+
+        let (st, _) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/speech-packs/notices/te",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE);
+
+        let (st, think_prov) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/thinking/api/providers",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(
+            think_prov["confidential_fallback"]["local_speech_state"],
+            "will_download_on_first_recording"
+        );
+
+        let (st, badges_before) =
+            req_json(app.clone(), Method::GET, "/api/shell/badges", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(badges_before["home"].is_object());
+
+        // 3. Install through Settings -> all surfaces observe Ready!
+        let binding = journal_binding_id_for(&journal);
+        let (st, inst) = req_json(
+            app.clone(),
+            Method::POST,
+            "/app/settings/api/speech-packs/install",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{inst}");
+        live.manager().join_background_workers();
+
+        let (st, health_after) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/health/api/speech-packs",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(health_after["items"][0]["state"], "ready");
+
+        let (st, notices_resp) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/settings/api/speech-packs/notices/te",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{notices_resp}");
+        assert_eq!(notices_resp["tag"], "te");
+        assert!(
+            notices_resp["text"]
+                .as_str()
+                .is_some_and(|t| t.contains("IndicConformer"))
+        );
+
+        let (st, think_after) = req_json(
+            app.clone(),
+            Method::GET,
+            "/app/thinking/api/providers",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(
+            think_after["confidential_fallback"]["local_speech_state"],
+            "ready"
+        );
+
+        // 4. Read-only router with set_read_only_locks(true) serves GETs cleanly, rejects POST with
+        //    405 read_only, and writes ZERO files under fresh state_root.
+        let ro_state_root = tmp.path().join("ro-state");
+        let ro_live = LiveHostSpeechPackService::for_loopback_test(
+            journal.clone(),
+            tmp.path().join("ro-cache"),
+            ro_state_root.clone(),
+            "inst-ac6-ro",
+            catalog.clone(),
+            &recipe,
+            format!("http://127.0.0.1:{port}"),
+            true,
+            false,
+            Some(1024 * 1024 * 1024),
+            MeteredConnectionState::Unmetered,
+            false,
+            true,
+            Arc::new(SpeechWakeCoordinator::new()),
+            Arc::new(NoopSink),
+        );
+        let ro_app = read_only_router_with_speech_packs_for_test(
+            journal.clone(),
+            catalog,
+            ro_live,
+            Some(now),
+            vec!["127.0.0.1".to_owned()],
+        );
+
+        struct ResetRoLocks(bool);
+        impl Drop for ResetRoLocks {
+            fn drop(&mut self) {
+                solstone_core_journal_io::set_read_only_locks(self.0);
+            }
+        }
+        let _reset = ResetRoLocks(solstone_core_journal_io::read_only_locks_enabled());
+        solstone_core_journal_io::set_read_only_locks(true);
+
+        for uri in [
+            "/app/home/api/pulse",
+            "/app/settings/api/transcribe",
+            "/app/health/api/speech-packs",
+            "/app/thinking/api/providers",
+            "/api/shell/badges",
+        ] {
+            let (st, _) = req_json(ro_app.clone(), Method::GET, uri, None).await;
+            assert_eq!(st, StatusCode::OK, "read-only GET {uri} failed");
+        }
+        let (st, body) = req_json(
+            ro_app,
+            Method::POST,
+            "/app/settings/api/speech-packs/install",
+            Some(serde_json::json!({
+                "tag": "te",
+                "expected_journal_binding_id": binding
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::METHOD_NOT_ALLOWED, "{body}");
+        assert_eq!(body["reason_code"], "read_only");
+        assert!(
+            !ro_state_root.exists(),
+            "read-only mode must create zero files under state_root"
+        );
+
+        stop.store(true, Ordering::Release);
+        let _ = server_thread.join();
     }
 }

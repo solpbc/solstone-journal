@@ -348,6 +348,11 @@ pub struct HostPackSnapshot {
     /// (`None` when idle). Required as `expected_operation_id` on `cancel` so a delayed cancel
     /// cannot suppress a newer job.
     pub operation_id: Option<String>,
+    /// Monotonic host-local operation epoch (non-wire) used for stale-cancel fencing.
+    pub operation_epoch: u64,
+    /// Host-local claim epoch captured at admission (non-wire) used to fence Step-4 rollback
+    /// strictly to the claim admitted by this install call without disturbing superseding claims.
+    pub claim_epoch: Option<u64>,
     pub reason_code: Option<String>,
 }
 
@@ -386,6 +391,8 @@ impl HostPackSnapshot {
             rollback_available: false,
             notices_available: false,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         }
     }
@@ -410,6 +417,8 @@ impl HostPackSnapshot {
             rollback_available: false,
             notices_available: true,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         }
     }
@@ -672,6 +681,33 @@ pub trait HostSpeechPackControl: Send + Sync {
         _operation_epoch: u64,
     ) -> Result<(), SpeechPackControlError> {
         Ok(())
+    }
+
+    /// Compensate a failed post-install portable config write strictly for the work admitted by
+    /// the preceding `install` call on `journal_binding_id`.
+    ///
+    /// Live host implementations fence cancellation and cleanup to the original journal binding
+    /// and admitted `claim_epoch`, acknowledging compensation cold-cancel receipts so a transient
+    /// config-write error never creates a ghost opt-out, while preserving any pre-existing usable
+    /// pack or superseding claim.
+    fn rollback_uncommitted_install(
+        &self,
+        journal_binding_id: &str,
+        demand: &PackDemand,
+        admitted: &HostPackSnapshot,
+        pre_existing_usable: bool,
+    ) {
+        let cancel_returned_stale = if let Some(op_id) = admitted.operation_id.as_deref() {
+            matches!(
+                self.cancel(journal_binding_id, demand, op_id),
+                Err(SpeechPackControlError::StaleOperation)
+            )
+        } else {
+            false
+        };
+        if !pre_existing_usable && (admitted.operation_id.is_none() || cancel_returned_stale) {
+            let _ = self.remove(journal_binding_id, demand);
+        }
     }
 }
 

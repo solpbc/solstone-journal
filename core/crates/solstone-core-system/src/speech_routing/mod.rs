@@ -6,23 +6,29 @@
 
 pub mod hosted_caps;
 pub mod intent;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub mod live_host;
 pub mod readiness;
 pub mod wake;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
 use std::path::Path;
+use std::sync::Arc;
 
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
     ADDITIONAL_LANGUAGE_TAGS, ActiveSpeechLane, CanonicalizeOutcome, OfferState, ReleaseCatalog,
-    ReleaseOfferState, ResolvedSpeechLanguage, RouteTier, SpeechSelectionInput,
-    TRANSCRIBE_SPEECH_PACKS_KEY, canonicalize_speech_language, catalog_with_journal_pilots,
+    ReleaseOfferState, ResolvedSpeechLanguage, RouteTier, SPEECH_PACKS_AUTO_DOWNLOAD_KEY,
+    SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY, SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY,
+    canonicalize_speech_language, catalog_with_journal_pilots,
     catalog_with_optional_journal_pilots, desktop_local_target_supported,
     explicit_transcribe_language, raw_identity_language, resolve_speech_language,
 };
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
 };
+use solstone_core_journal_io::{FileLock, JournalRoot, hold_lock_bound_checked};
 
 pub use solstone_core_journal_config::speech_language::{
     JournalSpeechPackPolicy, PICKER_B_BASELINE_TAGS, TRANSCRIBE_PILOTS_KEY,
@@ -56,6 +62,143 @@ pub use wake::{
     CallosumSpeechWakeSink, SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, WakeReport,
 };
 
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub use live_host::{
+    DarkRuntimeReadinessProbe, LiveHostSpeechPackService, SPEECH_PACK_DEMAND_EVENT,
+    SPEECH_PACK_DEMAND_TRACT, SpeechPackReconcileReport, derive_speech_pack_installation_id,
+    derive_speech_pack_installation_id_for_executable_dir, emit_speech_pack_demand,
+    materialize_pending_cold_cancel_receipts, reconcile_journal_speech_state,
+};
+
+/// Bound lock name inside `<journal_root>/health/`.
+/// `derive_sidecar_path` appends `.lock` once → `health/speech-pack-policy.lock` (`0o600`).
+pub const SPEECH_PACK_POLICY_LOCK_NAME: &str = "speech-pack-policy";
+
+/// Structured error returned when acquiring the bound `health/speech-pack-policy.lock`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SpeechPolicyLockError {
+    JournalBindingMismatch,
+    Busy,
+    Unavailable,
+}
+
+/// Acquire `health/speech-pack-policy.lock` (`0o600`) strictly inside the retained [`JournalRoot`]
+/// so a swapped-in journal never receives a lock file, shared across Settings HTTP handlers,
+/// `LiveHostSpeechPackService::ensure_demand`, and `reconcile_journal_speech_state`.
+pub fn hold_speech_pack_policy_lock_bound(
+    root: &Arc<JournalRoot>,
+    lock_options: LockOptions,
+) -> Result<FileLock, SpeechPolicyLockError> {
+    if root.revalidate_canonical_binding().is_err() {
+        return Err(SpeechPolicyLockError::JournalBindingMismatch);
+    }
+    #[cfg(unix)]
+    let health_dir = solstone_core_journal_io::create_or_open_flat_directory_bound(
+        &**root,
+        OsStr::new("health"),
+        0o777,
+        root.canonical_path(),
+    )
+    .map_err(|_| {
+        if root.revalidate_canonical_binding().is_err() {
+            SpeechPolicyLockError::JournalBindingMismatch
+        } else {
+            SpeechPolicyLockError::Unavailable
+        }
+    })?;
+    #[cfg(windows)]
+    let health_dir = solstone_core_journal_io::create_or_open_windows_flat_directory_bound(
+        &**root,
+        OsStr::new("health"),
+        root.canonical_path(),
+    )
+    .map_err(|_| {
+        if root.revalidate_canonical_binding().is_err() {
+            SpeechPolicyLockError::JournalBindingMismatch
+        } else {
+            SpeechPolicyLockError::Unavailable
+        }
+    })?;
+    if root.revalidate_canonical_binding().is_err() {
+        return Err(SpeechPolicyLockError::JournalBindingMismatch);
+    }
+    let policy_lock_options = LockOptions {
+        mode: Some(0o600),
+        ..lock_options
+    };
+    let diagnostic_parent = root.canonical_path().join("health");
+    let root_for_checkpoint = Arc::clone(root);
+    let checkpoint = move || {
+        root_for_checkpoint
+            .revalidate_canonical_binding()
+            .map_err(|_| "journal_binding_mismatch".to_owned())
+    };
+    hold_lock_bound_checked(
+        &health_dir,
+        OsStr::new(SPEECH_PACK_POLICY_LOCK_NAME),
+        &diagnostic_parent,
+        policy_lock_options,
+        false,
+        &checkpoint,
+    )
+    .map_err(|error| {
+        if root.revalidate_canonical_binding().is_err() {
+            return SpeechPolicyLockError::JournalBindingMismatch;
+        }
+        match error {
+            LockError::Timeout(_) => SpeechPolicyLockError::Busy,
+            _ => SpeechPolicyLockError::Unavailable,
+        }
+    })
+}
+
+/// Strictly validate and parse portable `transcribe.speech_packs` policy from `config/journal.json`.
+///
+/// Fails closed with `Err("corrupt_journal_config")` whenever `transcribe` is non-object,
+/// `transcribe.speech_packs` is non-object, `auto_download` is non-boolean, or
+/// `suppressed_languages` is not an array of non-empty strings — preventing malformed config from
+/// silently falling back to `auto_download: true, opted_out: false` or being overwritten.
+pub fn read_journal_speech_pack_policy_strict(
+    config: &Map<String, Value>,
+) -> Result<JournalSpeechPackPolicy, &'static str> {
+    let Some(transcribe_val) = config.get("transcribe") else {
+        return Ok(JournalSpeechPackPolicy::default());
+    };
+    if transcribe_val.is_null() {
+        return Ok(JournalSpeechPackPolicy::default());
+    }
+    let Some(transcribe) = transcribe_val.as_object() else {
+        return Err("corrupt_journal_config");
+    };
+    let Some(speech_packs_val) = transcribe.get(TRANSCRIBE_SPEECH_PACKS_KEY) else {
+        return Ok(JournalSpeechPackPolicy::default());
+    };
+    if speech_packs_val.is_null() {
+        return Ok(JournalSpeechPackPolicy::default());
+    }
+    let Some(speech_packs) = speech_packs_val.as_object() else {
+        return Err("corrupt_journal_config");
+    };
+    if let Some(auto_val) = speech_packs.get(SPEECH_PACKS_AUTO_DOWNLOAD_KEY)
+        && auto_val.as_bool().is_none()
+    {
+        return Err("corrupt_journal_config");
+    }
+    if let Some(suppressed_val) = speech_packs.get(SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY) {
+        let Some(items) = suppressed_val.as_array() else {
+            return Err("corrupt_journal_config");
+        };
+        for item in items {
+            let Some(raw) = item.as_str() else {
+                return Err("corrupt_journal_config");
+            };
+            if raw.trim().is_empty() {
+                return Err("corrupt_journal_config");
+            }
+        }
+    }
+    Ok(read_journal_speech_pack_policy(config))
+}
 /// Check whether any admitted hosted image supports `canonical_tag`'s exact compiled
 /// `ReleaseCatalog` profile on v2+.
 pub fn hosted_admits_catalog_tag(
@@ -252,7 +395,15 @@ where
                 value: Err(SpeechPolicyWriteError::CorruptTranscribeSection),
             };
         }
-        let mut policy = read_journal_speech_pack_policy(config);
+        let mut policy = match read_journal_speech_pack_policy_strict(config) {
+            Ok(policy) => policy,
+            Err(_) => {
+                return JournalConfigMutation {
+                    changed: false,
+                    value: Err(SpeechPolicyWriteError::CorruptTranscribeSection),
+                };
+            }
+        };
         let callback = mutate.take().expect("mutation closure runs once");
         if let Err(error) = callback(&mut policy) {
             return JournalConfigMutation {
@@ -359,6 +510,15 @@ pub fn apply_portable_policy_to_snapshot(
     policy: &JournalSpeechPackPolicy,
     mut snapshot: HostPackSnapshot,
 ) -> HostPackSnapshot {
+    // Never mask a fail-closed corrupt-config verdict into Suppressed when mixed-validity
+    // portable config had a parseable suppressed_languages alongside a malformed field.
+    if snapshot.state == HostPackReadinessState::Unknown
+        && snapshot.reason_code.as_deref() == Some("corrupt_journal_config")
+    {
+        snapshot.usable_generation = None;
+        snapshot.predecessor_usable = false;
+        return snapshot;
+    }
     if policy.is_suppressed(canonical_tag) {
         snapshot.state = HostPackReadinessState::Suppressed;
         snapshot.usable_generation = None;
@@ -504,6 +664,17 @@ pub fn evaluate_speech_route(
                     eligible_for_local_demand: false,
                 });
             };
+            let raw_snapshot = readiness.probe(&demand);
+            if raw_snapshot.state == HostPackReadinessState::Unknown
+                && raw_snapshot.reason_code.as_deref() == Some("corrupt_journal_config")
+            {
+                return SpeechRouteDecision::Wait(SpeechWait {
+                    state: HostPackReadinessState::Unknown,
+                    reason_code: "corrupt_journal_config",
+                    demand: Some(demand),
+                    eligible_for_local_demand: false,
+                });
+            }
             if policy.is_suppressed(tag) {
                 return SpeechRouteDecision::Wait(SpeechWait {
                     state: HostPackReadinessState::Suppressed,
@@ -512,7 +683,7 @@ pub fn evaluate_speech_route(
                     eligible_for_local_demand: false,
                 });
             }
-            let snapshot = apply_portable_policy_to_snapshot(tag, policy, readiness.probe(&demand));
+            let snapshot = apply_portable_policy_to_snapshot(tag, policy, raw_snapshot);
             if let Some(generation) = snapshot.usable_generation {
                 SpeechRouteDecision::AdditionalLocal {
                     language_tag: availability.tag,
@@ -528,6 +699,7 @@ pub fn evaluate_speech_route(
                             | HostPackReadinessState::NotInstalledManual
                             | HostPackReadinessState::TargetUnsupported
                             | HostPackReadinessState::LaneDisabled
+                            | HostPackReadinessState::Unknown
                     );
                 SpeechRouteDecision::Wait(SpeechWait {
                     state: snapshot.state,
@@ -778,6 +950,8 @@ pub fn read_settings_speech_projections(
                     rollback_available: false,
                     notices_available: false,
                     operation_id: None,
+                    operation_epoch: 0,
+                    claim_epoch: None,
                     reason_code: None,
                 }
             } else if let Some(demand) = pack_demand_for_language(catalog, tag) {
@@ -1791,6 +1965,8 @@ mod tests {
             rollback_available: false,
             notices_available: false,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         });
         // Replay admission for A does not double count; A + B both hold demand.
@@ -1948,6 +2124,8 @@ mod tests {
                 rollback_available: false,
                 notices_available: false,
                 operation_id: None,
+                operation_epoch: 0,
+                claim_epoch: None,
                 reason_code: None,
             });
             let fb = read_thinking_speech_fallback(&cfg, &catalog, &readiness, "macos", "aarch64");
@@ -1998,6 +2176,8 @@ mod tests {
             rollback_available: true,
             notices_available: true,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         });
         let fb = read_thinking_speech_fallback(&cfg, &catalog, &readiness, "macos", "aarch64");
@@ -2038,6 +2218,8 @@ mod tests {
             rollback_available: false,
             notices_available: false,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         });
         let fb_manual =
@@ -2196,6 +2378,8 @@ mod tests {
             rollback_available: false,
             notices_available: false,
             operation_id: None,
+            operation_epoch: 0,
+            claim_epoch: None,
             reason_code: None,
         });
         match evaluate_speech_route(
@@ -2587,6 +2771,8 @@ mod tests {
                 rollback_available: false,
                 notices_available: false,
                 operation_id: Some("op_cold_1".to_owned()),
+                operation_epoch: 0,
+                claim_epoch: None,
                 reason_code: None,
             },
         );
@@ -2682,6 +2868,8 @@ mod tests {
                 rollback_available: true,
                 notices_available: true,
                 operation_id: Some("op_upd_1".to_owned()),
+                operation_epoch: 0,
+                claim_epoch: None,
                 reason_code: None,
             },
         );

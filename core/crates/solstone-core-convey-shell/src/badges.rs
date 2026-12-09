@@ -120,10 +120,27 @@ pub(crate) fn search_problem_reader(
     })
 }
 
+#[allow(dead_code)]
 pub(crate) fn routes(
     backup_deps: BackupWebDeps,
     import_route: Option<Arc<ImportRouteSlot>>,
     search: solstone_core_home_web::SearchProblemReader,
+) -> Router {
+    routes_with_speech(
+        backup_deps,
+        import_route,
+        search,
+        solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        Arc::new(solstone_core_system::speech_routing::DarkHostSpeechReadiness),
+    )
+}
+
+pub(crate) fn routes_with_speech(
+    backup_deps: BackupWebDeps,
+    import_route: Option<Arc<ImportRouteSlot>>,
+    search: solstone_core_home_web::SearchProblemReader,
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
 ) -> Router {
     Router::new().route(
         "/api/shell/badges",
@@ -140,6 +157,8 @@ pub(crate) fn routes(
                     backup_deps.clone(),
                     import_route.clone(),
                     Arc::clone(&search),
+                    speech_catalog.clone(),
+                    Arc::clone(&speech_readiness),
                 )
             },
         )
@@ -147,6 +166,7 @@ pub(crate) fn routes(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn get_badges(
     locale: Option<Extension<solstone_core_convey_http::coalesce::ResponseLocale>>,
     Extension(journal): Extension<Arc<JournalRoot>>,
@@ -154,18 +174,22 @@ async fn get_badges(
     backup_deps: BackupWebDeps,
     import_route: Option<Arc<ImportRouteSlot>>,
     search: solstone_core_home_web::SearchProblemReader,
+    speech_catalog: solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: Arc<dyn solstone_core_system::speech_routing::HostSpeechReadiness>,
 ) -> Response {
     let locale = crate::window_catalog::response_locale(locale);
     spawn_blocking_response(OwnerReadRole::ShellBadges, move || {
         let now = fixed_now.unwrap_or_else(jiff::Timestamp::now);
         let failing = search(now, locale).is_some();
-        Json(badges_payload_at(
+        Json(badges_payload_at_with_speech(
             &journal.0,
             &backup_deps,
             import_route.as_deref(),
             locale,
             failing,
             now,
+            &speech_catalog,
+            speech_readiness.as_ref(),
         ))
         .into_response()
     })
@@ -190,6 +214,35 @@ pub(crate) fn apply_security_to_home_badge(
     }
 }
 
+pub(crate) fn apply_speech_packs_to_home_badge(
+    speech_packs: &Value,
+    issues: &mut usize,
+    severity: &mut Option<&'static str>,
+    uncertain: &mut bool,
+) {
+    if speech_packs["visible"].as_bool() != Some(true) {
+        return;
+    }
+    let Some(items) = speech_packs["items"].as_array() else {
+        return;
+    };
+    let mut attention_count = 0_usize;
+    for item in items {
+        match item["tone"].as_str() {
+            Some("attention") => attention_count += 1,
+            Some("unavailable") => *uncertain = true,
+            _ => {}
+        }
+    }
+    if attention_count > 0 {
+        *issues += attention_count;
+        if *severity != Some("red") {
+            *severity = Some("amber");
+        }
+    }
+}
+
+#[allow(dead_code)]
 pub(crate) fn badges_payload_at(
     root: &Path,
     backup_deps: &BackupWebDeps,
@@ -197,6 +250,29 @@ pub(crate) fn badges_payload_at(
     locale: &str,
     search_failing: bool,
     now: jiff::Timestamp,
+) -> Value {
+    badges_payload_at_with_speech(
+        root,
+        backup_deps,
+        import_route,
+        locale,
+        search_failing,
+        now,
+        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        &solstone_core_system::speech_routing::DarkHostSpeechReadiness,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn badges_payload_at_with_speech(
+    root: &Path,
+    backup_deps: &BackupWebDeps,
+    import_route: Option<&ImportRouteSlot>,
+    locale: &str,
+    search_failing: bool,
+    now: jiff::Timestamp,
+    speech_catalog: &solstone_core_journal_config::speech_language::ReleaseCatalog,
+    speech_readiness: &dyn solstone_core_system::speech_routing::HostSpeechReadiness,
 ) -> Value {
     let context = solstone_core_home::HomeContext::new(root, now);
     let summary = solstone_core_home::health_glance::status_badge_summary_with_search(
@@ -250,6 +326,20 @@ pub(crate) fn badges_payload_at(
             severity = Some("amber");
         }
     }
+
+    let speech_config = solstone_core_journal_config::read_journal_config(root)
+        .ok()
+        .and_then(|read| read.config);
+    let speech_packs = solstone_core_system::speech_routing::read_speech_packs_projection(
+        root,
+        speech_config.as_ref(),
+        speech_catalog,
+        speech_readiness,
+        &solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+    );
+    apply_speech_packs_to_home_badge(&speech_packs, &mut issues, &mut severity, &mut uncertain);
 
     if issues == 0 && uncertain && severity.is_none() {
         severity = Some("amber");
@@ -776,6 +866,7 @@ mod tests {
             None,
             Some(now),
             false,
+            crate::SpeechShellBundle::dark(),
         );
         let read_badges = |app: axum::Router| async move {
             let mut req = Request::get("/api/shell/badges")
@@ -956,5 +1047,90 @@ mod tests {
         .expect("turn off");
         let after_off = read_badges(app).await;
         assert_eq!(after_off["sources"], 0);
+    }
+
+    #[test]
+    fn speech_pack_badge_item_scan_handles_attention_unavailable_combined_and_calm() {
+        // Dark / invisible adds zero noise.
+        let mut issues = 0;
+        let mut severity = None;
+        let mut uncertain = false;
+        super::apply_speech_packs_to_home_badge(
+            &json!({"visible": false, "items": [{"tone": "attention"}]}),
+            &mut issues,
+            &mut severity,
+            &mut uncertain,
+        );
+        assert_eq!((issues, severity, uncertain), (0, None, false));
+
+        // Calm / neutral / ok add zero noise.
+        super::apply_speech_packs_to_home_badge(
+            &json!({
+                "visible": true,
+                "items": [
+                    {"tone": "ok"},
+                    {"tone": "neutral"},
+                    {"tone": "calm"}
+                ]
+            }),
+            &mut issues,
+            &mut severity,
+            &mut uncertain,
+        );
+        assert_eq!((issues, severity, uncertain), (0, None, false));
+
+        // Unavailable alone sets uncertain without inflating issues, preserving red.
+        let mut red = Some("red");
+        super::apply_speech_packs_to_home_badge(
+            &json!({"visible": true, "items": [{"tone": "unavailable"}]}),
+            &mut issues,
+            &mut red,
+            &mut uncertain,
+        );
+        assert_eq!((issues, red, uncertain), (0, Some("red"), true));
+
+        // Attention alone increments issues and sets amber (preserving red).
+        let mut issues = 0;
+        let mut severity = None;
+        let mut uncertain = false;
+        super::apply_speech_packs_to_home_badge(
+            &json!({"visible": true, "items": [{"tone": "attention"}]}),
+            &mut issues,
+            &mut severity,
+            &mut uncertain,
+        );
+        assert_eq!((issues, severity, uncertain), (1, Some("amber"), false));
+
+        // Combined ["attention", "unavailable"] BOTH increments issues AND sets amber AND marks
+        // uncertain (even if overall_tone were "unavailable"), while preserving "red"!
+        let mut issues = 0;
+        let mut severity = None;
+        let mut uncertain = false;
+        super::apply_speech_packs_to_home_badge(
+            &json!({
+                "visible": true,
+                "overall_tone": "unavailable",
+                "items": [{"tone": "attention"}, {"tone": "unavailable"}]
+            }),
+            &mut issues,
+            &mut severity,
+            &mut uncertain,
+        );
+        assert_eq!((issues, severity, uncertain), (1, Some("amber"), true));
+
+        let mut red = Some("red");
+        let mut issues = 2;
+        let mut uncertain = false;
+        super::apply_speech_packs_to_home_badge(
+            &json!({
+                "visible": true,
+                "overall_tone": "unavailable",
+                "items": [{"tone": "attention"}, {"tone": "unavailable"}]
+            }),
+            &mut issues,
+            &mut red,
+            &mut uncertain,
+        );
+        assert_eq!((issues, red, uncertain), (3, Some("red"), true));
     }
 }

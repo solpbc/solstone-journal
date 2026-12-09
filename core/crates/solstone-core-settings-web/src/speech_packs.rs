@@ -9,7 +9,6 @@
 //! journal policy via [`mutate_journal_config_at_root_checked`], and redact all host/OS errors at
 //! the HTTP boundary.
 
-use std::ffi::OsStr;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
@@ -22,38 +21,33 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::owner_read::{OwnerReadRole, spawn_blocking_response};
-use solstone_core_journal_config::read_journal_config_bound;
 use solstone_core_journal_config::speech_language::{
-    ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, ReleaseCatalog,
+    ActiveSpeechLane, CanonicalizeOutcome, JournalSpeechPackPolicy, OfferState, ReleaseCatalog,
     SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY, apply_journal_speech_pack_policy,
-    canonicalize_speech_language, catalog_with_journal_pilots, read_journal_speech_pack_policy,
-    resolve_speech_language,
+    canonicalize_speech_language, catalog_with_journal_pilots,
+    catalog_with_optional_journal_pilots, resolve_speech_language,
 };
+use solstone_core_journal_config::{read_journal_config, read_journal_config_bound};
 use solstone_core_journal_config_write::{
-    BoundConfigRefusal, JournalConfigMutation, LockError, LockOptions,
-    mutate_journal_config_at_root_checked,
+    BoundConfigRefusal, JournalConfigMutation, LockOptions, mutate_journal_config_at_root_checked,
 };
 use solstone_core_journal_io::whole_journal_restore::{
     TargetUse, TargetUseOwner, whole_journal_restore_blocks,
 };
-use solstone_core_journal_io::{
-    ExistingParentLockError, FileLock, JournalRoot, hold_lock_bound_checked,
-};
+use solstone_core_journal_io::{ExistingParentLockError, FileLock, JournalRoot};
 use solstone_core_system::speech_routing::{
     CallosumSpeechWakeSink, DarkHostSpeechPackControl, DarkHostSpeechReadiness,
     HostPackReadinessState, HostPackSnapshot, HostSpeechPackControl, HostSpeechReadiness,
     HostedSpeechCapabilities, PackDemand, PackUpdateStatus, SpeechPackControlError,
-    SpeechRouteDecision, SpeechWakeCoordinator, SpeechWakeSink, active_speech_lane_from_config,
-    claimant_id_for, evaluate_speech_route, hosted_admits_catalog_tag, journal_binding_id_for,
-    list_intents, pack_demand_for_language, read_settings_speech_projections, segment_dir_for_unit,
-    segment_is_tombstoned, source_is_analyzed, source_is_exhausted_failed,
+    SpeechPolicyLockError, SpeechRouteDecision, SpeechWakeCoordinator, SpeechWakeSink,
+    active_speech_lane_from_config, claimant_id_for, evaluate_speech_route,
+    hold_speech_pack_policy_lock_bound, hosted_admits_catalog_tag, journal_binding_id_for,
+    list_intents, pack_demand_for_language, read_journal_speech_pack_policy_strict,
+    read_settings_speech_projections, segment_dir_for_unit, segment_is_tombstoned,
+    source_is_analyzed, source_is_exhausted_failed,
 };
 
 use crate::http::json_response;
-
-/// Bound lock name inside `<journal_root>/health/`.
-/// `derive_sidecar_path` appends `.lock` once → `health/speech-pack-policy.lock` (`0o600`).
-pub(crate) const SPEECH_PACK_POLICY_LOCK_NAME: &str = "speech-pack-policy";
 
 /// Injectable dependencies for Settings spoken-language projections and speech-pack actions.
 #[derive(Clone)]
@@ -263,103 +257,42 @@ pub(crate) fn begin_bound_speech_use(
 }
 
 /// Acquire the cross-store policy lock `health/speech-pack-policy.lock` (`0o600`) strictly inside
-/// the retained [`JournalRoot`] so a swapped-in journal never receives a lock file.
+/// the retained [`JournalRoot`] via the shared system helper so a swapped-in journal never
+/// receives a lock file.
 pub(crate) fn hold_speech_pack_policy_lock(
     root: &Arc<JournalRoot>,
     lock_options: LockOptions,
 ) -> SpeechResult<FileLock> {
-    revalidate_root(root)?;
-    #[cfg(unix)]
-    let health_dir = solstone_core_journal_io::create_or_open_flat_directory_bound(
-        &**root,
-        OsStr::new("health"),
-        0o777,
-        root.canonical_path(),
-    )
-    .map_err(|_| {
-        if root.revalidate_canonical_binding().is_err() {
-            speech_error_box(
-                StatusCode::CONFLICT,
-                "journal_binding_mismatch",
-                "This settings view is showing a different journal.",
-                "journal root binding changed before acquiring lock",
-            )
-        } else {
-            speech_error_box(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "speech_pack_unavailable",
-                "Speech-pack settings couldn't be synchronized right now.",
-                "unable to open journal health directory for speech-pack lock",
-            )
-        }
-    })?;
-    #[cfg(windows)]
-    let health_dir = solstone_core_journal_io::create_or_open_windows_flat_directory_bound(
-        &**root,
-        OsStr::new("health"),
-        root.canonical_path(),
-    )
-    .map_err(|_| {
-        if root.revalidate_canonical_binding().is_err() {
-            speech_error_box(
-                StatusCode::CONFLICT,
-                "journal_binding_mismatch",
-                "This settings view is showing a different journal.",
-                "journal root binding changed before acquiring lock",
-            )
-        } else {
-            speech_error_box(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "speech_pack_unavailable",
-                "Speech-pack settings couldn't be synchronized right now.",
-                "unable to open journal health directory for speech-pack lock",
-            )
-        }
-    })?;
+    hold_speech_pack_policy_lock_bound(root, lock_options).map_err(|error| match error {
+        SpeechPolicyLockError::JournalBindingMismatch => speech_error_box(
+            StatusCode::CONFLICT,
+            "journal_binding_mismatch",
+            "This settings view is showing a different journal.",
+            "journal root binding changed while acquiring lock",
+        ),
+        SpeechPolicyLockError::Busy => speech_error_box(
+            StatusCode::CONFLICT,
+            "busy",
+            "Another speech-pack operation is already in progress.",
+            "timed out waiting for journal speech-pack policy lock",
+        ),
+        SpeechPolicyLockError::Unavailable => speech_error_box(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "speech_pack_unavailable",
+            "Speech-pack settings couldn't be synchronized right now.",
+            "failed to acquire journal speech-pack policy lock",
+        ),
+    })
+}
 
-    revalidate_root(root)?;
-    let policy_lock_options = LockOptions {
-        mode: Some(0o600),
-        ..lock_options
-    };
-    let diagnostic_parent = root.canonical_path().join("health");
-    let root_for_checkpoint = Arc::clone(root);
-    let checkpoint = move || {
-        root_for_checkpoint
-            .revalidate_canonical_binding()
-            .map_err(|_| "journal_binding_mismatch".to_owned())
-    };
-    hold_lock_bound_checked(
-        &health_dir,
-        OsStr::new(SPEECH_PACK_POLICY_LOCK_NAME),
-        &diagnostic_parent,
-        policy_lock_options,
-        false,
-        &checkpoint,
-    )
-    .map_err(|error| {
-        if root.revalidate_canonical_binding().is_err() {
-            return speech_error_box(
-                StatusCode::CONFLICT,
-                "journal_binding_mismatch",
-                "This settings view is showing a different journal.",
-                "journal root binding changed while acquiring lock",
-            );
-        }
-        match error {
-            LockError::Timeout(_) => speech_error_box(
-                StatusCode::CONFLICT,
-                "busy",
-                "Another speech-pack operation is already in progress.",
-                "timed out waiting for journal speech-pack policy lock",
-            ),
-            _ => speech_error_box(
-                StatusCode::SERVICE_UNAVAILABLE,
-                "speech_pack_unavailable",
-                "Speech-pack settings couldn't be synchronized right now.",
-                "failed to acquire journal speech-pack policy lock",
-            ),
-        }
+fn read_strict_speech_policy(config: &Map<String, Value>) -> SpeechResult<JournalSpeechPackPolicy> {
+    read_journal_speech_pack_policy_strict(config).map_err(|_| {
+        speech_error_box(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "speech_pack_unavailable",
+            "This journal's settings couldn't be read right now.",
+            "transcribe speech_packs configuration section is malformed",
+        )
     })
 }
 
@@ -424,7 +357,15 @@ where
                 value: Err(()),
             };
         }
-        let mut policy = read_journal_speech_pack_policy(config);
+        let mut policy = match read_journal_speech_pack_policy_strict(config) {
+            Ok(policy) => policy,
+            Err(_) => {
+                return JournalConfigMutation {
+                    changed: false,
+                    value: Err(()),
+                };
+            }
+        };
         let callback = mutate.take().expect("policy mutation callback runs once");
         callback(&mut policy);
         if policy.is_default() && !config.contains_key("transcribe") {
@@ -554,6 +495,7 @@ fn validate_action_common(
     }
 
     let config = read_bound_config(&root)?;
+    let strict_policy = read_strict_speech_policy(&config)?;
     let effective_catalog = catalog_with_journal_pilots(&service.catalog, &config);
     let active_lane = active_speech_lane_from_config(Some(&config), service.os, service.arch);
     let hosted_admits =
@@ -589,9 +531,8 @@ fn validate_action_common(
             if avail.is_optional_local_eligible() {
                 true
             } else {
-                let policy = read_journal_speech_pack_policy(&config);
                 let raw_probe = service.readiness.probe(&demand);
-                policy.is_suppressed(canonical) || has_existing_host_pack(&raw_probe)
+                strict_policy.is_suppressed(canonical) || has_existing_host_pack(&raw_probe)
             }
         }
     };
@@ -617,7 +558,7 @@ fn validate_action_common(
 /// `config/journal.json` → `transcribe.speech_packs.suppressed_languages`, acknowledging each
 /// receipt only after the bound config commit succeeds. Must run while holding the bound
 /// `health/speech-pack-policy.lock`.
-fn materialize_pending_cold_cancel_receipts(
+pub(crate) fn materialize_pending_cold_cancel_receipts(
     root: &Arc<JournalRoot>,
     serving_binding: &str,
     service: &SpeechPacksService,
@@ -685,22 +626,33 @@ fn wake_runnable_if_any(
 }
 
 /// After `transcribe.speech_packs.auto_download` flips `false -> true`, inspect existing portable
-/// `config/speech-intent/*.json` waiting records for this journal. Initiates zero `ensure_demand`
-/// or wake calls when zero waiting unsuppressed intents exist; otherwise registers demand for
-/// waiting unsuppressed local-eligible intents and wakes any immediately runnable intents.
+/// `config/speech-intent/*.json` waiting records for this journal. Must be invoked with L1
+/// `TargetUse` held and L2 `health/speech-pack-policy.lock` released so `ensure_demand` can
+/// acquire L2 without self-deadlock. Re-reads bound config strictly before driving demand or
+/// waking so concurrent suppression or corrupt config fails closed.
 pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
     root: &Arc<JournalRoot>,
-    config: &Map<String, Value>,
     service: &SpeechPacksService,
 ) {
+    if revalidate_root(root).is_err() {
+        return;
+    }
+    let Ok(config) = read_bound_config(root) else {
+        return;
+    };
+    let Ok(policy) = read_journal_speech_pack_policy_strict(&config) else {
+        return;
+    };
+    if !policy.auto_download {
+        return;
+    }
     let journal_root = root.canonical_path();
     let (records, _) = list_intents(journal_root);
     if records.is_empty() {
         return;
     }
-    let effective_catalog = catalog_with_journal_pilots(&service.catalog, config);
-    let active_lane = active_speech_lane_from_config(Some(config), service.os, service.arch);
-    let policy = read_journal_speech_pack_policy(config);
+    let effective_catalog = catalog_with_journal_pilots(&service.catalog, &config);
+    let active_lane = active_speech_lane_from_config(Some(&config), service.os, service.arch);
     let mut any_runnable = false;
 
     for record in records {
@@ -759,8 +711,12 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
         }
     }
 
-    if any_runnable {
-        wake_runnable_if_any(root, config, service);
+    if any_runnable
+        && revalidate_root(root).is_ok()
+        && let Ok(fresh_config) = read_bound_config(root)
+        && read_journal_speech_pack_policy_strict(&fresh_config).is_ok()
+    {
+        wake_runnable_if_any(root, &fresh_config, service);
     }
 }
 
@@ -813,7 +769,7 @@ fn install_blocking(
         Err(resp) => return *resp,
     };
 
-    let _policy_lock = match hold_speech_pack_policy_lock(&action.root, lock_options) {
+    let policy_lock = match hold_speech_pack_policy_lock(&action.root, lock_options) {
         Ok(lock) => lock,
         Err(resp) => return *resp,
     };
@@ -828,13 +784,16 @@ fn install_blocking(
         return *resp;
     }
 
-    // Step 2: Re-read live portable policy (fail closed on corrupt config) and record whether a
-    // pre-existing usable generation was already active for this journal before this install call.
+    // Step 2: Re-read live portable policy strictly (fail closed on corrupt config) and record
+    // whether a pre-existing usable generation was already active for this journal before this call.
     let live_config = match read_bound_config(&action.root) {
         Ok(config) => config,
         Err(resp) => return *resp,
     };
-    let live_policy = read_journal_speech_pack_policy(&live_config);
+    let live_policy = match read_strict_speech_policy(&live_config) {
+        Ok(policy) => policy,
+        Err(resp) => return *resp,
+    };
     let pre_existing_usable = !live_policy.is_suppressed(action.canonical_tag)
         && service
             .readiness
@@ -856,31 +815,38 @@ fn install_blocking(
             Err(error) => return map_control_error(error),
         };
 
-    // Step 4: Clear portable suppression ONLY after host install commits. On config-write error,
-    // roll back strictly the newly admitted work without disturbing any pre-existing working pack.
-    let post_config = match mutate_bound_speech_policy(&action.root, lock_options, |policy| {
-        policy.clear_suppression(action.canonical_tag);
-    }) {
-        Ok((config, _)) => config,
-        Err(err_resp) => {
-            let cancel_returned_stale = if let Some(op_id) = snapshot.operation_id.as_deref() {
-                matches!(
-                    service
-                        .control
-                        .cancel(&action.serving_binding, &action.demand, op_id),
-                    Err(SpeechPackControlError::StaleOperation)
-                )
-            } else {
-                false
-            };
-            if !pre_existing_usable && (snapshot.operation_id.is_none() || cancel_returned_stale) {
-                let _ = service
-                    .control
-                    .remove(&action.serving_binding, &action.demand);
+    // Step 4: On cold immediate terminal failure (pack not usable and not actively downloading or
+    // verifying), preserve portable `suppressed_languages` as-is and report truthful `suppressed`.
+    // Otherwise clear portable suppression, compensating strictly on the original bound journal
+    // and admitted claim epoch if the config write fails.
+    let cold_immediate_failure = !snapshot.usable_now()
+        && !matches!(
+            snapshot.state,
+            HostPackReadinessState::Downloading | HostPackReadinessState::Verifying
+        );
+    let (post_config, suppressed_after) = if cold_immediate_failure {
+        (live_config, live_policy.is_suppressed(action.canonical_tag))
+    } else {
+        match mutate_bound_speech_policy(&action.root, lock_options, |policy| {
+            policy.clear_suppression(action.canonical_tag);
+        }) {
+            Ok((config, _)) => (config, false),
+            Err(err_resp) => {
+                if revalidate_root(&action.root).is_ok() {
+                    service.control.rollback_uncommitted_install(
+                        &action.serving_binding,
+                        &action.demand,
+                        &snapshot,
+                        pre_existing_usable,
+                    );
+                }
+                return *err_resp;
             }
-            return *err_resp;
         }
     };
+
+    // Release L2 policy lock while keeping L1 TargetUse held across wake dispatch.
+    drop(policy_lock);
 
     if snapshot.usable_now() {
         wake_runnable_if_any(&action.root, &post_config, &service);
@@ -891,7 +857,7 @@ fn install_blocking(
         "tag": action.canonical_tag,
         "usable_now": snapshot.usable_now(),
         "update_status": snapshot.update_status.as_str(),
-        "suppressed": false,
+        "suppressed": suppressed_after,
         "journal_binding_id": action.serving_binding,
         "operation_id": snapshot.operation_id,
     });
@@ -1068,7 +1034,7 @@ fn retry_blocking(
         Err(resp) => return *resp,
     };
 
-    let _policy_lock = match hold_speech_pack_policy_lock(&action.root, lock_options) {
+    let policy_lock = match hold_speech_pack_policy_lock(&action.root, lock_options) {
         Ok(lock) => lock,
         Err(resp) => return *resp,
     };
@@ -1086,7 +1052,10 @@ fn retry_blocking(
         Ok(config) => config,
         Err(resp) => return *resp,
     };
-    let live_policy = read_journal_speech_pack_policy(&live_config);
+    let live_policy = match read_strict_speech_policy(&live_config) {
+        Ok(policy) => policy,
+        Err(resp) => return *resp,
+    };
     if live_policy.is_suppressed(action.canonical_tag) {
         return speech_error(
             StatusCode::BAD_REQUEST,
@@ -1107,6 +1076,8 @@ fn retry_blocking(
             Ok(snapshot) => snapshot,
             Err(error) => return map_control_error(error),
         };
+
+    drop(policy_lock);
 
     if snapshot.usable_now() && snapshot.update_status == PackUpdateStatus::None {
         wake_runnable_if_any(&action.root, &live_config, &service);
@@ -1266,7 +1237,7 @@ fn rollback_blocking(
         Err(resp) => return *resp,
     };
 
-    let _policy_lock = match hold_speech_pack_policy_lock(&action.root, lock_options) {
+    let policy_lock = match hold_speech_pack_policy_lock(&action.root, lock_options) {
         Ok(lock) => lock,
         Err(resp) => return *resp,
     };
@@ -1284,7 +1255,10 @@ fn rollback_blocking(
         Ok(config) => config,
         Err(resp) => return *resp,
     };
-    let live_policy = read_journal_speech_pack_policy(&live_config);
+    let live_policy = match read_strict_speech_policy(&live_config) {
+        Ok(policy) => policy,
+        Err(resp) => return *resp,
+    };
     if live_policy.is_suppressed(action.canonical_tag) {
         return speech_error(
             StatusCode::CONFLICT,
@@ -1304,6 +1278,8 @@ fn rollback_blocking(
         Ok(snapshot) => snapshot,
         Err(error) => return map_control_error(error),
     };
+
+    drop(policy_lock);
 
     if snapshot.usable_now() {
         wake_runnable_if_any(&action.root, &live_config, &service);
@@ -1328,8 +1304,14 @@ fn rollback_blocking(
 ///
 /// Enters [`OwnerReadRole::SettingsSpeechPackNotices`] on the blocking pool BEFORE tag/catalog
 /// validation so owner-read isolation tests observe the role even on dark default fixtures.
-/// Performs zero network I/O and zero filesystem or `.lock` writes.
-pub async fn notices(service: SpeechPacksService, AxumPath(tag): AxumPath<String>) -> Response {
+/// Performs zero network I/O and zero filesystem or `.lock` writes. Enforces dark and unenrolled
+/// pilot gating (`404 notices_unavailable` unless the effective catalog offer is `Ga` /
+/// `PilotEnrolled` or this journal already holds an installed generation).
+pub async fn notices(
+    journal_root: std::path::PathBuf,
+    service: SpeechPacksService,
+    AxumPath(tag): AxumPath<String>,
+) -> Response {
     spawn_blocking_response(OwnerReadRole::SettingsSpeechPackNotices, move || {
         let CanonicalizeOutcome::Known {
             canonical,
@@ -1344,7 +1326,13 @@ pub async fn notices(service: SpeechPacksService, AxumPath(tag): AxumPath<String
                 "requested tag is not a cataloged additional speech language",
             );
         };
-        let Some(demand) = pack_demand_for_language(&service.catalog, canonical) else {
+        let config = read_journal_config(&journal_root)
+            .ok()
+            .and_then(|read| read.config);
+        let effective_catalog =
+            catalog_with_optional_journal_pilots(&service.catalog, config.as_ref());
+        let active_lane = active_speech_lane_from_config(config.as_ref(), service.os, service.arch);
+        let Some(demand) = pack_demand_for_language(&effective_catalog, canonical) else {
             return speech_error(
                 StatusCode::NOT_FOUND,
                 "notices_unavailable",
@@ -1352,6 +1340,22 @@ pub async fn notices(service: SpeechPacksService, AxumPath(tag): AxumPath<String
                 "requested language has no local speech-pack notices",
             );
         };
+        let offer_visible = effective_catalog
+            .evaluate(canonical, service.os, service.arch, active_lane, false)
+            .is_some_and(|avail| {
+                matches!(
+                    avail.offer_state,
+                    OfferState::Ga | OfferState::PilotEnrolled
+                )
+            });
+        if !offer_visible && service.readiness.probe(&demand).usable_generation.is_none() {
+            return speech_error(
+                StatusCode::NOT_FOUND,
+                "notices_unavailable",
+                "Attribution notices aren't available for this speech pack.",
+                "speech-pack notices are not available for dark or unenrolled languages",
+            );
+        }
         match service.control.read_notices(&demand) {
             Ok(bundle) => json_response(json!({
                 "tag": canonical,

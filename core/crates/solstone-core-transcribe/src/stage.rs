@@ -211,7 +211,34 @@ pub(crate) fn process_one_in(
     attestation_state: &AttestationStateStore,
     #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
 ) -> Result<ProcessOutcome, TranscribeError> {
-    process_one_with_in(
+    let dark_runtime = SpeechRuntime::dark_default();
+    process_one_in_with_speech_runtime(
+        terminal_locale,
+        audio_path,
+        journal_path,
+        redo,
+        explicit_backend,
+        config,
+        attestation_state,
+        #[cfg(windows)]
+        generation,
+        &dark_runtime,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn process_one_in_with_speech_runtime(
+    terminal_locale: Option<&str>,
+    audio_path: &Path,
+    journal_path: &Path,
+    redo: bool,
+    explicit_backend: Option<&str>,
+    config: &JournalConfigRead,
+    attestation_state: &AttestationStateStore,
+    #[cfg(windows)] generation: &solstone_core_system::process::ChildLaunchContext,
+    speech_runtime: &SpeechRuntime<'_>,
+) -> Result<ProcessOutcome, TranscribeError> {
+    process_one_with_speech_runtime(
         terminal_locale.unwrap_or(solstone_core_cli_copy::ENGLISH),
         audio_path,
         journal_path,
@@ -224,6 +251,7 @@ pub(crate) fn process_one_in(
         #[cfg(all(feature = "embedded", unix))]
         None,
         None,
+        speech_runtime,
     )
 }
 
@@ -6692,6 +6720,8 @@ mod tests {
                     rollback_available: false,
                     notices_available: state == HostPackReadinessState::Ready,
                     operation_id: None,
+                    operation_epoch: 0,
+                    claim_epoch: None,
                     reason_code: None,
                 }
             }

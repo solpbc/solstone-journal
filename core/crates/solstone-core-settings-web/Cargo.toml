@@ -64,8 +64,12 @@ temp-env = "0.3.6"
 tokio = { workspace = true, features = ["macros", "rt", "sync"] }
 tower.workspace = true
 
+[target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dev-dependencies]
+solstone-core-speech-packs = { workspace = true }
+
 [target.'cfg(windows)'.dev-dependencies]
 solstone-core-callosum = { workspace = true, features = ["test-fixtures"] }
 
 [features]
 full-tests = []
+runtime-fetch-test = ["solstone-core-system/runtime-fetch-test"]
