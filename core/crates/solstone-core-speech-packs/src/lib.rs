@@ -30,7 +30,9 @@ pub use catalog::{
     INDIC_600M_EXT2_R1_RECIPE_TOML, INDIC_600M_EXT2_R1_TE_PROFILE_ID, MemberRole,
     PATHUMMA_0_6B_EXT2_FAMILY_ID, PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES,
     PATHUMMA_0_6B_EXT2_R1_RECIPE_TOML, PATHUMMA_0_6B_EXT2_R1_TH_PROFILE_ID, PackMember,
-    ProfileDescriptor, SpeechPackCatalog,
+    ProfileDescriptor, SpeechPackCatalog, X_ASR_ZH_EN_EXT2_FAMILY_ID,
+    X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES, X_ASR_ZH_EN_EXT2_R1_RECIPE_TOML,
+    X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID,
 };
 pub use disk::{
     DEFAULT_HEADROOM_BYTES, DiskSpaceProvider, OsDiskSpaceProvider, PackPlan, compute_pack_plan,

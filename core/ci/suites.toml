@@ -5997,3 +5997,16 @@ timeout = "standard"
 default_full = true
 required_features = ["full-tests", "test-hooks"]
 runtime = "none"
+
+[[suites]]
+id = "solstone-core-transcribe::speech_worker_mandarin"
+package = "solstone-core-transcribe"
+target = "speech_worker_mandarin"
+set = "component"
+areas = ["audio"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = ["full-tests", "test-hooks"]
+runtime = "none"

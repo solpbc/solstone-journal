@@ -720,6 +720,42 @@ fn uses_pause(c: char) -> bool {
         0x3400..=0x4dbf | 0x4e00..=0x9fff | 0xf900..=0xfaff | 0x20000..=0x323af)
 }
 
+fn is_trailing_punctuation_only(text: &str) -> bool {
+    let trimmed = text.trim();
+    !trimmed.is_empty()
+        && trimmed.chars().all(|c| {
+            matches!(
+                c,
+                '.' | ','
+                    | '!'
+                    | '?'
+                    | ':'
+                    | ';'
+                    | ')'
+                    | ']'
+                    | '}'
+                    | '。'
+                    | '，'
+                    | '！'
+                    | '？'
+                    | '、'
+                    | '：'
+                    | '；'
+                    | '”'
+                    | '’'
+                    | '」'
+                    | '』'
+                    | '）'
+                    | '》'
+                    | '】'
+                    | '।'
+                    | '॥'
+                    | '။'
+                    | '၊'
+            )
+        })
+}
+
 impl StatementBoundary {
     /// Return true when this fragment starts the next statement. Pause decisions
     /// use original-recording seconds even while downstream embeddings need PCM
@@ -756,10 +792,12 @@ impl StatementBoundary {
             cluster_count += 1;
             tail = cluster;
         }
+        let trailing_punct_only = is_trailing_punctuation_only(&span.text);
         let should_break = self.last_precision.is_some_and(|previous| {
             previous != span.precision
                 || previous == Precision::Segment
-                || (boundary
+                || (!trailing_punct_only
+                    && boundary
                     && (self.ended
                         || ((pause_aware || self.uses_pause)
                             && (start - self.previous_end >= PAUSE_SECONDS
@@ -775,12 +813,13 @@ impl StatementBoundary {
         self.previous_end = end;
         self.last_precision = Some(span.precision);
         self.uses_pause = pause_aware || (!should_break && self.uses_pause);
-        self.ended = span.text.trim_end().ends_with(['.', '?', '!'])
+        let span_ends_sentence = span.text.trim_end().ends_with(['.', '?', '!'])
             || span
                 .text
                 .trim_end()
                 .trim_end_matches(['”', '’', '」', '』', '）'])
                 .ends_with(['。', '！', '？', '।', '॥', '။']);
+        self.ended = (!should_break && trailing_punct_only && self.ended) || span_ends_sentence;
         should_break
     }
 }
@@ -1601,5 +1640,22 @@ mod tests {
             "สวัสดี",
             "ครับ"
         ));
+    }
+
+    #[test]
+    fn trailing_punctuation_after_pause_attaches_instead_of_orphaning_statement() {
+        let mut state = StatementBoundary::default();
+        // Utterance word at 8.64s followed by 0.84s trailing silence before sentence-final `。`
+        // must attach `。` to the utterance rather than creating an orphan `"。"` statement.
+        assert!(!state.observe(&onset("表", 8.28), None));
+        assert!(!state.observe(&onset("示", 8.64), None));
+        assert!(!state.observe(&onset("。", 9.48), None));
+        // Closing quote after `。` also stays attached and preserves `ended = true`.
+        assert!(!state.observe(&onset("”", 9.52), None));
+        // Next spoken token starts a new statement cleanly.
+        assert!(state.observe(&onset("所", 12.87), None));
+        // Opening quote after sentence end still starts a new statement.
+        assert!(!state.observe(&onset("。", 13.20), None));
+        assert!(state.observe(&onset("「", 13.40), None));
     }
 }

@@ -61,6 +61,17 @@ pub const PATHUMMA_0_6B_EXT2_MODEL_BYTES: u64 = 693_581_411;
 /// Canonical logical profile identifier for Thai Pathumma 0.6B (`r1`).
 pub const PATHUMMA_0_6B_EXT2_TH_PROFILE_ID: &str = "pathumma-0.6b-ext2-r1-th";
 
+/// Mandarin Chinese/English X-ASR-zh-en external-weights family identifier (held dark on `main`).
+pub const X_ASR_ZH_EN_EXT2_FAMILY_ID: &str = "x-asr-zh-en-ext2";
+
+/// Measured byte subtotal for the five X-ASR-zh-en model/tokenizer files only
+/// (`encoder.int8.weights`, `encoder.int8.onnx`, `decoder.onnx`, `joiner.int8.onnx`, `tokens.txt`),
+/// excluding optional per-target native helper and notice files.
+pub const X_ASR_ZH_EN_EXT2_MODEL_BYTES: u64 = 175_024_009;
+
+/// Canonical logical profile identifier for Simplified Mandarin X-ASR-zh-en (`r1`).
+pub const X_ASR_ZH_EN_EXT2_ZH_HANS_PROFILE_ID: &str = "x-asr-zh-en-ext2-r1-zh-hans";
+
 /// Number of European baseline languages served by Parakeet v3.
 pub const BASELINE_EUROPEAN_LANGUAGE_COUNT: usize = 25;
 
@@ -1108,11 +1119,11 @@ impl ReleaseCatalog {
                 tag: "zh-Hans",
                 autonym: "中文（简体）",
                 release_state: ReleaseOfferState::Dark,
-                family_id: None,
-                profile_id: "zh-hans-unreleased",
-                model_bytes: None,
+                family_id: Some(X_ASR_ZH_EN_EXT2_FAMILY_ID),
+                profile_id: X_ASR_ZH_EN_EXT2_ZH_HANS_PROFILE_ID,
+                model_bytes: Some(X_ASR_ZH_EN_EXT2_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::TokenStarts,
-                supports_desktop_local: false,
+                supports_desktop_local: true,
                 qualified_local_targets: None,
             },
             LanguageOffer {
@@ -2270,6 +2281,48 @@ mod tests {
             assert_eq!(eval.route_tier, RouteTier::UnsupportedRelease);
             assert!(!eval.is_selectable());
             assert!(!eval.is_optional_local_eligible());
+        }
+    }
+
+    #[test]
+    fn mandarin_dark_catalog_metadata_stays_strictly_dark_even_with_pilot_enrollment() {
+        let dark = ReleaseCatalog::dark();
+        let offer = dark.offer_for("zh-Hans").expect("zh-Hans cataloged");
+        assert_eq!(offer.release_state, ReleaseOfferState::Dark);
+        assert_eq!(offer.family_id, Some(X_ASR_ZH_EN_EXT2_FAMILY_ID));
+        assert_eq!(offer.profile_id, X_ASR_ZH_EN_EXT2_ZH_HANS_PROFILE_ID);
+        assert_eq!(offer.model_bytes, Some(X_ASR_ZH_EN_EXT2_MODEL_BYTES));
+        assert_eq!(offer.timing_precision, SpeechTimingPrecision::TokenStarts);
+        assert!(offer.supports_desktop_local);
+
+        let cfg = map(json!({"transcribe": {"pilots": ["zh-Hans"]}}));
+        let prod_with_zh_pilot = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
+        assert!(!prod_with_zh_pilot.has_any_additional_offer());
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("windows", "x86_64"),
+            ("windows", "aarch64"),
+        ] {
+            let eval = prod_with_zh_pilot
+                .evaluate("zh-Hans", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert!(eval.target_eligible);
+            assert_eq!(eval.offer_state, OfferState::NotOffered);
+            assert_eq!(eval.route_tier, RouteTier::UnsupportedRelease);
+            assert!(!eval.is_selectable());
+            assert!(!eval.is_optional_local_eligible());
+        }
+
+        for unsupported in ["zh-Hant", "zh-TW", "zh-HK", "zh-MO", "zh-Hans-TW"] {
+            assert!(
+                matches!(
+                    canonicalize_speech_language(unsupported),
+                    CanonicalizeOutcome::Unsupported { .. }
+                ),
+                "{unsupported} must stay Unsupported"
+            );
         }
     }
 }

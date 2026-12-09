@@ -1,0 +1,66 @@
+# Pinned transformation recipe and flat generation descriptor for the
+# Mandarin Chinese/English X-ASR-zh-en Zipformer-2 transducer INT8 external-data
+# speech model pack.
+
+schema = 1
+unit = "speech-x-asr-zh-en-ext2"
+family_id = "x-asr-zh-en-ext2"
+revision = "r1"
+upstream_repo = "https://huggingface.co/GilgameshWind/X-ASR-zh-en"
+upstream_revision = "689ff18c"
+upstream_base_repo = "https://github.com/Gilgamesh-J/X-ASR"
+upstream_base_revision = "838297cd"
+adapter = "sherpa-zipformer-transducer-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+expected_vocab_size = 5000
+
+[[profiles]]
+profile_id = "x-asr-zh-en-ext2-r1-zh-hans"
+language_tag = "zh-Hans"
+graph_member = "encoder.int8.onnx"
+decoder_member = "decoder.onnx"
+joiner_member = "joiner.int8.onnx"
+
+[[members]]
+filename = "encoder.int8.weights"
+role = "weights"
+origin_key = "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights"
+size_bytes = 157161472
+sha256 = "c95b686fb701cd67de679888b0ba81bd43008f558f7918c0e62e8b55fbe13097"
+
+[[members]]
+filename = "encoder.int8.onnx"
+role = "encoder_graph"
+origin_key = "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx"
+size_bytes = 3913225
+sha256 = "42eac892d4d8381b7339354555c2be849f3382c303ff3879d02e2c10d6c0a2b9"
+
+[[members]]
+filename = "decoder.onnx"
+role = "decoder_graph"
+origin_key = "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx"
+size_bytes = 11309084
+sha256 = "72f47405d3c1033bebccbef82f90071e7b4ba3e71b9c986f2b74244b25723aed"
+
+[[members]]
+filename = "joiner.int8.onnx"
+role = "joiner_graph"
+origin_key = "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx"
+size_bytes = 2581422
+sha256 = "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt"
+size_bytes = 58806
+sha256 = "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt"
+size_bytes = 12849
+sha256 = "5a8ca6a0f1e541d7aa5a74d0a5f1fba4956044d8e7371f5729ea6eeba792c640"

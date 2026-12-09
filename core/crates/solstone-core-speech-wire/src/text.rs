@@ -97,9 +97,144 @@ pub fn strip_control_tokens(text: &str) -> String {
     out
 }
 
+fn normalize_whitespace_to_ascii_space(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if ch == '▁' || ch.is_whitespace() {
+            out.push(' ');
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
+fn is_han_char(ch: char) -> bool {
+    matches!(
+        ch as u32,
+        0x3005..=0x3007 // CJK iteration / ideographic zero (々〆〇)
+            | 0x3400..=0x4DBF // CJK Unified Ideographs Extension A
+            | 0x4E00..=0x9FFF // CJK Unified Ideographs
+            | 0xF900..=0xFAFF // CJK Compatibility Ideographs
+            | 0x20000..=0x323AF // CJK Unified Ideographs Extensions B..I
+    )
+}
+
+/// Space suppression predicate for mixed Simplified Mandarin / English Zipformer
+/// transducer (`SherpaZipformerTransducerV1`) output.
+///
+/// Mirrors `sherpa-onnx` v2.0.3 `RemoveSpaceBetweenCjk()` across all real
+/// `tokens.txt` characters (including `'`, `-`, and CJK opening brackets) while
+/// eliminating stray post-CJK-punctuation spaces and preserving `Han <-> Latin`,
+/// `Latin <-> Latin`, and `ASCII_punct -> Han/Latin` word spacing.
+fn should_suppress_zipformer_zh_en_space(prev: char, next: char) -> bool {
+    let next_no_leading_space = matches!(
+        next,
+        '，' | '。'
+            | '！'
+            | '？'
+            | '：'
+            | '；'
+            | '、'
+            | ','
+            | '.'
+            | '!'
+            | '?'
+            | ':'
+            | ';'
+            | '\''
+            | '-'
+            | '（'
+            | '）'
+            | '【'
+            | '】'
+            | '《'
+            | '》'
+            | '「'
+            | '」'
+            | '『'
+            | '』'
+            | '“'
+            | '”'
+            | '‘'
+            | '’'
+    );
+    if next_no_leading_space {
+        return true;
+    }
+    let prev_cjk_punct_without_trailing_space = matches!(
+        prev,
+        '，' | '。'
+            | '！'
+            | '？'
+            | '：'
+            | '；'
+            | '、'
+            | '（'
+            | '）'
+            | '【'
+            | '】'
+            | '《'
+            | '》'
+            | '「'
+            | '」'
+            | '『'
+            | '』'
+            | '“'
+            | '”'
+            | '‘'
+            | '’'
+    );
+    if prev_cjk_punct_without_trailing_space {
+        return true;
+    }
+    is_han_char(prev) && is_han_char(next)
+}
+
+fn strip_zipformer_zh_en_spaces(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut prev_non_space: Option<char> = None;
+    let mut i = 0;
+    while i < chars.len() {
+        let ch = chars[i];
+        if ch == ' ' {
+            let next_non_space = chars[i + 1..].iter().copied().find(|&c| c != ' ');
+            match (prev_non_space, next_non_space) {
+                (Some(prev), Some(next)) if should_suppress_zipformer_zh_en_space(prev, next) => {}
+                (Some(_), Some(_)) => out.push(' '),
+                _ => out.push(' '),
+            }
+        } else {
+            out.push(ch);
+            prev_non_space = Some(ch);
+        }
+        i += 1;
+    }
+    out
+}
+
 /// Convert raw offline sherpa recognizer output (seconds) into a validated
 /// integer-sample `DecodePayload` at 16 kHz.
 pub fn normalize_sherpa_output(
+    raw_text: &str,
+    tokens: &[String],
+    timestamps_sec: &[f32],
+    durations_sec: &[f32],
+    samples_len: u32,
+) -> Result<DecodePayload, ValidationError> {
+    normalize_sherpa_output_inner(
+        false,
+        raw_text,
+        tokens,
+        timestamps_sec,
+        durations_sec,
+        samples_len,
+    )
+}
+
+fn normalize_sherpa_output_inner(
+    cjk_join: bool,
     raw_text: &str,
     tokens: &[String],
     timestamps_sec: &[f32],
@@ -113,7 +248,14 @@ pub fn normalize_sherpa_output(
     }
 
     let duration_sec = f64::from(samples_len) / f64::from(SAMPLE_RATE);
-    let raw_parts: Vec<String> = tokens.iter().map(|s| s.replace('▁', " ")).collect();
+    let raw_parts: Vec<String> = if cjk_join {
+        tokens
+            .iter()
+            .map(|s| normalize_whitespace_to_ascii_space(s))
+            .collect()
+    } else {
+        tokens.iter().map(|s| s.replace('▁', " ")).collect()
+    };
 
     let mut previous_sec = 0.0_f64;
     let mut fragments: Vec<DecodedFragment> = Vec::new();
@@ -137,6 +279,11 @@ pub fn normalize_sherpa_output(
         if is_control_tag(part.trim()) {
             if part.starts_with(char::is_whitespace) || part.ends_with(char::is_whitespace) {
                 pending_space = true;
+            } else if cjk_join {
+                // `sherpa-onnx` `RemoveSpaceBetweenCjk` strips any single space
+                // immediately before `<` (ASCII punctuation), so a bare control
+                // tag like `<unk>` cancels an inherited pending space.
+                pending_space = false;
             }
             continue;
         }
@@ -148,6 +295,25 @@ pub fn normalize_sherpa_output(
                 pending_space = true;
             }
             continue;
+        }
+        let mut trailing_space = false;
+        if cjk_join {
+            if cleaned.ends_with(' ') {
+                trailing_space = true;
+                cleaned = cleaned.trim_end_matches(' ').to_owned();
+            }
+            if cleaned.contains(' ') {
+                let had_leading = cleaned.starts_with(' ');
+                let stripped = strip_zipformer_zh_en_spaces(cleaned.trim_start_matches(' '));
+                cleaned = if had_leading {
+                    let mut with_sp = String::with_capacity(stripped.len() + 1);
+                    with_sp.push(' ');
+                    with_sp.push_str(&stripped);
+                    with_sp
+                } else {
+                    stripped
+                };
+            }
         }
         if pending_space {
             let prev_ends_ws = fragments
@@ -170,7 +336,19 @@ pub fn normalize_sherpa_output(
         {
             cleaned = cleaned.trim_start().to_owned();
         }
+        if cjk_join && cleaned.starts_with(' ') {
+            let prev_ch = fragments.last().and_then(|f| f.join.chars().last());
+            let next_ch = cleaned.trim_start_matches(' ').chars().next();
+            if let (Some(prev), Some(next)) = (prev_ch, next_ch)
+                && should_suppress_zipformer_zh_en_space(prev, next)
+            {
+                cleaned = cleaned.trim_start_matches(' ').to_owned();
+            }
+        }
         if cleaned.trim().is_empty() {
+            if trailing_space {
+                pending_space = true;
+            }
             continue;
         }
         let start_sample = (start_sec * f64::from(SAMPLE_RATE))
@@ -189,9 +367,19 @@ pub fn normalize_sherpa_output(
             end_sample,
             confidence: None,
         });
+        if trailing_space {
+            pending_space = true;
+        }
     }
 
-    let cleaned_text = collapse_whitespace(&strip_control_tokens(&raw_text.replace('▁', " ")));
+    let cleaned_text = if cjk_join {
+        let normalized_raw = collapse_whitespace(&strip_control_tokens(
+            &normalize_whitespace_to_ascii_space(raw_text),
+        ));
+        strip_zipformer_zh_en_spaces(&normalized_raw)
+    } else {
+        collapse_whitespace(&strip_control_tokens(&raw_text.replace('▁', " ")))
+    };
     let trimmed_clean_text = cleaned_text.trim();
     if trimmed_clean_text.is_empty() && fragments.is_empty() {
         return Ok(DecodePayload {
@@ -293,9 +481,11 @@ pub fn normalize_sherpa_output(
 
 /// Adapter-dispatched wrapper around raw sherpa recognizer output normalization.
 ///
-/// Routes all current SentencePiece adapters (`SherpaNemoCtcV1`,
-/// `SherpaNemoTransducerV1`, `SherpaZipformerTransducerV1`) while providing the
-/// single adapter entry point for language-specific join extensions.
+/// Routes NeMo SentencePiece adapters (`SherpaNemoCtcV1`,
+/// `SherpaNemoTransducerV1`) through standard SentencePiece space joining and
+/// `SherpaZipformerTransducerV1` through mixed Mandarin/English CJK joining
+/// matching `sherpa-onnx` v2.0.3 `RemoveSpaceBetweenCjk()` while preserving
+/// native 40 ms `TokenOnset` timestamps.
 pub fn normalize_sherpa_output_for_adapter(
     adapter: AdapterKind,
     raw_text: &str,
@@ -305,10 +495,211 @@ pub fn normalize_sherpa_output_for_adapter(
     samples_len: u32,
 ) -> Result<DecodePayload, ValidationError> {
     match adapter {
-        AdapterKind::SherpaNemoCtcV1
-        | AdapterKind::SherpaNemoTransducerV1
-        | AdapterKind::SherpaZipformerTransducerV1 => {
-            normalize_sherpa_output(raw_text, tokens, timestamps_sec, durations_sec, samples_len)
+        AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaNemoTransducerV1 => {
+            normalize_sherpa_output_inner(
+                false,
+                raw_text,
+                tokens,
+                timestamps_sec,
+                durations_sec,
+                samples_len,
+            )
+        }
+        AdapterKind::SherpaZipformerTransducerV1 => normalize_sherpa_output_inner(
+            true,
+            raw_text,
+            tokens,
+            timestamps_sec,
+            durations_sec,
+            samples_len,
+        ),
+    }
+}
+
+#[cfg(test)]
+mod zipformer_zh_en_tests {
+    use super::*;
+    use crate::protocol::validate_decode_payload;
+
+    fn toks(items: &[&str]) -> Vec<String> {
+        items.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    fn grid_40ms(n: usize) -> Vec<f32> {
+        (0..n).map(|i| (i as f32 + 1.0) * 0.04).collect()
+    }
+
+    #[test]
+    fn mixed_mandarin_english_and_clock_preserves_40ms_token_onset() {
+        // Real sherpa-onnx SymbolTable converts leading '▁' to ' ' and
+        // RemoveSpaceBetweenCjk leaves stray space after full-width comma.
+        let tokens = toks(&[
+            " 明", " 天", " 上", " 午", " 九", " 点", " 二", " 十", " 五", " ，", " 在", " East",
+            " Bay", " 检", " 查", " p", "H", " 值", " 。",
+        ]);
+        let ts = grid_40ms(tokens.len());
+        let raw_text = " 明天上午九点二十五， 在 East Bay 检查 pH 值。";
+        let payload = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaZipformerTransducerV1,
+            raw_text,
+            &tokens,
+            &ts,
+            &[],
+            32_000,
+        )
+        .expect("normalize succeeds");
+        validate_decode_payload(&payload, 32_000).expect("payload valid");
+        assert_eq!(payload.precision, NativePrecision::TokenOnset);
+        assert_eq!(payload.text, "明天上午九点二十五，在 East Bay 检查 pH 值。");
+        assert_eq!(payload.fragments.len(), tokens.len());
+        // Native 40 ms Zipformer onset grid -> 640-sample steps.
+        assert_eq!(payload.fragments[0].start_sample, 640);
+        assert_eq!(payload.fragments[1].start_sample, 1280);
+        assert_eq!(
+            payload.fragments[0].end_sample,
+            payload.fragments[0].start_sample
+        );
+
+        // Same input using raw SentencePiece '▁' tokens and raw concat text matches identically.
+        let sp_tokens = toks(&[
+            "▁明", "▁天", "▁上", "▁午", "▁九", "▁点", "▁二", "▁十", "▁五", "▁，", "▁在", "▁East",
+            "▁Bay", "▁检", "▁查", "▁p", "H", "▁值", "▁。",
+        ]);
+        let sp_raw = sp_tokens.join("");
+        let sp_payload = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaZipformerTransducerV1,
+            &sp_raw,
+            &sp_tokens,
+            &ts,
+            &[],
+            32_000,
+        )
+        .expect("sp normalize succeeds");
+        assert_eq!(sp_payload, payload);
+    }
+
+    #[test]
+    fn sherpa_remove_space_between_cjk_edge_cases_stay_token_onset() {
+        // 1. Bare '▁' (" ") before apostrophe, hyphen, Han double-space, CJK opening brackets,
+        //    and bare <unk> + continuation subword (matching sherpa-onnx v2.0.3 text-utils.cc).
+        let cases: &[(&[&str], &str, &str)] = &[
+            (
+                &[" don", " ", "'", "t", " stop"],
+                " don't stop",
+                "don't stop",
+            ),
+            (
+                &[" co", " ", "-", "op", " 模", " 式"],
+                " co-op 模式",
+                "co-op 模式",
+            ),
+            (
+                &[" 你", " （", " 测", " 试", " ）", " 好"],
+                " 你（测试）好",
+                "你（测试）好",
+            ),
+            (
+                &[" Py", " ", "<unk>", "Torch", " 模", " 型"],
+                " Py<unk>Torch 模型",
+                "PyTorch 模型",
+            ),
+            (
+                &[" Py", " ", "<unk>", " Torch"],
+                " Py<unk> Torch",
+                "Py Torch",
+            ),
+            (&[" 烘", " ", " 食", " 物"], " 烘  食物", "烘食物"),
+            (&[" 咖", " ", " ，", " 味"], " 咖 ， 味", "咖，味"),
+            (
+                &[" 氢", " ，", " p", "H", " 值", " ,", " 稳", " 定"],
+                " 氢， pH 值, 稳定",
+                "氢，pH 值, 稳定",
+            ),
+            (
+                &[" doc", "ker", " con", "tainer", " v", "2"],
+                " docker container v2",
+                "docker container v2",
+            ),
+        ];
+        for (raw_toks, raw_text, expected) in cases {
+            let tokens = toks(raw_toks);
+            let ts = grid_40ms(tokens.len());
+            let payload = normalize_sherpa_output_for_adapter(
+                AdapterKind::SherpaZipformerTransducerV1,
+                raw_text,
+                &tokens,
+                &ts,
+                &[],
+                32_000,
+            )
+            .unwrap_or_else(|e| panic!("case {expected:?} failed: {e}"));
+            validate_decode_payload(&payload, 32_000).expect("valid payload");
+            assert_eq!(
+                payload.precision,
+                NativePrecision::TokenOnset,
+                "case {expected:?} downgraded to WindowOnly"
+            );
+            assert_eq!(payload.text, *expected);
+        }
+    }
+
+    #[test]
+    fn mismatch_returns_window_only_while_silence_stays_empty_token_onset() {
+        // Content mismatch -> WindowOnly (speech_worker.rs rejects fail-closed for transducers).
+        let mismatch = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaZipformerTransducerV1,
+            "世界",
+            &toks(&[" 你", " 好"]),
+            &[0.04, 0.08],
+            &[],
+            16_000,
+        )
+        .expect("mismatch produces WindowOnly payload");
+        assert_eq!(mismatch.precision, NativePrecision::WindowOnly);
+
+        // Empty tokens with non-empty raw_text -> WindowOnly.
+        let empty_toks = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaZipformerTransducerV1,
+            "你好",
+            &[],
+            &[],
+            &[],
+            16_000,
+        )
+        .expect("empty tokens with text produces WindowOnly");
+        assert_eq!(empty_toks.precision, NativePrecision::WindowOnly);
+
+        // Pure silence (empty raw_text + empty tokens) -> empty TokenOnset.
+        let silence = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaZipformerTransducerV1,
+            "",
+            &[],
+            &[],
+            &[],
+            48_000,
+        )
+        .expect("silence valid");
+        assert_eq!(silence.precision, NativePrecision::TokenOnset);
+        assert!(silence.text.is_empty());
+        assert!(silence.fragments.is_empty());
+    }
+
+    #[test]
+    fn non_zipformer_adapters_keep_sentencepiece_behavior_unchanged() {
+        let tokens = toks(&["▁สวัสดี", "▁", "▁f", "er", "n"]);
+        let ts = grid_40ms(tokens.len());
+        let raw = "▁สวัสดี▁▁fern";
+        let base = normalize_sherpa_output(raw, &tokens, &ts, &[], 32_000).unwrap();
+        for adapter in [
+            AdapterKind::SherpaNemoCtcV1,
+            AdapterKind::SherpaNemoTransducerV1,
+        ] {
+            let out = normalize_sherpa_output_for_adapter(adapter, raw, &tokens, &ts, &[], 32_000)
+                .unwrap();
+            assert_eq!(
+                out, base,
+                "adapter {adapter:?} must match normalize_sherpa_output"
+            );
         }
     }
 }

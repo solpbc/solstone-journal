@@ -847,25 +847,13 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
         }
 
         let mut merged_fragments: Vec<(String, usize, usize, Option<f64>)> = Vec::new();
-        for window in plan {
+        for (idx, window) in plan.into_iter().enumerate() {
             let decoded = self.recognize_window_raw(
                 &pcm_16k_mono[window.slice_start..window.slice_end],
                 checkpoint,
                 service_io,
             )?;
-            let clusters = group_atomic_grapheme_clusters(&decoded.fragments, window.slice_start);
-            for cluster in clusters {
-                let owns = if window.is_last {
-                    cluster.base_start >= window.keep_start && cluster.base_start <= window.keep_end
-                } else {
-                    cluster.base_start >= window.keep_start && cluster.base_start < window.keep_end
-                };
-                if owns {
-                    for frag in cluster.fragments {
-                        merged_fragments.push(frag);
-                    }
-                }
-            }
+            append_owned_window_clusters(&mut merged_fragments, idx, window, &decoded.fragments);
         }
 
         let sample_rate = f64::from(self.tuple.sample_rate);
@@ -988,6 +976,71 @@ struct AtomicGraphemeCluster {
     fragments: Vec<(String, usize, usize, Option<f64>)>,
 }
 
+fn is_unspaced_thai_or_han_v2(ch: char) -> bool {
+    matches!(
+        ch as u32,
+        0x0E00..=0x0E7F
+            | 0x3005..=0x3007
+            | 0x3400..=0x4DBF
+            | 0x4E00..=0x9FFF
+            | 0xF900..=0xFAFF
+            | 0x20000..=0x323AF
+    )
+}
+
+fn is_spaced_word_char_v2(ch: char) -> bool {
+    ch.is_alphanumeric() && !is_unspaced_thai_or_han_v2(ch)
+}
+
+fn needs_v2_token0_seam_space(left: &str, right: &str) -> bool {
+    if left.is_empty()
+        || right.is_empty()
+        || left.ends_with(char::is_whitespace)
+        || right.starts_with(char::is_whitespace)
+    {
+        return false;
+    }
+    let (Some(l), Some(r)) = (left.chars().next_back(), right.chars().next()) else {
+        return false;
+    };
+    let l_ascii_punct = matches!(l, ',' | '.' | '!' | '?' | ':' | ';' | ')' | ']' | '%');
+    (is_spaced_word_char_v2(l) && is_spaced_word_char_v2(r))
+        || (is_unspaced_thai_or_han_v2(l) && is_spaced_word_char_v2(r))
+        || (is_spaced_word_char_v2(l) && is_unspaced_thai_or_han_v2(r))
+        || (l_ascii_punct && (r.is_alphabetic() || is_unspaced_thai_or_han_v2(r)))
+}
+
+fn append_owned_window_clusters(
+    merged_fragments: &mut Vec<(String, usize, usize, Option<f64>)>,
+    window_idx: usize,
+    window: IntegerWindow,
+    fragments: &[DecodedV2Fragment],
+) {
+    let clusters = group_atomic_grapheme_clusters(fragments, window.slice_start);
+    let mut is_first_kept_of_window = true;
+    for (cluster_idx, cluster) in clusters.into_iter().enumerate() {
+        let owns = if window.is_last {
+            cluster.base_start >= window.keep_start && cluster.base_start <= window.keep_end
+        } else {
+            cluster.base_start >= window.keep_start && cluster.base_start < window.keep_end
+        };
+        if !owns {
+            continue;
+        }
+        let mut frags = cluster.fragments;
+        if window_idx > 0
+            && is_first_kept_of_window
+            && cluster_idx == 0
+            && let (Some(prev), Some(first)) = (merged_fragments.last(), frags.first_mut())
+            && needs_v2_token0_seam_space(&prev.0, &first.0)
+        {
+            first.0.insert(0, ' ');
+        }
+        is_first_kept_of_window = false;
+        merged_fragments.extend(frags);
+    }
+}
+
 /// Group consecutive fragments whose concatenation forms an extended grapheme
 /// cluster (for example Telugu consonant + vowel/virama combining marks) so
 /// seam ownership never splits a cluster across adjacent windows.
@@ -1080,19 +1133,7 @@ where
             checkpoint,
             service_io,
         )?;
-        let clusters = group_atomic_grapheme_clusters(&decoded.fragments, window.slice_start);
-        for cluster in clusters {
-            let owns = if window.is_last {
-                cluster.base_start >= window.keep_start && cluster.base_start <= window.keep_end
-            } else {
-                cluster.base_start >= window.keep_start && cluster.base_start < window.keep_end
-            };
-            if owns {
-                for frag in cluster.fragments {
-                    merged_fragments.push(frag);
-                }
-            }
-        }
+        append_owned_window_clusters(&mut merged_fragments, idx, window, &decoded.fragments);
     }
 
     let sample_rate = f64::from(tuple.sample_rate);
@@ -2494,6 +2535,74 @@ mod tests {
         assert_eq!(th_req.samples_len, 480_000);
         assert!(th_req.body.len() <= MAX_V2_REQUEST_BODY_BYTES);
         assert!(prepare_v2_window_request(&vec![0.0; 480_001], &thai_tuple).is_err());
+
+        // 30 s Mandarin Zipformer transducer capability accepts 480_000 samples
+        // and rejects 480_001, while 15 s Indic capability stays capped at 240_000.
+        let zh_tuple = HostedSpeechCapability {
+            language_tag: "zh-Hans".to_owned(),
+            profile_id: "x-asr-zh-en-ext2-r1-zh-hans".to_owned(),
+            max_window_samples: 480_000,
+            overlap_samples: 24_000,
+            ..tuple.clone()
+        };
+        assert!(zh_tuple.is_valid());
+        let zh_req = prepare_v2_window_request(&vec![0.0; 480_000], &zh_tuple).unwrap();
+        assert_eq!(zh_req.samples_len, 480_000);
+        assert!(zh_req.body.len() <= MAX_V2_REQUEST_BODY_BYTES);
+        assert!(prepare_v2_window_request(&vec![0.0; 480_001], &zh_tuple).is_err());
+        assert!(prepare_v2_window_request(&vec![0.0; 240_001], &tuple).is_err());
+
+        // Multi-window token-0 seam guard prevents word gluing without inserting spaces
+        // between Han characters or after CJK punctuation.
+        let win0 = IntegerWindow {
+            slice_start: 0,
+            slice_end: 480_000,
+            keep_start: 0,
+            keep_end: 480_000,
+            is_last: false,
+        };
+        let win1 = IntegerWindow {
+            slice_start: 480_000,
+            slice_end: 640_000,
+            keep_start: 480_000,
+            keep_end: 640_000,
+            is_last: true,
+        };
+        for (left, right, expected) in [
+            ("East", "Bay", "East Bay"),
+            ("中文", "测试", "中文测试"),
+            ("中文", "Bay", "中文 Bay"),
+            ("Bay", "测试", "Bay 测试"),
+            ("ok.", "中文", "ok. 中文"),
+            ("3.", "5", "3.5"),
+            ("好的，", "Bay", "好的，Bay"),
+        ] {
+            let mut merged = Vec::new();
+            append_owned_window_clusters(
+                &mut merged,
+                0,
+                win0,
+                &[DecodedV2Fragment {
+                    join: left.to_owned(),
+                    start_sample: 400_000,
+                    end_sample: 400_000,
+                    confidence: None,
+                }],
+            );
+            append_owned_window_clusters(
+                &mut merged,
+                1,
+                win1,
+                &[DecodedV2Fragment {
+                    join: right.to_owned(),
+                    start_sample: 16_000,
+                    end_sample: 16_000,
+                    confidence: None,
+                }],
+            );
+            let joined: String = merged.into_iter().map(|f| f.0).collect();
+            assert_eq!(joined, expected, "seam ({left:?}, {right:?})");
+        }
         assert!(prepare_v2_window_request(&[0.0, f32::NAN, 0.0], &tuple).is_err());
         assert!(prepare_v2_window_request(&[f32::INFINITY], &tuple).is_err());
         assert!(prepare_v2_window_request(&[f32::NEG_INFINITY], &tuple).is_err());

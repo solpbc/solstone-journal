@@ -42,6 +42,20 @@ pub const PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES: &[u8] =
 pub const PATHUMMA_0_6B_EXT2_FAMILY_ID: &str = "pathumma-0.6b-ext2";
 pub const PATHUMMA_0_6B_EXT2_R1_TH_PROFILE_ID: &str = "pathumma-0.6b-ext2-r1-th";
 
+/// Committed single-source-of-truth recipe for the Mandarin Chinese/English
+/// X-ASR-zh-en Zipformer-2 transducer INT8 external-weights family (`r1`).
+pub const X_ASR_ZH_EN_EXT2_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/x-asr-zh-en-ext2-r1/recipe.toml");
+
+/// Committed Apache-2.0 attribution and modification notice shipped inside the
+/// `x-asr-zh-en-ext2` `r1` sealed generation.
+pub const X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/x-asr-zh-en-ext2-r1/NOTICE.txt");
+
+/// Canonical family and profile identifiers for the Mandarin X-ASR-zh-en pack.
+pub const X_ASR_ZH_EN_EXT2_FAMILY_ID: &str = "x-asr-zh-en-ext2";
+pub const X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID: &str = "x-asr-zh-en-ext2-r1-zh-hans";
+
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AdapterKind {
@@ -538,7 +552,10 @@ impl SpeechPackCatalog {
         let pathumma = FamilyDescriptor::from_toml_str(PATHUMMA_0_6B_EXT2_R1_RECIPE_TOML)?;
         verify_notice(&pathumma, PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES)?;
 
-        Self::from_families(vec![indic, pathumma])
+        let x_asr_zh = FamilyDescriptor::from_toml_str(X_ASR_ZH_EN_EXT2_R1_RECIPE_TOML)?;
+        verify_notice(&x_asr_zh, X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES)?;
+
+        Self::from_families(vec![indic, pathumma, x_asr_zh])
     }
 
     /// Embedded compile-time `NOTICE.txt` bytes for a compiled speech pack family,
@@ -548,6 +565,7 @@ impl SpeechPackCatalog {
         match family_id {
             INDIC_600M_EXT2_FAMILY_ID => Some(INDIC_600M_EXT2_R1_NOTICE_BYTES),
             PATHUMMA_0_6B_EXT2_FAMILY_ID => Some(PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES),
+            X_ASR_ZH_EN_EXT2_FAMILY_ID => Some(X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES),
             _ => None,
         }
     }
@@ -761,5 +779,110 @@ mod thai_catalog_tests {
 
         assert!(!is_safe_flat_filename("bad\x07name.onnx"));
         assert!(!is_safe_flat_filename(&"a".repeat(256)));
+    }
+}
+
+#[cfg(test)]
+mod mandarin_catalog_tests {
+    use super::*;
+    use crate::installer::{HostSpeechPackConfig, HostSpeechPackManager};
+    use crate::paths::SpeechPackPaths;
+    use crate::types::{JournalScope, NoticeSource, PackDemand};
+
+    const PINNED_INDIC_R1_DESCRIPTOR_DIGEST: &str =
+        "df52182a2c3429dbd69a445c36233221bf2ae1508216779c2d600b497026edb2";
+    const PINNED_PATHUMMA_R1_DESCRIPTOR_DIGEST: &str =
+        "ccdb435cc1744f6f8ddfa2d7c539d331a70666c84580614857d14ee96e2d7827";
+    const PINNED_X_ASR_ZH_R1_DESCRIPTOR_DIGEST: &str =
+        "c876190086f701fe12352c71278acf82edbd3233797b97f959ed8985fdf38724";
+    const PINNED_X_ASR_NOTICE_SHA256: &str =
+        "5a8ca6a0f1e541d7aa5a74d0a5f1fba4956044d8e7371f5729ea6eeba792c640";
+
+    #[test]
+    fn compiled_catalog_preserves_indic_and_thai_digests_and_loads_mandarin_x_asr() {
+        let catalog = SpeechPackCatalog::compiled().expect("compiled catalog valid");
+        assert_eq!(
+            catalog
+                .family(INDIC_600M_EXT2_FAMILY_ID)
+                .expect("indic")
+                .descriptor_digest(),
+            PINNED_INDIC_R1_DESCRIPTOR_DIGEST
+        );
+        assert_eq!(
+            catalog
+                .family(PATHUMMA_0_6B_EXT2_FAMILY_ID)
+                .expect("pathumma")
+                .descriptor_digest(),
+            PINNED_PATHUMMA_R1_DESCRIPTOR_DIGEST
+        );
+
+        let zh = catalog
+            .family(X_ASR_ZH_EN_EXT2_FAMILY_ID)
+            .expect("x-asr-zh-en family present");
+        assert_eq!(zh.descriptor_digest(), PINNED_X_ASR_ZH_R1_DESCRIPTOR_DIGEST);
+        assert_eq!(zh.adapter, AdapterKind::SherpaZipformerTransducerV1);
+        assert_eq!(zh.helper_protocol, HelperProtocol::SpeechWorkerV1);
+        assert_eq!(zh.sample_rate_hz, 16_000);
+        assert_eq!(zh.max_window_samples, 480_000);
+        assert_eq!(zh.expected_vocab_size, Some(5000));
+        assert_eq!(zh.expected_subsampling_factor, None);
+        assert_eq!(zh.model_bytes(), 175_024_009);
+        assert_eq!(zh.notices_bytes(), 12_849);
+        assert_eq!(zh.total_member_bytes(), 175_036_858);
+        assert_eq!(zh.members.len(), 6);
+        let profile = zh
+            .profile_for_demand(X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID, "zh-Hans")
+            .expect("zh-Hans profile present");
+        assert_eq!(profile.graph_member, "encoder.int8.onnx");
+        assert_eq!(profile.decoder_member.as_deref(), Some("decoder.onnx"));
+        assert_eq!(profile.joiner_member.as_deref(), Some("joiner.int8.onnx"));
+
+        let embedded = SpeechPackCatalog::embedded_notice_bytes(X_ASR_ZH_EN_EXT2_FAMILY_ID)
+            .expect("embedded Mandarin NOTICE.txt present");
+        assert_eq!(embedded.len(), 12_849);
+        assert_eq!(
+            format!("{:x}", Sha256::digest(embedded)),
+            PINNED_X_ASR_NOTICE_SHA256
+        );
+
+        // Fail-closed validation on Mandarin transducer mutations.
+        let mut no_joiner = zh.clone();
+        no_joiner.profiles[0].joiner_member = None;
+        assert!(no_joiner.validate().is_err());
+
+        let mut ctc_member = zh.clone();
+        ctc_member.members[1].role = MemberRole::ModelGraph;
+        assert!(ctc_member.validate().is_err());
+    }
+
+    #[test]
+    fn mandarin_offline_catalog_embedded_notice_reads_without_network() {
+        let host = tempfile::tempdir().expect("tempdir");
+        let journal_dir = host.path().join("journal");
+        std::fs::create_dir_all(&journal_dir).expect("journal dir");
+        let paths = SpeechPackPaths::new(host.path().join("cache"), host.path().join("state"));
+        let scope =
+            JournalScope::from_journal_path("test-install", &journal_dir).expect("journal scope");
+        let mgr = HostSpeechPackManager::new(HostSpeechPackConfig::new(
+            paths,
+            scope,
+            SpeechPackCatalog::compiled().expect("compiled"),
+        ));
+        let demand = PackDemand::new(
+            "zh-Hans",
+            X_ASR_ZH_EN_EXT2_FAMILY_ID,
+            X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID,
+        );
+        let doc = mgr
+            .read_notices(&demand)
+            .expect("offline embedded notice available");
+        assert_eq!(doc.source, NoticeSource::CatalogEmbedded);
+        assert_eq!(doc.text.len(), 12_849);
+        assert_eq!(
+            format!("{:x}", Sha256::digest(doc.text.as_bytes())),
+            PINNED_X_ASR_NOTICE_SHA256
+        );
+        assert!(doc.text.contains("Apache License"));
+        assert!(doc.text.contains("encoder.int8.weights"));
     }
 }
