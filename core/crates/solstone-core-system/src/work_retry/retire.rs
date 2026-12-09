@@ -429,14 +429,26 @@ fn execution_lock_base_name(name: &str) -> Option<&str> {
 }
 
 fn has_inert_base_shape(record: &Record) -> bool {
-    matches!(&record.unit, Unit::Segment { talent, .. } if talent == "documents")
+    let Unit::Segment { stream, talent, .. } = &record.unit else {
+        return false;
+    };
+    let consumed_is_inert = if stream == "import.document" {
+        record.consumed.len() == 1 && record.consumed.contains(&input_cause(&record.input))
+    } else {
+        record.consumed.contains(&input_cause(&record.input))
+            && record.consumed.iter().all(|cause| {
+                cause
+                    .strip_prefix("input:")
+                    .is_some_and(|rest| !rest.is_empty())
+            })
+    };
+    talent == "documents"
         && !record.held
         && record.owner.is_none()
         && record.attempt.is_none()
         && record.attempt_added_causes.is_empty()
         && record.attempt_prior_input.is_none()
-        && record.consumed.len() == 1
-        && record.consumed.contains(&input_cause(&record.input))
+        && consumed_is_inert
 }
 
 fn is_inert_class1(record: &Record) -> bool {
@@ -847,7 +859,6 @@ mod tests {
         for extra_cause in [
             "fix:bounded-detection-list",
             "owner:00000000000000000000000000000001",
-            "input:prior",
         ] {
             let mut rec = make_record(
                 docs_unit(
@@ -864,6 +875,28 @@ mod tests {
             rec.consumed.insert(extra_cause.into());
             should_keep.push(write_record(journal, &rec));
         }
+
+        // Non-import documents with extra input:* history retires; import.document
+        // with extra input:* history stays preserved.
+        let mut non_import_multi_input = make_record(
+            docs_unit("20260104", "desktop", "1000input_prior_60", false),
+            false,
+            "floor_failed",
+            0,
+            None,
+        );
+        non_import_multi_input.consumed.insert("input:prior".into());
+        should_remove.push(write_record(journal, &non_import_multi_input));
+
+        let mut import_multi_input = make_record(
+            docs_unit("20260104", "import.document", "1000input_prior_60", false),
+            false,
+            "floor_failed",
+            0,
+            None,
+        );
+        import_multi_input.consumed.insert("input:prior".into());
+        should_keep.push(write_record(journal, &import_multi_input));
 
         // Unheld documents with failure_count == 0 && first_failure_ms.is_some()
         // even when reason == talent_unfinished, non-import, >= 24h old, absent output.
@@ -1480,15 +1513,16 @@ mod tests {
         );
 
         let held_lock = hold_lock(records_lock_base(journal), LockOptions::default()).unwrap();
+        // 1 initial check + 1 per directory entry (including records.lock) before
+        // flush_record_batch's pre-lock checkpoint fires after Pass 1 completes.
+        let pre_lock_checkpoint = 1 + fs::read_dir(directory(journal)).unwrap().count();
         let (collected_tx, collected_rx) = mpsc::channel();
         let calls = Arc::new(AtomicUsize::new(0));
         let worker_calls = calls.clone();
         let worker_journal = journal.to_path_buf();
         let worker = std::thread::spawn(move || {
             retire_inert_at_checked(&worker_journal, BASE_NOW_MS, &|| {
-                // 1 initial + 3 directory entries + 1 pre-batch-lock check = 5th call
-                // fires right before acquiring records.lock after Pass 1 collected A, B, C.
-                if worker_calls.fetch_add(1, Ordering::SeqCst) == 4 {
+                if worker_calls.fetch_add(1, Ordering::SeqCst) == pre_lock_checkpoint {
                     let _ = collected_tx.send(());
                 }
                 Ok(())
@@ -1755,5 +1789,210 @@ mod tests {
         assert!(unheld_active_path.is_file());
         assert!(with_added_path.is_file());
         assert!(with_prior_path.is_file());
+    }
+
+    #[test]
+    fn multi_input_non_import_documents_retire_while_import_and_mixed_causes_stay() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+
+        let with_multi_inputs = |mut rec: Record| -> Record {
+            rec.consumed.insert("input:prior".into());
+            rec.consumed.insert("input:older".into());
+            rec
+        };
+
+        let mut should_remove = Vec::new();
+        let mut should_keep = Vec::new();
+
+        // Class 1 multi-input non-import removals: floor_failed, reset-in-place
+        // talent_unfinished, and direct talent_stage_failed.
+        for (idx, (stream, reason, direct)) in [
+            ("desktop", "floor_failed", false),
+            ("desktop", "talent_unfinished", false),
+            ("_default", "talent_stage_failed", true),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let unit = docs_unit("20260117", stream, &format!("10000{idx}_60"), direct);
+            let rec = with_multi_inputs(make_record(unit, false, reason, 0, None));
+            should_remove.push(write_record(journal, &rec));
+        }
+
+        // Single-input import.document Class 1 positive twin still retires.
+        let import_single = docs_unit("20260117", "import.document", "100010_60", false);
+        should_remove.push(write_record(
+            journal,
+            &make_record(import_single, false, "floor_failed", 0, None),
+        ));
+
+        // Class 2 multi-input non-import removals (named and direct).
+        for (idx, (stream, direct)) in [("desktop", false), ("_default", true)]
+            .into_iter()
+            .enumerate()
+        {
+            let unit = docs_unit("20260117", stream, &format!("11000{idx}_60"), direct);
+            let rec = with_multi_inputs(make_record(
+                unit,
+                false,
+                "talent_unfinished",
+                1,
+                Some(BASE_NOW_MS - TEST_24H_MS),
+            ));
+            should_remove.push(write_record(journal, &rec));
+        }
+
+        // import.document Class 1 with a second input:* cause stays preserved.
+        let mut import_multi = make_record(
+            docs_unit("20260117", "import.document", "120000_60", false),
+            false,
+            "floor_failed",
+            0,
+            None,
+        );
+        import_multi.consumed.insert("input:prior".into());
+        should_keep.push(write_record(journal, &import_multi));
+
+        // 3-element mixed-cause sets (two valid input:* + one disallowed cause) stay
+        // preserved in both Class 1 and Class 2, with zero unreadable entries.
+        for (idx, disallowed) in [
+            "fix:bounded-detection-list",
+            "owner:00000000000000000000000000000001",
+            "input:",
+            "other:value",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut c1 = make_record(
+                docs_unit("20260117", "desktop", &format!("13000{idx}_60"), false),
+                false,
+                "talent_unfinished",
+                0,
+                None,
+            );
+            c1.consumed.insert("input:prior".into());
+            c1.consumed.insert(disallowed.into());
+            should_keep.push(write_record(journal, &c1));
+
+            let mut c2 = make_record(
+                docs_unit("20260117", "desktop", &format!("14000{idx}_60"), false),
+                false,
+                "talent_unfinished",
+                1,
+                Some(BASE_NOW_MS - TEST_24H_MS - 1_000),
+            );
+            c2.consumed.insert("input:prior".into());
+            c2.consumed.insert(disallowed.into());
+            should_keep.push(write_record(journal, &c2));
+        }
+
+        // Multi-input Class 2 records still honor age, prior-output, and reason guards.
+        let c2_young = with_multi_inputs(make_record(
+            docs_unit("20260117", "desktop", "150000_60", false),
+            false,
+            "talent_unfinished",
+            1,
+            Some(BASE_NOW_MS - TEST_24H_MS + 1),
+        ));
+        should_keep.push(write_record(journal, &c2_young));
+
+        let c2_with_output_unit = docs_unit("20260117", "desktop", "150001_60", false);
+        let talents_dir = c2_with_output_unit
+            .segment_directory(journal)
+            .unwrap()
+            .join("talents");
+        fs::create_dir_all(&talents_dir).unwrap();
+        fs::write(talents_dir.join("documents.json"), "{}").unwrap();
+        let c2_with_output = with_multi_inputs(make_record(
+            c2_with_output_unit,
+            false,
+            "talent_unfinished",
+            1,
+            Some(BASE_NOW_MS - TEST_24H_MS - 1_000),
+        ));
+        should_keep.push(write_record(journal, &c2_with_output));
+
+        let c2_other_reason = with_multi_inputs(make_record(
+            docs_unit("20260117", "desktop", "150002_60", false),
+            false,
+            "talent_stage_failed",
+            1,
+            Some(BASE_NOW_MS - TEST_24H_MS - 1_000),
+        ));
+        should_keep.push(write_record(journal, &c2_other_reason));
+
+        let report = retire_inert_at_checked(journal, BASE_NOW_MS, &|| Ok(())).unwrap();
+        assert_eq!(report.unreadable, 0, "{report:?}");
+        assert_eq!(report.remove_errors, 0, "{report:?}");
+        assert_eq!(report.records_removed, should_remove.len(), "{report:?}");
+        for removed in &should_remove {
+            assert!(!removed.exists(), "expected removal: {}", removed.display());
+        }
+        for kept in &should_keep {
+            assert!(kept.is_file(), "expected preservation: {}", kept.display());
+        }
+    }
+
+    #[test]
+    fn toctou_recheck_preserves_multi_input_class2_record_when_consumed_grows() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+
+        let unit_a = docs_unit("20260118", "desktop", "100000_60", false);
+        let unit_b = docs_unit("20260118", "desktop", "100001_60", false);
+
+        let mut rec_a = make_record(
+            unit_a.clone(),
+            false,
+            "talent_unfinished",
+            1,
+            Some(BASE_NOW_MS - TEST_24H_MS - 1_000),
+        );
+        rec_a.consumed.insert("input:prior".into());
+        let path_a = write_record(journal, &rec_a);
+
+        let mut rec_b = make_record(
+            unit_b.clone(),
+            false,
+            "talent_unfinished",
+            1,
+            Some(BASE_NOW_MS - TEST_24H_MS - 1_000),
+        );
+        rec_b.consumed.insert("input:prior".into());
+        let path_b = write_record(journal, &rec_b);
+
+        let held_lock = hold_lock(records_lock_base(journal), LockOptions::default()).unwrap();
+        let pre_lock_checkpoint = 1 + fs::read_dir(directory(journal)).unwrap().count();
+        let (collected_tx, collected_rx) = mpsc::channel();
+        let calls = Arc::new(AtomicUsize::new(0));
+        let worker_calls = calls.clone();
+        let worker_journal = journal.to_path_buf();
+        let worker = std::thread::spawn(move || {
+            retire_inert_at_checked(&worker_journal, BASE_NOW_MS, &|| {
+                if worker_calls.fetch_add(1, Ordering::SeqCst) == pre_lock_checkpoint {
+                    let _ = collected_tx.send(());
+                }
+                Ok(())
+            })
+        });
+
+        collected_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        // Mutate A's consumed set while keeping A Class-2-eligible; leave B untouched.
+        let mut updated_a = read(journal, &unit_a.id().unwrap()).unwrap().unwrap();
+        updated_a.consumed.insert("input:input-newer".into());
+        write_json(&path_a, &updated_a, JsonWriteOptions::default()).unwrap();
+        drop(held_lock);
+
+        let report = worker.join().unwrap().unwrap();
+        assert_eq!(report.unreadable, 0, "{report:?}");
+        assert_eq!(report.remove_errors, 0, "{report:?}");
+        assert_eq!(report.records_removed, 1, "{report:?}");
+        assert!(path_a.is_file());
+        let persisted_a = read(journal, &unit_a.id().unwrap()).unwrap().unwrap();
+        assert!(persisted_a.consumed.contains("input:input-newer"));
+        assert!(!path_b.exists());
+        assert!(read(journal, &unit_b.id().unwrap()).unwrap().is_none());
     }
 }
