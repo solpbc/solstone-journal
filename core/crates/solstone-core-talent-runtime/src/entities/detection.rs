@@ -561,10 +561,67 @@ pub fn unavailable_commit(
     commit(ParsedOutput::Text(output), prepared, &PrePostState::None)
 }
 
+const PRE_GENERATE_TRUST_PROBE_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
+#[cfg(test)]
+std::thread_local! {
+    static TEST_PROBE_WAIT: std::cell::Cell<Option<std::time::Duration>> = const { std::cell::Cell::new(None) };
+    static TEST_AFTER_PROBE_HOOK: std::cell::RefCell<Option<Box<dyn Fn()>>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+pub(crate) fn with_test_probe_wait<T>(wait: std::time::Duration, f: impl FnOnce() -> T) -> T {
+    struct Reset(Option<std::time::Duration>);
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            TEST_PROBE_WAIT.with(|slot| slot.set(self.0));
+        }
+    }
+    let previous = TEST_PROBE_WAIT.with(|slot| slot.replace(Some(wait)));
+    let _reset = Reset(previous);
+    f()
+}
+
+#[cfg(test)]
+pub(crate) fn with_test_after_probe_hook<T>(hook: impl Fn() + 'static, f: impl FnOnce() -> T) -> T {
+    struct Reset(Option<Box<dyn Fn()>>);
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            TEST_AFTER_PROBE_HOOK.with(|slot| *slot.borrow_mut() = self.0.take());
+        }
+    }
+    let previous = TEST_AFTER_PROBE_HOOK.with(|slot| slot.borrow_mut().replace(Box::new(hook)));
+    let _reset = Reset(previous);
+    f()
+}
+
+fn pre_generate_probe_wait() -> std::time::Duration {
+    #[cfg(test)]
+    if let Some(wait) = TEST_PROBE_WAIT.with(|slot| slot.get()) {
+        return wait;
+    }
+    PRE_GENERATE_TRUST_PROBE_WAIT
+}
+
 pub fn build(
     prepared: &mut PreparedTalent,
     context: &ExecutionContext,
 ) -> Result<PrePostState, RuntimeOutcome> {
+    build_cancellable(
+        prepared,
+        context,
+        &solstone_core_generate::Cancellation::never(),
+    )
+}
+
+pub(crate) fn build_cancellable(
+    prepared: &mut PreparedTalent,
+    context: &ExecutionContext,
+    cancellation: &solstone_core_generate::Cancellation,
+) -> Result<PrePostState, RuntimeOutcome> {
+    if cancellation.is_cancelled() {
+        return Err(RuntimeOutcome::Cancelled);
+    }
     let path = segment(prepared, &context.journal).ok_or_else(|| RuntimeOutcome::Skipped {
         stage: "entities:detection".to_owned(),
         talent: prepared.name.clone(),
@@ -614,6 +671,50 @@ pub fn build(
         })
         .collect();
     let inline_output = build_inline_detection_output(&facets, &candidates);
+    let is_dry_run = prepared
+        .config
+        .get(crate::DRY_RUN_KEY)
+        .and_then(Value::as_bool)
+        == Some(true);
+    if inline_output.is_none() && !is_dry_run {
+        if cancellation.is_cancelled() {
+            return Err(RuntimeOutcome::Cancelled);
+        }
+        let probe = solstone_core_entity::try_hold_entity_trust_lock(
+            &context.journal,
+            pre_generate_probe_wait(),
+        );
+        // Drop any acquired guard immediately so entity-trust is never held during inference.
+        let probe_result = probe.map(drop);
+        #[cfg(test)]
+        TEST_AFTER_PROBE_HOOK.with(|slot| {
+            if let Some(hook) = slot.borrow().as_ref() {
+                hook();
+            }
+        });
+        if cancellation.is_cancelled() {
+            return Err(RuntimeOutcome::Cancelled);
+        }
+        match probe_result {
+            Ok(()) => {}
+            Err(solstone_core_entity::TrustLockError::Busy) => {
+                return Err(RuntimeOutcome::StageFailed(StageError::trust_lock_busy(
+                    "build",
+                    "entities:detection",
+                    prepared.name.clone(),
+                    "entity trust lock is busy",
+                )));
+            }
+            Err(solstone_core_entity::TrustLockError::Failed(detail)) => {
+                return Err(RuntimeOutcome::StageFailed(stage_error(
+                    "build",
+                    "entities:detection",
+                    prepared,
+                    detail,
+                )));
+            }
+        }
+    }
     let packet = if inline_output.is_some() {
         String::new()
     } else {
@@ -692,6 +793,20 @@ pub fn commit(
             .map(str::to_owned),
     }))
 }
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum DetectionApplyError {
+    TrustLockBusy(String),
+    Failed(String),
+}
+
+impl std::fmt::Display for DetectionApplyError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::TrustLockBusy(detail) | Self::Failed(detail) => formatter.write_str(detail),
+        }
+    }
+}
+
 pub fn apply_result(
     journal: &std::path::Path,
     output: &str,
@@ -699,7 +814,7 @@ pub fn apply_result(
     segment_name: &str,
     stream: Option<&str>,
 ) -> Result<(), String> {
-    apply_result_cancellable(
+    apply_result_cancellable_typed(
         journal,
         output,
         day,
@@ -707,18 +822,25 @@ pub fn apply_result(
         stream,
         &solstone_core_generate::Cancellation::never(),
     )
+    .map_err(|error| error.to_string())
 }
 
-pub(crate) fn apply_result_cancellable(
+pub(crate) fn apply_result_cancellable_typed(
     journal: &std::path::Path,
     output: &str,
     day: &str,
     segment_name: &str,
     stream: Option<&str>,
     cancellation: &solstone_core_generate::Cancellation,
-) -> Result<(), String> {
-    let _trust = solstone_core_facets::hold_facet_trust_lock(journal).map_err(|e| e.to_string())?;
-    crate::writers::check_cancellation(cancellation)?;
+) -> Result<(), DetectionApplyError> {
+    let _trust =
+        solstone_core_facets::hold_facet_trust_lock(journal).map_err(|error| match error {
+            solstone_core_facets::FacetTrustLockError::Lock(
+                solstone_core_journal_io::LockError::Timeout(timeout),
+            ) => DetectionApplyError::TrustLockBusy(timeout.to_string()),
+            other => DetectionApplyError::Failed(other.to_string()),
+        })?;
+    crate::writers::check_cancellation(cancellation).map_err(DetectionApplyError::Failed)?;
 
     let Some(path) = find_segment_dir(journal, day, segment_name, stream) else {
         return Ok(());
@@ -734,14 +856,16 @@ pub(crate) fn apply_result_cancellable(
         "error": error,
         "ts": jiff::Timestamp::now().as_millisecond(),
     });
-    crate::writers::check_cancellation(cancellation)?;
+    crate::writers::check_cancellation(cancellation).map_err(DetectionApplyError::Failed)?;
     crate::partial_input::copy_marker(output, payload.as_object_mut().expect("outcome object"));
-    fs::create_dir_all(outcome.parent().expect("outcome parent")).map_err(|e| e.to_string())?;
-    fs::write(outcome, format!("{payload}\n")).map_err(|e| e.to_string())?;
+    fs::create_dir_all(outcome.parent().expect("outcome parent"))
+        .map_err(|e| DetectionApplyError::Failed(e.to_string()))?;
+    fs::write(outcome, format!("{payload}\n"))
+        .map_err(|e| DetectionApplyError::Failed(e.to_string()))?;
     if counts.errored > 0 {
-        return Err(
-            error.unwrap_or_else(|| format!("{} entity detection write(s) failed", counts.errored))
-        );
+        return Err(DetectionApplyError::Failed(error.unwrap_or_else(|| {
+            format!("{} entity detection write(s) failed", counts.errored)
+        })));
     }
     Ok(())
 }

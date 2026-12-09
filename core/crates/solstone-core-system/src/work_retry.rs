@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::{
-    JsonWriteOptions, LockOptions, hold_lock, path_lexists, read_only_locks_enabled,
+    JsonWriteOptions, LockError, LockOptions, hold_lock, path_lexists, read_only_locks_enabled,
     remove_file_immediate, write_json,
 };
 use solstone_core_window_catalog::{ENGLISH, text};
@@ -281,6 +281,8 @@ pub struct Record {
     failure_count: u32,
     #[serde(default)]
     first_failure_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_retry_ms: Option<i64>,
 }
 
 /// Entries are explicit shipped fixes, not an application-version reset.
@@ -384,7 +386,63 @@ fn input_cause(input: &str) -> String {
     format!("input:{input}")
 }
 
+const TRANSIENT_ESCALATE_MIN_FAILURES: u32 = 5;
+const TRANSIENT_ESCALATE_MIN_ELAPSED_MS: i64 = 7_200_000;
+
+fn transient_retry_backoff_ms(failure_count: u32) -> i64 {
+    match failure_count {
+        0 | 1 => 120_000,
+        2 => 300_000,
+        3 => 900_000,
+        4 => 1_800_000,
+        _ => 3_600_000,
+    }
+}
+
+pub fn transient_retry_cause(failure_count: u32) -> String {
+    format!("transient:{failure_count}")
+}
+
+pub fn parse_transient_retry_cause(cause: &str) -> Option<u32> {
+    let raw = cause.strip_prefix("transient:")?;
+    if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    raw.parse::<u32>().ok().filter(|&count| count > 0)
+}
+
+fn is_pure_transient_retry(record: &Record) -> bool {
+    !record.held
+        && record.next_retry_ms.is_some()
+        && record.owner.is_none()
+        && record.attempt.is_none()
+        && record.attempt_added_causes.is_empty()
+        && record.attempt_prior_input.is_none()
+        && record.consumed.len() == 1
+        && record.consumed.contains(&input_cause(&record.input))
+}
+
 impl Record {
+    pub fn failure_count(&self) -> u32 {
+        self.failure_count
+    }
+
+    pub fn first_failure_ms(&self) -> Option<i64> {
+        self.first_failure_ms
+    }
+
+    pub fn is_pending_transient_retry(&self) -> bool {
+        !self.held && self.next_retry_ms.is_some()
+    }
+
+    pub fn pending_retry_due(&self, now_ms: i64) -> Option<u32> {
+        if !self.held && self.next_retry_ms.is_some_and(|due| now_ms >= due) {
+            Some(self.failure_count)
+        } else {
+            None
+        }
+    }
+
     /// Read-only eligibility. The owning reader supplies current relevant
     /// inputs; an unreadable input must never be represented as a new digest.
     pub fn permission(&self, input: &str, fixes: &[DeclaredFix]) -> Option<Attempt> {
@@ -479,10 +537,22 @@ pub fn read_typed(journal: &Path, id: &str) -> Result<Option<Record>, ReadFailur
         || record.attempt.as_ref().is_some_and(|attempt| {
             !record.consumed.contains(&attempt.cause) || attempt.input != record.input
         })
+        || (record.held && record.next_retry_ms.is_some())
+        || (!record.held
+            && record.next_retry_ms.is_some()
+            && (record.failure_count == 0
+                || record.first_failure_ms.is_none()
+                || record.attempt.is_some()))
     {
         return Err(ReadFailure::Unrecognized);
     }
     Ok(Some(record))
+}
+
+enum RecordMutation {
+    Write,
+    Keep,
+    Remove,
 }
 
 fn update<T>(
@@ -510,6 +580,30 @@ fn update_checked_in<T>(
     mutate: impl FnOnce(&mut Option<Record>) -> Result<T, String>,
     locale: &str,
 ) -> Result<T, String> {
+    mutate_checked_in(
+        journal,
+        unit,
+        checkpoint,
+        |slot| {
+            let result = mutate(slot)?;
+            let action = if slot.is_some() {
+                RecordMutation::Write
+            } else {
+                RecordMutation::Keep
+            };
+            Ok((action, result))
+        },
+        locale,
+    )
+}
+
+fn mutate_checked_in<T>(
+    journal: &Path,
+    unit: &Unit,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+    mutate: impl FnOnce(&mut Option<Record>) -> Result<(RecordMutation, T), String>,
+    locale: &str,
+) -> Result<T, String> {
     let id = unit.id_typed().map_err(|error| error.render(locale))?;
     let path = path(journal, &id).map_err(|e| e.render(locale))?;
     std::fs::create_dir_all(directory(journal)).map_err(|e| e.to_string())?;
@@ -517,12 +611,25 @@ fn update_checked_in<T>(
         .map_err(|error| solstone_core_journal_io::cli_diagnostics::lock_detail(locale, &error))?;
     checkpoint()?;
     let mut record = read_in(journal, &id, locale)?;
-    let result = mutate(&mut record)?;
-    if let Some(record) = record {
-        checkpoint()?;
-        write_json(path, &record, JsonWriteOptions::default()).map_err(|error| {
-            solstone_core_journal_io::cli_diagnostics::atomic_message(&error).render(locale)
-        })?;
+    let (action, result) = mutate(&mut record)?;
+    match action {
+        RecordMutation::Write => {
+            if let Some(record) = record {
+                checkpoint()?;
+                write_json(path, &record, JsonWriteOptions::default()).map_err(|error| {
+                    solstone_core_journal_io::cli_diagnostics::atomic_message(&error).render(locale)
+                })?;
+            }
+        }
+        RecordMutation::Keep => {}
+        RecordMutation::Remove => {
+            checkpoint()?;
+            #[expect(
+                clippy::disallowed_methods,
+                reason = "system internal: remove resolved or dismissed pure transient work-retry record"
+            )]
+            remove_file_immediate(&path).map_err(|e| e.to_string())?;
+        }
     }
     Ok(result)
 }
@@ -566,6 +673,7 @@ fn observe_held_checked_in(
         |slot| {
             if let Some(record) = slot {
                 record.reason = reason.into();
+                record.next_retry_ms = None;
                 if !record.held {
                     record.held = true;
                     record.input = input.into();
@@ -585,6 +693,7 @@ fn observe_held_checked_in(
                     attempt_prior_input: None,
                     failure_count: 0,
                     first_failure_ms: None,
+                    next_retry_ms: None,
                 });
             }
             Ok(())
@@ -595,12 +704,21 @@ fn observe_held_checked_in(
 
 /// Independent failures remain observable if a sibling record is malformed.
 pub fn list(journal: &Path) -> (Vec<Record>, Vec<String>) {
+    let (held, _, errors) = list_with_pending(journal);
+    (held, errors)
+}
+
+/// Read `health/work-retry/` in a single scan, returning `(held, pending_transient, errors)`,
+/// each sorted newest-day-first. Held records match [`list`]; pending transient records
+/// are unheld records scheduled for automatic retry.
+pub fn list_with_pending(journal: &Path) -> (Vec<Record>, Vec<Record>, Vec<String>) {
     let entries = match std::fs::read_dir(directory(journal)) {
         Ok(entries) => entries,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (vec![], vec![]),
-        Err(e) => return (vec![], vec![e.to_string()]),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (vec![], vec![], vec![]),
+        Err(e) => return (vec![], vec![], vec![e.to_string()]),
     };
-    let mut records = Vec::new();
+    let mut held = Vec::new();
+    let mut pending = Vec::new();
     let mut errors = Vec::new();
     for entry in entries {
         let entry = match entry {
@@ -619,13 +737,15 @@ pub fn list(journal: &Path) -> (Vec<Record>, Vec<String>) {
             .and_then(|s| s.to_str())
             .unwrap_or_default();
         match read(journal, id) {
-            Ok(Some(record)) if listed(&record) => records.push(record),
+            Ok(Some(record)) if listed(&record) => held.push(record),
+            Ok(Some(record)) if record.is_pending_transient_retry() => pending.push(record),
             Ok(_) => {}
             Err(e) => errors.push(format!("{}: {e}", path.display())),
         }
     }
-    records.sort_by(|a, b| b.unit.day().cmp(a.unit.day()));
-    (records, errors)
+    held.sort_by(|a, b| b.unit.day().cmp(a.unit.day()));
+    pending.sort_by(|a, b| b.unit.day().cmp(a.unit.day()));
+    (held, pending, errors)
 }
 
 /// Whether [`list`] shows a record: held work, never a retired daily talent's.
@@ -716,17 +836,47 @@ impl Drop for ExecutionClaim {
     }
 }
 
+/// Why acquiring a unit's non-blocking execution claim failed.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ExecutionClaimError {
+    /// Another worker currently holds this unit's zero-timeout per-unit claim lock.
+    Busy(String),
+    /// Coordinator lock timeout, validation error, or filesystem failure.
+    Failed(String),
+}
+
+impl std::fmt::Display for ExecutionClaimError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Busy(detail) | Self::Failed(detail) => formatter.write_str(detail),
+        }
+    }
+}
+
+impl std::error::Error for ExecutionClaimError {}
+
 /// Generic talent execution exclusion. Daily and native writers use their
 /// existing domain claims. Never hold the record lock while acquiring it.
 pub fn execution_claim(journal: &Path, unit: &Unit) -> Result<ExecutionClaim, String> {
-    let id = unit.id()?;
+    execution_claim_typed(journal, unit).map_err(|error| error.to_string())
+}
+
+/// Typed variant of [`execution_claim`] distinguishing per-unit contention
+/// (`ExecutionClaimError::Busy`) from coordinator or filesystem errors.
+pub fn execution_claim_typed(
+    journal: &Path,
+    unit: &Unit,
+) -> Result<ExecutionClaim, ExecutionClaimError> {
+    let id = unit.id().map_err(ExecutionClaimError::Failed)?;
     if read_only_locks_enabled() {
         return Ok(ExecutionClaim::noop());
     }
     let work_retry_dir = directory(journal);
     let coord_lock_base = execution_claims_lock_base(journal);
-    let _coord = hold_lock(&coord_lock_base, LockOptions::default()).map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(claims_directory(journal)).map_err(|e| e.to_string())?;
+    let _coord = hold_lock(&coord_lock_base, LockOptions::default())
+        .map_err(|e| ExecutionClaimError::Failed(e.to_string()))?;
+    std::fs::create_dir_all(claims_directory(journal))
+        .map_err(|e| ExecutionClaimError::Failed(e.to_string()))?;
     let claim_base = execution_claim_base(journal, &id);
     let sidecar_path = claims_directory(journal).join(format!("{id}.execution.lock"));
     let inner = hold_lock(
@@ -736,7 +886,10 @@ pub fn execution_claim(journal: &Path, unit: &Unit) -> Result<ExecutionClaim, St
             ..LockOptions::default()
         },
     )
-    .map_err(|e| e.to_string())?;
+    .map_err(|e| match e {
+        LockError::Timeout(_) => ExecutionClaimError::Busy(e.to_string()),
+        other => ExecutionClaimError::Failed(other.to_string()),
+    })?;
     Ok(ExecutionClaim {
         inner: Some(inner),
         work_retry_dir,
@@ -922,11 +1075,222 @@ pub fn finish_checked(
             record.owner = None;
         }
         record.held = remaining_reason.is_some();
+        record.next_retry_ms = None;
         if let Some(reason) = remaining_reason {
             record.reason = reason.into();
         }
         Ok(())
     })
+}
+
+/// Finish a consumed held-unit retry attempt that deferred on transient
+/// contention by transitioning it to a bounded pending transient retry while
+/// keeping its consumed cause so the owner ask cannot spin.
+pub fn finish_as_transient_retry_checked(
+    journal: &Path,
+    unit: &Unit,
+    attempt: &Attempt,
+    reason: &str,
+    now_ms: i64,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    checkpoint()?;
+    if reason.is_empty() {
+        return Err(solstone_core_cli_copy::render_for(
+            ENGLISH,
+            "journal.cli.reprocess.retry.missing.evidence",
+            &[],
+        ));
+    }
+    mutate_checked_in(
+        journal,
+        unit,
+        checkpoint,
+        |slot| {
+            let Some(record) = slot.as_mut() else {
+                return Ok((RecordMutation::Keep, ()));
+            };
+            if record.attempt.as_ref() != Some(attempt) {
+                return Ok((RecordMutation::Keep, ()));
+            }
+            record.attempt = None;
+            record.attempt_added_causes.clear();
+            record.attempt_prior_input = None;
+            if record
+                .owner
+                .as_ref()
+                .is_some_and(|id| attempt.cause == format!("owner:{id}"))
+            {
+                record.owner = None;
+            }
+            record.held = false;
+            record.reason = reason.into();
+            record.failure_count = 1;
+            record.first_failure_ms = Some(now_ms);
+            record.next_retry_ms = Some(now_ms.saturating_add(transient_retry_backoff_ms(1)));
+            Ok((RecordMutation::Write, ()))
+        },
+        ENGLISH,
+    )
+}
+
+/// Record one transient contention failure on an automatic retry-tracked unit.
+/// Returns `Ok(true)` if the record is now held (either already held or freshly
+/// escalated after hitting the failure and elapsed-time cap).
+pub fn record_transient_retry_checked(
+    journal: &Path,
+    unit: &Unit,
+    input: &str,
+    reason: &str,
+    now_ms: i64,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<bool, String> {
+    checkpoint()?;
+    if reason.is_empty() || input.is_empty() {
+        return Err(solstone_core_cli_copy::render_for(
+            ENGLISH,
+            "journal.cli.reprocess.retry.missing.evidence",
+            &[],
+        ));
+    }
+    mutate_checked_in(
+        journal,
+        unit,
+        checkpoint,
+        |slot| {
+            if let Some(record) = slot.as_mut() {
+                if record.held {
+                    return Ok((RecordMutation::Keep, true));
+                }
+                if record.input != input {
+                    let was_pure = is_pure_transient_retry(record);
+                    record.failure_count = 0;
+                    record.first_failure_ms = None;
+                    record.input = input.into();
+                    if was_pure {
+                        record.consumed = BTreeSet::from([input_cause(input)]);
+                    } else {
+                        record.consumed.insert(input_cause(input));
+                    }
+                }
+                record.reason = reason.into();
+                record.failure_count = record.failure_count.saturating_add(1);
+                let first = *record.first_failure_ms.get_or_insert(now_ms);
+                let escalate = record.failure_count >= TRANSIENT_ESCALATE_MIN_FAILURES
+                    && now_ms.saturating_sub(first) >= TRANSIENT_ESCALATE_MIN_ELAPSED_MS;
+                if escalate {
+                    record.held = true;
+                    record.next_retry_ms = None;
+                } else {
+                    record.held = false;
+                    record.next_retry_ms = Some(
+                        now_ms.saturating_add(transient_retry_backoff_ms(record.failure_count)),
+                    );
+                }
+                return Ok((RecordMutation::Write, record.held));
+            }
+            let backoff = transient_retry_backoff_ms(1);
+            *slot = Some(Record {
+                version: 1,
+                unit: unit.clone(),
+                held: false,
+                reason: reason.into(),
+                input: input.into(),
+                owner: None,
+                consumed: BTreeSet::from([input_cause(input)]),
+                attempt: None,
+                attempt_added_causes: Vec::new(),
+                attempt_prior_input: None,
+                failure_count: 1,
+                first_failure_ms: Some(now_ms),
+                next_retry_ms: Some(now_ms.saturating_add(backoff)),
+            });
+            Ok((RecordMutation::Write, false))
+        },
+        ENGLISH,
+    )
+}
+
+/// Push an existing pending transient retry's `next_retry_ms` forward without
+/// altering its failure count, elapsed window, or held state.
+pub fn postpone_pending_transient_retry_checked(
+    journal: &Path,
+    unit: &Unit,
+    target_next_retry_ms: i64,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    checkpoint()?;
+    if read_only_locks_enabled() {
+        return Ok(());
+    }
+    match read(journal, &unit.id()?)? {
+        Some(record)
+            if record.is_pending_transient_retry()
+                && record
+                    .next_retry_ms
+                    .is_some_and(|due| target_next_retry_ms > due) => {}
+        _ => return Ok(()),
+    }
+    mutate_checked_in(
+        journal,
+        unit,
+        checkpoint,
+        |slot| {
+            let Some(record) = slot.as_mut() else {
+                return Ok((RecordMutation::Keep, ()));
+            };
+            if record.is_pending_transient_retry()
+                && record
+                    .next_retry_ms
+                    .is_some_and(|due| target_next_retry_ms > due)
+            {
+                record.next_retry_ms = Some(target_next_retry_ms);
+                Ok((RecordMutation::Write, ()))
+            } else {
+                Ok((RecordMutation::Keep, ()))
+            }
+        },
+        ENGLISH,
+    )
+}
+
+/// Dismiss a stale pending transient retry (deleted/missing segment or disabled
+/// talent): pure transient records are removed from disk; non-pure records keep
+/// their permission memory with `next_retry_ms` cleared.
+pub fn dismiss_stale_transient_checked(
+    journal: &Path,
+    unit: &Unit,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    checkpoint()?;
+    if read_only_locks_enabled() {
+        return Ok(());
+    }
+    match read(journal, &unit.id()?)? {
+        Some(record) if record.is_pending_transient_retry() => {}
+        _ => return Ok(()),
+    }
+    mutate_checked_in(
+        journal,
+        unit,
+        checkpoint,
+        |slot| {
+            let Some(record) = slot.as_mut() else {
+                return Ok((RecordMutation::Keep, ()));
+            };
+            if !record.is_pending_transient_retry() {
+                return Ok((RecordMutation::Keep, ()));
+            }
+            if is_pure_transient_retry(record) {
+                return Ok((RecordMutation::Remove, ()));
+            }
+            record.next_retry_ms = None;
+            record.failure_count = 0;
+            record.first_failure_ms = None;
+            Ok((RecordMutation::Write, ()))
+        },
+        ENGLISH,
+    )
 }
 
 /// Release an uncommitted retry attempt when work deferred before publishing
@@ -973,12 +1337,27 @@ pub fn reconcile_accepted_checked(
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), String> {
     checkpoint()?;
+    if read_only_locks_enabled() {
+        return Ok(());
+    }
     if read(journal, &unit.id()?)?.is_none() {
         return Ok(());
     }
-    update_checked(journal, unit, checkpoint, |slot| {
-        if let Some(record) = slot {
+    mutate_checked_in(
+        journal,
+        unit,
+        checkpoint,
+        |slot| {
+            let Some(record) = slot.as_mut() else {
+                return Ok((RecordMutation::Keep, ()));
+            };
+            if is_pure_transient_retry(record) {
+                return Ok((RecordMutation::Remove, ()));
+            }
             record.held = false;
+            record.next_retry_ms = None;
+            record.failure_count = 0;
+            record.first_failure_ms = None;
             record.attempt = None;
             record.attempt_added_causes.clear();
             record.attempt_prior_input = None;
@@ -989,9 +1368,10 @@ pub fn reconcile_accepted_checked(
             {
                 record.owner = None;
             }
-        }
-        Ok(())
-    })
+            Ok((RecordMutation::Write, ()))
+        },
+        ENGLISH,
+    )
 }
 
 /// Writer-owned floor disposition, outside prunable diagnostic logs. The
@@ -1027,6 +1407,7 @@ pub fn record_floor_outcome_checked(
                     record.held = false;
                     record.failure_count = 0;
                     record.first_failure_ms = None;
+                    record.next_retry_ms = None;
                 }
             }
             Some(reason) => {
@@ -1043,6 +1424,7 @@ pub fn record_floor_outcome_checked(
                     attempt_prior_input: None,
                     failure_count: 0,
                     first_failure_ms: None,
+                    next_retry_ms: None,
                 });
                 if record.input != input && !record.held {
                     record.failure_count = 0;
@@ -1055,6 +1437,9 @@ pub fn record_floor_outcome_checked(
                 let first = *record.first_failure_ms.get_or_insert(now_ms);
                 record.held |=
                     record.failure_count >= 5 && now_ms.saturating_sub(first) >= 7_200_000;
+                if record.held {
+                    record.next_retry_ms = None;
+                }
             }
         }
         Ok(())
@@ -2107,5 +2492,513 @@ mod tests {
             after_changed.permission("input-b", &[]),
             Some(grant_changed)
         );
+    }
+
+    fn detection_unit(day: &str, segment: &str) -> Unit {
+        Unit::Segment {
+            day: day.into(),
+            stream: "desktop".into(),
+            segment: segment.into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        }
+    }
+
+    #[test]
+    fn transient_retry_legacy_deserialization_serialization_and_contradiction_rejection() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = detection_unit("20261209", "100000_60");
+        let id = unit.id().unwrap();
+        let dir = directory(root.path());
+        std::fs::create_dir_all(&dir).unwrap();
+        let record_path = dir.join(format!("{id}.json"));
+
+        // Pre-change legacy JSON lacking `next_retry_ms` deserializes cleanly.
+        let legacy = serde_json::json!({
+            "version": 1,
+            "unit": unit,
+            "held": true,
+            "reason": "talent_stage_failed",
+            "input": "sense-hash-1",
+            "owner": null,
+            "consumed": ["input:sense-hash-1"],
+            "attempt": null,
+            "failure_count": 0,
+            "first_failure_ms": null
+        });
+        std::fs::write(&record_path, serde_json::to_vec(&legacy).unwrap()).unwrap();
+        let parsed = read_typed(root.path(), &id).unwrap().unwrap();
+        assert_eq!(parsed.next_retry_ms, None);
+        assert!(!parsed.is_pending_transient_retry());
+        let serialized = serde_json::to_value(&parsed).unwrap();
+        assert!(
+            serialized.get("next_retry_ms").is_none(),
+            "next_retry_ms: None must be omitted from JSON"
+        );
+
+        // Contradiction 1: held: true with next_retry_ms: Some(_).
+        let mut bad1 = legacy.clone();
+        bad1["next_retry_ms"] = serde_json::json!(1_760_000_120_000_i64);
+        std::fs::write(&record_path, serde_json::to_vec(&bad1).unwrap()).unwrap();
+        assert!(matches!(
+            read_typed(root.path(), &id),
+            Err(ReadFailure::Unrecognized)
+        ));
+
+        // Contradiction 2: !held with next_retry_ms: Some(_) and failure_count == 0.
+        let bad2 = serde_json::json!({
+            "version": 1,
+            "unit": unit,
+            "held": false,
+            "reason": "trust_lock_busy",
+            "input": "sense-hash-1",
+            "owner": null,
+            "consumed": ["input:sense-hash-1"],
+            "attempt": null,
+            "failure_count": 0,
+            "first_failure_ms": 1_760_000_000_000_i64,
+            "next_retry_ms": 1_760_000_120_000_i64
+        });
+        std::fs::write(&record_path, serde_json::to_vec(&bad2).unwrap()).unwrap();
+        assert!(matches!(
+            read_typed(root.path(), &id),
+            Err(ReadFailure::Unrecognized)
+        ));
+
+        // Contradiction 3: !held with next_retry_ms: Some(_) and first_failure_ms == None.
+        let bad3 = serde_json::json!({
+            "version": 1,
+            "unit": unit,
+            "held": false,
+            "reason": "trust_lock_busy",
+            "input": "sense-hash-1",
+            "owner": null,
+            "consumed": ["input:sense-hash-1"],
+            "attempt": null,
+            "failure_count": 1,
+            "first_failure_ms": null,
+            "next_retry_ms": 1_760_000_120_000_i64
+        });
+        std::fs::write(&record_path, serde_json::to_vec(&bad3).unwrap()).unwrap();
+        assert!(matches!(
+            read_typed(root.path(), &id),
+            Err(ReadFailure::Unrecognized)
+        ));
+
+        // Contradiction 4: !held with next_retry_ms: Some(_) and attempt: Some(_).
+        let bad4 = serde_json::json!({
+            "version": 1,
+            "unit": unit,
+            "held": false,
+            "reason": "trust_lock_busy",
+            "input": "sense-hash-1",
+            "owner": null,
+            "consumed": ["input:sense-hash-1"],
+            "attempt": {
+                "cause": "input:sense-hash-1",
+                "input": "sense-hash-1",
+                "reason": "trust_lock_busy"
+            },
+            "failure_count": 1,
+            "first_failure_ms": 1_760_000_000_000_i64,
+            "next_retry_ms": 1_760_000_120_000_i64
+        });
+        std::fs::write(&record_path, serde_json::to_vec(&bad4).unwrap()).unwrap();
+        assert!(matches!(
+            read_typed(root.path(), &id),
+            Err(ReadFailure::Unrecognized)
+        ));
+    }
+
+    #[test]
+    fn transient_retry_backoff_schedule_escalation_and_listing() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = detection_unit("20261209", "100000_60");
+        let id = unit.id().unwrap();
+        let t0 = 1_760_000_000_000_i64;
+
+        let expected = [
+            (t0, 1_u32, 120_000_i64),
+            (t0 + 120_000, 2, 300_000),
+            (t0 + 420_000, 3, 900_000),
+            (t0 + 1_320_000, 4, 1_800_000),
+            (t0 + 3_120_000, 5, 3_600_000),
+            // 5 failures reached, but elapsed < 2h -> still unheld with 60m backoff.
+            (t0 + 6_720_000, 6, 3_600_000),
+        ];
+        for (now, count, backoff) in expected {
+            let escalated = record_transient_retry_checked(
+                root.path(),
+                &unit,
+                "sense-a",
+                "trust_lock_busy",
+                now,
+                &|| Ok(()),
+            )
+            .unwrap();
+            assert!(!escalated, "failure {count} before 2h must stay unheld");
+            let rec = read(root.path(), &id).unwrap().unwrap();
+            assert!(!rec.held);
+            assert!(rec.is_pending_transient_retry());
+            assert_eq!(rec.failure_count(), count);
+            assert_eq!(rec.first_failure_ms(), Some(t0));
+            assert_eq!(rec.next_retry_ms, Some(now + backoff));
+            assert_eq!(rec.pending_retry_due(now + backoff - 1), None);
+            assert_eq!(rec.pending_retry_due(now + backoff), Some(count));
+        }
+
+        // `list` excludes pending transient records; `list_with_pending` returns them in pending only.
+        let (held_only, errs) = list(root.path());
+        assert!(errs.is_empty());
+        assert!(held_only.is_empty());
+        let (held, pending, errs) = list_with_pending(root.path());
+        assert!(errs.is_empty());
+        assert!(held.is_empty());
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].unit, unit);
+
+        // Once >= 5 failures AND >= 2h elapsed, escalate to held: true, next_retry_ms: None.
+        let escalated = record_transient_retry_checked(
+            root.path(),
+            &unit,
+            "sense-a",
+            "trust_lock_busy",
+            t0 + 7_200_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(escalated);
+        let rec = read(root.path(), &id).unwrap().unwrap();
+        assert!(rec.held);
+        assert_eq!(rec.next_retry_ms, None);
+        assert!(!rec.is_pending_transient_retry());
+        let (held, pending, errs) = list_with_pending(root.path());
+        assert!(errs.is_empty());
+        assert_eq!(held.len(), 1);
+        assert!(pending.is_empty());
+    }
+
+    #[test]
+    fn transient_retry_held_noop_input_change_checkpoint_and_transitions() {
+        let root = tempfile::tempdir().unwrap();
+        let t0 = 1_760_000_000_000_i64;
+
+        // 1. Already-held record is a strict no-op (must not overwrite reason or un-hold).
+        let held_unit = detection_unit("20261209", "100100_60");
+        let held_id = held_unit.id().unwrap();
+        observe_held(
+            root.path(),
+            &held_unit,
+            "incomplete_json_length",
+            "sense-held",
+        )
+        .unwrap();
+        let before = read(root.path(), &held_id).unwrap().unwrap();
+        let still_held = record_transient_retry_checked(
+            root.path(),
+            &held_unit,
+            "sense-held",
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(still_held);
+        assert_eq!(read(root.path(), &held_id).unwrap().unwrap(), before);
+
+        // 2. Checkpoint abort leaves disk untouched.
+        let cancelled_unit = detection_unit("20261209", "100200_60");
+        let cancelled_id = cancelled_unit.id().unwrap();
+        assert!(
+            record_transient_retry_checked(
+                root.path(),
+                &cancelled_unit,
+                "sense-c",
+                "trust_lock_busy",
+                t0,
+                &|| Err("cancelled".into()),
+            )
+            .is_err()
+        );
+        assert!(read(root.path(), &cancelled_id).unwrap().is_none());
+
+        // 3. Input change on a pure pending transient record keeps it pure so reconcile unlinks it.
+        let pure_unit = detection_unit("20261209", "100300_60");
+        let pure_id = pure_unit.id().unwrap();
+        let pure_path = path(root.path(), &pure_id).unwrap();
+        record_transient_retry_checked(
+            root.path(),
+            &pure_unit,
+            "sense-v1",
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        record_transient_retry_checked(
+            root.path(),
+            &pure_unit,
+            "sense-v1",
+            "trust_lock_busy",
+            t0 + 120_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        record_transient_retry_checked(
+            root.path(),
+            &pure_unit,
+            "sense-v2",
+            "trust_lock_busy",
+            t0 + 420_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let after_change = read(root.path(), &pure_id).unwrap().unwrap();
+        assert_eq!(after_change.failure_count(), 1);
+        assert_eq!(after_change.first_failure_ms(), Some(t0 + 420_000));
+        assert_eq!(after_change.input, "sense-v2");
+        assert_eq!(
+            after_change.consumed,
+            BTreeSet::from([input_cause("sense-v2")])
+        );
+        reconcile_accepted_checked(root.path(), &pure_unit, &|| Ok(())).unwrap();
+        assert!(
+            !pure_path.exists(),
+            "pure transient retry must unlink cleanly on reconcile even after input change"
+        );
+
+        // 4. Negative twin: input change on a NON-PURE pending transient record preserves prior consumed causes.
+        let non_pure_unit = detection_unit("20261209", "100400_60");
+        let non_pure_id = non_pure_unit.id().unwrap();
+        let non_pure_path = path(root.path(), &non_pure_id).unwrap();
+        observe_held(
+            root.path(),
+            &non_pure_unit,
+            "talent_stage_failed",
+            "sense-1",
+        )
+        .unwrap();
+        let owner_ask = request(root.path(), &non_pure_unit).unwrap();
+        let grant = read(root.path(), &non_pure_id)
+            .unwrap()
+            .unwrap()
+            .permission("sense-1", &[])
+            .unwrap();
+        consume(
+            root.path(),
+            &non_pure_unit,
+            &grant,
+            "talent_stage_failed",
+            "sense-1",
+            &[],
+        )
+        .unwrap();
+        finish_as_transient_retry_checked(
+            root.path(),
+            &non_pure_unit,
+            &grant,
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        // Mismatched attempt is a strict no-op.
+        let stale_attempt = Attempt {
+            cause: "owner:00000000000000000000000000000000".into(),
+            input: "sense-1".into(),
+            reason: "talent_stage_failed".into(),
+        };
+        finish_as_transient_retry_checked(
+            root.path(),
+            &non_pure_unit,
+            &stale_attempt,
+            "other",
+            t0 + 999_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let transitioned = read(root.path(), &non_pure_id).unwrap().unwrap();
+        assert!(!transitioned.held);
+        assert_eq!(transitioned.owner, None);
+        assert_eq!(transitioned.attempt, None);
+        assert_eq!(transitioned.reason, "trust_lock_busy");
+        assert_eq!(transitioned.failure_count(), 1);
+        assert_eq!(transitioned.next_retry_ms, Some(t0 + 120_000));
+        assert!(
+            transitioned
+                .consumed
+                .contains(&format!("owner:{owner_ask}"))
+        );
+
+        // Input change on non-pure record keeps spent owner cause intact.
+        record_transient_retry_checked(
+            root.path(),
+            &non_pure_unit,
+            "sense-2",
+            "trust_lock_busy",
+            t0 + 200_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let non_pure_changed = read(root.path(), &non_pure_id).unwrap().unwrap();
+        assert_eq!(non_pure_changed.failure_count(), 1);
+        assert!(
+            non_pure_changed
+                .consumed
+                .contains(&format!("owner:{owner_ask}"))
+        );
+        assert!(non_pure_changed.consumed.contains(&input_cause("sense-1")));
+        assert!(non_pure_changed.consumed.contains(&input_cause("sense-2")));
+        reconcile_accepted_checked(root.path(), &non_pure_unit, &|| Ok(())).unwrap();
+        assert!(
+            non_pure_path.is_file(),
+            "non-pure transient record must preserve permission memory on reconcile"
+        );
+        let cleared = read(root.path(), &non_pure_id).unwrap().unwrap();
+        assert!(!cleared.held);
+        assert_eq!(cleared.next_retry_ms, None);
+        assert_eq!(cleared.failure_count(), 0);
+        assert_eq!(cleared.first_failure_ms(), None);
+        assert!(cleared.consumed.contains(&format!("owner:{owner_ask}")));
+    }
+
+    #[test]
+    fn transient_retry_postpone_observe_held_dismiss_cause_and_execution_claim_busy() {
+        let root = tempfile::tempdir().unwrap();
+        let t0 = 1_760_000_000_000_i64;
+
+        // Postpone on absent record is an unlocked no-op (creates no records.lock).
+        let absent = detection_unit("20261209", "100500_60");
+        postpone_pending_transient_retry_checked(root.path(), &absent, t0 + 900_000, &|| Ok(()))
+            .unwrap();
+        assert!(!directory(root.path()).join("records.lock").exists());
+
+        // Postpone moves next_retry_ms forward only, without touching failure_count/first_failure_ms/held.
+        let unit = detection_unit("20261209", "100600_60");
+        let id = unit.id().unwrap();
+        record_transient_retry_checked(
+            root.path(),
+            &unit,
+            "sense-a",
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        postpone_pending_transient_retry_checked(root.path(), &unit, t0 + 60_000, &|| Ok(()))
+            .unwrap();
+        assert_eq!(
+            read(root.path(), &id).unwrap().unwrap().next_retry_ms,
+            Some(t0 + 120_000),
+            "postpone must never move next_retry_ms backward"
+        );
+        postpone_pending_transient_retry_checked(root.path(), &unit, t0 + 900_000, &|| Ok(()))
+            .unwrap();
+        let postponed = read(root.path(), &id).unwrap().unwrap();
+        assert_eq!(postponed.next_retry_ms, Some(t0 + 900_000));
+        assert_eq!(postponed.failure_count(), 1);
+        assert_eq!(postponed.first_failure_ms(), Some(t0));
+        assert!(!postponed.held);
+
+        // observe_held_checked on a pending transient record sets held: true and clears next_retry_ms.
+        observe_held_checked(
+            root.path(),
+            &unit,
+            "talent_stage_failed",
+            "sense-a",
+            &|| Ok(()),
+        )
+        .unwrap();
+        let held = read(root.path(), &id).unwrap().unwrap();
+        assert!(held.held);
+        assert_eq!(held.next_retry_ms, None);
+        assert_eq!(held.reason, "talent_stage_failed");
+        // dismiss_stale_transient_checked leaves held records intact.
+        dismiss_stale_transient_checked(root.path(), &unit, &|| Ok(())).unwrap();
+        assert!(read(root.path(), &id).unwrap().unwrap().held);
+
+        // dismiss_stale_transient_checked unlinks pure pending transient records.
+        let pure = detection_unit("20261209", "100700_60");
+        let pure_id = pure.id().unwrap();
+        let pure_path = path(root.path(), &pure_id).unwrap();
+        record_transient_retry_checked(
+            root.path(),
+            &pure,
+            "sense-p",
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        dismiss_stale_transient_checked(root.path(), &pure, &|| Ok(())).unwrap();
+        assert!(!pure_path.exists());
+
+        // dismiss_stale_transient_checked clears next_retry_ms on non-pure pending transient records
+        // while preserving consumed causes.
+        let non_pure = detection_unit("20261209", "100800_60");
+        let non_pure_id = non_pure.id().unwrap();
+        observe_held(root.path(), &non_pure, "talent_stage_failed", "sense-np").unwrap();
+        let owner_ask = request(root.path(), &non_pure).unwrap();
+        let grant = read(root.path(), &non_pure_id)
+            .unwrap()
+            .unwrap()
+            .permission("sense-np", &[])
+            .unwrap();
+        consume(
+            root.path(),
+            &non_pure,
+            &grant,
+            "talent_stage_failed",
+            "sense-np",
+            &[],
+        )
+        .unwrap();
+        finish_as_transient_retry_checked(
+            root.path(),
+            &non_pure,
+            &grant,
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        dismiss_stale_transient_checked(root.path(), &non_pure, &|| Ok(())).unwrap();
+        let dismissed = read(root.path(), &non_pure_id).unwrap().unwrap();
+        assert!(!dismissed.held);
+        assert_eq!(dismissed.next_retry_ms, None);
+        assert_eq!(dismissed.failure_count(), 0);
+        assert_eq!(dismissed.first_failure_ms(), None);
+        assert!(dismissed.consumed.contains(&format!("owner:{owner_ask}")));
+
+        // parse_transient_retry_cause positive & negative cases.
+        assert_eq!(
+            parse_transient_retry_cause(&transient_retry_cause(1)),
+            Some(1)
+        );
+        assert_eq!(parse_transient_retry_cause("transient:42"), Some(42));
+        assert_eq!(parse_transient_retry_cause("transient:0"), None);
+        assert_eq!(parse_transient_retry_cause("transient:"), None);
+        assert_eq!(parse_transient_retry_cause("transient:+1"), None);
+        assert_eq!(parse_transient_retry_cause("transient:abc"), None);
+        assert_eq!(parse_transient_retry_cause("owner:1"), None);
+
+        // execution_claim_typed returns Busy on per-unit lock contention, Failed on invalid unit.
+        let claim = execution_claim_typed(root.path(), &unit).unwrap();
+        assert!(matches!(
+            execution_claim_typed(root.path(), &unit),
+            Err(ExecutionClaimError::Busy(_))
+        ));
+        drop(claim);
+        let invalid = Unit::Segment {
+            day: "bad".into(),
+            stream: "desktop".into(),
+            segment: "100000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        assert!(matches!(
+            execution_claim_typed(root.path(), &invalid),
+            Err(ExecutionClaimError::Failed(_))
+        ));
     }
 }

@@ -113,7 +113,7 @@ pub use platform::{
     windows_launch_path_preparation_receipt_for_test,
 };
 pub use restart::{
-    EXIT_TEMPFAIL, RestartPolicy, STRUGGLING_THRESHOLD, TEMPFAIL_DELAY, describe_exit,
+    EXIT_EMPTY, EXIT_TEMPFAIL, RestartPolicy, STRUGGLING_THRESHOLD, TEMPFAIL_DELAY, describe_exit,
     exit_status_for_code,
 };
 

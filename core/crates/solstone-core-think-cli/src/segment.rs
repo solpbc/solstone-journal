@@ -976,33 +976,51 @@ fn thinking_is_current(
 }
 
 #[allow(clippy::too_many_arguments)]
-/// A held talent reuses the verified Sense output. No Sense rerun, activity
-/// replay, successful sibling or whole-day work is hidden here. A held Sense
-/// is the segment's first step, so retrying it thinks the segment again.
+/// A held or transiently retrying talent reuses the verified Sense output. No
+/// Sense rerun, activity replay, successful sibling or whole-day work is hidden
+/// here. A held Sense is the segment's first step, so retrying it thinks the
+/// segment again.
 pub(crate) fn retry_talent(
     context: &ThinkContext,
     log: &mut RunLogWriter,
-    segment: &str,
-    stream: &str,
-    talent: &str,
+    unit: &solstone_core_system::work_retry::Unit,
 ) -> Result<ModeResult, crate::dispatch::RunFailure> {
+    let solstone_core_system::work_retry::Unit::Segment {
+        segment,
+        stream,
+        talent,
+        ..
+    } = unit
+    else {
+        return Err("retry unit is not a segment talent".into());
+    };
+    let segment = segment.as_str();
+    let stream = stream.as_str();
+    let talent = talent.as_str();
+    let is_tracked_nongating = SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&talent);
+    let is_automatic_transient = context.retry.is_none() && is_tracked_nongating;
     // A Strava tile is body data that no talent reads. Work held on one from
     // before ends as the retry of finished work does: accepted, its hold
     // released, with no model call.
     if stream == STRAVA_STREAM {
-        if let Some((unit, _)) = &context.retry {
+        if let Some((selected, _)) = &context.retry {
             solstone_core_system::work_retry::reconcile_accepted_checked(
+                &context.journal,
+                selected,
+                &|| context.checkpoint(),
+            )?;
+        } else if is_automatic_transient {
+            solstone_core_system::work_retry::dismiss_stale_transient_checked(
                 &context.journal,
                 unit,
                 &|| context.checkpoint(),
             )?;
+            return Ok(ModeResult::deferred_empty());
         }
         log_skip(log, context, talent, segment, "body_data", Some(stream));
         return Ok(ModeResult::default());
     }
-    if !SEGMENT_FLOOR_TALENTS.contains(&talent)
-        && !SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&talent)
-    {
+    if !SEGMENT_FLOOR_TALENTS.contains(&talent) && !is_tracked_nongating {
         // Finished elsewhere, or no longer selected: nothing is left to
         // retry, so the hold is released rather than retried every pass.
         let progress = read_segment_progress(
@@ -1023,10 +1041,10 @@ pub(crate) fn retry_talent(
             lookup_segment_progress(&progress.value, stream, segment),
         );
         if !pending.contains(talent) {
-            if let Some((unit, _)) = &context.retry {
+            if let Some((selected, _)) = &context.retry {
                 solstone_core_system::work_retry::reconcile_accepted_checked(
                     &context.journal,
-                    unit,
+                    selected,
                     &|| context.checkpoint(),
                 )?;
             }
@@ -1060,15 +1078,23 @@ pub(crate) fn retry_talent(
             include_disabled: false,
         },
     )?;
-    let config = configs.iter().find(|c| c.key == talent).ok_or_else(|| {
-        context.failure(|locale| {
+    let Some(config) = configs.iter().find(|c| c.key == talent) else {
+        if is_automatic_transient {
+            solstone_core_system::work_retry::dismiss_stale_transient_checked(
+                &context.journal,
+                unit,
+                &|| context.checkpoint(),
+            )?;
+            return Ok(ModeResult::deferred_empty());
+        }
+        return Err(context.failure(|locale| {
             solstone_core_cli_copy::render_for(
                 locale,
                 "journal.cli.think.retry.talent.disabled",
                 &[],
             )
-        })
-    })?;
+        }));
+    };
     let runtime = crate::dispatch::runtime()?;
     let item = match dispatch_agent(
         context,
@@ -1083,6 +1109,22 @@ pub(crate) fn retry_talent(
     ) {
         Ok(AgentDispatch::Pending(item)) => item,
         Ok(AgentDispatch::Skipped) => {
+            if is_automatic_transient && context.checkpoint().is_ok() {
+                match crate::retry::inspect_transient_segment(&context.journal, unit) {
+                    crate::retry::TransientSegmentState::Stale => {
+                        solstone_core_system::work_retry::dismiss_stale_transient_checked(
+                            &context.journal,
+                            unit,
+                            &|| context.checkpoint(),
+                        )?;
+                        return Ok(ModeResult::deferred_empty());
+                    }
+                    crate::retry::TransientSegmentState::Unreadable(_) => {}
+                    crate::retry::TransientSegmentState::Live => {
+                        observe_nongating_hold_unit_with_fallback(context, unit, "talent_skipped");
+                    }
+                }
+            }
             return Err(context.failure(|locale| {
                 solstone_core_cli_copy::render_for(
                     locale,
@@ -1092,6 +1134,22 @@ pub(crate) fn retry_talent(
             }));
         }
         Err(_) => {
+            if is_automatic_transient && context.checkpoint().is_ok() {
+                match crate::retry::inspect_transient_segment(&context.journal, unit) {
+                    crate::retry::TransientSegmentState::Stale => {
+                        solstone_core_system::work_retry::dismiss_stale_transient_checked(
+                            &context.journal,
+                            unit,
+                            &|| context.checkpoint(),
+                        )?;
+                        return Ok(ModeResult::deferred_empty());
+                    }
+                    crate::retry::TransientSegmentState::Unreadable(_) => {}
+                    crate::retry::TransientSegmentState::Live => {
+                        observe_nongating_hold_unit_with_fallback(context, unit, "dispatch_failed");
+                    }
+                }
+            }
             return Err(context.failure(|locale| {
                 solstone_core_cli_copy::render_for(
                     locale,
@@ -1101,14 +1159,66 @@ pub(crate) fn retry_talent(
             }));
         }
     };
+    let mut observed_outcome: Option<(String, DrainOutcome)> = None;
     let result = drain_with_deadline_observed(
         context,
         &runtime,
         vec![item],
         Some(crate::dispatch::DEFAULT_THINK_TIMEOUT),
-        &mut |item, outcome| log_use_terminal(log, context, segment, Some(stream), item, outcome),
+        &mut |item, outcome| {
+            observed_outcome = Some((item.use_id.clone(), outcome.clone()));
+            log_use_terminal(log, context, segment, Some(stream), item, outcome);
+        },
     );
-    if result.failed == 0 {
+    if result.failed != 0 && is_tracked_nongating {
+        if let Some((use_id, outcome)) = &observed_outcome {
+            let state = match outcome {
+                DrainOutcome::Fail { state, .. } => *state,
+                DrainOutcome::Finish => "",
+            };
+            let reason_code = terminal_error_reason_code(&context.journal, use_id);
+            let is_cancelled = state == "cancelled"
+                || reason_code.as_deref() == Some("cancelled")
+                || context.checkpoint().is_err();
+            if is_cancelled {
+                return Ok(result);
+            }
+            if matches!(
+                reason_code.as_deref(),
+                Some("trust_lock_busy" | "unit_claimed")
+            ) {
+                return Ok(ModeResult::deferred_empty());
+            }
+            let is_provider_deferral = reason_code
+                .as_deref()
+                .is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
+                || is_retryable_capacity_exhausted(&context.journal, use_id, outcome);
+            if is_provider_deferral {
+                return Ok(result);
+            }
+            if is_automatic_transient {
+                let fallback = if state == "timeout" {
+                    "timeout"
+                } else {
+                    "worker_failed"
+                };
+                observe_nongating_hold_unit_with_fallback(
+                    context,
+                    unit,
+                    reason_code.as_deref().unwrap_or(fallback),
+                );
+            }
+        } else if is_automatic_transient && context.checkpoint().is_ok() {
+            let fallback = if result.timed_out {
+                "timeout"
+            } else {
+                "worker_failed"
+            };
+            observe_nongating_hold_unit_with_fallback(context, unit, fallback);
+        }
+        return Ok(result);
+    }
+    if result.failed == 0 && !result.deferred_exit {
         let directory = find_segment_dir(&context.journal, &context.day, segment, Some(stream))
             .ok_or_else(|| {
                 context.failure(|locale| {
@@ -1345,6 +1455,57 @@ fn terminal_error_reason_code(journal: &std::path::Path, use_id: &str) -> Option
         .map(str::to_owned)
 }
 
+fn observe_nongating_hold_unit_with_fallback(
+    context: &ThinkContext,
+    unit: &solstone_core_system::work_retry::Unit,
+    reason: &str,
+) {
+    let solstone_core_system::work_retry::Unit::Segment {
+        segment, talent, ..
+    } = unit
+    else {
+        return;
+    };
+    if !SEGMENT_RETRY_TRACKED_NONGATING_TALENTS.contains(&talent.as_str()) {
+        return;
+    }
+    let unit_id = match unit.id() {
+        Ok(id) => id,
+        Err(error) => {
+            log::warn!("unable to build retry id for {talent} on {segment}: {error}");
+            return;
+        }
+    };
+    let existing = solstone_core_system::work_retry::read(&context.journal, &unit_id)
+        .ok()
+        .flatten();
+    if existing.as_ref().is_some_and(|record| record.held) {
+        return;
+    }
+    let input = match solstone_core_system::work_retry::input::current(&context.journal, unit) {
+        Ok(input) => input,
+        Err(error) => match existing
+            .map(|record| record.input)
+            .filter(|i| !i.is_empty())
+        {
+            Some(fallback) => fallback,
+            None => {
+                log::warn!("unable to hash retry input for {talent} on {segment}: {error}");
+                return;
+            }
+        },
+    };
+    if let Err(error) = solstone_core_system::work_retry::observe_held_checked(
+        &context.journal,
+        unit,
+        reason,
+        &input,
+        &|| context.checkpoint(),
+    ) {
+        log::warn!("unable to record hold for {talent} on {segment}: {error}");
+    }
+}
+
 /// Record a `work_retry` hold for a retry-tracked non-gating segment talent
 /// (e.g. `entities:detection`) when dispatch, timeout, or worker crashes
 /// prevent the worker itself from persisting the hold. Never overwrites an
@@ -1372,35 +1533,7 @@ fn observe_nongating_hold(
         },
     };
     let unit = segment_talent_unit(context, dir, segment, stream, talent);
-    let unit_id = match unit.id() {
-        Ok(id) => id,
-        Err(error) => {
-            log::warn!("unable to build retry id for {talent} on {segment}: {error}");
-            return;
-        }
-    };
-    if matches!(
-        solstone_core_system::work_retry::read(&context.journal, &unit_id),
-        Ok(Some(record)) if record.held
-    ) {
-        return;
-    }
-    let input = match solstone_core_system::work_retry::input::current(&context.journal, &unit) {
-        Ok(input) => input,
-        Err(error) => {
-            log::warn!("unable to hash retry input for {talent} on {segment}: {error}");
-            return;
-        }
-    };
-    if let Err(error) = solstone_core_system::work_retry::observe_held_checked(
-        &context.journal,
-        &unit,
-        reason,
-        &input,
-        &|| context.checkpoint(),
-    ) {
-        log::warn!("unable to record hold for {talent} on {segment}: {error}");
-    }
+    observe_nongating_hold_unit_with_fallback(context, &unit, reason);
 }
 
 fn is_retryable_capacity_exhausted(
@@ -1512,10 +1645,21 @@ fn drain_selected(
             && let DrainOutcome::Fail { state, .. } = effective_outcome
         {
             let reason_code = terminal_error_reason_code(&context.journal, &effective_use_id);
-            if !reason_code
-                .as_deref()
-                .is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
-            {
+            let skip_hold = state == "cancelled"
+                || context.checkpoint().is_err()
+                || matches!(
+                    reason_code.as_deref(),
+                    Some("trust_lock_busy" | "unit_claimed" | "cancelled")
+                )
+                || reason_code
+                    .as_deref()
+                    .is_some_and(solstone_core_talent_runtime::is_deferred_hold_reason)
+                || is_retryable_capacity_exhausted(
+                    &context.journal,
+                    &effective_use_id,
+                    &effective_outcome,
+                );
+            if !skip_hold {
                 let fallback = if state == "timeout" {
                     "timeout"
                 } else {
@@ -8124,7 +8268,7 @@ fn held_entities_detection_is_set_aside_and_survives_retry_talent_guard() {
     retry_ctx.retry = Some((unit.clone(), attempt));
     // With no talent config on disk, retry_talent fails at config lookup AFTER passing
     // the segment_pending_talents guard — proving the guard did not drop the hold!
-    let err = retry_talent(&retry_ctx, &mut log, segment, "notes", "entities:detection")
+    let err = retry_talent(&retry_ctx, &mut log, &unit)
         .expect_err("expected disabled/missing talent config error, not silent hold drop");
     assert!(!err.to_string().is_empty());
     assert!(
@@ -10150,5 +10294,610 @@ fn consolidation_fails_closed_on_damaged_config_or_retired_files_and_recovers_vi
             Ok(None)
         );
         assert_eq!(span_entity_ids(journal), vec!["elena_vance"]);
+    }
+}
+
+#[cfg(test)]
+mod transient_detection_retry_tests {
+    use super::*;
+    use crate::context::{CortexBoundary, DispatchFailure};
+    use solstone_core_cortex_client::{
+        CortexRequest, FinishFields, TimedOutUse, UseCompletion, UseEndState, WaitForUsesReport,
+    };
+    use solstone_core_system::work_retry::{self, Unit};
+    use std::path::PathBuf;
+    use std::sync::{Arc, Mutex};
+
+    enum ScriptedOutcome {
+        Finish,
+        Error {
+            reason_code: &'static str,
+            retryable: bool,
+        },
+        Cancelled,
+        Timeout,
+        DispatchErr,
+    }
+
+    struct ScriptedRetryCortex {
+        journal: PathBuf,
+        outcome: Mutex<Option<ScriptedOutcome>>,
+        dispatched: Mutex<Vec<String>>,
+        simulate_worker_reconcile: Option<Unit>,
+    }
+
+    impl CortexBoundary for ScriptedRetryCortex {
+        fn dispatch(
+            &self,
+            _runtime: &tokio::runtime::Runtime,
+            request: &CortexRequest,
+        ) -> Result<String, DispatchFailure> {
+            self.dispatched.lock().unwrap().push(request.name.clone());
+            let use_id = format!("use-{}", self.dispatched.lock().unwrap().len());
+            if matches!(
+                self.outcome.lock().unwrap().as_ref(),
+                Some(ScriptedOutcome::DispatchErr)
+            ) {
+                return Err(DispatchFailure::Unavailable);
+            }
+            let detail_dir = self.journal.join("talents").join("entities--detection");
+            std::fs::create_dir_all(&detail_dir).unwrap();
+            let detail_path = detail_dir.join(format!("{use_id}.jsonl"));
+            let req_line = serde_json::json!({"event": "request", "use_id": use_id});
+            match self.outcome.lock().unwrap().as_ref() {
+                Some(ScriptedOutcome::Finish) => {
+                    std::fs::write(
+                        &detail_path,
+                        format!("{req_line}\n{{\"event\":\"finish\",\"terminal\":true}}\n"),
+                    )
+                    .unwrap();
+                    if let Some(unit) = &self.simulate_worker_reconcile {
+                        work_retry::reconcile_accepted_checked(&self.journal, unit, &|| Ok(()))
+                            .unwrap();
+                    }
+                }
+                Some(ScriptedOutcome::Error {
+                    reason_code,
+                    retryable,
+                }) => {
+                    let row = serde_json::json!({
+                        "event": "error",
+                        "terminal": true,
+                        "reason_code": reason_code,
+                        "retryable": retryable,
+                        "error": reason_code,
+                    });
+                    std::fs::write(&detail_path, format!("{req_line}\n{row}\n")).unwrap();
+                }
+                Some(ScriptedOutcome::Cancelled) => {
+                    let row = serde_json::json!({
+                        "event": "error",
+                        "terminal": true,
+                        "reason_code": "cancelled",
+                        "error": "cancelled",
+                    });
+                    std::fs::write(&detail_path, format!("{req_line}\n{row}\n")).unwrap();
+                }
+                Some(ScriptedOutcome::Timeout) | None | Some(ScriptedOutcome::DispatchErr) => {}
+            }
+            Ok(use_id)
+        }
+
+        fn dispatch_prepared(
+            &self,
+            runtime: &tokio::runtime::Runtime,
+            request: &CortexRequest,
+            _reserved: Option<&str>,
+            _prepare: &mut (dyn FnMut(&str) -> std::io::Result<()> + Send),
+        ) -> Result<String, DispatchFailure> {
+            self.dispatch(runtime, request)
+        }
+
+        fn wait(
+            &self,
+            _runtime: &tokio::runtime::Runtime,
+            use_ids: &[String],
+            _deadline: Option<Duration>,
+        ) -> Result<WaitForUsesReport, String> {
+            let mut report = WaitForUsesReport::default();
+            for uid in use_ids {
+                match self.outcome.lock().unwrap().as_ref() {
+                    Some(ScriptedOutcome::Finish) => {
+                        report.completed.insert(
+                            uid.clone(),
+                            UseCompletion {
+                                end_state: UseEndState::Finish,
+                                finish_fields: FinishFields::default(),
+                            },
+                        );
+                    }
+                    Some(ScriptedOutcome::Error { .. }) | Some(ScriptedOutcome::Cancelled) => {
+                        report.completed.insert(
+                            uid.clone(),
+                            UseCompletion {
+                                end_state: UseEndState::Error,
+                                finish_fields: FinishFields::default(),
+                            },
+                        );
+                    }
+                    Some(ScriptedOutcome::Timeout) => {
+                        report.timed_out.push(TimedOutUse::GenuineTimeout {
+                            use_id: uid.clone(),
+                        });
+                    }
+                    _ => {}
+                }
+            }
+            Ok(report)
+        }
+    }
+
+    fn setup_retry_context(
+        day: &str,
+        stream: &str,
+        segment: &str,
+        direct: bool,
+        install_talent: bool,
+    ) -> (tempfile::TempDir, ThinkContext, Unit, PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path().join("journal");
+        let talent_root = root.path().join("talent");
+        let apps_root = root.path().join("apps");
+        std::fs::create_dir_all(&talent_root).unwrap();
+        std::fs::create_dir_all(&apps_root).unwrap();
+        if install_talent {
+            let tf = apps_root.join("entities/talent/detection.md");
+            std::fs::create_dir_all(tf.parent().unwrap()).unwrap();
+            std::fs::write(
+                tf,
+                "{\n\"type\":\"generate\",\"schedule\":\"segment\",\"priority\":10,\"output\":\"json\",\"max_output_tokens\":1024,\"hook\":{\"pre\":\"entities:detection\"}\n}\nprompt",
+            )
+            .unwrap();
+        }
+        let unit = Unit::Segment {
+            day: day.into(),
+            stream: stream.into(),
+            segment: segment.into(),
+            talent: "entities:detection".into(),
+            direct,
+        };
+        let seg_dir = unit.segment_directory(&journal).unwrap();
+        std::fs::create_dir_all(seg_dir.join("talents")).unwrap();
+        std::fs::write(
+            seg_dir.join("audio.jsonl"),
+            "{\"start\":\"00:00:01\",\"text\":\"Synthetic note.\"}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            seg_dir.join("talents/sense.json"),
+            r#"{"density":"active","content_type":"work","facets":[{"facet":"work"}],"entities":[{"name":"Ada","context":"Design"}]}"#,
+        )
+        .unwrap();
+        let mut ctx = ThinkContext::new(
+            &journal,
+            day.to_owned(),
+            journal.join("chronicle").join(day),
+            1_760_000_000_000,
+        )
+        .unwrap();
+        ctx.talent_root = talent_root;
+        ctx.apps_root = apps_root;
+        (root, ctx, unit, seg_dir)
+    }
+
+    #[test]
+    fn retry_run_transient_success_contention_refusals_timeout_cancel_stale_and_unreadable() {
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        let env = solstone_core_system::process::ChildLaunchContext::default();
+
+        // 1. Clean recovery: executes ONLY entities:detection, publishes outputs, removes pure record.
+        let (_r1, mut ctx1, unit1, _dir1) =
+            setup_retry_context("20261209", "desktop", "090000_60", false, true);
+        let id1 = unit1.id().unwrap();
+        let input1 = work_retry::input::current(&ctx1.journal, &unit1).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx1.journal,
+            &unit1,
+            &input1,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let cortex1 = Arc::new(ScriptedRetryCortex {
+            journal: ctx1.journal.clone(),
+            outcome: Mutex::new(Some(ScriptedOutcome::Finish)),
+            dispatched: Mutex::new(Vec::new()),
+            simulate_worker_reconcile: Some(unit1.clone()),
+        });
+        ctx1.cortex = cortex1.clone();
+        let mut log1 = RunLogWriter::open(&ctx1.journal, "20261209", "retry");
+        let res1 = crate::retry::run(&ctx1, &mut log1, &id1, "transient:1", &env).unwrap();
+        assert_eq!(res1.failed, 0);
+        assert!(!res1.deferred_exit);
+        assert_eq!(crate::mode_outcome(res1).exit_code, 0);
+        assert_eq!(
+            *cortex1.dispatched.lock().unwrap(),
+            vec!["entities:detection"]
+        );
+        assert!(work_retry::read(&ctx1.journal, &id1).unwrap().is_none());
+
+        // 2. Local lock contention (trust_lock_busy & unit_claimed): EXIT_EMPTY (66), no hold.
+        for lock_code in ["trust_lock_busy", "unit_claimed"] {
+            let (_r, mut ctx, unit, _dir) =
+                setup_retry_context("20261209", "desktop", "090100_60", false, true);
+            let id = unit.id().unwrap();
+            let input = work_retry::input::current(&ctx.journal, &unit).unwrap();
+            work_retry::record_transient_retry_checked(
+                &ctx.journal,
+                &unit,
+                &input,
+                "trust_lock_busy",
+                now_ms - 300_000,
+                &|| Ok(()),
+            )
+            .unwrap();
+            ctx.cortex = Arc::new(ScriptedRetryCortex {
+                journal: ctx.journal.clone(),
+                outcome: Mutex::new(Some(ScriptedOutcome::Error {
+                    reason_code: lock_code,
+                    retryable: false,
+                })),
+                dispatched: Mutex::new(Vec::new()),
+                simulate_worker_reconcile: None,
+            });
+            let mut log = RunLogWriter::open(&ctx.journal, "20261209", "retry");
+            let res = crate::retry::run(&ctx, &mut log, &id, "transient:1", &env).unwrap();
+            assert!(res.deferred_exit, "{lock_code} must set deferred_exit");
+            assert_eq!(res.failed, 0);
+            assert_eq!(
+                crate::mode_outcome(res).exit_code,
+                solstone_core_system::process::EXIT_EMPTY
+            );
+            assert!(
+                !work_retry::read(&ctx.journal, &id).unwrap().unwrap().held,
+                "{lock_code} must not promote to held"
+            );
+        }
+
+        // 3. Provider/attestation refusals (confidential_access_ended & retryable local_capacity_exhausted):
+        //    skip hold, return failed > 0 (exit 1) so open ThinkingRecovery stays open.
+        for (code, retryable) in [
+            ("confidential_access_ended", false),
+            ("local_capacity_exhausted", true),
+        ] {
+            let (_r, mut ctx, unit, _dir) =
+                setup_retry_context("20261209", "desktop", "090200_60", false, true);
+            let id = unit.id().unwrap();
+            let input = work_retry::input::current(&ctx.journal, &unit).unwrap();
+            work_retry::record_transient_retry_checked(
+                &ctx.journal,
+                &unit,
+                &input,
+                "trust_lock_busy",
+                now_ms - 300_000,
+                &|| Ok(()),
+            )
+            .unwrap();
+            ctx.cortex = Arc::new(ScriptedRetryCortex {
+                journal: ctx.journal.clone(),
+                outcome: Mutex::new(Some(ScriptedOutcome::Error {
+                    reason_code: code,
+                    retryable,
+                })),
+                dispatched: Mutex::new(Vec::new()),
+                simulate_worker_reconcile: None,
+            });
+            let mut log = RunLogWriter::open(&ctx.journal, "20261209", "retry");
+            let res = crate::retry::run(&ctx, &mut log, &id, "transient:1", &env).unwrap();
+            assert_eq!(res.failed, 1, "{code} must keep failed == 1");
+            assert_eq!(crate::mode_outcome(res).exit_code, 1);
+            assert!(
+                !work_retry::read(&ctx.journal, &id).unwrap().unwrap().held,
+                "{code} must not hold"
+            );
+        }
+
+        // 4. Timeout/crash promotes automatic transient retry to held: true, next_retry_ms: None.
+        let (_r4, mut ctx4, unit4, _dir4) =
+            setup_retry_context("20261209", "desktop", "090300_60", false, true);
+        let id4 = unit4.id().unwrap();
+        let input4 = work_retry::input::current(&ctx4.journal, &unit4).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx4.journal,
+            &unit4,
+            &input4,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        ctx4.cortex = Arc::new(ScriptedRetryCortex {
+            journal: ctx4.journal.clone(),
+            outcome: Mutex::new(Some(ScriptedOutcome::Timeout)),
+            dispatched: Mutex::new(Vec::new()),
+            simulate_worker_reconcile: None,
+        });
+        let mut log4 = RunLogWriter::open(&ctx4.journal, "20261209", "retry");
+        let res4 = crate::retry::run(&ctx4, &mut log4, &id4, "transient:1", &env).unwrap();
+        assert_eq!(res4.failed, 1);
+        let rec4 = work_retry::read(&ctx4.journal, &id4).unwrap().unwrap();
+        assert!(rec4.held);
+        assert_eq!(rec4.next_retry_ms, None);
+
+        // 5. Cancelled run never holds.
+        let (_r5, mut ctx5, unit5, _dir5) =
+            setup_retry_context("20261209", "desktop", "090400_60", false, true);
+        let id5 = unit5.id().unwrap();
+        let input5 = work_retry::input::current(&ctx5.journal, &unit5).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx5.journal,
+            &unit5,
+            &input5,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        ctx5.cortex = Arc::new(ScriptedRetryCortex {
+            journal: ctx5.journal.clone(),
+            outcome: Mutex::new(Some(ScriptedOutcome::Cancelled)),
+            dispatched: Mutex::new(Vec::new()),
+            simulate_worker_reconcile: None,
+        });
+        let mut log5 = RunLogWriter::open(&ctx5.journal, "20261209", "retry");
+        let _ = crate::retry::run(&ctx5, &mut log5, &id5, "transient:1", &env).unwrap();
+        assert!(!work_retry::read(&ctx5.journal, &id5).unwrap().unwrap().held);
+
+        // 6. Stale count or not-yet-due or non-tracked talent fails with segment.changed.
+        let (_r6, ctx6, unit6, _dir6) =
+            setup_retry_context("20261209", "desktop", "090500_60", false, true);
+        let id6 = unit6.id().unwrap();
+        let input6 = work_retry::input::current(&ctx6.journal, &unit6).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx6.journal,
+            &unit6,
+            &input6,
+            "trust_lock_busy",
+            now_ms,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let mut log6 = RunLogWriter::open(&ctx6.journal, "20261209", "retry");
+        assert!(crate::retry::run(&ctx6, &mut log6, &id6, "transient:1", &env).is_err());
+
+        // 6b. Held record with missing segment rejects transient:1 with Err (never returns deferred_empty).
+        let (_r6b, ctx6b, unit6b, dir6b) =
+            setup_retry_context("20261209", "desktop", "090550_60", false, true);
+        let id6b = unit6b.id().unwrap();
+        let input6b = work_retry::input::current(&ctx6b.journal, &unit6b).unwrap();
+        work_retry::observe_held(&ctx6b.journal, &unit6b, "talent_stage_failed", &input6b).unwrap();
+        std::fs::remove_dir_all(&dir6b).unwrap();
+        let mut log6b = RunLogWriter::open(&ctx6b.journal, "20261209", "retry");
+        assert!(crate::retry::run(&ctx6b, &mut log6b, &id6b, "transient:1", &env).is_err());
+        assert!(
+            work_retry::read(&ctx6b.journal, &id6b)
+                .unwrap()
+                .unwrap()
+                .held
+        );
+
+        // 7. Disabled talent on automatic transient retry dismisses cleanly with EXIT_EMPTY.
+        let (_r7, ctx7, unit7, _dir7) =
+            setup_retry_context("20261209", "desktop", "090600_60", false, false);
+        let id7 = unit7.id().unwrap();
+        let input7 = work_retry::input::current(&ctx7.journal, &unit7).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx7.journal,
+            &unit7,
+            &input7,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let mut log7 = RunLogWriter::open(&ctx7.journal, "20261209", "retry");
+        let res7 = crate::retry::run(&ctx7, &mut log7, &id7, "transient:1", &env).unwrap();
+        assert!(res7.deferred_exit);
+        assert!(work_retry::read(&ctx7.journal, &id7).unwrap().is_none());
+
+        // 8. Absent direct: true (_default) segment in retry_talent dismisses exact Unit::id()!
+        let (_r8, ctx8, unit8, dir8) =
+            setup_retry_context("20261209", "_default", "090700_60", true, true);
+        let id8 = unit8.id().unwrap();
+        let input8 = work_retry::input::current(&ctx8.journal, &unit8).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx8.journal,
+            &unit8,
+            &input8,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        std::fs::remove_dir_all(&dir8).unwrap();
+        let mut log8 = RunLogWriter::open(&ctx8.journal, "20261209", "retry");
+        let res8 = retry_talent(&ctx8, &mut log8, &unit8).unwrap();
+        assert!(res8.deferred_exit);
+        assert!(
+            work_retry::read(&ctx8.journal, &id8).unwrap().is_none(),
+            "retry_talent must dismiss exact direct: true Unit::id()"
+        );
+
+        // 9. dispatch_agent failure 3-state polarity in retry_talent:
+        //    (a) Live -> promotes to held: true and returns Err.
+        //    (b) Stale (sense.json disappeared) -> dismisses cleanly with EXIT_EMPTY.
+        //    (c) Unreadable (OwnerDeletionState::Occupied) -> returns Err without holding or dismissing.
+        let (_r9a, mut ctx9a, unit9a, _dir9a) =
+            setup_retry_context("20261209", "desktop", "090800_60", false, true);
+        let id9a = unit9a.id().unwrap();
+        let input9a = work_retry::input::current(&ctx9a.journal, &unit9a).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx9a.journal,
+            &unit9a,
+            &input9a,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        ctx9a.cortex = Arc::new(ScriptedRetryCortex {
+            journal: ctx9a.journal.clone(),
+            outcome: Mutex::new(Some(ScriptedOutcome::DispatchErr)),
+            dispatched: Mutex::new(Vec::new()),
+            simulate_worker_reconcile: None,
+        });
+        let mut log9a = RunLogWriter::open(&ctx9a.journal, "20261209", "retry");
+        assert!(retry_talent(&ctx9a, &mut log9a, &unit9a).is_err());
+        assert!(
+            work_retry::read(&ctx9a.journal, &id9a)
+                .unwrap()
+                .unwrap()
+                .held
+        );
+
+        let (_r9b, mut ctx9b, unit9b, dir9b) =
+            setup_retry_context("20261209", "desktop", "090900_60", false, true);
+        let id9b = unit9b.id().unwrap();
+        let input9b = work_retry::input::current(&ctx9b.journal, &unit9b).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx9b.journal,
+            &unit9b,
+            &input9b,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        std::fs::remove_file(dir9b.join("talents/sense.json")).unwrap();
+        ctx9b.cortex = Arc::new(ScriptedRetryCortex {
+            journal: ctx9b.journal.clone(),
+            outcome: Mutex::new(Some(ScriptedOutcome::DispatchErr)),
+            dispatched: Mutex::new(Vec::new()),
+            simulate_worker_reconcile: None,
+        });
+        let mut log9b = RunLogWriter::open(&ctx9b.journal, "20261209", "retry");
+        let res9b = retry_talent(&ctx9b, &mut log9b, &unit9b).unwrap();
+        assert!(res9b.deferred_exit);
+        assert!(work_retry::read(&ctx9b.journal, &id9b).unwrap().is_none());
+
+        let (_r9c, mut ctx9c, unit9c, dir9c) =
+            setup_retry_context("20261209", "desktop", "091000_60", false, true);
+        let id9c = unit9c.id().unwrap();
+        let input9c = work_retry::input::current(&ctx9c.journal, &unit9c).unwrap();
+        work_retry::record_transient_retry_checked(
+            &ctx9c.journal,
+            &unit9c,
+            &input9c,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        std::fs::write(dir9c.parent().unwrap().join(".removing_091000_60"), b"bad").unwrap();
+        ctx9c.cortex = Arc::new(ScriptedRetryCortex {
+            journal: ctx9c.journal.clone(),
+            outcome: Mutex::new(Some(ScriptedOutcome::DispatchErr)),
+            dispatched: Mutex::new(Vec::new()),
+            simulate_worker_reconcile: None,
+        });
+        let mut log9c = RunLogWriter::open(&ctx9c.journal, "20261209", "retry");
+        assert!(retry_talent(&ctx9c, &mut log9c, &unit9c).is_err());
+        let rec9c = work_retry::read(&ctx9c.journal, &id9c).unwrap().unwrap();
+        assert!(
+            !rec9c.held && rec9c.is_pending_transient_retry(),
+            "Unreadable dispatch failure must neither hold nor dismiss"
+        );
+        // retry::run itself also propagates Err without dismissing on Unreadable.
+        assert!(crate::retry::run(&ctx9c, &mut log9c, &id9c, "transient:1", &env).is_err());
+        assert!(
+            work_retry::read(&ctx9c.journal, &id9c)
+                .unwrap()
+                .unwrap()
+                .is_pending_transient_retry()
+        );
+    }
+
+    #[test]
+    fn drain_selected_skips_hold_on_trust_lock_busy_unit_claimed_cancelled_and_deferrals() {
+        let runtime = crate::dispatch::runtime().unwrap();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        let cases = [
+            ("trust_lock_busy", false, false),
+            ("unit_claimed", false, false),
+            ("cancelled", false, false),
+            ("confidential_access_ended", false, false),
+            ("local_capacity_exhausted", true, false),
+            ("worker_failed", false, true),
+        ];
+        for (idx, (code, retryable, expect_held)) in cases.into_iter().enumerate() {
+            let seg = format!("092{idx}00_60");
+            let (_r, mut ctx, unit, _dir) =
+                setup_retry_context("20261209", "desktop", &seg, false, true);
+            let id = unit.id().unwrap();
+            let input = work_retry::input::current(&ctx.journal, &unit).unwrap();
+            work_retry::record_transient_retry_checked(
+                &ctx.journal,
+                &unit,
+                &input,
+                "trust_lock_busy",
+                now_ms,
+                &|| Ok(()),
+            )
+            .unwrap();
+            let outcome = if code == "cancelled" {
+                ScriptedOutcome::Cancelled
+            } else {
+                ScriptedOutcome::Error {
+                    reason_code: code,
+                    retryable,
+                }
+            };
+            ctx.cortex = Arc::new(ScriptedRetryCortex {
+                journal: ctx.journal.clone(),
+                outcome: Mutex::new(Some(outcome)),
+                dispatched: Mutex::new(Vec::new()),
+                simulate_worker_reconcile: None,
+            });
+            let use_id = ctx
+                .cortex
+                .dispatch(
+                    &runtime,
+                    &CortexRequest {
+                        name: "entities:detection".into(),
+                        prompt: String::new(),
+                        config: Map::new(),
+                    },
+                )
+                .unwrap();
+            let mut pending = vec![crate::dispatch::PendingUse {
+                use_id,
+                name: "entities:detection".into(),
+                facet: None,
+            }];
+            let mut total = ModeResult::default();
+            let by_name = BTreeMap::new();
+            let mut log = RunLogWriter::open(&ctx.journal, "20261209", "segment");
+            drain_selected(
+                &ctx,
+                &runtime,
+                &mut pending,
+                Some(Duration::from_secs(10)),
+                &mut total,
+                &by_name,
+                &seg,
+                false,
+                Some("desktop"),
+                false,
+                &[],
+                &mut log,
+            );
+            assert_eq!(total.failed, 0, "entities:detection remains non-gating");
+            let rec = work_retry::read(&ctx.journal, &id).unwrap().unwrap();
+            assert_eq!(
+                rec.held, expect_held,
+                "case code={code} retryable={retryable} expected held={expect_held}"
+            );
+        }
     }
 }

@@ -277,7 +277,9 @@ pub static PARTICIPATION: StageSpec = StageSpec {
 pub static ENTITY_DETECTION: StageSpec = StageSpec {
     stage: StageId::EntityDetection,
     gate: Some(crate::entities::detection::gate),
-    build: Some(|prepared, context, _| crate::entities::detection::build(prepared, context)),
+    build: Some(|prepared, context, cancellation| {
+        crate::entities::detection::build_cancellable(prepared, context, cancellation)
+    }),
     prompt_override: Some(crate::entities::detection::apply_prompt_override),
     commit: Some(CommitSpec {
         parse: crate::entities::detection::parse,

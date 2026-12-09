@@ -992,6 +992,13 @@ fn mode_outcome(result: dispatch::ModeResult) -> CliRun {
 }
 
 fn mode_outcome_in(locale: &str, result: dispatch::ModeResult) -> CliRun {
+    if result.failed == 0 && result.deferred_exit {
+        return CliRun {
+            stdout: String::new(),
+            stderr: String::new(),
+            exit_code: solstone_core_system::process::EXIT_EMPTY,
+        };
+    }
     if result.failed == 0 {
         let mut stderr = format!(
             "{}\n",

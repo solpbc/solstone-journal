@@ -5,7 +5,89 @@
 //! writer, never by discovery or this process-launch boundary.
 use crate::{context::ThinkContext, dispatch::ModeResult, run_log::RunLogWriter};
 use solstone_core_system::work_retry::{self, Unit};
+use std::path::Path;
 use std::time::Duration;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum TransientSegmentState {
+    Live,
+    Stale,
+    Unreadable(String),
+}
+
+/// Shared 3-state inspection for pending transient segment retries across
+/// discovery, preflight (`still_owed`), `retry::run`, and `retry_talent`.
+///
+/// Calls `owner_deletion_state` first so ancestor-file errors on Windows are
+/// caught before `symlink_metadata` `NotFound` checks, rejects symlinks and
+/// non-directories as `Unreadable`, and treats `OwnerDeletionState::Occupied`
+/// as `Unreadable` so IO/corruption never causes silent dismissal.
+pub(crate) fn inspect_transient_segment(journal: &Path, unit: &Unit) -> TransientSegmentState {
+    let segment_dir = match unit.segment_directory(journal) {
+        Ok(dir) => dir,
+        Err(error) => return TransientSegmentState::Unreadable(error),
+    };
+    match solstone_core_segment::owner_deletion_state(&segment_dir) {
+        Ok(solstone_core_segment::OwnerDeletionState::Live) => {}
+        Ok(
+            solstone_core_segment::OwnerDeletionState::Deleted
+            | solstone_core_segment::OwnerDeletionState::Staged,
+        ) => return TransientSegmentState::Stale,
+        Ok(solstone_core_segment::OwnerDeletionState::Occupied) => {
+            return TransientSegmentState::Unreadable(format!(
+                "segment deletion marker occupied: {}",
+                segment_dir.display()
+            ));
+        }
+        Err(error) => return TransientSegmentState::Unreadable(error.to_string()),
+    }
+    match std::fs::symlink_metadata(&segment_dir) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => {
+            return TransientSegmentState::Unreadable(format!(
+                "segment path is not a directory: {}",
+                segment_dir.display()
+            ));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return TransientSegmentState::Stale;
+        }
+        Err(error) => return TransientSegmentState::Unreadable(error.to_string()),
+    }
+    let talents_dir = segment_dir.join("talents");
+    match std::fs::symlink_metadata(&talents_dir) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => {
+            return TransientSegmentState::Unreadable(format!(
+                "talents path is not a directory: {}",
+                talents_dir.display()
+            ));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return TransientSegmentState::Stale;
+        }
+        Err(error) => return TransientSegmentState::Unreadable(error.to_string()),
+    }
+    let sense_path = talents_dir.join("sense.json");
+    match std::fs::symlink_metadata(&sense_path) {
+        Ok(meta) if meta.is_file() => TransientSegmentState::Live,
+        Ok(_) => TransientSegmentState::Unreadable(format!(
+            "sense output is not a regular file: {}",
+            sense_path.display()
+        )),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => TransientSegmentState::Stale,
+        Err(error) => TransientSegmentState::Unreadable(error.to_string()),
+    }
+}
+
+pub(crate) fn is_transient_retry_unit(unit: &Unit) -> bool {
+    matches!(
+        unit,
+        Unit::Segment { talent, .. }
+            if solstone_core_system_health::SEGMENT_RETRY_TRACKED_NONGATING_TALENTS
+                .contains(&talent.as_str())
+    )
+}
 
 pub(crate) fn run(
     context: &ThinkContext,
@@ -217,12 +299,45 @@ pub(crate) fn run(
             crate::activity::run(&retry_context, log, activity, facet, false, false, 1)
                 .map_err(Into::into)
         }
-        Unit::Segment {
-            segment,
-            stream,
-            talent,
-            ..
-        } => {
+        Unit::Segment { .. } => {
+            if let Some(expected_count) = work_retry::parse_transient_retry_cause(cause) {
+                if !is_transient_retry_unit(&record.unit) || !record.is_pending_transient_retry() {
+                    return Err(context.failure(|locale| {
+                        solstone_core_cli_copy::render_for(
+                            locale,
+                            "journal.cli.think.retry.segment.changed",
+                            &[],
+                        )
+                    }));
+                }
+                match inspect_transient_segment(&context.journal, &record.unit) {
+                    TransientSegmentState::Live => {}
+                    TransientSegmentState::Stale => {
+                        work_retry::dismiss_stale_transient_checked(
+                            &context.journal,
+                            &record.unit,
+                            &|| context.checkpoint(),
+                        )?;
+                        return Ok(ModeResult::deferred_empty());
+                    }
+                    TransientSegmentState::Unreadable(error) => {
+                        return Err(error.into());
+                    }
+                }
+                let now_ms = jiff::Timestamp::now().as_millisecond();
+                if record.pending_retry_due(now_ms) != Some(expected_count) {
+                    return Err(context.failure(|locale| {
+                        solstone_core_cli_copy::render_for(
+                            locale,
+                            "journal.cli.think.retry.segment.changed",
+                            &[],
+                        )
+                    }));
+                }
+                let mut retry_context = context.clone();
+                retry_context.retry = None;
+                return crate::segment::retry_talent(&retry_context, log, &record.unit);
+            }
             let input = work_retry::input::current(&context.journal, &record.unit)?;
             let attempt = record
                 .permission(&input, work_retry::DECLARED_FIXES)
@@ -238,7 +353,7 @@ pub(crate) fn run(
                 })?;
             let mut retry_context = context.clone();
             retry_context.retry = Some((record.unit.clone(), attempt));
-            crate::segment::retry_talent(&retry_context, log, segment, stream, talent)
+            crate::segment::retry_talent(&retry_context, log, &record.unit)
         }
     }
 }

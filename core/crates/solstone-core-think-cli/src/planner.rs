@@ -46,6 +46,24 @@ fn rest_after(pass: Duration) -> Duration {
     MIN_REST.max(pass * REST_PER_PASS)
 }
 
+/// Automatic rest after a discovery pass of duration `pass`, optionally waking
+/// earlier for a policy-permitted pending transient retry while keeping the
+/// `[MIN_REST.max(pass * DRAINED_REST_PER_PASS), rest_after(pass)]` bounds so
+/// large journals preserve their 25% discovery CPU cap.
+fn automatic_rest_duration(
+    pass: Duration,
+    now_ms: i64,
+    earliest_next_retry_ms: Option<i64>,
+) -> Duration {
+    let cap = rest_after(pass);
+    let Some(due_ms) = earliest_next_retry_ms else {
+        return cap;
+    };
+    let floor = MIN_REST.max(pass * DRAINED_REST_PER_PASS);
+    let remaining_ms = due_ms.saturating_sub(now_ms).max(0) as u64;
+    Duration::from_millis(remaining_ms).clamp(floor, cap)
+}
+
 /// While it watches the queue, a resting worker checks it this often: for
 /// the end of an owner's requested work, and for a used-up ranking.
 const QUEUE_POLL: Duration = Duration::from_secs(1);
@@ -433,9 +451,17 @@ impl WorkDiscovery {
                             &drained,
                         ));
                     }
+                    let now_ms = jiff::Timestamp::now().as_millisecond();
                     if !rest(
                         &receiver,
-                        automatic.then(|| ended + rest_after(pass)),
+                        automatic.then(|| {
+                            ended
+                                + automatic_rest_duration(
+                                    pass,
+                                    now_ms,
+                                    backlog.earliest_next_retry_ms,
+                                )
+                        }),
                         &early,
                     ) {
                         return;
@@ -494,6 +520,9 @@ struct Backlog {
     /// What the pass found of import and history work, when it inspected
     /// every day.
     history: Option<HistoryWork>,
+    /// Earliest future `next_retry_ms` across policy-permitted pending
+    /// transient segment retries seen in this pass.
+    earliest_next_retry_ms: Option<i64>,
     /// What the pass handed over, and the snapshot it published.
     #[cfg(test)]
     offered: Vec<DiscoveredTask>,
@@ -1070,6 +1099,126 @@ fn talent_retries(
         candidates.push(retry_task(intent, "talent", day, &id, &grant.cause, p));
     }
     Ok(candidates)
+}
+
+#[derive(Default)]
+struct TransientRetryPass {
+    candidates: Vec<DiscoveredTask>,
+    active_segments: BTreeSet<Coordinate>,
+    earliest_next_retry_ms: Option<i64>,
+}
+
+fn transient_segment_explicit_band(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    today: jiff::civil::Date,
+    intent: Option<&OwnerIntent>,
+    imports: &[ImportThinking],
+) -> Option<WorkBand> {
+    let age_days = solstone_core_time::parse_day(day)
+        .map(|date| today.duration_since(date).as_hours() / 24)
+        .unwrap_or(0);
+    let is_note_history = (age_days > 7
+        && solstone_core_segment::is_obsidian_stream(journal, stream))
+        || (age_days > 0
+            && !solstone_core_segment::is_obsidian_stream(journal, stream)
+            && solstone_core_segment::is_syncing_source_stream(journal, stream));
+    let coordinate = Coordinate {
+        day: day.into(),
+        stream: stream.into(),
+        segment: segment.into(),
+    };
+    let imported = is_note_history
+        || imports
+            .iter()
+            .any(|import| import.segments.contains(&coordinate) || import.days.contains(day));
+    intent
+        .map(|_| WorkBand::Waiting)
+        .or_else(|| (stream == "import.archive").then_some(WorkBand::Import))
+        .or_else(|| imported.then_some(WorkBand::Import))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn transient_talent_retries(
+    journal: &Path,
+    day: &str,
+    records: &[work_retry::Record],
+    intent: Option<&OwnerIntent>,
+    imports: &[ImportThinking],
+    policy: WorkPolicy,
+    report: &mut WorkInventory,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<TransientRetryPass, String> {
+    let mut pass = TransientRetryPass::default();
+    if records.is_empty() {
+        return Ok(pass);
+    }
+    let now = jiff::Timestamp::now();
+    let now_ms = now.as_millisecond();
+    let today = now
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+        .date();
+    for record in records {
+        if !crate::retry::is_transient_retry_unit(&record.unit) || is_body_data_hold(&record.unit) {
+            continue;
+        }
+        let id = record.unit.id()?;
+        let Some(record) =
+            work_retry::read(journal, &id)?.filter(work_retry::Record::is_pending_transient_retry)
+        else {
+            continue;
+        };
+        let Unit::Segment {
+            segment, stream, ..
+        } = &record.unit
+        else {
+            continue;
+        };
+        match crate::retry::inspect_transient_segment(journal, &record.unit) {
+            crate::retry::TransientSegmentState::Live => {}
+            crate::retry::TransientSegmentState::Stale => {
+                work_retry::dismiss_stale_transient_checked(journal, &record.unit, checkpoint)?;
+                continue;
+            }
+            crate::retry::TransientSegmentState::Unreadable(error) => {
+                report.unreadable.push(format!("{day}: {error}"));
+                continue;
+            }
+        }
+        pass.active_segments.insert(Coordinate {
+            day: day.into(),
+            stream: stream.clone(),
+            segment: segment.clone(),
+        });
+        let explicit =
+            transient_segment_explicit_band(journal, day, stream, segment, today, intent, imports);
+        let p = priority(day, Some(segment), today, explicit);
+        if let Some(count) = record.pending_retry_due(now_ms) {
+            if policy.permits(p.band) {
+                report.band(p.band).eligible += 1;
+                pass.candidates.push(retry_task(
+                    intent,
+                    "talent",
+                    day,
+                    &id,
+                    &work_retry::transient_retry_cause(count),
+                    p,
+                ));
+            } else {
+                report.band(p.band).permission_held += 1;
+            }
+        } else if let Some(due_ms) = record.next_retry_ms
+            && policy.permits(p.band)
+        {
+            pass.earliest_next_retry_ms = Some(
+                pass.earliest_next_retry_ms
+                    .map_or(due_ms, |prev| prev.min(due_ms)),
+            );
+        }
+    }
+    Ok(pass)
 }
 
 type DayHealthPair = (
@@ -1960,6 +2109,33 @@ fn still_owed(
         let Some(record) = work_retry::read(journal, id)? else {
             return Ok(false);
         };
+        if let Some(expected_count) =
+            argument("--retry-cause").and_then(work_retry::parse_transient_retry_cause)
+        {
+            if !crate::retry::is_transient_retry_unit(&record.unit) {
+                return Ok(false);
+            }
+            let intents = work_intent::read(journal)?;
+            if intents
+                .get(day)
+                .is_some_and(|intent| intent.owner_stopped || intent.from_scratch)
+            {
+                return Ok(false);
+            }
+            if record.pending_retry_due(jiff::Timestamp::now().as_millisecond())
+                != Some(expected_count)
+            {
+                return Ok(false);
+            }
+            return match crate::retry::inspect_transient_segment(journal, &record.unit) {
+                crate::retry::TransientSegmentState::Live => {
+                    let _ = work_retry::input::current(journal, &record.unit)?;
+                    Ok(true)
+                }
+                crate::retry::TransientSegmentState::Stale => Ok(false),
+                crate::retry::TransientSegmentState::Unreadable(error) => Err(error),
+            };
+        }
         let (input, reason) = match &record.unit {
             Unit::Raw { output, .. } => {
                 let output = record.unit.segment_directory(journal)?.join(output);
@@ -2555,7 +2731,8 @@ fn reconcile_pass_with_roots(
     );
     asks.hold(journal, &unfinished_activities);
     let (held_activities, held_errors) = crate::discover_held_activities(journal);
-    let (held_records, mut retry_errors) = work_retry::list(journal);
+    let (held_records, pending_transient_records, mut retry_errors) =
+        work_retry::list_with_pending(journal);
     let held_records = settle_body_data_holds(journal, held_records, &mut retry_errors);
     let carried = carried_holds(last_holds, &held_records);
     let mut held_talent_by_day: BTreeMap<String, Vec<work_retry::Record>> = BTreeMap::new();
@@ -2564,6 +2741,15 @@ fn reconcile_pass_with_roots(
             && !is_body_data_hold(&record.unit)
         {
             held_talent_by_day
+                .entry(record.unit.day().to_owned())
+                .or_default()
+                .push(record.clone());
+        }
+    }
+    let mut pending_transient_by_day: BTreeMap<String, Vec<work_retry::Record>> = BTreeMap::new();
+    for record in &pending_transient_records {
+        if crate::retry::is_transient_retry_unit(&record.unit) && !is_body_data_hold(&record.unit) {
+            pending_transient_by_day
                 .entry(record.unit.day().to_owned())
                 .or_default()
                 .push(record.clone());
@@ -2585,6 +2771,12 @@ fn reconcile_pass_with_roots(
     for unit in held_activities
         .iter()
         .chain(held_records.iter().map(|r| &r.unit))
+        .chain(
+            pending_transient_records
+                .iter()
+                .filter(|r| crate::retry::is_transient_retry_unit(&r.unit))
+                .map(|r| &r.unit),
+        )
     {
         days.entry(unit.day().into())
             .or_insert_with(|| journal.join("chronicle").join(unit.day()));
@@ -2642,6 +2834,7 @@ fn reconcile_pass_with_roots(
     let mut media_notices_left = RANKED;
     let mut fulfilled_segments = BTreeSet::new();
     let mut fulfilled_days = BTreeSet::new();
+    let mut earliest_next_retry_by_day: BTreeMap<String, i64> = BTreeMap::new();
     // The early work last handed to the queue. It is handed again only when
     // it changes, and never withdraws the ranking the queue already holds.
     let mut early_considered: Option<BTreeSet<String>> = None;
@@ -2710,6 +2903,7 @@ fn reconcile_pass_with_roots(
             .retain(|candidate: &DiscoveredTask| candidate.request.day.as_deref() != Some(&day));
         fulfilled_segments.retain(|coordinate: &Coordinate| coordinate.day != day);
         fulfilled_days.remove(&day);
+        earliest_next_retry_by_day.remove(&day);
         days.entry(day.clone())
             .or_insert_with(|| journal.join("chronicle").join(&day));
         let mut day_report = WorkInventory::default();
@@ -2857,16 +3051,42 @@ fn reconcile_pass_with_roots(
             .get(&day)
             .is_some_and(|intent| intent.from_scratch || intent.owner_stopped);
         if ordinary_work {
-            let prelisted = (!owner_wakeup).then(|| {
-                held_talent_by_day
-                    .get(&day)
-                    .map(Vec::as_slice)
-                    .unwrap_or(&[])
-            });
+            let (fresh_held, fresh_pending) = if owner_wakeup {
+                let (listed_held, listed_pending, errors) = work_retry::list_with_pending(journal);
+                day_report.unreadable.extend(errors);
+                let held_day = listed_held
+                    .into_iter()
+                    .filter(|r| {
+                        r.unit.day() == day
+                            && matches!(r.unit, Unit::Segment { .. } | Unit::Activity { .. })
+                            && !is_body_data_hold(&r.unit)
+                    })
+                    .collect::<Vec<_>>();
+                let pending_day = listed_pending
+                    .into_iter()
+                    .filter(|r| {
+                        r.unit.day() == day
+                            && crate::retry::is_transient_retry_unit(&r.unit)
+                            && !is_body_data_hold(&r.unit)
+                    })
+                    .collect::<Vec<_>>();
+                (Some(held_day), Some(pending_day))
+            } else {
+                (None, None)
+            };
+            let prelisted_held = match &fresh_held {
+                Some(records) => Some(records.as_slice()),
+                None => Some(
+                    held_talent_by_day
+                        .get(&day)
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[]),
+                ),
+            };
             match talent_retries(
                 journal,
                 &day,
-                prelisted,
+                prelisted_held,
                 &observed_talent_retries,
                 intents.get(&day),
                 &imports.imports,
@@ -2877,6 +3097,37 @@ fn reconcile_pass_with_roots(
                 checkpoint,
             ) {
                 Ok(work) => day_candidates.extend(work),
+                Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
+            }
+            let prelisted_pending = match &fresh_pending {
+                Some(records) => records.as_slice(),
+                None => pending_transient_by_day
+                    .get(&day)
+                    .map(Vec::as_slice)
+                    .unwrap_or(&[]),
+            };
+            match transient_talent_retries(
+                journal,
+                &day,
+                prelisted_pending,
+                intents.get(&day),
+                &imports.imports,
+                policy,
+                &mut day_report,
+                checkpoint,
+            ) {
+                Ok(transient) => {
+                    day_candidates.extend(transient.candidates);
+                    if !transient.active_segments.is_empty() {
+                        for coord in &transient.active_segments {
+                            fulfilled_segments.remove(coord);
+                        }
+                        fulfilled_days.remove(&day);
+                    }
+                    if let Some(due_ms) = transient.earliest_next_retry_ms {
+                        earliest_next_retry_by_day.insert(day.clone(), due_ms);
+                    }
+                }
                 Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
             }
         }
@@ -3108,9 +3359,17 @@ fn reconcile_pass_with_roots(
             ]
         )
     );
+    let earliest_next_retry_ms = earliest_next_retry_by_day.values().copied().min();
     report.as_of_ms = jiff::Timestamp::now().as_millisecond();
-    report.next_pass_ms =
-        automatic.then(|| report.as_of_ms + rest_after(pass_started.elapsed()).as_millis() as i64);
+    report.next_pass_ms = automatic.then(|| {
+        report.as_of_ms
+            + automatic_rest_duration(
+                pass_started.elapsed(),
+                report.as_of_ms,
+                earliest_next_retry_ms,
+            )
+            .as_millis() as i64
+    });
     let ended = jiff::Timestamp::now();
     // A pass that crossed midnight keeps the last line until the next pass.
     if import_errors.is_empty() && daily_coverage::local_day(journal, ended) == pass_day {
@@ -3128,6 +3387,7 @@ fn reconcile_pass_with_roots(
     Ok(Backlog {
         handed,
         history,
+        earliest_next_retry_ms,
         #[cfg(test)]
         offered,
         #[cfg(test)]
@@ -8547,6 +8807,768 @@ mod tests {
                 .is_some_and(|record| record.held),
             "non-Strava positive twin must still re-seed held from capped floor logs"
         );
+        q.shutdown();
+    }
+
+    fn seed_thought_segment_for_transient(
+        journal: &Path,
+        day: &str,
+        stream: &str,
+        segment: &str,
+        direct: bool,
+    ) -> (PathBuf, Unit, String) {
+        let dir = if direct {
+            journal.join("chronicle").join(day).join(segment)
+        } else {
+            journal
+                .join("chronicle")
+                .join(day)
+                .join(stream)
+                .join(segment)
+        };
+        std::fs::create_dir_all(dir.join("talents")).unwrap();
+        std::fs::write(
+            dir.join("audio.jsonl"),
+            "{\"start\":\"00:00:01\",\"text\":\"Synthetic meeting notes.\"}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("talents/sense.json"),
+            r#"{"density":"active","content_type":"work","facets":[{"facet":"work"}],"entities":[{"name":"Ada","context":"Design"}]}"#,
+        )
+        .unwrap();
+        let unit = Unit::Segment {
+            day: day.into(),
+            stream: stream.into(),
+            segment: segment.into(),
+            talent: "entities:detection".into(),
+            direct,
+        };
+        let input = work_retry::input::current(journal, &unit).unwrap();
+        (dir, unit, input)
+    }
+
+    #[test]
+    fn transient_retry_discovery_preflight_policy_and_rest_floor() {
+        let root = fixture("local");
+        let journal = root.path();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        let today_str = daily_coverage::local_day(journal, jiff::Timestamp::now());
+        let (_dir, unit, input) =
+            seed_thought_segment_for_transient(journal, &today_str, "desktop", "090000_60", false);
+        let id = unit.id().unwrap();
+
+        // 1. Future next_retry_ms: excluded from holds, not enqueued, sets earliest_next_retry_ms.
+        work_retry::record_transient_retry_checked(
+            journal,
+            &unit,
+            &input,
+            "trust_lock_busy",
+            now_ms,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let expected_due = work_retry::read(journal, &id)
+            .unwrap()
+            .unwrap()
+            .next_retry_ms
+            .unwrap();
+        let q = queue(journal);
+        let stopped = AtomicBool::new(false);
+        let backlog = reconcile_pass(journal, &q, &stopped, true).unwrap();
+        let published = backlog.published.as_ref().unwrap();
+        assert!(
+            published.holds.is_empty(),
+            "pending transient retry must not appear in WorkInventory.holds: {:?}",
+            published.holds
+        );
+        assert!(
+            !backlog
+                .offered
+                .iter()
+                .any(|t| t.request.cmd.as_wire().iter().any(|a| a == &id)),
+            "future pending transient retry must not be enqueued yet"
+        );
+        assert_eq!(backlog.earliest_next_retry_ms, Some(expected_due));
+
+        // 2. Due transient retry: enqueued with --retry-cause transient:1 and still_owed is Ok(true).
+        work_retry::reconcile_accepted_checked(journal, &unit, &|| Ok(())).unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &unit,
+            &input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let backlog_due = reconcile_pass(journal, &q, &stopped, true).unwrap();
+        assert!(backlog_due.published.as_ref().unwrap().holds.is_empty());
+        let offered = backlog_due
+            .offered
+            .iter()
+            .find(|t| t.request.cmd.as_wire().iter().any(|a| a == &id))
+            .expect("due pending transient retry must be enqueued")
+            .clone();
+        assert!(
+            offered
+                .request
+                .cmd
+                .as_wire()
+                .windows(2)
+                .any(|w| w[0] == "--retry-cause" && w[1] == "transient:1"),
+            "cmd={:?}",
+            offered.request.cmd.as_wire()
+        );
+        assert!(still_owed(journal, &offered, None, &|| Ok(())).unwrap());
+
+        // Mismatched transient count -> Ok(false).
+        let mut wrong_count = offered.clone();
+        let mut wire = wrong_count.request.cmd.as_wire().to_vec();
+        *wire.last_mut().unwrap() = "transient:2".into();
+        wrong_count.request.cmd = TaskArgv::from_wire(wire).unwrap();
+        assert!(!still_owed(journal, &wrong_count, None, &|| Ok(())).unwrap());
+
+        // from_scratch and owner_stopped both reject still_owed -> Ok(false).
+        work_intent::register(journal, &today_str, true).unwrap();
+        assert!(!still_owed(journal, &offered, None, &|| Ok(())).unwrap());
+        work_intent::stop_rebuilds(journal).unwrap();
+        assert!(!still_owed(journal, &offered, None, &|| Ok(())).unwrap());
+
+        // Non-tracked units (Unit::Daily, Unit::Activity, documents) reject transient cause cleanly.
+        for bad_unit in [
+            Unit::Daily {
+                day: today_str.clone(),
+                talent: "entities_review".into(),
+                facet: Some("work".into()),
+            },
+            Unit::Activity {
+                day: today_str.clone(),
+                facet: "work".into(),
+                activity: "act-1".into(),
+                talent: "activity".into(),
+            },
+            Unit::Segment {
+                day: today_str.clone(),
+                stream: "desktop".into(),
+                segment: "090000_60".into(),
+                talent: "documents".into(),
+                direct: false,
+            },
+        ] {
+            let bad_id = bad_unit.id().unwrap();
+            work_retry::record_transient_retry_checked(
+                journal,
+                &bad_unit,
+                "inp",
+                "trust_lock_busy",
+                now_ms - 300_000,
+                &|| Ok(()),
+            )
+            .unwrap();
+            let bad_task = retry_task(
+                None,
+                "talent",
+                &today_str,
+                &bad_id,
+                "transient:1",
+                WorkPriority {
+                    band: WorkBand::Now,
+                    source_time: 1,
+                },
+            );
+            assert!(
+                !still_owed(journal, &bad_task, None, &|| Ok(())).unwrap(),
+                "non-tracked unit {bad_unit:?} must be rejected cleanly by still_owed"
+            );
+        }
+
+        // 3. WorkDiscovery rest floor & cap clamping with synthetic pass = 30s (floor = 90s, cap = 270s).
+        let pass = Duration::from_secs(30);
+        let base_ms = 1_760_000_000_000_i64;
+        assert_eq!(
+            automatic_rest_duration(pass, base_ms, Some(base_ms + 30_000)),
+            Duration::from_secs(90)
+        );
+        assert_eq!(
+            automatic_rest_duration(pass, base_ms, Some(base_ms + 150_000)),
+            Duration::from_secs(150)
+        );
+        assert_eq!(
+            automatic_rest_duration(pass, base_ms, Some(base_ms + 400_000)),
+            Duration::from_secs(270)
+        );
+        assert_eq!(
+            automatic_rest_duration(pass, base_ms, None),
+            Duration::from_secs(270)
+        );
+        q.shutdown();
+    }
+
+    #[test]
+    fn transient_retry_own_keys_preserves_import_syncing_source_and_work_intent() {
+        use solstone_core_import::publish::{
+            IndexPublicationOutcomes, PUBLICATION_SCHEMA, PublicationRecord, PublicationStatus,
+            SegmentBindingOutcome, SegmentPublicationOutcome, write_publication_record,
+        };
+
+        let root = fixture("openai");
+        let journal = root.path();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        let policy = WorkPolicy::read(journal).unwrap();
+        assert_eq!(
+            policy.lane,
+            solstone_core_system::work_policy::ThinkingLane::OwnKeys
+        );
+        assert!(!policy.history_confirmed);
+
+        // (a) Historical imported segment + day (age > 7d): stays in Band 4 (Import),
+        //     excluded from fulfilled_segments AND fulfilled_days until retry clears.
+        let mark_sensed = |day: &str, stream: &str, seg: &str| {
+            use solstone_core_journal_io::{
+                JournalRoot,
+                operational_log::{OplogFormat, create_oplog_at},
+            };
+            use std::io::Write;
+            let mut log = create_oplog_at(
+                JournalRoot::open(journal).unwrap(),
+                "think",
+                "segment",
+                OplogFormat::Jsonl,
+                &solstone_core_time::at_offset(
+                    solstone_core_time::parse_day(day)
+                        .unwrap()
+                        .at(12, 0, 0, 0)
+                        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+                        .unwrap()
+                        .timestamp(),
+                    jiff::tz::Offset::UTC,
+                ),
+            )
+            .unwrap();
+            let sensed = jiff::Timestamp::now().as_millisecond() + 3_600_000;
+            let row = serde_json::json!({
+                "event": "sense.complete",
+                "ts": sensed,
+                "mode": "segment",
+                "stream": stream,
+                "segment": seg,
+                "density": "idle"
+            });
+            writeln!(log, "{row}").unwrap();
+        };
+        let import_day = "20240519";
+        let (import_dir, import_unit, import_input) = seed_thought_segment_for_transient(
+            journal,
+            import_day,
+            "import.walk",
+            "090000_60",
+            false,
+        );
+        mark_sensed(import_day, "import.walk", "090000_60");
+        // Mark segment as already published so ordinary inspection counts it in completed_segments.
+        let newest = solstone_core_system_health::newest_segment_input_ms(&import_dir).unwrap();
+        solstone_core_system::segment_publication::publish_checked(
+            journal,
+            &import_dir,
+            newest,
+            |_, _| Ok(()),
+            &|| Ok(()),
+        )
+        .unwrap();
+        let import_id = import_unit.id().unwrap();
+        let pub_dir = journal.join("imports/walk");
+        std::fs::create_dir_all(&pub_dir).unwrap();
+        write_publication_record(
+            Some(&pub_dir),
+            &PublicationRecord {
+                schema: PUBLICATION_SCHEMA.into(),
+                status: PublicationStatus::Success,
+                segments: vec![SegmentPublicationOutcome {
+                    day: import_day.into(),
+                    stream: "import.walk".into(),
+                    segment: "090000_60".into(),
+                    outcome: SegmentBindingOutcome::Bound {
+                        prev_day: None,
+                        prev_segment: None,
+                        seq: 1,
+                    },
+                    body_only: false,
+                }],
+                indexing: IndexPublicationOutcomes::default(),
+                day_markers: Vec::new(),
+            },
+        )
+        .unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &import_unit,
+            &import_input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+
+        // (b) Historical syncing-source (import.email) and import.archive segments under OwnKeys (!history_confirmed).
+        let sync_day = "20240520";
+        let (_sync_dir, sync_unit, sync_input) = seed_thought_segment_for_transient(
+            journal,
+            sync_day,
+            "import.email",
+            "100000_60",
+            false,
+        );
+        let sync_id = sync_unit.id().unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &sync_unit,
+            &sync_input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let archive_day = "20240521";
+        let (_arc_dir, arc_unit, arc_input) = seed_thought_segment_for_transient(
+            journal,
+            archive_day,
+            "import.archive",
+            "110000_60",
+            false,
+        );
+        let arc_id = arc_unit.id().unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &arc_unit,
+            &arc_input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+
+        // (c) Historical owner-requested (WorkIntent) day: stays in Band 2 (Waiting) and
+        //     WorkIntent is NOT prematurely retired while pending transient retry is active.
+        let intent_day = "20240522";
+        let (intent_dir, intent_unit, intent_input) =
+            seed_thought_segment_for_transient(journal, intent_day, "desktop", "120000_60", false);
+        mark_sensed(intent_day, "desktop", "120000_60");
+        let intent_newest =
+            solstone_core_system_health::newest_segment_input_ms(&intent_dir).unwrap();
+        solstone_core_system::segment_publication::publish_checked(
+            journal,
+            &intent_dir,
+            intent_newest,
+            |_, _| Ok(()),
+            &|| Ok(()),
+        )
+        .unwrap();
+        let intent_id = intent_unit.id().unwrap();
+        let intent = work_intent::register(journal, intent_day, false).unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &intent_unit,
+            &intent_input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+
+        // (d) Unpermitted Band 5 historical desktop segment (no import, no intent): permission_held
+        //     and does NOT trigger early wake when future.
+        let unperm_day = "20240523";
+        let (_u_dir, unperm_unit, unperm_input) =
+            seed_thought_segment_for_transient(journal, unperm_day, "desktop", "130000_60", false);
+        let unperm_id = unperm_unit.id().unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &unperm_unit,
+            &unperm_input,
+            "trust_lock_busy",
+            now_ms,
+            &|| Ok(()),
+        )
+        .unwrap();
+
+        let q = queue(journal);
+        let stopped = AtomicBool::new(false);
+        let backlog = reconcile_pass(journal, &q, &stopped, true).unwrap();
+        let find_band = |uid: &str| {
+            backlog
+                .offered
+                .iter()
+                .find(|t| t.request.cmd.as_wire().iter().any(|a| a == uid))
+                .and_then(|t| t.request.priority.map(|p| p.band))
+        };
+        assert_eq!(find_band(&import_id), Some(WorkBand::Import));
+        assert_eq!(find_band(&sync_id), Some(WorkBand::Import));
+        assert_eq!(find_band(&arc_id), Some(WorkBand::Import));
+        assert_eq!(find_band(&intent_id), Some(WorkBand::Waiting));
+        assert_eq!(find_band(&unperm_id), None);
+        assert_eq!(
+            backlog.earliest_next_retry_ms, None,
+            "unpermitted Band 5 pending retry must not schedule an early automatic wake"
+        );
+        // Import segment & day stay unfulfilled, and WorkIntent stays active while retry is pending.
+        let remaining_imports = solstone_core_import::thinking::read(journal)
+            .unwrap()
+            .imports;
+        assert!(
+            remaining_imports.iter().any(|imp| {
+                imp.segments.contains(&Coordinate {
+                    day: import_day.into(),
+                    stream: "import.walk".into(),
+                    segment: "090000_60".into(),
+                }) && imp.days.contains(import_day)
+            }),
+            "import segment/day must stay unfulfilled while transient retry is active"
+        );
+        assert_eq!(
+            work_intent::read(journal)
+                .unwrap()
+                .get(intent_day)
+                .map(|i| i.id.as_str()),
+            Some(intent.id.as_str()),
+            "WorkIntent must not retire while transient retry is active"
+        );
+
+        // Once the import's transient retry resolves, the next pass fulfills the import segment normally.
+        work_retry::reconcile_accepted_checked(journal, &import_unit, &|| Ok(())).unwrap();
+        let _ = reconcile_pass(journal, &q, &stopped, true).unwrap();
+        let after_imports = solstone_core_import::thinking::read(journal)
+            .unwrap()
+            .imports;
+        assert!(
+            !after_imports.iter().any(|imp| {
+                imp.segments.contains(&Coordinate {
+                    day: import_day.into(),
+                    stream: "import.walk".into(),
+                    segment: "090000_60".into(),
+                })
+            }),
+            "import segment must fulfill once its transient retry settles"
+        );
+        q.shutdown();
+    }
+
+    #[test]
+    fn transient_retry_owner_wakeup_rereads_and_clears_obsolete_early_wake() {
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+
+        // Case A: owner_wakeup re-reads a newly written pending transient retry AND clears it
+        //         when cleared before wakeup -> Backlog.earliest_next_retry_ms == None.
+        for clear_before_wakeup in [true, false] {
+            let root = fixture("local");
+            let journal = root.path();
+            let day1 = "20261208";
+            let day2 = "20261209";
+            let (_d1, unit1, input1) =
+                seed_thought_segment_for_transient(journal, day1, "desktop", "090000_60", false);
+            let (_d2, _unit2, _input2) =
+                seed_thought_segment_for_transient(journal, day2, "desktop", "090000_60", false);
+            let id1 = unit1.id().unwrap();
+            work_retry::record_transient_retry_checked(
+                journal,
+                &unit1,
+                &input1,
+                "trust_lock_busy",
+                now_ms,
+                &|| Ok(()),
+            )
+            .unwrap();
+            let expected_due = work_retry::read(journal, &id1)
+                .unwrap()
+                .unwrap()
+                .next_retry_ms
+                .unwrap();
+
+            // Trigger an owner_wakeup on day1 AFTER day1 has already been inspected once
+            // in the pass (day2 is newest so inspected first, then day1, then checkpoint
+            // registers a new WorkIntent on day1 causing owner_wakeup re-inspection!).
+            let fired = AtomicBool::new(false);
+            let q = queue(journal);
+            let stopped = AtomicBool::new(false);
+            INSPECTED_DAYS.with(|d| d.borrow_mut().clear());
+            let backlog = reconcile_pass_with_roots(journal, &q, &stopped, true, None, &|| {
+                let saw_day1 = INSPECTED_DAYS.with(|d| d.borrow().iter().any(|day| day == day1));
+                if saw_day1 && !fired.swap(true, Ordering::SeqCst) {
+                    if clear_before_wakeup {
+                        work_retry::reconcile_accepted_checked(journal, &unit1, &|| Ok(()))?;
+                    }
+                    let _ = work_intent::register(journal, day1, false)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+            assert!(fired.load(Ordering::SeqCst));
+            if clear_before_wakeup {
+                assert_eq!(
+                    backlog.earliest_next_retry_ms, None,
+                    "owner_wakeup clearing day's transient retry must drop its early-wake deadline"
+                );
+            } else {
+                assert_eq!(
+                    backlog.earliest_next_retry_ms,
+                    Some(expected_due),
+                    "negative twin: uncleared day must retain its early-wake deadline"
+                );
+            }
+            q.shutdown();
+        }
+    }
+
+    #[test]
+    fn transient_retry_stale_dismissal_vs_unreadable_io_polarity_across_planner_and_preflight() {
+        let root = fixture("local");
+        let journal = root.path();
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        let day = "20261209";
+
+        // 1. Stale pure record (missing segment) -> unlinked, no unreadable, still_owed Ok(false).
+        let missing_unit = Unit::Segment {
+            day: day.into(),
+            stream: "desktop".into(),
+            segment: "080000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let missing_id = missing_unit.id().unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &missing_unit,
+            "sense-missing",
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let missing_task = retry_task(
+            None,
+            "talent",
+            day,
+            &missing_id,
+            "transient:1",
+            WorkPriority {
+                band: WorkBand::Now,
+                source_time: 1,
+            },
+        );
+        assert!(!still_owed(journal, &missing_task, None, &|| Ok(())).unwrap());
+
+        // 2. Stale non-pure record (tombstoned segment) -> clears next_retry_ms, preserves consumed.
+        let (del_dir, del_unit, del_input) =
+            seed_thought_segment_for_transient(journal, day, "desktop", "081000_60", false);
+        let del_id = del_unit.id().unwrap();
+        work_retry::observe_held(journal, &del_unit, "talent_stage_failed", &del_input).unwrap();
+        let owner_ask = work_retry::request(journal, &del_unit).unwrap();
+        let grant = work_retry::read(journal, &del_id)
+            .unwrap()
+            .unwrap()
+            .permission(&del_input, work_retry::DECLARED_FIXES)
+            .unwrap();
+        work_retry::consume(
+            journal,
+            &del_unit,
+            &grant,
+            "talent_stage_failed",
+            &del_input,
+            work_retry::DECLARED_FIXES,
+        )
+        .unwrap();
+        work_retry::finish_as_transient_retry_checked(
+            journal,
+            &del_unit,
+            &grant,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        std::fs::write(del_dir.join("tombstone.json"), b"{}").unwrap();
+
+        // 3. Stale pure record (missing sense.json on live segment) -> unlinked cleanly.
+        let (nosense_dir, nosense_unit, nosense_input) =
+            seed_thought_segment_for_transient(journal, day, "desktop", "082000_60", false);
+        let nosense_id = nosense_unit.id().unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &nosense_unit,
+            &nosense_input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        std::fs::remove_file(nosense_dir.join("talents/sense.json")).unwrap();
+
+        let q = queue(journal);
+        let stopped = AtomicBool::new(false);
+        let backlog = reconcile_pass(journal, &q, &stopped, false).unwrap();
+        assert!(
+            backlog.published.as_ref().unwrap().unreadable.is_empty(),
+            "stale dismissal must not report unreadable: {:?}",
+            backlog.published.as_ref().unwrap().unreadable
+        );
+        assert!(work_retry::read(journal, &missing_id).unwrap().is_none());
+        assert!(work_retry::read(journal, &nosense_id).unwrap().is_none());
+        let del_after = work_retry::read(journal, &del_id).unwrap().unwrap();
+        assert!(!del_after.is_pending_transient_retry());
+        assert!(del_after.consumed.contains(&format!("owner:{owner_ask}")));
+
+        // 4. Unreadable cases (cross-platform: regular file at segment_dir, regular file at talents,
+        //    OwnerDeletionState::Occupied regular file .removing_<seg>; Unix: symlink segment_dir & chmod 000 talents):
+        //    must report unreadable, NOT dismiss, and still_owed must propagate Err.
+        let mut unreadable_units = Vec::new();
+
+        // 4a. Regular file at segment_dir.
+        let file_seg_unit = Unit::Segment {
+            day: day.into(),
+            stream: "desktop".into(),
+            segment: "083000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let file_seg_path = file_seg_unit.segment_directory(journal).unwrap();
+        std::fs::create_dir_all(file_seg_path.parent().unwrap()).unwrap();
+        std::fs::write(&file_seg_path, b"not-a-dir").unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &file_seg_unit,
+            "sense-file-seg",
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        unreadable_units.push(file_seg_unit);
+
+        // 4b. Regular file at talents/.
+        let file_tal_unit = Unit::Segment {
+            day: day.into(),
+            stream: "desktop".into(),
+            segment: "084000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let file_tal_dir = file_tal_unit.segment_directory(journal).unwrap();
+        std::fs::create_dir_all(&file_tal_dir).unwrap();
+        std::fs::write(file_tal_dir.join("talents"), b"not-a-dir").unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &file_tal_unit,
+            "sense-file-tal",
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        unreadable_units.push(file_tal_unit);
+
+        // 4c. OwnerDeletionState::Occupied (regular file at .removing_<segment>).
+        let (occ_dir, occ_unit, occ_input) =
+            seed_thought_segment_for_transient(journal, day, "desktop", "085000_60", false);
+        std::fs::write(
+            occ_dir.parent().unwrap().join(".removing_085000_60"),
+            b"bad",
+        )
+        .unwrap();
+        work_retry::record_transient_retry_checked(
+            journal,
+            &occ_unit,
+            &occ_input,
+            "trust_lock_busy",
+            now_ms - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        unreadable_units.push(occ_unit);
+
+        #[cfg(unix)]
+        let chmod_dir_guard = {
+            use std::os::unix::fs::PermissionsExt;
+            // 4d. Symlink at segment_dir.
+            let (target_dir, _, _) =
+                seed_thought_segment_for_transient(journal, day, "desktop", "086000_60", false);
+            let sym_unit = Unit::Segment {
+                day: day.into(),
+                stream: "desktop".into(),
+                segment: "086100_60".into(),
+                talent: "entities:detection".into(),
+                direct: false,
+            };
+            std::os::unix::fs::symlink(&target_dir, sym_unit.segment_directory(journal).unwrap())
+                .unwrap();
+            work_retry::record_transient_retry_checked(
+                journal,
+                &sym_unit,
+                "sense-sym",
+                "trust_lock_busy",
+                now_ms - 300_000,
+                &|| Ok(()),
+            )
+            .unwrap();
+            unreadable_units.push(sym_unit);
+
+            // 4e. chmod 000 talents/ (IO PermissionDenied on sense.json).
+            let (perm_dir, perm_unit, perm_input) =
+                seed_thought_segment_for_transient(journal, day, "desktop", "087000_60", false);
+            work_retry::record_transient_retry_checked(
+                journal,
+                &perm_unit,
+                &perm_input,
+                "trust_lock_busy",
+                now_ms - 300_000,
+                &|| Ok(()),
+            )
+            .unwrap();
+            let talents_dir = perm_dir.join("talents");
+            std::fs::set_permissions(&talents_dir, std::fs::Permissions::from_mode(0o000)).unwrap();
+            unreadable_units.push(perm_unit);
+            struct Restore(PathBuf);
+            impl Drop for Restore {
+                fn drop(&mut self) {
+                    let _ =
+                        std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o755));
+                }
+            }
+            Restore(talents_dir)
+        };
+
+        let backlog_err = reconcile_pass(journal, &q, &stopped, false).unwrap();
+        let pub_err = backlog_err.published.as_ref().unwrap();
+        assert!(
+            pub_err.unreadable.len() >= unreadable_units.len(),
+            "expected unreadable entries for every corrupt/IO case, got {:?}",
+            pub_err.unreadable
+        );
+        for u in &unreadable_units {
+            let uid = u.id().unwrap();
+            assert!(
+                work_retry::read(journal, &uid)
+                    .unwrap()
+                    .is_some_and(|r| r.is_pending_transient_retry()),
+                "unreadable unit {u:?} must NOT be dismissed"
+            );
+            let t = retry_task(
+                None,
+                "talent",
+                day,
+                &uid,
+                "transient:1",
+                WorkPriority {
+                    band: WorkBand::Now,
+                    source_time: 1,
+                },
+            );
+            assert!(
+                still_owed(journal, &t, None, &|| Ok(())).is_err(),
+                "still_owed must propagate Err on unreadable unit {u:?}"
+            );
+        }
+        #[cfg(unix)]
+        drop(chmod_dir_guard);
         q.shutdown();
     }
 }

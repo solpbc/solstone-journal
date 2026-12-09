@@ -12605,4 +12605,57 @@ mod tests {
         assert!(!dropped.load(Ordering::Acquire));
         assert!(queue.join_callable_workers().is_err());
     }
+
+    #[test]
+    fn thinking_recovery_treats_exit_empty_on_retry_unit_as_breaker_neutral() {
+        let retry_cmd = vec![
+            "solstone".to_owned(),
+            "journal".to_owned(),
+            "think".to_owned(),
+            "--day".to_owned(),
+            "20261209".to_owned(),
+            "--retry-unit".to_owned(),
+            "a".repeat(64),
+            "--retry-cause".to_owned(),
+            "transient:1".to_owned(),
+        ];
+        assert!(asks_for_thinking(&retry_cmd));
+        let make_record = |exit_code: i32| TaskHistoryRecord {
+            partition: Partition::new("daily"),
+            command: retry_cmd.clone(),
+            reference: "supervisor-retry-talent-20261209-test".into(),
+            ended_at: SystemTime::now(),
+            exit_status: exit_status_for_code(exit_code).to_owned(),
+            scheduler_name: None,
+        };
+
+        // 1. Closed breaker: >= 3 consecutive EXIT_EMPTY (66 -> "empty") retries never trip it.
+        let mut recovery = ThinkingRecovery::default();
+        for _ in 0..5 {
+            recovery.record(&make_record(crate::process::EXIT_EMPTY), None);
+        }
+        assert_eq!(recovery.failures, 0);
+        assert!(recovery.last_failure.is_none());
+
+        // 2. Open breaker (3 real failures): EXIT_EMPTY (66 -> "empty") keeps it open
+        //    (neither resets to 0 nor alters the failure count), while exit 0 ("ok") resets it.
+        for _ in 0..THINKING_FAILURE_RUN {
+            recovery.record(&make_record(1), None);
+        }
+        assert_eq!(recovery.failures, THINKING_FAILURE_RUN);
+        let opened_at = recovery.last_failure;
+        recovery.record(&make_record(crate::process::EXIT_EMPTY), None);
+        assert_eq!(
+            recovery.failures, THINKING_FAILURE_RUN,
+            "EXIT_EMPTY must not reset an already-open ThinkingRecovery breaker"
+        );
+        assert_eq!(recovery.last_failure, opened_at);
+
+        // Real error keeps it open; real success ("ok") resets it.
+        recovery.record(&make_record(1), None);
+        assert_eq!(recovery.failures, THINKING_FAILURE_RUN);
+        recovery.record(&make_record(0), None);
+        assert_eq!(recovery.failures, 0);
+        assert!(recovery.last_failure.is_none());
+    }
 }

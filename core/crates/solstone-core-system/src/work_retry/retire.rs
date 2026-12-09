@@ -444,6 +444,7 @@ fn has_inert_base_shape(record: &Record) -> bool {
     };
     talent == "documents"
         && !record.held
+        && record.next_retry_ms.is_none()
         && record.owner.is_none()
         && record.attempt.is_none()
         && record.attempt_added_causes.is_empty()
@@ -706,6 +707,7 @@ mod tests {
             attempt_prior_input: None,
             failure_count,
             first_failure_ms,
+            next_retry_ms: None,
         }
     }
 
@@ -1994,5 +1996,40 @@ mod tests {
         assert!(persisted_a.consumed.contains("input:input-newer"));
         assert!(!path_b.exists());
         assert!(read(journal, &unit_b.id().unwrap()).unwrap().is_none());
+    }
+
+    #[test]
+    fn retirement_leaves_active_pending_transient_entity_detection_records_untouched() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path();
+
+        let detection_unit = Unit::Segment {
+            day: "20260116".into(),
+            stream: "desktop".into(),
+            segment: "100000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let detection_id = detection_unit.id().unwrap();
+        let held = super::super::record_transient_retry_checked(
+            journal,
+            &detection_unit,
+            "sense-hash-1",
+            "trust_lock_busy",
+            BASE_NOW_MS - TEST_24H_MS - 5_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        assert!(!held);
+        let detection_path = super::super::path(journal, &detection_id).unwrap();
+        assert!(detection_path.is_file());
+
+        let report = retire_inert_at_checked(journal, BASE_NOW_MS, &|| Ok(())).unwrap();
+        assert_eq!(report.records_removed, 0);
+        assert_eq!(report.unreadable, 0);
+        assert_eq!(report.remove_errors, 0);
+        assert!(detection_path.is_file());
+        let after = read(journal, &detection_id).unwrap().unwrap();
+        assert!(after.is_pending_transient_retry());
     }
 }

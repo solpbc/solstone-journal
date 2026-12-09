@@ -106,6 +106,19 @@ pub(crate) struct ModeResult {
     /// A gating talent's provider refused with `blocking: true`: it is
     /// unusable for now, so a run going through many segments takes no more.
     pub(crate) provider_blocked: bool,
+    /// Work deferred on local contention or dismissed as stale without testing
+    /// a model provider: exits with `EXIT_EMPTY` (66 -> `"empty"`), which
+    /// neither trips a closed `ThinkingRecovery` breaker nor resets an open one.
+    pub(crate) deferred_exit: bool,
+}
+
+impl ModeResult {
+    pub(crate) fn deferred_empty() -> Self {
+        Self {
+            deferred_exit: true,
+            ..Self::default()
+        }
+    }
 }
 
 pub(crate) fn item_label(name: &str, facet: Option<&str>) -> String {

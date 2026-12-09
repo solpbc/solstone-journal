@@ -446,7 +446,7 @@ fn apply_with_sources(
             segment,
             stream,
         }) => {
-            crate::entities::detection::apply_result_cancellable(
+            crate::entities::detection::apply_result_cancellable_typed(
                 &context.journal,
                 &output,
                 &day,
@@ -454,13 +454,21 @@ fn apply_with_sources(
                 stream.as_deref(),
                 cancellation,
             )
-            .map_err(|detail| {
-                StageError::new(
+            .map_err(|error| match error {
+                crate::entities::detection::DetectionApplyError::TrustLockBusy(detail) => {
+                    StageError::trust_lock_busy(
+                        "write-intent",
+                        "entities:detection",
+                        "entities:detection",
+                        detail,
+                    )
+                }
+                crate::entities::detection::DetectionApplyError::Failed(detail) => StageError::new(
                     "write-intent",
                     "entities:detection",
                     "entities:detection",
                     detail,
-                )
+                ),
             })?;
             Ok(CommitDisposition::CommittedNoOutput)
         }

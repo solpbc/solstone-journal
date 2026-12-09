@@ -573,6 +573,7 @@ struct StageErrorExtra {
     day: String,
     facet: Option<String>,
     owner_conflict_kind: Option<&'static str>,
+    reason_code_override: Option<&'static str>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -606,7 +607,13 @@ impl StageError {
     }
 
     pub fn reason_code(&self) -> &'static str {
-        if self.phase == "conflict" {
+        if let Some(code) = self
+            .extra
+            .as_ref()
+            .and_then(|extra| extra.reason_code_override)
+        {
+            code
+        } else if self.phase == "conflict" {
             "daily_owner_conflict"
         } else if self.stage == "daily_output_validation" {
             "schema_invalid"
@@ -651,6 +658,38 @@ impl StageError {
         }
     }
 
+    fn with_reason_code_override(mut self, code: &'static str) -> Self {
+        if let Some(extra) = self.extra.as_mut() {
+            extra.reason_code_override = Some(code);
+        } else {
+            self.extra = Some(Box::new(StageErrorExtra {
+                day: String::new(),
+                facet: None,
+                owner_conflict_kind: None,
+                reason_code_override: Some(code),
+            }));
+        }
+        self
+    }
+
+    pub fn trust_lock_busy(
+        phase: &'static str,
+        stage: &'static str,
+        talent: impl Into<String>,
+        detail: impl Into<solstone_core_cli_copy::MessageDetail>,
+    ) -> Self {
+        Self::new(phase, stage, talent, detail).with_reason_code_override("trust_lock_busy")
+    }
+
+    pub fn unit_claimed(
+        phase: &'static str,
+        stage: &'static str,
+        talent: impl Into<String>,
+        detail: impl Into<solstone_core_cli_copy::MessageDetail>,
+    ) -> Self {
+        Self::new(phase, stage, talent, detail).with_reason_code_override("unit_claimed")
+    }
+
     pub fn owner_conflict(
         identity: &solstone_core_journal_io::DailyUnitIdentity,
         stage: &'static str,
@@ -670,6 +709,7 @@ impl StageError {
                 day: identity.day.clone(),
                 facet: identity.facet.clone(),
                 owner_conflict_kind: Some(kind.as_str()),
+                reason_code_override: None,
             })),
         }
     }
@@ -682,6 +722,7 @@ impl StageError {
                 day: String::new(),
                 facet: None,
                 owner_conflict_kind: Some(kind),
+                reason_code_override: None,
             }));
         }
         self
@@ -690,10 +731,15 @@ impl StageError {
     pub fn with_identity(mut self, identity: &solstone_core_journal_io::DailyUnitIdentity) -> Self {
         self.talent = identity.name.clone();
         let kind = self.owner_conflict_kind();
+        let reason_code_override = self
+            .extra
+            .as_ref()
+            .and_then(|extra| extra.reason_code_override);
         self.extra = Some(Box::new(StageErrorExtra {
             day: identity.day.clone(),
             facet: identity.facet.clone(),
             owner_conflict_kind: kind,
+            reason_code_override,
         }));
         self
     }
@@ -952,9 +998,17 @@ pub fn execute_request(
     if !scope_matches {
         return refused("talent retry coordinates changed".into());
     }
-    let _claim = match work_retry::execution_claim(&context.journal, &unit) {
+    let _claim = match work_retry::execution_claim_typed(&context.journal, &unit) {
         Ok(claim) => claim,
-        Err(error) => return refused(error),
+        Err(work_retry::ExecutionClaimError::Busy(error)) => {
+            return RuntimeOutcome::StageFailed(StageError::unit_claimed(
+                "retry",
+                "execution_claim",
+                expected_name.clone(),
+                error,
+            ));
+        }
+        Err(work_retry::ExecutionClaimError::Failed(error)) => return refused(error),
     };
     let input = match work_retry::input::current(&context.journal, &unit) {
         Ok(input) => input,
@@ -1015,9 +1069,15 @@ pub fn execute_request(
     }
     let failure = match &outcome {
         RuntimeOutcome::Finished { .. } => None,
-        RuntimeOutcome::StageFailed(error) | RuntimeOutcome::GenerateRefused { error, .. } => {
-            Some(error.reason_code())
-        }
+        RuntimeOutcome::StageFailed(error) => Some(error.reason_code()),
+        RuntimeOutcome::GenerateRefused { error, response } => Some(
+            response
+                .reason_code
+                .as_ref()
+                .map(ReasonCodeValue::as_wire)
+                .filter(|code| !code.is_empty())
+                .unwrap_or_else(|| error.reason_code()),
+        ),
         RuntimeOutcome::SchemaValidationFailed { .. } => Some("schema_invalid"),
         RuntimeOutcome::Skipped { .. } | RuntimeOutcome::PrepareSkipped { .. }
             if conditional_segment::skip_is_applicable(
@@ -1031,12 +1091,32 @@ pub fn execute_request(
         }
         _ => Some("talent_unfinished"),
     };
+    let local_trust_lock_busy = matches!(
+        &outcome,
+        RuntimeOutcome::StageFailed(error) if error.reason_code() == "trust_lock_busy"
+    );
     if let Some(attempt) = attempt {
-        if let Err(error) =
+        let is_tracked_nongating = matches!(
+            &unit,
+            Unit::Segment { talent, .. }
+                if solstone_core_system_health::SEGMENT_RETRY_TRACKED_NONGATING_TALENTS
+                    .contains(&talent.as_str())
+        );
+        let finish_result = if is_tracked_nongating && local_trust_lock_busy {
+            work_retry::finish_as_transient_retry_checked(
+                &context.journal,
+                &unit,
+                &attempt,
+                "trust_lock_busy",
+                jiff::Timestamp::now().as_millisecond(),
+                &|| crate::writers::check_cancellation(cancellation),
+            )
+        } else {
             work_retry::finish_checked(&context.journal, &unit, &attempt, failure, &|| {
                 crate::writers::check_cancellation(cancellation)
             })
-        {
+        };
+        if let Err(error) = finish_result {
             return if cancellation.is_cancelled() {
                 RuntimeOutcome::Cancelled
             } else {
@@ -1049,14 +1129,39 @@ pub fn execute_request(
         {
             let retryable_capacity = matches!(
                 &outcome,
-                RuntimeOutcome::GenerateRefused { error, response }
-                    if response.retryable && error.reason_code() == "local_capacity_exhausted"
+                RuntimeOutcome::GenerateRefused { response, .. }
+                    if response.retryable && failure == Some("local_capacity_exhausted")
             );
+            let now_ms = jiff::Timestamp::now().as_millisecond();
             let result = match failure {
                 None => work_retry::reconcile_accepted_checked(&context.journal, &unit, &|| {
                     crate::writers::check_cancellation(cancellation)
                 }),
-                Some(reason) if is_deferred_hold_reason(reason) || retryable_capacity => Ok(()),
+                Some(_) if local_trust_lock_busy => work_retry::record_transient_retry_checked(
+                    &context.journal,
+                    &unit,
+                    &input,
+                    "trust_lock_busy",
+                    now_ms,
+                    &|| crate::writers::check_cancellation(cancellation),
+                )
+                .map(|_| ()),
+                Some(reason) if is_deferred_hold_reason(reason) => {
+                    work_retry::postpone_pending_transient_retry_checked(
+                        &context.journal,
+                        &unit,
+                        now_ms.saturating_add(900_000),
+                        &|| crate::writers::check_cancellation(cancellation),
+                    )
+                }
+                Some(_) if retryable_capacity => {
+                    work_retry::postpone_pending_transient_retry_checked(
+                        &context.journal,
+                        &unit,
+                        now_ms.saturating_add(120_000),
+                        &|| crate::writers::check_cancellation(cancellation),
+                    )
+                }
                 Some(reason) => work_retry::observe_held_checked(
                     &context.journal,
                     &unit,
@@ -6043,5 +6148,693 @@ mod segments_changed_tests {
             Some(&json!(["090000_300", "091000_300"]))
         ));
         assert!(!super::segments_changed(record, None));
+    }
+}
+
+#[cfg(test)]
+mod entity_detection_trust_retry_tests {
+    use super::*;
+    use solstone_core_generate::{
+        GeneratedResponse, ReasonCode, ReasonCodeValue, RefusalReason, UnknownReasonCode,
+    };
+    use solstone_core_system::work_retry::{self, Unit};
+    use solstone_core_talent_cli::preview::{PreviewRequest, PromptPreview};
+    use std::fs;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    use std::sync::{Arc, mpsc};
+    use std::time::Duration;
+
+    fn detection_fixture(
+        inline: bool,
+    ) -> (
+        tempfile::TempDir,
+        prepare::RuntimePaths,
+        ExecutionContext,
+        Unit,
+        Map<String, Value>,
+    ) {
+        let root = tempfile::tempdir().unwrap();
+        let paths = prepare::RuntimePaths {
+            talent_root: root.path().join("talent"),
+            apps_root: root.path().join("apps"),
+            templates_dir: root.path().join("templates"),
+        };
+        for dir in [&paths.talent_root, &paths.apps_root, &paths.templates_dir] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        let talent_file = paths.apps_root.join("entities/talent/detection.md");
+        fs::create_dir_all(talent_file.parent().unwrap()).unwrap();
+        fs::write(
+            talent_file,
+            "{\n\"type\":\"generate\",\"schedule\":\"segment\",\"output\":\"json\",\"max_output_tokens\":1024,\"hook\":{\"pre\":\"entities:detection\"},\"load\":{\"transcripts\":true,\"percepts\":false,\"talents\":false}\n}\n{{detection_packet}}",
+        )
+        .unwrap();
+        let context = ExecutionContext {
+            journal: root.path().join("journal"),
+        };
+        fs::create_dir_all(context.journal.join("config")).unwrap();
+        fs::write(
+            context.journal.join("config/journal.json"),
+            r#"{"providers":{"active":{"provider":"test","model":"test-model"}}}"#,
+        )
+        .unwrap();
+        fs::create_dir_all(context.journal.join("facets/work")).unwrap();
+        fs::write(
+            context.journal.join("facets/work/facet.json"),
+            r#"{"name":"work","description":"Work projects"}"#,
+        )
+        .unwrap();
+        let segment_dir = context.journal.join("chronicle/20261209/desktop/090000_60");
+        fs::create_dir_all(segment_dir.join("talents")).unwrap();
+        let sense = if inline {
+            r#"{"density":"active","content_type":"work","facets":[{"facet":"work","activity":"Design review","level":"high"}],"entities":[{"name":"Ada","facet":"work","context":"Reviewed design","level":"high","type":"person"}]}"#
+        } else {
+            r#"{"density":"active","content_type":"work","facets":[{"facet":"work","activity":"Design review","level":"high"}],"entities":[{"name":"Ada","context":"Reviewed design","level":"high","type":"person"}]}"#
+        };
+        fs::write(segment_dir.join("talents/sense.json"), sense).unwrap();
+        fs::write(
+            segment_dir.join("audio.jsonl"),
+            "{\"start\":\"00:00:01\",\"text\":\"Ada joined the work design review today.\"}\n",
+        )
+        .unwrap();
+        let unit = Unit::Segment {
+            day: "20261209".into(),
+            stream: "desktop".into(),
+            segment: "090000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let request = json!({
+            "name": "entities:detection",
+            "use_id": "test-detection-use",
+            "day": "20261209",
+            "stream": "desktop",
+            "segment": "090000_60",
+            "output": "json",
+            "output_path": segment_dir.join("talents/_entities_detection.json"),
+            "_work_unit": unit,
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        (root, paths, context, unit, request)
+    }
+
+    fn generated_detection_response() -> GenerateResponse {
+        GenerateResponse::Generated(Box::new(GeneratedResponse {
+            id: None,
+            text: r#"{"detections":[{"name":"Ada","facet":"work","description":"Reviewed design","centrality":"high"}]}"#.into(),
+            model: "test-model".into(),
+            finish_reason: "stop".into(),
+            usage: json!({}),
+            thinking: None,
+            schema_validation: None,
+            input_budget: None,
+            request_budget: None,
+            inference: None,
+            hints_applied: vec![],
+        }))
+    }
+
+    fn hold_entity_trust_on_thread(
+        journal: &Path,
+    ) -> (mpsc::Sender<()>, std::thread::JoinHandle<()>) {
+        let journal = journal.to_path_buf();
+        let (ready_tx, ready_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        let handle = std::thread::spawn(move || {
+            let _guard = solstone_core_entity::hold_entity_trust_lock(&journal).unwrap();
+            let _ = ready_tx.send(());
+            let _ = release_rx.recv();
+        });
+        ready_rx.recv().unwrap();
+        (release_tx, handle)
+    }
+
+    fn reason_code_value(code: &str) -> ReasonCodeValue {
+        match ReasonCode::new(code) {
+            Ok(code) => ReasonCodeValue::Known(code),
+            Err(_) => ReasonCodeValue::Unknown(UnknownReasonCode {
+                received: code.to_owned(),
+                canonical: ReasonCode::new("unknown").expect("unknown code"),
+            }),
+        }
+    }
+
+    #[test]
+    fn stage_error_reason_codes_distinguish_trust_lock_busy_and_unit_claimed() {
+        assert_eq!(
+            StageError::trust_lock_busy(
+                "build",
+                "entities:detection",
+                "entities:detection",
+                "busy"
+            )
+            .reason_code(),
+            "trust_lock_busy"
+        );
+        assert_eq!(
+            StageError::unit_claimed("retry", "execution_claim", "entities:detection", "busy")
+                .reason_code(),
+            "unit_claimed"
+        );
+        assert_eq!(
+            StageError::new(
+                "write-intent",
+                "entities:detection",
+                "entities:detection",
+                "err"
+            )
+            .reason_code(),
+            "talent_stage_failed"
+        );
+    }
+
+    #[test]
+    fn pre_generate_probe_fast_fails_without_model_call_releases_lock_before_generate_and_recovers()
+    {
+        let (_root, paths, context, unit, request) = detection_fixture(false);
+        let id = unit.id().unwrap();
+        let record_path = context
+            .journal
+            .join("health/work-retry")
+            .join(format!("{id}.json"));
+
+        // 1. Hold entity-trust on another thread: pre-generate probe fails fast with 0 Generate calls.
+        let (release_tx, holder) = hold_entity_trust_on_thread(&context.journal);
+        let calls = AtomicUsize::new(0);
+        let executor = |_: &GenerateRequest| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Ok(generated_detection_response())
+        };
+        let outcome = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            execute_request(
+                request.clone(),
+                &paths,
+                &context,
+                &executor,
+                &mut Vec::new(),
+                &solstone_core_generate::Cancellation::never(),
+            )
+        });
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        match outcome {
+            RuntimeOutcome::StageFailed(error) => {
+                assert_eq!(error.reason_code(), "trust_lock_busy");
+            }
+            other => panic!("expected trust_lock_busy StageFailed, got {other:?}"),
+        }
+        let rec = work_retry::read(&context.journal, &id).unwrap().unwrap();
+        assert!(!rec.held);
+        assert_eq!(rec.reason, "trust_lock_busy");
+        assert!(rec.next_retry_ms.is_some());
+        assert!(record_path.is_file());
+
+        // Release the lock.
+        let _ = release_tx.send(());
+        holder.join().unwrap();
+
+        // 2. Retry once lock is free: verify lock is NOT held during GenerateExecutor,
+        //    facet detection writes cleanly, and the pure transient record is unlinked.
+        let journal_for_probe = context.journal.clone();
+        let concurrent_probe_ok = Arc::new(AtomicBool::new(false));
+        let probe_flag = Arc::clone(&concurrent_probe_ok);
+        let executor_probing_lock = move |_: &GenerateRequest| {
+            let j = journal_for_probe.clone();
+            let acquired = std::thread::spawn(move || {
+                solstone_core_entity::try_hold_entity_trust_lock(&j, Duration::ZERO).is_ok()
+            })
+            .join()
+            .unwrap();
+            probe_flag.store(acquired, Ordering::SeqCst);
+            Ok(generated_detection_response())
+        };
+        let outcome = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            execute_request(
+                request,
+                &paths,
+                &context,
+                &executor_probing_lock,
+                &mut Vec::new(),
+                &solstone_core_generate::Cancellation::never(),
+            )
+        });
+        assert!(
+            matches!(outcome, RuntimeOutcome::Finished { .. }),
+            "expected Finished, got {outcome:?}"
+        );
+        assert!(
+            concurrent_probe_ok.load(Ordering::SeqCst),
+            "entity-trust must be dropped before GenerateExecutor begins"
+        );
+        assert!(
+            !record_path.exists(),
+            "pure transient retry record must be unlinked on clean recovery"
+        );
+        let detected =
+            solstone_core_facets::read_detected_entities(&context.journal, "work", "20261209")
+                .unwrap();
+        assert_eq!(detected.len(), 1);
+    }
+
+    #[test]
+    fn pre_generate_probe_skips_inline_and_dry_run_preview_and_honors_cancellation_and_failures() {
+        // 1. Inline detection skips the pre-generate probe even while entity-trust is actively held.
+        let (_root_i, _paths_i, context_i, _unit_i, _req_i) = detection_fixture(true);
+        let (release_i, holder_i) = hold_entity_trust_on_thread(&context_i.journal);
+        let mut prepared_inline = PreparedTalent::new(
+            "entities:detection".into(),
+            json!({"day": "20261209", "stream": "desktop", "segment": "090000_60"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
+        let inline_state = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            crate::entities::detection::build_cancellable(
+                &mut prepared_inline,
+                &context_i,
+                &solstone_core_generate::Cancellation::never(),
+            )
+        });
+        assert!(
+            inline_state.is_ok(),
+            "inline detection must skip pre-generate probe even while entity-trust is held: {inline_state:?}"
+        );
+        let _ = release_i.send(());
+        holder_i.join().unwrap();
+
+        // 2. Read-only prompt preview (DRY_RUN_KEY = true) neither creates entity-trust.lock
+        //    on a clean journal nor blocks/fails while entity-trust is actively held.
+        let (_root_p, paths_p, context_p, _unit_p, _req_p) = detection_fixture(false);
+        let preview_req = PreviewRequest {
+            name: "entities:detection".into(),
+            day: Some("20261209".into()),
+            segment: Some("090000_60".into()),
+            facet: None,
+            activity: None,
+        };
+        let clean_preview =
+            crate::assemble::assemble_prompt_preview(&preview_req, &paths_p, &context_p);
+        assert!(
+            matches!(clean_preview, PromptPreview::Assembled { .. }),
+            "clean preview failed: {clean_preview:?}"
+        );
+        assert!(
+            !context_p
+                .journal
+                .join("health/locks/entity-trust.lock")
+                .exists(),
+            "read-only prompt preview must not create entity-trust.lock"
+        );
+        let (release_p, holder_p) = hold_entity_trust_on_thread(&context_p.journal);
+        let held_preview = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            crate::assemble::assemble_prompt_preview(&preview_req, &paths_p, &context_p)
+        });
+        assert!(
+            matches!(held_preview, PromptPreview::Assembled { .. }),
+            "prompt preview must succeed even while entity-trust is held: {held_preview:?}"
+        );
+        let _ = release_p.send(());
+        holder_p.join().unwrap();
+
+        // 3. Cancellation before entering build and during/after the probe window both return
+        //    RuntimeOutcome::Cancelled without mutating health/work-retry.
+        let (_root_c, paths_c, context_c, unit_c, req_c) = detection_fixture(false);
+        let id_c = unit_c.id().unwrap();
+        let mut prepared_cancel = PreparedTalent::new(
+            "entities:detection".into(),
+            json!({"day": "20261209", "stream": "desktop", "segment": "090000_60"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
+        let already_cancelled = || true;
+        let pre_cancel = crate::entities::detection::build_cancellable(
+            &mut prepared_cancel,
+            &context_c,
+            &solstone_core_generate::Cancellation::from_fn(&already_cancelled),
+        );
+        assert!(matches!(pre_cancel, Err(RuntimeOutcome::Cancelled)));
+
+        let mid_cancel = Arc::new(AtomicBool::new(false));
+        let mid_cancel_set = Arc::clone(&mid_cancel);
+        let mid_cancel_read = Arc::clone(&mid_cancel);
+        let check = move || mid_cancel_read.load(Ordering::SeqCst);
+        let calls = AtomicUsize::new(0);
+        let executor = |_: &GenerateRequest| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Ok(generated_detection_response())
+        };
+        let post_probe_cancel =
+            crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+                crate::entities::detection::with_test_after_probe_hook(
+                    move || {
+                        mid_cancel_set.store(true, Ordering::SeqCst);
+                    },
+                    || {
+                        execute_request(
+                            req_c,
+                            &paths_c,
+                            &context_c,
+                            &executor,
+                            &mut Vec::new(),
+                            &solstone_core_generate::Cancellation::from_fn(&check),
+                        )
+                    },
+                )
+            });
+        assert!(matches!(post_probe_cancel, RuntimeOutcome::Cancelled));
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        assert!(
+            work_retry::read(&context_c.journal, &id_c)
+                .unwrap()
+                .is_none()
+        );
+
+        // 4. Non-timeout TrustLockError::Failed (blocked lock directory) fails as talent_stage_failed
+        //    and immediately records held: true.
+        let (_root_f, paths_f, context_f, unit_f, req_f) = detection_fixture(false);
+        let id_f = unit_f.id().unwrap();
+        fs::create_dir_all(context_f.journal.join("health")).unwrap();
+        fs::write(context_f.journal.join("health/locks"), b"not-a-dir").unwrap();
+        let failed_outcome =
+            crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+                execute_request(
+                    req_f,
+                    &paths_f,
+                    &context_f,
+                    &executor,
+                    &mut Vec::new(),
+                    &solstone_core_generate::Cancellation::never(),
+                )
+            });
+        match failed_outcome {
+            RuntimeOutcome::StageFailed(error) => {
+                assert_eq!(error.reason_code(), "talent_stage_failed");
+            }
+            other => panic!("expected talent_stage_failed, got {other:?}"),
+        }
+        let rec_f = work_retry::read(&context_f.journal, &id_f)
+            .unwrap()
+            .unwrap();
+        assert!(rec_f.held);
+        assert_eq!(rec_f.reason, "talent_stage_failed");
+
+        // 5. Non-timeout write-intent error (counts.errored > 0) fails as talent_stage_failed
+        //    and immediately records held: true.
+        let (_root_w, paths_w, context_w, unit_w, req_w) = detection_fixture(true);
+        let id_w = unit_w.id().unwrap();
+        fs::write(context_w.journal.join("facets/work/entities"), b"not-a-dir").unwrap();
+        let write_err = execute_request(
+            req_w,
+            &paths_w,
+            &context_w,
+            &executor,
+            &mut Vec::new(),
+            &solstone_core_generate::Cancellation::never(),
+        );
+        match write_err {
+            RuntimeOutcome::StageFailed(error) => {
+                assert_eq!(error.reason_code(), "talent_stage_failed");
+            }
+            other => panic!("expected talent_stage_failed on upsert error, got {other:?}"),
+        }
+        let rec_w = work_retry::read(&context_w.journal, &id_w)
+            .unwrap()
+            .unwrap();
+        assert!(rec_w.held);
+        assert_eq!(rec_w.reason, "talent_stage_failed");
+    }
+
+    #[test]
+    fn held_unit_retry_hitting_trust_lock_busy_transitions_to_bounded_transient_retry() {
+        let (_root, paths, context, unit, mut request) = detection_fixture(false);
+        let id = unit.id().unwrap();
+        let input = work_retry::input::current(&context.journal, &unit).unwrap();
+        work_retry::observe_held(&context.journal, &unit, "talent_stage_failed", &input).unwrap();
+        let owner_ask = work_retry::request(&context.journal, &unit).unwrap();
+        let grant = work_retry::read(&context.journal, &id)
+            .unwrap()
+            .unwrap()
+            .permission(&input, work_retry::DECLARED_FIXES)
+            .unwrap();
+        request.insert("_work_retry".into(), serde_json::to_value(&grant).unwrap());
+
+        let (release_tx, holder) = hold_entity_trust_on_thread(&context.journal);
+        let calls = AtomicUsize::new(0);
+        let executor = |_: &GenerateRequest| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Ok(generated_detection_response())
+        };
+        let outcome = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            execute_request(
+                request,
+                &paths,
+                &context,
+                &executor,
+                &mut Vec::new(),
+                &solstone_core_generate::Cancellation::never(),
+            )
+        });
+        let _ = release_tx.send(());
+        holder.join().unwrap();
+
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        assert!(matches!(
+            outcome,
+            RuntimeOutcome::StageFailed(ref e) if e.reason_code() == "trust_lock_busy"
+        ));
+        let rec = work_retry::read(&context.journal, &id).unwrap().unwrap();
+        assert!(!rec.held);
+        assert!(rec.is_pending_transient_retry());
+        assert_eq!(rec.reason, "trust_lock_busy");
+        assert_eq!(rec.failure_count(), 1);
+        assert_eq!(rec.owner, None);
+        assert_eq!(rec.attempt, None);
+        assert!(rec.consumed.contains(&format!("owner:{owner_ask}")));
+    }
+
+    #[test]
+    fn generate_refused_extraction_postpones_deferrals_and_holds_non_deferrals_empty_and_spoofed_codes()
+     {
+        let now = jiff::Timestamp::now().as_millisecond();
+
+        // 1. ConfidentialAccessEnded postpones existing pending transient retry (+900_000 ms).
+        let (_r1, paths1, context1, unit1, req1) = detection_fixture(false);
+        let id1 = unit1.id().unwrap();
+        let input1 = work_retry::input::current(&context1.journal, &unit1).unwrap();
+        work_retry::record_transient_retry_checked(
+            &context1.journal,
+            &unit1,
+            &input1,
+            "trust_lock_busy",
+            now - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let exec_conf = |_: &GenerateRequest| {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::ProviderResponseInvalid,
+                reason_code: Some(reason_code_value("confidential_access_ended")),
+                retryable: false,
+                blocking: true,
+                reset_at_ms: None,
+                provider: Some("test".into()),
+                detail: "ended".into(),
+            }))
+        };
+        let _ = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            execute_request(
+                req1,
+                &paths1,
+                &context1,
+                &exec_conf,
+                &mut Vec::new(),
+                &solstone_core_generate::Cancellation::never(),
+            )
+        });
+        let rec1 = work_retry::read(&context1.journal, &id1).unwrap().unwrap();
+        assert!(!rec1.held);
+        assert_eq!(rec1.failure_count(), 1);
+        assert!(rec1.next_retry_ms.unwrap() >= now + 890_000);
+
+        // 2. LocalCapacityExhausted { retryable: true } postpones existing pending transient retry (+120_000 ms).
+        let (_r2, paths2, context2, unit2, req2) = detection_fixture(false);
+        let id2 = unit2.id().unwrap();
+        let input2 = work_retry::input::current(&context2.journal, &unit2).unwrap();
+        work_retry::record_transient_retry_checked(
+            &context2.journal,
+            &unit2,
+            &input2,
+            "trust_lock_busy",
+            now - 300_000,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let exec_cap_retry = |_: &GenerateRequest| {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::ProviderResponseInvalid,
+                reason_code: Some(reason_code_value("local_capacity_exhausted")),
+                retryable: true,
+                blocking: false,
+                reset_at_ms: None,
+                provider: Some("test".into()),
+                detail: "busy".into(),
+            }))
+        };
+        let _ = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+            execute_request(
+                req2,
+                &paths2,
+                &context2,
+                &exec_cap_retry,
+                &mut Vec::new(),
+                &solstone_core_generate::Cancellation::never(),
+            )
+        });
+        let rec2 = work_retry::read(&context2.journal, &id2).unwrap().unwrap();
+        assert!(!rec2.held);
+        assert_eq!(rec2.failure_count(), 1);
+        assert!(rec2.next_retry_ms.unwrap() >= now + 110_000);
+
+        // 3. Negative twins: retryable: false, None, Unknown(""), and spoofed Unknown("trust_lock_busy")
+        //    all escalate to readable held: true records with the expected reason.
+        for (code, expected_reason) in [
+            (Some("local_capacity_exhausted"), "local_capacity_exhausted"),
+            (None, "talent_stage_failed"),
+            (Some(""), "talent_stage_failed"),
+            (Some("trust_lock_busy"), "trust_lock_busy"),
+        ] {
+            let (_r, paths, context, unit, req) = detection_fixture(false);
+            let id = unit.id().unwrap();
+            let input = work_retry::input::current(&context.journal, &unit).unwrap();
+            work_retry::record_transient_retry_checked(
+                &context.journal,
+                &unit,
+                &input,
+                "trust_lock_busy",
+                now - 300_000,
+                &|| Ok(()),
+            )
+            .unwrap();
+            let exec = move |_: &GenerateRequest| {
+                Ok(GenerateResponse::Refused(RefusedResponse {
+                    id: None,
+                    reason: RefusalReason::ProviderResponseInvalid,
+                    reason_code: code.map(reason_code_value),
+                    retryable: false,
+                    blocking: false,
+                    reset_at_ms: None,
+                    provider: Some("test".into()),
+                    detail: "refused".into(),
+                }))
+            };
+            let _ = crate::entities::detection::with_test_probe_wait(Duration::ZERO, || {
+                execute_request(
+                    req,
+                    &paths,
+                    &context,
+                    &exec,
+                    &mut Vec::new(),
+                    &solstone_core_generate::Cancellation::never(),
+                )
+            });
+            let rec = work_retry::read_typed(&context.journal, &id)
+                .expect("record must remain readable")
+                .expect("record must exist");
+            assert!(rec.held, "case {code:?} must escalate to held");
+            assert_eq!(rec.next_retry_ms, None);
+            assert_eq!(rec.reason, expected_reason);
+        }
+    }
+
+    #[test]
+    fn execution_claim_contention_returns_unit_claimed_without_touching_retry_record() {
+        let (_root, paths, context, unit, request) = detection_fixture(false);
+        let id = unit.id().unwrap();
+        let input = work_retry::input::current(&context.journal, &unit).unwrap();
+        let t0 = 1_760_000_000_000_i64;
+        work_retry::record_transient_retry_checked(
+            &context.journal,
+            &unit,
+            &input,
+            "trust_lock_busy",
+            t0,
+            &|| Ok(()),
+        )
+        .unwrap();
+        let before = work_retry::read(&context.journal, &id).unwrap().unwrap();
+        let _claim = work_retry::execution_claim(&context.journal, &unit).unwrap();
+        let calls = AtomicUsize::new(0);
+        let executor = |_: &GenerateRequest| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Ok(generated_detection_response())
+        };
+        let outcome = execute_request(
+            request,
+            &paths,
+            &context,
+            &executor,
+            &mut Vec::new(),
+            &solstone_core_generate::Cancellation::never(),
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        match outcome {
+            RuntimeOutcome::StageFailed(error) => {
+                assert_eq!(error.reason_code(), "unit_claimed");
+            }
+            other => panic!("expected unit_claimed StageFailed, got {other:?}"),
+        }
+        assert_eq!(
+            work_retry::read(&context.journal, &id).unwrap().unwrap(),
+            before
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn write_intent_trust_lock_contention_returns_trust_lock_busy_and_records_transient_retry() {
+        for hold_facet_lock in [false, true] {
+            let (_root, paths, context, unit, request) = detection_fixture(true);
+            let id = unit.id().unwrap();
+            let _raw_lock = if hold_facet_lock {
+                solstone_core_facets::hold_facet_trust_lock_raw_for_test(&context.journal).unwrap()
+            } else {
+                solstone_core_entity::hold_entity_trust_lock_raw_for_test(&context.journal).unwrap()
+            };
+            let calls = AtomicUsize::new(0);
+            let executor = |_: &GenerateRequest| {
+                calls.fetch_add(1, Ordering::SeqCst);
+                Ok(generated_detection_response())
+            };
+            let outcome = execute_request(
+                request,
+                &paths,
+                &context,
+                &executor,
+                &mut Vec::new(),
+                &solstone_core_generate::Cancellation::never(),
+            );
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+            match outcome {
+                RuntimeOutcome::StageFailed(error) => {
+                    assert_eq!(
+                        error.reason_code(),
+                        "trust_lock_busy",
+                        "hold_facet_lock={hold_facet_lock}"
+                    );
+                }
+                other => panic!(
+                    "expected trust_lock_busy on write-intent timeout (hold_facet_lock={hold_facet_lock}), got {other:?}"
+                ),
+            }
+            let rec = work_retry::read(&context.journal, &id).unwrap().unwrap();
+            assert!(!rec.held);
+            assert!(rec.is_pending_transient_retry());
+            assert_eq!(rec.reason, "trust_lock_busy");
+            assert_eq!(rec.failure_count(), 1);
+        }
     }
 }

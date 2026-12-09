@@ -11,7 +11,10 @@ use std::fs;
 use solstone_core_journal_io::{
     JsonWriteOptions, lock_is_held_by_any, set_read_only_locks, write_json,
 };
-use solstone_core_system::work_retry::{RetireReport, Unit, execution_claim, retire_inert_checked};
+use solstone_core_system::work_retry::{
+    RetireReport, Unit, dismiss_stale_transient_checked, execution_claim,
+    postpone_pending_transient_retry_checked, reconcile_accepted_checked, retire_inert_checked,
+};
 
 #[test]
 fn read_only_locks_preserve_disk_across_claim_drop_cleanup_and_acquire() {
@@ -68,6 +71,57 @@ fn read_only_locks_preserve_disk_across_claim_drop_cleanup_and_acquire() {
     let stale_claim = claims_dir.join(format!("{}.execution.lock", "b".repeat(64)));
     fs::write(&stale_claim, b"").unwrap();
 
+    // Seed pure and non-pure pending transient retry records for read-only safety checks.
+    let pure_unit = Unit::Segment {
+        day: "20260120".into(),
+        stream: "desktop".into(),
+        segment: "100100_60".into(),
+        talent: "entities:detection".into(),
+        direct: false,
+    };
+    let pure_id = pure_unit.id().unwrap();
+    let pure_path = work_retry_dir.join(format!("{pure_id}.json"));
+    let pure_json = serde_json::json!({
+        "version": 1,
+        "unit": pure_unit,
+        "held": false,
+        "reason": "trust_lock_busy",
+        "input": "sense-a",
+        "owner": null,
+        "consumed": BTreeSet::from(["input:sense-a"]),
+        "attempt": null,
+        "failure_count": 1,
+        "first_failure_ms": 1_760_000_000_000_i64,
+        "next_retry_ms": 1_760_000_120_000_i64
+    });
+    write_json(&pure_path, &pure_json, JsonWriteOptions::default()).unwrap();
+    let pure_bytes_before = fs::read(&pure_path).unwrap();
+
+    let non_pure_unit = Unit::Segment {
+        day: "20260120".into(),
+        stream: "desktop".into(),
+        segment: "100200_60".into(),
+        talent: "entities:detection".into(),
+        direct: false,
+    };
+    let non_pure_id = non_pure_unit.id().unwrap();
+    let non_pure_path = work_retry_dir.join(format!("{non_pure_id}.json"));
+    let non_pure_json = serde_json::json!({
+        "version": 1,
+        "unit": non_pure_unit,
+        "held": false,
+        "reason": "trust_lock_busy",
+        "input": "sense-b",
+        "owner": null,
+        "consumed": BTreeSet::from(["input:sense-b", "owner:0123456789abcdef0123456789abcdef"]),
+        "attempt": null,
+        "failure_count": 1,
+        "first_failure_ms": 1_760_000_000_000_i64,
+        "next_retry_ms": 1_760_000_120_000_i64
+    });
+    write_json(&non_pure_path, &non_pure_json, JsonWriteOptions::default()).unwrap();
+    let non_pure_bytes_before = fs::read(&non_pure_path).unwrap();
+
     // Flip process-global read-only mode on.
     set_read_only_locks(true);
 
@@ -88,6 +142,30 @@ fn read_only_locks_preserve_disk_across_claim_drop_cleanup_and_acquire() {
     assert!(stale_claim.is_file());
     assert!(!work_retry_dir.join("records.lock").exists());
     assert!(!work_retry_dir.join("execution-claims.lock").exists());
+
+    // (b2) Transient reconcile, dismiss, and postpone are strict no-ops in read-only mode
+    // for both pure and non-pure pending transient records, without touching records.lock.
+    reconcile_accepted_checked(cleanup_journal.path(), &pure_unit, &|| Ok(())).unwrap();
+    dismiss_stale_transient_checked(cleanup_journal.path(), &pure_unit, &|| Ok(())).unwrap();
+    postpone_pending_transient_retry_checked(
+        cleanup_journal.path(),
+        &pure_unit,
+        1_760_000_999_000,
+        &|| Ok(()),
+    )
+    .unwrap();
+    reconcile_accepted_checked(cleanup_journal.path(), &non_pure_unit, &|| Ok(())).unwrap();
+    dismiss_stale_transient_checked(cleanup_journal.path(), &non_pure_unit, &|| Ok(())).unwrap();
+    postpone_pending_transient_retry_checked(
+        cleanup_journal.path(),
+        &non_pure_unit,
+        1_760_000_999_000,
+        &|| Ok(()),
+    )
+    .unwrap();
+    assert_eq!(fs::read(&pure_path).unwrap(), pure_bytes_before);
+    assert_eq!(fs::read(&non_pure_path).unwrap(), non_pure_bytes_before);
+    assert!(!work_retry_dir.join("records.lock").exists());
 
     // (c) execution_claim on a fresh journal succeeds without creating directories or files.
     let fresh = tempfile::tempdir().unwrap();
