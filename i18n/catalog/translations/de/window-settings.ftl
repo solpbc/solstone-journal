@@ -1683,6 +1683,7 @@ journal.window.settings.field.label.aliases = Aliase
 journal.window.settings.field.label.audio.with.no.speech = Audio ohne Gesprochenes
 
 journal.window.settings.field.label.backend = Backend
+journal.window.settings.field.label.backend.european.baseline = Backend für europäische Sprachen
 
 journal.window.settings.field.label.bio = Bio
 
@@ -6928,6 +6929,8 @@ journal.window.settings.speech.packs.error.notices.unavailable = Namensnennung u
 
 journal.window.settings.speech.packs.error.save.failed = diese Einstellung konnte gerade nicht gespeichert werden. versuch es in einem Moment noch einmal.
 journal.window.settings.spoken.readiness.hindi.script.note = englische Wörter in gesprochenem { $language } erscheinen in Devanagari so, wie sie klingen.
+journal.window.settings.spoken.readiness.route.local.indic = die Transkription von { $language } auf dem Computer deines Journals nutzt das Sprachpaket IndicConformer 600M auf der CPU, nicht Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = die Transkription von { $language } auf dem Computer deines Journals nutzt ein lokales Sprachpaket auf der CPU, nicht Parakeet.
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; { $other_languages } nutzt die gemeinsam genutzten Modelldateien von { $family_size } noch).

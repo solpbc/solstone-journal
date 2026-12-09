@@ -11825,7 +11825,11 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $model_size } di file del modello del parlato più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive ancora in { $language }.
 
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. controlla le impostazioni di trascrizione per vedere se il computer del tuo diario deve scaricare file del parlato. l'elaborazione confidenziale non trascrive ancora in { $language }.
+
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $total_size } di file del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive ancora in { $language }.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. { $language } usa file del parlato già presenti lì, senza alcun download aggiuntivo. l'elaborazione confidenziale non trascrive ancora in { $language }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = il parlato in { $language } è pronto da provare sul computer del tuo diario
 
@@ -19079,6 +19083,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6175646
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e64 = backend
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e642e6575726f7065616e2e626173656c696e65 = backend per le lingue europee
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e62696f = bio
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e636f6c6f72 = colore
@@ -22128,6 +22134,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = pronto sul computer del tuo diario. usa i file del parlato già installati lì, senza download aggiuntivi.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = pronto sul computer del tuo diario (usando i file del parlato già installati per { $language }). un aggiornamento non è riuscito a completarsi; riprova sotto pacchetti del parlato qui sotto.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = la trascrizione di { $language } sul computer del tuo diario usa il pacchetto del parlato IndicConformer 600M su CPU, non Parakeet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la trascrizione di { $language } sul computer del tuo diario usa un pacchetto del parlato locale su CPU, non Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = i file del parlato per { $language } sono stati disattivati per questo diario. cambiare la lingua parlata non li installerà. per riattivare { $language }, installalo sotto pacchetti del parlato qui sotto.
 

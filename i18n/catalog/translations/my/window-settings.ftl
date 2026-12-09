@@ -977,6 +977,7 @@ journal.window.settings.field.label.aliases = အခြားခေါ်အမ�
 journal.window.settings.field.label.audio.with.no.speech = စကားသံမပါသည့် အသံ
 
 journal.window.settings.field.label.backend = နောက်ခံလုပ်ဆောင်စနစ်
+journal.window.settings.field.label.backend.european.baseline = ဥရောပဘာသာစကားများအတွက် နောက်ခံလုပ်ဆောင်စနစ်
 
 journal.window.settings.field.label.bio = ကိုယ်ရေးအကျဉ်း
 
@@ -5950,6 +5951,8 @@ journal.window.settings.speech.packs.error.notices.unavailable = ရည်ညွ
 
 journal.window.settings.speech.packs.error.save.failed = ထိုဆက်တင်ကို ယခု မသိမ်းနိုင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } စကားပြောထဲရှိ အင်္ဂလိပ်စကားလုံးများသည် အသံထွက်အတိုင်း ဒေဝနာဂရီအက္ခရာဖြင့် ပေါ်လာသည်။
+journal.window.settings.spoken.readiness.route.local.indic = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စာသားပြောင်းခြင်းသည် Parakeet မဟုတ်ဘဲ CPU ပေါ်ရှိ IndicConformer 600M စကားသံပက်ကေ့ချ်ကို အသုံးပြုသည်။
+journal.window.settings.spoken.readiness.route.local.pack = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စာသားပြောင်းခြင်းသည် Parakeet မဟုတ်ဘဲ CPU ပေါ်ရှိ စက်တွင်း စကားသံပက်ကေ့ချ်ကို အသုံးပြုသည်။
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
    *[other] ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များကို { $other_languages } က ဆက်သုံးနေဆဲဖြစ်သည်)။

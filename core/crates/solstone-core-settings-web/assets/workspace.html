@@ -3571,7 +3571,7 @@ button:focus:not(:focus-visible) {
       </div>
 
       <div class="settings-field" id="transcribeBackendField">
-        <label for="field-transcribe-backend">{{journal.window.settings.field.label.backend}}</label>
+        <label for="field-transcribe-backend" id="transcribeBackendLabel">{{journal.window.settings.field.label.backend}}</label>
         <select id="field-transcribe-backend">
           <!-- Options populated dynamically from /api/transcribe -->
         </select>
@@ -8788,6 +8788,7 @@ function syncSpeechPacksPollTimer() {
 function renderTranscribeLanguagesNote(speechLanguage) {
   const bodyEl = document.getElementById('transcribeLanguagesBody');
   const pilotDetailEl = document.getElementById('transcribeLanguagesPilotDetail');
+  const backendLabelEl = document.getElementById('transcribeBackendLabel');
   const backendHelpEl = document.getElementById('transcribeBackendHelp');
   if (!bodyEl) return;
   const summary = speechLanguage?.availability_summary;
@@ -8814,6 +8815,13 @@ function renderTranscribeLanguagesNote(speechLanguage) {
       pilotDetailEl.textContent = '';
       pilotDetailEl.hidden = true;
     }
+  }
+  if (backendLabelEl) {
+    backendLabelEl.textContent = window.JournalI18n.render(
+      localEnabledTags.length > 0
+        ? 'journal.window.settings.field.label.backend.european.baseline'
+        : 'journal.window.settings.field.label.backend'
+    );
   }
   if (backendHelpEl) {
     backendHelpEl.textContent = window.JournalI18n.render(
@@ -9062,6 +9070,29 @@ function renderSpeechReadinessCard(speechLanguage) {
 
   const children = [mainP];
   if (progressEl) children.push(progressEl);
+
+  const showLocalPackRouteNote = !isUnsupportedOffer
+    && activeLane === 'local'
+    && speechLanguage.route_tier !== 'baseline'
+    && speechLanguage.target_eligible !== false
+    && stateVal !== 'hosted_unavailable'
+    && stateVal !== 'lane_disabled'
+    && stateVal !== 'target_unsupported'
+    && Boolean(r.family?.id);
+  if (showLocalPackRouteNote) {
+    const routeNoteP = document.createElement('p');
+    routeNoteP.className = 'speech-pack-meta';
+    routeNoteP.setAttribute('data-role', 'readiness-route-note');
+    renderSpeechI18nMarkup(
+      routeNoteP,
+      r.family?.id === 'indic-600m-ext2'
+        ? 'journal.window.settings.spoken.readiness.route.local.indic'
+        : 'journal.window.settings.spoken.readiness.route.local.pack',
+      [],
+      langBinding()
+    );
+    children.push(routeNoteP);
+  }
 
   const showHindiDevanagariNote = effTag === 'hi'
     && !isUnsupportedOffer

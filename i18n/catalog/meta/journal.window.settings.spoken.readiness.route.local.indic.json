@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Local recognizer and route note on the readiness card when an Indic speech pack language is active locally.",
+  "context": "Journal window, settings view. Spoken-language readiness note identifying the IndicConformer 600M speech pack on CPU (not Parakeet) when an enrolled Indic language (such as Hindi or Telugu) is selected on the local lane. $language is rendered as an untranslated autonym span.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "637adedf790a72efbaaa10affc746e2acfed519e400aae75c4ac99723cc56608",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

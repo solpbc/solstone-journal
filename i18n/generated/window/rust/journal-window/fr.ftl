@@ -11825,7 +11825,11 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $model_size } de fichiers de modèle vocal ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas encore en { $language }.
 
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. vérifie dans les réglages de transcription si l’ordinateur de ton journal doit télécharger des fichiers vocaux. le traitement confidentiel ne transcrit pas encore en { $language }.
+
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $total_size } de fichiers vocaux pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas encore en { $language }.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. { $language } utilise des fichiers vocaux déjà présents sur place, sans téléchargement supplémentaire. le traitement confidentiel ne transcrit pas encore en { $language }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = la transcription vocale en { $language } est prête à essayer sur l’ordinateur de ton journal
 
@@ -19079,6 +19083,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6175646
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e64 = moteur
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e642e6575726f7065616e2e626173656c696e65 = moteur pour les langues européennes
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e62696f = bio
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e636f6c6f72 = couleur
@@ -22128,6 +22134,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = prêt sur l’ordinateur de ton journal. utilise les fichiers vocaux déjà installés dessus, sans téléchargement supplémentaire.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = prêt sur l’ordinateur de ton journal (avec les fichiers vocaux en { $language } déjà installés). une mise à jour n’a pas abouti ; réessaie dans les packs vocaux ci-dessous.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = la transcription en { $language } sur l’ordinateur de ton journal utilise le pack vocal IndicConformer 600M sur le processeur, pas Parakeet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la transcription en { $language } sur l’ordinateur de ton journal utilise un pack vocal local sur le processeur, pas Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = les fichiers vocaux en { $language } ont été désactivés pour ce journal. changer la langue parlée ne les installera pas. pour réactiver { $language }, installe-le dans les packs vocaux ci-dessous.
 

@@ -1357,6 +1357,7 @@ journal.window.settings.field.label.aliases = alias
 journal.window.settings.field.label.audio.with.no.speech = audio senza parlato
 
 journal.window.settings.field.label.backend = backend
+journal.window.settings.field.label.backend.european.baseline = backend per le lingue europee
 
 journal.window.settings.field.label.bio = bio
 
@@ -7108,6 +7109,8 @@ journal.window.settings.speech.packs.error.notices.unavailable = non è stato po
 
 journal.window.settings.speech.packs.error.save.failed = non è stato possibile salvare questa impostazione in questo momento. riprova tra un momento.
 journal.window.settings.spoken.readiness.hindi.script.note = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
+journal.window.settings.spoken.readiness.route.local.indic = la trascrizione di { $language } sul computer del tuo diario usa il pacchetto del parlato IndicConformer 600M su CPU, non Parakeet.
+journal.window.settings.spoken.readiness.route.local.pack = la trascrizione di { $language } sul computer del tuo diario usa un pacchetto del parlato locale su CPU, non Parakeet.
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] { $language } disattivato per questo diario (0 MB liberati; { $other_languages } usa ancora i file del modello condivisi da { $family_size }).

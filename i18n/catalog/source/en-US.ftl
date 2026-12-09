@@ -17368,6 +17368,8 @@ journal.window.settings.field.label.audio.with.no.speech = audio with no speech
 
 journal.window.settings.field.label.backend = backend
 
+journal.window.settings.field.label.backend.european.baseline = backend for European languages
+
 journal.window.settings.field.label.bio = bio
 
 journal.window.settings.field.label.color = color
@@ -29687,6 +29689,10 @@ journal.window.home.languages.pilot.local.body.model.only = you can now try { $l
 
 journal.window.home.languages.pilot.local.body.total = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $total_size } of speech files for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
 
+journal.window.home.languages.pilot.local.body.zero.extra = you can now try { $language } speech transcription as a local pilot on your journal's computer. { $language } uses speech files already there, with no extra download. confidential processing doesn't transcribe { $language } yet.
+
+journal.window.home.languages.pilot.local.body.no.estimate = you can now try { $language } speech transcription as a local pilot on your journal's computer. check transcription settings to see whether your journal's computer needs to download speech files. confidential processing doesn't transcribe { $language } yet.
+
 journal.window.home.languages.pilot.local.action = open transcription settings
 
 journal.window.home.languages.pilot.local.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
@@ -29796,6 +29802,10 @@ journal.window.settings.spoken.readiness.view.status = view journal status
 journal.window.settings.spoken.readiness.open.thinking = open thinking
 
 journal.window.settings.spoken.readiness.hindi.script.note = English words in { $language } speech appear in Devanagari as they sound.
+
+journal.window.settings.spoken.readiness.route.local.indic = { $language } transcription on your journal's computer uses the IndicConformer 600M speech pack on CPU, not Parakeet.
+
+journal.window.settings.spoken.readiness.route.local.pack = { $language } transcription on your journal's computer uses a local speech pack on CPU, not Parakeet.
 
 journal.window.settings.speech.packs.heading = speech packs
 

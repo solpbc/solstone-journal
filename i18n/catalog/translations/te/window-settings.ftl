@@ -1683,6 +1683,7 @@ journal.window.settings.field.label.aliases = అలియాస్‌లు
 journal.window.settings.field.label.audio.with.no.speech = మాట లేని ఆడియో
 
 journal.window.settings.field.label.backend = backend
+journal.window.settings.field.label.backend.european.baseline = యూరోపియన్ భాషల కోసం backend
 
 journal.window.settings.field.label.bio = బయో
 
@@ -6941,6 +6942,8 @@ journal.window.settings.speech.packs.error.notices.unavailable = ప్రస్
 
 journal.window.settings.speech.packs.error.save.failed = ప్రస్తుతం ఆ సెట్టింగ్‌ను సేవ్ చేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } మాటల్లో వినిపించే ఇంగ్లీష్ పదాలు పలికిన విధంగా దేవనాగరిలో కనిపిస్తాయి.
+journal.window.settings.spoken.readiness.route.local.indic = మీ జర్నల్ కంప్యూటర్‌లో { $language } ట్రాన్స్క్రిప్షన్ Parakeet కాకుండా CPUపై IndicConformer 600M మాటల ప్యాక్‌ను ఉపయోగిస్తుంది.
+journal.window.settings.spoken.readiness.route.local.pack = మీ జర్నల్ కంప్యూటర్‌లో { $language } ట్రాన్స్క్రిప్షన్ Parakeet కాకుండా CPUపై లోకల్ మాటల ప్యాక్‌ను ఉపయోగిస్తుంది.
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది (0 MB ఖాళీ అయింది; పంచుకున్న { $family_size } మోడల్ ఫైళ్లను { $other_languages } ఇంకా ఉపయోగిస్తోంది).

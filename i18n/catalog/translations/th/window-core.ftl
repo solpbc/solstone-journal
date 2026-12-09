@@ -4375,6 +4375,8 @@ journal.window.home.languages.pilot.local.heading = การถอดเสี�
 journal.window.home.languages.pilot.local.body.model.only = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์โมเดลเสียงพูดประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่องสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
 
 journal.window.home.languages.pilot.local.body.total = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดประมาณ { $total_size } สำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
+journal.window.home.languages.pilot.local.body.zero.extra = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว ภาษา{ $language }ใช้ไฟล์เสียงพูดที่มีอยู่แล้วที่นั่นโดยไม่ต้องดาวน์โหลดเพิ่ม ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
+journal.window.home.languages.pilot.local.body.no.estimate = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว ตรวจสอบในการตั้งค่าการถอดเสียงเพื่อดูว่าคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ต้องดาวน์โหลดไฟล์เสียงพูดหรือไม่ ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
 
 journal.window.home.languages.pilot.local.action = เปิดการตั้งค่าการถอดเสียง
 

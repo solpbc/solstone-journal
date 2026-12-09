@@ -11825,7 +11825,11 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f636
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo de habla más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial todavía no transcribe { $language }.
 
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. revisa la configuración de transcripción para ver si la computadora de tu diario necesita descargar archivos de habla. el procesamiento confidencial todavía no transcribe { $language }.
+
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial todavía no transcribe { $language }.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. { $language } usa archivos de habla que ya están ahí, sin ninguna descarga adicional. el procesamiento confidencial todavía no transcribe { $language }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = el habla en { $language } ya se puede probar en la computadora de tu diario
 
@@ -19079,6 +19083,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6175646
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e64 = backend
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e642e6575726f7065616e2e626173656c696e65 = backend para idiomas europeos
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e62696f = biografía
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e636f6c6f72 = color
@@ -22128,6 +22134,10 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = listo en la computadora de tu diario. usa los archivos de habla que ya están instalados ahí, sin descarga adicional.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = listo en la computadora de tu diario (usando los archivos de habla en { $language } instalados). una actualización no pudo terminar; vuelve a intentarlo más abajo en paquetes de habla.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963 = la transcripción de { $language } en la computadora de tu diario usa el paquete de habla IndicConformer 600M en la CPU, no Parakeet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b = la transcripción de { $language } en la computadora de tu diario usa un paquete de habla local en la CPU, no Parakeet.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = los archivos de habla en { $language } se desactivaron para este diario. cambiar el idioma hablado no los instalará. para volver a activar { $language }, instálalo más abajo en paquetes de habla.
 

@@ -1011,6 +1011,7 @@ journal.window.settings.field.label.aliases = दूसरे नाम
 journal.window.settings.field.label.audio.with.no.speech = बोली रहित ऑडियो
 
 journal.window.settings.field.label.backend = बैकएंड
+journal.window.settings.field.label.backend.european.baseline = यूरोपीय भाषाओं के लिए बैकएंड
 
 journal.window.settings.field.label.bio = परिचय
 
@@ -6376,6 +6377,8 @@ journal.window.settings.speech.packs.error.notices.unavailable = अभी श�
 
 journal.window.settings.speech.packs.error.save.failed = अभी वह सेटिंग सहेजी नहीं जा सकी। थोड़ी देर में फिर कोशिश करें।
 journal.window.settings.spoken.readiness.hindi.script.note = { $language } बोली में आने वाले अंग्रेज़ी शब्द जैसे सुनाई देते हैं, वैसे देवनागरी में दिखाई देते हैं।
+journal.window.settings.spoken.readiness.route.local.indic = आपके जर्नल के कंप्यूटर पर { $language } ट्रांसक्रिप्शन CPU पर IndicConformer 600M बोली पैक का उपयोग करता है, Parakeet का नहीं।
+journal.window.settings.spoken.readiness.route.local.pack = आपके जर्नल के कंप्यूटर पर { $language } ट्रांसक्रिप्शन CPU पर स्थानीय बोली पैक का उपयोग करता है, Parakeet का नहीं।
 
 journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
     [one] इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; { $other_languages } अब भी साझा की गई { $family_size } मॉडल फ़ाइलों का इस्तेमाल करती है)।

@@ -1,0 +1,21 @@
+{
+  "description": "Home view. Today Note A body when a local pilot language reuses speech files already on the journal's computer with zero extra download.",
+  "context": "Journal window, home view. Body of one-time Today Note A when $language (untranslated autonym span, e.g. हिन्दी) has a local pilot and shared speech model + helper files are already present on the journal's computer (0 extra download bytes). Never names another journal or sibling language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "630c252de6aff4f2a64d7b759584ccace1e533dc4bcf372d25f3b4858a59ba8d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

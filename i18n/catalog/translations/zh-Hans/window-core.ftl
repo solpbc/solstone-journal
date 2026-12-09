@@ -4561,6 +4561,8 @@ journal.window.home.languages.pilot.local.heading = { $language }语音已准备
 journal.window.home.languages.pilot.local.body.model.only = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $model_size } 的语音模型文件以及本机语音辅助程序。confidential processing 尚未支持转写{ $language }。
 
 journal.window.home.languages.pilot.local.body.total = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的语音文件。confidential processing 尚未支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.zero.extra = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。{ $language }会使用那里已有的语音文件，无需额外下载。confidential processing 尚未支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.no.estimate = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。请前往转写设置查看你的 journal 所在的电脑是否需要下载语音文件。confidential processing 尚未支持转写{ $language }。
 
 journal.window.home.languages.pilot.local.action = 打开转写设置
 

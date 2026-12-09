@@ -2946,14 +2946,24 @@
         return;
       }
       const kind = typeof note.kind === 'string' ? note.kind : 'unsupported';
-      const totalComplete = note.total_bytes_complete === true && Number(note.incremental_bytes) > 0;
-      const modelBytes = Number(note.model_bytes || 0);
-      const incBytes = Number(note.incremental_bytes || 0);
+      const incKnown = typeof note.incremental_bytes === 'number' && Number.isFinite(note.incremental_bytes);
+      const isZeroExtra = note.total_bytes_complete === true && incKnown && note.incremental_bytes === 0;
+      const totalComplete = note.total_bytes_complete === true && incKnown && note.incremental_bytes > 0;
+      const modelBytesKnown = typeof note.model_bytes === 'number' && Number.isFinite(note.model_bytes) && note.model_bytes > 0;
+      const modelBytes = modelBytesKnown ? note.model_bytes : 0;
+      const incBytes = incKnown ? note.incremental_bytes : 0;
       const rawSettingsHref = typeof note.settings_href === 'string' ? note.settings_href.trim() : '';
       const settingsHref = rawSettingsHref.startsWith('/') && !rawSettingsHref.startsWith('//')
         ? rawSettingsHref
         : '/app/settings/#transcription';
-      const dedupeKey = `${tag}|${kind}|${totalComplete ? incBytes : modelBytes}|${settingsHref}`;
+      const sizeKey = isZeroExtra
+        ? 'zero'
+        : totalComplete
+          ? `total:${incBytes}`
+          : modelBytesKnown
+            ? `model:${modelBytes}`
+            : 'none';
+      const dedupeKey = `${tag}|${kind}|${sizeKey}|${settingsHref}`;
       if (dedupeKey === languageNoteTag && !host.hidden) return;
       languageNoteTag = dedupeKey;
 
@@ -2991,10 +3001,14 @@
       let actionLink = null;
       if (kind === 'local_pilot') {
         renderInto(heading, 'journal.window.home.languages.pilot.local.heading');
-        if (totalComplete) {
+        if (isZeroExtra) {
+          renderInto(body, 'journal.window.home.languages.pilot.local.body.zero.extra');
+        } else if (totalComplete) {
           renderInto(body, 'journal.window.home.languages.pilot.local.body.total', [['total_size', formatSpeechBytes(incBytes)]]);
-        } else {
+        } else if (modelBytesKnown) {
           renderInto(body, 'journal.window.home.languages.pilot.local.body.model.only', [['model_size', formatSpeechBytes(modelBytes)]]);
+        } else {
+          renderInto(body, 'journal.window.home.languages.pilot.local.body.no.estimate');
         }
         tell.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.local.tell');
         actionLink = document.createElement('a');

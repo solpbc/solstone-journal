@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. Label for the baseline speech backend selector once optional local speech packs are enabled.",
+  "context": "Journal window, settings view. Replaces the generic 'backend' label above the Parakeet selector when optional local speech packs are offered, clarifying that Parakeet settings apply to European languages.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b0a03f15bfce13ed4835f54ba9e6817bf3142d919a0353891ff5573fb541f1de",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

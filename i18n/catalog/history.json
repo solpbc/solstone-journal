@@ -89958,6 +89958,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.home.languages.pilot.local.body.no.estimate",
+      "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465",
+      "namespace": "journal.window.home.languages.pilot.local.body.no",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.home.languages.pilot.local.body.total",
       "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c",
       "namespace": "journal.window.home.languages.pilot.local.body",
@@ -89975,6 +89995,26 @@
         },
         {
           "name": "total_size",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.home.languages.pilot.local.body.zero.extra",
+      "resource": "m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261",
+      "namespace": "journal.window.home.languages.pilot.local.body.zero",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
           "type": "string",
           "numeric_style": null,
           "min": null,
@@ -150128,6 +150168,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.field.label.backend.european.baseline",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6261636b656e642e6575726f7065616e2e626173656c696e65",
+      "namespace": "journal.window.settings.field.label.backend.european",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.field.label.bio",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e62696f",
       "namespace": "journal.window.settings.field.label",
@@ -162974,6 +163026,46 @@
       "id": "journal.window.settings.spoken.readiness.ready.update.failed",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564",
       "namespace": "journal.window.settings.spoken.readiness.ready.update",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.spoken.readiness.route.local.indic",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e696e646963",
+      "namespace": "journal.window.settings.spoken.readiness.route.local",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.spoken.readiness.route.local.pack",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e726f7574652e6c6f63616c2e7061636b",
+      "namespace": "journal.window.settings.spoken.readiness.route.local",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

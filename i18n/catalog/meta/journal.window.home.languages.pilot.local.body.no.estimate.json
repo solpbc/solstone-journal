@@ -1,0 +1,21 @@
+{
+  "description": "Home view. Today Note A body when a local pilot language is available but the download size is unknown or omitted.",
+  "context": "Journal window, home view. Body of one-time Today Note A when $language (untranslated autonym span) has a local pilot on the local lane and the download size is unknown, deferring cleanly to transcription settings without guessing a download size.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f8291206a42cf816c2fca7c0e6a385d44f8ed856da3085a53eb807f1b3ae008b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

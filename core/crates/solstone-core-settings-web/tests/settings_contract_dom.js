@@ -4038,9 +4038,19 @@ module.exports = async function settingsContractCases(crateDir) {
     const t1 = (id, args) => p1.window.JournalI18n.render(id, args);
 
     assert.strictEqual(
+      p1.byId('transcribeBackendLabel').textContent,
+      t1('journal.window.settings.field.label.backend.european.baseline'),
+      'enrolled pilot relabels backend field to backend for European languages',
+    );
+    assert.strictEqual(
       p1.byId('transcribeBackendHelp').textContent,
       t1('journal.window.settings.transcribe.backend.description.local.multilingual'),
       'enrolled pilot updates backend help line to local.multilingual',
+    );
+    assert.strictEqual(
+      p1.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]').textContent,
+      t1('journal.window.settings.spoken.readiness.route.local.indic', [['language', 'తెలుగు']]),
+      'Telugu local readiness identifies IndicConformer 600M CPU pack (not Parakeet)',
     );
     assert.strictEqual(p1.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'), null, 'Telugu readiness has no Hindi script note');
 
@@ -4097,10 +4107,15 @@ module.exports = async function settingsContractCases(crateDir) {
     });
     const t2 = (id, args) => p2.window.JournalI18n.render(id, args);
 
-    // Before installing hi: readiness shows auto.zero.extra + Hindi Devanagari note
+    // Before installing hi: readiness shows auto.zero.extra + IndicConformer route note + Hindi Devanagari note
     assert.strictEqual(
       p2.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
       t2('journal.window.settings.spoken.readiness.auto.zero.extra', [['language', 'हिन्दी']]),
+    );
+    assert.strictEqual(
+      p2.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]').textContent,
+      t2('journal.window.settings.spoken.readiness.route.local.indic', [['language', 'हिन्दी']]),
+      'Hindi local readiness identifies IndicConformer 600M CPU pack (not Parakeet)',
     );
     assert.strictEqual(
       p2.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]').textContent,
@@ -4198,9 +4213,45 @@ module.exports = async function settingsContractCases(crateDir) {
       },
     });
     assert.strictEqual(
+      p3.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]'),
+      null,
+      'hosted_unavailable Hindi must not show local recognizer route note',
+    );
+    assert.strictEqual(
       p3.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'),
       null,
       'hosted_unavailable Hindi must not show local Devanagari script note',
+    );
+
+    // 4. Negative twin: non-Indic local pack family shows generic .route.local.pack, and missing family omits route note
+    const otherFamily = makeDualPayload({ effectiveTag: 'hi', readinessState: 'ready', familyId: 'custom-pack-v2' });
+    const p4 = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') return dup(otherFamily);
+        return baseAnswers(url, opts);
+      },
+    });
+    const t4 = (id, args) => p4.window.JournalI18n.render(id, args);
+    assert.strictEqual(
+      p4.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]').textContent,
+      t4('journal.window.settings.spoken.readiness.route.local.pack', [['language', 'हिन्दी']]),
+    );
+    assert.strictEqual(p4.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'), null);
+
+    const noFamily = makeDualPayload({ effectiveTag: 'hi', readinessState: 'ready', familyId: null });
+    noFamily.speech_language.readiness.family = null;
+    const p5 = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') return dup(noFamily);
+        return baseAnswers(url, opts);
+      },
+    });
+    assert.strictEqual(
+      p5.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]'),
+      null,
+      'missing family object must not render pack route note',
     );
   });
   return cases;
