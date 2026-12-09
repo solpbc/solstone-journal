@@ -157,7 +157,7 @@ Reference map of key paths. `journal/` is the journal root.
 | Path | Purpose |
 |------|---------|
 | `<stream>/HHMMSS_LEN/` | Segment folders (captures, extracts, agent outputs) |
-| `agents/` | Daily agent outputs: `<name>.md`, `<name>.json` |
+| `talents/` | Daily agent outputs: `<name>.md`, `<name>.json` |
 | `health/` | That day's operational logs: `oplog--*.log`, one file per process run |
 | `stats.json` | Day statistics |
 
@@ -165,12 +165,12 @@ Reference map of key paths. `journal/` is the journal root.
 
 | Path | Purpose |
 |------|---------|
-| `audio.*` | Audio captures (`.flac`, `.m4a`, `.ogg`, `.opus`) |
-| `<pos>_<connector>_screen.*` | Screen captures (`.webm`, `.mov`, `.mp4`) |
-| `audio.jsonl` | Audio transcript extract |
-| `<pos>_<connector>_screen.jsonl` | Screen analysis extract |
+| `*.flac`, `*.m4a`, `*.mp3`, `*.ogg`, `*.opus`, `*.wav` | Audio captures |
+| `*.mp4`, `*.webm`, `*.mov` | Screen captures |
+| `<audio name without extension>.jsonl` | Audio transcript extract |
+| `<video name without extension>.jsonl` | Screen analysis extract |
 | `stream.json` | Segment metadata and stream linkage |
-| `*.md` | Segment-level agent outputs |
+| `talents/` | Segment-level agent outputs: `<name>.md`, `<name>.json` |
 
 ## services
 

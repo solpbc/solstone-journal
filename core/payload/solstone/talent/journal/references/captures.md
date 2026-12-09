@@ -23,8 +23,9 @@ solstone turns the original audio and video into actionable understanding throug
 ┌─────────────────────────────────────┐
 │  LAYER 1: CAPTURES                  │  Original media
 │  (Binary media files)               │  "What came in"
-│  - *.flac, *.ogg, *.opus, *.wav (audio)    │
-│  - *.webm (video)                   │
+│  - *.flac, *.m4a, *.mp3, *.ogg,     │
+│    *.opus, *.wav (audio)            │
+│  - *.mp4, *.webm, *.mov (video)     │
 └─────────────────────────────────────┘
 ```
 
@@ -37,7 +38,7 @@ Layer 1 is the original media: the audio and video files as they arrived.
 
 | Term | Definition | Examples |
 |------|------------|----------|
-| **Original media** | An audio or video file as it arrived | `*.flac`, `*.ogg`, `*.opus`, `*.wav`, `*.webm` |
+| **Original media** | An audio or video file as it arrived | `*.flac`, `*.m4a`, `*.mp3`, `*.ogg`, `*.opus`, `*.wav`, `*.mp4`, `*.webm`, `*.mov` |
 | **Extract** | Structured data derived from the original media | `*.jsonl` |
 | **Agent Output** | AI-generated narrative summary | `talents/<name>.md` or `talents/<name>.json`; segment outputs use the segment's `talents/` directory |
 
@@ -132,34 +133,32 @@ devices sent them, unmodified.
 `solstone journal grab` walks the screen material from day to stream to segment to screen to frame.
 Without `--out` it lists what is available or shows one frame's details.
 With `--out` it writes one or more frame images using the suffix you choose.
-Use bare `screen` for single-screen segments.
-Use stems like `center_DP-3_screen` for per-monitor segments.
+Name a screen by its video's file name without the extension, such as `screen`,
+`display_1_screen` or `center_DP-3_screen`.
 
-### Audio files
+### Audio and screen files
 
-Audio files are initially written to the day root with the segment key prefix (Linux) or directly to segment folders (macOS):
+A linked device's files sit in the segment folder, `<stream>/HHMMSS_LEN/` inside
+the day folder, under the names the app sent. The solstone apps write these today:
 
-- **Linux**: `HHMMSS_LEN_*.flac` – audio files in day root (e.g., `143022_300_audio.flac`)
-- **macOS**: `HHMMSS_LEN/audio.m4a` – audio files written directly to segment folder
+| App | Audio | Screen video |
+|-----|-------|--------------|
+| macOS | `HHMMSS_LEN_audio.m4a` | `HHMMSS_LEN_display_<displayID>_screen.mp4`, one per display |
+| Windows | `audio.flac` | `display_1_screen.mp4` |
+| Linux | `audio.flac`, or `mic_audio.flac` and `sys_audio.flac` | `<position>_<connector>_screen.webm`, one per monitor |
+| iPhone and iPad | `audio.m4a` | `screen.mp4` |
+| Android | `audio.m4a` | `screen.mp4` |
+| Apple Watch and Wear OS | `audio.m4a` | none |
+| Garmin watch, through the phone app | `audio.ogg` | none |
 
-After transcription, audio files are moved into their segment folder:
+On macOS the `HHMMSS_LEN_` prefix is the segment key the app sent. If that key
+was already taken, the journal files the segment under a nearby one and each file
+keeps its name. Linux position labels include `center`, `left`, `right`, `top`,
+`bottom` and combinations like `left-top`.
 
-- `HHMMSS_LEN/*.flac`, `*.m4a`, `*.ogg`, `*.opus`, or `*.wav` – audio files moved here after processing, preserving descriptive suffix (e.g., `audio.flac`, `audio.m4a`, `imported_audio.opus`)
-
-Note: The descriptive portion after the segment key (e.g., `_audio`, `_recording`) is preserved when files are moved into segment directories. Processing tools match files by extension only, ignoring the descriptive suffix.
-
-### Screen files
-
-Screen video uses per-monitor files with position and connector/displayID in the filename:
-
-- **Linux**: `HHMMSS_LEN_<position>_<connector>_screen.webm` – screencast video files in day root (e.g., `143022_300_center_DP-3_screen.webm`)
-- **macOS**: `HHMMSS_LEN/<position>_<displayID>_screen.mov` – video files written directly to segment folder (e.g., `center_1_screen.mov`)
-
-After analysis, files are in their segment folder:
-
-- `HHMMSS_LEN/<position>_<connector>_screen.webm` or `*.mov` – video files (e.g., `center_DP-3_screen.webm`, `center_1_screen.mov`)
-
-For multi-monitor setups, each monitor produces a separate file. Position labels include: `center`, `left`, `right`, `top`, `bottom`, and combinations like `left-top`.
+So the apps write `.flac`, `.m4a` and `.ogg` audio, and `.mp4` and `.webm` video.
+The journal also processes `.mp3`, `.opus`, `.wav` and `.mov`. Older journals and
+imports hold other names, so find media by extension, not by name.
 
 ## Layer 2: Extracts
 
@@ -167,7 +166,7 @@ Extracts are structured data files (JSON/JSONL) derived from the original media 
 
 ### Audio transcript extracts
 
-The transcript file (`audio.jsonl`) contains a metadata line followed by one JSON object per transcript segment.
+A transcript has its audio file's name with the extension replaced by `.jsonl`, such as `audio.jsonl` or `HHMMSS_LEN_audio.jsonl`. It contains a metadata line followed by one JSON object per transcript segment.
 
 Example transcript file:
 
@@ -202,7 +201,7 @@ Example transcript file:
 
 ### Screen frame extracts
 
-Screen analysis files use per-monitor naming: `<position>_<connector>_screen.jsonl` (e.g., `center_DP-3_screen.jsonl`, `left_HDMI-1_screen.jsonl`). For single-monitor setups, the file is simply `screen.jsonl`. Each file contains one JSON object per qualified frame. Frames qualify when they show significant visual change (≥5% RMS difference) compared to the previous qualified frame.
+A screen analysis file has its video's name with the extension replaced by `.jsonl`, such as `screen.jsonl`, `display_1_screen.jsonl` or `center_DP-3_screen.jsonl`. Each file contains one JSON object per qualified frame. Frames qualify when they show significant visual change (≥5% RMS difference) compared to the previous qualified frame.
 
 Example frame record:
 

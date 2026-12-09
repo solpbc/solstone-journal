@@ -95,7 +95,7 @@ Linked-device clients (standalone, per-platform repos)
        ↓ HTTP multipart upload
 Linked-device Ingest API (protocol-v3 multipart via mTLS)
        ↓
-   Raw media files (*.flac, *.webm, tmux_*.jsonl)
+   Raw media files (*.flac, *.m4a, *.ogg, *.mp4, *.webm, tmux_*.jsonl)
        ↓
 solstone journal sense (coordination)
    ├── solstone journal transcribe → audio.jsonl
