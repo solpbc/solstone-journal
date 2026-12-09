@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "7af3e98f18eaf06ff18e7e561f4262d9259c05d873a1de1fc0fa9edc22fe49c5",
+  "cargo_lock_sha256": "9563d7626d0831a4ccdfe02e6dfb1476e62e5632598315601dc29718401c4601",
   "filter_platform": "aarch64-pc-windows-msvc",
   "notice_texts": [
     {
@@ -17354,27 +17354,27 @@
       ]
     },
     {
-      "identity": "serde@1.0.229 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "serde@1.0.230 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
       "notice_references": [
         {
           "bytes": 9723,
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
           "source": {
-            "archive_sha256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+            "archive_sha256": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/serde/serde-1.0.229.crate"
+            "source_url": "https://static.crates.io/crates/serde/serde-1.0.230.crate"
           }
         },
         {
           "bytes": 1023,
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
           "source": {
-            "archive_sha256": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+            "archive_sha256": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/serde/serde-1.0.229.crate"
+            "source_url": "https://static.crates.io/crates/serde/serde-1.0.230.crate"
           }
         }
       ]
@@ -17406,53 +17406,53 @@
       ]
     },
     {
-      "identity": "serde_core@1.0.229 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "serde_core@1.0.230 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
       "notice_references": [
         {
           "bytes": 9723,
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
           "source": {
-            "archive_sha256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+            "archive_sha256": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate"
+            "source_url": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate"
           }
         },
         {
           "bytes": 1023,
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
           "source": {
-            "archive_sha256": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+            "archive_sha256": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate"
+            "source_url": "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate"
           }
         }
       ]
     },
     {
-      "identity": "serde_derive@1.0.229 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "serde_derive@1.0.230 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "MIT OR Apache-2.0",
       "notice_references": [
         {
           "bytes": 9723,
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
           "source": {
-            "archive_sha256": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+            "archive_sha256": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate"
+            "source_url": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate"
           }
         },
         {
           "bytes": 1023,
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
           "source": {
-            "archive_sha256": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+            "archive_sha256": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.229.crate"
+            "source_url": "https://static.crates.io/crates/serde_derive/serde_derive-1.0.230.crate"
           }
         }
       ]
@@ -18022,7 +18022,7 @@
       ]
     },
     {
-      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463)",
+      "identity": "spl-core@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2)",
       "license_expression": "AGPL-3.0-only",
       "notice_references": [
         {
@@ -18032,14 +18032,14 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "a33fb8e9490550c1578d35aafaf7177bbde65463",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/a33fb8e9490550c1578d35aafaf7177bbde65463/LICENSE"
+            "revision": "392c30f83a8f163ea90fe68645886dac40ce1af2",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/392c30f83a8f163ea90fe68645886dac40ce1af2/LICENSE"
           }
         }
       ]
     },
     {
-      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463)",
+      "identity": "spl-home@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2)",
       "license_expression": "AGPL-3.0-only",
       "notice_references": [
         {
@@ -18049,14 +18049,14 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "a33fb8e9490550c1578d35aafaf7177bbde65463",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/a33fb8e9490550c1578d35aafaf7177bbde65463/LICENSE"
+            "revision": "392c30f83a8f163ea90fe68645886dac40ce1af2",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/392c30f83a8f163ea90fe68645886dac40ce1af2/LICENSE"
           }
         }
       ]
     },
     {
-      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463)",
+      "identity": "spl-transport@0.1.0 (git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2)",
       "license_expression": "AGPL-3.0-only",
       "notice_references": [
         {
@@ -18066,8 +18066,8 @@
             "kind": "git-blob",
             "member": "LICENSE",
             "repository": "https://github.com/solpbc/spl-rust",
-            "revision": "a33fb8e9490550c1578d35aafaf7177bbde65463",
-            "source_url": "https://github.com/solpbc/spl-rust/blob/a33fb8e9490550c1578d35aafaf7177bbde65463/LICENSE"
+            "revision": "392c30f83a8f163ea90fe68645886dac40ce1af2",
+            "source_url": "https://github.com/solpbc/spl-rust/blob/392c30f83a8f163ea90fe68645886dac40ce1af2/LICENSE"
           }
         }
       ]
@@ -19368,6 +19368,42 @@
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
             "source_url": "https://static.crates.io/crates/unicode-normalization/unicode-normalization-0.1.25.crate"
+          }
+        }
+      ]
+    },
+    {
+      "identity": "unicode-segmentation@1.13.3 (registry+https://github.com/rust-lang/crates.io-index)",
+      "license_expression": "MIT OR Apache-2.0",
+      "notice_references": [
+        {
+          "bytes": 321,
+          "sha256": "23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d",
+          "source": {
+            "archive_sha256": "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8",
+            "kind": "cargo-registry-archive",
+            "member": "COPYRIGHT",
+            "source_url": "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.13.3.crate"
+          }
+        },
+        {
+          "bytes": 10847,
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "source": {
+            "archive_sha256": "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-APACHE",
+            "source_url": "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.13.3.crate"
+          }
+        },
+        {
+          "bytes": 1071,
+          "sha256": "7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0",
+          "source": {
+            "archive_sha256": "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8",
+            "kind": "cargo-registry-archive",
+            "member": "LICENSE-MIT",
+            "source_url": "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.13.3.crate"
           }
         }
       ]
