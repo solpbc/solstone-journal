@@ -312,7 +312,7 @@ type ActiveJobKey = (PathBuf, String, String, String, u64, bool, bool);
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 struct JobState {
-    claimants: BTreeMap<u64, Option<ComponentProgressCallback>>,
+    claimants: BTreeMap<u64, (Arc<AtomicBool>, Option<ComponentProgressCallback>)>,
     outcome: Option<ComponentInstallOutcome>,
     primary_bytes_claimed: bool,
     worker_exited: bool,
@@ -328,6 +328,22 @@ struct ActiveJob {
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 impl ActiveJob {
+    fn is_cancelled(&self) -> bool {
+        if self.physical_cancel.load(Ordering::Acquire) {
+            return true;
+        }
+        let guard = self.state.lock().expect("lock job state");
+        let all_cancelled = guard.claimants.is_empty()
+            || guard
+                .claimants
+                .values()
+                .all(|(cancel, _)| cancel.load(Ordering::Acquire));
+        if all_cancelled {
+            self.physical_cancel.store(true, Ordering::Release);
+        }
+        all_cancelled
+    }
+
     fn emit_progress(&self, progress: ComponentInstallProgress) {
         // Clone callbacks and drop the job mutex BEFORE invoking caller code so
         // re-entrant `plan()`, `inspect()`, or cancel calls can never deadlock.
@@ -336,7 +352,7 @@ impl ActiveJob {
             guard
                 .claimants
                 .values()
-                .filter_map(|cb| cb.as_ref().map(Arc::clone))
+                .filter_map(|(_, cb)| cb.as_ref().map(Arc::clone))
                 .collect()
         };
         for cb in callbacks {
@@ -581,8 +597,18 @@ impl SpeechComponentInstaller {
             if let Some(existing) = jobs.get(&key) {
                 let job = Arc::clone(existing);
                 let mut state = job.state.lock().expect("lock job state");
-                if !state.worker_exited && state.outcome.is_none() {
-                    state.claimants.insert(claimant_id, on_progress);
+                let has_live_claimant = state
+                    .claimants
+                    .values()
+                    .any(|(cancel, _)| !cancel.load(Ordering::Acquire));
+                if !state.worker_exited
+                    && state.outcome.is_none()
+                    && !job.physical_cancel.load(Ordering::Acquire)
+                    && has_live_claimant
+                {
+                    state
+                        .claimants
+                        .insert(claimant_id, (Arc::clone(&request.cancel), on_progress));
                     drop(state);
                     drop(jobs);
                     job
@@ -661,7 +687,7 @@ impl SpeechComponentInstaller {
         request: &ComponentInstallRequest,
     ) -> Result<Arc<ActiveJob>, &'static str> {
         let mut claimants = BTreeMap::new();
-        claimants.insert(claimant_id, on_progress);
+        claimants.insert(claimant_id, (Arc::clone(&request.cancel), on_progress));
         let physical_cancel = Arc::new(AtomicBool::new(false));
         let job = Arc::new(ActiveJob {
             state: Mutex::new(JobState {
@@ -1095,7 +1121,7 @@ fn run_physical_install(
     allow_network: bool,
     additional_same_volume_disk_bytes: u64,
 ) -> ComponentInstallOutcome {
-    let is_cancelled = || job.physical_cancel.load(Ordering::Acquire);
+    let is_cancelled = || job.is_cancelled();
     if is_cancelled() {
         return ComponentInstallOutcome::Cancelled;
     }
