@@ -872,23 +872,104 @@ mod desktop {
         assert!(!over_cap.is_valid());
     }
 
-    pub fn run() {
+    type TestFn = (&'static str, fn());
+
+    const TESTS: &[TestFn] = &[
+        (
+            "t01_mandarin_transducer_open_30s_english_cut_clock_and_seek_restoration",
+            t01_mandarin_transducer_open_30s_english_cut_clock_and_seek_restoration,
+        ),
+        (
+            "t02_mandarin_fallback_cuts_preserve_english_space_and_unspaced_han",
+            t02_mandarin_fallback_cuts_preserve_english_space_and_unspaced_han,
+        ),
+        (
+            "t03_window_only_downgrade_fails_closed_for_mandarin_transducer",
+            t03_window_only_downgrade_fails_closed_for_mandarin_transducer,
+        ),
+        (
+            "t04_old_v1_helper_rejects_mandarin_pre_install_and_dark_invariants_hold",
+            t04_old_v1_helper_rejects_mandarin_pre_install_and_dark_invariants_hold,
+        ),
+    ];
+
+    pub(crate) fn run_main() {
         if let Some(scenario) = detect_mock_scenario() {
             run_mock_worker(&scenario);
         }
+
+        let mut list_only = false;
+        let mut exact = false;
+        let mut filters: Vec<String> = Vec::new();
+        let mut args = env::args().skip(1);
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--list" => list_only = true,
+                "--exact" => exact = true,
+                "--nocapture" | "--show-output" | "--quiet" | "-q" => {}
+                "--test-threads" | "--format" | "--color" => {
+                    let _ = args.next();
+                }
+                s if s.starts_with("--test-threads=")
+                    || s.starts_with("--format=")
+                    || s.starts_with("--color=") => {}
+                s if s.starts_with('-') => {}
+                filter => filters.push(filter.to_owned()),
+            }
+        }
+
+        let selected: Vec<&TestFn> = TESTS
+            .iter()
+            .filter(|(name, _)| {
+                if filters.is_empty() {
+                    true
+                } else if exact {
+                    filters.iter().any(|f| f == name)
+                } else {
+                    filters.iter().any(|f| name.contains(f.as_str()))
+                }
+            })
+            .collect();
+
+        if list_only {
+            for (name, _) in &selected {
+                println!("{name}: test");
+            }
+            return;
+        }
+
+        let filtered_out = TESTS.len() - selected.len();
+        println!("\nrunning {} tests", selected.len());
         let started = Instant::now();
-        t01_mandarin_transducer_open_30s_english_cut_clock_and_seek_restoration();
-        t02_mandarin_fallback_cuts_preserve_english_space_and_unspaced_han();
-        t03_window_only_downgrade_fails_closed_for_mandarin_transducer();
-        t04_old_v1_helper_rejects_mandarin_pre_install_and_dark_invariants_hold();
-        eprintln!(
-            "speech_worker_mandarin: 4/4 tests passed in {:.2}s",
+        let mut passed = 0usize;
+        let mut failed = 0usize;
+
+        for (name, func) in selected {
+            let res = std::panic::catch_unwind(func);
+            match res {
+                Ok(()) => {
+                    println!("test {name} ... ok");
+                    passed += 1;
+                }
+                Err(_) => {
+                    println!("test {name} ... FAILED");
+                    failed += 1;
+                }
+            }
+        }
+
+        let status_word = if failed == 0 { "ok" } else { "FAILED" };
+        println!(
+            "\ntest result: {status_word}. {passed} passed; {failed} failed; 0 ignored; 0 measured; {filtered_out} filtered out; finished in {:.2}s\n",
             started.elapsed().as_secs_f64()
         );
+        if failed > 0 {
+            std::process::exit(101);
+        }
     }
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn main() {
-    desktop::run();
+    desktop::run_main();
 }
