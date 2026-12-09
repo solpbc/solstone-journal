@@ -4119,5 +4119,360 @@ else
 	fail "rev-6 upgrade of rev-5 2.0.102 tree failed: $(cat "$PQH_R5_P/install-receipt")"
 fi
 
+# Root local-bin minisign provenance fallback (TRUSTED_ROOT_PATH stays /usr/sbin:/usr/bin:/sbin:/bin;
+# /usr/local/bin/minisign is accepted for root ONLY when it passes strict root file provenance,
+# without ever adding /usr/local/bin to PATH).
+RLM_ROOT=$BASE/rlm
+RLM_TRUSTED=$RLM_ROOT/trusted-bin
+RLM_LOCAL_BASE=$RLM_ROOT/gp/local
+RLM_LOCAL_BIN=$RLM_LOCAL_BASE/bin
+RLM_LOCAL_MINISIGN=$RLM_LOCAL_BIN/minisign
+RLM_TMP=$RLM_ROOT/scratch
+mkdir -p "$RLM_TRUSTED" "$RLM_LOCAL_BIN" "$RLM_TMP"
+chmod 755 "$RLM_ROOT" "$RLM_ROOT/gp" "$RLM_LOCAL_BASE" "$RLM_LOCAL_BIN" "$RLM_TMP"
+# Populate a clean TRUSTED_ROOT_PATH mirror of system directories without minisign, id, stat, curl, or wget.
+for _dir in /usr/sbin /usr/bin /sbin /bin; do
+	[ -d "$_dir" ] || continue
+	for _src in "$_dir"/*; do
+		_base=${_src##*/}
+		case "$_base" in
+		minisign|id|stat|curl|wget) continue ;;
+		esac
+		if [ -x "$_src" ] && [ ! -d "$_src" ] && [ ! -e "$RLM_TRUSTED/$_base" ]; then
+			ln -s "$_src" "$RLM_TRUSTED/$_base"
+		fi
+	done
+done
+_REAL_ID=$(PATH="/usr/sbin:/usr/bin:/sbin:/bin" command -v id)
+_REAL_STAT=$(PATH="/usr/sbin:/usr/bin:/sbin:/bin" command -v stat)
+_REAL_MINISIGN=$(command -v minisign)
+cat >"$RLM_TRUSTED/id" <<EOF
+#!/bin/sh
+if [ "\${RLM_FAKE_ROOT:-0}" = "1" ] && [ "\${1:-}" = "-u" ]; then
+	echo 0
+	exit 0
+fi
+exec "$_REAL_ID" "\$@"
+EOF
+chmod 755 "$RLM_TRUSTED/id"
+cat >"$RLM_TRUSTED/stat" <<EOF
+#!/bin/sh
+if [ "\${RLM_FAKE_ROOT:-0}" = "1" ] && [ "\${1:-}" = "-c" ] && [ "\${2:-}" = "%u %a" ]; then
+	_p=\$3
+	_out=\$($_REAL_STAT -c '%u %a' "\$_p") || exit \$?
+	_mode=\${_out#* }
+	case "\$_p" in
+	"$RLM_ROOT"|"$RLM_ROOT"/*)
+		_uid=0
+		if [ -n "\${RLM_NONROOT_PATH:-}" ] && [ "\$_p" = "\$RLM_NONROOT_PATH" ]; then
+			_uid=1000
+		fi
+		printf '%s %s\n' "\$_uid" "\$_mode"
+		exit 0
+		;;
+	*)
+		# Ancestors strictly above RLM_ROOT (such as /var/tmp) normalize to clean root 755.
+		printf '0 755\n'
+		exit 0
+		;;
+	esac
+fi
+exec "$_REAL_STAT" "\$@"
+EOF
+chmod 755 "$RLM_TRUSTED/stat"
+RLM_CURL_LOG=$RLM_ROOT/curl.log
+RLM_ONLINE_SRV=$RLM_ROOT/online-srv
+mkdir -p "$RLM_ONLINE_SRV"
+chmod 755 "$RLM_ONLINE_SRV"
+cat >"$RLM_TRUSTED/curl" <<EOF
+#!/bin/sh
+_out=""
+_url=""
+_w=""
+while [ \$# -gt 0 ]; do
+	case "\$1" in
+	-o) _out=\$2; shift 2 ;;
+	-w) _w=\$2; shift 2 ;;
+	http://*|https://*) _url=\$1; shift ;;
+	*) shift ;;
+	esac
+done
+printf '%s\n' "\$_url" >>"$RLM_CURL_LOG"
+case "\$_url" in
+*/install-tools/minisign/*)
+	if [ -n "\${RLM_PINNED_MINISIGN_SRC:-}" ] && [ -f "\$RLM_PINNED_MINISIGN_SRC" ]; then
+		cp "\$RLM_PINNED_MINISIGN_SRC" "\$_out"
+		[ -z "\$_w" ] || printf '200'
+		exit 0
+	fi
+	[ -z "\$_w" ] || printf '404'
+	exit 1
+	;;
+*/latest)
+	printf 'version=2.0.102\n' >"\$_out"
+	[ -z "\$_w" ] || printf '200'
+	exit 0
+	;;
+*.tar.gz) cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" "\$_out" ;;
+*.sha256) cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" "\$_out" ;;
+*.release) cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" "\$_out" ;;
+*.manifest.json) cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" "\$_out" ;;
+*.manifest.json.minisig) cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" "\$_out" ;;
+*) [ -z "\$_w" ] || printf '404'; exit 1 ;;
+esac
+[ -z "\$_w" ] || printf '200'
+exit 0
+EOF
+chmod 755 "$RLM_TRUSTED/curl"
+
+RLM_BOOT=$RLM_ROOT/install-rlm.sh
+sed -e "s|^TRUSTED_ROOT_PATH=.*|TRUSTED_ROOT_PATH=\"$RLM_TRUSTED\"|" \
+	-e "s|^TRUSTED_ROOT_LOCAL_MINISIGN=.*|TRUSTED_ROOT_LOCAL_MINISIGN=\"$RLM_LOCAL_MINISIGN\"|" \
+	"$TEST_BOOTSTRAP" >"$RLM_BOOT"
+chmod 755 "$RLM_BOOT"
+
+RLM_SENTINEL=$RLM_ROOT/local-minisign.ran
+RLM_PATH_LOG=$RLM_ROOT/local-minisign.path
+RLM_DECOY_SENTINEL=$RLM_ROOT/decoy-awk.ran
+write_rlm_local_minisign() {
+	_dst=$1
+	cat >"$_dst" <<EOF
+#!/bin/sh
+printf 'ran\n' >"$RLM_SENTINEL"
+printf '%s\n' "\$PATH" >"$RLM_PATH_LOG"
+exec "$_REAL_MINISIGN" "\$@"
+EOF
+	chmod 755 "$_dst"
+}
+cat >"$RLM_LOCAL_BIN/awk" <<EOF
+#!/bin/sh
+printf 'decoy\n' >"$RLM_DECOY_SENTINEL"
+exit 99
+EOF
+chmod 755 "$RLM_LOCAL_BIN/awk"
+write_rlm_local_minisign "$RLM_LOCAL_MINISIGN"
+
+# AC1: Root offline --archive succeeds via provenance-verified local-bin minisign;
+# PATH inside executed minisign equals TRUSTED_ROOT_PATH verbatim and decoy awk never runs.
+RLM_P1=$RLM_ROOT/pfx1
+RLM_H1=$RLM_ROOT/home1
+mkdir -p "$RLM_H1"
+chmod 755 "$RLM_H1"
+rm -f "$RLM_SENTINEL" "$RLM_PATH_LOG" "$RLM_DECOY_SENTINEL"
+env RLM_FAKE_ROOT=1 TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_H1/xdg" \
+	"$RLM_BOOT" --prefix "$RLM_P1" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+if [ -f "$RLM_SENTINEL" ] && [ "$(cat "$RLM_PATH_LOG")" = "$RLM_TRUSTED" ] && [ ! -e "$RLM_DECOY_SENTINEL" ]; then
+	pass "root local-bin minisign verifies offline archive while keeping PATH=TRUSTED_ROOT_PATH"
+else
+	fail "root local-bin positive/PATH check failed (sentinel=$( [ -f "$RLM_SENTINEL" ] && echo yes || echo no ), path=$(cat "$RLM_PATH_LOG" 2>/dev/null), decoy=$( [ -e "$RLM_DECOY_SENTINEL" ] && echo yes || echo no ))"
+fi
+
+# AC3.1: Non-root isolation (offline & PQ_REQUIRED=1) never triggers root-only local-bin fallback.
+rm -f "$RLM_SENTINEL"
+expect_refuse verifier-missing rlm-nonroot-offline-no-local-fallback \
+	env RLM_FAKE_ROOT=0 PATH="$RLM_TRUSTED" TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_H1/xdg" \
+	"$RLM_BOOT" --prefix "$RLM_ROOT/pfx-nr" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig"
+if [ ! -e "$RLM_SENTINEL" ]; then
+	pass "non-root offline install ignores root-only local-bin minisign"
+else
+	fail "non-root offline install unexpectedly executed local-bin minisign"
+fi
+
+# AC2: All 9 negative provenance rejection classes fail closed with zero execution + rejected diagnostic.
+rlm_expect_rejected() {
+	_case_name=$1
+	shift
+	rm -f "$RLM_SENTINEL"
+	_err_file=$RLM_ROOT/err-${_case_name}.txt
+	if env "$@" TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_H1/xdg" \
+		"$RLM_BOOT" --prefix "$RLM_ROOT/pfx-neg-${_case_name}" --role cli --no-path \
+		--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+		--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+		--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+		--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+		--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" \
+		>"$_err_file" 2>&1; then
+		fail "rlm negative ${_case_name} unexpectedly succeeded"
+	elif [ -e "$RLM_SENTINEL" ]; then
+		fail "rlm negative ${_case_name} executed rejected local-bin minisign"
+	elif grep -Fq "verifier-missing:" "$_err_file" && grep -Fq "rejected it for root provenance" "$_err_file"; then
+		pass "rlm negative ${_case_name} refused closed with provenance diagnostic"
+	else
+		fail "rlm negative ${_case_name} gave unexpected error: $(cat "$_err_file")"
+	fi
+}
+
+# 1. Symlink candidate
+write_rlm_local_minisign "$RLM_ROOT/real-minisign-target"
+rm -f "$RLM_LOCAL_MINISIGN"
+ln -s "$RLM_ROOT/real-minisign-target" "$RLM_LOCAL_MINISIGN"
+rlm_expect_rejected symlink-candidate RLM_FAKE_ROOT=1
+rm -f "$RLM_LOCAL_MINISIGN"
+write_rlm_local_minisign "$RLM_LOCAL_MINISIGN"
+
+# 2. Non-root uid candidate
+rlm_expect_rejected nonroot-uid-candidate RLM_FAKE_ROOT=1 "RLM_NONROOT_PATH=$RLM_LOCAL_MINISIGN"
+
+# 3. Group-writable (0775) & world-writable (0757) candidate
+chmod 0775 "$RLM_LOCAL_MINISIGN"
+rlm_expect_rejected group-writable-candidate RLM_FAKE_ROOT=1
+chmod 0757 "$RLM_LOCAL_MINISIGN"
+rlm_expect_rejected world-writable-candidate RLM_FAKE_ROOT=1
+chmod 0755 "$RLM_LOCAL_MINISIGN"
+
+# 4. Parent dir group-writable (0775) & world-writable sticky (1777)
+chmod 0775 "$RLM_LOCAL_BIN"
+rlm_expect_rejected group-writable-parent RLM_FAKE_ROOT=1
+chmod 1777 "$RLM_LOCAL_BIN"
+rlm_expect_rejected sticky-world-writable-parent RLM_FAKE_ROOT=1
+chmod 0755 "$RLM_LOCAL_BIN"
+
+# 5. Grandparent dir sticky world-writable (1777) -> proves allow_sticky_parent=0
+chmod 1777 "$RLM_LOCAL_BASE"
+rlm_expect_rejected sticky-grandparent RLM_FAKE_ROOT=1
+chmod 0755 "$RLM_LOCAL_BASE"
+
+# 6. Ancestor dir owned by non-root uid (0755)
+rlm_expect_rejected nonroot-ancestor-dir RLM_FAKE_ROOT=1 "RLM_NONROOT_PATH=$RLM_LOCAL_BIN"
+
+# 7. Ancestor dir is a symlink
+mv "$RLM_LOCAL_BASE" "$RLM_ROOT/local-real"
+ln -s "$RLM_ROOT/local-real" "$RLM_LOCAL_BASE"
+rlm_expect_rejected symlink-ancestor-dir RLM_FAKE_ROOT=1
+rm -f "$RLM_LOCAL_BASE"
+mv "$RLM_ROOT/local-real" "$RLM_LOCAL_BASE"
+
+# 8. Candidate non-executable (0644)
+chmod 0644 "$RLM_LOCAL_MINISIGN"
+rlm_expect_rejected nonexec-candidate RLM_FAKE_ROOT=1
+chmod 0755 "$RLM_LOCAL_MINISIGN"
+
+# 9. Candidate is a 0755 directory (passes -x, fails -f)
+rm -f "$RLM_LOCAL_MINISIGN"
+mkdir -m 0755 "$RLM_LOCAL_MINISIGN"
+rlm_expect_rejected dir-candidate RLM_FAKE_ROOT=1
+rmdir "$RLM_LOCAL_MINISIGN"
+write_rlm_local_minisign "$RLM_LOCAL_MINISIGN"
+
+# AC3.2: TRUSTED_ROOT_PATH minisign takes precedence over local-bin minisign.
+RLM_TRUSTED_SENTINEL=$RLM_ROOT/trusted-minisign.ran
+cat >"$RLM_TRUSTED/minisign" <<EOF
+#!/bin/sh
+printf 'trusted\n' >"$RLM_TRUSTED_SENTINEL"
+exec "$_REAL_MINISIGN" "\$@"
+EOF
+chmod 755 "$RLM_TRUSTED/minisign"
+rm -f "$RLM_SENTINEL" "$RLM_TRUSTED_SENTINEL"
+env RLM_FAKE_ROOT=1 TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_H1/xdg" \
+	"$RLM_BOOT" --prefix "$RLM_ROOT/pfx-prec" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+if [ -f "$RLM_TRUSTED_SENTINEL" ] && [ ! -e "$RLM_SENTINEL" ]; then
+	pass "TRUSTED_ROOT_PATH minisign wins precedence over local-bin minisign"
+else
+	fail "TRUSTED_ROOT_PATH precedence check failed"
+fi
+rm -f "$RLM_TRUSTED/minisign"
+
+# AC3.3: Online root mode — valid local-bin wins before pinned download; invalid local-bin falls through.
+rm -f "$RLM_SENTINEL" "$RLM_CURL_LOG"
+env RLM_FAKE_ROOT=1 TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_H1/xdg" \
+	"$RLM_BOOT" --prefix "$RLM_ROOT/pfx-online-ok" --origin https://updates.solstone.app --role cli --no-path >/dev/null
+if [ -f "$RLM_SENTINEL" ] && ! grep -Fq "/install-tools/minisign/" "$RLM_CURL_LOG"; then
+	pass "online root install uses valid local-bin minisign without downloading install-tools"
+else
+	fail "online root valid local-bin check failed (curl log: $(cat "$RLM_CURL_LOG" 2>/dev/null))"
+fi
+
+# Online invalid local-bin falls through to select_minisign pinned download without executing local-bin.
+RLM_PINNED_SH=$RLM_ROOT/pinned-minisign
+RLM_PINNED_SENTINEL=$RLM_ROOT/pinned-minisign.ran
+cat >"$RLM_PINNED_SH" <<EOF
+#!/bin/sh
+printf 'pinned\n' >"$RLM_PINNED_SENTINEL"
+exec "$_REAL_MINISIGN" "\$@"
+EOF
+chmod 755 "$RLM_PINNED_SH"
+_rlm_pinned_sha=$(sha256sum "$RLM_PINNED_SH" | awk '{print $1}')
+RLM_BOOT_ONLINE=$RLM_ROOT/install-rlm-online.sh
+sed -e "s|2c74dffcc1c9a5ee55957c60971998ace2b89f22585631594ec2152c588af8db|$_rlm_pinned_sha|" \
+	-e "s|cec9f88be8c975af76854a53b4d49c3d257feae38d916edb0d16fb55aacd3000|$_rlm_pinned_sha|" \
+	"$RLM_BOOT" >"$RLM_BOOT_ONLINE"
+chmod 755 "$RLM_BOOT_ONLINE"
+chmod 0775 "$RLM_LOCAL_MINISIGN"
+rm -f "$RLM_SENTINEL" "$RLM_PINNED_SENTINEL" "$RLM_CURL_LOG"
+env RLM_FAKE_ROOT=1 RLM_PINNED_MINISIGN_SRC="$RLM_PINNED_SH" TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_H1/xdg" \
+	"$RLM_BOOT_ONLINE" --prefix "$RLM_ROOT/pfx-online-fb" --origin https://updates.solstone.app --role cli --no-path >/dev/null
+if [ ! -e "$RLM_SENTINEL" ] && [ -f "$RLM_PINNED_SENTINEL" ] && grep -Fq "/install-tools/minisign/" "$RLM_CURL_LOG"; then
+	pass "online root install with invalid local-bin falls through to pinned download without executing local-bin"
+else
+	fail "online root invalid local-bin fallthrough failed"
+fi
+chmod 0755 "$RLM_LOCAL_MINISIGN"
+
+# AC4: PQ_REQUIRED=1 bridge path — valid local-bin uses cli; invalid local-bin falls back to builtin.
+RLM_PQ_P=$RLM_ROOT/pfx-pq
+RLM_PQ_X=$RLM_ROOT/xdg-pq
+RLM_PQ_LOG=$RLM_ROOT/pq-verifier.log
+mkdir -p "$RLM_PQ_X"
+chmod 755 "$RLM_PQ_X"
+env RLM_FAKE_ROOT=1 TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_PQ_X" \
+	"$RLM_BOOT" --prefix "$RLM_PQ_P" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+_rlm_pq_d="$RLM_PQ_P/$(readlink "$RLM_PQ_P/current")"
+write_pqh_mock_core "$_rlm_pq_d/bin/solstone-core-sol" "$RLM_PQ_LOG" rlm_102
+chmod 755 "$_rlm_pq_d/bin/solstone-core-sol"
+rm -f "$RLM_SENTINEL" "$RLM_PQ_LOG"
+env RLM_FAKE_ROOT=1 TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_PQ_X" \
+	"$RLM_BOOT" --upgrade --prefix "$RLM_PQ_P" --role cli --no-path \
+	--pq-verifier "$_rlm_pq_d/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig" >/dev/null
+if [ -f "$RLM_SENTINEL" ] && ! grep -Fq -- '--verify-minisig' "$RLM_PQ_LOG" && grep -Fqx 'pq_verification=verified' "$RLM_PQ_P/install-receipt"; then
+	pass "PQ bridge root upgrade uses provenance-valid local-bin minisign (cli mode)"
+else
+	fail "PQ bridge valid local-bin check failed"
+fi
+
+_rlm_pq_d2="$RLM_PQ_P/$(readlink "$RLM_PQ_P/current")"
+write_pqh_mock_core "$_rlm_pq_d2/bin/solstone-core-sol" "$RLM_PQ_LOG" rlm_103
+chmod 755 "$_rlm_pq_d2/bin/solstone-core-sol"
+chmod 0775 "$RLM_LOCAL_MINISIGN"
+rm -f "$RLM_SENTINEL" "$RLM_PQ_LOG"
+env RLM_FAKE_ROOT=1 TMPDIR="$RLM_TMP" HOME="$RLM_H1" XDG_DATA_HOME="$RLM_PQ_X" PQH_COMMIT_MODE=legacy64 \
+	"$RLM_BOOT" --upgrade --prefix "$RLM_PQ_P" --role cli --no-path \
+	--pq-verifier "$_rlm_pq_d2/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A104_DIR/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	--sha256 "$A104_DIR/solstone-journal-2.0.104-${TARGET}.sha256" \
+	--release "$A104_DIR/solstone-journal-2.0.104-${TARGET}.release" \
+	--manifest "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	--minisig "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig" >/dev/null
+if [ ! -e "$RLM_SENTINEL" ] && grep -Fq -- '--verify-minisig' "$RLM_PQ_LOG" && grep -Fqx 'pq_verification=verified' "$RLM_PQ_P/install-receipt"; then
+	pass "PQ bridge root upgrade with invalid local-bin falls back to builtin without executing local-bin"
+else
+	fail "PQ bridge invalid local-bin builtin fallback failed (log: $(cat "$RLM_PQ_LOG" 2>/dev/null))"
+fi
+chmod 0755 "$RLM_LOCAL_MINISIGN"
+
 say "passed=$PASSES failed=$FAILS"
 [ "$FAILS" -eq 0 ]

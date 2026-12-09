@@ -133,7 +133,10 @@ PQ_EXPLICIT_SEEN=0
 PQ_REQUIRED=0
 PQ_DD_IFLAGS_SUPPORTED=unknown
 TRUSTED_ROOT_PATH="/usr/sbin:/usr/bin:/sbin:/bin"
+TRUSTED_ROOT_LOCAL_MINISIGN="/usr/local/bin/minisign"
 MINISIGN_MODE=cli
+MINISIGN_FROM_ROOT_LOCAL=0
+MINISIGN_ROOT_LOCAL_REJECTED=0
 INSTALLED_LANE=
 INSTALLED_ORIGIN=
 INSTALLED_BOOTSTRAP_REV=0
@@ -1517,6 +1520,23 @@ select_minisign() {
 }
 # END shared install_verifier
 
+resolve_root_local_minisign() {
+	MINISIGN_FROM_ROOT_LOCAL=0
+	MINISIGN_ROOT_LOCAL_REJECTED=0
+	# pq_check_root_file_provenance returns 0 for non-root; gate explicitly.
+	pq_is_root || return 1
+	if [ ! -e "$TRUSTED_ROOT_LOCAL_MINISIGN" ] && [ ! -L "$TRUSTED_ROOT_LOCAL_MINISIGN" ]; then
+		return 1
+	fi
+	if pq_check_root_file_provenance "$TRUSTED_ROOT_LOCAL_MINISIGN"; then
+		MINISIGN=$TRUSTED_ROOT_LOCAL_MINISIGN
+		MINISIGN_FROM_ROOT_LOCAL=1
+		return 0
+	fi
+	MINISIGN_ROOT_LOCAL_REJECTED=1
+	return 1
+}
+
 manifest_member_digest() {
 	_manifest=$1
 	_member=$2
@@ -1555,6 +1575,10 @@ verify_signed_release_set() {
 			refuse signature-invalid "manifest signature"
 		fi
 	else
+		if [ "$MINISIGN_FROM_ROOT_LOCAL" -eq 1 ]; then
+			pq_is_root && pq_check_root_file_provenance "$MINISIGN" \
+				|| refuse verifier-missing "local minisign at ${MINISIGN} failed root provenance check"
+		fi
 		_pin=$WORK/solstone-journal-release.pub
 		printf '%s\n%s\n' "untrusted comment: minisign public key ${MINISIGN_KEY_ID}" "$MINISIGN_PUBLIC_KEY" >"$_pin"
 		if ! "$MINISIGN" -Vm "$_manifest" -x "$_signature" -p "$_pin" >/dev/null 2>&1; then
@@ -2893,18 +2917,31 @@ if [ -z "$ARCHIVE" ]; then
 fi
 prepare_pq_context
 if [ "$PQ_REQUIRED" -eq 1 ]; then
-	# When minisign is absent on PATH during a bridge update, delegate native
-	# signature verification to the already-installed static verifier instead of
-	# downloading a helper from solstone.app/install-tools.
+	# When minisign is absent on PATH during a bridge update, accept a
+	# provenance-verified root local-bin binary before delegating native
+	# signature verification to the already-installed static verifier.
 	if MINISIGN=$(command -v minisign 2>/dev/null) && [ -x "$MINISIGN" ]; then
+		MINISIGN_MODE=cli
+	elif resolve_root_local_minisign; then
 		MINISIGN_MODE=cli
 	else
 		MINISIGN_MODE=builtin
 	fi
 else
 	MINISIGN_MODE=cli
-	select_minisign "${TARGET#linux-}" "$WORK" "$_verifier_mode" \
-		|| refuse verifier-missing "minisign is required to verify this release. To fix: $(install_hint minisign "${SOLSTONE_OS_RELEASE:-/etc/os-release}"), then retry."
+	if MINISIGN=$(command -v minisign 2>/dev/null) && [ -x "$MINISIGN" ]; then
+		:
+	elif resolve_root_local_minisign; then
+		:
+	elif select_minisign "${TARGET#linux-}" "$WORK" "$_verifier_mode"; then
+		:
+	else
+		_hint="minisign is required to verify this release. To fix: $(install_hint minisign "${SOLSTONE_OS_RELEASE:-/etc/os-release}"), then retry."
+		if [ "$MINISIGN_ROOT_LOCAL_REJECTED" -eq 1 ]; then
+			_hint="found ${TRUSTED_ROOT_LOCAL_MINISIGN} but rejected it for root provenance (must be a root-owned, non-symlink, non-group/world-writable file under root-owned, non-symlink, non-group/world-writable directories). ${_hint}"
+		fi
+		refuse verifier-missing "$_hint"
+	fi
 fi
 
 if [ -n "$ARCHIVE" ]; then
