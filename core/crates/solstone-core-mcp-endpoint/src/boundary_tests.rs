@@ -327,7 +327,7 @@ fn ordinary_reads_keep_cross_source_memory_grants_and_own_recall_stays_scoped() 
         Err(McpProbeError::PermissionDenied)
     );
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_without_notes())
         .unwrap();
     let without_notes = probe(&journal, "search", json!({"query":"crossmemoryneedle"})).unwrap();
     assert!(without_notes["results"].as_array().unwrap().is_empty());
@@ -817,6 +817,18 @@ fn summaries_only_cannot_search_weekly_passages_and_the_summaries_filter_keeps_b
 fn legacy_markdown_whole_journal() -> ReadPermission {
     let mut permission = ReadPermission::default_whole_journal();
     permission.categories.push("messages".into());
+    permission
+}
+
+fn whole_journal_with_body() -> ReadPermission {
+    let mut permission = ReadPermission::default_whole_journal();
+    permission.categories.push("body".into());
+    permission
+}
+
+fn whole_journal_without_notes() -> ReadPermission {
+    let mut permission = ReadPermission::default_whole_journal();
+    permission.categories.retain(|word| word != "notes");
     permission
 }
 
@@ -13491,12 +13503,13 @@ fn search_derived_flags_across_record_types() {
     let hit3 = &s3["results"].as_array().unwrap()[0];
     assert_eq!(hit3["derived"], true);
 
+    PermissionStore::open(journal.path())
+        .set_permission(CONNECTION, whole_journal_without_notes())
+        .unwrap();
     let without_notes = probe(&journal, "search", json!({"query": "agentmemoryneedle"})).unwrap();
     assert!(without_notes["results"].as_array().unwrap().is_empty());
-    let mut read = ReadPermission::default_whole_journal();
-    read.categories.push("notes".to_owned());
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, read)
+        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
         .unwrap();
     let s4 = probe(&journal, "search", json!({"query": "agentmemoryneedle"})).unwrap();
     assert_no_leaked_keys(&s4);
@@ -13803,6 +13816,9 @@ fn get_week_novelty_ignores_a_retired_plan_in_the_prior_week() {
 #[test]
 fn search_and_fetch_skip_a_body_record_and_keep_the_next_rows_position() {
     let journal = base_activity_journal();
+    PermissionStore::open(journal.path())
+        .set_permission(CONNECTION, whole_journal_with_body())
+        .unwrap();
     let activities = journal.path().join("facets/alpha/activities");
     fs::create_dir_all(&activities).unwrap();
     fs::write(
@@ -13851,7 +13867,7 @@ fn hold_body_title(journal: &tempfile::TempDir, title: &str, extra: Value) {
 fn search_finds_what_the_owner_wrote_on_a_body_record_and_fetch_serves_it_composed() {
     let journal = body_record_journal(true);
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     hold_body_title(&journal, "Zebrafinch loop", json!({}));
     let hits = activity_hits_for(&journal, "Zebrafinch");
@@ -13879,31 +13895,36 @@ fn search_finds_what_the_owner_wrote_on_a_body_record_and_fetch_serves_it_compos
 fn a_connection_that_may_not_read_the_window_gets_no_body_search_hit() {
     let journal = body_record_journal(true);
     hold_body_title(&journal, "Zebrafinch loop", json!({}));
-    // Limited to the record's facet, while its window was refiled to another:
-    // the record's own facet would pass, and the window gate doesn't.
+    // Limited to the record's facet with body granted: reads while the window
+    // is filed in alpha, and loses the hit once the window is refiled to beta.
     let facets_file = journal
         .path()
         .join(WATCH_WINDOW)
         .join("talents/facets.json");
     let filed = fs::read_to_string(&facets_file).unwrap();
-    fs::write(&facets_file, r#"[{"facet":"beta"}]"#).unwrap();
     PermissionStore::open(journal.path())
         .set_permission(
             CONNECTION,
             ReadPermission {
-                categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+                categories: vec![
+                    "facets".to_owned(),
+                    "transcripts".to_owned(),
+                    "body".to_owned(),
+                ],
                 scope: ReadScope::Facets {
                     ids: vec![FACET_A.to_owned()],
                 },
             },
         )
         .unwrap();
+    assert_eq!(activity_hits_for(&journal, "Zebrafinch").len(), 1);
+    fs::write(&facets_file, r#"[{"facet":"beta"}]"#).unwrap();
     assert!(activity_hits_for(&journal, "Zebrafinch").is_empty());
     fs::write(&facets_file, filed).unwrap();
 
     // The window deleted: nothing for any connection.
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     assert_eq!(activity_hits_for(&journal, "Zebrafinch").len(), 1);
     let window = journal.path().join(WATCH_WINDOW);
@@ -13928,6 +13949,38 @@ fn a_body_entry_a_connection_may_not_read_doesnt_stop_search_relaxing_to_what_it
         "created_at": 1, "segments": ["080000_300"]});
     fs::write(&path, format!("{held}{other}\n")).unwrap();
     solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    PermissionStore::open(journal.path())
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec![
+                    "facets".to_owned(),
+                    "transcripts".to_owned(),
+                    "body".to_owned(),
+                ],
+                scope: ReadScope::Facets {
+                    ids: vec![FACET_A.to_owned()],
+                },
+            },
+        )
+        .unwrap();
+    // Control: while the window is filed in alpha, the same facet-scoped grant
+    // finds the body entry for the two-word query.
+    let before = activity_hits_for(&journal, "Zebrafinch loop");
+    assert_eq!(before.len(), 1, "{before:?}");
+    let before_fetched = probe(
+        &journal,
+        "fetch",
+        json!({"reference": before[0]["reference"]}),
+    )
+    .unwrap();
+    assert!(
+        before_fetched["text"]
+            .as_str()
+            .unwrap()
+            .contains("Synthetic Watch"),
+        "{before_fetched}"
+    );
     // The body record's window is filed where this connection can't read it.
     fs::write(
         journal
@@ -13937,17 +13990,6 @@ fn a_body_entry_a_connection_may_not_read_doesnt_stop_search_relaxing_to_what_it
         r#"[{"facet":"beta"}]"#,
     )
     .unwrap();
-    PermissionStore::open(journal.path())
-        .set_permission(
-            CONNECTION,
-            ReadPermission {
-                categories: vec!["facets".to_owned(), "transcripts".to_owned()],
-                scope: ReadScope::Facets {
-                    ids: vec![FACET_A.to_owned()],
-                },
-            },
-        )
-        .unwrap();
     // Only the refused entry holds both words. Refused inside the query, it
     // doesn't stop the query relaxing to the record this connection can read.
     let hits = activity_hits_for(&journal, "Zebrafinch loop");
@@ -13974,7 +14016,7 @@ fn a_body_search_hit_in_a_group_with_a_hidden_member_is_not_returned() {
     };
     let journal = body_record_journal(true);
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     hold_body_title(&journal, "Zebrafinch loop", json!({}));
     assert_eq!(activity_hits_for(&journal, "Zebrafinch").len(), 1);
@@ -14016,7 +14058,7 @@ fn a_body_search_hit_in_a_group_with_a_hidden_member_is_not_returned() {
 fn a_hidden_body_record_leaves_search_and_a_body_entry_moves_no_other_entry() {
     let journal = body_record_journal(true);
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     hold_body_title(&journal, "Zebrafinch loop", json!({"hidden": true}));
     let hits = activity_hits_for(&journal, "Zebrafinch");
@@ -14714,6 +14756,9 @@ fn body_record_journal_by(with_body: bool, by: &str) -> tempfile::TempDir {
     use solstone_core_format::content::body_records::{BodyRow, RowKind, encode_rows, recorder_id};
     let journal = base_activity_journal();
     let root = journal.path();
+    PermissionStore::open(root)
+        .set_permission(CONNECTION, whole_journal_with_body())
+        .unwrap();
     write_activity_line(
         root,
         "beta",
@@ -14840,11 +14885,17 @@ fn list_activities_shows_a_body_record_only_to_a_connection_that_reads_its_windo
 
     // Without the body permission the record isn't listed, and the answer says
     // why instead of reading as no body data at all.
-    for categories in [vec!["facets"], vec!["facets", "transcripts"]] {
-        let permission = ReadPermission {
-            categories: categories.iter().map(|kind| (*kind).to_owned()).collect(),
+    for permission in [
+        ReadPermission {
+            categories: vec!["facets".to_owned()],
             scope: ReadScope::WholeJournal,
-        };
+        },
+        ReadPermission {
+            categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+            scope: ReadScope::WholeJournal,
+        },
+        ReadPermission::default_whole_journal(),
+    ] {
         let with_body = listed(&body_record_journal(true), Some(permission.clone()));
         let without = listed(&body_record_journal(false), Some(permission.clone()));
         assert_eq!(
@@ -14873,7 +14924,11 @@ fn a_body_record_left_in_one_facet_after_its_window_moved_reaches_no_limited_con
     fs::write(&beta, text).unwrap();
 
     let beta_only = ReadPermission {
-        categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+        categories: vec![
+            "facets".to_owned(),
+            "transcripts".to_owned(),
+            "body".to_owned(),
+        ],
         scope: ReadScope::Facets {
             ids: vec![FACET_B.to_owned()],
         },
@@ -14884,7 +14939,7 @@ fn a_body_record_left_in_one_facet_after_its_window_moved_reaches_no_limited_con
             .contains("Synthetic Watch")
     );
     assert!(
-        listed(&journal, Some(ReadPermission::default_whole_journal()))
+        listed(&journal, Some(whole_journal_with_body()))
             .to_string()
             .contains("Synthetic Watch")
     );
@@ -15000,7 +15055,11 @@ fn beside_lines_go_both_ways_and_never_past_what_a_connection_reads() {
     );
 
     let beta_only = ReadPermission {
-        categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+        categories: vec![
+            "facets".to_owned(),
+            "transcripts".to_owned(),
+            "body".to_owned(),
+        ],
         scope: ReadScope::Facets {
             ids: vec![FACET_B.to_owned()],
         },
@@ -15076,7 +15135,7 @@ fn pages_after_a_cursor_list_what_one_page_lists_beside_lines_included() {
         );
     }
     PermissionStore::open(root)
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     let strip = |page: &Value| {
         page["activities"]
@@ -15194,7 +15253,7 @@ fn a_long_range_pages_the_same_whatever_the_page_size_across_stretches_of_days()
         "2026-05-20 07:30:00 -0400",
     );
     PermissionStore::open(root)
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     let list = |limit: usize| {
         let mut args = json!({"from": "20260308", "to": "20260630", "limit": limit});
@@ -15324,6 +15383,14 @@ fn a_bad_line_on_a_neighbouring_day_fails_no_list() {
 #[test]
 fn a_vanished_window_shows_its_record_to_no_connection() {
     let journal = body_record_journal(true);
+    assert!(shows_body(&journal));
+    let before_week = probe(&journal, "get_week", json!({"week": "20260308"})).unwrap();
+    assert!(
+        before_week["body"]
+            .as_array()
+            .is_some_and(|items| !items.is_empty()),
+        "{before_week}"
+    );
     // The window's directory is gone, with no tombstone left.
     fs::remove_dir_all(
         journal
@@ -15560,7 +15627,7 @@ fn a_body_item_says_where_a_device_was_only_to_a_whole_journal_connection() {
             .find(|activity| activity["source"] == "body")
             .map(|activity| activity.get("place").cloned().unwrap_or(Value::Null))
     };
-    let mut whole = ReadPermission::default_whole_journal();
+    let mut whole = whole_journal_with_body();
     assert_eq!(place(whole.clone()), Some(Value::Null));
     whole.categories.push("places".to_owned());
     let whole = place(whole).unwrap();
@@ -15697,7 +15764,7 @@ fn fetch_and_sources_refuse_a_body_reference_whose_window_a_connection_no_longer
 fn no_connection_sees_a_body_record_whose_window_was_deleted() {
     let journal = body_record_journal(true);
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     assert!(shows_body(&journal));
     let window = journal.path().join(WATCH_WINDOW);
@@ -15715,11 +15782,14 @@ fn a_deleted_start_beside_a_live_hour_window_stays_unread() {
     let journal = body_record_journal(true);
     let root = journal.path();
     PermissionStore::open(root)
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     // The row sat in a five-minute window, now deleted; the hour window over
-    // the same start is live and never held it.
+    // the same start is live and never held it. Emptying the hour window alone
+    // still surfaces the body item until the short window's tombstone lands.
     let hour = root.join(WATCH_WINDOW);
+    fs::write(hour.join("body.jsonl"), "").unwrap();
+    assert!(shows_body(&journal));
     let short = root.join("chronicle/20260308/import.apple_health/070000_300");
     fs::create_dir_all(short.join("talents")).unwrap();
     fs::copy(
@@ -15733,7 +15803,6 @@ fn a_deleted_start_beside_a_live_hour_window_stays_unread() {
         r#"{"reason":"owner_segment_delete","manifest":["body.jsonl"]}"#,
     )
     .unwrap();
-    fs::write(hour.join("body.jsonl"), "").unwrap();
     assert!(!shows_body(&journal));
 }
 
@@ -15765,7 +15834,11 @@ fn a_capture_shows_no_body_beside_it_from_a_window_its_connection_cannot_read() 
     text.push_str(&record);
     fs::write(&beta, text).unwrap();
     let beta_reader = ReadPermission {
-        categories: vec!["facets".to_owned(), "transcripts".to_owned()],
+        categories: vec![
+            "facets".to_owned(),
+            "transcripts".to_owned(),
+            "body".to_owned(),
+        ],
         scope: ReadScope::Facets {
             ids: vec![FACET_B.to_owned()],
         },
@@ -15780,7 +15853,7 @@ fn a_capture_shows_no_body_beside_it_from_a_window_its_connection_cannot_read() 
         .clone();
     assert!(capture.get("beside").is_none(), "{res}");
     // The whole journal reads the window, and the line is there.
-    let res = listed(&journal, Some(ReadPermission::default_whole_journal()));
+    let res = listed(&journal, Some(whole_journal_with_body()));
     assert!(res.to_string().contains("\"kind\":\"workout\""), "{res}");
 }
 
@@ -15804,7 +15877,7 @@ fn a_hidden_capture_sits_beside_no_body_item_and_a_hidden_group_isnt_listed() {
         Some(true),
         None,
     );
-    let res = listed(&journal, Some(ReadPermission::default_whole_journal()));
+    let res = listed(&journal, Some(whole_journal_with_body()));
     assert!(!res.to_string().contains("hidden capture"), "{res}");
     assert!(shows_body(&journal));
     // The same run from an app joins its group; the owner hides only the
@@ -15833,7 +15906,7 @@ fn a_reference_reaches_its_face_after_another_member_on_another_day_became_its_a
     let journal = body_record_journal(true);
     let root = journal.path();
     PermissionStore::open(root)
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     // A late run past midnight from the watch, and the same run from an app
     // that started after midnight, so filed the next day.
@@ -15937,7 +16010,7 @@ fn body_accounts_in_every_reader(
     day: &str,
 ) -> Vec<(&'static str, Vec<usize>)> {
     PermissionStore::open(journal.path())
-        .set_permission(CONNECTION, ReadPermission::default_whole_journal())
+        .set_permission(CONNECTION, whole_journal_with_body())
         .unwrap();
     let listed = probe(journal, "list_activities", json!({"from": day, "to": day})).unwrap();
     let bodies: Vec<&Value> = listed["activities"]
@@ -16220,6 +16293,9 @@ fn oura_record_journal() -> tempfile::TempDir {
     };
     let journal = base_activity_journal();
     let root = journal.path();
+    PermissionStore::open(root)
+        .set_permission(CONNECTION, whole_journal_with_body())
+        .unwrap();
     fs::create_dir_all(root.join("imports")).unwrap();
     fs::write(
         root.join("imports/.oura-zone.json"),
@@ -16421,7 +16497,9 @@ fn rescan(journal: &tempfile::TempDir, rel: &str) {
 #[test]
 fn a_hidden_activity_between_two_leaves_its_neighbours_and_the_body_entry_found() {
     let journal = body_record_journal(true);
-    grant_whole_journal(journal.path());
+    PermissionStore::open(journal.path())
+        .set_permission(CONNECTION, whole_journal_with_body())
+        .unwrap();
     hold_body_title(&journal, "Zebrafinch loop", json!({}));
     let rel = "facets/alpha/activities/20260308.jsonl";
     let path = journal.path().join(rel);
