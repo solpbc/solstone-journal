@@ -103,22 +103,33 @@ const KEPT_LIMIT: usize = 64;
 /// What deleting one entity takes, as the trash is given it.
 pub fn chosen_entity(journal: &Path, entity_id: &str) -> Result<Option<Chosen>, String> {
     let dir = winner(journal, entity_id)?;
-    chosen_in(journal, entity_id, dir)
+    chosen_in(journal, entity_id, dir, &|id| link_paths(journal, id))
 }
 
 /// [`chosen_entity`] for each of `entity_ids`, from one read of the journal's
-/// entities: finding one id's folder reads them all, so a set finds its
-/// folders together. Each move still checks its own entity under its hold.
+/// entities and one read of its facet links: finding one entity's folder or
+/// links reads them all, so a set finds them together. Each move still checks
+/// its own entity and links under its hold.
 pub fn chosen_entities(
     journal: &Path,
     entity_ids: &[String],
 ) -> Vec<Result<Option<Chosen>, String>> {
+    if entity_ids.is_empty() {
+        return Vec::new();
+    }
     let map = solstone_core_entity::read_identity_map(journal).map_err(|error| error.to_string());
+    let links = std::cell::OnceCell::new();
     entity_ids
         .iter()
         .map(|id| {
             let map = map.as_ref().map_err(Clone::clone)?;
-            chosen_in(journal, id, map.resolved.get(id).cloned())
+            chosen_in(journal, id, map.resolved.get(id).cloned(), &|entity_id| {
+                links
+                    .get_or_init(|| all_link_paths(journal))
+                    .as_ref()
+                    .map(|by_entity| by_entity.get(entity_id).cloned().unwrap_or_default())
+                    .map_err(Clone::clone)
+            })
         })
         .collect()
 }
@@ -127,13 +138,14 @@ fn chosen_in(
     journal: &Path,
     entity_id: &str,
     dir: Option<String>,
+    links: &dyn Fn(&str) -> Result<Vec<String>, String>,
 ) -> Result<Option<Chosen>, String> {
     let Some(dir) = dir else {
         return Ok(None);
     };
     let label = entity_name(journal, &dir)?;
     let mut paths = vec![entity_rel(&dir)];
-    paths.extend(link_paths(journal, entity_id)?);
+    paths.extend(links(entity_id)?);
     Ok(Some(Chosen {
         unit: Unit::Entity,
         paths,
@@ -250,14 +262,20 @@ pub type EntityDetachedHook<'a> = &'a dyn Fn(&Path, &str);
 pub struct Entities<'a> {
     index: &'a dyn IndexNotify,
     on_detached: Option<EntityDetachedHook<'a>>,
-    /// The journal's entities as a delete read them under its hold, for as
-    /// long as that hold lasts. Finding one id's folder reads every identity,
-    /// and a delete asks three times; the trust locks its hold keeps mean the
-    /// one read stands for all three, less the folder the delete itself moves.
+    /// What a delete read under its hold, for as long as that hold lasts.
+    /// Finding one id's folder reads every identity and finding its links reads
+    /// every facet link; the trust locks its hold keeps mean one read of each
+    /// stands for the checks under that hold and the map written afterwards,
+    /// less the folder the delete itself moves.
     held: Held,
 }
 
-type Held = std::cell::RefCell<Option<solstone_core_entity::EntityIdentityGroupMap>>;
+struct HeldDelete {
+    entities: Option<solstone_core_entity::EntityIdentityGroupMap>,
+    links: Option<(String, Vec<String>)>,
+}
+
+type Held = std::cell::RefCell<Option<HeldDelete>>;
 
 impl<'a> Entities<'a> {
     pub fn new(index: &'a dyn IndexNotify) -> Self {
@@ -282,10 +300,27 @@ impl<'a> Entities<'a> {
     /// The folder entity `id` resolves to: from what its delete's hold read,
     /// while one is kept, else from a read of the journal's entities.
     fn winner(&self, journal: &Path, id: &str) -> Result<Option<String>, String> {
-        match self.held.borrow().as_ref() {
+        match self
+            .held
+            .borrow()
+            .as_ref()
+            .and_then(|held| held.entities.as_ref())
+        {
             Some(held) => Ok(held.groups.get(id).and_then(|dirs| dirs.first()).cloned()),
             None => winner(journal, id),
         }
+    }
+
+    /// Every link folder naming `id`: from what its delete's hold read when it
+    /// checked `id`, else from a read of every facet's links.
+    fn links(&self, journal: &Path, id: &str) -> Result<Vec<String>, String> {
+        if let Some(held) = self.held.borrow().as_ref()
+            && let Some((held_id, paths)) = held.links.as_ref()
+            && held_id == id
+        {
+            return Ok(paths.clone());
+        }
+        link_paths(journal, id)
     }
 
     /// Write the entity map once `item`'s folder has gone to the trash: what
@@ -308,14 +343,16 @@ impl<'a> Entities<'a> {
                 )
             });
         let mut held = self.held.borrow_mut();
-        let (Some(held), Some(gone)) = (held.as_mut(), gone) else {
+        let (Some(entities), Some(gone)) =
+            (held.as_mut().and_then(|held| held.entities.as_mut()), gone)
+        else {
             return solstone_core_entity::rewrite_identity_map_cache(journal);
         };
-        held.groups.retain(|_, dirs| {
+        entities.groups.retain(|_, dirs| {
             dirs.retain(|dir| dir != gone);
             !dirs.is_empty()
         });
-        let resolved = held
+        let resolved = entities
             .groups
             .iter()
             .filter_map(|(id, dirs)| Some((id.clone(), dirs.first()?.clone())))
@@ -394,9 +431,15 @@ impl Kind for Entities<'_> {
         };
         if item.state == State::Detaching {
             // Read after the merge above is settled. Entities that can't be
-            // read leave nothing held, and each check reads for itself.
-            *self.held.borrow_mut() = solstone_core_entity::read_identity_group_map(journal).ok();
-            hold_going(journal, item, &|id| self.winner(journal, id))?;
+            // read leave `entities: None`, and each check reads for itself.
+            *self.held.borrow_mut() = Some(HeldDelete {
+                entities: solstone_core_entity::read_identity_group_map(journal).ok(),
+                links: None,
+            });
+            let links = hold_going(journal, item, &|id| self.winner(journal, id))?;
+            if let Some(held) = self.held.borrow_mut().as_mut() {
+                held.links = links;
+            }
         } else {
             hold_returning(journal, item)?;
         }
@@ -409,6 +452,16 @@ impl Kind for Entities<'_> {
         _unit: &Unit,
         chosen: &[String],
     ) -> Option<Vec<String>> {
+        // Only answer under a delete's hold. A set also asks before the hold
+        // for kinds whose hold leases per-path targets; this kind locks the
+        // whole store and only names its folder from `chosen[0]`, and
+        // `detach_as` asks again right after the hold is taken. Answering
+        // unheld would scan every entity and link an extra time per entity and
+        // hide an unreadable link behind an empty path list before the hold
+        // could refuse it.
+        if self.held.borrow().is_none() {
+            return None;
+        }
         // The entity is the one whose folder was chosen, as it is now.
         let dir = chosen.first().and_then(|path| entity_dir_of(path))?;
         let Ok(Some(identity)) = solstone_core_entity::read_entity_identity(journal, dir) else {
@@ -419,7 +472,7 @@ impl Kind for Entities<'_> {
             Ok(Some(live)) if live == dir => {}
             _ => return Some(Vec::new()),
         }
-        let Ok(links) = link_paths(journal, &id) else {
+        let Ok(links) = self.links(journal, &id) else {
             return Some(Vec::new());
         };
         let mut paths = vec![entity_rel(dir)];
@@ -542,18 +595,19 @@ fn queue_moved_links_detections(journal: &Path, files: &[String]) -> Result<(), 
 }
 
 /// Going: refuse the owner's own entity and a link that can't be read, then
-/// keep the id before anything moves.
+/// keep the id before anything moves. Returns the live entity's id and verified
+/// link paths so `current_paths` under the same hold can reuse them.
 fn hold_going(
     journal: &Path,
     item: &Item,
     winner: &dyn Fn(&str) -> Result<Option<String>, String>,
-) -> Result<(), String> {
+) -> Result<Option<(String, Vec<String>)>, String> {
     let Some(dir) = item.paths.first().and_then(|path| entity_dir_of(path)) else {
         return Err(GONE.to_owned());
     };
     let live =
         solstone_core_entity::read_entity_identity(journal, dir).map_err(|_| BUSY.to_owned())?;
-    let (id, dir) = match live {
+    let (id, dir, links) = match live {
         Some(identity) => {
             let principal = identity.value().get("is_principal").is_some_and(truthy)
                 || identity.had_stray_principal_flag();
@@ -564,19 +618,20 @@ fn hold_going(
             // A folder that lost its id to another isn't the entity: nothing
             // is kept, and the move finds nothing to take.
             if !matches!(winner(&id), Ok(Some(live)) if live == dir) {
-                return Ok(());
+                return Ok(None);
             }
-            link_paths(journal, &id).map_err(|_| LINK_UNREADABLE.to_owned())?;
-            (id, dir.to_owned())
+            let links = link_paths(journal, &id).map_err(|_| LINK_UNREADABLE.to_owned())?;
+            (id, dir.to_owned(), Some(links))
         }
         // Already moved, by a detach a stop interrupted: the id was kept then.
         None => match held_identity(journal, item) {
-            Some((id, _)) => (id, dir.to_owned()),
-            None => return Ok(()),
+            Some((id, _)) => (id, dir.to_owned(), None),
+            None => return Ok(None),
         },
     };
     solstone_core_entity::record_deleted_entity(journal, &id, &dir)
-        .map_err(|_| RECORD_DAMAGED.to_owned())
+        .map_err(|_| RECORD_DAMAGED.to_owned())?;
+    Ok(links.map(|paths| (id, paths)))
 }
 
 /// Coming back: refuse while its id belongs to another live entity, or while a
@@ -700,6 +755,31 @@ fn link_paths(journal: &Path, entity_id: &str) -> Result<Vec<String>, String> {
         }
     }
     Ok(paths)
+}
+
+/// Every link folder in every facet, grouped by the entity id it names.
+/// Matches [`link_paths`] in order (facet by facet, each entity's own-named
+/// folder first in a facet, then name order) and in strictness: a link that
+/// can't be read anywhere fails the read, never reads as an absence.
+fn all_link_paths(journal: &Path) -> Result<HashMap<String, Vec<String>>, String> {
+    let mut by_entity: HashMap<String, Vec<String>> = HashMap::new();
+    for facet in crate::list_facet_directories(journal).map_err(|error| error.to_string())? {
+        let dirs = LinkDirs::for_facet(journal, &facet);
+        let mut in_facet: HashMap<String, Vec<String>> = HashMap::new();
+        for dir in dirs.link_folders().map_err(|error| error.to_string())? {
+            if let Some(link) = dirs.read_link(&dir).map_err(|error| error.to_string())? {
+                in_facet.entry(link.entity_id).or_default().push(link.dir);
+            }
+        }
+        for (entity_id, mut folders) in in_facet {
+            folders.sort_by_key(|dir| *dir != entity_id);
+            by_entity
+                .entry(entity_id)
+                .or_default()
+                .extend(folders.into_iter().map(|dir| dirs.folder_rel(&dir)));
+        }
+    }
+    Ok(by_entity)
 }
 
 /// Every live entity id under its name's key, from one read of the entities.
