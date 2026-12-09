@@ -10,10 +10,10 @@ statically links sherpa-onnx v2.0.3 (Apache-2.0) and its pinned static C/C++
 dependencies:
 - k2-fsa/sherpa-onnx v2.0.3 (Apache-2.0)
 - csukuangfj/kaldi-native-fbank v1.23.1 (Apache-2.0)
-- mborgerding/kissfft febd4caeed32e33ad8b2e0bb5ea77542c40f18ec (BSD-3-Clause / Unlicense)
-- libeigen/eigen 5.0.1 (MPL-2.0; transitively included via kaldi-native-fbank and kaldi-decoder)
+- mborgerding/kissfft febd4caeed32e33ad8b2e0bb5ea77542c40f18ec (BSD-3-Clause; test-only test/doit.c is Unlicense)
+- libeigen/eigen 5.0.1 (MPL-2.0; transitively included via kaldi-native-fbank, kaldi-decoder, and kaldi-hmm-gmm)
 - csukuangfj/kaldi_native_io v1.23.2 (Apache-2.0)
-- csukuangfj/openfst sherpa-onnx-2026-07-09 (Apache-2.0)
+- csukuangfj/openfst v1.8.5-2026-07-09 (Apache-2.0)
 - JuliaStrings/utf8proc v2.12.0 (MIT)
 - k2-fsa/kaldifst v1.9.0 (Apache-2.0)
 - k2-fsa/kaldi-decoder v0.4.0 (Apache-2.0)
@@ -21,12 +21,16 @@ dependencies:
 - pkufool/simple-sentencepiece v0.7 (Apache-2.0)
 - nlohmann/json v3.12.0 (MIT)
 
-Full verbatim third-party license texts and notices for all statically linked
-dependencies ship in `THIRD_PARTY_NOTICES.txt` inside each staged optional
-component archive alongside `LICENSE` and `SOURCE-DIRECTIONS.md`.
+Full verbatim third-party license texts and notices ship inside each optional
+component archive alongside `LICENSE`, `SOURCE-DIRECTIONS.md`, and `recipe.toml`:
+- `THIRD_PARTY_NOTICES.txt` (statically linked sherpa-onnx v2.0.3 and its C/C++ dependencies)
+- `RUST-NOTICES.txt` (linked third-party Rust runtime crates and flat-OR license elections)
+- `RUST-STD-NOTICES.txt` (Rust standard library notices matching the compiler version that built the binary)
+- `LINUX-TOOLCHAIN-NOTICES.txt` (Linux builds only: Zig 0.16.0 and statically linked LLVM libc++, libc++abi, and libunwind)
+- `MSVC-NOTICE.md` (Windows builds only: unmodified app-local Microsoft Visual C++ 14.44.35112 runtime DLLs, separately licensed by Microsoft and excluded from AGPL-3.0-only)
 
 Private ONNX Runtime binaries are distributed alongside the worker inside the
 same optional component archive and retain their own `ORT-LICENSE` and
-`ORT-ThirdPartyNotices.txt` (and `KLEIDIAI-LICENSE.txt` on `windows-aarch64`).
+`ORT-ThirdPartyNotices.txt` (plus `KLEIDIAI-LICENSE.txt` on `windows-aarch64`).
 Exact pinned revisions, checksums, and corresponding source links live in
 `recipe.toml` and `SOURCE-DIRECTIONS.md`.
