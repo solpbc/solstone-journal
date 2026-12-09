@@ -1177,6 +1177,40 @@ pub fn left_by_automatic_run(
         || conflict_declined(record, evidence_revision, contract_digest, today, journal)
 }
 
+/// Whether the day's automatic run has owed daily work it can take on: an
+/// owed unit it would not leave as it is. Only then does the planner queue
+/// the day's catch-up.
+pub fn automatic_run_owes(
+    journal: &Path,
+    coverage: &DailyCoverage,
+    today: &str,
+) -> Result<bool, String> {
+    for unit in coverage.units.iter().filter(|unit| unit.state.is_owed()) {
+        if !matches!(
+            unit.owed_by.as_deref(),
+            Some("conflict" | "unconfirmed_write")
+        ) {
+            return Ok(true);
+        }
+        let Some(record) =
+            solstone_core_journal_io::load_daily_unit_record(journal, &unit.identity)
+                .map_err(|error| error.to_string())?
+        else {
+            return Ok(true);
+        };
+        if !left_by_automatic_run(
+            &record,
+            &unit.evidence_revision,
+            &unit.contract_digest,
+            today,
+            journal,
+        ) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// The local day charged by this attempt, including version-one legacy records.
 pub fn conflict_attempt_day(
     record: &solstone_core_journal_io::DailyUnitRecord,

@@ -318,7 +318,20 @@ fn read_backlog_view_using<H: HealthLogSource, S: SegmentSource>(
                     now.as_millisecond(),
                 );
                 why.extend(non_segment_failed_units(&terminals, stream_updated_ms));
-                let backoff = read_backoff_summary(journal, &day);
+                // The planner queues a whole-day catch-up only while the day
+                // owes a daily output its automatic run can take on, and only
+                // that catch-up's own success clears its backoff. Once nothing
+                // is left for it (the outputs were made another way, or only
+                // the owner can settle what is), no catch-up runs again, so
+                // its backoff is history, not a wait. Coverage or a unit
+                // record that can't be read keeps it.
+                let backoff = read_backoff_summary(journal, &day).filter(|_| {
+                    use solstone_core_system::daily_coverage::{automatic_run_owes, local_day};
+                    let Some(Ok(coverage)) = coverage_by_day.get(&day) else {
+                        return true;
+                    };
+                    automatic_run_owes(journal, coverage, &local_day(journal, now)).unwrap_or(true)
+                });
                 let segment_depth = not_sensed + completion.not_thought;
                 let mut reason = if why
                     .iter()

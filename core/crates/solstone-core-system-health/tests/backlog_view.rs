@@ -96,6 +96,14 @@ fn incomplete_at(root: &Path, day: &str, modified: SystemTime) {
         .unwrap();
 }
 
+/// Enable one daily output the day does not have yet, so a whole-day catch-up
+/// still has work: the only time the planner queues one.
+fn owe_a_daily_output(root: &Path, day: &str) {
+    super::configure_daily_work(root, Some("morning_briefing"));
+    let coverage = solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+    assert!(coverage.state.is_owed(), "{:?}", coverage.state);
+}
+
 fn view(root: &Path, window: usize) -> BacklogView {
     if !root.join("config/journal.json").exists() {
         super::configure_daily_work(root, None);
@@ -444,6 +452,7 @@ fn backoff_makes_an_otherwise_empty_incomplete_day_stuck() {
     let root = temporary.path();
     let day = "20990101";
     incomplete(root, day, NOW_MS);
+    owe_a_daily_output(root, day);
     let state = root.join("health/catchup-state.json");
     fs::create_dir_all(state.parent().unwrap()).unwrap();
     fs::write(
@@ -461,6 +470,94 @@ fn backoff_makes_an_otherwise_empty_incomplete_day_stuck() {
         result.days[0].backoff.as_ref().unwrap().last_outcome,
         "timeout"
     );
+}
+
+#[test]
+fn a_backoff_left_from_before_the_days_outputs_were_made_is_not_stuck() {
+    let temporary = TempDir::new().unwrap();
+    let root = temporary.path();
+    let day = "20990101";
+    incomplete(root, day, NOW_MS);
+    owe_a_daily_output(root, day);
+    let state = root.join("health/catchup-state.json");
+    fs::create_dir_all(state.parent().unwrap()).unwrap();
+    fs::write(
+        state,
+        json!({"version":1,"entries":{format!("{day}:daily-catchup"):{
+            "entered_backoff_at":1,"attempts":9,"consecutive_non_completion":9,
+            "last_outcome":"error","reason_code":"daily_catchup_failed","next_retry_at":2
+        }}})
+        .to_string(),
+    )
+    .unwrap();
+    assert_eq!(view(root, 1).days[0].state, BACKLOG_STATE_STUCK);
+
+    let coverage = solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+    let unit = coverage
+        .units
+        .iter()
+        .find(|u| u.identity.name == "morning_briefing")
+        .unwrap();
+
+    // Still owed, but only by a conflict whose retries are spent: the
+    // automatic run leaves it to the owner, so no catch-up runs for it. (This
+    // conflict kind settles without reading its attempt day, so the view's
+    // fixed clock can't change the answer.)
+    let mut conflict = solstone_core_journal_io::DailyUnitRecord::new(
+        unit.identity.clone(),
+        &unit.evidence_revision,
+        &unit.contract_digest,
+    );
+    conflict.status = solstone_core_journal_io::DailyUnitStatus::Conflicting;
+    conflict.reason_code = Some("daily_owner_conflict".into());
+    conflict.owner_conflict_kind = Some("promotion_owner_state".into());
+    conflict.failure_count = 2;
+    solstone_core_journal_io::save_daily_unit_record(root, &conflict).unwrap();
+    let owed = solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+    assert!(owed.state.is_owed(), "{:?}", owed.state);
+    assert!(
+        !solstone_core_system::daily_coverage::automatic_run_owes(
+            root,
+            &owed,
+            &solstone_core_system::daily_coverage::local_day(root, now()),
+        )
+        .unwrap()
+    );
+    // The day awaits the owner, and says so, not "waiting to retry".
+    let result = view(root, 1);
+    assert_eq!(result.days[0].state, BACKLOG_STATE_STUCK);
+    assert!(result.days[0].backoff.is_none());
+    assert_ne!(result.days[0].reason.as_deref(), Some("catchup_backoff"));
+    assert_eq!(
+        result.days[0].reason_code.as_deref(),
+        Some("daily_owner_conflict")
+    );
+
+    // The output is then made outside a catch-up, as an owner's retry of
+    // that one output does. Nothing is owed, so no catch-up runs again.
+    let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+        unit.identity.clone(),
+        &unit.evidence_revision,
+        &unit.contract_digest,
+    );
+    record.status = solstone_core_journal_io::DailyUnitStatus::CommittedNoOutput;
+    record.accepted = Some(solstone_core_journal_io::AcceptedDailyResult {
+        evidence_revision: unit.evidence_revision.clone(),
+        contract_digest: unit.contract_digest.clone(),
+        status: solstone_core_journal_io::DailyUnitStatus::CommittedNoOutput,
+        packet_digest: Some("a".repeat(64)),
+        generated_result: Some(serde_json::json!({"response":"[]","output":"[]"})),
+        receipts: Vec::new(),
+        committed_at_ms: 1,
+    });
+    solstone_core_journal_io::save_daily_unit_record(root, &record).unwrap();
+    let coverage = solstone_core_system::daily_coverage::read_daily_coverage(root, day).unwrap();
+    assert!(!coverage.state.is_owed(), "{:?}", coverage.state);
+
+    let result = view(root, 1);
+    assert_eq!(result.days[0].state, BACKLOG_STATE_COMPLETE);
+    assert!(result.days[0].backoff.is_none());
+    assert_ne!(result.days[0].reason.as_deref(), Some("catchup_backoff"));
 }
 
 fn stuck_segment_day(root: &Path, day: &str, reason_code: Option<&str>) {
@@ -552,6 +649,7 @@ fn repair_reason_does_not_replace_catchup_backoff_reason_code() {
     let root = temporary.path();
     let day = "20990101";
     incomplete(root, day, NOW_MS);
+    owe_a_daily_output(root, day);
     let fingerprint = solstone_core_system::catchup::read_raw_input_fingerprint(root, day).unwrap();
     let state = root.join("health/catchup-state.json");
     fs::create_dir_all(state.parent().unwrap()).unwrap();
@@ -582,16 +680,15 @@ fn catchup_backoff_with_confidential_access_ended_preserves_reason_code() {
     let temporary = TempDir::new().unwrap();
     let root = temporary.path();
     let day = "20990101";
-    screen_segment(root, day, "120000_60");
     health(
         root,
         day,
         &[
-            r#"{"event":"sense.complete","ts":1,"mode":"segment","stream":"_default","segment":"120000_60","density":"active"}"#,
-            r#"{"event":"talent.fail","ts":2000,"mode":"segment","stream":"_default","segment":"120000_60","name":"documents","reason_code":"confidential_access_ended"}"#,
+            r#"{"event":"talent.fail","ts":2000,"mode":"activity","name":"activity","facet":"work","activity":"a","reason_code":"confidential_access_ended"}"#,
         ],
     );
     incomplete(root, day, NOW_MS);
+    owe_a_daily_output(root, day);
     let state = root.join("health/catchup-state.json");
     fs::create_dir_all(state.parent().unwrap()).unwrap();
     fs::write(

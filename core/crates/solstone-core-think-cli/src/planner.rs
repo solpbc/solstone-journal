@@ -212,11 +212,9 @@ fn runnable_owed(
     day: &str,
     coverage: &daily_coverage::DailyCoverage,
 ) -> Result<bool, String> {
-    let left = left_by_run(journal, day, coverage)?;
-    Ok(coverage
-        .units
-        .iter()
-        .any(|unit| unit.state.is_owed() && !left.contains(&unit.identity)))
+    let today = daily_coverage::local_day(journal, jiff::Timestamp::now());
+    daily_coverage::automatic_run_owes(journal, coverage, &today)
+        .map_err(|error| format!("{day}: {error}"))
 }
 
 fn observe_daily_retry(
