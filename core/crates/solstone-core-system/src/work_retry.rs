@@ -873,8 +873,8 @@ pub fn record_floor_outcome_checked(
 ) -> Result<(), String> {
     // A run that did nothing wrong has nothing to record. Only an existing
     // record, from an earlier failure, needs its count reset.
-    checkpoint()?;
     if failure.is_none() && read(journal, &unit.id()?)?.is_none() {
+        checkpoint()?;
         return Ok(());
     }
     update_checked(journal, unit, checkpoint, |slot| {

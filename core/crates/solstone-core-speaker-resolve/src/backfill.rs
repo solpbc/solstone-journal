@@ -1422,7 +1422,11 @@ mod tests {
     /// A segment with one embedded statement and no labels yet.
     fn embedded_segment(root: &Path, day: &str) -> PathBuf {
         use std::io::{Cursor, Write};
-        let segment = root.join("chronicle").join(day).join("mic/120000_300");
+        let segment = root
+            .join("chronicle")
+            .join(day)
+            .join("mic")
+            .join("120000_300");
         fs::create_dir_all(&segment).unwrap();
         let mut vector = vec![0.0_f32; 256];
         vector[0] = 1.0;
