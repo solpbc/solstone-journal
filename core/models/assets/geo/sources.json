@@ -1,28 +1,28 @@
 {
   "input_bytes": {
     "admin1CodesASCII.txt": 151571,
-    "cities500.zip": 13952750,
+    "cities500.zip": 13954230,
     "countryInfo.txt": 32112,
     "ne_10m_admin_0_countries.geojson": 13287234,
     "ne_10m_admin_1_states_provinces.geojson": 40726851
   },
   "inputs": {
     "admin1CodesASCII.txt": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3",
-    "cities500.zip": "e9e3f0998f786aa2e46aff052adeabab287ce3586d7b0d4acf18428bd707b69f",
+    "cities500.zip": "51e692aadbb1304a6805afdf5c2830d0a20de07346442f62c8af30a3597937cd",
     "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
     "ne_10m_admin_0_countries.geojson": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255",
     "ne_10m_admin_1_states_provinces.geojson": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5"
   },
-  "sha256": "5acaea1bc945c3d743ac747fed526e980970e8ce8dbbad4d46dc9ac486284872",
+  "sha256": "b728b10b5b7fc1bbcfd82aeb6235c3043f43cf670e9b6aa9b50f33892f969735",
   "stats": {
     "admin1": 3784,
     "admin1_features": 4596,
     "admin1_points": 381579,
-    "bytes": 7814115,
+    "bytes": 7814834,
     "countries": 252,
     "country_features": 258,
     "country_points": 117368,
-    "towns": 226698
+    "towns": 226728
   },
-  "version": "geonames-20261208-5acaea1bc945-natural-earth-ca96624"
+  "version": "geonames-20261209-b728b10b5b7f-natural-earth-ca96624"
 }
