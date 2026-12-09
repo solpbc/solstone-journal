@@ -428,7 +428,7 @@ mod tests {
 
     #[test]
     fn readiness_probe_projects_cold_warm_zero_and_unknown_without_probing_dark() {
-        use solstone_core_journal_config::speech_language::{ReleaseCatalog, ReleaseOfferState};
+        use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
         use std::sync::Arc;
         use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -532,25 +532,24 @@ mod tests {
         assert!(bad_note["incremental_bytes"].is_null());
         assert_eq!(bad_note["total_bytes_complete"], false);
 
-        // Future family with unknown model_bytes preserves null model_bytes cleanly.
-        let th_catalog = ReleaseCatalog::dark()
-            .with_language_release_state("th", ReleaseOfferState::LocalPilot)
-            .with_pilot_enrolled_tag("th");
-        // Mark th desktop-local only via offer override? th has supports_desktop_local=false in dark(),
-        // so test unknown model_bytes via the probe returning None when catalog model_bytes is None
-        // on a catalog entry without a family. Since th has supports_desktop_local=false, verify it stays Unsupported.
-        let th_cfg = config(json!({ "identity": { "language": "th" } }));
-        let th_note = super::language_note_value_with_probe(
-            Some(&th_cfg),
+        // Target-ineligible pilot family stays on the generic unsupported note without probing.
+        let unqualified_te_catalog =
+            ReleaseCatalog::with_telugu_local_pilot_for_targets(PilotAdmission::Enrolled, &[]);
+        let te_cfg = config(json!({
+            "identity": { "language": "te" },
+            "transcribe": { "pilots": ["te"] }
+        }));
+        let te_note = super::language_note_value_with_probe(
+            Some(&te_cfg),
             "en-US",
-            &th_catalog,
+            &unqualified_te_catalog,
             |_| false,
             None,
             Some(&dark_probe),
             "linux",
             "x86_64",
         );
-        assert_eq!(th_note, json!({ "tag": "th", "name": "ไทย" }));
+        assert_eq!(te_note, json!({ "tag": "te", "name": "తెలుగు" }));
         assert_eq!(dark_calls.load(Ordering::SeqCst), 0);
     }
 }
