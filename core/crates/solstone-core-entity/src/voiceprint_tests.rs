@@ -878,7 +878,7 @@ fn fixture() -> Value {
 
 /// A delete on a journal holding thousands of people once read every
 /// identity again for each of them. The people are read once for a look, and
-/// once more for each person whose rows go.
+/// once for a take: each person's rows go from the folder that read gave.
 #[test]
 fn a_recordings_voices_are_read_and_taken_in_one_pass_over_the_people() {
     use crate::store::test_counters::test_instrumentation as counters;
@@ -913,7 +913,7 @@ fn a_recordings_voices_are_read_and_taken_in_one_pass_over_the_people() {
     counters::reset_test_counters();
     let taken = crate::take_recording_voiceprints(temporary.path(), &recordings).unwrap();
     assert_eq!(taken.len(), 1);
-    assert_eq!(counters::entities_dir_listing_count(), 2);
+    assert_eq!(counters::entities_dir_listing_count(), 1);
     assert!(
         crate::recording_voiceprints(temporary.path(), &recordings)
             .unwrap()

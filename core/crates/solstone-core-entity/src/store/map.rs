@@ -56,6 +56,10 @@ enum IdentitySource {
 }
 
 /// Build a deterministic, non-persisted durable identity lookup.
+///
+/// Each call lists `entities/` and reads every identity in it, so a caller
+/// going through many entities reads the map once and passes it, or the folder
+/// it gives, to what it calls: once per item is quadratic in the journal.
 pub fn read_identity_map(journal_root: &Path) -> Result<EntityIdentityMap, EntityStoreError> {
     let group_map = read_identity_group_map(journal_root)?;
     let mut resolved = HashMap::new();

@@ -1670,3 +1670,119 @@ fn missing_facet_owned_memberships_self_heal_via_upgrade_queue_and_scan_without_
     assert_eq!(facet_ids_for(obs_rel), vec![WORK_ID.to_owned()]);
     assert_eq!(facet_ids_for(act_rel), vec![WORK_ID.to_owned()]);
 }
+
+/// Speaker labels saved for `segments` of one day, each naming the same two
+/// people, with their paths queued.
+fn queue_speaker_labels(journal: &Journal, segments: &[&str]) {
+    for segment in segments {
+        let source = journal.save(
+            &format!("20260101/desktop/{segment}/talents/speaker_labels.json"),
+            r#"{"labels":[{"method":"user_assigned","confidence":"high","speaker":"one"},{"method":"user_assigned","confidence":"high","speaker":"two"}]}"#,
+        );
+        enqueue_path(journal.path(), &source).unwrap();
+    }
+}
+
+/// The people a batch read stand for that batch only. Were they kept for the
+/// whole drain, files served after a person changed would still be read
+/// against the people as they were when the drain began.
+#[test]
+fn a_person_changed_between_batches_is_seen_by_the_next_batch() {
+    if run_child_drain() {
+        return;
+    }
+    let journal = Journal::new();
+    let person = |id: &str, more: &str| {
+        let dir = journal.path().join("entities").join(id);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("entity.json"),
+            format!(r#"{{"id":"{id}","name":"{id}","type":"Person"{more}}}"#),
+        )
+        .unwrap();
+    };
+    person("one", "");
+    person("two", "");
+    // More files than one batch holds.
+    let segments: Vec<String> = (10..22).map(|hour| format!("{hour}0000_300")).collect();
+    queue_speaker_labels(
+        &journal,
+        &segments.iter().map(String::as_str).collect::<Vec<_>>(),
+    );
+    let pairs = || -> usize {
+        let conn = open_index(journal.path()).unwrap();
+        let pairs: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM edges WHERE kind='spoke-with'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        pairs as usize
+    };
+    let seam = journal.path().join("seam");
+    fs::create_dir_all(&seam).unwrap();
+    let mut child = child_drain(
+        "todo::tests::a_person_changed_between_batches_is_seen_by_the_next_batch",
+        journal.path(),
+        &seam,
+        "todo-batch-released",
+    );
+    wait_for(&seam.join("todo-batch-released.ready"));
+    // The first batch found both people in each of its files.
+    let first = pairs();
+    assert!(0 < first && first < segments.len(), "{first}");
+    // One of them may no longer be named; nothing queues a check of it.
+    person("two", r#","blocked":true"#);
+    fs::write(seam.join("todo-batch-released.release"), b"go").unwrap();
+    assert!(child.0.wait().unwrap().success());
+
+    let report: serde_json::Value =
+        serde_json::from_slice(&fs::read(journal.path().join("drain-report.json")).unwrap())
+            .unwrap();
+    assert_eq!(report["processed"], segments.len(), "{report}");
+    assert_eq!(pairs(), first, "the rest were read against the people now");
+}
+
+#[test]
+fn a_batch_of_speaker_labels_reads_the_people_once() {
+    // Listings of `entities/` while one drain serves `segments`.
+    let listings = |segments: &[&str]| {
+        let journal = Journal::new();
+        for (id, name) in [("one", "One"), ("two", "Two")] {
+            let dir = journal.path().join("entities").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("entity.json"),
+                format!(r#"{{"id":"{id}","name":"{name}","type":"Person"}}"#),
+            )
+            .unwrap();
+        }
+        queue_speaker_labels(&journal, segments);
+        solstone_core_entity::reset_test_counters();
+        let report = drain_now(journal.path()).unwrap();
+        let listings = solstone_core_entity::entities_dir_listing_count();
+        assert_eq!(
+            (report.processed, report.failed),
+            (segments.len(), 0),
+            "{report:?}"
+        );
+        let conn = open_index(journal.path()).unwrap();
+        let pairs: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM edges WHERE kind='spoke-with'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(pairs as usize, segments.len(), "one pair a segment");
+        listings
+    };
+    let one = listings(&["120000_300"]);
+    assert!(one > 0, "the people are read");
+    assert_eq!(
+        listings(&["120000_300", "121000_300", "122000_300", "123000_300"]),
+        one,
+        "four files in a batch read the people as often as one"
+    );
+}

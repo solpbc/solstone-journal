@@ -59,6 +59,7 @@ solstone-core-transcripts.workspace = true
 tokio = { workspace = true, features = ["net", "rt", "time"] }
 
 [dev-dependencies]
+solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-removals.workspace = true
 solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 solstone-core-cortex.workspace = true

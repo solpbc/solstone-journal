@@ -34,6 +34,7 @@
 //! left as it is: a reader shows an id with no entity as nobody, and once the
 //! entity is back it points at it again.
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use serde::Serialize;
@@ -101,15 +102,42 @@ const KEPT_LIMIT: usize = 64;
 
 /// What deleting one entity takes, as the trash is given it.
 pub fn chosen_entity(journal: &Path, entity_id: &str) -> Result<Option<Chosen>, String> {
-    let Some((dir, name)) = live_entity(journal, entity_id)? else {
+    let dir = winner(journal, entity_id)?;
+    chosen_in(journal, entity_id, dir)
+}
+
+/// [`chosen_entity`] for each of `entity_ids`, from one read of the journal's
+/// entities: finding one id's folder reads them all, so a set finds its
+/// folders together. Each move still checks its own entity under its hold.
+pub fn chosen_entities(
+    journal: &Path,
+    entity_ids: &[String],
+) -> Vec<Result<Option<Chosen>, String>> {
+    let map = solstone_core_entity::read_identity_map(journal).map_err(|error| error.to_string());
+    entity_ids
+        .iter()
+        .map(|id| {
+            let map = map.as_ref().map_err(Clone::clone)?;
+            chosen_in(journal, id, map.resolved.get(id).cloned())
+        })
+        .collect()
+}
+
+fn chosen_in(
+    journal: &Path,
+    entity_id: &str,
+    dir: Option<String>,
+) -> Result<Option<Chosen>, String> {
+    let Some(dir) = dir else {
         return Ok(None);
     };
+    let label = entity_name(journal, &dir)?;
     let mut paths = vec![entity_rel(&dir)];
     paths.extend(link_paths(journal, entity_id)?);
     Ok(Some(Chosen {
         unit: Unit::Entity,
         paths,
-        label: name,
+        label,
     }))
 }
 
@@ -127,7 +155,7 @@ pub struct EntityPreview {
 
 /// [`EntityPreview`] for live entity `entity_id`; `None` when it isn't one.
 pub fn preview(journal: &Path, entity_id: &str) -> Result<Option<EntityPreview>, String> {
-    let Some((dir, _)) = live_entity(journal, entity_id)? else {
+    let Some(dir) = winner(journal, entity_id)? else {
         return Ok(None);
     };
     let identity = solstone_core_entity::read_entity_identity(journal, &dir)
@@ -163,8 +191,26 @@ pub struct EntityTrashView {
     pub hidden: bool,
 }
 
-/// [`EntityTrashView`] for an entity item.
-pub fn trash_view(journal: &Path, item: &Item) -> EntityTrashView {
+/// The names in the journal now, read once for every item a trash page shows:
+/// the live entity ids holding each name key. Nothing is read until an item
+/// asks.
+#[derive(Default)]
+pub struct LiveNames(std::cell::OnceCell<HashMap<String, Vec<String>>>);
+
+impl LiveNames {
+    /// Live entity ids whose name has `slug` as its key.
+    fn with_slug(&self, journal: &Path, slug: &str) -> &[String] {
+        self.0
+            .get_or_init(|| live_ids_by_slug(journal))
+            .get(slug)
+            .map_or(&[], Vec::as_slice)
+    }
+}
+
+/// [`EntityTrashView`] for an entity item. `live` is the names in the journal
+/// now, read once (every identity in it) for as many items as share it: a
+/// page makes one and passes it for each of its items.
+pub fn trash_view(journal: &Path, item: &Item, live: &LiveNames) -> EntityTrashView {
     let identity = item_identity(journal, item);
     let entity_type = identity
         .as_ref()
@@ -185,7 +231,7 @@ pub fn trash_view(journal: &Path, item: &Item) -> EntityTrashView {
         .map(entity_slug)
         .filter(|slug| !slug.is_empty())
         .is_some_and(|slug| {
-            live_with_slug(journal, &slug)
+            live.with_slug(journal, &slug)
                 .iter()
                 .any(|id| Some(id) != own_id.as_ref())
         });
@@ -204,23 +250,77 @@ pub type EntityDetachedHook<'a> = &'a dyn Fn(&Path, &str);
 pub struct Entities<'a> {
     index: &'a dyn IndexNotify,
     on_detached: Option<EntityDetachedHook<'a>>,
+    /// The journal's entities as a delete read them under its hold, for as
+    /// long as that hold lasts. Finding one id's folder reads every identity,
+    /// and a delete asks three times; the trust locks its hold keeps mean the
+    /// one read stands for all three, less the folder the delete itself moves.
+    held: Held,
 }
+
+type Held = std::cell::RefCell<Option<solstone_core_entity::EntityIdentityGroupMap>>;
 
 impl<'a> Entities<'a> {
     pub fn new(index: &'a dyn IndexNotify) -> Self {
         Self {
             index,
             on_detached: None,
+            held: Held::default(),
         }
     }
 
     /// Register an additional reference-cleanup hook called after an entity
     /// detaches to the trash (for example, pruning speaker review candidates
-    /// and discovery caches owned by higher crates).
+    /// and discovery caches owned by higher crates). It runs under the
+    /// delete's hold, before the entity map is written from what that hold
+    /// read: it must not create, move or remove an entity's folder.
     #[must_use]
     pub fn with_on_detached(mut self, hook: EntityDetachedHook<'a>) -> Self {
         self.on_detached = Some(hook);
         self
+    }
+
+    /// The folder entity `id` resolves to: from what its delete's hold read,
+    /// while one is kept, else from a read of the journal's entities.
+    fn winner(&self, journal: &Path, id: &str) -> Result<Option<String>, String> {
+        match self.held.borrow().as_ref() {
+            Some(held) => Ok(held.groups.get(id).and_then(|dirs| dirs.first()).cloned()),
+            None => winner(journal, id),
+        }
+    }
+
+    /// Write the entity map once `item`'s folder has gone to the trash: what
+    /// the hold read, less that folder, so the next folder holding its id (if
+    /// one does) is the entity now. Anything else is read again from the
+    /// journal: no hold's read, or a folder still holding an identity.
+    fn write_map_after_detach(
+        &self,
+        journal: &Path,
+        item: &Item,
+    ) -> Result<(), solstone_core_entity::EntityWriteError> {
+        let gone = item
+            .paths
+            .first()
+            .and_then(|path| entity_dir_of(path))
+            .filter(|dir| {
+                matches!(
+                    solstone_core_entity::read_entity_identity(journal, dir),
+                    Ok(None)
+                )
+            });
+        let mut held = self.held.borrow_mut();
+        let (Some(held), Some(gone)) = (held.as_mut(), gone) else {
+            return solstone_core_entity::rewrite_identity_map_cache(journal);
+        };
+        held.groups.retain(|_, dirs| {
+            dirs.retain(|dir| dir != gone);
+            !dirs.is_empty()
+        });
+        let resolved = held
+            .groups
+            .iter()
+            .filter_map(|(id, dirs)| Some((id.clone(), dirs.first()?.clone())))
+            .collect();
+        solstone_core_entity::write_resolved_identity_map_cache(journal, &resolved)
     }
 
     /// Move entity `entity_id` to the trash, as the owner's `action` from
@@ -248,12 +348,20 @@ impl<'a> Entities<'a> {
 }
 
 /// The trust locks, held for the length of a move.
-struct EntityHold {
+struct EntityHold<'h> {
+    held: &'h Held,
     _facet: solstone_core_entity::FacetTrustLock,
     _entity: solstone_core_entity::EntityTrustLock,
 }
 
-impl Hold for EntityHold {
+impl Drop for EntityHold<'_> {
+    fn drop(&mut self) {
+        // What was read under the locks is good only while they are kept.
+        self.held.take();
+    }
+}
+
+impl Hold for EntityHold<'_> {
     fn check(&self) -> Result<(), String> {
         Ok(())
     }
@@ -279,15 +387,20 @@ impl Kind for Entities<'_> {
         if solstone_core_entity::read_ambiguities(journal, MalformedPolicy::Raise).is_err() {
             return Err(AMBIGUITIES_UNREADABLE.to_owned());
         }
+        let hold = EntityHold {
+            held: &self.held,
+            _facet: facet,
+            _entity: entity,
+        };
         if item.state == State::Detaching {
-            hold_going(journal, item)?;
+            // Read after the merge above is settled. Entities that can't be
+            // read leave nothing held, and each check reads for itself.
+            *self.held.borrow_mut() = solstone_core_entity::read_identity_group_map(journal).ok();
+            hold_going(journal, item, &|id| self.winner(journal, id))?;
         } else {
             hold_returning(journal, item)?;
         }
-        Ok(Box::new(EntityHold {
-            _facet: facet,
-            _entity: entity,
-        }))
+        Ok(Box::new(hold))
     }
 
     fn current_paths(
@@ -302,8 +415,8 @@ impl Kind for Entities<'_> {
             return Some(Vec::new());
         };
         let id = identity.entity_id().to_owned();
-        match live_entity(journal, &id) {
-            Ok(Some((live, _))) if live == dir => {}
+        match self.winner(journal, &id) {
+            Ok(Some(live)) if live == dir => {}
             _ => return Some(Vec::new()),
         }
         let Ok(links) = link_paths(journal, &id) else {
@@ -364,7 +477,7 @@ impl Kind for Entities<'_> {
                 if let Some(hook) = self.on_detached {
                     hook(journal, &id);
                 }
-                solstone_core_entity::rewrite_identity_map_cache(journal)
+                self.write_map_after_detach(journal, item)
                     .map_err(|error| format!("the entity map wasn't rewritten: {error}"))?;
                 let removed: Vec<RemovedPath> =
                     files.iter().cloned().map(RemovedPath::confirmed).collect();
@@ -430,7 +543,11 @@ fn queue_moved_links_detections(journal: &Path, files: &[String]) -> Result<(), 
 
 /// Going: refuse the owner's own entity and a link that can't be read, then
 /// keep the id before anything moves.
-fn hold_going(journal: &Path, item: &Item) -> Result<(), String> {
+fn hold_going(
+    journal: &Path,
+    item: &Item,
+    winner: &dyn Fn(&str) -> Result<Option<String>, String>,
+) -> Result<(), String> {
     let Some(dir) = item.paths.first().and_then(|path| entity_dir_of(path)) else {
         return Err(GONE.to_owned());
     };
@@ -446,7 +563,7 @@ fn hold_going(journal: &Path, item: &Item) -> Result<(), String> {
             let id = identity.entity_id().to_owned();
             // A folder that lost its id to another isn't the entity: nothing
             // is kept, and the move finds nothing to take.
-            if !matches!(live_entity(journal, &id), Ok(Some((live, _))) if live == dir) {
+            if !matches!(winner(&id), Ok(Some(live)) if live == dir) {
                 return Ok(());
             }
             link_paths(journal, &id).map_err(|_| LINK_UNREADABLE.to_owned())?;
@@ -483,8 +600,8 @@ fn hold_returning(journal: &Path, item: &Item) -> Result<(), String> {
         }
         return Err(GONE.to_owned());
     };
-    match live_entity(journal, &id) {
-        Ok(Some((live, _))) if live != dir => return Err(TAKEN.to_owned()),
+    match winner(journal, &id) {
+        Ok(Some(live)) if live != dir => return Err(TAKEN.to_owned()),
         Ok(_) => {}
         Err(_) => return Err(BUSY.to_owned()),
     }
@@ -547,17 +664,17 @@ fn link_of(path: &str) -> Option<(&str, &str)> {
     (!facet.is_empty() && !folder.is_empty() && !folder.contains('/')).then_some((facet, folder))
 }
 
-/// The directory a live entity id resolves to, and its name.
-fn live_entity(
-    journal: &Path,
-    entity_id: &str,
-) -> Result<Option<(String, Option<String>)>, String> {
+/// The folder a live entity id resolves to. One call reads every identity in
+/// the journal: never once per item of a list.
+fn winner(journal: &Path, entity_id: &str) -> Result<Option<String>, String> {
     let map =
         solstone_core_entity::read_identity_map(journal).map_err(|error| error.to_string())?;
-    let Some(dir) = map.resolved.get(entity_id).cloned() else {
-        return Ok(None);
-    };
-    let name = solstone_core_entity::read_entity_identity(journal, &dir)
+    Ok(map.resolved.get(entity_id).cloned())
+}
+
+/// The name of the entity in folder `dir`, if it has one.
+fn entity_name(journal: &Path, dir: &str) -> Result<Option<String>, String> {
+    Ok(solstone_core_entity::read_entity_identity(journal, dir)
         .map_err(|error| error.to_string())?
         .and_then(|identity| {
             identity
@@ -566,8 +683,7 @@ fn live_entity(
                 .and_then(Value::as_str)
                 .filter(|name| !name.is_empty())
                 .map(str::to_owned)
-        });
-    Ok(Some((dir, name)))
+        }))
 }
 
 /// Every link folder naming `entity_id`, in every facet. A link that can't be
@@ -586,28 +702,21 @@ fn link_paths(journal: &Path, entity_id: &str) -> Result<Vec<String>, String> {
     Ok(paths)
 }
 
-/// Live entity ids whose name has `slug` as its key.
-fn live_with_slug(journal: &Path, slug: &str) -> Vec<String> {
-    let Ok(map) = solstone_core_entity::read_identity_map(journal) else {
-        return Vec::new();
+/// Every live entity id under its name's key, from one read of the entities.
+/// Entities that can't be listed are no names at all, as a failed lookup was.
+fn live_ids_by_slug(journal: &Path) -> HashMap<String, Vec<String>> {
+    let mut ids: HashMap<String, Vec<String>> = HashMap::new();
+    let Ok((_, live)) =
+        solstone_core_entity::every_journal_entity_with_resolved_identities(journal)
+    else {
+        return ids;
     };
-    map.resolved
-        .iter()
-        .filter(|(_, dir)| {
-            solstone_core_entity::read_entity_identity(journal, dir)
-                .ok()
-                .flatten()
-                .and_then(|identity| {
-                    identity
-                        .value()
-                        .get("name")
-                        .and_then(Value::as_str)
-                        .map(entity_slug)
-                })
-                .is_some_and(|name| name == slug)
-        })
-        .map(|(id, _)| id.clone())
-        .collect()
+    for (id, (_, identity)) in live {
+        if let Some(name) = identity.get("name").and_then(Value::as_str) {
+            ids.entry(entity_slug(name)).or_default().push(id);
+        }
+    }
+    ids
 }
 
 /// The item's entity id and identity: from its folder in the journal, or the

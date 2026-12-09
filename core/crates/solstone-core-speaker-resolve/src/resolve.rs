@@ -9,9 +9,7 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use solstone_core_entity::{
-    EntityLifecycleError, EntityResolutionError, EntityStoreError, load_all_journal_entities,
-};
+use solstone_core_entity::{EntityLifecycleError, EntityResolutionError, EntityStoreError};
 use solstone_core_journal_io::{PathError, SegmentLayout};
 
 use crate::admission::admissible_person_pool;
@@ -23,8 +21,8 @@ use crate::evidence::{
 use crate::layer1::{OwnerSeparationContext, separate_owner_statements};
 use crate::layer2::{Layer2Inputs, apply_structural_heuristics};
 use crate::layer3::{Layer3Inputs, apply_acoustic_matching};
-use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
-use crate::owner_centroid::{OwnerCentroidError, load_owner_centroid};
+use crate::owner_admission::{OwnerAdmission, admitted_owner_among};
+use crate::owner_centroid::{OwnerCentroidError, load_centroid_of_admitted_owner_in};
 use crate::voiceprint_centroid::{VoiceprintCentroidCache, VoiceprintLoadGap};
 use solstone_core_speaker_id::embeddings::{from_retired_model, load_embeddings_file};
 use solstone_core_speaker_id::transcript::{TranscriptError, read_transcript_rows};
@@ -169,11 +167,24 @@ pub fn resolve(
     {
         return Ok(ResolveOutcome::RetiredVoiceModel { source });
     }
-    let owner_entity_id = match admitted_owner_id(journal_root) {
+    // One read of the journal's entities serves the whole attribution: who the
+    // owner is, where their voice is kept, who else may be named, and the
+    // folder each of those people's voiceprints are in.
+    let Ok(live) = solstone_core_entity::live_journal_entities(journal_root) else {
+        return Ok(ResolveOutcome::IdentityInvalid);
+    };
+    let owner_entity_id = match admitted_owner_among(live.iter().map(|(_, entity)| entity)) {
         OwnerAdmission::Admitted(id) => id,
         OwnerAdmission::Invalid => return Ok(ResolveOutcome::IdentityInvalid),
     };
-    let mut owner = match load_owner_centroid(journal_root, &owner_entity_id) {
+    let Some(owner_entity_dir) = live
+        .iter()
+        .find(|(_, entity)| entity.id == owner_entity_id)
+        .map(|(dir, _)| dir.as_str())
+    else {
+        return Ok(ResolveOutcome::IdentityInvalid);
+    };
+    let mut owner = match load_centroid_of_admitted_owner_in(journal_root, owner_entity_dir) {
         Ok(Some(owner)) => owner,
         Ok(None) => return Ok(ResolveOutcome::NoOwnerCentroid),
         Err(OwnerCentroidError::IdentityInvalid | OwnerCentroidError::TargetMismatch { .. }) => {
@@ -198,7 +209,14 @@ pub fn resolve(
         });
     }
 
-    let all_entities = load_all_journal_entities(journal_root)?;
+    let directories = live
+        .iter()
+        .map(|(dir, entity)| (entity.id.clone(), dir.clone()))
+        .collect::<HashMap<_, _>>();
+    let all_entities = live
+        .into_iter()
+        .map(|(_, entity)| entity)
+        .collect::<Vec<_>>();
     let entities = all_entities
         .iter()
         .filter(|entity| !entity.is_blocked())
@@ -216,6 +234,7 @@ pub fn resolve(
     // labelled (journal #403), and no row in the owner's own voice that the
     // owner did not label as that person.
     let mut cache = VoiceprintCentroidCache::with_evidence(journal_root)
+        .with_directories(directories)
         .excluding_owner_voice(&owner.centroid, owner.threshold);
     // Respect stricter saved calibration. A permissive legacy voice cannot
     // reserve a line below the measured suggestion floor away from other people.

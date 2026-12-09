@@ -309,6 +309,39 @@ fn ac9_plain_mean_outlier_and_ac10_ac11_deduplicate_without_a_write() {
     assert_eq!(skip(&result, AccumulationSkipReason::Outlier), 1);
 }
 
+/// The people are read once for the call, and once more for each person
+/// written to: a write finds its folder again, on purpose.
+#[test]
+fn accumulation_reads_the_people_once_and_once_more_for_each_person_it_writes() {
+    let t = TempDir::new();
+    owner(&t);
+    entity(&t, "alice", "Person", false);
+    entity(&t, "bob", "Person", false);
+    let input = request(
+        &t,
+        vec![label(1, "alice"), label(2, "bob")],
+        vec![
+            embedding(1, vector(0.0, 1.0)),
+            embedding(2, vector(0.0, 1.0)),
+        ],
+        vec!["alice", "bob"],
+    );
+
+    solstone_core_entity::reset_test_counters();
+    let result = accumulate_voiceprints(&input).unwrap();
+
+    let AccumulationOutcome::Completed { entity_reports, .. } = &result else {
+        panic!("{result:?}");
+    };
+    assert_eq!(entity_reports.len(), 2);
+    assert!(
+        entity_reports
+            .values()
+            .all(|report| report.written_rows == 1)
+    );
+    assert_eq!(solstone_core_entity::entities_dir_listing_count(), 1 + 2);
+}
+
 #[test]
 fn ac10_cross_call_idempotency_uses_day_segment_source_and_sentence_id() {
     let t = TempDir::new();

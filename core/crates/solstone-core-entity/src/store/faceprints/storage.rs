@@ -464,8 +464,26 @@ pub fn record_photo_faces(
         return Ok(0);
     }
     let entities = crate::live_journal_entities(journal).map_err(err)?;
+    record_photo_faces_among(journal, segment_relative_path, encoder, desired, &entities)
+}
+
+/// [`record_photo_faces`] over `entities`, the journal's live entities as the
+/// caller read them (each with its folder) under the entity trust lock it
+/// still holds: reading them is a read of every identity in the journal, and a
+/// photo pass has just read them to find its matches.
+pub fn record_photo_faces_among(
+    journal: &Path,
+    segment_relative_path: &str,
+    encoder: &Encoder,
+    desired: &std::collections::BTreeMap<String, Vec<Face>>,
+    entities: &[(String, crate::JournalEntity)],
+) -> Result<usize> {
+    let _trust = crate::hold_entity_trust_lock(journal).map_err(err)?;
+    if !photo_faces_active(journal)? {
+        return Ok(0);
+    }
     let mut active = Vec::new();
-    for (folder, entity) in &entities {
+    for (folder, entity) in entities {
         let dir = journal.join("entities").join(folder);
         if desired.get(&entity.id).is_some_and(|v| !v.is_empty())
             || solstone_core_journal_io::path_lexists(&dir.join(ARCHIVE)).map_err(err)?

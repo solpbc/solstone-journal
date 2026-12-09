@@ -4572,8 +4572,25 @@ fn consolidate_span_days(
             }
 
             let canonical_slug = solstone_core_entity_matching::entity_slug(&canonical_name);
+            // A span is consolidated again each time its walk ends, and adding
+            // a name reads every identity in the journal four times over: a
+            // name the entity already has is left alone.
+            let held_names: BTreeSet<String> =
+                solstone_core_entity::read_entity_identity(journal, &target.entity_dir)
+                    .ok()
+                    .flatten()
+                    .map(|identity| {
+                        (identity.value().get("aka").and_then(Value::as_array))
+                            .into_iter()
+                            .flatten()
+                            .filter_map(Value::as_str)
+                            .map(str::to_owned)
+                            .collect()
+                    })
+                    .unwrap_or_default();
             for alias in cand.names.keys() {
                 if alias != &canonical_name
+                    && !held_names.contains(alias)
                     && alias.split_whitespace().count() >= 2
                     && solstone_core_entity_matching::entity_slug(alias) != canonical_slug
                     && let Err(error) = solstone_core_facets::add_entity_aka(
@@ -7304,6 +7321,76 @@ fn two_correspondents_who_share_a_name_are_counted_and_addressed_apart() {
     consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
     assert_eq!(span_people(journal), one);
     assert!(!span_notes(journal).contains("act_4"));
+}
+
+#[cfg(test)]
+#[test]
+fn a_span_read_again_leaves_a_person_whose_names_it_already_has_untouched() {
+    fn files(dir: &std::path::Path) -> BTreeMap<std::path::PathBuf, Vec<u8>> {
+        let mut found = BTreeMap::new();
+        let mut dirs = vec![dir.to_path_buf()];
+        while let Some(dir) = dirs.pop() {
+            for entry in std::fs::read_dir(dir).unwrap().flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    dirs.push(path);
+                } else {
+                    found.insert(path.clone(), std::fs::read(path).unwrap());
+                }
+            }
+        }
+        found
+    }
+    // A person who wrote three times, the third time as `third`: how often the
+    // journal's entities are listed when the span is read again from the start.
+    let read_again = |third: &str| -> usize {
+        let root = span_journal();
+        let journal = root.path();
+        let address = "samira@example.com";
+        span_email(
+            journal,
+            "20210510",
+            "100000_0",
+            "act_1",
+            "Samira Patel",
+            address,
+        );
+        span_email(
+            journal,
+            "20210517",
+            "100000_0",
+            "act_2",
+            "Samira Patel",
+            address,
+        );
+        span_email(journal, "20210524", "100000_0", "act_3", third, address);
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        let people =
+            solstone_core_facets::list_scoped_facet_entities(journal, "work", false, false)
+                .unwrap();
+        assert_eq!(people.len(), 1);
+        // Whichever name the person goes by, the other is kept beside it.
+        let names: BTreeSet<&str> = std::iter::once(&people[0].identity["name"])
+            .chain(people[0].identity["aka"].as_array().into_iter().flatten())
+            .filter_map(Value::as_str)
+            .collect();
+        assert_eq!(names, BTreeSet::from(["Samira Patel", third]));
+        let entity = journal.join("entities").join(&people[0].entity_dir);
+        let before = files(&entity);
+
+        std::fs::remove_file(journal.join("awareness/backfill_span_state.json")).unwrap();
+        solstone_core_entity::reset_test_counters();
+        consolidate_historical_backfill_span(journal, SPAN_NOW).unwrap();
+        let listings = solstone_core_entity::entities_dir_listing_count();
+        // The name is there, so nothing of the person is written.
+        assert_eq!(files(&entity), before);
+        listings
+    };
+    // A second name the person already has costs a read of the journal's
+    // entities no more than having one name does.
+    let one_name = read_again("Samira Patel");
+    assert!(one_name > 0);
+    assert_eq!(read_again("Samira K Patel"), one_name);
 }
 
 #[cfg(test)]

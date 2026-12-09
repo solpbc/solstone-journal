@@ -24,7 +24,7 @@ use solstone_core_convey_http::{
     window_catalog::{response_locale, text},
 };
 use solstone_core_facets::entity_trash::{
-    Entities, chosen_entity, preview as entity_preview, refusal_code,
+    Entities, chosen_entities, preview as entity_preview, refusal_code,
 };
 use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_removals::{Action, Page, Surface};
@@ -222,8 +222,10 @@ pub(crate) async fn delete_set(
         let mut failed = Vec::new();
         let mut chosen = Vec::new();
         let mut order = Vec::new();
-        for id in ids {
-            match chosen_entity(&root, &id) {
+        // Every folder from one read of the entities, not one read for each.
+        let things = chosen_entities(&root, &ids);
+        for (id, thing) in ids.into_iter().zip(things) {
+            match thing {
                 Ok(Some(thing)) => {
                     chosen.push(thing);
                     order.push(id);

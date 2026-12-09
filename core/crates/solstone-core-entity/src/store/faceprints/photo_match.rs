@@ -142,22 +142,26 @@ fn load_with_trust(
         let _trust = trust()?;
         crate::live_journal_entities(journal).map_err(|e| IndexLoadError::Failed(e.to_string()))?
     };
-    load_from_roster(journal, roster).map_err(IndexLoadError::Failed)
+    load_meeting_face_index_among(journal, &roster).map_err(IndexLoadError::Failed)
 }
 
-fn load_from_roster(
+/// [`load_meeting_face_index`] over `roster`, the journal's live entities as
+/// the caller read them (each with its folder) under the entity trust lock it
+/// still holds. One read of them serves a caller that goes on to record what
+/// it matched with [`super::record_photo_faces_among`].
+pub fn load_meeting_face_index_among(
     journal: &Path,
-    roster: Vec<(String, crate::JournalEntity)>,
+    roster: &[(String, crate::JournalEntity)],
 ) -> Result<MeetingFaceIndex> {
     let derived = cross::load(journal)?;
     let mut pools = BTreeMap::new();
     let mut encoder: Option<Encoder> = None;
 
     for (folder, entity) in roster {
-        if !crate::is_admissible_person(&entity) {
+        if !crate::is_admissible_person(entity) {
             continue;
         }
-        let (archive, state) = load_in_dir(journal, &folder)?;
+        let (archive, state) = load_in_dir(journal, folder)?;
         let Some(archive) = archive else {
             continue;
         };

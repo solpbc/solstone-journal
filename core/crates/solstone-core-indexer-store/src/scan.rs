@@ -1399,16 +1399,27 @@ fn run_bounded_merge(
 
 pub fn rescan_file(journal: &Path, input: &Path) -> Result<RescanFileStatus, StoreError> {
     let admission = IndexAdmission::acquire(journal, "rescan-file")?;
-    rescan_file_admitted(journal, input, &admission, &mut HideCache::default())
+    rescan_file_admitted(
+        journal,
+        input,
+        &admission,
+        &mut HideCache::default(),
+        &mut EdgeResolver::new(journal),
+    )
 }
 
 /// Reconcile a hint against current disk state. Only NotFound permits pruning.
+///
+/// `edges` is shared by every path one writer admission serves, so the people
+/// are read once for all of them. A person changed meanwhile queues its own
+/// check of the connections, and that check runs under a later admission.
 pub(crate) fn reconcile_path_admitted(
     journal: &Path,
     rel: &str,
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
     hides: &mut HideCache,
+    edges: &mut EdgeResolver,
 ) -> Result<&'static str, StoreError> {
     let path = resolve_journal_path(journal, rel)?;
     match reconcile_metadata(&path) {
@@ -1418,11 +1429,11 @@ pub(crate) fn reconcile_path_admitted(
         }
         Err(error) => Err(error.into()),
         Ok(metadata) if metadata.is_dir() => {
-            reconcile_directory_admitted(journal, rel, &path, admission, checkpoint, hides)?;
+            reconcile_directory_admitted(journal, rel, &path, admission, checkpoint, hides, edges)?;
             Ok("indexed")
         }
         Ok(metadata) if metadata.is_file() => {
-            match rescan_file_admitted(journal, Path::new(rel), admission, hides)? {
+            match rescan_file_admitted(journal, Path::new(rel), admission, hides, edges)? {
                 RescanFileStatus::Indexed { .. } => Ok("indexed"),
                 RescanFileStatus::Declined => {
                     crate::db::prune_by_paths_admitted(journal, &[rel], admission)?;
@@ -1479,6 +1490,7 @@ fn reconcile_directory_admitted(
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
     hides: &mut HideCache,
+    edges: &mut EdgeResolver,
 ) -> Result<(), StoreError> {
     let mut directories = vec![directory.to_path_buf()];
     while let Some(directory) = directories.pop() {
@@ -1494,7 +1506,7 @@ fn reconcile_directory_admitted(
             } else if metadata.is_file() {
                 let child_rel = relative_to_journal(journal, &child.path())
                     .ok_or_else(|| StoreError::OutsideJournal(child.path()))?;
-                reconcile_path_admitted(journal, &child_rel, admission, checkpoint, hides)?;
+                reconcile_path_admitted(journal, &child_rel, admission, checkpoint, hides, edges)?;
             }
         }
     }
@@ -1549,6 +1561,7 @@ pub(crate) fn rescan_file_admitted(
     input: &Path,
     admission: &IndexAdmission,
     hides: &mut HideCache,
+    edge_resolver: &mut EdgeResolver,
 ) -> Result<RescanFileStatus, StoreError> {
     check_test_seam("before-source");
     let (rel, path) = resolve_rescan_target(journal, input)?;
@@ -1597,7 +1610,6 @@ pub(crate) fn rescan_file_admitted(
         }
         None => None,
     };
-    let mut edge_resolver = EdgeResolver::new(journal);
     if edge_source.is_some() {
         edge_resolver.preflight_owner_timezone()?;
     }
@@ -1638,7 +1650,7 @@ pub(crate) fn rescan_file_admitted(
         }
     }
     if edge_source.is_some() {
-        let result = replace_edge_file_edges(&tx, journal, &rel, &path, mtime, &mut edge_resolver)?;
+        let result = replace_edge_file_edges(&tx, journal, &rel, &path, mtime, edge_resolver)?;
         warnings.extend(result.warnings);
         if result.failed {
             return Err(StoreError::EdgeFileFailed(

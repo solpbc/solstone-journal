@@ -1085,6 +1085,71 @@ fn identity_writer_addresses_the_effective_identity_not_the_directory_name() {
 }
 
 #[test]
+fn a_save_reads_the_identities_once_and_its_cache_matches_a_fresh_read() {
+    let temporary = TempDir::new();
+    // An id held by two folders, one held by a folder of another name, and
+    // one a folder of another name takes from the folder named for it.
+    for (dir, id) in [
+        ("alice", "alice"),
+        ("alice_2", "alice"),
+        ("robert", "bob"),
+        ("zed", "erin"),
+    ] {
+        write_json(
+            temporary.path(),
+            &format!("entities/{dir}/entity.json"),
+            &json!({"id": id, "name": id, "type": "Person"}),
+        );
+    }
+    // Two folders that say no id: each is the entity its own name is.
+    for dir in ["dana", "erin"] {
+        write_json(
+            temporary.path(),
+            &format!("entities/{dir}/entity.json"),
+            &json!({"name": dir, "type": "Person"}),
+        );
+    }
+    let cached = || {
+        let cache: Value = serde_json::from_str(
+            &fs::read_to_string(temporary.path().join("entities/.identity-map-cache.json"))
+                .unwrap(),
+        )
+        .unwrap();
+        cache["resolved"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(id, dir)| (id.clone(), dir.as_str().unwrap().to_owned()))
+            .collect::<std::collections::HashMap<_, _>>()
+    };
+    let saves = [
+        // A new id, an id in a folder of another name, an id two folders hold.
+        ("carol", json!({"name": "Carol", "type": "Person"})),
+        ("bob", json!({"name": "Bob", "type": "Person"})),
+        ("alice", json!({"name": "Alice", "type": "Person"})),
+        // An id only its folder's name gives, and one that folder loses.
+        ("dana", json!({"name": "Dana", "type": "Person"})),
+        ("erin", json!({"name": "Erin", "type": "Person"})),
+    ];
+    for (id, identity) in saves {
+        crate::reset_test_counters();
+        let saved = save_entity_identity(temporary.path(), id, &identity, None).unwrap();
+        assert!(saved.changed, "{id}");
+        assert_eq!(crate::entities_dir_listing_count(), 1, "{id}");
+        assert_eq!(
+            cached(),
+            read_identity_map(temporary.path()).unwrap().resolved,
+            "{id}"
+        );
+    }
+    assert_eq!(cached()["carol"], "carol");
+    assert_eq!(cached()["bob"], "robert");
+    assert_eq!(cached()["alice"], "alice");
+    assert_eq!(cached()["dana"], "dana");
+    assert_eq!(cached()["erin"], "zed");
+}
+
+#[test]
 fn identity_writer_preserves_identity_artifact_bytes_and_updates_cache() {
     let fixture = fixture();
     let temporary = TempDir::new();

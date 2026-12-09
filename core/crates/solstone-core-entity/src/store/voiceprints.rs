@@ -596,7 +596,8 @@ fn voiceprints_of(
             .encoder
             .clone()
             .unwrap_or_else(unresolved_encoder);
-        if let Err(error) = remove_voiceprints_by_key(journal_root, &entity.id, &removals, &encoder)
+        if let Err(error) =
+            remove_voiceprints_by_key_in_dir(journal_root, &entity_dir, &removals, &encoder)
         {
             log::warn!("voices of {} left as they are: {error}", entity.id);
         }
@@ -628,8 +629,8 @@ pub fn prune_removed_recording_voiceprints(
     };
     let mut pruned = 0;
     for (entity_dir, id) in entities {
-        let archive = match entity_dir {
-            Some(entity_dir) => try_load_entity_voiceprints_in_dir(journal_root, &entity_dir)?,
+        let archive = match &entity_dir {
+            Some(entity_dir) => try_load_entity_voiceprints_in_dir(journal_root, entity_dir)?,
             None => try_load_entity_voiceprints_file(journal_root, &id)?,
         };
         let Some(archive) = archive else {
@@ -651,7 +652,13 @@ pub fn prune_removed_recording_voiceprints(
             .encoder
             .clone()
             .unwrap_or_else(unresolved_encoder);
-        pruned += remove_voiceprints_by_key(journal_root, &id, &removals, &encoder)?.removed_count;
+        pruned += match &entity_dir {
+            Some(entity_dir) => {
+                remove_voiceprints_by_key_in_dir(journal_root, entity_dir, &removals, &encoder)
+            }
+            None => remove_voiceprints_by_key(journal_root, &id, &removals, &encoder),
+        }?
+        .removed_count;
     }
     Ok(pruned)
 }
@@ -708,23 +715,57 @@ pub fn put_back_recording_voiceprints(
 }
 
 /// Remove rows by exact Python-equality-compatible key and metadata match.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "not moved in stage 1: a speaker correction or undo removing voiceprint rows derived from it (board row 12, a product call left to the stage that moves it)"
-)]
 pub fn remove_voiceprints_by_key(
     journal_root: &Path,
     entity_id: &str,
     removals: &[VoiceprintRemoval],
     running_encoder: &EncoderIdentity,
 ) -> Result<VoiceprintRemovalReport, VoiceprintOperationError> {
-    let mut report = VoiceprintRemovalReport::default();
     if removals.is_empty() {
-        return Ok(report);
+        return Ok(VoiceprintRemovalReport::default());
     }
     let _trust =
         crate::hold_entity_trust_lock(journal_root).map_err(EntityLifecycleError::TrustLock)?;
-    let Ok((directory, path)) = resolve_voiceprint_path(journal_root, entity_id, false) else {
+    remove_voiceprints_at(
+        resolve_voiceprint_path(journal_root, entity_id, false).ok(),
+        removals,
+        running_encoder,
+    )
+}
+
+/// [`remove_voiceprints_by_key`] for a caller whose own read of the journal's
+/// entities gave the folder: finding an id's folder reads every identity, so a
+/// caller going through many entities passes each folder instead.
+pub fn remove_voiceprints_by_key_in_dir(
+    journal_root: &Path,
+    entity_dir: &str,
+    removals: &[VoiceprintRemoval],
+    running_encoder: &EncoderIdentity,
+) -> Result<VoiceprintRemovalReport, VoiceprintOperationError> {
+    if removals.is_empty() {
+        return Ok(VoiceprintRemovalReport::default());
+    }
+    let _trust =
+        crate::hold_entity_trust_lock(journal_root).map_err(EntityLifecycleError::TrustLock)?;
+    let place = entity_voiceprints_path(journal_root, entity_dir)
+        .ok()
+        .and_then(|path| Some((path.parent()?.to_path_buf(), path)));
+    remove_voiceprints_at(place, removals, running_encoder)
+}
+
+/// Remove `removals` from the archive at `place` (its folder and its file);
+/// with no place, every row counts as missing. The caller holds the trust lock.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "not moved in stage 1: a speaker correction or undo removing voiceprint rows derived from it (board row 12, a product call left to the stage that moves it)"
+)]
+fn remove_voiceprints_at(
+    place: Option<(PathBuf, PathBuf)>,
+    removals: &[VoiceprintRemoval],
+    running_encoder: &EncoderIdentity,
+) -> Result<VoiceprintRemovalReport, VoiceprintOperationError> {
+    let mut report = VoiceprintRemovalReport::default();
+    let Some((directory, path)) = place else {
         mark_all_missing(&mut report, removals.len());
         return Ok(report);
     };

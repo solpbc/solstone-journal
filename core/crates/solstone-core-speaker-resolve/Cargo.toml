@@ -72,6 +72,7 @@ zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 thiserror.workspace = true
 
 [dev-dependencies]
+solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 solstone-core-segment = { workspace = true, features = ["test-fixtures"] }
 filetime = "0.2.29"
 solstone-core-system = { workspace = true, features = ["test-hooks"] }

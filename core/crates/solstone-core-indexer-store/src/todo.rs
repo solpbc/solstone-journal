@@ -360,6 +360,9 @@ fn run_drain(
             // Hides are read once a batch: every hint in it was saved, and
             // its hide written, before this snapshot was read.
             let mut hides = crate::hide::HideCache::default();
+            // People are read once a batch too. One changed during it queues
+            // its own check of the connections, which runs after this batch.
+            let mut edges = solstone_core_indexer::edges::candidates::EdgeResolver::new(journal);
             for entry in batch {
                 if check().is_err() {
                     report.timed_out = true;
@@ -380,7 +383,7 @@ fn run_drain(
                     Err(error) => return Err(error.into()),
                 }
                 crate::writer_admission::check_test_seam("todo-claimed");
-                let result = process(journal, entry, &admission, &check, &mut hides);
+                let result = process(journal, entry, &admission, &check, &mut hides, &mut edges);
                 match result {
                     Ok(Some(outcome)) => {
                         record_attempt(journal, entry, outcome, None);
@@ -761,12 +764,13 @@ fn process(
     admission: &IndexAdmission,
     checkpoint: &dyn Fn() -> Result<(), String>,
     hides: &mut crate::hide::HideCache,
+    edges: &mut solstone_core_indexer::edges::candidates::EdgeResolver,
 ) -> Result<Option<&'static str>, StoreError> {
     match entry.rank() {
-        Some(0) => {
-            crate::scan::reconcile_path_admitted(journal, &entry.key, admission, checkpoint, hides)
-                .map(Some)
-        }
+        Some(0) => crate::scan::reconcile_path_admitted(
+            journal, &entry.key, admission, checkpoint, hides, edges,
+        )
+        .map(Some),
         Some(1) => {
             // A pass that finishes has done this token's work. Files it could
             // not index stay on its receipt, show on Health, and are retried
@@ -953,10 +957,18 @@ pub fn refresh_now(journal: &Path, paths: &[String], wait: Duration) -> Result<u
         &|| Ok(()),
     )?;
     let mut hides = crate::hide::HideCache::default();
+    let mut edges = solstone_core_indexer::edges::candidates::EdgeResolver::new(journal);
     let mut done = 0;
     for path in paths {
         let rel = path.strip_prefix("chronicle/").unwrap_or(path);
-        crate::scan::reconcile_path_admitted(journal, rel, &admission, &|| Ok(()), &mut hides)?;
+        crate::scan::reconcile_path_admitted(
+            journal,
+            rel,
+            &admission,
+            &|| Ok(()),
+            &mut hides,
+            &mut edges,
+        )?;
         done += 1;
     }
     Ok(done)

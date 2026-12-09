@@ -6582,6 +6582,59 @@ mod tests {
     }
 
     #[test]
+    fn a_photo_face_pass_reads_the_people_once_before_detecting_and_once_to_match_and_record() {
+        use solstone_core_entity::faceprints::{self, photo_match};
+        use solstone_core_entity::test_instrumentation as counters;
+
+        let journal = tempfile::tempdir().unwrap();
+        let encoder = seed_meeting_person_with_looks(journal.path(), "ent-alice", "Alice", 1, 3);
+        let (day, segment) = ("20261119", "140000_300");
+        let segment_dir = journal
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join(IMPORT_STREAM)
+            .join(segment);
+        fs::create_dir_all(&segment_dir).unwrap();
+        fs::write(segment_dir.join("portrait.jpg"), distinct_jpeg(7)).unwrap();
+        let detector = MockPhotoFaceDetector {
+            encoder,
+            faces: vec![photo_match::PhotoFaceCandidate {
+                face_idx: 0,
+                bbox: [100.0, 80.0, 96.0, 96.0],
+                det_score: 0.96,
+                sharpness: 380.0,
+                quality: 0.92,
+                embedding: unit_face_vec(1),
+                crop_jpeg: Some(distinct_jpeg(55)),
+            }],
+        };
+
+        counters::reset_test_counters();
+        let outcome = crate::photo_faces::apply_photo_face_pass(
+            journal.path(),
+            &segment_dir,
+            day,
+            IMPORT_STREAM,
+            segment,
+            "portrait.jpg",
+            &detector,
+        )
+        .unwrap();
+
+        assert!(outcome.checked);
+        assert_eq!(outcome.links.len(), 1);
+        assert_eq!(outcome.links[0].entity_id, "ent-alice");
+        assert_eq!(counters::entities_dir_listing_count(), 2);
+        // The match is recorded on Alice, beside her three meeting looks.
+        let archive = faceprints::load(journal.path(), "ent-alice")
+            .unwrap()
+            .0
+            .unwrap();
+        assert_eq!(archive.faces.len(), 4);
+    }
+
+    #[test]
     fn photo_face_pass_honors_flags_links_profile_pics_without_altering_meeting_thresholds_and_query_is_side_effect_free()
      {
         use solstone_core_entity::faceprints::{self, Source, panel, photo_match};

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use solstone_core_entity::{
     EncoderIdentity, VoiceprintRemoval, entity_memory_path, hold_entity_trust_lock,
-    remove_voiceprints_by_key, try_load_entity_voiceprints_in_dir,
+    remove_voiceprints_by_key_in_dir, try_load_entity_voiceprints_in_dir,
 };
 use solstone_core_journal_io::{LockOptions, hold_lock};
 use solstone_core_speaker_id::corrections::read_corrections;
@@ -493,9 +493,11 @@ fn run_attempt(
             })
             .collect::<Vec<_>>();
 
-        match remove_voiceprints_by_key(
+        // The proof above found the id in this folder, under the trust lock
+        // this repair holds: the rows go from it without finding it again.
+        match remove_voiceprints_by_key_in_dir(
             journal_root,
-            &removal.entity_id,
+            &removal.entity_dir,
             &removals,
             &running_encoder,
         ) {

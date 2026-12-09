@@ -17,8 +17,9 @@ use thiserror::Error;
 
 use crate::backfill_operations::{BackfillCheckpointOutcome, BackfillSegmentKey};
 use crate::bootstrap::scan_segments;
-use crate::owner_admission::{OWNER_IDENTITY_INVALID_REASON, OwnerAdmission, admitted_owner_id};
-use crate::owner_centroid::owner_centroid_file;
+use crate::owner_admission::{
+    OWNER_IDENTITY_INVALID_REASON, OwnerAdmission, admitted_owner_among, admitted_owner_id,
+};
 use crate::resolve::{RETIRED_VOICE_MODEL_REASON, ResolveError, ResolveOutcome, resolve};
 use crate::voiceprint_accumulation::{
     AccumulationEmbedding, AccumulationLabel, AccumulationOutcome, AccumulationRequest,
@@ -530,12 +531,18 @@ pub fn execute_backfill_member(
 }
 
 fn owner_voice_absent(journal_root: &Path) -> bool {
-    match admitted_owner_id(journal_root) {
-        OwnerAdmission::Admitted(id) => {
-            owner_centroid_file(journal_root, &id).is_ok_and(|path| !path.exists())
-        }
-        OwnerAdmission::Invalid => false,
-    }
+    // One read gives the owner and the folder their voice would be in.
+    let Ok(live) = solstone_core_entity::live_journal_entities(journal_root) else {
+        return false;
+    };
+    let OwnerAdmission::Admitted(id) = admitted_owner_among(live.iter().map(|(_, entity)| entity))
+    else {
+        return false;
+    };
+    live.iter()
+        .find(|(_, entity)| entity.id == id)
+        .and_then(|(dir, _)| solstone_core_entity::entity_identity_path(journal_root, dir).ok())
+        .is_some_and(|identity| !identity.with_file_name("owner_centroid.npz").exists())
 }
 
 pub fn write_resolved_backfill_labels(
@@ -745,6 +752,7 @@ mod tests {
     use crate::backfill_operations::BackfillStatusKind;
     use crate::evidence::{CandidateEvidence, EvidenceGap};
     use crate::layer1::Label;
+    use crate::owner_centroid::owner_centroid_file;
     use crate::resolve::{ResolveMetadata, ResolveOutput};
     #[cfg(all(test, feature = "full-tests"))]
     use solstone_core_journal_io::LockOptions;
@@ -1480,6 +1488,39 @@ mod tests {
             || crate::backfill_coordinator::run_backfill_blocking(root, &request).unwrap(),
         );
         assert_eq!(status.status, BackfillStatusKind::Done, "{operation_id}");
+    }
+
+    #[test]
+    fn a_backfilled_recording_reads_the_people_once() {
+        let temp = Temp::new();
+        principal(temp.path());
+        let mut centroid = vec![0.0_f32; 256];
+        centroid[0] = 1.0;
+        crate::owner_centroid::write_owner_centroid(
+            temp.path(),
+            "owner",
+            &crate::owner_centroid::OwnerCentroidWriteInput {
+                centroid,
+                cluster_size: 1,
+                timestamp: "2026-08-08T00:00:00Z".into(),
+                evidence_tier: "test".into(),
+            },
+        )
+        .unwrap();
+        let segment = embedded_segment(temp.path(), "20260808");
+        let key = BackfillSegmentKey {
+            day: "20260808".to_owned(),
+            stream_layout: SegmentLayout::Named,
+            stream: "mic".to_owned(),
+            segment_key: "120000_300".to_owned(),
+        };
+
+        solstone_core_entity::reset_test_counters();
+        let (outcome, error) = execute_backfill_member(temp.path(), &key, &segment, true, false, 1);
+
+        assert_eq!(error, None, "{outcome:?}");
+        assert!(segment.join("talents/speaker_labels.json").is_file());
+        assert_eq!(solstone_core_entity::entities_dir_listing_count(), 1);
     }
 
     #[test]

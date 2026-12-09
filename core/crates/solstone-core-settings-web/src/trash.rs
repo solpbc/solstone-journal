@@ -25,6 +25,8 @@ pub async fn list(locale: &'static str, journal_root: PathBuf) -> Response {
             solstone_core_trash::unfinished(&journal_root).map_err(|error| error.to_string())?;
         let stopped =
             solstone_core_trash::stopped(&journal_root).map_err(|error| error.to_string())?;
+        // The names in the journal now, read once for every entity row.
+        let live_names = solstone_core_facets::entity_trash::LiveNames::default();
         let mut rows = Vec::new();
         let mut stretches: Vec<(String, Vec<&Item>)> = Vec::new();
         for item in &items {
@@ -55,7 +57,7 @@ pub async fn list(locale: &'static str, journal_root: PathBuf) -> Response {
         let shown: Vec<Value> = rows
             .into_iter()
             .filter_map(|row| match row {
-                Row::Item(item) => Some(view(&journal_root, item, &items)),
+                Row::Item(item) => Some(view(&journal_root, item, &items, &live_names)),
                 Row::Stretch(id) => stretches
                     .iter()
                     .find(|(stretch, _)| *stretch == id)
@@ -69,7 +71,7 @@ pub async fn list(locale: &'static str, journal_root: PathBuf) -> Response {
         let mut stopped_rows = Vec::new();
         for item in &stopped {
             match &item.stretch {
-                None => stopped_rows.push(stopped_view(&journal_root, item, &items)),
+                None => stopped_rows.push(stopped_view(&journal_root, item, &items, &live_names)),
                 Some(stretch) if shown_stretches.contains(&stretch.id) => {}
                 Some(stretch) => match stopped_stretches
                     .iter_mut()
@@ -227,7 +229,12 @@ fn unreadable(locale: &str, detail: String) -> Response {
 
 /// One item as the page shows it: what it is, never what it holds. `listed` is
 /// everything in the trash, read once for the page.
-fn view(journal_root: &Path, item: &Item, listed: &[Item]) -> Value {
+fn view(
+    journal_root: &Path,
+    item: &Item,
+    listed: &[Item],
+    live_names: &solstone_core_facets::entity_trash::LiveNames,
+) -> Value {
     let place = item
         .paths
         .first()
@@ -258,7 +265,7 @@ fn view(journal_root: &Path, item: &Item, listed: &[Item]) -> Value {
         (Unit::Workout { source, day, .. }, _) => {
             return workout_view(journal_root, item, source, day.as_deref());
         }
-        (Unit::Entity, _) => return entity_view(journal_root, item),
+        (Unit::Entity, _) => return entity_view(journal_root, item, live_names),
         (Unit::Facet, _) => return facet_view(journal_root, item),
         (Unit::FacetFile, _) => return facet_file_view(journal_root, item),
         (Unit::Speakers, _) => return speakers_view(item),
@@ -343,8 +350,13 @@ fn needed_import(journal_root: &Path, item: &Item, listed: &[Item]) -> Option<Va
 }
 
 /// An item stopped part way: what it is, and which way it was going.
-fn stopped_view(journal_root: &Path, item: &Item, listed: &[Item]) -> Value {
-    let mut shown = view(journal_root, item, listed);
+fn stopped_view(
+    journal_root: &Path,
+    item: &Item,
+    listed: &[Item],
+    live_names: &solstone_core_facets::entity_trash::LiveNames,
+) -> Value {
+    let mut shown = view(journal_root, item, listed, live_names);
     if let Value::Object(fields) = &mut shown {
         fields.insert("state".to_owned(), json!(stopped_state(item.state)));
         fields.remove("replaces");
@@ -402,8 +414,12 @@ fn originals_view(
 /// A person or topic as the page shows it: its name, its type, how many
 /// facets it was in, whether another of its name is in the journal now,
 /// which recovering puts it back beside, and whether it was hidden.
-fn entity_view(journal_root: &Path, item: &Item) -> Value {
-    let facts = solstone_core_facets::entity_trash::trash_view(journal_root, item);
+fn entity_view(
+    journal_root: &Path,
+    item: &Item,
+    live_names: &solstone_core_facets::entity_trash::LiveNames,
+) -> Value {
+    let facts = solstone_core_facets::entity_trash::trash_view(journal_root, item, live_names);
     let mut fields = common(item, "entity");
     fields.insert("label".to_owned(), json!(item.label));
     fields.insert("entity_type".to_owned(), json!(facts.entity_type));

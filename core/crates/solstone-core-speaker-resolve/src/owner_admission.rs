@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use serde_json::Value;
-use solstone_core_entity::{is_admissible_person, load_all_journal_entities};
+use solstone_core_entity::{JournalEntity, is_admissible_person, load_all_journal_entities};
 
 /// Machine-readable reason for an inadmissible configured owner identity.
 pub const OWNER_IDENTITY_INVALID_REASON: &str = "speaker_owner_identity_invalid";
@@ -35,13 +35,20 @@ pub enum OwnerAdmissionFailure {
 /// Resolve the configured owner only when exactly one identity-map winner is an
 /// unblocked `Person` explicitly marked `is_principal`.
 pub fn admitted_owner_id(journal_root: &Path) -> OwnerAdmission {
-    let Ok(entities) = load_all_journal_entities(journal_root) else {
-        return OwnerAdmission::Invalid;
-    };
+    match load_all_journal_entities(journal_root) {
+        Ok(entities) => admitted_owner_among(&entities),
+        Err(_) => OwnerAdmission::Invalid,
+    }
+}
+
+/// [`admitted_owner_id`] for a caller that has read the journal's entities.
+pub fn admitted_owner_among<'a>(
+    entities: impl IntoIterator<Item = &'a JournalEntity>,
+) -> OwnerAdmission {
     let mut owner_id = None;
     for entity in entities {
         if entity.value.get("is_principal") == Some(&Value::Bool(true))
-            && is_admissible_person(&entity)
+            && is_admissible_person(entity)
             && owner_id.replace(entity.id.clone()).is_some()
         {
             return OwnerAdmission::Invalid;

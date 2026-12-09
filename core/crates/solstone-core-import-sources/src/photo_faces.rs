@@ -21,7 +21,7 @@ use solstone_core_entity::faceprints::{
     self, Encoder, Face, FaceKey, Metadata, Source,
     photo_match::{
         MeetingFaceIndex, PhotoFaceCandidate, PhotoFaceMatch, load_meeting_face_index,
-        match_photo_faces,
+        load_meeting_face_index_among, match_photo_faces,
     },
 };
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
@@ -462,7 +462,14 @@ pub fn apply_photo_face_pass(
     if !faceprints::photo_faces_active(journal)? {
         return Ok(PhotoFacePassOutcome::default());
     }
-    let current = load_meeting_face_index(journal)?;
+    // One read of the journal's entities, under the lock kept to the end,
+    // gives both who a face may be and the folder each match is recorded in.
+    let roster = if journal.join("entities").is_dir() {
+        solstone_core_entity::live_journal_entities(journal).map_err(|e| e.to_string())?
+    } else {
+        Vec::new()
+    };
+    let current = load_meeting_face_index_among(journal, &roster)?;
     let matches = match_detected_photo_faces(&current, &detected)?;
     let prefix = faceprints::accumulation::source_prefix(source_name);
     let crops_dir = segment_dir.join(format!("{prefix}-crops"));
@@ -543,7 +550,13 @@ pub fn apply_photo_face_pass(
         });
     }
 
-    faceprints::record_photo_faces(journal, &segment_rel, &detected.encoder, &desired)?;
+    faceprints::record_photo_faces_among(
+        journal,
+        &segment_rel,
+        &detected.encoder,
+        &desired,
+        &roster,
+    )?;
     Ok(PhotoFacePassOutcome {
         checked: true,
         links,

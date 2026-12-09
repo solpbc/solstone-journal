@@ -463,7 +463,7 @@ fn recovering_an_entity_leaves_the_new_one_of_its_name_beside_it() {
         crate::attach_or_reactivate_entity_for_owner(journal.root(), "work", "Person", "Bob", "")
             .unwrap();
     assert_eq!(created.relationship["entity_id"], "bob_2");
-    assert!(trash_view(journal.root(), &item).same_name);
+    assert!(trash_view(journal.root(), &item, &LiveNames::default()).same_name);
 
     recover(&journal, &told, &item.id).unwrap();
     let map = solstone_core_entity::read_identity_map(journal.root()).unwrap();
@@ -828,7 +828,7 @@ fn the_trash_view_and_preview_say_what_the_entity_holds() {
     assert_eq!(preview(journal.root(), "nobody").unwrap(), None);
     let item = trash(&journal, &told, "bob").unwrap();
     assert_eq!(
-        trash_view(journal.root(), &item),
+        trash_view(journal.root(), &item, &LiveNames::default()),
         EntityTrashView {
             entity_type: Some("Person".to_owned()),
             facets: 2,
@@ -837,7 +837,128 @@ fn the_trash_view_and_preview_say_what_the_entity_holds() {
         }
     );
     journal.person("bobby", "BOB");
-    assert!(trash_view(journal.root(), &item).same_name);
+    assert!(trash_view(journal.root(), &item, &LiveNames::default()).same_name);
+}
+
+/// The entity map as the last write left it.
+fn written_map(journal: &Journal) -> std::collections::HashMap<String, String> {
+    let cache: Value = serde_json::from_str(
+        &fs::read_to_string(journal.root().join("entities/.identity-map-cache.json")).unwrap(),
+    )
+    .unwrap();
+    cache["resolved"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .map(|(id, dir)| (id.clone(), dir.as_str().unwrap().to_owned()))
+        .collect()
+}
+
+#[test]
+fn a_set_reads_the_entities_once_to_choose_and_twice_for_each_it_moves() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let journal = Journal::new();
+    let told = Told::default();
+    let ids = ["ada", "bea", "cyd", "dov", "eli"].map(str::to_owned);
+    for id in &ids {
+        journal.person(id, id);
+        journal.link("work", id, id);
+    }
+    journal.person("fay", "fay");
+
+    counters::reset_test_counters();
+    let chosen: Vec<Chosen> = chosen_entities(journal.root(), &ids)
+        .into_iter()
+        .map(|chosen| chosen.unwrap().unwrap())
+        .collect();
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+    assert_eq!(
+        chosen,
+        ids.iter()
+            .map(|id| chosen_entity(journal.root(), id).unwrap().unwrap())
+            .collect::<Vec<_>>()
+    );
+
+    counters::reset_test_counters();
+    let results = solstone_core_trash::detach_set(
+        journal.root(),
+        &[&Entities::new(&told)],
+        chosen,
+        Action::EntityDelete,
+        Surface::Cli,
+        false,
+    )
+    .unwrap();
+    assert!(
+        results
+            .iter()
+            .all(|result| matches!(result, SetResult::Moved { .. })),
+        "{results:?}"
+    );
+    // Once as the set comes to each, and once under its hold.
+    assert_eq!(counters::entities_dir_listing_count(), 2 * ids.len());
+    let live = solstone_core_entity::read_identity_map(journal.root())
+        .unwrap()
+        .resolved;
+    assert_eq!(live.keys().collect::<Vec<_>>(), ["fay"]);
+    assert_eq!(written_map(&journal), live);
+}
+
+#[test]
+fn the_map_written_after_a_delete_names_the_folder_that_holds_the_id_now() {
+    let journal = bob_and_ann();
+    let told = Told::default();
+    // A second folder that says it is Bob: it loses the id while Bob is here.
+    let other = journal.root().join("entities/bob_other");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(
+        other.join("entity.json"),
+        json!({"id": "bob", "name": "Bob", "type": "Person"}).to_string(),
+    )
+    .unwrap();
+    let before = solstone_core_entity::read_identity_map(journal.root()).unwrap();
+    assert_eq!(before.resolved["bob"], "bob");
+
+    solstone_core_entity::test_instrumentation::reset_test_counters();
+    trash(&journal, &told, "bob").unwrap();
+    // Once to choose it and once under its hold: the map written afterwards
+    // comes from the hold's read, not from another.
+    assert_eq!(
+        solstone_core_entity::test_instrumentation::entities_dir_listing_count(),
+        2
+    );
+
+    let live = solstone_core_entity::read_identity_map(journal.root())
+        .unwrap()
+        .resolved;
+    assert_eq!(live["bob"], "bob_other");
+    assert_eq!(written_map(&journal), live);
+}
+
+#[test]
+fn a_page_of_trashed_entities_reads_the_names_in_the_journal_once() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let journal = bob_and_ann();
+    let told = Told::default();
+    let bob = trash(&journal, &told, "bob").unwrap();
+    let ann = trash(&journal, &told, "ann").unwrap();
+    journal.person("bobby", "BOB");
+    journal.person("cy", "Cy");
+
+    counters::reset_test_counters();
+    let live = LiveNames::default();
+    assert_eq!(
+        counters::entities_dir_listing_count(),
+        0,
+        "nothing asked yet"
+    );
+    assert!(trash_view(journal.root(), &bob, &live).same_name);
+    assert!(!trash_view(journal.root(), &ann, &live).same_name);
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+    // Each live entity once, and each item's own identity.
+    assert_eq!(counters::identity_read_count(), 2 + 2);
 }
 
 #[test]
@@ -886,9 +1007,9 @@ fn a_hidden_entity_says_so_in_the_trash_and_its_preview() {
     assert!(preview(journal.root(), "bob").unwrap().unwrap().hidden);
     assert!(!preview(journal.root(), "ann").unwrap().unwrap().hidden);
     let item = trash(&journal, &told, "bob").unwrap();
-    assert!(trash_view(journal.root(), &item).hidden);
+    assert!(trash_view(journal.root(), &item, &LiveNames::default()).hidden);
     let ann = trash(&journal, &told, "ann").unwrap();
-    assert!(!trash_view(journal.root(), &ann).hidden);
+    assert!(!trash_view(journal.root(), &ann, &LiveNames::default()).hidden);
 }
 
 #[test]

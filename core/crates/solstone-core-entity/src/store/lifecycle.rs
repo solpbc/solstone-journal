@@ -503,6 +503,8 @@ pub fn restore_identity_snapshot(
         .expect("an explicit restore operation always produces a history event"))
 }
 
+/// The folder `entity_id` resolves to. Reads every identity in the journal
+/// (see [`read_identity_map`]): a caller with many ids reads the map once.
 pub(crate) fn resolve_entity_dir(
     journal_root: &Path,
     entity_id: &str,

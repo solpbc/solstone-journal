@@ -64,6 +64,14 @@ impl VoiceprintCentroidCache {
         }
     }
 
+    /// Use the folders a caller's own read of the journal's entities gave,
+    /// instead of reading them all again.
+    #[must_use]
+    pub fn with_directories(mut self, directories: HashMap<String, String>) -> Self {
+        self.directories = Some(directories);
+        self
+    }
+
     /// Also leave out of every other person's centroid the rows that sound
     /// like the owner's saved voice, as accumulation refuses to add them.
     ///

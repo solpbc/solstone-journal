@@ -304,6 +304,45 @@ fn resolve_owner_statement(root: &Path) -> solstone_core_speaker_resolve::resolv
     *output
 }
 
+/// Attributing one recording once read every identity in the journal five
+/// times: for the owner (twice), the folder their voice is in, the people who
+/// may be named, and the folders their voices are in.
+#[test]
+fn one_recording_is_attributed_from_one_read_of_the_people() {
+    let temporary = TempDir::new();
+    seed_owner(temporary.path());
+    for index in 0..12 {
+        let id = format!("person_{index}");
+        entity(temporary.path(), &id, &id, false);
+    }
+    entity(temporary.path(), "rival", "Rival", false);
+    write_rival_voiceprint(temporary.path(), "rival");
+    let segment = segment(temporary.path());
+    embeddings(
+        &segment.join("mic_audio.npz"),
+        &[1, 2],
+        &[embedding(1.0, 0.0), embedding(0.0, 1.0)],
+    );
+
+    solstone_core_entity::reset_test_counters();
+    let outcome = resolve(
+        temporary.path(),
+        "20260808",
+        "mic",
+        "120000_300",
+        SegmentLayout::Named,
+        true,
+        1,
+    )
+    .expect("resolve");
+
+    let ResolveOutcome::Resolved(output) = outcome else {
+        panic!("expected resolved");
+    };
+    assert_eq!(output.source.as_deref(), Some("mic_audio"));
+    assert_eq!(solstone_core_entity::entities_dir_listing_count(), 1);
+}
+
 #[test]
 fn resolve_smoke_applies_owner_and_structural_layers() {
     let temporary = TempDir::new();

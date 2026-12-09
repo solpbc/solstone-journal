@@ -399,13 +399,19 @@ fn save_entity_identity_with_lock_options(
         }
         None => hold_entity_trust_lock(journal_root)?,
     };
-    let map = read_identity_map(journal_root)?;
+    let mut map = read_identity_map(journal_root)?;
     let result =
         save_entity_identity_with_map(journal_root, identity_id, identity, operation, &map, None)
             .map_err(|save_err| save_err.error)?;
 
     if result.changed {
-        rewrite_identity_map_cache(journal_root)?;
+        // A save writes the folder its id already resolved to, or a new folder
+        // for a new id, and the trust lock kept every other writer out since
+        // the map was read: the map with this id in it is what a second read
+        // of every identity would find.
+        map.resolved
+            .insert(identity_id.to_owned(), result.entity_dir.clone());
+        write_resolved_identity_map_cache(journal_root, &map.resolved)?;
     }
     Ok(result)
 }

@@ -13,16 +13,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_entity::{
     EncoderIdentity, VoiceprintItem, VoiceprintKey, is_admissible_person,
-    load_all_journal_entities, load_entity_voiceprints_file, normalize_embedding,
-    save_voiceprints_batch_checked,
+    load_entity_voiceprints_file, normalize_embedding, save_voiceprints_batch_checked,
+    try_load_entity_voiceprints_in_dir,
 };
 use solstone_core_journal_io::SegmentLayout;
 use solstone_core_speaker_id::calibration::{
     NOISY_FLYWHEEL_OVERLAP_MAX, VP_OUTLIER_MIN_SAMPLES, VP_OUTLIER_MIN_SIMILARITY,
 };
 
-use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
-use crate::owner_centroid::{OwnerCentroidError, load_owner_centroid};
+use crate::owner_admission::{OwnerAdmission, admitted_owner_among};
+use crate::owner_centroid::{OwnerCentroidError, load_centroid_of_admitted_owner_in};
 use crate::voiceprint_metadata::{
     VoiceprintMetadata, owner_timezone, provenance_key, strict_metadata_key,
 };
@@ -155,15 +155,31 @@ pub fn accumulate_voiceprints_checked(
 ) -> Result<AccumulationOutcome, AccumulationError> {
     checkpoint().map_err(AccumulationError::Invalid)?;
     validate_request(request)?;
-    let owner_id = match admitted_owner_id(&request.journal_root) {
-        OwnerAdmission::Admitted(id) => id,
-        OwnerAdmission::Invalid => {
-            return Ok(AccumulationOutcome::IdentityInvalid {
-                entity_reports: BTreeMap::new(),
-            });
-        }
+    // One read of the journal's entities serves the whole call: who the owner
+    // is, where their voice is kept, who may be given a voice, and the folder
+    // each speaker's saved voice is read from. Each write finds its folder
+    // again, so a person removed meanwhile is not written to.
+    let identity_invalid = || {
+        Ok(AccumulationOutcome::IdentityInvalid {
+            entity_reports: BTreeMap::new(),
+        })
     };
-    let owner = match load_owner_centroid(&request.journal_root, &owner_id) {
+    let Ok(live) = solstone_core_entity::live_journal_entities(&request.journal_root) else {
+        return identity_invalid();
+    };
+    let OwnerAdmission::Admitted(owner_id) =
+        admitted_owner_among(live.iter().map(|(_, entity)| entity))
+    else {
+        return identity_invalid();
+    };
+    let Some(owner_dir) = live
+        .iter()
+        .find(|(_, entity)| entity.id == owner_id)
+        .map(|(dir, _)| dir.as_str())
+    else {
+        return identity_invalid();
+    };
+    let owner = match load_centroid_of_admitted_owner_in(&request.journal_root, owner_dir) {
         Ok(Some(owner)) => owner,
         Ok(None) => {
             return Ok(AccumulationOutcome::NoOwnerCentroid {
@@ -213,11 +229,13 @@ pub fn accumulate_voiceprints_checked(
         .map(|row| (row.sentence_id, &row.values))
         .collect::<HashMap<_, _>>();
     let allowed = request.entity_ids.iter().cloned().collect::<HashSet<_>>();
-    let entities =
-        load_all_journal_entities(&request.journal_root).map_err(AccumulationError::Entity)?;
-    let entity_types = entities
+    let entity_types = live
         .iter()
-        .map(|entity| (entity.id.as_str(), entity))
+        .map(|(_, entity)| (entity.id.as_str(), entity))
+        .collect::<HashMap<_, _>>();
+    let directories = live
+        .iter()
+        .map(|(dir, entity)| (entity.id.as_str(), dir.as_str()))
         .collect::<HashMap<_, _>>();
     let mut existing = HashMap::<String, ExistingVoiceprints>::new();
     let mut pending = BTreeMap::<String, Vec<VoiceprintItem>>::new();
@@ -283,9 +301,13 @@ pub fn accumulate_voiceprints_checked(
             );
             continue;
         }
-        let state = existing
-            .entry(speaker.to_owned())
-            .or_insert_with(|| ExistingVoiceprints::load(&request.journal_root, speaker));
+        let state = existing.entry(speaker.to_owned()).or_insert_with(|| {
+            ExistingVoiceprints::load(
+                &request.journal_root,
+                speaker,
+                directories.get(speaker).copied(),
+            )
+        });
         let key = provenance_key(
             &request.day,
             request.stream_layout,
@@ -399,8 +421,19 @@ struct ExistingVoiceprints {
 }
 
 impl ExistingVoiceprints {
-    fn load(journal_root: &Path, entity_id: &str) -> Self {
-        let Some(archive) = load_entity_voiceprints_file(journal_root, entity_id) else {
+    /// The saved voice of `entity_id`, from `entity_dir` when the caller's
+    /// read of the journal's entities gave its folder: finding the folder of
+    /// one id reads every identity.
+    fn load(journal_root: &Path, entity_id: &str, entity_dir: Option<&str>) -> Self {
+        let archive = match entity_dir {
+            Some(entity_dir) => try_load_entity_voiceprints_in_dir(journal_root, entity_dir)
+                .unwrap_or_else(|error| {
+                    log::warn!("failed to load voiceprints for entity {entity_id}: {error}");
+                    None
+                }),
+            None => load_entity_voiceprints_file(journal_root, entity_id),
+        };
+        let Some(archive) = archive else {
             return Self {
                 count: 0,
                 keys: HashSet::new(),
