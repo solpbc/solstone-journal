@@ -135,9 +135,10 @@ fn make_ci_full_explicit_cloud_selector_invokes_only_cloud_runner_once() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+    let canonical_root = fs::canonicalize(root).expect("canonical fixture root");
     assert_eq!(
         fs::read_to_string(&cloud_log).expect("cloud runner invocation log"),
-        format!("run --source {}\n", root.display())
+        format!("run --source {}\n", canonical_root.display())
     );
     assert!(!cargo_log.exists(), "explicit cloud selector invoked Cargo");
 }
@@ -183,9 +184,10 @@ fn make_ci_full_windows_invokes_only_windows_runner_once() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+    let canonical_root = fs::canonicalize(root).expect("canonical fixture root");
     assert_eq!(
         fs::read_to_string(&windows_log).expect("Windows runner invocation log"),
-        format!("run --source {}\n", root.display())
+        format!("run --source {}\n", canonical_root.display())
     );
 }
 
