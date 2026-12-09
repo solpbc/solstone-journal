@@ -84,6 +84,8 @@ pub struct ClientActivity {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ingest_rejection: Option<IngestRejection>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unsourced_ingest_rejection: Option<IngestRejection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transport_refusal: Option<TransportRefusal>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub sources: BTreeMap<String, SourceRecord>,
@@ -96,6 +98,7 @@ impl ClientActivity {
             last_accepted_ingest_at: None,
             last_accepted_segment: None,
             ingest_rejection: None,
+            unsourced_ingest_rejection: None,
             transport_refusal: None,
             sources: BTreeMap::new(),
         }
@@ -1291,6 +1294,7 @@ fn record_accepted_device(
                 accepted_at,
                 segment.clone(),
             );
+            activity.unsourced_ingest_rejection = None;
             let source_activity = source_activity_for_mutation(&mut activity.sources, source);
             apply_accepted(
                 &mut source_activity.last_accepted_ingest_at,
@@ -1307,6 +1311,7 @@ fn record_accepted_device(
                 accepted_at,
                 segment,
             );
+            activity.unsourced_ingest_rejection = None;
         }
         ((), true)
     })
@@ -1333,6 +1338,8 @@ fn record_device_rejection(
         if let Some(source) = source {
             let source_activity = source_activity_for_mutation(&mut activity.sources, source);
             apply_rejected(&mut source_activity.ingest_rejection, at, reason_code);
+        } else {
+            apply_rejected(&mut activity.unsourced_ingest_rejection, at, reason_code);
         }
         ((), true)
     })
@@ -1412,6 +1419,7 @@ fn parse_devices(
             "last_accepted_ingest_at",
             "last_accepted_segment",
             "ingest_rejection",
+            "unsourced_ingest_rejection",
             "sources",
         ] {
             if device.get(field).is_some_and(Value::is_null) {
@@ -1465,6 +1473,16 @@ fn validate_activity(activity: &ClientActivity) -> Result<(), Box<dyn Error + Se
         activity.ingest_rejection.as_ref(),
     ) {
         return Err(invalid_activity_field(field));
+    }
+    if activity
+        .unsourced_ingest_rejection
+        .as_ref()
+        .is_some_and(|rejection| {
+            parse_rfc3339_utc(&rejection.first).is_none()
+                || parse_rfc3339_utc(&rejection.latest).is_none()
+        })
+    {
+        return Err(invalid_activity_field("unsourced_ingest_rejection"));
     }
     if activity.transport_refusal.as_ref().is_some_and(|refusal| {
         parse_rfc3339_utc(&refusal.first).is_none() || parse_rfc3339_utc(&refusal.latest).is_none()
@@ -2903,6 +2921,180 @@ mod pairing_identity_read_tests {
     impl Drop for TempDir {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+}
+
+#[cfg(test)]
+mod unsourced_rejection_tests {
+    use serde_json::json;
+
+    use super::*;
+
+    const CID: &str = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
+
+    fn setup_ledger() -> (tempfile::TempDir, AuthorizationLedger) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut ledger = AuthorizationLedger::new(dir.path());
+        ledger
+            .add(ClientEntry::new(
+                CID,
+                "workstation",
+                "2026-04-19T18:00:00Z",
+                "instance",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        (dir, ledger)
+    }
+
+    #[test]
+    fn unsourced_rejection_tracks_none_sources_independently_and_clears_on_accept() {
+        let (_dir, mut ledger) = setup_ledger();
+
+        // Sourced rejections leave unsourced_ingest_rejection None and omitted from JSON.
+        assert!(
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-04-19T18:01:00Z",
+                    "journal_write_failed",
+                    Some("obsidian"),
+                )
+                .unwrap()
+        );
+        let raw = fs::read_to_string(ledger.devices_path()).unwrap();
+        assert!(!raw.contains("unsourced_ingest_rejection"));
+        let DeviceActivityRead::Present(devices) = read_device_activity(ledger.devices_path())
+        else {
+            panic!("present");
+        };
+        assert_eq!(devices[CID].unsourced_ingest_rejection, None);
+
+        // Unsourced rejection records unsourced_ingest_rejection; later sourced rejection leaves it intact.
+        assert!(
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-04-19T18:02:00Z",
+                    "protocol_version_legacy",
+                    None,
+                )
+                .unwrap()
+        );
+        assert!(
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-04-19T18:03:00Z",
+                    "journal_write_failed",
+                    Some("obsidian"),
+                )
+                .unwrap()
+        );
+        let DeviceActivityRead::Present(devices) = read_device_activity(ledger.devices_path())
+        else {
+            panic!("present");
+        };
+        assert_eq!(
+            devices[CID].unsourced_ingest_rejection,
+            Some(IngestRejection {
+                reason_code: "protocol_version_legacy".to_owned(),
+                first: "2026-04-19T18:02:00Z".to_owned(),
+                latest: "2026-04-19T18:02:00Z".to_owned(),
+                active_count: 1,
+            })
+        );
+
+        // Accepted ingest clears unsourced_ingest_rejection and omits it on disk again.
+        assert!(
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-04-19T18:04:00Z",
+                    AcceptedSegment {
+                        day: "20260419".to_owned(),
+                        name: "180400_300".to_owned(),
+                    },
+                    Some("calendar"),
+                )
+                .unwrap()
+        );
+        let raw_after = fs::read_to_string(ledger.devices_path()).unwrap();
+        assert!(!raw_after.contains("unsourced_ingest_rejection"));
+        let DeviceActivityRead::Present(devices) = read_device_activity(ledger.devices_path())
+        else {
+            panic!("present");
+        };
+        assert_eq!(devices[CID].unsourced_ingest_rejection, None);
+
+        // Unsourced accepted ingest also clears unsourced_ingest_rejection.
+        assert!(
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-04-19T18:05:00Z",
+                    "protocol_version_future",
+                    None,
+                )
+                .unwrap()
+        );
+        assert!(
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-04-19T18:06:00Z",
+                    AcceptedSegment {
+                        day: "20260419".to_owned(),
+                        name: "180600_300".to_owned(),
+                    },
+                    None,
+                )
+                .unwrap()
+        );
+        let DeviceActivityRead::Present(devices) = read_device_activity(ledger.devices_path())
+        else {
+            panic!("present");
+        };
+        assert_eq!(devices[CID].unsourced_ingest_rejection, None);
+    }
+
+    #[test]
+    fn unsourced_rejection_rejects_null_and_invalid_timestamps() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("devices.json");
+        for payload in [
+            json!({
+                CID: {
+                    "last_seen_at": "2026-04-19T18:00:00Z",
+                    "unsourced_ingest_rejection": null
+                }
+            }),
+            json!({
+                CID: {
+                    "last_seen_at": "2026-04-19T18:00:00Z",
+                    "unsourced_ingest_rejection": {
+                        "reason_code": "protocol_version_legacy",
+                        "first": "not-a-timestamp",
+                        "latest": "2026-04-19T18:00:00Z",
+                        "active_count": 1
+                    }
+                }
+            }),
+            json!({
+                CID: {
+                    "last_seen_at": "2026-04-19T18:00:00Z",
+                    "unsourced_ingest_rejection": {
+                        "reason_code": "protocol_version_legacy",
+                        "first": "2026-04-19T18:00:00Z",
+                        "latest": "2026-04-19T18:00:00-06:00",
+                        "active_count": 1
+                    }
+                }
+            }),
+        ] {
+            fs::write(&path, payload.to_string()).unwrap();
+            assert_eq!(read_device_activity(&path), DeviceActivityRead::Malformed);
         }
     }
 }

@@ -2395,4 +2395,95 @@ mod tests {
         let devices = registry["devices"].as_array().expect("devices");
         assert_eq!(devices.len(), 0);
     }
+
+    #[tokio::test]
+    async fn api_clients_suppresses_rejection_for_omitted_source_and_keeps_declared_source_degraded()
+     {
+        use solstone_core_sol_link::source_declarations::{self, Source, State};
+
+        let cid = "sha256:6666666666666666666666666666666666666666666666666666666666666666";
+        let journal = EstablishedJournal::new();
+        journal.write_ledger(json!([{
+            "fingerprint": cid,
+            "device_label": "workstation",
+            "paired_at": "2026-08-13T00:00:00Z",
+            "instance_id": "instance"
+        }]));
+        let rejection = json!({
+            "reason_code": "journal_write_failed",
+            "first": "2026-08-13T00:04:00Z",
+            "latest": "2026-08-13T00:05:00Z",
+            "active_count": 1
+        });
+        journal.write_activity(json!({
+            cid: {
+                "last_seen_at": "2026-08-13T00:10:00Z",
+                "last_accepted_ingest_at": "2026-08-13T00:02:00Z",
+                "ingest_rejection": rejection,
+                "sources": {
+                    "": {
+                        "last_accepted_ingest_at": "2026-08-13T00:02:00Z",
+                        "ingest_rejection": rejection
+                    }
+                }
+            }
+        }));
+
+        // Negative twin: screen declared on -> degraded / failing / needs_attention.
+        source_declarations::replace(
+            journal.0.path(),
+            cid,
+            vec![Source {
+                source: "screen".to_owned(),
+                detail: None,
+                state: State::On,
+            }],
+            "2026-08-13T00:09:00Z".to_owned(),
+        )
+        .expect("declare screen on");
+        let app = crate::router(journal.0.path().to_path_buf());
+        let (status, body) = request(
+            app.clone(),
+            Request::get("/app/network/api/clients")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let row = &body["clients"][0];
+        assert_eq!(row["capture_state"], "degraded");
+        assert_eq!(row["failing"], true);
+        assert_eq!(
+            row["ingest_rejection"]["reason_code"],
+            "journal_write_failed"
+        );
+        assert_eq!(row["source_delivery"][""]["state"], "needs_attention");
+        assert_eq!(
+            row["source_delivery"][""]["ingest_rejection"]["reason_code"],
+            "journal_write_failed"
+        );
+
+        // Positive case: screen omitted after rejection.latest -> offline / not failing / null rejection.
+        source_declarations::replace(
+            journal.0.path(),
+            cid,
+            vec![],
+            "2026-08-13T00:10:00Z".to_owned(),
+        )
+        .expect("declare empty sources");
+        let (status, body) = request(
+            app,
+            Request::get("/app/network/api/clients")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let row = &body["clients"][0];
+        assert_eq!(row["capture_state"], "offline");
+        assert_eq!(row["failing"], false);
+        assert!(row["ingest_rejection"].is_null());
+        assert_eq!(row["source_delivery"][""]["state"], "unknown");
+        assert!(row["source_delivery"][""]["ingest_rejection"].is_null());
+    }
 }

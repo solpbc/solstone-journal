@@ -3,6 +3,7 @@
 
 //! Read-only client status projection over the authorization and activity ledgers.
 
+use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -11,6 +12,7 @@ use crate::ledger::{
     IngestRejection, SourceRecord, TransportRefusal, parse_rfc3339_utc, read_authorized_clients,
     read_device_activity,
 };
+use crate::source_declarations::{self, Declaration};
 
 pub const CLIENT_ACTIVE_MS: i64 = 30_000;
 pub const CLIENT_STALE_MS: i64 = 120_000;
@@ -169,11 +171,22 @@ pub fn inspect_clients_at(journal_root: &Path, now_ms: i64) -> ClientInspection 
         },
         AuthorizedClientsRead::Present(entries) => {
             let live_seen = crate::live_presence::live_seen_for(journal_root);
+            let declarations = source_declarations::read(journal_root).ok();
             let mut clients = entries
                 .into_iter()
                 .map(|entry| {
                     let live = live_seen.get(&entry.fingerprint).map(String::as_str);
-                    assessment_for(entry, activity_for(&activity_read), live, activity, now_ms)
+                    let declaration = declarations
+                        .as_ref()
+                        .and_then(|rows| rows.get(&entry.fingerprint));
+                    assessment_for(
+                        entry,
+                        activity_for(&activity_read),
+                        live,
+                        declaration,
+                        activity,
+                        now_ms,
+                    )
                 })
                 .collect::<Vec<_>>();
             clients.sort_by(|left, right| left.cid.cmp(&right.cid));
@@ -196,24 +209,47 @@ pub fn classify_source_deliveries(
     _connection: &ConnectionFreshness,
     now_ms: i64,
 ) -> BTreeMap<String, SourceDeliveryRow> {
+    classify_source_deliveries_with_declaration(sources, None, now_ms)
+}
+
+fn classify_source_deliveries_with_declaration(
+    sources: &BTreeMap<String, SourceRecord>,
+    declaration: Option<&Declaration>,
+    now_ms: i64,
+) -> BTreeMap<String, SourceDeliveryRow> {
     sources
         .iter()
-        .map(|(source, record)| (source.clone(), classify_source_delivery(record, now_ms)))
+        .map(|(source, record)| {
+            (
+                source.clone(),
+                classify_source_delivery(source, record, declaration, now_ms),
+            )
+        })
         .collect()
 }
 
-fn classify_source_delivery(record: &SourceRecord, now_ms: i64) -> SourceDeliveryRow {
+fn classify_source_delivery(
+    source_key: &str,
+    record: &SourceRecord,
+    declaration: Option<&Declaration>,
+    now_ms: i64,
+) -> SourceDeliveryRow {
     let SourceRecord::Valid(activity) = record else {
         return malformed_source_row();
     };
+    let active_rejection = activity
+        .ingest_rejection
+        .as_ref()
+        .filter(|rejection| !is_source_rejection_suppressed(source_key, rejection, declaration))
+        .cloned();
     let row = SourceDeliveryRow {
         state: SourceDelivery::Unknown,
         elapsed_ms: None,
         last_accepted_ingest_at: activity.last_accepted_ingest_at.clone(),
         last_accepted_segment: activity.last_accepted_segment.clone(),
-        ingest_rejection: activity.ingest_rejection.clone(),
+        ingest_rejection: active_rejection.clone(),
     };
-    if activity.ingest_rejection.is_some() {
+    if active_rejection.is_some() {
         let elapsed_ms = activity
             .last_accepted_ingest_at
             .as_deref()
@@ -243,6 +279,176 @@ fn classify_source_delivery(record: &SourceRecord, now_ms: i64) -> SourceDeliver
             unreachable!("capture_freshness with rejecting=false cannot return Degraded")
         }
     }
+}
+
+fn effective_omitted_at(
+    declaration: &Declaration,
+    expected_keys: &[&str],
+) -> Option<time::OffsetDateTime> {
+    let mut latest_omitted: Option<time::OffsetDateTime> = None;
+    let mut saw_omitted = false;
+    for key in expected_keys {
+        if let Some(stamp) = declaration.omitted_at.get(*key) {
+            saw_omitted = true;
+            let parsed = parse_rfc3339_utc(stamp)?;
+            latest_omitted = Some(match latest_omitted {
+                Some(current) => current.max(parsed),
+                None => parsed,
+            });
+        }
+    }
+    if saw_omitted {
+        return latest_omitted;
+    }
+    if declaration.omitted_at_overflow {
+        return None;
+    }
+    let baseline = declaration
+        .first_declared_at
+        .as_deref()
+        .unwrap_or(declaration.declared_at.as_str());
+    parse_rfc3339_utc(baseline)
+}
+
+fn is_source_rejection_suppressed(
+    source_key: &str,
+    rejection: &IngestRejection,
+    declaration: Option<&Declaration>,
+) -> bool {
+    let Some(declaration) = declaration else {
+        return false;
+    };
+    if declaration.sources.len() >= source_declarations::MAX_ENTRIES {
+        return false;
+    }
+    let Some(expected_keys) = source_declarations::declaration_keys_for_ingest_source(source_key)
+    else {
+        return false;
+    };
+    if declaration
+        .sources
+        .iter()
+        .any(|entry| expected_keys.contains(&entry.source.as_str()))
+    {
+        return false;
+    }
+    let Some(omitted_at) = effective_omitted_at(declaration, expected_keys) else {
+        return false;
+    };
+    let Some(rejected_latest) = parse_rfc3339_utc(&rejection.latest) else {
+        return false;
+    };
+    omitted_at > rejected_latest
+}
+
+fn resolve_top_level_rejection(
+    activity: &ClientActivity,
+    declaration: Option<&Declaration>,
+) -> Option<IngestRejection> {
+    let top = activity.ingest_rejection.as_ref()?;
+    let Some(declaration) = declaration else {
+        return Some(top.clone());
+    };
+    if declaration.sources.len() >= source_declarations::MAX_ENTRIES {
+        return Some(top.clone());
+    }
+    let mut active_sources: Vec<(&str, &IngestRejection)> = Vec::new();
+    let mut suppressed_sources: Vec<(&str, &IngestRejection)> = Vec::new();
+    for (source_key, record) in &activity.sources {
+        let SourceRecord::Valid(source_activity) = record else {
+            return Some(top.clone());
+        };
+        if let Some(rejection) = source_activity.ingest_rejection.as_ref() {
+            if is_source_rejection_suppressed(source_key, rejection, Some(declaration)) {
+                suppressed_sources.push((source_key.as_str(), rejection));
+            } else {
+                active_sources.push((source_key.as_str(), rejection));
+            }
+        }
+    }
+    if suppressed_sources.is_empty() {
+        return Some(top.clone());
+    }
+    let matches_top = |rejection: &IngestRejection| {
+        rejection.latest == top.latest && rejection.reason_code == top.reason_code
+    };
+    let suppressed_matches_top = suppressed_sources.iter().any(|(_, r)| matches_top(r));
+    let active_matches_top = active_sources.iter().any(|(_, r)| matches_top(r));
+    let unsourced_matches_top = activity
+        .unsourced_ingest_rejection
+        .as_ref()
+        .is_some_and(matches_top);
+    if !suppressed_matches_top || active_matches_top || unsourced_matches_top {
+        return Some(top.clone());
+    }
+
+    let (Some(top_first), Some(top_latest)) = (
+        parse_rfc3339_utc(&top.first),
+        parse_rfc3339_utc(&top.latest),
+    ) else {
+        return Some(top.clone());
+    };
+    let cutoff = match activity.last_accepted_ingest_at.as_deref() {
+        None => None,
+        Some(accepted) => {
+            let Some(acc_ts) = parse_rfc3339_utc(accepted) else {
+                return Some(top.clone());
+            };
+            Some(acc_ts.min(top_first).min(top_latest))
+        }
+    };
+
+    // Guard legacy devices.json entries that predate `unsourced_ingest_rejection`:
+    // fail closed if `top` accounts for more rejections or started earlier than
+    // all valid post-accept sources combined.
+    if activity.unsourced_ingest_rejection.is_none() {
+        let mut post_accept_count_sum: u64 = 0;
+        let mut min_post_accept_first: Option<time::OffsetDateTime> = None;
+        for (_, rejection) in active_sources.iter().chain(suppressed_sources.iter()) {
+            let (Some(first_ts), Some(latest_ts)) = (
+                parse_rfc3339_utc(&rejection.first),
+                parse_rfc3339_utc(&rejection.latest),
+            ) else {
+                return Some(top.clone());
+            };
+            if cutoff.is_none_or(|c| latest_ts >= c) {
+                post_accept_count_sum =
+                    post_accept_count_sum.saturating_add(rejection.active_count);
+                min_post_accept_first = Some(match min_post_accept_first {
+                    Some(current) => current.min(first_ts),
+                    None => first_ts,
+                });
+            }
+        }
+        if top.active_count > post_accept_count_sum
+            || min_post_accept_first.is_none_or(|min_first| top_first < min_first)
+        {
+            return Some(top.clone());
+        }
+    }
+
+    let mut best: Option<(time::OffsetDateTime, bool, Reverse<&str>, &IngestRejection)> = None;
+    if let Some(unsourced) = activity.unsourced_ingest_rejection.as_ref() {
+        let Some(latest_ts) = parse_rfc3339_utc(&unsourced.latest) else {
+            return Some(top.clone());
+        };
+        best = Some((latest_ts, true, Reverse(""), unsourced));
+    }
+    for (source_key, rejection) in &active_sources {
+        let Some(latest_ts) = parse_rfc3339_utc(&rejection.latest) else {
+            return Some(top.clone());
+        };
+        if cutoff.is_none_or(|c| latest_ts >= c) {
+            let candidate_ord = (latest_ts, false, Reverse(*source_key));
+            if best
+                .as_ref()
+                .is_none_or(|(b_ts, b_u, b_k, _)| candidate_ord > (*b_ts, *b_u, *b_k))
+            {
+                best = Some((latest_ts, false, Reverse(*source_key), *rejection));
+            }
+        }
+    }
+    best.map(|(_, _, _, rejection)| rejection.clone())
 }
 
 fn malformed_source_row() -> SourceDeliveryRow {
@@ -295,6 +501,7 @@ fn assessment_for(
     client_entry: ClientEntry,
     activities: Option<&std::collections::BTreeMap<String, ClientActivity>>,
     live_seen_at: Option<&str>,
+    declaration: Option<&Declaration>,
     activity_state: ClientActivityState,
     now_ms: i64,
 ) -> ClientAssessment {
@@ -313,7 +520,8 @@ fn assessment_for(
         activity.and_then(|activity| activity.last_accepted_ingest_at.clone());
     let last_accepted_segment =
         activity.and_then(|activity| activity.last_accepted_segment.clone());
-    let ingest_rejection = activity.and_then(|activity| activity.ingest_rejection.clone());
+    let ingest_rejection =
+        activity.and_then(|activity| resolve_top_level_rejection(activity, declaration));
     let transport_refusal = activity.and_then(|activity| activity.transport_refusal.clone());
     let connection = match activity_state {
         ClientActivityState::Unreadable | ClientActivityState::Malformed => {
@@ -336,7 +544,9 @@ fn assessment_for(
     let source_delivery = match activity_state {
         ClientActivityState::Unreadable | ClientActivityState::Malformed => BTreeMap::new(),
         ClientActivityState::Present | ClientActivityState::Missing => match activity {
-            Some(activity) => classify_source_deliveries(&activity.sources, &connection, now_ms),
+            Some(activity) => {
+                classify_source_deliveries_with_declaration(&activity.sources, declaration, now_ms)
+            }
             None => BTreeMap::new(),
         },
     };
@@ -900,6 +1110,1341 @@ mod tests {
     impl Drop for TempDir {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+}
+
+#[cfg(test)]
+mod off_source_suppression_tests {
+    use std::fs;
+    use std::path::Path;
+
+    use serde_json::json;
+
+    use super::*;
+    use crate::ledger::{AcceptedSegment, AuthorizationLedger, ClientRole};
+    use crate::source_declarations::{self, MAX_ENTRIES, Source, State};
+
+    const CID: &str = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+    // 2026-06-01T12:00:00Z
+    const NOW_MS: i64 = 1_780_315_200_000;
+
+    fn setup_journal() -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        let mut ledger = AuthorizationLedger::new(dir.path());
+        ledger
+            .add(ClientEntry::new(
+                CID,
+                "workstation",
+                "2026-06-01T00:00:00Z",
+                "instance",
+                ClientRole::Roleless,
+            ))
+            .unwrap();
+        dir
+    }
+
+    fn inspect_only(root: &Path, now_ms: i64) -> ClientAssessment {
+        let ClientInspection::Ready { clients, activity } = inspect_clients_at(root, now_ms) else {
+            panic!("expected ready inspection");
+        };
+        assert_eq!(activity, ClientActivityState::Present);
+        clients.into_iter().find(|c| c.cid == CID).expect("client")
+    }
+
+    fn seg(day: &str, name: &str) -> AcceptedSegment {
+        AcceptedSegment {
+            day: day.to_owned(),
+            name: name.to_owned(),
+        }
+    }
+
+    fn src(name: &str, state: State) -> Source {
+        Source {
+            source: name.to_owned(),
+            detail: None,
+            state,
+        }
+    }
+
+    #[test]
+    fn pre_upgrade_empty_declaration_heals_exact_capture_and_delivery_states() {
+        // 1. Offline last_accepted_ingest_at -> Offline / Unknown, preserving accepted metadata.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-05-01T10:00:00Z",
+                    seg("20260501", "100000_300"),
+                    Some(""),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-05-01T10:10:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            fs::write(
+                dir.path().join("link/source-declarations.json"),
+                json!({
+                    CID: {
+                        "sources": [],
+                        "declared_at": "2026-06-01T11:59:00Z"
+                    }
+                })
+                .to_string(),
+            )
+            .unwrap();
+
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Offline);
+            assert_eq!(
+                row.last_accepted_ingest_at.as_deref(),
+                Some("2026-05-01T10:00:00Z")
+            );
+            assert_eq!(
+                row.last_accepted_segment,
+                Some(seg("20260501", "100000_300"))
+            );
+            let delivery = &row.source_delivery[""];
+            assert_eq!(delivery.ingest_rejection, None);
+            assert_eq!(delivery.state, SourceDelivery::Unknown);
+            assert_eq!(
+                delivery.last_accepted_ingest_at.as_deref(),
+                Some("2026-05-01T10:00:00Z")
+            );
+            assert_eq!(
+                delivery.last_accepted_segment,
+                Some(seg("20260501", "100000_300"))
+            );
+        }
+
+        // 2. Active window -> Active / Current.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:58:00Z",
+                    seg("20260601", "115800_300"),
+                    Some(""),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:58:30Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            fs::write(
+                dir.path().join("link/source-declarations.json"),
+                json!({CID: {"sources": [], "declared_at": "2026-06-01T11:59:00Z"}}).to_string(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Active);
+            assert_eq!(row.source_delivery[""].state, SourceDelivery::Current);
+            assert_eq!(row.source_delivery[""].ingest_rejection, None);
+        }
+
+        // 3. Stale window (7 minutes old) -> Stale / Current.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:53:00Z",
+                    seg("20260601", "115300_300"),
+                    Some(""),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:54:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            fs::write(
+                dir.path().join("link/source-declarations.json"),
+                json!({CID: {"sources": [], "declared_at": "2026-06-01T11:59:00Z"}}).to_string(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Stale);
+            assert_eq!(row.source_delivery[""].state, SourceDelivery::Current);
+        }
+
+        // 4. Never accepted -> NoCapture / Unknown.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:54:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            fs::write(
+                dir.path().join("link/source-declarations.json"),
+                json!({CID: {"sources": [], "declared_at": "2026-06-01T11:59:00Z"}}).to_string(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::NoCapture);
+            assert_eq!(row.source_delivery[""].state, SourceDelivery::Unknown);
+        }
+    }
+
+    #[test]
+    fn non_destructive_round_trip_leaves_devices_json_identical_and_resurfaces_on_redeclare() {
+        let dir = setup_journal();
+        let mut ledger = AuthorizationLedger::new(dir.path());
+        source_declarations::replace(
+            dir.path(),
+            CID,
+            vec![src("screen", State::On), src("audio", State::On)],
+            "2026-06-01T11:00:00Z".to_owned(),
+        )
+        .unwrap();
+        ledger
+            .record_ingest_rejection(
+                CID,
+                "2026-06-01T11:10:00Z",
+                "journal_write_failed",
+                Some(""),
+            )
+            .unwrap();
+        let devices_before = fs::read(dir.path().join("link/devices.json")).unwrap();
+
+        source_declarations::replace(dir.path(), CID, vec![], "2026-06-01T11:20:00Z".to_owned())
+            .unwrap();
+        let devices_after = fs::read(dir.path().join("link/devices.json")).unwrap();
+        assert_eq!(devices_before, devices_after);
+
+        let cleared = inspect_only(dir.path(), NOW_MS);
+        assert_eq!(cleared.ingest_rejection, None);
+        assert_eq!(cleared.capture_state, ClientCaptureState::NoCapture);
+        assert_eq!(cleared.source_delivery[""].ingest_rejection, None);
+
+        // Re-declaring screen immediately re-surfaces the raw rejection from devices.json.
+        source_declarations::replace(
+            dir.path(),
+            CID,
+            vec![src("screen", State::On)],
+            "2026-06-01T11:30:00Z".to_owned(),
+        )
+        .unwrap();
+        let resurfaced = inspect_only(dir.path(), NOW_MS);
+        assert!(resurfaced.ingest_rejection.is_some());
+        assert_eq!(resurfaced.capture_state, ClientCaptureState::Degraded);
+        assert_eq!(
+            resurfaced.source_delivery[""].state,
+            SourceDelivery::NeedsAttention
+        );
+        assert!(resurfaced.source_delivery[""].ingest_rejection.is_some());
+    }
+
+    #[test]
+    fn multi_instance_partial_drop_keeps_folder_and_photos_rejections_visible_until_last_removed() {
+        let dir = setup_journal();
+        let mut ledger = AuthorizationLedger::new(dir.path());
+        source_declarations::replace(
+            dir.path(),
+            CID,
+            vec![
+                Source {
+                    source: "folder".to_owned(),
+                    detail: Some("a".to_owned()),
+                    state: State::On,
+                },
+                Source {
+                    source: "folder".to_owned(),
+                    detail: Some("b".to_owned()),
+                    state: State::On,
+                },
+            ],
+            "2026-06-01T11:00:00Z".to_owned(),
+        )
+        .unwrap();
+        ledger
+            .record_ingest_rejection(
+                CID,
+                "2026-06-01T11:05:00Z",
+                "folder_invalid",
+                Some("folder"),
+            )
+            .unwrap();
+        ledger
+            .record_ingest_rejection(
+                CID,
+                "2026-06-01T11:06:00Z",
+                "photos_invalid",
+                Some("photos"),
+            )
+            .unwrap();
+
+        // Drop only folder "a" while "b" remains.
+        source_declarations::replace(
+            dir.path(),
+            CID,
+            vec![Source {
+                source: "folder".to_owned(),
+                detail: Some("b".to_owned()),
+                state: State::On,
+            }],
+            "2026-06-01T11:10:00Z".to_owned(),
+        )
+        .unwrap();
+        let still_on = inspect_only(dir.path(), NOW_MS);
+        assert_eq!(still_on.capture_state, ClientCaptureState::Degraded);
+        assert_eq!(
+            still_on.source_delivery["folder"].state,
+            SourceDelivery::NeedsAttention
+        );
+        assert_eq!(
+            still_on.source_delivery["photos"].state,
+            SourceDelivery::NeedsAttention
+        );
+
+        // Drop folder "b" as well -> both folder and photos clear.
+        source_declarations::replace(dir.path(), CID, vec![], "2026-06-01T11:20:00Z".to_owned())
+            .unwrap();
+        let cleared = inspect_only(dir.path(), NOW_MS);
+        assert_eq!(cleared.ingest_rejection, None);
+        assert_eq!(cleared.capture_state, ClientCaptureState::NoCapture);
+        assert_eq!(cleared.source_delivery["folder"].ingest_rejection, None);
+        assert_eq!(cleared.source_delivery["photos"].ingest_rejection, None);
+    }
+
+    #[test]
+    fn per_source_omission_isolates_sibling_changes_and_handles_multi_key_groups() {
+        // 1. Pre-first-PUT vs post-first-PUT boundary on an omitted source with sibling edits.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            // Rejection at T1 < first_declared_at (T2) -> suppressed on first PUT omitting "".
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:01:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::On)],
+                "2026-06-01T11:02:00Z".to_owned(),
+            )
+            .unwrap();
+            let pre_put = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(pre_put.ingest_rejection, None);
+            assert_eq!(pre_put.source_delivery[""].ingest_rejection, None);
+
+            // Rejection at T3 > first_declared_at (T2) -> visible even after sibling changes at T4.
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:03:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::Paused)],
+                "2026-06-01T11:04:00Z".to_owned(),
+            )
+            .unwrap();
+            let post_put = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(post_put.capture_state, ClientCaptureState::Degraded);
+            assert!(post_put.ingest_rejection.is_some());
+            assert_eq!(
+                post_put.source_delivery[""].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // 2. Turned-off source held backlog at T2 > T1 stays visible after sibling changes at T3.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("screen", State::On), src("obsidian", State::On)],
+                "2026-06-01T11:00:00Z".to_owned(),
+            )
+            .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::On)],
+                "2026-06-01T11:01:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:02:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::Paused)],
+                "2026-06-01T11:03:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                row.source_delivery[""].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // 3. Pre-upgrade declaration backfills first_declared_at to T0 across sibling update at T2.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            fs::write(
+                dir.path().join("link/source-declarations.json"),
+                json!({
+                    CID: {
+                        "sources": [{"source": "obsidian", "state": "on", "detail": null}],
+                        "declared_at": "2026-06-01T11:00:00Z"
+                    }
+                })
+                .to_string(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:01:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::Paused)],
+                "2026-06-01T11:02:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                row.source_delivery[""].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // 4. Multi-key group ("" -> screen + audio): max(omitted_at) governs.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("screen", State::On), src("audio", State::On)],
+                "2026-06-01T11:00:00Z".to_owned(),
+            )
+            .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On)],
+                "2026-06-01T11:01:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:02:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            // Still visible while audio is on.
+            assert_eq!(
+                inspect_only(dir.path(), NOW_MS).capture_state,
+                ClientCaptureState::Degraded
+            );
+            // Turning off audio at T3 > T2 sets max(T1, T3) = T3 > T2 -> suppressed.
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T11:03:00Z".to_owned(),
+            )
+            .unwrap();
+            assert_eq!(inspect_only(dir.path(), NOW_MS).ingest_rejection, None);
+
+            // A later rejection at T4 > T3 stays visible even after sibling edits at T5.
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:04:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::On)],
+                "2026-06-01T11:05:00Z".to_owned(),
+            )
+            .unwrap();
+            assert_eq!(
+                inspect_only(dir.path(), NOW_MS).capture_state,
+                ClientCaptureState::Degraded
+            );
+        }
+    }
+
+    #[test]
+    fn overflow_eviction_and_backward_clock_clamp_fail_closed() {
+        // 1. Evicted key fails closed even when rejection.latest (T1) < first_declared_at (T2).
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T00:01:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::On)],
+                "2026-06-01T00:02:00Z".to_owned(),
+            )
+            .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T00:03:00Z".to_owned(),
+            )
+            .unwrap();
+            // Before overflow, obsidian is suppressed (T3 > T1).
+            assert_eq!(inspect_only(dir.path(), NOW_MS).ingest_rejection, None);
+
+            // Cycle 65 newer distinct source names to evict "obsidian" (earliest timestamp T3).
+            for idx in 0..65u32 {
+                let name = format!("other-{idx:02}");
+                let t_on = format!("2026-06-01T01:{:02}:00Z", idx % 60);
+                let t_off = format!("2026-06-01T02:{:02}:{:02}Z", idx / 60, idx % 60);
+                source_declarations::replace(dir.path(), CID, vec![src(&name, State::On)], t_on)
+                    .unwrap();
+                source_declarations::replace(dir.path(), CID, vec![], t_off).unwrap();
+            }
+            let decls = source_declarations::read(dir.path()).unwrap();
+            assert!(decls[CID].omitted_at_overflow);
+            assert!(!decls[CID].omitted_at.contains_key("obsidian"));
+            // Must fail closed rather than falling back to first_declared_at (T2 > T1).
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                row.source_delivery["obsidian"].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // 2. Backward clock clamp prevents suppressing a never-declared source rejected at T5 < T7 < T10.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::On)],
+                "2026-06-01T00:10:00Z".to_owned(),
+            )
+            .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", State::Paused)],
+                "2026-06-01T00:05:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T00:07:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                row.source_delivery[""].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+    }
+
+    #[test]
+    fn fail_closed_negative_controls_never_suppress() {
+        // Missing, unreadable, malformed source-declarations.json preserve Ready + Present + Degraded.
+        for mode in ["missing", "unreadable", "malformed", "absent_cid"] {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:00:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            let decl_path = dir.path().join("link/source-declarations.json");
+            match mode {
+                "missing" => {}
+                "unreadable" => fs::create_dir_all(&decl_path).unwrap(),
+                "malformed" => fs::write(&decl_path, b"{").unwrap(),
+                "absent_cid" => fs::write(
+                    &decl_path,
+                    json!({"sha256:other": {"sources": [], "declared_at": "2026-06-01T11:59:00Z"}})
+                        .to_string(),
+                )
+                .unwrap(),
+                _ => unreachable!(),
+            }
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded, "{mode}");
+            assert!(row.ingest_rejection.is_some(), "{mode}");
+            assert_eq!(
+                row.source_delivery[""].state,
+                SourceDelivery::NeedsAttention,
+                "{mode}"
+            );
+        }
+
+        // 64-entry saturation guard.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:00:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            let full: Vec<Source> = (0..MAX_ENTRIES)
+                .map(|i| Source {
+                    source: "folder".to_owned(),
+                    detail: Some(format!("f-{i:02}")),
+                    state: State::On,
+                })
+                .collect();
+            source_declarations::replace(dir.path(), CID, full, "2026-06-01T11:59:00Z".to_owned())
+                .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                row.source_delivery[""].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // Unparseable or non-UTC timestamps, including mixed valid + unparseable multi-key omitted_at.
+        for decl_json in [
+            json!({CID: {"sources": [], "declared_at": "not-a-timestamp"}}),
+            json!({CID: {"sources": [], "declared_at": "2026-06-01T11:59:00-06:00"}}),
+            json!({CID: {"sources": [], "declared_at": "2026-06-01T11:59:00Z", "first_declared_at": "bad"}}),
+            json!({CID: {
+                "sources": [],
+                "declared_at": "2026-06-01T11:59:00Z",
+                "omitted_at": {"screen": "2026-06-01T11:59:00Z", "audio": "not-a-timestamp"}
+            }}),
+            // Exact timestamp tie and older timestamp.
+            json!({CID: {"sources": [], "declared_at": "2026-06-01T11:00:00Z"}}),
+            json!({CID: {"sources": [], "declared_at": "2026-06-01T10:59:59Z"}}),
+        ] {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:00:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+            fs::write(
+                dir.path().join("link/source-declarations.json"),
+                decl_json.to_string(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(
+                row.capture_state,
+                ClientCaptureState::Degraded,
+                "{decl_json}"
+            );
+            assert_eq!(
+                row.source_delivery[""].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // Direct predicate guard on unparseable rejection.latest.
+        let valid_decl = Declaration {
+            sources: vec![],
+            declared_at: "2026-06-01T11:59:00Z".to_owned(),
+            first_declared_at: Some("2026-06-01T11:59:00Z".to_owned()),
+            omitted_at: BTreeMap::new(),
+            omitted_at_overflow: false,
+        };
+        assert!(!is_source_rejection_suppressed(
+            "",
+            &IngestRejection {
+                reason_code: "journal_write_failed".to_owned(),
+                first: "2026-06-01T11:00:00Z".to_owned(),
+                latest: "not-a-timestamp".to_owned(),
+                active_count: 1,
+            },
+            Some(&valid_decl),
+        ));
+
+        // On, Paused, and NeedsAttention all stay visible.
+        for state in [State::On, State::Paused, State::NeedsAttention] {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:00:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("obsidian", state)],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                row.source_delivery["obsidian"].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // "share", unknown source keys, and unsourced (source: None) never suppress even on empty decl.
+        for source in [Some("share"), Some("custom-future"), None] {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:00:00Z",
+                    "protocol_version_legacy",
+                    source,
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(
+                row.capture_state,
+                ClientCaptureState::Degraded,
+                "{source:?}"
+            );
+            assert!(row.ingest_rejection.is_some(), "{source:?}");
+            if let Some(key) = source {
+                assert_eq!(
+                    row.source_delivery[key].state,
+                    SourceDelivery::NeedsAttention,
+                    "{key}"
+                );
+            }
+        }
+
+        // Malformed sibling in activity.sources prevents clearing top-level ingest_rejection.
+        {
+            let dir = setup_journal();
+            let rej = json!({
+                "reason_code": "obsidian_invalid",
+                "first": "2026-06-01T11:00:00Z",
+                "latest": "2026-06-01T11:00:00Z",
+                "active_count": 1
+            });
+            fs::write(
+                dir.path().join("link/devices.json"),
+                json!({
+                    CID: {
+                        "last_seen_at": "2026-06-01T11:59:00Z",
+                        "ingest_rejection": rej,
+                        "sources": {
+                            "obsidian": {"ingest_rejection": rej},
+                            "corrupt": "not-an-object"
+                        }
+                    }
+                })
+                .to_string(),
+            )
+            .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert!(row.ingest_rejection.is_some());
+        }
+    }
+
+    #[test]
+    fn every_mapped_source_key_passes_paired_declared_vs_omitted_twins() {
+        let cases: &[(&str, &[&str])] = &[
+            ("", &["screen", "audio"]),
+            ("mobile", &["audio", "screen", "location", "camera"]),
+            ("mobile-segment", &["audio", "screen", "location", "camera"]),
+            ("browser", &["browsers", "browser", "safari"]),
+            ("browsers", &["browsers", "browser", "safari"]),
+            ("safari", &["browsers", "browser", "safari"]),
+            ("tmux", &["terminal", "tmux"]),
+            ("terminal", &["terminal", "tmux"]),
+            ("watch-audio", &["watch", "watch-audio"]),
+            ("watch", &["watch", "watch-audio"]),
+            ("folder", &["folder", "folders"]),
+            ("folders", &["folder", "folders"]),
+            ("photos", &["photos", "folder", "folders"]),
+            ("obsidian", &["obsidian"]),
+            ("screenshots", &["screenshots"]),
+            ("calendar", &["calendar"]),
+            ("audio", &["audio"]),
+            ("screen", &["screen"]),
+            ("location", &["location"]),
+            ("camera", &["camera"]),
+        ];
+
+        for (ingest_key, decl_keys) in cases {
+            // Keeping any single mapped declaration key declared keeps rejection visible.
+            for decl_key in *decl_keys {
+                let dir = setup_journal();
+                let mut ledger = AuthorizationLedger::new(dir.path());
+                ledger
+                    .record_ingest_rejection(
+                        CID,
+                        "2026-06-01T11:00:00Z",
+                        "journal_write_failed",
+                        Some(ingest_key),
+                    )
+                    .unwrap();
+                source_declarations::replace(
+                    dir.path(),
+                    CID,
+                    vec![src(decl_key, State::On)],
+                    "2026-06-01T11:59:00Z".to_owned(),
+                )
+                .unwrap();
+                let row = inspect_only(dir.path(), NOW_MS);
+                assert_eq!(
+                    row.capture_state,
+                    ClientCaptureState::Degraded,
+                    "ingest={ingest_key} declared={decl_key}"
+                );
+                assert_eq!(
+                    row.source_delivery[*ingest_key].state,
+                    SourceDelivery::NeedsAttention,
+                    "ingest={ingest_key} declared={decl_key}"
+                );
+            }
+
+            // Omitting all mapped keys after rejection.latest suppresses it.
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:00:00Z",
+                    "journal_write_failed",
+                    Some(ingest_key),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None, "ingest={ingest_key} omitted");
+            assert_eq!(
+                row.capture_state,
+                ClientCaptureState::NoCapture,
+                "ingest={ingest_key} omitted"
+            );
+            assert_eq!(
+                row.source_delivery[*ingest_key].ingest_rejection, None,
+                "ingest={ingest_key} omitted"
+            );
+        }
+    }
+
+    #[test]
+    fn top_level_attribution_handles_retries_unsourced_twins_backward_clock_and_promotion() {
+        // 1. Multi-source retry after sibling accept (no unsourced) clears cleanly to Active.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("calendar", State::On), src("obsidian", State::On)],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:56:00Z",
+                    seg("20260601", "115600_300"),
+                    Some("calendar"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:57:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:58:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("calendar", State::On)],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Active);
+            assert_eq!(row.source_delivery["obsidian"].ingest_rejection, None);
+        }
+
+        // 2. Sibling-reset + unsourced rejection twin promotes protocol_version_legacy and stays Degraded.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("calendar", State::On), src("obsidian", State::On)],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            for sec in ["01", "02", "03"] {
+                ledger
+                    .record_ingest_rejection(
+                        CID,
+                        &format!("2026-06-01T11:55:{sec}Z"),
+                        "obsidian_invalid",
+                        Some("obsidian"),
+                    )
+                    .unwrap();
+            }
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:56:00Z",
+                    seg("20260601", "115600_300"),
+                    Some("calendar"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:57:00Z",
+                    "protocol_version_legacy",
+                    None,
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:58:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("calendar", State::On)],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(row.source_delivery["obsidian"].ingest_rejection, None);
+            let top = row.ingest_rejection.expect("unsourced promoted");
+            assert_eq!(top.reason_code, "protocol_version_legacy");
+            assert_eq!(top.latest, "2026-06-01T11:57:00Z");
+        }
+
+        // 3. Pre-upgrade devices.json without unsourced_ingest_rejection fails closed on unaccounted count/first.
+        {
+            let dir = setup_journal();
+            fs::write(
+                dir.path().join("link/devices.json"),
+                json!({
+                    CID: {
+                        "last_seen_at": "2026-06-01T11:59:00Z",
+                        "ingest_rejection": {
+                            "reason_code": "obsidian_invalid",
+                            "first": "2026-06-01T11:55:00Z",
+                            "latest": "2026-06-01T11:56:00Z",
+                            "active_count": 2
+                        },
+                        "sources": {
+                            "obsidian": {
+                                "ingest_rejection": {
+                                    "reason_code": "obsidian_invalid",
+                                    "first": "2026-06-01T11:56:00Z",
+                                    "latest": "2026-06-01T11:56:00Z",
+                                    "active_count": 1
+                                }
+                            }
+                        }
+                    }
+                })
+                .to_string(),
+            )
+            .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T11:59:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.source_delivery["obsidian"].ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(row.ingest_rejection.unwrap().active_count, 2);
+        }
+
+        // 4. Backward clock step between accept and current streak still promotes active in-streak source.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![
+                    src("calendar", State::On),
+                    src("audio", State::On),
+                    src("obsidian", State::On),
+                ],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:59:10Z",
+                    seg("20260601", "115910_300"),
+                    Some("calendar"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "audio_invalid",
+                    Some("audio"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:56:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("calendar", State::On), src("audio", State::On)],
+                "2026-06-01T11:57:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.source_delivery["obsidian"].ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(row.ingest_rejection.unwrap().reason_code, "audio_invalid");
+        }
+
+        // 5. Sibling-reset + pre-accept active source returns cleanly to Active (not Degraded).
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![
+                    src("audio", State::On),
+                    src("calendar", State::On),
+                    src("obsidian", State::On),
+                ],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "audio_invalid",
+                    Some("audio"),
+                )
+                .unwrap();
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:56:00Z",
+                    seg("20260601", "115600_300"),
+                    Some("calendar"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:57:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On), src("calendar", State::On)],
+                "2026-06-01T11:58:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.ingest_rejection, None);
+            assert_eq!(row.capture_state, ClientCaptureState::Active);
+            assert_eq!(row.source_delivery["obsidian"].ingest_rejection, None);
+            assert_eq!(
+                row.source_delivery["audio"].state,
+                SourceDelivery::NeedsAttention
+            );
+        }
+
+        // 6. Same-streak promotion (A stays declared, B omitted) + all-suppressed clearing (both omitted).
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On), src("obsidian", State::On)],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "audio_invalid",
+                    Some("audio"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:56:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On)],
+                "2026-06-01T11:57:00Z".to_owned(),
+            )
+            .unwrap();
+            let promoted = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(promoted.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(
+                promoted.ingest_rejection.unwrap().reason_code,
+                "audio_invalid"
+            );
+            assert_eq!(promoted.source_delivery["obsidian"].ingest_rejection, None);
+
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![],
+                "2026-06-01T11:58:00Z".to_owned(),
+            )
+            .unwrap();
+            let all_cleared = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(all_cleared.ingest_rejection, None);
+            assert_eq!(all_cleared.capture_state, ClientCaptureState::NoCapture);
+            assert_eq!(all_cleared.source_delivery["audio"].ingest_rejection, None);
+            assert_eq!(
+                all_cleared.source_delivery["obsidian"].ingest_rejection,
+                None
+            );
+        }
+
+        // 7. Same-millisecond tie with different reason code promotes the active source's reason.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On), src("obsidian", State::On)],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "audio_invalid",
+                    Some("audio"),
+                )
+                .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On)],
+                "2026-06-01T11:56:00Z".to_owned(),
+            )
+            .unwrap();
+            let row = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(row.capture_state, ClientCaptureState::Degraded);
+            assert_eq!(row.ingest_rejection.unwrap().reason_code, "audio_invalid");
+        }
+
+        // 8. Sibling-accepted top == None stays None when remaining failing source is omitted.
+        {
+            let dir = setup_journal();
+            let mut ledger = AuthorizationLedger::new(dir.path());
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On), src("obsidian", State::On)],
+                "2026-06-01T11:50:00Z".to_owned(),
+            )
+            .unwrap();
+            ledger
+                .record_ingest_rejection(
+                    CID,
+                    "2026-06-01T11:55:00Z",
+                    "obsidian_invalid",
+                    Some("obsidian"),
+                )
+                .unwrap();
+            ledger
+                .record_accepted_ingest(
+                    CID,
+                    "2026-06-01T11:56:00Z",
+                    seg("20260601", "115600_300"),
+                    Some("audio"),
+                )
+                .unwrap();
+            let before = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(before.ingest_rejection, None);
+            assert_eq!(before.capture_state, ClientCaptureState::Active);
+            assert_eq!(
+                before.source_delivery["obsidian"].state,
+                SourceDelivery::NeedsAttention
+            );
+
+            source_declarations::replace(
+                dir.path(),
+                CID,
+                vec![src("audio", State::On)],
+                "2026-06-01T11:57:00Z".to_owned(),
+            )
+            .unwrap();
+            let after = inspect_only(dir.path(), NOW_MS);
+            assert_eq!(after.ingest_rejection, None);
+            assert_eq!(after.capture_state, ClientCaptureState::Active);
+            assert_eq!(after.source_delivery["obsidian"].ingest_rejection, None);
+            assert_eq!(
+                after.source_delivery["obsidian"].state,
+                SourceDelivery::Unknown
+            );
         }
     }
 }

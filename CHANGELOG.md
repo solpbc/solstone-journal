@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the today page, the status page and `solstone journal doctor` no longer keep reporting that your journal couldn't accept uploads from a source on a paired device after you turn that source off. if you turn the source back on without a successful upload, or if a newer upload is turned away, the warning appears again.
 - your journal no longer leaves a retry note or extra lock files in `health/work-retry/` each time it looks for a document to read or finishes routine background work. nothing ever acted on those old notes or listed them, and daily housekeeping now clears the old notes and lock files that built up there. thanks @dvanduzer for the report (#436).
 - with the solstone app on a mac, your journal was misreading the names of the app's screen and audio files. a screen that hadn't changed was described again from scratch every few minutes, and with more than one display, a change on one of them could go unnoticed. transcript lines and screen labels also showed a stray number like `143022`. your journal now reads those names correctly.
 - the status page's check for damaged transcripts skipped most screen transcripts from computers, every audio transcript from the solstone app on a mac, and any named for a microphone or system audio. it now reads them, offers to repair them, and tells you if a recording they name is missing. repairing a browser or audio archive transcript also no longer leaves its set-aside lines to be reported as damaged again.

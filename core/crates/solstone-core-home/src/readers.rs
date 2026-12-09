@@ -3450,4 +3450,108 @@ mod tests {
         }
         assert_eq!(count_journal_age_days(&context), 5);
     }
+
+    #[test]
+    fn off_source_rejection_suppression_clears_capture_health_and_health_glance_to_calm() {
+        use solstone_core_sol_link::ledger::{
+            AcceptedSegment, AuthorizationLedger, ClientEntry, ClientRole,
+        };
+        use solstone_core_sol_link::source_declarations::{self, Source, State};
+
+        use crate::health_glance::build_health_glance;
+        use crate::model::{BacklogSource, BacklogValidity};
+
+        let now = crate::test_time::utc_at(2026, 6, 2, 13, 0, 0);
+        let healthy_backlog = BacklogSource {
+            backlog: Some(json!({"stuck_days": 0}).as_object().unwrap().clone()),
+            validity: BacklogValidity::Valid,
+            generated_at: Some(solstone_core_time::utc_rfc3339(now)),
+            saved_lane: None,
+        };
+        let healthy_brain = Value::Null;
+
+        for (with_prior_accept, expected_cleared_status) in
+            [(true, "offline"), (false, "no_clients")]
+        {
+            let root = TempDir::new().unwrap();
+            let cid = "sha256:7777777777777777777777777777777777777777777777777777777777777777";
+            let mut ledger = AuthorizationLedger::new(root.path());
+            ledger
+                .add(ClientEntry::new(
+                    cid,
+                    "workstation",
+                    "2026-06-01T00:00:00Z",
+                    "instance",
+                    ClientRole::Roleless,
+                ))
+                .unwrap();
+            if with_prior_accept {
+                ledger
+                    .record_accepted_ingest(
+                        cid,
+                        "2026-06-01T10:00:00Z",
+                        AcceptedSegment {
+                            day: "20260601".to_owned(),
+                            name: "100000_300".to_owned(),
+                        },
+                        Some(""),
+                    )
+                    .unwrap();
+            }
+            ledger
+                .record_ingest_rejection(
+                    cid,
+                    "2026-06-01T10:10:00Z",
+                    "journal_write_failed",
+                    Some(""),
+                )
+                .unwrap();
+
+            // Negative twin: screen declared on -> degraded / attention.
+            source_declarations::replace(
+                root.path(),
+                cid,
+                vec![Source {
+                    source: "screen".to_owned(),
+                    detail: None,
+                    state: State::On,
+                }],
+                "2026-06-01T10:15:00Z".to_owned(),
+            )
+            .unwrap();
+            let degraded_capture = get_capture_health(&context(root.path()));
+            assert_eq!(degraded_capture["status"], "degraded");
+            let degraded_glance = build_health_glance(
+                &degraded_capture,
+                None,
+                &healthy_backlog,
+                &healthy_brain,
+                now,
+                None,
+            );
+            assert_eq!(degraded_glance["verdict"], "attention");
+            assert_eq!(degraded_glance["issues"].as_array().unwrap().len(), 1);
+
+            // Positive case: screen omitted after rejection.latest -> offline/no_clients + calm.
+            source_declarations::replace(
+                root.path(),
+                cid,
+                vec![],
+                "2026-06-01T10:20:00Z".to_owned(),
+            )
+            .unwrap();
+            let cleared_capture = get_capture_health(&context(root.path()));
+            assert_eq!(cleared_capture["status"], expected_cleared_status);
+            let cleared_glance = build_health_glance(
+                &cleared_capture,
+                None,
+                &healthy_backlog,
+                &healthy_brain,
+                now,
+                None,
+            );
+            assert_eq!(cleared_glance["verdict"], "calm");
+            assert!(cleared_glance["issues"].as_array().unwrap().is_empty());
+        }
+    }
 }

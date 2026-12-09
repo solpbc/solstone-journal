@@ -383,4 +383,87 @@ mod tests {
         .unwrap();
         assert_eq!(row(journal.path()).unwrap()["message"], solstone);
     }
+
+    #[test]
+    fn sibling_accept_clears_once_rejected_source_is_omitted_while_unsourced_stays_raised() {
+        use solstone_core_sol_link::source_declarations::{self, Source, State};
+
+        let journal = journal();
+        source_declarations::replace(
+            journal.path(),
+            CID,
+            vec![
+                Source {
+                    source: "audio".to_owned(),
+                    detail: None,
+                    state: State::On,
+                },
+                Source {
+                    source: "obsidian".to_owned(),
+                    detail: None,
+                    state: State::On,
+                },
+            ],
+            "2026-01-01T23:59:00Z".to_owned(),
+        )
+        .unwrap();
+        reject(
+            journal.path(),
+            ReasonCode::ProtocolVersionLegacy.as_str(),
+            None,
+        );
+        reject(
+            journal.path(),
+            ReasonCode::ProtocolVersionLegacy.as_str(),
+            None,
+        );
+        reject(
+            journal.path(),
+            ReasonCode::JournalWriteFailed.as_str(),
+            Some("obsidian"),
+        );
+
+        // Audio lands, clearing the top-level streak; obsidian is still declared on so clear stays blocked.
+        accept(journal.path(), Some("audio"));
+        assert!(row(journal.path()).is_none());
+
+        // Omitting obsidian after rejection.latest unblocks the clear announcement.
+        source_declarations::replace(
+            journal.path(),
+            CID,
+            vec![Source {
+                source: "audio".to_owned(),
+                detail: None,
+                state: State::On,
+            }],
+            "2026-01-02T00:05:00Z".to_owned(),
+        )
+        .unwrap();
+        let cleared = row(journal.path()).expect("clear once obsidian omitted");
+        assert_eq!(cleared["event"], "clear");
+        let title = cleared["title"].as_str().expect("clear title");
+        assert!(!title.is_empty());
+        assert!(title.contains("kitchen tablet"), "{title}");
+
+        // Unsourced protocol_version_legacy stays raised even when declarations are empty.
+        let unsourced = self::journal();
+        reject(
+            unsourced.path(),
+            ReasonCode::ProtocolVersionLegacy.as_str(),
+            None,
+        );
+        reject(
+            unsourced.path(),
+            ReasonCode::ProtocolVersionLegacy.as_str(),
+            None,
+        );
+        source_declarations::replace(
+            unsourced.path(),
+            CID,
+            vec![],
+            "2026-01-02T00:10:00Z".to_owned(),
+        )
+        .unwrap();
+        assert_eq!(row(unsourced.path()).unwrap()["event"], "raise");
+    }
 }
