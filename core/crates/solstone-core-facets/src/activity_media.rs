@@ -20,7 +20,7 @@ use solstone_core_segment::visual_still::{
 };
 
 use crate::store::{
-    ActivityRecord, BODY_RECORD_SOURCE, is_body_record, list_facet_directories,
+    ActivityRecord, BODY_RECORD_SOURCE, is_body_record, list_admissible_activity_facets,
     read_activity_records_readable,
 };
 
@@ -334,7 +334,7 @@ pub fn is_eligible_non_media_activity(journal_root: &Path, record: &ActivityReco
 /// Fast existence check for whether `day` has at least one eligible live non-media activity.
 #[must_use]
 pub fn day_has_non_media_activity(journal_root: &Path, day: &str) -> bool {
-    let Ok(facets) = list_facet_directories(journal_root) else {
+    let Ok(facets) = list_admissible_activity_facets(journal_root) else {
         return false;
     };
     for facet in facets {

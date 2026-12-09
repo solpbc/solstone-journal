@@ -26,7 +26,11 @@ use solstone_core_facets::{
     ActivityMediaLink, apply_activity_media_cluster_checked, day_has_non_media_activity,
 };
 use solstone_core_format::segment::is_date_key;
-use solstone_core_segment::visual_still::{VisualStillKey, window_has_ready_visual_still};
+use solstone_core_segment::visual_still::{
+    DEFAULT_MAX_MEDIA_DAY_ATTEMPTS, DEFAULT_MEDIA_LIVE_DEBOUNCE_MS, VisualStillKey,
+    read_pending_media_day, window_has_ready_visual_still,
+};
+use solstone_core_talent_config::{TalentConfig, TalentFilter, load_talent_configs};
 
 use crate::contract::{CommitPlan, ParsedOutput, PrePostState};
 use crate::writers::WriteIntent;
@@ -37,7 +41,7 @@ use crate::{
 use cluster::{PlannedCluster, build_clusters};
 use discover::{DayDiscovery, discover_day};
 use provenance::{
-    ActivityMediaProvenance, has_settled_provenance, read_provenance, write_provenance,
+    ActivityMediaProvenance, is_backfill_covered_by_provenance, read_provenance, write_provenance,
 };
 use validate::parse_and_validate_cluster_output;
 
@@ -121,10 +125,47 @@ pub fn prompt_sha256(system_instruction: &str) -> String {
     format!("{:x}", digest)[..16].to_owned()
 }
 
-/// Default prompt SHA-256 of the shipped `activity_media.md` prompt.
+/// Fallback prompt SHA-256 of `FALLBACK_SYSTEM_INSTRUCTION` (distinct from the installed
+/// `activity_media.md` prompt SHA).
 #[must_use]
 pub fn default_prompt_sha256() -> String {
     prompt_sha256(&default_system_instruction())
+}
+
+/// Extract the trimmed system instruction body from an installed `activity_media` talent config.
+///
+/// Fails closed when the instruction body is blank rather than falling back to
+/// [`default_system_instruction`].
+pub fn instruction_from_talent_config(config: &TalentConfig) -> Result<String, String> {
+    let trimmed = config.body.trim();
+    if trimmed.is_empty() {
+        return Err("activity_media talent instruction is empty".to_owned());
+    }
+    Ok(trimmed.to_owned())
+}
+
+/// Resolve the prompt SHA-256 of the installed `activity_media` talent from `talent_root` /
+/// `apps_root`.
+///
+/// Fails closed whenever the talent roots fail to load, `activity_media` is absent or disabled,
+/// or its instruction body is empty — never silently falls back to [`default_prompt_sha256`].
+pub fn installed_prompt_sha256(talent_root: &Path, apps_root: &Path) -> Result<String, String> {
+    let configs = load_talent_configs(
+        talent_root,
+        apps_root,
+        None,
+        TalentFilter {
+            r#type: None,
+            schedule: None,
+            include_disabled: false,
+        },
+    )?;
+    let config = configs
+        .into_iter()
+        .find(|c| c.key == TALENT)
+        .ok_or_else(|| "activity_media talent is not installed".to_owned())?;
+    let instruction = instruction_from_talent_config(&config)?;
+    Ok(prompt_sha256(&instruction))
 }
 
 /// Complete read-only plan for one day's activity media matching.
@@ -240,7 +281,7 @@ pub fn plan_day_media(
         POLICY_VERSION,
         d2_enabled,
         linked_at,
-    );
+    )?;
     let deterministic_fingerprint =
         compute_deterministic_fingerprint(POLICY_VERSION, window_min, &discovery);
     let clusters = build_clusters(
@@ -265,18 +306,34 @@ pub fn plan_day_media(
 }
 
 /// Fast planner predicate: whether `day` has live non-media activities AND at least
-/// one live ready visual still in `[day - 1, day, day + 1]`, without settled provenance.
+/// one live ready visual still in `[day - 1, day, day + 1]`, is not covered by current
+/// provenance for `prompt_sha`, and is not held in retry backoff, live debounce, or cap.
 #[must_use]
-pub fn day_needs_media_backfill(journal_root: &Path, day: &str) -> bool {
+pub fn day_needs_media_backfill(
+    journal_root: &Path,
+    day: &str,
+    prompt_sha: &str,
+    today: &str,
+    now_ms: i64,
+) -> bool {
     if !is_date_key(day) {
         return false;
     }
-    let prompt_sha = default_prompt_sha256();
-    if has_settled_provenance(
+    if let Some(pending) = read_pending_media_day(journal_root, day)
+        && !pending.is_due(
+            today,
+            now_ms,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+        )
+    {
+        return false;
+    }
+    if is_backfill_covered_by_provenance(
         journal_root,
         day,
         POLICY_VERSION,
-        &prompt_sha,
+        prompt_sha,
         DEFAULT_WINDOW_MIN,
     ) {
         return false;
@@ -373,8 +430,17 @@ pub fn finalize_day_media(
         .collect();
     prov.clusters
         .retain(|k, _| active_keys.contains(k.as_str()));
-    prov.failed_clusters
-        .retain(|k, _| active_keys.contains(k.as_str()));
+    if all_clusters_ok {
+        prov.failed_clusters.clear();
+    } else {
+        prov.failed_clusters
+            .retain(|k, _| active_keys.contains(k.as_str()));
+    }
+    if all_clusters_ok && plan.discovery.fts_complete {
+        prov.deferred_stills = plan.discovery.deferred_still_keys.iter().cloned().collect();
+    } else {
+        prov.deferred_stills.clear();
+    }
     prov.settled = all_clusters_ok
         && plan.discovery.fts_complete
         && plan.discovery.deferred_still_keys.is_empty();

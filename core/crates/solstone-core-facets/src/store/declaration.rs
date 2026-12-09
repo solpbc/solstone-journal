@@ -151,6 +151,20 @@ pub fn observe_declared_facet_inventory(
     Ok(inventory)
 }
 
+/// Return the sorted union of declared facets (`enabled ∪ muted`) admitted by
+/// [`super::activity_records::admit_activity_destination`], excluding undeclared
+/// (`absent`), malformed, and unreadable facet directories.
+pub fn list_admissible_activity_facets(
+    journal_root: &Path,
+) -> Result<Vec<String>, FacetStoreError> {
+    let inventory = observe_declared_facet_inventory(journal_root)?;
+    let mut facets = Vec::with_capacity(inventory.enabled.len() + inventory.muted.len());
+    facets.extend(inventory.enabled);
+    facets.extend(inventory.muted);
+    facets.sort();
+    Ok(facets)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DestinationObservation {
     Ready { id: String, muted: bool },

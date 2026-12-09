@@ -42,6 +42,9 @@ const PENDING_DIR_REL: &str = "health/activity-media-pending";
 pub const DEFAULT_MEDIA_LIVE_DEBOUNCE_MS: i64 = 120_000;
 /// Maximum consecutive failed attempts on one dirty-day marker before stopping backoff.
 pub const DEFAULT_MAX_MEDIA_DAY_ATTEMPTS: u32 = 8;
+/// Version of the activity-media failure cap. Legacy markers without `"failure_revision"`
+/// deserialize as `0`, allowing pre-fix capped days to retry once after an upgrade.
+pub const CURRENT_MEDIA_FAILURE_REVISION: u32 = 1;
 const RETRY_BACKOFF_MS: [i64; 5] = [120_000, 300_000, 900_000, 3_600_000, 21_600_000];
 
 /// Kind of visual still referenced by an activity link.
@@ -1175,6 +1178,79 @@ pub fn scan_day_visual_stills(journal_root: &Path, day: &str) -> Vec<VisualStill
     out
 }
 
+fn segment_dir_has_ready_visual_still(journal_root: &Path, dir: &Path, stream: &str) -> bool {
+    if !matches!(owner_deletion_state(dir), Ok(OwnerDeletionState::Live)) {
+        return false;
+    }
+    let is_photo_stream = stream == "photos";
+    let is_import_stream = stream == "import.image";
+    let is_screen_stream = is_supported_device_screenshot_stream(journal_root, stream);
+    if is_photo_stream {
+        if library_photo_is_private(dir) {
+            return false;
+        }
+        if let Some(obs) = read_photo_observation(dir) {
+            return obs.source.artifact_selector != "image_source.json"
+                && valid_selector(&obs.source.artifact_selector)
+                && (obs.state == PhotoObservationState::Ready
+                    || obs
+                        .owner_caption
+                        .as_ref()
+                        .is_some_and(|c| !c.text.trim().is_empty()))
+                && dir.join(&obs.source.artifact_selector).is_file();
+        }
+        return dir.join("image_transcript.md").is_file();
+    }
+    if is_import_stream {
+        if find_import_screenshot_name(dir).is_some()
+            && dir.join("screenshot_transcript.md").is_file()
+        {
+            return true;
+        }
+        if dir.join(PHOTO_OBSERVATION_FILENAME).is_file() {
+            return read_photo_observation(dir).is_some_and(|obs| {
+                obs.source.artifact_selector != "image_source.json"
+                    && valid_selector(&obs.source.artifact_selector)
+                    && (obs.state == PhotoObservationState::Ready
+                        || obs
+                            .owner_caption
+                            .as_ref()
+                            .is_some_and(|c| !c.text.trim().is_empty()))
+                    && dir.join(&obs.source.artifact_selector).is_file()
+            });
+        }
+        return dir.join("image_transcript.md").is_file();
+    }
+    if is_screen_stream && find_device_screenshot_name(dir).is_some() {
+        let describe = read_describe_jsonl(dir);
+        return !describe.category_ignored
+            && (describe.description.is_some()
+                || describe.ocr.is_some()
+                || (describe.saw_frame && dir.join("talents").join("screen_text.md").is_file())
+                || dir.join("talents").join("screen.json").is_file());
+    }
+    false
+}
+
+/// Fast metadata-only readiness check for one visual still key (does not SHA-256 hash pixel files).
+#[must_use]
+pub fn segment_still_is_ready_for_matching(journal_root: &Path, key: &VisualStillKey) -> bool {
+    if !valid_coords(&key.day, &key.stream, &key.segment) || !valid_selector(&key.artifact_selector)
+    {
+        return false;
+    }
+    let Ok(dir) = contained_path(
+        journal_root,
+        &format!("chronicle/{}/{}/{}", key.day, key.stream, key.segment),
+    ) else {
+        return false;
+    };
+    if !dir.is_dir() {
+        return false;
+    }
+    segment_dir_has_ready_visual_still(journal_root, &dir, &key.stream)
+}
+
 /// Fast existence check for planner backfill discovery (does not SHA-256 hash pixel files).
 #[must_use]
 pub fn day_has_ready_visual_still(journal_root: &Path, day: &str) -> bool {
@@ -1213,60 +1289,8 @@ pub fn day_has_ready_visual_still(journal_root: &Path, day: &str) -> bool {
             if segment_key(&seg_name).is_none() {
                 continue;
             }
-            let dir = seg_entry.path();
-            if !matches!(owner_deletion_state(&dir), Ok(OwnerDeletionState::Live)) {
-                continue;
-            }
-            if is_photo_stream {
-                if library_photo_is_private(&dir) {
-                    continue;
-                }
-                if let Some(obs) = read_photo_observation(&dir) {
-                    if obs.source.artifact_selector != "image_source.json"
-                        && (obs.state == PhotoObservationState::Ready
-                            || obs
-                                .owner_caption
-                                .as_ref()
-                                .is_some_and(|c| !c.text.trim().is_empty()))
-                        && dir.join(&obs.source.artifact_selector).is_file()
-                    {
-                        return true;
-                    }
-                } else if dir.join("image_transcript.md").is_file() {
-                    return true;
-                }
-            } else if is_import_stream {
-                if find_import_screenshot_name(&dir).is_some()
-                    && dir.join("screenshot_transcript.md").is_file()
-                {
-                    return true;
-                }
-                if dir.join(PHOTO_OBSERVATION_FILENAME).is_file() {
-                    if let Some(obs) = read_photo_observation(&dir)
-                        && obs.source.artifact_selector != "image_source.json"
-                        && (obs.state == PhotoObservationState::Ready
-                            || obs
-                                .owner_caption
-                                .as_ref()
-                                .is_some_and(|c| !c.text.trim().is_empty()))
-                        && dir.join(&obs.source.artifact_selector).is_file()
-                    {
-                        return true;
-                    }
-                } else if dir.join("image_transcript.md").is_file() {
-                    return true;
-                }
-            } else if is_screen_stream && find_device_screenshot_name(&dir).is_some() {
-                let describe = read_describe_jsonl(&dir);
-                if !describe.category_ignored
-                    && (describe.description.is_some()
-                        || describe.ocr.is_some()
-                        || (describe.saw_frame
-                            && dir.join("talents").join("screen_text.md").is_file())
-                        || dir.join("talents").join("screen.json").is_file())
-                {
-                    return true;
-                }
+            if segment_dir_has_ready_visual_still(journal_root, &seg_entry.path(), &stream) {
+                return true;
             }
         }
     }
@@ -1293,12 +1317,38 @@ pub struct PendingMediaDay {
     pub live_arrival: bool,
     #[serde(default)]
     pub attempts: u32,
+    #[serde(default)]
+    pub failure_revision: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_retry_ms: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_error: Option<String>,
+}
+
+impl PendingMediaDay {
+    /// Whether this dirty-day marker is eligible to run right now under the shared
+    /// attempt-cap, backoff, and live-debounce rules.
+    #[must_use]
+    pub fn is_due(
+        &self,
+        today: &str,
+        now_ms: i64,
+        live_debounce_ms: i64,
+        max_attempts: u32,
+    ) -> bool {
+        if self.attempts >= max_attempts {
+            return self.failure_revision < CURRENT_MEDIA_FAILURE_REVISION;
+        }
+        if let Some(retry_at) = self.next_retry_ms {
+            now_ms >= retry_at
+        } else if self.day == today {
+            now_ms.saturating_sub(self.updated_ms) >= live_debounce_ms
+        } else {
+            true
+        }
+    }
 }
 
 fn pending_marker_rel(day: &str) -> String {
@@ -1339,6 +1389,7 @@ pub fn mark_day_media_pending(
         updated_ms: now_ms,
         live_arrival: live_arrival || existing.as_ref().is_some_and(|e| e.live_arrival),
         attempts: 0,
+        failure_revision: CURRENT_MEDIA_FAILURE_REVISION,
         next_retry_ms: None,
         reason: clean_opt(Some(reason)),
         last_error: None,
@@ -1364,7 +1415,12 @@ pub fn record_media_day_failure(
     let rel = pending_marker_rel(day);
     let path = contained_path(journal_root, &rel).map_err(|err| err.to_string())?;
     let prev = read_pending_media_day(journal_root, day);
-    let attempts = prev.as_ref().map_or(1, |p| p.attempts.saturating_add(1));
+    let attempts = match prev.as_ref() {
+        Some(p) if p.failure_revision >= CURRENT_MEDIA_FAILURE_REVISION => {
+            p.attempts.saturating_add(1)
+        }
+        _ => 1,
+    };
     let next_retry_ms = if attempts >= max_attempts {
         None
     } else {
@@ -1378,6 +1434,7 @@ pub fn record_media_day_failure(
         updated_ms: prev.as_ref().map_or(now_ms, |p| p.updated_ms),
         live_arrival: prev.as_ref().is_some_and(|p| p.live_arrival),
         attempts,
+        failure_revision: CURRENT_MEDIA_FAILURE_REVISION,
         next_retry_ms,
         reason: prev.and_then(|p| p.reason),
         last_error: Some(error.chars().take(240).collect()),
@@ -1403,6 +1460,46 @@ pub fn clear_day_media_pending(journal_root: &Path, day: &str) -> Result<(), Str
     solstone_core_journal_io::entry::remove_file(journal_root, &rel)
         .map(|_| ())
         .map_err(|err| err.to_string())
+}
+
+/// Remove a settled dirty-day marker unless a newer arrival (`updated_ms > run_started_ms`)
+/// was recorded while this run was executing.
+///
+/// Returns `Ok(true)` if an on-disk marker was removed, `Ok(false)` if no marker existed or
+/// a newer marker was preserved, and `Err` on unreadable marker or removal I/O errors.
+pub fn clear_day_media_pending_if_not_newer(
+    journal_root: &Path,
+    day: &str,
+    run_started_ms: i64,
+) -> Result<bool, String> {
+    if !is_date_key(day) {
+        return Ok(false);
+    }
+    let rel = pending_marker_rel(day);
+    let path = contained_path(journal_root, &rel).map_err(|err| err.to_string())?;
+    match observe_json_durable::<PendingMediaDay>(ArtifactId::ActivityMediaPending, &path) {
+        DurableObservation::Absent => return Ok(false),
+        DurableObservation::Present(record)
+            if record.day == day && record.updated_ms > run_started_ms =>
+        {
+            return Ok(false);
+        }
+        DurableObservation::Unreadable { source, .. } => {
+            return Err(format!(
+                "unreadable pending media marker for {day}: {source}"
+            ));
+        }
+        DurableObservation::Present(_) | DurableObservation::Malformed { .. } => {}
+    }
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "system internal: remove coalesced activity-media dirty-day cache marker"
+    )]
+    match solstone_core_journal_io::entry::remove_file(journal_root, &rel) {
+        Ok(solstone_core_journal_io::entry::Removed::Unlinked) => Ok(true),
+        Ok(solstone_core_journal_io::entry::Removed::AlreadyAbsent) => Ok(false),
+        Err(err) => Err(err.to_string()),
+    }
 }
 
 /// List all dirty-day markers whose debounce or retry backoff has elapsed, newest day first.
@@ -1434,20 +1531,188 @@ pub fn list_due_media_pending_days(
         let Some(record) = read_pending_media_day(journal_root, day) else {
             continue;
         };
-        if record.attempts >= max_attempts {
-            continue;
-        }
-        let ready = if let Some(retry_at) = record.next_retry_ms {
-            now_ms >= retry_at
-        } else if day == today {
-            now_ms.saturating_sub(record.updated_ms) >= live_debounce_ms
-        } else {
-            true
-        };
-        if ready {
+        if record.is_due(today, now_ms, live_debounce_ms, max_attempts) {
             due.push(record);
         }
     }
     due.sort_by(|a, b| b.day.cmp(&a.day));
     due
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods)]
+mod tests {
+    use super::*;
+    use crate::test_support::TempDir;
+
+    #[test]
+    fn legacy_pending_media_day_revision_cap_field_preservation_and_unlock() {
+        let root = TempDir::new();
+        let day = "20260414";
+        let today = "20261209";
+        let now_ms = 1_796_865_000_000_i64;
+        let pending_dir = root.path().join("health/activity-media-pending");
+        fs::create_dir_all(&pending_dir).unwrap();
+
+        // Exact legacy 2.0.105 format without `"failure_revision"`.
+        let legacy_json = r#"{
+  "day": "20260414",
+  "updated_ms": 1796790335106,
+  "live_arrival": true,
+  "attempts": 8,
+  "reason": "photo_observation_updated",
+  "last_error": "conflict: owning facet no longer exists"
+}"#;
+        fs::write(pending_dir.join(format!("{day}.json")), legacy_json).unwrap();
+
+        let loaded = read_pending_media_day(root.path(), day).expect("legacy marker readable");
+        assert_eq!(loaded.failure_revision, 0);
+        assert_eq!(loaded.attempts, DEFAULT_MAX_MEDIA_DAY_ATTEMPTS);
+        assert!(
+            loaded.is_due(
+                today,
+                now_ms,
+                DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+            ),
+            "legacy revision-0 capped marker must unlock once after upgrade"
+        );
+        let due = list_due_media_pending_days(
+            root.path(),
+            today,
+            now_ms,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+        );
+        assert_eq!(due.len(), 1);
+        assert_eq!(due[0].day, day);
+
+        // Recording a failure against the legacy marker resets attempts to 1, stamps
+        // CURRENT_MEDIA_FAILURE_REVISION, and preserves updated_ms, live_arrival, reason.
+        let first_new = record_media_day_failure(
+            root.path(),
+            day,
+            now_ms,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+            "new_error_1",
+        )
+        .unwrap();
+        assert_eq!(first_new.attempts, 1);
+        assert_eq!(first_new.failure_revision, CURRENT_MEDIA_FAILURE_REVISION);
+        assert_eq!(first_new.updated_ms, 1_796_790_335_106);
+        assert!(first_new.live_arrival);
+        assert_eq!(
+            first_new.reason.as_deref(),
+            Some("photo_observation_updated")
+        );
+        assert_eq!(first_new.next_retry_ms, Some(now_ms + RETRY_BACKOFF_MS[0]));
+
+        // Drive to DEFAULT_MAX_MEDIA_DAY_ATTEMPTS at CURRENT_MEDIA_FAILURE_REVISION.
+        let mut last = first_new;
+        for step in 2..=DEFAULT_MAX_MEDIA_DAY_ATTEMPTS {
+            last = record_media_day_failure(
+                root.path(),
+                day,
+                now_ms + i64::from(step) * 1000,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+                &format!("new_error_{step}"),
+            )
+            .unwrap();
+        }
+        assert_eq!(last.attempts, DEFAULT_MAX_MEDIA_DAY_ATTEMPTS);
+        assert_eq!(last.failure_revision, CURRENT_MEDIA_FAILURE_REVISION);
+        assert_eq!(last.next_retry_ms, None);
+        assert!(!last.is_due(
+            today,
+            now_ms + 86_400_000,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+        ));
+        assert!(
+            list_due_media_pending_days(
+                root.path(),
+                today,
+                now_ms + 86_400_000,
+                DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+            )
+            .is_empty()
+        );
+
+        // New input via mark_day_media_pending resets attempts, stamps current revision, and unlocks.
+        mark_day_media_pending(root.path(), day, now_ms + 90_000, false, "new_photo").unwrap();
+        let reopened = read_pending_media_day(root.path(), day).unwrap();
+        assert_eq!(reopened.attempts, 0);
+        assert_eq!(reopened.failure_revision, CURRENT_MEDIA_FAILURE_REVISION);
+        assert_eq!(reopened.next_retry_ms, None);
+        assert!(reopened.live_arrival, "existing live_arrival stays sticky");
+        assert!(reopened.is_due(
+            today,
+            now_ms + 90_000,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+        ));
+
+        // Uncapped legacy marker (attempts: 5, failure_revision: 0) still respects next_retry_ms.
+        let uncapped_day = "20261206";
+        let retry_at = now_ms + 300_000;
+        let legacy_uncapped = format!(
+            r#"{{"day":"{uncapped_day}","updated_ms":{now_ms},"live_arrival":false,"attempts":5,"next_retry_ms":{retry_at},"reason":"recording_changed","last_error":"incomplete_json_length"}}"#
+        );
+        fs::write(
+            pending_dir.join(format!("{uncapped_day}.json")),
+            legacy_uncapped,
+        )
+        .unwrap();
+        let uncapped = read_pending_media_day(root.path(), uncapped_day).unwrap();
+        assert_eq!(uncapped.failure_revision, 0);
+        assert!(!uncapped.is_due(
+            today,
+            retry_at - 1,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+        ));
+        assert!(uncapped.is_due(
+            today,
+            retry_at,
+            DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS
+        ));
+    }
+
+    #[test]
+    fn clear_day_media_pending_if_not_newer_covers_all_branches() {
+        let root = TempDir::new();
+        let day = "20260414";
+        let run_started_ms = 1_796_800_000_000_i64;
+
+        // Invalid day and absent marker -> Ok(false).
+        assert!(
+            !clear_day_media_pending_if_not_newer(root.path(), "bad-day", run_started_ms).unwrap()
+        );
+        assert!(!clear_day_media_pending_if_not_newer(root.path(), day, run_started_ms).unwrap());
+
+        // Exact boundary updated_ms == run_started_ms -> removed (Ok(true)).
+        mark_day_media_pending(root.path(), day, run_started_ms, false, "test").unwrap();
+        assert!(clear_day_media_pending_if_not_newer(root.path(), day, run_started_ms).unwrap());
+        assert!(read_pending_media_day(root.path(), day).is_none());
+
+        // Newer arrival updated_ms > run_started_ms -> preserved (Ok(false)).
+        mark_day_media_pending(root.path(), day, run_started_ms + 1, true, "new_arrival").unwrap();
+        assert!(!clear_day_media_pending_if_not_newer(root.path(), day, run_started_ms).unwrap());
+        let preserved = read_pending_media_day(root.path(), day).expect("newer marker kept");
+        assert_eq!(preserved.updated_ms, run_started_ms + 1);
+
+        // Malformed JSON marker -> removed (Ok(true)).
+        let marker_path = root
+            .path()
+            .join(format!("health/activity-media-pending/{day}.json"));
+        fs::write(&marker_path, "{corrupt").unwrap();
+        assert!(clear_day_media_pending_if_not_newer(root.path(), day, run_started_ms).unwrap());
+        assert!(!marker_path.exists());
+
+        // Unreadable marker (directory at marker path, cross-platform) -> Err.
+        fs::create_dir_all(&marker_path).unwrap();
+        assert!(clear_day_media_pending_if_not_newer(root.path(), day, run_started_ms).is_err());
+    }
 }

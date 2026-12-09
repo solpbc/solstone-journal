@@ -224,13 +224,17 @@ pub fn list_activity_day_stems(
 ) -> Result<Vec<String>, ActivityRecordStoreError> {
     let dir = contained_path(root, &format!("facets/{facet}/activities"))
         .map_err(ActivityRecordStoreError::from)?;
-    if !dir.is_dir() {
-        return Ok(Vec::new());
-    }
-    let entries = std::fs::read_dir(&dir).map_err(|source| ReadError::Io {
-        path: dir.clone(),
-        source,
-    })?;
+    let entries = match std::fs::read_dir(&dir) {
+        Ok(entries) => entries,
+        Err(source) if source.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(source) => {
+            return Err(ReadError::Io {
+                path: dir.clone(),
+                source,
+            }
+            .into());
+        }
+    };
     let mut stems = Vec::new();
     for entry in entries {
         let entry = entry.map_err(|source| ReadError::Io {
@@ -3320,6 +3324,12 @@ mod tests {
 
         let missing = list_activity_day_stems(root.path(), "missing").unwrap();
         assert!(missing.is_empty());
+
+        // A non-directory entry at `facets/<facet>/activities` must fail loud, not look empty.
+        let file_facet = root.path().join("facets/not_a_dir");
+        std::fs::create_dir_all(&file_facet).unwrap();
+        std::fs::write(file_facet.join("activities"), "not a directory").unwrap();
+        assert!(list_activity_day_stems(root.path(), "not_a_dir").is_err());
     }
 
     #[test]

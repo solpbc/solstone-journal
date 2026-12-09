@@ -165,6 +165,24 @@ impl DiscoveryTalentRoots {
     }
 }
 
+fn resolve_activity_media_prompt_sha(
+    roots: Option<&DiscoveryTalentRoots>,
+) -> Result<String, String> {
+    match roots {
+        Some(roots) => {
+            roots.revalidate()?;
+            solstone_core_talent_runtime::activity_media::installed_prompt_sha256(
+                &roots.talent,
+                &roots.apps,
+            )
+        }
+        None => {
+            let (talent, apps) = daily_coverage::package_roots()?;
+            solstone_core_talent_runtime::activity_media::installed_prompt_sha256(&talent, &apps)
+        }
+    }
+}
+
 fn read_coverage(
     journal: &Path,
     day: &str,
@@ -2232,6 +2250,27 @@ fn still_owed(
         )
         .map(|ready| !ready);
     }
+    if argv.iter().any(|arg| arg == "--activity-media") {
+        let intents = work_intent::read(journal)?;
+        if intents
+            .get(day)
+            .is_some_and(|intent| intent.owner_stopped || intent.from_scratch)
+        {
+            return Ok(false);
+        }
+        let prompt_sha = resolve_activity_media_prompt_sha(roots)?;
+        let now = jiff::Timestamp::now();
+        let today = daily_coverage::local_day(journal, now);
+        return Ok(
+            solstone_core_talent_runtime::activity_media::day_needs_media_backfill(
+                journal,
+                day,
+                &prompt_sha,
+                &today,
+                now.as_millisecond(),
+            ),
+        );
+    }
     if !argv.iter().any(|arg| arg == "--daily-only") {
         return Err("unknown discovered work command".into());
     }
@@ -2757,6 +2796,13 @@ fn reconcile_pass_with_roots(
     }
     let now = jiff::Timestamp::now();
     let pass_day = daily_coverage::local_day(journal, now);
+    let media_prompt_sha = match resolve_activity_media_prompt_sha(roots) {
+        Ok(sha) => Some(sha),
+        Err(error) => {
+            log::warn!("activity media backfill skipped: {error}");
+            None
+        }
+    };
     solstone_core_system::daily_coverage::activate_daily_inputs_checked(journal, now, checkpoint)?;
     let coverage_pass = match roots {
         Some(roots) => daily_coverage::DailyCoveragePass::load_with_roots(
@@ -3207,8 +3253,15 @@ fn reconcile_pass_with_roots(
         // across `[day - 1, day, day + 1]` run in Band 4 (`WorkBand::Import`), honoring
         // `policy.permits(band)` and `processing.backfill_paused`. Deliberately NOT counted
         // in `activities_owed` and never blocks `fulfilled_days` or day close.
-        if !intents.get(&day).is_some_and(|intent| intent.from_scratch)
-            && solstone_core_talent_runtime::activity_media::day_needs_media_backfill(journal, &day)
+        if ordinary_work
+            && let Some(prompt_sha) = media_prompt_sha.as_deref()
+            && solstone_core_talent_runtime::activity_media::day_needs_media_backfill(
+                journal,
+                &day,
+                prompt_sha,
+                &pass_day,
+                jiff::Timestamp::now().as_millisecond(),
+            )
         {
             let today_media = jiff::Timestamp::now()
                 .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
@@ -3547,6 +3600,13 @@ pub fn check_activity_media(
             .date()
     });
     let policy = solstone_core_system::work_policy::WorkPolicy::read(journal);
+    let intents = match work_intent::read(journal) {
+        Ok(intents) => intents,
+        Err(error) => {
+            log::warn!("activity media pending scan skipped: work intent unreadable: {error}");
+            return;
+        }
+    };
     for pending in list_due_media_pending_days(
         journal,
         today,
@@ -3554,6 +3614,12 @@ pub fn check_activity_media(
         DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
         DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
     ) {
+        if intents
+            .get(&pending.day)
+            .is_some_and(|intent| intent.owner_stopped || intent.from_scratch)
+        {
+            continue;
+        }
         let reference = format!("supervisor-media-{}", pending.day);
         if queue.contains_reference(&reference) {
             continue;
@@ -9570,5 +9636,328 @@ mod tests {
         #[cfg(unix)]
         drop(chmod_dir_guard);
         q.shutdown();
+    }
+
+    #[test]
+    fn activity_media_discovery_still_owed_and_check_activity_media_convergence() {
+        use solstone_core_segment::visual_still::{
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS, mark_day_media_pending, record_media_day_failure,
+        };
+        use solstone_core_talent_runtime::activity_media::{
+            DEFAULT_WINDOW_MIN, POLICY_VERSION, default_prompt_sha256, installed_prompt_sha256,
+            provenance::{ActivityMediaProvenance, provenance_path, write_provenance},
+        };
+
+        let root = tempfile::tempdir().unwrap();
+        let day = "20260414";
+        let reference = format!("supervisor-media-{day}");
+        std::fs::create_dir_all(root.path().join("config")).unwrap();
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            serde_json::to_vec_pretty(&serde_json::json!({
+                "identity": { "timezone": "UTC" },
+                "providers": { "active": { "provider": "local" } },
+                "facets": { "work": { "title": "Work" } }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let fid = solstone_core_facets::admit_activity_destination(root.path(), "work").unwrap();
+        let act_dir = root.path().join("facets/work/activities");
+        std::fs::create_dir_all(&act_dir).unwrap();
+        std::fs::write(
+            act_dir.join(format!("{day}.jsonl")),
+            format!(
+                "{}\n",
+                serde_json::json!({
+                    "id": "w1",
+                    "destination_id": fid,
+                    "title": "Design review",
+                    "stream": "watch",
+                    "activity": "meeting",
+                    "segments": ["090000_1800"]
+                })
+            ),
+        )
+        .unwrap();
+        let photo_dir = root
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("photos/090500_1");
+        std::fs::create_dir_all(&photo_dir).unwrap();
+        std::fs::write(photo_dir.join("original.jpg"), b"jpg").unwrap();
+        std::fs::write(photo_dir.join("image_transcript.md"), "# photo\n").unwrap();
+        std::fs::write(
+            photo_dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            serde_json::to_vec(&serde_json::json!({ "status": "kept" })).unwrap(),
+        )
+        .unwrap();
+
+        let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        let roots = DiscoveryTalentRoots {
+            rebuild_recovery: false,
+            talent: payload.join("talent"),
+            apps: payload.join("apps"),
+        };
+        let installed_sha = installed_prompt_sha256(&roots.talent, &roots.apps).unwrap();
+        assert_ne!(installed_sha, default_prompt_sha256());
+
+        let task = DiscoveredTask {
+            day_request: None,
+            request: BusTaskRequest {
+                cmd: TaskArgv::from_wire(canonical_journal_command([
+                    "think",
+                    "-v",
+                    "--activity-media",
+                    "--day",
+                    day,
+                ]))
+                .unwrap(),
+                reference: reference.clone(),
+                day: Some(day.to_owned()),
+                scheduler_name: None,
+                queue_if_active_cmd_differs: false,
+                priority: None,
+                daily_catchup_provenance: None,
+            },
+        };
+        let stopped = AtomicBool::new(false);
+
+        // 1. Policy-permitted baseline: both `reconcile_pass_with_roots` and `still_owed` admit.
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(
+            q.contains_reference(&reference),
+            "baseline reconcile_pass_with_roots must emit --activity-media task"
+        );
+        assert!(still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        q.shutdown();
+
+        // 2. Negative SHA twin: provenance settled only at `default_prompt_sha256()` is STILL owed.
+        write_provenance(
+            root.path(),
+            day,
+            &ActivityMediaProvenance {
+                policy_version: POLICY_VERSION.to_owned(),
+                prompt_sha256: default_prompt_sha256(),
+                window_min: DEFAULT_WINDOW_MIN,
+                fts_complete: true,
+                settled: true,
+                ..ActivityMediaProvenance::default()
+            },
+        )
+        .unwrap();
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(q.contains_reference(&reference));
+        assert!(still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        q.shutdown();
+
+        // 3. Settled at installed `activity_media.md` prompt SHA -> omitted and `Ok(false)`.
+        write_provenance(
+            root.path(),
+            day,
+            &ActivityMediaProvenance {
+                policy_version: POLICY_VERSION.to_owned(),
+                prompt_sha256: installed_sha.clone(),
+                window_min: DEFAULT_WINDOW_MIN,
+                fts_complete: true,
+                settled: true,
+                ..ActivityMediaProvenance::default()
+            },
+        )
+        .unwrap();
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(!q.contains_reference(&reference));
+        assert!(!still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        q.shutdown();
+
+        // Clear provenance for intent / pending-marker / talent-root checks.
+        std::fs::remove_file(provenance_path(root.path(), day).unwrap()).unwrap();
+
+        // 4. Backoff and current-revision cap suppress both discovery and `still_owed`.
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        record_media_day_failure(
+            root.path(),
+            day,
+            now_ms,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+            "temp_err",
+        )
+        .unwrap();
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(!q.contains_reference(&reference));
+        assert!(!still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        q.shutdown();
+
+        for step in 2..=DEFAULT_MAX_MEDIA_DAY_ATTEMPTS {
+            record_media_day_failure(
+                root.path(),
+                day,
+                now_ms - 86_400_000 + i64::from(step) * 1000,
+                DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+                "capped",
+            )
+            .unwrap();
+        }
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(!q.contains_reference(&reference));
+        assert!(!still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        q.shutdown();
+        solstone_core_segment::visual_still::clear_day_media_pending(root.path(), day).unwrap();
+
+        // 5. `from_scratch` and `owner_stopped` suppress discovery, `still_owed`, and `check_activity_media`.
+        work_intent::register(root.path(), day, true).unwrap();
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(!q.contains_reference(&reference));
+        assert!(!still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        q.shutdown();
+
+        mark_day_media_pending(root.path(), day, now_ms - 600_000, true, "due").unwrap();
+        let q = queue(root.path());
+        let mut last_scan = Instant::now() - SETTLE_SCAN_INTERVAL - Duration::from_secs(1);
+        check_activity_media(
+            root.path(),
+            &q,
+            &mut last_scan,
+            Instant::now(),
+            now_ms,
+            "20261209",
+        );
+        assert!(
+            !q.contains_reference(&reference),
+            "check_activity_media must skip from_scratch days"
+        );
+        q.shutdown();
+
+        work_intent::register(root.path(), day, false).unwrap();
+        work_intent::stop_rebuilds(root.path()).unwrap();
+        let q = queue(root.path());
+        reconcile_pass_with_roots(root.path(), &q, &stopped, false, Some(&roots), &|| Ok(()))
+            .unwrap();
+        assert!(!q.contains_reference(&reference));
+        assert!(!still_owed(root.path(), &task, Some(&roots), &|| Ok(())).unwrap());
+        let mut last_scan = Instant::now() - SETTLE_SCAN_INTERVAL - Duration::from_secs(1);
+        check_activity_media(
+            root.path(),
+            &q,
+            &mut last_scan,
+            Instant::now(),
+            now_ms,
+            "20261209",
+        );
+        assert!(
+            !q.contains_reference(&reference),
+            "check_activity_media must skip owner_stopped days"
+        );
+        q.shutdown();
+
+        // Unreadable `health/work-intent.json` -> `check_activity_media` fails closed (zero submits).
+        std::fs::write(root.path().join("health/work-intent.json"), "{").unwrap();
+        let q = queue(root.path());
+        let mut last_scan = Instant::now() - SETTLE_SCAN_INTERVAL - Duration::from_secs(1);
+        check_activity_media(
+            root.path(),
+            &q,
+            &mut last_scan,
+            Instant::now(),
+            now_ms,
+            "20261209",
+        );
+        assert!(
+            !q.contains_reference(&reference),
+            "check_activity_media must fail closed on unreadable work-intent.json"
+        );
+        q.shutdown();
+
+        // Clean intent -> `check_activity_media` submits the due marker.
+        std::fs::remove_file(root.path().join("health/work-intent.json")).unwrap();
+        let q = queue(root.path());
+        let mut last_scan = Instant::now() - SETTLE_SCAN_INTERVAL - Duration::from_secs(1);
+        check_activity_media(
+            root.path(),
+            &q,
+            &mut last_scan,
+            Instant::now(),
+            now_ms,
+            "20261209",
+        );
+        assert!(
+            q.contains_reference(&reference),
+            "check_activity_media must submit due marker on normal day"
+        );
+        q.shutdown();
+        solstone_core_segment::visual_still::clear_day_media_pending(root.path(), day).unwrap();
+
+        // 6a. Missing DiscoveryTalentRoots directory -> BOTH `still_owed` and `reconcile_pass_with_roots` return `Err`.
+        let missing_roots = DiscoveryTalentRoots {
+            rebuild_recovery: false,
+            talent: root.path().join("no-such-talent-dir"),
+            apps: roots.apps.clone(),
+        };
+        let q = queue(root.path());
+        assert!(
+            reconcile_pass_with_roots(
+                root.path(),
+                &q,
+                &stopped,
+                false,
+                Some(&missing_roots),
+                &|| Ok(())
+            )
+            .is_err()
+        );
+        assert!(still_owed(root.path(), &task, Some(&missing_roots), &|| Ok(())).is_err());
+        q.shutdown();
+
+        // 6b. Valid directories lacking `activity_media.md` OR with empty body -> `still_owed`
+        // returns `Err`, while `reconcile_pass_with_roots` succeeds with zero `--activity-media` candidates.
+        for write_empty in [false, true] {
+            let custom = tempfile::tempdir().unwrap();
+            let talent_dir = custom.path().join("talent");
+            let apps_dir = custom.path().join("apps");
+            std::fs::create_dir_all(&talent_dir).unwrap();
+            std::fs::create_dir_all(&apps_dir).unwrap();
+            if write_empty {
+                std::fs::write(
+                    talent_dir.join("activity_media.md"),
+                    "{\n  \"type\": \"generate\",\n  \"output\": \"json\"\n}\n\n",
+                )
+                .unwrap();
+            }
+            let partial_roots = DiscoveryTalentRoots {
+                rebuild_recovery: false,
+                talent: talent_dir,
+                apps: apps_dir,
+            };
+            assert!(still_owed(root.path(), &task, Some(&partial_roots), &|| Ok(())).is_err());
+            let q = queue(root.path());
+            reconcile_pass_with_roots(
+                root.path(),
+                &q,
+                &stopped,
+                false,
+                Some(&partial_roots),
+                &|| Ok(()),
+            )
+            .unwrap();
+            assert!(
+                !q.contains_reference(&reference),
+                "reconcile_pass_with_roots must skip media backfill without falling back to default_prompt_sha256"
+            );
+            q.shutdown();
+        }
     }
 }

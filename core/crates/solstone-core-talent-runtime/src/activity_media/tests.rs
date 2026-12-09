@@ -745,10 +745,23 @@ fn cross_midnight_backfill_and_pacific_honolulu_utc() {
         true,
     );
 
+    let installed_sha = super::default_prompt_sha256();
     assert!(window_has_ready_visual_still(tmp.path(), "20261115"));
-    assert!(day_needs_media_backfill(tmp.path(), "20261115"));
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        "20261115",
+        &installed_sha,
+        "20261117",
+        1_796_000_000_000,
+    ));
     // Photo-only day 20261116 has 0 non-media activities -> not queued.
-    assert!(!day_needs_media_backfill(tmp.path(), "20261116"));
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        "20261116",
+        &installed_sha,
+        "20261117",
+        1_796_000_000_000,
+    ));
 
     let plan = plan_day_media(
         tmp.path(),
@@ -1295,4 +1308,943 @@ fn live_schema_jsonl_header_clock_story_body_and_activity_summary() {
         pkt.contains("Follow up with receipts note."),
         "details reaches packet"
     );
+}
+
+#[test]
+fn undeclared_and_malformed_facets_do_not_break_deterministic_apply_or_finalization() {
+    let empty = tempdir().unwrap();
+    assert!(
+        solstone_core_facets::list_admissible_activity_facets(empty.path())
+            .unwrap()
+            .is_empty(),
+        "absent facets/ dir must return empty Ok"
+    );
+
+    let tmp = tempdir().unwrap();
+    init_journal(tmp.path(), "UTC");
+
+    // Declared muted facet `"archive"` + declared legacy facet without `"id"`.
+    solstone_core_facets::create_facet(tmp.path(), "archive", "Archive", "", "", "", None).unwrap();
+    let _ = solstone_core_facets::ensure_daily_facet_id(tmp.path(), "archive");
+    solstone_core_facets::set_facet_muted(tmp.path(), "archive", true).unwrap();
+
+    let legacy_dir = tmp.path().join("facets/legacy_no_id");
+    fs::create_dir_all(legacy_dir.join("activities")).unwrap();
+    fs::write(
+        legacy_dir.join("facet.json"),
+        serde_json::to_vec_pretty(&json!({ "title": "Legacy No ID" })).unwrap(),
+    )
+    .unwrap();
+
+    // Undeclared, invalid-id, invalid-JSON, non-object JSON, unreadable (dir), and dot-directory.
+    let ghost_act = tmp.path().join("facets/ghost/activities");
+    fs::create_dir_all(&ghost_act).unwrap();
+    fs::write(
+        ghost_act.join("20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "g1",
+                "title": "undeclared task",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["090000_600"]
+            })
+        ),
+    )
+    .unwrap();
+
+    let bad_id_dir = tmp.path().join("facets/bad_id");
+    fs::create_dir_all(bad_id_dir.join("activities")).unwrap();
+    let bad_id_bytes = serde_json::to_vec_pretty(&json!({
+        "id": "not-a-valid-facet-id",
+        "title": "Bad ID"
+    }))
+    .unwrap();
+    fs::write(bad_id_dir.join("facet.json"), &bad_id_bytes).unwrap();
+    fs::write(
+        bad_id_dir.join("activities/20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "b1",
+                "title": "bad id task",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["091000_600"]
+            })
+        ),
+    )
+    .unwrap();
+
+    let bad_json_dir = tmp.path().join("facets/bad_json");
+    fs::create_dir_all(bad_json_dir.join("activities")).unwrap();
+    let bad_json_bytes = b"{not-valid-json".to_vec();
+    fs::write(bad_json_dir.join("facet.json"), &bad_json_bytes).unwrap();
+
+    let non_obj_dir = tmp.path().join("facets/non_obj");
+    fs::create_dir_all(non_obj_dir.join("activities")).unwrap();
+    let non_obj_bytes = b"[1, 2, 3]".to_vec();
+    fs::write(non_obj_dir.join("facet.json"), &non_obj_bytes).unwrap();
+
+    let dir_decl = tmp.path().join("facets/dir_decl");
+    fs::create_dir_all(dir_decl.join("facet.json")).unwrap();
+    fs::create_dir_all(dir_decl.join("activities")).unwrap();
+
+    fs::create_dir_all(tmp.path().join("facets/.hidden/activities")).unwrap();
+
+    // Verify exact cross-category sort order (`"archive"` muted + `"legacy_no_id"` + `"personal"` + `"work"`).
+    assert_eq!(
+        solstone_core_facets::list_admissible_activity_facets(tmp.path()).unwrap(),
+        vec!["archive", "legacy_no_id", "personal", "work"]
+    );
+
+    // Write valid activities in declared facets (including D1 member segment `"090500_1"`).
+    write_activity_rows(
+        tmp.path(),
+        "work",
+        "20260414",
+        &[json!({
+            "id": "w1",
+            "title": "Morning standup",
+            "stream": "watch",
+            "activity": "meeting",
+            "segments": ["090000_1800", "090500_1"]
+        })],
+    );
+    write_activity_rows(
+        tmp.path(),
+        "archive",
+        "20260414",
+        &[json!({
+            "id": "a1",
+            "title": "Archived review",
+            "stream": "watch",
+            "activity": "work",
+            "segments": ["110000_600"]
+        })],
+    );
+    fs::write(
+        legacy_dir.join("activities/20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "l1",
+                "title": "Legacy activity",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["120000_600"]
+            })
+        ),
+    )
+    .unwrap();
+
+    // Ready photo far from morning activities (`22:05Z`, 0 candidates) so it enters
+    // `deterministic_still_keys` and forces `apply_deterministic_links` to invoke
+    // `apply_activity_media_cluster_checked` over every discovered activity facet.
+    write_photo(
+        tmp.path(),
+        "20260414",
+        "photos",
+        "220500_1",
+        b"det-photo",
+        Some("2026-04-14T22:05:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Ready,
+        Some("Evening desk lamp"),
+        None,
+        None,
+        &[],
+        true,
+    );
+
+    let plan = plan_day_media(
+        tmp.path(),
+        "20260414",
+        DEFAULT_WINDOW_MIN,
+        None,
+        None,
+        D2_ENABLED,
+        "2026-04-14T15:00:00Z",
+    )
+    .unwrap();
+    let discovered_facets: BTreeSet<&str> = plan
+        .discovery
+        .activities
+        .iter()
+        .map(|a| a.facet.as_str())
+        .collect();
+    assert_eq!(
+        discovered_facets,
+        BTreeSet::from(["archive", "legacy_no_id", "work"])
+    );
+    assert!(
+        !plan.discovery.deterministic_still_keys.is_empty(),
+        "D1 still must exercise apply_activity_media_cluster_checked"
+    );
+
+    apply_deterministic_links(tmp.path(), &plan, false, "2026-04-14T15:00:01Z").unwrap();
+    finalize_day_media(tmp.path(), &plan, true, "2026-04-14T15:00:02Z").unwrap();
+
+    let prov = read_provenance(tmp.path(), "20260414").expect("provenance written");
+    assert!(prov.settled);
+    // Malformed declarations must never be mutated or set aside.
+    assert_eq!(
+        fs::read(bad_id_dir.join("facet.json")).unwrap(),
+        bad_id_bytes
+    );
+    assert_eq!(
+        fs::read(bad_json_dir.join("facet.json")).unwrap(),
+        bad_json_bytes
+    );
+    assert_eq!(
+        fs::read(non_obj_dir.join("facet.json")).unwrap(),
+        non_obj_bytes
+    );
+}
+
+#[test]
+fn undeclared_only_day_reports_no_non_media_activity() {
+    let tmp = tempdir().unwrap();
+    init_journal(tmp.path(), "UTC");
+    for (dir_name, decl) in [
+        ("ghost", None),
+        ("bad_id", Some(br#"{"id":"bad","title":"Bad"}"#.as_slice())),
+    ] {
+        let fdir = tmp.path().join("facets").join(dir_name);
+        fs::create_dir_all(fdir.join("activities")).unwrap();
+        if let Some(bytes) = decl {
+            fs::write(fdir.join("facet.json"), bytes).unwrap();
+        }
+        fs::write(
+            fdir.join("activities/20260415.jsonl"),
+            format!(
+                "{}\n",
+                json!({
+                    "id": "g1",
+                    "title": "undeclared task",
+                    "stream": "watch",
+                    "activity": "work",
+                    "segments": ["090000_600"]
+                })
+            ),
+        )
+        .unwrap();
+    }
+    write_photo(
+        tmp.path(),
+        "20260415",
+        "photos",
+        "090500_1",
+        b"still-bytes",
+        Some("2026-04-15T09:05:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Ready,
+        Some("Coffee mug"),
+        None,
+        None,
+        &[],
+        true,
+    );
+    assert!(!solstone_core_facets::day_has_non_media_activity(
+        tmp.path(),
+        "20260415"
+    ));
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        "20260415",
+        &super::default_prompt_sha256(),
+        "20261209",
+        1_796_800_000_000,
+    ));
+}
+
+#[test]
+fn scrub_erased_media_coords_isolates_failures_across_undeclared_and_damaged_facets() {
+    let tmp = tempdir().unwrap();
+    init_journal(tmp.path(), "UTC");
+
+    let erased_link = serde_json::to_value(vec![ActivityMediaLink {
+        r#ref: solstone_core_segment::visual_still::VisualStillRef {
+            day: "20260414".to_owned(),
+            stream: "photos".to_owned(),
+            segment: "090500_erased".to_owned(),
+            kind: VisualStillKind::Photo,
+            artifact_selector: "original.jpg".to_owned(),
+            source_sha256: Some("deadbeef".to_owned()),
+            observation_revision: 1,
+        },
+        relation: ActivityMediaRelation::SceneOfActivity,
+        origin: ActivityMediaOrigin::AutoTalent,
+        evidence: vec!["S1.desc".to_owned(), "A1.title".to_owned()],
+        rank: 1,
+        policy_version: POLICY_VERSION.to_owned(),
+        packet_fingerprint: "fp-erased-1".to_owned(),
+        partial_input: false,
+        linked_at: "2026-04-14T10:00:00Z".to_owned(),
+    }])
+    .unwrap();
+
+    // Create `"a0_undeclared"` FIRST (both alphabetically and in creation order).
+    let a0_dir = tmp.path().join("facets/a0_undeclared/activities");
+    fs::create_dir_all(&a0_dir).unwrap();
+    fs::write(
+        a0_dir.join("20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "u1",
+                "title": "undeclared",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["090000_600"],
+                "media": erased_link
+            })
+        ),
+    )
+    .unwrap();
+
+    solstone_core_facets::create_facet(tmp.path(), "a1_first", "A1 First", "", "", "", None)
+        .unwrap();
+    let _ = solstone_core_facets::ensure_daily_facet_id(tmp.path(), "a1_first");
+
+    let b_damaged = tmp.path().join("facets/b_damaged");
+    fs::create_dir_all(b_damaged.join("activities")).unwrap();
+    let b_damaged_bytes = b"{broken-json".to_vec();
+    fs::write(b_damaged.join("facet.json"), &b_damaged_bytes).unwrap();
+    fs::write(
+        b_damaged.join("activities/20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "d1",
+                "title": "damaged",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["093000_600"],
+                "media": erased_link
+            })
+        ),
+    )
+    .unwrap();
+
+    let b2_unreadable = tmp.path().join("facets/b2_unreadable_decl");
+    fs::create_dir_all(b2_unreadable.join("facet.json")).unwrap();
+    fs::create_dir_all(b2_unreadable.join("activities")).unwrap();
+    fs::write(
+        b2_unreadable.join("activities/20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "d2",
+                "title": "unreadable decl",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["094500_600"],
+                "media": erased_link
+            })
+        ),
+    )
+    .unwrap();
+
+    solstone_core_facets::create_facet(tmp.path(), "c_second", "C Second", "", "", "", None)
+        .unwrap();
+    let _ = solstone_core_facets::ensure_daily_facet_id(tmp.path(), "c_second");
+
+    // Also add an admissible facet with an invalid-UTF-8 activity file and a damaged facet
+    // whose `activities` entry is a regular file (both cross-platform unreadable).
+    solstone_core_facets::create_facet(tmp.path(), "b3_bad_utf8", "B3 Bad UTF8", "", "", "", None)
+        .unwrap();
+    let _ = solstone_core_facets::ensure_daily_facet_id(tmp.path(), "b3_bad_utf8");
+    fs::create_dir_all(tmp.path().join("facets/b3_bad_utf8/activities")).unwrap();
+    fs::write(
+        tmp.path()
+            .join("facets/b3_bad_utf8/activities/20260414.jsonl"),
+        [0xff, 0xfe],
+    )
+    .unwrap();
+
+    let b4_file_acts = tmp.path().join("facets/b4_file_acts");
+    fs::create_dir_all(&b4_file_acts).unwrap();
+    fs::write(b4_file_acts.join("facet.json"), b"{broken").unwrap();
+    fs::write(b4_file_acts.join("activities"), "not a directory").unwrap();
+
+    write_activity_rows(
+        tmp.path(),
+        "a1_first",
+        "20260414",
+        &[json!({
+            "id": "f1",
+            "title": "first declared",
+            "stream": "watch",
+            "activity": "work",
+            "segments": ["090000_600"],
+            "media": erased_link
+        })],
+    );
+    write_activity_rows(
+        tmp.path(),
+        "c_second",
+        "20260414",
+        &[json!({
+            "id": "s1",
+            "title": "second declared",
+            "stream": "watch",
+            "activity": "work",
+            "segments": ["100000_600"],
+            "media": erased_link
+        })],
+    );
+
+    let err = scrub_erased_media_coords(
+        tmp.path(),
+        &[(
+            "20260414".to_owned(),
+            "photos".to_owned(),
+            "090500_erased".to_owned(),
+        )],
+    )
+    .expect_err("residual erased media and unreadable activity files must report Err");
+    for expected in [
+        "a0_undeclared",
+        "b_damaged",
+        "b2_unreadable_decl",
+        "b3_bad_utf8",
+        "b4_file_acts",
+    ] {
+        assert!(err.contains(expected), "missing {expected} in err={err}");
+    }
+
+    // Both healthy declared facets MUST have been scrubbed despite earlier failures.
+    let a1_rows =
+        solstone_core_facets::read_activity_records_readable(tmp.path(), "a1_first", "20260414")
+            .unwrap();
+    let c_rows =
+        solstone_core_facets::read_activity_records_readable(tmp.path(), "c_second", "20260414")
+            .unwrap();
+    assert!(read_activity_media_links(&a1_rows[0]).is_empty());
+    assert!(read_activity_media_links(&c_rows[0]).is_empty());
+    // Malformed declaration bytes must remain completely untouched.
+    assert_eq!(
+        fs::read(b_damaged.join("facet.json")).unwrap(),
+        b_damaged_bytes
+    );
+
+    // Now replace `a0_undeclared` with ordinary activities (no erased link) and clean out the
+    // damaged/unreadable facets; re-seed declared erased links and verify clean `Ok`.
+    fs::write(
+        a0_dir.join("20260414.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "id": "u1",
+                "title": "ordinary undeclared",
+                "stream": "watch",
+                "activity": "work",
+                "segments": ["090000_600"]
+            })
+        ),
+    )
+    .unwrap();
+    for dir in [
+        "facets/b_damaged",
+        "facets/b2_unreadable_decl",
+        "facets/b3_bad_utf8",
+        "facets/b4_file_acts",
+    ] {
+        fs::remove_dir_all(tmp.path().join(dir)).unwrap();
+    }
+    write_activity_rows(
+        tmp.path(),
+        "a1_first",
+        "20260414",
+        &[json!({
+            "id": "f1",
+            "title": "first declared",
+            "stream": "watch",
+            "activity": "work",
+            "segments": ["090000_600"],
+            "media": erased_link
+        })],
+    );
+    write_activity_rows(
+        tmp.path(),
+        "c_second",
+        "20260414",
+        &[json!({
+            "id": "s1",
+            "title": "second declared",
+            "stream": "watch",
+            "activity": "work",
+            "segments": ["100000_600"],
+            "media": erased_link
+        })],
+    );
+    let touched = scrub_erased_media_coords(
+        tmp.path(),
+        &[(
+            "20260414".to_owned(),
+            "photos".to_owned(),
+            "090500_erased".to_owned(),
+        )],
+    )
+    .unwrap();
+    assert_eq!(
+        touched,
+        vec![
+            "facets/a1_first/activities/20260414.jsonl",
+            "facets/c_second/activities/20260414.jsonl"
+        ]
+    );
+}
+
+#[test]
+fn day_needs_media_backfill_honors_prompt_sha_pending_state_deferred_stills_and_stale_failed_clusters()
+ {
+    let tmp = tempdir().unwrap();
+    init_journal(tmp.path(), "UTC");
+    let day = "20261115";
+    let today = "20261209";
+    let now_ms = 1_796_865_000_000_i64;
+    let installed_sha = "1111222233334444";
+    assert_ne!(installed_sha, super::default_prompt_sha256());
+
+    write_activity_rows(
+        tmp.path(),
+        "work",
+        day,
+        &[json!({
+            "id": "a1",
+            "title": "Team standup",
+            "stream": "watch",
+            "activity": "meeting",
+            "segments": ["090000_1800"]
+        })],
+    );
+    // Ready sibling still (ensures `window_has_ready_visual_still` stays true throughout).
+    write_photo(
+        tmp.path(),
+        day,
+        "photos",
+        "090500_1",
+        b"ready-photo",
+        Some("2026-11-15T09:05:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Ready,
+        Some("Whiteboard sketch"),
+        None,
+        None,
+        &[],
+        true,
+    );
+
+    // 1. Settled provenance at installed SHA suppresses backfill; mismatched SHA does not.
+    let plan = plan_day_media(
+        tmp.path(),
+        day,
+        DEFAULT_WINDOW_MIN,
+        Some("custom installed prompt body".to_owned()),
+        None,
+        D2_ENABLED,
+        "2026-11-15T10:00:00Z",
+    )
+    .unwrap();
+    let custom_sha = plan.prompt_sha.clone();
+    assert_ne!(custom_sha, super::default_prompt_sha256());
+    finalize_day_media(tmp.path(), &plan, true, "2026-11-15T10:01:00Z").unwrap();
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        installed_sha,
+        today,
+        now_ms
+    ));
+
+    // 2. Stale `failed_clusters` alongside fresh `clusters[k]` cleared by clean `finalize_day_media`.
+    let mut prov_with_stale = read_provenance(tmp.path(), day).unwrap();
+    prov_with_stale.record_cluster_success(
+        POLICY_VERSION,
+        &custom_sha,
+        DEFAULT_WINDOW_MIN,
+        "c1",
+        "fp1",
+        "2026-11-15T10:00:00Z",
+    );
+    prov_with_stale.record_cluster_failure(
+        POLICY_VERSION,
+        &custom_sha,
+        DEFAULT_WINDOW_MIN,
+        "c1",
+        "fp1",
+        "transient_refresh_error",
+        "2026-11-15T10:02:00Z",
+    );
+    write_provenance(tmp.path(), day, &prov_with_stale).unwrap();
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+    finalize_day_media(tmp.path(), &plan, true, "2026-11-15T10:05:00Z").unwrap();
+    let healed = read_provenance(tmp.path(), day).unwrap();
+    assert!(healed.settled);
+    assert!(healed.failed_clusters.is_empty());
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+
+    // 3. Pending marker backoff, live debounce, current-rev cap, and legacy rev-0 cap.
+    // Wipe provenance so pending marker gates backfill.
+    fs::remove_file(super::provenance::provenance_path(tmp.path(), day).unwrap()).unwrap();
+    let failed = record_media_day_failure(
+        tmp.path(),
+        day,
+        now_ms,
+        DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+        "temp_err",
+    )
+    .unwrap();
+    let retry_at = failed.next_retry_ms.unwrap();
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        retry_at - 1
+    ));
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        retry_at
+    ));
+
+    // Today's 2-minute live debounce (negative + positive twin).
+    mark_day_media_pending(tmp.path(), day, now_ms, true, "live_photo").unwrap();
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        day,
+        now_ms + DEFAULT_MEDIA_LIVE_DEBOUNCE_MS - 1
+    ));
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        day,
+        now_ms + DEFAULT_MEDIA_LIVE_DEBOUNCE_MS
+    ));
+
+    // Cap at current revision -> false.
+    for step in 1..=DEFAULT_MAX_MEDIA_DAY_ATTEMPTS {
+        record_media_day_failure(
+            tmp.path(),
+            day,
+            now_ms + i64::from(step) * 1000,
+            DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+            "capped",
+        )
+        .unwrap();
+    }
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms + 86_400_000
+    ));
+
+    // Legacy rev-0 capped marker on disk -> true (recovers once).
+    let pending_path = tmp
+        .path()
+        .join(format!("health/activity-media-pending/{day}.json"));
+    fs::write(
+        &pending_path,
+        format!(
+            r#"{{"day":"{day}","updated_ms":{now_ms},"live_arrival":true,"attempts":8,"reason":"photo_observation_updated","last_error":"conflict: owning facet no longer exists"}}"#
+        ),
+    )
+    .unwrap();
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+    fs::remove_file(&pending_path).unwrap();
+
+    // 4. Deferred still alongside a Ready sibling still suppresses Band-4 loop until ready or captioned.
+    write_photo(
+        tmp.path(),
+        day,
+        "photos",
+        "091500_2",
+        b"deferred-photo",
+        Some("2026-11-15T09:15:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::TransientFailure,
+        None,
+        None,
+        None,
+        &[],
+        true,
+    );
+    let plan_with_deferred = plan_day_media(
+        tmp.path(),
+        day,
+        DEFAULT_WINDOW_MIN,
+        Some("custom installed prompt body".to_owned()),
+        None,
+        D2_ENABLED,
+        "2026-11-15T10:10:00Z",
+    )
+    .unwrap();
+    assert_eq!(plan_with_deferred.discovery.deferred_still_keys.len(), 1);
+    let expected_deferred = plan_with_deferred
+        .discovery
+        .deferred_still_keys
+        .iter()
+        .next()
+        .unwrap()
+        .clone();
+
+    // Legacy 2.0.105 unsettled provenance without `"deferred_stills"` triggers one re-evaluation.
+    let prov_file = super::provenance::provenance_path(tmp.path(), day).unwrap();
+    fs::create_dir_all(prov_file.parent().unwrap()).unwrap();
+    fs::write(
+        &prov_file,
+        serde_json::to_vec_pretty(&json!({
+            "policy_version": POLICY_VERSION,
+            "prompt_sha256": custom_sha,
+            "window_min": DEFAULT_WINDOW_MIN,
+            "fts_complete": true,
+            "deterministic_fingerprint": plan_with_deferred.deterministic_fingerprint,
+            "clusters": {},
+            "settled": false,
+            "updated_at": "2026-11-15T10:10:00Z"
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(
+        read_provenance(tmp.path(), day)
+            .unwrap()
+            .deferred_stills
+            .is_empty()
+    );
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+
+    // Finalizing cleanly persists `deferred_stills` and suppresses Band-4 despite the Ready sibling.
+    finalize_day_media(
+        tmp.path(),
+        &plan_with_deferred,
+        true,
+        "2026-11-15T10:11:00Z",
+    )
+    .unwrap();
+    let prov_deferred = read_provenance(tmp.path(), day).unwrap();
+    assert!(!prov_deferred.settled);
+    assert_eq!(
+        prov_deferred.deferred_stills,
+        vec![expected_deferred.clone()]
+    );
+    assert!(window_has_ready_visual_still(tmp.path(), day));
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+
+    // Adding an owner caption to the deferred still flips backfill back to true.
+    write_photo(
+        tmp.path(),
+        day,
+        "photos",
+        "091500_2",
+        b"deferred-photo",
+        Some("2026-11-15T09:15:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Pending,
+        None,
+        None,
+        Some("My note about this whiteboard"),
+        &[],
+        true,
+    );
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+
+    // Revert to uncaptioned TransientFailure -> suppressed again, then flip via Ready transition.
+    write_photo(
+        tmp.path(),
+        day,
+        "photos",
+        "091500_2",
+        b"deferred-photo",
+        Some("2026-11-15T09:15:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::TransientFailure,
+        None,
+        None,
+        None,
+        &[],
+        true,
+    );
+    assert!(!day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+    write_photo(
+        tmp.path(),
+        day,
+        "photos",
+        "091500_2",
+        b"deferred-photo",
+        Some("2026-11-15T09:15:00Z"),
+        Some(0),
+        "capture",
+        PhotoTimeProvenance::LibraryMetadata,
+        PhotoObservationState::Ready,
+        Some("Now analyzed photo"),
+        None,
+        None,
+        &[],
+        true,
+    );
+    assert!(day_needs_media_backfill(
+        tmp.path(),
+        day,
+        &custom_sha,
+        today,
+        now_ms
+    ));
+
+    // `all_clusters_ok = false`, `fts_complete = false`, and `reset_if_version_changed` clear `deferred_stills`.
+    finalize_day_media(
+        tmp.path(),
+        &plan_with_deferred,
+        false,
+        "2026-11-15T10:12:00Z",
+    )
+    .unwrap();
+    assert!(
+        read_provenance(tmp.path(), day)
+            .unwrap()
+            .deferred_stills
+            .is_empty()
+    );
+
+    finalize_day_media(
+        tmp.path(),
+        &plan_with_deferred,
+        true,
+        "2026-11-15T10:13:00Z",
+    )
+    .unwrap();
+    assert_eq!(
+        read_provenance(tmp.path(), day)
+            .unwrap()
+            .deferred_stills
+            .len(),
+        1
+    );
+    let mut plan_no_fts = plan_with_deferred;
+    plan_no_fts.discovery.fts_complete = false;
+    finalize_day_media(tmp.path(), &plan_no_fts, true, "2026-11-15T10:14:00Z").unwrap();
+    assert!(
+        read_provenance(tmp.path(), day)
+            .unwrap()
+            .deferred_stills
+            .is_empty()
+    );
+
+    plan_no_fts.discovery.fts_complete = true;
+    finalize_day_media(tmp.path(), &plan_no_fts, true, "2026-11-15T10:15:00Z").unwrap();
+    let mut prov_reset = read_provenance(tmp.path(), day).unwrap();
+    assert_eq!(prov_reset.deferred_stills.len(), 1);
+    prov_reset.reset_if_version_changed(POLICY_VERSION, installed_sha, DEFAULT_WINDOW_MIN);
+    assert!(prov_reset.deferred_stills.is_empty());
+}
+
+#[test]
+fn shipped_activity_media_prompt_sha_matches_prepare_preview() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+    let talent_root = base.join("talent");
+    let apps_root = base.join("apps");
+    let templates_dir = base.join("think/templates");
+
+    let installed_sha = super::installed_prompt_sha256(&talent_root, &apps_root).unwrap();
+    assert_ne!(installed_sha, super::default_prompt_sha256());
+
+    let tmp = tempdir().unwrap();
+    init_journal(tmp.path(), "UTC");
+    let paths = crate::prepare::RuntimePaths {
+        talent_root,
+        apps_root,
+        templates_dir,
+    };
+    let request = Map::from_iter([
+        ("name".to_owned(), json!(super::TALENT)),
+        ("day".to_owned(), json!("20260414")),
+    ]);
+    let prepared = crate::prepare::prepare(
+        request,
+        &paths,
+        &crate::ExecutionContext {
+            journal: tmp.path().to_path_buf(),
+        },
+        crate::prepare::PrepareMode::Preview,
+    )
+    .unwrap();
+    let preview_instruction = prepared
+        .config
+        .get("user_instruction")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .expect("prepared user_instruction");
+    assert_eq!(installed_sha, super::prompt_sha256(preview_instruction));
 }

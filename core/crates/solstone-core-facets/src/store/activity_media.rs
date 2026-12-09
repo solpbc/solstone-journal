@@ -750,24 +750,43 @@ pub fn scrub_erased_media_coords(
         return Ok(Vec::new());
     }
 
-    let facets = crate::list_facet_directories(journal_root).map_err(|err| err.to_string())?;
-    let mut touched = Vec::new();
+    let inventory = super::declaration::observe_declared_facet_inventory(journal_root)
+        .map_err(|e| e.to_string())?;
+    let mut admissible = Vec::with_capacity(inventory.enabled.len() + inventory.muted.len());
+    admissible.extend(inventory.enabled);
+    admissible.extend(inventory.muted);
+    admissible.sort();
 
-    for facet in facets {
-        let Ok(days) = list_activity_day_stems(journal_root, &facet) else {
-            continue;
+    let mut touched = Vec::new();
+    let mut errors = Vec::new();
+
+    for facet in admissible {
+        let days = match list_activity_day_stems(journal_root, &facet) {
+            Ok(days) => days,
+            Err(err) => {
+                errors.push(format!("{facet}: {err}"));
+                continue;
+            }
         };
         for day in days {
-            let Ok(path) = content_file_path(
+            let path = match content_file_path(
                 journal_root,
                 &facet,
                 FacetContentKind::Activities,
                 &format!("{day}.jsonl"),
-            ) else {
-                continue;
+            ) {
+                Ok(path) => path,
+                Err(err) => {
+                    errors.push(format!("{facet}/{day}: {err}"));
+                    continue;
+                }
             };
-            let Ok(raw) = solstone_core_journal_io::read_text(&path, String::new()) else {
-                continue;
+            let raw = match solstone_core_journal_io::read_text(&path, String::new()) {
+                Ok(raw) => raw,
+                Err(err) => {
+                    errors.push(format!("{facet}/{day}: {err}"));
+                    continue;
+                }
             };
             if !raw.contains("\"media\"") && !raw.contains("\"media_corrections\"") {
                 continue;
@@ -775,50 +794,117 @@ pub fn scrub_erased_media_coords(
             if !needles.iter().any(|needle| raw.contains(needle)) {
                 continue;
             }
-            let changed =
-                super::activity_records::remake_activity_day(journal_root, &facet, &day, |rows| {
-                    let mut next = rows.to_vec();
-                    let mut any_changed = false;
-                    for row in &mut next {
-                        let before_links = read_activity_media_links(row);
-                        let before_corrs = read_activity_media_corrections(row);
-                        let after_links: Vec<ActivityMediaLink> = before_links
-                            .iter()
-                            .filter(|l| {
-                                !erased_set.contains(&(
-                                    l.r#ref.day.as_str(),
-                                    l.r#ref.stream.as_str(),
-                                    l.r#ref.segment.as_str(),
-                                ))
-                            })
-                            .cloned()
-                            .collect();
-                        let after_corrs: Vec<ActivityMediaCorrection> = before_corrs
-                            .iter()
-                            .filter(|c| {
-                                !erased_set.contains(&(
-                                    c.key.day.as_str(),
-                                    c.key.stream.as_str(),
-                                    c.key.segment.as_str(),
-                                ))
-                            })
-                            .cloned()
-                            .collect();
-                        if after_links.len() != before_links.len()
-                            || after_corrs.len() != before_corrs.len()
-                        {
-                            write_activity_media_fields(row, &after_links, &after_corrs);
-                            any_changed = true;
-                        }
+            match super::activity_records::remake_activity_day(journal_root, &facet, &day, |rows| {
+                let mut next = rows.to_vec();
+                let mut any_changed = false;
+                for row in &mut next {
+                    let before_links = read_activity_media_links(row);
+                    let before_corrs = read_activity_media_corrections(row);
+                    let after_links: Vec<ActivityMediaLink> = before_links
+                        .iter()
+                        .filter(|l| {
+                            !erased_set.contains(&(
+                                l.r#ref.day.as_str(),
+                                l.r#ref.stream.as_str(),
+                                l.r#ref.segment.as_str(),
+                            ))
+                        })
+                        .cloned()
+                        .collect();
+                    let after_corrs: Vec<ActivityMediaCorrection> = before_corrs
+                        .iter()
+                        .filter(|c| {
+                            !erased_set.contains(&(
+                                c.key.day.as_str(),
+                                c.key.stream.as_str(),
+                                c.key.segment.as_str(),
+                            ))
+                        })
+                        .cloned()
+                        .collect();
+                    if after_links.len() != before_links.len()
+                        || after_corrs.len() != before_corrs.len()
+                    {
+                        write_activity_media_fields(row, &after_links, &after_corrs);
+                        any_changed = true;
                     }
-                    (any_changed.then_some(next), any_changed)
-                })
-                .map_err(|err| format!("{facet}/{day}: {err}"))?;
-
-            if changed == Some(true) {
-                touched.push(format!("facets/{facet}/activities/{day}.jsonl"));
+                }
+                (any_changed.then_some(next), any_changed)
+            }) {
+                Ok(Some(true)) => {
+                    touched.push(format!("facets/{facet}/activities/{day}.jsonl"));
+                }
+                Ok(_) => {}
+                Err(err) => {
+                    errors.push(format!("{facet}/{day}: {err}"));
+                }
             }
         }
+    }
+
+    // Read-only audit of damaged and undeclared facet directories after every admissible
+    // declared facet has been scrubbed: never mutate their declarations or activity files,
+    // and never report clean erasure if unreadable files or residual erased coordinates remain.
+    let non_admissible = inventory
+        .malformed
+        .iter()
+        .map(|f| (f.as_str(), "damaged facet declaration"))
+        .chain(
+            inventory
+                .unreadable
+                .iter()
+                .map(|f| (f.as_str(), "unreadable facet declaration")),
+        )
+        .chain(
+            inventory
+                .absent
+                .iter()
+                .map(|f| (f.as_str(), "undeclared facet directory")),
+        );
+    for (facet, label) in non_admissible {
+        let days = match list_activity_day_stems(journal_root, facet) {
+            Ok(days) => days,
+            Err(err) => {
+                errors.push(format!(
+                    "{facet}: {label} with unreadable activities: {err}"
+                ));
+                continue;
+            }
+        };
+        for day in days {
+            let path = match content_file_path(
+                journal_root,
+                facet,
+                FacetContentKind::Activities,
+                &format!("{day}.jsonl"),
+            ) {
+                Ok(path) => path,
+                Err(err) => {
+                    errors.push(format!("{facet}/{day}: {label}: {err}"));
+                    continue;
+                }
+            };
+            let raw = match solstone_core_journal_io::read_text(&path, String::new()) {
+                Ok(raw) => raw,
+                Err(err) => {
+                    errors.push(format!(
+                        "{facet}/{day}: {label} with unreadable activity file: {err}"
+                    ));
+                    continue;
+                }
+            };
+            if (raw.contains("\"media\"") || raw.contains("\"media_corrections\""))
+                && needles.iter().any(|needle| raw.contains(needle))
+            {
+                errors.push(format!(
+                    "{facet}/{day}: {label} prevents scrubbing erased media coordinates"
+                ));
+            }
+        }
+    }
+
+    if !errors.is_empty() {
+        return Err(errors.join("; "));
     }
 
     Ok(touched)

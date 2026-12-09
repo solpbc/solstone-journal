@@ -16,7 +16,7 @@ use serde_json::Value;
 use solstone_core_entity::read_named_identity_groups;
 use solstone_core_facets::{
     ActivityMediaCorrectionAction, ActivityMediaLink, ActivityMediaOrigin, ActivityMediaRelation,
-    ActivityRecord, is_eligible_non_media_activity, list_facet_directories,
+    ActivityRecord, is_eligible_non_media_activity, list_admissible_activity_facets,
     read_activity_media_corrections, read_activity_records_readable,
 };
 use solstone_core_format::segment::is_date_key;
@@ -728,25 +728,22 @@ pub fn discover_day(
     policy_version: &str,
     d2_enabled: bool,
     linked_at: &str,
-) -> DayDiscovery {
+) -> Result<DayDiscovery, String> {
     let owner_tz = solstone_core_journal_config::owner_zone(journal_root);
     let entity_names = load_entity_names(journal_root);
     let window_secs = i64::from(window_min).saturating_mul(60);
 
-    // 1. Load live eligible non-media activities on `day`.
+    // 1. Load live eligible non-media activities on `day` from declared admissible facets.
     let mut activities = Vec::new();
-    if let Ok(mut facets) = list_facet_directories(journal_root) {
-        facets.sort();
-        for facet in facets {
-            let Ok(rows) = read_activity_records_readable(journal_root, &facet, day) else {
-                continue;
-            };
-            for row in &rows {
-                if let Some(cand) =
-                    build_candidate_activity(journal_root, &owner_tz, &facet, day, row)
-                {
-                    activities.push(cand);
-                }
+    let facets = list_admissible_activity_facets(journal_root).map_err(|err| err.to_string())?;
+    for facet in facets {
+        let Ok(rows) = read_activity_records_readable(journal_root, &facet, day) else {
+            continue;
+        };
+        for row in &rows {
+            if let Some(cand) = build_candidate_activity(journal_root, &owner_tz, &facet, day, row)
+            {
+                activities.push(cand);
             }
         }
     }
@@ -975,7 +972,7 @@ pub fn discover_day(
         talent_candidates.insert(s_idx, pairs);
     }
 
-    DayDiscovery {
+    Ok(DayDiscovery {
         day: day.to_owned(),
         window_min,
         activities,
@@ -992,5 +989,5 @@ pub fn discover_day(
         unavailable_stills_skipped,
         d1_links,
         d2_links,
-    }
+    })
 }

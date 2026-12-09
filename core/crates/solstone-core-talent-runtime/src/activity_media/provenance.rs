@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use solstone_core_format::segment::is_date_key;
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, contained_path};
+use solstone_core_segment::visual_still::{VisualStillKey, segment_still_is_ready_for_matching};
 
 const PRIVATE_FILE_MODE: u32 = 0o600;
 /// Maximum consecutive failed executions for the same cluster fingerprint before
@@ -47,6 +48,10 @@ pub struct ActivityMediaProvenance {
     pub clusters: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub failed_clusters: BTreeMap<String, FailedClusterState>,
+    /// Visual stills that were still deferred (no caption and not yet ready) when the
+    /// day last completed cleanly with `fts_complete == true`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub deferred_stills: Vec<VisualStillKey>,
     #[serde(default)]
     pub settled: bool,
     #[serde(default)]
@@ -116,6 +121,7 @@ impl ActivityMediaProvenance {
             self.deterministic_fingerprint.clear();
             self.clusters.clear();
             self.failed_clusters.clear();
+            self.deferred_stills.clear();
             self.settled = false;
         }
     }
@@ -215,5 +221,37 @@ pub fn has_settled_provenance(
         state.settled
             && state.fts_complete
             && state.matches_version(policy_version, prompt_sha256, window_min)
+    })
+}
+
+/// Fast planner check: whether `day`'s provenance already covers every currently ready
+/// visual still without hashing image pixel files.
+///
+/// Returns `true` when provenance matches `(policy_version, prompt_sha256, window_min)`,
+/// FTS5 completed cleanly, no failed clusters remain, AND either `settled` is `true` or
+/// every recorded `deferred_stills` entry is still unready for matching.
+#[must_use]
+pub fn is_backfill_covered_by_provenance(
+    journal_root: &Path,
+    day: &str,
+    policy_version: &str,
+    prompt_sha256: &str,
+    window_min: u32,
+) -> bool {
+    read_provenance(journal_root, day).is_some_and(|state| {
+        if !state.matches_version(policy_version, prompt_sha256, window_min)
+            || !state.fts_complete
+            || !state.failed_clusters.is_empty()
+        {
+            return false;
+        }
+        if state.settled {
+            return true;
+        }
+        !state.deferred_stills.is_empty()
+            && state
+                .deferred_stills
+                .iter()
+                .all(|key| !segment_still_is_ready_for_matching(journal_root, key))
     })
 }

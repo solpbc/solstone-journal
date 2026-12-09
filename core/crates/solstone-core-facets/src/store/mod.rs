@@ -80,9 +80,9 @@ pub use connections_horizon::{
 pub use declaration::{
     DeclaredFacetInventory, DestinationObservation, FacetDeclarationSnapshot, FacetIdentityError,
     facet_declaration_entry, facet_declaration_file, facet_write_identity,
-    observe_declared_facet_inventory, observe_facet_declaration, observe_facet_destination,
-    observe_facet_write_identity, read_facet_declaration, require_declared_facet,
-    require_facet_write_identity, require_observed_facet_write_identity,
+    list_admissible_activity_facets, observe_declared_facet_inventory, observe_facet_declaration,
+    observe_facet_destination, observe_facet_write_identity, read_facet_declaration,
+    require_declared_facet, require_facet_write_identity, require_observed_facet_write_identity,
 };
 pub use detected_entities::{
     DESCRIBED_BY, DetectedEntityInput, DetectionUpsertReport, detections_naming, narrow_detections,
