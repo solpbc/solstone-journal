@@ -4989,3 +4989,96 @@ journal.window.view.tiles.label = tuiles
 
 journal.window.view.tiles.source = repose sur Web Tiles, un standard ouvert
 journal.window.chrome.portal.english.notice = les conditions et les étapes du contrat dans le portail des services sont en anglais. si tu as des questions, pose-les sur support.solstone.app.
+
+
+journal.window.home.languages.pilot.local.heading = la transcription vocale en { $language } est prête à essayer sur l’ordinateur de ton journal
+
+journal.window.home.languages.pilot.local.body.model.only = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $model_size } de fichiers de modèle vocal ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas encore en { $language }.
+
+journal.window.home.languages.pilot.local.body.total = tu peux maintenant essayer la transcription vocale en { $language } en pilote local sur l’ordinateur de ton journal. si ce n’est pas encore installé et que les téléchargements automatiques sont autorisés, l’ordinateur de ton journal télécharge environ { $total_size } de fichiers vocaux pour les enregistrements nouveaux ou en attente réglés sur { $language }. le traitement confidentiel ne transcrit pas encore en { $language }.
+
+journal.window.home.languages.pilot.local.action = ouvrir les paramètres de transcription
+
+journal.window.home.languages.pilot.local.tell = nous aimerions savoir ce qui fonctionne ou non pour toi. dis-le-nous quand tu veux avec "faire un signalement" dans l’assistance.
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = la transcription vocale en { $language } n’est pas encore sur le traitement confidentiel
+
+journal.window.home.languages.pilot.hosted.unavailable.body = { $language } nous tient à cœur, et nous travaillons à l’apporter aussi sur le traitement confidentiel. d’ici là, l’audio réglé sur { $language } attend dans ton journal et n’est pas envoyé à l’extérieur. un pilote local en { $language } est prêt à essayer sur l’ordinateur de ton journal si tu passes la transcription audio sur l’ordinateur de ton journal dans la réflexion.
+
+journal.window.home.languages.pilot.hosted.unavailable.action = ouvrir la réflexion
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = nous aimerions savoir ce qui fonctionne ou non pour toi. dis-le-nous quand tu veux avec "faire un signalement" dans l’assistance.
+
+journal.window.health.speech.packs.row.title = fichiers vocaux en { $language }
+
+journal.window.health.speech.packs.state.downloading = téléchargement des fichiers vocaux en { $language }
+
+journal.window.health.speech.packs.state.downloading.received.only = téléchargement des fichiers vocaux en { $language } ({ $received } téléchargés)
+
+journal.window.health.speech.packs.state.verifying = vérification des fichiers vocaux en { $language }
+
+journal.window.health.speech.packs.state.offline = en attente d’une nouvelle tentative de téléchargement pour { $language }
+
+journal.window.health.speech.packs.state.metered = téléchargement pour { $language } en pause sur réseau limité
+
+journal.window.health.speech.packs.state.manual = fichiers vocaux en { $language } non installés
+
+journal.window.health.speech.packs.state.suppressed = fichiers vocaux en { $language } désactivés pour ce journal
+
+journal.window.health.speech.packs.state.low.disk = espace disque insuffisant pour les fichiers vocaux en { $language }
+
+journal.window.health.speech.packs.state.failed = la configuration vocale en { $language } n’a pas abouti
+
+journal.window.health.speech.packs.state.update.failed = les fichiers vocaux en { $language } fonctionnent (la mise à jour n’a pas abouti)
+
+journal.window.health.speech.packs.state.update.metered = les fichiers vocaux en { $language } fonctionnent (mise à jour en pause sur réseau limité)
+
+journal.window.health.speech.packs.state.hosted.unavailable = le traitement confidentiel ne transcrit pas en { $language }
+
+journal.window.health.speech.packs.state.target.unsupported = l’ordinateur de ton journal ne peut pas exécuter la transcription locale en { $language }
+
+journal.window.health.speech.packs.state.unsupported.language = la transcription en { $language } n’est pas disponible
+
+journal.window.health.speech.packs.state.unknown = impossible de vérifier les fichiers vocaux en { $language }
+
+journal.window.health.speech.packs.state.unknown.generic = impossible de vérifier les fichiers vocaux
+
+journal.window.health.speech.packs.explanation.offline = l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. { $saved } enregistrés jusqu’ici ; il réessaiera automatiquement.
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. il réessaiera automatiquement.
+
+journal.window.health.speech.packs.explanation.metered = les téléchargements automatiques se mettent en pause sur une connexion limitée. l’ordinateur de ton journal téléchargera les fichiers vocaux en { $language } sur un réseau non limité pour les enregistrements nouveaux ou en attente réglés sur { $language }, ou tu peux lancer le téléchargement dans les paramètres de transcription.
+
+journal.window.health.speech.packs.explanation.manual = les téléchargements automatiques de packs vocaux sont désactivés pour ce journal. installe { $language } dans les paramètres de transcription.
+
+journal.window.health.speech.packs.explanation.suppressed = { $language } a été retiré ou annulé pour ce journal. installe-le dans les paramètres de transcription, ou change la langue des enregistrements en attente dans les transcriptions.
+
+journal.window.health.speech.packs.explanation.low.disk = environ { $required } libres sont nécessaires sur l’ordinateur de ton journal ({ $free } libres actuellement). libère de l’espace dessus, puis réessaie dans les paramètres de transcription.
+
+journal.window.health.speech.packs.explanation.failed = ouvre les paramètres de transcription pour réessayer.
+
+journal.window.health.speech.packs.explanation.update.failed = les fichiers vocaux en { $language } déjà installés continuent de transcrire comme d’habitude. ouvre les paramètres de transcription pour réessayer la mise à jour.
+
+journal.window.health.speech.packs.explanation.update.metered = les fichiers vocaux en { $language } déjà installés continuent de transcrire comme d’habitude. ouvre les paramètres de transcription pour télécharger la mise à jour sur la connexion limitée, ou attends un réseau non limité.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = l’audio en attente reste dans ton journal et n’est pas envoyé à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }, ou attends que le traitement confidentiel le prenne en charge.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = l’audio en attente reste dans ton journal et n’est pas envoyé à l’extérieur.
+
+journal.window.health.speech.packs.explanation.unsupported.language = la transcription en { $language } n’est pas disponible dans cette version. les enregistrements en attente restent dans ton journal.
+
+journal.window.health.speech.packs.explanation.unknown = impossible de lire l’état local pour { $language } pour le moment.
+
+journal.window.health.speech.packs.explanation.unknown.generic = impossible de lire l’état local des fichiers vocaux pour le moment.
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] { $count } enregistrement en attente
+    [many] { $count } d’enregistrements en attente
+   *[other] { $count } enregistrements en attente
+}
+
+journal.window.health.speech.packs.open.transcripts = voir dans les transcriptions
+
+journal.window.health.speech.packs.open.settings = ouvrir les paramètres de transcription
+
+journal.window.health.speech.packs.open.thinking = ouvrir la réflexion

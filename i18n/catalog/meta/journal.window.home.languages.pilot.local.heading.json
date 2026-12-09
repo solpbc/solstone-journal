@@ -1,0 +1,21 @@
+{
+  "description": "Home view. languages pilot local heading.",
+  "context": "Journal window, home view. languages pilot local heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d8e94407470b3f95cfc015f9a8164c8b1772debbe1926af655a30c468c1f4f6b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

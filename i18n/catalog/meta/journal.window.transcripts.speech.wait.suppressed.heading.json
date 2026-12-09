@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait suppressed heading.",
+  "context": "Journal window, transcripts view. speech wait suppressed heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4856e57d7f9449a1ea8cbac4f5360b9f68a2e6b5437df8bb6fca50b232ac57e7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs remove confirm title.",
+  "context": "Journal window, settings view. speech packs remove confirm title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9f43cc288575a38dc0f305921f151cbacbf71519b90d29f470e905587219473c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

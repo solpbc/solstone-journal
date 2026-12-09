@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs error metered hold.",
+  "context": "Journal window, settings view. speech packs error metered hold.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7a8f6e9d8743321726025a82c43e35d2d7d5d88a252398644cd2b981ee59b2cf",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

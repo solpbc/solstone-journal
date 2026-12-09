@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs metered unknown.",
+  "context": "Journal window, settings view. speech packs metered unknown.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e61d5cc36c73dfaabc3bef7fcb323e39645b29246634d8ce1f89df2e3df1cedc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

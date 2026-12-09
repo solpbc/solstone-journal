@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget error already analyzed.",
+  "context": "Journal window, transcripts view. speech retarget error already analyzed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c59791a71aa9d4bc6224c9c36812ac7a11917d89bceaa2203bac7bcb450829cc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

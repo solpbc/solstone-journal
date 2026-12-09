@@ -1,0 +1,29 @@
+{
+  "description": "Settings view. speech packs state installed updating.",
+  "context": "Journal window, settings view. speech packs state installed updating.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    },
+    {
+      "name": "received",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c6b9e8b3ebf79b3a0d6060c653bb30674788958194ec5fa897a0a2cf0d7c289d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

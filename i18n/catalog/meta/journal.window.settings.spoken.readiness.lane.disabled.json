@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness lane disabled.",
+  "context": "Journal window, settings view. spoken readiness lane disabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cc4645072fec65de385317225ed3b33c89f86947fdc538c3ee16f6fcacc71eca",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

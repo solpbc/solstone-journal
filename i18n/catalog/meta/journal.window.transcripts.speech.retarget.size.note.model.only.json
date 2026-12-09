@@ -1,0 +1,25 @@
+{
+  "description": "Transcripts view. speech retarget size note model only.",
+  "context": "Journal window, transcripts view. speech retarget size note model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "model_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "721a3981df24f2284f58157f5a977ce4a736f23b467891e6c3e006544c160e14",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

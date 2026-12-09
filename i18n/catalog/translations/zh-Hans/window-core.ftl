@@ -4554,3 +4554,94 @@ journal.window.year.year.invalid = 这一年无法使用。
 
 journal.window.year.year.invalid.detail = 无效的年份，应为 YYYY
 journal.window.chrome.portal.english.notice = 服务门户中的条款和合同步骤为英语。如果你有问题，在 support.solstone.app 提问。
+
+
+journal.window.home.languages.pilot.local.heading = { $language }语音已准备好在你的 journal 所在的电脑上试用
+
+journal.window.home.languages.pilot.local.body.model.only = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $model_size } 的语音模型文件以及本机语音辅助程序。confidential processing 尚未支持转写{ $language }。
+
+journal.window.home.languages.pilot.local.body.total = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的语音文件。confidential processing 尚未支持转写{ $language }。
+
+journal.window.home.languages.pilot.local.action = 打开转写设置
+
+journal.window.home.languages.pilot.local.tell = 我们想知道哪些对你有用，哪些还不行。随时可以在支持页面用“创建报告”告诉我们。
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = confidential processing 尚未支持{ $language }语音
+
+journal.window.home.languages.pilot.hosted.unavailable.body = 我们很重视{ $language }，也在努力将它带到 confidential processing。在此之前，设定为{ $language }的音频会留在你的 journal 里等待，不会被发送出去。如果你在思考页将音频转写切换到你的 journal 所在的电脑，就可以在你的 journal 所在的电脑上试用{ $language }本机试点。
+
+journal.window.home.languages.pilot.hosted.unavailable.action = 打开思考
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = 我们想知道哪些对你有用，哪些还不行。随时可以在支持页面用“创建报告”告诉我们。
+
+journal.window.health.speech.packs.row.title = { $language }语音文件
+
+journal.window.health.speech.packs.state.downloading = 正在下载{ $language }语音文件
+
+journal.window.health.speech.packs.state.downloading.received.only = 正在下载{ $language }语音文件（已下载 { $received }）
+
+journal.window.health.speech.packs.state.verifying = 正在检查{ $language }语音文件
+
+journal.window.health.speech.packs.state.offline = 等待重试{ $language }下载
+
+journal.window.health.speech.packs.state.metered = 按流量计费的网络上已暂停{ $language }下载
+
+journal.window.health.speech.packs.state.manual = 未安装{ $language }语音文件
+
+journal.window.health.speech.packs.state.suppressed = 已为此 journal 关闭{ $language }语音文件
+
+journal.window.health.speech.packs.state.low.disk = 磁盘空间不足，无法安装{ $language }语音文件
+
+journal.window.health.speech.packs.state.failed = { $language }语音设置未能完成
+
+journal.window.health.speech.packs.state.update.failed = { $language }语音文件正常运行中（更新未能完成）
+
+journal.window.health.speech.packs.state.update.metered = { $language }语音文件正常运行中（按流量计费的网络上已暂停更新）
+
+journal.window.health.speech.packs.state.hosted.unavailable = confidential processing 不支持转写{ $language }
+
+journal.window.health.speech.packs.state.target.unsupported = 你的 journal 所在的电脑无法运行本机{ $language }转写
+
+journal.window.health.speech.packs.state.unsupported.language = { $language }转写不可用
+
+journal.window.health.speech.packs.state.unknown = 无法检查{ $language }语音文件
+
+journal.window.health.speech.packs.state.unknown.generic = 无法检查语音文件
+
+journal.window.health.speech.packs.explanation.offline = 你的 journal 所在的电脑无法连上 updates.solstone.app。目前已保存 { $saved }；它会自动重试。
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = 你的 journal 所在的电脑无法连上 updates.solstone.app。它会自动重试。
+
+journal.window.health.speech.packs.explanation.metered = 自动下载会在按流量计费的连接上暂停。连接到不按流量计费的网络后，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载{ $language }语音文件，你也可以在转写设置中开始下载。
+
+journal.window.health.speech.packs.explanation.manual = 此 journal 已关闭自动下载语音包。请在转写设置中安装{ $language }。
+
+journal.window.health.speech.packs.explanation.suppressed = 此 journal 已移除或取消{ $language }。请在转写设置中安装它，或在转写页更改等待中录音的语言。
+
+journal.window.health.speech.packs.explanation.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间（当前可用 { $free }）。在那里腾出空间，然后在转写设置中重试。
+
+journal.window.health.speech.packs.explanation.failed = 打开转写设置以重试。
+
+journal.window.health.speech.packs.explanation.update.failed = 已安装的{ $language }语音文件仍正常转写。打开转写设置以重试更新。
+
+journal.window.health.speech.packs.explanation.update.metered = 已安装的{ $language }语音文件仍正常转写。打开转写设置以在按流量计费的连接上下载更新，或等待不按流量计费的网络。
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 等待中的音频会留在你的 journal 里，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点，或等待 confidential processing 支持该语言。
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 等待中的音频会留在你的 journal 里，不会被发送出去。
+
+journal.window.health.speech.packs.explanation.unsupported.language = 此版本尚未提供{ $language }转写。等待中的录音会留在你的 journal 里。
+
+journal.window.health.speech.packs.explanation.unknown = 目前无法读取{ $language }的本机状态。
+
+journal.window.health.speech.packs.explanation.unknown.generic = 目前无法读取本机语音文件状态。
+
+journal.window.health.speech.packs.waiting = { $count ->
+   *[other] { $count } 段录音等待中
+}
+
+journal.window.health.speech.packs.open.transcripts = 在转写中查看
+
+journal.window.health.speech.packs.open.settings = 打开转写设置
+
+journal.window.health.speech.packs.open.thinking = 打开思考

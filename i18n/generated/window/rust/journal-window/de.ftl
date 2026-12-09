@@ -9863,6 +9863,79 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7375706
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696e6b2e6261636b67726f756e642e616e616c79736973 = Hintergrundanalyse
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = öffne die Transkriptionseinstellungen, um es erneut zu versuchen.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = braucht etwa { $required } freien Speicherplatz auf dem Computer deines Journals (derzeit { $free } frei). gib dort Speicherplatz frei und versuch es dann in den Transkriptionseinstellungen erneut.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d616e75616c = automatische Sprachpaket-Downloads sind für dieses Journal ausgeschaltet. installiere { $language } in den Transkriptionseinstellungen.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d657465726564 = automatische Downloads pausieren bei einer getakteten Verbindung. für wartende oder neue Aufnahmen, die auf { $language } eingestellt sind, lädt der Computer deines Journals die Sprachdateien für { $language } über ein nicht getaktetes Netzwerk herunter, oder du startest den Download in den Transkriptionseinstellungen.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = der Computer deines Journals konnte updates.solstone.app nicht erreichen. bisher { $saved } gespeichert; er versucht es automatisch erneut.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = der Computer deines Journals konnte updates.solstone.app nicht erreichen. er versucht es automatisch erneut.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e73757070726573736564 = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen oder ändere die Sprache wartender Aufnahmen in Transkripten.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = der lokale Status für { $language } konnte gerade nicht gelesen werden.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e2e67656e65726963 = der lokale Status der Sprachdateien konnte gerade nicht gelesen werden.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e737570706f727465642e6c616e6775616765 = die Transkription für { $language } ist in dieser Version nicht verfügbar. wartende Aufnahmen bleiben in deinem Journal.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e7570646174652e6661696c6564 = die installierten Sprachdateien für { $language } transkribieren wie gewohnt weiter. öffne die Transkriptionseinstellungen, um die Aktualisierung erneut zu versuchen.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e7570646174652e6d657465726564 = die installierten Sprachdateien für { $language } transkribieren wie gewohnt weiter. öffne die Transkriptionseinstellungen, um die Aktualisierung über die getaktete Verbindung herunterzuladen, oder warte auf ein nicht getaktetes Netzwerk.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e73657474696e6773 = Transkriptionseinstellungen öffnen
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7468696e6b696e67 = Denken öffnen
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7472616e73637269707473 = in Transkripten anzeigen
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e726f772e7469746c65 = Sprachdateien für { $language }
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e67 = Sprachdateien für { $language } werden heruntergeladen
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = Sprachdateien für { $language } werden heruntergeladen ({ $received } heruntergeladen)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6661696c6564 = Spracheinrichtung für { $language } konnte nicht abgeschlossen werden
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e686f737465642e756e617661696c61626c65 = vertrauliche Verarbeitung transkribiert { $language } nicht
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6c6f772e6469736b = nicht genug Speicherplatz für die Sprachdateien von { $language }
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6d616e75616c = Sprachdateien für { $language } nicht installiert
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6d657465726564 = Download für { $language } in getaktetem Netzwerk pausiert
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6f66666c696e65 = wartet auf erneuten Downloadversuch für { $language }
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e73757070726573736564 = Sprachdateien für { $language } für dieses Journal ausgeschaltet
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e7461726765742e756e737570706f72746564 = der Computer deines Journals kann { $language } nicht lokal transkribieren
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e756e6b6e6f776e = Sprachdateien für { $language } konnten nicht geprüft werden
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e756e6b6e6f776e2e67656e65726963 = Sprachdateien konnten nicht geprüft werden
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e756e737570706f727465642e6c616e6775616765 = Transkription für { $language } ist nicht verfügbar
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e7570646174652e6661696c6564 = Sprachdateien für { $language } funktionieren (Aktualisierung konnte nicht abgeschlossen werden)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e7570646174652e6d657465726564 = Sprachdateien für { $language } funktionieren (Aktualisierung in getaktetem Netzwerk pausiert)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e766572696679696e67 = Sprachdateien für { $language } werden geprüft
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
+    [one] 1 Aufnahme wartet
+   *[other] { NUMBER($count, useGrouping: 0) } Aufnahmen warten
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e73657475702e636f70792e6578706c616e6174696f6e2e6175746f6d617469632e73657475702e69732e77616974696e672e746f2e747279 = automatische Ersteinrichtung wartet darauf, es erneut zu versuchen.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e73657475702e636f70792e6578706c616e6174696f6e2e6c6f63616c2e7370656563682e7265636f676e6974696f6e2e69736e2e742e7265616479 = lokale Spracherkennung ist nicht bereit.
@@ -10978,6 +11051,24 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e69737375652e7a65726
 m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e6e6f742e636865636b65642e796574 = es wurde noch keine Integritätsprüfung ausgeführt.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626c65 = die letzte Integritätsprüfung konnte nicht gelesen werden.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e616374696f6e = Denken öffnen
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = { $language } liegt uns am Herzen, und wir arbeiten daran, es auch in die vertrauliche Verarbeitung zu bringen. bis dahin wartet Audio, das auf { $language } eingestellt ist, in deinem Journal und wird nicht nach außen gesendet. auf dem Computer deines Journals steht eine lokale Pilotversion für { $language } zum Ausprobieren bereit, wenn du die Audio-Transkription in Denken auf den Computer deines Journals umstellst.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = Sprachtranskription für { $language } läuft noch nicht über die vertrauliche Verarbeitung
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e74656c6c = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e616374696f6e = Transkriptionseinstellungen öffnen
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Sprachmodelldateien sowie das lokale Sprach-Hilfsprogramm für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = Sprachtranskription für { $language } ist auf dem Computer deines Journals zum Ausprobieren bereit
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. das Journal ist jetzt auf { $language }. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
 
@@ -17857,6 +17948,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e7365617
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e7370656563682e70726f63657373696e67 = Verarbeitung von Gesprochenem
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e73706f6b656e2e6c616e6775616765 = gesprochene Sprache
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e73747265616d2e66696c7465722e6f7074696f6e616c = Datenstromfilter (optional)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e737567676573742e70726f66696c652e706963732e66726f6d2e6d656574696e67732e616e642e70686f746f73 = Profilbilder aus Besprechungen und Fotos
@@ -20535,6 +20628,252 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e6c6566742e6f75742
    *[other] heute ausgelassenes Gesprochenes: { $duration } in { $recordings } Aufnahmen
 }
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e63616e63656c = Download abbrechen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e63616e63656c2e757064617465 = Aktualisierung abbrechen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e64657461696c73 = Details
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = trotzdem herunterladen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e696e7374616c6c = { $language } installieren
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e6e6f7469636573 = Namensnennung und Lizenzen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e707265696e7374616c6c = für die Offline-Nutzung herunterladen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e72656d6f7665 = entfernen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e726573756d65 = Download fortsetzen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e7265747279 = erneut versuchen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e726f6c6c6261636b = auf vorherige Version zurücksetzen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e6469736b2e75736564 = belegter Speicherplatz auf dem Computer deines Journals: { $disk_used }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e6f726967696e2e6e6f7465 = Sprachpakete werden von updates.solstone.app heruntergeladen, betrieben von sol pbc; diese Anfragen hinterlassen dieselbe Art von Protokollen wie der Besuch jeder anderen Website. es werden keine Aufnahmen, Transkripte oder Journal-Kennungen gesendet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e7065616b = maximal benötigter Speicherplatz bei der Installation: { $peak }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e7265636c61696d61626c65 = frei werdender Speicherplatz beim Entfernen: { $reclaimable }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e62757379 = der Computer deines Journals ist gerade mit { $language } beschäftigt. versuch es in einem Moment noch einmal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = diese Einstellungsansicht zeigte ein anderes Journal. mit dem neuesten Status aktualisiert.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6c6f772e6469736b = auf dem Computer deines Journals ist nicht genug freier Speicherplatz, um die Sprachdateien für { $language } zu installieren. gib dort Speicherplatz frei und versuch es dann erneut.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6d6574657265642e686f6c64 = der Computer deines Journals nutzt eine getaktete Verbindung. wähle "trotzdem herunterladen", um diesen Download jetzt auszuführen.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = Namensnennung und Lizenzen konnten gerade nicht geladen werden.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e726f6c6c6261636b2e756e617661696c61626c65 = es ist keine vorherige Version von { $language } verfügbar, auf die zurückgesetzt werden kann.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e736176652e6661696c6564 = diese Einstellung konnte gerade nicht gespeichert werden. versuch es in einem Moment noch einmal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = dieser Download hat sich geändert, bevor deine Anfrage ankam. mit dem neuesten Status aktualisiert.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e756e617661696c61626c65 = die Sprachpaket-Steuerung auf dem Computer deines Journals war gerade nicht erreichbar. versuch es in einem Moment noch einmal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = Sprachpakete
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = optionale Sprachdateien liegen auf dem Computer deines Journals. deine Download-Einstellungen ziehen mit deinem Journal mit.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = auf dem Computer deines Journals wurde eine getaktete Verbindung erkannt. automatische Downloads sind pausiert, bis er in einem nicht getakteten Netzwerk ist.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = der Computer deines Journals kann nicht erkennen, ob seine Verbindung getaktet ist. schalte automatische Downloads aus, wenn diese Verbindung ein Datenlimit hat.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = wenn eingeschaltet, lädt der Computer deines Journals ein optionales Sprachpaket herunter, sobald eine Aufnahme es zum ersten Mal braucht. wenn ausgeschaltet, warten Aufnahmen, die ein Paket brauchen, bis du es hier installierst. installierte Pakete funktionieren weiter offline.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = Sprachpakete automatisch herunterladen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e616374697665 = automatische Downloads sind ausgeschaltet. der laufende automatische Download wurde pausiert ({ $saved } gespeichert).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e6163746976652e7a65726f2e7361766564 = automatische Downloads sind ausgeschaltet. der laufende automatische Download wurde pausiert.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e6175746f2e6f6666 = automatische Sprachpaket-Downloads für dieses Journal ausgeschaltet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e6175746f2e6f6e = automatische Sprachpaket-Downloads für dieses Journal eingeschaltet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e63616e63656c6c6564 = Download abgebrochen. automatische Downloads sind für { $language } in diesem Journal ausgeschaltet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = Download der Sprachdateien für { $language } auf dem Computer deines Journals gestartet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e696e7374616c6c2e7265616479 = Sprachdateien für { $language } sind auf dem Computer deines Journals bereit.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e706f727461626c652e73617665642e77616974696e67 = diese Einstellung wurde für dein Journal gespeichert. der Computer deines Journals übernimmt sie, sobald er bereit ist.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = { $language } wurde für dieses Journal ausgeschaltet. der Computer deines Journals gibt den Speicherplatz frei, sobald laufende Arbeiten beendet sind.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e6672656564 = Sprachdateien für { $language } entfernt und etwa { $reclaimable } auf dem Computer deines Journals freigegeben.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e736861726564 = { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; gemeinsam genutzte Modelldateien von { $family_size } behalten).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e726f6c6c65642e6261636b = { $language } auf dem Computer deines Journals auf die vorherige überprüfte Version zurückgesetzt.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e7570646174652e63616e63656c6c6564 = Aktualisierung abgebrochen. die installierten Sprachdateien für { $language } bleiben auf dem Computer deines Journals bereit.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e7570646174652e73746172746564 = Aktualisierung für { $language } wird heruntergeladen. die installierten Sprachdateien für { $language } bleiben auf dem Computer deines Journals bereit.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = { $language } entfernen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = entfernt die Sprachdateien für { $language } und gibt etwa { $reclaimable } auf dem Computer deines Journals frei.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = { $language } behalten
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = automatische Downloads installieren { $language } nicht erneut, bis du es hier installierst.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = deine Aufnahmen und bestehenden Transkripte bleiben unangetastet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = schaltet { $language } für dieses Journal aus. die gemeinsam genutzten Modelldateien ({ $family_size }) bleiben auf dem Laufwerk (0 MB freigegeben), weil ein anderes Journal auf dem Computer deines Journals sie noch nutzt.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6c616e67 = { $i18nCategory ->
+    [one] schaltet { $language } für dieses Journal aus. die gemeinsam genutzten Modelldateien ({ $family_size }) bleiben auf dem Laufwerk (0 MB freigegeben), weil { $other_languages } sie noch nutzt.
+   *[other] schaltet { $language } für dieses Journal aus. die gemeinsam genutzten Modelldateien ({ $family_size }) bleiben auf dem Laufwerk (0 MB freigegeben), weil { $other_languages } sie noch nutzen.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = Sprachdateien für { $language } entfernen?
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e77616974696e67 = { $i18nCategory ->
+    [one] 1 wartende Aufnahme wird nicht transkribiert, bis du { $language } hier wieder installierst.
+   *[other] { NUMBER($count, useGrouping: 0) } wartende Aufnahmen werden nicht transkribiert, bis du { $language } hier wieder installierst.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e7368617265642e6c616e677561676573 = teilt sich { $family_size } an Modelldateien mit { $other_languages }, ohne zusätzlichen Modelldownload.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e7368617265642e6f746865722e6a6f75726e616c = diese Modelldateien werden auch von einem anderen Journal auf dem Computer deines Journals genutzt.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e67 = wird heruntergeladen · { $received } von { $total }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = Dateien werden vorbereitet…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = wird heruntergeladen · { $received } heruntergeladen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6661696c6564 = Einrichtung konnte nicht abgeschlossen werden · zum Reparieren erneut versuchen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c6564 = installiert · { $disk_used } auf dem Computer deines Journals · funktioniert offline
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174652e6661696c6564 = installiert · { $disk_used } auf dem Computer deines Journals · funktioniert offline (Aktualisierung konnte nicht abgeschlossen werden; versuch es erneut, wenn du bereit bist)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174652e6d657465726564 = installiert · { $disk_used } auf dem Computer deines Journals · funktioniert offline (Aktualisierung bei getakteter Verbindung pausiert)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174696e67 = installiert · { $disk_used } auf dem Computer deines Journals · funktioniert offline (Aktualisierung wird heruntergeladen · { $received } von { $total })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174696e672e72656365697665642e6f6e6c79 = installiert · { $disk_used } auf dem Computer deines Journals · funktioniert offline (Aktualisierung wird heruntergeladen · { $received } heruntergeladen)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e766572696679696e67 = installiert · { $disk_used } auf dem Computer deines Journals · funktioniert offline (Aktualisierung wird geprüft…)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6c6f772e6469736b = nicht genug Speicherplatz · etwa { $required } freier Speicher nötig ({ $free } frei)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6d6574657265642e6d6f64656c2e6f6e6c79 = pausiert · getaktete Verbindung (etwa { $model_size } Modelldateien + Sprach-Hilfsprogramm)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6d6574657265642e746f74616c = pausiert · getaktete Verbindung (etwa { $total_size })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6d6574657265642e7a65726f2e6578747261 = pausiert · getaktete Verbindung (kein zusätzlicher Download nötig)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e6d6f64656c2e6f6e6c79 = nicht installiert · lädt bei Bedarf automatisch herunter (etwa { $model_size } Modelldateien + Sprach-Hilfsprogramm)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e746f74616c = nicht installiert · lädt bei Bedarf automatisch herunter (etwa { $total_size })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e7a65726f2e6578747261 = nicht installiert · verwendet bei Bedarf Sprachdateien, die schon auf dem Computer deines Journals liegen (kein zusätzlicher Download)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e6d6f64656c2e6f6e6c79 = nicht installiert · etwa { $model_size } Modelldateien + Sprach-Hilfsprogramm
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e746f74616c = nicht installiert · etwa { $total_size }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e7a65726f2e6578747261 = nicht installiert · verwendet Sprachdateien, die schon auf dem Computer deines Journals liegen (kein zusätzlicher Download)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e65 = pausiert · updates.solstone.app nicht erreichbar ({ $saved } gespeichert; versucht es automatisch erneut)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = pausiert · updates.solstone.app nicht erreichbar (versucht es automatisch erneut)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e73757070726573736564 = für dieses Journal ausgeschaltet · kein automatischer Download
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e766572696679696e67 = Dateien werden geprüft…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e746965722e70696c6f74 = lokale Pilotversion
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
+    [one] 1 Aufnahme wartet in diesem Journal
+   *[other] { NUMBER($count, useGrouping: 0) } Aufnahmen warten in diesem Journal
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = gilt für Aufnahmen, sobald sie in deinem Journal ankommen, einschließlich Aufnahmen von anderen Geräten oder aus Importen. bereits wartende Aufnahmen und fertige Transkripte behalten ihre aktuelle Sprache. so weiß die Transkription, welche Sprache sie erwarten soll, und behält die Wörter wie gehört bei, ohne zu übersetzen.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = Sprache deines Journals folgen ({ $language })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e70696c6f742e737566666978 = { $language } (lokale Pilotversion)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e73617665642e756e617661696c61626c65 = { $language } (nicht verfügbar)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e70726f66696c652e6c696e6b = Texte und Zusammenfassungen verwenden die { $link_start }Sprache deines Journals im Profil{ $link_end }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e7361766564 = gespeichert. neue Aufnahmen, die in deinem Journal ankommen, verwenden diese Sprache.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e73617665642e666f6c6c6f77 = gespeichert. neue Aufnahmen, die in deinem Journal ankommen, folgen der Sprache deines Journals.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6175746f2e6d6f64656c2e6f6e6c79 = der Computer deines Journals lädt bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $model_size } an Sprachmodelldateien für { $language } sowie das lokale Sprach-Hilfsprogramm herunter. auf andere Geräte, auf denen du dein Journal ansiehst, wird nichts heruntergeladen, und du musst diese Seite nicht offen lassen.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6175746f2e746f74616c = der Computer deines Journals lädt bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $total_size } an Sprachdateien für { $language } herunter. auf andere Geräte, auf denen du dein Journal ansiehst, wird nichts heruntergeladen, und du musst diese Seite nicht offen lassen.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6175746f2e7a65726f2e6578747261 = { $language } nutzt Sprachmodelldateien mit, die bereits auf dem Computer deines Journals liegen, daher ist kein zusätzlicher Modelldownload nötig.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e67 = Sprachdateien für { $language } werden auf dem Computer deines Journals heruntergeladen ({ $received } von { $total }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e672e707265706172696e67 = Sprachdateien für { $language } werden auf dem Computer deines Journals vorbereitet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = Sprachdateien für { $language } werden auf dem Computer deines Journals heruntergeladen ({ $received } heruntergeladen).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6661696c6564 = die Sprachdateien für { $language } konnten auf dem Computer deines Journals nicht vorbereitet werden. versuch es unten unter Sprachpakete erneut.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = die vertrauliche Verarbeitung transkribiert { $language } noch nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = die vertrauliche Verarbeitung transkribiert { $language } nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6c616e652e64697361626c6564 = Sprachtranskription ist gerade nicht aktiv. Aufnahmen, die auf { $language } eingestellt sind, warten, bis die Sprachtranskription aktiv ist.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6c6f772e6469736b = der Computer deines Journals braucht etwa { $required } freien Speicherplatz, um die Sprachdateien für { $language } zu installieren (derzeit { $free } frei). gib auf diesem Computer Speicherplatz frei und versuch es dann unten unter Sprachpakete erneut.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = automatische Sprachpaket-Downloads sind für dein Journal ausgeschaltet. Aufnahmen, die auf { $language } eingestellt sind, warten, bis du { $language } unten unter Sprachpakete installierst.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = der Computer deines Journals nutzt eine getaktete Verbindung, daher sind automatische Downloads pausiert. für wartende oder neue Aufnahmen, die auf { $language } eingestellt sind, lädt er die Sprachdateien für { $language } über ein nicht getaktetes Netzwerk herunter, oder du startest den Download unten unter Sprachpakete.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte ({ $saved } gespeichert). er versucht es automatisch erneut.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e652e7a65726f2e7361766564 = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte. er versucht es automatisch erneut.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = Denken öffnen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = auf dem Computer deines Journals bereit.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e626173656c696e652e636f6e666964656e7469616c = über die vertrauliche Verarbeitung bereit. kein zusätzlicher Sprachdownload nötig.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e626173656c696e652e6c6f63616c = auf dem Computer deines Journals bereit. kein zusätzlicher Sprachdownload nötig.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = auf dem Computer deines Journals bereit. verwendet die dort bereits installierten Sprachdateien ohne zusätzlichen Download.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = auf dem Computer deines Journals bereit (mit den installierten Sprachdateien für { $language }). eine Aktualisierung konnte nicht abgeschlossen werden; versuch es unten unter Sprachpakete erneut.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = Sprachdateien für { $language } wurden für dieses Journal ausgeschaltet. ein Wechsel der gesprochenen Sprache installiert sie nicht. um { $language } wieder einzuschalten, installiere es unten unter Sprachpakete.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7461726765742e756e737570706f72746564 = der Computer deines Journals kann { $language } nicht lokal transkribieren. deine gespeicherte Auswahl bleibt erhalten, und Aufnahmen, die auf { $language } eingestellt sind, warten.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e756e6b6e6f776e = gerade ließ sich nicht prüfen, ob Sprachdateien für { $language } auf dem Computer deines Journals bereit sind.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e756e737570706f727465642e6c616e6775616765 = die Transkription für { $language } ist in dieser Version nicht verfügbar. deine gespeicherte Auswahl bleibt erhalten, und Aufnahmen, die auf { $language } eingestellt sind, warten.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e756e737570706f727465642e6c616e67756167652e666f6c6c6f772e6461726b = die Transkription für { $language } ist in dieser Version nicht verfügbar, daher sind Transkripte von Gesprochenem auf { $language } nicht lesbar.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e766572696679696e67 = Sprachdateien für { $language } werden auf dem Computer deines Journals geprüft.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e766965772e737461747573 = Status deines Journals anzeigen
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e77616974696e672e636f756e74 = { $i18nCategory ->
+    [one] 1 Aufnahme wartet auf die Transkription für { $language }.
+   *[other] { NUMBER($count, useGrouping: 0) } Aufnahmen warten auf die Transkription für { $language }.
+}
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e6c6f63616c2e656e64706f696e742e646973636c6f73757265 = die Inferenz läuft an der von dir eingerichteten Adresse. dorthin gehen deine Anfragen samt Bildschirminhalt für die Bildanalyse.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e64657465637465642e6d656d6f72792e74656d706c617465 = { "{available_gb}" } { "GB" } freier Arbeitsspeicher auf diesem Rechner erkannt.
@@ -20678,6 +21017,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = Token anzeigen
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen auf der CPU, wenn du eine andere unterstützte Sprache wählst.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = Spracherkennung auf dem Gerät über { "Parakeet TDT" }: ein { "Core ML" }-Hilfsprogramm auf dem Mac, das mitgelieferte { "parakeet.cpp" }-Hilfsprogramm unter Linux und Windows.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e7468652e706172616b656574 = Spracherkennung auf dem Gerät über das { "parakeet.cpp" }-Hilfsprogramm (mudler/{ "parakeet.cpp" }), unter Linux und Windows mitgeliefert. `{ "solstone journal install-provider parakeet" }` lädt das Sprachmodell unter Linux herunter; unter Windows kommt es mit dem Journal.
@@ -20690,9 +21031,26 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - lokale Verarbeitung
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6869 = Hindi
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6d79 = Birmanisch
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7465 = Telugu
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7468 = Thai
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = Chinesisch
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen. wir arbeiten an vollständiger Unterstützung für weitere, darunter Chinesisch, Hindi, Thai, Telugu und Birmanisch. bis dahin sind Transkripte von Gesprochenem in anderen Sprachen nicht lesbar.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
+    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (noch nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversion verfügbar (noch nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+}
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Italienisch, Kroatisch, Lettisch, Litauisch, Maltesisch, Niederländisch, Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ukrainisch und Ungarisch.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e70696c6f74 = lokale Pilotversion auf unterstützten Computern: { $pilot_languages }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e73756d6d617279 = welche Sprachen
 
@@ -26908,6 +27266,16 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e70617573652e737065656368 = für neues Denken wird wieder dein ChatGPT-Konto verwendet. Die Transkription von Audio pausiert, bis die vertrauliche Verarbeitung wieder an oder lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e63686174677074 = für neues Denken wird wieder dein ChatGPT-Konto verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e656e64706f696e74 = für neues Denken wird wieder deine eigene Adresse verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e6b6579 = für neues Denken wird wieder dein Schlüssel für { $provider } verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e6c6f63616c = für neues Denken wird wieder dein lokales Modell verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e7061757365 = neues Denken pausiert, bis du eine andere Art des Denkens wählst. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = für neues Denken wird wieder deine eigene Adresse verwendet. Die Transkription von Audio läuft wieder auf dem Computer deines Journals, sobald lokale Spracherkennung verfügbar ist. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6e6f2e737065656368 = für neues Denken wird wieder deine eigene Adresse verwendet. Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
@@ -26953,6 +27321,34 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6c6f63616c = vertrauliche Verarbeitung ist ausgeschaltet. Für neues Denken wird dein lokales Modell verwendet.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e7061757365 = vertrauliche Verarbeitung ist ausgeschaltet. Das Denken pausiert, bis du ein Modell wählst.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6d616e75616c = Die Transkription für { $language } wartet, bis du die Sprachdateien für { $language } in den Transkriptionseinstellungen installierst.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6d657465726564 = Die Transkription für { $language } wartet, solange der Computer deines Journals eine getaktete Verbindung nutzt, oder du kannst den Download in den Transkriptionseinstellungen starten.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6e656564732e7365747570 = Aufnahmen, die auf { $language } eingestellt sind, warten, bis du die Spracheinrichtung für { $language } in den Transkriptionseinstellungen abschließt.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e7265616479 = Die Audio-Transkription läuft wieder auf dem Computer deines Journals.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e72656164792e7072656465636573736f72 = Die Audio-Transkription läuft wieder auf dem Computer deines Journals mit den installierten Sprachdateien für { $language }.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e72656164792e7072656465636573736f722e7570646174652e6661696c6564 = Die Audio-Transkription läuft wieder auf dem Computer deines Journals mit den installierten Sprachdateien für { $language }. Eine Aktualisierung konnte nicht abgeschlossen werden; öffne die Transkriptionseinstellungen, um die Aktualisierung erneut zu versuchen.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e73757070726573736564 = Aufnahmen, die auf { $language } eingestellt sind, warten, weil diese Sprachdateien für dieses Journal ausgeschaltet wurden.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e6b6e6f776e = Es ließ sich nicht bestätigen, ob lokale Sprachdateien für { $language } auf dem Computer deines Journals bereit sind, daher warten Aufnahmen, die auf { $language } eingestellt sind, möglicherweise, bis das geprüft wurde.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e6b6e6f776e2e67656e65726963 = Es ließ sich nicht bestätigen, ob lokale Sprachdateien auf dem Computer deines Journals bereit sind, daher warten Aufnahmen möglicherweise, bis das geprüft wurde.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e686f7374 = Aufnahmen, die auf { $language } eingestellt sind, warten, weil der Computer deines Journals { $language } nicht lokal transkribieren kann.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e6775616765 = Die Transkription für { $language } ist nicht verfügbar, daher warten Aufnahmen, die auf { $language } eingestellt sind.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e67756167652e666f6c6c6f772e6461726b = Die Audio-Transkription läuft wieder auf dem Computer deines Journals. Die Transkription für { $language } ist in dieser Version nicht verfügbar, daher sind Transkripte von Gesprochenem auf { $language } nicht lesbar.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e6d6f64656c2e6f6e6c79 = Die Audio-Transkription läuft wieder auf dem Computer deines Journals, der bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $model_size } an Modelldateien für { $language } sowie das lokale Sprach-Hilfsprogramm herunterlädt.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e746f74616c = Die Audio-Transkription läuft wieder auf dem Computer deines Journals, der bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $total_size } an Sprachdateien für { $language } herunterlädt.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f70656e2e706f7274616c = Diensteportal öffnen
 
@@ -29948,6 +30344,122 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e7761726e6
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e7761726e696e672e756e617661696c61626c65 = Sprecherbeschriftungen sind für dieses Segment nicht verfügbar
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e7761726e696e672e756e7265616461626c65 = deine Antworten, wer gesprochen hat, können nicht gelesen werden, also ist in diesem Segment niemand benannt
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e626f756e642e6c616e6775616765 = gesprochene Sprache: { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e6f726967696e2e6f76657272696465 = für diese Aufnahme geändert
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e6c616e6775616765 = gesprochene Sprache: { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e73756d6d617279 = Details zur Transkription
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e74696d696e672e7365676d656e74 = die Wiedergabe springt an den Anfang dieser Aufnahme.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e74696d696e672e746f6b656e2e737461727473 = die Wiedergabe springt an den Anfang jeder gesprochenen Äußerung.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e74696d696e672e776f72642e626f756e6473 = die Wiedergabe springt zu jeder gesprochenen Äußerung, mit gespeicherten Zeitangaben auf Wortebene.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e63616e63656c = { $current_language } behalten
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e616c72656164792e616e616c797a6564 = diese Aufnahme wurde fertig transkribiert, bevor deine Änderung ankam, daher blieb ihr Transkript so, wie es geschrieben wurde.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e6368616e676564 = diese Aufnahme hat sich geändert, während du sie bearbeitet hast. mit dem neuesten Status aktualisiert.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e6d697373696e672e6f726967696e616c = das Originalaudio ist nicht mehr verfügbar, daher kann diese Aufnahme nicht aktualisiert werden.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e726566726573682e6661696c6564 = der neueste Status dieser Aufnahme konnte nicht aktualisiert werden. versuch es in einem Moment noch einmal.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e652e636f6e666964656e7469616c = Audio-Transkription ist auf vertrauliche Verarbeitung eingestellt. Originalaudio ist verfügbar.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e652e64697361626c6564 = Originalaudio ist verfügbar. Sprachtranskription ist gerade nicht aktiv, daher wartet diese Aufnahme, bis sie aktiv ist.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e652e6c6f63616c = Audio-Transkription ist auf den Computer deines Journals eingestellt. Originalaudio ist verfügbar.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e67756167652e6c6162656c = Sprache für diese Aufnahme
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e7361766564 = diese Aufnahme wurde auf { $language } umgestellt. der Standard deines Journals bleibt unverändert.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73636f7065 = ändert nur diese Aufnahme. der Standard deines Journals bleibt { $default_language }.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73636f70652e67656e65726963 = ändert nur diese Aufnahme. der Standard deines Journals bleibt unverändert.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e6d6f64656c2e6f6e6c79 = wenn { $language } noch nicht installiert ist und automatische Downloads für { $language } erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Modelldateien sowie das lokale Sprach-Hilfsprogramm herunter.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e746f74616c = wenn { $language } noch nicht installiert ist und automatische Downloads für { $language } erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien herunter.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e736f757263652e6c6162656c = Audioquelle
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e7375626d6974 = { $language } für diese Aufnahme verwenden
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e74726967676572 = Sprache für diese Aufnahme ändern
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e626f6479 = der Computer deines Journals lädt Sprachdateien für { $language } herunter ({ $received } von { $total }). deine Aufnahme lässt sich oben abspielen und wird automatisch transkribiert, sobald alles bereit ist.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e68656164696e67 = wartet auf Sprachdateien für { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e707265706172696e67 = der Computer deines Journals bereitet Sprachdateien für { $language } vor. deine Aufnahme lässt sich oben abspielen und wird automatisch transkribiert, sobald alles bereit ist.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = der Computer deines Journals lädt Sprachdateien für { $language } herunter ({ $received } heruntergeladen). deine Aufnahme lässt sich oben abspielen und wird automatisch transkribiert, sobald alles bereit ist.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e626f6479 = etwas hat die Einrichtung für { $language } auf dem Computer deines Journals gestoppt. öffne die Transkriptionseinstellungen, um es erneut zu versuchen.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = Sprachdateien für { $language } konnten nicht vorbereitet werden
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = die vertrauliche Verarbeitung kann { $language } noch nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = die vertrauliche Verarbeitung kann { $language } nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e68656164696e67 = vertrauliche Verarbeitung transkribiert { $language } nicht
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c616e652e64697361626c65642e626f6479 = diese Aufnahme bleibt in deinem Journal. sieh in den Transkriptionseinstellungen oder in Denken nach, um auszuwählen, wie Audio transkribiert wird.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c616e652e64697361626c65642e68656164696e67 = Sprachtranskription ist nicht aktiv
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c6f772e6469736b2e626f6479 = braucht etwa { $required } freien Speicherplatz, um die Sprachdateien für { $language } zu installieren (derzeit { $free } frei). gib auf diesem Computer Speicherplatz frei und versuch es dann in den Transkriptionseinstellungen erneut.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c6f772e6469736b2e68656164696e67 = nicht genug Speicherplatz auf dem Computer deines Journals
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e626f6479 = automatische Sprachpaket-Downloads sind für dieses Journal ausgeschaltet. installiere { $language } in den Transkriptionseinstellungen, um diese Aufnahme zu transkribieren.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e68656164696e67 = wartet auf Sprachdateien für { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d6574657265642e626f6479 = der Computer deines Journals nutzt eine getaktete Verbindung, daher ist der Download für { $language } pausiert. er startet in einem nicht getakteten Netzwerk, oder du kannst ihn in den Transkriptionseinstellungen starten.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d6574657265642e68656164696e67 = wartet auf eine nicht getaktete Verbindung
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e707572676564 = das Originalaudio ist in deinem Journal nicht verfügbar, daher kann diese Aufnahme nicht transkribiert werden.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e7075726765642e68656164696e67 = Originalaudio ist nicht verfügbar
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e7472617368 = das Originalaudio dieser Aufnahme liegt im Papierkorb. stelle es aus dem Papierkorb wieder her, bevor es transkribiert werden kann.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e74726173682e68656164696e67 = Originalaudio liegt im Papierkorb
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f6479 = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte ({ $saved } gespeichert). er versucht es automatisch erneut.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f64792e7a65726f2e7361766564 = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte. er versucht es automatisch erneut.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e68656164696e67 = wartet auf erneuten Downloadversuch für { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e737570707265737365642e626f6479 = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen, um diese Aufnahme zu transkribieren, oder wähle unten eine andere Sprache für diese Aufnahme.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e737570707265737365642e68656164696e67 = Sprachdateien für { $language } sind für dieses Journal ausgeschaltet
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7461726765742e756e737570706f727465642e626f6479 = diese Aufnahme bleibt in deinem Journal. du kannst unten eine andere Sprache für diese Aufnahme wählen oder dein Journal auf einen unterstützten Computer umziehen.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7461726765742e756e737570706f727465642e68656164696e67 = der Computer deines Journals kann { $language } nicht lokal transkribieren
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e626f6479 = der lokale Status für { $language } konnte auf dem Computer deines Journals gerade nicht gelesen werden. diese Aufnahme bleibt in deinem Journal, bis der Status geprüft werden kann.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e68656164696e67 = Sprachdateien für { $language } konnten nicht geprüft werden
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = diese Aufnahme bleibt in deinem Journal und wurde nicht nach außen gesendet. du kannst unten eine andere Sprache für diese Aufnahme wählen.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e68656164696e67 = Transkription für { $language } ist nicht verfügbar
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e766572696679696e672e626f6479 = der Computer deines Journals überprüft den Download, bevor diese Aufnahme transkribiert wird.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e766572696679696e672e68656164696e67 = Sprachdateien für { $language } werden geprüft
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e616374696f6e2e6d6f76652e746f2e7472617368 = Segment in den Papierkorb verschieben
 

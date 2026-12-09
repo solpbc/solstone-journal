@@ -2919,10 +2919,20 @@
       return '<p>' + esc(text) + link + '</p>';
     }
 
+    function formatSpeechBytes(bytes) {
+      const n = Number(bytes);
+      if (!Number.isFinite(n) || n < 0) return '';
+      if (n === 0) return '0 MB';
+      if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+      if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
+      if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+      return `${Math.round(n)} B`;
+    }
+
     // A one-time note for a journal whose language, or whose viewer's
-    // interface language, transcription can't read yet. The pulse names the
-    // language in its own script. Dismissing it is once per journal; a save
-    // that fails leaves it for the next visit.
+    // interface language, transcription can't read yet — or has a local pilot
+    // ready to try. The pulse names the language in its own script. Dismissing
+    // it is once per journal; a save that fails leaves it for the next visit.
     function renderLanguageNote(data) {
       const host = document.getElementById?.('language-note');
       if (!host) return;
@@ -2935,15 +2945,88 @@
         languageNoteTag = null;
         return;
       }
-      if (tag === languageNoteTag && !host.hidden) return;
-      languageNoteTag = tag;
-      const args = [['language', name]];
-      host.innerHTML = '<h2 id="language-note-heading">'
-        + window.JournalI18n.renderHtml('journal.window.home.languages.unsupported.heading', args) + '</h2>'
-        + '<p>' + window.JournalI18n.renderHtml('journal.window.home.languages.unsupported.body', args) + '</p>'
-        + '<p>' + window.JournalI18n.renderHtml('journal.window.home.languages.unsupported.tell') + '</p>'
-        + '<button type="button" class="language-note-dismiss" data-language-note-dismiss>'
-        + window.JournalI18n.renderHtml('journal.window.health.visible.text.dismiss') + '</button>';
+      const kind = typeof note.kind === 'string' ? note.kind : 'unsupported';
+      const totalComplete = note.total_bytes_complete === true && Number(note.incremental_bytes) > 0;
+      const modelBytes = Number(note.model_bytes || 0);
+      const incBytes = Number(note.incremental_bytes || 0);
+      const rawSettingsHref = typeof note.settings_href === 'string' ? note.settings_href.trim() : '';
+      const settingsHref = rawSettingsHref.startsWith('/') && !rawSettingsHref.startsWith('//')
+        ? rawSettingsHref
+        : '/app/settings/#transcription';
+      const dedupeKey = `${tag}|${kind}|${totalComplete ? incBytes : modelBytes}|${settingsHref}`;
+      if (dedupeKey === languageNoteTag && !host.hidden) return;
+      languageNoteTag = dedupeKey;
+
+      const makeLangSpan = () => {
+        const span = document.createElement('span');
+        span.setAttribute('lang', tag);
+        span.textContent = name;
+        return span;
+      };
+      const renderInto = (el, id, extraArgs = []) => {
+        const fence = '\uFDD0';
+        const input = (extraArgs || []).map(([k, v]) => [k, typeof v === 'string' ? v.replaceAll(fence, fence + fence) : v]);
+        input.push(['language', `${fence}0\uFDD1`]);
+        const rendered = window.JournalI18n.render(id, input);
+        const parts = [];
+        const tokenRe = /\uFDD0(?:\uFDD0|(0)\uFDD1)/g;
+        let pos = 0;
+        for (const match of rendered.matchAll(tokenRe)) {
+          if (match.index > pos) parts.push(document.createTextNode(rendered.slice(pos, match.index)));
+          if (match[1] === undefined) parts.push(document.createTextNode(fence));
+          else parts.push(makeLangSpan());
+          pos = match.index + match[0].length;
+        }
+        if (pos < rendered.length) parts.push(document.createTextNode(rendered.slice(pos)));
+        el.replaceChildren(...parts);
+      };
+
+      const heading = document.createElement('h2');
+      heading.id = 'language-note-heading';
+      const body = document.createElement('p');
+      const tell = document.createElement('p');
+      const actions = document.createElement('div');
+      actions.className = 'language-note-actions';
+
+      let actionLink = null;
+      if (kind === 'local_pilot') {
+        renderInto(heading, 'journal.window.home.languages.pilot.local.heading');
+        if (totalComplete) {
+          renderInto(body, 'journal.window.home.languages.pilot.local.body.total', [['total_size', formatSpeechBytes(incBytes)]]);
+        } else {
+          renderInto(body, 'journal.window.home.languages.pilot.local.body.model.only', [['model_size', formatSpeechBytes(modelBytes)]]);
+        }
+        tell.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.local.tell');
+        actionLink = document.createElement('a');
+        actionLink.className = 'language-note-action';
+        actionLink.setAttribute('href', settingsHref);
+        actionLink.setAttribute('data-language-note-action', 'settings');
+        actionLink.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.local.action');
+      } else if (kind === 'hosted_unavailable_local_pilot') {
+        renderInto(heading, 'journal.window.home.languages.pilot.hosted.unavailable.heading');
+        renderInto(body, 'journal.window.home.languages.pilot.hosted.unavailable.body');
+        tell.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.hosted.unavailable.tell');
+        actionLink = document.createElement('a');
+        actionLink.className = 'language-note-action';
+        actionLink.setAttribute('href', '/app/thinking/');
+        actionLink.setAttribute('data-language-note-action', 'thinking');
+        actionLink.textContent = window.JournalI18n.render('journal.window.home.languages.pilot.hosted.unavailable.action');
+      } else {
+        renderInto(heading, 'journal.window.home.languages.unsupported.heading');
+        renderInto(body, 'journal.window.home.languages.unsupported.body');
+        tell.textContent = window.JournalI18n.render('journal.window.home.languages.unsupported.tell');
+      }
+
+      if (actionLink) actions.appendChild(actionLink);
+      const dismissBtn = document.createElement('button');
+      dismissBtn.type = 'button';
+      dismissBtn.className = 'language-note-dismiss';
+      dismissBtn.setAttribute('data-language-note-dismiss', '');
+      dismissBtn.textContent = window.JournalI18n.render('journal.window.health.visible.text.dismiss');
+      actions.appendChild(dismissBtn);
+
+      host.setAttribute('data-language-note-kind', kind);
+      host.replaceChildren(heading, body, tell, actions);
       host.hidden = false;
     }
 

@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs state downloading.",
+  "context": "Journal window, health view. speech packs state downloading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3e1b9747f5bf280e8d72d0f4c2bd3528f9ce98df6075e37e0687ff0ed6cb8a23",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

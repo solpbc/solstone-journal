@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. spoken readiness ready baseline confidential.",
+  "context": "Journal window, settings view. spoken readiness ready baseline confidential.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bd061717d7d52420a0589f79e4f8d74a01d468a1befec4cae5415d7b24aee260",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

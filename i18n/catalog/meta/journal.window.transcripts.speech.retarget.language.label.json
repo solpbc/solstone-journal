@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget language label.",
+  "context": "Journal window, transcripts view. speech retarget language label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db70475ed91ee268cde03ffe56eb94c690d930e506c530247c3d03750edb13f2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

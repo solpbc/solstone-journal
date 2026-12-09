@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait hosted unavailable body can local.",
+  "context": "Journal window, transcripts view. speech wait hosted unavailable body can local.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e544d21d52d61b7124e6edc5e43d4ffb6000cd9f1874631c261a5a448eb0c307",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs action cancel.",
+  "context": "Journal window, settings view. speech packs action cancel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de0c4b914204b719dc43ac3aa9b67ba3d279a593cc79953f8f1f84c412b08e2f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

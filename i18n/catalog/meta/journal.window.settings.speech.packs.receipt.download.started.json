@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs receipt download started.",
+  "context": "Journal window, settings view. speech packs receipt download started.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b2fa0dbae5809cbbdfe7f61c4e56ec1aca80c45179e086da0b3738df408dc3fe",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

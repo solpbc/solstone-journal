@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs receipt removed deferred.",
+  "context": "Journal window, settings view. speech packs receipt removed deferred.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c007e799a1dbb7207dfb6bfd67cffe774766ee03c90eaeb725b0443c32515a96",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech retarget submit.",
+  "context": "Journal window, transcripts view. speech retarget submit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bf92fecb1a13d4c66336b79e32257049e91bb653a7d26877c3e356d48b1eb038",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

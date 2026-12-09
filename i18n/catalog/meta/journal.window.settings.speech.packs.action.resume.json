@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs action resume.",
+  "context": "Journal window, settings view. speech packs action resume.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "668d33d5d0e786cf5c66666ef5635b8311beebf29de01f8057d1ac8555b1f92a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

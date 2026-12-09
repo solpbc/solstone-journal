@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs receipt portable saved waiting.",
+  "context": "Journal window, settings view. speech packs receipt portable saved waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d9d884b763d115d3dd58de2d2dac8c156c574f62313f22a858f933d2fd1d0eb3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

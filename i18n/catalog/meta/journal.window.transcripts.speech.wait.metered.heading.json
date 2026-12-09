@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait metered heading.",
+  "context": "Journal window, transcripts view. speech wait metered heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a10bcc8e22ec38657dba7b74438133991b0d2a9f85b242085d28a29e6904438d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -638,11 +638,447 @@
     }
   }
 
+  function formatSpeechPacksBytes(bytes) {
+    const n = Number(bytes);
+    if (!Number.isFinite(n) || n < 0) return '';
+    if (n === 0) return '0 MB';
+    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
+    if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+    return `${Math.round(n)} B`;
+  }
+
+  function validSpeechPacks(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+    if (typeof payload.applicable !== 'boolean') return false;
+    if (payload.applicable && typeof payload.visible !== 'boolean') return false;
+    if (payload.items !== undefined && !Array.isArray(payload.items)) return false;
+    return true;
+  }
+
+  let speechPacksReadPending = false;
+  let speechPacksApplicableLatched = false;
+  let speechPacksAttempt = 0;
+  let speechPacksPollTimer = null;
+  const speechPacksLastTransitions = new Map();
+
+  function stopSpeechPacksPoller() {
+    if (speechPacksPollTimer) {
+      clearInterval(speechPacksPollTimer);
+      speechPacksPollTimer = null;
+    }
+  }
+
+  function syncSpeechPacksPoller(items) {
+    const active = Array.isArray(items) && items.some(item =>
+      item
+      && (item.state === 'downloading'
+        || item.state === 'verifying'
+        || item.update_status === 'downloading'
+        || item.update_status === 'verifying')
+    );
+    const card = document.getElementById('brain');
+    if (active && card?.isConnected && !document.hidden) {
+      if (!speechPacksPollTimer) {
+        speechPacksPollTimer = setInterval(() => loadSpeechPacks(), 3000);
+      }
+    } else {
+      stopSpeechPacksPoller();
+    }
+  }
+
+  function ensureSpeechPacksHost() {
+    let host = document.getElementById('speechPacksStatus');
+    if (!host) {
+      const brainCard = document.getElementById('brain');
+      if (!brainCard) return null;
+      host = document.createElement('div');
+      host.id = 'speechPacksStatus';
+      host.hidden = true;
+      const live = document.createElement('p');
+      live.id = 'speechPacksLive';
+      live.className = 'sr-only';
+      live.setAttribute('role', 'status');
+      live.setAttribute('aria-live', 'polite');
+      live.setAttribute('aria-atomic', 'true');
+      const list = document.createElement('div');
+      list.id = 'speechPacksList';
+      host.appendChild(live);
+      host.appendChild(list);
+      const speechSetupEl = document.getElementById('speechSetup');
+      if (speechSetupEl && speechSetupEl.parentNode === brainCard) {
+        brainCard.insertBefore(host, speechSetupEl.nextSibling);
+      } else {
+        brainCard.appendChild(host);
+      }
+    }
+    return host;
+  }
+
+  function hideSpeechPacks() {
+    stopSpeechPacksPoller();
+    const host = document.getElementById('speechPacksStatus');
+    if (!host) return;
+    if (document.activeElement?.closest('#speechPacksStatus') === host) {
+      const target = document.querySelector('#brain .card-title') || document.getElementById('brainHealthStatus');
+      if (target) {
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      }
+    }
+    host.hidden = true;
+    host.removeAttribute('data-overall-tone');
+    const list = document.getElementById('speechPacksList');
+    if (list) list.replaceChildren();
+    speechPacksLastTransitions.clear();
+  }
+
+  function renderSpeechPackMarkup(target, id, args, tag, autonym) {
+    const fence = '\uFDD0';
+    const input = (args || []).map(([k, v]) => [k, typeof v === 'string' ? v.replaceAll(fence, fence + fence) : v]);
+    input.push(['language', `${fence}0\uFDD1`]);
+    const rendered = window.JournalI18n.render(id, input);
+    const parts = [];
+    const tokenRe = /\uFDD0(?:\uFDD0|(0)\uFDD1)/g;
+    let pos = 0;
+    for (const match of rendered.matchAll(tokenRe)) {
+      if (match.index > pos) parts.push(document.createTextNode(rendered.slice(pos, match.index)));
+      if (match[1] === undefined) {
+        parts.push(document.createTextNode(fence));
+      } else {
+        const span = document.createElement('span');
+        if (tag) span.setAttribute('lang', String(tag));
+        span.textContent = String(autonym || tag || '');
+        parts.push(span);
+      }
+      pos = match.index + match[0].length;
+    }
+    if (pos < rendered.length) parts.push(document.createTextNode(rendered.slice(pos)));
+    target.replaceChildren(...parts);
+  }
+
+  function renderSpeechPacks(payload) {
+    const brainCard = document.getElementById('brain');
+    const host = ensureSpeechPacksHost();
+    if (!brainCard || !host) return;
+
+    const speechSetupEl = document.getElementById('speechSetup');
+    const mediaBacklog = document.getElementById('mediaBacklogLine');
+    if (speechSetupEl && speechSetupEl.parentNode === brainCard && speechSetupEl.nextSibling !== host) {
+      brainCard.insertBefore(host, speechSetupEl.nextSibling);
+    } else if (!speechSetupEl && mediaBacklog && mediaBacklog.parentNode === brainCard && host.nextSibling !== mediaBacklog) {
+      brainCard.insertBefore(host, mediaBacklog);
+    }
+
+    const items = Array.isArray(payload.items) ? payload.items : [];
+    if (!items.length) {
+      hideSpeechPacks();
+      return;
+    }
+
+    host.hidden = false;
+    if (payload.overall_tone) host.setAttribute('data-overall-tone', payload.overall_tone);
+    else host.removeAttribute('data-overall-tone');
+
+    const listEl = document.getElementById('speechPacksList') || host;
+    const liveEl = document.getElementById('speechPacksLive');
+    const renderedRows = [];
+    const announcedParts = [];
+    const activeTags = new Set();
+
+    for (const item of items) {
+      if (!item || typeof item !== 'object') continue;
+      const tag = String(item.tag || '');
+      const autonym = String(item.autonym || tag);
+      const itemState = String(item.state || 'unknown');
+      const updateStatus = String(item.update_status || 'none');
+      const tone = String(item.tone || 'neutral');
+      activeTags.add(tag);
+
+      const row = document.createElement('div');
+      row.className = `speech-packs-item speech-packs-tone-${tone}`;
+      row.setAttribute('data-pack-tag', tag);
+      row.setAttribute('data-pack-state', itemState);
+      if (autonym) {
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.speech.packs.row.title', [['language', autonym]]));
+      }
+      if (updateStatus && updateStatus !== 'none') {
+        row.setAttribute('data-update-status', updateStatus);
+      }
+
+      const stateP = document.createElement('p');
+      stateP.className = 'speech-packs-state';
+      stateP.setAttribute('data-role', 'pack-state');
+
+      const expP = document.createElement('p');
+      expP.className = 'speech-packs-explanation';
+      expP.setAttribute('data-role', 'pack-explanation');
+      let hasExplanation = false;
+      let progressEl = null;
+      const links = [];
+
+      const received = Number(item.bytes_received || 0);
+      const total = Number(item.bytes_total || 0);
+      const complete = item.total_bytes_complete === true && total > 0;
+      const isUpdateFailed = itemState === 'ready' && updateStatus === 'failed';
+      const isUpdateMetered = itemState === 'ready' && updateStatus === 'metered_hold';
+      const isActiveDownload = itemState === 'downloading' || (itemState === 'ready' && updateStatus === 'downloading');
+      const isVerifying = itemState === 'verifying' || (itemState === 'ready' && updateStatus === 'verifying');
+
+      let announceKey = '';
+      if (isUpdateFailed) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.update.failed', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.update.failed', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.update.failed', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (isUpdateMetered) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.update.metered', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.update.metered', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.update.metered', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (isActiveDownload) {
+        if (complete) {
+          renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.downloading', [], tag, autonym);
+          const recStr = formatSpeechPacksBytes(received);
+          const totStr = formatSpeechPacksBytes(total);
+          expP.textContent = window.JournalI18n.render('journal.window.health.speech.setup.download.bytes', [['received', recStr], ['total', totStr]]);
+          hasExplanation = true;
+          progressEl = document.createElement('progress');
+          progressEl.className = 'speech-packs-progress';
+          progressEl.setAttribute('value', String(received));
+          progressEl.setAttribute('max', String(total));
+          progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.speech.packs.state.downloading', [['language', autonym]]));
+          progressEl.setAttribute('aria-valuetext', `${recStr} / ${totStr}`);
+        } else if (received > 0) {
+          renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.downloading.received.only', [['received', formatSpeechPacksBytes(received)]], tag, autonym);
+          progressEl = document.createElement('progress');
+          progressEl.className = 'speech-packs-progress';
+          progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.speech.packs.state.downloading', [['language', autonym]]));
+        } else {
+          renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.downloading', [], tag, autonym);
+          progressEl = document.createElement('progress');
+          progressEl.className = 'speech-packs-progress';
+          progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.speech.packs.state.downloading', [['language', autonym]]));
+        }
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.downloading', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (isVerifying) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.verifying', [], tag, autonym);
+        progressEl = document.createElement('progress');
+        progressEl.className = 'speech-packs-progress';
+        progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.speech.packs.state.verifying', [['language', autonym]]));
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.verifying', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'offline_retrying') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.offline', [], tag, autonym);
+        const saved = Number(item.resumable_bytes || item.bytes_received || 0);
+        if (saved > 0) {
+          expP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.explanation.offline', [['saved', formatSpeechPacksBytes(saved)]]);
+        } else {
+          expP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.explanation.offline.zero.saved');
+        }
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.offline', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'metered_hold') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.metered', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.metered', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.metered', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'not_installed_manual') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.manual', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.manual', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.manual', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'suppressed') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.suppressed', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.suppressed', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.suppressed', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'low_disk') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.low.disk', [], tag, autonym);
+        expP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.explanation.low.disk', [
+          ['required', formatSpeechPacksBytes(item.required_space_bytes || 0)],
+          ['free', formatSpeechPacksBytes(item.free_space_bytes || 0)],
+        ]);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.low.disk', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'failed_integrity' || itemState === 'failed_runtime') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.failed', [], tag, autonym);
+        expP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.explanation.failed');
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.failed', [['language', autonym]]);
+        links.push({ href: '/app/settings/#transcription', id: 'journal.window.health.speech.packs.open.settings', role: 'open-settings' });
+      } else if (itemState === 'hosted_unavailable') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.hosted.unavailable', [], tag, autonym);
+        const canLocal = item.next_action === 'open_thinking';
+        if (canLocal) {
+          renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.hosted.unavailable.can.local', [], tag, autonym);
+          links.push({ href: '/app/thinking/', id: 'journal.window.health.speech.packs.open.thinking', role: 'open-thinking' });
+        } else {
+          expP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.explanation.hosted.unavailable.no.local');
+        }
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.hosted.unavailable', [['language', autonym]]);
+      } else if (itemState === 'target_unsupported') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.target.unsupported', [], tag, autonym);
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.target.unsupported', [['language', autonym]]);
+      } else if (itemState === 'unsupported_language') {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.unsupported.language', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.unsupported.language', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.unsupported.language', [['language', autonym]]);
+      } else if (autonym) {
+        renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.unknown', [], tag, autonym);
+        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.unknown', [], tag, autonym);
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.unknown', [['language', autonym]]);
+      } else {
+        stateP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.state.unknown.generic');
+        expP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.explanation.unknown.generic');
+        hasExplanation = true;
+        announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.unknown.generic');
+      }
+
+      row.appendChild(stateP);
+      if (hasExplanation) row.appendChild(expP);
+      if (progressEl) row.appendChild(progressEl);
+
+      const waitingCount = Number(item.waiting_count || 0);
+      if (waitingCount > 0) {
+        const waitP = document.createElement('p');
+        waitP.className = 'speech-packs-waiting';
+        waitP.setAttribute('data-role', 'pack-waiting');
+        waitP.textContent = window.JournalI18n.render('journal.window.health.speech.packs.waiting', [
+          ['count', window.JournalI18n.cardinalQuantity(waitingCount)],
+        ]);
+        row.appendChild(waitP);
+        links.push({ href: '/app/transcripts/', id: 'journal.window.health.speech.packs.open.transcripts', role: 'open-transcripts' });
+      }
+
+      if (links.length > 0) {
+        const linksDiv = document.createElement('div');
+        linksDiv.className = 'speech-packs-links';
+        for (const linkSpec of links) {
+          const a = document.createElement('a');
+          a.className = 'speech-packs-link';
+          a.setAttribute('href', linkSpec.href);
+          a.setAttribute('data-role', linkSpec.role);
+          a.textContent = window.JournalI18n.render(linkSpec.id);
+          linksDiv.appendChild(a);
+        }
+        row.appendChild(linksDiv);
+      }
+
+      const transitionToken = `${itemState}|${updateStatus}`;
+      if (speechPacksLastTransitions.get(tag) !== transitionToken) {
+        speechPacksLastTransitions.set(tag, transitionToken);
+        if (announceKey) announcedParts.push(announceKey);
+      }
+      renderedRows.push(row);
+    }
+
+    for (const prevTag of [...speechPacksLastTransitions.keys()]) {
+      if (!activeTags.has(prevTag)) speechPacksLastTransitions.delete(prevTag);
+    }
+
+    listEl.replaceChildren(...renderedRows);
+    if (liveEl && announcedParts.length > 0) {
+      liveEl.textContent = announcedParts.join(' · ');
+    }
+    syncSpeechPacksPoller(items);
+  }
+
+  async function loadSpeechPacks() {
+    const card = document.getElementById('brain');
+    if (!card?.isConnected || document.hidden || speechPacksReadPending) return;
+    speechPacksReadPending = true;
+    const attempt = ++speechPacksAttempt;
+    let settled = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      if (settled || attempt !== speechPacksAttempt) return;
+      settled = true;
+      controller.abort();
+      speechPacksReadPending = false;
+      if (!card.isConnected) return;
+      if (speechPacksApplicableLatched) {
+        renderSpeechPacks({
+          applicable: true,
+          visible: true,
+          overall_tone: 'unavailable',
+          items: [{ tag: '', autonym: '', state: 'unknown', update_status: 'none', tone: 'unavailable', waiting_count: 0 }],
+        });
+      }
+    }, 10000);
+
+    try {
+      const payload = await getJson('/app/health/api/speech-packs', { signal: controller.signal });
+      if (settled || attempt !== speechPacksAttempt) return;
+      if (!card.isConnected) return;
+      if (!validSpeechPacks(payload)) {
+        throw new Error('invalid speech-packs payload');
+      }
+      settled = true;
+      clearTimeout(timeout);
+      speechPacksReadPending = false;
+
+      if (payload.applicable === false) {
+        speechPacksApplicableLatched = false;
+        hideSpeechPacks();
+        return;
+      }
+
+      speechPacksApplicableLatched = true;
+      if (payload.visible === false || !Array.isArray(payload.items) || payload.items.length === 0) {
+        hideSpeechPacks();
+        return;
+      }
+
+      renderSpeechPacks(payload);
+    } catch (error) {
+      if (settled || attempt !== speechPacksAttempt) return;
+      settled = true;
+      clearTimeout(timeout);
+      speechPacksReadPending = false;
+      if (!card.isConnected) return;
+      const isNotFound = Number(error?.status) === 404 || String(error?.message || '').includes('404');
+      if (isNotFound && !speechPacksApplicableLatched) {
+        hideSpeechPacks();
+        return;
+      }
+      logHealthError(error, 'speech packs fetch failed');
+      if (speechPacksApplicableLatched) {
+        renderSpeechPacks({
+          applicable: true,
+          visible: true,
+          overall_tone: 'unavailable',
+          items: [{ tag: '', autonym: '', state: 'unknown', update_status: 'none', tone: 'unavailable', waiting_count: 0 }],
+        });
+      } else {
+        hideSpeechPacks();
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (attempt === speechPacksAttempt && !settled) {
+        speechPacksReadPending = false;
+      }
+    }
+  }
+
   function refreshStatusReads() {
     loadLocalPrograms();
     loadRegisteredClients();
     loadBackupStatus();
     loadSpeechSetup();
+    loadSpeechPacks();
   }
 
   function clearHealthStateError() {
@@ -5641,6 +6077,7 @@
     // this independent read. Later reads share the existing visible-tab cycle.
     const backupReady = new Promise(resolve => requestAnimationFrame(() => resolve(loadBackupStatus())));
     requestAnimationFrame(() => loadSpeechSetup());
+    requestAnimationFrame(() => loadSpeechPacks());
     requestAnimationFrame(() => loadLocalPrograms());
     window.addEventListener('hashchange', focusBackupDetails);
     if (typeof focusIntegrityCard === 'function') {
@@ -5750,6 +6187,7 @@
       connectionHealthTimer = null;
       clearInterval(registeredClientsTimer);
       registeredClientsTimer = null;
+      stopSpeechPacksPoller();
       if (elapsedTimer) {
         clearInterval(elapsedTimer);
         elapsedTimer = null;

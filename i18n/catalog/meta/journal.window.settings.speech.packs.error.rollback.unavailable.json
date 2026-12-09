@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs error rollback unavailable.",
+  "context": "Journal window, settings view. speech packs error rollback unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "919dcd22551df18021dfa4b12885e81e498fbff1d8dc4fd4f9a58373110d3633",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

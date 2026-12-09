@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs policy auto label.",
+  "context": "Journal window, settings view. speech packs policy auto label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0646e19e23ceea04db1168725da1b577106150033aeb7a72669422e8411931b4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

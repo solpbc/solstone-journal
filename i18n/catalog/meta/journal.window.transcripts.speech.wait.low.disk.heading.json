@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait low disk heading.",
+  "context": "Journal window, transcripts view. speech wait low disk heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc69543cf1c3670706983a6f23660bf6fa2b91e11ab6d983b85860b27121f46e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

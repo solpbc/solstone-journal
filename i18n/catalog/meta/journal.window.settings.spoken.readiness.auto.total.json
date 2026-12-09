@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. spoken readiness auto total.",
+  "context": "Journal window, settings view. spoken readiness auto total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total_size",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0cbd466300328be4fc14c1a71a1e864c6e0015e981931ef7848df9a09c1c23af",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

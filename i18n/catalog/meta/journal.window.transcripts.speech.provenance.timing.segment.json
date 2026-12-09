@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech provenance timing segment.",
+  "context": "Journal window, transcripts view. speech provenance timing segment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "815ca182069c1ee5ca89757ff21a7c372b4ef446c603a12f9bb9353e7bc315c2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

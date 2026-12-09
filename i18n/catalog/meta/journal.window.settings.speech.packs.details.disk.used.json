@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs details disk used.",
+  "context": "Journal window, settings view. speech packs details disk used.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ce77106da2e9a7b732ab8f23ae512e11afe7ab0700430bb7e4963a22041ce498",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

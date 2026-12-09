@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. spoken readiness offline.",
+  "context": "Journal window, settings view. spoken readiness offline.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "saved",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "530422bb73f301178422c03c125ccbaf56a3538b1c01b8a6b882ee5ddf6599be",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

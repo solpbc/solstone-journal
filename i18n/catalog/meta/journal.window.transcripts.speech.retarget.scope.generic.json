@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget scope generic.",
+  "context": "Journal window, transcripts view. speech retarget scope generic.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3c1bb154eab4aa17b9f4a58179d55a8e7b69ab7af2a35be01f6811deaa83e1c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

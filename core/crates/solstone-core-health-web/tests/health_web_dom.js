@@ -3230,3 +3230,162 @@ test('try all reaches units on later pages', () => {
   env.render();
   assert.strictEqual(env.retry.open.textContent, retryAllText(env, 'journal.window.health.work.hold.retry.all.open', 31));
 });
+
+test('speech packs sibling stays hidden on 404 old server and leaves #speechSetup untouched', async () => {
+  const env = createSpeechEnvironment();
+  env.context.getJson = async (url) => {
+    if (url === '/app/health/api/speech-packs') {
+      const err = new Error('HTTP 404');
+      err.status = 404;
+      throw err;
+    }
+    return { applicable: false, visible: false };
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  const host = env.doc.getElementById('speechPacksStatus');
+  assert.ok(!host || host.hidden === true, 'older server 404 keeps #speechPacksStatus hidden');
+  assert.strictEqual(env.loggedErrors.length, 0, '404 on old server logs no error');
+  assert.strictEqual(env.speechSetup.hidden, true, 'baseline #speechSetup remains untouched');
+});
+
+test('speech packs byte parity, progress honesty, non-tick aria-live, latched failure, and focus recovery', async () => {
+  const env = createSpeechEnvironment();
+  const title = env.doc.createElement('h2');
+  title.className = 'card-title';
+  env.brain.prepend(title);
+
+  const fmt = (n) => vm.runInContext(`formatSpeechPacksBytes(${n})`, env.context);
+  assert.strictEqual(fmt(660678093), '661 MB');
+  assert.strictEqual(fmt(148000000), '148 MB');
+  assert.strictEqual(fmt(512000), '512 KB');
+  assert.strictEqual(fmt(0), '0 MB');
+
+  let payload = {
+    schema_version: 1,
+    applicable: true,
+    visible: true,
+    overall_tone: 'neutral',
+    items: [
+      {
+        tag: 'te',
+        autonym: 'తెలుగు',
+        state: 'downloading',
+        usable_now: false,
+        update_status: 'none',
+        tone: 'neutral',
+        waiting_count: 2,
+        bytes_received: 148000000,
+        bytes_total: null,
+        total_bytes_complete: false,
+        next_action: 'open_status',
+      },
+    ],
+  };
+  env.context.getJson = async () => payload;
+
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  const host = env.doc.getElementById('speechPacksStatus');
+  const live = env.doc.getElementById('speechPacksLive');
+  assert.ok(host && host.hidden === false, '#speechPacksStatus mounted and visible');
+  assert.strictEqual(env.speechSetup.nextSibling, host, 'mounted directly under #speechSetup');
+  const prog1 = host.querySelector('progress');
+  assert.ok(prog1 && !prog1.hasAttribute('value'), 'indeterminate progress when bytes_total is null');
+  assert.ok(!prog1.hasAttribute('aria-live'), 'progress never carries aria-live');
+  const links1 = host.querySelectorAll('a').map((a) => a.getAttribute('href'));
+  assert.ok(links1.includes('/app/settings/#transcription'), 'links to transcription settings');
+  assert.ok(links1.includes('/app/transcripts/'), 'links to transcripts when waiting_count > 0');
+
+  // Track writes to #speechPacksLive: byte tick must emit 0 writes; discrete transition emits 1.
+  let liveWrites = 0;
+  const origDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(live), 'textContent');
+  Object.defineProperty(live, 'textContent', {
+    get() { return origDesc.get.call(this); },
+    set(v) { liveWrites += 1; origDesc.set.call(this, v); },
+  });
+
+  payload = {
+    ...payload,
+    items: [{ ...payload.items[0], bytes_received: 240000000, bytes_total: 739000000, total_bytes_complete: true }],
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.strictEqual(liveWrites, 0, 'byte-only progress tick emits 0 aria-live writes');
+  const prog2 = host.querySelector('progress');
+  assert.strictEqual(prog2.getAttribute('value'), '240000000');
+  assert.strictEqual(prog2.getAttribute('max'), '739000000');
+
+  // Discrete transition to ready + update_status: 'failed' emits 1 aria-live write and stays calm
+  payload = {
+    ...payload,
+    overall_tone: 'calm',
+    items: [{
+      tag: 'te',
+      autonym: 'తెలుగు',
+      state: 'ready',
+      usable_now: true,
+      update_status: 'failed',
+      tone: 'calm',
+      waiting_count: 0,
+      next_action: 'open_settings',
+    }],
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.strictEqual(liveWrites, 1, 'discrete state change emits 1 aria-live write');
+  assert.strictEqual(host.querySelector('[data-role="pack-state"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.state.update.failed', [['language', 'తెలుగు']]));
+
+  // Discrete transition to ready + update_status: 'metered_hold'
+  payload = {
+    ...payload,
+    overall_tone: 'calm',
+    items: [{
+      tag: 'te',
+      autonym: 'తెలుగు',
+      state: 'ready',
+      usable_now: true,
+      update_status: 'metered_hold',
+      tone: 'calm',
+      waiting_count: 0,
+      next_action: 'open_settings',
+    }],
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.strictEqual(host.querySelector('[data-role="pack-state"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.state.update.metered', [['language', 'తెలుగు']]));
+  assert.strictEqual(host.querySelector('[data-role="pack-explanation"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.explanation.update.metered', [['language', 'తెలుగు']]));
+  assert.ok(host.querySelectorAll('a').some((a) => a.getAttribute('href') === '/app/settings/#transcription'));
+
+  // hosted_unavailable with next_action: 'none' vs 'open_thinking'
+  payload = {
+    ...payload,
+    items: [{ tag: 'te', autonym: 'తెలుగు', state: 'hosted_unavailable', update_status: 'none', tone: 'calm', waiting_count: 1, next_action: 'none' }],
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.ok(!host.querySelectorAll('a').some((a) => a.getAttribute('href') === '/app/thinking/'), 'no thinking link when local pilot ineligible');
+
+  payload = {
+    ...payload,
+    items: [{ tag: 'te', autonym: 'తెలుగు', state: 'hosted_unavailable', update_status: 'none', tone: 'calm', waiting_count: 1, next_action: 'open_thinking' }],
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.ok(host.querySelectorAll('a').some((a) => a.getAttribute('href') === '/app/thinking/'), 'thinking link present when open_thinking');
+
+  // Transient 500 AFTER applicable: true latches to unavailable using language-less generic unknown copy
+  env.context.getJson = async () => { const err = new Error('HTTP 500'); err.status = 500; throw err; };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.strictEqual(host.hidden, false, 'latched failure stays visible as unavailable');
+  assert.strictEqual(host.getAttribute('data-overall-tone'), 'unavailable');
+  assert.strictEqual(host.querySelector('[data-role="pack-state"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.state.unknown.generic'));
+  assert.strictEqual(host.querySelector('[data-role="pack-explanation"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.explanation.unknown.generic'));
+
+  // Hiding while focus is inside #speechPacksStatus moves focus to #brain .card-title
+  const focusableLink = host.querySelector('a') || host;
+  focusableLink.focus();
+  assert.strictEqual(env.doc.activeElement, focusableLink);
+  env.context.getJson = async () => ({ applicable: true, visible: false, items: [] });
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.strictEqual(host.hidden, true);
+  assert.strictEqual(env.doc.activeElement, title, 'focus recovers to #brain .card-title');
+});

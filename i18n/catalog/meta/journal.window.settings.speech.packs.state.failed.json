@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs state failed.",
+  "context": "Journal window, settings view. speech packs state failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b6ee32e42efd91ad2ef1c54fd871934685c4d3a9fe58c496a93003db1285893",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

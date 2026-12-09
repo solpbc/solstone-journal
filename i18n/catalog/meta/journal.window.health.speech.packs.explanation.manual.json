@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs explanation manual.",
+  "context": "Journal window, health view. speech packs explanation manual.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2ec2b4cda5cb864cdcd97eecfd346b02925cd276b947671736b1e9f5a27bc7d7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

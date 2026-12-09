@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs state suppressed.",
+  "context": "Journal window, settings view. speech packs state suppressed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ce4ff7802738c893370945340e6f50e558e985d0df08d44f3397438a9d7e0959",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

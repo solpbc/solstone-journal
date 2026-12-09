@@ -832,6 +832,98 @@ h2.card-title {
   overflow-wrap: anywhere;
 }
 
+#speechPacksStatus {
+  margin-top: 0.75em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+#speechPacksStatus[hidden] {
+  display: none;
+}
+
+.speech-packs-item {
+  padding: 0.65em 0.8em;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--hairline);
+  background: var(--cream-bright);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.speech-packs-item.speech-packs-tone-calm {
+  color: var(--ink-soft);
+}
+
+.speech-packs-item.speech-packs-tone-attention {
+  background: var(--danger-wash);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.speech-packs-item.speech-packs-tone-unavailable {
+  background: var(--warn-wash);
+  border-color: var(--warn);
+  color: var(--ink-faint);
+}
+
+.speech-packs-state {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.speech-packs-explanation,
+.speech-packs-waiting {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9em;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.speech-packs-progress {
+  width: 100%;
+  max-width: 320px;
+  height: 8px;
+  accent-color: var(--orange);
+}
+
+.speech-packs-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 1em;
+}
+
+.speech-packs-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 0.9em;
+}
+
+.speech-packs-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+#speechPacksStatus [lang="te"],
+#speechPacksStatus [lang="hi"],
+#speechPacksStatus [lang="th"],
+#speechPacksStatus [lang="my"] {
+  line-height: 1.65;
+}
+
 .idle-card {
   text-align: left;
   padding: 1.5em;
@@ -1932,6 +2024,10 @@ h2.card-title {
         <p id="speechSetupInstruction" hidden>{{journal.window.health.visible.text.on.the.computer.running.your.journal}}</p>
         <pre id="speechSetupCommandWrapper" hidden><code id="speechSetupCommand"></code></pre>
       </details>
+    </div>
+    <div id="speechPacksStatus" hidden>
+      <p id="speechPacksLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="speechPacksList"></div>
     </div>
   </section>
 

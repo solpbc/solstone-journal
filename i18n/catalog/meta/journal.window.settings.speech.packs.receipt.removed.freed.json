@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs receipt removed freed.",
+  "context": "Journal window, settings view. speech packs receipt removed freed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "reclaimable",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c7b1d285847920b72dda14963d245fea63940e43342f3601e1c555bdc40e1d97",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

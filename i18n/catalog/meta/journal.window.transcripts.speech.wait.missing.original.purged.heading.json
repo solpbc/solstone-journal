@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait missing original purged heading.",
+  "context": "Journal window, transcripts view. speech wait missing original purged heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01c7aafefb34e09830487996a1a44f8d551530af4c21458b29a91fad89c91d76",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

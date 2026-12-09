@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs action rollback.",
+  "context": "Journal window, settings view. speech packs action rollback.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d5d3e76390022bd590a21e62a3a74dbb9411ae08ecd841cf0f083a840f7c702e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. spoken readiness ready baseline local.",
+  "context": "Journal window, settings view. spoken readiness ready baseline local.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "894ee653d9a66f2f26a67a52c683bedf4870f0ff1d7370d03c207fb2489382fe",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

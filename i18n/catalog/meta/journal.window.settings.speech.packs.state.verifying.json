@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs state verifying.",
+  "context": "Journal window, settings view. speech packs state verifying.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2e1d786bd3382453516262c5e946746a98d0170be42cc9e096b92afaf51ef4d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

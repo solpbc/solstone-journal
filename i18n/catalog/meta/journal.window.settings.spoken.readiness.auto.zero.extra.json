@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness auto zero extra.",
+  "context": "Journal window, settings view. spoken readiness auto zero extra.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "67bcc4e424a1e469f0667471d45ac3fdd8b5b5c3d86c752636a276049bd6b8b0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

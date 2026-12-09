@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait unsupported language heading.",
+  "context": "Journal window, transcripts view. speech wait unsupported language heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "19187e5ab250a6e1c9ba7b0dac07a373f42b0bb51539d84a8804b44cb0e8091f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. field label spoken language.",
+  "context": "Journal window, settings view. field label spoken language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70f34b6e36046cc58a6cb86fea15b4365e31897ef8f1109809c62087884e4445",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

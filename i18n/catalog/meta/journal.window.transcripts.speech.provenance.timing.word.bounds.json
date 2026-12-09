@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech provenance timing word bounds.",
+  "context": "Journal window, transcripts view. speech provenance timing word bounds.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b36d71fc060f916cba73fc526ac2b70dfb7c547b9507a059e5f097e88ba883a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

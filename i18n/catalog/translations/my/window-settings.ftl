@@ -5682,3 +5682,266 @@ journal.window.system.health.unfinished.template.many.days = လုပ်ဆေ�
 journal.window.system.health.unfinished.template.many.one.day = { $slot2 } မှ လုပ်ဆောင်ချက် { $slot1 } ခုကို စီမံလုပ်ဆောင်၍ မပြီးပါ
 
 journal.window.system.health.unfinished.template.one = { $slot1 } မှ လုပ်ဆောင်ချက်တစ်ခုကို စီမံလုပ်ဆောင်၍ မပြီးပါ
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+   *[other] အသံကို စာသားပြောင်းခြင်းသည် စက်တွင်း၌သာမက လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင်ပါ အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် အလုပ်လုပ်သည်။ ပံ့ပိုးထားသည့် ကွန်ပျူတာများတွင် { $pilot_languages } ကို စက်တွင်း စမ်းသပ်အသုံးပြုမှုအဖြစ် သုံးနိုင်ပြီ (လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင် မရသေးပါ)။ { $working_on_languages } အပါအဝင် နောက်ထပ် ဘာသာစကားများကို အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ထိုအချိန်အထိ မပံ့ပိုးသေးသည့် ဘာသာစကားများဖြင့် ပြောသော စကားသံမှ ကူးထားသည့်စာကို ဖတ်၍ မရပါ။
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = ပံ့ပိုးထားသည့် ကွန်ပျူတာများတွင် စက်တွင်း စမ်းသပ်အသုံးပြုမှု: { $pilot_languages }။
+
+journal.window.settings.transcribe.language.name.te = တယ်လူဂူ
+
+journal.window.settings.transcribe.language.name.zh.hans = တရုတ်
+
+journal.window.settings.transcribe.language.name.hi = ဟိန္ဒီ
+
+journal.window.settings.transcribe.language.name.th = ထိုင်း
+
+journal.window.settings.transcribe.language.name.my = မြန်မာ
+
+journal.window.settings.transcribe.backend.description.local.multilingual = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် လည်ပတ်သည်။ Parakeet က အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးကို ကိုင်တွယ်ပြီး ပံ့ပိုးထားသည့် အခြားဘာသာစကားတစ်ခု ရွေးသည့်အခါ ရွေးချယ်သုံးနိုင်သည့် စက်တွင်း စကားသံပက်ကေ့ချ်များက CPU ပေါ်တွင် လည်ပတ်သည်။
+
+journal.window.settings.field.label.spoken.language = ပြောဆိုသည့် ဘာသာစကား
+
+journal.window.settings.spoken.language.option.follow = သင့်ဂျာနယ်၏ ဘာသာစကားအတိုင်း ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (စက်တွင်း စမ်းသပ်အသုံးပြုမှု)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (မရနိုင်ပါ)
+
+journal.window.settings.spoken.language.help = အခြားစက်များမှ သို့မဟုတ် ထည့်သွင်းမှုများမှ ရောက်လာသည့် အသံဖိုင်များ အပါအဝင် ဂျာနယ်ထဲသို့ ဝင်လာသည့် အသံဖိုင်များတွင် သက်ရောက်သည်။ စောင့်နေပြီးသား အသံဖိုင်များနှင့် ပြီးစီးပြီးသား အသံမှ ကူးထားသည့်စာများက ၎င်းတို့၏ လက်ရှိဘာသာစကားအတိုင်း ဆက်ရှိမည်။ ဤသတ်မှတ်ချက်က အသံကို စာသားပြောင်းရာတွင် မည်သည့်ဘာသာစကားကို မျှော်မှန်းရမည်ဖြစ်ကြောင်း ပြောပြပြီး ဘာသာမပြန်ဘဲ ကြားရသည့် စကားလုံးများအတိုင်း ထားရှိသည်။
+
+journal.window.settings.spoken.language.profile.link = ရေးထားသည့် ဖော်ပြချက်များနှင့် အနှစ်ချုပ်များသည် { $link_start }ပရိုဖိုင်ရှိ သင့်ဂျာနယ်၏ ဘာသာစကား{ $link_end }ကို သုံးသည်။
+
+journal.window.settings.spoken.language.saved = သိမ်းပြီး။ ဂျာနယ်ထဲသို့ ဝင်လာသည့် အသံဖိုင်အသစ်များသည် ဤဘာသာစကားကို သုံးမည်။
+
+journal.window.settings.spoken.language.saved.follow = သိမ်းပြီး။ ဂျာနယ်ထဲသို့ ဝင်လာသည့် အသံဖိုင်အသစ်များသည် သင့်ဂျာနယ်၏ ဘာသာစကားအတိုင်း လိုက်နာမည်။
+
+journal.window.settings.spoken.readiness.ready = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဖြစ်ပြီ။
+
+journal.window.settings.spoken.readiness.ready.shared = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဖြစ်ပြီ။ ထိုနေရာတွင် ထည့်သွင်းပြီးသား စကားသံဖိုင်များကို ထပ်မံဒေါင်းလုဒ်မလုပ်ဘဲ အသုံးပြုသည်။
+
+journal.window.settings.spoken.readiness.ready.update.failed = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဖြစ်ပြီ (ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များကို သုံးနေသည်)။ အပ်ဒိတ်တစ်ခု မပြီးဆုံးနိုင်ခဲ့ပါ။ အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ထပ်စမ်းပါ။
+
+journal.window.settings.spoken.readiness.ready.baseline.local = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဖြစ်ပြီ။ ဘာသာစကား ထပ်မံဒေါင်းလုဒ်လုပ်ရန် မလိုပါ။
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင် အသင့်ဖြစ်ပြီ။ ဘာသာစကား ထပ်မံဒေါင်းလုဒ်လုပ်ရန် မလိုပါ။
+
+journal.window.settings.spoken.readiness.auto.model.only = { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံမော်ဒယ်ဖိုင် { $model_size } ခန့်နှင့် စက်တွင်း စကားသံ အကူပရိုဂရမ်ကို ဒေါင်းလုဒ်လုပ်မည်။ ဂျာနယ်ကို ကြည့်နေသည့် အခြားစက်များသို့ ဘာမှ ဒေါင်းလုဒ်မလုပ်ပါ။ ဤစာမျက်နှာကိုလည်း ဆက်ဖွင့်ထားရန် မလိုပါ။
+
+journal.window.settings.spoken.readiness.auto.total = { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံဖိုင် { $total_size } ခန့် ဒေါင်းလုဒ်လုပ်မည်။ ဂျာနယ်ကို ကြည့်နေသည့် အခြားစက်များသို့ ဘာမှ ဒေါင်းလုဒ်မလုပ်ပါ။ ဤစာမျက်နှာကိုလည်း ဆက်ဖွင့်ထားရန် မလိုပါ။
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } သည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိပြီးသား စကားသံမော်ဒယ်ဖိုင်များကို မျှဝေသုံးသဖြင့် မော်ဒယ် ထပ်မံဒေါင်းလုဒ်လုပ်ရန် မလိုပါ။
+
+journal.window.settings.spoken.readiness.manual = သင့်ဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် { $language } ကို မထည့်သွင်းမချင်း { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.settings.spoken.readiness.downloading = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $total } အနက် { $received })။
+
+journal.window.settings.spoken.readiness.downloading.received.only = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $received } ဒေါင်းလုဒ်ပြီး)။
+
+journal.window.settings.spoken.readiness.downloading.preparing = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များ ပြင်ဆင်နေသည်။
+
+journal.window.settings.spoken.readiness.verifying = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များကို စစ်ဆေးနေသည်။
+
+journal.window.settings.spoken.readiness.offline = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်သဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည် ({ $saved } သိမ်းထားပြီး)။ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.settings.spoken.readiness.offline.zero.saved = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်သဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည်။ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.settings.spoken.readiness.metered = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသဖြင့် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားသည်။ { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ်ရောက်လျှင် { $language } စကားသံဖိုင်များကို ဒေါင်းလုဒ်လုပ်မည်။ သို့မဟုတ် အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ဒေါင်းလုဒ် စတင်နိုင်သည်။
+
+journal.window.settings.spoken.readiness.suppressed = ဤဂျာနယ်အတွက် { $language } စကားသံဖိုင်များကို ပိတ်ထားသည်။ ပြောဆိုသည့် ဘာသာစကား ပြောင်းလဲခြင်းက ၎င်းတို့ကို ထည့်သွင်းမည် မဟုတ်ပါ။ { $language } ကို ပြန်ဖွင့်ရန် အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ထည့်သွင်းပါ။
+
+journal.window.settings.spoken.readiness.low.disk = { $language } စကားသံဖိုင်များ ထည့်သွင်းရန် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် { $required } ခန့် လိုသည် (ယခု { $free } လွတ်နေသည်)။ ထိုကွန်ပျူတာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ထပ်စမ်းပါ။
+
+journal.window.settings.spoken.readiness.failed = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များကို မပြင်ဆင်နိုင်ခဲ့ပါ။ အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ထပ်စမ်းပါ။
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သေးပါ။ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များသည် ဂျာနယ်ထဲတွင် စောင့်နေမည်ဖြစ်ပြီး အပြင်သို့ မပို့ပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။ သို့မဟုတ် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက ပံ့ပိုးသည်အထိ စောင့်ပါ။
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ။ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များသည် ဂျာနယ်ထဲတွင် စောင့်နေမည်ဖြစ်ပြီး အပြင်သို့ မပို့ပါ။
+
+journal.window.settings.spoken.readiness.target.unsupported = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } ကို စက်တွင်း၌ စာသား မပြောင်းနိုင်ပါ။ သိမ်းထားသည့် ရွေးချယ်မှုမှာ မပြောင်းဘဲ ဆက်ရှိနေမည်ဖြစ်ပြီး { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.settings.spoken.readiness.unsupported.language = ဤဗားရှင်းတွင် { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်ပါ။ သိမ်းထားသည့် ရွေးချယ်မှုမှာ မပြောင်းဘဲ ဆက်ရှိနေမည်ဖြစ်ပြီး { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = ဤဗားရှင်းတွင် { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်သဖြင့် { $language } စကားသံမှ ကူးထားသည့်စာများကို ဖတ်၍ မရပါ။
+
+journal.window.settings.spoken.readiness.lane.disabled = အသံကို စာသားပြောင်းခြင်း ယခု အသက်မဝင်သေးပါ။ အသံကို စာသားပြောင်းခြင်း အသက်ဝင်သည်အထိ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.settings.spoken.readiness.unknown = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များ အသင့်ဖြစ်မဖြစ် ယခု မစစ်ဆေးနိုင်ခဲ့ပါ။
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+   *[other] { $language } အသံကို စာသားပြောင်းရန် အသံဖိုင် { $count } ခု စောင့်နေသည်။
+}
+
+journal.window.settings.spoken.readiness.view.status = ဂျာနယ် အခြေအနေ ကြည့်
+
+journal.window.settings.spoken.readiness.open.thinking = စဉ်းစားမှု ဖွင့်
+
+journal.window.settings.speech.packs.heading = စကားသံပက်ကေ့ချ်များ
+
+journal.window.settings.speech.packs.intro = ရွေးချယ်သုံးနိုင်သည့် ဘာသာစကားဖိုင်များသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိသည်။ သင့်ဒေါင်းလုဒ် ဦးစားပေးသတ်မှတ်ချက်များသည် ဂျာနယ်နှင့်အတူ ပါသွားသည်။
+
+journal.window.settings.speech.packs.policy.auto.label = စကားသံပက်ကေ့ချ်များကို အလိုအလျောက် ဒေါင်းလုဒ်လုပ်
+
+journal.window.settings.speech.packs.policy.auto.help = ဖွင့်ထားလျှင် အသံဖိုင်တစ်ခုက ရွေးချယ်သုံးနိုင်သည့် စကားသံပက်ကေ့ချ်ကို ပထမဆုံးအကြိမ် လိုအပ်သည့်အခါ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက ဒေါင်းလုဒ်လုပ်မည်။ ပိတ်ထားလျှင် ပက်ကေ့ချ် လိုအပ်သည့် အသံဖိုင်များသည် ဤနေရာတွင် မထည့်သွင်းမချင်း စောင့်နေမည်။ ထည့်သွင်းပြီးသား ပက်ကေ့ချ်များသည် အော့ဖ်လိုင်းဖြင့် ဆက်လက်အလုပ်လုပ်သည်။
+
+journal.window.settings.speech.packs.policy.auto.paused.active = အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ လုပ်ဆောင်နေသည့် အလိုအလျောက် ဒေါင်းလုဒ်ကို { $saved } သိမ်းထားပြီးနောက် ခဏရပ်လိုက်သည်။
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ လုပ်ဆောင်နေသည့် အလိုအလျောက် ဒေါင်းလုဒ်ကို ခဏရပ်လိုက်သည်။
+
+journal.window.settings.speech.packs.metered.active = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုကို တွေ့ရှိသည်။ ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ် မရောက်မချင်း အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားမည်။
+
+journal.window.settings.speech.packs.metered.unknown = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ၎င်း၏ ချိတ်ဆက်မှုမှာ ဒေတာသုံးစွဲမှု တိုင်းတာခြင်း ရှိမရှိ မခွဲခြားနိုင်ပါ။ ထိုချိတ်ဆက်မှုတွင် ဒေတာကန့်သတ်ချက် ရှိလျှင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားပါ။
+
+journal.window.settings.speech.packs.tier.pilot = စက်တွင်း စမ်းသပ်အသုံးပြုမှု
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = မထည့်သွင်းရသေးပါ · လိုအပ်လျှင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်မည် (မော်ဒယ်ဖိုင် { $model_size } ခန့် + စကားသံ အကူပရိုဂရမ်)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = မထည့်သွင်းရသေးပါ · လိုအပ်လျှင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်မည် ({ $total_size } ခန့်)
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = မထည့်သွင်းရသေးပါ · လိုအပ်လျှင် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိပြီးသား စကားသံဖိုင်များကို သုံးမည် (ထပ်မံဒေါင်းလုဒ်လုပ်ရန် မလိုပါ)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = မထည့်သွင်းရသေးပါ · မော်ဒယ်ဖိုင် { $model_size } ခန့် + စကားသံ အကူပရိုဂရမ်
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = မထည့်သွင်းရသေးပါ · { $total_size } ခန့်
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = မထည့်သွင်းရသေးပါ · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိပြီးသား စကားသံဖိုင်များကို သုံးသည် (ထပ်မံဒေါင်းလုဒ်လုပ်ရန် မလိုပါ)
+
+journal.window.settings.speech.packs.state.downloading = ဒေါင်းလုဒ်လုပ်နေသည် · { $total } အနက် { $received }
+
+journal.window.settings.speech.packs.state.downloading.received.only = ဒေါင်းလုဒ်လုပ်နေသည် · { $received } ဒေါင်းလုဒ်ပြီး
+
+journal.window.settings.speech.packs.state.downloading.preparing = ဖိုင်များ ပြင်ဆင်နေသည်…
+
+journal.window.settings.speech.packs.state.verifying = ဖိုင်များ စစ်ဆေးနေသည်…
+
+journal.window.settings.speech.packs.state.offline = ခဏရပ်ထားသည် · updates.solstone.app သို့ မချိတ်ဆက်နိုင်ပါ ({ $saved } သိမ်းထားပြီး၊ အလိုအလျောက် ထပ်စမ်းနေသည်)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = ခဏရပ်ထားသည် · updates.solstone.app သို့ မချိတ်ဆက်နိုင်ပါ (အလိုအလျောက် ထပ်စမ်းနေသည်)
+
+journal.window.settings.speech.packs.state.metered.model.only = ခဏရပ်ထားသည် · ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှု (မော်ဒယ်ဖိုင် { $model_size } ခန့် + စကားသံ အကူပရိုဂရမ်)
+
+journal.window.settings.speech.packs.state.metered.total = ခဏရပ်ထားသည် · ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှု ({ $total_size } ခန့်)
+
+journal.window.settings.speech.packs.state.metered.zero.extra = ခဏရပ်ထားသည် · ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှု (ထပ်မံဒေါင်းလုဒ်လုပ်ရန် မလိုပါ)
+
+journal.window.settings.speech.packs.state.suppressed = ဤဂျာနယ်အတွက် ပိတ်ထားသည် · အလိုအလျောက် ဒေါင်းလုဒ်မလုပ်ပါ
+
+journal.window.settings.speech.packs.state.installed = ထည့်သွင်းပြီး · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $disk_used } · အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည်
+
+journal.window.settings.speech.packs.state.installed.updating = ထည့်သွင်းပြီး · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $disk_used } · အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည် (အပ်ဒိတ် ဒေါင်းလုဒ်လုပ်နေသည် · { $total } အနက် { $received })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = ထည့်သွင်းပြီး · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $disk_used } · အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည် (အပ်ဒိတ် ဒေါင်းလုဒ်လုပ်နေသည် · { $received } ဒေါင်းလုဒ်ပြီး)
+
+journal.window.settings.speech.packs.state.installed.verifying = ထည့်သွင်းပြီး · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $disk_used } · အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည် (အပ်ဒိတ် စစ်ဆေးနေသည်…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = ထည့်သွင်းပြီး · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $disk_used } · အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည် (အပ်ဒိတ် မပြီးဆုံးနိုင်ခဲ့ပါ၊ အဆင်သင့်ဖြစ်လျှင် ထပ်စမ်းပါ)
+
+journal.window.settings.speech.packs.state.installed.update.metered = ထည့်သွင်းပြီး · ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $disk_used } · အော့ဖ်လိုင်းဖြင့် အလုပ်လုပ်သည် (ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုတွင် အပ်ဒိတ် ခဏရပ်ထားသည်)
+
+journal.window.settings.speech.packs.state.low.disk = ဒစ်ခ် နေရာလွတ် မလောက်ပါ · နေရာလွတ် { $required } ခန့် လိုသည် ({ $free } လွတ်နေသည်)
+
+journal.window.settings.speech.packs.state.failed = စီစဉ်သတ်မှတ်မှု အပြီး မလုပ်နိုင်ပါ · ပြုပြင်ရန် ထပ်စမ်းပါ
+
+journal.window.settings.speech.packs.shared.languages = မော်ဒယ် ထပ်မံဒေါင်းလုဒ်မလုပ်ဘဲ { $other_languages } နှင့် မော်ဒယ်ဖိုင် { $family_size } ကို မျှဝေသုံးသည်။
+
+journal.window.settings.speech.packs.shared.other.journal = ဤမော်ဒယ်ဖိုင်များကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုကလည်း အသုံးပြုနေသည်။
+
+journal.window.settings.speech.packs.waiting = { $count ->
+   *[other] ဤဂျာနယ်တွင် အသံဖိုင် { $count } ခု စောင့်နေသည်
+}
+
+journal.window.settings.speech.packs.action.preinstall = အော့ဖ်လိုင်းသုံးရန် ဒေါင်းလုဒ်လုပ်
+
+journal.window.settings.speech.packs.action.download.anyway = မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ်
+
+journal.window.settings.speech.packs.action.install = { $language } ထည့်သွင်း
+
+journal.window.settings.speech.packs.action.resume = ဒေါင်းလုဒ် ဆက်လုပ်
+
+journal.window.settings.speech.packs.action.cancel = ဒေါင်းလုဒ် ပယ်ဖျက်
+
+journal.window.settings.speech.packs.action.cancel.update = အပ်ဒိတ် ပယ်ဖျက်
+
+journal.window.settings.speech.packs.action.retry = ထပ်စမ်း
+
+journal.window.settings.speech.packs.action.remove = ဖယ်ရှား
+
+journal.window.settings.speech.packs.action.details = အသေးစိတ်
+
+journal.window.settings.speech.packs.action.notices = ရည်ညွှန်းချက်နှင့် လိုင်စင်များ
+
+journal.window.settings.speech.packs.action.rollback = ယခင်ဗားရှင်းသို့ ပြန်ပြောင်း
+
+journal.window.settings.speech.packs.details.disk.used = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် သုံးထားသည့် ဒစ်ခ်နေရာ: { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = ဖယ်ရှားလျှင် ပြန်လွတ်မည့် နေရာ: { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = ထည့်သွင်းစဉ် အများဆုံး လိုအပ်မည့် နေရာ: { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = စကားသံပက်ကေ့ချ်များကို sol pbc က လည်ပတ်သည့် updates.solstone.app မှ ဒေါင်းလုဒ်လုပ်သည်။ ထိုတောင်းဆိုမှုများသည် မည်သည့်ဝဘ်ဆိုက်ကိုမဆို ဝင်ကြည့်သည့်အခါ ကျန်သကဲ့သို့ ပုံမှန် ဝင်ရောက်မှုမှတ်တမ်းမျိုးသာ ကျန်သည်။ အသံဖိုင်များ၊ အသံမှ ကူးထားသည့်စာများ သို့မဟုတ် ဂျာနယ် ခွဲခြားအမှတ်အသားများကို မပို့ပါ။
+
+journal.window.settings.speech.packs.remove.confirm.title = { $language } စကားသံဖိုင်များကို ဖယ်ရှားမည်လား။
+
+journal.window.settings.speech.packs.remove.confirm.safe = သင့်အသံဖိုင်များနှင့် ရှိပြီးသား အသံမှ ကူးထားသည့်စာများကို မထိပါ။
+
+journal.window.settings.speech.packs.remove.confirm.frees = { $language } စကားသံဖိုင်များကို ဖယ်ရှားပြီး ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာ { $reclaimable } ခန့် ပြန်လွတ်မည်။
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+   *[other] ဤဂျာနယ်အတွက် { $language } ကို ပိတ်မည်။ { $other_languages } က ဆက်သုံးနေသဖြင့် မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များ ဒစ်ခ်ပေါ်တွင် ဆက်ရှိနေမည် (နေရာ 0 MB လွတ်မည်)။
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = ဤဂျာနယ်အတွက် { $language } ကို ပိတ်မည်။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက ဆက်သုံးနေသဖြင့် မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များ ဒစ်ခ်ပေါ်တွင် ဆက်ရှိနေမည် (နေရာ 0 MB လွတ်မည်)။
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+   *[other] ဤနေရာတွင် { $language } ကို ပြန်မထည့်သွင်းမချင်း စောင့်နေသည့် အသံဖိုင် { $count } ခုကို စာသားပြောင်းမည် မဟုတ်ပါ။
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = ဤနေရာတွင် မထည့်သွင်းမချင်း အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းက { $language } ကို ပြန်ထည့်သွင်းမည် မဟုတ်ပါ။
+
+journal.window.settings.speech.packs.remove.confirm.keep = { $language } ကို ဆက်ထား
+
+journal.window.settings.speech.packs.remove.confirm.commit = { $language } ကို ဖယ်ရှား
+
+journal.window.settings.speech.packs.receipt.auto.on = ဤဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ဖွင့်လိုက်သည်။
+
+journal.window.settings.speech.packs.receipt.auto.off = ဤဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်လိုက်သည်။
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = ဤဆက်တင်ကို သင့်ဂျာနယ်အတွက် သိမ်းလိုက်သည်။ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာ အဆင်သင့်ဖြစ်သည့်အခါ အသက်သွင်းမည်။
+
+journal.window.settings.speech.packs.receipt.download.started = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်စတင်လိုက်သည်။
+
+journal.window.settings.speech.packs.receipt.install.ready = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံဖိုင်များ အသင့်ဖြစ်ပြီ။
+
+journal.window.settings.speech.packs.receipt.download.cancelled = ဒေါင်းလုဒ် ပယ်ဖျက်ပြီး။ ဤဂျာနယ်တွင် { $language } အတွက် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။
+
+journal.window.settings.speech.packs.receipt.update.started = { $language } အပ်ဒိတ်ကို ဒေါင်းလုဒ်လုပ်နေသည်။ ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဆက်ရှိနေသည်။
+
+journal.window.settings.speech.packs.receipt.update.cancelled = အပ်ဒိတ် ပယ်ဖျက်ပြီး။ ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် အသင့်ဆက်ရှိနေသည်။
+
+journal.window.settings.speech.packs.receipt.removed.freed = { $language } စကားသံဖိုင်များကို ဖယ်ရှားပြီး ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာ { $reclaimable } ခန့် ပြန်လွတ်သွားသည်။
+
+journal.window.settings.speech.packs.receipt.removed.shared = ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များကို ဆက်သိမ်းထားသည်)။
+
+journal.window.settings.speech.packs.receipt.removed.deferred = ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည်။ လက်ရှိအလုပ် ပြီးစီးသည့်အခါ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက နေရာကို ရှင်းလင်းပေးမည်။
+
+journal.window.settings.speech.packs.receipt.rolled.back = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } ကို ယခင် အတည်ပြုထားသည့် ဗားရှင်းသို့ ပြန်ပြောင်းလိုက်သည်။
+
+journal.window.settings.speech.packs.error.stale.operation = သင့်တောင်းဆိုချက် မရောက်မီ ထိုဒေါင်းလုဒ် အခြေအနေ ပြောင်းသွားခဲ့သည်။ နောက်ဆုံးအခြေအနေဖြင့် ပြန်တင်ပေးလိုက်သည်။
+
+journal.window.settings.speech.packs.error.journal.changed = ဤဆက်တင်မြင်ကွင်းက အခြားဂျာနယ်တစ်ခုကို ပြနေခဲ့သည်။ နောက်ဆုံးအခြေအနေဖြင့် ပြန်တင်ပေးလိုက်သည်။
+
+journal.window.settings.speech.packs.error.metered.hold = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသည်။ ဤဒေါင်းလုဒ်ကို ယခု စတင်ရန် မည်သို့ဖြစ်စေ ဒေါင်းလုဒ်လုပ် ကို ရွေးပါ။
+
+journal.window.settings.speech.packs.error.low.disk = { $language } စကားသံဖိုင်များ ထည့်သွင်းရန် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ဒစ်ခ် နေရာလွတ် မလောက်ပါ။ ထိုနေရာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.settings.speech.packs.error.rollback.unavailable = ပြန်ပြောင်းရန် { $language } ၏ ယခင်ဗားရှင်း မရှိပါ။
+
+journal.window.settings.speech.packs.error.busy = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ယခု { $language } နှင့် အလုပ်များနေသည်။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.settings.speech.packs.error.unavailable = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ စကားသံပက်ကေ့ချ် ထိန်းချုပ်မှုများသို့ ယခု မချိတ်ဆက်နိုင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.settings.speech.packs.error.notices.unavailable = ရည်ညွှန်းချက်နှင့် လိုင်စင်များကို ယခု မဖွင့်နိုင်ခဲ့ပါ။
+
+journal.window.settings.speech.packs.error.save.failed = ထိုဆက်တင်ကို ယခု မသိမ်းနိုင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။

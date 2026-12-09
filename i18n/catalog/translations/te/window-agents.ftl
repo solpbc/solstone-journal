@@ -3611,3 +3611,42 @@ journal.window.thinking.window.state.text.tool.calls = టూల్ కాల్
 journal.window.thinking.window.state.text.under = 1% లోపు
 
 journal.window.thinking.window.state.text.your.endpoint = మీ endpoint
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లను ఉపయోగిస్తూ ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లను ఉపయోగిస్తూ ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. అప్‌డేట్ పూర్తి కాలేకపోయింది; అప్‌డేట్‌ను మళ్ళీ ప్రయత్నించడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం అది సుమారు { $model_size } { $language } మోడల్ ఫైళ్లను, లోకల్ మాటల సహాయకాన్ని డౌన్‌లోడ్ చేస్తుంది.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం అది సుమారు { $total_size } { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది.
+
+journal.window.thinking.confidential.off.speech.clause.metered = మీ జర్నల్ కంప్యూటర్ పరిమిత డేటా కనెక్షన్‌లో ఉన్నంత సేపు { $language } ట్రాన్స్క్రిప్షన్ వేచి ఉంటుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
+
+journal.window.thinking.confidential.off.speech.clause.manual = మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } మాటల ఫైళ్లను ఇన్‌స్టాల్ చేసే వరకు { $language } ట్రాన్స్క్రిప్షన్ వేచి ఉంటుంది.
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = ఈ జర్నల్ కోసం ఆ మాటల ఫైళ్లు ఆఫ్ చేయబడ్డాయి కాబట్టి { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } మాటల సెటప్ పూర్తి చేసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = మీ జర్నల్ కంప్యూటర్ { $language } మాటలను లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయలేదు కాబట్టి { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+
+journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి అది సరిచూసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి అది సరిచూసే వరకు రికార్డింగ్‌లు వేచి ఉండవచ్చు.
+
+journal.window.thinking.confidential.off.body.dynamic.key = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.dynamic.local = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.dynamic.pause = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.

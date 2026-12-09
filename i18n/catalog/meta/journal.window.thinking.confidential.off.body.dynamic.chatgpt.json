@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off body dynamic chatgpt.",
+  "context": "Journal window, thinking view. confidential off body dynamic chatgpt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "speech_clause",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b52651914c244b85b612178ce6b6c032e71d1e1cfbabe60f6bc0617417d27458",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

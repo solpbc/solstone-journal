@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs details reclaimable.",
+  "context": "Journal window, settings view. speech packs details reclaimable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "reclaimable",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "66d690a190b7d6a7c52a6f1d6b42b036878d0cc2af1ecc613bda010fbfb94089",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

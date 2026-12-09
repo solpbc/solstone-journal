@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs remove confirm frees.",
+  "context": "Journal window, settings view. speech packs remove confirm frees.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "reclaimable",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5cfeda66c33ca43f58404ca8b4937896e44af843bac706ef59a84709c049a30d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

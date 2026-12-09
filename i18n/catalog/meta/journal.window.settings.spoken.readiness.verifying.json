@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness verifying.",
+  "context": "Journal window, settings view. spoken readiness verifying.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f19957f0c0adaa944e0d5f0c55aaca3e8159363824e79600f08671cba149139e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

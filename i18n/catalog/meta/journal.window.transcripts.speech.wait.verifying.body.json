@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait verifying body.",
+  "context": "Journal window, transcripts view. speech wait verifying body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cb01f814e778306e99afd1b813dc220f202febd867d0aa919c9a5a332ab0f9cd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4191,3 +4191,42 @@ journal.window.thinking.window.state.text.tool.calls = 工具调用
 journal.window.thinking.window.state.text.under = 低于 1%
 
 journal.window.thinking.window.state.text.your.endpoint = 你的端点
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = 音频转写将回到你的 journal 所在的电脑。
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = 音频转写将回到你的 journal 所在的电脑，并使用已安装的{ $language }语音文件。
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = 音频转写将回到你的 journal 所在的电脑，并使用已安装的{ $language }语音文件。有一次更新未能完成；打开转写设置以重试更新。
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = 音频转写将回到你的 journal 所在的电脑，该电脑会为设定为{ $language }的等待中或新录音下载约 { $model_size } 的{ $language }模型文件以及本机语音辅助程序。
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = 音频转写将回到你的 journal 所在的电脑，该电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的{ $language }语音文件。
+
+journal.window.thinking.confidential.off.speech.clause.metered = 在你的 journal 所在的电脑使用按流量计费的连接期间，{ $language }转写会等待；你也可以在转写设置中开始下载。
+
+journal.window.thinking.confidential.off.speech.clause.manual = { $language }转写会等待，直到你在转写设置中安装{ $language }语音文件。
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = 设定为{ $language }的录音会等待，因为这些语音文件已为此 journal 关闭。
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = 设定为{ $language }的录音会等待，直到你在转写设置中完成{ $language }语音设置。
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = 设定为{ $language }的录音会等待，因为你的 journal 所在的电脑无法在本机转写{ $language }。
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language }转写不可用，因此设定为{ $language }的录音会等待。
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = 音频转写将回到你的 journal 所在的电脑。此版本尚未提供{ $language }转写，因此{ $language }语音的转写内容还无法阅读。
+
+journal.window.thinking.confidential.off.speech.clause.unknown = 无法确认你的 journal 所在的电脑上的本机{ $language }语音文件是否已就绪，因此在检查完成前，设定为{ $language }的录音可能会等待。
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = 无法确认你的 journal 所在的电脑上的本机语音文件是否已就绪，因此在检查完成前，录音可能会等待。
+
+journal.window.thinking.confidential.off.body.dynamic.key = 新的思考任务将重新使用你的 { $provider } 密钥处理。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = 新的思考任务将重新使用你的 ChatGPT 账户处理。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = 新的思考任务将重新通过你的自定义端点处理。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+
+journal.window.thinking.confidential.off.body.dynamic.local = 新的思考任务将重新由你的本机模型处理。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+
+journal.window.thinking.confidential.off.body.dynamic.pause = 新的思考会暂停，直到你选择另一种思考方式。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。

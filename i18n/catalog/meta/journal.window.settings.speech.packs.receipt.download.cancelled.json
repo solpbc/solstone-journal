@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs receipt download cancelled.",
+  "context": "Journal window, settings view. speech packs receipt download cancelled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f62136dcd30fc6aca1e0af0d76ff4a5c82ce1c6f8c95df130ba732927779443b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

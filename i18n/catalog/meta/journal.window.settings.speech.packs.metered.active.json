@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs metered active.",
+  "context": "Journal window, settings view. speech packs metered active.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1432ee7e3a4799764d63d5f44e4611b4b7e8fe6bfef2550acb8c1183374ce768",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait lane disabled body.",
+  "context": "Journal window, transcripts view. speech wait lane disabled body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7e9bb3b6ac13051a47affd1561feb2ab094a15b47f883e9eeec1f2952f4e01c3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

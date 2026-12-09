@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget lane local.",
+  "context": "Journal window, transcripts view. speech retarget lane local.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "86b2fe7f8ffe314cedc719c2c7adacd659aaf156d4932395d11f85a22b8c79c5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

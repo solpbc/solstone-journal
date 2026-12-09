@@ -4547,3 +4547,120 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = Fotos und Knopfdrücke
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = dieses Segment enthält nur Ortsdaten.
+
+
+journal.window.transcripts.speech.bound.language = gesprochene Sprache: { $language }
+
+journal.window.transcripts.speech.origin.override = für diese Aufnahme geändert
+
+journal.window.transcripts.speech.wait.downloading.heading = wartet auf Sprachdateien für { $language }
+
+journal.window.transcripts.speech.wait.downloading.body = der Computer deines Journals lädt Sprachdateien für { $language } herunter ({ $received } von { $total }). deine Aufnahme lässt sich oben abspielen und wird automatisch transkribiert, sobald alles bereit ist.
+
+journal.window.transcripts.speech.wait.downloading.received.only = der Computer deines Journals lädt Sprachdateien für { $language } herunter ({ $received } heruntergeladen). deine Aufnahme lässt sich oben abspielen und wird automatisch transkribiert, sobald alles bereit ist.
+
+journal.window.transcripts.speech.wait.downloading.preparing = der Computer deines Journals bereitet Sprachdateien für { $language } vor. deine Aufnahme lässt sich oben abspielen und wird automatisch transkribiert, sobald alles bereit ist.
+
+journal.window.transcripts.speech.wait.verifying.heading = Sprachdateien für { $language } werden geprüft
+
+journal.window.transcripts.speech.wait.verifying.body = der Computer deines Journals überprüft den Download, bevor diese Aufnahme transkribiert wird.
+
+journal.window.transcripts.speech.wait.offline.heading = wartet auf erneuten Downloadversuch für { $language }
+
+journal.window.transcripts.speech.wait.offline.body = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte ({ $saved } gespeichert). er versucht es automatisch erneut.
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = der Download für { $language } ist pausiert, weil der Computer deines Journals updates.solstone.app nicht erreichen konnte. er versucht es automatisch erneut.
+
+journal.window.transcripts.speech.wait.metered.heading = wartet auf eine nicht getaktete Verbindung
+
+journal.window.transcripts.speech.wait.metered.body = der Computer deines Journals nutzt eine getaktete Verbindung, daher ist der Download für { $language } pausiert. er startet in einem nicht getakteten Netzwerk, oder du kannst ihn in den Transkriptionseinstellungen starten.
+
+journal.window.transcripts.speech.wait.manual.heading = wartet auf Sprachdateien für { $language }
+
+journal.window.transcripts.speech.wait.manual.body = automatische Sprachpaket-Downloads sind für dieses Journal ausgeschaltet. installiere { $language } in den Transkriptionseinstellungen, um diese Aufnahme zu transkribieren.
+
+journal.window.transcripts.speech.wait.suppressed.heading = Sprachdateien für { $language } sind für dieses Journal ausgeschaltet
+
+journal.window.transcripts.speech.wait.suppressed.body = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen, um diese Aufnahme zu transkribieren, oder wähle unten eine andere Sprache für diese Aufnahme.
+
+journal.window.transcripts.speech.wait.low.disk.heading = nicht genug Speicherplatz auf dem Computer deines Journals
+
+journal.window.transcripts.speech.wait.low.disk.body = braucht etwa { $required } freien Speicherplatz, um die Sprachdateien für { $language } zu installieren (derzeit { $free } frei). gib auf diesem Computer Speicherplatz frei und versuch es dann in den Transkriptionseinstellungen erneut.
+
+journal.window.transcripts.speech.wait.failed.heading = Sprachdateien für { $language } konnten nicht vorbereitet werden
+
+journal.window.transcripts.speech.wait.failed.body = etwas hat die Einrichtung für { $language } auf dem Computer deines Journals gestoppt. öffne die Transkriptionseinstellungen, um es erneut zu versuchen.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = vertrauliche Verarbeitung transkribiert { $language } nicht
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = die vertrauliche Verarbeitung kann { $language } noch nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = die vertrauliche Verarbeitung kann { $language } nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet.
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = Sprachtranskription ist nicht aktiv
+
+journal.window.transcripts.speech.wait.lane.disabled.body = diese Aufnahme bleibt in deinem Journal. sieh in den Transkriptionseinstellungen oder in Denken nach, um auszuwählen, wie Audio transkribiert wird.
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = der Computer deines Journals kann { $language } nicht lokal transkribieren
+
+journal.window.transcripts.speech.wait.target.unsupported.body = diese Aufnahme bleibt in deinem Journal. du kannst unten eine andere Sprache für diese Aufnahme wählen oder dein Journal auf einen unterstützten Computer umziehen.
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = Transkription für { $language } ist nicht verfügbar
+
+journal.window.transcripts.speech.wait.unsupported.language.body = diese Aufnahme bleibt in deinem Journal und wurde nicht nach außen gesendet. du kannst unten eine andere Sprache für diese Aufnahme wählen.
+
+journal.window.transcripts.speech.wait.unknown.heading = Sprachdateien für { $language } konnten nicht geprüft werden
+
+journal.window.transcripts.speech.wait.unknown.body = der lokale Status für { $language } konnte auf dem Computer deines Journals gerade nicht gelesen werden. diese Aufnahme bleibt in deinem Journal, bis der Status geprüft werden kann.
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = Originalaudio liegt im Papierkorb
+
+journal.window.transcripts.speech.wait.missing.original.trash = das Originalaudio dieser Aufnahme liegt im Papierkorb. stelle es aus dem Papierkorb wieder her, bevor es transkribiert werden kann.
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = Originalaudio ist nicht verfügbar
+
+journal.window.transcripts.speech.wait.missing.original.purged = das Originalaudio ist in deinem Journal nicht verfügbar, daher kann diese Aufnahme nicht transkribiert werden.
+
+journal.window.transcripts.speech.retarget.trigger = Sprache für diese Aufnahme ändern
+
+journal.window.transcripts.speech.retarget.source.label = Audioquelle
+
+journal.window.transcripts.speech.retarget.language.label = Sprache für diese Aufnahme
+
+journal.window.transcripts.speech.retarget.scope = ändert nur diese Aufnahme. der Standard deines Journals bleibt { $default_language }.
+
+journal.window.transcripts.speech.retarget.scope.generic = ändert nur diese Aufnahme. der Standard deines Journals bleibt unverändert.
+
+journal.window.transcripts.speech.retarget.lane.local = Audio-Transkription ist auf den Computer deines Journals eingestellt. Originalaudio ist verfügbar.
+
+journal.window.transcripts.speech.retarget.lane.confidential = Audio-Transkription ist auf vertrauliche Verarbeitung eingestellt. Originalaudio ist verfügbar.
+
+journal.window.transcripts.speech.retarget.lane.disabled = Originalaudio ist verfügbar. Sprachtranskription ist gerade nicht aktiv, daher wartet diese Aufnahme, bis sie aktiv ist.
+
+journal.window.transcripts.speech.retarget.size.note.model.only = wenn { $language } noch nicht installiert ist und automatische Downloads für { $language } erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Modelldateien sowie das lokale Sprach-Hilfsprogramm herunter.
+
+journal.window.transcripts.speech.retarget.size.note.total = wenn { $language } noch nicht installiert ist und automatische Downloads für { $language } erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien herunter.
+
+journal.window.transcripts.speech.retarget.submit = { $language } für diese Aufnahme verwenden
+
+journal.window.transcripts.speech.retarget.cancel = { $current_language } behalten
+
+journal.window.transcripts.speech.retarget.saved = diese Aufnahme wurde auf { $language } umgestellt. der Standard deines Journals bleibt unverändert.
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = diese Aufnahme wurde fertig transkribiert, bevor deine Änderung ankam, daher blieb ihr Transkript so, wie es geschrieben wurde.
+
+journal.window.transcripts.speech.retarget.error.missing.original = das Originalaudio ist nicht mehr verfügbar, daher kann diese Aufnahme nicht aktualisiert werden.
+
+journal.window.transcripts.speech.retarget.error.changed = diese Aufnahme hat sich geändert, während du sie bearbeitet hast. mit dem neuesten Status aktualisiert.
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = der neueste Status dieser Aufnahme konnte nicht aktualisiert werden. versuch es in einem Moment noch einmal.
+
+journal.window.transcripts.speech.provenance.summary = Details zur Transkription
+
+journal.window.transcripts.speech.provenance.language = gesprochene Sprache: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = die Wiedergabe springt an den Anfang jeder gesprochenen Äußerung.
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = die Wiedergabe springt zu jeder gesprochenen Äußerung, mit gespeicherten Zeitangaben auf Wortebene.
+
+journal.window.transcripts.speech.provenance.timing.segment = die Wiedergabe springt an den Anfang dieser Aufnahme.

@@ -4283,3 +4283,42 @@ journal.window.thinking.window.state.text.tool.calls = टूल कॉल
 journal.window.thinking.window.state.text.under = 1% से कम
 
 journal.window.thinking.window.state.text.your.endpoint = आपका एंडपॉइंट
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा।
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = इंस्टॉल की गई { $language } बोली फ़ाइलों का इस्तेमाल करके ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा।
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = इंस्टॉल की गई { $language } बोली फ़ाइलों का इस्तेमाल करके ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा। एक अपडेट पूरा नहीं हो सका; अपडेट फिर आज़माने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें।
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा, जो { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $model_size } की { $language } मॉडल फ़ाइलें और स्थानीय बोली हेल्पर डाउनलोड करेगा।
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा, जो { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $total_size } की { $language } बोली फ़ाइलें डाउनलोड करेगा।
+
+journal.window.thinking.confidential.off.speech.clause.metered = जब तक आपके जर्नल का कंप्यूटर मीटर्ड कनेक्शन पर है, { $language } को टेक्स्ट में बदलने का काम प्रतीक्षा करेगा, या आप बोली को टेक्स्ट में बदलने की सेटिंग्स में डाउनलोड शुरू कर सकते हैं।
+
+journal.window.thinking.confidential.off.speech.clause.manual = जब तक आप बोली को टेक्स्ट में बदलने की सेटिंग्स में { $language } की बोली फ़ाइलें इंस्टॉल नहीं करते, { $language } को टेक्स्ट में बदलने का काम प्रतीक्षा करेगा।
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी क्योंकि इस जर्नल के लिए वे बोली फ़ाइलें बंद कर दी गई थीं।
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = जब तक आप बोली को टेक्स्ट में बदलने की सेटिंग्स में { $language } बोली सेटअप पूरा नहीं करते, { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी।
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी क्योंकि आपके जर्नल का कंप्यूटर स्थानीय रूप से { $language } को टेक्स्ट में नहीं बदल सकता।
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है, इसलिए { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी।
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा। इस रिलीज़ में { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है, इसलिए { $language } में कही गई बात का टेक्स्ट पढ़ने लायक नहीं होगा।
+
+journal.window.thinking.confidential.off.speech.clause.unknown = यह पुष्टि नहीं हो सकी कि आपके जर्नल के कंप्यूटर पर स्थानीय { $language } बोली फ़ाइलें तैयार हैं या नहीं, इसलिए जाँच होने तक { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा कर सकती हैं।
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = यह पुष्टि नहीं हो सकी कि आपके जर्नल के कंप्यूटर पर स्थानीय बोली फ़ाइलें तैयार हैं या नहीं, इसलिए जाँच होने तक रिकॉर्डिंग प्रतीक्षा कर सकती हैं।
+
+journal.window.thinking.confidential.off.body.dynamic.key = नए विश्लेषण में फिर आपकी { $provider } कुंजी इस्तेमाल होगी। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = नया विश्लेषण फिर आपके ChatGPT खाते पर होगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = नया विश्लेषण फिर आपके कस्टम एंडपॉइंट पर होगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+
+journal.window.thinking.confidential.off.body.dynamic.local = नया विश्लेषण फिर आपके स्थानीय मॉडल पर होगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+
+journal.window.thinking.confidential.off.body.dynamic.pause = जब तक आप विश्लेषण का कोई दूसरा तरीका न चुनें, तब तक नया विश्लेषण रुकेगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।

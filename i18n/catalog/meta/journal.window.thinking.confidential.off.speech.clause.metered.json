@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off speech clause metered.",
+  "context": "Journal window, thinking view. confidential off speech clause metered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9de8be4d5dd0224701a2d51a35e5589fd66ee9c8c9ee76be4aa19ecf8e9234a5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

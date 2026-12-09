@@ -1,0 +1,26 @@
+{
+  "description": "Health view. speech packs waiting.",
+  "context": "Journal window, health view. speech packs waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e223091c3f244de52fe11bce18186831c7324410b7dbc94a1dd80a881c1098ad",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

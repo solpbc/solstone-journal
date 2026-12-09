@@ -1,0 +1,16 @@
+{
+  "description": "Health view. speech packs open thinking.",
+  "context": "Journal window, health view. speech packs open thinking.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a228e8abb63c6a4d678158c2169a9312c5fb20c7f1ab62c679a0db50a29865aa",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

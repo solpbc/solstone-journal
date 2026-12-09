@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait suppressed body.",
+  "context": "Journal window, transcripts view. speech wait suppressed body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "deacd4e46a71b10335d8b8b61835d7f78d53f09bab909e44bb376c10b4550f72",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

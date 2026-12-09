@@ -1,0 +1,29 @@
+{
+  "description": "Transcripts view. speech wait downloading body.",
+  "context": "Journal window, transcripts view. speech wait downloading body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "received",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "93d08625c7db6ba09774fffd7cb9d8dad096b49e48524a9e0daa93ad48afce3d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

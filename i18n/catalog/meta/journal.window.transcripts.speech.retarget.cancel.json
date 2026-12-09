@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech retarget cancel.",
+  "context": "Journal window, transcripts view. speech retarget cancel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current_language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6a5f83b03e27c2758adc3b24630d382e3f17c7b86b4205180affb438374f1ec0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

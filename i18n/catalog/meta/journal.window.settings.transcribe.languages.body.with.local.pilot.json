@@ -1,0 +1,34 @@
+{
+  "description": "Settings view. transcribe languages body with local pilot.",
+  "context": "Journal window, settings view. transcribe languages body with local pilot.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pilot_count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "pilot_languages",
+      "type": "string"
+    },
+    {
+      "name": "working_on_languages",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "fb436cf0557e0ac29a49acb239c047621314d57e26bb809a2705c17fb7f131e0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "pilot_count",
+    "type": "cardinal"
+  }
+}

@@ -6323,3 +6323,276 @@ journal.window.system.health.unfinished.template.many.days = { $slot1 } activit�
 journal.window.system.health.unfinished.template.many.one.day = le traitement de { $slot1 } activités du { $slot2 } n’a pas pu se terminer
 
 journal.window.system.health.unfinished.template.one = le traitement d’une activité du { $slot1 } n’a pas pu se terminer
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas encore sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilote local sur les ordinateurs pris en charge (pas encore sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilote local sur les ordinateurs pris en charge (pas encore sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = pilote local sur les ordinateurs pris en charge : { $pilot_languages }.
+
+journal.window.settings.transcribe.language.name.te = télougou
+
+journal.window.settings.transcribe.language.name.zh.hans = chinois
+
+journal.window.settings.transcribe.language.name.hi = hindi
+
+journal.window.settings.transcribe.language.name.th = thaï
+
+journal.window.settings.transcribe.language.name.my = birman
+
+journal.window.settings.transcribe.backend.description.local.multilingual = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent sur le processeur quand tu choisis une autre langue prise en charge.
+
+journal.window.settings.field.label.spoken.language = langue parlée
+
+journal.window.settings.spoken.language.option.follow = suivre la langue de ton journal ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (pilote local)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (indisponible)
+
+journal.window.settings.spoken.language.help = s’applique aux enregistrements à mesure qu’ils arrivent dans ton journal, y compris ceux venant d’autres appareils ou d’importations. les enregistrements déjà en attente et les transcriptions terminées gardent leur langue actuelle. cela indique à la transcription quelle langue attendre et conserve les mots tels qu’ils ont été entendus, sans les traduire.
+
+journal.window.settings.spoken.language.profile.link = les synthèses et les résumés utilisent { $link_start }la langue de ton journal dans le profil{ $link_end }.
+
+journal.window.settings.spoken.language.saved = enregistré. les nouveaux enregistrements qui arrivent dans ton journal utiliseront cette langue.
+
+journal.window.settings.spoken.language.saved.follow = enregistré. les nouveaux enregistrements qui arrivent dans ton journal suivront la langue de ton journal.
+
+journal.window.settings.spoken.readiness.ready = prêt sur l’ordinateur de ton journal.
+
+journal.window.settings.spoken.readiness.ready.shared = prêt sur l’ordinateur de ton journal. utilise les fichiers vocaux déjà installés dessus, sans téléchargement supplémentaire.
+
+journal.window.settings.spoken.readiness.ready.update.failed = prêt sur l’ordinateur de ton journal (avec les fichiers vocaux en { $language } déjà installés). une mise à jour n’a pas abouti ; réessaie dans les packs vocaux ci-dessous.
+
+journal.window.settings.spoken.readiness.ready.baseline.local = prêt sur l’ordinateur de ton journal. aucun téléchargement de langue supplémentaire n’est nécessaire.
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = prêt sur le traitement confidentiel. aucun téléchargement de langue supplémentaire n’est nécessaire.
+
+journal.window.settings.spoken.readiness.auto.model.only = l’ordinateur de ton journal téléchargera environ { $model_size } de fichiers de modèle vocal en { $language } ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }. rien n’est téléchargé sur les autres appareils depuis lesquels tu consultes ton journal, et tu n’as pas besoin de garder cette page ouverte.
+
+journal.window.settings.spoken.readiness.auto.total = l’ordinateur de ton journal téléchargera environ { $total_size } de fichiers vocaux en { $language } pour les enregistrements nouveaux ou en attente réglés sur { $language }. rien n’est téléchargé sur les autres appareils depuis lesquels tu consultes ton journal, et tu n’as pas besoin de garder cette page ouverte.
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } partage des fichiers de modèle vocal déjà présents sur l’ordinateur de ton journal, aucun téléchargement de modèle supplémentaire n’est donc nécessaire.
+
+journal.window.settings.spoken.readiness.manual = les téléchargements automatiques de packs vocaux sont désactivés pour ton journal. les enregistrements réglés sur { $language } attendront que tu installes { $language } dans les packs vocaux ci-dessous.
+
+journal.window.settings.spoken.readiness.downloading = téléchargement des fichiers vocaux en { $language } sur l’ordinateur de ton journal ({ $received } sur { $total }).
+
+journal.window.settings.spoken.readiness.downloading.received.only = téléchargement des fichiers vocaux en { $language } sur l’ordinateur de ton journal ({ $received } téléchargés).
+
+journal.window.settings.spoken.readiness.downloading.preparing = préparation des fichiers vocaux en { $language } sur l’ordinateur de ton journal.
+
+journal.window.settings.spoken.readiness.verifying = vérification des fichiers vocaux en { $language } sur l’ordinateur de ton journal.
+
+journal.window.settings.spoken.readiness.offline = le téléchargement pour { $language } est en pause, car l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app ({ $saved } enregistrés). il réessaiera automatiquement.
+
+journal.window.settings.spoken.readiness.offline.zero.saved = le téléchargement pour { $language } est en pause, car l’ordinateur de ton journal n’a pas pu joindre updates.solstone.app. il réessaiera automatiquement.
+
+journal.window.settings.spoken.readiness.metered = l’ordinateur de ton journal est sur une connexion limitée, les téléchargements automatiques sont donc en pause. il téléchargera les fichiers vocaux en { $language } sur un réseau non limité pour les enregistrements nouveaux ou en attente réglés sur { $language }, ou tu peux lancer le téléchargement dans les packs vocaux ci-dessous.
+
+journal.window.settings.spoken.readiness.suppressed = les fichiers vocaux en { $language } ont été désactivés pour ce journal. changer la langue parlée ne les installera pas. pour réactiver { $language }, installe-le dans les packs vocaux ci-dessous.
+
+journal.window.settings.spoken.readiness.low.disk = l’ordinateur de ton journal a besoin d’environ { $required } libres pour installer les fichiers vocaux en { $language } ({ $free } libres actuellement). libère de l’espace sur cet ordinateur, puis réessaie dans les packs vocaux ci-dessous.
+
+journal.window.settings.spoken.readiness.failed = impossible de préparer les fichiers vocaux en { $language } sur l’ordinateur de ton journal. réessaie dans les packs vocaux ci-dessous.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = le traitement confidentiel ne transcrit pas encore en { $language }. les enregistrements réglés sur { $language } resteront en attente dans ton journal et ne seront pas envoyés à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }, ou attends que le traitement confidentiel le prenne en charge.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = le traitement confidentiel ne transcrit pas en { $language }. les enregistrements réglés sur { $language } resteront en attente dans ton journal et ne seront pas envoyés à l’extérieur.
+
+journal.window.settings.spoken.readiness.target.unsupported = l’ordinateur de ton journal ne peut pas transcrire en { $language } en local. ton choix enregistré reste intact, et les enregistrements réglés sur { $language } resteront en attente.
+
+journal.window.settings.spoken.readiness.unsupported.language = la transcription en { $language } n’est pas disponible dans cette version. ton choix enregistré reste intact, et les enregistrements réglés sur { $language } resteront en attente.
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = la transcription en { $language } n’est pas disponible dans cette version, donc les transcriptions de la parole en { $language } ne seront pas lisibles.
+
+journal.window.settings.spoken.readiness.lane.disabled = la transcription vocale n’est pas active pour le moment. les enregistrements réglés sur { $language } attendront qu’elle soit active.
+
+journal.window.settings.spoken.readiness.unknown = impossible de vérifier si les fichiers vocaux en { $language } sont prêts sur l’ordinateur de ton journal pour le moment.
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+    [one] { $count } enregistrement attend la transcription en { $language }.
+    [many] { $count } d’enregistrements attendent la transcription en { $language }.
+   *[other] { $count } enregistrements attendent la transcription en { $language }.
+}
+
+journal.window.settings.spoken.readiness.view.status = voir l’état du journal
+
+journal.window.settings.spoken.readiness.open.thinking = ouvrir la réflexion
+
+journal.window.settings.speech.packs.heading = packs vocaux
+
+journal.window.settings.speech.packs.intro = les fichiers de langue optionnels restent sur l’ordinateur de ton journal. tes préférences de téléchargement suivent ton journal.
+
+journal.window.settings.speech.packs.policy.auto.label = télécharger automatiquement les packs vocaux
+
+journal.window.settings.speech.packs.policy.auto.help = quand cette option est activée, l’ordinateur de ton journal télécharge un pack vocal optionnel la première fois qu’un enregistrement en a besoin. quand elle est désactivée, les enregistrements qui ont besoin d’un pack attendent que tu l’installes ici. les packs installés continuent de fonctionner hors ligne.
+
+journal.window.settings.speech.packs.policy.auto.paused.active = les téléchargements automatiques sont désactivés. le téléchargement automatique en cours s’est mis en pause avec { $saved } enregistrés.
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = les téléchargements automatiques sont désactivés. le téléchargement automatique en cours s’est mis en pause.
+
+journal.window.settings.speech.packs.metered.active = connexion limitée détectée sur l’ordinateur de ton journal. les téléchargements automatiques sont en pause jusqu’à ce qu’il soit sur un réseau non limité.
+
+journal.window.settings.speech.packs.metered.unknown = l’ordinateur de ton journal ne peut pas savoir si sa connexion est limitée. désactive les téléchargements automatiques si cette connexion a un plafond de données.
+
+journal.window.settings.speech.packs.tier.pilot = pilote local
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = non installé · se télécharge automatiquement au besoin (environ { $model_size } de fichiers de modèle + auxiliaire vocal)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = non installé · se télécharge automatiquement au besoin (environ { $total_size })
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = non installé · utilise au besoin les fichiers vocaux déjà présents sur l’ordinateur de ton journal (aucun téléchargement supplémentaire)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = non installé · environ { $model_size } de fichiers de modèle + auxiliaire vocal
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = non installé · environ { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = non installé · utilise les fichiers vocaux déjà présents sur l’ordinateur de ton journal (aucun téléchargement supplémentaire)
+
+journal.window.settings.speech.packs.state.downloading = téléchargement en cours · { $received } sur { $total }
+
+journal.window.settings.speech.packs.state.downloading.received.only = téléchargement en cours · { $received } téléchargés
+
+journal.window.settings.speech.packs.state.downloading.preparing = préparation des fichiers…
+
+journal.window.settings.speech.packs.state.verifying = vérification des fichiers…
+
+journal.window.settings.speech.packs.state.offline = en pause · impossible de joindre updates.solstone.app ({ $saved } enregistrés ; nouvelle tentative automatique)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = en pause · impossible de joindre updates.solstone.app (nouvelle tentative automatique)
+
+journal.window.settings.speech.packs.state.metered.model.only = en pause · connexion limitée (environ { $model_size } de fichiers de modèle + auxiliaire vocal)
+
+journal.window.settings.speech.packs.state.metered.total = en pause · connexion limitée (environ { $total_size })
+
+journal.window.settings.speech.packs.state.metered.zero.extra = en pause · connexion limitée (aucun téléchargement supplémentaire nécessaire)
+
+journal.window.settings.speech.packs.state.suppressed = désactivé pour ce journal · ne se télécharge pas automatiquement
+
+journal.window.settings.speech.packs.state.installed = installé · { $disk_used } sur l’ordinateur de ton journal · fonctionne hors ligne
+
+journal.window.settings.speech.packs.state.installed.updating = installé · { $disk_used } sur l’ordinateur de ton journal · fonctionne hors ligne (téléchargement de la mise à jour · { $received } sur { $total })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = installé · { $disk_used } sur l’ordinateur de ton journal · fonctionne hors ligne (téléchargement de la mise à jour · { $received } téléchargés)
+
+journal.window.settings.speech.packs.state.installed.verifying = installé · { $disk_used } sur l’ordinateur de ton journal · fonctionne hors ligne (vérification de la mise à jour…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = installé · { $disk_used } sur l’ordinateur de ton journal · fonctionne hors ligne (la mise à jour n’a pas abouti ; réessaie quand tu veux)
+
+journal.window.settings.speech.packs.state.installed.update.metered = installé · { $disk_used } sur l’ordinateur de ton journal · fonctionne hors ligne (mise à jour en pause sur connexion limitée)
+
+journal.window.settings.speech.packs.state.low.disk = espace disque insuffisant · environ { $required } libres nécessaires ({ $free } libres)
+
+journal.window.settings.speech.packs.state.failed = la configuration n’a pas abouti · réessaie pour réparer
+
+journal.window.settings.speech.packs.shared.languages = partage { $family_size } de fichiers de modèle avec { $other_languages }, sans téléchargement de modèle supplémentaire.
+
+journal.window.settings.speech.packs.shared.other.journal = ces fichiers de modèle sont aussi utilisés par un autre journal sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.waiting = { $count ->
+    [one] { $count } enregistrement en attente dans ce journal
+    [many] { $count } d’enregistrements en attente dans ce journal
+   *[other] { $count } enregistrements en attente dans ce journal
+}
+
+journal.window.settings.speech.packs.action.preinstall = télécharger pour un usage hors ligne
+
+journal.window.settings.speech.packs.action.download.anyway = télécharger quand même
+
+journal.window.settings.speech.packs.action.install = installer { $language }
+
+journal.window.settings.speech.packs.action.resume = reprendre le téléchargement
+
+journal.window.settings.speech.packs.action.cancel = annuler le téléchargement
+
+journal.window.settings.speech.packs.action.cancel.update = annuler la mise à jour
+
+journal.window.settings.speech.packs.action.retry = réessayer
+
+journal.window.settings.speech.packs.action.remove = retirer
+
+journal.window.settings.speech.packs.action.details = détails
+
+journal.window.settings.speech.packs.action.notices = crédits et licences
+
+journal.window.settings.speech.packs.action.rollback = revenir à la version précédente
+
+journal.window.settings.speech.packs.details.disk.used = espace disque utilisé sur l’ordinateur de ton journal : { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = espace libéré en cas de retrait : { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = espace maximal nécessaire pendant l’installation : { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = les packs vocaux sont téléchargés depuis updates.solstone.app, exploité par sol pbc ; ces requêtes laissent le même type de logs que la visite de n’importe quel site web. aucun enregistrement, aucune transcription et aucun identifiant de journal ne sont envoyés.
+
+journal.window.settings.speech.packs.remove.confirm.title = retirer les fichiers vocaux en { $language } ?
+
+journal.window.settings.speech.packs.remove.confirm.safe = tes enregistrements et tes transcriptions existantes restent intacts.
+
+journal.window.settings.speech.packs.remove.confirm.frees = retire les fichiers vocaux en { $language } et libère environ { $reclaimable } sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+    [one] désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilise encore.
+    [many] désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilisent encore.
+   *[other] désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car { $other_languages } les utilisent encore.
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = désactive { $language } pour ce journal. les fichiers de modèle partagés ({ $family_size }) restent sur le disque (0 Mo libéré), car un autre journal sur l’ordinateur de ton journal les utilise encore.
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+    [one] { $count } enregistrement en attente ne sera pas transcrit tant que tu n’auras pas réinstallé { $language } ici.
+    [many] { $count } d’enregistrements en attente ne seront pas transcrits tant que tu n’auras pas réinstallé { $language } ici.
+   *[other] { $count } enregistrements en attente ne seront pas transcrits tant que tu n’auras pas réinstallé { $language } ici.
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = les téléchargements automatiques ne réinstalleront pas { $language } tant que tu ne l’auras pas installé ici.
+
+journal.window.settings.speech.packs.remove.confirm.keep = garder { $language }
+
+journal.window.settings.speech.packs.remove.confirm.commit = retirer { $language }
+
+journal.window.settings.speech.packs.receipt.auto.on = les téléchargements automatiques de packs vocaux sont activés pour ce journal.
+
+journal.window.settings.speech.packs.receipt.auto.off = les téléchargements automatiques de packs vocaux sont désactivés pour ce journal.
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = ce paramètre a été enregistré pour ton journal. l’ordinateur de ton journal l’appliquera quand il sera prêt.
+
+journal.window.settings.speech.packs.receipt.download.started = téléchargement des fichiers vocaux en { $language } démarré sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.receipt.install.ready = les fichiers vocaux en { $language } sont prêts sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.receipt.download.cancelled = téléchargement annulé. les téléchargements automatiques sont désactivés pour { $language } dans ce journal.
+
+journal.window.settings.speech.packs.receipt.update.started = téléchargement de la mise à jour pour { $language }. les fichiers vocaux en { $language } déjà installés restent prêts sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.receipt.update.cancelled = mise à jour annulée. les fichiers vocaux en { $language } déjà installés restent prêts sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.receipt.removed.freed = fichiers vocaux en { $language } retirés et environ { $reclaimable } libérés sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.receipt.removed.shared = { $language } désactivé pour ce journal (0 Mo libéré ; fichiers de modèle partagés de { $family_size } conservés).
+
+journal.window.settings.speech.packs.receipt.removed.deferred = { $language } désactivé pour ce journal. l’ordinateur de ton journal libérera l’espace une fois les tâches en cours terminées.
+
+journal.window.settings.speech.packs.receipt.rolled.back = { $language } rétabli à la version vérifiée précédente sur l’ordinateur de ton journal.
+
+journal.window.settings.speech.packs.error.stale.operation = ce téléchargement a changé avant l’arrivée de ta demande. l’état a été actualisé.
+
+journal.window.settings.speech.packs.error.journal.changed = cette vue des paramètres affichait un autre journal. l’état a été actualisé.
+
+journal.window.settings.speech.packs.error.metered.hold = l’ordinateur de ton journal est sur une connexion limitée. choisis "télécharger quand même" pour lancer ce téléchargement maintenant.
+
+journal.window.settings.speech.packs.error.low.disk = pas assez d’espace disque libre sur l’ordinateur de ton journal pour installer les fichiers vocaux en { $language }. libère de l’espace dessus, puis réessaie.
+
+journal.window.settings.speech.packs.error.rollback.unavailable = aucune version précédente n’est disponible pour rétablir { $language }.
+
+journal.window.settings.speech.packs.error.busy = l’ordinateur de ton journal est occupé avec { $language } pour le moment. réessaie dans un instant.
+
+journal.window.settings.speech.packs.error.unavailable = impossible de joindre les commandes des packs vocaux sur l’ordinateur de ton journal pour le moment. réessaie dans un instant.
+
+journal.window.settings.speech.packs.error.notices.unavailable = impossible de charger les crédits et licences pour le moment.
+
+journal.window.settings.speech.packs.error.save.failed = impossible d’enregistrer ce paramètre pour le moment. réessaie dans un instant.

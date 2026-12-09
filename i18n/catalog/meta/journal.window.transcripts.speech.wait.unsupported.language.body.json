@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait unsupported language body.",
+  "context": "Journal window, transcripts view. speech wait unsupported language body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b5a96d6257862a16cde19a61233185a0520df1ac07cae0a91ee5233b6d5f771b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

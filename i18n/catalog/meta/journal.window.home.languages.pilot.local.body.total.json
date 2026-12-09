@@ -1,0 +1,25 @@
+{
+  "description": "Home view. languages pilot local body total.",
+  "context": "Journal window, home view. languages pilot local body total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "total_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "831980c2c52e00ab3ae44ba0a380707a68266e7c127372d658f5e1e8d04dc3d6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

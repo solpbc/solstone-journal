@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state installed.",
+  "context": "Journal window, settings view. speech packs state installed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "38793aad1e6039f2a5b4f42043d8a245e60227325bf20d8b718185ec9c8f45a3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

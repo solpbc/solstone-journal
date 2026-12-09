@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs remove confirm safe.",
+  "context": "Journal window, settings view. speech packs remove confirm safe.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3c1b4561b326956f6a32bdde3eb9e3d431979fcde1ce8d8283204945d19ef601",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

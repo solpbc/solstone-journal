@@ -1,0 +1,26 @@
+{
+  "description": "Settings view. speech packs waiting.",
+  "context": "Journal window, settings view. speech packs waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a62c7aef4518c28896b0d6c12b530d44b76059cd9fbc5046f8ed26c92a326e20",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

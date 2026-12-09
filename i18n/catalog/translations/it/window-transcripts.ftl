@@ -4989,3 +4989,120 @@ journal.window.health.work.hold.retry.all.result = { $total_quantity ->
 }
 
 journal.window.health.work.hold.see.what.went.wrong = vedi cosa è andato storto →
+
+
+journal.window.transcripts.speech.bound.language = lingua parlata: { $language }
+
+journal.window.transcripts.speech.origin.override = cambiata per questa registrazione
+
+journal.window.transcripts.speech.wait.downloading.heading = in attesa dei file del parlato per { $language }
+
+journal.window.transcripts.speech.wait.downloading.body = il computer del tuo diario sta scaricando i file del parlato per { $language } ({ $received } su { $total }). la tua registrazione è riproducibile qui sopra e verrà trascritta automaticamente quando i file saranno pronti.
+
+journal.window.transcripts.speech.wait.downloading.received.only = il computer del tuo diario sta scaricando i file del parlato per { $language } ({ $received } scaricati). la tua registrazione è riproducibile qui sopra e verrà trascritta automaticamente quando i file saranno pronti.
+
+journal.window.transcripts.speech.wait.downloading.preparing = il computer del tuo diario sta preparando i file del parlato per { $language }. la tua registrazione è riproducibile qui sopra e verrà trascritta automaticamente quando i file saranno pronti.
+
+journal.window.transcripts.speech.wait.verifying.heading = controllo dei file del parlato per { $language }
+
+journal.window.transcripts.speech.wait.verifying.body = il computer del tuo diario sta verificando il download prima di trascrivere questa registrazione.
+
+journal.window.transcripts.speech.wait.offline.heading = in attesa di riprovare il download per { $language }
+
+journal.window.transcripts.speech.wait.offline.body = il download per { $language } è in pausa perché il computer del tuo diario non è riuscito a raggiungere updates.solstone.app ({ $saved } salvati). riproverà automaticamente.
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = il download per { $language } è in pausa perché il computer del tuo diario non è riuscito a raggiungere updates.solstone.app. riproverà automaticamente.
+
+journal.window.transcripts.speech.wait.metered.heading = in attesa di una connessione non a consumo
+
+journal.window.transcripts.speech.wait.metered.body = il computer del tuo diario usa una connessione a consumo, quindi il download per { $language } è in pausa. inizierà su una rete non a consumo, oppure puoi avviarlo nelle impostazioni di trascrizione.
+
+journal.window.transcripts.speech.wait.manual.heading = in attesa dei file del parlato per { $language }
+
+journal.window.transcripts.speech.wait.manual.body = i download automatici dei pacchetti del parlato sono disattivi per questo diario. installa { $language } nelle impostazioni di trascrizione per trascrivere questa registrazione.
+
+journal.window.transcripts.speech.wait.suppressed.heading = i file del parlato per { $language } sono disattivati per questo diario
+
+journal.window.transcripts.speech.wait.suppressed.body = { $language } è stato rimosso o annullato per questo diario. installalo nelle impostazioni di trascrizione per trascrivere questa registrazione, oppure scegli un'altra lingua per questa registrazione qui sotto.
+
+journal.window.transcripts.speech.wait.low.disk.heading = spazio insufficiente sul computer del tuo diario
+
+journal.window.transcripts.speech.wait.low.disk.body = servono circa { $required } liberi per installare i file del parlato per { $language } ({ $free } liberi in questo momento). libera spazio su quel computer, poi riprova nelle impostazioni di trascrizione.
+
+journal.window.transcripts.speech.wait.failed.heading = non è stato possibile preparare i file del parlato per { $language }
+
+journal.window.transcripts.speech.wait.failed.body = qualcosa ha interrotto la configurazione per { $language } sul computer del tuo diario. apri le impostazioni di trascrizione per riprovare.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = l'elaborazione confidenziale non trascrive in { $language }
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = l'elaborazione confidenziale non può ancora trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }, oppure attendi che l'elaborazione confidenziale lo supporti.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = l'elaborazione confidenziale non può trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori.
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = la trascrizione del parlato non è attiva
+
+journal.window.transcripts.speech.wait.lane.disabled.body = questa registrazione resta nel tuo diario. controlla le impostazioni di trascrizione o il ragionamento per scegliere come viene trascritto l'audio.
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = il computer del tuo diario non può trascrivere in { $language } in locale
+
+journal.window.transcripts.speech.wait.target.unsupported.body = questa registrazione resta nel tuo diario. puoi scegliere un'altra lingua per questa registrazione qui sotto oppure spostare il tuo diario su un computer supportato.
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = la trascrizione in { $language } non è disponibile
+
+journal.window.transcripts.speech.wait.unsupported.language.body = questa registrazione resta nel tuo diario e non è stata inviata fuori. puoi scegliere un'altra lingua per questa registrazione qui sotto.
+
+journal.window.transcripts.speech.wait.unknown.heading = non è stato possibile controllare i file del parlato per { $language }
+
+journal.window.transcripts.speech.wait.unknown.body = lo stato locale per { $language } non è leggibile sul computer del tuo diario in questo momento. questa registrazione resta nel tuo diario finché non sarà possibile controllare lo stato.
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = l'audio originale è nel cestino
+
+journal.window.transcripts.speech.wait.missing.original.trash = l'audio originale di questa registrazione è nel cestino. recuperalo dal cestino prima che possa essere trascritto.
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = l'audio originale non è disponibile
+
+journal.window.transcripts.speech.wait.missing.original.purged = l'audio originale non è disponibile nel tuo diario, quindi questa registrazione non può essere trascritta.
+
+journal.window.transcripts.speech.retarget.trigger = cambia lingua per questa registrazione
+
+journal.window.transcripts.speech.retarget.source.label = fonte audio
+
+journal.window.transcripts.speech.retarget.language.label = lingua per questa registrazione
+
+journal.window.transcripts.speech.retarget.scope = cambia solo questa registrazione. la lingua predefinita del tuo diario resta { $default_language }.
+
+journal.window.transcripts.speech.retarget.scope.generic = cambia solo questa registrazione. la lingua predefinita del tuo diario non cambia.
+
+journal.window.transcripts.speech.retarget.lane.local = la trascrizione audio è impostata sul computer del tuo diario. l'audio originale è disponibile.
+
+journal.window.transcripts.speech.retarget.lane.confidential = la trascrizione audio è impostata sull'elaborazione confidenziale. l'audio originale è disponibile.
+
+journal.window.transcripts.speech.retarget.lane.disabled = l'audio originale è disponibile. la trascrizione del parlato non è attiva in questo momento, quindi questa registrazione resterà in attesa finché non sarà attiva.
+
+journal.window.transcripts.speech.retarget.size.note.model.only = se { $language } non è ancora installato e i download automatici sono consentiti per { $language }, il computer del tuo diario scarica circa { $model_size } di file del modello più l'ausiliario locale del parlato.
+
+journal.window.transcripts.speech.retarget.size.note.total = se { $language } non è ancora installato e i download automatici sono consentiti per { $language }, il computer del tuo diario scarica circa { $total_size } di file del parlato.
+
+journal.window.transcripts.speech.retarget.submit = usa { $language } per questa registrazione
+
+journal.window.transcripts.speech.retarget.cancel = mantieni { $current_language }
+
+journal.window.transcripts.speech.retarget.saved = questa registrazione è stata aggiornata a { $language }. la lingua predefinita del tuo diario non cambia.
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = questa registrazione è stata trascritta prima dell'arrivo della tua modifica, quindi la sua trascrizione è rimasta com'è stata scritta.
+
+journal.window.transcripts.speech.retarget.error.missing.original = l'audio originale non è più disponibile, quindi questa registrazione non può essere aggiornata.
+
+journal.window.transcripts.speech.retarget.error.changed = questa registrazione è cambiata mentre la stavi modificando. stato aggiornato con i dati più recenti.
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = non è stato possibile aggiornare lo stato più recente di questa registrazione. riprova tra un momento.
+
+journal.window.transcripts.speech.provenance.summary = dettagli della trascrizione
+
+journal.window.transcripts.speech.provenance.language = lingua parlata: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = la riproduzione salta all'inizio di ogni frase pronunciata.
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = la riproduzione salta a ogni frase pronunciata, con i tempi parola per parola salvati.
+
+journal.window.transcripts.speech.provenance.timing.segment = la riproduzione salta all'inizio di questa registrazione.

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken language option saved unavailable.",
+  "context": "Journal window, settings view. spoken language option saved unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cf11fc9211a73a417809c62f53e5918cadf8b265ca1d475b55e0c372c05803cc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

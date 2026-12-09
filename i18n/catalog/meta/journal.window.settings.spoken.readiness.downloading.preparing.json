@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness downloading preparing.",
+  "context": "Journal window, settings view. spoken readiness downloading preparing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4b4f954b12d82bc36ed3f5b2e6033661d7f76db60427bc4ac7a255cfece60961",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

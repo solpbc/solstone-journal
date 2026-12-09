@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state not installed auto model only.",
+  "context": "Journal window, settings view. speech packs state not installed auto model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "model_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aae1eb00ff130b45ed52a9017f5b1f4325af3d486e774d41d4439eac61395ab3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

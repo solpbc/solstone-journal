@@ -6668,3 +6668,271 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
         [watch] మీ వాచ్‌లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
        *[other] ఆ పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
     }
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+    [one] ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో లోకల్‌గా మరియు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. మద్దతు ఉన్న కంప్యూటర్‌లలో { $pilot_languages } లోకల్ పైలట్‌గా అందుబాటులో ఉంది (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో ఇంకా లేదు). { $working_on_languages } సహా మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, మద్దతు లేని భాషల్లోని మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+   *[other] ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో లోకల్‌గా మరియు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో పని చేస్తుంది. మద్దతు ఉన్న కంప్యూటర్‌లలో { $pilot_languages } లోకల్ పైలట్‌గా అందుబాటులో ఉన్నాయి (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో ఇంకా లేవు). { $working_on_languages } సహా మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, మద్దతు లేని భాషల్లోని మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = మద్దతు ఉన్న కంప్యూటర్‌లలో లోకల్ పైలట్: { $pilot_languages }.
+
+journal.window.settings.transcribe.language.name.te = తెలుగు
+
+journal.window.settings.transcribe.language.name.zh.hans = చైనీస్
+
+journal.window.settings.transcribe.language.name.hi = హిందీ
+
+journal.window.settings.transcribe.language.name.th = థాయ్
+
+journal.window.settings.transcribe.language.name.my = బర్మీస్
+
+journal.window.settings.transcribe.backend.description.local.multilingual = మీ జర్నల్ కంప్యూటర్‌లో నడుస్తుంది: Parakeet ఇంగ్లీష్ మరియు మరో 24 యూరోపియన్ భాషలను నిర్వహిస్తుంది. మీరు మద్దతు ఉన్న మరో భాషను ఎంచుకున్నప్పుడు ఐచ్ఛిక లోకల్ మాటల ప్యాక్‌లు CPUపై నడుస్తాయి.
+
+journal.window.settings.field.label.spoken.language = మాట్లాడే భాష
+
+journal.window.settings.spoken.language.option.follow = మీ జర్నల్ భాషను అనుసరించండి ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (లోకల్ పైలట్)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (అందుబాటులో లేదు)
+
+journal.window.settings.spoken.language.help = ఇతర పరికరాల నుండి వచ్చినవి లేదా ఇంపోర్ట్ చేసిన వాటితో సహా, మీ జర్నల్‌కు కొత్తగా చేరే రికార్డింగ్‌లకు ఇది వర్తిస్తుంది. ఇప్పటికే వేచి ఉన్న రికార్డింగ్‌లు, పూర్తయిన ట్రాన్స్క్రిప్ట్‌లు వాటి ప్రస్తుత భాషలోనే ఉంటాయి. ఏ భాషను ఆశించాలో ఇది ట్రాన్స్క్రిప్షన్‌కు తెలియజేస్తుంది మరియు మాటలను అనువదించకుండా వినిపించినట్లే ఉంచుతుంది.
+
+journal.window.settings.spoken.language.profile.link = వ్రాతలు, సారాంశాలు { $link_start }ప్రొఫైల్‌లోని మీ జర్నల్ భాషను{ $link_end } ఉపయోగిస్తాయి.
+
+journal.window.settings.spoken.language.saved = సేవ్ అయింది. మీ జర్నల్‌కు కొత్తగా చేరే రికార్డింగ్‌లు ఈ భాషను ఉపయోగిస్తాయి.
+
+journal.window.settings.spoken.language.saved.follow = సేవ్ అయింది. మీ జర్నల్‌కు కొత్తగా చేరే రికార్డింగ్‌లు మీ జర్నల్ భాషను అనుసరిస్తాయి.
+
+journal.window.settings.spoken.readiness.ready = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది.
+
+journal.window.settings.spoken.readiness.ready.shared = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది. అక్కడ ఇప్పటికే ఇన్‌స్టాల్ అయిన మాటల ఫైళ్లను ఉపయోగిస్తుంది, అదనపు డౌన్‌లోడ్ అవసరం లేదు.
+
+journal.window.settings.spoken.readiness.ready.update.failed = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది (ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లను ఉపయోగిస్తోంది). అప్‌డేట్ పూర్తి కాలేకపోయింది; కింద మాటల ప్యాక్‌లలో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.spoken.readiness.ready.baseline.local = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది. అదనపు భాషా డౌన్‌లోడ్ అవసరం లేదు.
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో సిద్ధంగా ఉంది. అదనపు భాషా డౌన్‌లోడ్ అవసరం లేదు.
+
+journal.window.settings.spoken.readiness.auto.model.only = { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $model_size } { $language } మాటల మోడల్ ఫైళ్లను, లోకల్ మాటల సహాయకాన్ని డౌన్‌లోడ్ చేస్తుంది. మీరు మీ జర్నల్‌ను చూసే ఇతర పరికరాలకు ఏదీ డౌన్‌లోడ్ కాదు, ఈ పేజీని తెరిచి ఉంచాల్సిన అవసరం లేదు.
+
+journal.window.settings.spoken.readiness.auto.total = { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $total_size } { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది. మీరు మీ జర్నల్‌ను చూసే ఇతర పరికరాలకు ఏదీ డౌన్‌లోడ్ కాదు, ఈ పేజీని తెరిచి ఉంచాల్సిన అవసరం లేదు.
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } మీ జర్నల్ కంప్యూటర్‌లో ఇప్పటికే ఉన్న మాటల మోడల్ ఫైళ్లను పంచుకుంటుంది, కాబట్టి అదనపు మోడల్ డౌన్‌లోడ్ అవసరం లేదు.
+
+journal.window.settings.spoken.readiness.manual = మీ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. కింద మాటల ప్యాక్‌లలో మీరు { $language } ఇన్‌స్టాల్ చేసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.settings.spoken.readiness.downloading = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } / { $total }).
+
+journal.window.settings.spoken.readiness.downloading.received.only = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది).
+
+journal.window.settings.spoken.readiness.downloading.preparing = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు సిద్ధమవుతున్నాయి.
+
+journal.window.settings.spoken.readiness.verifying = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లను సరిచూస్తోంది.
+
+journal.window.settings.spoken.readiness.offline = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది ({ $saved } సేవ్ అయింది). ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.settings.spoken.readiness.offline.zero.saved = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.settings.spoken.readiness.metered = మీ జర్నల్ కంప్యూటర్ పరిమిత డేటా కనెక్షన్‌లో ఉంది, కాబట్టి ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అయ్యాయి. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం పరిమితి లేని నెట్‌వర్క్‌లో ఉన్నప్పుడు { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది, లేదా మీరు కింద మాటల ప్యాక్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
+
+journal.window.settings.spoken.readiness.suppressed = ఈ జర్నల్ కోసం { $language } మాటల ఫైళ్లు ఆఫ్ చేయబడ్డాయి. మాట్లాడే భాషను మార్చినంత మాత్రాన అవి ఇన్‌స్టాల్ కావు. { $language } భాషను మళ్ళీ ఆన్ చేయడానికి, కింద మాటల ప్యాక్‌లలో దాన్ని ఇన్‌స్టాల్ చేయండి.
+
+journal.window.settings.spoken.readiness.low.disk = { $language } మాటల ఫైళ్లను ఇన్‌స్టాల్ చేయడానికి మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $required } ఖాళీ అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). ఆ కంప్యూటర్‌లో కొంత చోటు ఖాళీ చేసి, కింద మాటల ప్యాక్‌లలో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.spoken.readiness.failed = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లను సిద్ధం చేయలేకపోయింది. కింద మాటల ప్యాక్‌లలో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు. { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు మీ జర్నల్‌లోనే వేచి ఉంటాయి, బయటకు పంపబడవు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి, లేదా కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ దీనికి మద్దతు ఇచ్చే వరకు వేచి ఉండండి.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు. { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు మీ జర్నల్‌లోనే వేచి ఉంటాయి, బయటకు పంపబడవు.
+
+journal.window.settings.spoken.readiness.target.unsupported = మీ జర్నల్ కంప్యూటర్ { $language } మాటలను లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయలేదు. మీరు సేవ్ చేసిన ఎంపిక అలాగే ఉంటుంది, { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.settings.spoken.readiness.unsupported.language = ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు. మీరు సేవ్ చేసిన ఎంపిక అలాగే ఉంటుంది, { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+
+journal.window.settings.spoken.readiness.lane.disabled = మాటల ట్రాన్స్క్రిప్షన్ ప్రస్తుతం యాక్టివ్‌లో లేదు. మాటల ట్రాన్స్క్రిప్షన్ యాక్టివ్ అయ్యే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
+
+journal.window.settings.spoken.readiness.unknown = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో ఇప్పుడు సరిచూడలేకపోయింది.
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+    [one] 1 రికార్డింగ్ { $language } ట్రాన్స్క్రిప్షన్ కోసం వేచి ఉంది.
+   *[other] { $count } రికార్డింగ్‌లు { $language } ట్రాన్స్క్రిప్షన్ కోసం వేచి ఉన్నాయి.
+}
+
+journal.window.settings.spoken.readiness.view.status = జర్నల్ స్థితిని చూడండి
+
+journal.window.settings.spoken.readiness.open.thinking = ఆలోచన తెరవండి
+
+journal.window.settings.speech.packs.heading = మాటల ప్యాక్‌లు
+
+journal.window.settings.speech.packs.intro = ఐచ్ఛిక భాషా ఫైళ్లు మీ జర్నల్ కంప్యూటర్‌లో ఉంటాయి. మీ డౌన్‌లోడ్ ప్రాధాన్యాలు మీ జర్నల్‌తో పాటే ఉంటాయి.
+
+journal.window.settings.speech.packs.policy.auto.label = మాటల ప్యాక్‌లను ఆటోమేటిక్‌గా డౌన్‌లోడ్ చేయండి
+
+journal.window.settings.speech.packs.policy.auto.help = ఆన్‌లో ఉన్నప్పుడు, ఏదైనా రికార్డింగ్‌కు మొదటిసారి అవసరం అయినప్పుడు మీ జర్నల్ కంప్యూటర్ ఐచ్ఛిక మాటల ప్యాక్‌ను డౌన్‌లోడ్ చేస్తుంది. ఆఫ్‌లో ఉన్నప్పుడు, ప్యాక్ అవసరమైన రికార్డింగ్‌లు మీరు ఇక్కడ దాన్ని ఇన్‌స్టాల్ చేసే వరకు వేచి ఉంటాయి. ఇన్‌స్టాల్ చేసిన ప్యాక్‌లు ఆఫ్‌లైన్‌లో కూడా పనిచేస్తూనే ఉంటాయి.
+
+journal.window.settings.speech.packs.policy.auto.paused.active = ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. జరుగుతున్న ఆటోమేటిక్ డౌన్‌లోడ్ { $saved } సేవ్ అయిన స్థితిలో పాజ్ అయింది.
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. జరుగుతున్న ఆటోమేటిక్ డౌన్‌లోడ్ పాజ్ అయింది.
+
+journal.window.settings.speech.packs.metered.active = మీ జర్నల్ కంప్యూటర్‌లో పరిమిత డేటా కనెక్షన్ గుర్తించబడింది. పరిమితి లేని నెట్‌వర్క్‌లోకి వచ్చే వరకు ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అయి ఉంటాయి.
+
+journal.window.settings.speech.packs.metered.unknown = తన కనెక్షన్ పరిమిత డేటా కనెక్షనా కాదా అని మీ జర్నల్ కంప్యూటర్ గుర్తించలేకపోతోంది. ఆ కనెక్షన్‌కు డేటా పరిమితి ఉంటే ఆటోమేటిక్ డౌన్‌లోడ్‌లను ఆఫ్ చేయండి.
+
+journal.window.settings.speech.packs.tier.pilot = లోకల్ పైలట్
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = ఇన్‌స్టాల్ కాలేదు · అవసరమైనప్పుడు ఆటోమేటిక్‌గా డౌన్‌లోడ్ అవుతుంది (సుమారు { $model_size } మోడల్ ఫైళ్లు + మాటల సహాయకం)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = ఇన్‌స్టాల్ కాలేదు · అవసరమైనప్పుడు ఆటోమేటిక్‌గా డౌన్‌లోడ్ అవుతుంది (సుమారు { $total_size })
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = ఇన్‌స్టాల్ కాలేదు · అవసరమైనప్పుడు మీ జర్నల్ కంప్యూటర్‌లో ఇప్పటికే ఉన్న మాటల ఫైళ్లను ఉపయోగిస్తుంది (అదనపు డౌన్‌లోడ్ లేదు)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = ఇన్‌స్టాల్ కాలేదు · సుమారు { $model_size } మోడల్ ఫైళ్లు + మాటల సహాయకం
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = ఇన్‌స్టాల్ కాలేదు · సుమారు { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = ఇన్‌స్టాల్ కాలేదు · మీ జర్నల్ కంప్యూటర్‌లో ఇప్పటికే ఉన్న మాటల ఫైళ్లను ఉపయోగిస్తుంది (అదనపు డౌన్‌లోడ్ లేదు)
+
+journal.window.settings.speech.packs.state.downloading = డౌన్‌లోడ్ అవుతోంది · { $received } / { $total }
+
+journal.window.settings.speech.packs.state.downloading.received.only = డౌన్‌లోడ్ అవుతోంది · { $received } డౌన్‌లోడ్ అయింది
+
+journal.window.settings.speech.packs.state.downloading.preparing = ఫైళ్లను సిద్ధం చేస్తోంది…
+
+journal.window.settings.speech.packs.state.verifying = ఫైళ్లను సరిచూస్తోంది…
+
+journal.window.settings.speech.packs.state.offline = పాజ్ అయింది · updates.solstone.appతో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది; ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తోంది)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = పాజ్ అయింది · updates.solstone.appతో కనెక్ట్ కాలేకపోయింది (ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తోంది)
+
+journal.window.settings.speech.packs.state.metered.model.only = పాజ్ అయింది · పరిమిత డేటా కనెక్షన్ (సుమారు { $model_size } మోడల్ ఫైళ్లు + మాటల సహాయకం)
+
+journal.window.settings.speech.packs.state.metered.total = పాజ్ అయింది · పరిమిత డేటా కనెక్షన్ (సుమారు { $total_size })
+
+journal.window.settings.speech.packs.state.metered.zero.extra = పాజ్ అయింది · పరిమిత డేటా కనెక్షన్ (అదనపు డౌన్‌లోడ్ అవసరం లేదు)
+
+journal.window.settings.speech.packs.state.suppressed = ఈ జర్నల్ కోసం ఆఫ్ చేయబడింది · ఆటోమేటిక్‌గా డౌన్‌లోడ్ కాదు
+
+journal.window.settings.speech.packs.state.installed = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది
+
+journal.window.settings.speech.packs.state.installed.updating = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది · { $received } / { $total })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది · { $received } డౌన్‌లోడ్ అయింది)
+
+journal.window.settings.speech.packs.state.installed.verifying = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్‌ను సరిచూస్తోంది…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్ పూర్తి కాలేకపోయింది; సిద్ధంగా ఉన్నప్పుడు మళ్ళీ ప్రయత్నించండి)
+
+journal.window.settings.speech.packs.state.installed.update.metered = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (పరిమిత డేటా కనెక్షన్‌లో అప్‌డేట్ పాజ్ అయింది)
+
+journal.window.settings.speech.packs.state.low.disk = డిస్క్‌లో చోటు సరిపోదు · సుమారు { $required } ఖాళీ అవసరం ({ $free } ఖాళీ ఉంది)
+
+journal.window.settings.speech.packs.state.failed = సెటప్ పూర్తి కాలేకపోయింది · సరిచేయడానికి మళ్ళీ ప్రయత్నించండి
+
+journal.window.settings.speech.packs.shared.languages = అదనపు మోడల్ డౌన్‌లోడ్ లేకుండా { $other_languages } తో { $family_size } మోడల్ ఫైళ్లను పంచుకుంటుంది.
+
+journal.window.settings.speech.packs.shared.other.journal = మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ కూడా ఈ మోడల్ ఫైళ్లను ఉపయోగిస్తోంది.
+
+journal.window.settings.speech.packs.waiting = { $count ->
+    [one] ఈ జర్నల్‌లో 1 రికార్డింగ్ వేచి ఉంది
+   *[other] ఈ జర్నల్‌లో { $count } రికార్డింగ్‌లు వేచి ఉన్నాయి
+}
+
+journal.window.settings.speech.packs.action.preinstall = ఆఫ్‌లైన్ వినియోగానికి డౌన్‌లోడ్ చేయండి
+
+journal.window.settings.speech.packs.action.download.anyway = ఎలాగైనా డౌన్‌లోడ్ చేయండి
+
+journal.window.settings.speech.packs.action.install = { $language } ఇన్‌స్టాల్ చేయండి
+
+journal.window.settings.speech.packs.action.resume = డౌన్‌లోడ్ కొనసాగించండి
+
+journal.window.settings.speech.packs.action.cancel = డౌన్‌లోడ్ రద్దు చేయండి
+
+journal.window.settings.speech.packs.action.cancel.update = అప్‌డేట్ రద్దు చేయండి
+
+journal.window.settings.speech.packs.action.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.settings.speech.packs.action.remove = తీసివేయండి
+
+journal.window.settings.speech.packs.action.details = వివరాలు
+
+journal.window.settings.speech.packs.action.notices = క్రెడిట్‌లు మరియు లైసెన్స్‌లు
+
+journal.window.settings.speech.packs.action.rollback = మునుపటి వెర్షన్‌కు వెనక్కి వెళ్ళండి
+
+journal.window.settings.speech.packs.details.disk.used = మీ జర్నల్ కంప్యూటర్‌లో వాడిన డిస్క్ స్థలం: { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = తీసివేస్తే ఖాళీ అయ్యే స్థలం: { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = ఇన్‌స్టాల్ సమయంలో గరిష్ఠంగా అవసరమైన స్థలం: { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = మాటల ప్యాక్‌లు sol pbc నిర్వహించే updates.solstone.app నుండి డౌన్‌లోడ్ అవుతాయి; ఏ వెబ్‌సైట్‌నైనా సందర్శించినప్పుడు ఏర్పడే సాధారణ లాగ్‌ల లాంటివే ఈ అభ్యర్థనలకూ నమోదవుతాయి. ఎలాంటి రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు లేదా జర్నల్ గుర్తింపులు పంపబడవు.
+
+journal.window.settings.speech.packs.remove.confirm.title = { $language } మాటల ఫైళ్లను తీసివేయాలా?
+
+journal.window.settings.speech.packs.remove.confirm.safe = మీ రికార్డింగ్‌లు, ఇప్పటికే ఉన్న ట్రాన్స్క్రిప్ట్‌లు అలాగే ఉంటాయి.
+
+journal.window.settings.speech.packs.remove.confirm.frees = { $language } మాటల ఫైళ్లను తీసివేసి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } చోటు ఖాళీ చేస్తుంది.
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+    [one] ఈ జర్నల్ కోసం { $language } ఆఫ్ చేస్తుంది. { $other_languages } ఇంకా వాటిని ఉపయోగిస్తోంది కాబట్టి పంచుకున్న { $family_size } మోడల్ ఫైళ్లు డిస్క్‌లోనే ఉంటాయి (0 MB ఖాళీ అవుతుంది).
+   *[other] ఈ జర్నల్ కోసం { $language } ఆఫ్ చేస్తుంది. { $other_languages } ఇంకా వాటిని ఉపయోగిస్తున్నాయి కాబట్టి పంచుకున్న { $family_size } మోడల్ ఫైళ్లు డిస్క్‌లోనే ఉంటాయి (0 MB ఖాళీ అవుతుంది).
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = ఈ జర్నల్ కోసం { $language } ఆఫ్ చేస్తుంది. మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ ఇంకా వాటిని ఉపయోగిస్తోంది కాబట్టి పంచుకున్న { $family_size } మోడల్ ఫైళ్లు డిస్క్‌లోనే ఉంటాయి (0 MB ఖాళీ అవుతుంది).
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+    [one] మీరు ఇక్కడ మళ్ళీ { $language } ఇన్‌స్టాల్ చేసే వరకు వేచి ఉన్న 1 రికార్డింగ్ ట్రాన్స్క్రిప్ట్ కాదు.
+   *[other] మీరు ఇక్కడ మళ్ళీ { $language } ఇన్‌స్టాల్ చేసే వరకు వేచి ఉన్న { $count } రికార్డింగ్‌లు ట్రాన్స్క్రిప్ట్ కావు.
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = మీరు ఇక్కడ మళ్ళీ ఇన్‌స్టాల్ చేసే వరకు ఆటోమేటిక్ డౌన్‌లోడ్‌లు { $language } భాషను తిరిగి ఇన్‌స్టాల్ చేయవు.
+
+journal.window.settings.speech.packs.remove.confirm.keep = { $language } ఉంచండి
+
+journal.window.settings.speech.packs.remove.confirm.commit = { $language } తీసివేయండి
+
+journal.window.settings.speech.packs.receipt.auto.on = ఈ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆన్ చేయబడ్డాయి.
+
+journal.window.settings.speech.packs.receipt.auto.off = ఈ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్ చేయబడ్డాయి.
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = ఈ సెట్టింగ్ మీ జర్నల్ కోసం సేవ్ అయింది. మీ జర్నల్ కంప్యూటర్ సిద్ధంగా ఉన్నప్పుడు దాన్ని వర్తింపజేస్తుంది.
+
+journal.window.settings.speech.packs.receipt.download.started = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్ల డౌన్‌లోడ్ స్టార్ట్ అయింది.
+
+journal.window.settings.speech.packs.receipt.install.ready = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయి.
+
+journal.window.settings.speech.packs.receipt.download.cancelled = డౌన్‌లోడ్ రద్దు అయింది. ఈ జర్నల్‌లో { $language } కోసం ఆటోమేటిక్ డౌన్‌లోడ్‌లు ఆఫ్ చేయబడ్డాయి.
+
+journal.window.settings.speech.packs.receipt.update.started = { $language } అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది. ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగానే ఉంటాయి.
+
+journal.window.settings.speech.packs.receipt.update.cancelled = అప్‌డేట్ రద్దు అయింది. ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగానే ఉంటాయి.
+
+journal.window.settings.speech.packs.receipt.removed.freed = { $language } మాటల ఫైళ్లు తీసివేయబడ్డాయి, మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $reclaimable } ఖాళీ అయింది.
+
+journal.window.settings.speech.packs.receipt.removed.shared = ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది (0 MB ఖాళీ అయింది; పంచుకున్న { $family_size } మోడల్ ఫైళ్లు అలాగే ఉంచబడ్డాయి).
+
+journal.window.settings.speech.packs.receipt.removed.deferred = ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది. ప్రస్తుత పని పూర్తయ్యాక మీ జర్నల్ కంప్యూటర్ చోటు ఖాళీ చేస్తుంది.
+
+journal.window.settings.speech.packs.receipt.rolled.back = మీ జర్నల్ కంప్యూటర్‌లో { $language } మునుపటి ధృవీకరించిన వెర్షన్‌కు తిరిగి మార్చబడింది.
+
+journal.window.settings.speech.packs.error.stale.operation = మీ అభ్యర్థన చేరేలోపే ఆ డౌన్‌లోడ్ స్థితి మారింది. తాజా స్థితితో రిఫ్రెష్ అయింది.
+
+journal.window.settings.speech.packs.error.journal.changed = ఈ సెట్టింగ్‌ల వ్యూ వేరే జర్నల్‌ను చూపించింది. తాజా స్థితితో రిఫ్రెష్ అయింది.
+
+journal.window.settings.speech.packs.error.metered.hold = మీ జర్నల్ కంప్యూటర్ పరిమిత డేటా కనెక్షన్‌లో ఉంది. ఈ డౌన్‌లోడ్‌ను ఇప్పుడే నడపడానికి "ఎలాగైనా డౌన్‌లోడ్ చేయండి" ఎంచుకోండి.
+
+journal.window.settings.speech.packs.error.low.disk = { $language } మాటల ఫైళ్లను ఇన్‌స్టాల్ చేయడానికి మీ జర్నల్ కంప్యూటర్‌లో డిస్క్ ఖాళీ సరిపోదు. అక్కడ కొంత చోటు ఖాళీ చేసి, మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.speech.packs.error.rollback.unavailable = వెనక్కి వెళ్ళడానికి { $language } మునుపటి వెర్షన్ ఏదీ అందుబాటులో లేదు.
+
+journal.window.settings.speech.packs.error.busy = మీ జర్నల్ కంప్యూటర్ ప్రస్తుతం { $language } పనిలో బిజీగా ఉంది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.speech.packs.error.unavailable = ప్రస్తుతం మీ జర్నల్ కంప్యూటర్‌లోని మాటల ప్యాక్ నియంత్రణలతో కనెక్ట్ కాలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.settings.speech.packs.error.notices.unavailable = ప్రస్తుతం క్రెడిట్‌లు మరియు లైసెన్స్‌లను లోడ్ చేయలేకపోయింది.
+
+journal.window.settings.speech.packs.error.save.failed = ప్రస్తుతం ఆ సెట్టింగ్‌ను సేవ్ చేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.

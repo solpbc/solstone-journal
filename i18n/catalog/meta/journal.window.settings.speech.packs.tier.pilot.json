@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs tier pilot.",
+  "context": "Journal window, settings view. speech packs tier pilot.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10ff0b78a40b7fc647d26db206078378c4609d34258ee8284e8638a61a8ce30a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

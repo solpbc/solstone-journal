@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off speech clause ready predecessor update failed.",
+  "context": "Journal window, thinking view. confidential off speech clause ready predecessor update failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dab667d25bb73fe09e8182ce47a4d518b808313f8bb9ed6093b05c00a8ef44f0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

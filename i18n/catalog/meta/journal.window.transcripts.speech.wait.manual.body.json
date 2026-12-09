@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait manual body.",
+  "context": "Journal window, transcripts view. speech wait manual body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8d23fefce5e4b5097134414fc4006c257a41f7d18dad234c2867f2ea95a0f0b5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

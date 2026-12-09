@@ -4409,3 +4409,42 @@ journal.window.agents.tiles.waiting.count = { $quantity ->
     [many] { $agent_name } a suggéré { $count } de tuiles
     *[other] { $agent_name } a suggéré { $count } tuiles
 }
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = la transcription audio reprend sur l’ordinateur de ton journal.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = la transcription audio reprend sur l’ordinateur de ton journal avec les fichiers vocaux en { $language } déjà installés.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = la transcription audio reprend sur l’ordinateur de ton journal avec les fichiers vocaux en { $language } déjà installés. une mise à jour n’a pas abouti ; ouvre les paramètres de transcription pour réessayer la mise à jour.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = la transcription audio reprend sur l’ordinateur de ton journal, qui téléchargera environ { $model_size } de fichiers de modèle en { $language } ainsi que l’auxiliaire vocal local pour les enregistrements nouveaux ou en attente réglés sur { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = la transcription audio reprend sur l’ordinateur de ton journal, qui téléchargera environ { $total_size } de fichiers vocaux en { $language } pour les enregistrements nouveaux ou en attente réglés sur { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.metered = la transcription en { $language } attendra tant que l’ordinateur de ton journal est sur une connexion limitée, ou tu peux lancer le téléchargement dans les paramètres de transcription.
+
+journal.window.thinking.confidential.off.speech.clause.manual = la transcription en { $language } attendra que tu installes les fichiers vocaux en { $language } dans les paramètres de transcription.
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = les enregistrements réglés sur { $language } resteront en attente, car ces fichiers vocaux ont été désactivés pour ce journal.
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = les enregistrements réglés sur { $language } attendront que tu termines la configuration vocale en { $language } dans les paramètres de transcription.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = les enregistrements réglés sur { $language } resteront en attente, car l’ordinateur de ton journal ne peut pas transcrire en { $language } en local.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = la transcription en { $language } n’est pas disponible ; les enregistrements réglés sur { $language } resteront donc en attente.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = la transcription audio reprend sur l’ordinateur de ton journal. la transcription en { $language } n’est pas disponible dans cette version, donc les transcriptions de la parole en { $language } ne seront pas lisibles.
+
+journal.window.thinking.confidential.off.speech.clause.unknown = impossible de confirmer si les fichiers vocaux locaux en { $language } sont prêts sur l’ordinateur de ton journal ; les enregistrements réglés sur { $language } peuvent donc rester en attente jusqu’à vérification.
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = impossible de confirmer si les fichiers vocaux locaux sont prêts sur l’ordinateur de ton journal ; les enregistrements peuvent donc rester en attente jusqu’à vérification.
+
+journal.window.thinking.confidential.off.body.dynamic.key = les prochaines réflexions repassent par ta clé { $provider }. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = les prochaines réflexions repassent par ton compte ChatGPT. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = les prochaines réflexions repassent par ton point de terminaison personnalisé. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
+
+journal.window.thinking.confidential.off.body.dynamic.local = les prochaines réflexions utilisent de nouveau ton modèle local. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
+
+journal.window.thinking.confidential.off.body.dynamic.pause = les prochaines réflexions sont suspendues jusqu’à ce que tu choisisses un autre mode de réflexion. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.

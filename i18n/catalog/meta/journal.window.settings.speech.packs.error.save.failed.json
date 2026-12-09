@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs error save failed.",
+  "context": "Journal window, settings view. speech packs error save failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "662e7a9ef5685bfeb8418f72640d39c10580bd73b0601335bad8a7aea3a5bba1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

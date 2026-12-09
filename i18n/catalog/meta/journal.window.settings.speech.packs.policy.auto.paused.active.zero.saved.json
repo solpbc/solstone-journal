@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs policy auto paused active zero saved.",
+  "context": "Journal window, settings view. speech packs policy auto paused active zero saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c62a551de2ddf716843b4fb6e3d7fe709d7fc35581d119f7b2241fba92260fbc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs state low disk.",
+  "context": "Journal window, settings view. speech packs state low disk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    },
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "740fc82a905634bc191e2b9a00b56aa21c2f28a5119938feac747228474a0913",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait unknown heading.",
+  "context": "Journal window, transcripts view. speech wait unknown heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0929c667e3c13c1a21cd9a529e7dbab405c97ca1ec11abd7a53db242d2a9c034",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

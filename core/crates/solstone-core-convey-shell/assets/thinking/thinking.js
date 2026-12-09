@@ -5087,6 +5087,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return '';
   }
 
+  function formatSpeechBytes(bytes) {
+    const n = Number(bytes);
+    if (!Number.isFinite(n) || n < 0) return '';
+    if (n === 0) return '0 MB';
+    if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+    if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
+    if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+    return `${Math.round(n)} B`;
+  }
+
   function providerShortName(provider) {
     if (provider === 'anthropic') return 'Anthropic';
     if (provider === 'openai') return 'OpenAI';
@@ -5095,11 +5105,65 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return providerLabel(provider);
   }
 
+  function renderConfidentialSpeechClause(fallback) {
+    const speechState = fallback.local_speech_state;
+    const langName = fallback.local_speech_language_autonym || fallback.local_speech_language_tag || '';
+    if (speechState === 'ready') {
+      if (fallback.local_speech_predecessor_usable && fallback.local_speech_update_status === 'failed' && langName) {
+        return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed', [['language', langName]]);
+      }
+      if (fallback.local_speech_predecessor_usable && langName) {
+        return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.ready.predecessor', [['language', langName]]);
+      }
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.ready');
+    }
+    if (speechState === 'will_download_on_first_recording') {
+      const totalComplete = fallback.local_speech_total_bytes_complete === true && Number(fallback.local_speech_download_bytes) > 0;
+      if (totalComplete) {
+        return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.will.download.total', [
+          ['language', langName],
+          ['total_size', formatSpeechBytes(fallback.local_speech_download_bytes)],
+        ]);
+      }
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.will.download.model.only', [
+        ['language', langName],
+        ['model_size', formatSpeechBytes(fallback.local_speech_model_bytes || 0)],
+      ]);
+    }
+    if (speechState === 'metered_hold') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.metered', [['language', langName]]);
+    }
+    if (speechState === 'manual_install_required') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.manual', [['language', langName]]);
+    }
+    if (speechState === 'suppressed_on_host') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.suppressed', [['language', langName]]);
+    }
+    if (speechState === 'low_disk' || speechState === 'failed_integrity' || speechState === 'failed_runtime') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.needs.setup', [['language', langName]]);
+    }
+    if (speechState === 'unsupported_host') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unsupported.host', [['language', langName]]);
+    }
+    if (speechState === 'unsupported_language' || speechState === 'unsupported_for_language') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unsupported.language', [['language', langName]]);
+    }
+    if (speechState === 'pilot_not_enrolled') {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark', [['language', langName]]);
+    }
+    if (!langName) {
+      return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unknown.generic');
+    }
+    return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.unknown', [['language', langName]]);
+  }
+
   function confidentialFallbackInfo() {
     const fallback = state.providers?.confidential_fallback || {};
     const provider = fallback.prior_provider || null;
     const localSpeech = fallback.local_speech_available !== false;
     const audioWasConfidential = confidentialAudioSetting(state.providers?.active_lane);
+    const hasTypedSpeechState = audioWasConfidential && typeof fallback.local_speech_state === 'string' && fallback.local_speech_state.length > 0;
+    const speechClause = hasTypedSpeechState ? renderConfidentialSpeechClause(fallback) : null;
     const speechSuffix = !audioWasConfidential
       ? 'no.speech'
       : (localSpeech ? 'local.speech' : 'pause.speech');
@@ -5107,10 +5171,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (provider === 'anthropic' || provider === 'openai' || provider === 'google') {
       return {
         provider,
-        body: window.JournalI18n.render(
-          `journal.window.thinking.confidential.off.body.key.${speechSuffix}`,
-          [['provider', shortName]],
-        ),
+        body: speechClause
+          ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.key', [['provider', shortName], ['speech_clause', speechClause]])
+          : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.key.${speechSuffix}`, [['provider', shortName]]),
         confirmLabel: window.JournalI18n.render(
           'journal.window.thinking.confidential.off.confirm.action.provider',
           [['provider', shortName]],
@@ -5124,7 +5187,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (provider === 'chatgpt') {
       return {
         provider,
-        body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.chatgpt.${speechSuffix}`),
+        body: speechClause
+          ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.chatgpt', [['speech_clause', speechClause]])
+          : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.chatgpt.${speechSuffix}`),
         confirmLabel: window.JournalI18n.render(
           'journal.window.thinking.confidential.off.confirm.action.provider',
           [['provider', 'ChatGPT']],
@@ -5136,21 +5201,27 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (fallback.prior_local_endpoint_set) {
         return {
           provider,
-          body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.endpoint.${speechSuffix}`),
+          body: speechClause
+            ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.endpoint', [['speech_clause', speechClause]])
+            : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.endpoint.${speechSuffix}`),
           confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.endpoint'),
           receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.endpoint'),
         };
       }
       return {
         provider,
-        body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.local.${speechSuffix}`),
+        body: speechClause
+          ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.local', [['speech_clause', speechClause]])
+          : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.local.${speechSuffix}`),
         confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.local'),
         receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.local'),
       };
     }
     return {
       provider: null,
-      body: window.JournalI18n.render(`journal.window.thinking.confidential.off.body.pause.${speechSuffix}`),
+      body: speechClause
+        ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.pause', [['speech_clause', speechClause]])
+        : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.pause.${speechSuffix}`),
       confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause'),
       receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.pause'),
     };

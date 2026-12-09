@@ -1,0 +1,21 @@
+{
+  "description": "Home view. languages pilot hosted unavailable heading.",
+  "context": "Journal window, home view. languages pilot hosted unavailable heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0f2d91bdb97cc3d5757445ebebead3838241a7f898299df663e038fa4060ed0f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

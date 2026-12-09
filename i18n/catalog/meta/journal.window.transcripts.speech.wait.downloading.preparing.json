@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait downloading preparing.",
+  "context": "Journal window, transcripts view. speech wait downloading preparing.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4d0b810d7cb73ada14242c4e575a94eacd61207840bbee3857943ba04d380003",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

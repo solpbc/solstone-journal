@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget error changed.",
+  "context": "Journal window, transcripts view. speech retarget error changed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c0b3a59834ff0c43fd408de7e4e945c921a60de041e791a4a355fc50a30d63e1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

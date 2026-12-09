@@ -4370,3 +4370,94 @@ journal.window.year.year.invalid = ထိုနှစ်ကို သုံး�
 
 journal.window.year.year.invalid.detail = နှစ် မမှန်ပါ။ YYYY ပုံစံ ဖြစ်ရမည်
 journal.window.chrome.portal.english.notice = ဝန်ဆောင်မှုစာမျက်နှာရှိ စည်းကမ်းချက်များနှင့် စာချုပ်အဆင့်များသည် အင်္ဂလိပ်ဘာသာဖြင့် ဖြစ်သည်။ မေးခွန်းများ ရှိပါက support.solstone.app တွင် မေးမြန်းပါ။
+
+
+journal.window.home.languages.pilot.local.heading = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စကားသံကို စမ်းသုံးနိုင်ပြီ
+
+journal.window.home.languages.pilot.local.body.model.only = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } အသံကို စာသားပြောင်းခြင်းအား စက်တွင်း စမ်းသပ်အသုံးပြုမှုအဖြစ် ယခု စမ်းသုံးနိုင်ပြီ။ မထည့်သွင်းရသေးဘဲ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခွင့်ပြုထားလျှင် { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက စကားသံမော်ဒယ်ဖိုင် { $model_size } ခန့်နှင့် စက်တွင်း စကားသံ အကူပရိုဂရမ်ကို ဒေါင်းလုဒ်လုပ်မည်။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သေးပါ။
+
+journal.window.home.languages.pilot.local.body.total = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } အသံကို စာသားပြောင်းခြင်းအား စက်တွင်း စမ်းသပ်အသုံးပြုမှုအဖြစ် ယခု စမ်းသုံးနိုင်ပြီ။ မထည့်သွင်းရသေးဘဲ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခွင့်ပြုထားလျှင် { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက စကားသံဖိုင် { $total_size } ခန့် ဒေါင်းလုဒ်လုပ်မည်။ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သေးပါ။
+
+journal.window.home.languages.pilot.local.action = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များ ဖွင့်
+
+journal.window.home.languages.pilot.local.tell = သင့်အတွက် ဘာက အဆင်ပြေပြီး ဘာက မပြေသလဲ သိချင်သည်။ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် အချိန်မရွေး ပြောပြနိုင်သည်။
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင် { $language } စကားသံ မရသေးပါ
+
+journal.window.home.languages.pilot.hosted.unavailable.body = { $language }ဘာသာကို အလေးထားပြီး လျှို့ဝှက် စီမံလုပ်ဆောင်မှုတွင်လည်း ရရှိအောင် လုပ်ဆောင်နေသည်။ ထိုအချိန်အထိ { $language } သတ်မှတ်ထားသည့် အသံများသည် ဂျာနယ်ထဲတွင် စောင့်နေမည်ဖြစ်ပြီး အပြင်သို့ မပို့ပါ။ စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းလိုက်လျှင် ထိုကွန်ပျူတာတွင် စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးနိုင်ပြီ။
+
+journal.window.home.languages.pilot.hosted.unavailable.action = စဉ်းစားမှု ဖွင့်
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = သင့်အတွက် ဘာက အဆင်ပြေပြီး ဘာက မပြေသလဲ သိချင်သည်။ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် အချိန်မရွေး ပြောပြနိုင်သည်။
+
+journal.window.health.speech.packs.row.title = { $language } စကားသံဖိုင်များ
+
+journal.window.health.speech.packs.state.downloading = { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည်
+
+journal.window.health.speech.packs.state.downloading.received.only = { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $received } ဒေါင်းလုဒ်ပြီး)
+
+journal.window.health.speech.packs.state.verifying = { $language } စကားသံဖိုင်များကို စစ်ဆေးနေသည်
+
+journal.window.health.speech.packs.state.offline = { $language } ဒေါင်းလုဒ် ထပ်စမ်းရန် စောင့်နေသည်
+
+journal.window.health.speech.packs.state.metered = ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ကွန်ရက်တွင် { $language } ဒေါင်းလုဒ် ခဏရပ်ထားသည်
+
+journal.window.health.speech.packs.state.manual = { $language } စကားသံဖိုင်များ မထည့်သွင်းရသေးပါ
+
+journal.window.health.speech.packs.state.suppressed = ဤဂျာနယ်အတွက် { $language } စကားသံဖိုင်များကို ပိတ်ထားသည်
+
+journal.window.health.speech.packs.state.low.disk = { $language } စကားသံဖိုင်များအတွက် ဒစ်ခ် နေရာလွတ် မလောက်ပါ
+
+journal.window.health.speech.packs.state.failed = { $language } စကားသံ စီစဉ်သတ်မှတ်မှု အပြီး မလုပ်နိုင်ပါ
+
+journal.window.health.speech.packs.state.update.failed = { $language } စကားသံဖိုင်များ အလုပ်လုပ်နေသည် (အပ်ဒိတ် မပြီးဆုံးနိုင်ခဲ့ပါ)
+
+journal.window.health.speech.packs.state.update.metered = { $language } စကားသံဖိုင်များ အလုပ်လုပ်နေသည် (ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ကွန်ရက်တွင် အပ်ဒိတ် ခဏရပ်ထားသည်)
+
+journal.window.health.speech.packs.state.hosted.unavailable = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ
+
+journal.window.health.speech.packs.state.target.unsupported = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စက်တွင်း { $language } အသံကို စာသားပြောင်းခြင်း မလုပ်နိုင်ပါ
+
+journal.window.health.speech.packs.state.unsupported.language = { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်ပါ
+
+journal.window.health.speech.packs.state.unknown = { $language } စကားသံဖိုင်များကို မစစ်ဆေးနိုင်ခဲ့ပါ
+
+journal.window.health.speech.packs.state.unknown.generic = စကားသံဖိုင်များကို မစစ်ဆေးနိုင်ခဲ့ပါ
+
+journal.window.health.speech.packs.explanation.offline = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ ယခုအထိ { $saved } သိမ်းထားပြီးဖြစ်သည်။ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.health.speech.packs.explanation.metered = ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားသည်။ { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ်ရောက်လျှင် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံဖိုင်များကို ဒေါင်းလုဒ်လုပ်မည်။ သို့မဟုတ် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ဒေါင်းလုဒ် စတင်နိုင်သည်။
+
+journal.window.health.speech.packs.explanation.manual = ဤဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် { $language } ကို ထည့်သွင်းပါ။
+
+journal.window.health.speech.packs.explanation.suppressed = ဤဂျာနယ်အတွက် { $language } ကို ဖယ်ရှားထား သို့မဟုတ် ပယ်ဖျက်ထားသည်။ အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထည့်သွင်းပါ သို့မဟုတ် အသံမှ ကူးထားသည့်စာတွင် စောင့်နေသည့် အသံဖိုင်များ၏ ဘာသာစကားကို ပြောင်းပါ။
+
+journal.window.health.speech.packs.explanation.low.disk = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် { $required } ခန့် လိုသည် (ယခု { $free } လွတ်နေသည်)။ ထိုနေရာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထပ်စမ်းပါ။
+
+journal.window.health.speech.packs.explanation.failed = ထပ်စမ်းရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များကို ဖွင့်ပါ။
+
+journal.window.health.speech.packs.explanation.update.failed = ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များသည် ပုံမှန်အတိုင်း စာသားဆက်ပြောင်းနေသည်။ အပ်ဒိတ် ထပ်စမ်းရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များကို ဖွင့်ပါ။
+
+journal.window.health.speech.packs.explanation.update.metered = ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များသည် ပုံမှန်အတိုင်း စာသားဆက်ပြောင်းနေသည်။ ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုတွင် အပ်ဒိတ် ဒေါင်းလုဒ်လုပ်ရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များကို ဖွင့်ပါ။ သို့မဟုတ် ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ကို စောင့်ပါ။
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = စောင့်နေသည့် အသံများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။ သို့မဟုတ် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက ပံ့ပိုးသည်အထိ စောင့်ပါ။
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = စောင့်နေသည့် အသံများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ပါ။
+
+journal.window.health.speech.packs.explanation.unsupported.language = ဤဗားရှင်းတွင် { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်ပါ။ စောင့်နေသည့် အသံဖိုင်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေမည်။
+
+journal.window.health.speech.packs.explanation.unknown = { $language } အတွက် စက်တွင်း အခြေအနေကို ယခု ဖတ်၍ မရခဲ့ပါ။
+
+journal.window.health.speech.packs.explanation.unknown.generic = စက်တွင်း စကားသံဖိုင် အခြေအနေကို ယခု ဖတ်၍ မရခဲ့ပါ။
+
+journal.window.health.speech.packs.waiting = { $count ->
+   *[other] အသံဖိုင် { $count } ခု စောင့်နေသည်
+}
+
+journal.window.health.speech.packs.open.transcripts = အသံမှ ကူးထားသည့်စာတွင် ကြည့်
+
+journal.window.health.speech.packs.open.settings = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များ ဖွင့်
+
+journal.window.health.speech.packs.open.thinking = စဉ်းစားမှု ဖွင့်

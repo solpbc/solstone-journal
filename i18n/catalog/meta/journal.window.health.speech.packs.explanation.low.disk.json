@@ -1,0 +1,25 @@
+{
+  "description": "Health view. speech packs explanation low disk.",
+  "context": "Journal window, health view. speech packs explanation low disk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    },
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "11a04efdfe72f3f8fa68500e4092f3c6123be65505ee73277ed1a1a0eb9a947a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state not installed manual model only.",
+  "context": "Journal window, settings view. speech packs state not installed manual model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "model_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "eba5e89190d839d9aea2041879de8b674e66adc11af78019a45d954a7335059a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

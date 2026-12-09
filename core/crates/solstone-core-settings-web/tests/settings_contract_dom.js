@@ -3196,5 +3196,464 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(p.doc.activeElement === heading, `the heading after the window: ${at(p)}`);
     assert.ok(ctxListeners(p) === base, 'no wait left');
   });
+
+  await test('settings transcription speech language Variant B picker, speech packs update-retry-cancel-update sequence, stale op, shared 0 MB remove, lazy notices, and polling lifecycle', async () => {
+    const BINDING = '7f3a1c2d4e5f60718293a4b5c6d7e8f9011223344556677889900aabbccddeef';
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+    const makeTranscribePayload = (packOverrides = {}, topOverrides = {}) => ({
+      backends: [],
+      owner_voice: null,
+      speech_language: {
+        schema_version: 1,
+        configured_mode: 'explicit',
+        configured_tag: 'zh-Hant',
+        journal_language_raw: 'my',
+        effective_tag: 'zh-Hant',
+        effective_autonym: 'zh-Hant',
+        active_lane: 'local',
+        target_eligible: true,
+        offer_state: 'not_offered',
+        route_tier: 'unsupported',
+        route_eligibility: { local: 'not_offered', confidential: 'not_offered' },
+        readiness: {
+          state: 'not_installed_auto',
+          usable_now: false,
+          update_status: 'none',
+          waiting_count: 0,
+          transfer: { model_bytes: 0, total_bytes_complete: true },
+        },
+        options: [
+          { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'de', autonym: 'Deutsch', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'es-419', autonym: 'español (Latinoamérica)', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'fr', autonym: 'français', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'it', autonym: 'italiano', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: false },
+        ],
+        availability_summary: {
+          baseline_count: 25,
+          local_enabled_tags: ['te'],
+          local_pilot_tags: ['te'],
+          confidential_enabled_tags: [],
+          still_working_on_tags: ['zh-Hans', 'hi', 'th', 'my'],
+        },
+        ...(topOverrides.speech_language || {}),
+      },
+      speech_packs: {
+        schema_version: 1,
+        journal_binding_id: BINDING,
+        auto_download: true,
+        suppressed_languages: [],
+        metered_connection: 'unmetered',
+        metered_detection_supported: true,
+        total_disk_used_bytes: 660678093,
+        packs: [{
+          tag: 'te',
+          autonym: 'తెలుగు',
+          tier: 'local_pilot',
+          offer_state: 'pilot_enrolled',
+          family_id: 'indic-600m-ext2',
+          shared_with_offered_tags: [],
+          shared_with_other_journals: true,
+          state: 'ready',
+          usable_now: true,
+          predecessor_usable: true,
+          update_status: 'failed',
+          suppressed: false,
+          waiting_count: 0,
+          model_bytes: 660678093,
+          bytes_received: null,
+          bytes_total: null,
+          total_bytes_complete: false,
+          resumable_bytes: 0,
+          disk_used_bytes: 660678093,
+          reclaimable_bytes: 0,
+          peak_install_bytes: 1400000000,
+          rollback_available: true,
+          notices_available: true,
+          operation_id: null,
+          ...packOverrides,
+        }],
+        ...(topOverrides.speech_packs || {}),
+      },
+    });
+
+    let currentTranscribe = makeTranscribePayload();
+    const speechPosts = [];
+    const noticesGets = [];
+    let removeMode = 'deferred';
+    const baseAnswers = journal();
+    const p = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        const method = String(opts?.method || 'GET').toUpperCase();
+        if (u.pathname === '/app/settings/api/transcribe' && method === 'GET') {
+          return dup(currentTranscribe);
+        }
+        if (u.pathname === '/app/settings/api/speech-packs/notices/te' && method === 'GET') {
+          noticesGets.push(u.pathname);
+          return { tag: 'te', title: 'IndicConformer 600M', text: 'MIT License <script>alert(1)</script>' };
+        }
+        if (u.pathname.startsWith('/app/settings/api/speech-packs/') && method === 'POST') {
+          const body = opts?.body ? JSON.parse(opts.body) : {};
+          speechPosts.push({ url: u.pathname, body });
+          if (u.pathname.endsWith('/retry')) {
+            currentTranscribe = makeTranscribePayload({ state: 'ready', usable_now: true, update_status: 'downloading', bytes_received: 92000000, operation_id: 'op:5' });
+            return { status: 'ready', tag: 'te', usable_now: true, update_status: 'downloading', journal_binding_id: BINDING, operation_id: 'op:5' };
+          }
+          if (u.pathname.endsWith('/cancel')) {
+            currentTranscribe = makeTranscribePayload({ state: 'ready', usable_now: true, update_status: 'none', suppressed: false, operation_id: null });
+            return { status: 'cancelled', cancelled_update_only: true, idempotent_replay: false, suppressed: false, journal_binding_id: BINDING };
+          }
+          if (u.pathname.endsWith('/remove')) {
+            currentTranscribe = makeTranscribePayload({ state: 'suppressed', usable_now: false, update_status: 'none', suppressed: true, operation_id: null });
+            if (removeMode === 'deferred') {
+              return { status: 'removed', tag: 'te', reclaimed_bytes: 0, deferred_reclaim: true, suppressed: true, journal_binding_id: BINDING };
+            }
+            return { status: 'removed', tag: 'te', reclaimed_bytes: 0, deferred_reclaim: false, suppressed: true, journal_binding_id: BINDING };
+          }
+          if (u.pathname.endsWith('/rollback')) {
+            currentTranscribe = makeTranscribePayload({ rollback_available: false, update_status: 'none' });
+            return { status: 'rolled_back', tag: 'te', usable_now: true, rollback_available: false, journal_binding_id: BINDING };
+          }
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+
+    const t = (id, args) => p.window.JournalI18n.render(id, args);
+
+    // 1. Variant B picker: follow resolves Burmese autonym (never "null"), 5 EU + Telugu pilot + preserved zh-Hant
+    const langField = p.byId('transcribeLanguageField');
+    assert.strictEqual(langField.hidden, false);
+    const langSelect = p.byId('field-transcribe-language');
+    const optValues = langSelect.options.map((o) => o.value);
+    assert.deepStrictEqual(optValues, ['follow', 'en-US', 'de', 'es-419', 'fr', 'it', 'te', 'zh-Hant']);
+    assert.strictEqual(langSelect.options[0].textContent, t('journal.window.settings.spoken.language.option.follow', [['language', 'မြန်မာ']]));
+    assert.strictEqual(langSelect.options[7].textContent, t('journal.window.settings.spoken.language.option.saved.unavailable', [['language', 'zh-Hant']]));
+    assert.strictEqual(langSelect.value, 'zh-Hant');
+
+    // Note C upgraded with local pilot
+    assert.strictEqual(p.byId('transcribeLanguagesPilotDetail').hidden, false);
+
+    // 2. EXACT supervisor click sequence: installed + update_failed -> retry -> cancel update (NOT cancel download)
+    const retryBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]');
+    assert.ok(retryBtn, 'retry button shown on installed + update_failed');
+    assert.strictEqual(p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]'), null, 'no cancel when operation_id is null');
+    p.doc.dispatch(retryBtn, { type: 'click' });
+    await settle();
+    assert.strictEqual(speechPosts[0].url, '/app/settings/api/speech-packs/retry');
+    assert.strictEqual(speechPosts[0].body.expected_journal_binding_id, BINDING);
+
+    const cancelUpdateBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]');
+    assert.ok(cancelUpdateBtn, 'cancel update shown during active update');
+    assert.strictEqual(cancelUpdateBtn.dataset.cancelKind, 'update');
+    assert.strictEqual(cancelUpdateBtn.dataset.operationId, 'op:5');
+    assert.strictEqual(cancelUpdateBtn.textContent, t('journal.window.settings.speech.packs.action.cancel.update'));
+
+    // Click cancel update -> sends BOTH expected_journal_binding_id & captured expected_operation_id -> keeps pack ready & unsuppressed!
+    p.doc.dispatch(cancelUpdateBtn, { type: 'click' });
+    await settle();
+    assert.strictEqual(speechPosts[1].url, '/app/settings/api/speech-packs/cancel');
+    assert.deepStrictEqual(speechPosts[1].body, {
+      tag: 'te',
+      expected_journal_binding_id: BINDING,
+      expected_operation_id: 'op:5',
+    });
+    const rowAfterCancel = p.q('.speech-pack-row[data-pack-tag="te"]');
+    assert.strictEqual(rowAfterCancel.dataset.usableNow, 'true', 'installed pack remains usable after cancel update');
+    assert.strictEqual(
+      rowAfterCancel.querySelector('[data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.receipt.update.cancelled', [['language', 'తెలుగు']]),
+    );
+
+    // 3. Lazy notices: 0 fetches while closed, 1 fetch on open, plain text (zero HTML injection)
+    assert.strictEqual(noticesGets.length, 0, 'zero notices fetches while closed');
+    const noticesFold = rowAfterCancel.querySelector('details[data-role="pack-notices"]');
+    noticesFold.open = true;
+    p.doc.dispatch(noticesFold, { type: 'toggle' });
+    await settle();
+    assert.strictEqual(noticesGets.length, 1, '1 lazy notice fetch on first open');
+    assert.strictEqual(noticesFold.querySelector('script'), null, 'HTML-like notice text stays plain text');
+
+    // 4. 3-beat Remove confirm: shared_with_other_journals 0 MB freed, Escape returns focus, confirm handles deferred_reclaim: true
+    p.doc.dispatch(rowAfterCancel.querySelector('[data-pack-action="open-remove"]'), { type: 'click' });
+    await settle();
+    const keepBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel-remove"]');
+    assert.strictEqual(p.doc.activeElement, keepBtn, 'open remove confirm focuses keep button');
+    assert.strictEqual(
+      p.q('[data-role="remove-confirm-space"]').textContent,
+      t('journal.window.settings.speech.packs.remove.confirm.shared.journal', [['language', 'తెలుగు'], ['family_size', '661 MB']]),
+    );
+    p.doc.dispatch(p.q('[data-role="pack-remove-confirm"]'), { type: 'keydown', key: 'Escape' });
+    await settle();
+    assert.strictEqual(p.doc.activeElement, p.q('[data-pack-action="open-remove"]'), 'Escape returns focus to remove button');
+
+    p.doc.dispatch(p.q('[data-pack-action="open-remove"]'), { type: 'click' });
+    await settle();
+    p.doc.dispatch(p.q('[data-pack-action="confirm-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.receipt.removed.deferred', [['language', 'తెలుగు']]),
+    );
+
+    // 5. Active-progress polling runs while downloading and stops immediately when Settings unmounts
+    const pollTranscribe = makeTranscribePayload({ state: 'downloading', usable_now: false, update_status: 'none', bytes_received: 50000000, bytes_total: 660678093, operation_id: 'op:8' });
+    const pollPage = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') {
+          return dup(pollTranscribe);
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    const readsBeforeTick = pollPage.reads('/app/settings/api/transcribe').length;
+    pollPage.clock.advance(3100);
+    await settle();
+    assert.ok(pollPage.reads('/app/settings/api/transcribe').length > readsBeforeTick, 'active download polls on 3s interval');
+    pollPage.leave();
+    const readsAfterLeave = pollPage.reads('/app/settings/api/transcribe').length;
+    pollPage.clock.advance(10000);
+    await settle();
+    assert.strictEqual(pollPage.reads('/app/settings/api/transcribe').length, readsAfterLeave, 'polling stops immediately on Settings unmount');
+
+    // 6. Old-server / dark baseline hides both sections cleanly with zero optional requests
+    const darkPage = await boot(env, '/app/settings/#transcription');
+    assert.strictEqual(darkPage.byId('transcribeLanguageField').hidden, true);
+    assert.strictEqual(darkPage.byId('transcribeSpeechPacks').hidden, true);
+    assert.ok(!darkPage.calls.some((c) => String(c.url).includes('/speech-packs/')));
+  });
+
+  await test('settings speech packs edge contracts: 409 stale_operation, 409 low_disk, 409 metered_hold, 0-network ready install, verifying/metered update, auto_download truthfulness & 503 revert, single-flight', async () => {
+    const BINDING = '7f3a1c2d4e5f60718293a4b5c6d7e8f9011223344556677889900aabbccddeef';
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+    const makePayload = (packOverrides = {}, packsTop = {}) => ({
+      backends: [],
+      owner_voice: null,
+      speech_language: {
+        schema_version: 1,
+        configured_mode: 'explicit',
+        configured_tag: 'te',
+        journal_language_raw: 'en-US',
+        effective_tag: 'te',
+        effective_autonym: 'తెలుగు',
+        active_lane: 'local',
+        target_eligible: true,
+        offer_state: 'pilot_enrolled',
+        route_tier: 'local_pilot',
+        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        readiness: {
+          state: 'ready',
+          usable_now: true,
+          update_status: 'none',
+          waiting_count: 0,
+          transfer: { model_bytes: 660678093, total_bytes_complete: true, incremental_bytes: 0 },
+        },
+        options: [
+          { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: true },
+        ],
+      },
+      speech_packs: {
+        schema_version: 1,
+        journal_binding_id: BINDING,
+        auto_download: true,
+        suppressed_languages: [],
+        metered_connection: 'unmetered',
+        metered_detection_supported: true,
+        total_disk_used_bytes: 660678093,
+        packs: [{
+          tag: 'te',
+          autonym: 'తెలుగు',
+          tier: 'local_pilot',
+          offer_state: 'pilot_enrolled',
+          family_id: 'indic-600m-ext2',
+          shared_with_offered_tags: [],
+          shared_with_other_journals: false,
+          state: 'ready',
+          usable_now: true,
+          predecessor_usable: true,
+          update_status: 'verifying',
+          suppressed: false,
+          waiting_count: 0,
+          model_bytes: 660678093,
+          incremental_bytes: 0,
+          bytes_received: 660678093,
+          bytes_total: 660678093,
+          total_bytes_complete: true,
+          resumable_bytes: 0,
+          disk_used_bytes: 660678093,
+          reclaimable_bytes: 660678093,
+          peak_install_bytes: 1400000000,
+          rollback_available: false,
+          notices_available: true,
+          operation_id: 'op:5',
+          ...packOverrides,
+        }],
+        ...packsTop,
+      },
+    });
+
+    let current = makePayload();
+    let configStatus = 200;
+    let nextInstallResp = { status: 409, body: { reason_code: 'low_disk', error: 'Low disk' } };
+    let nextCancelResp = { status: 409, body: { reason_code: 'stale_operation', error: 'Stale' } };
+    let keepDownloadingOnAutoOff = true;
+    const postLog = [];
+    const baseAnswers = journal();
+
+    const p = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        const method = String(opts?.method || 'GET').toUpperCase();
+        if (u.pathname === '/app/settings/api/transcribe' && method === 'GET') {
+          return dup(current);
+        }
+        if (u.pathname === '/app/settings/api/config' && method === 'PUT') {
+          const body = opts?.body ? JSON.parse(opts.body) : {};
+          if (configStatus !== 200) return { success: false, error: 'down' };
+          const nextAuto = Boolean(body?.data?.speech_packs?.auto_download);
+          if (!nextAuto && !keepDownloadingOnAutoOff) {
+            current = makePayload({ state: 'not_installed_manual', usable_now: false, update_status: 'none', resumable_bytes: 148000000, operation_id: null }, { auto_download: false });
+          } else {
+            current = makePayload(current.speech_packs.packs[0], { auto_download: nextAuto });
+          }
+          return { success: true };
+        }
+        if (u.pathname.startsWith('/app/settings/api/speech-packs/') && method === 'POST') {
+          const body = opts?.body ? JSON.parse(opts.body) : {};
+          postLog.push({ url: u.pathname, body });
+          if (u.pathname.endsWith('/cancel')) {
+            current = makePayload({ state: 'ready', usable_now: true, update_status: 'metered_hold', operation_id: null });
+            return nextCancelResp.body;
+          }
+          if (u.pathname.endsWith('/install')) {
+            if (nextInstallResp.status === 200) {
+              current = makePayload({ state: 'ready', usable_now: true, update_status: 'none', operation_id: null });
+            }
+            return nextInstallResp.body;
+          }
+          if (u.pathname.endsWith('/retry')) {
+            current = makePayload({ state: 'downloading', usable_now: false, update_status: 'none', bytes_received: 50000000, bytes_total: 660678093, operation_id: 'op:7' });
+            return { status: 'downloading', tag: 'te', operation_id: 'op:7' };
+          }
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+    p.status = (call) => {
+      if (call.url === '/app/settings/api/config' && call.method === 'PUT') return configStatus;
+      if (call.url === '/app/settings/api/speech-packs/cancel' && call.method === 'POST') return nextCancelResp.status;
+      if (call.url === '/app/settings/api/speech-packs/install' && call.method === 'POST') return nextInstallResp.status;
+      return 200;
+    };
+    const t = (id, args) => p.window.JournalI18n.render(id, args);
+
+    // 1. update_status: 'verifying' renders distinct installed.verifying label (not downloading)
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-state-line"]').textContent,
+      t('journal.window.settings.speech.packs.state.installed.verifying', [['disk_used', '661 MB']]),
+    );
+
+    // 2. Stale cancel sends captured op:5, handles 409 stale_operation after refreshing latest status
+    const staleCancelBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]');
+    p.doc.dispatch(staleCancelBtn, { type: 'click' });
+    await settle();
+    assert.strictEqual(postLog[0].body.expected_operation_id, 'op:5');
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.error.stale.operation'),
+    );
+
+    // 3. Refreshed state is ready + update_status: 'metered_hold' -> exposes download anyway (allow_metered: true)
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-state-line"]').textContent,
+      t('journal.window.settings.speech.packs.state.installed.update.metered', [['disk_used', '661 MB']]),
+    );
+    const meteredRetryBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="retry"]');
+    assert.ok(meteredRetryBtn && meteredRetryBtn.textContent === t('journal.window.settings.speech.packs.action.download.anyway'));
+    p.doc.dispatch(meteredRetryBtn, { type: 'click' });
+    await settle();
+    assert.strictEqual(postLog[1].url, '/app/settings/api/speech-packs/retry');
+    assert.strictEqual(postLog[1].body.allow_metered, true);
+
+    // 4. auto_download=false while an explicit/shared download stays running emits receipt.auto.off (NOT paused.active)
+    const toggle = p.byId('speechPacksAutoDownload');
+    toggle.checked = false;
+    p.doc.dispatch(toggle, { type: 'change' });
+    await settle();
+    assert.strictEqual(p.byId('speechPacksPolicyReceipt').textContent, t('journal.window.settings.speech.packs.receipt.auto.off'));
+
+    // Re-enable auto_download, then disable when backend actually pauses the automatic download -> emits paused.active
+    keepDownloadingOnAutoOff = false;
+    const toggle2 = p.byId('speechPacksAutoDownload');
+    toggle2.checked = true;
+    p.doc.dispatch(toggle2, { type: 'change' });
+    await settle();
+    const toggle3 = p.byId('speechPacksAutoDownload');
+    toggle3.checked = false;
+    p.doc.dispatch(toggle3, { type: 'change' });
+    await settle();
+    assert.strictEqual(
+      p.byId('speechPacksPolicyReceipt').textContent,
+      t('journal.window.settings.speech.packs.policy.auto.paused.active', [['saved', '148 MB']]),
+    );
+
+    // 5. PUT /config 503 reverts checkbox & shows error.save.failed
+    configStatus = 503;
+    const toggle4 = p.byId('speechPacksAutoDownload');
+    toggle4.checked = true;
+    p.doc.dispatch(toggle4, { type: 'change' });
+    await settle();
+    assert.strictEqual(p.byId('speechPacksAutoDownload').checked, false, 'checkbox reverts on 503');
+    assert.strictEqual(p.byId('speechPacksPolicyReceipt').textContent, t('journal.window.settings.speech.packs.error.save.failed'));
+    configStatus = 200;
+
+    // 6. Zero-extra not_installed_manual + 409 low_disk + 409 metered_hold -> download anyway + 0-network ready install + single-flight guard
+    const installBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="install"]');
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-state-line"]').textContent,
+      t('journal.window.settings.speech.packs.state.not.installed.manual.zero.extra'),
+    );
+    p.doc.dispatch(installBtn, { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.error.low.disk', [['language', 'తెలుగు']]),
+    );
+
+    // 409 metered_hold on not_installed_manual immediately exposes download anyway (allow_metered: true)
+    nextInstallResp = { status: 409, body: { reason_code: 'metered_hold', error: 'Metered' } };
+    p.doc.dispatch(p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="install"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.error.metered.hold'),
+    );
+    const meteredOverrideBtn = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="install"]');
+    assert.ok(meteredOverrideBtn && meteredOverrideBtn.textContent === t('journal.window.settings.speech.packs.action.download.anyway'));
+    assert.strictEqual(meteredOverrideBtn.dataset.allowMetered, 'true');
+
+    // Hold 0-network ready install to verify single-flight double-click guard and receipt.install.ready
+    nextInstallResp = { status: 200, body: { status: 'ready', tag: 'te', journal_binding_id: BINDING } };
+    p.holds.push((call) => call.url === '/app/settings/api/speech-packs/install' && call.method === 'POST');
+    const installBtn2 = p.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="install"]');
+    p.doc.dispatch(installBtn2, { type: 'click' });
+    p.doc.dispatch(installBtn2, { type: 'click' });
+    await settle();
+    const heldInstalls = p.held().filter((c) => c.url === '/app/settings/api/speech-packs/install');
+    assert.strictEqual(heldInstalls.length, 1, 'single-flight prevents duplicate install POST');
+    assert.strictEqual(JSON.parse(heldInstalls[0].body).allow_metered, true, 'download anyway sends allow_metered: true');
+    p.holds.length = 0;
+    current = makePayload({ state: 'ready', usable_now: true, update_status: 'none', operation_id: null });
+    heldInstalls[0].answer(nextInstallResp.body, 200);
+    await settle();
+    assert.strictEqual(
+      p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t('journal.window.settings.speech.packs.receipt.install.ready', [['language', 'తెలుగు']]),
+    );
+  });
   return cases;
 };

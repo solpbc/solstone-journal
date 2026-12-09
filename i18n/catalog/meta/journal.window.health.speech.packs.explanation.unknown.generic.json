@@ -1,0 +1,16 @@
+{
+  "description": "Health view. speech packs explanation unknown generic.",
+  "context": "Journal window, health view. speech packs explanation unknown generic.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "add6afd3fabd6024106eaacfad7e21030f467bb93f3c01b276c88f46447b4fd9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

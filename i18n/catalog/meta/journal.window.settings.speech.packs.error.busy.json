@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs error busy.",
+  "context": "Journal window, settings view. speech packs error busy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8e115b5a65efdcf47d955c231d712d501b8d9100d903e33a76bfa1a9d03a635c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

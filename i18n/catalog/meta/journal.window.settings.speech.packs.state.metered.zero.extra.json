@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs state metered zero extra.",
+  "context": "Journal window, settings view. speech packs state metered zero extra.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e8df0a16265e224ad5ca923c820f3efff39fe66c572f2be22ad7f06c8e8fde82",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

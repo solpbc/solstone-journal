@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness hosted unavailable can local.",
+  "context": "Journal window, settings view. spoken readiness hosted unavailable can local.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "08493817238864e3337420125fbb65411caf9a9637cdf56e8d708e3725863987",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

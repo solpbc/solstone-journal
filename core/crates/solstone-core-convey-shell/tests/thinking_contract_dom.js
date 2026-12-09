@@ -2229,5 +2229,149 @@ module.exports = async function thinkingContractCases(crateDir) {
     );
   });
 
+  await test('confidential turn-off consumes typed local_speech_state across providers, preserves no-speech negative twin, and triggers zero downloads on GET', async () => {
+    const casesMatrix = [
+      {
+        fallback: {
+          prior_provider: 'local',
+          prior_local_endpoint_set: false,
+          local_speech_available: false,
+          local_speech_state: 'will_download_on_first_recording',
+          local_speech_language_tag: 'te',
+          local_speech_language_autonym: 'తెలుగు',
+          local_speech_model_bytes: 660678093,
+          local_speech_download_bytes: null,
+          local_speech_total_bytes_complete: false,
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.local',
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.will.download.model.only',
+        clauseArgs: [['language', 'తెలుగు'], ['model_size', '661 MB']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.local',
+      },
+      {
+        fallback: {
+          prior_provider: 'anthropic',
+          local_speech_available: false,
+          local_speech_state: 'will_download_on_first_recording',
+          local_speech_language_tag: 'te',
+          local_speech_language_autonym: 'తెలుగు',
+          local_speech_model_bytes: 660678093,
+          local_speech_download_bytes: 739000000,
+          local_speech_total_bytes_complete: true,
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.key',
+        bodyExtra: [['provider', 'Anthropic']],
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.will.download.total',
+        clauseArgs: [['language', 'తెలుగు'], ['total_size', '739 MB']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.provider',
+        confirmArgs: [['provider', 'Anthropic']],
+      },
+      {
+        fallback: {
+          prior_provider: 'chatgpt',
+          local_speech_available: true,
+          local_speech_usable_now: true,
+          local_speech_predecessor_usable: true,
+          local_speech_update_status: 'failed',
+          local_speech_state: 'ready',
+          local_speech_language_tag: 'te',
+          local_speech_language_autonym: 'తెలుగు',
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.chatgpt',
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed',
+        clauseArgs: [['language', 'తెలుగు']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.provider',
+        confirmArgs: [['provider', 'ChatGPT']],
+      },
+      {
+        fallback: {
+          prior_provider: 'local',
+          prior_local_endpoint_set: true,
+          local_speech_available: false,
+          local_speech_state: 'metered_hold',
+          local_speech_language_tag: 'te',
+          local_speech_language_autonym: 'తెలుగు',
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.endpoint',
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.metered',
+        clauseArgs: [['language', 'తెలుగు']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.endpoint',
+      },
+      {
+        fallback: {
+          prior_provider: null,
+          local_speech_available: false,
+          local_speech_state: 'low_disk',
+          local_speech_language_tag: 'te',
+          local_speech_language_autonym: 'తెలుగు',
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.pause',
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.needs.setup',
+        clauseArgs: [['language', 'తెలుగు']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.pause',
+      },
+      {
+        fallback: {
+          prior_provider: 'local',
+          prior_local_endpoint_set: false,
+          local_speech_available: false,
+          local_speech_state: 'unsupported_for_language',
+          local_speech_language_tag: 'zh-Hant',
+          local_speech_language_autonym: 'zh-Hant',
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.local',
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.unsupported.language',
+        clauseArgs: [['language', 'zh-Hant']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.local',
+      },
+      {
+        fallback: {
+          prior_provider: 'local',
+          prior_local_endpoint_set: false,
+          local_speech_available: false,
+          local_speech_state: 'pilot_not_enrolled',
+          local_speech_language_tag: 'te',
+          local_speech_language_autonym: 'తెలుగు',
+        },
+        bodyKey: 'journal.window.thinking.confidential.off.body.dynamic.local',
+        clauseKey: 'journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark',
+        clauseArgs: [['language', 'తెలుగు']],
+        confirmKey: 'journal.window.thinking.confidential.off.confirm.action.local',
+      },
+    ];
+
+    for (const item of casesMatrix) {
+      const conf = clone(env.answers('confidential').get('/app/thinking/api/providers'));
+      conf.confidential_fallback = item.fallback;
+      const p = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: { 'GET /app/thinking/api/providers': conf } });
+      assert.ok(!p.calls.some((c) => String(c.url).includes('speech-packs') && c.method === 'POST'), 'GET providers never triggers speech pack downloads');
+      await pressFrom(p, 'confidentialDisable', 200);
+      const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+      const clause = t(item.clauseKey, item.clauseArgs);
+      const expectedBody = t(item.bodyKey, [...(item.bodyExtra || []), ['speech_clause', clause]]);
+      assert.strictEqual(p.byId('confidentialDisableConfirmBody').textContent, expectedBody, `body matches for ${item.fallback.local_speech_state}`);
+      assert.strictEqual(p.byId('confidentialDisableConfirmBtn').textContent, t(item.confirmKey, item.confirmArgs), 'confirmLabel preserved');
+    }
+
+    // Negative twin: when confidential audio is OFF, local_speech_state does NOT append a speech clause
+    const noAudioConf = clone(env.answers('confidential').get('/app/thinking/api/providers'));
+    noAudioConf.active_lane = { ...(noAudioConf.active_lane || {}), confidential_audio: false };
+    noAudioConf.confidential_fallback = {
+      prior_provider: 'local',
+      prior_local_endpoint_set: false,
+      local_speech_available: false,
+      local_speech_state: 'metered_hold',
+      local_speech_language_tag: 'te',
+      local_speech_language_autonym: 'తెలుగు',
+    };
+    const pNoAudio = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential', overrides: { 'GET /app/thinking/api/providers': noAudioConf } });
+    await pressFrom(pNoAudio, 'confidentialDisable', 200);
+    assert.strictEqual(
+      pNoAudio.byId('confidentialDisableConfirmBody').textContent,
+      pNoAudio.context.window.JournalI18n.render('journal.window.thinking.confidential.off.body.local.no.speech'),
+      'no-speech negative twin ignores local_speech_state when confidential audio is off',
+    );
+  });
+
   return cases;
 };

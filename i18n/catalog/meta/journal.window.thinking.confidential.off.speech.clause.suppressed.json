@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off speech clause suppressed.",
+  "context": "Journal window, thinking view. confidential off speech clause suppressed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a5da92601364b0462baf63dbbef34be3466a58aee33b43c03d6711b10b55ae78",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

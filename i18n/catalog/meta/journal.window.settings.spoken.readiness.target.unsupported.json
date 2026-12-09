@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness target unsupported.",
+  "context": "Journal window, settings view. spoken readiness target unsupported.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2f8673d967145f202fb664068a247d98791c97adb80a1d0896794c456b03ae4c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

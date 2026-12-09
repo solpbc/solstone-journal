@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. spoken readiness ready shared.",
+  "context": "Journal window, settings view. spoken readiness ready shared.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "87cd8ef07f84f83108b0e02615aa1b09deb0c3df43d367306817c8ec8e2a994f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

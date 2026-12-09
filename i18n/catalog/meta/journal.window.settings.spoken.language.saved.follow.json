@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. spoken language saved follow.",
+  "context": "Journal window, settings view. spoken language saved follow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "741b613f00b26d0d2f851f7826a635c7af0a3145f2520daa6818e74dea9e6c0d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

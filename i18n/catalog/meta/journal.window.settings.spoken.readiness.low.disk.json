@@ -1,0 +1,29 @@
+{
+  "description": "Settings view. spoken readiness low disk.",
+  "context": "Journal window, settings view. spoken readiness low disk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6202eb190c33d689ae68b8d4b8950dc0441a5e2cc5affcdfa4f2e9f0c7c4bd0b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off speech clause unsupported language.",
+  "context": "Journal window, thinking view. confidential off speech clause unsupported language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8e565f319094112f59ed1830eb084af2577da93a0887bd845ccf0c893679a2bb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

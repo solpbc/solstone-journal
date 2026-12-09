@@ -1,0 +1,25 @@
+{
+  "description": "Thinking view. confidential off speech clause will download total.",
+  "context": "Journal window, thinking view. confidential off speech clause will download total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total_size",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "36e49af2d7a8e64e938792e3c7cb27b3df32cfc6405f2a0f64649b9da232653f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

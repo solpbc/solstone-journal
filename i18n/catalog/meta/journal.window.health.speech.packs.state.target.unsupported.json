@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs state target unsupported.",
+  "context": "Journal window, health view. speech packs state target unsupported.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7fa6db27053831b4637450c9946ee8f2638ce6610f49ce1fb4adbd244bdefd96",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

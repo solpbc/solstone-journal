@@ -6103,3 +6103,271 @@ journal.window.system.health.unfinished.template.many.days = { $slot1 } गत�
 journal.window.system.health.unfinished.template.many.one.day = { $slot2 } की { $slot1 } गतिविधियों की प्रोसेसिंग पूरी नहीं हुई
 
 journal.window.system.health.unfinished.template.one = { $slot1 } की एक गतिविधि की प्रोसेसिंग पूरी नहीं हुई
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+    [one] बोली को टेक्स्ट में बदलने की सुविधा स्थानीय रूप से और गोपनीय प्रोसेसिंग पर अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। { $pilot_languages } समर्थित कंप्यूटरों पर स्थानीय पायलट के रूप में उपलब्ध है (गोपनीय प्रोसेसिंग पर अभी नहीं)। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं, जिनमें { $working_on_languages } शामिल हैं। तब तक, असमर्थित भाषाओं में कही गई बात का टेक्स्ट पढ़ने लायक नहीं होगा।
+   *[other] बोली को टेक्स्ट में बदलने की सुविधा स्थानीय रूप से और गोपनीय प्रोसेसिंग पर अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। { $pilot_languages } समर्थित कंप्यूटरों पर स्थानीय पायलट के रूप में उपलब्ध हैं (गोपनीय प्रोसेसिंग पर अभी नहीं)। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं, जिनमें { $working_on_languages } शामिल हैं। तब तक, असमर्थित भाषाओं में कही गई बात का टेक्स्ट पढ़ने लायक नहीं होगा।
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = समर्थित कंप्यूटरों पर स्थानीय पायलट: { $pilot_languages }।
+
+journal.window.settings.transcribe.language.name.te = तेलुगु
+
+journal.window.settings.transcribe.language.name.zh.hans = चीनी
+
+journal.window.settings.transcribe.language.name.hi = हिंदी
+
+journal.window.settings.transcribe.language.name.th = थाई
+
+journal.window.settings.transcribe.language.name.my = बर्मी
+
+journal.window.settings.transcribe.backend.description.local.multilingual = आपके जर्नल के कंप्यूटर पर चलता है: Parakeet अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं को संभालता है, और जब आप कोई दूसरी समर्थित भाषा चुनते हैं तो वैकल्पिक स्थानीय बोली पैक CPU पर चलते हैं।
+
+journal.window.settings.field.label.spoken.language = बोली जाने वाली भाषा
+
+journal.window.settings.spoken.language.option.follow = आपके जर्नल की भाषा का पालन करें ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (स्थानीय पायलट)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (उपलब्ध नहीं)
+
+journal.window.settings.spoken.language.help = यह आपके जर्नल में आने वाली रिकॉर्डिंग पर लागू होता है, जिनमें दूसरे डिवाइसों की रिकॉर्डिंग या इंपोर्ट भी शामिल हैं। पहले से प्रतीक्षा में पड़ी रिकॉर्डिंग और तैयार हो चुके बातचीत के टेक्स्ट की मौजूदा भाषा बनी रहती है। यह बोली को टेक्स्ट में बदलने की सुविधा को बताता है कि कौन-सी भाषा की उम्मीद करनी है और बिना अनुवाद किए शब्दों को वैसे ही रखता है जैसे वे सुने गए।
+
+journal.window.settings.spoken.language.profile.link = लिखे हुए विवरण और सार { $link_start }प्रोफ़ाइल में आपके जर्नल की भाषा{ $link_end } का इस्तेमाल करते हैं।
+
+journal.window.settings.spoken.language.saved = सहेजा गया। आपके जर्नल में आने वाली नई रिकॉर्डिंग इस भाषा का इस्तेमाल करेंगी।
+
+journal.window.settings.spoken.language.saved.follow = सहेजा गया। आपके जर्नल में आने वाली नई रिकॉर्डिंग आपके जर्नल की भाषा का पालन करेंगी।
+
+journal.window.settings.spoken.readiness.ready = आपके जर्नल के कंप्यूटर पर तैयार है।
+
+journal.window.settings.spoken.readiness.ready.shared = आपके जर्नल के कंप्यूटर पर तैयार है। वहाँ पहले से इंस्टॉल बोली फ़ाइलों का इस्तेमाल होता है, अतिरिक्त डाउनलोड की ज़रूरत नहीं है।
+
+journal.window.settings.spoken.readiness.ready.update.failed = आपके जर्नल के कंप्यूटर पर तैयार है (इंस्टॉल की गई { $language } बोली फ़ाइलों का इस्तेमाल हो रहा है)। एक अपडेट पूरा नहीं हो सका; नीचे "बोली पैक" में फिर कोशिश करें।
+
+journal.window.settings.spoken.readiness.ready.baseline.local = आपके जर्नल के कंप्यूटर पर तैयार है। किसी अतिरिक्त भाषा डाउनलोड की ज़रूरत नहीं है।
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = गोपनीय प्रोसेसिंग पर तैयार है। किसी अतिरिक्त भाषा डाउनलोड की ज़रूरत नहीं है।
+
+journal.window.settings.spoken.readiness.auto.model.only = आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $model_size } की { $language } बोली मॉडल फ़ाइलें और स्थानीय बोली हेल्पर डाउनलोड करेगा। जिन दूसरे डिवाइसों से आप अपना जर्नल देखते हैं, उन पर कुछ भी डाउनलोड नहीं होता, और आपको यह पेज खुला रखने की ज़रूरत नहीं है।
+
+journal.window.settings.spoken.readiness.auto.total = आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $total_size } की { $language } बोली फ़ाइलें डाउनलोड करेगा। जिन दूसरे डिवाइसों से आप अपना जर्नल देखते हैं, उन पर कुछ भी डाउनलोड नहीं होता, और आपको यह पेज खुला रखने की ज़रूरत नहीं है।
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } आपके जर्नल के कंप्यूटर पर पहले से मौजूद बोली मॉडल फ़ाइलों को साझा करती है, इसलिए अतिरिक्त मॉडल डाउनलोड की ज़रूरत नहीं है।
+
+journal.window.settings.spoken.readiness.manual = आपके जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद हैं। { $language } के लिए सेट रिकॉर्डिंग तब तक प्रतीक्षा करेंगी, जब तक आप नीचे "बोली पैक" में { $language } इंस्टॉल नहीं करते।
+
+journal.window.settings.spoken.readiness.downloading = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें डाउनलोड हो रही हैं ({ $total } में से { $received })।
+
+journal.window.settings.spoken.readiness.downloading.received.only = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें डाउनलोड हो रही हैं ({ $received } डाउनलोड हुए)।
+
+journal.window.settings.spoken.readiness.downloading.preparing = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें तैयार हो रही हैं।
+
+journal.window.settings.spoken.readiness.verifying = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलों की जाँच जारी है।
+
+journal.window.settings.spoken.readiness.offline = { $language } का डाउनलोड रुका है क्योंकि आपके जर्नल का कंप्यूटर updates.solstone.app तक नहीं पहुँच सका ({ $saved } सहेजे गए)। यह अपने आप फिर कोशिश करेगा।
+
+journal.window.settings.spoken.readiness.offline.zero.saved = { $language } का डाउनलोड रुका है क्योंकि आपके जर्नल का कंप्यूटर updates.solstone.app तक नहीं पहुँच सका। यह अपने आप फिर कोशिश करेगा।
+
+journal.window.settings.spoken.readiness.metered = आपके जर्नल का कंप्यूटर मीटर्ड कनेक्शन पर है, इसलिए अपने आप डाउनलोड रुके हुए हैं। बिना डेटा सीमा वाले नेटवर्क पर आने पर यह { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए { $language } की बोली फ़ाइलें डाउनलोड करेगा, या आप नीचे "बोली पैक" में डाउनलोड शुरू कर सकते हैं।
+
+journal.window.settings.spoken.readiness.suppressed = इस जर्नल के लिए { $language } की बोली फ़ाइलें बंद कर दी गई थीं। बोली जाने वाली भाषा बदलने से वे इंस्टॉल नहीं होंगी। { $language } को फिर चालू करने के लिए, इसे नीचे "बोली पैक" में इंस्टॉल करें।
+
+journal.window.settings.spoken.readiness.low.disk = { $language } की बोली फ़ाइलें इंस्टॉल करने के लिए आपके जर्नल के कंप्यूटर पर करीब { $required } खाली जगह चाहिए (अभी { $free } खाली है)। उस कंप्यूटर पर जगह खाली करें, फिर नीचे "बोली पैक" में फिर कोशिश करें।
+
+journal.window.settings.spoken.readiness.failed = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें तैयार नहीं हो सकीं। नीचे "बोली पैक" में फिर कोशिश करें।
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = गोपनीय प्रोसेसिंग अभी { $language } को टेक्स्ट में नहीं बदलती। { $language } के लिए सेट रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करेंगी और बाहर नहीं भेजी जाएँगी। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें, या गोपनीय प्रोसेसिंग पर इसके सपोर्ट का इंतज़ार करें।
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती। { $language } के लिए सेट रिकॉर्डिंग आपके जर्नल में प्रतीक्षा करेंगी और बाहर नहीं भेजी जाएँगी।
+
+journal.window.settings.spoken.readiness.target.unsupported = आपके जर्नल का कंप्यूटर स्थानीय रूप से { $language } को टेक्स्ट में नहीं बदल सकता। आपका सहेजा हुआ विकल्प बना रहेगा, और { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी।
+
+journal.window.settings.spoken.readiness.unsupported.language = इस रिलीज़ में { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है। आपका सहेजा हुआ विकल्प बना रहेगा, और { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी।
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = इस रिलीज़ में { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है, इसलिए { $language } में कही गई बात का टेक्स्ट पढ़ने लायक नहीं होगा।
+
+journal.window.settings.spoken.readiness.lane.disabled = बोली को टेक्स्ट में बदलने की सुविधा अभी सक्रिय नहीं है। बोली को टेक्स्ट में बदलने की सुविधा सक्रिय होने तक { $language } के लिए सेट रिकॉर्डिंग प्रतीक्षा करेंगी।
+
+journal.window.settings.spoken.readiness.unknown = अभी यह जाँच नहीं हो सकी कि आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें तैयार हैं या नहीं।
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+    [one] { $count } रिकॉर्डिंग { $language } में टेक्स्ट बनने की प्रतीक्षा में है।
+   *[other] { $count } रिकॉर्डिंग { $language } में टेक्स्ट बनने की प्रतीक्षा में हैं।
+}
+
+journal.window.settings.spoken.readiness.view.status = जर्नल की स्थिति देखें
+
+journal.window.settings.spoken.readiness.open.thinking = विश्लेषण खोलें
+
+journal.window.settings.speech.packs.heading = बोली पैक
+
+journal.window.settings.speech.packs.intro = वैकल्पिक भाषा फ़ाइलें आपके जर्नल के कंप्यूटर पर रहती हैं। आपकी डाउनलोड प्राथमिकताएँ आपके जर्नल के साथ रहती हैं।
+
+journal.window.settings.speech.packs.policy.auto.label = बोली पैक अपने आप डाउनलोड करें
+
+journal.window.settings.speech.packs.policy.auto.help = चालू रहने पर, जब किसी रिकॉर्डिंग को पहली बार किसी वैकल्पिक बोली पैक की ज़रूरत होती है, तो आपके जर्नल का कंप्यूटर उसे डाउनलोड कर लेता है। बंद रहने पर, जिन रिकॉर्डिंग को पैक की ज़रूरत है वे तब तक प्रतीक्षा करती हैं, जब तक आप उसे यहाँ इंस्टॉल नहीं करते। इंस्टॉल किए गए पैक ऑफ़लाइन भी काम करते रहते हैं।
+
+journal.window.settings.speech.packs.policy.auto.paused.active = अपने आप डाउनलोड बंद हैं। अपने आप हो रहा डाउनलोड { $saved } सहेजने के बाद रुक गया।
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = अपने आप डाउनलोड बंद हैं। अपने आप हो रहा डाउनलोड रुक गया।
+
+journal.window.settings.speech.packs.metered.active = आपके जर्नल के कंप्यूटर पर मीटर्ड कनेक्शन मिला है। बिना डेटा सीमा वाले नेटवर्क पर आने तक अपने आप डाउनलोड रुके हुए हैं।
+
+journal.window.settings.speech.packs.metered.unknown = आपके जर्नल का कंप्यूटर यह नहीं पता लगा सकता कि उसका कनेक्शन मीटर्ड है या नहीं। अगर उस कनेक्शन पर डेटा सीमा है, तो अपने आप डाउनलोड बंद कर दें।
+
+journal.window.settings.speech.packs.tier.pilot = स्थानीय पायलट
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = इंस्टॉल नहीं · ज़रूरत होने पर अपने आप डाउनलोड होता है (करीब { $model_size } मॉडल फ़ाइलें + बोली हेल्पर)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = इंस्टॉल नहीं · ज़रूरत होने पर अपने आप डाउनलोड होता है (करीब { $total_size })
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = इंस्टॉल नहीं · ज़रूरत होने पर आपके जर्नल के कंप्यूटर पर पहले से मौजूद बोली फ़ाइलों का इस्तेमाल करता है (अतिरिक्त डाउनलोड नहीं)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = इंस्टॉल नहीं · करीब { $model_size } मॉडल फ़ाइलें + बोली हेल्पर
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = इंस्टॉल नहीं · करीब { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = इंस्टॉल नहीं · आपके जर्नल के कंप्यूटर पर पहले से मौजूद बोली फ़ाइलों का इस्तेमाल करता है (अतिरिक्त डाउनलोड नहीं)
+
+journal.window.settings.speech.packs.state.downloading = डाउनलोड जारी है · { $total } में से { $received }
+
+journal.window.settings.speech.packs.state.downloading.received.only = डाउनलोड जारी है · { $received } डाउनलोड हुए
+
+journal.window.settings.speech.packs.state.downloading.preparing = फ़ाइलें तैयार हो रही हैं…
+
+journal.window.settings.speech.packs.state.verifying = फ़ाइलों की जाँच जारी है…
+
+journal.window.settings.speech.packs.state.offline = रुका है · updates.solstone.app तक पहुँच नहीं हो सकी ({ $saved } सहेजे गए; अपने आप फिर कोशिश जारी)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = रुका है · updates.solstone.app तक पहुँच नहीं हो सकी (अपने आप फिर कोशिश जारी)
+
+journal.window.settings.speech.packs.state.metered.model.only = रुका है · मीटर्ड कनेक्शन (करीब { $model_size } मॉडल फ़ाइलें + बोली हेल्पर)
+
+journal.window.settings.speech.packs.state.metered.total = रुका है · मीटर्ड कनेक्शन (करीब { $total_size })
+
+journal.window.settings.speech.packs.state.metered.zero.extra = रुका है · मीटर्ड कनेक्शन (अतिरिक्त डाउनलोड की ज़रूरत नहीं)
+
+journal.window.settings.speech.packs.state.suppressed = इस जर्नल के लिए बंद · अपने आप डाउनलोड नहीं होगा
+
+journal.window.settings.speech.packs.state.installed = इंस्टॉल है · आपके जर्नल के कंप्यूटर पर { $disk_used } · ऑफ़लाइन काम करता है
+
+journal.window.settings.speech.packs.state.installed.updating = इंस्टॉल है · आपके जर्नल के कंप्यूटर पर { $disk_used } · ऑफ़लाइन काम करता है (अपडेट डाउनलोड जारी है · { $total } में से { $received })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = इंस्टॉल है · आपके जर्नल के कंप्यूटर पर { $disk_used } · ऑफ़लाइन काम करता है (अपडेट डाउनलोड जारी है · { $received } डाउनलोड हुए)
+
+journal.window.settings.speech.packs.state.installed.verifying = इंस्टॉल है · आपके जर्नल के कंप्यूटर पर { $disk_used } · ऑफ़लाइन काम करता है (अपडेट की जाँच जारी है…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = इंस्टॉल है · आपके जर्नल के कंप्यूटर पर { $disk_used } · ऑफ़लाइन काम करता है (अपडेट पूरा नहीं हो सका; तैयार होने पर फिर कोशिश करें)
+
+journal.window.settings.speech.packs.state.installed.update.metered = इंस्टॉल है · आपके जर्नल के कंप्यूटर पर { $disk_used } · ऑफ़लाइन काम करता है (मीटर्ड कनेक्शन पर अपडेट रुका है)
+
+journal.window.settings.speech.packs.state.low.disk = डिस्क पर पर्याप्त जगह नहीं · करीब { $required } खाली जगह चाहिए ({ $free } खाली)
+
+journal.window.settings.speech.packs.state.failed = सेटअप पूरा नहीं हो सका · ठीक करने के लिए फिर कोशिश करें
+
+journal.window.settings.speech.packs.shared.languages = यह पैक { $other_languages } के साथ { $family_size } की मॉडल फ़ाइलें साझा करता है, अतिरिक्त मॉडल डाउनलोड की ज़रूरत नहीं है।
+
+journal.window.settings.speech.packs.shared.other.journal = आपके जर्नल के कंप्यूटर पर मौजूद एक अन्य जर्नल भी इन मॉडल फ़ाइलों का इस्तेमाल करता है।
+
+journal.window.settings.speech.packs.waiting = { $count ->
+    [one] इस जर्नल में { $count } रिकॉर्डिंग प्रतीक्षा में है
+   *[other] इस जर्नल में { $count } रिकॉर्डिंग प्रतीक्षा में हैं
+}
+
+journal.window.settings.speech.packs.action.preinstall = ऑफ़लाइन इस्तेमाल के लिए डाउनलोड करें
+
+journal.window.settings.speech.packs.action.download.anyway = फिर भी डाउनलोड करें
+
+journal.window.settings.speech.packs.action.install = { $language } इंस्टॉल करें
+
+journal.window.settings.speech.packs.action.resume = डाउनलोड फिर शुरू करें
+
+journal.window.settings.speech.packs.action.cancel = डाउनलोड रद्द करें
+
+journal.window.settings.speech.packs.action.cancel.update = अपडेट रद्द करें
+
+journal.window.settings.speech.packs.action.retry = फिर कोशिश करें
+
+journal.window.settings.speech.packs.action.remove = हटाएँ
+
+journal.window.settings.speech.packs.action.details = विवरण
+
+journal.window.settings.speech.packs.action.notices = श्रेय और लाइसेंस
+
+journal.window.settings.speech.packs.action.rollback = पिछले वर्शन पर वापस जाएँ
+
+journal.window.settings.speech.packs.details.disk.used = आपके जर्नल के कंप्यूटर पर इस्तेमाल हुई डिस्क जगह: { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = हटाने पर खाली होने वाली जगह: { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = इंस्टॉल के दौरान ज़रूरी अधिकतम जगह: { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = बोली पैक updates.solstone.app से डाउनलोड होते हैं, जिसे sol pbc संचालित करता है; उन अनुरोधों से वैसे ही लॉग बनते हैं जैसे किसी भी वेबसाइट पर जाने से बनते हैं। कोई रिकॉर्डिंग, बातचीत का टेक्स्ट या जर्नल पहचानकर्ता नहीं भेजा जाता।
+
+journal.window.settings.speech.packs.remove.confirm.title = { $language } की बोली फ़ाइलें हटाएँ?
+
+journal.window.settings.speech.packs.remove.confirm.safe = आपकी रिकॉर्डिंग और मौजूदा बातचीत के टेक्स्ट जस के तस रहेंगे।
+
+journal.window.settings.speech.packs.remove.confirm.frees = इससे { $language } की बोली फ़ाइलें हट जाएँगी और आपके जर्नल के कंप्यूटर पर करीब { $reclaimable } जगह खाली होगी।
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+    [one] इससे इस जर्नल के लिए { $language } बंद हो जाएगी। साझा की गई { $family_size } मॉडल फ़ाइलें डिस्क पर ही रहेंगी (0 MB जगह खाली होगी), क्योंकि { $other_languages } अब भी उनका इस्तेमाल करती है।
+   *[other] इससे इस जर्नल के लिए { $language } बंद हो जाएगी। साझा की गई { $family_size } मॉडल फ़ाइलें डिस्क पर ही रहेंगी (0 MB जगह खाली होगी), क्योंकि { $other_languages } अब भी उनका इस्तेमाल करती हैं।
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = इससे इस जर्नल के लिए { $language } बंद हो जाएगी। साझा की गई { $family_size } मॉडल फ़ाइलें डिस्क पर ही रहेंगी (0 MB जगह खाली होगी), क्योंकि आपके जर्नल के कंप्यूटर पर एक अन्य जर्नल अब भी उनका इस्तेमाल करता है।
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+    [one] प्रतीक्षा में पड़ी { $count } रिकॉर्डिंग तब तक टेक्स्ट में नहीं बदलेगी, जब तक आप यहाँ { $language } फिर से इंस्टॉल नहीं करते।
+   *[other] प्रतीक्षा में पड़ी { $count } रिकॉर्डिंग तब तक टेक्स्ट में नहीं बदलेंगी, जब तक आप यहाँ { $language } फिर से इंस्टॉल नहीं करते।
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = जब तक आप इसे यहाँ इंस्टॉल नहीं करते, अपने आप डाउनलोड { $language } को फिर से इंस्टॉल नहीं करेंगे।
+
+journal.window.settings.speech.packs.remove.confirm.keep = { $language } रखें
+
+journal.window.settings.speech.packs.remove.confirm.commit = { $language } हटाएँ
+
+journal.window.settings.speech.packs.receipt.auto.on = इस जर्नल के लिए बोली पैक के अपने आप डाउनलोड चालू किए गए।
+
+journal.window.settings.speech.packs.receipt.auto.off = इस जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद किए गए।
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = यह सेटिंग आपके जर्नल के लिए सहेज ली गई। तैयार होने पर आपके जर्नल का कंप्यूटर इसे लागू कर देगा।
+
+journal.window.settings.speech.packs.receipt.download.started = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलों का डाउनलोड शुरू हो गया।
+
+journal.window.settings.speech.packs.receipt.install.ready = आपके जर्नल के कंप्यूटर पर { $language } की बोली फ़ाइलें तैयार हैं।
+
+journal.window.settings.speech.packs.receipt.download.cancelled = डाउनलोड रद्द हुआ। इस जर्नल में { $language } के लिए अपने आप डाउनलोड बंद कर दिए गए हैं।
+
+journal.window.settings.speech.packs.receipt.update.started = { $language } का अपडेट डाउनलोड हो रहा है। इंस्टॉल की गई { $language } बोली फ़ाइलें आपके जर्नल के कंप्यूटर पर तैयार रहती हैं।
+
+journal.window.settings.speech.packs.receipt.update.cancelled = अपडेट रद्द हुआ। इंस्टॉल की गई { $language } बोली फ़ाइलें आपके जर्नल के कंप्यूटर पर तैयार रहती हैं।
+
+journal.window.settings.speech.packs.receipt.removed.freed = { $language } की बोली फ़ाइलें हटा दी गईं और आपके जर्नल के कंप्यूटर पर करीब { $reclaimable } जगह खाली हुई।
+
+journal.window.settings.speech.packs.receipt.removed.shared = इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; साझा की गई { $family_size } मॉडल फ़ाइलें रखी गईं)।
+
+journal.window.settings.speech.packs.receipt.removed.deferred = इस जर्नल के लिए { $language } बंद कर दी गई। मौजूदा काम पूरा होते ही आपके जर्नल का कंप्यूटर जगह खाली कर देगा।
+
+journal.window.settings.speech.packs.receipt.rolled.back = आपके जर्नल के कंप्यूटर पर { $language } को पिछले सत्यापित वर्शन पर वापस लाया गया।
+
+journal.window.settings.speech.packs.error.stale.operation = आपका अनुरोध पहुँचने से पहले वह डाउनलोड बदल गया। नवीनतम स्थिति के साथ रीफ़्रेश किया गया।
+
+journal.window.settings.speech.packs.error.journal.changed = सेटिंग्स का यह दृश्य किसी दूसरे जर्नल को दिखा रहा था। नवीनतम स्थिति के साथ रीफ़्रेश किया गया।
+
+journal.window.settings.speech.packs.error.metered.hold = आपके जर्नल का कंप्यूटर मीटर्ड कनेक्शन पर है। इस डाउनलोड को अभी चलाने के लिए "फिर भी डाउनलोड करें" चुनें।
+
+journal.window.settings.speech.packs.error.low.disk = { $language } की बोली फ़ाइलें इंस्टॉल करने के लिए आपके जर्नल के कंप्यूटर की डिस्क पर पर्याप्त खाली जगह नहीं है। वहाँ जगह खाली करें, फिर कोशिश करें।
+
+journal.window.settings.speech.packs.error.rollback.unavailable = वापस जाने के लिए { $language } का कोई पिछला वर्शन उपलब्ध नहीं है।
+
+journal.window.settings.speech.packs.error.busy = आपके जर्नल का कंप्यूटर अभी { $language } के काम में व्यस्त है। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.settings.speech.packs.error.unavailable = अभी आपके जर्नल के कंप्यूटर पर बोली पैक के नियंत्रणों तक पहुँच नहीं हो सकी। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.settings.speech.packs.error.notices.unavailable = अभी श्रेय और लाइसेंस लोड नहीं हो सके।
+
+journal.window.settings.speech.packs.error.save.failed = अभी वह सेटिंग सहेजी नहीं जा सकी। थोड़ी देर में फिर कोशिश करें।

@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs state metered.",
+  "context": "Journal window, health view. speech packs state metered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "38566c5e3de6c895d08fdfd1777638aaee772a803b1417d4353ea73a0e37f8cd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

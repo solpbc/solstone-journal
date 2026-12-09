@@ -4640,3 +4640,95 @@ journal.window.tiles.err.unsupportedheader = इस टाइल में ए�
 
 journal.window.tiles.err.wasmhint = ऐसा लगता है कि यह टाइल WebAssembly का इस्तेमाल करती है, जो टाइल व्यू में समर्थित नहीं है।
 journal.window.chrome.portal.english.notice = सेवा पोर्टल में शर्तें और अनुबंध के चरण अंग्रेज़ी में हैं। अगर आपका कोई सवाल हो, तो support.solstone.app पर पूछें।
+
+
+journal.window.home.languages.pilot.local.heading = आपके जर्नल के कंप्यूटर पर { $language } की बोली आज़माने के लिए तैयार है
+
+journal.window.home.languages.pilot.local.body.model.only = अब आप अपने जर्नल के कंप्यूटर पर स्थानीय पायलट के रूप में { $language } बोली को टेक्स्ट में बदलना आज़मा सकते हैं। अगर यह अभी इंस्टॉल नहीं है और अपने आप डाउनलोड की अनुमति है, तो आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $model_size } की बोली मॉडल फ़ाइलें और स्थानीय बोली हेल्पर डाउनलोड करता है। गोपनीय प्रोसेसिंग अभी { $language } को टेक्स्ट में नहीं बदलती।
+
+journal.window.home.languages.pilot.local.body.total = अब आप अपने जर्नल के कंप्यूटर पर स्थानीय पायलट के रूप में { $language } बोली को टेक्स्ट में बदलना आज़मा सकते हैं। अगर यह अभी इंस्टॉल नहीं है और अपने आप डाउनलोड की अनुमति है, तो आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए करीब { $total_size } की बोली फ़ाइलें डाउनलोड करता है। गोपनीय प्रोसेसिंग अभी { $language } को टेक्स्ट में नहीं बदलती।
+
+journal.window.home.languages.pilot.local.action = बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें
+
+journal.window.home.languages.pilot.local.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = { $language } बोली अभी गोपनीय प्रोसेसिंग पर उपलब्ध नहीं है
+
+journal.window.home.languages.pilot.hosted.unavailable.body = हमें { $language } की परवाह है, और हम इसे गोपनीय प्रोसेसिंग पर भी लाने के लिए काम कर रहे हैं। तब तक, { $language } के लिए सेट ऑडियो आपके जर्नल में प्रतीक्षा करेगा और बाहर नहीं भेजा जाएगा। अगर आप "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदल दें, तो आपके जर्नल के कंप्यूटर पर { $language } का स्थानीय पायलट आज़माने के लिए तैयार है।
+
+journal.window.home.languages.pilot.hosted.unavailable.action = विश्लेषण खोलें
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
+
+journal.window.health.speech.packs.row.title = { $language } की बोली फ़ाइलें
+
+journal.window.health.speech.packs.state.downloading = { $language } की बोली फ़ाइलें डाउनलोड हो रही हैं
+
+journal.window.health.speech.packs.state.downloading.received.only = { $language } की बोली फ़ाइलें डाउनलोड हो रही हैं ({ $received } डाउनलोड हुए)
+
+journal.window.health.speech.packs.state.verifying = { $language } की बोली फ़ाइलों की जाँच जारी है
+
+journal.window.health.speech.packs.state.offline = { $language } डाउनलोड फिर आज़माने की प्रतीक्षा
+
+journal.window.health.speech.packs.state.metered = मीटर्ड नेटवर्क पर { $language } का डाउनलोड रुका है
+
+journal.window.health.speech.packs.state.manual = { $language } की बोली फ़ाइलें इंस्टॉल नहीं हैं
+
+journal.window.health.speech.packs.state.suppressed = इस जर्नल के लिए { $language } की बोली फ़ाइलें बंद हैं
+
+journal.window.health.speech.packs.state.low.disk = { $language } की बोली फ़ाइलों के लिए डिस्क पर पर्याप्त जगह नहीं
+
+journal.window.health.speech.packs.state.failed = { $language } बोली सेटअप पूरा नहीं हो सका
+
+journal.window.health.speech.packs.state.update.failed = { $language } की बोली फ़ाइलें काम कर रही हैं (अपडेट पूरा नहीं हो सका)
+
+journal.window.health.speech.packs.state.update.metered = { $language } की बोली फ़ाइलें काम कर रही हैं (मीटर्ड नेटवर्क पर अपडेट रुका है)
+
+journal.window.health.speech.packs.state.hosted.unavailable = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती
+
+journal.window.health.speech.packs.state.target.unsupported = आपके जर्नल का कंप्यूटर स्थानीय रूप से { $language } को टेक्स्ट में नहीं बदल सकता
+
+journal.window.health.speech.packs.state.unsupported.language = { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं
+
+journal.window.health.speech.packs.state.unknown = { $language } की बोली फ़ाइलों की जाँच नहीं हो सकी
+
+journal.window.health.speech.packs.state.unknown.generic = बोली फ़ाइलों की जाँच नहीं हो सकी
+
+journal.window.health.speech.packs.explanation.offline = आपके जर्नल का कंप्यूटर updates.solstone.app तक नहीं पहुँच सका। अब तक { $saved } सहेजे गए; यह अपने आप फिर कोशिश करेगा।
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = आपके जर्नल का कंप्यूटर updates.solstone.app तक नहीं पहुँच सका। यह अपने आप फिर कोशिश करेगा।
+
+journal.window.health.speech.packs.explanation.metered = मीटर्ड कनेक्शन पर अपने आप डाउनलोड रुक जाते हैं। बिना डेटा सीमा वाले नेटवर्क पर आने पर आपके जर्नल का कंप्यूटर { $language } के लिए सेट, प्रतीक्षा में पड़ी या नई रिकॉर्डिंग के लिए { $language } की बोली फ़ाइलें डाउनलोड करेगा, या आप बोली को टेक्स्ट में बदलने की सेटिंग्स में डाउनलोड शुरू कर सकते हैं।
+
+journal.window.health.speech.packs.explanation.manual = इस जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद हैं। बोली को टेक्स्ट में बदलने की सेटिंग्स में { $language } इंस्टॉल करें।
+
+journal.window.health.speech.packs.explanation.suppressed = इस जर्नल के लिए { $language } हटा दी गई या रद्द कर दी गई थी। इसे बोली को टेक्स्ट में बदलने की सेटिंग्स में इंस्टॉल करें, या बातचीत के टेक्स्ट में प्रतीक्षा में पड़ी रिकॉर्डिंग की भाषा बदलें।
+
+journal.window.health.speech.packs.explanation.low.disk = आपके जर्नल के कंप्यूटर पर करीब { $required } खाली जगह चाहिए (अभी { $free } खाली है)। वहाँ जगह खाली करें, फिर बोली को टेक्स्ट में बदलने की सेटिंग्स में फिर कोशिश करें।
+
+journal.window.health.speech.packs.explanation.failed = फिर कोशिश करने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें।
+
+journal.window.health.speech.packs.explanation.update.failed = इंस्टॉल की गई { $language } बोली फ़ाइलें सामान्य रूप से बोली को टेक्स्ट में बदलती रहती हैं। अपडेट फिर आज़माने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें।
+
+journal.window.health.speech.packs.explanation.update.metered = इंस्टॉल की गई { $language } बोली फ़ाइलें सामान्य रूप से बोली को टेक्स्ट में बदलती रहती हैं। मीटर्ड कनेक्शन पर अपडेट डाउनलोड करने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें, या बिना डेटा सीमा वाले नेटवर्क का इंतज़ार करें।
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = प्रतीक्षा में पड़ा ऑडियो आपके जर्नल में रहता है और बाहर नहीं भेजा जाता। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें, या गोपनीय प्रोसेसिंग पर इसके सपोर्ट का इंतज़ार करें।
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = प्रतीक्षा में पड़ा ऑडियो आपके जर्नल में रहता है और बाहर नहीं भेजा जाता।
+
+journal.window.health.speech.packs.explanation.unsupported.language = इस रिलीज़ में { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं है। प्रतीक्षा में पड़ी रिकॉर्डिंग आपके जर्नल में रहती हैं।
+
+journal.window.health.speech.packs.explanation.unknown = अभी { $language } की स्थानीय स्थिति पढ़ी नहीं जा सकी।
+
+journal.window.health.speech.packs.explanation.unknown.generic = अभी स्थानीय बोली फ़ाइलों की स्थिति पढ़ी नहीं जा सकी।
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] { $count } रिकॉर्डिंग प्रतीक्षा में
+   *[other] { $count } रिकॉर्डिंग प्रतीक्षा में
+}
+
+journal.window.health.speech.packs.open.transcripts = बातचीत के टेक्स्ट में देखें
+
+journal.window.health.speech.packs.open.settings = बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें
+
+journal.window.health.speech.packs.open.thinking = विश्लेषण खोलें

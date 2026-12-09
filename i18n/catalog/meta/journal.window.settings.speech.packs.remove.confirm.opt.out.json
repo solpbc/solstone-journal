@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs remove confirm opt out.",
+  "context": "Journal window, settings view. speech packs remove confirm opt out.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "45b56de3f600bb08077abc52c5de8626f083ea2b41529ef3a1a5230191548523",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

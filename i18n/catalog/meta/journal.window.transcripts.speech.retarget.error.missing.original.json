@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget error missing original.",
+  "context": "Journal window, transcripts view. speech retarget error missing original.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b60b227914e52a493382f276cfe3ecd3b569b4f8b6b08ffd1cea2ce0f2004d0d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

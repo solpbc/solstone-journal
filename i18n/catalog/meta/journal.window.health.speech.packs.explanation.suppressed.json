@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs explanation suppressed.",
+  "context": "Journal window, health view. speech packs explanation suppressed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dfa39870634b972d28801d3be69415c3c43476f564b34092da8d30e4ca7c780d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

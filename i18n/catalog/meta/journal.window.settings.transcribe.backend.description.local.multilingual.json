@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. transcribe backend description local multilingual.",
+  "context": "Journal window, settings view. transcribe backend description local multilingual.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cbe030e404311a2c6113ac0857467a98a6882fa9815b077578561a97f2df7fd8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

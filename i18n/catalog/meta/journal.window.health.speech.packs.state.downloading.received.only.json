@@ -1,0 +1,25 @@
+{
+  "description": "Health view. speech packs state downloading received only.",
+  "context": "Journal window, health view. speech packs state downloading received only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "received",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "06ddb5050af98e8c60777e739d9339a19eb0fd46cca12b41f0e34b38d826dd32",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

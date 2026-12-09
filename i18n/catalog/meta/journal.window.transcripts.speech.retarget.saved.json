@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech retarget saved.",
+  "context": "Journal window, transcripts view. speech retarget saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e356fa7fd1430c27e924affeee5a668d2b2ee14d8d74a0030ed05ce391cd04f2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

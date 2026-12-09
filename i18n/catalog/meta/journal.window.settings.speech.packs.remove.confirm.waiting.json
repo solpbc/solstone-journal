@@ -1,0 +1,30 @@
+{
+  "description": "Settings view. speech packs remove confirm waiting.",
+  "context": "Journal window, settings view. speech packs remove confirm waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2af66f456373a3e23f32f3925d5dcde53602a272ca2f48f4ea95c8a16993884c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}

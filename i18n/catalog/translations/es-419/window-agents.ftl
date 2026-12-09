@@ -3709,3 +3709,42 @@ journal.window.thinking.spare.step3.heading = 3. vincular tu computadora de uso 
 journal.window.thinking.spare.step3.body = cuando la otra computadora esté funcionando, abre red en esa computadora para vincular la que usas a diario. así podrás leer, buscar y compartir con tu diario por tu red.
 
 journal.window.thinking.pressure.local.body.gpu = la GPU no tuvo suficiente memoria disponible para iniciar el modelo local. puedes mover el procesamiento fuera de horario, cambiar a una opción fuera de esta computadora o ejecutar tu diario en una computadora de repuesto.
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = la transcripción de audio vuelve a la computadora de tu diario.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = la transcripción de audio vuelve a la computadora de tu diario usando los archivos de habla en { $language } instalados.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = la transcripción de audio vuelve a la computadora de tu diario usando los archivos de habla en { $language } instalados. una actualización no pudo terminar; abre la configuración de transcripción para reintentar la actualización.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = la transcripción de audio vuelve a la computadora de tu diario, que descargará alrededor de { $model_size } de archivos del modelo en { $language } más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = la transcripción de audio vuelve a la computadora de tu diario, que descargará alrededor de { $total_size } de archivos de habla en { $language } para las grabaciones en espera o nuevas configuradas en { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.metered = la transcripción en { $language } esperará mientras la computadora de tu diario esté en una conexión de uso medido, o puedes iniciar la descarga en la configuración de transcripción.
+
+journal.window.thinking.confidential.off.speech.clause.manual = la transcripción en { $language } esperará hasta que instales los archivos de habla en { $language } en la configuración de transcripción.
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = las grabaciones configuradas en { $language } esperarán porque esos archivos de habla se desactivaron para este diario.
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = las grabaciones configuradas en { $language } esperarán hasta que termines la configuración de habla en { $language } en la configuración de transcripción.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = las grabaciones configuradas en { $language } esperarán porque la computadora de tu diario no puede transcribir { $language } de forma local.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = la transcripción en { $language } no está disponible, así que las grabaciones configuradas en { $language } esperarán.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = la transcripción de audio vuelve a la computadora de tu diario. la transcripción en { $language } no está disponible en esta versión, así que las transcripciones del habla en { $language } no se van a poder leer.
+
+journal.window.thinking.confidential.off.speech.clause.unknown = no se pudo confirmar si los archivos de habla locales en { $language } están listos en la computadora de tu diario, así que las grabaciones configuradas en { $language } pueden esperar hasta que eso se compruebe.
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = no se pudo confirmar si los archivos de habla locales están listos en la computadora de tu diario, así que las grabaciones pueden esperar hasta que eso se compruebe.
+
+journal.window.thinking.confidential.off.body.dynamic.key = el razonamiento nuevo vuelve a usar tu clave de { $provider }. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = el razonamiento nuevo vuelve a tu cuenta de ChatGPT. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = el razonamiento nuevo vuelve a tu endpoint personalizado. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.
+
+journal.window.thinking.confidential.off.body.dynamic.local = el razonamiento nuevo vuelve a tu modelo local. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.
+
+journal.window.thinking.confidential.off.body.dynamic.pause = el razonamiento nuevo se pausa hasta que elijas otra forma de razonar. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.

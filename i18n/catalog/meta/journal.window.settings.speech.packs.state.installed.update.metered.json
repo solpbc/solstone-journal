@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state installed update metered.",
+  "context": "Journal window, settings view. speech packs state installed update metered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c66b3957df8988af27eec9294302fb03a94ce91ca0bb275d7c4c5b16f4d73088",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

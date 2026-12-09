@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs state installed updating received only.",
+  "context": "Journal window, settings view. speech packs state installed updating received only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    },
+    {
+      "name": "received",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ddc09ec1d95d007201ce1bd3d7b9e3abb1ff3eb86205c03833909c8a255ad357",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4191,3 +4191,42 @@ journal.window.thinking.window.state.text.tool.calls = การเรียก�
 journal.window.thinking.window.state.text.under = ต่ำกว่า 1%
 
 journal.window.thinking.window.state.text.your.endpoint = เอนด์พอยต์ของคุณ
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่โดยใช้ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่โดยใช้ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ อัปเดตไม่สำเร็จ เปิดการตั้งค่าการถอดเสียงเพื่อลองอัปเดตอีกครั้ง
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ซึ่งจะดาวน์โหลดไฟล์โมเดลภาษา{ $language }ประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่องสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language }
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ซึ่งจะดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }ประมาณ { $total_size } สำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language }
+
+journal.window.thinking.confidential.off.speech.clause.metered = การถอดเสียงภาษา{ $language }จะรออยู่ระหว่างที่คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับเครือข่ายที่คิดค่าบริการตามปริมาณข้อมูล หรือคุณเริ่มดาวน์โหลดได้ในการตั้งค่าการถอดเสียง
+
+journal.window.thinking.confidential.off.speech.clause.manual = การถอดเสียงภาษา{ $language }จะรออยู่จนกว่าคุณจะติดตั้งไฟล์เสียงพูดภาษา{ $language }ในการตั้งค่าการถอดเสียง
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ เนื่องจากปิดไฟล์เสียงพูดเหล่านั้นไว้สำหรับ journal นี้
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่จนกว่าคุณจะตั้งค่าเสียงพูดภาษา{ $language }ในการตั้งค่าการถอดเสียงให้เสร็จ
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ เนื่องจากคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการถอดเสียงภาษา{ $language }บนเครื่อง
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งาน ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จึงจะรออยู่
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งานในรุ่นนี้ ข้อความถอดเสียงพูดภาษา{ $language }จึงยังอ่านไม่ได้
+
+journal.window.thinking.confidential.off.speech.clause.unknown = ยืนยันไม่ได้ว่าไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่พร้อมใช้งานหรือไม่ ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จึงอาจรออยู่จนกว่าจะตรวจสอบได้
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = ยืนยันไม่ได้ว่าไฟล์เสียงพูดบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่พร้อมใช้งานหรือไม่ ไฟล์บันทึกเสียงจึงอาจรออยู่จนกว่าจะตรวจสอบได้
+
+journal.window.thinking.confidential.off.body.dynamic.key = การคิดใหม่จะกลับไปใช้คีย์ { $provider } { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = การคิดใหม่จะกลับไปใช้บัญชี ChatGPT ของคุณ { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = การคิดใหม่จะกลับไปใช้เอนด์พอยต์ที่คุณตั้งเอง { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
+
+journal.window.thinking.confidential.off.body.dynamic.local = การคิดใหม่จะกลับไปใช้โมเดลบนเครื่อง { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
+
+journal.window.thinking.confidential.off.body.dynamic.pause = การคิดใหม่จะพักจนกว่าจะเลือกวิธีคิดแบบอื่น { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ

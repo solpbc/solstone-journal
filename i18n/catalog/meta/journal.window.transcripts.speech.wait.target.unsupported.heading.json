@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait target unsupported heading.",
+  "context": "Journal window, transcripts view. speech wait target unsupported heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "64351dd9ca469b66f5843116638c1b94bc628594b16b166e0c6a68c84342e9c1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

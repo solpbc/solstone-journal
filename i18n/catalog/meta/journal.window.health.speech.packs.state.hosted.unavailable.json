@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs state hosted unavailable.",
+  "context": "Journal window, health view. speech packs state hosted unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "914f9b4871cb29dfa8cf301bbeb7ebee06806951856183fb11e015d24da4181d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness unsupported language.",
+  "context": "Journal window, settings view. spoken readiness unsupported language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6df6d7ccdff07a05fc12f36228f77a3f4ff76766cb9ee99dfa20c0516a300d9c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

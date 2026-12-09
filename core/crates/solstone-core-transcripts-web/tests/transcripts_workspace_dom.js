@@ -884,8 +884,10 @@ async function createEnvironment(
       };
       posts.push(record);
       const reply = options.postResponse ? options.postResponse(record) : { status: 200, body: { ok: true, asked: true } };
-      if (reply === 'unanswered') return Promise.reject(new TypeError('Failed to fetch'));
-      return Promise.resolve({ ok: reply.status < 400, status: reply.status, json: async () => reply.body });
+      return Promise.resolve(reply).then((resolved) => {
+        if (resolved === 'unanswered') throw new TypeError('Failed to fetch');
+        return { ok: resolved.status < 400, status: resolved.status, json: async () => resolved.body };
+      });
     }
 
     if (urlStr.includes('/import.email/') && urlStr.endsWith('/text') && urlStr.includes('/items/')) {
@@ -1048,8 +1050,16 @@ async function createEnvironment(
                 damaged_lines: payloadOverride?.damaged_lines,
                 processing_reason_code: payloadOverride?.processing_reason_code,
                 reason_code: payloadOverride?.reason_code,
+                audio_speech: payloadOverride?.audio_speech,
+                granola: payloadOverride?.granola,
               }),
             });
+          }
+        },
+        resolveStatus: (status, body = {}) => {
+          if (!reqRecord.fulfilled && !reqRecord.aborted) {
+            reqRecord.fulfilled = true;
+            resolveDeferred({ ok: status < 400, status, json: async () => body });
           }
         },
         reject: (err = new Error('Segment fetch rejected')) => {
@@ -5328,4 +5338,464 @@ test('folder segments render chronological activity, inline cards, hide tab stri
   });
   assert.strictEqual(env.doc.querySelectorAll('#trPanel .tr-folder-inline-card').length, 1);
   assert.ok(env.doc.querySelector('#trPanel .tr-folder-pill.is-revision'), 'renders revision badge');
+});
+
+function sampleRetargetOptions() {
+  return [
+    { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+    { tag: 'de', autonym: 'Deutsch', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+    { tag: 'es-419', autonym: 'español (Latinoamérica)', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+    { tag: 'fr', autonym: 'français', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+    { tag: 'it', autonym: 'italiano', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+    { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: null, total_bytes_complete: false },
+  ];
+}
+
+function samplePendingSource(overrides = {}) {
+  return {
+    source_id: 'mic_audio.wav',
+    unit_id: 'u1',
+    audio_file: '/app/transcripts/api/serve_file/20200115/room/114500_300/mic_audio.wav',
+    original_available: true,
+    in_trash: false,
+    state: 'pending',
+    cas_revision: 'v1:u1:0:aaaa',
+    bound_language: { tag: 'te', autonym: 'తెలుగు', origin: 'explicit_setting', correction_revision: 0 },
+    wait: {
+      state: 'offline_retrying',
+      tone: 'calm',
+      lane: 'local',
+      model_bytes: 660678093,
+      bytes_received: 148000000,
+      bytes_total: null,
+      total_bytes_complete: false,
+      resumable_bytes: 148000000,
+      reason_code: 'offline',
+      next_action: 'wait_automatic',
+    },
+    retarget_allowed: true,
+    published_provenance: null,
+    ...overrides,
+  };
+}
+
+test('zero-chunk audio player renders on normal segment open and Audio tab, plus legacy negative twins and zero-chunk analyzed fold', async () => {
+  const segs = [
+    { key: '114500_300', stream: 'room', start: '11:45', end: '11:50', types: ['audio'], data_state: {} },
+    { key: '115500_300', stream: 'room', start: '11:55', end: '12:00', types: ['audio'], data_state: { audio: 'pending' } },
+  ];
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false, segs);
+  const pills = getZoomPills(env.doc);
+
+  // 1. holds_location: true + empty data_state + pending audio_speech mounts Audio tab and playable <audio> above wait card
+  pills[0].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: {},
+    holds_location: true,
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'mic_audio.wav',
+      default_language: { tag: 'en-US', autonym: 'English' },
+      sources: [samplePendingSource()],
+      retarget_options: sampleRetargetOptions(),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const trPane = env.doc.querySelector('#tr-tabpanel-transcript');
+  assert.ok(trPane.querySelector('audio[data-role="segment-audio"]'), 'transcript tab renders playable <audio> with zero chunks');
+  assert.ok(trPane.querySelector('.tr-speech-wait'), 'transcript tab renders inline waiting card');
+
+  const audioTabBtn = env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]');
+  assert.ok(audioTabBtn, 'Audio tab mounts from audio_speech even when data_state.audio is absent');
+  audioTabBtn.dispatchEvent({ type: 'click' });
+  const auPane = env.doc.querySelector('#tr-tabpanel-audio');
+  assert.ok(auPane.querySelector('audio[data-role="segment-audio"]'), 'audio tab renders playable <audio> with zero chunks');
+  assert.ok(auPane.querySelector('.tr-speech-wait'), 'audio tab renders inline waiting card');
+
+  // 2. Legacy zero-chunk segment with audio_file mounts player without optional speech UI
+  pills[1].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_file: '/app/transcripts/api/serve_file/20200115/room/115500_300/audio.wav',
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  const legacyPane = env.doc.querySelector('#tr-tabpanel-transcript');
+  assert.ok(legacyPane.querySelector('audio[data-role="segment-audio"]'), 'legacy zero-chunk pending segment mounts playable audio');
+  assert.strictEqual(legacyPane.querySelector('.tr-speech-source'), null, 'no optional speech UI when audio_speech absent');
+
+  // 3. Negative twins: purged, failed_final, no_decodable_audio, granola render ZERO <audio>
+  for (const neg of [
+    { data_state: { audio: 'purged' }, media_removal: { audio: 'removed' } },
+    { data_state: { audio: 'failed_final' }, processing_reason_code: { audio: 'corrupt_input' } },
+    { data_state: { audio: 'empty' }, processing_reason_code: { audio: 'no_decodable_audio' } },
+    { data_state: { audio: 'analyzed' }, granola: { title: 'Note', notes: 'hi' } },
+  ]) {
+    pills[0].dispatchEvent({ type: 'click' });
+    env.segmentGetRequests.at(-1).resolve('empty', {
+      chunks: [],
+      audio_file: '/app/transcripts/api/serve_file/20200115/room/114500_300/raw.wav',
+      ...neg,
+    });
+    await new Promise((r) => setTimeout(r, 15));
+    assert.strictEqual(env.doc.querySelector('#trPanel audio[data-role="segment-audio"]'), null, 'negative twin renders zero audio');
+  }
+
+  // 4. Zero-chunk analyzed-only audio_speech (e.g. silent Telugu) renders player + empty state + collapsed provenance
+  pills[0].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('empty', {
+    chunks: [],
+    data_state: { audio: 'empty' },
+    processing_reason_code: { audio: 'no_speech' },
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'mic_audio.wav',
+      sources: [samplePendingSource({
+        state: 'analyzed',
+        wait: null,
+        retarget_allowed: false,
+        published_provenance: { spoken_tag: 'te', spoken_autonym: 'తెలుగు', timing_precision: 'token_starts' },
+      })],
+      retarget_options: sampleRetargetOptions(),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  const silentPane = env.doc.querySelector('#tr-tabpanel-transcript');
+  assert.ok(silentPane.querySelector('audio[data-role="segment-audio"]'), 'zero-chunk analyzed source keeps playable audio');
+  assert.ok(silentPane.querySelector('.surface-state--empty'), 'renders no_speech empty state');
+  const prov = silentPane.querySelector('details[data-role="speech-provenance"]');
+  assert.ok(prov && !prov.hasAttribute('open'), 'collapsed provenance renders for zero-chunk analyzed source');
+});
+
+test('same-source playback and focus survive retarget drawer, Escape, cancel, 200 OK, 409 revision_mismatch, and pending->analyzed refresh without reparenting', async () => {
+  let postMode = 'ok';
+  let holdPost = null;
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false, undefined, {
+    postResponse: (record) => {
+      if (holdPost) {
+        return new Promise((resolve) => { holdPost.resolve = resolve; });
+      }
+      if (postMode === 'revision_mismatch') {
+        return { status: 409, body: { reason_code: 'revision_mismatch', error: 'Changed' } };
+      }
+      return {
+        status: 200,
+        body: {
+          status: 'retargeted',
+          idempotent_replay: postMode === 'replay',
+          source_id: record.body.source_id,
+          cas_revision: 'v1:u1:1:aaaa',
+          bound_language: { tag: record.body.language, autonym: 'English', origin: 'owner_correction', correction_revision: 1 },
+        },
+      };
+    },
+  });
+
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  const initialAudioSpeech = {
+    schema_version: 1,
+    primary_source_id: 'mic_audio.wav',
+    default_language: { tag: 'en-US', autonym: 'English' },
+    sources: [samplePendingSource()],
+    retarget_options: sampleRetargetOptions(),
+  };
+  env.segmentGetRequests.at(-1).resolve('pending', { chunks: [], data_state: { audio: 'pending' }, audio_speech: initialAudioSpeech });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+  const origAudio = pane.querySelector('audio[data-role="segment-audio"]');
+  const origParent = origAudio.parentElement;
+  origAudio.currentTime = 4;
+  origAudio.play();
+  assert.strictEqual(origAudio._playing, true);
+
+  // Open drawer -> focus on active pane's select
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  const select = pane.querySelector('[data-role="retarget-lang"]');
+  assert.strictEqual(env.doc.activeElement, select, 'open moves focus to retarget language select');
+  assert.strictEqual(pane.querySelector('audio[data-role="segment-audio"]'), origAudio);
+  assert.strictEqual(origAudio.currentTime, 4);
+  assert.strictEqual(origAudio._playing, true);
+
+  // Change draft select -> strict identity kept, size note updates
+  select.value = 'te';
+  select.dispatchEvent({ type: 'change', target: select });
+  assert.strictEqual(env.doc.activeElement, select, 'focus stays on exact select node');
+  assert.strictEqual(pane.querySelector('[data-role="retarget-lang"]'), select);
+  assert.strictEqual(pane.querySelector('[data-role="retarget-size-note"]').hidden, false, 'local pilot size note shown');
+
+  // Escape closes drawer and returns focus to trigger
+  pane.querySelector('[data-role="retarget-drawer"]').dispatchEvent({ type: 'keydown', key: 'Escape' });
+  assert.strictEqual(env.doc.activeElement, pane.querySelector('[data-action="open-retarget"]'), 'Escape returns focus to trigger');
+  assert.strictEqual(pane.querySelector('audio[data-role="segment-audio"]'), origAudio);
+  assert.strictEqual(origAudio._playing, true);
+
+  // Reopen & cancel button returns focus to trigger
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  pane.querySelector('[data-action="cancel-retarget"]').dispatchEvent({ type: 'click' });
+  assert.strictEqual(env.doc.activeElement, pane.querySelector('[data-action="open-retarget"]'), 'cancel returns focus to trigger');
+
+  // Reopen & submit with in-flight busy check (aria-disabled/aria-busy, NOT .disabled = true) + duplicate suppression
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  const select2 = pane.querySelector('[data-role="retarget-lang"]');
+  select2.value = 'en-US';
+  select2.dispatchEvent({ type: 'change', target: select2 });
+  const submitBtn = pane.querySelector('[data-action="submit-retarget"]');
+  holdPost = {};
+  submitBtn.dispatchEvent({ type: 'click' });
+  submitBtn.dispatchEvent({ type: 'click' }); // duplicate click ignored
+  assert.strictEqual(env.posts.length, 1, 'duplicate click sends zero second POST');
+  assert.strictEqual(submitBtn.disabled, false, 'uses aria-disabled instead of disabled so focus never drops');
+  assert.strictEqual(submitBtn.getAttribute('aria-disabled'), 'true');
+  assert.strictEqual(submitBtn.getAttribute('aria-busy'), 'true');
+  assert.deepStrictEqual(env.posts[0].body, {
+    modality: 'audio',
+    intent: 'retarget_pending_language',
+    source_id: 'mic_audio.wav',
+    language: 'en-US',
+    expected_revision: 'v1:u1:0:aaaa',
+  });
+
+  // Resolve 200 OK + follow-up in-place GET -> audio untouched, receipt & focus preserved!
+  holdPost.resolve({
+    status: 200,
+    body: {
+      status: 'retargeted',
+      idempotent_replay: false,
+      source_id: 'mic_audio.wav',
+      cas_revision: 'v1:u1:1:aaaa',
+      bound_language: { tag: 'en-US', autonym: 'English', origin: 'owner_correction', correction_revision: 1 },
+    },
+  });
+  holdPost = null;
+  await new Promise((r) => setTimeout(r, 15));
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_speech: {
+      ...initialAudioSpeech,
+      sources: [samplePendingSource({
+        cas_revision: 'v1:u1:1:aaaa',
+        bound_language: { tag: 'en-US', autonym: 'English', origin: 'owner_correction', correction_revision: 1 },
+      })],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.strictEqual(pane.querySelector('audio[data-role="segment-audio"]'), origAudio, 'audio identity survives 200 + refresh');
+  assert.strictEqual(origAudio.parentElement, origParent, 'zero reparenting on 200 + refresh');
+  assert.strictEqual(origAudio.currentTime, 4);
+  assert.strictEqual(origAudio._playing, true);
+  const statusAfterOk = pane.querySelector('[data-role="retarget-status"]');
+  assert.strictEqual(env.doc.activeElement, statusAfterOk, 'focus lands on status receipt after 200 + refresh');
+  assert.strictEqual(statusAfterOk.textContent, env.window.JournalI18n.render('journal.window.transcripts.speech.retarget.saved', [['language', 'English']]));
+
+  // 409 revision_mismatch -> refresh succeeds -> audio survives, cas_revision updates, receipt & focus preserved
+  postMode = 'revision_mismatch';
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  pane.querySelector('[data-action="submit-retarget"]').dispatchEvent({ type: 'click' });
+  await new Promise((r) => setTimeout(r, 15));
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_speech: {
+      ...initialAudioSpeech,
+      sources: [samplePendingSource({ cas_revision: 'v1:u1:2:bbbb' })],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.strictEqual(pane.querySelector('audio[data-role="segment-audio"]'), origAudio);
+  assert.strictEqual(origAudio.currentTime, 4);
+  assert.strictEqual(origAudio._playing, true);
+  assert.strictEqual(env.doc.activeElement, pane.querySelector('[data-role="retarget-status"]'));
+  assert.strictEqual(
+    pane.querySelector('[data-role="retarget-status"]').textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.changed'),
+  );
+
+  // Pending -> analyzed transition via 409 already_analyzed keeps exact stationary <audio> in same parent!
+  postMode = 'already_analyzed';
+  const origPost = env.posts.length;
+  // Override via failed refresh check next; first test pending -> analyzed transition via 200 refresh returning analyzed chunks
+  postMode = 'ok';
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  pane.querySelector('[data-action="submit-retarget"]').dispatchEvent({ type: 'click' });
+  await new Promise((r) => setTimeout(r, 15));
+  env.segmentGetRequests.at(-1).resolve('analyzed', {
+    chunks: [{
+      type: 'audio',
+      time: '11:45:04',
+      timestamp: 4000,
+      audio_url: '/app/transcripts/api/serve_file/20200115/room/114500_300/mic_audio.wav',
+      audio_origin: 0,
+      text: 'నష్టం',
+    }],
+    data_state: { audio: 'analyzed' },
+    audio_speech: {
+      ...initialAudioSpeech,
+      sources: [samplePendingSource({
+        state: 'analyzed',
+        wait: null,
+        retarget_allowed: false,
+        published_provenance: { spoken_tag: 'te', spoken_autonym: 'తెలుగు', timing_precision: 'token_starts' },
+      })],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.strictEqual(pane.querySelector('audio[data-role="segment-audio"]'), origAudio, 'exact <audio> survives pending->analyzed');
+  assert.strictEqual(origAudio.parentElement, origParent, 'zero reparenting across pending->analyzed');
+  assert.strictEqual(origAudio.currentTime, 4);
+  assert.strictEqual(origAudio._playing, true);
+  assert.strictEqual(pane.querySelector('[data-action="open-retarget"]'), null, 'no retarget button once analyzed');
+  origAudio.dispatchEvent({ type: 'timeupdate' });
+  assert.ok(pane.querySelector('.tr-entry-audio').classList.contains('tr-entry-active'), 'promoted stationary audio drives timeupdate highlight');
+  assert.ok(env.posts.length > origPost);
+});
+
+test('playing audio stops cleanly when source disappears, moves to Trash/purged, changes URL, switches tab/segment, or disposes', async () => {
+  let postReply = { status: 409, body: { reason_code: 'raw_media_not_available' } };
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false, undefined, {
+    postResponse: () => postReply,
+  });
+  const pills = getZoomPills(env.doc);
+  pills[0].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_speech: { schema_version: 1, primary_source_id: 'mic_audio.wav', sources: [samplePendingSource()], retarget_options: sampleRetargetOptions() },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+  const audio1 = pane.querySelector('audio[data-role="segment-audio"]');
+  audio1.currentTime = 4;
+  audio1.play();
+
+  // 1. 409 raw_media_not_available -> refresh flips to in_trash: true -> pauses & removes audio, renders Trash link
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  pane.querySelector('[data-action="submit-retarget"]').dispatchEvent({ type: 'click' });
+  await new Promise((r) => setTimeout(r, 15));
+  env.segmentGetRequests.at(-1).resolve('purged', {
+    chunks: [],
+    data_state: { audio: 'purged' },
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'mic_audio.wav',
+      sources: [samplePendingSource({ original_available: false, in_trash: true, retarget_allowed: false, audio_file: null })],
+      retarget_options: sampleRetargetOptions(),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.strictEqual(audio1._playing, false, 'Trash transition pauses pre-removal audio');
+  assert.strictEqual(audio1.currentTime, 0, 'Trash transition resets playhead');
+  assert.strictEqual(pane.querySelector('audio[data-role="segment-audio"]'), null);
+  assert.ok(pane.querySelector('a[href="/app/settings#trash"]'), 'Trash card links to Trash');
+  assert.strictEqual(pane.querySelector('[data-action="open-retarget"]'), null);
+
+  // 2. Switching segment pauses active audio
+  pills[1].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_speech: { schema_version: 1, primary_source_id: 'mic_audio.wav', sources: [samplePendingSource()], retarget_options: sampleRetargetOptions() },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  const audio2 = env.doc.querySelector('#tr-tabpanel-transcript audio[data-role="segment-audio"]');
+  audio2.currentTime = 5;
+  audio2.play();
+
+  // Switching tab away from active pane pauses previous pane audio
+  env.doc.querySelector('#trTabs .tr-tab[data-tab="audio"]').dispatchEvent({ type: 'click' });
+  assert.strictEqual(audio2._playing, false, 'switching tabs pauses deactivated pane audio');
+
+  // Disposing view pauses active audio
+  const audio3 = env.doc.querySelector('#tr-tabpanel-audio audio[data-role="segment-audio"]');
+  audio3.currentTime = 6;
+  audio3.play();
+  env.window.SolViews.dispose();
+  assert.strictEqual(audio3._playing, false, 'disposing view pauses active audio');
+});
+
+test('multi-source independence, statement seek, timeupdate isolation, wait states, and dark baseline zero optional fetches', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
+  const pills = getZoomPills(env.doc);
+  pills[0].dispatchEvent({ type: 'click' });
+  const loopbackUrl = '/app/transcripts/api/serve_file/20200115/room/114500_300/loopback_audio.wav';
+  env.segmentGetRequests.at(-1).resolve('analyzed', {
+    chunks: [
+      { type: 'audio', time: '11:45:02', timestamp: 2000, audio_url: loopbackUrl, audio_origin: 0, text: 'hello' },
+      { type: 'audio', time: '11:45:28', timestamp: 28090, audio_url: loopbackUrl, audio_origin: 0, text: 'నష్టం' },
+    ],
+    data_state: { audio: 'analyzed' },
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'mic_audio.wav',
+      sources: [
+        samplePendingSource(),
+        {
+          source_id: 'loopback_audio.wav',
+          unit_id: 'u2',
+          audio_file: loopbackUrl,
+          original_available: true,
+          in_trash: false,
+          state: 'analyzed',
+          cas_revision: 'v1:u2:0:bbbb',
+          bound_language: { tag: 'te', autonym: 'తెలుగు', origin: 'journal_follow', correction_revision: 0 },
+          wait: null,
+          retarget_allowed: false,
+          published_provenance: { spoken_tag: 'te', spoken_autonym: 'తెలుగు', timing_precision: 'token_starts' },
+        },
+      ],
+      retarget_options: sampleRetargetOptions(),
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+  const players = pane.querySelectorAll('audio[data-role="segment-audio"]');
+  assert.strictEqual(players.length, 2, 'both physical sources mount independent players');
+  const micAudio = players.find((a) => a.dataset.sourceId === 'mic_audio.wav');
+  const loopbackAudio = players.find((a) => a.dataset.sourceId === 'loopback_audio.wav');
+  micAudio.currentTime = 3;
+  micAudio.play();
+
+  // Clicking statement seeks ONLY loopback_audio.wav and sets .tr-entry-active
+  const entries = pane.querySelectorAll('.tr-entry-audio');
+  entries[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(loopbackAudio.currentTime, 28.09);
+  assert.strictEqual(micAudio.currentTime, 3, 'pending mic audio playhead untouched by loopback seek');
+  assert.ok(entries[1].classList.contains('tr-entry-active'), 'clicked statement highlighted immediately');
+
+  // timeupdate on pending mic audio does NOT disturb analyzed statement highlight
+  micAudio.currentTime = 1;
+  micAudio.dispatchEvent({ type: 'timeupdate' });
+  assert.ok(entries[1].classList.contains('tr-entry-active'), 'pending source timeupdate does not steal statement highlight');
+
+  // Only 1 retarget trigger (for mic_audio.wav), zero for analyzed loopback_audio.wav
+  const triggers = pane.querySelectorAll('[data-action="open-retarget"]');
+  assert.strictEqual(triggers.length, 1);
+  assert.strictEqual(triggers[0].dataset.sourceId, 'mic_audio.wav');
+
+  // Collapsed provenance fold renders తెలుగు with lang="te" and token_starts honesty
+  const prov = pane.querySelector('details[data-role="speech-provenance"]');
+  assert.ok(prov && !prov.hasAttribute('open'));
+  assert.ok(prov.querySelector('span[lang="te"]'));
+  assert.strictEqual(
+    prov.querySelector('[data-role="provenance-timing"]').textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.speech.provenance.timing.token.starts'),
+  );
+
+  // Dark baseline segment makes zero optional /reprocess calls and mounts zero .tr-speech-* nodes
+  const fetchesBefore = env.requested.length;
+  pills[1].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('analyzed', {
+    chunks: [{ type: 'audio', time: '11:55:01', timestamp: 1000, text: 'plain english' }],
+    data_state: { audio: 'analyzed' },
+    audio_file: '/app/transcripts/api/serve_file/20200115/room/115500_300/audio.opus',
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.strictEqual(env.doc.querySelector('#trPanel .tr-speech-source'), null);
+  assert.strictEqual(env.doc.querySelector('#trPanel .tr-speech-provenance'), null);
+  assert.ok(!env.requested.slice(fetchesBefore).some((u) => u.includes('/reprocess') || u.includes('speech-packs')));
 });

@@ -4673,3 +4673,95 @@ journal.window.tiles.err.unsupportedheader = ఈ టైల్‌లో మద్
 
 journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssemblyను వాడుతున్నట్టు కనిపిస్తోంది, టైల్ వ్యూలో దానికి మద్దతు లేదు.
 journal.window.chrome.portal.english.notice = సేవల పోర్టల్‌లోని నిబంధనలు మరియు ఒప్పంద దశలు ఇంగ్లీష్‌లో ఉన్నాయి. మీకు ప్రశ్నలు ఉంటే, support.solstone.app లో అడగండి.
+
+
+journal.window.home.languages.pilot.local.heading = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్ ప్రయత్నించడానికి సిద్ధంగా ఉంది
+
+journal.window.home.languages.pilot.local.body.model.only = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. ఇది ఇంకా ఇన్‌స్టాల్ కాకపోతే, ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $model_size } మాటల మోడల్ ఫైళ్లను, లోకల్ మాటల సహాయకాన్ని డౌన్‌లోడ్ చేస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
+
+journal.window.home.languages.pilot.local.body.total = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. ఇది ఇంకా ఇన్‌స్టాల్ కాకపోతే, ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $total_size } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
+
+journal.window.home.languages.pilot.local.action = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి
+
+journal.window.home.languages.pilot.local.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్ ఇంకా లేదు
+
+journal.window.home.languages.pilot.hosted.unavailable.body = { $language } మాకు ముఖ్యం, దాన్ని కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌లోకి కూడా తీసుకురావడానికి మేము కృషి చేస్తున్నాము. అప్పటి వరకు, { $language } భాషకు సెట్ చేసిన ఆడియో మీ జర్నల్‌లోనే వేచి ఉంటుంది, బయటకు పంపబడదు. ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మారిస్తే, మీ జర్నల్ కంప్యూటర్‌లో { $language } లోకల్ పైలట్ ప్రయత్నించడానికి సిద్ధంగా ఉంది.
+
+journal.window.home.languages.pilot.hosted.unavailable.action = ఆలోచన తెరవండి
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
+
+journal.window.health.speech.packs.row.title = { $language } మాటల ఫైళ్లు
+
+journal.window.health.speech.packs.state.downloading = { $language } మాటల ఫైళ్లు డౌన్‌లోడ్ అవుతున్నాయి
+
+journal.window.health.speech.packs.state.downloading.received.only = { $language } మాటల ఫైళ్లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది)
+
+journal.window.health.speech.packs.state.verifying = { $language } మాటల ఫైళ్లను సరిచూస్తోంది
+
+journal.window.health.speech.packs.state.offline = { $language } డౌన్‌లోడ్ మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
+
+journal.window.health.speech.packs.state.metered = పరిమిత డేటా నెట్‌వర్క్‌లో { $language } డౌన్‌లోడ్ పాజ్ అయింది
+
+journal.window.health.speech.packs.state.manual = { $language } మాటల ఫైళ్లు ఇన్‌స్టాల్ కాలేదు
+
+journal.window.health.speech.packs.state.suppressed = ఈ జర్నల్ కోసం { $language } మాటల ఫైళ్లు ఆఫ్ చేయబడ్డాయి
+
+journal.window.health.speech.packs.state.low.disk = { $language } మాటల ఫైళ్లకు డిస్క్‌లో చోటు సరిపోదు
+
+journal.window.health.speech.packs.state.failed = { $language } మాటల సెటప్ పూర్తి కాలేకపోయింది
+
+journal.window.health.speech.packs.state.update.failed = { $language } మాటల ఫైళ్లు పని చేస్తున్నాయి (అప్‌డేట్ పూర్తి కాలేకపోయింది)
+
+journal.window.health.speech.packs.state.update.metered = { $language } మాటల ఫైళ్లు పని చేస్తున్నాయి (పరిమిత డేటా నెట్‌వర్క్‌లో అప్‌డేట్ పాజ్ అయింది)
+
+journal.window.health.speech.packs.state.hosted.unavailable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు
+
+journal.window.health.speech.packs.state.target.unsupported = మీ జర్నల్ కంప్యూటర్ లోకల్ { $language } ట్రాన్స్క్రిప్షన్ నడపలేదు
+
+journal.window.health.speech.packs.state.unsupported.language = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు
+
+journal.window.health.speech.packs.state.unknown = { $language } మాటల ఫైళ్లను సరిచూడలేకపోయింది
+
+journal.window.health.speech.packs.state.unknown.generic = మాటల ఫైళ్లను సరిచూడలేకపోయింది
+
+journal.window.health.speech.packs.explanation.offline = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది. ఇప్పటి వరకు { $saved } సేవ్ అయింది; ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.health.speech.packs.explanation.metered = పరిమిత డేటా కనెక్షన్‌లో ఆటోమేటిక్ డౌన్‌లోడ్‌లు పాజ్ అవుతాయి. { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం పరిమితి లేని నెట్‌వర్క్‌లో ఉన్నప్పుడు మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో డౌన్‌లోడ్‌ను స్టార్ట్ చేయవచ్చు.
+
+journal.window.health.speech.packs.explanation.manual = ఈ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } ఇన్‌స్టాల్ చేయండి.
+
+journal.window.health.speech.packs.explanation.suppressed = ఈ జర్నల్ కోసం { $language } తీసివేయబడింది లేదా రద్దు చేయబడింది. ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో దాన్ని ఇన్‌స్టాల్ చేయండి, లేదా ట్రాన్స్క్రిప్ట్‌లలో వేచి ఉన్న రికార్డింగ్‌ల భాషను మార్చండి.
+
+journal.window.health.speech.packs.explanation.low.disk = మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $required } ఖాళీ అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). అక్కడ కొంత చోటు ఖాళీ చేసి, ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.health.speech.packs.explanation.failed = మళ్ళీ ప్రయత్నించడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి.
+
+journal.window.health.speech.packs.explanation.update.failed = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు ఎప్పటిలాగే ట్రాన్స్క్రిప్ట్ చేస్తూనే ఉంటాయి. అప్‌డేట్‌ను మళ్ళీ ప్రయత్నించడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి.
+
+journal.window.health.speech.packs.explanation.update.metered = ఇన్‌స్టాల్ అయిన { $language } మాటల ఫైళ్లు ఎప్పటిలాగే ట్రాన్స్క్రిప్ట్ చేస్తూనే ఉంటాయి. పరిమిత డేటా కనెక్షన్‌లో అప్‌డేట్ డౌన్‌లోడ్ చేయడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి, లేదా పరిమితి లేని నెట్‌వర్క్ కోసం వేచి ఉండండి.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి, లేదా కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ దీనికి మద్దతు ఇచ్చే వరకు వేచి ఉండండి.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = వేచి ఉన్న ఆడియో మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడదు.
+
+journal.window.health.speech.packs.explanation.unsupported.language = ఈ విడుదలలో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు. వేచి ఉన్న రికార్డింగ్‌లు మీ జర్నల్‌లోనే ఉంటాయి.
+
+journal.window.health.speech.packs.explanation.unknown = { $language } లోకల్ స్థితిని ఇప్పుడు చదవలేకపోయింది.
+
+journal.window.health.speech.packs.explanation.unknown.generic = లోకల్ మాటల ఫైళ్ల స్థితిని ఇప్పుడు చదవలేకపోయింది.
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] 1 రికార్డింగ్ వేచి ఉంది
+   *[other] { $count } రికార్డింగ్‌లు వేచి ఉన్నాయి
+}
+
+journal.window.health.speech.packs.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో చూడండి
+
+journal.window.health.speech.packs.open.settings = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి
+
+journal.window.health.speech.packs.open.thinking = ఆలోచన తెరవండి

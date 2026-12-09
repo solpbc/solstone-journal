@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech wait missing original trash.",
+  "context": "Journal window, transcripts view. speech wait missing original trash.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5d8e2bf93183e7437636077b59ae445f94643826be2d52bc1ea3ea20519894e6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

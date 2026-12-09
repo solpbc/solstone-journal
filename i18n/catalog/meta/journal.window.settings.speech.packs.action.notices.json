@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs action notices.",
+  "context": "Journal window, settings view. speech packs action notices.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "655f66e385005201164d0568a09b9159151d82dfb8b9186fc7c4fef8ff4510bb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

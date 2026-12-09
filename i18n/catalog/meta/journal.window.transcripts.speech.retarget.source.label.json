@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget source label.",
+  "context": "Journal window, transcripts view. speech retarget source label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d83b19ba24fa0f2d09f187329ff663350cbffba9460b527836f52468872d9d8d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. transcribe language name te.",
+  "context": "Journal window, settings view. transcribe language name te.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6a7504e271057cb2bcf08cefafbb302d7feda667b3398deba6d23667355eaa0e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

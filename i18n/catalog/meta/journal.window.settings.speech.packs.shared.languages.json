@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs shared languages.",
+  "context": "Journal window, settings view. speech packs shared languages.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "family_size",
+      "type": "string"
+    },
+    {
+      "name": "other_languages",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a958752bc719f06b16b0f302b425727f6cd24075829a058f4f1cbf8db735e48a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

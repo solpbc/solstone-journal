@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait unknown body.",
+  "context": "Journal window, transcripts view. speech wait unknown body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d266ea3c6bb99bfa5a5ed57605d65ea9b9d3034fa6fe7f7b3011ef94f856875d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

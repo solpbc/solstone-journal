@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness unknown.",
+  "context": "Journal window, settings view. spoken readiness unknown.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7d934216c67846ef3898de8c3a5ae1a754c4dd601b02298de7a84375a6c7c09c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

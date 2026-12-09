@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs action preinstall.",
+  "context": "Journal window, settings view. speech packs action preinstall.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df996724dca9d0f8e2183554a2832491983a45dcdb7d73c6d4949ec9d631b2a7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

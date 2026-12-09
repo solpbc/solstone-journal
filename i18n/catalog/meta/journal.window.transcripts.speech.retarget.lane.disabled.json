@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget lane disabled.",
+  "context": "Journal window, transcripts view. speech retarget lane disabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "41459392ce6c6cee30df09ce86c99fb30d23b7db5afef31f12db92b1ac6974c2",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

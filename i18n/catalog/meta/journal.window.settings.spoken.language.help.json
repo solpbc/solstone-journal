@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. spoken language help.",
+  "context": "Journal window, settings view. spoken language help.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21a834644318a70383e0a4f00dbc812b8518448f4b002ad2b41e2a5b1d92b241",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

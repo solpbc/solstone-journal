@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait failed heading.",
+  "context": "Journal window, transcripts view. speech wait failed heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "648fdbde28c627b0f2a4b179300a9a5012444f60580a0dc5ae0f6d466cbc56ef",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

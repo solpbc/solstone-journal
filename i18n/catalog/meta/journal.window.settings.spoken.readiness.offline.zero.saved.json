@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness offline zero saved.",
+  "context": "Journal window, settings view. spoken readiness offline zero saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "86f06d72f8acf3db4815e5a70c2aafa0723e786cd0f1255b8c057b0d054b98cd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

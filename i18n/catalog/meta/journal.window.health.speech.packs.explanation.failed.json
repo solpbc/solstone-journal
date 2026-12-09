@@ -1,0 +1,16 @@
+{
+  "description": "Health view. speech packs explanation failed.",
+  "context": "Journal window, health view. speech packs explanation failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "863c6babfe9afafa07c86cb7da3e120277c000ad80383d2f46f1e03e18bb57d6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

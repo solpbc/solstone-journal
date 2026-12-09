@@ -4545,3 +4545,120 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = ఫోటోలు మరియు బటన్ నొక్కులు
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ఈ సెగ్మెంట్ లొకేషన్‌ను మాత్రమే ఉంచుతుంది.
+
+
+journal.window.transcripts.speech.bound.language = మాట్లాడే భాష: { $language }
+
+journal.window.transcripts.speech.origin.override = ఈ రికార్డింగ్ కోసం మార్చబడింది
+
+journal.window.transcripts.speech.wait.downloading.heading = { $language } మాటల ఫైళ్ల కోసం వేచి ఉంది
+
+journal.window.transcripts.speech.wait.downloading.body = మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తోంది ({ $received } / { $total }). మీ రికార్డింగ్‌ను పైన ప్లే చేయవచ్చు, ఫైళ్లు సిద్ధమైన వెంటనే ఆటోమేటిక్‌గా ట్రాన్స్క్రిప్ట్ అవుతుంది.
+
+journal.window.transcripts.speech.wait.downloading.received.only = మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తోంది ({ $received } డౌన్‌లోడ్ అయింది). మీ రికార్డింగ్‌ను పైన ప్లే చేయవచ్చు, ఫైళ్లు సిద్ధమైన వెంటనే ఆటోమేటిక్‌గా ట్రాన్స్క్రిప్ట్ అవుతుంది.
+
+journal.window.transcripts.speech.wait.downloading.preparing = మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను సిద్ధం చేస్తోంది. మీ రికార్డింగ్‌ను పైన ప్లే చేయవచ్చు, ఫైళ్లు సిద్ధమైన వెంటనే ఆటోమేటిక్‌గా ట్రాన్స్క్రిప్ట్ అవుతుంది.
+
+journal.window.transcripts.speech.wait.verifying.heading = { $language } మాటల ఫైళ్లను సరిచూస్తోంది
+
+journal.window.transcripts.speech.wait.verifying.body = ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేసే ముందు మీ జర్నల్ కంప్యూటర్ డౌన్‌లోడ్‌ను ధృవీకరిస్తోంది.
+
+journal.window.transcripts.speech.wait.offline.heading = { $language } డౌన్‌లోడ్ మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
+
+journal.window.transcripts.speech.wait.offline.body = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది ({ $saved } సేవ్ అయింది). ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.transcripts.speech.wait.metered.heading = పరిమితి లేని కనెక్షన్ కోసం వేచి ఉంది
+
+journal.window.transcripts.speech.wait.metered.body = మీ జర్నల్ కంప్యూటర్ పరిమిత డేటా కనెక్షన్‌లో ఉంది, కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది. పరిమితి లేని నెట్‌వర్క్‌లో ఉన్నప్పుడు అది స్టార్ట్ అవుతుంది, లేదా మీరు ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో దాన్ని స్టార్ట్ చేయవచ్చు.
+
+journal.window.transcripts.speech.wait.manual.heading = { $language } మాటల ఫైళ్ల కోసం వేచి ఉంది
+
+journal.window.transcripts.speech.wait.manual.body = ఈ జర్నల్ కోసం ఆటోమేటిక్ మాటల ప్యాక్ డౌన్‌లోడ్‌లు ఆఫ్‌లో ఉన్నాయి. ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేయడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో { $language } ఇన్‌స్టాల్ చేయండి.
+
+journal.window.transcripts.speech.wait.suppressed.heading = ఈ జర్నల్ కోసం { $language } మాటల ఫైళ్లు ఆఫ్ చేయబడ్డాయి
+
+journal.window.transcripts.speech.wait.suppressed.body = ఈ జర్నల్ కోసం { $language } తీసివేయబడింది లేదా రద్దు చేయబడింది. ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేయడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో దాన్ని ఇన్‌స్టాల్ చేయండి, లేదా కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోండి.
+
+journal.window.transcripts.speech.wait.low.disk.heading = మీ జర్నల్ కంప్యూటర్‌లో చోటు సరిపోదు
+
+journal.window.transcripts.speech.wait.low.disk.body = { $language } మాటల ఫైళ్లను ఇన్‌స్టాల్ చేయడానికి సుమారు { $required } ఖాళీ అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). ఆ కంప్యూటర్‌లో కొంత చోటు ఖాళీ చేసి, ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.transcripts.speech.wait.failed.heading = { $language } మాటల ఫైళ్లను సిద్ధం చేయలేకపోయింది
+
+journal.window.transcripts.speech.wait.failed.body = మీ జర్నల్ కంప్యూటర్‌లో { $language } సెటప్ మధ్యలో ఆగింది. మళ్ళీ ప్రయత్నించడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయలేదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి, లేదా కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ దీనికి మద్దతు ఇచ్చే వరకు వేచి ఉండండి.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయలేదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు.
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = మాటల ట్రాన్స్క్రిప్షన్ యాక్టివ్‌లో లేదు
+
+journal.window.transcripts.speech.wait.lane.disabled.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. ఆడియో ఎలా ట్రాన్స్క్రిప్ట్ కావాలో ఎంచుకోవడానికి ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు లేదా ఆలోచన చూడండి.
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = మీ జర్నల్ కంప్యూటర్ { $language } మాటలను లోకల్‌గా ట్రాన్స్క్రిప్ట్ చేయలేదు
+
+journal.window.transcripts.speech.wait.target.unsupported.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది. కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోవచ్చు లేదా మీ జర్నల్‌ను మద్దతు ఉన్న కంప్యూటర్‌కు తరలించవచ్చు.
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు
+
+journal.window.transcripts.speech.wait.unsupported.language.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోవచ్చు.
+
+journal.window.transcripts.speech.wait.unknown.heading = { $language } మాటల ఫైళ్లను సరిచూడలేకపోయింది
+
+journal.window.transcripts.speech.wait.unknown.body = ప్రస్తుతం మీ జర్నల్ కంప్యూటర్‌లో { $language } లోకల్ స్థితిని చదవలేకపోయింది. స్థితి సరిచూడగలిగే వరకు ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది.
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = అసలు ఆడియో ట్రాష్‌లో ఉంది
+
+journal.window.transcripts.speech.wait.missing.original.trash = ఈ రికార్డింగ్ అసలు ఆడియో ట్రాష్‌లో ఉంది. దీన్ని ట్రాన్స్క్రిప్ట్ చేయడానికి ముందు ట్రాష్ నుండి రీస్టోర్ చేయండి.
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = అసలు ఆడియో అందుబాటులో లేదు
+
+journal.window.transcripts.speech.wait.missing.original.purged = మీ జర్నల్‌లో అసలు ఆడియో అందుబాటులో లేదు, కాబట్టి ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేయడం సాధ్యం కాదు.
+
+journal.window.transcripts.speech.retarget.trigger = ఈ రికార్డింగ్ భాష మార్చండి
+
+journal.window.transcripts.speech.retarget.source.label = ఆడియో మూలం
+
+journal.window.transcripts.speech.retarget.language.label = ఈ రికార్డింగ్ భాష
+
+journal.window.transcripts.speech.retarget.scope = ఈ రికార్డింగ్‌కు మాత్రమే మారుతుంది. మీ జర్నల్ డిఫాల్ట్ ({ $default_language }) అలాగే ఉంటుంది.
+
+journal.window.transcripts.speech.retarget.scope.generic = ఈ రికార్డింగ్‌కు మాత్రమే మారుతుంది. మీ జర్నల్ డిఫాల్ట్ మారదు.
+
+journal.window.transcripts.speech.retarget.lane.local = ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌కు సెట్ అయింది. అసలు ఆడియో అందుబాటులో ఉంది.
+
+journal.window.transcripts.speech.retarget.lane.confidential = ఆడియో ట్రాన్స్క్రిప్షన్ కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌కు సెట్ అయింది. అసలు ఆడియో అందుబాటులో ఉంది.
+
+journal.window.transcripts.speech.retarget.lane.disabled = అసలు ఆడియో అందుబాటులో ఉంది. మాటల ట్రాన్స్క్రిప్షన్ ప్రస్తుతం యాక్టివ్‌లో లేదు, కాబట్టి అది యాక్టివ్ అయ్యే వరకు ఈ రికార్డింగ్ వేచి ఉంటుంది.
+
+journal.window.transcripts.speech.retarget.size.note.model.only = { $language } ఇంకా ఇన్‌స్టాల్ కాకపోతే, { $language } కోసం ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, మీ జర్నల్ కంప్యూటర్ సుమారు { $model_size } మోడల్ ఫైళ్లను, లోకల్ మాటల సహాయకాన్ని డౌన్‌లోడ్ చేస్తుంది.
+
+journal.window.transcripts.speech.retarget.size.note.total = { $language } ఇంకా ఇన్‌స్టాల్ కాకపోతే, { $language } కోసం ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, మీ జర్నల్ కంప్యూటర్ సుమారు { $total_size } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది.
+
+journal.window.transcripts.speech.retarget.submit = ఈ రికార్డింగ్‌కు { $language } వాడండి
+
+journal.window.transcripts.speech.retarget.cancel = { $current_language } ఉంచండి
+
+journal.window.transcripts.speech.retarget.saved = ఈ రికార్డింగ్ { $language } భాషకు అప్‌డేట్ అయింది. మీ జర్నల్ డిఫాల్ట్ మారదు.
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = మీ మార్పు చేరేలోపే ఈ రికార్డింగ్ ట్రాన్స్క్రిప్షన్ పూర్తయింది, కాబట్టి దాని ట్రాన్స్క్రిప్ట్ అలాగే ఉండిపోయింది.
+
+journal.window.transcripts.speech.retarget.error.missing.original = అసలు ఆడియో ఇక అందుబాటులో లేదు, కాబట్టి ఈ రికార్డింగ్‌ను అప్‌డేట్ చేయడం సాధ్యం కాదు.
+
+journal.window.transcripts.speech.retarget.error.changed = మీరు ఎడిట్ చేస్తుండగా ఈ రికార్డింగ్ మారింది. తాజా స్థితితో రిఫ్రెష్ అయింది.
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = ఈ రికార్డింగ్ తాజా స్థితిని రిఫ్రెష్ చేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.transcripts.speech.provenance.summary = ట్రాన్స్క్రిప్ట్ వివరాలు
+
+journal.window.transcripts.speech.provenance.language = మాట్లాడే భాష: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = ప్లేబ్యాక్ మాట్లాడిన ప్రతి వాక్యం ఆరంభానికి వెళ్తుంది.
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = ప్లేబ్యాక్ మాట్లాడిన ప్రతి వాక్యానికి వెళ్తుంది, ప్రతి పదం సమయం కూడా సేవ్ అయింది.
+
+journal.window.transcripts.speech.provenance.timing.segment = ప్లేబ్యాక్ ఈ రికార్డింగ్ ఆరంభానికి వెళ్తుంది.

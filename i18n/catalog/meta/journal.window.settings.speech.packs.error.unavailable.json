@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs error unavailable.",
+  "context": "Journal window, settings view. speech packs error unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a152307b3ffa265829c82ae485d4912fa2f739d45f343b84708b5f58881e0df3",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs receipt rolled back.",
+  "context": "Journal window, settings view. speech packs receipt rolled back.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f0001078dda1d2d62eb12f6dec0f26762822dde1de1614298d288171d208b4b4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

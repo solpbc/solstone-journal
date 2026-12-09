@@ -1,0 +1,38 @@
+{
+  "description": "Settings view. speech packs remove confirm shared lang.",
+  "context": "Journal window, settings view. speech packs remove confirm shared lang.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "family_size",
+      "type": "string"
+    },
+    {
+      "name": "other_languages",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f0758184a421fa818732953289870811d5d53d37360b42155fd93e958f173e20",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "other_count",
+    "type": "cardinal"
+  }
+}

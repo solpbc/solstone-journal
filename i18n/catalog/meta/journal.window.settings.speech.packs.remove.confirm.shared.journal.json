@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs remove confirm shared journal.",
+  "context": "Journal window, settings view. speech packs remove confirm shared journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "family_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "03a7e680380acba842069796f4a001e2835ba1e06c613668eb739194a6a0c9ed",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

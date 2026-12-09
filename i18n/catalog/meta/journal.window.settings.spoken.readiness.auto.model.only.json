@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. spoken readiness auto model only.",
+  "context": "Journal window, settings view. spoken readiness auto model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "model_size",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "08fd24086bbf5268321cc851e211ea42bdb47288985b7d187a469e33554eac4e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

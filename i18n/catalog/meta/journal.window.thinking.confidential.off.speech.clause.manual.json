@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off speech clause manual.",
+  "context": "Journal window, thinking view. confidential off speech clause manual.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "40390068a82227077065f32568b66481cacdcd5eb40a5a6b08a4b9a514a52d90",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

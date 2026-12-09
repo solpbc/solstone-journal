@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs details origin note.",
+  "context": "Journal window, settings view. speech packs details origin note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d13e362b6c64342db031dbb7cc496a9266d48fa7d15ee6ed0837cd7487508c94",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

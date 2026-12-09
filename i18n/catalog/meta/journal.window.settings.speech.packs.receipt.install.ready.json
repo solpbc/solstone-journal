@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs receipt install ready.",
+  "context": "Journal window, settings view. speech packs receipt install ready.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e51a2b087834a9988631a57e631b757d33b09a3e0c18e01648095f0f8bd244ce",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

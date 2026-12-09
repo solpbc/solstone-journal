@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs receipt auto on.",
+  "context": "Journal window, settings view. speech packs receipt auto on.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "390c18bc57e2e7b68a993474825a74465f37a3f725e512250107390adb7dee1f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

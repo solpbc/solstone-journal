@@ -4093,3 +4093,120 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = 照片和按键
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = 这个段仅保存位置信息。
+
+
+journal.window.transcripts.speech.bound.language = 说话语言：{ $language }
+
+journal.window.transcripts.speech.origin.override = 已为此录音更改
+
+journal.window.transcripts.speech.wait.downloading.heading = 正在等待{ $language }语音文件
+
+journal.window.transcripts.speech.wait.downloading.body = 你的 journal 所在的电脑正在下载{ $language }语音文件（{ $received } / { $total }）。你的录音可在上方播放，就绪后会自动转写。
+
+journal.window.transcripts.speech.wait.downloading.received.only = 你的 journal 所在的电脑正在下载{ $language }语音文件（已下载 { $received }）。你的录音可在上方播放，就绪后会自动转写。
+
+journal.window.transcripts.speech.wait.downloading.preparing = 你的 journal 所在的电脑正在准备{ $language }语音文件。你的录音可在上方播放，就绪后会自动转写。
+
+journal.window.transcripts.speech.wait.verifying.heading = 正在检查{ $language }语音文件
+
+journal.window.transcripts.speech.wait.verifying.body = 你的 journal 所在的电脑正在验证下载内容，随后再转写这段录音。
+
+journal.window.transcripts.speech.wait.offline.heading = 等待重试{ $language }下载
+
+journal.window.transcripts.speech.wait.offline.body = { $language }下载已暂停，因为你的 journal 所在的电脑无法连上 updates.solstone.app（已保存 { $saved }）。它会自动重试。
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = { $language }下载已暂停，因为你的 journal 所在的电脑无法连上 updates.solstone.app。它会自动重试。
+
+journal.window.transcripts.speech.wait.metered.heading = 正在等待不按流量计费的连接
+
+journal.window.transcripts.speech.wait.metered.body = 你的 journal 所在的电脑正使用按流量计费的连接，因此{ $language }下载已暂停。连接到不按流量计费的网络后会自动开始，你也可以在转写设置中开始下载。
+
+journal.window.transcripts.speech.wait.manual.heading = 正在等待{ $language }语音文件
+
+journal.window.transcripts.speech.wait.manual.body = 此 journal 已关闭自动下载语音包。请在转写设置中安装{ $language }，以转写这段录音。
+
+journal.window.transcripts.speech.wait.suppressed.heading = 已为此 journal 关闭{ $language }语音文件
+
+journal.window.transcripts.speech.wait.suppressed.body = 此 journal 已移除或取消{ $language }。请在转写设置中安装它以转写这段录音，或在下方为这段录音选择其他语言。
+
+journal.window.transcripts.speech.wait.low.disk.heading = 你的 journal 所在的电脑空间不足
+
+journal.window.transcripts.speech.wait.low.disk.body = 安装{ $language }语音文件需要约 { $required } 可用空间（当前可用 { $free }）。在那台电脑上腾出空间，然后在转写设置中重试。
+
+journal.window.transcripts.speech.wait.failed.heading = 无法准备{ $language }语音文件
+
+journal.window.transcripts.speech.wait.failed.body = 你的 journal 所在的电脑上的{ $language }设置被中断了。打开转写设置以重试。
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing 不支持转写{ $language }
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing 尚未支持转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点，或等待 confidential processing 支持该语言。
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing 无法转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = 语音转写未启用
+
+journal.window.transcripts.speech.wait.lane.disabled.body = 这段录音会留在你的 journal 里。查看转写设置或思考页，选择如何转写音频。
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = 你的 journal 所在的电脑无法在本机转写{ $language }
+
+journal.window.transcripts.speech.wait.target.unsupported.body = 这段录音会留在你的 journal 里。你可以在下方为这段录音选择其他语言，或将你的 journal 移到受支持的电脑上。
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = { $language }转写不可用
+
+journal.window.transcripts.speech.wait.unsupported.language.body = 这段录音会留在你的 journal 里，没有被发送出去。你可以在下方为这段录音选择其他语言。
+
+journal.window.transcripts.speech.wait.unknown.heading = 无法检查{ $language }语音文件
+
+journal.window.transcripts.speech.wait.unknown.body = 目前无法读取你的 journal 所在的电脑上{ $language }的本机状态。在能够检查状态之前，这段录音会留在你的 journal 里。
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = 原始音频在回收站里
+
+journal.window.transcripts.speech.wait.missing.original.trash = 这段录音的原始音频在回收站里。先从回收站恢复它，才能进行转写。
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = 原始音频不可用
+
+journal.window.transcripts.speech.wait.missing.original.purged = 你的 journal 里没有这段录音的原始音频，因此无法转写这段录音。
+
+journal.window.transcripts.speech.retarget.trigger = 更改这段录音的语言
+
+journal.window.transcripts.speech.retarget.source.label = 音频来源
+
+journal.window.transcripts.speech.retarget.language.label = 这段录音的语言
+
+journal.window.transcripts.speech.retarget.scope = 仅更改这段录音。你的 journal 的默认语言仍为{ $default_language }。
+
+journal.window.transcripts.speech.retarget.scope.generic = 仅更改这段录音。你的 journal 的默认语言保持不变。
+
+journal.window.transcripts.speech.retarget.lane.local = 音频转写已设为你的 journal 所在的电脑。原始音频可用。
+
+journal.window.transcripts.speech.retarget.lane.confidential = 音频转写已设为 confidential processing。原始音频可用。
+
+journal.window.transcripts.speech.retarget.lane.disabled = 原始音频可用。语音转写目前未启用，因此这段录音会等待，直到它启用。
+
+journal.window.transcripts.speech.retarget.size.note.model.only = 如果尚未安装{ $language }且允许自动下载{ $language }，你的 journal 所在的电脑会下载约 { $model_size } 的模型文件以及本机语音辅助程序。
+
+journal.window.transcripts.speech.retarget.size.note.total = 如果尚未安装{ $language }且允许自动下载{ $language }，你的 journal 所在的电脑会下载约 { $total_size } 的语音文件。
+
+journal.window.transcripts.speech.retarget.submit = 为这段录音使用{ $language }
+
+journal.window.transcripts.speech.retarget.cancel = 保留{ $current_language }
+
+journal.window.transcripts.speech.retarget.saved = 已将这段录音更新为{ $language }。你的 journal 的默认语言保持不变。
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = 在你的更改到达前，这段录音已完成转写，因此其转写内容保持原样。
+
+journal.window.transcripts.speech.retarget.error.missing.original = 原始音频已不可用，因此无法更新这段录音。
+
+journal.window.transcripts.speech.retarget.error.changed = 在你编辑期间，这段录音发生了变化。已刷新为最新状态。
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = 无法刷新这段录音的最新状态。过一会儿再试。
+
+journal.window.transcripts.speech.provenance.summary = 转写详细信息
+
+journal.window.transcripts.speech.provenance.language = 说话语言：{ $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = 播放会跳到每句发言的开头。
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = 播放会跳到每句发言，并保存了逐词时间信息。
+
+journal.window.transcripts.speech.provenance.timing.segment = 播放会跳到这段录音的开头。

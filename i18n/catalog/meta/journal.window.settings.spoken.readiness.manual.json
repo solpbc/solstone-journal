@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness manual.",
+  "context": "Journal window, settings view. spoken readiness manual.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ac660add1eee2f987e938c434a539643e119689f1f6dd582c666086fddefabc5",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

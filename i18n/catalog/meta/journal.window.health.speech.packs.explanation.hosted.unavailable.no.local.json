@@ -1,0 +1,16 @@
+{
+  "description": "Health view. speech packs explanation hosted unavailable no local.",
+  "context": "Journal window, health view. speech packs explanation hosted unavailable no local.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c709be21134ee372e1d14d094d2d3b79879fb366612190452e035c7e21b09fcc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

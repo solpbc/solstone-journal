@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs policy auto paused active.",
+  "context": "Journal window, settings view. speech packs policy auto paused active.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "saved",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "54d598573426b8789bf79a0b010d17e7587591a7e7a2b2ee4f2ea9e537ab33d8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

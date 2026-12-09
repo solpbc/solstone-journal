@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness metered.",
+  "context": "Journal window, settings view. spoken readiness metered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1334b4222e09d6ff83ce3fe5379bd5edb70081c2740b5661a68d99998ca58772",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

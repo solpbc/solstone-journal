@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs error stale operation.",
+  "context": "Journal window, settings view. speech packs error stale operation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2d3695ac07793e1fc039b1e1d43c07296701c900a39c958254a27a8a2d4b50bb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

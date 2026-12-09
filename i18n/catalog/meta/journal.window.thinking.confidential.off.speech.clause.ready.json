@@ -1,0 +1,16 @@
+{
+  "description": "Thinking view. confidential off speech clause ready.",
+  "context": "Journal window, thinking view. confidential off speech clause ready.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1287f87a06836abdb2cbca269db0e2097387b2b118f098c39bb84e5607ef10bd",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

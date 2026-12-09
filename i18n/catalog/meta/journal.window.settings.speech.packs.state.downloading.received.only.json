@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state downloading received only.",
+  "context": "Journal window, settings view. speech packs state downloading received only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "received",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e44d9ff6c3d4afd7dc4a69210210e7ddd0a0f48823b03e538ca0c788ad8b5f81",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

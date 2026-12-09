@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs action install.",
+  "context": "Journal window, settings view. speech packs action install.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bd453d5945b974100f81fb04ca2b5298d7e6e8060d70bc58f740a90706dcc886",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

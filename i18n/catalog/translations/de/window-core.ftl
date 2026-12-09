@@ -4669,3 +4669,95 @@ journal.window.year.year.invalid = dieses Jahr konnte nicht verwendet werden.
 
 journal.window.year.year.invalid.detail = Ungültiges Jahr, YYYY erwartet
 journal.window.chrome.portal.english.notice = die Nutzungsbedingungen und die Vertragsschritte im Diensteportal sind auf Englisch. wenn du Fragen hast, frag unter support.solstone.app.
+
+
+journal.window.home.languages.pilot.local.heading = Sprachtranskription für { $language } ist auf dem Computer deines Journals zum Ausprobieren bereit
+
+journal.window.home.languages.pilot.local.body.model.only = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Sprachmodelldateien sowie das lokale Sprach-Hilfsprogramm für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
+
+journal.window.home.languages.pilot.local.body.total = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
+
+journal.window.home.languages.pilot.local.action = Transkriptionseinstellungen öffnen
+
+journal.window.home.languages.pilot.local.tell = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = Sprachtranskription für { $language } läuft noch nicht über die vertrauliche Verarbeitung
+
+journal.window.home.languages.pilot.hosted.unavailable.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es auch in die vertrauliche Verarbeitung zu bringen. bis dahin wartet Audio, das auf { $language } eingestellt ist, in deinem Journal und wird nicht nach außen gesendet. auf dem Computer deines Journals steht eine lokale Pilotversion für { $language } zum Ausprobieren bereit, wenn du die Audio-Transkription in Denken auf den Computer deines Journals umstellst.
+
+journal.window.home.languages.pilot.hosted.unavailable.action = Denken öffnen
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
+
+journal.window.health.speech.packs.row.title = Sprachdateien für { $language }
+
+journal.window.health.speech.packs.state.downloading = Sprachdateien für { $language } werden heruntergeladen
+
+journal.window.health.speech.packs.state.downloading.received.only = Sprachdateien für { $language } werden heruntergeladen ({ $received } heruntergeladen)
+
+journal.window.health.speech.packs.state.verifying = Sprachdateien für { $language } werden geprüft
+
+journal.window.health.speech.packs.state.offline = wartet auf erneuten Downloadversuch für { $language }
+
+journal.window.health.speech.packs.state.metered = Download für { $language } in getaktetem Netzwerk pausiert
+
+journal.window.health.speech.packs.state.manual = Sprachdateien für { $language } nicht installiert
+
+journal.window.health.speech.packs.state.suppressed = Sprachdateien für { $language } für dieses Journal ausgeschaltet
+
+journal.window.health.speech.packs.state.low.disk = nicht genug Speicherplatz für die Sprachdateien von { $language }
+
+journal.window.health.speech.packs.state.failed = Spracheinrichtung für { $language } konnte nicht abgeschlossen werden
+
+journal.window.health.speech.packs.state.update.failed = Sprachdateien für { $language } funktionieren (Aktualisierung konnte nicht abgeschlossen werden)
+
+journal.window.health.speech.packs.state.update.metered = Sprachdateien für { $language } funktionieren (Aktualisierung in getaktetem Netzwerk pausiert)
+
+journal.window.health.speech.packs.state.hosted.unavailable = vertrauliche Verarbeitung transkribiert { $language } nicht
+
+journal.window.health.speech.packs.state.target.unsupported = der Computer deines Journals kann { $language } nicht lokal transkribieren
+
+journal.window.health.speech.packs.state.unsupported.language = Transkription für { $language } ist nicht verfügbar
+
+journal.window.health.speech.packs.state.unknown = Sprachdateien für { $language } konnten nicht geprüft werden
+
+journal.window.health.speech.packs.state.unknown.generic = Sprachdateien konnten nicht geprüft werden
+
+journal.window.health.speech.packs.explanation.offline = der Computer deines Journals konnte updates.solstone.app nicht erreichen. bisher { $saved } gespeichert; er versucht es automatisch erneut.
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = der Computer deines Journals konnte updates.solstone.app nicht erreichen. er versucht es automatisch erneut.
+
+journal.window.health.speech.packs.explanation.metered = automatische Downloads pausieren bei einer getakteten Verbindung. für wartende oder neue Aufnahmen, die auf { $language } eingestellt sind, lädt der Computer deines Journals die Sprachdateien für { $language } über ein nicht getaktetes Netzwerk herunter, oder du startest den Download in den Transkriptionseinstellungen.
+
+journal.window.health.speech.packs.explanation.manual = automatische Sprachpaket-Downloads sind für dieses Journal ausgeschaltet. installiere { $language } in den Transkriptionseinstellungen.
+
+journal.window.health.speech.packs.explanation.suppressed = { $language } wurde für dieses Journal entfernt oder abgebrochen. installiere es in den Transkriptionseinstellungen oder ändere die Sprache wartender Aufnahmen in Transkripten.
+
+journal.window.health.speech.packs.explanation.low.disk = braucht etwa { $required } freien Speicherplatz auf dem Computer deines Journals (derzeit { $free } frei). gib dort Speicherplatz frei und versuch es dann in den Transkriptionseinstellungen erneut.
+
+journal.window.health.speech.packs.explanation.failed = öffne die Transkriptionseinstellungen, um es erneut zu versuchen.
+
+journal.window.health.speech.packs.explanation.update.failed = die installierten Sprachdateien für { $language } transkribieren wie gewohnt weiter. öffne die Transkriptionseinstellungen, um die Aktualisierung erneut zu versuchen.
+
+journal.window.health.speech.packs.explanation.update.metered = die installierten Sprachdateien für { $language } transkribieren wie gewohnt weiter. öffne die Transkriptionseinstellungen, um die Aktualisierung über die getaktete Verbindung herunterzuladen, oder warte auf ein nicht getaktetes Netzwerk.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet.
+
+journal.window.health.speech.packs.explanation.unsupported.language = die Transkription für { $language } ist in dieser Version nicht verfügbar. wartende Aufnahmen bleiben in deinem Journal.
+
+journal.window.health.speech.packs.explanation.unknown = der lokale Status für { $language } konnte gerade nicht gelesen werden.
+
+journal.window.health.speech.packs.explanation.unknown.generic = der lokale Status der Sprachdateien konnte gerade nicht gelesen werden.
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] 1 Aufnahme wartet
+   *[other] { $count } Aufnahmen warten
+}
+
+journal.window.health.speech.packs.open.transcripts = in Transkripten anzeigen
+
+journal.window.health.speech.packs.open.settings = Transkriptionseinstellungen öffnen
+
+journal.window.health.speech.packs.open.thinking = Denken öffnen

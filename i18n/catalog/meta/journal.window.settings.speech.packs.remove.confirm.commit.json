@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs remove confirm commit.",
+  "context": "Journal window, settings view. speech packs remove confirm commit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d6e42c0e62b88f2e527e4a0f178796756cfc0923edb83952a2db8c2ec364c869",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

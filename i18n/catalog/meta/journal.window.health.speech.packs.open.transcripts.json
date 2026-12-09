@@ -1,0 +1,16 @@
+{
+  "description": "Health view. speech packs open transcripts.",
+  "context": "Journal window, health view. speech packs open transcripts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8114f71922695666c9dd29c0955936e1620306f95deb7d296735668ac761a390",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

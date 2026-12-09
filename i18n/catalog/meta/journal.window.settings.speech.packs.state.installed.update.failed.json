@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state installed update failed.",
+  "context": "Journal window, settings view. speech packs state installed update failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "disk_used",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cdb950d7d2b9821eb0bb286a7fd06941056cb7e8d7f61aee6f21f39b9a80b1f1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -5158,3 +5158,96 @@ journal.window.view.tiles.label = riquadri
 
 journal.window.view.tiles.source = basato su Web Tiles, uno standard aperto
 journal.window.chrome.portal.english.notice = i termini e i passaggi del contratto nel portale dei servizi sono in inglese. se hai domande, chiedi su support.solstone.app.
+
+
+journal.window.home.languages.pilot.local.heading = il parlato in { $language } è pronto da provare sul computer del tuo diario
+
+journal.window.home.languages.pilot.local.body.model.only = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $model_size } di file del modello del parlato più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive ancora in { $language }.
+
+journal.window.home.languages.pilot.local.body.total = ora puoi provare la trascrizione del parlato in { $language } come pilota locale sul computer del tuo diario. se non è ancora installata e i download automatici sono consentiti, il computer del tuo diario scarica circa { $total_size } di file del parlato per le registrazioni in attesa o nuove impostate su { $language }. l'elaborazione confidenziale non trascrive ancora in { $language }.
+
+journal.window.home.languages.pilot.local.action = apri le impostazioni di trascrizione
+
+journal.window.home.languages.pilot.local.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = il parlato in { $language } non è ancora sull'elaborazione confidenziale
+
+journal.window.home.languages.pilot.hosted.unavailable.body = { $language } ci sta a cuore e stiamo lavorando per portarlo anche sull'elaborazione confidenziale. fino ad allora, l'audio impostato su { $language } resta in attesa nel tuo diario e non viene inviato fuori. un pilota locale per { $language } è pronto da provare sul computer del tuo diario se sposti la trascrizione audio sul computer del tuo diario in ragionamento.
+
+journal.window.home.languages.pilot.hosted.unavailable.action = apri il ragionamento
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
+
+journal.window.health.speech.packs.row.title = file del parlato per { $language }
+
+journal.window.health.speech.packs.state.downloading = download dei file del parlato per { $language }
+
+journal.window.health.speech.packs.state.downloading.received.only = download dei file del parlato per { $language } ({ $received } scaricati)
+
+journal.window.health.speech.packs.state.verifying = controllo dei file del parlato per { $language }
+
+journal.window.health.speech.packs.state.offline = in attesa di riprovare il download per { $language }
+
+journal.window.health.speech.packs.state.metered = download per { $language } in pausa su rete a consumo
+
+journal.window.health.speech.packs.state.manual = file del parlato per { $language } non installati
+
+journal.window.health.speech.packs.state.suppressed = file del parlato per { $language } disattivati per questo diario
+
+journal.window.health.speech.packs.state.low.disk = spazio su disco insufficiente per i file del parlato per { $language }
+
+journal.window.health.speech.packs.state.failed = non è stato possibile terminare la configurazione del parlato per { $language }
+
+journal.window.health.speech.packs.state.update.failed = i file del parlato per { $language } funzionano (aggiornamento non riuscito)
+
+journal.window.health.speech.packs.state.update.metered = i file del parlato per { $language } funzionano (aggiornamento in pausa su rete a consumo)
+
+journal.window.health.speech.packs.state.hosted.unavailable = l'elaborazione confidenziale non trascrive in { $language }
+
+journal.window.health.speech.packs.state.target.unsupported = il computer del tuo diario non può eseguire la trascrizione locale in { $language }
+
+journal.window.health.speech.packs.state.unsupported.language = la trascrizione in { $language } non è disponibile
+
+journal.window.health.speech.packs.state.unknown = non è stato possibile controllare i file del parlato per { $language }
+
+journal.window.health.speech.packs.state.unknown.generic = non è stato possibile controllare i file del parlato
+
+journal.window.health.speech.packs.explanation.offline = il computer del tuo diario non è riuscito a raggiungere updates.solstone.app. { $saved } salvati finora; riproverà automaticamente.
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = il computer del tuo diario non è riuscito a raggiungere updates.solstone.app. riproverà automaticamente.
+
+journal.window.health.speech.packs.explanation.metered = i download automatici si mettono in pausa su una connessione a consumo. il computer del tuo diario scaricherà i file del parlato per { $language } su una rete non a consumo per le registrazioni in attesa o nuove impostate su { $language }, oppure puoi avviare il download nelle impostazioni di trascrizione.
+
+journal.window.health.speech.packs.explanation.manual = i download automatici dei pacchetti del parlato sono disattivi per questo diario. installa { $language } nelle impostazioni di trascrizione.
+
+journal.window.health.speech.packs.explanation.suppressed = { $language } è stato rimosso o annullato per questo diario. installalo nelle impostazioni di trascrizione, oppure cambia la lingua delle registrazioni in attesa nelle trascrizioni.
+
+journal.window.health.speech.packs.explanation.low.disk = servono circa { $required } liberi sul computer del tuo diario ({ $free } liberi in questo momento). libera spazio lì, poi riprova nelle impostazioni di trascrizione.
+
+journal.window.health.speech.packs.explanation.failed = apri le impostazioni di trascrizione per riprovare.
+
+journal.window.health.speech.packs.explanation.update.failed = i file del parlato già installati per { $language } continuano a trascrivere come al solito. apri le impostazioni di trascrizione per riprovare l'aggiornamento.
+
+journal.window.health.speech.packs.explanation.update.metered = i file del parlato già installati per { $language } continuano a trascrivere come al solito. apri le impostazioni di trascrizione per scaricare l'aggiornamento sulla connessione a consumo, oppure attendi una rete non a consumo.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = l'audio in attesa resta nel tuo diario e non viene inviato fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }, oppure attendi che l'elaborazione confidenziale lo supporti.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = l'audio in attesa resta nel tuo diario e non viene inviato fuori.
+
+journal.window.health.speech.packs.explanation.unsupported.language = la trascrizione in { $language } non è disponibile in questa versione. le registrazioni in attesa restano nel tuo diario.
+
+journal.window.health.speech.packs.explanation.unknown = lo stato locale per { $language } non è leggibile in questo momento.
+
+journal.window.health.speech.packs.explanation.unknown.generic = lo stato locale dei file del parlato non è leggibile in questo momento.
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] 1 registrazione in attesa
+    [many] { $count } di registrazioni in attesa
+   *[other] { $count } registrazioni in attesa
+}
+
+journal.window.health.speech.packs.open.transcripts = vedi nelle trascrizioni
+
+journal.window.health.speech.packs.open.settings = apri le impostazioni di trascrizione
+
+journal.window.health.speech.packs.open.thinking = apri il ragionamento

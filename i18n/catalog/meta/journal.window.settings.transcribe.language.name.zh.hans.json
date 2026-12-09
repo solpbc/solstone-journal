@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. transcribe language name zh hans.",
+  "context": "Journal window, settings view. transcribe language name zh hans.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "51dd34a5219c4572930e96a5c706fc4418f718713252b84ef2a01f9001e239c9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

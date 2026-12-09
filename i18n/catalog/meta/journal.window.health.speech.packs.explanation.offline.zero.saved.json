@@ -1,0 +1,16 @@
+{
+  "description": "Health view. speech packs explanation offline zero saved.",
+  "context": "Journal window, health view. speech packs explanation offline zero saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e533dbf5c036b75c0a4ef31cfe493cc5e6dae5404e84df1b4a8ad9079f4cf308",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

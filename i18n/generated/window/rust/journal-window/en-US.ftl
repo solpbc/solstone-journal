@@ -9863,6 +9863,79 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7375706
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696e6b2e6261636b67726f756e642e616e616c79736973 = background analysis
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = open transcription settings to retry.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = waiting audio stays in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = waiting audio stays in your journal and isn't sent out.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6c6f772e6469736b = needs about { $required } free on your journal's computer ({ $free } free right now). free up space there, then retry in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d616e75616c = automatic speech pack downloads are off for this journal. install { $language } in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d657465726564 = automatic downloads pause on a metered connection. your journal's computer will download { $language } speech files on an unmetered network for waiting or new recordings set to { $language }, or you can start the download in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = your journal's computer couldn't reach updates.solstone.app. { $saved } saved so far; it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e73757070726573736564 = { $language } was removed or cancelled for this journal. install it in transcription settings, or change the language of waiting recordings in transcripts.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e = local status for { $language } couldn't be read right now.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e6b6e6f776e2e67656e65726963 = local speech file status couldn't be read right now.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e756e737570706f727465642e6c616e6775616765 = { $language } transcription isn't available in this release. waiting recordings stay in your journal.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e7570646174652e6661696c6564 = the installed { $language } speech files keep transcribing as usual. open transcription settings to retry the update.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e7570646174652e6d657465726564 = the installed { $language } speech files keep transcribing as usual. open transcription settings to download the update on the metered connection, or wait for an unmetered network.
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e73657474696e6773 = open transcription settings
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7468696e6b696e67 = open thinking
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6f70656e2e7472616e73637269707473 = view in transcripts
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e726f772e7469746c65 = { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } speech files ({ $received } downloaded)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6661696c6564 = { $language } speech setup couldn't finish
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e686f737465642e756e617661696c61626c65 = confidential processing doesn't transcribe { $language }
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6c6f772e6469736b = not enough disk space for { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6d616e75616c = { $language } speech files not installed
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6d657465726564 = { $language } download paused on metered network
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e6f66666c696e65 = waiting to retry { $language } download
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e73757070726573736564 = { $language } speech files turned off for this journal
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e7461726765742e756e737570706f72746564 = your journal's computer can't run local { $language } transcription
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e756e6b6e6f776e = couldn't check { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e756e6b6e6f776e2e67656e65726963 = couldn't check speech files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e756e737570706f727465642e6c616e6775616765 = { $language } transcription isn't available
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e7570646174652e6661696c6564 = { $language } speech files are working (update couldn't finish)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e7570646174652e6d657465726564 = { $language } speech files are working (update paused on metered network)
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e73746174652e766572696679696e67 = checking { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
+    [one] 1 recording waiting
+   *[other] { NUMBER($count, useGrouping: 0) } recordings waiting
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e73657475702e636f70792e6578706c616e6174696f6e2e6175746f6d617469632e73657475702e69732e77616974696e672e746f2e747279 = automatic setup is waiting to try again.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e73657475702e636f70792e6578706c616e6174696f6e2e6c6f63616c2e7370656563682e7265636f676e6974696f6e2e69736e2e742e7265616479 = local speech recognition isn't ready.
@@ -10978,6 +11051,24 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e69737375652e7a65726
 m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e6e6f742e636865636b65642e796574 = no integrity check has run yet.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626c65 = couldn't read the latest integrity check.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e616374696f6e = open thinking
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = we care about { $language }, and we're working on bringing it to confidential processing too. until then, audio set to { $language } waits in your journal and isn't sent out. a local { $language } pilot is ready to try on your journal's computer if you switch audio transcription to your journal's computer in thinking.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = { $language } speech isn't on confidential processing yet
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e74656c6c = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e616374696f6e = open transcription settings
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $model_size } of speech model files plus the local speech helper for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $total_size } of speech files for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = { $language } speech is ready to try on your journal's computer
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e74656c6c = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e626f6479 = we care about { $language }, and we're working on supporting it fully. the journal is in { $language } now. turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
 
@@ -17857,6 +17948,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e7365617
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e7370656563682e70726f63657373696e67 = speech processing
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e73706f6b656e2e6c616e6775616765 = spoken language
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e73747265616d2e66696c7465722e6f7074696f6e616c = stream filter (optional)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e737567676573742e70726f66696c652e706963732e66726f6d2e6d656574696e67732e616e642e70686f746f73 = profile pics from meetings and photos
@@ -20535,6 +20628,252 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e6c6566742e6f75742
    *[other] speech left out today: { $duration } across { $recordings } recordings
 }
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e63616e63656c = cancel download
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e63616e63656c2e757064617465 = cancel update
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e64657461696c73 = details
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e646f776e6c6f61642e616e79776179 = download anyway
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e696e7374616c6c = install { $language }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e6e6f7469636573 = attribution and licenses
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e707265696e7374616c6c = download for offline use
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e72656d6f7665 = remove
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e726573756d65 = resume download
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e7265747279 = retry
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e616374696f6e2e726f6c6c6261636b = roll back to previous version
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e6469736b2e75736564 = disk used on your journal's computer: { $disk_used }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e6f726967696e2e6e6f7465 = speech packs download from updates.solstone.app, operated by sol pbc; those requests leave the same kind of logs as visiting any website. no recordings, transcripts, or journal identifiers are sent.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e7065616b = peak space needed during install: { $peak }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e64657461696c732e7265636c61696d61626c65 = space freed if removed: { $reclaimable }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e62757379 = your journal's computer is busy with { $language } right now. try again in a moment.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6a6f75726e616c2e6368616e676564 = this settings view was showing a different journal. refreshed with the latest status.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6c6f772e6469736b = not enough free disk space on your journal's computer to install { $language } speech files. free up space there, then try again.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6d6574657265642e686f6c64 = your journal's computer is on a metered connection. choose download anyway to run this download now.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e6e6f74696365732e756e617661696c61626c65 = couldn't load attribution and licenses right now.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e726f6c6c6261636b2e756e617661696c61626c65 = no previous version of { $language } is available to roll back to.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e736176652e6661696c6564 = couldn't save that setting right now. try again in a moment.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e7374616c652e6f7065726174696f6e = that download changed before your request arrived. refreshed with the latest status.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6572726f722e756e617661696c61626c65 = couldn't reach speech pack controls on your journal's computer right now. try again in a moment.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e68656164696e67 = speech packs
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e696e74726f = optional language files live on your journal's computer. your download preferences travel with your journal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e616374697665 = metered connection detected on your journal's computer. automatic downloads are paused until it's on an unmetered network.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e6d6574657265642e756e6b6e6f776e = your journal's computer can't tell whether its connection is metered. turn off automatic downloads if that connection has a data limit.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e68656c70 = when on, your journal's computer downloads an optional speech pack the first time a recording needs it. when off, recordings that need a pack wait until you install it here. installed packs keep working offline.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e6c6162656c = download speech packs automatically
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e616374697665 = automatic downloads are off. the active automatic download paused with { $saved } saved.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e706f6c6963792e6175746f2e7061757365642e6163746976652e7a65726f2e7361766564 = automatic downloads are off. the active automatic download paused.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e6175746f2e6f6666 = automatic speech pack downloads turned off for this journal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e6175746f2e6f6e = automatic speech pack downloads turned on for this journal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e63616e63656c6c6564 = download cancelled. automatic downloads are turned off for { $language } in this journal.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e646f776e6c6f61642e73746172746564 = started downloading { $language } speech files on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e696e7374616c6c2e7265616479 = { $language } speech files are ready on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e706f727461626c652e73617665642e77616974696e67 = this setting was saved for your journal. your journal's computer will apply it when ready.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e6465666572726564 = turned off { $language } for this journal. your journal's computer will free the space once current work finishes.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e6672656564 = removed { $language } speech files and freed about { $reclaimable } on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e736861726564 = turned off { $language } for this journal (0 MB freed; shared { $family_size } model files kept).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e726f6c6c65642e6261636b = rolled back { $language } to the previous verified version on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e7570646174652e63616e63656c6c6564 = update cancelled. installed { $language } speech files stay ready on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e7570646174652e73746172746564 = downloading the { $language } update. installed { $language } speech files stay ready on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e636f6d6d6974 = remove { $language }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6672656573 = removes { $language } speech files and frees about { $reclaimable } on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6b656570 = keep { $language }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e6f70742e6f7574 = automatic downloads won't reinstall { $language } until you install it here.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e73616665 = your recordings and existing transcripts stay untouched.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6a6f75726e616c = turns off { $language } for this journal. the shared { $family_size } model files stay on disk (0 MB freed) because another journal on your journal's computer still uses them.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e7368617265642e6c616e67 = { $i18nCategory ->
+    [one] turns off { $language } for this journal. the shared { $family_size } model files stay on disk (0 MB freed) because { $other_languages } still uses them.
+   *[other] turns off { $language } for this journal. the shared { $family_size } model files stay on disk (0 MB freed) because { $other_languages } still use them.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e7469746c65 = remove { $language } speech files?
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656d6f76652e636f6e6669726d2e77616974696e67 = { $i18nCategory ->
+    [one] 1 waiting recording won't transcribe until you install { $language } here again.
+   *[other] { NUMBER($count, useGrouping: 0) } waiting recordings won't transcribe until you install { $language } here again.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e7368617265642e6c616e677561676573 = shares { $family_size } of model files with { $other_languages }, with no extra model download.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e7368617265642e6f746865722e6a6f75726e616c = these model files are also used by another journal on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e67 = downloading · { $received } of { $total }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e672e707265706172696e67 = preparing files…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading · { $received } downloaded
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6661696c6564 = setup couldn't finish · retry to repair
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c6564 = installed · { $disk_used } on your journal's computer · works offline
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174652e6661696c6564 = installed · { $disk_used } on your journal's computer · works offline (update couldn't finish; retry when ready)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174652e6d657465726564 = installed · { $disk_used } on your journal's computer · works offline (update paused on metered connection)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174696e67 = installed · { $disk_used } on your journal's computer · works offline (downloading update · { $received } of { $total })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e7570646174696e672e72656365697665642e6f6e6c79 = installed · { $disk_used } on your journal's computer · works offline (downloading update · { $received } downloaded)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e696e7374616c6c65642e766572696679696e67 = installed · { $disk_used } on your journal's computer · works offline (checking update…)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6c6f772e6469736b = not enough disk space · needs about { $required } free ({ $free } free)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6d6574657265642e6d6f64656c2e6f6e6c79 = paused · metered connection (about { $model_size } model files + speech helper)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6d6574657265642e746f74616c = paused · metered connection (about { $total_size })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6d6574657265642e7a65726f2e6578747261 = paused · metered connection (no extra download needed)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e6d6f64656c2e6f6e6c79 = not installed · downloads automatically when needed (about { $model_size } model files + speech helper)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e746f74616c = not installed · downloads automatically when needed (about { $total_size })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6175746f2e7a65726f2e6578747261 = not installed · uses speech files already on your journal's computer when needed (no extra download)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e6d6f64656c2e6f6e6c79 = not installed · about { $model_size } model files + speech helper
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e746f74616c = not installed · about { $total_size }
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6e6f742e696e7374616c6c65642e6d616e75616c2e7a65726f2e6578747261 = not installed · uses speech files already on your journal's computer (no extra download)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e65 = paused · couldn't reach updates.solstone.app ({ $saved } saved; retrying automatically)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e6f66666c696e652e7a65726f2e7361766564 = paused · couldn't reach updates.solstone.app (retrying automatically)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e73757070726573736564 = turned off for this journal · won't download automatically
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e73746174652e766572696679696e67 = checking files…
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e746965722e70696c6f74 = local pilot
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e77616974696e67 = { $i18nCategory ->
+    [one] 1 recording waiting in this journal
+   *[other] { NUMBER($count, useGrouping: 0) } recordings waiting in this journal
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e68656c70 = applies to recordings as they arrive in your journal, including recordings from other devices or imports. recordings already waiting and finished transcripts keep their current language. this tells transcription what language to expect and keeps words as heard, without translating.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e666f6c6c6f77 = follow your journal's language ({ $language })
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e70696c6f742e737566666978 = { $language } (local pilot)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e6f7074696f6e2e73617665642e756e617661696c61626c65 = { $language } (not available)
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e70726f66696c652e6c696e6b = write-ups and summaries use { $link_start }your journal's language in profile{ $link_end }.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e7361766564 = saved. new recordings arriving in your journal will use this language.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e6c616e67756167652e73617665642e666f6c6c6f77 = saved. new recordings arriving in your journal will follow your journal's language.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6175746f2e6d6f64656c2e6f6e6c79 = your journal's computer will download about { $model_size } of { $language } speech model files plus the local speech helper for waiting or new recordings set to { $language }. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6175746f2e746f74616c = your journal's computer will download about { $total_size } of { $language } speech files for waiting or new recordings set to { $language }. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6175746f2e7a65726f2e6578747261 = { $language } shares speech model files already on your journal's computer, so no extra model download is needed.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e67 = downloading { $language } speech files on your journal's computer ({ $received } of { $total }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e672e707265706172696e67 = preparing { $language } speech files on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = downloading { $language } speech files on your journal's computer ({ $received } downloaded).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6661696c6564 = couldn't prepare { $language } speech files on your journal's computer. retry under speech packs below.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language } yet. recordings set to { $language } will wait in your journal and won't be sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6c616e652e64697361626c6564 = speech transcription isn't active right now. recordings set to { $language } will wait until speech transcription is active.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6c6f772e6469736b = your journal's computer needs about { $required } free to install { $language } speech files ({ $free } free right now). free up space on that computer, then retry under speech packs below.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = automatic speech pack downloads are off for your journal. recordings set to { $language } will wait until you install { $language } under speech packs below.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = your journal's computer is on a metered connection, so automatic downloads are paused. it will download { $language } speech files on an unmetered network for waiting or new recordings set to { $language }, or you can start the download under speech packs below.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e652e7a65726f2e7361766564 = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f70656e2e7468696e6b696e67 = open thinking
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7265616479 = ready on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e626173656c696e652e636f6e666964656e7469616c = ready on confidential processing. no extra language download needed.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e626173656c696e652e6c6f63616c = ready on your journal's computer. no extra language download needed.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e736861726564 = ready on your journal's computer. uses the speech files already installed there, with no extra download.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e72656164792e7570646174652e6661696c6564 = ready on your journal's computer (using the installed { $language } speech files). an update couldn't finish; retry under speech packs below.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e73757070726573736564 = { $language } speech files were turned off for this journal. changing spoken language won't install them. to turn { $language } back on, install it under speech packs below.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e7461726765742e756e737570706f72746564 = your journal's computer can't transcribe { $language } locally. your saved choice stays intact, and recordings set to { $language } will wait.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e756e6b6e6f776e = couldn't check whether { $language } speech files are ready on your journal's computer right now.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e756e737570706f727465642e6c616e6775616765 = { $language } transcription isn't available in this release. your saved choice stays intact, and recordings set to { $language } will wait.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e756e737570706f727465642e6c616e67756167652e666f6c6c6f772e6461726b = { $language } transcription isn't available in this release, so transcripts of { $language } speech won't be readable.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e766572696679696e67 = checking { $language } speech files on your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e766965772e737461747573 = view journal status
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e77616974696e672e636f756e74 = { $i18nCategory ->
+    [one] 1 recording is waiting for { $language } transcription.
+   *[other] { NUMBER($count, useGrouping: 0) } recordings are waiting for { $language } transcription.
+}
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e6c6f63616c2e656e64706f696e742e646973636c6f73757265 = inference runs on the endpoint you configured; your requests, including screen content for vision, are sent there.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73746174652e7374742e64657465637465642e6d656d6f72792e74656d706c617465 = { "{available_gb}" } { "GB" } of free memory detected on this machine.
@@ -20678,6 +21017,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e72656d6f7665 = 
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6b656e = show token
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6c6f63616c2e6d756c74696c696e6775616c = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run on CPU when you choose another supported language.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = on-device speech recognition via { "Parakeet TDT" }: a { "Core ML" } helper on mac, the bundled { "parakeet.cpp" } helper on linux and windows.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e7468652e706172616b656574 = on-device speech recognition via the { "parakeet.cpp" } helper (mudler/{ "parakeet.cpp" }), bundled on linux and windows. `{ "solstone journal install-provider parakeet" }` downloads the speech model on linux; on windows the model comes with the journal.
@@ -20690,9 +21031,26 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6c6162656c2e706172616b6565742e6c6f63616c2e70726f63657373696e67 = { "Parakeet" } - local processing
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6869 = Hindi
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e6d79 = Burmese
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7465 = Telugu
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7468 = Thai
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = Chinese
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, transcripts of speech in other languages won't be readable.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing yet). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as a local pilot on supported computers (not on confidential processing yet). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+}
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e70696c6f74 = local pilot on supported computers: { $pilot_languages }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e73756d6d617279 = which languages
 
@@ -26908,6 +27266,16 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e636861746770742e70617573652e737065656368 = new thinking returns to your ChatGPT account, and audio transcription pauses until confidential processing is back on or local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e63686174677074 = new thinking returns to your ChatGPT account. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e656e64706f696e74 = new thinking returns to your custom endpoint. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e6b6579 = new thinking returns to your { $provider } key. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e6c6f63616c = new thinking returns to your local model. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e64796e616d69632e7061757365 = new thinking pauses until you choose another way to think. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6c6f63616c2e737065656368 = new thinking returns to your custom endpoint, and audio transcription returns to your journal's computer when local speech is available. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e626f64792e656e64706f696e742e6e6f2e737065656368 = new thinking returns to your custom endpoint. everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
@@ -26953,6 +27321,34 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e6c6f63616c = confidential processing is off. new thinking uses your local model.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e726563656970742e7061757365 = confidential processing is off. thinking is paused until you choose a model.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6d616e75616c = { $language } transcription will wait until you install { $language } speech files in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6d657465726564 = { $language } transcription will wait while your journal's computer is on a metered connection, or you can start the download in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e6e656564732e7365747570 = recordings set to { $language } will wait until you finish { $language } speech setup in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e7265616479 = audio transcription returns to your journal's computer.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e72656164792e7072656465636573736f72 = audio transcription returns to your journal's computer using the installed { $language } speech files.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e72656164792e7072656465636573736f722e7570646174652e6661696c6564 = audio transcription returns to your journal's computer using the installed { $language } speech files. an update couldn't finish; open transcription settings to retry the update.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e73757070726573736564 = recordings set to { $language } will wait because those speech files were turned off for this journal.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e6b6e6f776e = couldn't confirm whether local { $language } speech files are ready on your journal's computer, so recordings set to { $language } may wait until that's checked.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e6b6e6f776e2e67656e65726963 = couldn't confirm whether local speech files are ready on your journal's computer, so recordings may wait until that's checked.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e686f7374 = recordings set to { $language } will wait because your journal's computer can't transcribe { $language } locally.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e6775616765 = { $language } transcription isn't available, so recordings set to { $language } will wait.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e756e737570706f727465642e6c616e67756167652e666f6c6c6f772e6461726b = audio transcription returns to your journal's computer. { $language } transcription isn't available in this release, so transcripts of { $language } speech won't be readable.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e6d6f64656c2e6f6e6c79 = audio transcription returns to your journal's computer, which will download about { $model_size } of { $language } model files plus the local speech helper for waiting or new recordings set to { $language }.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e746f74616c = audio transcription returns to your journal's computer, which will download about { $total_size } of { $language } speech files for waiting or new recordings set to { $language }.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f70656e2e706f7274616c = open the services portal
 
@@ -29948,6 +30344,122 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e7761726e6
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e7761726e696e672e756e617661696c61626c65 = speaker labels are unavailable for this segment
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737065616b65722e7761726e696e672e756e7265616461626c65 = your answers about who spoke can't be read, so no one is named in this segment
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e626f756e642e6c616e6775616765 = spoken language: { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e6f726967696e2e6f76657272696465 = changed for this recording
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e6c616e6775616765 = spoken language: { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e73756d6d617279 = transcription details
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e74696d696e672e7365676d656e74 = playback jumps to the start of this recording.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e74696d696e672e746f6b656e2e737461727473 = playback jumps to the start of each spoken statement.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e74696d696e672e776f72642e626f756e6473 = playback jumps to each spoken statement, with word-level timing saved.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e63616e63656c = keep { $current_language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e616c72656164792e616e616c797a6564 = this recording finished transcribing before your change arrived, so its transcript stayed as written.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e6368616e676564 = this recording changed while you were editing it. refreshed with the latest status.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e6d697373696e672e6f726967696e616c = the original audio is no longer available, so this recording can't be updated.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6572726f722e726566726573682e6661696c6564 = couldn't refresh this recording's latest status. try again in a moment.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e652e636f6e666964656e7469616c = audio transcription is set to confidential processing. original audio is available.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e652e64697361626c6564 = original audio is available. speech transcription isn't active right now, so this recording will wait until it's active.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e652e6c6f63616c = audio transcription is set to your journal's computer. original audio is available.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e6c616e67756167652e6c6162656c = language for this recording
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e7361766564 = updated this recording to { $language }. your journal's default is unchanged.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73636f7065 = changes only this recording. your journal's default stays { $default_language }.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73636f70652e67656e65726963 = changes only this recording. your journal's default is unchanged.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e6d6f64656c2e6f6e6c79 = if { $language } isn't installed yet and automatic downloads are allowed for { $language }, your journal's computer downloads about { $model_size } of model files plus the local speech helper.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e746f74616c = if { $language } isn't installed yet and automatic downloads are allowed for { $language }, your journal's computer downloads about { $total_size } of speech files.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e736f757263652e6c6162656c = audio source
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e7375626d6974 = use { $language } for this recording
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e74726967676572 = change language for this recording
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e626f6479 = your journal's computer is downloading { $language } speech files ({ $received } of { $total }). your recording is playable above and will transcribe automatically when ready.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e68656164696e67 = waiting for { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e707265706172696e67 = your journal's computer is preparing { $language } speech files. your recording is playable above and will transcribe automatically when ready.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = your journal's computer is downloading { $language } speech files ({ $received } downloaded). your recording is playable above and will transcribe automatically when ready.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e626f6479 = something stopped { $language } setup on your journal's computer. open transcription settings to retry.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = couldn't prepare { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = confidential processing can't transcribe { $language } yet, so this recording stays in your journal and hasn't been sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = confidential processing can't transcribe { $language }, so this recording stays in your journal and hasn't been sent out.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e68656164696e67 = confidential processing doesn't transcribe { $language }
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c616e652e64697361626c65642e626f6479 = this recording stays in your journal. check transcription settings or thinking to choose how audio is transcribed.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c616e652e64697361626c65642e68656164696e67 = speech transcription isn't active
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c6f772e6469736b2e626f6479 = needs about { $required } free to install { $language } speech files ({ $free } free right now). free up space on that computer, then retry in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6c6f772e6469736b2e68656164696e67 = not enough space on your journal's computer
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e626f6479 = automatic speech pack downloads are off for this journal. install { $language } in transcription settings to transcribe this recording.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d616e75616c2e68656164696e67 = waiting for { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d6574657265642e626f6479 = your journal's computer is on a metered connection, so the { $language } download is paused. it will start on an unmetered network, or you can start it in transcription settings.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d6574657265642e68656164696e67 = waiting for an unmetered connection
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e707572676564 = the original audio isn't available in your journal, so this recording can't be transcribed.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e7075726765642e68656164696e67 = original audio isn't available
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e7472617368 = this recording's original audio is in the trash. recover it from the trash before it can be transcribed.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e74726173682e68656164696e67 = original audio is in the trash
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f6479 = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f64792e7a65726f2e7361766564 = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e68656164696e67 = waiting to retry { $language } download
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e737570707265737365642e626f6479 = { $language } was removed or cancelled for this journal. install it in transcription settings to transcribe this recording, or choose another language for this recording below.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e737570707265737365642e68656164696e67 = { $language } speech files are turned off for this journal
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7461726765742e756e737570706f727465642e626f6479 = this recording stays in your journal. you can choose another language for this recording below or move your journal to a supported computer.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e7461726765742e756e737570706f727465642e68656164696e67 = your journal's computer can't transcribe { $language } locally
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e626f6479 = local status for { $language } couldn't be read on your journal's computer right now. this recording stays in your journal until status can be checked.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e6b6e6f776e2e68656164696e67 = couldn't check { $language } speech files
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e626f6479 = this recording stays in your journal and hasn't been sent out. you can choose another language for this recording below.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e756e737570706f727465642e6c616e67756167652e68656164696e67 = { $language } transcription isn't available
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e766572696679696e672e626f6479 = your journal's computer is verifying the download before transcribing this recording.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e766572696679696e672e68656164696e67 = checking { $language } speech files
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e616374696f6e2e6d6f76652e746f2e7472617368 = move segment to trash
 

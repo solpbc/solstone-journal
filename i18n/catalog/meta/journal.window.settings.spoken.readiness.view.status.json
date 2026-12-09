@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. spoken readiness view status.",
+  "context": "Journal window, settings view. spoken readiness view status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b1cd3a3b2635a7d2ed92ce634406f0d25ac2f8926cb77868fc2dff21d63546b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

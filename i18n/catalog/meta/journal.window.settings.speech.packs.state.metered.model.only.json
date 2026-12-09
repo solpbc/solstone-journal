@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state metered model only.",
+  "context": "Journal window, settings view. speech packs state metered model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "model_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "34183b229d6f6d249dbb2d550777d0c913ae17980daefa0c53af1fc61a0a7f2f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

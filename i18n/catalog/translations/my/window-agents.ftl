@@ -4191,3 +4191,42 @@ journal.window.thinking.window.state.text.tool.calls = ကိရိယာ ခေ
 journal.window.thinking.window.state.text.under = 1% အောက်
 
 journal.window.thinking.window.state.text.your.endpoint = သင့်ချိတ်ဆက်ရာလိပ်စာ
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်။
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များကို သုံး၍ အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်။
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = ထည့်သွင်းထားသည့် { $language } စကားသံဖိုင်များကို သုံး၍ အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်။ အပ်ဒိတ်တစ်ခု မပြီးဆုံးနိုင်ခဲ့ပါ။ အပ်ဒိတ် ထပ်စမ်းရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များကို ဖွင့်ပါ။
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်ဖြစ်ပြီး { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် { $language } မော်ဒယ်ဖိုင် { $model_size } ခန့်နှင့် စက်တွင်း စကားသံ အကူပရိုဂရမ်ကို ဒေါင်းလုဒ်လုပ်မည်။
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်ဖြစ်ပြီး { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် { $language } စကားသံဖိုင် { $total_size } ခန့် ဒေါင်းလုဒ်လုပ်မည်။
+
+journal.window.thinking.confidential.off.speech.clause.metered = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသမျှ { $language } အသံကို စာသားပြောင်းခြင်း စောင့်နေမည်။ သို့မဟုတ် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ဒေါင်းလုဒ် စတင်နိုင်သည်။
+
+journal.window.thinking.confidential.off.speech.clause.manual = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် { $language } စကားသံဖိုင်များကို မထည့်သွင်းမချင်း { $language } အသံကို စာသားပြောင်းခြင်း စောင့်နေမည်။
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = ဤဂျာနယ်အတွက် ထိုစကားသံဖိုင်များကို ပိတ်ထားသဖြင့် { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် { $language } စကားသံ စီစဉ်သတ်မှတ်မှုကို အပြီးမသတ်မချင်း { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } ကို စက်တွင်း၌ စာသား မပြောင်းနိုင်သဖြင့် { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်သဖြင့် { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်။ ဤဗားရှင်းတွင် { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်သဖြင့် { $language } စကားသံမှ ကူးထားသည့်စာများကို ဖတ်၍ မရပါ။
+
+journal.window.thinking.confidential.off.speech.clause.unknown = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စက်တွင်း { $language } စကားသံဖိုင်များ အသင့်ဖြစ်မဖြစ် အတည်မပြုနိုင်သဖြင့် စစ်ဆေးပြီးသည်အထိ { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေနိုင်သည်။
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် စက်တွင်း စကားသံဖိုင်များ အသင့်ဖြစ်မဖြစ် အတည်မပြုနိုင်သဖြင့် စစ်ဆေးပြီးသည်အထိ အသံဖိုင်များ စောင့်နေနိုင်သည်။
+
+journal.window.thinking.confidential.off.body.dynamic.key = စဉ်းစားမှုအသစ်များက { $provider } ကီးကို ပြန်သုံးမည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = စဉ်းစားမှုအသစ်များက ChatGPT အကောင့်ကို ပြန်သုံးမည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = စဉ်းစားမှုအသစ်များက စိတ်ကြိုက် ချိတ်ဆက်ရာလိပ်စာကို ပြန်သုံးမည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.thinking.confidential.off.body.dynamic.local = စဉ်းစားမှုအသစ်များက စက်တွင်း မော်ဒယ်ကို ပြန်သုံးမည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
+
+journal.window.thinking.confidential.off.body.dynamic.pause = အခြား စဉ်းစားနည်း မရွေးမချင်း စဉ်းစားမှုအသစ်များ ရပ်မည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။

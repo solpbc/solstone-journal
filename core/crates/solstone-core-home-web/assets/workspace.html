@@ -40,10 +40,31 @@
 .language-note p + p {
   margin-top: 6px;
 }
+.language-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+.language-note-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+.language-note-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
 .language-note-dismiss {
   appearance: none;
   font: inherit;
-  margin-top: 10px;
+  margin-top: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -51,6 +72,12 @@
   text-decoration: underline;
   cursor: pointer;
   min-height: var(--touch-min, 44px);
+}
+.language-note [lang="te"],
+.language-note [lang="hi"],
+.language-note [lang="th"],
+.language-note [lang="my"] {
+  line-height: 1.65;
 }
 .language-note-dismiss:focus-visible {
   outline: 2px solid var(--focus);

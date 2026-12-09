@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech provenance summary.",
+  "context": "Journal window, transcripts view. speech provenance summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0f9d35fabff90a20c1c349797a07be07714d55f1215787cd024b40f970fa6c51",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

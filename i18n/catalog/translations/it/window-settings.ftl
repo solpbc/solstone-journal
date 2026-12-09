@@ -6830,3 +6830,276 @@ journal.window.sources.waiting.upload.paused = caricamento in pausa: { $name }
 journal.window.sources.waiting.upload.progress = { $sent } su { $total }
 
 journal.window.sources.waiting.upload.sending = caricamento di { $name }
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non ancora sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come pilota locale sui computer supportati (non ancora sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come pilota locale sui computer supportati (non ancora sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = pilota locale sui computer supportati: { $pilot_languages }.
+
+journal.window.settings.transcribe.language.name.te = telugu
+
+journal.window.settings.transcribe.language.name.zh.hans = cinese
+
+journal.window.settings.transcribe.language.name.hi = hindi
+
+journal.window.settings.transcribe.language.name.th = thailandese
+
+journal.window.settings.transcribe.language.name.my = birmano
+
+journal.window.settings.transcribe.backend.description.local.multilingual = funziona sul computer del tuo diario: Parakeet gestisce l'inglese e altre 24 lingue europee, mentre i pacchetti del parlato locali opzionali vengono eseguiti su CPU quando scegli un'altra lingua supportata.
+
+journal.window.settings.field.label.spoken.language = lingua parlata
+
+journal.window.settings.spoken.language.option.follow = segui la lingua del tuo diario ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (pilota locale)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (non disponibile)
+
+journal.window.settings.spoken.language.help = si applica alle registrazioni man mano che arrivano nel tuo diario, comprese quelle provenienti da altri dispositivi o da importazioni. le registrazioni già in attesa e le trascrizioni completate mantengono la loro lingua attuale. indica alla trascrizione quale lingua aspettarsi e conserva le parole così come sono state pronunciate, senza tradurre.
+
+journal.window.settings.spoken.language.profile.link = resoconti e riepiloghi usano { $link_start }la lingua del tuo diario nel profilo{ $link_end }.
+
+journal.window.settings.spoken.language.saved = salvato. le nuove registrazioni che arrivano nel tuo diario useranno questa lingua.
+
+journal.window.settings.spoken.language.saved.follow = salvato. le nuove registrazioni che arrivano nel tuo diario seguiranno la lingua del tuo diario.
+
+journal.window.settings.spoken.readiness.ready = pronto sul computer del tuo diario.
+
+journal.window.settings.spoken.readiness.ready.shared = pronto sul computer del tuo diario. usa i file del parlato già installati lì, senza download aggiuntivi.
+
+journal.window.settings.spoken.readiness.ready.update.failed = pronto sul computer del tuo diario (usando i file del parlato già installati per { $language }). un aggiornamento non è riuscito a completarsi; riprova sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.ready.baseline.local = pronto sul computer del tuo diario. non serve scaricare altre lingue.
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = pronto sull'elaborazione confidenziale. non serve scaricare altre lingue.
+
+journal.window.settings.spoken.readiness.auto.model.only = il computer del tuo diario scaricherà circa { $model_size } di file del modello del parlato per { $language } più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }. non viene scaricato nulla sugli altri dispositivi da cui apri il diario e non serve tenere aperta questa pagina.
+
+journal.window.settings.spoken.readiness.auto.total = il computer del tuo diario scaricherà circa { $total_size } di file del parlato per { $language } per le registrazioni in attesa o nuove impostate su { $language }. non viene scaricato nulla sugli altri dispositivi da cui apri il diario e non serve tenere aperta questa pagina.
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } condivide i file del modello del parlato già presenti sul computer del tuo diario, quindi non serve scaricare altri modelli.
+
+journal.window.settings.spoken.readiness.manual = i download automatici dei pacchetti del parlato sono disattivi per il tuo diario. le registrazioni impostate su { $language } resteranno in attesa finché non installi { $language } sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.downloading = download dei file del parlato per { $language } sul computer del tuo diario ({ $received } su { $total }).
+
+journal.window.settings.spoken.readiness.downloading.received.only = download dei file del parlato per { $language } sul computer del tuo diario ({ $received } scaricati).
+
+journal.window.settings.spoken.readiness.downloading.preparing = preparazione dei file del parlato per { $language } sul computer del tuo diario.
+
+journal.window.settings.spoken.readiness.verifying = controllo dei file del parlato per { $language } sul computer del tuo diario.
+
+journal.window.settings.spoken.readiness.offline = il download per { $language } è in pausa perché il computer del tuo diario non è riuscito a raggiungere updates.solstone.app ({ $saved } salvati). riproverà automaticamente.
+
+journal.window.settings.spoken.readiness.offline.zero.saved = il download per { $language } è in pausa perché il computer del tuo diario non è riuscito a raggiungere updates.solstone.app. riproverà automaticamente.
+
+journal.window.settings.spoken.readiness.metered = il computer del tuo diario usa una connessione a consumo, quindi i download automatici sono in pausa. scaricherà i file del parlato per { $language } su una rete non a consumo per le registrazioni in attesa o nuove impostate su { $language }, oppure puoi avviare il download sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.suppressed = i file del parlato per { $language } sono stati disattivati per questo diario. cambiare la lingua parlata non li installerà. per riattivare { $language }, installalo sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.low.disk = il computer del tuo diario ha bisogno di circa { $required } liberi per installare i file del parlato per { $language } ({ $free } liberi in questo momento). libera spazio su quel computer, poi riprova sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.failed = non è stato possibile preparare i file del parlato per { $language } sul computer del tuo diario. riprova sotto pacchetti del parlato qui sotto.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = l'elaborazione confidenziale non trascrive ancora in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }, oppure attendi che l'elaborazione confidenziale lo supporti.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori.
+
+journal.window.settings.spoken.readiness.target.unsupported = il computer del tuo diario non può trascrivere in { $language } in locale. la tua scelta salvata resta intatta e le registrazioni impostate su { $language } resteranno in attesa.
+
+journal.window.settings.spoken.readiness.unsupported.language = la trascrizione in { $language } non è disponibile in questa versione. la tua scelta salvata resta intatta e le registrazioni impostate su { $language } resteranno in attesa.
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = la trascrizione in { $language } non è disponibile in questa versione, quindi le trascrizioni del parlato in { $language } non saranno leggibili.
+
+journal.window.settings.spoken.readiness.lane.disabled = la trascrizione del parlato non è attiva in questo momento. le registrazioni impostate su { $language } resteranno in attesa finché la trascrizione del parlato non sarà attiva.
+
+journal.window.settings.spoken.readiness.unknown = non è stato possibile controllare se i file del parlato per { $language } sono pronti sul computer del tuo diario in questo momento.
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+    [one] 1 registrazione è in attesa della trascrizione in { $language }.
+    [many] { $count } di registrazioni sono in attesa della trascrizione in { $language }.
+   *[other] { $count } registrazioni sono in attesa della trascrizione in { $language }.
+}
+
+journal.window.settings.spoken.readiness.view.status = vedi lo stato del diario
+
+journal.window.settings.spoken.readiness.open.thinking = apri il ragionamento
+
+journal.window.settings.speech.packs.heading = pacchetti del parlato
+
+journal.window.settings.speech.packs.intro = i file linguistici opzionali restano sul computer del tuo diario. le tue preferenze di download viaggiano con il tuo diario.
+
+journal.window.settings.speech.packs.policy.auto.label = scarica automaticamente i pacchetti del parlato
+
+journal.window.settings.speech.packs.policy.auto.help = quando è attivo, il computer del tuo diario scarica un pacchetto del parlato opzionale la prima volta che una registrazione ne ha bisogno. quando è disattivo, le registrazioni che richiedono un pacchetto restano in attesa finché non lo installi qui. i pacchetti installati continuano a funzionare offline.
+
+journal.window.settings.speech.packs.policy.auto.paused.active = i download automatici sono disattivi. il download automatico attivo si è messo in pausa con { $saved } salvati.
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = i download automatici sono disattivi. il download automatico attivo si è messo in pausa.
+
+journal.window.settings.speech.packs.metered.active = connessione a consumo rilevata sul computer del tuo diario. i download automatici sono in pausa finché non si trova su una rete non a consumo.
+
+journal.window.settings.speech.packs.metered.unknown = il computer del tuo diario non riesce a stabilire se la connessione è a consumo. disattiva i download automatici se quella connessione ha un limite di dati.
+
+journal.window.settings.speech.packs.tier.pilot = pilota locale
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = non installato · si scarica automaticamente quando serve (circa { $model_size } di file del modello + ausiliario del parlato)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = non installato · si scarica automaticamente quando serve (circa { $total_size })
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = non installato · usa i file del parlato già presenti sul computer del tuo diario quando serve (nessun download aggiuntivo)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = non installato · circa { $model_size } di file del modello + ausiliario del parlato
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = non installato · circa { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = non installato · usa i file del parlato già presenti sul computer del tuo diario (nessun download aggiuntivo)
+
+journal.window.settings.speech.packs.state.downloading = download in corso · { $received } su { $total }
+
+journal.window.settings.speech.packs.state.downloading.received.only = download in corso · { $received } scaricati
+
+journal.window.settings.speech.packs.state.downloading.preparing = preparazione dei file…
+
+journal.window.settings.speech.packs.state.verifying = controllo dei file…
+
+journal.window.settings.speech.packs.state.offline = in pausa · impossibile raggiungere updates.solstone.app ({ $saved } salvati; nuovo tentativo automatico)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = in pausa · impossibile raggiungere updates.solstone.app (nuovo tentativo automatico)
+
+journal.window.settings.speech.packs.state.metered.model.only = in pausa · connessione a consumo (circa { $model_size } di file del modello + ausiliario del parlato)
+
+journal.window.settings.speech.packs.state.metered.total = in pausa · connessione a consumo (circa { $total_size })
+
+journal.window.settings.speech.packs.state.metered.zero.extra = in pausa · connessione a consumo (non serve alcun download aggiuntivo)
+
+journal.window.settings.speech.packs.state.suppressed = disattivo per questo diario · non si scaricherà automaticamente
+
+journal.window.settings.speech.packs.state.installed = installato · { $disk_used } sul computer del tuo diario · funziona offline
+
+journal.window.settings.speech.packs.state.installed.updating = installato · { $disk_used } sul computer del tuo diario · funziona offline (download dell'aggiornamento · { $received } su { $total })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = installato · { $disk_used } sul computer del tuo diario · funziona offline (download dell'aggiornamento · { $received } scaricati)
+
+journal.window.settings.speech.packs.state.installed.verifying = installato · { $disk_used } sul computer del tuo diario · funziona offline (controllo dell'aggiornamento…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = installato · { $disk_used } sul computer del tuo diario · funziona offline (aggiornamento non riuscito; riprova quando vuoi)
+
+journal.window.settings.speech.packs.state.installed.update.metered = installato · { $disk_used } sul computer del tuo diario · funziona offline (aggiornamento in pausa su connessione a consumo)
+
+journal.window.settings.speech.packs.state.low.disk = spazio su disco insufficiente · servono circa { $required } liberi ({ $free } liberi)
+
+journal.window.settings.speech.packs.state.failed = non è stato possibile terminare la configurazione · riprova per riparare
+
+journal.window.settings.speech.packs.shared.languages = condivide { $family_size } di file del modello con { $other_languages }, senza scaricare altri modelli.
+
+journal.window.settings.speech.packs.shared.other.journal = questi file del modello sono usati anche da un altro diario sul computer del tuo diario.
+
+journal.window.settings.speech.packs.waiting = { $count ->
+    [one] 1 registrazione in attesa in questo diario
+    [many] { $count } di registrazioni in attesa in questo diario
+   *[other] { $count } registrazioni in attesa in questo diario
+}
+
+journal.window.settings.speech.packs.action.preinstall = scarica per l'uso offline
+
+journal.window.settings.speech.packs.action.download.anyway = scarica comunque
+
+journal.window.settings.speech.packs.action.install = installa { $language }
+
+journal.window.settings.speech.packs.action.resume = riprendi download
+
+journal.window.settings.speech.packs.action.cancel = annulla download
+
+journal.window.settings.speech.packs.action.cancel.update = annulla aggiornamento
+
+journal.window.settings.speech.packs.action.retry = riprova
+
+journal.window.settings.speech.packs.action.remove = rimuovi
+
+journal.window.settings.speech.packs.action.details = dettagli
+
+journal.window.settings.speech.packs.action.notices = attribuzioni e licenze
+
+journal.window.settings.speech.packs.action.rollback = torna alla versione precedente
+
+journal.window.settings.speech.packs.details.disk.used = spazio usato sul computer del tuo diario: { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = spazio liberato se rimosso: { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = spazio massimo richiesto durante l'installazione: { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = i pacchetti del parlato si scaricano da updates.solstone.app, gestito da sol pbc; quelle richieste lasciano lo stesso tipo di registri di una normale visita a un sito web. registrazioni, trascrizioni e identificatori del diario non vengono inviati.
+
+journal.window.settings.speech.packs.remove.confirm.title = rimuovere i file del parlato per { $language }?
+
+journal.window.settings.speech.packs.remove.confirm.safe = le tue registrazioni e le trascrizioni esistenti restano intatte.
+
+journal.window.settings.speech.packs.remove.confirm.frees = rimuove i file del parlato per { $language } e libera circa { $reclaimable } sul computer del tuo diario.
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+    [one] disattiva { $language } per questo diario. i file del modello condivisi da { $family_size } restano sul disco (0 MB liberati) perché { $other_languages } li usa ancora.
+    [many] disattiva { $language } per questo diario. i file del modello condivisi da { $family_size } restano sul disco (0 MB liberati) perché { $other_languages } li usano ancora.
+   *[other] disattiva { $language } per questo diario. i file del modello condivisi da { $family_size } restano sul disco (0 MB liberati) perché { $other_languages } li usano ancora.
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = disattiva { $language } per questo diario. i file del modello condivisi da { $family_size } restano sul disco (0 MB liberati) perché un altro diario sul computer del tuo diario li usa ancora.
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+    [one] 1 registrazione in attesa non verrà trascritta finché non installi di nuovo { $language } qui.
+    [many] { $count } di registrazioni in attesa non verranno trascritte finché non installi di nuovo { $language } qui.
+   *[other] { $count } registrazioni in attesa non verranno trascritte finché non installi di nuovo { $language } qui.
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = i download automatici non reinstalleranno { $language } finché non lo installi qui.
+
+journal.window.settings.speech.packs.remove.confirm.keep = mantieni { $language }
+
+journal.window.settings.speech.packs.remove.confirm.commit = rimuovi { $language }
+
+journal.window.settings.speech.packs.receipt.auto.on = download automatici dei pacchetti del parlato attivati per questo diario.
+
+journal.window.settings.speech.packs.receipt.auto.off = download automatici dei pacchetti del parlato disattivati per questo diario.
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = questa impostazione è stata salvata per il tuo diario. il computer del tuo diario la applicherà quando sarà pronto.
+
+journal.window.settings.speech.packs.receipt.download.started = avviato il download dei file del parlato per { $language } sul computer del tuo diario.
+
+journal.window.settings.speech.packs.receipt.install.ready = i file del parlato per { $language } sono pronti sul computer del tuo diario.
+
+journal.window.settings.speech.packs.receipt.download.cancelled = download annullato. i download automatici sono disattivi per { $language } in questo diario.
+
+journal.window.settings.speech.packs.receipt.update.started = download dell'aggiornamento per { $language } in corso. i file del parlato già installati per { $language } restano pronti sul computer del tuo diario.
+
+journal.window.settings.speech.packs.receipt.update.cancelled = aggiornamento annullato. i file del parlato già installati per { $language } restano pronti sul computer del tuo diario.
+
+journal.window.settings.speech.packs.receipt.removed.freed = file del parlato per { $language } rimossi e liberati circa { $reclaimable } sul computer del tuo diario.
+
+journal.window.settings.speech.packs.receipt.removed.shared = { $language } disattivato per questo diario (0 MB liberati; file del modello condivisi da { $family_size } conservati).
+
+journal.window.settings.speech.packs.receipt.removed.deferred = { $language } disattivato per questo diario. il computer del tuo diario libererà lo spazio al termine del lavoro in corso.
+
+journal.window.settings.speech.packs.receipt.rolled.back = { $language } riportato alla versione precedente verificata sul computer del tuo diario.
+
+journal.window.settings.speech.packs.error.stale.operation = quel download è cambiato prima dell'arrivo della tua richiesta. stato aggiornato con i dati più recenti.
+
+journal.window.settings.speech.packs.error.journal.changed = questa vista delle impostazioni mostrava un diario diverso. stato aggiornato con i dati più recenti.
+
+journal.window.settings.speech.packs.error.metered.hold = il computer del tuo diario usa una connessione a consumo. scegli scarica comunque per avviare questo download ora.
+
+journal.window.settings.speech.packs.error.low.disk = spazio libero su disco insufficiente sul computer del tuo diario per installare i file del parlato per { $language }. libera spazio lì, poi riprova.
+
+journal.window.settings.speech.packs.error.rollback.unavailable = nessuna versione precedente disponibile per { $language } a cui tornare.
+
+journal.window.settings.speech.packs.error.busy = il computer del tuo diario è occupato con { $language } in questo momento. riprova tra un momento.
+
+journal.window.settings.speech.packs.error.unavailable = non è stato possibile raggiungere i controlli dei pacchetti del parlato sul computer del tuo diario in questo momento. riprova tra un momento.
+
+journal.window.settings.speech.packs.error.notices.unavailable = non è stato possibile caricare attribuzioni e licenze in questo momento.
+
+journal.window.settings.speech.packs.error.save.failed = non è stato possibile salvare questa impostazione in questo momento. riprova tra un momento.

@@ -1,0 +1,25 @@
+{
+  "description": "Thinking view. confidential off speech clause will download model only.",
+  "context": "Journal window, thinking view. confidential off speech clause will download model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "model_size",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e34a1456a4d7d541fd9255b9efbcdcca88324503354a4f82cdc55f568a228878",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

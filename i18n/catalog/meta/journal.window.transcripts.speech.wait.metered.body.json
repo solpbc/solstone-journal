@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait metered body.",
+  "context": "Journal window, transcripts view. speech wait metered body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c51f2d5ff6d38ec6ddf6df35ba7bb3a520ae5edfe1ba2d74cd400bb39a8c2187",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

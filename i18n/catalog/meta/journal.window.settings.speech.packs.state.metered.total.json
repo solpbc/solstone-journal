@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state metered total.",
+  "context": "Journal window, settings view. speech packs state metered total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "161ae05fddb5e86abe632d1b0bbb7bca9f4cedd70fd572e7c3380086beda324d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

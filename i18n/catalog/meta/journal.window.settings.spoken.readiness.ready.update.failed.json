@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness ready update failed.",
+  "context": "Journal window, settings view. spoken readiness ready update failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1a705e7f55a8c66f482c2a7d758c40803e384cc975b11042a41c7a0043493000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

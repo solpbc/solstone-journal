@@ -3731,3 +3731,42 @@ journal.window.agents.tiles.waiting.count = { $quantity ->
         [many] { $agent_name } ha suggerito { $count } di riquadri
        *[other] { $agent_name } ha suggerito { $count } riquadri
     }
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = la trascrizione audio torna sul computer del tuo diario.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = la trascrizione audio torna sul computer del tuo diario usando i file del parlato già installati per { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = la trascrizione audio torna sul computer del tuo diario usando i file del parlato già installati per { $language }. un aggiornamento non è riuscito a completarsi; apri le impostazioni di trascrizione per riprovare l'aggiornamento.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = la trascrizione audio torna sul computer del tuo diario, che scaricherà circa { $model_size } di file del modello per { $language } più l'ausiliario locale del parlato per le registrazioni in attesa o nuove impostate su { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = la trascrizione audio torna sul computer del tuo diario, che scaricherà circa { $total_size } di file del parlato per { $language } per le registrazioni in attesa o nuove impostate su { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.metered = la trascrizione in { $language } resterà in attesa mentre il computer del tuo diario usa una connessione a consumo, oppure puoi avviare il download nelle impostazioni di trascrizione.
+
+journal.window.thinking.confidential.off.speech.clause.manual = la trascrizione in { $language } resterà in attesa finché non installi i file del parlato per { $language } nelle impostazioni di trascrizione.
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = le registrazioni impostate su { $language } resteranno in attesa perché quei file del parlato sono stati disattivati per questo diario.
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = le registrazioni impostate su { $language } resteranno in attesa finché non termini la configurazione del parlato per { $language } nelle impostazioni di trascrizione.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = le registrazioni impostate su { $language } resteranno in attesa perché il computer del tuo diario non può trascrivere in { $language } in locale.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = la trascrizione in { $language } non è disponibile, quindi le registrazioni impostate su { $language } resteranno in attesa.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = la trascrizione audio torna sul computer del tuo diario. la trascrizione in { $language } non è disponibile in questa versione, quindi le trascrizioni del parlato in { $language } non saranno leggibili.
+
+journal.window.thinking.confidential.off.speech.clause.unknown = non è stato possibile confermare se i file del parlato locali per { $language } siano pronti sul computer del tuo diario, quindi le registrazioni impostate su { $language } potrebbero restare in attesa finché non verrà controllato.
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = non è stato possibile confermare se i file del parlato locali siano pronti sul computer del tuo diario, quindi le registrazioni potrebbero restare in attesa finché non verrà controllato.
+
+journal.window.thinking.confidential.off.body.dynamic.key = il nuovo ragionamento torna alla tua chiave { $provider }. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = il nuovo ragionamento torna al tuo account ChatGPT. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = il nuovo ragionamento torna al tuo endpoint personalizzato. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.dynamic.local = il nuovo ragionamento torna al tuo modello in locale. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+
+journal.window.thinking.confidential.off.body.dynamic.pause = il nuovo ragionamento si mette in pausa finché non scegli un altro modo per ragionare. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.

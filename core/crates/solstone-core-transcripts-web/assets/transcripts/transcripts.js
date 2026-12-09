@@ -2786,6 +2786,123 @@
     let journalPeoplePromise = null;
     let journalPeople = [];
     let activeSpeakerPicker = null;
+    const retargetInFlight = new Set();
+    const retargetUiState = new Map();
+    let paneSpeechReceipt = null;
+
+    function stopAudioElement(audio) {
+      if (!audio) return;
+      try { audio.pause(); } catch {}
+      try { audio.currentTime = 0; } catch {}
+    }
+
+    function stopAllAudioIn(root) {
+      if (!root || typeof root.querySelectorAll !== 'function') return;
+      root.querySelectorAll('audio').forEach(stopAudioElement);
+    }
+
+    function hasAudioSpeechSources(data) {
+      return Boolean(data && Array.isArray(data.audio_speech?.sources) && data.audio_speech.sources.length > 0);
+    }
+
+    function isSpeechSourceWaiting(source) {
+      return Boolean(source && (source.wait != null || (source.state && source.state !== 'analyzed' && !source.published_provenance)));
+    }
+
+    function isSpeechSourcePlayable(source) {
+      return Boolean(
+        source
+        && source.original_available === true
+        && source.audio_file
+        && source.in_trash !== true
+        && source.wait?.state !== 'missing_original'
+      );
+    }
+
+    function isLegacyAudioPlayable(data) {
+      const dataState = data?.data_state || {};
+      return Boolean(
+        data?.audio_file
+        && !data.granola
+        && dataState.audio !== 'purged'
+        && dataState.audio !== 'failed_final'
+        && modalityReasonCode(data, 'audio') !== 'no_decodable_audio'
+      );
+    }
+
+    function speechCompositeKey(seg, sourceId) {
+      if (!seg || !sourceId) return '';
+      return `${day}|${seg.stream}|${seg.key}|${sourceId}`;
+    }
+
+    function formatSpeechBytes(bytes) {
+      const n = Number(bytes);
+      if (!Number.isFinite(n) || n < 0) return '';
+      if (n === 0) return '0 MB';
+      if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
+      if (n >= 1e6) return `${Math.round(n / 1e6)} MB`;
+      if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+      return `${Math.round(n)} B`;
+    }
+
+    function audioMimeForUrl(url) {
+      const audioExt = (String(url || '').split('?')[0].split('.').pop() || '').toLowerCase();
+      return ({ flac: 'audio/flac', m4a: 'audio/mp4', mp4: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg' })[audioExt] || '';
+    }
+
+    function makeLangSpan(tag, autonym) {
+      const span = document.createElement('span');
+      if (tag) span.setAttribute('lang', String(tag));
+      span.textContent = String(autonym || tag || '');
+      return span;
+    }
+
+    function renderI18nMarkupInto(target, id, args = [], bindings = {}) {
+      const fixedEntries = Object.entries(bindings?.fixed || {});
+      const hasElements = Object.keys(bindings?.elements || {}).length > 0;
+      if (hasElements && !fixedEntries.length && window.JournalI18n && typeof window.JournalI18n.renderMarkup === 'function') {
+        target.replaceChildren(...window.JournalI18n.renderMarkup(id, args, bindings));
+        return;
+      }
+      if (!fixedEntries.length) {
+        target.textContent = window.JournalI18n.render(id, args);
+        return;
+      }
+      const fence = '\uFDD0';
+      const input = (args || []).map(([k, v]) => [k, typeof v === 'string' ? v.replaceAll(fence, fence + fence) : v]);
+      for (let i = 0; i < fixedEntries.length; i += 1) {
+        input.push([fixedEntries[i][0], `${fence}${i}\uFDD1`]);
+      }
+      const rendered = window.JournalI18n.render(id, input);
+      const parts = [];
+      const tokenRe = /\uFDD0(?:\uFDD0|(\d+)\uFDD1)/g;
+      let pos = 0;
+      for (const match of rendered.matchAll(tokenRe)) {
+        if (match.index > pos) parts.push(document.createTextNode(rendered.slice(pos, match.index)));
+        if (match[1] === undefined) {
+          parts.push(document.createTextNode(fence));
+        } else {
+          const proto = fixedEntries[Number(match[1])][1];
+          const span = document.createElement('span');
+          const langAttr = proto && typeof proto.getAttribute === 'function' ? proto.getAttribute('lang') : null;
+          if (langAttr) span.setAttribute('lang', langAttr);
+          span.textContent = proto ? String(proto.textContent || '') : '';
+          parts.push(span);
+        }
+        pos = match.index + match[0].length;
+      }
+      if (pos < rendered.length) parts.push(document.createTextNode(rendered.slice(pos)));
+      target.replaceChildren(...parts);
+    }
+
+    function renderSpeechLink(href, labelId, extraRole = null) {
+      const a = document.createElement('a');
+      a.className = 'tr-state-link';
+      a.setAttribute('href', href);
+      if (extraRole) a.setAttribute('data-role', extraRole);
+      a.textContent = window.JournalI18n.render(labelId);
+      return a;
+    }
 
     function selectLocationSegment(seg, updateHash = true) {
       const previous = selectedSegment;
@@ -2826,6 +2943,9 @@
       const segmentToken = seg.key;
 
       // Clear old data, videos, tabs, and show loading message immediately
+      stopAllAudioIn(panel);
+      retargetUiState.clear();
+      paneSpeechReceipt = null;
       segmentData = null;
       currentVideoFiles = {};
       currentImageFiles = {};
@@ -3010,8 +3130,10 @@
       };
 
       const dataState = data.data_state || {};
+      const hasSpeechAudio = hasAudioSpeechSources(data);
       const isStandalonePhoto = isPhotoSegment(selectedSegment)
         && !dataState.audio
+        && !hasSpeechAudio
         && !dataState.screen
         && !dataState.browser
         && (data.signals?.events || []).length === 0
@@ -3022,6 +3144,7 @@
       }
       const isActivityOnlyFolder = Boolean(data.folder_activity && data.folder_activity.activity_only)
         && !dataState.audio
+        && !hasSpeechAudio
         && !dataState.screen
         && !dataState.image
         && !dataState.browser
@@ -3034,7 +3157,7 @@
       const readsAsItem = isDateOnlyImport(selectedSegment) || isWrittenOrUnplaced(selectedSegment);
       addTab('transcript', readsAsItem ? importItemLabel(selectedSegment) : window.JournalI18n.render('journal.window.transcripts.tab.transcript'));
       // A Granola meeting brings words, not sound: there is no audio to show.
-      if (dataState.audio && !data.granola) {
+      if ((dataState.audio || hasSpeechAudio) && !data.granola) {
         addTab('audio', window.JournalI18n.render('journal.window.transcripts.visible.text.audio'));
       }
       if (dataState.screen) {
@@ -3075,9 +3198,11 @@
         tab.setAttribute('tabindex', isActive ? '0' : '-1');
       });
 
-      Object.values(tabPanes).forEach(pane => pane.classList.remove('active'));
-
       let pane = tabPanes[tabId];
+      Object.values(tabPanes).forEach(existingPane => {
+        if (existingPane !== pane) stopAllAudioIn(existingPane);
+        existingPane.classList.remove('active');
+      });
       if (!pane) {
         pane = document.createElement('div');
         pane.className = 'tr-tab-pane';
@@ -3356,6 +3481,7 @@
     function isLocationOnlySegment(data) {
       if (selectedSegment && selectedSegment.locationRow) return true;
       if (!data || data.holds_location !== true) return false;
+      if (hasAudioSpeechSources(data)) return false;
       const ds = data.data_state || {};
       return !ds.audio && !ds.screen && !ds.image && !ds.markdown && !ds.browser;
     }
@@ -3670,6 +3796,7 @@
     }
 
     function rerenderSegmentAfterAnalysis(data, preferredTab = activeTab) {
+      stopAllAudioIn(panel);
       currentVideoFiles = {};
       currentImageFiles = {};
       tabPanes = {};
@@ -3764,7 +3891,13 @@
         if (complete) {
           const preferredTab = activeTab;
           stopAnalyzePoller();
-          rerenderSegmentAfterAnalysis(data, preferredTab);
+          if (hasAudioSpeechSources(data)) {
+            reconcileLoadedSegmentInPlace(data);
+          } else {
+            rerenderSegmentAfterAnalysis(data, preferredTab);
+          }
+        } else if (hasAudioSpeechSources(data)) {
+          reconcileLoadedSegmentInPlace(data);
         }
       } catch (err) {
         console.debug('transcripts: analysis poll failed', err);
@@ -5236,6 +5369,979 @@
       (entry.querySelector('.tr-msg-passage') || entry).scrollIntoView?.({ block: 'start' });
     }
 
+    function formatLegacyAudioPlayerHtml(data) {
+      const audioMime = audioMimeForUrl(data.audio_file);
+      const audioDuration = formatAudioDuration(data.duration);
+      const audioLabel = audioDuration
+        ? window.JournalI18n.render('journal.window.transcripts.media.audio.duration', [['duration', audioDuration]])
+        : window.JournalI18n.render('journal.window.transcripts.media.audio.label');
+      return '<div class="tr-audio-players" role="presentation">'
+        + '<div class="tr-audio-player">'
+        + `<div class="tr-audio-player-label">${escapeHtml(audioLabel)}</div>`
+        + `<audio data-role="segment-audio" data-audio-url="${escapeHtml(data.audio_file)}" controls preload="metadata"><source src="${escapeHtml(data.audio_file)}" type="${audioMime}">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.your.browser.does.not.support.audio')}</audio>`
+        + '</div></div>';
+    }
+
+    function wireAudioLoadedMetadata(audioEl, targetEl) {
+      if (!audioEl || audioEl.dataset.speechMetaWired === 'true') return;
+      audioEl.dataset.speechMetaWired = 'true';
+      audioEl.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+          return;
+        }
+        const handleDurationChange = () => {
+          if (!Number.isFinite(audioEl.duration) || audioEl.duration === 0) {
+            return;
+          }
+          const cueSec = targetEl ? targetEl._speechCueSeconds : null;
+          audioEl.currentTime = cueSec ?? 0;
+          audioEl.removeEventListener('durationchange', handleDurationChange);
+        };
+        audioEl.addEventListener('durationchange', handleDurationChange);
+        audioEl.currentTime = 1e7;
+      }, { once: true });
+    }
+
+    function wireSegmentAudioPlayer(audioEl, targetEl) {
+      if (!audioEl || audioEl.dataset.speechWired === 'true') return;
+      audioEl.dataset.speechWired = 'true';
+      wireAudioLoadedMetadata(audioEl, targetEl);
+
+      audioEl.addEventListener('timeupdate', () => {
+        const currentSrc = audioEl.getAttribute('src')
+          || audioEl.dataset.audioUrl
+          || audioEl.src
+          || audioEl.querySelector('source')?.getAttribute('src')
+          || '';
+        const entries = targetEl.querySelectorAll('.tr-entry-audio[data-timestamp]');
+        if (!entries.length) return;
+        const isPending = audioEl.dataset.sourceState && audioEl.dataset.sourceState !== 'analyzed';
+        const hasUrlBoundEntries = [...entries].some(el => Boolean(el.dataset.audioUrl));
+        if (isPending && !hasUrlBoundEntries) return;
+        const baseTimestamp = Number(targetEl._speechBaseTimestamp || 0);
+        let best = null;
+        for (const el of entries) {
+          const elUrl = el.dataset.audioUrl;
+          const elOrigin = el.dataset.audioOrigin;
+          if (elUrl && elOrigin !== undefined) {
+            if (currentSrc && !currentSrc.endsWith(elUrl) && currentSrc !== elUrl) {
+              continue;
+            }
+            const ts = parseInt(el.dataset.timestamp, 10);
+            const origin = parseInt(elOrigin, 10);
+            const currentMs = origin + (audioEl.currentTime * 1000);
+            if (ts <= currentMs) best = el;
+            else if (best) break;
+          } else {
+            if (isPending) continue;
+            const currentMs = baseTimestamp + (audioEl.currentTime * 1000);
+            const ts = parseInt(el.dataset.timestamp, 10);
+            if (ts <= currentMs) best = el;
+            else break;
+          }
+        }
+        if (isPending && !best) return;
+        if (best === targetEl._activeAudioEntry) return;
+        if (targetEl._activeAudioEntry) targetEl._activeAudioEntry.classList.remove('tr-entry-active');
+        targetEl._activeAudioEntry = best;
+        targetEl._activeAudioPlayer = best ? audioEl : null;
+        if (best) {
+          revealBoundedEntry(targetEl, best);
+          best.classList.add('tr-entry-active');
+          best.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+
+      audioEl.addEventListener('ended', () => {
+        if (targetEl._activeAudioEntry && (!targetEl._activeAudioPlayer || targetEl._activeAudioPlayer === audioEl)) {
+          targetEl._activeAudioEntry.classList.remove('tr-entry-active');
+          targetEl._activeAudioEntry = null;
+          targetEl._activeAudioPlayer = null;
+        }
+      });
+    }
+
+    function buildSpeechAudioPlayerElement(source, data) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tr-audio-players';
+      wrap.setAttribute('role', 'presentation');
+      const inner = document.createElement('div');
+      inner.className = 'tr-audio-player';
+      const label = document.createElement('div');
+      label.className = 'tr-audio-player-label';
+      const audioDuration = formatAudioDuration(data.duration);
+      label.textContent = audioDuration
+        ? window.JournalI18n.render('journal.window.transcripts.media.audio.duration', [['duration', audioDuration]])
+        : window.JournalI18n.render('journal.window.transcripts.media.audio.label');
+      const audio = document.createElement('audio');
+      audio.setAttribute('data-role', 'segment-audio');
+      if (source.source_id) audio.setAttribute('data-source-id', source.source_id);
+      audio.setAttribute('data-audio-url', source.audio_file);
+      audio.setAttribute('data-source-state', source.state || (isSpeechSourceWaiting(source) ? 'pending' : 'analyzed'));
+      audio.setAttribute('controls', '');
+      audio.setAttribute('preload', 'metadata');
+      const srcEl = document.createElement('source');
+      srcEl.setAttribute('src', source.audio_file);
+      const mime = audioMimeForUrl(source.audio_file);
+      if (mime) srcEl.setAttribute('type', mime);
+      audio.appendChild(srcEl);
+      audio.appendChild(document.createTextNode(
+        window.JournalI18n.render('journal.window.transcripts.visible.text.your.browser.does.not.support.audio')
+      ));
+      inner.appendChild(label);
+      inner.appendChild(audio);
+      wrap.appendChild(inner);
+      return { wrap, audio };
+    }
+
+    function getRetargetUiState(seg, sourceId) {
+      const key = speechCompositeKey(seg, sourceId);
+      if (!key) return { open: false, draftTag: null, receipt: null };
+      if (!retargetUiState.has(key)) {
+        retargetUiState.set(key, { open: false, draftTag: null, receipt: null });
+      }
+      return retargetUiState.get(key);
+    }
+
+    function speechRetargetOptionList(source, data) {
+      const raw = Array.isArray(data.audio_speech?.retarget_options) ? data.audio_speech.retarget_options : [];
+      const list = raw.map(opt => ({ ...opt }));
+      const boundTag = source.bound_language?.tag;
+      if (boundTag && !list.some(opt => opt.tag === boundTag)) {
+        list.push({
+          tag: boundTag,
+          autonym: source.bound_language?.autonym || boundTag,
+          tier: 'unavailable',
+          offer_state: 'not_offered',
+          model_bytes: 0,
+          incremental_bytes: 0,
+          total_bytes_complete: true,
+        });
+      }
+      return list;
+    }
+
+    function retargetOptionLabel(opt) {
+      const autonym = opt.autonym || opt.tag || '';
+      if (opt.tier === 'local_pilot' || opt.offer_state === 'pilot_enrolled') {
+        return window.JournalI18n.render('journal.window.settings.spoken.language.option.pilot.suffix', [['language', autonym]]);
+      }
+      if (opt.tier === 'unavailable' || opt.offer_state === 'not_offered' || opt.offer_state === 'pilot_dark') {
+        return window.JournalI18n.render('journal.window.settings.spoken.language.option.saved.unavailable', [['language', autonym]]);
+      }
+      return autonym;
+    }
+
+    function updateRetargetDrawerDynamicParts(drawerEl, source, data, draftTag) {
+      const options = speechRetargetOptionList(source, data);
+      const selectedOpt = options.find(opt => opt.tag === draftTag) || options[0] || {
+        tag: draftTag || source.bound_language?.tag || '',
+        autonym: source.bound_language?.autonym || draftTag || '',
+        model_bytes: 0,
+        incremental_bytes: 0,
+        total_bytes_complete: false,
+      };
+      const sizeEl = drawerEl.querySelector('[data-role="retarget-size-note"]');
+      if (sizeEl) {
+        const lane = source.wait?.lane || 'local';
+        const localDownloadApplies = lane !== 'confidential' && lane !== 'disabled';
+        const hasTotal = localDownloadApplies && selectedOpt.total_bytes_complete === true && Number(selectedOpt.incremental_bytes) > 0;
+        const hasModel = localDownloadApplies && Number(selectedOpt.model_bytes) > 0;
+        if (hasTotal) {
+          sizeEl.hidden = false;
+          renderI18nMarkupInto(
+            sizeEl,
+            'journal.window.transcripts.speech.retarget.size.note.total',
+            [['total_size', formatSpeechBytes(selectedOpt.incremental_bytes)]],
+            { fixed: { language: makeLangSpan(selectedOpt.tag, selectedOpt.autonym) } }
+          );
+        } else if (hasModel) {
+          sizeEl.hidden = false;
+          renderI18nMarkupInto(
+            sizeEl,
+            'journal.window.transcripts.speech.retarget.size.note.model.only',
+            [['model_size', formatSpeechBytes(selectedOpt.model_bytes)]],
+            { fixed: { language: makeLangSpan(selectedOpt.tag, selectedOpt.autonym) } }
+          );
+        } else {
+          sizeEl.hidden = true;
+          sizeEl.textContent = '';
+        }
+      }
+      const submitBtn = drawerEl.querySelector('[data-action="submit-retarget"]');
+      if (submitBtn) {
+        submitBtn.textContent = window.JournalI18n.render(
+          'journal.window.transcripts.speech.retarget.submit',
+          [['language', selectedOpt.autonym || selectedOpt.tag || '']]
+        );
+      }
+    }
+
+    function renderSpeechWaitCardElement(source, data, targetEl) {
+      const wait = source.wait || null;
+      const boundTag = source.bound_language?.tag || '';
+      const boundAutonym = source.bound_language?.autonym || boundTag;
+      const isMissing = source.original_available === false || source.in_trash === true || wait?.state === 'missing_original';
+      const waitState = isMissing
+        ? (source.in_trash === true ? 'missing_original_trash' : 'missing_original_purged')
+        : (wait?.state || 'pending_queued');
+      const isAttention = waitState === 'low_disk' || waitState === 'failed_integrity' || waitState === 'failed_runtime';
+      const isUnavailable = waitState === 'unknown';
+
+      const card = document.createElement('div');
+      card.className = 'tr-speech-wait'
+        + (isAttention ? ' tr-speech-wait--attention' : '')
+        + (isUnavailable ? ' tr-speech-wait--unavailable' : '');
+      card.setAttribute('data-wait-state', waitState);
+
+      const head = document.createElement('div');
+      head.className = 'tr-speech-wait-head';
+      const dot = document.createElement('span');
+      dot.className = 'tr-speech-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const headingSpan = document.createElement('span');
+      headingSpan.setAttribute('data-role', 'wait-heading');
+      head.appendChild(dot);
+      head.appendChild(headingSpan);
+
+      const body = document.createElement('p');
+      body.className = 'tr-speech-wait-body';
+      body.setAttribute('data-role', 'wait-body');
+
+      let progressEl = null;
+      const links = [];
+
+      const langBinding = () => ({ fixed: { language: makeLangSpan(boundTag, boundAutonym) } });
+
+      if (waitState === 'missing_original_trash') {
+        headingSpan.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.missing.original.trash.heading');
+        body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.missing.original.trash');
+        links.push(renderSpeechLink('/app/settings#trash', 'journal.window.transcripts.media.trash.copy.link.open.trash', 'media-open-trash'));
+      } else if (waitState === 'missing_original_purged') {
+        headingSpan.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.missing.original.purged.heading');
+        body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.missing.original.purged');
+      } else if (waitState === 'downloading' || waitState === 'not_installed_auto') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.downloading.heading', [], langBinding());
+        const received = Number(wait?.bytes_received || 0);
+        const total = Number(wait?.bytes_total || 0);
+        const complete = wait?.total_bytes_complete === true && total > 0;
+        if (waitState === 'downloading' && complete) {
+          const recStr = formatSpeechBytes(received);
+          const totStr = formatSpeechBytes(total);
+          renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.downloading.body', [['received', recStr], ['total', totStr]], langBinding());
+          progressEl = document.createElement('progress');
+          progressEl.className = 'tr-speech-wait-progress';
+          progressEl.setAttribute('value', String(received));
+          progressEl.setAttribute('max', String(total));
+          progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.speech.wait.downloading.heading', [['language', boundAutonym]]));
+          progressEl.setAttribute('aria-valuetext', `${recStr} / ${totStr}`);
+        } else if (waitState === 'downloading' && received > 0) {
+          renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.downloading.received.only', [['received', formatSpeechBytes(received)]], langBinding());
+          progressEl = document.createElement('progress');
+          progressEl.className = 'tr-speech-wait-progress';
+          progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.speech.wait.downloading.heading', [['language', boundAutonym]]));
+        } else {
+          renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.downloading.preparing', [], langBinding());
+          if (waitState === 'downloading') {
+            progressEl = document.createElement('progress');
+            progressEl.className = 'tr-speech-wait-progress';
+            progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.speech.wait.downloading.heading', [['language', boundAutonym]]));
+          }
+        }
+      } else if (waitState === 'verifying') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.verifying.heading', [], langBinding());
+        body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.verifying.body');
+        progressEl = document.createElement('progress');
+        progressEl.className = 'tr-speech-wait-progress';
+        progressEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.speech.wait.verifying.heading', [['language', boundAutonym]]));
+      } else if (waitState === 'offline_retrying') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.offline.heading', [], langBinding());
+        const saved = Number(wait?.resumable_bytes || wait?.bytes_received || 0);
+        if (saved > 0) {
+          renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.offline.body', [['saved', formatSpeechBytes(saved)]], langBinding());
+        } else {
+          renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.offline.body.zero.saved', [], langBinding());
+        }
+      } else if (waitState === 'metered_hold') {
+        headingSpan.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.metered.heading');
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.metered.body', [], langBinding());
+        links.push(renderSpeechLink('/app/settings/#transcription', 'journal.window.health.speech.packs.open.settings'));
+      } else if (waitState === 'not_installed_manual') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.manual.heading', [], langBinding());
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.manual.body', [], langBinding());
+        links.push(renderSpeechLink('/app/settings/#transcription', 'journal.window.health.speech.packs.open.settings'));
+      } else if (waitState === 'suppressed') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.suppressed.heading', [], langBinding());
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.suppressed.body', [], langBinding());
+        links.push(renderSpeechLink('/app/settings/#transcription', 'journal.window.health.speech.packs.open.settings'));
+      } else if (waitState === 'low_disk') {
+        headingSpan.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.low.disk.heading');
+        renderI18nMarkupInto(
+          body,
+          'journal.window.transcripts.speech.wait.low.disk.body',
+          [
+            ['required', formatSpeechBytes(wait?.required_space_bytes || 0)],
+            ['free', formatSpeechBytes(wait?.free_space_bytes || 0)],
+          ],
+          langBinding()
+        );
+        links.push(renderSpeechLink('/app/settings/#transcription', 'journal.window.health.speech.packs.open.settings'));
+      } else if (waitState === 'failed_integrity' || waitState === 'failed_runtime') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.failed.heading', [], langBinding());
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.failed.body', [], langBinding());
+        links.push(renderSpeechLink('/app/settings/#transcription', 'journal.window.health.speech.packs.open.settings'));
+      } else if (waitState === 'hosted_unavailable') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.hosted.unavailable.heading', [], langBinding());
+        const canLocal = wait?.next_action === 'open_thinking';
+        renderI18nMarkupInto(
+          body,
+          canLocal
+            ? 'journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local'
+            : 'journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local',
+          [],
+          langBinding()
+        );
+        if (canLocal) {
+          links.push(renderSpeechLink('/app/thinking/', 'journal.window.health.speech.packs.open.thinking'));
+        }
+      } else if (waitState === 'lane_disabled') {
+        headingSpan.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.lane.disabled.heading');
+        body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.lane.disabled.body');
+        links.push(renderSpeechLink('/app/settings/#transcription', 'journal.window.health.speech.packs.open.settings'));
+        links.push(renderSpeechLink('/app/thinking/', 'journal.window.health.speech.packs.open.thinking'));
+      } else if (waitState === 'target_unsupported') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.target.unsupported.heading', [], langBinding());
+        body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.target.unsupported.body');
+      } else if (waitState === 'unsupported_language') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.unsupported.language.heading', [], langBinding());
+        body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.unsupported.language.body');
+      } else if (waitState === 'unknown') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.unknown.heading', [], langBinding());
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.unknown.body', [], langBinding());
+        links.push(renderSpeechLink('/app/health/', 'journal.window.settings.spoken.readiness.view.status'));
+      } else {
+        headingSpan.textContent = window.JournalI18n.render('journal.window.transcripts.analysis.state.pending');
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.bound.language', [], langBinding());
+      }
+
+      card.appendChild(head);
+      card.appendChild(body);
+      if (progressEl) card.appendChild(progressEl);
+      if (links.length > 0) {
+        const linksWrap = document.createElement('div');
+        linksWrap.className = 'tr-speech-wait-links';
+        links.forEach(link => linksWrap.appendChild(link));
+        card.appendChild(linksWrap);
+      }
+
+      const uiState = getRetargetUiState(selectedSegment, source.source_id);
+      const statusEl = document.createElement('p');
+      statusEl.className = 'tr-speech-retarget-status';
+      statusEl.setAttribute('data-role', 'retarget-status');
+      statusEl.setAttribute('data-source-id', source.source_id || '');
+      statusEl.setAttribute('role', 'status');
+      statusEl.setAttribute('aria-live', 'polite');
+      statusEl.setAttribute('tabindex', '-1');
+      if (uiState.receipt?.text) {
+        statusEl.textContent = uiState.receipt.text;
+        statusEl.hidden = false;
+      } else {
+        statusEl.hidden = true;
+      }
+      card.appendChild(statusEl);
+
+      const retargetAllowed = source.retarget_allowed === true
+        && source.original_available === true
+        && source.in_trash !== true
+        && source.state !== 'analyzed';
+
+      if (retargetAllowed) {
+        const compositeKey = speechCompositeKey(selectedSegment, source.source_id);
+        const busy = retargetInFlight.has(compositeKey);
+        if (!uiState.open) {
+          const trigger = document.createElement('button');
+          trigger.type = 'button';
+          trigger.className = 'tr-speech-retarget-trigger';
+          trigger.setAttribute('data-action', 'open-retarget');
+          trigger.setAttribute('data-source-id', source.source_id || '');
+          trigger.textContent = window.JournalI18n.render('journal.window.transcripts.speech.retarget.trigger');
+          trigger.addEventListener('click', () => {
+            const opts = speechRetargetOptionList(source, data);
+            const alternate = opts.find(opt => opt.tag !== boundTag) || opts[0];
+            uiState.open = true;
+            uiState.draftTag = alternate ? alternate.tag : boundTag;
+            patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-lang' });
+          });
+          card.appendChild(trigger);
+        } else {
+          const drawer = document.createElement('div');
+          drawer.className = 'tr-speech-retarget-drawer';
+          drawer.setAttribute('role', 'region');
+          drawer.setAttribute('data-role', 'retarget-drawer');
+          drawer.setAttribute('data-source-id', source.source_id || '');
+          drawer.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.speech.retarget.trigger'));
+
+          if ((data.audio_speech?.sources || []).length > 1) {
+            const sourceMeta = document.createElement('p');
+            sourceMeta.className = 'tr-speech-retarget-help';
+            sourceMeta.textContent = `${window.JournalI18n.render('journal.window.transcripts.speech.retarget.source.label')}: ${source.source_id}`;
+            drawer.appendChild(sourceMeta);
+          }
+
+          const field = document.createElement('div');
+          field.className = 'tr-speech-retarget-field';
+          const selectId = `tr-retarget-lang-${(targetEl.dataset.tab || 'pane')}-${String(source.source_id || 'audio').replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+          const lbl = document.createElement('label');
+          lbl.setAttribute('for', selectId);
+          lbl.textContent = window.JournalI18n.render('journal.window.transcripts.speech.retarget.language.label');
+          const select = document.createElement('select');
+          select.id = selectId;
+          select.className = 'tr-speech-retarget-select';
+          select.setAttribute('data-role', 'retarget-lang');
+          select.setAttribute('data-source-id', source.source_id || '');
+
+          const options = speechRetargetOptionList(source, data);
+          const draftTag = (uiState.draftTag && options.some(o => o.tag === uiState.draftTag))
+            ? uiState.draftTag
+            : (options.find(o => o.tag !== boundTag)?.tag || options[0]?.tag || boundTag);
+          uiState.draftTag = draftTag;
+
+          options.forEach(opt => {
+            const optEl = document.createElement('option');
+            optEl.value = opt.tag;
+            optEl.setAttribute('value', opt.tag);
+            if (opt.tag) optEl.setAttribute('lang', opt.tag);
+            optEl.textContent = retargetOptionLabel(opt);
+            if (opt.tag === draftTag) {
+              optEl.setAttribute('selected', '');
+            }
+            select.appendChild(optEl);
+          });
+          select.value = draftTag;
+
+          select.addEventListener('change', (e) => {
+            uiState.draftTag = e.target.value;
+            window.SolFocus?.keepAfterPick?.(select, ctx);
+            updateRetargetDrawerDynamicParts(drawer, source, data, uiState.draftTag);
+          });
+
+          field.appendChild(lbl);
+          field.appendChild(select);
+          drawer.appendChild(field);
+
+          const scopeEl = document.createElement('p');
+          scopeEl.className = 'tr-speech-retarget-help';
+          scopeEl.setAttribute('data-role', 'retarget-scope');
+          const defaultLang = data.audio_speech?.default_language;
+          const defaultLabel = defaultLang?.autonym || defaultLang?.tag || '';
+          if (defaultLabel) {
+            renderI18nMarkupInto(
+              scopeEl,
+              'journal.window.transcripts.speech.retarget.scope',
+              [],
+              { fixed: { default_language: makeLangSpan(defaultLang?.tag, defaultLabel) } }
+            );
+          } else {
+            scopeEl.textContent = window.JournalI18n.render('journal.window.transcripts.speech.retarget.scope.generic');
+          }
+          drawer.appendChild(scopeEl);
+
+          const laneEl = document.createElement('p');
+          laneEl.className = 'tr-speech-retarget-help';
+          const lane = wait?.lane || 'local';
+          laneEl.textContent = window.JournalI18n.render(
+            lane === 'confidential'
+              ? 'journal.window.transcripts.speech.retarget.lane.confidential'
+              : lane === 'disabled'
+                ? 'journal.window.transcripts.speech.retarget.lane.disabled'
+                : 'journal.window.transcripts.speech.retarget.lane.local'
+          );
+          drawer.appendChild(laneEl);
+
+          const sizeEl = document.createElement('p');
+          sizeEl.className = 'tr-speech-retarget-help';
+          sizeEl.setAttribute('data-role', 'retarget-size-note');
+          sizeEl.hidden = true;
+          drawer.appendChild(sizeEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'tr-speech-retarget-actions';
+          const submitBtn = document.createElement('button');
+          submitBtn.type = 'button';
+          submitBtn.className = 'tr-speech-retarget-submit';
+          submitBtn.setAttribute('data-action', 'submit-retarget');
+          submitBtn.setAttribute('data-source-id', source.source_id || '');
+          if (busy) {
+            if (window.SolFocus?.setBusy) window.SolFocus.setBusy(submitBtn, true);
+            else {
+              submitBtn.setAttribute('aria-disabled', 'true');
+              submitBtn.setAttribute('aria-busy', 'true');
+            }
+          }
+          submitBtn.addEventListener('click', () => {
+            if (submitBtn.getAttribute('aria-disabled') === 'true' || retargetInFlight.has(compositeKey)) return;
+            submitPendingLanguageRetarget(source, uiState.draftTag, submitBtn);
+          });
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'tr-speech-retarget-cancel';
+          cancelBtn.setAttribute('data-action', 'cancel-retarget');
+          cancelBtn.setAttribute('data-source-id', source.source_id || '');
+          cancelBtn.textContent = window.JournalI18n.render('journal.window.transcripts.speech.retarget.cancel', [['current_language', boundAutonym]]);
+          cancelBtn.addEventListener('click', () => {
+            uiState.open = false;
+            patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'open-retarget' });
+          });
+
+          actions.appendChild(submitBtn);
+          actions.appendChild(cancelBtn);
+          drawer.appendChild(actions);
+
+          drawer.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              uiState.open = false;
+              patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'open-retarget' });
+            }
+          });
+
+          updateRetargetDrawerDynamicParts(drawer, source, data, draftTag);
+          card.appendChild(drawer);
+        }
+      }
+
+      return card;
+    }
+
+    function renderSpeechSourceHeaderAndWait(sourceCard, source, data, targetEl) {
+      const headEl = sourceCard.querySelector('[data-role="speech-source-head"]');
+      const waitSlot = sourceCard.querySelector('[data-role="speech-wait-slot"]');
+      const waiting = isSpeechSourceWaiting(source);
+      sourceCard.setAttribute('data-source-state', source.state || (waiting ? 'pending' : 'analyzed'));
+
+      if (headEl) {
+        if (!waiting) {
+          headEl.hidden = true;
+          headEl.replaceChildren();
+        } else {
+          headEl.hidden = false;
+          const nodes = [];
+          if ((data.audio_speech?.sources || []).length > 1 && source.source_id) {
+            const idEl = document.createElement('span');
+            idEl.className = 'tr-speech-source-id';
+            idEl.textContent = source.source_id;
+            nodes.push(idEl);
+          }
+          if (source.bound_language?.autonym || source.bound_language?.tag) {
+            const langPill = document.createElement('span');
+            langPill.className = 'tr-speech-pill';
+            langPill.setAttribute('data-role', 'bound-language');
+            renderI18nMarkupInto(
+              langPill,
+              'journal.window.transcripts.speech.bound.language',
+              [],
+              { fixed: { language: makeLangSpan(source.bound_language.tag, source.bound_language.autonym) } }
+            );
+            nodes.push(langPill);
+          }
+          if (source.bound_language?.origin === 'owner_correction') {
+            const overridePill = document.createElement('span');
+            overridePill.className = 'tr-speech-pill';
+            overridePill.setAttribute('data-role', 'origin-override');
+            overridePill.textContent = window.JournalI18n.render('journal.window.transcripts.speech.origin.override');
+            nodes.push(overridePill);
+          }
+          headEl.replaceChildren(...nodes);
+        }
+      }
+
+      if (waitSlot) {
+        if (!waiting) {
+          waitSlot.hidden = true;
+          waitSlot.replaceChildren();
+        } else {
+          waitSlot.hidden = false;
+          waitSlot.replaceChildren(renderSpeechWaitCardElement(source, data, targetEl));
+        }
+      }
+    }
+
+    function focusSpeechControlInActivePane(sourceId, focusRole) {
+      if (!focusRole || !activeTab) return;
+      const pane = tabPanes[activeTab];
+      if (!pane) return;
+      let target = null;
+      if (focusRole === 'retarget-lang') {
+        target = pane.querySelector(`[data-role="retarget-lang"][data-source-id="${sourceId}"]`);
+      } else if (focusRole === 'open-retarget') {
+        target = pane.querySelector(`[data-action="open-retarget"][data-source-id="${sourceId}"]`);
+      } else if (focusRole === 'retarget-status') {
+        target = pane.querySelector(`[data-role="retarget-status"][data-source-id="${sourceId}"]`);
+        if (!target || target.hidden) {
+          target = pane.querySelector('[data-role="speech-pane-status"]');
+        }
+      } else if (focusRole === 'pane-status') {
+        target = pane.querySelector('[data-role="speech-pane-status"]');
+      }
+      if (target && !target.hidden && typeof target.focus === 'function') {
+        target.focus();
+      }
+    }
+
+    function syncPaneSpeechStatus(pane) {
+      const el = pane?.querySelector('[data-role="speech-pane-status"]');
+      if (!el) return;
+      const matchesSeg = paneSpeechReceipt
+        && selectedSegment
+        && paneSpeechReceipt.day === day
+        && paneSpeechReceipt.stream === selectedSegment.stream
+        && paneSpeechReceipt.segKey === selectedSegment.key;
+      if (matchesSeg && paneSpeechReceipt.text) {
+        el.textContent = paneSpeechReceipt.text;
+        el.hidden = false;
+      } else {
+        el.textContent = '';
+        el.hidden = true;
+      }
+    }
+
+    function patchSpeechSourceInActivePanes(sourceId, { focusRole = null } = {}) {
+      if (!segmentData || !hasAudioSpeechSources(segmentData)) return;
+      const source = segmentData.audio_speech.sources.find(s => s.source_id === sourceId);
+      if (!source) return;
+      for (const tabId of ['transcript', 'audio']) {
+        const pane = tabPanes[tabId];
+        if (!pane) continue;
+        const card = [...pane.querySelectorAll('.tr-speech-source')].find(c => c.dataset.sourceId === sourceId);
+        if (card) {
+          renderSpeechSourceHeaderAndWait(card, source, segmentData, pane);
+        }
+        syncPaneSpeechStatus(pane);
+      }
+      if (focusRole) focusSpeechControlInActivePane(sourceId, focusRole);
+    }
+
+    function reconcileSpeechSourcesDock(dockEl, data, targetEl) {
+      const sources = Array.isArray(data.audio_speech?.sources) ? data.audio_speech.sources : [];
+      const incomingIds = new Set(sources.map(s => s.source_id));
+      const existingById = new Map();
+
+      [...dockEl.children].forEach(child => {
+        if (!child.classList?.contains('tr-speech-source')) return;
+        const sid = child.dataset.sourceId;
+        if (!incomingIds.has(sid)) {
+          stopAllAudioIn(child);
+          child.remove();
+        } else {
+          existingById.set(sid, child);
+        }
+      });
+
+      sources.forEach(source => {
+        let card = existingById.get(source.source_id);
+        let isNew = false;
+        if (!card) {
+          isNew = true;
+          card = document.createElement('article');
+          card.className = 'tr-speech-source';
+          card.setAttribute('data-source-id', source.source_id || '');
+          const headEl = document.createElement('div');
+          headEl.className = 'tr-speech-source-head';
+          headEl.setAttribute('data-role', 'speech-source-head');
+          const playerSlot = document.createElement('div');
+          playerSlot.className = 'tr-speech-source-player';
+          playerSlot.setAttribute('data-role', 'speech-source-player');
+          const waitSlot = document.createElement('div');
+          waitSlot.className = 'tr-speech-wait-slot';
+          waitSlot.setAttribute('data-role', 'speech-wait-slot');
+          card.appendChild(headEl);
+          card.appendChild(playerSlot);
+          card.appendChild(waitSlot);
+        }
+
+        const playerSlot = card.querySelector('[data-role="speech-source-player"]');
+        const existingAudio = playerSlot.querySelector('audio[data-role="segment-audio"]');
+        const existingUrl = existingAudio?.dataset?.audioUrl || '';
+        const playable = isSpeechSourcePlayable(source);
+        const nextSourceState = source.state || (isSpeechSourceWaiting(source) ? 'pending' : 'analyzed');
+
+        if (playable) {
+          if (existingAudio && existingUrl === source.audio_file) {
+            existingAudio.dataset.sourceState = nextSourceState;
+            wireSegmentAudioPlayer(existingAudio, targetEl);
+          } else {
+            if (existingAudio) stopAudioElement(existingAudio);
+            const built = buildSpeechAudioPlayerElement(source, data);
+            playerSlot.replaceChildren(built.wrap);
+            wireSegmentAudioPlayer(built.audio, targetEl);
+          }
+          playerSlot.hidden = false;
+        } else {
+          if (existingAudio) stopAudioElement(existingAudio);
+          playerSlot.replaceChildren();
+          playerSlot.hidden = true;
+        }
+
+        renderSpeechSourceHeaderAndWait(card, source, data, targetEl);
+
+        if (isNew) {
+          dockEl.appendChild(card);
+        }
+      });
+      dockEl.hidden = sources.length === 0;
+    }
+
+    function renderSpeechProvenanceElement(data) {
+      const sources = Array.isArray(data.audio_speech?.sources) ? data.audio_speech.sources : [];
+      const withProv = sources.filter(s => s && s.published_provenance);
+      if (withProv.length === 0) return null;
+
+      const details = document.createElement('details');
+      details.className = 'tr-speech-provenance';
+      details.setAttribute('data-role', 'speech-provenance');
+      const summary = document.createElement('summary');
+      summary.textContent = window.JournalI18n.render('journal.window.transcripts.speech.provenance.summary');
+      details.appendChild(summary);
+
+      const list = document.createElement('div');
+      list.className = 'tr-speech-provenance-list';
+      withProv.forEach(source => {
+        const prov = source.published_provenance;
+        const item = document.createElement('div');
+        item.className = 'tr-speech-provenance-item';
+        if (source.source_id) item.setAttribute('data-source-id', source.source_id);
+
+        if (withProv.length > 1 && source.source_id) {
+          const srcLine = document.createElement('span');
+          srcLine.className = 'tr-speech-source-id';
+          srcLine.textContent = source.source_id;
+          item.appendChild(srcLine);
+        }
+
+        const langLine = document.createElement('span');
+        langLine.setAttribute('data-role', 'provenance-language');
+        renderI18nMarkupInto(
+          langLine,
+          'journal.window.transcripts.speech.provenance.language',
+          [],
+          { fixed: { language: makeLangSpan(prov.spoken_tag, prov.spoken_autonym) } }
+        );
+        item.appendChild(langLine);
+
+        const timingLine = document.createElement('span');
+        timingLine.setAttribute('data-role', 'provenance-timing');
+        const timingKey = prov.timing_precision === 'word_bounds'
+          ? 'journal.window.transcripts.speech.provenance.timing.word.bounds'
+          : prov.timing_precision === 'token_starts'
+            ? 'journal.window.transcripts.speech.provenance.timing.token.starts'
+            : 'journal.window.transcripts.speech.provenance.timing.segment';
+        timingLine.textContent = window.JournalI18n.render(timingKey);
+        item.appendChild(timingLine);
+        list.appendChild(item);
+      });
+      details.appendChild(list);
+      return details;
+    }
+
+    async function refreshCurrentSegmentInPlace(expectedSeg, expectedDay) {
+      try {
+        const response = await dayFetch(`/app/transcripts/api/segment/${expectedDay}/${expectedSeg.stream}/${expectedSeg.key}`);
+        if (!response.ok) return { ok: false };
+        const freshData = await response.json();
+        if (
+          ctx.disposed
+          || day !== expectedDay
+          || !selectedSegment
+          || selectedSegment.key !== expectedSeg.key
+          || selectedSegment.stream !== expectedSeg.stream
+        ) {
+          return { ok: false, stale: true };
+        }
+        reconcileLoadedSegmentInPlace(freshData);
+        return { ok: true, data: freshData };
+      } catch (err) {
+        console.debug('transcripts: in-place segment refresh failed', err);
+        return { ok: false };
+      }
+    }
+
+    function reconcileLoadedSegmentInPlace(freshData) {
+      segmentData = freshData;
+      currentImageFiles = freshData.image_files || {};
+      selectedSegmentZone = freshData.capture_zone || null;
+      TR_COPY = freshData.transcripts_copy || {};
+      if (freshData.data_state) applySegmentDataState(freshData.data_state);
+
+      for (const tabId of ['transcript', 'audio']) {
+        const pane = tabPanes[tabId];
+        if (!pane) continue;
+        if (tabId === 'transcript') {
+          renderSegmentTimeline(freshData, true, true, pane, true, true);
+        } else if (tabId === 'audio') {
+          renderSegmentTimeline(freshData, true, false, pane, false, false);
+        }
+      }
+      renderDamagedNotice(freshData);
+      renderWarningNotice(freshData);
+    }
+
+    async function submitPendingLanguageRetarget(source, targetTag, submitBtn) {
+      if (!selectedSegment || !source?.source_id || !targetTag) return;
+      const seg = selectedSegment;
+      const reqDay = day;
+      const compositeKey = speechCompositeKey(seg, source.source_id);
+      if (retargetInFlight.has(compositeKey)) return;
+
+      const isSameSelection = () => (
+        !ctx.disposed
+        && day === reqDay
+        && selectedSegment
+        && selectedSegment.key === seg.key
+        && selectedSegment.stream === seg.stream
+      );
+
+      retargetInFlight.add(compositeKey);
+      if (window.SolFocus?.setBusy) window.SolFocus.setBusy(submitBtn, true);
+      else {
+        submitBtn.setAttribute('aria-disabled', 'true');
+        submitBtn.setAttribute('aria-busy', 'true');
+      }
+
+      const uiState = getRetargetUiState(seg, source.source_id);
+      const options = speechRetargetOptionList(source, segmentData || {});
+      const targetOpt = options.find(opt => opt.tag === targetTag);
+      const targetAutonym = targetOpt?.autonym || targetTag;
+
+      try {
+        const response = await fetch(
+          `/app/transcripts/api/segment/${reqDay}/${seg.stream}/${seg.key}/reprocess`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              modality: 'audio',
+              intent: 'retarget_pending_language',
+              source_id: source.source_id,
+              language: targetTag,
+              expected_revision: source.cas_revision,
+            }),
+          }
+        );
+        const body = await response.json().catch(() => ({}));
+        if (!isSameSelection()) return;
+
+        if (response.ok) {
+          const liveSource = segmentData?.audio_speech?.sources?.find(s => s.source_id === source.source_id);
+          if (liveSource) {
+            if (body.bound_language) liveSource.bound_language = body.bound_language;
+            if (body.cas_revision) liveSource.cas_revision = body.cas_revision;
+          }
+          const savedLang = body.bound_language?.autonym || targetAutonym;
+          const savedText = window.JournalI18n.render('journal.window.transcripts.speech.retarget.saved', [['language', savedLang]]);
+          uiState.open = false;
+          uiState.receipt = { text: savedText, tone: 'ok' };
+          paneSpeechReceipt = null;
+          patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+          const refreshed = await refreshCurrentSegmentInPlace(seg, reqDay);
+          if (refreshed.stale || !isSameSelection()) return;
+          if (refreshed.ok) {
+            const refreshedSource = refreshed.data?.audio_speech?.sources?.find(s => s.source_id === source.source_id);
+            if (!refreshedSource || !isSpeechSourceWaiting(refreshedSource)) {
+              paneSpeechReceipt = { day: reqDay, stream: seg.stream, segKey: seg.key, text: savedText, tone: 'ok' };
+              for (const tabId of ['transcript', 'audio']) syncPaneSpeechStatus(tabPanes[tabId]);
+              focusSpeechControlInActivePane(source.source_id, 'pane-status');
+            } else {
+              focusSpeechControlInActivePane(source.source_id, 'retarget-status');
+            }
+          }
+          return;
+        }
+
+        if (response.status === 409) {
+          const code = body.reason_code;
+          if (code === 'already_analyzed') {
+            const msg = window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.already.analyzed');
+            uiState.open = false;
+            uiState.receipt = { text: msg, tone: 'err' };
+            paneSpeechReceipt = { day: reqDay, stream: seg.stream, segKey: seg.key, text: msg, tone: 'err' };
+            const refreshed = await refreshCurrentSegmentInPlace(seg, reqDay);
+            if (refreshed.stale || !isSameSelection()) return;
+            if (!refreshed.ok) {
+              const failMsg = window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.refresh.failed');
+              uiState.receipt = { text: failMsg, tone: 'err' };
+              paneSpeechReceipt = { day: reqDay, stream: seg.stream, segKey: seg.key, text: failMsg, tone: 'err' };
+              patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+            } else {
+              focusSpeechControlInActivePane(source.source_id, 'retarget-status');
+            }
+            return;
+          }
+          if (code === 'raw_media_not_available') {
+            const msg = window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.missing.original');
+            uiState.open = false;
+            uiState.receipt = { text: msg, tone: 'err' };
+            paneSpeechReceipt = null;
+            const refreshed = await refreshCurrentSegmentInPlace(seg, reqDay);
+            if (refreshed.stale || !isSameSelection()) return;
+            if (!refreshed.ok) {
+              const liveSource = segmentData?.audio_speech?.sources?.find(s => s.source_id === source.source_id);
+              if (liveSource) {
+                liveSource.original_available = false;
+                liveSource.retarget_allowed = false;
+              }
+              reconcileLoadedSegmentInPlace(segmentData);
+            }
+            focusSpeechControlInActivePane(source.source_id, 'retarget-status');
+            return;
+          }
+          if (code === 'revision_mismatch') {
+            uiState.open = false;
+            paneSpeechReceipt = null;
+            const refreshed = await refreshCurrentSegmentInPlace(seg, reqDay);
+            if (refreshed.stale || !isSameSelection()) return;
+            if (refreshed.ok) {
+              const msg = window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.changed');
+              uiState.receipt = { text: msg, tone: 'err' };
+              const refreshedSource = refreshed.data?.audio_speech?.sources?.find(s => s.source_id === source.source_id);
+              if (!refreshedSource || !isSpeechSourceWaiting(refreshedSource)) {
+                paneSpeechReceipt = { day: reqDay, stream: seg.stream, segKey: seg.key, text: msg, tone: 'err' };
+                for (const tabId of ['transcript', 'audio']) syncPaneSpeechStatus(tabPanes[tabId]);
+                focusSpeechControlInActivePane(source.source_id, 'pane-status');
+              } else {
+                patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+              }
+            } else {
+              const failMsg = window.JournalI18n.render('journal.window.transcripts.speech.retarget.error.refresh.failed');
+              uiState.receipt = { text: failMsg, tone: 'err' };
+              patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+            }
+            return;
+          }
+        }
+
+        // 409 ambiguous_source, 400, 5xx, or unrecognized status: keep drawer open and report localized error.
+        const errText = window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
+        uiState.receipt = { text: errText, tone: 'err' };
+        patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+      } catch (err) {
+        if (!isSameSelection()) return;
+        const errText = window.JournalI18n.render('journal.window.transcripts.analysis.request.failed');
+        uiState.receipt = { text: errText, tone: 'err' };
+        patchSpeechSourceInActivePanes(source.source_id, { focusRole: 'retarget-status' });
+      } finally {
+        retargetInFlight.delete(compositeKey);
+        if (submitBtn && submitBtn.isConnected) {
+          if (window.SolFocus?.setBusy) window.SolFocus.setBusy(submitBtn, false);
+          else {
+            submitBtn.removeAttribute('aria-disabled');
+            submitBtn.removeAttribute('aria-busy');
+          }
+        }
+      }
+    }
+
     function renderSegmentTimeline(data, showAudio, showScreen, targetEl, showBrowser = true, showImage = false) {
       const browserOnlyView = showBrowser && !showAudio && !showScreen && !showImage;
       const imageOnlyView = showImage && !showAudio && !showScreen && !showBrowser;
@@ -5273,10 +6379,79 @@
           + `<p class="tr-granola-empty">${escapeHtml(GRANOLA_COPY.noTranscript)}</p>`;
         return;
       }
+
+      const useAudioSpeechDock = showAudio && hasAudioSpeechSources(data) && !data.granola;
+      let bodyContainer = targetEl;
+
+      if (useAudioSpeechDock) {
+        let paneStatusEl = targetEl.querySelector('[data-role="speech-pane-status"]');
+        let dockEl = targetEl.querySelector('[data-role="speech-sources"]');
+        let bodyHostEl = targetEl.querySelector('[data-role="speech-timeline-body"]');
+        if (!paneStatusEl || !dockEl || !bodyHostEl) {
+          stopAllAudioIn(targetEl);
+          targetEl.replaceChildren();
+          paneStatusEl = document.createElement('p');
+          paneStatusEl.className = 'tr-speech-pane-status';
+          paneStatusEl.setAttribute('data-role', 'speech-pane-status');
+          paneStatusEl.setAttribute('role', 'status');
+          paneStatusEl.setAttribute('aria-live', 'polite');
+          paneStatusEl.setAttribute('tabindex', '-1');
+          paneStatusEl.hidden = true;
+          dockEl = document.createElement('div');
+          dockEl.className = 'tr-speech-sources';
+          dockEl.setAttribute('data-role', 'speech-sources');
+          bodyHostEl = document.createElement('div');
+          bodyHostEl.className = 'tr-speech-timeline-body';
+          bodyHostEl.setAttribute('data-role', 'speech-timeline-body');
+          targetEl.appendChild(paneStatusEl);
+          targetEl.appendChild(dockEl);
+          targetEl.appendChild(bodyHostEl);
+        }
+        syncPaneSpeechStatus(targetEl);
+        reconcileSpeechSourcesDock(dockEl, data, targetEl);
+        bodyContainer = bodyHostEl;
+      }
+
       if (chunks.length === 0) {
         setPaneEntryCount(targetEl, 0);
+        if (useAudioSpeechDock) {
+          const anyWaiting = data.audio_speech.sources.some(isSpeechSourceWaiting);
+          if (anyWaiting) {
+            let extraHtml = '';
+            if (showAudio && showScreen && showImage) {
+              const otherStates = Object.keys(dataState)
+                .filter(modality => modality !== 'audio' && dataState[modality] && dataState[modality] !== 'analyzed')
+                .map(modality => renderDataStateAffordance(modality, dataState[modality], data))
+                .filter(Boolean);
+              if (otherStates.length > 0) {
+                extraHtml = `<div class="tr-state-stack">${otherStates.join('')}</div>`;
+              }
+            }
+            bodyContainer.innerHTML = extraHtml;
+          } else if (showAudio && !showScreen && !showImage && dataState.audio && dataState.audio !== 'analyzed') {
+            bodyContainer.innerHTML = renderDataStateAffordance('audio', dataState.audio, data);
+          } else if (showAudio && showScreen && showImage) {
+            const states = Object.keys(dataState)
+              .filter(modality => dataState[modality] && dataState[modality] !== 'analyzed')
+              .map(modality => renderDataStateAffordance(modality, dataState[modality], data))
+              .filter(Boolean);
+            if (states.length > 0) {
+              bodyContainer.innerHTML = `<div class="tr-state-stack">${states.join('')}</div>`;
+            } else {
+              bodyContainer.innerHTML = renderEmptyDataState('audio', data);
+            }
+          } else {
+            bodyContainer.innerHTML = renderEmptyDataState('audio', data);
+          }
+          const provEl = renderSpeechProvenanceElement(data);
+          if (provEl) bodyContainer.appendChild(provEl);
+          return;
+        }
+
+        const legacyPlayerHtml = (showAudio && isLegacyAudioPlayable(data)) ? formatLegacyAudioPlayerHtml(data) : '';
         if (showAudio && !showScreen && !showImage && dataState.audio && dataState.audio !== 'analyzed') {
-          targetEl.innerHTML = renderDataStateAffordance('audio', dataState.audio, data);
+          targetEl.innerHTML = legacyPlayerHtml + renderDataStateAffordance('audio', dataState.audio, data);
+          if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'), targetEl);
           return;
         }
         if (!showAudio && showScreen && !showImage && dataState.screen && dataState.screen !== 'analyzed') {
@@ -5293,7 +6468,8 @@
             .map(modality => renderDataStateAffordance(modality, dataState[modality], data))
             .filter(Boolean);
           if (states.length > 0) {
-            targetEl.innerHTML = `<div class="tr-state-stack">${states.join('')}</div>`;
+            targetEl.innerHTML = legacyPlayerHtml + `<div class="tr-state-stack">${states.join('')}</div>`;
+            if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'), targetEl);
             return;
           }
         }
@@ -5306,7 +6482,8 @@
           image: { icon: window.ConveyIcons.svg('eye'), heading: window.JournalI18n.render('journal.window.transcripts.owner.heading.no.photos'), desc: window.JournalI18n.render('journal.window.transcripts.owner.desc.this.segment.has.no.photos') }
         };
         const emptyInfo = tabEmptyMap[tabType] || tabEmptyMap.transcript;
-        targetEl.innerHTML = window.SurfaceState.empty(emptyInfo);
+        targetEl.innerHTML = legacyPlayerHtml + window.SurfaceState.empty(emptyInfo);
+        if (legacyPlayerHtml) wireAudioLoadedMetadata(targetEl.querySelector('audio[data-role="segment-audio"]'), targetEl);
         return;
       }
 
@@ -5314,6 +6491,10 @@
       const displayItems = textOnlyScreen ? chunks : groupBasicScreenFrames(chunks);
       groupEntriesByIdx = new Map();
       setPaneEntryCount(targetEl, displayItems.length);
+      targetEl._speechBaseTimestamp = chunks[0]?.timestamp || 0;
+      targetEl._activeAudioEntry = null;
+      targetEl._activeAudioPlayer = null;
+      targetEl._speechCueSeconds = null;
 
       const conversationHead = selectedSegment && showAudio && showScreen
         ? renderUnresolvedNotice(selectedSegment) + renderAlsoAtThisTime(selectedSegment)
@@ -5323,17 +6504,9 @@
       let html = renderBodyStrip(data.body_window) + granolaNotes + conversationHead;
       html += `<div class="tr-unified" role="list" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.entries.quantity', transcriptCount('items', displayItems.length))}">`;
 
-      // Audio player section (if we have audio)
-      if (data.audio_file && showAudio) {
-        const audioExt = (data.audio_file.split('.').pop() || '').toLowerCase();
-        const audioMime = ({flac:'audio/flac', m4a:'audio/mp4', mp4:'audio/mp4', mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg'})[audioExt] || '';
-        const audioDuration = formatAudioDuration(data.duration);
-        const audioLabel = audioDuration ? window.JournalI18n.render('journal.window.transcripts.media.audio.duration', [['duration', audioDuration]]) : window.JournalI18n.render('journal.window.transcripts.media.audio.label');
-        html += '<div class="tr-audio-players" role="presentation">';
-        html += '<div class="tr-audio-player">';
-        html += `<div class="tr-audio-player-label">${escapeHtml(audioLabel)}</div>`;
-        html += `<audio data-role="segment-audio" controls preload="metadata"><source src="${escapeHtml(data.audio_file)}" type="${audioMime}">${window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.your.browser.does.not.support.audio')}</audio>`;
-        html += '</div></div>';
+      // Audio player section (if we have audio and no per-source speech dock already mounted players)
+      if (!useAudioSpeechDock && data.audio_file && showAudio) {
+        html += formatLegacyAudioPlayerHtml(data);
       }
 
       const audioPurged = data.media_purged?.audio && !data.audio_file && showAudio;
@@ -5425,67 +6598,80 @@
       });
 
       html += '</div>';
-      targetEl.innerHTML = html;
-      wireMessagePane(targetEl);
-      attachBodyWindowButtons(targetEl);
-      attachSpeakerPickerHandlers(targetEl);
-      trimHeadingMilliseconds(targetEl);
-      boundEntryList(targetEl);
-      collapseLongPreBlocks(targetEl);
+      bodyContainer.innerHTML = html;
+      if (useAudioSpeechDock) {
+        const provEl = renderSpeechProvenanceElement(data);
+        if (provEl) bodyContainer.appendChild(provEl);
+      }
+      wireMessagePane(bodyContainer);
+      attachBodyWindowButtons(bodyContainer);
+      attachSpeakerPickerHandlers(bodyContainer);
+      trimHeadingMilliseconds(bodyContainer);
+      boundEntryList(bodyContainer);
+      collapseLongPreBlocks(bodyContainer);
       // A pre inside a closed disclosure has no measurable height, so re-check
       // once one opens. 'toggle' does not bubble; listen in the capture phase.
-      targetEl.addEventListener('toggle', () => collapseLongPreBlocks(targetEl), true);
-
-      // Get audio element reference
-      const paneAudioEl = targetEl.querySelector('audio[data-role="segment-audio"]');
-      // Where a link's moment set the player, until the owner plays something.
-      let cueSeconds = null;
-      if (paneAudioEl) {
-        paneAudioEl.addEventListener('loadedmetadata', () => {
-          if (Number.isFinite(paneAudioEl.duration) && paneAudioEl.duration > 0) {
-            return;
-          }
-
-          const handleDurationChange = () => {
-            if (!Number.isFinite(paneAudioEl.duration) || paneAudioEl.duration === 0) {
-              return;
-            }
-            // Back to the start, or to the moment a link cued meanwhile.
-            paneAudioEl.currentTime = cueSeconds ?? 0;
-            paneAudioEl.removeEventListener('durationchange', handleDurationChange);
-          };
-
-          paneAudioEl.addEventListener('durationchange', handleDurationChange);
-          paneAudioEl.currentTime = 1e7;
-        }, { once: true });
+      if (targetEl.dataset.preToggleWired !== 'true') {
+        targetEl.dataset.preToggleWired = 'true';
+        targetEl.addEventListener('toggle', () => collapseLongPreBlocks(targetEl), true);
       }
+
+      // Wire every mounted audio element in this pane once (legacy single player or per-source dock players).
+      const paneAudioPlayers = [...targetEl.querySelectorAll('audio[data-role="segment-audio"]')];
+      paneAudioPlayers.forEach(audio => wireSegmentAudioPlayer(audio, targetEl));
+
+      const findAudioForEntry = (entry) => {
+        const players = [...targetEl.querySelectorAll('audio[data-role="segment-audio"]')];
+        if (players.length === 0) return null;
+        const audioUrl = entry.dataset.audioUrl;
+        if (audioUrl) {
+          const exact = players.find(a =>
+            a.dataset.audioUrl === audioUrl
+            || a.getAttribute('src') === audioUrl
+            || a.querySelector('source')?.getAttribute('src') === audioUrl
+          );
+          if (exact) return exact;
+        }
+        return players.find(a => !a.dataset.sourceState || a.dataset.sourceState === 'analyzed') || players[0];
+      };
 
       // Set the player to an entry's line: played on a click, only cued for a
       // link's moment.
       const seekToEntry = (entry, play) => {
-        if (!paneAudioEl) return;
+        const targetAudio = findAudioForEntry(entry);
+        if (!targetAudio) return;
         const audioUrl = entry.dataset.audioUrl;
         const audioOrigin = entry.dataset.audioOrigin;
         const timestamp = parseInt(entry.dataset.timestamp, 10);
         let offsetSec;
         if (audioUrl && audioOrigin !== undefined) {
           offsetSec = Math.max(0, (timestamp - parseInt(audioOrigin, 10)) / 1000);
-          if (paneAudioEl.getAttribute('src') !== audioUrl && paneAudioEl.src !== audioUrl) {
-            paneAudioEl.src = audioUrl;
+          if (targetAudio.getAttribute('src') !== audioUrl && targetAudio.src !== audioUrl) {
+            targetAudio.src = audioUrl;
+            targetAudio.dataset.audioUrl = audioUrl;
           }
-        } else if (segmentData?.audio_file) {
+        } else if (segmentData?.audio_file || targetAudio.dataset.audioUrl) {
           const baseTimestamp = chunks[0]?.timestamp || timestamp;
           offsetSec = Math.max(0, (timestamp - baseTimestamp) / 1000);
         } else {
           return;
         }
-        paneAudioEl.currentTime = offsetSec;
-        cueSeconds = play ? null : offsetSec;
-        if (play) paneAudioEl.play();
+        targetAudio.currentTime = offsetSec;
+        targetEl._speechCueSeconds = play ? null : offsetSec;
+        if (targetEl._activeAudioEntry && targetEl._activeAudioEntry !== entry) {
+          targetEl._activeAudioEntry.classList.remove('tr-entry-active');
+        }
+        targetEl._activeAudioEntry = entry;
+        targetEl._activeAudioPlayer = targetAudio;
+        entry.classList.add('tr-entry-active');
+        if (play) {
+          const playResult = targetAudio.play();
+          if (playResult && typeof playResult.catch === 'function') playResult.catch(() => {});
+        }
       };
 
       // Add click handlers for audio entries to seek
-      targetEl.querySelectorAll('.tr-entry-audio').forEach(entry => {
+      bodyContainer.querySelectorAll('.tr-entry-audio').forEach(entry => {
         entry.addEventListener('click', e => {
           if (e.target.closest('[data-action="speaker-picker"]')) return;
           seekToEntry(entry, true);
@@ -5493,7 +6679,7 @@
       });
 
       // Add keyboard handler for audio entries
-      targetEl.querySelectorAll('.tr-entry-audio').forEach(entry => {
+      bodyContainer.querySelectorAll('.tr-entry-audio').forEach(entry => {
         entry.addEventListener('keydown', e => {
           if (e.target !== entry) return;
           if (e.key === 'Enter' || e.key === ' ') {
@@ -5503,52 +6689,6 @@
         });
       });
 
-      // Playback highlight: track current entry during audio playback
-      let activeEntry = null;
-      if (paneAudioEl) {
-        const baseTimestamp = chunks[0]?.timestamp || 0;
-
-        paneAudioEl.addEventListener('timeupdate', () => {
-          const currentSrc = paneAudioEl.getAttribute('src') || paneAudioEl.src || paneAudioEl.querySelector('source')?.getAttribute('src') || '';
-          const entries = targetEl.querySelectorAll('.tr-entry-audio[data-timestamp]');
-          let best = null;
-          for (const el of entries) {
-            const elUrl = el.dataset.audioUrl;
-            const elOrigin = el.dataset.audioOrigin;
-            if (elUrl && elOrigin !== undefined) {
-              if (currentSrc && !currentSrc.endsWith(elUrl) && currentSrc !== elUrl) {
-                continue;
-              }
-              const ts = parseInt(el.dataset.timestamp, 10);
-              const origin = parseInt(elOrigin, 10);
-              const currentMs = origin + (paneAudioEl.currentTime * 1000);
-              if (ts <= currentMs) best = el;
-              else if (best) break;
-            } else {
-              const currentMs = baseTimestamp + (paneAudioEl.currentTime * 1000);
-              const ts = parseInt(el.dataset.timestamp, 10);
-              if (ts <= currentMs) best = el;
-              else break;
-            }
-          }
-          if (best === activeEntry) return;
-          if (activeEntry) activeEntry.classList.remove('tr-entry-active');
-          activeEntry = best;
-          if (activeEntry) {
-            revealBoundedEntry(targetEl, activeEntry);
-            activeEntry.classList.add('tr-entry-active');
-            activeEntry.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        });
-
-        paneAudioEl.addEventListener('ended', () => {
-          if (activeEntry) {
-            activeEntry.classList.remove('tr-entry-active');
-            activeEntry = null;
-          }
-        });
-      }
-
       // A link's moment: bring the line being said at that second into view,
       // marked, with the player set there. Nothing plays until the owner asks.
       // The match is on the clock each line shows, the one an agent reads; a
@@ -5556,7 +6696,7 @@
       const moment = selectedSegment && momentFor(selectedSegment);
       if (moment && !moment.cued) {
         let cue = null;
-        for (const entry of targetEl.querySelectorAll('.tr-entry-audio[data-timestamp]')) {
+        for (const entry of bodyContainer.querySelectorAll('.tr-entry-audio[data-timestamp]')) {
           const clock = String(displayItems[entry.dataset.idx]?.time || '').replace(/:/g, '');
           if (!/^\d{6}$/.test(clock)) continue;
           if (clock > moment.clock) break;
@@ -5564,8 +6704,8 @@
         }
         if (cue) {
           moment.cued = true;
-          revealBoundedEntry(targetEl, cue);
-          activeEntry = cue;
+          revealBoundedEntry(bodyContainer, cue);
+          targetEl._activeAudioEntry = cue;
           cue.classList.add('tr-entry-active');
           // This pane isn't showing yet: activateTab brings the line into
           // view once it is.
@@ -7265,7 +8405,7 @@
         return;
       }
       const tag = e.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
       if (document.getElementById('trImageModal')) return;
       if (deleteSegmentModal.style.display !== 'none') return;
       if (e.key === ']') { e.preventDefault(); navigateSegment(1); }
@@ -7278,10 +8418,19 @@
       }
     });
 
-    // Leaving the page, or the view, stops the poller. (Not `beforeunload`,
-    // which keeps the page out of the browser's back-forward cache.)
-    ctx.on(window, 'pagehide', stopAnalyzePoller);
-    ctx.onDispose(stopAnalyzePoller);
+    // Leaving the page, or the view, stops the poller and any active audio. (Not
+    // `beforeunload`, which keeps the page out of the browser's back-forward cache.)
+    ctx.on(window, 'pagehide', () => {
+      stopAnalyzePoller();
+      stopAllAudioIn(panel);
+    });
+    ctx.onDispose(() => {
+      stopAnalyzePoller();
+      stopAllAudioIn(panel);
+      retargetInFlight.clear();
+      retargetUiState.clear();
+      paneSpeechReceipt = null;
+    });
 
     panel.addEventListener('click', (event) => {
       const trashButton = event.target.closest('.tr-trash-segment-action');
@@ -8400,8 +9549,10 @@
       currentFrameIndex = -1;
       groupEntriesByIdx.clear();
 
-      // Stop and clear audio player reference
-      panel.querySelectorAll('audio').forEach(audio => audio.pause());
+      // Stop and clear audio player reference and transient retarget state
+      stopAllAudioIn(panel);
+      retargetUiState.clear();
+      paneSpeechReceipt = null;
 
       // Hide delete button
       deleteBtn.classList.remove('visible');

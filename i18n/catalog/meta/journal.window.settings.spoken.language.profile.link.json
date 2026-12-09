@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. spoken language profile link.",
+  "context": "Journal window, settings view. spoken language profile link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "link_start",
+      "type": "string"
+    },
+    {
+      "name": "link_end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "29665f5c573d6e1db24e343fc4ddf7e3c5fe0798db2056c834953bab1cd570d6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

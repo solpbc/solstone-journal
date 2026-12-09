@@ -4098,3 +4098,120 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = ဓာတ်ပုံများနှင့် ခလုတ်နှိပ်မှုများ
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ဤအပိုင်းတွင် တည်နေရာသာ ရှိသည်။
+
+
+journal.window.transcripts.speech.bound.language = ပြောဆိုသည့် ဘာသာစကား: { $language }
+
+journal.window.transcripts.speech.origin.override = ဤအသံဖိုင်အတွက် ပြောင်းထားသည်
+
+journal.window.transcripts.speech.wait.downloading.heading = { $language } စကားသံဖိုင်များကို စောင့်နေသည်
+
+journal.window.transcripts.speech.wait.downloading.body = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $total } အနက် { $received })။ သင့်အသံဖိုင်ကို အပေါ်တွင် ဖွင့်နားထောင်နိုင်ပြီး အသင့်ဖြစ်သည့်အခါ အလိုအလျောက် စာသားပြောင်းပေးမည်။
+
+journal.window.transcripts.speech.wait.downloading.received.only = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည် ({ $received } ဒေါင်းလုဒ်ပြီး)။ သင့်အသံဖိုင်ကို အပေါ်တွင် ဖွင့်နားထောင်နိုင်ပြီး အသင့်ဖြစ်သည့်အခါ အလိုအလျောက် စာသားပြောင်းပေးမည်။
+
+journal.window.transcripts.speech.wait.downloading.preparing = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံဖိုင်များကို ပြင်ဆင်နေသည်။ သင့်အသံဖိုင်ကို အပေါ်တွင် ဖွင့်နားထောင်နိုင်ပြီး အသင့်ဖြစ်သည့်အခါ အလိုအလျောက် စာသားပြောင်းပေးမည်။
+
+journal.window.transcripts.speech.wait.verifying.heading = { $language } စကားသံဖိုင်များကို စစ်ဆေးနေသည်
+
+journal.window.transcripts.speech.wait.verifying.body = ဤအသံဖိုင်ကို စာသားမပြောင်းမီ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက ဒေါင်းလုဒ်ကို အတည်ပြုစစ်ဆေးနေသည်။
+
+journal.window.transcripts.speech.wait.offline.heading = { $language } ဒေါင်းလုဒ် ထပ်စမ်းရန် စောင့်နေသည်
+
+journal.window.transcripts.speech.wait.offline.body = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်သဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည် ({ $saved } သိမ်းထားပြီး)။ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်သဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည်။ အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.transcripts.speech.wait.metered.heading = ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ချိတ်ဆက်မှုကို စောင့်နေသည်
+
+journal.window.transcripts.speech.wait.metered.body = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည်။ ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ်ရောက်လျှင် စတင်မည်။ သို့မဟုတ် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် စတင်နိုင်သည်။
+
+journal.window.transcripts.speech.wait.manual.heading = { $language } စကားသံဖိုင်များကို စောင့်နေသည်
+
+journal.window.transcripts.speech.wait.manual.body = ဤဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ ဤအသံဖိုင်ကို စာသားပြောင်းရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် { $language } ကို ထည့်သွင်းပါ။
+
+journal.window.transcripts.speech.wait.suppressed.heading = ဤဂျာနယ်အတွက် { $language } စကားသံဖိုင်များကို ပိတ်ထားသည်
+
+journal.window.transcripts.speech.wait.suppressed.body = ဤဂျာနယ်အတွက် { $language } ကို ဖယ်ရှားထား သို့မဟုတ် ပယ်ဖျက်ထားသည်။ ဤအသံဖိုင်ကို စာသားပြောင်းရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထည့်သွင်းပါ။ သို့မဟုတ် အောက်တွင် ဤအသံဖိုင်အတွက် အခြားဘာသာစကားတစ်ခု ရွေးပါ။
+
+journal.window.transcripts.speech.wait.low.disk.heading = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် နေရာလွတ် မလောက်ပါ
+
+journal.window.transcripts.speech.wait.low.disk.body = { $language } စကားသံဖိုင်များ ထည့်သွင်းရန် နေရာလွတ် { $required } ခန့် လိုသည် (ယခု { $free } လွတ်နေသည်)။ ထိုကွန်ပျူတာတွင် နေရာလွတ်ရအောင် လုပ်ပြီး အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ထပ်စမ်းပါ။
+
+journal.window.transcripts.speech.wait.failed.heading = { $language } စကားသံဖိုင်များကို မပြင်ဆင်နိုင်ခဲ့ပါ
+
+journal.window.transcripts.speech.wait.failed.body = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } စီစဉ်သတ်မှတ်မှု ရပ်တန့်သွားခဲ့သည်။ ထပ်စမ်းရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များကို ဖွင့်ပါ။
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သေးသဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။ သို့မဟုတ် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက ပံ့ပိုးသည်အထိ စောင့်ပါ။
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = အသံကို စာသားပြောင်းခြင်း မဖွင့်ထားပါ
+
+journal.window.transcripts.speech.wait.lane.disabled.body = ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ အသံကို မည်သို့ စာသားပြောင်းမည်ကို ရွေးရန် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များ သို့မဟုတ် စဉ်းစားမှုကို စစ်ဆေးပါ။
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } ကို စက်တွင်း၌ စာသား မပြောင်းနိုင်ပါ
+
+journal.window.transcripts.speech.wait.target.unsupported.body = ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ အောက်တွင် ဤအသံဖိုင်အတွက် အခြားဘာသာစကားတစ်ခု ရွေးနိုင်သည် သို့မဟုတ် ပံ့ပိုးထားသည့် ကွန်ပျူတာသို့ ဂျာနယ်ကို ရွှေ့နိုင်သည်။
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } အသံကို စာသားပြောင်းခြင်း မရနိုင်ပါ
+
+journal.window.transcripts.speech.wait.unsupported.language.body = ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။ အောက်တွင် ဤအသံဖိုင်အတွက် အခြားဘာသာစကားတစ်ခု ရွေးနိုင်သည်။
+
+journal.window.transcripts.speech.wait.unknown.heading = { $language } စကားသံဖိုင်များကို မစစ်ဆေးနိုင်ခဲ့ပါ
+
+journal.window.transcripts.speech.wait.unknown.body = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် { $language } အတွက် စက်တွင်း အခြေအနေကို ယခု ဖတ်၍ မရခဲ့ပါ။ အခြေအနေကို စစ်ဆေးနိုင်သည်အထိ ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေမည်။
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = မူရင်းအသံ အမှိုက်ပုံးထဲတွင် ရှိနေသည်
+
+journal.window.transcripts.speech.wait.missing.original.trash = ဤအသံဖိုင်၏ မူရင်းအသံသည် အမှိုက်ပုံးထဲတွင် ရှိနေသည်။ စာသားမပြောင်းမီ အမှိုက်ပုံးမှ ပြန်ယူပါ။
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = မူရင်းအသံ မရနိုင်တော့ပါ
+
+journal.window.transcripts.speech.wait.missing.original.purged = သင့်ဂျာနယ်တွင် မူရင်းအသံ မရှိတော့သဖြင့် ဤအသံဖိုင်ကို စာသား မပြောင်းနိုင်ပါ။
+
+journal.window.transcripts.speech.retarget.trigger = ဤအသံဖိုင်အတွက် ဘာသာစကား ပြောင်း
+
+journal.window.transcripts.speech.retarget.source.label = အသံရင်းမြစ်
+
+journal.window.transcripts.speech.retarget.language.label = ဤအသံဖိုင်အတွက် ဘာသာစကား
+
+journal.window.transcripts.speech.retarget.scope = ဤအသံဖိုင်တစ်ခုတည်းကိုသာ ပြောင်းမည်။ ဂျာနယ်၏ မူလသတ်မှတ်ချက်မှာ { $default_language } အတိုင်း ဆက်ရှိမည်။
+
+journal.window.transcripts.speech.retarget.scope.generic = ဤအသံဖိုင်တစ်ခုတည်းကိုသာ ပြောင်းမည်။ ဂျာနယ်၏ မူလသတ်မှတ်ချက် မပြောင်းပါ။
+
+journal.window.transcripts.speech.retarget.lane.local = အသံကို စာသားပြောင်းခြင်းကို ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ သတ်မှတ်ထားသည်။ မူရင်းအသံ ရနိုင်သည်။
+
+journal.window.transcripts.speech.retarget.lane.confidential = အသံကို စာသားပြောင်းခြင်းကို လျှို့ဝှက် စီမံလုပ်ဆောင်မှုသို့ သတ်မှတ်ထားသည်။ မူရင်းအသံ ရနိုင်သည်။
+
+journal.window.transcripts.speech.retarget.lane.disabled = မူရင်းအသံ ရနိုင်သည်။ အသံကို စာသားပြောင်းခြင်း ယခု အသက်မဝင်သေးသဖြင့် အသက်ဝင်သည်အထိ ဤအသံဖိုင် စောင့်နေမည်။
+
+journal.window.transcripts.speech.retarget.size.note.model.only = { $language } ကို မထည့်သွင်းရသေးဘဲ { $language } အတွက် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခွင့်ပြုထားလျှင် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက မော်ဒယ်ဖိုင် { $model_size } ခန့်နှင့် စက်တွင်း စကားသံ အကူပရိုဂရမ်ကို ဒေါင်းလုဒ်လုပ်မည်။
+
+journal.window.transcripts.speech.retarget.size.note.total = { $language } ကို မထည့်သွင်းရသေးဘဲ { $language } အတွက် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခွင့်ပြုထားလျှင် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက စကားသံဖိုင် { $total_size } ခန့် ဒေါင်းလုဒ်လုပ်မည်။
+
+journal.window.transcripts.speech.retarget.submit = ဤအသံဖိုင်အတွက် { $language } သုံး
+
+journal.window.transcripts.speech.retarget.cancel = { $current_language } အတိုင်း ဆက်ထား
+
+journal.window.transcripts.speech.retarget.saved = ဤအသံဖိုင်ကို { $language } သို့ ပြောင်းလိုက်သည်။ ဂျာနယ်၏ မူလသတ်မှတ်ချက် မပြောင်းပါ။
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = သင့်ပြောင်းလဲမှု မရောက်မီ ဤအသံဖိုင်ကို စာသားပြောင်းပြီးသွားသဖြင့် အသံမှ ကူးထားသည့်စာမှာ ရေးပြီးသည့်အတိုင်း ဆက်ရှိနေသည်။
+
+journal.window.transcripts.speech.retarget.error.missing.original = မူရင်းအသံ မရှိတော့သဖြင့် ဤအသံဖိုင်ကို မပြောင်းလဲနိုင်ပါ။
+
+journal.window.transcripts.speech.retarget.error.changed = သင်တည်းဖြတ်နေစဉ် ဤအသံဖိုင် အခြေအနေ ပြောင်းသွားခဲ့သည်။ နောက်ဆုံးအခြေအနေဖြင့် ပြန်တင်ပေးလိုက်သည်။
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = ဤအသံဖိုင်၏ နောက်ဆုံးအခြေအနေကို ပြန်ယူ၍ မရခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
+
+journal.window.transcripts.speech.provenance.summary = အသံကို စာသားပြောင်းခြင်း အသေးစိတ်
+
+journal.window.transcripts.speech.provenance.language = ပြောဆိုသည့် ဘာသာစကား: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = ပြန်ဖွင့်ရာတွင် ပြောဆိုချက်တစ်ခုစီ၏ အစသို့ ခုန်သွားသည်။
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = ပြန်ဖွင့်ရာတွင် ပြောဆိုချက်တစ်ခုစီသို့ ခုန်သွားပြီး စကားလုံးအလိုက် အချိန်မှတ်တမ်းကို သိမ်းထားသည်။
+
+journal.window.transcripts.speech.provenance.timing.segment = ပြန်ဖွင့်ရာတွင် ဤအသံဖိုင်၏ အစသို့ ခုန်သွားသည်။

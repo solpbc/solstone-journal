@@ -5655,3 +5655,266 @@ journal.window.system.health.unfinished.template.many.days = ประมวล�
 journal.window.system.health.unfinished.template.many.one.day = ประมวลผลกิจกรรม { $slot1 } รายการจาก { $slot2 } ไม่เสร็จ
 
 journal.window.system.health.unfinished.template.one = ประมวลผลกิจกรรมจาก { $slot1 } ไม่เสร็จ
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+   *[other] การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนเครื่องและบน confidential processing ภาษา{ $pilot_languages }พร้อมให้ลองแบบนำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ (ยังไม่รองรับบน confidential processing) เรากำลังพัฒนาให้รองรับภาษาอื่นอย่างเต็มที่ รวมถึงภาษา{ $working_on_languages } ระหว่างนี้ ข้อความถอดเสียงพูดในภาษาที่ยังไม่รองรับจะยังอ่านไม่ได้
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = นำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ: { $pilot_languages }
+
+journal.window.settings.transcribe.language.name.te = เตลูกู
+
+journal.window.settings.transcribe.language.name.zh.hans = จีน
+
+journal.window.settings.transcribe.language.name.hi = ฮินดี
+
+journal.window.settings.transcribe.language.name.th = ไทย
+
+journal.window.settings.transcribe.language.name.my = พม่า
+
+journal.window.settings.transcribe.backend.description.local.multilingual = ทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่: Parakeet รองรับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา และแพ็กเสียงพูดบนเครื่องแบบเลือกติดตั้งจะทำงานบน CPU เมื่อคุณเลือกภาษาอื่นที่รองรับ
+
+journal.window.settings.field.label.spoken.language = ภาษาที่พูด
+
+journal.window.settings.spoken.language.option.follow = ตามภาษาของ journal ของคุณ ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (นำร่องบนเครื่อง)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (ไม่พร้อมใช้งาน)
+
+journal.window.settings.spoken.language.help = ใช้กับไฟล์บันทึกเสียงที่ส่งเข้ามาใน journal ของคุณ รวมถึงไฟล์บันทึกเสียงจากอุปกรณ์อื่นหรือการนำเข้า ไฟล์บันทึกเสียงที่รออยู่แล้วและข้อความถอดเสียงที่เสร็จแล้วจะยังคงใช้ภาษาเดิม การตั้งค่านี้บอกระบบถอดเสียงให้ทราบว่าจะต้องรับฟังภาษาใด และคงคำพูดตามที่ได้ยินไว้โดยไม่แปล
+
+journal.window.settings.spoken.language.profile.link = บันทึกและสรุปจะใช้{ $link_start }ภาษาของ journal ของคุณในโปรไฟล์{ $link_end }
+
+journal.window.settings.spoken.language.saved = บันทึกแล้ว ไฟล์บันทึกเสียงใหม่ที่ส่งเข้ามาใน journal ของคุณจะใช้ภาษานี้
+
+journal.window.settings.spoken.language.saved.follow = บันทึกแล้ว ไฟล์บันทึกเสียงใหม่ที่ส่งเข้ามาใน journal ของคุณจะใช้ตามภาษาของ journal ของคุณ
+
+journal.window.settings.spoken.readiness.ready = พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.spoken.readiness.ready.shared = พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ใช้ไฟล์เสียงพูดที่ติดตั้งไว้อยู่แล้วโดยไม่ต้องดาวน์โหลดเพิ่ม
+
+journal.window.settings.spoken.readiness.ready.update.failed = พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ใช้ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้) อัปเดตไม่สำเร็จ ลองอีกครั้งในส่วนแพ็กเสียงพูดด้านล่าง
+
+journal.window.settings.spoken.readiness.ready.baseline.local = พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ไม่ต้องดาวน์โหลดภาษาเพิ่มเติม
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = พร้อมใช้งานบน confidential processing ไม่ต้องดาวน์โหลดภาษาเพิ่มเติม
+
+journal.window.settings.spoken.readiness.auto.model.only = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์โมเดลเสียงพูดภาษา{ $language }ประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่องสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } จะไม่มีการดาวน์โหลดไปยังอุปกรณ์อื่นที่คุณใช้ดู journal และคุณไม่จำเป็นต้องเปิดหน้านี้ค้างไว้
+
+journal.window.settings.spoken.readiness.auto.total = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }ประมาณ { $total_size } สำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } จะไม่มีการดาวน์โหลดไปยังอุปกรณ์อื่นที่คุณใช้ดู journal และคุณไม่จำเป็นต้องเปิดหน้านี้ค้างไว้
+
+journal.window.settings.spoken.readiness.auto.zero.extra = ภาษา{ $language }ใช้ไฟล์โมเดลเสียงพูดที่มีอยู่แล้วบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ร่วมกัน จึงไม่ต้องดาวน์โหลดโมเดลเพิ่มเติม
+
+journal.window.settings.spoken.readiness.manual = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติไว้สำหรับ journal ของคุณ ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่จนกว่าคุณจะติดตั้งภาษา{ $language }ในส่วนแพ็กเสียงพูดด้านล่าง
+
+journal.window.settings.spoken.readiness.downloading = กำลังดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ({ $received } จาก { $total })
+
+journal.window.settings.spoken.readiness.downloading.received.only = กำลังดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ดาวน์โหลดแล้ว { $received })
+
+journal.window.settings.spoken.readiness.downloading.preparing = กำลังเตรียมไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.spoken.readiness.verifying = กำลังตรวจสอบไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.spoken.readiness.offline = พักการดาวน์โหลดภาษา{ $language }ไว้ เนื่องจากคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ (บันทึกแล้ว { $saved }) ระบบจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.settings.spoken.readiness.offline.zero.saved = พักการดาวน์โหลดภาษา{ $language }ไว้ เนื่องจากคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ ระบบจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.settings.spoken.readiness.metered = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้การเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล จึงพักการดาวน์โหลดอัตโนมัติไว้ ระบบจะดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }เมื่ออยู่บนเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูลสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } หรือคุณเริ่มดาวน์โหลดได้ในส่วนแพ็กเสียงพูดด้านล่าง
+
+journal.window.settings.spoken.readiness.suppressed = ปิดไฟล์เสียงพูดภาษา{ $language }ไว้สำหรับ journal นี้ การเปลี่ยนภาษาที่พูดจะไม่ติดตั้งไฟล์เหล่านั้น หากต้องการเปิดใช้ภาษา{ $language }อีกครั้ง ให้ติดตั้งในส่วนแพ็กเสียงพูดด้านล่าง
+
+journal.window.settings.spoken.readiness.low.disk = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ต้องมีพื้นที่ว่างประมาณ { $required } เพื่อติดตั้งไฟล์เสียงพูดภาษา{ $language } (ตอนนี้ว่าง { $free }) เพิ่มพื้นที่ว่างบนคอมพิวเตอร์เครื่องนั้น แล้วลองอีกครั้งในส่วนแพ็กเสียงพูดด้านล่าง
+
+journal.window.settings.spoken.readiness.failed = เตรียมไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่สำเร็จ ลองอีกครั้งในส่วนแพ็กเสียงพูดด้านล่าง
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง หรือรอจนกว่า confidential processing จะรองรับ
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป
+
+journal.window.settings.spoken.readiness.target.unsupported = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการถอดเสียงภาษา{ $language }บนเครื่อง ตัวเลือกที่บันทึกไว้ยังคงเดิม และไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่
+
+journal.window.settings.spoken.readiness.unsupported.language = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งานในรุ่นนี้ ตัวเลือกที่บันทึกไว้ยังคงเดิม และไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งานในรุ่นนี้ ข้อความถอดเสียงพูดภาษา{ $language }จึงยังอ่านไม่ได้
+
+journal.window.settings.spoken.readiness.lane.disabled = การถอดเสียงพูดไม่ได้เปิดใช้งานอยู่ในขณะนี้ ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่จนกว่าการถอดเสียงพูดจะเปิดใช้งาน
+
+journal.window.settings.spoken.readiness.unknown = ขณะนี้ตรวจสอบไม่ได้ว่าไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่พร้อมใช้งานหรือไม่
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+   *[other] มีไฟล์บันทึกเสียง { $count } ไฟล์รอถอดเสียงภาษา{ $language }
+}
+
+journal.window.settings.spoken.readiness.view.status = ดูสถานะของ journal
+
+journal.window.settings.spoken.readiness.open.thinking = เปิดหน้าการคิด
+
+journal.window.settings.speech.packs.heading = แพ็กเสียงพูด
+
+journal.window.settings.speech.packs.intro = ไฟล์ภาษาเพิ่มเติมเก็บอยู่บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ ค่ากำหนดการดาวน์โหลดของคุณจะติดตามไปกับ journal ของคุณ
+
+journal.window.settings.speech.packs.policy.auto.label = ดาวน์โหลดแพ็กเสียงพูดอัตโนมัติ
+
+journal.window.settings.speech.packs.policy.auto.help = เมื่อเปิดไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดแพ็กเสียงพูดเพิ่มเติมครั้งแรกเมื่อมีไฟล์บันทึกเสียงที่ต้องใช้ เมื่อปิดไว้ ไฟล์บันทึกเสียงที่ต้องใช้แพ็กจะรออยู่จนกว่าคุณจะติดตั้งที่นี่ แพ็กที่ติดตั้งแล้วใช้งานแบบออฟไลน์ได้ต่อไป
+
+journal.window.settings.speech.packs.policy.auto.paused.active = ปิดการดาวน์โหลดอัตโนมัติแล้ว การดาวน์โหลดอัตโนมัติที่กำลังทำอยู่ถูกพักไว้ โดยบันทึกไว้แล้ว { $saved }
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = ปิดการดาวน์โหลดอัตโนมัติแล้ว การดาวน์โหลดอัตโนมัติที่กำลังทำอยู่ถูกพักไว้
+
+journal.window.settings.speech.packs.metered.active = ตรวจพบการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูลบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ พักการดาวน์โหลดอัตโนมัติไว้จนกว่าจะอยู่บนเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูล
+
+journal.window.settings.speech.packs.metered.unknown = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ตรวจสอบไม่ได้ว่าการเชื่อมต่อคิดค่าบริการตามปริมาณข้อมูลหรือไม่ ปิดการดาวน์โหลดอัตโนมัติหากการเชื่อมต่อนั้นจำกัดปริมาณข้อมูล
+
+journal.window.settings.speech.packs.tier.pilot = นำร่องบนเครื่อง
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = ยังไม่ติดตั้ง · ดาวน์โหลดอัตโนมัติเมื่อต้องใช้ (ไฟล์โมเดลประมาณ { $model_size } + โปรแกรมช่วยเสียงพูด)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = ยังไม่ติดตั้ง · ดาวน์โหลดอัตโนมัติเมื่อต้องใช้ (ประมาณ { $total_size })
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = ยังไม่ติดตั้ง · ใช้ไฟล์เสียงพูดที่มีอยู่แล้วบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เมื่อต้องใช้ (ไม่ต้องดาวน์โหลดเพิ่ม)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = ยังไม่ติดตั้ง · ไฟล์โมเดลประมาณ { $model_size } + โปรแกรมช่วยเสียงพูด
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = ยังไม่ติดตั้ง · ประมาณ { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = ยังไม่ติดตั้ง · ใช้ไฟล์เสียงพูดที่มีอยู่แล้วบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ไม่ต้องดาวน์โหลดเพิ่ม)
+
+journal.window.settings.speech.packs.state.downloading = กำลังดาวน์โหลด · { $received } จาก { $total }
+
+journal.window.settings.speech.packs.state.downloading.received.only = กำลังดาวน์โหลด · ดาวน์โหลดแล้ว { $received }
+
+journal.window.settings.speech.packs.state.downloading.preparing = กำลังเตรียมไฟล์…
+
+journal.window.settings.speech.packs.state.verifying = กำลังตรวจสอบไฟล์…
+
+journal.window.settings.speech.packs.state.offline = พักไว้ · เชื่อมต่อกับ updates.solstone.app ไม่ได้ (บันทึกแล้ว { $saved } · จะลองอีกครั้งอัตโนมัติ)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = พักไว้ · เชื่อมต่อกับ updates.solstone.app ไม่ได้ (จะลองอีกครั้งอัตโนมัติ)
+
+journal.window.settings.speech.packs.state.metered.model.only = พักไว้ · การเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล (ไฟล์โมเดลประมาณ { $model_size } + โปรแกรมช่วยเสียงพูด)
+
+journal.window.settings.speech.packs.state.metered.total = พักไว้ · การเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล (ประมาณ { $total_size })
+
+journal.window.settings.speech.packs.state.metered.zero.extra = พักไว้ · การเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล (ไม่ต้องดาวน์โหลดเพิ่ม)
+
+journal.window.settings.speech.packs.state.suppressed = ปิดไว้สำหรับ journal นี้ · จะไม่ดาวน์โหลดอัตโนมัติ
+
+journal.window.settings.speech.packs.state.installed = ติดตั้งแล้ว · ใช้พื้นที่ { $disk_used } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ · ใช้งานแบบออฟไลน์ได้
+
+journal.window.settings.speech.packs.state.installed.updating = ติดตั้งแล้ว · ใช้พื้นที่ { $disk_used } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ · ใช้งานแบบออฟไลน์ได้ (กำลังดาวน์โหลดอัปเดต · { $received } จาก { $total })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = ติดตั้งแล้ว · ใช้พื้นที่ { $disk_used } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ · ใช้งานแบบออฟไลน์ได้ (กำลังดาวน์โหลดอัปเดต · ดาวน์โหลดแล้ว { $received })
+
+journal.window.settings.speech.packs.state.installed.verifying = ติดตั้งแล้ว · ใช้พื้นที่ { $disk_used } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ · ใช้งานแบบออฟไลน์ได้ (กำลังตรวจสอบอัปเดต…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = ติดตั้งแล้ว · ใช้พื้นที่ { $disk_used } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ · ใช้งานแบบออฟไลน์ได้ (อัปเดตไม่สำเร็จ ลองอีกครั้งเมื่อพร้อม)
+
+journal.window.settings.speech.packs.state.installed.update.metered = ติดตั้งแล้ว · ใช้พื้นที่ { $disk_used } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ · ใช้งานแบบออฟไลน์ได้ (พักอัปเดตบนการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล)
+
+journal.window.settings.speech.packs.state.low.disk = พื้นที่ดิสก์ไม่พอ · ต้องมีพื้นที่ว่างประมาณ { $required } (ว่าง { $free })
+
+journal.window.settings.speech.packs.state.failed = ตั้งค่าไม่สำเร็จ · ลองอีกครั้งเพื่อซ่อมแซม
+
+journal.window.settings.speech.packs.shared.languages = ใช้ไฟล์โมเดลขนาด { $family_size } ร่วมกับภาษา{ $other_languages } โดยไม่ต้องดาวน์โหลดโมเดลเพิ่มเติม
+
+journal.window.settings.speech.packs.shared.other.journal = ไฟล์โมเดลเหล่านี้ยังถูกใช้งานโดย journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ด้วย
+
+journal.window.settings.speech.packs.waiting = { $count ->
+   *[other] มีไฟล์บันทึกเสียง { $count } ไฟล์รออยู่ใน journal นี้
+}
+
+journal.window.settings.speech.packs.action.preinstall = ดาวน์โหลดไว้ใช้แบบออฟไลน์
+
+journal.window.settings.speech.packs.action.download.anyway = ดาวน์โหลดต่อไป
+
+journal.window.settings.speech.packs.action.install = ติดตั้งภาษา{ $language }
+
+journal.window.settings.speech.packs.action.resume = ดาวน์โหลดต่อ
+
+journal.window.settings.speech.packs.action.cancel = ยกเลิกการดาวน์โหลด
+
+journal.window.settings.speech.packs.action.cancel.update = ยกเลิกการอัปเดต
+
+journal.window.settings.speech.packs.action.retry = ลองอีกครั้ง
+
+journal.window.settings.speech.packs.action.remove = นำออก
+
+journal.window.settings.speech.packs.action.details = รายละเอียด
+
+journal.window.settings.speech.packs.action.notices = การระบุแหล่งที่มาและสัญญาอนุญาต
+
+journal.window.settings.speech.packs.action.rollback = ย้อนกลับไปยังรุ่นก่อนหน้า
+
+journal.window.settings.speech.packs.details.disk.used = พื้นที่ดิสก์ที่ใช้บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่: { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = พื้นที่ที่ได้คืนหากนำออก: { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = พื้นที่สูงสุดที่ต้องใช้ระหว่างติดตั้ง: { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = แพ็กเสียงพูดดาวน์โหลดจาก updates.solstone.app ซึ่งดำเนินการโดย sol pbc คำขอเหล่านั้นทิ้งบันทึกการใช้งานแบบเดียวกับการเข้าชมเว็บไซต์ทั่วไป ไม่มีการส่งไฟล์บันทึกเสียง ข้อความถอดเสียง หรือตัวระบุ journal ออกไป
+
+journal.window.settings.speech.packs.remove.confirm.title = นำไฟล์เสียงพูดภาษา{ $language }ออกไหม?
+
+journal.window.settings.speech.packs.remove.confirm.safe = ไฟล์บันทึกเสียงและข้อความถอดเสียงที่มีอยู่ของคุณจะยังคงเดิม
+
+journal.window.settings.speech.packs.remove.confirm.frees = นำไฟล์เสียงพูดภาษา{ $language }ออก และคืนพื้นที่ประมาณ { $reclaimable } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+   *[other] ปิดใช้ภาษา{ $language }สำหรับ journal นี้ ไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } จะยังคงอยู่บนดิสก์ (คืนพื้นที่ 0 MB) เนื่องจากภาษา{ $other_languages }ยังคงใช้อยู่
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = ปิดใช้ภาษา{ $language }สำหรับ journal นี้ ไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } จะยังคงอยู่บนดิสก์ (คืนพื้นที่ 0 MB) เนื่องจาก journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ยังคงใช้อยู่
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+   *[other] ไฟล์บันทึกเสียงที่รออยู่ { $count } ไฟล์จะยังไม่ถอดเสียงจนกว่าคุณจะติดตั้งภาษา{ $language }ที่นี่อีกครั้ง
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = การดาวน์โหลดอัตโนมัติจะไม่ติดตั้งภาษา{ $language }กลับมาจนกว่าคุณจะติดตั้งที่นี่
+
+journal.window.settings.speech.packs.remove.confirm.keep = เก็บภาษา{ $language }ไว้
+
+journal.window.settings.speech.packs.remove.confirm.commit = นำภาษา{ $language }ออก
+
+journal.window.settings.speech.packs.receipt.auto.on = เปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติสำหรับ journal นี้แล้ว
+
+journal.window.settings.speech.packs.receipt.auto.off = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติสำหรับ journal นี้แล้ว
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = บันทึกการตั้งค่านี้สำหรับ journal ของคุณแล้ว คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะนำไปใช้เมื่อพร้อม
+
+journal.window.settings.speech.packs.receipt.download.started = เริ่มดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่แล้ว
+
+journal.window.settings.speech.packs.receipt.install.ready = ไฟล์เสียงพูดภาษา{ $language }พร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่แล้ว
+
+journal.window.settings.speech.packs.receipt.download.cancelled = ยกเลิกการดาวน์โหลดแล้ว ปิดการดาวน์โหลดอัตโนมัติสำหรับภาษา{ $language }ใน journal นี้แล้ว
+
+journal.window.settings.speech.packs.receipt.update.started = กำลังดาวน์โหลดอัปเดตภาษา{ $language } ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ยังคงพร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.speech.packs.receipt.update.cancelled = ยกเลิกการอัปเดตแล้ว ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ยังคงพร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.speech.packs.receipt.removed.freed = นำไฟล์เสียงพูดภาษา{ $language }ออกและคืนพื้นที่ประมาณ { $reclaimable } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่แล้ว
+
+journal.window.settings.speech.packs.receipt.removed.shared = ปิดใช้ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB และเก็บไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } ไว้)
+
+journal.window.settings.speech.packs.receipt.removed.deferred = ปิดใช้ภาษา{ $language }สำหรับ journal นี้แล้ว คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะคืนพื้นที่เมื่อทำงานปัจจุบันเสร็จสิ้น
+
+journal.window.settings.speech.packs.receipt.rolled.back = ย้อนกลับภาษา{ $language }ไปยังรุ่นก่อนหน้าซึ่งผ่านการตรวจสอบแล้วบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.settings.speech.packs.error.stale.operation = การดาวน์โหลดนั้นเปลี่ยนไปก่อนคำขอของคุณจะมาถึง อัปเดตเป็นสถานะล่าสุดแล้ว
+
+journal.window.settings.speech.packs.error.journal.changed = หน้าการตั้งค่านี้แสดงข้อมูลของ journal อื่นอยู่ อัปเดตเป็นสถานะล่าสุดแล้ว
+
+journal.window.settings.speech.packs.error.metered.hold = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้การเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล เลือก "ดาวน์โหลดต่อไป" เพื่อดาวน์โหลดรายการนี้ตอนนี้
+
+journal.window.settings.speech.packs.error.low.disk = พื้นที่ดิสก์ว่างบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่พอสำหรับติดตั้งไฟล์เสียงพูดภาษา{ $language } เพิ่มพื้นที่ว่างบนเครื่องนั้น แล้วลองอีกครั้ง
+
+journal.window.settings.speech.packs.error.rollback.unavailable = ไม่มีรุ่นก่อนหน้าของภาษา{ $language }ให้ย้อนกลับ
+
+journal.window.settings.speech.packs.error.busy = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กำลังจัดการภาษา{ $language }อยู่ในขณะนี้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.speech.packs.error.unavailable = ขณะนี้ติดต่อส่วนควบคุมแพ็กเสียงพูดบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.settings.speech.packs.error.notices.unavailable = ขณะนี้โหลดข้อมูลการระบุแหล่งที่มาและสัญญาอนุญาตไม่ได้
+
+journal.window.settings.speech.packs.error.save.failed = ขณะนี้บันทึกการตั้งค่านั้นไม่ได้ ลองอีกครั้งในอีกสักครู่

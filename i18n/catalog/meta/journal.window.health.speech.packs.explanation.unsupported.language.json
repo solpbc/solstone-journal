@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs explanation unsupported language.",
+  "context": "Journal window, health view. speech packs explanation unsupported language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "998dd34b5f61e3bbba77c93414d6c2c9fa6bf7bea14c74611bba279d43b3f79e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

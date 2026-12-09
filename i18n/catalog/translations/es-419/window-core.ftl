@@ -4919,3 +4919,96 @@ journal.window.tiles.err.unsupportedheader = este mosaico incluye un encabezado 
 
 journal.window.tiles.err.wasmhint = este mosaico parece usar WebAssembly, que no es compatible con la vista de mosaico.
 journal.window.chrome.portal.english.notice = los términos y los pasos del contrato en el portal de servicios están en inglés. si tienes preguntas, consulta en support.solstone.app.
+
+
+journal.window.home.languages.pilot.local.heading = el habla en { $language } ya se puede probar en la computadora de tu diario
+
+journal.window.home.languages.pilot.local.body.model.only = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo de habla más el auxiliar local de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial todavía no transcribe { $language }.
+
+journal.window.home.languages.pilot.local.body.total = ya puedes probar la transcripción de voz en { $language } como piloto local en la computadora de tu diario. si todavía no está instalada y las descargas automáticas están permitidas, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla para las grabaciones en espera o nuevas configuradas en { $language }. el procesamiento confidencial todavía no transcribe { $language }.
+
+journal.window.home.languages.pilot.local.action = abrir configuración de transcripción
+
+journal.window.home.languages.pilot.local.tell = queremos saber qué te funciona y qué no. cuéntanos cuando quieras con "hacer un reporte" en soporte.
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = el habla en { $language } todavía no está en el procesamiento confidencial
+
+journal.window.home.languages.pilot.hosted.unavailable.body = { $language } nos importa y también estamos trabajando para llevarlo al procesamiento confidencial. mientras tanto, el audio configurado en { $language } espera en tu diario y no se envía fuera. hay un piloto local de { $language } listo para probar en la computadora de tu diario si cambias la transcripción de audio a la computadora de tu diario en razonamiento.
+
+journal.window.home.languages.pilot.hosted.unavailable.action = abrir razonamiento
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = queremos saber qué te funciona y qué no. cuéntanos cuando quieras con "hacer un reporte" en soporte.
+
+journal.window.health.speech.packs.row.title = archivos de habla en { $language }
+
+journal.window.health.speech.packs.state.downloading = descargando archivos de habla en { $language }
+
+journal.window.health.speech.packs.state.downloading.received.only = descargando archivos de habla en { $language } ({ $received } descargados)
+
+journal.window.health.speech.packs.state.verifying = revisando archivos de habla en { $language }
+
+journal.window.health.speech.packs.state.offline = esperando para reintentar la descarga de { $language }
+
+journal.window.health.speech.packs.state.metered = descarga de { $language } en pausa por red de uso medido
+
+journal.window.health.speech.packs.state.manual = archivos de habla en { $language } sin instalar
+
+journal.window.health.speech.packs.state.suppressed = archivos de habla en { $language } desactivados para este diario
+
+journal.window.health.speech.packs.state.low.disk = no hay suficiente espacio en el disco para los archivos de habla en { $language }
+
+journal.window.health.speech.packs.state.failed = no se pudo terminar la configuración de habla en { $language }
+
+journal.window.health.speech.packs.state.update.failed = los archivos de habla en { $language } funcionan (la actualización no pudo terminar)
+
+journal.window.health.speech.packs.state.update.metered = los archivos de habla en { $language } funcionan (actualización en pausa por red de uso medido)
+
+journal.window.health.speech.packs.state.hosted.unavailable = el procesamiento confidencial no transcribe { $language }
+
+journal.window.health.speech.packs.state.target.unsupported = la computadora de tu diario no puede ejecutar la transcripción local en { $language }
+
+journal.window.health.speech.packs.state.unsupported.language = la transcripción en { $language } no está disponible
+
+journal.window.health.speech.packs.state.unknown = no se pudieron comprobar los archivos de habla en { $language }
+
+journal.window.health.speech.packs.state.unknown.generic = no se pudieron comprobar los archivos de habla
+
+journal.window.health.speech.packs.explanation.offline = la computadora de tu diario no pudo conectar con updates.solstone.app. { $saved } guardados hasta ahora; volverá a intentarlo automáticamente.
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = la computadora de tu diario no pudo conectar con updates.solstone.app. volverá a intentarlo automáticamente.
+
+journal.window.health.speech.packs.explanation.metered = las descargas automáticas se pausan en una conexión de uso medido. la computadora de tu diario descargará los archivos de habla en { $language } en una red sin uso medido para las grabaciones en espera o nuevas configuradas en { $language }, o puedes iniciar la descarga en la configuración de transcripción.
+
+journal.window.health.speech.packs.explanation.manual = las descargas automáticas de paquetes de habla están desactivadas para este diario. instala { $language } en la configuración de transcripción.
+
+journal.window.health.speech.packs.explanation.suppressed = { $language } se quitó o canceló para este diario. instálalo en la configuración de transcripción o cambia el idioma de las grabaciones en espera en transcripciones.
+
+journal.window.health.speech.packs.explanation.low.disk = necesita alrededor de { $required } libres en la computadora de tu diario ({ $free } libres en este momento). libera espacio ahí y luego vuelve a intentarlo en la configuración de transcripción.
+
+journal.window.health.speech.packs.explanation.failed = abre la configuración de transcripción para volver a intentarlo.
+
+journal.window.health.speech.packs.explanation.update.failed = los archivos de habla en { $language } instalados siguen transcribiendo con normalidad. abre la configuración de transcripción para reintentar la actualización.
+
+journal.window.health.speech.packs.explanation.update.metered = los archivos de habla en { $language } instalados siguen transcribiendo con normalidad. abre la configuración de transcripción para descargar la actualización en la conexión de uso medido, o espera a una red sin uso medido.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = el audio en espera se queda en tu diario y no se envía fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }, o espera hasta que el procesamiento confidencial sea compatible.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = el audio en espera se queda en tu diario y no se envía fuera.
+
+journal.window.health.speech.packs.explanation.unsupported.language = la transcripción en { $language } no está disponible en esta versión. las grabaciones en espera se quedan en tu diario.
+
+journal.window.health.speech.packs.explanation.unknown = no se pudo leer el estado local de { $language } en este momento.
+
+journal.window.health.speech.packs.explanation.unknown.generic = no se pudo leer el estado local de los archivos de habla en este momento.
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] 1 grabación en espera
+    [many] { $count } grabaciones en espera
+   *[other] { $count } grabaciones en espera
+}
+
+journal.window.health.speech.packs.open.transcripts = ver en transcripciones
+
+journal.window.health.speech.packs.open.settings = abrir configuración de transcripción
+
+journal.window.health.speech.packs.open.thinking = abrir razonamiento

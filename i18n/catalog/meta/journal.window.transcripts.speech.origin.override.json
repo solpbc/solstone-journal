@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech origin override.",
+  "context": "Journal window, transcripts view. speech origin override.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9f8923b25b840b0f7a1483d138989a8ba13c7596183628ebd78c7d8e8d5323a8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

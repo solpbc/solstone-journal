@@ -4675,3 +4675,120 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = फ़ोटो और बटन दबाने की घटनाएँ
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = इस खंड में सिर्फ़ स्थान का डेटा है।
+
+
+journal.window.transcripts.speech.bound.language = बोली जाने वाली भाषा: { $language }
+
+journal.window.transcripts.speech.origin.override = इस रिकॉर्डिंग के लिए बदली गई
+
+journal.window.transcripts.speech.wait.downloading.heading = { $language } की बोली फ़ाइलों की प्रतीक्षा
+
+journal.window.transcripts.speech.wait.downloading.body = आपके जर्नल का कंप्यूटर { $language } की बोली फ़ाइलें डाउनलोड कर रहा है ({ $total } में से { $received })। आप ऊपर अपनी रिकॉर्डिंग चला सकते हैं और तैयार होने पर यह अपने आप टेक्स्ट में बदल जाएगी।
+
+journal.window.transcripts.speech.wait.downloading.received.only = आपके जर्नल का कंप्यूटर { $language } की बोली फ़ाइलें डाउनलोड कर रहा है ({ $received } डाउनलोड हुए)। आप ऊपर अपनी रिकॉर्डिंग चला सकते हैं और तैयार होने पर यह अपने आप टेक्स्ट में बदल जाएगी।
+
+journal.window.transcripts.speech.wait.downloading.preparing = आपके जर्नल का कंप्यूटर { $language } की बोली फ़ाइलें तैयार कर रहा है। आप ऊपर अपनी रिकॉर्डिंग चला सकते हैं और तैयार होने पर यह अपने आप टेक्स्ट में बदल जाएगी।
+
+journal.window.transcripts.speech.wait.verifying.heading = { $language } की बोली फ़ाइलों की जाँच जारी है
+
+journal.window.transcripts.speech.wait.verifying.body = इस रिकॉर्डिंग को टेक्स्ट में बदलने से पहले आपके जर्नल का कंप्यूटर डाउनलोड का सत्यापन कर रहा है।
+
+journal.window.transcripts.speech.wait.offline.heading = { $language } डाउनलोड फिर आज़माने की प्रतीक्षा
+
+journal.window.transcripts.speech.wait.offline.body = { $language } का डाउनलोड रुका है क्योंकि आपके जर्नल का कंप्यूटर updates.solstone.app तक नहीं पहुँच सका ({ $saved } सहेजे गए)। यह अपने आप फिर कोशिश करेगा।
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = { $language } का डाउनलोड रुका है क्योंकि आपके जर्नल का कंप्यूटर updates.solstone.app तक नहीं पहुँच सका। यह अपने आप फिर कोशिश करेगा।
+
+journal.window.transcripts.speech.wait.metered.heading = बिना डेटा सीमा वाले कनेक्शन की प्रतीक्षा
+
+journal.window.transcripts.speech.wait.metered.body = आपके जर्नल का कंप्यूटर मीटर्ड कनेक्शन पर है, इसलिए { $language } का डाउनलोड रुका है। बिना डेटा सीमा वाले नेटवर्क पर आने पर यह शुरू हो जाएगा, या आप इसे बोली को टेक्स्ट में बदलने की सेटिंग्स में शुरू कर सकते हैं।
+
+journal.window.transcripts.speech.wait.manual.heading = { $language } की बोली फ़ाइलों की प्रतीक्षा
+
+journal.window.transcripts.speech.wait.manual.body = इस जर्नल के लिए बोली पैक के अपने आप डाउनलोड बंद हैं। इस रिकॉर्डिंग को टेक्स्ट में बदलने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स में { $language } इंस्टॉल करें।
+
+journal.window.transcripts.speech.wait.suppressed.heading = इस जर्नल के लिए { $language } की बोली फ़ाइलें बंद हैं
+
+journal.window.transcripts.speech.wait.suppressed.body = इस जर्नल के लिए { $language } हटा दी गई या रद्द कर दी गई थी। इस रिकॉर्डिंग को टेक्स्ट में बदलने के लिए इसे बोली को टेक्स्ट में बदलने की सेटिंग्स में इंस्टॉल करें, या नीचे इस रिकॉर्डिंग के लिए कोई दूसरी भाषा चुनें।
+
+journal.window.transcripts.speech.wait.low.disk.heading = आपके जर्नल के कंप्यूटर पर पर्याप्त जगह नहीं
+
+journal.window.transcripts.speech.wait.low.disk.body = { $language } की बोली फ़ाइलें इंस्टॉल करने के लिए करीब { $required } खाली जगह चाहिए (अभी { $free } खाली है)। उस कंप्यूटर पर जगह खाली करें, फिर बोली को टेक्स्ट में बदलने की सेटिंग्स में फिर कोशिश करें।
+
+journal.window.transcripts.speech.wait.failed.heading = { $language } की बोली फ़ाइलें तैयार नहीं हो सकीं
+
+journal.window.transcripts.speech.wait.failed.body = किसी कारण से आपके जर्नल के कंप्यूटर पर { $language } का सेटअप रुक गया। फिर कोशिश करने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स खोलें।
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = गोपनीय प्रोसेसिंग अभी { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें, या गोपनीय प्रोसेसिंग पर इसके सपोर्ट का इंतज़ार करें।
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है।
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = बोली को टेक्स्ट में बदलने की सुविधा सक्रिय नहीं है
+
+journal.window.transcripts.speech.wait.lane.disabled.body = यह रिकॉर्डिंग आपके जर्नल में रहती है। ऑडियो को टेक्स्ट में कैसे बदला जाए, यह चुनने के लिए बोली को टेक्स्ट में बदलने की सेटिंग्स या "विश्लेषण" देखें।
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = आपके जर्नल का कंप्यूटर स्थानीय रूप से { $language } को टेक्स्ट में नहीं बदल सकता
+
+journal.window.transcripts.speech.wait.target.unsupported.body = यह रिकॉर्डिंग आपके जर्नल में रहती है। आप नीचे इस रिकॉर्डिंग के लिए कोई दूसरी भाषा चुन सकते हैं या अपना जर्नल किसी समर्थित कंप्यूटर पर ले जा सकते हैं।
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } को टेक्स्ट में बदलने की सुविधा उपलब्ध नहीं
+
+journal.window.transcripts.speech.wait.unsupported.language.body = यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है। आप नीचे इस रिकॉर्डिंग के लिए कोई दूसरी भाषा चुन सकते हैं।
+
+journal.window.transcripts.speech.wait.unknown.heading = { $language } की बोली फ़ाइलों की जाँच नहीं हो सकी
+
+journal.window.transcripts.speech.wait.unknown.body = अभी आपके जर्नल के कंप्यूटर पर { $language } की स्थानीय स्थिति पढ़ी नहीं जा सकी। स्थिति की जाँच होने तक यह रिकॉर्डिंग आपके जर्नल में रहेगी।
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = मूल ऑडियो ट्रैश में है
+
+journal.window.transcripts.speech.wait.missing.original.trash = इस रिकॉर्डिंग का मूल ऑडियो ट्रैश में है। इसे टेक्स्ट में बदलने से पहले ट्रैश से वापस लाएँ।
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = मूल ऑडियो उपलब्ध नहीं है
+
+journal.window.transcripts.speech.wait.missing.original.purged = आपके जर्नल में मूल ऑडियो उपलब्ध नहीं है, इसलिए इस रिकॉर्डिंग को टेक्स्ट में नहीं बदला जा सकता।
+
+journal.window.transcripts.speech.retarget.trigger = इस रिकॉर्डिंग की भाषा बदलें
+
+journal.window.transcripts.speech.retarget.source.label = ऑडियो स्रोत
+
+journal.window.transcripts.speech.retarget.language.label = इस रिकॉर्डिंग की भाषा
+
+journal.window.transcripts.speech.retarget.scope = यह बदलाव सिर्फ़ इस रिकॉर्डिंग पर लागू होता है। आपके जर्नल की डिफ़ॉल्ट भाषा { $default_language } ही रहती है।
+
+journal.window.transcripts.speech.retarget.scope.generic = यह बदलाव सिर्फ़ इस रिकॉर्डिंग पर लागू होता है। आपके जर्नल की डिफ़ॉल्ट भाषा में कोई बदलाव नहीं होता।
+
+journal.window.transcripts.speech.retarget.lane.local = ऑडियो को टेक्स्ट में बदलने का काम आपके जर्नल के कंप्यूटर पर सेट है। मूल ऑडियो उपलब्ध है।
+
+journal.window.transcripts.speech.retarget.lane.confidential = ऑडियो को टेक्स्ट में बदलने का काम गोपनीय प्रोसेसिंग पर सेट है। मूल ऑडियो उपलब्ध है।
+
+journal.window.transcripts.speech.retarget.lane.disabled = मूल ऑडियो उपलब्ध है। बोली को टेक्स्ट में बदलने की सुविधा अभी सक्रिय नहीं है, इसलिए यह रिकॉर्डिंग इसके सक्रिय होने तक प्रतीक्षा करेगी।
+
+journal.window.transcripts.speech.retarget.size.note.model.only = अगर { $language } अभी इंस्टॉल नहीं है और { $language } के लिए अपने आप डाउनलोड की अनुमति है, तो आपके जर्नल का कंप्यूटर करीब { $model_size } की मॉडल फ़ाइलें और स्थानीय बोली हेल्पर डाउनलोड करता है।
+
+journal.window.transcripts.speech.retarget.size.note.total = अगर { $language } अभी इंस्टॉल नहीं है और { $language } के लिए अपने आप डाउनलोड की अनुमति है, तो आपके जर्नल का कंप्यूटर करीब { $total_size } की बोली फ़ाइलें डाउनलोड करता है।
+
+journal.window.transcripts.speech.retarget.submit = इस रिकॉर्डिंग के लिए { $language } इस्तेमाल करें
+
+journal.window.transcripts.speech.retarget.cancel = { $current_language } रखें
+
+journal.window.transcripts.speech.retarget.saved = इस रिकॉर्डिंग को { $language } पर अपडेट किया गया। आपके जर्नल की डिफ़ॉल्ट भाषा में कोई बदलाव नहीं हुआ।
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = आपका बदलाव पहुँचने से पहले ही यह रिकॉर्डिंग टेक्स्ट में बदल चुकी थी, इसलिए इसका टेक्स्ट जैसा लिखा गया था वैसा ही रहा।
+
+journal.window.transcripts.speech.retarget.error.missing.original = मूल ऑडियो अब उपलब्ध नहीं है, इसलिए इस रिकॉर्डिंग को अपडेट नहीं किया जा सकता।
+
+journal.window.transcripts.speech.retarget.error.changed = जब आप इसमें बदलाव कर रहे थे, तब यह रिकॉर्डिंग बदल गई। नवीनतम स्थिति के साथ रीफ़्रेश किया गया।
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = इस रिकॉर्डिंग की नवीनतम स्थिति रीफ़्रेश नहीं हो सकी। थोड़ी देर में फिर कोशिश करें।
+
+journal.window.transcripts.speech.provenance.summary = बोली को टेक्स्ट में बदलने का विवरण
+
+journal.window.transcripts.speech.provenance.language = बोली जाने वाली भाषा: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = ऑडियो चलाने पर यह हर बोले गए वाक्य की शुरुआत पर जाता है।
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = ऑडियो चलाने पर यह हर बोले गए वाक्य पर जाता है, और हर शब्द का समय सहेजा जाता है।
+
+journal.window.transcripts.speech.provenance.timing.segment = ऑडियो चलाने पर यह इस रिकॉर्डिंग की शुरुआत पर जाता है।

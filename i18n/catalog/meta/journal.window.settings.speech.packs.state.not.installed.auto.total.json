@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state not installed auto total.",
+  "context": "Journal window, settings view. speech packs state not installed auto total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "total_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c96a1b20f515e418f9c3e8edf370076e205522dfa3151d758197b814a530e10e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

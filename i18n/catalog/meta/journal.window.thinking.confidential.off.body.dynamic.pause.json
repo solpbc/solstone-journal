@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off body dynamic pause.",
+  "context": "Journal window, thinking view. confidential off body dynamic pause.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "speech_clause",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dfaeb80d7fd6ee3dc4c906df195a0a0316b13268e7b0abba23758eed15b8d7e7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

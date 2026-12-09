@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off body dynamic endpoint.",
+  "context": "Journal window, thinking view. confidential off body dynamic endpoint.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "speech_clause",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "76eb0b88404a5495681a021c1d352ba7c0f1a18dad964faff399e66e9191522b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

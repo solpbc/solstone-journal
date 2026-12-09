@@ -29658,3 +29658,516 @@ journal.window.agents.pair.chatgpt.short.address.label = your solstone.me addres
 journal.window.agents.pair.chatgpt.plugin = in ChatGPT, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, paste your solstone.me address into the journal URL, and connect.
 
 journal.window.agents.pair.browser.check.prefix = your browser opens your journal's page. check that the address starts with { $address } before continuing.
+
+
+journal.window.home.languages.pilot.local.heading = { $language } speech is ready to try on your journal's computer
+
+journal.window.home.languages.pilot.local.body.model.only = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $model_size } of speech model files plus the local speech helper for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
+
+journal.window.home.languages.pilot.local.body.total = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $total_size } of speech files for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
+
+journal.window.home.languages.pilot.local.action = open transcription settings
+
+journal.window.home.languages.pilot.local.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = { $language } speech isn't on confidential processing yet
+
+journal.window.home.languages.pilot.hosted.unavailable.body = we care about { $language }, and we're working on bringing it to confidential processing too. until then, audio set to { $language } waits in your journal and isn't sent out. a local { $language } pilot is ready to try on your journal's computer if you switch audio transcription to your journal's computer in thinking.
+
+journal.window.home.languages.pilot.hosted.unavailable.action = open thinking
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing yet). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as a local pilot on supported computers (not on confidential processing yet). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = local pilot on supported computers: { $pilot_languages }.
+
+journal.window.settings.transcribe.language.name.te = Telugu
+
+journal.window.settings.transcribe.language.name.zh.hans = Chinese
+
+journal.window.settings.transcribe.language.name.hi = Hindi
+
+journal.window.settings.transcribe.language.name.th = Thai
+
+journal.window.settings.transcribe.language.name.my = Burmese
+
+journal.window.settings.transcribe.backend.description.local.multilingual = runs on your journal's computer: Parakeet handles English and 24 other European languages, and optional local speech packs run on CPU when you choose another supported language.
+
+journal.window.settings.field.label.spoken.language = spoken language
+
+journal.window.settings.spoken.language.option.follow = follow your journal's language ({ $language })
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language } (local pilot)
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language } (not available)
+
+journal.window.settings.spoken.language.help = applies to recordings as they arrive in your journal, including recordings from other devices or imports. recordings already waiting and finished transcripts keep their current language. this tells transcription what language to expect and keeps words as heard, without translating.
+
+journal.window.settings.spoken.language.profile.link = write-ups and summaries use { $link_start }your journal's language in profile{ $link_end }.
+
+journal.window.settings.spoken.language.saved = saved. new recordings arriving in your journal will use this language.
+
+journal.window.settings.spoken.language.saved.follow = saved. new recordings arriving in your journal will follow your journal's language.
+
+journal.window.settings.spoken.readiness.ready = ready on your journal's computer.
+
+journal.window.settings.spoken.readiness.ready.shared = ready on your journal's computer. uses the speech files already installed there, with no extra download.
+
+journal.window.settings.spoken.readiness.ready.update.failed = ready on your journal's computer (using the installed { $language } speech files). an update couldn't finish; retry under speech packs below.
+
+journal.window.settings.spoken.readiness.ready.baseline.local = ready on your journal's computer. no extra language download needed.
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = ready on confidential processing. no extra language download needed.
+
+journal.window.settings.spoken.readiness.auto.model.only = your journal's computer will download about { $model_size } of { $language } speech model files plus the local speech helper for waiting or new recordings set to { $language }. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+
+journal.window.settings.spoken.readiness.auto.total = your journal's computer will download about { $total_size } of { $language } speech files for waiting or new recordings set to { $language }. nothing downloads to other devices you view your journal from, and you don't need to keep this page open.
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language } shares speech model files already on your journal's computer, so no extra model download is needed.
+
+journal.window.settings.spoken.readiness.manual = automatic speech pack downloads are off for your journal. recordings set to { $language } will wait until you install { $language } under speech packs below.
+
+journal.window.settings.spoken.readiness.downloading = downloading { $language } speech files on your journal's computer ({ $received } of { $total }).
+
+journal.window.settings.spoken.readiness.downloading.received.only = downloading { $language } speech files on your journal's computer ({ $received } downloaded).
+
+journal.window.settings.spoken.readiness.downloading.preparing = preparing { $language } speech files on your journal's computer.
+
+journal.window.settings.spoken.readiness.verifying = checking { $language } speech files on your journal's computer.
+
+journal.window.settings.spoken.readiness.offline = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+
+journal.window.settings.spoken.readiness.offline.zero.saved = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+journal.window.settings.spoken.readiness.metered = your journal's computer is on a metered connection, so automatic downloads are paused. it will download { $language } speech files on an unmetered network for waiting or new recordings set to { $language }, or you can start the download under speech packs below.
+
+journal.window.settings.spoken.readiness.suppressed = { $language } speech files were turned off for this journal. changing spoken language won't install them. to turn { $language } back on, install it under speech packs below.
+
+journal.window.settings.spoken.readiness.low.disk = your journal's computer needs about { $required } free to install { $language } speech files ({ $free } free right now). free up space on that computer, then retry under speech packs below.
+
+journal.window.settings.spoken.readiness.failed = couldn't prepare { $language } speech files on your journal's computer. retry under speech packs below.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing doesn't transcribe { $language } yet. recordings set to { $language } will wait in your journal and won't be sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out.
+
+journal.window.settings.spoken.readiness.target.unsupported = your journal's computer can't transcribe { $language } locally. your saved choice stays intact, and recordings set to { $language } will wait.
+
+journal.window.settings.spoken.readiness.unsupported.language = { $language } transcription isn't available in this release. your saved choice stays intact, and recordings set to { $language } will wait.
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = { $language } transcription isn't available in this release, so transcripts of { $language } speech won't be readable.
+
+journal.window.settings.spoken.readiness.lane.disabled = speech transcription isn't active right now. recordings set to { $language } will wait until speech transcription is active.
+
+journal.window.settings.spoken.readiness.unknown = couldn't check whether { $language } speech files are ready on your journal's computer right now.
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+    [one] 1 recording is waiting for { $language } transcription.
+   *[other] { $count } recordings are waiting for { $language } transcription.
+}
+
+journal.window.settings.spoken.readiness.view.status = view journal status
+
+journal.window.settings.spoken.readiness.open.thinking = open thinking
+
+journal.window.settings.speech.packs.heading = speech packs
+
+journal.window.settings.speech.packs.intro = optional language files live on your journal's computer. your download preferences travel with your journal.
+
+journal.window.settings.speech.packs.policy.auto.label = download speech packs automatically
+
+journal.window.settings.speech.packs.policy.auto.help = when on, your journal's computer downloads an optional speech pack the first time a recording needs it. when off, recordings that need a pack wait until you install it here. installed packs keep working offline.
+
+journal.window.settings.speech.packs.policy.auto.paused.active = automatic downloads are off. the active automatic download paused with { $saved } saved.
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = automatic downloads are off. the active automatic download paused.
+
+journal.window.settings.speech.packs.metered.active = metered connection detected on your journal's computer. automatic downloads are paused until it's on an unmetered network.
+
+journal.window.settings.speech.packs.metered.unknown = your journal's computer can't tell whether its connection is metered. turn off automatic downloads if that connection has a data limit.
+
+journal.window.settings.speech.packs.tier.pilot = local pilot
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = not installed · downloads automatically when needed (about { $model_size } model files + speech helper)
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = not installed · downloads automatically when needed (about { $total_size })
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = not installed · uses speech files already on your journal's computer when needed (no extra download)
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = not installed · about { $model_size } model files + speech helper
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = not installed · about { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = not installed · uses speech files already on your journal's computer (no extra download)
+
+journal.window.settings.speech.packs.state.downloading = downloading · { $received } of { $total }
+
+journal.window.settings.speech.packs.state.downloading.received.only = downloading · { $received } downloaded
+
+journal.window.settings.speech.packs.state.downloading.preparing = preparing files…
+
+journal.window.settings.speech.packs.state.verifying = checking files…
+
+journal.window.settings.speech.packs.state.offline = paused · couldn't reach updates.solstone.app ({ $saved } saved; retrying automatically)
+
+journal.window.settings.speech.packs.state.offline.zero.saved = paused · couldn't reach updates.solstone.app (retrying automatically)
+
+journal.window.settings.speech.packs.state.metered.model.only = paused · metered connection (about { $model_size } model files + speech helper)
+
+journal.window.settings.speech.packs.state.metered.total = paused · metered connection (about { $total_size })
+
+journal.window.settings.speech.packs.state.metered.zero.extra = paused · metered connection (no extra download needed)
+
+journal.window.settings.speech.packs.state.suppressed = turned off for this journal · won't download automatically
+
+journal.window.settings.speech.packs.state.installed = installed · { $disk_used } on your journal's computer · works offline
+
+journal.window.settings.speech.packs.state.installed.updating = installed · { $disk_used } on your journal's computer · works offline (downloading update · { $received } of { $total })
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = installed · { $disk_used } on your journal's computer · works offline (downloading update · { $received } downloaded)
+
+journal.window.settings.speech.packs.state.installed.verifying = installed · { $disk_used } on your journal's computer · works offline (checking update…)
+
+journal.window.settings.speech.packs.state.installed.update.failed = installed · { $disk_used } on your journal's computer · works offline (update couldn't finish; retry when ready)
+
+journal.window.settings.speech.packs.state.installed.update.metered = installed · { $disk_used } on your journal's computer · works offline (update paused on metered connection)
+
+journal.window.settings.speech.packs.state.low.disk = not enough disk space · needs about { $required } free ({ $free } free)
+
+journal.window.settings.speech.packs.state.failed = setup couldn't finish · retry to repair
+
+journal.window.settings.speech.packs.shared.languages = shares { $family_size } of model files with { $other_languages }, with no extra model download.
+
+journal.window.settings.speech.packs.shared.other.journal = these model files are also used by another journal on your journal's computer.
+
+journal.window.settings.speech.packs.waiting = { $count ->
+    [one] 1 recording waiting in this journal
+   *[other] { $count } recordings waiting in this journal
+}
+
+journal.window.settings.speech.packs.action.preinstall = download for offline use
+
+journal.window.settings.speech.packs.action.download.anyway = download anyway
+
+journal.window.settings.speech.packs.action.install = install { $language }
+
+journal.window.settings.speech.packs.action.resume = resume download
+
+journal.window.settings.speech.packs.action.cancel = cancel download
+
+journal.window.settings.speech.packs.action.cancel.update = cancel update
+
+journal.window.settings.speech.packs.action.retry = retry
+
+journal.window.settings.speech.packs.action.remove = remove
+
+journal.window.settings.speech.packs.action.details = details
+
+journal.window.settings.speech.packs.action.notices = attribution and licenses
+
+journal.window.settings.speech.packs.action.rollback = roll back to previous version
+
+journal.window.settings.speech.packs.details.disk.used = disk used on your journal's computer: { $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = space freed if removed: { $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = peak space needed during install: { $peak }
+
+journal.window.settings.speech.packs.details.origin.note = speech packs download from updates.solstone.app, operated by sol pbc; those requests leave the same kind of logs as visiting any website. no recordings, transcripts, or journal identifiers are sent.
+
+journal.window.settings.speech.packs.remove.confirm.title = remove { $language } speech files?
+
+journal.window.settings.speech.packs.remove.confirm.safe = your recordings and existing transcripts stay untouched.
+
+journal.window.settings.speech.packs.remove.confirm.frees = removes { $language } speech files and frees about { $reclaimable } on your journal's computer.
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+    [one] turns off { $language } for this journal. the shared { $family_size } model files stay on disk (0 MB freed) because { $other_languages } still uses them.
+   *[other] turns off { $language } for this journal. the shared { $family_size } model files stay on disk (0 MB freed) because { $other_languages } still use them.
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = turns off { $language } for this journal. the shared { $family_size } model files stay on disk (0 MB freed) because another journal on your journal's computer still uses them.
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+    [one] 1 waiting recording won't transcribe until you install { $language } here again.
+   *[other] { $count } waiting recordings won't transcribe until you install { $language } here again.
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = automatic downloads won't reinstall { $language } until you install it here.
+
+journal.window.settings.speech.packs.remove.confirm.keep = keep { $language }
+
+journal.window.settings.speech.packs.remove.confirm.commit = remove { $language }
+
+journal.window.settings.speech.packs.receipt.auto.on = automatic speech pack downloads turned on for this journal.
+
+journal.window.settings.speech.packs.receipt.auto.off = automatic speech pack downloads turned off for this journal.
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = this setting was saved for your journal. your journal's computer will apply it when ready.
+
+journal.window.settings.speech.packs.receipt.download.started = started downloading { $language } speech files on your journal's computer.
+
+journal.window.settings.speech.packs.receipt.install.ready = { $language } speech files are ready on your journal's computer.
+
+journal.window.settings.speech.packs.receipt.download.cancelled = download cancelled. automatic downloads are turned off for { $language } in this journal.
+
+journal.window.settings.speech.packs.receipt.update.started = downloading the { $language } update. installed { $language } speech files stay ready on your journal's computer.
+
+journal.window.settings.speech.packs.receipt.update.cancelled = update cancelled. installed { $language } speech files stay ready on your journal's computer.
+
+journal.window.settings.speech.packs.receipt.removed.freed = removed { $language } speech files and freed about { $reclaimable } on your journal's computer.
+
+journal.window.settings.speech.packs.receipt.removed.shared = turned off { $language } for this journal (0 MB freed; shared { $family_size } model files kept).
+
+journal.window.settings.speech.packs.receipt.removed.deferred = turned off { $language } for this journal. your journal's computer will free the space once current work finishes.
+
+journal.window.settings.speech.packs.receipt.rolled.back = rolled back { $language } to the previous verified version on your journal's computer.
+
+journal.window.settings.speech.packs.error.stale.operation = that download changed before your request arrived. refreshed with the latest status.
+
+journal.window.settings.speech.packs.error.journal.changed = this settings view was showing a different journal. refreshed with the latest status.
+
+journal.window.settings.speech.packs.error.metered.hold = your journal's computer is on a metered connection. choose download anyway to run this download now.
+
+journal.window.settings.speech.packs.error.low.disk = not enough free disk space on your journal's computer to install { $language } speech files. free up space there, then try again.
+
+journal.window.settings.speech.packs.error.rollback.unavailable = no previous version of { $language } is available to roll back to.
+
+journal.window.settings.speech.packs.error.busy = your journal's computer is busy with { $language } right now. try again in a moment.
+
+journal.window.settings.speech.packs.error.unavailable = couldn't reach speech pack controls on your journal's computer right now. try again in a moment.
+
+journal.window.settings.speech.packs.error.notices.unavailable = couldn't load attribution and licenses right now.
+
+journal.window.settings.speech.packs.error.save.failed = couldn't save that setting right now. try again in a moment.
+
+journal.window.health.speech.packs.row.title = { $language } speech files
+
+journal.window.health.speech.packs.state.downloading = downloading { $language } speech files
+
+journal.window.health.speech.packs.state.downloading.received.only = downloading { $language } speech files ({ $received } downloaded)
+
+journal.window.health.speech.packs.state.verifying = checking { $language } speech files
+
+journal.window.health.speech.packs.state.offline = waiting to retry { $language } download
+
+journal.window.health.speech.packs.state.metered = { $language } download paused on metered network
+
+journal.window.health.speech.packs.state.manual = { $language } speech files not installed
+
+journal.window.health.speech.packs.state.suppressed = { $language } speech files turned off for this journal
+
+journal.window.health.speech.packs.state.low.disk = not enough disk space for { $language } speech files
+
+journal.window.health.speech.packs.state.failed = { $language } speech setup couldn't finish
+
+journal.window.health.speech.packs.state.update.failed = { $language } speech files are working (update couldn't finish)
+
+journal.window.health.speech.packs.state.update.metered = { $language } speech files are working (update paused on metered network)
+
+journal.window.health.speech.packs.state.hosted.unavailable = confidential processing doesn't transcribe { $language }
+
+journal.window.health.speech.packs.state.target.unsupported = your journal's computer can't run local { $language } transcription
+
+journal.window.health.speech.packs.state.unsupported.language = { $language } transcription isn't available
+
+journal.window.health.speech.packs.state.unknown = couldn't check { $language } speech files
+
+journal.window.health.speech.packs.state.unknown.generic = couldn't check speech files
+
+journal.window.health.speech.packs.explanation.offline = your journal's computer couldn't reach updates.solstone.app. { $saved } saved so far; it will try again automatically.
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+journal.window.health.speech.packs.explanation.metered = automatic downloads pause on a metered connection. your journal's computer will download { $language } speech files on an unmetered network for waiting or new recordings set to { $language }, or you can start the download in transcription settings.
+
+journal.window.health.speech.packs.explanation.manual = automatic speech pack downloads are off for this journal. install { $language } in transcription settings.
+
+journal.window.health.speech.packs.explanation.suppressed = { $language } was removed or cancelled for this journal. install it in transcription settings, or change the language of waiting recordings in transcripts.
+
+journal.window.health.speech.packs.explanation.low.disk = needs about { $required } free on your journal's computer ({ $free } free right now). free up space there, then retry in transcription settings.
+
+journal.window.health.speech.packs.explanation.failed = open transcription settings to retry.
+
+journal.window.health.speech.packs.explanation.update.failed = the installed { $language } speech files keep transcribing as usual. open transcription settings to retry the update.
+
+journal.window.health.speech.packs.explanation.update.metered = the installed { $language } speech files keep transcribing as usual. open transcription settings to download the update on the metered connection, or wait for an unmetered network.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = waiting audio stays in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = waiting audio stays in your journal and isn't sent out.
+
+journal.window.health.speech.packs.explanation.unsupported.language = { $language } transcription isn't available in this release. waiting recordings stay in your journal.
+
+journal.window.health.speech.packs.explanation.unknown = local status for { $language } couldn't be read right now.
+
+journal.window.health.speech.packs.explanation.unknown.generic = local speech file status couldn't be read right now.
+
+journal.window.health.speech.packs.waiting = { $count ->
+    [one] 1 recording waiting
+   *[other] { $count } recordings waiting
+}
+
+journal.window.health.speech.packs.open.transcripts = view in transcripts
+
+journal.window.health.speech.packs.open.settings = open transcription settings
+
+journal.window.health.speech.packs.open.thinking = open thinking
+
+journal.window.transcripts.speech.bound.language = spoken language: { $language }
+
+journal.window.transcripts.speech.origin.override = changed for this recording
+
+journal.window.transcripts.speech.wait.downloading.heading = waiting for { $language } speech files
+
+journal.window.transcripts.speech.wait.downloading.body = your journal's computer is downloading { $language } speech files ({ $received } of { $total }). your recording is playable above and will transcribe automatically when ready.
+
+journal.window.transcripts.speech.wait.downloading.received.only = your journal's computer is downloading { $language } speech files ({ $received } downloaded). your recording is playable above and will transcribe automatically when ready.
+
+journal.window.transcripts.speech.wait.downloading.preparing = your journal's computer is preparing { $language } speech files. your recording is playable above and will transcribe automatically when ready.
+
+journal.window.transcripts.speech.wait.verifying.heading = checking { $language } speech files
+
+journal.window.transcripts.speech.wait.verifying.body = your journal's computer is verifying the download before transcribing this recording.
+
+journal.window.transcripts.speech.wait.offline.heading = waiting to retry { $language } download
+
+journal.window.transcripts.speech.wait.offline.body = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app ({ $saved } saved). it will try again automatically.
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = { $language } download is paused because your journal's computer couldn't reach updates.solstone.app. it will try again automatically.
+
+journal.window.transcripts.speech.wait.metered.heading = waiting for an unmetered connection
+
+journal.window.transcripts.speech.wait.metered.body = your journal's computer is on a metered connection, so the { $language } download is paused. it will start on an unmetered network, or you can start it in transcription settings.
+
+journal.window.transcripts.speech.wait.manual.heading = waiting for { $language } speech files
+
+journal.window.transcripts.speech.wait.manual.body = automatic speech pack downloads are off for this journal. install { $language } in transcription settings to transcribe this recording.
+
+journal.window.transcripts.speech.wait.suppressed.heading = { $language } speech files are turned off for this journal
+
+journal.window.transcripts.speech.wait.suppressed.body = { $language } was removed or cancelled for this journal. install it in transcription settings to transcribe this recording, or choose another language for this recording below.
+
+journal.window.transcripts.speech.wait.low.disk.heading = not enough space on your journal's computer
+
+journal.window.transcripts.speech.wait.low.disk.body = needs about { $required } free to install { $language } speech files ({ $free } free right now). free up space on that computer, then retry in transcription settings.
+
+journal.window.transcripts.speech.wait.failed.heading = couldn't prepare { $language } speech files
+
+journal.window.transcripts.speech.wait.failed.body = something stopped { $language } setup on your journal's computer. open transcription settings to retry.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing doesn't transcribe { $language }
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing can't transcribe { $language } yet, so this recording stays in your journal and hasn't been sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing can't transcribe { $language }, so this recording stays in your journal and hasn't been sent out.
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = speech transcription isn't active
+
+journal.window.transcripts.speech.wait.lane.disabled.body = this recording stays in your journal. check transcription settings or thinking to choose how audio is transcribed.
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = your journal's computer can't transcribe { $language } locally
+
+journal.window.transcripts.speech.wait.target.unsupported.body = this recording stays in your journal. you can choose another language for this recording below or move your journal to a supported computer.
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = { $language } transcription isn't available
+
+journal.window.transcripts.speech.wait.unsupported.language.body = this recording stays in your journal and hasn't been sent out. you can choose another language for this recording below.
+
+journal.window.transcripts.speech.wait.unknown.heading = couldn't check { $language } speech files
+
+journal.window.transcripts.speech.wait.unknown.body = local status for { $language } couldn't be read on your journal's computer right now. this recording stays in your journal until status can be checked.
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = original audio is in the trash
+
+journal.window.transcripts.speech.wait.missing.original.trash = this recording's original audio is in the trash. recover it from the trash before it can be transcribed.
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = original audio isn't available
+
+journal.window.transcripts.speech.wait.missing.original.purged = the original audio isn't available in your journal, so this recording can't be transcribed.
+
+journal.window.transcripts.speech.retarget.trigger = change language for this recording
+
+journal.window.transcripts.speech.retarget.source.label = audio source
+
+journal.window.transcripts.speech.retarget.language.label = language for this recording
+
+journal.window.transcripts.speech.retarget.scope = changes only this recording. your journal's default stays { $default_language }.
+
+journal.window.transcripts.speech.retarget.scope.generic = changes only this recording. your journal's default is unchanged.
+
+journal.window.transcripts.speech.retarget.lane.local = audio transcription is set to your journal's computer. original audio is available.
+
+journal.window.transcripts.speech.retarget.lane.confidential = audio transcription is set to confidential processing. original audio is available.
+
+journal.window.transcripts.speech.retarget.lane.disabled = original audio is available. speech transcription isn't active right now, so this recording will wait until it's active.
+
+journal.window.transcripts.speech.retarget.size.note.model.only = if { $language } isn't installed yet and automatic downloads are allowed for { $language }, your journal's computer downloads about { $model_size } of model files plus the local speech helper.
+
+journal.window.transcripts.speech.retarget.size.note.total = if { $language } isn't installed yet and automatic downloads are allowed for { $language }, your journal's computer downloads about { $total_size } of speech files.
+
+journal.window.transcripts.speech.retarget.submit = use { $language } for this recording
+
+journal.window.transcripts.speech.retarget.cancel = keep { $current_language }
+
+journal.window.transcripts.speech.retarget.saved = updated this recording to { $language }. your journal's default is unchanged.
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = this recording finished transcribing before your change arrived, so its transcript stayed as written.
+
+journal.window.transcripts.speech.retarget.error.missing.original = the original audio is no longer available, so this recording can't be updated.
+
+journal.window.transcripts.speech.retarget.error.changed = this recording changed while you were editing it. refreshed with the latest status.
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = couldn't refresh this recording's latest status. try again in a moment.
+
+journal.window.transcripts.speech.provenance.summary = transcription details
+
+journal.window.transcripts.speech.provenance.language = spoken language: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = playback jumps to the start of each spoken statement.
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = playback jumps to each spoken statement, with word-level timing saved.
+
+journal.window.transcripts.speech.provenance.timing.segment = playback jumps to the start of this recording.
+
+journal.window.thinking.confidential.off.speech.clause.ready = audio transcription returns to your journal's computer.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = audio transcription returns to your journal's computer using the installed { $language } speech files.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = audio transcription returns to your journal's computer using the installed { $language } speech files. an update couldn't finish; open transcription settings to retry the update.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = audio transcription returns to your journal's computer, which will download about { $model_size } of { $language } model files plus the local speech helper for waiting or new recordings set to { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = audio transcription returns to your journal's computer, which will download about { $total_size } of { $language } speech files for waiting or new recordings set to { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.metered = { $language } transcription will wait while your journal's computer is on a metered connection, or you can start the download in transcription settings.
+
+journal.window.thinking.confidential.off.speech.clause.manual = { $language } transcription will wait until you install { $language } speech files in transcription settings.
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = recordings set to { $language } will wait because those speech files were turned off for this journal.
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = recordings set to { $language } will wait until you finish { $language } speech setup in transcription settings.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = recordings set to { $language } will wait because your journal's computer can't transcribe { $language } locally.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = { $language } transcription isn't available, so recordings set to { $language } will wait.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = audio transcription returns to your journal's computer. { $language } transcription isn't available in this release, so transcripts of { $language } speech won't be readable.
+
+journal.window.thinking.confidential.off.speech.clause.unknown = couldn't confirm whether local { $language } speech files are ready on your journal's computer, so recordings set to { $language } may wait until that's checked.
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = couldn't confirm whether local speech files are ready on your journal's computer, so recordings may wait until that's checked.
+
+journal.window.thinking.confidential.off.body.dynamic.key = new thinking returns to your { $provider } key. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = new thinking returns to your ChatGPT account. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = new thinking returns to your custom endpoint. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.dynamic.local = new thinking returns to your local model. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.
+
+journal.window.thinking.confidential.off.body.dynamic.pause = new thinking pauses until you choose another way to think. { $speech_clause } everything already in your journal stays as it is. turning this off here changes nothing in the services portal.

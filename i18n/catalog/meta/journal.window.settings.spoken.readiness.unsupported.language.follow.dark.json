@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken readiness unsupported language follow dark.",
+  "context": "Journal window, settings view. spoken readiness unsupported language follow dark.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "84517014b042e3c763c6307c17f0859762d3c207528cab5883863f2a2ac6bd7f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

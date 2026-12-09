@@ -259,6 +259,23 @@ fn vitals_render_calm_neutral_without_attention_chip() {
 }
 
 #[test]
+fn language_note_renders_unsupported_and_pilot_variants() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let _env = EXECUTOR_ENV_LOCK.lock().expect("executor environment lock");
+    let output = Command::new("node")
+        .arg(manifest_dir.join("tests/language_note_render.js"))
+        .arg(manifest_dir)
+        .output()
+        .expect("language note render harness");
+    assert!(
+        output.status.success(),
+        "language note render harness: {}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn narrative_and_briefing_placeholder_states_stay_honest() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     // without_executor empties PATH for the whole process; hold its lock so node resolves.

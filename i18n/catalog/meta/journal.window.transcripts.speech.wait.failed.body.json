@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech wait failed body.",
+  "context": "Journal window, transcripts view. speech wait failed body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "351c21be12334530d3d3dca130cfba354f4b7c4bbb26e9717b701dae572bc4c7",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech provenance timing token starts.",
+  "context": "Journal window, transcripts view. speech provenance timing token starts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f356f13a0b2f97d5370c3e47abdacf4476b997b96b3f01f1e106b85209b59e3d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

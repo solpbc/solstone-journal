@@ -1,0 +1,25 @@
+{
+  "description": "Transcripts view. speech wait downloading received only.",
+  "context": "Journal window, transcripts view. speech wait downloading received only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "received",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a3a84941ad50ec9a985374e04962a8af4d599b51bd2709f4e3334e99cc7328f0",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

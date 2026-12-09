@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs state update failed.",
+  "context": "Journal window, health view. speech packs state update failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1c1916e514df8147e0380eff1802b2a37476c4ca5575b0e74af91f60d31ba117",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

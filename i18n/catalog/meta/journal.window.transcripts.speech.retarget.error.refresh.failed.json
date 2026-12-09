@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget error refresh failed.",
+  "context": "Journal window, transcripts view. speech retarget error refresh failed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2840e480a2bc24f1e80c8cafa6430805b296c47bd98fc47f7ffdc0d92643b52a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

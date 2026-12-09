@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs row title.",
+  "context": "Journal window, health view. speech packs row title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1e95a4b0e7741da0e18841d9b0ce9db157c0900906f86ce565c191535d9c6abf",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

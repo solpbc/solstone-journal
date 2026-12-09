@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs action download anyway.",
+  "context": "Journal window, settings view. speech packs action download anyway.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "638220a2c2366acc17e43e810749bd90731af719e8c477dfb91bf2f5f8178fb8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

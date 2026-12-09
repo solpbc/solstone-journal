@@ -1,0 +1,25 @@
+{
+  "description": "Transcripts view. speech retarget size note total.",
+  "context": "Journal window, transcripts view. speech retarget size note total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "total_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b890d3c57cf3725f7cd49317575b7a6d372e95f2b7847b66bbba78b14e0aae10",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

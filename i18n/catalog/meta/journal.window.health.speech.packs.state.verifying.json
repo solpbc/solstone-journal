@@ -1,0 +1,21 @@
+{
+  "description": "Health view. speech packs state verifying.",
+  "context": "Journal window, health view. speech packs state verifying.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3f27fc3029cc7616a9466b6cdc553d01628be7056233b6a6f03e827965f63516",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

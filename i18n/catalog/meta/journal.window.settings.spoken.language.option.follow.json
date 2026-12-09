@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken language option follow.",
+  "context": "Journal window, settings view. spoken language option follow.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bbc7021f3770e82c8022a27f7570e68c104e6eb377405d31b2dc0ea664b9f18c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

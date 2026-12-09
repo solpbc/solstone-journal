@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs shared other journal.",
+  "context": "Journal window, settings view. speech packs shared other journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b1b106067b20aa8c7b6676102ce6665ccb4a611a97af178a4882f54e0f7d044",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

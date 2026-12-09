@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs details peak.",
+  "context": "Journal window, settings view. speech packs details peak.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "peak",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3f5df6041c7dc9d4dfdf1642954e2ec07c2db5462ed9c4bb66e45a09ffd31472",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

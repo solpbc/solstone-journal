@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. spoken language option pilot suffix.",
+  "context": "Journal window, settings view. spoken language option pilot suffix.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9e1352bf337541420b8f338ebbfa755db7ea9945e11d59c0a7f3149abe4ce20d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

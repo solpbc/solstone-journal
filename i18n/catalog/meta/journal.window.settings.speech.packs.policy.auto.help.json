@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs policy auto help.",
+  "context": "Journal window, settings view. speech packs policy auto help.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dbbd87ee777cb1e8fa81870f66231bee2b3773c5d4a99fb7ac557948ad4e4a91",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

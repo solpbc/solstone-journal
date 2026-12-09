@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs error journal changed.",
+  "context": "Journal window, settings view. speech packs error journal changed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6ae6353e405733273f1752bea40ac5948b4f9867a6de5c6276ae3945caf007fb",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

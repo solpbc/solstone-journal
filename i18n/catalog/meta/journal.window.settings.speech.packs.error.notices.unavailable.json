@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs error notices unavailable.",
+  "context": "Journal window, settings view. speech packs error notices unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2dde00db94c15889e4fcc8e1dfb602ba45d0db29d201437e2acc49bea5caa362",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

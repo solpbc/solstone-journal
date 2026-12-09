@@ -3611,3 +3611,42 @@ journal.window.thinking.window.state.text.tool.calls = Werkzeugaufrufe
 journal.window.thinking.window.state.text.under = unter 1%
 
 journal.window.thinking.window.state.text.your.endpoint = dein endpoint
+
+
+journal.window.thinking.confidential.off.speech.clause.ready = Die Audio-Transkription läuft wieder auf dem Computer deines Journals.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor = Die Audio-Transkription läuft wieder auf dem Computer deines Journals mit den installierten Sprachdateien für { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.failed = Die Audio-Transkription läuft wieder auf dem Computer deines Journals mit den installierten Sprachdateien für { $language }. Eine Aktualisierung konnte nicht abgeschlossen werden; öffne die Transkriptionseinstellungen, um die Aktualisierung erneut zu versuchen.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.model.only = Die Audio-Transkription läuft wieder auf dem Computer deines Journals, der bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $model_size } an Modelldateien für { $language } sowie das lokale Sprach-Hilfsprogramm herunterlädt.
+
+journal.window.thinking.confidential.off.speech.clause.will.download.total = Die Audio-Transkription läuft wieder auf dem Computer deines Journals, der bei wartenden oder neuen Aufnahmen, die auf { $language } eingestellt sind, etwa { $total_size } an Sprachdateien für { $language } herunterlädt.
+
+journal.window.thinking.confidential.off.speech.clause.metered = Die Transkription für { $language } wartet, solange der Computer deines Journals eine getaktete Verbindung nutzt, oder du kannst den Download in den Transkriptionseinstellungen starten.
+
+journal.window.thinking.confidential.off.speech.clause.manual = Die Transkription für { $language } wartet, bis du die Sprachdateien für { $language } in den Transkriptionseinstellungen installierst.
+
+journal.window.thinking.confidential.off.speech.clause.suppressed = Aufnahmen, die auf { $language } eingestellt sind, warten, weil diese Sprachdateien für dieses Journal ausgeschaltet wurden.
+
+journal.window.thinking.confidential.off.speech.clause.needs.setup = Aufnahmen, die auf { $language } eingestellt sind, warten, bis du die Spracheinrichtung für { $language } in den Transkriptionseinstellungen abschließt.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.host = Aufnahmen, die auf { $language } eingestellt sind, warten, weil der Computer deines Journals { $language } nicht lokal transkribieren kann.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language = Die Transkription für { $language } ist nicht verfügbar, daher warten Aufnahmen, die auf { $language } eingestellt sind.
+
+journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = Die Audio-Transkription läuft wieder auf dem Computer deines Journals. Die Transkription für { $language } ist in dieser Version nicht verfügbar, daher sind Transkripte von Gesprochenem auf { $language } nicht lesbar.
+
+journal.window.thinking.confidential.off.speech.clause.unknown = Es ließ sich nicht bestätigen, ob lokale Sprachdateien für { $language } auf dem Computer deines Journals bereit sind, daher warten Aufnahmen, die auf { $language } eingestellt sind, möglicherweise, bis das geprüft wurde.
+
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = Es ließ sich nicht bestätigen, ob lokale Sprachdateien auf dem Computer deines Journals bereit sind, daher warten Aufnahmen möglicherweise, bis das geprüft wurde.
+
+journal.window.thinking.confidential.off.body.dynamic.key = für neues Denken wird wieder dein Schlüssel für { $provider } verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.dynamic.chatgpt = für neues Denken wird wieder dein ChatGPT-Konto verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.dynamic.endpoint = für neues Denken wird wieder deine eigene Adresse verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.dynamic.local = für neues Denken wird wieder dein lokales Modell verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+
+journal.window.thinking.confidential.off.body.dynamic.pause = neues Denken pausiert, bis du eine andere Art des Denkens wählst. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.

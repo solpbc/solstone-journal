@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. confidential off body dynamic local.",
+  "context": "Journal window, thinking view. confidential off body dynamic local.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "speech_clause",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8bde4186c77f81b3bc8d79cc41d33b136f431b48b7e15d74f61fecedb37de510",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

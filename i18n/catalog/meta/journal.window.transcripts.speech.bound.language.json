@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. speech bound language.",
+  "context": "Journal window, transcripts view. speech bound language.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "712465a1e28b1bd05f9818060464c7b7ce4ee34d54cb65cceb8c87a85dfe81a8",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

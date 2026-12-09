@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs state offline.",
+  "context": "Journal window, settings view. speech packs state offline.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "saved",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4a6bb56c5aa81c14ac8848065ad7c4fa1427256177f4ff008030737b123f2572",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. transcribe languages detail pilot.",
+  "context": "Journal window, settings view. transcribe languages detail pilot.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pilot_languages",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9bab9f1578b3dc84a11be7fb5b6a1124d53d68fe52983bd672e7d7d4619c3f36",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

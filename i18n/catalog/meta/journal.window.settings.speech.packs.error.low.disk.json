@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. speech packs error low disk.",
+  "context": "Journal window, settings view. speech packs error low disk.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4a5a114f37d819ce44c60630caf720ae489dc97d58a4c0dec0b56f78a12c077b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

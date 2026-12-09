@@ -1,0 +1,16 @@
+{
+  "description": "Home view. languages pilot local tell.",
+  "context": "Journal window, home view. languages pilot local tell.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "319cedc462614e5ce439954bf0cc723df12e7ba8fa399c3116914667fc25224f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

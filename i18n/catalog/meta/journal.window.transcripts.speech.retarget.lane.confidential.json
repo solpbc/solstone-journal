@@ -1,0 +1,16 @@
+{
+  "description": "Transcripts view. speech retarget lane confidential.",
+  "context": "Journal window, transcripts view. speech retarget lane confidential.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f9b8be676897a72b945b721588ff83657343e63be2626201ab415d5e922411a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

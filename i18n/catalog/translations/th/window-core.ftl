@@ -4368,3 +4368,94 @@ journal.window.year.year.invalid = ใช้ปีนั้นไม่ได้
 
 journal.window.year.year.invalid.detail = ปีไม่ถูกต้อง ต้องอยู่ในรูปแบบ YYYY
 journal.window.chrome.portal.english.notice = ข้อกำหนดและขั้นตอนสัญญาในหน้าบริการเป็นภาษาอังกฤษ หากคุณมีคำถาม ถามได้ที่ support.solstone.app
+
+
+journal.window.home.languages.pilot.local.heading = การถอดเสียงภาษา{ $language }พร้อมให้ลองบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.home.languages.pilot.local.body.model.only = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์โมเดลเสียงพูดประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่องสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
+
+journal.window.home.languages.pilot.local.body.total = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดประมาณ { $total_size } สำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
+
+journal.window.home.languages.pilot.local.action = เปิดการตั้งค่าการถอดเสียง
+
+journal.window.home.languages.pilot.local.tell = เราอยากรู้ว่าอะไรใช้ได้ดีสำหรับคุณและอะไรยังไม่ดี บอกเราได้ทุกเมื่อด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
+
+journal.window.home.languages.pilot.hosted.unavailable.heading = การถอดเสียงภาษา{ $language }ยังใช้บน confidential processing ไม่ได้
+
+journal.window.home.languages.pilot.hosted.unavailable.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้ใช้งานบน confidential processing ได้ด้วย ระหว่างนี้ เสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้ หากสลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิด
+
+journal.window.home.languages.pilot.hosted.unavailable.action = เปิดหน้าการคิด
+
+journal.window.home.languages.pilot.hosted.unavailable.tell = เราอยากรู้ว่าอะไรใช้ได้ดีสำหรับคุณและอะไรยังไม่ดี บอกเราได้ทุกเมื่อด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
+
+journal.window.health.speech.packs.row.title = ไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.health.speech.packs.state.downloading = กำลังดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.health.speech.packs.state.downloading.received.only = กำลังดาวน์โหลดไฟล์เสียงพูดภาษา{ $language } (ดาวน์โหลดแล้ว { $received })
+
+journal.window.health.speech.packs.state.verifying = กำลังตรวจสอบไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.health.speech.packs.state.offline = รอลองดาวน์โหลดภาษา{ $language }อีกครั้ง
+
+journal.window.health.speech.packs.state.metered = พักการดาวน์โหลดภาษา{ $language }บนเครือข่ายที่คิดค่าบริการตามปริมาณข้อมูล
+
+journal.window.health.speech.packs.state.manual = ยังไม่ได้ติดตั้งไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.health.speech.packs.state.suppressed = ปิดไฟล์เสียงพูดภาษา{ $language }ไว้สำหรับ journal นี้
+
+journal.window.health.speech.packs.state.low.disk = พื้นที่ดิสก์ไม่พอสำหรับไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.health.speech.packs.state.failed = ตั้งค่าเสียงพูดภาษา{ $language }ไม่สำเร็จ
+
+journal.window.health.speech.packs.state.update.failed = ไฟล์เสียงพูดภาษา{ $language }ยังใช้งานได้ (อัปเดตไม่สำเร็จ)
+
+journal.window.health.speech.packs.state.update.metered = ไฟล์เสียงพูดภาษา{ $language }ยังใช้งานได้ (พักอัปเดตบนเครือข่ายที่คิดค่าบริการตามปริมาณข้อมูล)
+
+journal.window.health.speech.packs.state.hosted.unavailable = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
+
+journal.window.health.speech.packs.state.target.unsupported = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการถอดเสียงภาษา{ $language }บนเครื่อง
+
+journal.window.health.speech.packs.state.unsupported.language = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งาน
+
+journal.window.health.speech.packs.state.unknown = ตรวจสอบไฟล์เสียงพูดภาษา{ $language }ไม่ได้
+
+journal.window.health.speech.packs.state.unknown.generic = ตรวจสอบไฟล์เสียงพูดไม่ได้
+
+journal.window.health.speech.packs.explanation.offline = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ บันทึกไว้แล้ว { $saved } และระบบจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.health.speech.packs.explanation.offline.zero.saved = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ ระบบจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.health.speech.packs.explanation.metered = การดาวน์โหลดอัตโนมัติจะพักไว้บนการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดภาษา{ $language }เมื่ออยู่บนเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูลสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } หรือคุณเริ่มดาวน์โหลดได้ในการตั้งค่าการถอดเสียง
+
+journal.window.health.speech.packs.explanation.manual = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติไว้สำหรับ journal นี้ ติดตั้งภาษา{ $language }ในการตั้งค่าการถอดเสียง
+
+journal.window.health.speech.packs.explanation.suppressed = ภาษา{ $language }ถูกนำออกหรือยกเลิกสำหรับ journal นี้ ติดตั้งในการตั้งค่าการถอดเสียง หรือเปลี่ยนภาษาของไฟล์บันทึกเสียงที่รออยู่ในข้อความถอดเสียง
+
+journal.window.health.speech.packs.explanation.low.disk = ต้องมีพื้นที่ว่างประมาณ { $required } บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ (ตอนนี้ว่าง { $free }) เพิ่มพื้นที่ว่างบนเครื่องนั้น แล้วลองอีกครั้งในการตั้งค่าการถอดเสียง
+
+journal.window.health.speech.packs.explanation.failed = เปิดการตั้งค่าการถอดเสียงเพื่อลองอีกครั้ง
+
+journal.window.health.speech.packs.explanation.update.failed = ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ยังคงถอดเสียงได้ตามปกติ เปิดการตั้งค่าการถอดเสียงเพื่อลองอัปเดตอีกครั้ง
+
+journal.window.health.speech.packs.explanation.update.metered = ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ยังคงถอดเสียงได้ตามปกติ เปิดการตั้งค่าการถอดเสียงเพื่อดาวน์โหลดอัปเดตบนการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล หรือรอเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูล
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง หรือรอจนกว่า confidential processing จะรองรับ
+
+journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป
+
+journal.window.health.speech.packs.explanation.unsupported.language = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งานในรุ่นนี้ ไฟล์บันทึกเสียงที่รออยู่จะยังคงอยู่ใน journal ของคุณ
+
+journal.window.health.speech.packs.explanation.unknown = ขณะนี้อ่านสถานะบนเครื่องสำหรับภาษา{ $language }ไม่ได้
+
+journal.window.health.speech.packs.explanation.unknown.generic = ขณะนี้อ่านสถานะไฟล์เสียงพูดบนเครื่องไม่ได้
+
+journal.window.health.speech.packs.waiting = { $count ->
+   *[other] ไฟล์บันทึกเสียงรออยู่ { $count } ไฟล์
+}
+
+journal.window.health.speech.packs.open.transcripts = ดูในข้อความถอดเสียง
+
+journal.window.health.speech.packs.open.settings = เปิดการตั้งค่าการถอดเสียง
+
+journal.window.health.speech.packs.open.thinking = เปิดหน้าการคิด

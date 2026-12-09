@@ -1,0 +1,25 @@
+{
+  "description": "Home view. languages pilot local body model only.",
+  "context": "Journal window, home view. languages pilot local body model only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "model_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9bf7ed549fa5cdf0304726e5fd4875b2217585c9cb792eb9c4ee87c351a2fc9b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

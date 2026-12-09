@@ -1,0 +1,29 @@
+{
+  "description": "Transcripts view. speech wait low disk body.",
+  "context": "Journal window, transcripts view. speech wait low disk body.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "required",
+      "type": "string"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "free",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4bdce48e69af9e5a19d74a4ebba60c03e9a4cd0264710876829b15692a77369a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

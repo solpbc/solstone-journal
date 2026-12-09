@@ -4093,3 +4093,120 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = รูปภาพและการกดปุ่ม
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ช่วงนี้เก็บเฉพาะข้อมูลตำแหน่ง
+
+
+journal.window.transcripts.speech.bound.language = ภาษาที่พูด: { $language }
+
+journal.window.transcripts.speech.origin.override = เปลี่ยนสำหรับไฟล์บันทึกเสียงนี้
+
+journal.window.transcripts.speech.wait.downloading.heading = กำลังรอไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.transcripts.speech.wait.downloading.body = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กำลังดาวน์โหลดไฟล์เสียงพูดภาษา{ $language } ({ $received } จาก { $total }) คุณเล่นไฟล์บันทึกเสียงด้านบนได้ และระบบจะถอดเสียงโดยอัตโนมัติเมื่อพร้อม
+
+journal.window.transcripts.speech.wait.downloading.received.only = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กำลังดาวน์โหลดไฟล์เสียงพูดภาษา{ $language } (ดาวน์โหลดแล้ว { $received }) คุณเล่นไฟล์บันทึกเสียงด้านบนได้ และระบบจะถอดเสียงโดยอัตโนมัติเมื่อพร้อม
+
+journal.window.transcripts.speech.wait.downloading.preparing = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กำลังเตรียมไฟล์เสียงพูดภาษา{ $language } คุณเล่นไฟล์บันทึกเสียงด้านบนได้ และระบบจะถอดเสียงโดยอัตโนมัติเมื่อพร้อม
+
+journal.window.transcripts.speech.wait.verifying.heading = กำลังตรวจสอบไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.transcripts.speech.wait.verifying.body = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่กำลังตรวจสอบไฟล์ที่ดาวน์โหลดก่อนถอดเสียงไฟล์บันทึกเสียงนี้
+
+journal.window.transcripts.speech.wait.offline.heading = รอลองดาวน์โหลดภาษา{ $language }อีกครั้ง
+
+journal.window.transcripts.speech.wait.offline.body = พักการดาวน์โหลดภาษา{ $language }ไว้ เนื่องจากคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ (บันทึกแล้ว { $saved }) ระบบจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.transcripts.speech.wait.offline.body.zero.saved = พักการดาวน์โหลดภาษา{ $language }ไว้ เนื่องจากคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่เชื่อมต่อกับ updates.solstone.app ไม่ได้ ระบบจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.transcripts.speech.wait.metered.heading = กำลังรอการเชื่อมต่อที่ไม่คิดค่าบริการตามปริมาณข้อมูล
+
+journal.window.transcripts.speech.wait.metered.body = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ใช้การเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล จึงพักการดาวน์โหลดภาษา{ $language }ไว้ ระบบจะเริ่มดาวน์โหลดเมื่ออยู่บนเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูล หรือคุณเริ่มดาวน์โหลดได้ในการตั้งค่าการถอดเสียง
+
+journal.window.transcripts.speech.wait.manual.heading = กำลังรอไฟล์เสียงพูดภาษา{ $language }
+
+journal.window.transcripts.speech.wait.manual.body = ปิดการดาวน์โหลดแพ็กเสียงพูดอัตโนมัติไว้สำหรับ journal นี้ ติดตั้งภาษา{ $language }ในการตั้งค่าการถอดเสียงเพื่อถอดเสียงไฟล์บันทึกเสียงนี้
+
+journal.window.transcripts.speech.wait.suppressed.heading = ปิดไฟล์เสียงพูดภาษา{ $language }ไว้สำหรับ journal นี้
+
+journal.window.transcripts.speech.wait.suppressed.body = ภาษา{ $language }ถูกนำออกหรือยกเลิกสำหรับ journal นี้ ติดตั้งในการตั้งค่าการถอดเสียงเพื่อถอดเสียงไฟล์บันทึกเสียงนี้ หรือเลือกภาษาอื่นสำหรับไฟล์บันทึกเสียงนี้ด้านล่าง
+
+journal.window.transcripts.speech.wait.low.disk.heading = พื้นที่บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่พอ
+
+journal.window.transcripts.speech.wait.low.disk.body = ต้องมีพื้นที่ว่างประมาณ { $required } เพื่อติดตั้งไฟล์เสียงพูดภาษา{ $language } (ตอนนี้ว่าง { $free }) เพิ่มพื้นที่ว่างบนคอมพิวเตอร์เครื่องนั้น แล้วลองอีกครั้งในการตั้งค่าการถอดเสียง
+
+journal.window.transcripts.speech.wait.failed.heading = เตรียมไฟล์เสียงพูดภาษา{ $language }ไม่สำเร็จ
+
+journal.window.transcripts.speech.wait.failed.body = มีบางอย่างทำให้การตั้งค่าภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่หยุดชะงัก เปิดการตั้งค่าการถอดเสียงเพื่อลองอีกครั้ง
+
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง หรือรอจนกว่า confidential processing จะรองรับ
+
+journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป
+
+journal.window.transcripts.speech.wait.lane.disabled.heading = การถอดเสียงพูดไม่ได้เปิดใช้งานอยู่
+
+journal.window.transcripts.speech.wait.lane.disabled.body = ไฟล์บันทึกเสียงนี้ยังคงอยู่ใน journal ของคุณ ตรวจสอบการตั้งค่าการถอดเสียงหรือหน้าการคิดเพื่อเลือกวิธีถอดเสียง
+
+journal.window.transcripts.speech.wait.target.unsupported.heading = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่รองรับการถอดเสียงภาษา{ $language }บนเครื่อง
+
+journal.window.transcripts.speech.wait.target.unsupported.body = ไฟล์บันทึกเสียงนี้ยังคงอยู่ใน journal ของคุณ คุณเลือกภาษาอื่นสำหรับไฟล์บันทึกเสียงนี้ด้านล่าง หรือย้าย journal ของคุณไปยังคอมพิวเตอร์ที่รองรับได้
+
+journal.window.transcripts.speech.wait.unsupported.language.heading = การถอดเสียงภาษา{ $language }ยังไม่พร้อมใช้งาน
+
+journal.window.transcripts.speech.wait.unsupported.language.body = ไฟล์บันทึกเสียงนี้ยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป คุณเลือกภาษาอื่นสำหรับไฟล์บันทึกเสียงนี้ด้านล่างได้
+
+journal.window.transcripts.speech.wait.unknown.heading = ตรวจสอบไฟล์เสียงพูดภาษา{ $language }ไม่ได้
+
+journal.window.transcripts.speech.wait.unknown.body = ขณะนี้อ่านสถานะบนเครื่องสำหรับภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่ได้ ไฟล์บันทึกเสียงนี้จะยังคงอยู่ใน journal ของคุณจนกว่าจะตรวจสอบสถานะได้
+
+journal.window.transcripts.speech.wait.missing.original.trash.heading = เสียงต้นฉบับอยู่ในถังขยะ
+
+journal.window.transcripts.speech.wait.missing.original.trash = เสียงต้นฉบับของไฟล์บันทึกเสียงนี้อยู่ในถังขยะ กู้คืนจากถังขยะก่อนจึงจะถอดเสียงได้
+
+journal.window.transcripts.speech.wait.missing.original.purged.heading = ไม่มีเสียงต้นฉบับ
+
+journal.window.transcripts.speech.wait.missing.original.purged = ไม่มีเสียงต้นฉบับใน journal ของคุณ จึงถอดเสียงจากไฟล์บันทึกเสียงนี้ไม่ได้
+
+journal.window.transcripts.speech.retarget.trigger = เปลี่ยนภาษาสำหรับไฟล์บันทึกเสียงนี้
+
+journal.window.transcripts.speech.retarget.source.label = แหล่งเสียง
+
+journal.window.transcripts.speech.retarget.language.label = ภาษาสำหรับไฟล์บันทึกเสียงนี้
+
+journal.window.transcripts.speech.retarget.scope = เปลี่ยนเฉพาะไฟล์บันทึกเสียงนี้ ค่าเริ่มต้นของ journal ของคุณยังคงเป็นภาษา{ $default_language }
+
+journal.window.transcripts.speech.retarget.scope.generic = เปลี่ยนเฉพาะไฟล์บันทึกเสียงนี้ ค่าเริ่มต้นของ journal ของคุณไม่เปลี่ยนแปลง
+
+journal.window.transcripts.speech.retarget.lane.local = ตั้งการถอดเสียงไว้ที่คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ มีเสียงต้นฉบับพร้อมใช้งาน
+
+journal.window.transcripts.speech.retarget.lane.confidential = ตั้งการถอดเสียงไว้ที่ confidential processing มีเสียงต้นฉบับพร้อมใช้งาน
+
+journal.window.transcripts.speech.retarget.lane.disabled = มีเสียงต้นฉบับพร้อมใช้งาน การถอดเสียงพูดไม่ได้เปิดใช้งานอยู่ในขณะนี้ ไฟล์บันทึกเสียงนี้จึงจะรออยู่จนกว่าจะเปิดใช้งาน
+
+journal.window.transcripts.speech.retarget.size.note.model.only = หากยังไม่ได้ติดตั้งภาษา{ $language }และอนุญาตให้ดาวน์โหลดอัตโนมัติสำหรับภาษา{ $language } คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์โมเดลประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่อง
+
+journal.window.transcripts.speech.retarget.size.note.total = หากยังไม่ได้ติดตั้งภาษา{ $language }และอนุญาตให้ดาวน์โหลดอัตโนมัติสำหรับภาษา{ $language } คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดประมาณ { $total_size }
+
+journal.window.transcripts.speech.retarget.submit = ใช้ภาษา{ $language }กับไฟล์บันทึกเสียงนี้
+
+journal.window.transcripts.speech.retarget.cancel = ใช้ภาษา{ $current_language }ตามเดิม
+
+journal.window.transcripts.speech.retarget.saved = อัปเดตไฟล์บันทึกเสียงนี้เป็นภาษา{ $language }แล้ว ค่าเริ่มต้นของ journal ของคุณไม่เปลี่ยนแปลง
+
+journal.window.transcripts.speech.retarget.error.already.analyzed = ไฟล์บันทึกเสียงนี้ถอดเสียงเสร็จก่อนการเปลี่ยนแปลงของคุณจะมาถึง ข้อความถอดเสียงจึงยังคงเดิม
+
+journal.window.transcripts.speech.retarget.error.missing.original = ไม่มีเสียงต้นฉบับอีกต่อไป จึงอัปเดตไฟล์บันทึกเสียงนี้ไม่ได้
+
+journal.window.transcripts.speech.retarget.error.changed = ไฟล์บันทึกเสียงนี้เปลี่ยนแปลงระหว่างที่คุณกำลังแก้ไข อัปเดตเป็นสถานะล่าสุดแล้ว
+
+journal.window.transcripts.speech.retarget.error.refresh.failed = รีเฟรชสถานะล่าสุดของไฟล์บันทึกเสียงนี้ไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.transcripts.speech.provenance.summary = รายละเอียดการถอดเสียง
+
+journal.window.transcripts.speech.provenance.language = ภาษาที่พูด: { $language }
+
+journal.window.transcripts.speech.provenance.timing.token.starts = การเล่นจะข้ามไปยังจุดเริ่มต้นของแต่ละข้อความที่พูด
+
+journal.window.transcripts.speech.provenance.timing.word.bounds = การเล่นจะข้ามไปยังแต่ละข้อความที่พูด โดยบันทึกเวลาระดับคำไว้ด้วย
+
+journal.window.transcripts.speech.provenance.timing.segment = การเล่นจะข้ามไปยังจุดเริ่มต้นของไฟล์บันทึกเสียงนี้

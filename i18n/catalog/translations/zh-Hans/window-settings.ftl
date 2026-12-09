@@ -5860,3 +5860,266 @@ journal.window.system.health.unfinished.template.many.days = 有 { $slot1 } 项�
 journal.window.system.health.unfinished.template.many.one.day = { $slot2 } 有 { $slot1 } 项活动未能完成处理
 
 journal.window.system.health.unfinished.template.one = { $slot1 } 有一项活动未能完成处理
+
+
+journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
+   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（尚未在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音转写内容还无法阅读。
+}
+
+journal.window.settings.transcribe.languages.detail.pilot = 受支持电脑上的本机试点：{ $pilot_languages }。
+
+journal.window.settings.transcribe.language.name.te = 泰卢固语
+
+journal.window.settings.transcribe.language.name.zh.hans = 中文
+
+journal.window.settings.transcribe.language.name.hi = 印地语
+
+journal.window.settings.transcribe.language.name.th = 泰语
+
+journal.window.settings.transcribe.language.name.my = 缅甸语
+
+journal.window.settings.transcribe.backend.description.local.multilingual = 在你的 journal 所在的电脑上运行：Parakeet 处理英语和其他 24 种欧洲语言；当你选择其他受支持的语言时，可选的本机语音包会在 CPU 上运行。
+
+journal.window.settings.field.label.spoken.language = 说话语言
+
+journal.window.settings.spoken.language.option.follow = 跟随你的 journal 的语言（{ $language }）
+
+journal.window.settings.spoken.language.option.pilot.suffix = { $language }（本机试点）
+
+journal.window.settings.spoken.language.option.saved.unavailable = { $language }（不可用）
+
+journal.window.settings.spoken.language.help = 适用于进入你的 journal 的新录音，包括来自其他设备或导入的录音。已在等待中的录音和已完成的转写会保留其当前语言。这项设置会告诉转写功能预期哪种语言，并按听到的原话保留内容，不会翻译。
+
+journal.window.settings.spoken.language.profile.link = 文稿和摘要使用{ $link_start }资料中你的 journal 的语言{ $link_end }。
+
+journal.window.settings.spoken.language.saved = 已保存。之后进入你的 journal 的新录音会使用这种语言。
+
+journal.window.settings.spoken.language.saved.follow = 已保存。之后进入你的 journal 的新录音会跟随你的 journal 的语言。
+
+journal.window.settings.spoken.readiness.ready = 已在你的 journal 所在的电脑上就绪。
+
+journal.window.settings.spoken.readiness.ready.shared = 已在你的 journal 所在的电脑上就绪。使用那里已安装的语音文件，无需额外下载。
+
+journal.window.settings.spoken.readiness.ready.update.failed = 已在你的 journal 所在的电脑上就绪（使用已安装的{ $language }语音文件）。有一次更新未能完成；在下方语音包中重试。
+
+journal.window.settings.spoken.readiness.ready.baseline.local = 已在你的 journal 所在的电脑上就绪。无需额外下载语言文件。
+
+journal.window.settings.spoken.readiness.ready.baseline.confidential = 已在 confidential processing 上就绪。无需额外下载语言文件。
+
+journal.window.settings.spoken.readiness.auto.model.only = 你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $model_size } 的{ $language }语音模型文件以及本机语音辅助程序。不会下载到你用来查看 journal 的其他设备，你也不必保持此页打开。
+
+journal.window.settings.spoken.readiness.auto.total = 你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的{ $language }语音文件。不会下载到你用来查看 journal 的其他设备，你也不必保持此页打开。
+
+journal.window.settings.spoken.readiness.auto.zero.extra = { $language }共享你的 journal 所在的电脑上已有的语音模型文件，因此无需额外下载模型。
+
+journal.window.settings.spoken.readiness.manual = 你的 journal 已关闭自动下载语音包。设定为{ $language }的录音会等待，直到你在下方语音包中安装{ $language }。
+
+journal.window.settings.spoken.readiness.downloading = 正在你的 journal 所在的电脑上下载{ $language }语音文件（{ $received } / { $total }）。
+
+journal.window.settings.spoken.readiness.downloading.received.only = 正在你的 journal 所在的电脑上下载{ $language }语音文件（已下载 { $received }）。
+
+journal.window.settings.spoken.readiness.downloading.preparing = 正在你的 journal 所在的电脑上准备{ $language }语音文件。
+
+journal.window.settings.spoken.readiness.verifying = 正在你的 journal 所在的电脑上检查{ $language }语音文件。
+
+journal.window.settings.spoken.readiness.offline = { $language }下载已暂停，因为你的 journal 所在的电脑无法连上 updates.solstone.app（已保存 { $saved }）。它会自动重试。
+
+journal.window.settings.spoken.readiness.offline.zero.saved = { $language }下载已暂停，因为你的 journal 所在的电脑无法连上 updates.solstone.app。它会自动重试。
+
+journal.window.settings.spoken.readiness.metered = 你的 journal 所在的电脑正使用按流量计费的连接，因此自动下载已暂停。连接到不按流量计费的网络后，它会为设定为{ $language }的等待中或新录音下载{ $language }语音文件，你也可以在下方语音包中开始下载。
+
+journal.window.settings.spoken.readiness.suppressed = { $language }语音文件已为此 journal 关闭。更改说话语言不会安装它们。要重新启用{ $language }，请在下方语音包中安装它。
+
+journal.window.settings.spoken.readiness.low.disk = 你的 journal 所在的电脑需要约 { $required } 可用空间才能安装{ $language }语音文件（当前可用 { $free }）。在那台电脑上腾出空间，然后在下方语音包中重试。
+
+journal.window.settings.spoken.readiness.failed = 无法在你的 journal 所在的电脑上准备{ $language }语音文件。在下方语音包中重试。
+
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing 尚未支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点，或等待 confidential processing 支持该语言。
+
+journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing 不支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。
+
+journal.window.settings.spoken.readiness.target.unsupported = 你的 journal 所在的电脑无法在本机转写{ $language }。你已保存的选择保持不变，设定为{ $language }的录音会等待。
+
+journal.window.settings.spoken.readiness.unsupported.language = 此版本尚未提供{ $language }转写。你已保存的选择保持不变，设定为{ $language }的录音会等待。
+
+journal.window.settings.spoken.readiness.unsupported.language.follow.dark = 此版本尚未提供{ $language }转写，因此{ $language }语音的转写内容还无法阅读。
+
+journal.window.settings.spoken.readiness.lane.disabled = 语音转写目前未启用。设定为{ $language }的录音会等待，直到语音转写启用。
+
+journal.window.settings.spoken.readiness.unknown = 目前无法检查你的 journal 所在的电脑上的{ $language }语音文件是否已就绪。
+
+journal.window.settings.spoken.readiness.waiting.count = { $count ->
+   *[other] 有 { $count } 段录音正在等待{ $language }转写。
+}
+
+journal.window.settings.spoken.readiness.view.status = 查看 journal 状态
+
+journal.window.settings.spoken.readiness.open.thinking = 打开思考
+
+journal.window.settings.speech.packs.heading = 语音包
+
+journal.window.settings.speech.packs.intro = 可选语言文件保存在你的 journal 所在的电脑上。你的下载偏好会随你的 journal 一起保留。
+
+journal.window.settings.speech.packs.policy.auto.label = 自动下载语音包
+
+journal.window.settings.speech.packs.policy.auto.help = 开启时，你的 journal 所在的电脑会在录音首次需要某个可选语音包时自动下载它。关闭时，需要语音包的录音会等待，直到你在这里安装。已安装的语音包可继续离线使用。
+
+journal.window.settings.speech.packs.policy.auto.paused.active = 自动下载已关闭。当前的自动下载已暂停，已保存 { $saved }。
+
+journal.window.settings.speech.packs.policy.auto.paused.active.zero.saved = 自动下载已关闭。当前的自动下载已暂停。
+
+journal.window.settings.speech.packs.metered.active = 检测到你的 journal 所在的电脑正使用按流量计费的连接。自动下载已暂停，直到它连上不按流量计费的网络。
+
+journal.window.settings.speech.packs.metered.unknown = 你的 journal 所在的电脑无法判断其连接是否按流量计费。如果该连接有流量限制，请关闭自动下载。
+
+journal.window.settings.speech.packs.tier.pilot = 本机试点
+
+journal.window.settings.speech.packs.state.not.installed.auto.model.only = 未安装 · 需要时自动下载（约 { $model_size } 模型文件 + 语音辅助程序）
+
+journal.window.settings.speech.packs.state.not.installed.auto.total = 未安装 · 需要时自动下载（约 { $total_size }）
+
+journal.window.settings.speech.packs.state.not.installed.auto.zero.extra = 未安装 · 需要时使用你的 journal 所在的电脑上已有的语音文件（无需额外下载）
+
+journal.window.settings.speech.packs.state.not.installed.manual.model.only = 未安装 · 约 { $model_size } 模型文件 + 语音辅助程序
+
+journal.window.settings.speech.packs.state.not.installed.manual.total = 未安装 · 约 { $total_size }
+
+journal.window.settings.speech.packs.state.not.installed.manual.zero.extra = 未安装 · 使用你的 journal 所在的电脑上已有的语音文件（无需额外下载）
+
+journal.window.settings.speech.packs.state.downloading = 正在下载 · { $received } / { $total }
+
+journal.window.settings.speech.packs.state.downloading.received.only = 正在下载 · 已下载 { $received }
+
+journal.window.settings.speech.packs.state.downloading.preparing = 正在准备文件…
+
+journal.window.settings.speech.packs.state.verifying = 正在检查文件…
+
+journal.window.settings.speech.packs.state.offline = 已暂停 · 无法连上 updates.solstone.app（已保存 { $saved }；将自动重试）
+
+journal.window.settings.speech.packs.state.offline.zero.saved = 已暂停 · 无法连上 updates.solstone.app（将自动重试）
+
+journal.window.settings.speech.packs.state.metered.model.only = 已暂停 · 按流量计费的连接（约 { $model_size } 模型文件 + 语音辅助程序）
+
+journal.window.settings.speech.packs.state.metered.total = 已暂停 · 按流量计费的连接（约 { $total_size }）
+
+journal.window.settings.speech.packs.state.metered.zero.extra = 已暂停 · 按流量计费的连接（无需额外下载）
+
+journal.window.settings.speech.packs.state.suppressed = 已为此 journal 关闭 · 不会自动下载
+
+journal.window.settings.speech.packs.state.installed = 已安装 · 在你的 journal 所在的电脑上占用 { $disk_used } · 可离线使用
+
+journal.window.settings.speech.packs.state.installed.updating = 已安装 · 在你的 journal 所在的电脑上占用 { $disk_used } · 可离线使用（正在下载更新 · { $received } / { $total }）
+
+journal.window.settings.speech.packs.state.installed.updating.received.only = 已安装 · 在你的 journal 所在的电脑上占用 { $disk_used } · 可离线使用（正在下载更新 · 已下载 { $received }）
+
+journal.window.settings.speech.packs.state.installed.verifying = 已安装 · 在你的 journal 所在的电脑上占用 { $disk_used } · 可离线使用（正在检查更新…）
+
+journal.window.settings.speech.packs.state.installed.update.failed = 已安装 · 在你的 journal 所在的电脑上占用 { $disk_used } · 可离线使用（更新未能完成；准备好后可重试）
+
+journal.window.settings.speech.packs.state.installed.update.metered = 已安装 · 在你的 journal 所在的电脑上占用 { $disk_used } · 可离线使用（按流量计费的连接上已暂停更新）
+
+journal.window.settings.speech.packs.state.low.disk = 磁盘空间不足 · 需要约 { $required } 可用空间（当前可用 { $free }）
+
+journal.window.settings.speech.packs.state.failed = 设置未能完成 · 重试以修复
+
+journal.window.settings.speech.packs.shared.languages = 与{ $other_languages }共享 { $family_size } 的模型文件，无需额外下载模型。
+
+journal.window.settings.speech.packs.shared.other.journal = 这些模型文件也正由你的 journal 所在的电脑上的另一个 journal 使用。
+
+journal.window.settings.speech.packs.waiting = { $count ->
+   *[other] 此 journal 中有 { $count } 段录音等待中
+}
+
+journal.window.settings.speech.packs.action.preinstall = 下载供离线使用
+
+journal.window.settings.speech.packs.action.download.anyway = 仍然下载
+
+journal.window.settings.speech.packs.action.install = 安装{ $language }
+
+journal.window.settings.speech.packs.action.resume = 继续下载
+
+journal.window.settings.speech.packs.action.cancel = 取消下载
+
+journal.window.settings.speech.packs.action.cancel.update = 取消更新
+
+journal.window.settings.speech.packs.action.retry = 重试
+
+journal.window.settings.speech.packs.action.remove = 移除
+
+journal.window.settings.speech.packs.action.details = 详细信息
+
+journal.window.settings.speech.packs.action.notices = 署名和许可
+
+journal.window.settings.speech.packs.action.rollback = 回退到上一版本
+
+journal.window.settings.speech.packs.details.disk.used = 在你的 journal 所在的电脑上占用的磁盘空间：{ $disk_used }
+
+journal.window.settings.speech.packs.details.reclaimable = 移除后可释放的空间：{ $reclaimable }
+
+journal.window.settings.speech.packs.details.peak = 安装期间所需的峰值空间：{ $peak }
+
+journal.window.settings.speech.packs.details.origin.note = 语音包从由 sol pbc 运营的 updates.solstone.app 下载；这些请求会留下与访问普通网站类似的日志。不会发送任何录音、转写内容或 journal 标识符。
+
+journal.window.settings.speech.packs.remove.confirm.title = 移除{ $language }语音文件？
+
+journal.window.settings.speech.packs.remove.confirm.safe = 你的录音和已有转写内容不会受影响。
+
+journal.window.settings.speech.packs.remove.confirm.frees = 移除{ $language }语音文件，并在你的 journal 所在的电脑上释放约 { $reclaimable } 空间。
+
+journal.window.settings.speech.packs.remove.confirm.shared.lang = { $other_count ->
+   *[other] 为这个 journal 关闭{ $language }。共享的 { $family_size } 模型文件仍保留在磁盘上（释放 0 MB），因为{ $other_languages }仍在使用它们。
+}
+
+journal.window.settings.speech.packs.remove.confirm.shared.journal = 为这个 journal 关闭{ $language }。共享的 { $family_size } 模型文件仍保留在磁盘上（释放 0 MB），因为你的 journal 所在的电脑上的另一个 journal 仍在使用它们。
+
+journal.window.settings.speech.packs.remove.confirm.waiting = { $count ->
+   *[other] 有 { $count } 段等待中的录音在你将{ $language }重新安装到此处前不会转写。
+}
+
+journal.window.settings.speech.packs.remove.confirm.opt.out = 在你在此处重新安装之前，自动下载不会重新安装{ $language }。
+
+journal.window.settings.speech.packs.remove.confirm.keep = 保留{ $language }
+
+journal.window.settings.speech.packs.remove.confirm.commit = 移除{ $language }
+
+journal.window.settings.speech.packs.receipt.auto.on = 已为此 journal 开启自动下载语音包。
+
+journal.window.settings.speech.packs.receipt.auto.off = 已为此 journal 关闭自动下载语音包。
+
+journal.window.settings.speech.packs.receipt.portable.saved.waiting = 这项设置已为你的 journal 保存。你的 journal 所在的电脑会在就绪时应用它。
+
+journal.window.settings.speech.packs.receipt.download.started = 已开始在你的 journal 所在的电脑上下载{ $language }语音文件。
+
+journal.window.settings.speech.packs.receipt.install.ready = { $language }语音文件已在你的 journal 所在的电脑上就绪。
+
+journal.window.settings.speech.packs.receipt.download.cancelled = 下载已取消。此 journal 已关闭{ $language }的自动下载。
+
+journal.window.settings.speech.packs.receipt.update.started = 正在下载{ $language }更新。已安装的{ $language }语音文件在你的 journal 所在的电脑上保持就绪。
+
+journal.window.settings.speech.packs.receipt.update.cancelled = 更新已取消。已安装的{ $language }语音文件在你的 journal 所在的电脑上保持就绪。
+
+journal.window.settings.speech.packs.receipt.removed.freed = 已移除{ $language }语音文件，并在你的 journal 所在的电脑上释放了约 { $reclaimable } 空间。
+
+journal.window.settings.speech.packs.receipt.removed.shared = 已为这个 journal 关闭{ $language }（释放 0 MB；保留了共享的 { $family_size } 模型文件）。
+
+journal.window.settings.speech.packs.receipt.removed.deferred = 已为这个 journal 关闭{ $language }。当前工作完成后，你的 journal 所在的电脑会释放相应空间。
+
+journal.window.settings.speech.packs.receipt.rolled.back = 已在你的 journal 所在的电脑上将{ $language }回退到上一个已验证版本。
+
+journal.window.settings.speech.packs.error.stale.operation = 在你的请求到达前，该下载状态已发生变化。已刷新为最新状态。
+
+journal.window.settings.speech.packs.error.journal.changed = 此设置页面此前显示的是另一个 journal。已刷新为最新状态。
+
+journal.window.settings.speech.packs.error.metered.hold = 你的 journal 所在的电脑正使用按流量计费的连接。选择“仍然下载”以立即运行此次下载。
+
+journal.window.settings.speech.packs.error.low.disk = 你的 journal 所在的电脑上可用磁盘空间不足，无法安装{ $language }语音文件。在那里腾出空间，然后重试。
+
+journal.window.settings.speech.packs.error.rollback.unavailable = 没有可供回退的{ $language }上一版本。
+
+journal.window.settings.speech.packs.error.busy = 你的 journal 所在的电脑目前正在处理{ $language }。过一会儿再试。
+
+journal.window.settings.speech.packs.error.unavailable = 目前无法访问你的 journal 所在的电脑上的语音包控制功能。过一会儿再试。
+
+journal.window.settings.speech.packs.error.notices.unavailable = 目前无法加载署名和许可。
+
+journal.window.settings.speech.packs.error.save.failed = 目前无法保存该设置。过一会儿再试。

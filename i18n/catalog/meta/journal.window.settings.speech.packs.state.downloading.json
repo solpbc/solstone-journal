@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. speech packs state downloading.",
+  "context": "Journal window, settings view. speech packs state downloading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "received",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "be5584fb0d283c560e78ebab9d6f44bede3928ba7eded5d57b97f7a20ce39823",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

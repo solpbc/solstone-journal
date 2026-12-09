@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. speech packs heading.",
+  "context": "Journal window, settings view. speech packs heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c38087731c539806ad42e23d219416005a556b8115d2b7db4ad9c3da6c928128",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
