@@ -376,7 +376,7 @@ fn is_dotted_release_version(version: &str) -> bool {
     components == 3
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "full-tests")))]
 fn response_value(request: &Request, audio_length_samples: usize, speech: &[SpeechChunk]) -> Value {
     response_value_with_clamped_pad(request, audio_length_samples, speech, 0)
 }
