@@ -224,7 +224,7 @@ fn write_host_makefile(root: &Path, system: &str, arch: &str) {
         "override IOS_ONNX_RUNTIME_LIB_DIGEST := ",
         &format!("override IOS_ONNX_RUNTIME_LIB_DIGEST := {EMPTY_SHA256}#"),
     );
-    fs::write(root.join("Makefile"), makefile).expect("write host Makefile fixture");
+    fs::write(root.join("Makefile"), &makefile).expect("write host Makefile fixture");
     let ios_script = root.join("scripts/ios_cross_build.sh");
     fs::create_dir_all(ios_script.parent().expect("iOS script parent"))
         .expect("create iOS script parent");
@@ -249,6 +249,10 @@ fn write_host_makefile(root: &Path, system: &str, arch: &str) {
         fs::create_dir_all(root.join("i18n/generated").join(catalog))
             .expect("create generated catalog fixture");
     }
+    // `check-standalone-lockfiles` verifies each bundled fixture lockfile and
+    // policy exists even in a non-Git work tree; seed every pair declared in
+    // `Makefile` from the real repo so the real audit policy stays intact.
+    seed_bundled_fixture_lock_policies(&repo_root(), root, &makefile);
     // The format check walks crate directories; give it one so the traversal
     // reaches Cargo instead of matching nothing.
     let fixture_crate = root.join("core/crates/fixture");
@@ -258,6 +262,64 @@ fn write_host_makefile(root: &Path, system: &str, arch: &str) {
         "[package]\nname = \"fixture\"\n",
     )
     .expect("write fixture crate manifest");
+}
+
+fn seed_bundled_fixture_lock_policies(source_root: &Path, root: &Path, makefile: &str) {
+    let mut pairs = Vec::new();
+    let mut lines = makefile.lines();
+    while let Some(line) = lines.next() {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with('#') {
+            continue;
+        }
+        let Some((lhs, rhs)) = trimmed.split_once('=') else {
+            continue;
+        };
+        let key = lhs.trim_end_matches([':', '?', '+', ' ', '\t']).trim();
+        if key != "BUNDLED_FIXTURE_LOCK_POLICIES" {
+            continue;
+        }
+        let mut value = rhs.to_owned();
+        while value.trim_end().ends_with('\\') {
+            let without_ws = value.trim_end();
+            value = without_ws[..without_ws.len() - 1].to_owned();
+            value.push(' ');
+            if let Some(next_line) = lines.next() {
+                value.push_str(next_line);
+            } else {
+                break;
+            }
+        }
+        pairs.extend(value.split_whitespace().map(str::to_owned));
+        break;
+    }
+    assert!(
+        !pairs.is_empty(),
+        "Makefile must declare at least one BUNDLED_FIXTURE_LOCK_POLICIES entry"
+    );
+    for pair in pairs {
+        let (lock, policy) = pair
+            .split_once(':')
+            .expect("BUNDLED_FIXTURE_LOCK_POLICIES entry must be <lock>:<policy>");
+        assert!(
+            !lock.is_empty() && !policy.is_empty(),
+            "BUNDLED_FIXTURE_LOCK_POLICIES entry has empty lock or policy: {pair}"
+        );
+        for rel in [lock, policy] {
+            let src = source_root.join(rel);
+            let dst = root.join(rel);
+            if let Some(parent) = dst.parent() {
+                fs::create_dir_all(parent).expect("create bundled fixture parent directory");
+            }
+            fs::copy(&src, &dst).unwrap_or_else(|err| {
+                panic!(
+                    "copy bundled fixture {} -> {}: {err}",
+                    src.display(),
+                    dst.display()
+                )
+            });
+        }
+    }
 }
 
 fn replace_makefile_once(root: &Path, old: &str, new: &str) {
