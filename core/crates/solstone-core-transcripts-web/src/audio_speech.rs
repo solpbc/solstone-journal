@@ -417,7 +417,10 @@ pub(crate) fn build_segment_audio_speech(
         let live_meta = fs::symlink_metadata(&raw_path)
             .ok()
             .filter(|m| m.file_type().is_file());
-        let original_available = live_meta.is_some();
+        let retained_playback_available = live_meta.is_none()
+            && solstone_core_import::audio_originals::retained_playback(root, dir, &source_id)
+                .is_some();
+        let original_available = live_meta.is_some() || retained_playback_available;
         let in_trash = !original_available
             && solstone_core_retention::original_trash::in_trash(
                 root,
@@ -446,7 +449,7 @@ pub(crate) fn build_segment_audio_speech(
             "missing_original"
         };
 
-        let cas_revision = if original_available {
+        let cas_revision = if live_meta.is_some() {
             hash_raw_file(&raw_path).ok().map(|digest| {
                 let rev = intent
                     .filter(|rec| {
@@ -576,7 +579,7 @@ pub(crate) fn build_segment_audio_speech(
         };
 
         let retarget_allowed = state == "pending"
-            && original_available
+            && live_meta.is_some()
             && !stem_collides
             && !tombstoned
             && (effective_catalog.has_any_additional_offer() || intent.is_some());
@@ -1594,5 +1597,127 @@ mod tests {
                 .iter()
                 .any(|rec| rec.raw_name == "notes.txt")
         );
+    }
+
+    #[tokio::test]
+    async fn retained_import_original_exposes_playable_audio_file_without_segment_raw() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            json!({
+                "identity": {"language": "en-US"},
+                "transcribe": {"language": "hi", "pilots": ["hi"]}
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let day = "20261209";
+        let stream = "import.audio";
+        let key = "120000_49";
+        let seg_dir = root.join("chronicle").join(day).join(stream).join(key);
+        std::fs::create_dir_all(&seg_dir).unwrap();
+        // Segment-local imported_audio.wav has been released after analysis; playback resolves
+        // through the retained import original reference just like segment.rs and serve_file.rs.
+        let header = json!({
+            "raw": "imported_audio.wav",
+            "backend": "additional-local:indic-600m-ext2-r1-hi",
+            "_solstone_processing": {
+                "schema": "solstone.processing.v1",
+                "state": "analyzed",
+                "handler": "transcribe"
+            },
+            "speech_provenance": {
+                "spoken_tag": "hi",
+                "timing_precision": "token_starts",
+                "profile_id": "indic-600m-ext2-r1-hi"
+            }
+        });
+        std::fs::write(
+            seg_dir.join("imported_audio.jsonl"),
+            format!("{header}\n{{\"start\":\"12:00:00\",\"text\":\"कोयल\"}}\n"),
+        )
+        .unwrap();
+        std::fs::write(
+            seg_dir.join("imported_audio.original-audio.json"),
+            json!({
+                "import_id": "20261209_120000",
+                "relative": "clip.wav",
+                "offset_ms": 0
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let retained_dir = root.join("imports/20261209_120000/originals");
+        std::fs::create_dir_all(&retained_dir).unwrap();
+        let retained_file = retained_dir.join("clip.wav");
+        std::fs::write(&retained_file, b"RIFFfakewav").unwrap();
+
+        let speech = Arc::new(SpeechWebDeps {
+            catalog: ReleaseCatalog::default(),
+            readiness: Arc::new(FakeReadiness::new(HostPackReadinessState::Ready)),
+            hosted_caps: HostedSpeechCapabilities::production_default(),
+            wake_sink: Arc::new(RecordingWakeSink(Arc::new(Mutex::new(Vec::new())))),
+            os: "linux",
+            arch: "x86_64",
+        });
+        let app = router_with_speech_deps(
+            root.to_path_buf(),
+            Clock::fixed(Timestamp::UNIX_EPOCH),
+            dummy_shell,
+            Arc::new(CountingSenseSpawner(Arc::new(AtomicUsize::new(0)))),
+            Arc::clone(&speech),
+        );
+
+        let expected_url =
+            "/app/transcripts/api/serve_file/20261209/import.audio/120000_49/imported_audio.wav";
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::get(format!("/app/transcripts/api/segment/{day}/{stream}/{key}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let seg = read_json(resp).await;
+        assert_eq!(seg["audio_file"], expected_url);
+        let sources = seg["audio_speech"]["sources"].as_array().unwrap();
+        assert_eq!(sources.len(), 1);
+        assert_eq!(sources[0]["source_id"], "imported_audio.wav");
+        assert_eq!(sources[0]["state"], "analyzed");
+        assert_eq!(sources[0]["original_available"], true);
+        assert_eq!(sources[0]["in_trash"], false);
+        assert_eq!(sources[0]["audio_file"], expected_url);
+        assert_eq!(sources[0]["retarget_allowed"], false);
+        assert!(sources[0]["cas_revision"].is_null());
+
+        // The projected audio_file URL is directly playable through serve_file.
+        let play_resp = app
+            .clone()
+            .oneshot(Request::get(expected_url).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(play_resp.status(), StatusCode::OK);
+
+        // Removing the retained original reverts cleanly to original_available:false / audio_file:null.
+        std::fs::remove_file(&retained_file).unwrap();
+        let resp_missing = app
+            .oneshot(
+                Request::get(format!("/app/transcripts/api/segment/{day}/{stream}/{key}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp_missing.status(), StatusCode::OK);
+        let seg_missing = read_json(resp_missing).await;
+        let m_sources = seg_missing["audio_speech"]["sources"].as_array().unwrap();
+        assert_eq!(m_sources[0]["state"], "analyzed");
+        assert_eq!(m_sources[0]["original_available"], false);
+        assert!(m_sources[0]["audio_file"].is_null());
     }
 }
