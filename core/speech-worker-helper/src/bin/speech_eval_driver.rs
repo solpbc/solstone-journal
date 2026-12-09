@@ -600,6 +600,59 @@ fn make_transducer_open_request(spec: &TransducerOpenSpec<'_>) -> Result<OpenReq
     })
 }
 
+struct OmnilingualOpenSpec<'a> {
+    profile_id: &'a str,
+    model_dir: &'a Path,
+    graph_name: &'a str,
+    weights_name: Option<&'a str>,
+    tokens_name: &'a str,
+    threads: u16,
+    window_samples: u32,
+    expected_vocab_size: Option<u32>,
+}
+
+fn make_omnilingual_open_request(spec: &OmnilingualOpenSpec<'_>) -> Result<OpenRequest, String> {
+    let (g_sz, g_sha) = hash_file(&spec.model_dir.join(spec.graph_name))?;
+    let (t_sz, t_sha) = hash_file(&spec.model_dir.join(spec.tokens_name))?;
+    let mut members = vec![ModelMember {
+        role: ModelRole::Graph,
+        filename: spec.graph_name.to_owned(),
+        size_bytes: g_sz,
+        sha256: g_sha,
+    }];
+    if let Some(w_name) = spec.weights_name {
+        let (w_sz, w_sha) = hash_file(&spec.model_dir.join(w_name))?;
+        members.push(ModelMember {
+            role: ModelRole::ExternalWeights,
+            filename: w_name.to_owned(),
+            size_bytes: w_sz,
+            sha256: w_sha,
+        });
+    }
+    members.push(ModelMember {
+        role: ModelRole::Tokens,
+        filename: spec.tokens_name.to_owned(),
+        size_bytes: t_sz,
+        sha256: t_sha,
+    });
+    let gen_dir_utf8 = OpenRequest::validate_generation_path(spec.model_dir)
+        .map_err(|e| format!("invalid generation path: {e}"))?;
+    Ok(OpenRequest {
+        protocol_version: PROTOCOL_VERSION,
+        helper_protocol: HelperProtocol::SpeechWorkerV1,
+        profile_id: spec.profile_id.to_owned(),
+        generation_id: None,
+        adapter: AdapterKind::SherpaOmnilingualCtcV1,
+        generation_dir: gen_dir_utf8,
+        members,
+        num_threads: spec.threads,
+        sample_rate: SAMPLE_RATE,
+        max_window_samples: spec.window_samples,
+        expected_vocab_size: spec.expected_vocab_size,
+        expected_subsampling_factor: None,
+    })
+}
+
 fn run_negative_suite_for_open(
     worker_exe: &Path,
     base_open: &OpenRequest,
@@ -884,11 +937,175 @@ fn run_negative_suite_for_open(
         checks.push(json!({"case": "duplicate_open_rejected", "passed": true, "code": err.code}));
     }
 
+    // 11. Omnilingual CTC wrong expected_vocab_size -> VerificationFailed before ORT open.
+    if base_open.adapter == AdapterKind::SherpaOmnilingualCtcV1 {
+        let mut open = base_open.clone();
+        let wrong_vocab = match base_open.expected_vocab_size {
+            Some(10288) => 9865,
+            _ => 10288,
+        };
+        open.expected_vocab_size = Some(wrong_vocab);
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg11 read: {e}"))?
+            .ok_or("neg11 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::VerificationFailed);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "wrong_vocab_rejected", "passed": true, "expected_code": "verification_failed", "code": err.code}));
+    }
+
+    // 12. Omnilingual CTC active-session oversize window (max_window_samples + 1) -> TooLarge.
+    if base_open.adapter == AdapterKind::SherpaOmnilingualCtcV1 {
+        let open = base_open.clone();
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        let ready = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg12 ready: {e}"))?
+            .ok_or("neg12 expected ready")?;
+        assert_eq!(ready.kind, MessageKind::ReadyResponse);
+        let over_samples = open.max_window_samples + 1;
+        let hdr_json = format!(
+            "{{\"request_id\":1,\"profile_id\":\"{}\",\"sample_rate\":{},\"samples_len\":{},\"audio_sha256\":\"{}\"}}",
+            open.profile_id,
+            SAMPLE_RATE,
+            over_samples,
+            "a".repeat(64)
+        );
+        let mut raw = Vec::new();
+        raw.extend_from_slice(&PROTOCOL_MAGIC);
+        raw.extend_from_slice(&PROTOCOL_VERSION.to_be_bytes());
+        raw.extend_from_slice(&(MessageKind::DecodeRequest as u16).to_be_bytes());
+        raw.extend_from_slice(&(hdr_json.len() as u32).to_be_bytes());
+        raw.extend_from_slice(hdr_json.as_bytes());
+        raw.extend_from_slice(&(over_samples * 4).to_be_bytes());
+        let _ = stdin.write_all(&raw);
+        let _ = stdin.flush();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg12 oversize: {e}"))?
+            .ok_or("neg12 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::TooLarge);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "session_window_oversize_rejected", "passed": true, "expected_code": "too_large", "code": err.code, "samples_len": over_samples}));
+    }
+
+    // 13. Omnilingual CTC OpenRequest with max_window_samples > 160_000 (10s cap) -> BadRequest.
+    if base_open.adapter == AdapterKind::SherpaOmnilingualCtcV1 {
+        let mut open = base_open.clone();
+        open.max_window_samples = 160_001;
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg13 read: {e}"))?
+            .ok_or("neg13 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::BadRequest);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "omnilingual_open_window_cap_rejected", "passed": true, "expected_code": "bad_request", "code": err.code, "max_window_samples": open.max_window_samples}));
+    }
+
     Ok(json!(checks))
 }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--omnilingual") {
+        if args.len() < 9 {
+            eprintln!(
+                "usage: speech-eval-driver --omnilingual <worker-exe> <model-dir> <graph> <weights|none> <tokens> <profile-id> <threads> [--window-sec 10] [--vocab 9865|none] [--run-negatives] <wav1> [wav2 ...]"
+            );
+            std::process::exit(2);
+        }
+        let worker_exe = PathBuf::from(&args[2]);
+        let model_dir = PathBuf::from(&args[3]);
+        let graph_name = &args[4];
+        let weights_name = (args[5] != "none").then_some(args[5].as_str());
+        let tokens_name = &args[6];
+        let profile_id = &args[7];
+        let threads: u16 = args[8].parse().expect("threads u16");
+
+        let mut window_sec: u32 = 10;
+        let mut expected_vocab: Option<u32> = Some(9865);
+        let mut run_negatives = false;
+        let mut wavs = Vec::new();
+        let mut idx = 9usize;
+        while idx < args.len() {
+            match args[idx].as_str() {
+                "--window-sec" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --window-sec");
+                        std::process::exit(2);
+                    });
+                    window_sec = raw.parse().unwrap_or_else(|_| {
+                        eprintln!("invalid --window-sec value: {raw}");
+                        std::process::exit(2);
+                    });
+                    if !(2..=10).contains(&window_sec) {
+                        eprintln!(
+                            "--window-sec must be in 2..=10 for omnilingual CTC, got {window_sec}"
+                        );
+                        std::process::exit(2);
+                    }
+                }
+                "--vocab" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --vocab");
+                        std::process::exit(2);
+                    });
+                    if raw == "none" {
+                        expected_vocab = None;
+                    } else {
+                        expected_vocab = Some(raw.parse().unwrap_or_else(|_| {
+                            eprintln!("invalid --vocab value: {raw}");
+                            std::process::exit(2);
+                        }));
+                    }
+                }
+                "--run-negatives" => run_negatives = true,
+                other => wavs.push(PathBuf::from(other)),
+            }
+            idx += 1;
+        }
+        let window_samples = window_sec * SAMPLE_RATE;
+        let open = make_omnilingual_open_request(&OmnilingualOpenSpec {
+            profile_id,
+            model_dir: &model_dir,
+            graph_name,
+            weights_name,
+            tokens_name,
+            threads,
+            window_samples,
+            expected_vocab_size: expected_vocab,
+        })
+        .expect("make omnilingual open request");
+        let neg_report = if run_negatives {
+            Some(run_negative_suite_for_open(&worker_exe, &open).expect("negative suite"))
+        } else {
+            None
+        };
+        run_eval_session(&worker_exe, &open, window_samples, &wavs, neg_report);
+        return;
+    }
+
     if args.get(1).map(String::as_str) == Some("--transducer") {
         if args.len() < 12 {
             eprintln!(

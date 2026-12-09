@@ -1,0 +1,49 @@
+# Pinned transformation recipe and flat generation descriptor for the dark
+# Burmese Nara SAR INT8 external-data speech model pack.
+
+schema = 1
+unit = "speech-nara-sar-ext2"
+family_id = "nara-sar-ext2"
+revision = "r1"
+upstream_repo = "https://huggingface.co/YeeNyunn/nara-sar"
+upstream_revision = "d3c838894d9be4f4e8195a7abccaf00ebeb407ef"
+upstream_base_repo = "https://huggingface.co/facebook/omniASR-CTC-300M"
+upstream_base_revision = "apache-2.0"
+adapter = "sherpa-omnilingual-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 160000
+expected_vocab_size = 9865
+
+[[profiles]]
+profile_id = "nara-sar-ext2-r1-my"
+language_tag = "my"
+graph_member = "acoustic.int8.onnx"
+
+[[members]]
+filename = "acoustic.int8.weights"
+role = "weights"
+origin_key = "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights"
+size_bytes = 364348964
+sha256 = "77f05e00ef85ce75cc096ef6117fd2bbfeba06cba00b75694d1d43e889826b68"
+
+[[members]]
+filename = "acoustic.int8.onnx"
+role = "model_graph"
+origin_key = "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx"
+size_bytes = 1585941
+sha256 = "42b4ad99dbab5265766fcf5755b65a7845d41818d48933d0268a3ea3aef795d6"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-nara-sar-ext2/r1/tokens.txt"
+size_bytes = 86820
+sha256 = "a245e53cf3f019600f8fbf22b682b8af53b8a82b143cf63bee8cf80eafdab223"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-nara-sar-ext2/r1/NOTICE.txt"
+size_bytes = 16999
+sha256 = "3124cacd0de7722b905f056cf40cfa00aabff92f8b342bc616dc3213e42eec6c"

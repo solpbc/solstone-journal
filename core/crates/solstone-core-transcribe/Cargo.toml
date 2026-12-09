@@ -43,6 +43,12 @@ path = "tests/speech_worker_mandarin.rs"
 harness = false
 required-features = ["full-tests", "test-hooks"]
 
+[[test]]
+name = "speech_worker_burmese"
+path = "tests/speech_worker_burmese.rs"
+harness = false
+required-features = ["full-tests", "test-hooks"]
+
 [dependencies]
 unicode-normalization.workspace = true
 unicode-segmentation = "1.13.3"

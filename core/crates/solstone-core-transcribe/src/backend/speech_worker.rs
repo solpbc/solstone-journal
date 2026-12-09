@@ -221,9 +221,10 @@ fn resolve_open_members(
     let mut required_roles: Vec<(wire::ModelRole, &str, u64, &str)> = Vec::new();
     for member in &family.members {
         match (family.adapter, member.role) {
-            (sp::AdapterKind::SherpaNemoCtcV1, sp::MemberRole::ModelGraph)
-                if member.filename == profile.graph_member =>
-            {
+            (
+                sp::AdapterKind::SherpaNemoCtcV1 | sp::AdapterKind::SherpaOmnilingualCtcV1,
+                sp::MemberRole::ModelGraph,
+            ) if member.filename == profile.graph_member => {
                 required_roles.push((
                     wire::ModelRole::Graph,
                     member.filename.as_str(),
@@ -288,7 +289,9 @@ fn resolve_open_members(
     }
     let has_role = |role: wire::ModelRole| required_roles.iter().any(|(r, ..)| *r == role);
     let graphs_complete = match family.adapter {
-        sp::AdapterKind::SherpaNemoCtcV1 => has_role(wire::ModelRole::Graph),
+        sp::AdapterKind::SherpaNemoCtcV1 | sp::AdapterKind::SherpaOmnilingualCtcV1 => {
+            has_role(wire::ModelRole::Graph)
+        }
         sp::AdapterKind::SherpaNemoTransducerV1 | sp::AdapterKind::SherpaZipformerTransducerV1 => {
             has_role(wire::ModelRole::EncoderGraph)
                 && has_role(wire::ModelRole::DecoderGraph)
@@ -419,7 +422,7 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
         }
         if family.sample_rate_hz != wire::SAMPLE_RATE
             || family.max_window_samples == 0
-            || family.max_window_samples > wire::protocol::MAX_WINDOW_SAMPLES_UPPER_BOUND
+            || family.max_window_samples > adapter.max_window_samples_upper_bound()
         {
             return Err(prereq_err("speech_pack_unknown_profile"));
         }
@@ -498,7 +501,8 @@ fn seam_spacing_for_adapter(adapter: wire::AdapterKind) -> SeamSpacing {
     match adapter {
         wire::AdapterKind::SherpaNemoCtcV1 => SeamSpacing::AlwaysSpace,
         wire::AdapterKind::SherpaNemoTransducerV1
-        | wire::AdapterKind::SherpaZipformerTransducerV1 => SeamSpacing::MixedLatinWordBoundary,
+        | wire::AdapterKind::SherpaZipformerTransducerV1
+        | wire::AdapterKind::SherpaOmnilingualCtcV1 => SeamSpacing::MixedLatinWordBoundary,
     }
 }
 
@@ -553,7 +557,7 @@ impl LiveAdditionalSpeechSession<'_> {
         };
         let multi_window = policy.plan(pcm_16k_mono.len()).len() > 1;
         let seam_spacing = seam_spacing_for_adapter(self.adapter);
-        let allow_window_only_downgrade = !self.adapter.is_transducer();
+        let allow_window_only_downgrade = self.adapter.allows_window_only_downgrade();
         let expected_precision = self.expected_precision;
         let mut pass_precision = self.observed_native_precision;
         let rate = f64::from(wire::SAMPLE_RATE);

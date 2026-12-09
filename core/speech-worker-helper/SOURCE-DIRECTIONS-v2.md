@@ -112,9 +112,9 @@ Two upstream CMake details apply to offline builds:
   `onnxruntime_DISABLE_ML_OPS=ON`, `onnxruntime_USE_TELEMETRY=OFF`,
   `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`, and accelerator providers OFF
   (`CUDA`, `TENSORRT`, `DML`, `ROCM`, `OPENVINO`, `XNNPACK`). Build with the
-  unified 54-operator speech config at
+  unified 55-operator speech config at
   `core/speech-worker-helper/speech-required-operators.config` (SHA-256
-  `ea82505e3f4bef8c67fd92cc952f89b346fe19eab18c3dbff08e1f078bb27a5a`), covering
+  `e249142da73e048fc9958a566ab5750e728f8040e8b48ae60a21f64d40dbbc26`), covering
   standard `ai.onnx` opsets 13, 16, and 17 with zero contrib or ML operators.
   Its internal Eigen revision `1d8b82b0740839c0de7f1242a3585e3390ff5f33`
   remains governed by MPL-2.0. On `windows-aarch64`, apply

@@ -1584,4 +1584,348 @@ mod tests {
         assert_eq!(mismatch.precision, NativePrecision::WindowOnly);
         assert_eq!(mismatch.text, "ina fern extra");
     }
+
+    fn encode_tensor_dim(dim_value: Option<u64>, dim_param: Option<&str>) -> Vec<u8> {
+        let mut d = Vec::new();
+        if let Some(v) = dim_value {
+            encode_varint_field(1, v, &mut d);
+        }
+        if let Some(p) = dim_param {
+            encode_len_field(2, p.as_bytes(), &mut d);
+        }
+        d
+    }
+
+    fn encode_tensor_output_value_info(
+        name: &str,
+        dims: &[(Option<u64>, Option<&str>)],
+    ) -> Vec<u8> {
+        let mut shape = Vec::new();
+        for &(v, p) in dims {
+            encode_len_field(1, &encode_tensor_dim(v, p), &mut shape);
+        }
+        let mut tensor_type = Vec::new();
+        encode_varint_field(1, 1, &mut tensor_type); // elem_type = FLOAT
+        encode_len_field(2, &shape, &mut tensor_type);
+        let mut type_proto = Vec::new();
+        encode_len_field(1, &tensor_type, &mut type_proto);
+        let mut vi = Vec::new();
+        encode_len_field(1, name.as_bytes(), &mut vi);
+        encode_len_field(2, &type_proto, &mut vi);
+        vi
+    }
+
+    fn encode_non_tensor_output_value_info(name: &str) -> Vec<u8> {
+        // TypeProto with field 4 (sequence_type) instead of field 1 (tensor_type).
+        let mut type_proto = Vec::new();
+        encode_len_field(4, &[0x08, 0x01], &mut type_proto);
+        let mut vi = Vec::new();
+        encode_len_field(1, name.as_bytes(), &mut vi);
+        encode_len_field(2, &type_proto, &mut vi);
+        vi
+    }
+
+    #[test]
+    fn omnilingual_ctc_wire_contract_roles_rank3_onnx_and_starter_bounded_nfc() {
+        // 1. Wire casing and WindowOnly downgrade policy.
+        assert_eq!(
+            serde_json::to_string(&AdapterKind::SherpaOmnilingualCtcV1).unwrap(),
+            "\"sherpa-omnilingual-ctc-v1\""
+        );
+        assert_eq!(
+            AdapterKind::SherpaOmnilingualCtcV1.as_str(),
+            "sherpa-omnilingual-ctc-v1"
+        );
+        assert!(!AdapterKind::SherpaOmnilingualCtcV1.is_transducer());
+        assert!(AdapterKind::SherpaNemoCtcV1.allows_window_only_downgrade());
+        assert!(!AdapterKind::SherpaNemoTransducerV1.allows_window_only_downgrade());
+        assert!(!AdapterKind::SherpaZipformerTransducerV1.allows_window_only_downgrade());
+        assert!(!AdapterKind::SherpaOmnilingualCtcV1.allows_window_only_downgrade());
+
+        // 2. OpenRequest role-cardinality positive + negative twins.
+        let mut omni_open = sample_open();
+        omni_open.adapter = AdapterKind::SherpaOmnilingualCtcV1;
+        omni_open.profile_id = "nara-sar-ext2-r1-my".to_owned();
+        omni_open.max_window_samples = 160_000;
+        omni_open.expected_vocab_size = Some(9865);
+        omni_open.expected_subsampling_factor = None;
+        validate_open_request(&omni_open).unwrap();
+
+        let mut no_graph = omni_open.clone();
+        no_graph.members.retain(|m| m.role != ModelRole::Graph);
+        assert!(validate_open_request(&no_graph).is_err());
+
+        let mut with_enc = omni_open.clone();
+        with_enc.members[0].role = ModelRole::EncoderGraph;
+        assert!(validate_open_request(&with_enc).is_err());
+
+        let mut two_weights = omni_open.clone();
+        two_weights.members.push(ModelMember {
+            role: ModelRole::ExternalWeights,
+            filename: "extra.weights".to_owned(),
+            size_bytes: 64,
+            sha256: hex_sha('f'),
+        });
+        assert!(validate_open_request(&two_weights).is_err());
+
+        // Hard 10-second (160_000-sample) ceiling enforced at OpenRequest validation for omnilingual CTC.
+        let mut over_10s = omni_open.clone();
+        over_10s.max_window_samples = 160_001;
+        assert!(validate_open_request(&over_10s).is_err());
+        assert_eq!(
+            AdapterKind::SherpaOmnilingualCtcV1.max_window_samples_upper_bound(),
+            160_000
+        );
+
+        // 3. ONNX primary_output_shape parsing & unconditional rank-3 guard.
+        let empty_ext = BTreeMap::new();
+        let make_graph_with_outputs = |outputs: &[Vec<u8>]| {
+            let mut g = Vec::new();
+            for o in outputs {
+                encode_len_field(12, o, &mut g);
+            }
+            g
+        };
+
+        // Valid rank-3 [1, frames, 9865] with quantizer-only metadata passes with Some(9865) and None.
+        let ok_g = make_graph_with_outputs(&[encode_tensor_output_value_info(
+            "logits",
+            &[(Some(1), None), (None, Some("frames")), (Some(9865), None)],
+        )]);
+        let ok_model = encode_model(
+            Some(&ok_g),
+            &[("", 17)],
+            &[("onnx.infer", "onnxruntime.quant")],
+        );
+        let ok_sum = inspect_and_verify_onnx_graph(&ok_model, &empty_ext).unwrap();
+        assert_eq!(
+            ok_sum.primary_output_shape,
+            Some(vec![Some(1), None, Some(9865)])
+        );
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaOmnilingualCtcV1,
+            ModelRole::Graph,
+            &ok_sum,
+            Some(9865),
+            None,
+        )
+        .unwrap();
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaOmnilingualCtcV1,
+            ModelRole::Graph,
+            &ok_sum,
+            None,
+            None,
+        )
+        .unwrap();
+
+        // Wrong vocab (10288 vs 9865) fails closed.
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaOmnilingualCtcV1,
+                ModelRole::Graph,
+                &ok_sum,
+                Some(10288),
+                None,
+            )
+            .is_err()
+        );
+
+        // Wrong graph role (EncoderGraph) fails closed.
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaOmnilingualCtcV1,
+                ModelRole::EncoderGraph,
+                &ok_sum,
+                Some(9865),
+                None,
+            )
+            .is_err()
+        );
+
+        // Rank-1 [9865], Rank-2 [1, 9865], Rank-4 [1, frames, 10288, 9865], and dynamic dims[2]
+        // ALL fail closed even when expected_vocab_size == None!
+        for bad_dims in [
+            vec![(Some(9865), None)],
+            vec![(Some(1), None), (Some(9865), None)],
+            vec![
+                (Some(1), None),
+                (None, Some("frames")),
+                (Some(10288), None),
+                (Some(9865), None),
+            ],
+            vec![
+                (Some(1), None),
+                (None, Some("frames")),
+                (None, Some("vocab")),
+            ],
+        ] {
+            let g =
+                make_graph_with_outputs(&[encode_tensor_output_value_info("logits", &bad_dims)]);
+            let m = encode_model(Some(&g), &[("", 17)], &[]);
+            let sum = inspect_and_verify_onnx_graph(&m, &empty_ext).unwrap();
+            for exp in [Some(9865), None] {
+                assert!(
+                    verify_adapter_graph_metadata(
+                        AdapterKind::SherpaOmnilingualCtcV1,
+                        ModelRole::Graph,
+                        &sum,
+                        exp,
+                        None,
+                    )
+                    .is_err(),
+                    "bad_dims={bad_dims:?} exp={exp:?} must fail closed"
+                );
+            }
+        }
+
+        // Missing output[0] fails closed even when expected_vocab_size == None.
+        let no_out_model = encode_model(Some(&[]), &[("", 17)], &[]);
+        let no_out_sum = inspect_and_verify_onnx_graph(&no_out_model, &empty_ext).unwrap();
+        assert_eq!(no_out_sum.primary_output_shape, None);
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaOmnilingualCtcV1,
+                ModelRole::Graph,
+                &no_out_sum,
+                None,
+                None,
+            )
+            .is_err()
+        );
+
+        // Non-tensor output[0] followed by valid rank-3 output[1] must NOT fall through.
+        let fallback_g = make_graph_with_outputs(&[
+            encode_non_tensor_output_value_info("bad0"),
+            encode_tensor_output_value_info(
+                "logits",
+                &[(Some(1), None), (None, Some("frames")), (Some(9865), None)],
+            ),
+        ]);
+        let fallback_sum = inspect_and_verify_onnx_graph(
+            &encode_model(Some(&fallback_g), &[("", 17)], &[]),
+            &empty_ext,
+        )
+        .unwrap();
+        assert_eq!(fallback_sum.primary_output_shape, None);
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaOmnilingualCtcV1,
+                ModelRole::Graph,
+                &fallback_sum,
+                Some(9865),
+                None,
+            )
+            .is_err()
+        );
+
+        // Subgraph output at depth 1 must NOT populate top-level primary_output_shape.
+        let mut sub_attr = Vec::new();
+        encode_len_field(6, &ok_g, &mut sub_attr);
+        let mut if_node = Vec::new();
+        encode_len_field(5, &sub_attr, &mut if_node);
+        let mut outer_g = Vec::new();
+        encode_len_field(1, &if_node, &mut outer_g);
+        let sub_sum = inspect_and_verify_onnx_graph(
+            &encode_model(Some(&outer_g), &[("", 17)], &[]),
+            &empty_ext,
+        )
+        .unwrap();
+        assert_eq!(sub_sum.primary_output_shape, None);
+
+        // Malformed Dimension (both dim_value + dim_param including empty dim_param, dim_value == 0, negative int64) rejected at inspect.
+        for bad_dim in [
+            (Some(9865), Some("vocab")),
+            (Some(9865), Some("")),
+            (Some(0), None),
+            (Some(u64::MAX), None),
+        ] {
+            let g =
+                make_graph_with_outputs(&[encode_tensor_output_value_info("logits", &[bad_dim])]);
+            assert!(
+                inspect_and_verify_onnx_graph(
+                    &encode_model(Some(&g), &[("", 17)], &[]),
+                    &empty_ext
+                )
+                .is_err()
+            );
+        }
+
+        // Contradictory or non-numeric metadata["vocab_size"] or metadata["model_type"] fails closed
+        // even when expected_vocab_size == None.
+        for bad_vocab_str in ["10288", "not-a-number"] {
+            let bad_meta_vocab = inspect_and_verify_onnx_graph(
+                &encode_model(Some(&ok_g), &[("", 17)], &[("vocab_size", bad_vocab_str)]),
+                &empty_ext,
+            )
+            .unwrap();
+            for exp in [Some(9865), None] {
+                assert!(
+                    verify_adapter_graph_metadata(
+                        AdapterKind::SherpaOmnilingualCtcV1,
+                        ModelRole::Graph,
+                        &bad_meta_vocab,
+                        exp,
+                        None,
+                    )
+                    .is_err(),
+                    "metadata vocab_size={bad_vocab_str:?} exp={exp:?} must fail closed"
+                );
+            }
+        }
+        let bad_meta_type = inspect_and_verify_onnx_graph(
+            &encode_model(Some(&ok_g), &[("", 17)], &[("model_type", "nemo_ctc")]),
+            &empty_ext,
+        )
+        .unwrap();
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaOmnilingualCtcV1,
+                ModelRole::Graph,
+                &bad_meta_type,
+                Some(9865),
+                None,
+            )
+            .is_err()
+        );
+
+        // 4. Starter-bounded UAX #15 NFC merge across multi-mark Myanmar CTC & non-starter triples.
+        for (raw, toks) in [
+            // Real non-starter-bridged triple from nara-sar vocab: CCC(0329)=220 < CCC(0306)=230,
+            // pairwise NFC, yet whole triple composes to U+012D + U+0329.
+            ("i\u{0329}\u{0306}", vec!["i", "\u{0329}", "\u{0306}"]),
+            // 3-mark Myanmar cascade: CCC 9, 9, 7 -> reorders U+1037 ahead of both U+103A.
+            (
+                "\u{1000}\u{103A}\u{103A}\u{1037}",
+                vec!["\u{1000}", "\u{103A}", "\u{103A}", "\u{1037}"],
+            ),
+            // Myanmar asat + virama + dot-below (CCC 9, 9, 7).
+            (
+                "\u{1000}\u{103A}\u{1039}\u{1037}",
+                vec!["\u{1000}", "\u{103A}", "\u{1039}", "\u{1037}"],
+            ),
+            // Character-level Burmese + literal space ID 4 + double space + <unk> + genuine Latin.
+            (
+                "\u{1019}\u{103C}\u{1014}\u{103A}  <unk>Atlas",
+                vec![
+                    "\u{1019}", "\u{103C}", "\u{1014}", "\u{103A}", " ", " ", "<unk>", "A", "t",
+                    "l", "a", "s",
+                ],
+            ),
+        ] {
+            let owned: Vec<String> = toks.into_iter().map(str::to_owned).collect();
+            let ts: Vec<f32> = (0..owned.len()).map(|i| 0.04 + i as f32 * 0.02).collect();
+            let out = normalize_sherpa_output_for_adapter(
+                AdapterKind::SherpaOmnilingualCtcV1,
+                raw,
+                &owned,
+                &ts,
+                &[],
+                16_000,
+            )
+            .unwrap();
+            assert_eq!(out.precision, NativePrecision::TokenOnset, "raw={raw:?}");
+            validate_decode_payload(&out, 16_000).unwrap();
+        }
+    }
 }

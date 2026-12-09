@@ -162,7 +162,7 @@ def target_metadata(target: str, component_version: str = "v1") -> tuple[str, st
         ops = (
             "ort-1.25.0-cpu-indic-37ops"
             if component_version == "v1"
-            else "ort-1.25.0-cpu-speech-54ops"
+            else "ort-1.25.0-cpu-speech-55ops"
         )
         return ("1.25.0", "windows-11", ops)
     fail(f"unsupported target: {target}")

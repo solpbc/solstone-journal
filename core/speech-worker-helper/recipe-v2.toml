@@ -5,6 +5,7 @@ adapters = [
   "sherpa-nemo-ctc-v1",
   "sherpa-nemo-transducer-v1",
   "sherpa-zipformer-transducer-v1",
+  "sherpa-omnilingual-ctc-v1",
 ]
 
 [settings]
@@ -170,7 +171,7 @@ ort_eigen_revision = "1d8b82b0740839c0de7f1242a3585e3390ff5f33"
 ort_eigen_sha256 = "6a60d76351f97132669daeeb721d6bf14b008101883ad2d687a3201c5c461eb0"
 ort_inputs_manifest = "core/distribution/onnx-windows-inputs.toml"
 reduced_ops_config = "core/speech-worker-helper/speech-required-operators.config"
-reduced_ops_sha256 = "ea82505e3f4bef8c67fd92cc952f89b346fe19eab18c3dbff08e1f078bb27a5a"
+reduced_ops_sha256 = "e249142da73e048fc9958a566ab5750e728f8040e8b48ae60a21f64d40dbbc26"
 telemetry = false
 telemetry_cmake_define = "onnxruntime_USE_TELEMETRY=OFF"
 msvc_redist_version = "14.44.35112"

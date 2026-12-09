@@ -5,6 +5,7 @@
 //! stripping, checked integer-sample timestamp conversion, and cross-fragment NFC
 //! normalization.
 
+use unicode_normalization::char::canonical_combining_class;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 
 use crate::frame::SAMPLE_RATE;
@@ -410,43 +411,70 @@ fn normalize_sherpa_output_inner(
         NativePrecision::TokenInterval
     };
 
-    // Normalize fragments to Unicode NFC, merging adjacent same-precision
-    // fragments ONLY when their boundary crosses a non-NFC combining sequence
-    // (e.g. ["e", "\u{0301}"] -> "é" or ["\u{0c15}\u{0c46}", "\u{0c56}"] -> "కై").
+    // Normalize fragments to Unicode NFC using starter-bounded UAX #15 merging:
+    // already-NFC boundaries keep zero-diff fragment counts while multi-mark
+    // combining cascades (e.g. ["က", "\u{103A}", "\u{103A}", "\u{1037}"]) and
+    // non-starter-bridged triples (e.g. ["i", "\u{0329}", "\u{0306}"]) merge
+    // cleanly back to their preceding starter so `concat(fragments)` is always NFC.
     let mut nfc_fragments: Vec<DecodedFragment> = Vec::with_capacity(fragments.len());
     for mut frag in fragments {
         if !is_nfc(&frag.join) {
             frag.join = frag.join.nfc().collect();
         }
-        let cross_boundary_non_nfc = nfc_fragments.last().is_some_and(|prev| {
-            frag.join
+        nfc_fragments.push(frag);
+        loop {
+            let cur_idx = nfc_fragments.len() - 1;
+            if cur_idx == 0 {
+                break;
+            }
+            let starts_non_ascii = nfc_fragments[cur_idx]
+                .join
                 .chars()
                 .next()
-                .is_some_and(|first| !first.is_ascii())
-                && {
-                    let mut combined = String::with_capacity(prev.join.len() + frag.join.len());
-                    combined.push_str(&prev.join);
-                    combined.push_str(&frag.join);
-                    !is_nfc(&combined)
-                }
-        });
-        if cross_boundary_non_nfc {
-            let prev = nfc_fragments.last_mut().expect("checked above");
-            let mut combined = String::with_capacity(prev.join.len() + frag.join.len());
-            combined.push_str(&prev.join);
-            combined.push_str(&frag.join);
-            prev.join = combined.nfc().collect();
-            // TokenOnset preserves equal start/end == first.start_sample;
-            // interval precisions span (first.start_sample, second.end_sample).
-            if precision == NativePrecision::TokenInterval {
-                prev.end_sample = prev.end_sample.max(frag.end_sample);
+                .is_some_and(|first| !first.is_ascii());
+            if !starts_non_ascii {
+                break;
             }
-            prev.confidence = match (prev.confidence, frag.confidence) {
-                (Some(a), Some(b)) => Some(a.min(b)),
-                _ => None,
+            // Scan back over trailing non-starter-only fragments to the preceding starter.
+            let mut start_idx = cur_idx - 1;
+            while start_idx > 0
+                && nfc_fragments[start_idx]
+                    .join
+                    .chars()
+                    .all(|ch| canonical_combining_class(ch) > 0)
+            {
+                start_idx -= 1;
+            }
+            let total_len: usize = nfc_fragments[start_idx..]
+                .iter()
+                .map(|f| f.join.len())
+                .sum();
+            let mut combined = String::with_capacity(total_len);
+            for f in &nfc_fragments[start_idx..] {
+                combined.push_str(&f.join);
+            }
+            if is_nfc(&combined) {
+                break;
+            }
+            let merged_join: String = combined.nfc().collect();
+            let first_start = nfc_fragments[start_idx].start_sample;
+            let merged_end = if precision == NativePrecision::TokenInterval {
+                nfc_fragments[start_idx..]
+                    .iter()
+                    .map(|f| f.end_sample)
+                    .max()
+                    .unwrap_or(first_start)
+            } else {
+                first_start
             };
-        } else {
-            nfc_fragments.push(frag);
+            let merged_conf = nfc_fragments[start_idx..]
+                .iter()
+                .try_fold(f32::INFINITY, |acc, f| f.confidence.map(|c| acc.min(c)));
+            nfc_fragments.truncate(start_idx + 1);
+            let target = &mut nfc_fragments[start_idx];
+            target.join = merged_join;
+            target.end_sample = merged_end;
+            target.confidence = merged_conf;
         }
     }
 
@@ -481,8 +509,8 @@ fn normalize_sherpa_output_inner(
 
 /// Adapter-dispatched wrapper around raw sherpa recognizer output normalization.
 ///
-/// Routes NeMo SentencePiece adapters (`SherpaNemoCtcV1`,
-/// `SherpaNemoTransducerV1`) through standard SentencePiece space joining and
+/// Routes SentencePiece adapters (`SherpaNemoCtcV1`, `SherpaNemoTransducerV1`,
+/// `SherpaOmnilingualCtcV1`) through standard SentencePiece space joining and
 /// `SherpaZipformerTransducerV1` through mixed Mandarin/English CJK joining
 /// matching `sherpa-onnx` v2.0.3 `RemoveSpaceBetweenCjk()` while preserving
 /// native 40 ms `TokenOnset` timestamps.
@@ -495,16 +523,16 @@ pub fn normalize_sherpa_output_for_adapter(
     samples_len: u32,
 ) -> Result<DecodePayload, ValidationError> {
     match adapter {
-        AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaNemoTransducerV1 => {
-            normalize_sherpa_output_inner(
-                false,
-                raw_text,
-                tokens,
-                timestamps_sec,
-                durations_sec,
-                samples_len,
-            )
-        }
+        AdapterKind::SherpaNemoCtcV1
+        | AdapterKind::SherpaNemoTransducerV1
+        | AdapterKind::SherpaOmnilingualCtcV1 => normalize_sherpa_output_inner(
+            false,
+            raw_text,
+            tokens,
+            timestamps_sec,
+            durations_sec,
+            samples_len,
+        ),
         AdapterKind::SherpaZipformerTransducerV1 => normalize_sherpa_output_inner(
             true,
             raw_text,
@@ -693,6 +721,7 @@ mod zipformer_zh_en_tests {
         for adapter in [
             AdapterKind::SherpaNemoCtcV1,
             AdapterKind::SherpaNemoTransducerV1,
+            AdapterKind::SherpaOmnilingualCtcV1,
         ] {
             let out = normalize_sherpa_output_for_adapter(adapter, raw, &tokens, &ts, &[], 32_000)
                 .unwrap();

@@ -109,6 +109,7 @@ pub fn map_adapter_kind(adapter: sp::AdapterKind) -> wire::AdapterKind {
         sp::AdapterKind::SherpaZipformerTransducerV1 => {
             wire::AdapterKind::SherpaZipformerTransducerV1
         }
+        sp::AdapterKind::SherpaOmnilingualCtcV1 => wire::AdapterKind::SherpaOmnilingualCtcV1,
     }
 }
 
@@ -1963,5 +1964,219 @@ sha256 = "{}"
             Err("staged_weights_size_invalid".to_owned())
         );
         fs::write(staged_ok.join("encoder.int8.weights"), &weights).unwrap();
+    }
+
+    fn build_omnilingual_onnx(
+        domain: &str,
+        ext_ref: Option<(&str, u64, u64)>,
+        output_dims: &[Option<u64>],
+        meta: &[(&str, &str)],
+    ) -> Vec<u8> {
+        let mut graph = Vec::new();
+        if let Some((weights_name, offset, length)) = ext_ref {
+            let mut tensor = Vec::new();
+            encode_len_delim(13, &encode_kv("location", weights_name), &mut tensor);
+            encode_len_delim(13, &encode_kv("offset", &offset.to_string()), &mut tensor);
+            encode_len_delim(13, &encode_kv("length", &length.to_string()), &mut tensor);
+            encode_varint_field(14, 1, &mut tensor);
+            encode_len_delim(5, &tensor, &mut graph);
+        }
+        let mut shape = Vec::new();
+        for dim in output_dims {
+            let mut d = Vec::new();
+            match dim {
+                Some(v) => encode_varint_field(1, *v, &mut d),
+                None => encode_len_delim(2, b"frames", &mut d),
+            }
+            encode_len_delim(1, &d, &mut shape);
+        }
+        let mut tensor_type = Vec::new();
+        encode_varint_field(1, 1, &mut tensor_type);
+        encode_len_delim(2, &shape, &mut tensor_type);
+        let mut type_proto = Vec::new();
+        encode_len_delim(1, &tensor_type, &mut type_proto);
+        let mut value_info = Vec::new();
+        encode_len_delim(1, b"logits", &mut value_info);
+        encode_len_delim(2, &type_proto, &mut value_info);
+        encode_len_delim(12, &value_info, &mut graph);
+
+        let mut opset = Vec::new();
+        if !domain.is_empty() {
+            encode_len_delim(1, domain.as_bytes(), &mut opset);
+        }
+        encode_varint_field(2, 17, &mut opset);
+        let mut model = Vec::new();
+        encode_varint_field(1, 8, &mut model);
+        encode_len_delim(7, &graph, &mut model);
+        encode_len_delim(8, &opset, &mut model);
+        for &(k, v) in meta {
+            encode_len_delim(14, &encode_kv(k, v), &mut model);
+        }
+        model
+    }
+
+    fn build_staged_burmese_pack(
+        staged_dir: &Path,
+        graph_bytes: &[u8],
+        weights_bytes: &[u8],
+    ) -> sp::FamilyDescriptor {
+        let tokens = b"<s> 0\n".to_vec();
+        let notice = b"Nara SAR Apache-2.0 notice\n".to_vec();
+        fs::create_dir_all(staged_dir).expect("create staged dir");
+        fs::write(staged_dir.join("acoustic.int8.weights"), weights_bytes).expect("write weights");
+        fs::write(staged_dir.join("acoustic.int8.onnx"), graph_bytes).expect("write graph");
+        fs::write(staged_dir.join("tokens.txt"), &tokens).expect("write tokens");
+        fs::write(staged_dir.join("NOTICE.txt"), &notice).expect("write notice");
+        let toml = format!(
+            r#"
+schema = 1
+unit = "speech-nara-sar-ext2"
+family_id = "nara-sar-ext2"
+revision = "r1"
+upstream_repo = "https://huggingface.co/YeeNyunn/nara-sar"
+upstream_revision = "d3c838894d9be4f4e8195a7abccaf00ebeb407ef"
+adapter = "sherpa-omnilingual-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 160000
+expected_vocab_size = 9865
+
+[[profiles]]
+profile_id = "nara-sar-ext2-r1-my"
+language_tag = "my"
+graph_member = "acoustic.int8.onnx"
+
+[[members]]
+filename = "acoustic.int8.weights"
+role = "weights"
+origin_key = "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "acoustic.int8.onnx"
+role = "model_graph"
+origin_key = "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-nara-sar-ext2/r1/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-nara-sar-ext2/r1/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+            weights_bytes.len(),
+            wire::sha256_hex(weights_bytes),
+            graph_bytes.len(),
+            wire::sha256_hex(graph_bytes),
+            tokens.len(),
+            wire::sha256_hex(&tokens),
+            notice.len(),
+            wire::sha256_hex(&notice),
+        );
+        sp::FamilyDescriptor::from_toml_str(&toml).expect("valid burmese descriptor")
+    }
+
+    #[test]
+    fn v1_component_rejects_omnilingual_ctc_and_v2_verifies_rank3_primary_output() {
+        let Some(target) = host_speech_component_target() else {
+            return;
+        };
+        let tmp = TempDir::new().expect("tempdir");
+        let data_v1 = tmp.path().join("data-v1-my");
+        let data_v2 = tmp.path().join("data-v2-my");
+        let weights = vec![0u8; 512];
+        let good_graph = build_omnilingual_onnx(
+            "",
+            Some(("acoustic.int8.weights", 0, 512)),
+            &[Some(1), None, Some(9865)],
+            &[("onnx.infer", "onnxruntime.quant")],
+        );
+        let staged_ok = tmp.path().join("staged-my-ok");
+        let desc = build_staged_burmese_pack(&staged_ok, &good_graph, &weights);
+
+        // 1. Old v1 CTC-only pin rejects omnilingual CTC as non-repairable unsupported adapter.
+        let (v1_pin, _) = write_test_component(
+            &data_v1,
+            target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            None,
+        );
+        let v1_probe = NativeSpeechRuntimeProbe::with_pin(data_v1, v1_pin);
+        assert_eq!(
+            v1_probe.inspect_component_status(&desc, None),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_adapter_unsupported",
+                repairable: false,
+            }
+        );
+
+        // 2. Unified v2 4-adapter pin verifies valid rank-3 [1, frames, 9865] graph cleanly.
+        let (v2_pin, _) = write_test_component(
+            &data_v2,
+            target,
+            vec![
+                wire::AdapterKind::SherpaNemoCtcV1,
+                wire::AdapterKind::SherpaNemoTransducerV1,
+                wire::AdapterKind::SherpaZipformerTransducerV1,
+                wire::AdapterKind::SherpaOmnilingualCtcV1,
+            ],
+            None,
+        );
+        let v2_probe = NativeSpeechRuntimeProbe::with_pin(data_v2, v2_pin);
+        v2_probe
+            .verify_staged(&desc, &staged_ok)
+            .expect("v2 probe verifies valid rank-3 omnilingual CTC pack");
+
+        // 3. Rank-2 [1, 9865] graph fails closed pre-ORT.
+        let rank2_graph = build_omnilingual_onnx(
+            "",
+            Some(("acoustic.int8.weights", 0, 512)),
+            &[Some(1), Some(9865)],
+            &[],
+        );
+        let staged_rank2 = tmp.path().join("staged-my-rank2");
+        let desc_rank2 = build_staged_burmese_pack(&staged_rank2, &rank2_graph, &weights);
+        assert_eq!(
+            v2_probe.verify_staged(&desc_rank2, &staged_rank2),
+            Err("staged_onnx_metadata_mismatch".to_owned())
+        );
+
+        // 4. Wrong static vocab [1, frames, 10288] fails closed pre-ORT.
+        let wrong_vocab_graph = build_omnilingual_onnx(
+            "",
+            Some(("acoustic.int8.weights", 0, 512)),
+            &[Some(1), None, Some(10288)],
+            &[],
+        );
+        let staged_wv = tmp.path().join("staged-my-wrong-vocab");
+        let desc_wv = build_staged_burmese_pack(&staged_wv, &wrong_vocab_graph, &weights);
+        assert_eq!(
+            v2_probe.verify_staged(&desc_wv, &staged_wv),
+            Err("staged_onnx_metadata_mismatch".to_owned())
+        );
+
+        // 5. Contrib domain fails closed pre-ORT.
+        let bad_domain = build_omnilingual_onnx(
+            "com.microsoft",
+            Some(("acoustic.int8.weights", 0, 512)),
+            &[Some(1), None, Some(9865)],
+            &[],
+        );
+        let staged_bd = tmp.path().join("staged-my-bad-domain");
+        let desc_bd = build_staged_burmese_pack(&staged_bd, &bad_domain, &weights);
+        assert_eq!(
+            v2_probe.verify_staged(&desc_bd, &staged_bd),
+            Err("staged_onnx_graph_rejected".to_owned())
+        );
     }
 }

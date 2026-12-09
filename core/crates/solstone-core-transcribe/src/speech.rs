@@ -33,47 +33,85 @@ pub(crate) struct ModelInfo {
     pub(crate) compute_type: String,
 }
 
+fn all_non_starters(s: &str) -> bool {
+    !s.is_empty()
+        && s.chars()
+            .all(|ch| unicode_normalization::char::canonical_combining_class(ch) > 0)
+}
+
 /// Normalize recognition output to Unicode NFC without splitting canonical
 /// combining sequences across adjacent same-precision spans.
 ///
 /// Already-NFC ASCII/Latin/CJC streams take a zero-allocation fast path while
-/// cross-token combining sequences (for example Myanmar U+103A followed by
-/// U+1037 in the next span) merge into one NFC span so both `text` and the
-/// concatenation of `spans` are canonical NFC.
+/// cross-token combining sequences (including multi-mark Myanmar CTC cascades
+/// and non-starter-bridged triples) merge back to the last preceding starter
+/// within the same precision so both `text` and the concatenation of `spans`
+/// are canonical NFC, preserving `start == end` for merged `TokenOnset` spans.
 pub(crate) fn normalize_recognition_nfc(mut recognition: Recognition) -> Recognition {
     let mut merged: Vec<SpeechSpan> = Vec::with_capacity(recognition.spans.len());
     for mut span in recognition.spans {
         if !is_nfc(&span.text) {
             span.text = span.text.nfc().collect();
         }
-        let cross_boundary_non_nfc = merged.last().is_some_and(|prev| {
-            prev.precision == span.precision
-                && span
-                    .text
-                    .chars()
-                    .next()
-                    .is_some_and(|first| !first.is_ascii())
-                && {
-                    let mut joined = String::with_capacity(prev.text.len() + span.text.len());
-                    joined.push_str(&prev.text);
-                    joined.push_str(&span.text);
-                    !is_nfc(&joined)
+        let mut candidate = span;
+        while !merged.is_empty()
+            && candidate
+                .text
+                .chars()
+                .next()
+                .is_some_and(|first| !first.is_ascii())
+        {
+            let mut start_idx = merged.len();
+            while start_idx > 0 && merged[start_idx - 1].precision == candidate.precision {
+                start_idx -= 1;
+                if !all_non_starters(&merged[start_idx].text) {
+                    break;
                 }
-        });
-        if cross_boundary_non_nfc {
-            let prev = merged.last_mut().expect("checked above");
-            let mut joined = String::with_capacity(prev.text.len() + span.text.len());
-            joined.push_str(&prev.text);
-            joined.push_str(&span.text);
-            prev.text = joined.nfc().collect();
-            prev.end = prev.end.max(span.end);
-            prev.probability = match (prev.probability, span.probability) {
-                (Some(a), Some(b)) => Some(a.min(b)),
-                _ => None,
+            }
+            if start_idx == merged.len() {
+                break;
+            }
+            let total_len: usize = merged[start_idx..]
+                .iter()
+                .map(|s| s.text.len())
+                .sum::<usize>()
+                + candidate.text.len();
+            let mut joined = String::with_capacity(total_len);
+            for prev in &merged[start_idx..] {
+                joined.push_str(&prev.text);
+            }
+            joined.push_str(&candidate.text);
+            if is_nfc(&joined) {
+                break;
+            }
+            let all_token_onsets = candidate.precision == Precision::Token
+                && candidate.start == candidate.end
+                && merged[start_idx..].iter().all(|s| s.start == s.end);
+            let merged_start = merged[start_idx].start;
+            let merged_end = if all_token_onsets {
+                merged_start
+            } else {
+                merged[start_idx..]
+                    .iter()
+                    .fold(candidate.end, |acc, s| acc.max(s.end))
             };
-        } else {
-            merged.push(span);
+            let mut merged_prob = candidate.probability;
+            for prev in &merged[start_idx..] {
+                merged_prob = match (merged_prob, prev.probability) {
+                    (Some(a), Some(b)) => Some(a.min(b)),
+                    _ => None,
+                };
+            }
+            merged.truncate(start_idx);
+            candidate = SpeechSpan {
+                text: joined.nfc().collect(),
+                start: merged_start,
+                end: merged_end,
+                probability: merged_prob,
+                precision: candidate.precision,
+            };
         }
+        merged.push(candidate);
     }
     recognition.spans = merged;
     if !is_nfc(&recognition.text) {
@@ -144,17 +182,22 @@ pub(crate) enum SeamSpacing {
     /// Always insert a space across non-overlapping/fallback seams unless
     /// whitespace is already present (space-delimited Indic CTC adapters).
     AlwaysSpace,
-    /// Preserve unspaced Thai/Han joins across seams while inserting a single
-    /// space when Latin/ASCII word boundaries (or Thai/Han <-> Latin transitions)
-    /// meet across a non-overlapping, fallback, or inter-interval seam.
+    /// Preserve unspaced Thai/Myanmar/Han joins across seams while inserting a
+    /// single space when Latin/ASCII word boundaries (or unspaced-script <->
+    /// Latin transitions) meet across a non-overlapping, fallback, or
+    /// inter-interval seam.
     MixedLatinWordBoundary,
 }
 
 #[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
-fn is_unspaced_thai_or_han(ch: char) -> bool {
+fn is_unspaced_script(ch: char) -> bool {
     matches!(
         ch as u32,
         0x0E00..=0x0E7F // Thai
+            | 0x1000..=0x1049 // Myanmar letters, digits, marks (excluding U+104A/U+104B punctuation)
+            | 0x104C..=0x109F // Myanmar extended letters and signs
+            | 0xA9E0..=0xA9FF // Myanmar Extended-B
+            | 0xAA60..=0xAA7F // Myanmar Extended-A
             | 0x3400..=0x4DBF // CJK Unified Ideographs Extension A
             | 0x4E00..=0x9FFF // CJK Unified Ideographs
             | 0xF900..=0xFAFF // CJK Compatibility Ideographs
@@ -164,7 +207,7 @@ fn is_unspaced_thai_or_han(ch: char) -> bool {
 
 #[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
 fn is_spaced_word_char(ch: char) -> bool {
-    ch.is_alphanumeric() && !is_unspaced_thai_or_han(ch)
+    ch.is_alphanumeric() && !is_unspaced_script(ch)
 }
 
 #[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
@@ -184,12 +227,15 @@ pub(crate) fn needs_seam_space(spacing: SeamSpacing, left: &str, right: &str) ->
             let (Some(l), Some(r)) = (left.chars().next_back(), right.chars().next()) else {
                 return false;
             };
+            if unicode_normalization::char::is_combining_mark(r) {
+                return false;
+            }
             let ascii_clause_or_closing =
                 matches!(l, '.' | ',' | '!' | '?' | ':' | ';' | ')' | ']' | '%');
             (is_spaced_word_char(l) && is_spaced_word_char(r))
-                || (is_unspaced_thai_or_han(l) && is_spaced_word_char(r))
-                || (is_spaced_word_char(l) && is_unspaced_thai_or_han(r))
-                || (ascii_clause_or_closing && (r.is_alphabetic() || is_unspaced_thai_or_han(r)))
+                || (is_unspaced_script(l) && is_spaced_word_char(r))
+                || (is_spaced_word_char(l) && is_unspaced_script(r))
+                || (ascii_clause_or_closing && (r.is_alphabetic() || is_unspaced_script(r)))
         }
     }
 }
@@ -331,6 +377,24 @@ fn has_grapheme_boundary(left: &str, right: &str) -> bool {
         .any(|(offset, _)| offset == split_at)
 }
 
+fn crosses_nfc_boundary(left: &str, right: &str) -> bool {
+    if left.is_empty() || right.is_empty() {
+        return false;
+    }
+    let Some(first) = right.chars().next() else {
+        return false;
+    };
+    if unicode_normalization::char::is_combining_mark(first) {
+        return true;
+    }
+    if first.is_ascii() {
+        return false;
+    }
+    let mut joined: String = left.nfc().collect();
+    joined.extend(right.nfc());
+    !is_nfc(&joined)
+}
+
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
     let mut units: Vec<AtomicUnit> = Vec::with_capacity(spans.len());
@@ -346,21 +410,11 @@ fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
             if !same_precision {
                 return false;
             }
-            if !has_grapheme_boundary(&prev.text, &span.text) {
-                return true;
-            }
             // Keep Unicode combining marks (including Mc dependent vowel signs such as
             // Myanmar U+102C/U+102B that UAX #29 excludes from SpacingMark) and
-            // canonical-reordering sequences attached to their preceding unit.
-            span.text.chars().next().is_some_and(|first| {
-                unicode_normalization::char::is_combining_mark(first)
-                    || (!first.is_ascii() && {
-                        let mut joined = String::with_capacity(prev.text.len() + span.text.len());
-                        joined.push_str(&prev.text);
-                        joined.push_str(&span.text);
-                        !is_nfc(&joined)
-                    })
-            })
+            // cross-boundary canonical compositions attached to their preceding unit.
+            !has_grapheme_boundary(&prev.text, &span.text)
+                || crosses_nfc_boundary(&prev.text, &span.text)
         });
         if extend_prev {
             let prev = units.last_mut().expect("checked above");
@@ -778,7 +832,7 @@ impl StatementBoundary {
             || self.last_cluster.ends_with(char::is_whitespace)
             || span.text.chars().next().is_some_and(|c| {
                 matches!(c as u32,
-                0x0e00..=0x0e7f | 0x1000..=0x109f | 0xa9e0..=0xa9ff | 0xaa60..=0xaa7f |
+                0x0e00..=0x0e7f | 0x1000..=0x1049 | 0x104c..=0x109f | 0xa9e0..=0xa9ff | 0xaa60..=0xaa7f |
                 0x3400..=0x4dbf | 0x4e00..=0x9fff | 0xf900..=0xfaff | 0x20000..=0x323af)
             });
         let prev_len = self.last_cluster.len();
@@ -793,6 +847,12 @@ impl StatementBoundary {
             tail = cluster;
         }
         let trailing_punct_only = is_trailing_punctuation_only(&span.text);
+        // Keep Unicode combining marks (including Myanmar Mc dependent vowel and
+        // visarga signs U+102B/U+102C/U+1038 that UAX #29 treats as GCB=Other)
+        // and cross-boundary canonical compositions attached to their syllable.
+        if prev_len > 0 && crosses_nfc_boundary(&joined[..prev_len], &span.text) {
+            boundary = false;
+        }
         let should_break = self.last_precision.is_some_and(|previous| {
             previous != span.precision
                 || previous == Precision::Segment
@@ -1657,5 +1717,158 @@ mod tests {
         // Opening quote after sentence end still starts a new statement.
         assert!(!state.observe(&onset("。", 13.20), None));
         assert!(state.observe(&onset("「", 13.40), None));
+    }
+
+    #[test]
+    fn burmese_starter_bounded_nfc_seam_spacing_and_statement_boundary_guards() {
+        // 1. Starter-bounded NFC merges non-starter-bridged triples and 3-mark Myanmar CTC
+        //    cascades while preserving start == end on TokenOnset spans and end.max() on intervals.
+        let onset_triple = normalize_recognition_nfc(Recognition {
+            text: "i\u{0329}\u{0306}".into(),
+            spans: vec![
+                onset("i", 0.04),
+                onset("\u{0329}", 0.06),
+                onset("\u{0306}", 0.08),
+            ],
+        });
+        assert_eq!(onset_triple.spans.len(), 1);
+        assert_eq!(onset_triple.spans[0].text, "\u{012D}\u{0329}");
+        assert!(is_nfc(&onset_triple.spans[0].text));
+        assert_eq!(
+            (onset_triple.spans[0].start, onset_triple.spans[0].end),
+            (0.04, 0.04),
+            "merged TokenOnset spans must preserve start == end"
+        );
+
+        let interval_triple = normalize_recognition_nfc(Recognition {
+            text: "i\u{0329}\u{0306}".into(),
+            spans: vec![
+                fragment("i", 0.04),
+                fragment("\u{0329}", 0.06),
+                fragment("\u{0306}", 0.08),
+            ],
+        });
+        assert_eq!(interval_triple.spans.len(), 1);
+        assert_eq!(interval_triple.spans[0].text, "\u{012D}\u{0329}");
+        assert!((interval_triple.spans[0].start - 0.04).abs() < 1e-9);
+        assert!((interval_triple.spans[0].end - 0.18).abs() < 1e-9);
+
+        for (raw, expected) in [
+            (
+                vec![
+                    onset("က", 0.10),
+                    onset("\u{103A}", 0.12),
+                    onset("\u{103A}", 0.14),
+                    onset("\u{1037}", 0.16),
+                ],
+                "က\u{1037}\u{103A}\u{103A}",
+            ),
+            (
+                vec![
+                    onset("က", 0.10),
+                    onset("\u{103A}", 0.12),
+                    onset("\u{1039}", 0.14),
+                    onset("\u{1037}", 0.16),
+                ],
+                "က\u{1037}\u{103A}\u{1039}",
+            ),
+        ] {
+            let rec = normalize_recognition_nfc(Recognition {
+                text: String::new(),
+                spans: raw,
+            });
+            let joined: String = rec.spans.iter().map(|s| s.text.as_str()).collect();
+            assert!(is_nfc(&joined), "joined must be NFC: {joined:?}");
+            assert_eq!(joined, expected);
+            for span in &rec.spans {
+                assert_eq!(span.start, span.end, "TokenOnset end must remain == start");
+            }
+        }
+
+        // 2. Myanmar seam spacing: unspaced Myanmar+Myanmar, spaced around Latin, no space before
+        //    Myanmar punctuation (U+104A/U+104B) or combining marks; AlwaysSpace untouched.
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "မြန်မာ",
+            "ဘာသာ"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "မြန်မာ",
+            "USGS"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "USGS",
+            "မြန်မာ"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "USGS",
+            "Apple"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "USGS",
+            "။"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "USGS",
+            "၊"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "USGS",
+            "\u{103A}"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "100%",
+            "\u{102C}"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "100%",
+            "မြန်မာ"
+        ));
+        assert!(needs_seam_space(SeamSpacing::AlwaysSpace, "USGS", "။"));
+
+        // 3. StatementBoundary::observe at >= 80 graphemes never splits Myanmar Mc dependent
+        //    vowel/visarga signs (U+102C/U+102B/U+1038) or non-NFC reorderings mid-syllable,
+        //    and keeps Myanmar sentence ender U+104B attached to its sentence.
+        for mark in ["\u{102C}", "\u{102B}", "\u{1038}"] {
+            let mut st = StatementBoundary::default();
+            assert!(!st.observe(&onset(&format!("{}သေ", "က".repeat(79)), 0.0), None));
+            assert!(
+                !st.observe(&onset(mark, 0.22), None),
+                "Myanmar Mc mark {mark:?} must not open a new statement mid-syllable"
+            );
+            assert!(
+                st.observe(&onset("တ", 0.30), None),
+                "next syllable after {mark:?} must break cleanly"
+            );
+        }
+        {
+            let mut st = StatementBoundary::default();
+            assert!(!st.observe(&onset(&format!("{}သည\u{103A}", "က".repeat(78)), 0.0), None));
+            assert!(
+                !st.observe(&onset("\u{1037}", 0.22), None),
+                "non-NFC Myanmar combining mark must not break mid-syllable at length limit"
+            );
+            assert!(st.observe(&onset("တ", 0.30), None));
+        }
+        {
+            let mut st = StatementBoundary::default();
+            assert!(!st.observe(&onset(&"က".repeat(80), 0.0), None));
+            assert!(
+                !st.observe(&onset("။", 0.2), None),
+                "U+104B must remain attached to its sentence at length limit"
+            );
+            assert!(
+                st.observe(&onset("တ", 0.3), None),
+                "next syllable after U+104B must start the next statement"
+            );
+        }
     }
 }

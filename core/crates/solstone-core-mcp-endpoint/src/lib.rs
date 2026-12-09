@@ -104,6 +104,8 @@ mod source_freeze_barrier;
 mod source_release;
 mod speaker_filter;
 #[cfg(test)]
+mod speech_search_burmese_tests;
+#[cfg(test)]
 mod speech_search_mandarin_tests;
 #[cfg(test)]
 mod speech_search_tests;

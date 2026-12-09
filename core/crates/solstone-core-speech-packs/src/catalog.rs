@@ -56,6 +56,20 @@ pub const X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES: &[u8] =
 pub const X_ASR_ZH_EN_EXT2_FAMILY_ID: &str = "x-asr-zh-en-ext2";
 pub const X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID: &str = "x-asr-zh-en-ext2-r1-zh-hans";
 
+/// Committed single-source-of-truth recipe for the Burmese Nara SAR INT8
+/// external-weights omnilingual CTC family (`r1`).
+pub const NARA_SAR_EXT2_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/nara-sar-ext2-r1/recipe.toml");
+
+/// Committed Apache-2.0 attribution and modification notice shipped inside the
+/// `nara-sar-ext2` `r1` sealed generation.
+pub const NARA_SAR_EXT2_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/nara-sar-ext2-r1/NOTICE.txt");
+
+/// Canonical family and profile identifiers for the Burmese Nara SAR pack.
+pub const NARA_SAR_EXT2_FAMILY_ID: &str = "nara-sar-ext2";
+pub const NARA_SAR_EXT2_R1_MY_PROFILE_ID: &str = "nara-sar-ext2-r1-my";
+
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AdapterKind {
@@ -65,6 +79,8 @@ pub enum AdapterKind {
     SherpaNemoTransducerV1,
     #[serde(rename = "sherpa-zipformer-transducer-v1")]
     SherpaZipformerTransducerV1,
+    #[serde(rename = "sherpa-omnilingual-ctc-v1")]
+    SherpaOmnilingualCtcV1,
 }
 
 impl AdapterKind {
@@ -74,6 +90,17 @@ impl AdapterKind {
             self,
             Self::SherpaNemoTransducerV1 | Self::SherpaZipformerTransducerV1
         )
+    }
+
+    /// Hard maximum audio window length in 16 kHz samples permitted for this adapter.
+    #[must_use]
+    pub const fn max_window_samples_upper_bound(self) -> u32 {
+        match self {
+            Self::SherpaOmnilingualCtcV1 => 160_000,
+            Self::SherpaNemoCtcV1
+            | Self::SherpaNemoTransducerV1
+            | Self::SherpaZipformerTransducerV1 => 480_000,
+        }
     }
 }
 
@@ -226,9 +253,10 @@ impl FamilyDescriptor {
                 self.sample_rate_hz
             )));
         }
-        if self.max_window_samples == 0 || self.max_window_samples > 480_000 {
+        let max_window_upper = self.adapter.max_window_samples_upper_bound();
+        if self.max_window_samples == 0 || self.max_window_samples > max_window_upper {
             return Err(CatalogError::Invalid(format!(
-                "max_window_samples must be in 1..=480000, got {}",
+                "max_window_samples must be in 1..={max_window_upper}, got {}",
                 self.max_window_samples
             )));
         }
@@ -334,7 +362,7 @@ impl FamilyDescriptor {
         }
 
         match self.adapter {
-            AdapterKind::SherpaNemoCtcV1 => {
+            AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
                 if !encoder_graphs.is_empty()
                     || !decoder_graphs.is_empty()
                     || !joiner_graphs.is_empty()
@@ -374,7 +402,7 @@ impl FamilyDescriptor {
                 )));
             }
             match self.adapter {
-                AdapterKind::SherpaNemoCtcV1 => {
+                AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
                     if !ctc_graphs.contains(profile.graph_member.as_str()) {
                         return Err(CatalogError::Invalid(format!(
                             "profile {} references undeclared model_graph member {}",
@@ -555,7 +583,10 @@ impl SpeechPackCatalog {
         let x_asr_zh = FamilyDescriptor::from_toml_str(X_ASR_ZH_EN_EXT2_R1_RECIPE_TOML)?;
         verify_notice(&x_asr_zh, X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES)?;
 
-        Self::from_families(vec![indic, pathumma, x_asr_zh])
+        let nara = FamilyDescriptor::from_toml_str(NARA_SAR_EXT2_R1_RECIPE_TOML)?;
+        verify_notice(&nara, NARA_SAR_EXT2_R1_NOTICE_BYTES)?;
+
+        Self::from_families(vec![indic, pathumma, x_asr_zh, nara])
     }
 
     /// Embedded compile-time `NOTICE.txt` bytes for a compiled speech pack family,
@@ -566,6 +597,7 @@ impl SpeechPackCatalog {
             INDIC_600M_EXT2_FAMILY_ID => Some(INDIC_600M_EXT2_R1_NOTICE_BYTES),
             PATHUMMA_0_6B_EXT2_FAMILY_ID => Some(PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES),
             X_ASR_ZH_EN_EXT2_FAMILY_ID => Some(X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES),
+            NARA_SAR_EXT2_FAMILY_ID => Some(NARA_SAR_EXT2_R1_NOTICE_BYTES),
             _ => None,
         }
     }
@@ -884,5 +916,131 @@ mod mandarin_catalog_tests {
         );
         assert!(doc.text.contains("Apache License"));
         assert!(doc.text.contains("encoder.int8.weights"));
+    }
+}
+
+#[cfg(test)]
+mod burmese_catalog_tests {
+    use super::*;
+
+    const PINNED_INDIC_R1_DESCRIPTOR_DIGEST: &str =
+        "df52182a2c3429dbd69a445c36233221bf2ae1508216779c2d600b497026edb2";
+    const PINNED_PATHUMMA_R1_DESCRIPTOR_DIGEST: &str =
+        "ccdb435cc1744f6f8ddfa2d7c539d331a70666c84580614857d14ee96e2d7827";
+    const PINNED_X_ASR_ZH_R1_DESCRIPTOR_DIGEST: &str =
+        "c876190086f701fe12352c71278acf82edbd3233797b97f959ed8985fdf38724";
+
+    #[test]
+    fn compiled_catalog_preserves_existing_digests_and_loads_nara_sar_burmese() {
+        let catalog = SpeechPackCatalog::compiled().expect("compiled catalog valid");
+        assert_eq!(
+            catalog
+                .family(INDIC_600M_EXT2_FAMILY_ID)
+                .expect("indic family")
+                .descriptor_digest(),
+            PINNED_INDIC_R1_DESCRIPTOR_DIGEST,
+            "adding Burmese must not shift indic-600m-ext2-r1 descriptor_digest"
+        );
+        assert_eq!(
+            catalog
+                .family(PATHUMMA_0_6B_EXT2_FAMILY_ID)
+                .expect("pathumma family")
+                .descriptor_digest(),
+            PINNED_PATHUMMA_R1_DESCRIPTOR_DIGEST,
+            "adding Burmese must not shift pathumma-0.6b-ext2-r1 descriptor_digest"
+        );
+        assert_eq!(
+            catalog
+                .family(X_ASR_ZH_EN_EXT2_FAMILY_ID)
+                .expect("x-asr-zh-en family")
+                .descriptor_digest(),
+            PINNED_X_ASR_ZH_R1_DESCRIPTOR_DIGEST,
+            "adding Burmese must not shift x-asr-zh-en-ext2-r1 descriptor_digest"
+        );
+
+        let burmese = catalog
+            .family(NARA_SAR_EXT2_FAMILY_ID)
+            .expect("nara-sar burmese family present");
+        assert_eq!(burmese.adapter, AdapterKind::SherpaOmnilingualCtcV1);
+        assert_eq!(burmese.helper_protocol, HelperProtocol::SpeechWorkerV1);
+        assert_eq!(burmese.sample_rate_hz, 16_000);
+        assert_eq!(burmese.max_window_samples, 160_000);
+        assert_eq!(burmese.expected_vocab_size, Some(9865));
+        assert_eq!(burmese.expected_subsampling_factor, None);
+        assert_eq!(burmese.model_bytes(), 366_021_725);
+        assert_eq!(burmese.notices_bytes(), 16_999);
+        assert_eq!(burmese.total_member_bytes(), 366_038_724);
+        assert_eq!(burmese.members.len(), 4);
+
+        let profile = burmese
+            .profile_for_demand(NARA_SAR_EXT2_R1_MY_PROFILE_ID, "my")
+            .expect("burmese profile present");
+        assert_eq!(profile.graph_member, "acoustic.int8.onnx");
+        assert_eq!(profile.decoder_member, None);
+        assert_eq!(profile.joiner_member, None);
+
+        let embedded = SpeechPackCatalog::embedded_notice_bytes(NARA_SAR_EXT2_FAMILY_ID)
+            .expect("embedded Burmese notice bytes");
+        assert_eq!(embedded.len(), 16_999);
+        assert_eq!(
+            format!("{:x}", Sha256::digest(embedded)),
+            "3124cacd0de7722b905f056cf40cfa00aabff92f8b342bc616dc3213e42eec6c"
+        );
+    }
+
+    #[test]
+    fn omnilingual_ctc_catalog_role_cardinality_negative_twins_fail_closed() {
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        let burmese = catalog.family(NARA_SAR_EXT2_FAMILY_ID).unwrap().clone();
+
+        // Profile with decoder_member fails closed.
+        let mut with_dec = burmese.clone();
+        with_dec.profiles[0].decoder_member = Some("acoustic.int8.onnx".to_owned());
+        assert!(with_dec.validate().is_err());
+
+        // Profile with joiner_member fails closed.
+        let mut with_joi = burmese.clone();
+        with_joi.profiles[0].joiner_member = Some("acoustic.int8.onnx".to_owned());
+        assert!(with_joi.validate().is_err());
+
+        // Transducer graph member roles fail closed.
+        for bad_role in [
+            MemberRole::EncoderGraph,
+            MemberRole::DecoderGraph,
+            MemberRole::JoinerGraph,
+        ] {
+            let mut bad = burmese.clone();
+            bad.members
+                .iter_mut()
+                .find(|m| m.role == MemberRole::ModelGraph)
+                .unwrap()
+                .role = bad_role;
+            assert!(bad.validate().is_err(), "role {bad_role:?} must fail");
+        }
+
+        // Duplicate weights fails closed.
+        let mut dup_weights = burmese.clone();
+        let mut extra_w = dup_weights
+            .members
+            .iter()
+            .find(|m| m.role == MemberRole::Weights)
+            .unwrap()
+            .clone();
+        extra_w.filename = "extra.weights".to_owned();
+        extra_w.origin_key = "assets/speech-nara-sar-ext2/r1/extra.weights".to_owned();
+        dup_weights.members.push(extra_w);
+        assert!(dup_weights.validate().is_err());
+
+        // Over-10-second max_window_samples fails closed for omnilingual CTC.
+        let mut over_10s = burmese.clone();
+        over_10s.max_window_samples = 160_001;
+        assert!(over_10s.validate().is_err());
+
+        // Zero ModelGraph members fails closed.
+        let mut no_graph = burmese;
+        no_graph
+            .members
+            .retain(|m| m.role != MemberRole::ModelGraph);
+        assert!(no_graph.validate().is_err());
     }
 }

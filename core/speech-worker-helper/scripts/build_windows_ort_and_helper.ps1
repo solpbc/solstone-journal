@@ -4,7 +4,7 @@
 # Network-denied controlled offline Windows x64 and ARM64 build for
 # solstone-speech-worker (speech-worker-v1 / speech-worker-v2):
 #   1. CPU-only reduced-ops ONNX Runtime 1.25.0 (37-op Indic config for v1 or
-#      unified 54-op speech config for v2, telemetry OFF, contrib/ML ops OFF,
+#      unified 55-op speech config for v2, telemetry OFF, contrib/ML ops OFF,
 #      ARM64 FP16 activation patch + Arm KleidiAI v1.20.0).
 #   2. Static sherpa-onnx v2.0.3 (pinned local archives seeded in build root
 #      under outbound firewall deny rules; kaldi-hmm-gmm /MT->/MD patch
@@ -250,7 +250,7 @@ try {
 
     if ($ComponentVersion -eq 'v2') {
         $opsConfigName = 'speech-required-operators.config'
-        $expectedOpsSha = 'ea82505e3f4bef8c67fd92cc952f89b346fe19eab18c3dbff08e1f078bb27a5a'
+        $expectedOpsSha = 'e249142da73e048fc9958a566ab5750e728f8040e8b48ae60a21f64d40dbbc26'
     } else {
         $opsConfigName = 'indic-required-operators.config'
         $expectedOpsSha = 'aaa4b6adda4024601dba63510716d563a60e3a9c683403d18adea09065354b9f'

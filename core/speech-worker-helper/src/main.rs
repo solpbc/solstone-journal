@@ -58,6 +58,13 @@ trait SpeechBackend {
         num_threads: u16,
         sample_rate: u32,
     ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)>;
+    fn open_omnilingual_ctc(
+        &self,
+        graph_path: &Path,
+        tokens_path: &Path,
+        num_threads: u16,
+        sample_rate: u32,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)>;
     #[allow(clippy::too_many_arguments)]
     fn open_transducer(
         &self,
@@ -103,6 +110,12 @@ mod native_backend {
         fn solstone_speech_ort_version() -> *const c_char;
         fn solstone_speech_init_ort(ort_library_path: *const c_char) -> i32;
         fn solstone_speech_open_nemo_ctc(
+            model_path: *const c_char,
+            tokens_path: *const c_char,
+            num_threads: i32,
+            sample_rate: i32,
+        ) -> *mut SolstoneRecognizerHandle;
+        fn solstone_speech_open_omnilingual_ctc(
             model_path: *const c_char,
             tokens_path: *const c_char,
             num_threads: i32,
@@ -279,6 +292,45 @@ mod native_backend {
             Ok(Box::new(NativeRecognizer(rec_ptr)))
         }
 
+        fn open_omnilingual_ctc(
+            &self,
+            graph_path: &Path,
+            tokens_path: &Path,
+            num_threads: u16,
+            sample_rate: u32,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            let graph_c = CString::new(graph_path.to_str().ok_or_else(|| {
+                (
+                    ErrorCode::ModelLoadFailed,
+                    "non-UTF-8 graph path".to_owned(),
+                )
+            })?)
+            .map_err(|_| (ErrorCode::ModelLoadFailed, "NUL in graph path".to_owned()))?;
+            let tokens_c = CString::new(tokens_path.to_str().ok_or_else(|| {
+                (
+                    ErrorCode::ModelLoadFailed,
+                    "non-UTF-8 tokens path".to_owned(),
+                )
+            })?)
+            .map_err(|_| (ErrorCode::ModelLoadFailed, "NUL in tokens path".to_owned()))?;
+
+            let rec_ptr = unsafe {
+                solstone_speech_open_omnilingual_ctc(
+                    graph_c.as_ptr(),
+                    tokens_c.as_ptr(),
+                    i32::from(num_threads),
+                    sample_rate as i32,
+                )
+            };
+            if rec_ptr.is_null() {
+                return Err((
+                    ErrorCode::ModelLoadFailed,
+                    format!("omnilingual CTC open failed: {}", c_last_error()),
+                ));
+            }
+            Ok(Box::new(NativeRecognizer(rec_ptr)))
+        }
+
         fn open_transducer(
             &self,
             encoder_path: &Path,
@@ -384,6 +436,19 @@ impl SpeechBackend for UnavailableBackend {
     }
 
     fn open_nemo_ctc(
+        &self,
+        _graph_path: &Path,
+        _tokens_path: &Path,
+        _num_threads: u16,
+        _sample_rate: u32,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+        Err((
+            ErrorCode::RuntimeLoadFailed,
+            "native sherpa-onnx backend not enabled in this build".to_owned(),
+        ))
+    }
+
+    fn open_omnilingual_ctc(
         &self,
         _graph_path: &Path,
         _tokens_path: &Path,
@@ -707,6 +772,20 @@ fn handle_open(
             })?;
             backend.open_nemo_ctc(&graph_path, &tokens_path, req.num_threads, req.sample_rate)?
         }
+        AdapterKind::SherpaOmnilingualCtcV1 => {
+            let graph_path = graph_path.ok_or_else(|| {
+                (
+                    ErrorCode::VerificationFailed,
+                    "missing graph member".to_owned(),
+                )
+            })?;
+            backend.open_omnilingual_ctc(
+                &graph_path,
+                &tokens_path,
+                req.num_threads,
+                req.sample_rate,
+            )?
+        }
         AdapterKind::SherpaNemoTransducerV1 | AdapterKind::SherpaZipformerTransducerV1 => {
             let encoder_path = encoder_path.ok_or_else(|| {
                 (
@@ -729,7 +808,9 @@ fn handle_open(
             let model_type = match req.adapter {
                 AdapterKind::SherpaNemoTransducerV1 => "nemo_transducer",
                 AdapterKind::SherpaZipformerTransducerV1 => "transducer",
-                AdapterKind::SherpaNemoCtcV1 => unreachable!(),
+                AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
+                    unreachable!()
+                }
             };
             backend.open_transducer(
                 &encoder_path,
@@ -1090,7 +1171,9 @@ mod tests {
         model
     }
 
-    struct MockRecognizer;
+    struct MockRecognizer {
+        decode_calls: std::sync::Arc<AtomicU64>,
+    }
 
     impl RecognizerInstance for MockRecognizer {
         fn decode(
@@ -1098,6 +1181,7 @@ mod tests {
             _sample_rate: u32,
             _samples: &[f32],
         ) -> Result<RawDecodeOutput, String> {
+            self.decode_calls.fetch_add(1, Ordering::Relaxed);
             Ok(RawDecodeOutput {
                 text: "hello world".to_owned(),
                 tokens: vec!["▁hello".to_owned(), "▁".to_owned(), "world".to_owned()],
@@ -1110,6 +1194,7 @@ mod tests {
     struct MockBackend {
         identity: RuntimeIdentity,
         last_model_type: std::sync::Mutex<Option<String>>,
+        decode_calls: std::sync::Arc<AtomicU64>,
     }
 
     impl SpeechBackend for MockBackend {
@@ -1125,7 +1210,22 @@ mod tests {
             _sample_rate: u32,
         ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
             *self.last_model_type.lock().unwrap() = Some("nemo_ctc".to_owned());
-            Ok(Box::new(MockRecognizer))
+            Ok(Box::new(MockRecognizer {
+                decode_calls: std::sync::Arc::clone(&self.decode_calls),
+            }))
+        }
+
+        fn open_omnilingual_ctc(
+            &self,
+            _graph_path: &Path,
+            _tokens_path: &Path,
+            _num_threads: u16,
+            _sample_rate: u32,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            *self.last_model_type.lock().unwrap() = Some("omnilingual_ctc".to_owned());
+            Ok(Box::new(MockRecognizer {
+                decode_calls: std::sync::Arc::clone(&self.decode_calls),
+            }))
         }
 
         fn open_transducer(
@@ -1139,7 +1239,9 @@ mod tests {
             _sample_rate: u32,
         ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
             *self.last_model_type.lock().unwrap() = Some(model_type.to_owned());
-            Ok(Box::new(MockRecognizer))
+            Ok(Box::new(MockRecognizer {
+                decode_calls: std::sync::Arc::clone(&self.decode_calls),
+            }))
         }
     }
 
@@ -1220,6 +1322,7 @@ mod tests {
                 sherpa_version: "2.0.3".to_owned(),
             },
             last_model_type: std::sync::Mutex::new(None),
+            decode_calls: std::sync::Arc::new(AtomicU64::new(0)),
         };
 
         // 1. Happy path: Open -> Decode -> Close.
@@ -1348,6 +1451,7 @@ mod tests {
                 sherpa_version: "2.0.3".to_owned(),
             },
             last_model_type: std::sync::Mutex::new(None),
+            decode_calls: std::sync::Arc::new(AtomicU64::new(0)),
         };
 
         // 1. NeMo transducer (Pathumma shape): encoder carries vocab_size=2048 & subsampling=8,
@@ -1582,6 +1686,314 @@ mod tests {
             .decode_header()
             .unwrap();
         assert_eq!(err_bad_j.code, ErrorCode::VerificationFailed);
+        assert!(backend.last_model_type.lock().unwrap().is_none());
+    }
+
+    fn build_omnilingual_onnx(
+        ext_ref: Option<(&str, usize)>,
+        output_dims: &[Option<u64>],
+        meta: &[(&str, &str)],
+    ) -> Vec<u8> {
+        let mut graph = Vec::new();
+        if let Some((weights_name, weights_len)) = ext_ref {
+            let mut tensor = Vec::new();
+            encode_len_field(
+                13,
+                &encode_string_entry("location", weights_name),
+                &mut tensor,
+            );
+            encode_len_field(13, &encode_string_entry("offset", "0"), &mut tensor);
+            encode_len_field(
+                13,
+                &encode_string_entry("length", &weights_len.to_string()),
+                &mut tensor,
+            );
+            encode_varint_field(14, 1, &mut tensor);
+            encode_len_field(5, &tensor, &mut graph);
+        }
+        let mut shape = Vec::new();
+        for dim in output_dims {
+            let mut d = Vec::new();
+            match dim {
+                Some(v) => encode_varint_field(1, *v, &mut d),
+                None => encode_len_field(2, b"frames", &mut d),
+            }
+            encode_len_field(1, &d, &mut shape);
+        }
+        let mut tensor_type = Vec::new();
+        encode_varint_field(1, 1, &mut tensor_type);
+        encode_len_field(2, &shape, &mut tensor_type);
+        let mut type_proto = Vec::new();
+        encode_len_field(1, &tensor_type, &mut type_proto);
+        let mut value_info = Vec::new();
+        encode_len_field(1, b"logits", &mut value_info);
+        encode_len_field(2, &type_proto, &mut value_info);
+        encode_len_field(12, &value_info, &mut graph);
+
+        let mut opset = Vec::new();
+        encode_varint_field(2, 17, &mut opset);
+
+        let mut model = Vec::new();
+        encode_varint_field(1, 8, &mut model);
+        encode_len_field(7, &graph, &mut model);
+        encode_len_field(8, &opset, &mut model);
+        for &(k, v) in meta {
+            encode_len_field(14, &encode_string_entry(k, v), &mut model);
+        }
+        model
+    }
+
+    #[test]
+    fn mock_backend_omnilingual_ctc_open_rank3_vocab_and_10s_cap_guards() {
+        let comp = TempDirGuard::new("comp-omni");
+        let gen_dir = TempDirGuard::new("gen-omni");
+        let weights = b"nara-sar-weights-payload";
+        let graph = build_omnilingual_onnx(
+            Some(("acoustic.int8.weights", weights.len())),
+            &[Some(1), None, Some(9865)],
+            &[("onnx.infer", "onnxruntime.quant")],
+        );
+        let tokens = b"<s> 0\n";
+        fs::write(gen_dir.0.join("acoustic.int8.weights"), weights).unwrap();
+        fs::write(gen_dir.0.join("acoustic.int8.onnx"), &graph).unwrap();
+        fs::write(gen_dir.0.join("tokens.txt"), tokens).unwrap();
+
+        let backend = MockBackend {
+            identity: RuntimeIdentity {
+                component_root: comp.0.canonicalize().unwrap(),
+                worker_sha256: hex_sha('1'),
+                ort_sha256: hex_sha('2'),
+                ort_version: "1.31.0".to_owned(),
+                sherpa_version: "2.0.3".to_owned(),
+            },
+            last_model_type: std::sync::Mutex::new(None),
+            decode_calls: std::sync::Arc::new(AtomicU64::new(0)),
+        };
+
+        let open_ok = OpenRequest {
+            protocol_version: PROTOCOL_VERSION,
+            helper_protocol: HelperProtocol::SpeechWorkerV1,
+            profile_id: "nara-sar-ext2-r1-my".to_owned(),
+            generation_id: Some(hex_sha('b')),
+            adapter: AdapterKind::SherpaOmnilingualCtcV1,
+            generation_dir: gen_dir.0.to_str().unwrap().to_owned(),
+            members: vec![
+                ModelMember {
+                    role: ModelRole::Graph,
+                    filename: "acoustic.int8.onnx".to_owned(),
+                    size_bytes: graph.len() as u64,
+                    sha256: sha256_hex(&graph),
+                },
+                ModelMember {
+                    role: ModelRole::ExternalWeights,
+                    filename: "acoustic.int8.weights".to_owned(),
+                    size_bytes: weights.len() as u64,
+                    sha256: sha256_hex(weights),
+                },
+                ModelMember {
+                    role: ModelRole::Tokens,
+                    filename: "tokens.txt".to_owned(),
+                    size_bytes: tokens.len() as u64,
+                    sha256: sha256_hex(tokens),
+                },
+            ],
+            num_threads: 4,
+            sample_rate: SAMPLE_RATE,
+            max_window_samples: 160_000,
+            expected_vocab_size: Some(9865),
+            expected_subsampling_factor: None,
+        };
+
+        // 1. Happy path: Open -> Decode <= 10s -> Close.
+        let mut input = Vec::new();
+        write_frame(
+            &mut input,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_ok, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let (pcm, sha) = encode_pcm_f32le(&[0.0; 1600], 160_000).unwrap();
+        let dec = DecodeRequest {
+            request_id: 1,
+            profile_id: open_ok.profile_id.clone(),
+            sample_rate: SAMPLE_RATE,
+            samples_len: 1600,
+            audio_sha256: sha,
+        };
+        write_frame(
+            &mut input,
+            &Frame::encode_json(MessageKind::DecodeRequest, &dec, pcm).unwrap(),
+            MAX_REQUEST_BODY_BYTES,
+        )
+        .unwrap();
+        write_frame(
+            &mut input,
+            &Frame::encode_json(MessageKind::CloseRequest, &CloseRequest {}, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&input), &mut out),
+            0
+        );
+        assert_eq!(
+            backend.last_model_type.lock().unwrap().as_deref(),
+            Some("omnilingual_ctc")
+        );
+        assert_eq!(backend.decode_calls.load(Ordering::Relaxed), 1);
+
+        // 2. Wrong expected_vocab_size fails BEFORE open_omnilingual_ctc with VerificationFailed.
+        *backend.last_model_type.lock().unwrap() = None;
+        let mut open_wrong_vocab = open_ok.clone();
+        open_wrong_vocab.expected_vocab_size = Some(10288);
+        let mut in_wv = Vec::new();
+        write_frame(
+            &mut in_wv,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_wrong_vocab, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out_wv = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_wv), &mut out_wv),
+            5
+        );
+        let err_wv: ErrorResponse = read_frame(&mut Cursor::new(&out_wv), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_wv.code, ErrorCode::VerificationFailed);
+        assert!(backend.last_model_type.lock().unwrap().is_none());
+
+        // 3. Rank-2 [1, 9865] ONNX graph fails BEFORE open_omnilingual_ctc with VerificationFailed.
+        let bad_rank_graph = build_omnilingual_onnx(
+            Some(("acoustic.int8.weights", weights.len())),
+            &[Some(1), Some(9865)],
+            &[],
+        );
+        fs::write(gen_dir.0.join("bad_rank.onnx"), &bad_rank_graph).unwrap();
+        let mut open_bad_rank = open_ok.clone();
+        open_bad_rank.members[0].filename = "bad_rank.onnx".to_owned();
+        open_bad_rank.members[0].size_bytes = bad_rank_graph.len() as u64;
+        open_bad_rank.members[0].sha256 = sha256_hex(&bad_rank_graph);
+        let mut in_br = Vec::new();
+        write_frame(
+            &mut in_br,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_bad_rank, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out_br = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_br), &mut out_br),
+            5
+        );
+        let err_br: ErrorResponse = read_frame(&mut Cursor::new(&out_br), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_br.code, ErrorCode::VerificationFailed);
+        assert!(backend.last_model_type.lock().unwrap().is_none());
+
+        // 4. Open 160_000-sample session rejects a raw 640_004-byte frame with TooLarge
+        //    BEFORE calling backend.decode.
+        backend.decode_calls.store(0, Ordering::Relaxed);
+        let mut in_raw_big = Vec::new();
+        write_frame(
+            &mut in_raw_big,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_ok, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let hdr_raw = br#"{"request_id":1,"profile_id":"nara-sar-ext2-r1-my","sample_rate":16000,"samples_len":160001,"audio_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}"#;
+        in_raw_big.extend_from_slice(&PROTOCOL_MAGIC);
+        in_raw_big.extend_from_slice(&PROTOCOL_VERSION.to_be_bytes());
+        in_raw_big.extend_from_slice(&(MessageKind::DecodeRequest as u16).to_be_bytes());
+        in_raw_big.extend_from_slice(&(hdr_raw.len() as u32).to_be_bytes());
+        in_raw_big.extend_from_slice(hdr_raw);
+        in_raw_big.extend_from_slice(&(160_001u32 * 4).to_be_bytes());
+        let mut out_raw_big = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_raw_big), &mut out_raw_big),
+            4
+        );
+        let mut cur_rb = Cursor::new(&out_raw_big);
+        let rdy_rb = read_frame(&mut cur_rb, 0).unwrap().unwrap();
+        assert_eq!(rdy_rb.kind, MessageKind::ReadyResponse);
+        let err_rb: ErrorResponse = read_frame(&mut cur_rb, 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_rb.code, ErrorCode::TooLarge);
+        assert_eq!(backend.decode_calls.load(Ordering::Relaxed), 0);
+
+        // 5. Open 160_000-sample session rejects a spoofed samples_len=160_001 header
+        //    with a 4-byte body via AudioTooLong BEFORE calling backend.decode.
+        backend.decode_calls.store(0, Ordering::Relaxed);
+        let mut in_spoof = Vec::new();
+        write_frame(
+            &mut in_spoof,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_ok, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let tiny_body = 0.0_f32.to_le_bytes().to_vec();
+        let spoof_req = DecodeRequest {
+            request_id: 1,
+            profile_id: open_ok.profile_id.clone(),
+            sample_rate: SAMPLE_RATE,
+            samples_len: 160_001,
+            audio_sha256: sha256_hex(&tiny_body),
+        };
+        write_frame(
+            &mut in_spoof,
+            &Frame::encode_json(MessageKind::DecodeRequest, &spoof_req, tiny_body).unwrap(),
+            MAX_REQUEST_BODY_BYTES,
+        )
+        .unwrap();
+        let mut out_spoof = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_spoof), &mut out_spoof),
+            6
+        );
+        let mut cur_sp = Cursor::new(&out_spoof);
+        let rdy_sp = read_frame(&mut cur_sp, 0).unwrap().unwrap();
+        assert_eq!(rdy_sp.kind, MessageKind::ReadyResponse);
+        let err_sp: ErrorResponse = read_frame(&mut cur_sp, 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_sp.code, ErrorCode::AudioTooLong);
+        assert_eq!(backend.decode_calls.load(Ordering::Relaxed), 0);
+
+        // 6. OpenRequest with max_window_samples = 160_001 (> 10s ceiling) fails closed
+        //    with BadRequest BEFORE touching disk or calling open_omnilingual_ctc.
+        *backend.last_model_type.lock().unwrap() = None;
+        let mut open_over_10s = open_ok;
+        open_over_10s.max_window_samples = 160_001;
+        let mut in_o10 = Vec::new();
+        write_frame(
+            &mut in_o10,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_over_10s, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out_o10 = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_o10), &mut out_o10),
+            5
+        );
+        let err_o10: ErrorResponse = read_frame(&mut Cursor::new(&out_o10), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_o10.code, ErrorCode::BadRequest);
         assert!(backend.last_model_type.lock().unwrap().is_none());
     }
 }

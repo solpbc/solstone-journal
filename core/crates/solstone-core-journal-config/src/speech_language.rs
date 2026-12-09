@@ -72,6 +72,17 @@ pub const X_ASR_ZH_EN_EXT2_MODEL_BYTES: u64 = 175_024_009;
 /// Canonical logical profile identifier for Simplified Mandarin X-ASR-zh-en (`r1`).
 pub const X_ASR_ZH_EN_EXT2_ZH_HANS_PROFILE_ID: &str = "x-asr-zh-en-ext2-r1-zh-hans";
 
+/// Burmese Nara SAR INT8 external-weights family identifier (held dark on `main`).
+pub const NARA_SAR_EXT2_FAMILY_ID: &str = "nara-sar-ext2";
+
+/// Measured byte subtotal for the three Burmese model/tokenizer files only
+/// (`acoustic.int8.weights`, `acoustic.int8.onnx`, `tokens.txt`),
+/// excluding optional per-target native helper and notice files.
+pub const NARA_SAR_EXT2_MODEL_BYTES: u64 = 366_021_725;
+
+/// Canonical logical profile identifier for Burmese Nara SAR (`r1`).
+pub const NARA_SAR_EXT2_MY_PROFILE_ID: &str = "nara-sar-ext2-r1-my";
+
 /// Number of European baseline languages served by Parakeet v3.
 pub const BASELINE_EUROPEAN_LANGUAGE_COUNT: usize = 25;
 
@@ -1163,11 +1174,11 @@ impl ReleaseCatalog {
                 tag: "my",
                 autonym: "မြန်မာ",
                 release_state: ReleaseOfferState::Dark,
-                family_id: None,
-                profile_id: "my-unreleased",
-                model_bytes: None,
+                family_id: Some(NARA_SAR_EXT2_FAMILY_ID),
+                profile_id: NARA_SAR_EXT2_MY_PROFILE_ID,
+                model_bytes: Some(NARA_SAR_EXT2_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::TokenStarts,
-                supports_desktop_local: false,
+                supports_desktop_local: true,
                 qualified_local_targets: None,
             },
         ]);
@@ -2323,6 +2334,156 @@ mod tests {
                 ),
                 "{unsupported} must stay Unsupported"
             );
+        }
+    }
+
+    #[test]
+    fn burmese_dark_catalog_canonicalization_notes_and_qualification_admission() {
+        // 1. Canonicalization accepts my / my-MM / my-Mymr and rejects my-Latn.
+        for valid in ["my", "my-MM", "my-Mymr", "my-Mymr-MM", " MY_mm "] {
+            assert_eq!(
+                canonicalize_speech_language(valid),
+                CanonicalizeOutcome::Known {
+                    canonical: "my",
+                    autonym: "မြန်မာ",
+                    is_baseline: false,
+                },
+                "valid={valid:?}"
+            );
+        }
+        assert!(matches!(
+            canonicalize_speech_language("my-Latn"),
+            CanonicalizeOutcome::Unsupported { .. }
+        ));
+
+        // 2. Dark catalog carries pinned Nara SAR metadata while keeping Burmese strictly dark.
+        let dark = ReleaseCatalog::dark();
+        let offer = dark.offer_for("my").expect("my cataloged");
+        assert_eq!(offer.release_state, ReleaseOfferState::Dark);
+        assert_eq!(offer.family_id, Some(NARA_SAR_EXT2_FAMILY_ID));
+        assert_eq!(offer.profile_id, NARA_SAR_EXT2_MY_PROFILE_ID);
+        assert_eq!(offer.model_bytes, Some(NARA_SAR_EXT2_MODEL_BYTES));
+        assert_eq!(offer.timing_precision, SpeechTimingPrecision::TokenStarts);
+        assert!(offer.supports_desktop_local);
+        assert_eq!(offer.qualified_local_targets, None);
+
+        // 3. Production default stays 100% dark even with identity.language="my" + pilots=["my"],
+        //    preserving Note D English output, Note A Unsupported, and Note C still_working_on.
+        let cfg_my = map(json!({
+            "identity": {"language": "my"},
+            "transcribe": {"pilots": ["my", "my-MM"]}
+        }));
+        let prod_with_my = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg_my);
+        assert!(!prod_with_my.has_any_additional_offer());
+        let follow_my = resolve_speech_language(SpeechSelectionInput {
+            raw_configured_journal_language: raw_identity_language(&cfg_my),
+            ..Default::default()
+        });
+        assert_eq!(follow_my.tag_str(), "my");
+        assert!(prod_with_my.keeps_legacy_dark_follow_mode(&follow_my));
+        assert_eq!(
+            crate::configured_language_from_config_for(&cfg_my, &["en-US", "my", "de"]),
+            Some("my"),
+            "packaged UI locale retains my"
+        );
+        assert_eq!(
+            crate::output_language_from_config_for(&cfg_my, &["en-US", "my", "de"]),
+            None,
+            "Note D generated text for identity.language=my must stay English"
+        );
+        for (os, arch, expect_eligible) in [
+            ("linux", "x86_64", true),
+            ("linux", "aarch64", true),
+            ("macos", "aarch64", true),
+            ("windows", "x86_64", true),
+            ("windows", "aarch64", true),
+            ("macos", "x86_64", false),
+            ("ios", "aarch64", false),
+            ("android", "aarch64", false),
+        ] {
+            let eval = prod_with_my
+                .evaluate("my", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert_eq!(eval.target_eligible, expect_eligible, "{os}/{arch}");
+            assert_eq!(eval.offer_state, OfferState::NotOffered, "{os}/{arch}");
+            assert_eq!(
+                eval.route_tier,
+                RouteTier::UnsupportedRelease,
+                "{os}/{arch}"
+            );
+            assert!(!eval.is_selectable(), "{os}/{arch}");
+            assert!(!eval.is_optional_local_eligible(), "{os}/{arch}");
+            let note = prod_with_my
+                .language_note_for("my", os, arch, ActiveSpeechLane::Local, false)
+                .expect("Note A present while dark");
+            assert_eq!(note.kind, LanguageNoteKind::Unsupported, "{os}/{arch}");
+            let summary = prod_with_my.availability_summary(os, arch, |_| false);
+            assert!(
+                summary.still_working_on_tags.contains(&"my"),
+                "Note C must keep my in still_working_on_tags on {os}/{arch}"
+            );
+            assert!(!summary.local_enabled_tags.contains(&"my"));
+            assert!(!summary.local_pilot_tags.contains(&"my"));
+            assert!(!summary.confidential_enabled_tags.contains(&"my"));
+        }
+
+        // 4. Under qualification-only admission, independent transcribe.language="my" works
+        //    with English writing language (identity.language="en-US") across all 5 desktop targets
+        //    while remaining denied on mobile, macos-x86_64, and confidential hosted lane.
+        let cfg_qual = map(json!({
+            "identity": {"language": "en-US"},
+            "transcribe": {"language": "my", "pilots": ["my"]}
+        }));
+        assert_eq!(
+            crate::output_language_from_config_for(&cfg_qual, &["en-US", "my", "de"]),
+            None,
+            "English writing language stays English (None) while transcribe.language=my"
+        );
+        let resolved_qual = resolve_speech_language(SpeechSelectionInput {
+            explicit_transcribe_language: explicit_transcribe_language(&cfg_qual),
+            raw_configured_journal_language: raw_identity_language(&cfg_qual),
+            ..Default::default()
+        });
+        assert_eq!(resolved_qual.tag_str(), "my");
+        assert_eq!(
+            resolved_qual.origin(),
+            SpeechLanguageOrigin::ExplicitSetting
+        );
+
+        let qual_base =
+            ReleaseCatalog::dark().with_language_release_state("my", ReleaseOfferState::LocalPilot);
+        let qual_enrolled = catalog_with_journal_pilots(&qual_base, &cfg_qual);
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("windows", "x86_64"),
+            ("windows", "aarch64"),
+        ] {
+            let local = qual_enrolled
+                .evaluate("my", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert_eq!(local.offer_state, OfferState::PilotEnrolled, "{os}/{arch}");
+            assert_eq!(local.route_tier, RouteTier::LocalPilot, "{os}/{arch}");
+            assert!(local.is_selectable(), "{os}/{arch}");
+            assert!(local.is_optional_local_eligible(), "{os}/{arch}");
+
+            let conf = qual_enrolled
+                .evaluate("my", os, arch, ActiveSpeechLane::Confidential, false)
+                .unwrap();
+            assert_eq!(conf.route_tier, RouteTier::UnsupportedLane, "{os}/{arch}");
+            assert!(!conf.is_selectable(), "{os}/{arch}");
+        }
+        for (os, arch) in [
+            ("macos", "x86_64"),
+            ("ios", "aarch64"),
+            ("android", "aarch64"),
+        ] {
+            let denied = qual_enrolled
+                .evaluate("my", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert_eq!(denied.route_tier, RouteTier::UnsupportedTarget);
+            assert!(!denied.is_selectable());
         }
     }
 }

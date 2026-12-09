@@ -42,6 +42,7 @@ constexpr int32_t kRequiredSampleRateHz = 16000;
 constexpr int32_t kMinThreads = 1;
 constexpr int32_t kMaxThreads = 64;
 constexpr int32_t kMaxDecodeSamples = 480000;
+constexpr int32_t kMaxOmnilingualDecodeSamples = 160000;
 
 std::mutex g_init_mu;
 bool g_ort_ready = false;
@@ -237,6 +238,7 @@ int32_t solstone_speech_init_ort(const char *ort_library_path) {
 
 struct SolstoneRecognizerHandle {
   const SherpaOnnxOfflineRecognizer *recognizer;
+  int32_t max_decode_samples;
 };
 
 SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
@@ -284,7 +286,7 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
         g_ort_api->ReleaseStatus(st);
       }
     }
-    auto *handle = new SolstoneRecognizerHandle{rec.get()};
+    auto *handle = new SolstoneRecognizerHandle{rec.get(), kMaxDecodeSamples};
     rec.release();
     return handle;
   } catch (const std::exception &e) {
@@ -292,6 +294,62 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
     return nullptr;
   } catch (...) {
     set_error("open_nemo_ctc unknown C++ exception");
+    return nullptr;
+  }
+}
+
+SolstoneRecognizerHandle *solstone_speech_open_omnilingual_ctc(
+    const char *model_path,
+    const char *tokens_path,
+    int32_t num_threads,
+    int32_t sample_rate) {
+  if (!g_ort_ready) {
+    set_error("ORT runtime not initialized");
+    return nullptr;
+  }
+  if (!model_path || !*model_path || !tokens_path || !*tokens_path) {
+    set_error("null or empty model_path or tokens_path");
+    return nullptr;
+  }
+  if (num_threads < kMinThreads || num_threads > kMaxThreads) {
+    set_error("num_threads out of bounds");
+    return nullptr;
+  }
+  if (sample_rate != kRequiredSampleRateHz) {
+    set_error("unsupported sample_rate");
+    return nullptr;
+  }
+  try {
+    SherpaOnnxOfflineRecognizerConfig cfg;
+    std::memset(&cfg, 0, sizeof(cfg));
+    cfg.feat_config.sample_rate = sample_rate;
+    cfg.model_config.omnilingual.model = model_path;
+    cfg.model_config.tokens = tokens_path;
+    cfg.model_config.num_threads = num_threads;
+    cfg.model_config.debug = 0;
+    cfg.model_config.provider = "cpu";
+    cfg.decoding_method = "greedy_search";
+
+    RecognizerPtr rec(SherpaOnnxCreateOfflineRecognizer(&cfg));
+    if (!rec) {
+      set_error("SherpaOnnxCreateOfflineRecognizer returned null");
+      return nullptr;
+    }
+    // Defense in depth: re-assert telemetry disabled after recognizer init.
+    if (g_ort_api && g_ort_env) {
+      OrtStatus *st = g_ort_api->DisableTelemetryEvents(g_ort_env);
+      if (st != nullptr) {
+        g_ort_api->ReleaseStatus(st);
+      }
+    }
+    auto *handle = new SolstoneRecognizerHandle{rec.get(), kMaxOmnilingualDecodeSamples};
+    rec.release();
+    return handle;
+  } catch (const std::exception &e) {
+    set_error(std::string("open_omnilingual_ctc exception: ") + e.what());
+    return nullptr;
+  } catch (...) {
+    set_error("open_omnilingual_ctc unknown C++ exception");
     return nullptr;
   }
 }
@@ -354,7 +412,7 @@ SolstoneRecognizerHandle *solstone_speech_open_transducer(
         g_ort_api->ReleaseStatus(st);
       }
     }
-    auto *handle = new SolstoneRecognizerHandle{rec.get()};
+    auto *handle = new SolstoneRecognizerHandle{rec.get(), kMaxDecodeSamples};
     rec.release();
     return handle;
   } catch (const std::exception &e) {
@@ -390,7 +448,9 @@ SolstoneDecodeResult *solstone_speech_decode(
     int32_t n_samples) {
   if (!handle || !handle->recognizer || !samples ||
       sample_rate != kRequiredSampleRateHz ||
-      n_samples <= 0 || n_samples > kMaxDecodeSamples) {
+      handle->max_decode_samples <= 0 ||
+      handle->max_decode_samples > kMaxDecodeSamples ||
+      n_samples <= 0 || n_samples > handle->max_decode_samples) {
     set_error("invalid decode arguments");
     return nullptr;
   }

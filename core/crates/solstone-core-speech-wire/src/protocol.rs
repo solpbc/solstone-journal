@@ -15,6 +15,9 @@ use crate::frame::{DEFAULT_MAX_OUTPUT_BYTES, PROTOCOL_VERSION, SAMPLE_RATE};
 pub const MIN_THREADS: u16 = 1;
 pub const MAX_THREADS: u16 = 64;
 pub const MAX_WINDOW_SAMPLES_UPPER_BOUND: u32 = 300 * SAMPLE_RATE;
+/// Hard 10-second decode ceiling enforced across protocol, catalog, host, and native FFI
+/// for `SherpaOmnilingualCtcV1` (`YeeNyunn/nara-sar` CTC positional/window envelope).
+pub const OMNILINGUAL_CTC_MAX_WINDOW_SAMPLES: u32 = 10 * SAMPLE_RATE;
 pub const MAX_PROFILE_ID_BYTES: usize = 128;
 pub const MAX_MEMBERS: usize = 16;
 
@@ -29,6 +32,8 @@ pub enum AdapterKind {
     SherpaNemoTransducerV1,
     /// Icefall Zipformer2 transducer offline model (e.g. X-ASR-zh-en).
     SherpaZipformerTransducerV1,
+    /// Omnilingual raw-waveform CTC offline model (e.g. Nara SAR Burmese).
+    SherpaOmnilingualCtcV1,
 }
 
 impl AdapterKind {
@@ -38,6 +43,7 @@ impl AdapterKind {
             Self::SherpaNemoCtcV1 => "sherpa-nemo-ctc-v1",
             Self::SherpaNemoTransducerV1 => "sherpa-nemo-transducer-v1",
             Self::SherpaZipformerTransducerV1 => "sherpa-zipformer-transducer-v1",
+            Self::SherpaOmnilingualCtcV1 => "sherpa-omnilingual-ctc-v1",
         }
     }
 
@@ -47,6 +53,27 @@ impl AdapterKind {
             self,
             Self::SherpaNemoTransducerV1 | Self::SherpaZipformerTransducerV1
         )
+    }
+
+    /// Whether a single-window `WindowOnly` fallback is permitted for this adapter.
+    ///
+    /// Only legacy `SherpaNemoCtcV1` allows zero-overlap `WindowOnly` downgrade;
+    /// transducers and `SherpaOmnilingualCtcV1` fail closed instead of silently
+    /// shipping degraded timing precision.
+    #[must_use]
+    pub const fn allows_window_only_downgrade(self) -> bool {
+        matches!(self, Self::SherpaNemoCtcV1)
+    }
+
+    /// Hard maximum audio window length in 16 kHz samples enforced for this adapter.
+    #[must_use]
+    pub const fn max_window_samples_upper_bound(self) -> u32 {
+        match self {
+            Self::SherpaOmnilingualCtcV1 => OMNILINGUAL_CTC_MAX_WINDOW_SAMPLES,
+            Self::SherpaNemoCtcV1
+            | Self::SherpaNemoTransducerV1
+            | Self::SherpaZipformerTransducerV1 => MAX_WINDOW_SAMPLES_UPPER_BOUND,
+        }
     }
 }
 
@@ -374,10 +401,11 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
             req.sample_rate, SAMPLE_RATE
         )));
     }
-    if req.max_window_samples == 0 || req.max_window_samples > MAX_WINDOW_SAMPLES_UPPER_BOUND {
+    let max_window_upper = req.adapter.max_window_samples_upper_bound();
+    if req.max_window_samples == 0 || req.max_window_samples > max_window_upper {
         return Err(ValidationError::new(format!(
             "max_window_samples {} outside 1..={}",
-            req.max_window_samples, MAX_WINDOW_SAMPLES_UPPER_BOUND
+            req.max_window_samples, max_window_upper
         )));
     }
     if req.members.is_empty() || req.members.len() > MAX_MEMBERS {
@@ -416,7 +444,7 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
         }
     }
     match req.adapter {
-        AdapterKind::SherpaNemoCtcV1 => {
+        AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
             if graph_count != 1
                 || encoder_count != 0
                 || decoder_count != 0
@@ -425,7 +453,7 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
                 || weights_count > 1
             {
                 return Err(ValidationError::new(
-                    "sherpa-nemo-ctc-v1 requires 1 graph, 1 tokens, and at most 1 external_weights member",
+                    "single-graph CTC adapter requires 1 graph, 1 tokens, and at most 1 external_weights member",
                 ));
             }
         }

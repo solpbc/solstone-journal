@@ -39,6 +39,10 @@ pub struct OnnxGraphSummary {
     pub external_tensor_count: usize,
     pub external_locations: BTreeSet<String>,
     pub max_external_end_by_location: BTreeMap<String, u64>,
+    /// Parsed tensor dimensions of top-level `GraphProto.output[0]` (`Some(v)` for a positive
+    /// static `dim_value`, `None` for a symbolic `dim_param` or unspecified dimension), or `None`
+    /// when `output[0]` is absent, non-tensor, or unranked.
+    pub primary_output_shape: Option<Vec<Option<u32>>>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -274,6 +278,109 @@ fn record_external_ref(
     Ok(())
 }
 
+fn parse_dimension(bytes: &[u8]) -> Result<Option<u32>, OnnxInspectError> {
+    let mut r = Reader::new(bytes);
+    let mut dim_value: Option<u64> = None;
+    let mut has_dim_param = false;
+    while r.remaining() > 0 {
+        let tag = r.read_varint()?;
+        let field = tag >> 3;
+        let wt = tag & 7;
+        match (field, wt) {
+            // TensorShapeProto.Dimension.dim_value = field 1 (int64)
+            (1, 0) => {
+                dim_value = Some(r.read_varint()?);
+            }
+            // TensorShapeProto.Dimension.dim_param = field 2 (string)
+            (2, 2) => {
+                let _param = std::str::from_utf8(r.read_bytes()?)
+                    .map_err(|_| OnnxInspectError::new("non-UTF-8 TensorShape dim_param"))?;
+                has_dim_param = true;
+            }
+            _ => r.skip_field(wt)?,
+        }
+    }
+    if dim_value.is_some() && has_dim_param {
+        return Err(OnnxInspectError::new(
+            "malformed ONNX Dimension carries both dim_value and dim_param",
+        ));
+    }
+    if let Some(raw) = dim_value {
+        if raw == 0 || raw > u64::from(u32::MAX) {
+            return Err(OnnxInspectError::new(
+                "invalid non-positive or out-of-range ONNX dim_value",
+            ));
+        }
+        return Ok(Some(raw as u32));
+    }
+    Ok(None)
+}
+
+fn parse_tensor_shape(bytes: &[u8]) -> Result<Vec<Option<u32>>, OnnxInspectError> {
+    let mut r = Reader::new(bytes);
+    let mut dims = Vec::new();
+    while r.remaining() > 0 {
+        let tag = r.read_varint()?;
+        let field = tag >> 3;
+        let wt = tag & 7;
+        match (field, wt) {
+            // TensorShapeProto.dim = field 1 (repeated Dimension)
+            (1, 2) => dims.push(parse_dimension(r.read_bytes()?)?),
+            _ => r.skip_field(wt)?,
+        }
+    }
+    Ok(dims)
+}
+
+fn parse_type_proto_tensor_shape(
+    bytes: &[u8],
+) -> Result<Option<Vec<Option<u32>>>, OnnxInspectError> {
+    let mut r = Reader::new(bytes);
+    let mut tensor_type_bytes: Option<&[u8]> = None;
+    while r.remaining() > 0 {
+        let tag = r.read_varint()?;
+        let field = tag >> 3;
+        let wt = tag & 7;
+        match (field, wt) {
+            // TypeProto.tensor_type = field 1 (TypeProto.Tensor)
+            (1, 2) => tensor_type_bytes = Some(r.read_bytes()?),
+            _ => r.skip_field(wt)?,
+        }
+    }
+    let Some(tt) = tensor_type_bytes else {
+        return Ok(None);
+    };
+    let mut tr = Reader::new(tt);
+    let mut shape: Option<Vec<Option<u32>>> = None;
+    while tr.remaining() > 0 {
+        let tag = tr.read_varint()?;
+        let field = tag >> 3;
+        let wt = tag & 7;
+        match (field, wt) {
+            // TypeProto.Tensor.shape = field 2 (TensorShapeProto)
+            (2, 2) => shape = Some(parse_tensor_shape(tr.read_bytes()?)?),
+            _ => tr.skip_field(wt)?,
+        }
+    }
+    Ok(shape)
+}
+
+fn parse_value_info_shape(bytes: &[u8]) -> Result<Option<Vec<Option<u32>>>, OnnxInspectError> {
+    let mut r = Reader::new(bytes);
+    let mut shape: Option<Vec<Option<u32>>> = None;
+    while r.remaining() > 0 {
+        let tag = r.read_varint()?;
+        let field = tag >> 3;
+        let wt = tag & 7;
+        match (field, wt) {
+            // ValueInfoProto.type = field 2 (TypeProto)
+            (2, 2) => shape = parse_type_proto_tensor_shape(r.read_bytes()?)?,
+            _ => r.skip_field(wt)?,
+        }
+    }
+    Ok(shape)
+}
+
 fn parse_graph(
     bytes: &[u8],
     summary: &mut OnnxGraphSummary,
@@ -283,6 +390,7 @@ fn parse_graph(
         return Err(OnnxInspectError::new("ONNX subgraph nesting exceeds limit"));
     }
     let mut r = Reader::new(bytes);
+    let mut seen_primary_output = false;
     while r.remaining() > 0 {
         let tag = r.read_varint()?;
         let field = tag >> 3;
@@ -292,6 +400,16 @@ fn parse_graph(
             (5, 2) => {
                 if let Some(ext) = parse_tensor_external(r.read_bytes()?)? {
                     record_external_ref(ext, summary)?;
+                }
+            }
+            // GraphProto.output = field 12 (repeated ValueInfoProto)
+            (12, 2) => {
+                let raw_out = r.read_bytes()?;
+                if depth == 0 && !seen_primary_output {
+                    // Latch before parsing so a non-tensor or unranked output[0]
+                    // can never fall through to output[1].
+                    seen_primary_output = true;
+                    summary.primary_output_shape = parse_value_info_shape(raw_out)?;
                 }
             }
             // GraphProto.sparse_initializer = field 15 (refuse sparse external tensors)
@@ -385,6 +503,7 @@ pub fn inspect_and_verify_onnx_graph(
         external_tensor_count: 0,
         external_locations: BTreeSet::new(),
         max_external_end_by_location: BTreeMap::new(),
+        primary_output_shape: None,
     };
     let mut r = Reader::new(bytes);
     let mut graph_count = 0usize;
@@ -499,6 +618,11 @@ pub fn verify_expected_model_metadata(
 /// - `SherpaZipformerTransducerV1`: verifies `subsampling_factor` (if specified)
 ///   and non-contradictory Zipformer/Conformer `model_type` on `EncoderGraph`;
 ///   verifies `vocab_size` on `DecoderGraph`; `JoinerGraph` requires no vocab key.
+/// - `SherpaOmnilingualCtcV1` (`Graph`): unconditionally requires top-level
+///   `output[0]` to be rank-3 with static positive `dims[2] <= i32::MAX` (matching
+///   the native recognizer's `GetShape()[2]` indexing), checks `dims[2]` (and any
+///   present `metadata["vocab_size"]`) against `expected_vocab_size`, rejects
+///   contradictory `model_type`, and checks optional `subsampling_factor`.
 pub fn verify_adapter_graph_metadata(
     adapter: AdapterKind,
     role: ModelRole,
@@ -512,6 +636,50 @@ pub fn verify_adapter_graph_metadata(
             expected_vocab_size,
             expected_subsampling_factor,
         ),
+        (AdapterKind::SherpaOmnilingualCtcV1, ModelRole::Graph) => {
+            if let Some(model_type) = summary.metadata.get("model_type")
+                && model_type != "omnilingual_asr_ctc"
+            {
+                return Err(OnnxInspectError::new(
+                    "unexpected model_type for omnilingual ctc graph",
+                ));
+            }
+            let Some(dims) = summary.primary_output_shape.as_deref() else {
+                return Err(OnnxInspectError::new(
+                    "omnilingual ctc graph missing primary tensor output shape",
+                ));
+            };
+            if dims.len() != 3 {
+                return Err(OnnxInspectError::new(
+                    "omnilingual ctc graph primary output must be rank 3",
+                ));
+            }
+            let Some(actual_vocab) = dims[2] else {
+                return Err(OnnxInspectError::new(
+                    "omnilingual ctc graph primary output vocab dimension must be static",
+                ));
+            };
+            if actual_vocab > i32::MAX as u32 {
+                return Err(OnnxInspectError::new(
+                    "omnilingual ctc graph vocab dimension exceeds i32::MAX",
+                ));
+            }
+            if let Some(raw_meta_vocab) = summary.metadata.get("vocab_size")
+                && raw_meta_vocab.parse::<u32>().ok() != Some(actual_vocab)
+            {
+                return Err(OnnxInspectError::new(
+                    "omnilingual ctc graph metadata vocab_size mismatch",
+                ));
+            }
+            if let Some(expected_vocab) = expected_vocab_size
+                && actual_vocab != expected_vocab
+            {
+                return Err(OnnxInspectError::new(
+                    "omnilingual ctc graph output vocab dimension mismatch",
+                ));
+            }
+            verify_expected_model_metadata(summary, None, expected_subsampling_factor)
+        }
         (AdapterKind::SherpaNemoTransducerV1, ModelRole::EncoderGraph) => {
             if let Some(model_type) = summary.metadata.get("model_type")
                 && !matches!(
