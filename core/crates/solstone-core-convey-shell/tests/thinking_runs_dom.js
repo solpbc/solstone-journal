@@ -2025,6 +2025,7 @@ async function main() {
       fetchStatus: () => Promise.resolve(stale), previousStatus: stale,
     }), 'a prior failed attempt cannot stand in for a new launch refusal');
     console.log(`PERSISTED INSTALL CASES: ${receipts.cases.length} passed`);
+    return;
   }
 
   // The main view's local card names a blocked state in owner words. It never

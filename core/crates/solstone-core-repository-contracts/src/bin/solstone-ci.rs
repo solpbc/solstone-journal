@@ -19,7 +19,7 @@ use solstone_core_repository_contracts::windows_landing::{
 };
 use solstone_core_repository_contracts::windows_package::{
     capture_child, execute_windows_integrations, execute_windows_packages,
-    load_workspace_metadata as load_package_workspace_metadata,
+    load_workspace_metadata as load_package_workspace_metadata, resolve_member_budget,
 };
 use solstone_core_repository_contracts::windows_suite::{
     OwnerEvidenceSnapshot, PlanStatus, SourceBinding, WINDOWS_COVERAGE_SCHEMA,
@@ -217,9 +217,11 @@ fn run() -> Result<i32, String> {
             let controls = resolve_default_controls()?;
             let probes = resolve_default_probes();
             let plan = plan_windows(&registry, &controls, &probes)?;
+            let member_budget = resolve_member_budget()?;
             execute_windows_run(
                 &repo,
                 &plan,
+                member_budget,
                 options.coverage,
                 options.owner_evidence,
                 options.owner_nonce,
@@ -365,6 +367,7 @@ fn get_lock_sha256(repo: &Path) -> Result<String, String> {
 fn execute_windows_run(
     repo: &Path,
     plan: &WindowsPlan,
+    member_budget: usize,
     coverage_path: Option<PathBuf>,
     owner_evidence_path: Option<PathBuf>,
     owner_nonce: Option<String>,
@@ -434,6 +437,7 @@ fn execute_windows_run(
             &binding,
             &runner_exe,
             &loaded,
+            member_budget,
         )?;
         any_failed |= package_run.failed();
         rows.extend(package_run.rows);

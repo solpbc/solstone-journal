@@ -278,5 +278,10 @@ fn thinking_failed_installs_dom_from_persisted_status() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(String::from_utf8_lossy(&output.stdout).contains("PERSISTED INSTALL CASES: 5 passed"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("PERSISTED INSTALL CASES: 5 passed"));
+    assert!(
+        !stdout.contains("DOM CASES:"),
+        "persisted install mode must return early without re-running full DOM cases:\n{stdout}"
+    );
 }

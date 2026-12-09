@@ -208,10 +208,18 @@ pub struct WindowsPlanItem {
     pub required_features: Vec<String>,
     pub timeout_seconds: u64,
     pub serial_group: Option<String>,
+    /// Intra-binary test thread count for Windows package suites (`None` for
+    /// integration suites, which ignore this field on Windows).
+    pub test_threads: Option<u8>,
     pub default_full: bool,
     pub status: PlanStatus,
     pub commands: Vec<WindowsPlannedCommand>,
     pub policy: Option<WindowsPolicy>,
+}
+
+/// Effective positive test-thread count derived from an optional registry setting.
+pub fn effective_test_threads(test_threads: Option<u8>) -> u8 {
+    test_threads.unwrap_or(1).max(1)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1368,6 +1376,7 @@ pub fn plan_windows(
             required_features: suite.required_features.clone(),
             timeout_seconds,
             serial_group: suite.serial_group.clone(),
+            test_threads: None,
             default_full: suite.default_full,
             status,
             commands,
@@ -1376,9 +1385,9 @@ pub fn plan_windows(
     }
 
     // A package suite that lists windows runs its library tests here, with the
-    // features and serial threads its Linux and macOS run uses. Binary targets
-    // stay out: the evidence row counts the last result line, which a binary
-    // with no tests would report as zero.
+    // features and declared `test_threads` (defaulting to one) its Linux and
+    // macOS run uses. Binary targets stay out: the evidence row counts the last
+    // result line, which a binary with no tests would report as zero.
     for package_suite in &registry.package_suites {
         if !package_suite.platforms.iter().any(|p| p == "windows") {
             continue;
@@ -1393,6 +1402,7 @@ pub fn plan_windows(
                     package_suite.id, package_suite.timeout
                 )
             })?;
+        let threads = effective_test_threads(package_suite.test_threads);
         let mut argv = vec![
             "cargo".to_owned(),
             "test".to_owned(),
@@ -1408,7 +1418,7 @@ pub fn plan_windows(
             argv.push(package_suite.features.join(","));
         }
         argv.push("--".to_owned());
-        argv.push("--test-threads=1".to_owned());
+        argv.push(format!("--test-threads={threads}"));
         items.push(WindowsPlanItem {
             id: package_suite.id.clone(),
             package: package_suite.package.clone(),
@@ -1416,6 +1426,7 @@ pub fn plan_windows(
             required_features: package_suite.features.clone(),
             timeout_seconds,
             serial_group: package_suite.serial_group.clone(),
+            test_threads: package_suite.test_threads,
             default_full: package_suite.default_full,
             status: PlanStatus::Ready,
             commands: vec![WindowsPlannedCommand {
@@ -3838,5 +3849,95 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn plan_windows_aligns_package_test_threads_and_leaves_integration_items_none() {
+        let mut reg = test_fixture_registry();
+        reg.suites[0].test_threads = Some(4);
+        reg.package_suites = vec![
+            crate::ci::PackageSuite {
+                id: "package::pkg-four".into(),
+                package: "pkg-four".into(),
+                set: "component".into(),
+                areas: vec!["a".into()],
+                platforms: vec!["windows".into()],
+                prerequisites: vec![],
+                timeout: "quick".into(),
+                default_full: true,
+                runtime: "none".into(),
+                features: vec![],
+                serial_group: None,
+                test_threads: Some(4),
+            },
+            crate::ci::PackageSuite {
+                id: "package::pkg-default".into(),
+                package: "pkg-default".into(),
+                set: "component".into(),
+                areas: vec!["a".into()],
+                platforms: vec!["windows".into()],
+                prerequisites: vec![],
+                timeout: "quick".into(),
+                default_full: true,
+                runtime: "none".into(),
+                features: vec![],
+                serial_group: None,
+                test_threads: None,
+            },
+            crate::ci::PackageSuite {
+                id: "package::pkg-zero".into(),
+                package: "pkg-zero".into(),
+                set: "component".into(),
+                areas: vec!["a".into()],
+                platforms: vec!["windows".into()],
+                prerequisites: vec![],
+                timeout: "quick".into(),
+                default_full: true,
+                runtime: "none".into(),
+                features: vec![],
+                serial_group: None,
+                test_threads: Some(0),
+            },
+        ];
+        let plan = plan_windows(&reg, &BTreeMap::new(), &BTreeMap::new()).unwrap();
+        let int_item = plan
+            .items
+            .iter()
+            .find(|i| !is_package_suite(i))
+            .expect("integration item");
+        assert_eq!(int_item.test_threads, None);
+
+        let four = plan
+            .items
+            .iter()
+            .find(|i| i.id == "package::pkg-four")
+            .unwrap();
+        assert_eq!(four.test_threads, Some(4));
+        assert_eq!(
+            four.commands[0].argv.last().map(String::as_str),
+            Some("--test-threads=4")
+        );
+
+        let def = plan
+            .items
+            .iter()
+            .find(|i| i.id == "package::pkg-default")
+            .unwrap();
+        assert_eq!(def.test_threads, None);
+        assert_eq!(
+            def.commands[0].argv.last().map(String::as_str),
+            Some("--test-threads=1")
+        );
+
+        let zero = plan
+            .items
+            .iter()
+            .find(|i| i.id == "package::pkg-zero")
+            .unwrap();
+        assert_eq!(
+            zero.commands[0].argv.last().map(String::as_str),
+            Some("--test-threads=1"),
+            "synthetic Some(0) must never emit --test-threads=0"
+        );
     }
 }

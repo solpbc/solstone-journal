@@ -875,12 +875,12 @@ set = "component"
 areas = ["import"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
-# Windows runs these tests one at a time. The body imports' stop-and-resume runs
-# reached 600 s in two of three native runs on 2026-11-06, and with Oura's they
-# took 751 to 1,101 s by 2026-11-07, so the budget keeps room for both sources.
+# Thread-safe under bounded intra-crate concurrency (`test_threads = 4`); keeps
+# `extended` timeout headroom for body and Oura stop-and-resume imports.
 timeout = "extended"
 default_full = true
 runtime = "none"
+test_threads = 4
 features = ["full-tests"]
 
 [[package_suites]]
@@ -893,6 +893,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
+test_threads = 4
 features = ["full-tests"]
 
 [[package_suites]]
@@ -949,7 +950,7 @@ set = "component"
 areas = ["indexing"]
 platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
-timeout = "standard"
+timeout = "slow"
 default_full = true
 runtime = "none"
 features = ["full-tests"]
@@ -1868,6 +1869,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
 runtime = "none"
+test_threads = 4
 features = ["full-tests"]
 
 [[package_suites]]

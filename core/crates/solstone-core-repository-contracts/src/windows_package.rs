@@ -6,21 +6,23 @@
 //! Cargo builds each batch and hands every library test binary to our runner,
 //! which records the exact launch (executable, arguments, directory and the
 //! environment Cargo gave it) instead of running it. The recorded launches then
-//! run side by side, never two of one serial group at once, as the sharded
-//! Linux gate runs package suites. Inside a binary, tests stay on one thread.
+//! run side by side within a token-budgeted width, never two of one serial
+//! group at once, and each member runs with its declared `test_threads`
+//! (defaulting to one).
 
 use crate::windows_suite::{
     PackageTestResult, PlanStatus, ProcessTree, SourceBinding, WindowsDisposition, WindowsPlan,
-    WindowsPlanItem, WindowsSuiteEvidenceRow, WorkspaceMetadata, integration_test_artifacts,
-    is_integration_suite, is_package_suite, package_test_artifacts, parse_executed_count,
-    parse_workspace_metadata, spawn_process_tree, verify_command_output, wait_bounded,
-    windows_integration_batches, windows_package_batches,
+    WindowsPlanItem, WindowsSuiteEvidenceRow, WorkspaceMetadata, effective_test_threads,
+    integration_test_artifacts, is_integration_suite, is_package_suite, package_test_artifacts,
+    parse_executed_count, parse_workspace_metadata, spawn_process_tree, verify_command_output,
+    wait_bounded, windows_integration_batches, windows_package_batches,
 };
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::env;
+use std::ffi::OsStr;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -32,6 +34,7 @@ use std::time::{Duration, Instant};
 struct PackageContext {
     directory: PathBuf,
     timeout_seconds: u64,
+    test_threads: u8,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -224,8 +227,34 @@ pub fn capture_child(args: Vec<String>) -> Result<i32, String> {
     Ok(0)
 }
 
+fn member_argv(
+    captured_argv: &[String],
+    executable: &Path,
+    expected_threads: u8,
+) -> Result<Vec<String>, String> {
+    if expected_threads == 0 {
+        return Err("package test_threads must be at least 1".to_owned());
+    }
+    let exe_str = executable.to_str().ok_or("non-UTF-8 executable")?;
+    if captured_argv.len() != 2
+        || captured_argv[0] != exe_str
+        || captured_argv[1] != "--test-threads=1"
+    {
+        return Err("unexpected captured library launch argv".to_owned());
+    }
+    Ok(vec![
+        exe_str.to_owned(),
+        format!("--test-threads={expected_threads}"),
+    ])
+}
+
 /// Run one recorded launch and publish its capture as `result.json`.
-fn run_member(directory: &Path, executable: &Path, timeout_seconds: u64) -> Result<(), String> {
+fn run_member(
+    directory: &Path,
+    executable: &Path,
+    timeout_seconds: u64,
+    expected_threads: u8,
+) -> Result<(), String> {
     let prefix = directory.join(executable_key(executable)?);
     let launch: Launch = serde_json::from_slice(
         &fs::read(prefix.with_extension("launch.json")).map_err(|e| e.to_string())?,
@@ -234,10 +263,11 @@ fn run_member(directory: &Path, executable: &Path, timeout_seconds: u64) -> Resu
     if launch.executable != executable || launch.argv.is_empty() {
         return Err("library launch names another binary".to_owned());
     }
+    let exec_argv = member_argv(&launch.argv, executable, expected_threads)?;
     let started = Instant::now();
     let capture = run_command(
         &launch.directory,
-        &launch.argv,
+        &exec_argv,
         &prefix,
         timeout_seconds,
         Some(&launch.env),
@@ -246,7 +276,7 @@ fn run_member(directory: &Path, executable: &Path, timeout_seconds: u64) -> Resu
     let report = ChildCapture {
         config_sha256: launch.config_sha256,
         executable: launch.executable,
-        argv: launch.argv,
+        argv: exec_argv,
         directory: launch.directory,
         exit_code: capture.exit_code,
         timed_out: capture.timed_out,
@@ -261,32 +291,42 @@ fn run_member(directory: &Path, executable: &Path, timeout_seconds: u64) -> Resu
     fs::rename(&temporary, prefix.with_extension("result.json")).map_err(|e| e.to_string())
 }
 
-/// Run `jobs` at most `width` at a time, never two of one serial group together.
+/// Run `jobs` within a token `budget`, never two of one serial group together.
+/// Each job's weight is clamped to `1..=budget`; head-of-line reservation holds
+/// remaining tokens for the first group-free job that does not fit yet so heavy
+/// multi-threaded suites are not starved by weight-1 backfill.
 /// Results come back in job order; a panicking job is an error, not a hang.
 fn run_admitted<J: Sync>(
     jobs: &[J],
-    width: usize,
+    budget: usize,
     group: impl Fn(&J) -> Option<&str>,
+    weight: impl Fn(&J) -> usize,
     run: impl Fn(&J) -> Result<(), String> + Sync,
 ) -> Vec<Result<(), String>> {
-    let width = width.max(1);
+    let budget = budget.max(1);
     let mut results: Vec<Option<Result<(), String>>> = jobs.iter().map(|_| None).collect();
     std::thread::scope(|scope| {
         let (sender, receiver) = std::sync::mpsc::channel();
         let mut pending: VecDeque<usize> = (0..jobs.len()).collect();
-        let mut running: Vec<usize> = Vec::new();
+        let mut running: Vec<(usize, usize)> = Vec::new();
+        let mut in_flight_tokens: usize = 0;
         loop {
             let mut position = 0;
-            while running.len() < width && position < pending.len() {
+            while in_flight_tokens < budget && position < pending.len() {
                 let index = pending[position];
                 let busy = group(&jobs[index])
-                    .is_some_and(|g| running.iter().any(|&r| group(&jobs[r]) == Some(g)));
+                    .is_some_and(|g| running.iter().any(|&(r, _)| group(&jobs[r]) == Some(g)));
                 if busy {
                     position += 1;
                     continue;
                 }
+                let effective_weight = weight(&jobs[index]).clamp(1, budget);
+                if in_flight_tokens + effective_weight > budget {
+                    break;
+                }
                 pending.remove(position);
-                running.push(index);
+                running.push((index, effective_weight));
+                in_flight_tokens += effective_weight;
                 let (sender, job, run) = (sender.clone(), &jobs[index], &run);
                 scope.spawn(move || {
                     let result =
@@ -301,22 +341,54 @@ fn run_admitted<J: Sync>(
                 break;
             }
             let (index, result) = receiver.recv().expect("a running member reports");
-            running.retain(|&r| r != index);
+            let pos = running
+                .iter()
+                .position(|&(r, _)| r == index)
+                .expect("completed member was running");
+            let (_, released) = running.remove(pos);
+            in_flight_tokens = in_flight_tokens
+                .checked_sub(released)
+                .expect("in-flight token accounting underflow");
             results[index] = Some(result);
         }
     });
     results.into_iter().map(Option::unwrap).collect()
 }
 
-/// An eighth of the host's logical processors, at most two. Library binaries
-/// run one test at a time, but they share the disk. On a 16-way host, four
-/// side by side ran disk-bound members 1.5 to 1.9 times slower than alone,
-/// and eight up to 2.4 times, which took a suite that needs half its timeout
-/// alone to the edge of it. The width keeps every suite's timeout headroom.
-fn member_width() -> usize {
-    std::thread::available_parallelism()
-        .map_or(1, |n| n.get() / 8)
-        .clamp(1, 2)
+pub const PACKAGE_WIDTH_ENV: &str = "SOLSTONE_WIN_PACKAGE_WIDTH";
+
+/// Half the host's logical processors, clamped to `2..=8` (8 on a 16-vCPU NVMe
+/// host, 4 on 8-vCPU, 2 on 4-vCPU or smaller), overridable via
+/// `SOLSTONE_WIN_PACKAGE_WIDTH` (strict integer in `1..=16`).
+pub fn resolve_member_budget() -> Result<usize, String> {
+    let cpus = std::thread::available_parallelism().map_or(4, std::num::NonZeroUsize::get);
+    resolve_member_budget_from(cpus, env::var_os(PACKAGE_WIDTH_ENV).as_deref())
+}
+
+pub fn resolve_member_budget_from(cpus: usize, raw: Option<&OsStr>) -> Result<usize, String> {
+    let Some(raw) = raw else {
+        return Ok((cpus / 2).clamp(2, 8));
+    };
+    if raw.is_empty() {
+        return Ok((cpus / 2).clamp(2, 8));
+    }
+    let text = raw
+        .to_str()
+        .ok_or_else(|| format!("{PACKAGE_WIDTH_ENV} must be valid UTF-8 integer in 1..=16"))?;
+    if !text.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(format!(
+            "{PACKAGE_WIDTH_ENV} must be an integer between 1 and 16, got {text:?}"
+        ));
+    }
+    let parsed = text.parse::<usize>().map_err(|_| {
+        format!("{PACKAGE_WIDTH_ENV} must be an integer between 1 and 16, got {text:?}")
+    })?;
+    if !(1..=16).contains(&parsed) {
+        return Err(format!(
+            "{PACKAGE_WIDTH_ENV} must be an integer between 1 and 16, got {parsed}"
+        ));
+    }
+    Ok(parsed)
 }
 
 fn library_result(stdout: &str, exit_code: i32) -> Result<PackageTestResult, String> {
@@ -382,18 +454,26 @@ fn verify_capture(
     package: &str,
     executable: &Path,
 ) -> Result<(), String> {
+    let package_ctx = config
+        .packages
+        .get(package)
+        .ok_or("missing package capture context")?;
+    if package_ctx.test_threads == 0 {
+        return Err("package capture context has zero test_threads".to_owned());
+    }
     let expected_hash = format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(config).map_err(|e| e.to_string())?)
     );
+    let expected_threads_arg = format!("--test-threads={}", package_ctx.test_threads);
     let expected_argv = [
         executable.to_str().ok_or("non-UTF-8 executable")?,
-        "--test-threads=1",
+        expected_threads_arg.as_str(),
     ];
     if report.config_sha256 != expected_hash
         || report.executable != executable
         || report.argv != expected_argv
-        || report.directory != config.packages[package].directory
+        || report.directory != package_ctx.directory
     {
         return Err("library capture identity/source/argv/directory mismatch".to_owned());
     }
@@ -521,6 +601,7 @@ impl PackageRun {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn execute_windows_packages(
     repo: &Path,
     plan: &WindowsPlan,
@@ -529,6 +610,7 @@ pub fn execute_windows_packages(
     binding: &SourceBinding,
     runner: &Path,
     loaded: &LoadedWorkspaceMetadata,
+    member_budget: usize,
 ) -> Result<PackageRun, String> {
     let batches = windows_package_batches(plan, &loaded.metadata);
     let mut run = PackageRun {
@@ -570,6 +652,7 @@ pub fn execute_windows_packages(
                 PackageContext {
                     directory: fs::canonicalize(&member.manifest_dir).map_err(|e| e.to_string())?,
                     timeout_seconds: item.timeout_seconds,
+                    test_threads: effective_test_threads(item.test_threads),
                 },
             );
         }
@@ -656,22 +739,29 @@ pub fn execute_windows_packages(
                     .collect()
             })
             .unwrap_or_default();
-        // The suites declared longest start first, so the batch is not left
-        // waiting on one of them admitted late. The sort is stable.
-        members.sort_by_key(|(item, _)| std::cmp::Reverse(item.timeout_seconds));
-        let width = member_width();
+        // The suites declared longest and heaviest start first, so the batch is
+        // not left waiting on one of them admitted late. The sort is stable.
+        members.sort_by_key(|(item, _)| {
+            (
+                std::cmp::Reverse(item.timeout_seconds),
+                std::cmp::Reverse(effective_test_threads(item.test_threads)),
+            )
+        });
+        let width = member_budget.max(1);
         let run_started = Instant::now();
         let outcomes = run_admitted(
             &members,
             width,
             |(item, _)| item.serial_group.as_deref(),
+            |(item, _)| usize::from(effective_test_threads(item.test_threads)),
             |(item, executable)| {
+                let threads = effective_test_threads(item.test_threads);
                 println!(
-                    "WINDOWS_PACKAGE_MEMBER_START {} offset={:.1}",
+                    "WINDOWS_PACKAGE_MEMBER_START {} offset={:.1} threads={threads}",
                     item.id,
                     run_started.elapsed().as_secs_f64()
                 );
-                run_member(&directory, executable, item.timeout_seconds)
+                run_member(&directory, executable, item.timeout_seconds, threads)
             },
         );
         println!(
@@ -1015,6 +1105,7 @@ where
                 PackageContext {
                     directory: fs::canonicalize(&member.manifest_dir).map_err(|e| e.to_string())?,
                     timeout_seconds: max_timeout,
+                    test_threads: 1,
                 },
             );
         }
@@ -1259,6 +1350,7 @@ mod tests {
             &jobs,
             3,
             |(_, group)| *group,
+            |_| 1,
             |(index, group)| {
                 peak.fetch_max(live.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
                 if let Some(group) = group {
@@ -1306,7 +1398,157 @@ mod tests {
             5,
             "{results:?}"
         );
-        assert!(run_admitted(&Vec::<()>::new(), 0, |_| None, |_| Ok(())).is_empty());
+        assert!(run_admitted(&Vec::<()>::new(), 0, |_| None, |_| 1, |_| Ok(())).is_empty());
+        // budget = 0 clamps to 1 before clamping job weights (no usize::clamp panic).
+        let clamped = run_admitted(&[4usize], 0, |_| None, |&w| w, |_| Ok(()));
+        assert_eq!(clamped, vec![Ok(())]);
+    }
+
+    #[test]
+    fn token_budget_admits_concurrent_within_budget_holds_head_of_line_and_recovers_on_panic() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        use std::sync::{Condvar, Mutex};
+
+        // 1. Concurrent within budget=6: jobs [4, 1, 4] — job 0 (w=4) holds barrier
+        // while job 1 (w=1) runs concurrently; job 2 (w=4) waits until job 0 exits.
+        let jobs = [(0usize, 4usize), (1, 1), (2, 4)];
+        let in_flight = AtomicUsize::new(0);
+        let peak_tokens = AtomicUsize::new(0);
+        let job0_done = AtomicBool::new(false);
+        let job1_ran = (Mutex::new(false), Condvar::new());
+        let job2_saw_job0_done = AtomicBool::new(false);
+        let res = run_admitted(
+            &jobs,
+            6,
+            |_| None,
+            |&(_, w)| w,
+            |&(idx, w)| {
+                let now = in_flight.fetch_add(w, Ordering::SeqCst) + w;
+                peak_tokens.fetch_max(now, Ordering::SeqCst);
+                match idx {
+                    0 => {
+                        let done = job1_ran.0.lock().unwrap();
+                        let (done, _) = job1_ran
+                            .1
+                            .wait_timeout_while(done, Duration::from_secs(10), |ran| !*ran)
+                            .unwrap();
+                        assert!(*done, "weight-1 job 1 must run concurrently with job 0");
+                        job0_done.store(true, Ordering::SeqCst);
+                    }
+                    1 => {
+                        let mut done = job1_ran.0.lock().unwrap();
+                        *done = true;
+                        job1_ran.1.notify_all();
+                    }
+                    2 => {
+                        job2_saw_job0_done
+                            .store(job0_done.load(Ordering::SeqCst), Ordering::SeqCst);
+                    }
+                    _ => unreachable!(),
+                }
+                in_flight.fetch_sub(w, Ordering::SeqCst);
+                Ok(())
+            },
+        );
+        assert!(res.iter().all(Result::is_ok), "{res:?}");
+        assert!(peak_tokens.load(Ordering::SeqCst) <= 6);
+        assert!(
+            job2_saw_job0_done.load(Ordering::SeqCst),
+            "second weight-4 job must wait for first weight-4 job to exit"
+        );
+
+        // 2. Deterministic head-of-line reservation (zero sleeps): budget=6, weights [3, 4, 3].
+        // Under HoL reservation, job 1 (w=4) blocks job 2 (w=3) from backfilling while job 0 runs,
+        // so job 1 observes job2_started == false and job 2 observes job1_finished == true.
+        let hol_jobs = [(0usize, 3usize), (1, 4), (2, 3)];
+        let job1_finished = AtomicBool::new(false);
+        let job2_started = AtomicBool::new(false);
+        let job1_saw_job2_started = AtomicBool::new(true);
+        let job2_saw_job1_finished = AtomicBool::new(false);
+        let hol_res = run_admitted(
+            &hol_jobs,
+            6,
+            |_| None,
+            |&(_, w)| w,
+            |&(idx, _)| {
+                match idx {
+                    0 => {}
+                    1 => {
+                        job1_saw_job2_started
+                            .store(job2_started.load(Ordering::SeqCst), Ordering::SeqCst);
+                        job1_finished.store(true, Ordering::SeqCst);
+                    }
+                    2 => {
+                        job2_started.store(true, Ordering::SeqCst);
+                        job2_saw_job1_finished
+                            .store(job1_finished.load(Ordering::SeqCst), Ordering::SeqCst);
+                    }
+                    _ => unreachable!(),
+                }
+                Ok(())
+            },
+        );
+        assert!(hol_res.iter().all(Result::is_ok), "{hol_res:?}");
+        assert!(
+            !job1_saw_job2_started.load(Ordering::SeqCst),
+            "head-of-line reservation must prevent job 2 from backfilling ahead of job 1"
+        );
+        assert!(
+            job2_saw_job1_finished.load(Ordering::SeqCst),
+            "job 2 must start only after job 1 finishes"
+        );
+
+        // 3. Panic safety with weight > budget: clamped weight is released cleanly on panic.
+        let panic_jobs = [(0usize, 10usize), (1, 2)];
+        let panic_res = run_admitted(
+            &panic_jobs,
+            4,
+            |_| None,
+            |&(_, w)| w,
+            |&(idx, _)| {
+                if idx == 0 {
+                    panic!("simulated heavy member panic");
+                }
+                Ok(())
+            },
+        );
+        assert!(panic_res[0].is_err());
+        assert_eq!(panic_res[1], Ok(()));
+    }
+
+    #[test]
+    fn member_budget_resolution_scales_by_cpu_and_fails_closed_on_invalid_env() {
+        assert_eq!(resolve_member_budget_from(16, None).unwrap(), 8);
+        assert_eq!(resolve_member_budget_from(8, None).unwrap(), 4);
+        assert_eq!(resolve_member_budget_from(4, None).unwrap(), 2);
+        assert_eq!(resolve_member_budget_from(2, None).unwrap(), 2);
+        assert_eq!(resolve_member_budget_from(1, None).unwrap(), 2);
+        assert_eq!(
+            resolve_member_budget_from(16, Some(OsStr::new(""))).unwrap(),
+            8
+        );
+        assert_eq!(
+            resolve_member_budget_from(16, Some(OsStr::new("1"))).unwrap(),
+            1
+        );
+        assert_eq!(
+            resolve_member_budget_from(16, Some(OsStr::new("16"))).unwrap(),
+            16
+        );
+        for bad in ["0", "17", "abc", " ", " 4 ", "+4", "-1"] {
+            let err = resolve_member_budget_from(16, Some(OsStr::new(bad))).unwrap_err();
+            assert!(
+                err.contains(PACKAGE_WIDTH_ENV),
+                "error for {bad:?} must name {PACKAGE_WIDTH_ENV}: {err}"
+            );
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let non_utf8 = OsStr::from_bytes(&[0xff, 0xfe]);
+            let err = resolve_member_budget_from(16, Some(non_utf8)).unwrap_err();
+            assert!(err.contains(PACKAGE_WIDTH_ENV), "{err}");
+        }
     }
 
     fn captured_blocks() -> Vec<String> {
@@ -1367,6 +1609,7 @@ mod tests {
                 PackageContext {
                     directory: PathBuf::from("package-dir"),
                     timeout_seconds: 10,
+                    test_threads: 1,
                 },
             )]),
         };
@@ -1404,5 +1647,71 @@ mod tests {
             );
         }
         assert!(serde_json::from_slice::<ChildCapture>(b"{").is_err());
+
+        // Real Cargo runner argv rewrite (no `--` separator) and strict test_threads provenance.
+        let captured = vec!["binary".to_owned(), "--test-threads=1".to_owned()];
+        assert_eq!(
+            member_argv(&captured, executable, 4).unwrap(),
+            vec!["binary".to_owned(), "--test-threads=4".to_owned()]
+        );
+        assert!(member_argv(&captured, executable, 0).is_err());
+        assert!(
+            member_argv(
+                &["binary".into(), "--".into(), "--test-threads=1".into()],
+                executable,
+                4
+            )
+            .is_err()
+        );
+        assert!(member_argv(&["binary".into(), "--ignored".into()], executable, 4).is_err());
+
+        let mut cfg_four = config.clone();
+        cfg_four.packages.get_mut("package").unwrap().test_threads = 4;
+        let report_four = ChildCapture {
+            config_sha256: format!(
+                "{:x}",
+                Sha256::digest(serde_json::to_vec(&cfg_four).unwrap())
+            ),
+            executable: executable.into(),
+            argv: vec!["binary".into(), "--test-threads=4".into()],
+            directory: PathBuf::from("package-dir"),
+            exit_code: 0,
+            timed_out: false,
+            supervision_error: None,
+            elapsed_seconds: 0.0,
+        };
+        verify_capture(&cfg_four, &report_four, "package", executable).unwrap();
+        let mut wrong_threads = report_four.clone();
+        wrong_threads.argv[1] = "--test-threads=1".into();
+        assert!(verify_capture(&cfg_four, &wrong_threads, "package", executable).is_err());
+        let mut injected_flag = report_four.clone();
+        injected_flag.argv.push("--ignored".into());
+        assert!(verify_capture(&cfg_four, &injected_flag, "package", executable).is_err());
+
+        let mut cfg_zero = config.clone();
+        cfg_zero.packages.get_mut("package").unwrap().test_threads = 0;
+        let report_zero = ChildCapture {
+            config_sha256: format!(
+                "{:x}",
+                Sha256::digest(serde_json::to_vec(&cfg_zero).unwrap())
+            ),
+            ..report.clone()
+        };
+        assert!(verify_capture(&cfg_zero, &report_zero, "package", executable).is_err());
+
+        // CaptureConfig JSON omitting `test_threads` must fail closed (no serde default).
+        let missing_threads_json = serde_json::json!({
+            "invocation_id": "inv-one",
+            "commit": "a".repeat(40),
+            "cargo_lock_sha256": "b".repeat(64),
+            "features": ["full-tests"],
+            "packages": {
+                "package": {
+                    "directory": "package-dir",
+                    "timeout_seconds": 10
+                }
+            }
+        });
+        assert!(serde_json::from_value::<CaptureConfig>(missing_threads_json).is_err());
     }
 }

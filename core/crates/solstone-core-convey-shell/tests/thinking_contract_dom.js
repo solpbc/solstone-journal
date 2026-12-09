@@ -67,47 +67,134 @@ class TextNode {
   get isConnected() { return !!this.parentNode && this.parentNode.isConnected; }
 }
 
-function simpleMatch(el, part) {
-  const re = /:nth-child\((\d+)\)|([a-zA-Z][a-zA-Z0-9-]*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]/g;
+const SIMPLE_RE = /:nth-child\((\d+)\)|([a-zA-Z][a-zA-Z0-9-]*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]/g;
+const SELECTOR_CACHE = new Map();
+
+function parseSimple(part) {
+  if (!part) return null;
+  SIMPLE_RE.lastIndex = 0;
   let m;
   let any = false;
-  while ((m = re.exec(part))) {
+  let tag = null;
+  let id = null;
+  let classes = null;
+  let attrs = null;
+  let nthChild = null;
+  while ((m = SIMPLE_RE.exec(part))) {
     any = true;
     if (m[1]) {
-      if (!el.parentNode || el.parentNode.children.indexOf(el) + 1 !== Number(m[1])) return false;
+      const n = Number(m[1]);
+      if (nthChild !== null && nthChild !== n) return null;
+      nthChild = n;
       continue;
     }
-    m.splice(1, 1);
-    if (m[1] && el.tagName !== m[1].toUpperCase()) return false;
-    if (m[2] && el.getAttribute('id') !== m[2]) return false;
-    if (m[3] && !el.classList.contains(m[3])) return false;
-    if (m[4]) {
-      if (!el.hasAttribute(m[4])) return false;
-      if (m[5] !== undefined && el.getAttribute(m[4]) !== m[5]) return false;
+    if (m[2]) {
+      const upper = m[2].toUpperCase();
+      if (tag !== null && tag !== upper) return null;
+      tag = upper;
+    } else if (m[3]) {
+      if (id !== null && id !== m[3]) return null;
+      id = m[3];
+    } else if (m[4]) {
+      if (!classes) classes = [];
+      classes.push(m[4]);
+    } else if (m[5]) {
+      if (!attrs) attrs = [];
+      attrs.push([m[5], m[6]]);
     }
   }
-  return any;
+  return any ? { tag, id, classes, attrs, nthChild } : null;
+}
+
+function matchSimple(el, spec) {
+  if (!spec) return false;
+  if (spec.tag !== null && el.tagName !== spec.tag) return false;
+  if (spec.id !== null && el.getAttribute('id') !== spec.id) return false;
+  if (spec.classes !== null) {
+    const cl = el.classList;
+    for (let i = 0; i < spec.classes.length; i += 1) {
+      if (!cl.contains(spec.classes[i])) return false;
+    }
+  }
+  if (spec.attrs !== null) {
+    for (let i = 0; i < spec.attrs.length; i += 1) {
+      const pair = spec.attrs[i];
+      if (!el.hasAttribute(pair[0])) return false;
+      if (pair[1] !== undefined && el.getAttribute(pair[0]) !== pair[1]) return false;
+    }
+  }
+  if (spec.nthChild !== null) {
+    const parent = el.parentNode;
+    if (!parent) return false;
+    let index = 0;
+    const nodes = parent.childNodes;
+    for (let i = 0; i < nodes.length; i += 1) {
+      const node = nodes[i];
+      if (node.nodeType === 1) {
+        index += 1;
+        if (node === el) return index === spec.nthChild;
+      }
+    }
+    return false;
+  }
+  return true;
+}
+
+function parseSelector(selector) {
+  let parsed = SELECTOR_CACHE.get(selector);
+  if (parsed !== undefined) return parsed;
+  parsed = [];
+  const branches = selector.split(',');
+  for (let b = 0; b < branches.length; b += 1) {
+    const trimmed = branches[b].trim();
+    if (!trimmed) continue;
+    const parts = trimmed.replace(/\s*>\s*/g, ' > ').split(/\s+/);
+    const self = parseSimple(parts[parts.length - 1]);
+    if (!self) continue;
+    const steps = [];
+    let valid = true;
+    for (let i = parts.length - 2; i >= 0; i -= 1) {
+      let direct = false;
+      if (parts[i] === '>') {
+        direct = true;
+        i -= 1;
+        if (i < 0) { valid = false; break; }
+      }
+      const spec = parseSimple(parts[i]);
+      if (!spec) { valid = false; break; }
+      steps.push({ direct, spec });
+    }
+    if (valid) parsed.push({ self, steps });
+  }
+  SELECTOR_CACHE.set(selector, parsed);
+  return parsed;
+}
+
+function matchesParsed(el, chains) {
+  for (let c = 0; c < chains.length; c += 1) {
+    const chain = chains[c];
+    if (!matchSimple(el, chain.self)) continue;
+    let at = el.parentNode;
+    let ok = true;
+    const steps = chain.steps;
+    for (let s = 0; s < steps.length; s += 1) {
+      const step = steps[s];
+      if (step.direct) {
+        if (!(at && at.nodeType === 1 && matchSimple(at, step.spec))) { ok = false; break; }
+        at = at.parentNode;
+      } else {
+        while (at && !(at.nodeType === 1 && matchSimple(at, step.spec))) at = at.parentNode;
+        if (!at) { ok = false; break; }
+        at = at.parentNode;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
 }
 
 function matches(el, selector) {
-  return selector.split(',').some((one) => {
-    const parts = one.trim().replace(/\s*>\s*/g, ' > ').split(/\s+/);
-    if (!simpleMatch(el, parts[parts.length - 1])) return false;
-    let at = el.parentNode;
-    for (let i = parts.length - 2; i >= 0; i -= 1) {
-      // `a > b`: the parent itself must match.
-      if (parts[i] === '>') {
-        i -= 1;
-        if (!(at && at.nodeType === 1 && simpleMatch(at, parts[i]))) return false;
-        at = at.parentNode;
-        continue;
-      }
-      while (at && !(at.nodeType === 1 && simpleMatch(at, parts[i]))) at = at.parentNode;
-      if (!at) return false;
-      at = at.parentNode;
-    }
-    return true;
-  });
+  return matchesParsed(el, parseSelector(selector));
 }
 
 function makeStyle(el) {
@@ -308,20 +395,38 @@ class Element extends Target {
   // the background it keeps the closure's matches, and through `parentNode`
   // the tree they came from, past a collection case's `gc()` rounds.
   querySelectorAll(selector) {
+    const chains = parseSelector(selector);
     const out = [];
+    if (!chains.length) return out;
     const pending = [this];
     while (pending.length) {
       const el = pending.pop();
-      if (el !== this && matches(el, selector)) out.push(el);
-      const kids = el.children;
-      for (let i = kids.length - 1; i >= 0; i -= 1) pending.push(kids[i]);
+      if (el !== this && matchesParsed(el, chains)) out.push(el);
+      const kids = el.childNodes;
+      for (let i = kids.length - 1; i >= 0; i -= 1) {
+        if (kids[i].nodeType === 1) pending.push(kids[i]);
+      }
     }
     return out;
   }
   // `:last-of-type` is modelled as the last match, which is how the view uses it.
   querySelector(selector) {
-    if (selector.includes(':last-of-type')) { const all = this.querySelectorAll(selector.replace(/:last-of-type/g, '')); return all[all.length - 1] || null; }
-    return this.querySelectorAll(selector)[0] || null;
+    if (selector.includes(':last-of-type')) {
+      const all = this.querySelectorAll(selector.replace(/:last-of-type/g, ''));
+      return all[all.length - 1] || null;
+    }
+    const chains = parseSelector(selector);
+    if (!chains.length) return null;
+    const pending = [this];
+    while (pending.length) {
+      const el = pending.pop();
+      if (el !== this && matchesParsed(el, chains)) return el;
+      const kids = el.childNodes;
+      for (let i = kids.length - 1; i >= 0; i -= 1) {
+        if (kids[i].nodeType === 1) pending.push(kids[i]);
+      }
+    }
+    return null;
   }
   insertAdjacentHTML(position, html) {
     const holder = new Element(this.ownerDocument, 'div');
@@ -2371,6 +2476,51 @@ module.exports = async function thinkingContractCases(crateDir) {
       pNoAudio.context.window.JournalI18n.render('journal.window.thinking.confidential.off.body.local.no.speech'),
       'no-speech negative twin ignores local_speech_state when confidential audio is off',
     );
+  });
+
+  await test('selector engine preserves nth-child, last-of-type, direct-child, comma order, attributes, and empty-part guards', async () => {
+    const ownerDoc = {
+      location: { href: ORIGIN + '/' },
+      documentElement: null,
+      createElement(tag) { return new Element(ownerDoc, tag); },
+    };
+    const root = new Element(ownerDoc, 'div');
+    ownerDoc.documentElement = root;
+    parseInto(
+      ownerDoc,
+      root,
+      '<section id="box"><h1 id="first">A</h1><h2 id="second">B</h2><ul id="list">text0<li class="item" data-k="v1" data-u=plain>one</li>text1<li class="item" data-k=\'v2\'>two</li>text2<li class="other">three</li></ul><div id="outer"><span id="direct"></span><p><span id="grandchild"></span></p></div></section>',
+    );
+    // Compound :nth-child skips interleaved text nodes.
+    const secondItem = root.querySelector('li.item:nth-child(2)');
+    assert.ok(secondItem, 'li.item:nth-child(2) matches second element sibling past text nodes');
+    assert.strictEqual(secondItem.textContent, 'two');
+    assert.strictEqual(root.querySelector('li.item:nth-child(3)'), null, 'third element is .other, not .item');
+    // :last-of-type stand-in returns the last match in querySelector.
+    const lastItem = root.querySelector('li.item:last-of-type');
+    assert.ok(lastItem);
+    assert.strictEqual(lastItem.textContent, 'two');
+    // Direct child `>` rejects grandchildren while descendant combinator accepts both.
+    const directSpans = root.querySelectorAll('#outer > span');
+    assert.deepStrictEqual(directSpans.map((el) => el.id), ['direct']);
+    assert.strictEqual(root.querySelector('#outer > span').id, 'direct');
+    assert.deepStrictEqual(root.querySelectorAll('#outer span').map((el) => el.id), ['direct', 'grandchild']);
+    // Comma-separated selectors preserve DFS document order in BOTH querySelector and querySelectorAll.
+    assert.strictEqual(root.querySelector('h2, h1').id, 'first', 'querySelector returns h1 before h2 in DFS order');
+    assert.deepStrictEqual(root.querySelectorAll('h2, h1').map((el) => el.id), ['first', 'second']);
+    // Quoted and unquoted attribute selectors.
+    assert.strictEqual(root.querySelector('[data-k="v1"]').textContent, 'one');
+    assert.strictEqual(root.querySelector("[data-k='v2']").textContent, 'two');
+    assert.strictEqual(root.querySelector('[data-u=plain]').textContent, 'one');
+    assert.strictEqual(root.querySelector('[data-u]').textContent, 'one');
+    // Empty/unmatched selector parts never match everything (including trailing comma branch).
+    const h1 = root.querySelector('#first');
+    assert.strictEqual(h1.matches(''), false);
+    assert.strictEqual(h1.matches('   '), false);
+    assert.strictEqual(h1.matches('.missing, '), false);
+    assert.strictEqual(root.querySelector(''), null);
+    assert.deepStrictEqual(root.querySelectorAll(''), []);
+    assert.deepStrictEqual(root.querySelectorAll('.missing, '), []);
   });
 
   return cases;

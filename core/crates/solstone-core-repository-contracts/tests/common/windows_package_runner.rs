@@ -125,6 +125,7 @@ impl Fixture {
             ])
             .env("EXPECTED_JOURNAL_COMMIT", "a".repeat(40))
             .env("EXPECTED_JOURNAL_CARGO_LOCK_SHA256", "b".repeat(64))
+            .env_remove("SOLSTONE_WIN_PACKAGE_WIDTH")
             .current_dir(&self.root);
         let current_toolchain = std::env::var_os("RUSTUP_TOOLCHAIN");
         let current_path = std::env::var_os("PATH");

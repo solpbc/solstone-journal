@@ -258,6 +258,7 @@ fn main() {
             ])
             .env("EXPECTED_JOURNAL_COMMIT", "a".repeat(40))
             .env("EXPECTED_JOURNAL_CARGO_LOCK_SHA256", "b".repeat(64))
+            .env_remove("SOLSTONE_WIN_PACKAGE_WIDTH")
             .current_dir(&self.root);
         if with_evidence_vars {
             command.args(["--evidence-vars", "evidence-vars.cmd"]);
@@ -1331,4 +1332,229 @@ runtime = "none"
             "mode {mode}: {report}"
         );
     }
+}
+
+#[test]
+fn package_width_env_fails_closed_before_cargo_and_propagates_valid_width_and_test_threads() {
+    // 1. Invalid SOLSTONE_WIN_PACKAGE_WIDTH against a valid zero-package-batch
+    // Windows registry (integration-only) must fail closed before spawning any
+    // cargo invocation (neither `cargo metadata` nor `cargo test`).
+    let mut zero_pkg_fixture =
+        IntegrationFixture::new(&[("int-only", "", "", &[("smoke", "#[test] fn ok() {}")], None)]);
+    zero_pkg_fixture.write_registry(
+        r#"
+version = 1
+sets = ["component", "differential", "race", "live"]
+areas = ["test"]
+platforms = ["linux", "windows"]
+prerequisites = []
+serial_groups = []
+runtimes = ["none"]
+
+[timeouts]
+quick = 60
+
+[[package_suites]]
+id = "package::int-only"
+package = "int-only"
+set = "component"
+areas = ["test"]
+platforms = ["linux"]
+timeout = "quick"
+default_full = true
+runtime = "none"
+features = []
+
+[[suites]]
+id = "int-only::smoke"
+package = "int-only"
+target = "smoke"
+set = "component"
+areas = ["test"]
+platforms = ["windows"]
+timeout = "quick"
+default_full = true
+required_features = []
+runtime = "none"
+"#,
+    );
+    zero_pkg_fixture.install_proxy("int-only", "record");
+    for bad in ["0", "17", "bogus", " ", " 3 "] {
+        let output = zero_pkg_fixture
+            .command(false)
+            .env("SOLSTONE_WIN_PACKAGE_WIDTH", bad)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            !output.status.success(),
+            "bad width {bad:?} must exit non-zero"
+        );
+        assert!(
+            stderr.contains("SOLSTONE_WIN_PACKAGE_WIDTH"),
+            "stderr for {bad:?} must name SOLSTONE_WIN_PACKAGE_WIDTH: {stderr}"
+        );
+        let log_path = zero_pkg_fixture.proxy_log.as_ref().unwrap();
+        let logged = fs::read_to_string(log_path).unwrap_or_default();
+        assert!(
+            logged.trim().is_empty(),
+            "bad width {bad:?} must fail before spawning any cargo command, saw:\n{logged}"
+        );
+    }
+
+    // 2. Valid SOLSTONE_WIN_PACKAGE_WIDTH=3 and real multi-threaded child proof:
+    // pkg-mt declares test_threads = 4 with two #[test] functions that assert
+    // `--test-threads=4` (and no stray `--`) in std::env::args() and rendezvous
+    // through a bounded Condvar::wait_timeout_while (fails fast under --test-threads=1);
+    // sibling pkg-st omits test_threads and asserts `--test-threads=1`.
+    let pkg_fixture = IntegrationFixture::new(&[
+        (
+            "pkg-mt",
+            "",
+            r#"
+use std::sync::{Condvar, Mutex, OnceLock};
+use std::time::Duration;
+
+fn gate() -> &'static (Mutex<usize>, Condvar) {
+    static GATE: OnceLock<(Mutex<usize>, Condvar)> = OnceLock::new();
+    GATE.get_or_init(|| (Mutex::new(0), Condvar::new()))
+}
+
+fn verify_mt_args_and_rendezvous() {
+    let args: Vec<String> = std::env::args().collect();
+    assert!(
+        args.iter().any(|a| a == "--test-threads=4"),
+        "expected --test-threads=4 in args: {args:?}"
+    );
+    assert!(
+        !args.iter().any(|a| a == "--"),
+        "unexpected stray `--` separator in child args: {args:?}"
+    );
+    let (lock, cvar) = gate();
+    let mut arrived = lock.lock().unwrap();
+    *arrived += 1;
+    cvar.notify_all();
+    let (arrived, _) = cvar
+        .wait_timeout_while(arrived, Duration::from_secs(5), |n| *n < 2)
+        .unwrap();
+    assert!(
+        *arrived >= 2,
+        "tests did not run concurrently under --test-threads=4 (arrived={})",
+        *arrived
+    );
+}
+
+#[test]
+fn worker_a() {
+    verify_mt_args_and_rendezvous();
+}
+
+#[test]
+fn worker_b() {
+    verify_mt_args_and_rendezvous();
+}
+"#,
+            &[],
+            None,
+        ),
+        (
+            "pkg-st",
+            "",
+            r#"
+#[test]
+fn verifies_single_thread() {
+    let args: Vec<String> = std::env::args().collect();
+    assert!(
+        args.iter().any(|a| a == "--test-threads=1"),
+        "expected --test-threads=1 in args: {args:?}"
+    );
+    assert!(
+        !args.iter().any(|a| a == "--"),
+        "unexpected stray `--` separator in child args: {args:?}"
+    );
+}
+"#,
+            &[],
+            None,
+        ),
+    ]);
+    pkg_fixture.write_registry(
+        r#"
+version = 1
+sets = ["component", "differential", "race", "live"]
+areas = ["test"]
+platforms = ["linux", "windows"]
+prerequisites = []
+serial_groups = []
+runtimes = ["none"]
+
+[timeouts]
+quick = 60
+
+[[package_suites]]
+id = "package::pkg-mt"
+package = "pkg-mt"
+set = "component"
+areas = ["test"]
+platforms = ["windows"]
+timeout = "quick"
+default_full = true
+runtime = "none"
+test_threads = 4
+features = []
+
+[[package_suites]]
+id = "package::pkg-st"
+package = "pkg-st"
+set = "component"
+areas = ["test"]
+platforms = ["windows"]
+timeout = "quick"
+default_full = true
+runtime = "none"
+features = []
+"#,
+    );
+    let output = pkg_fixture
+        .command(false)
+        .env("SOLSTONE_WIN_PACKAGE_WIDTH", "3")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "expected success!\nstdout={stdout}\nstderr={stderr}"
+    );
+    assert!(
+        stdout.contains("WINDOWS_PACKAGE_BATCH index=0 members=2 width=3 "),
+        "expected width=3 in batch summary:\n{stdout}"
+    );
+    assert!(
+        stdout.contains("WINDOWS_PACKAGE_MEMBER_START package::pkg-mt ")
+            && stdout.contains(" threads=4\n"),
+        "expected threads=4 in pkg-mt start line:\n{stdout}"
+    );
+    assert!(
+        stdout.contains("WINDOWS_PACKAGE_MEMBER_START package::pkg-st ")
+            && stdout.contains(" threads=1\n"),
+        "expected threads=1 in pkg-st start line:\n{stdout}"
+    );
+    let report = pkg_fixture.read_coverage(&output);
+    let mt_row = find_row(&report, "package::pkg-mt");
+    assert_eq!(mt_row["disposition"], "passed");
+    assert!(
+        mt_row["commands"][1]
+            .as_str()
+            .is_some_and(|c| c.contains("--test-threads=4")),
+        "expected --test-threads=4 in pkg-mt commands[1]: {mt_row}"
+    );
+    let st_row = find_row(&report, "package::pkg-st");
+    assert_eq!(st_row["disposition"], "passed");
+    assert!(
+        st_row["commands"][1]
+            .as_str()
+            .is_some_and(|c| c.contains("--test-threads=1")),
+        "expected --test-threads=1 in pkg-st commands[1]: {st_row}"
+    );
 }
