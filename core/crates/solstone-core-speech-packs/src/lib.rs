@@ -45,8 +45,8 @@ pub use installer::{FixtureFetchAuthority, LoopbackFetchTransport};
 pub use paths::SpeechPackPaths;
 pub use policy::{
     InstallFailureRecord, InstallationRecord, JobRecord, JournalClaimRecord, JournalFamilyRecord,
-    LanguageClaim, PublishedGenerationRef, REGISTRY_SCHEMA_VERSION, RegistryState, StoreError,
-    UpgradeFailureRecord,
+    LanguageClaim, PublishedGenerationRef, REGISTRY_SCHEMA_VERSION, RegistryState,
+    RollbackActivationSnapshot, StoreError, UpgradeFailureRecord,
 };
 pub use types::{
     ActiveOperation, CancelOutcome, CancelReceipt, GenerationUseLease, HostPackReadinessState,

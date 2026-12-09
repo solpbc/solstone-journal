@@ -2022,3 +2022,255 @@ fn telugu_multivoice_speech_search_and_speaker_filter_oracle() {
     vowel_times.sort();
     assert_eq!(vowel_times, vec!["12:00:00", "12:00:20"]);
 }
+
+#[test]
+fn hindi_multivoice_speech_search_and_speaker_filter_oracle() {
+    let journal = fixture("solstone-mcp-hindi-oracle-");
+    add_entity(
+        journal.path(),
+        "william_shakespeare",
+        "William Shakespeare",
+        true,
+        "alpha",
+    );
+    add_entity(
+        journal.path(),
+        "meera_sharma",
+        "Meera Sharma",
+        false,
+        "alpha",
+    );
+    add_entity(journal.path(), "arjun_verma", "Arjun Verma", false, "alpha");
+
+    // 4-turn multi-speaker Hindi dialogue matching the hindi-multivoice-dialogue-v1.wav layout
+    // (3 silence gaps totaling 10.0s; Devanagari terms and Devanagari English loanwords).
+    let seg = segment_dir(journal.path(), "20260812", "field", "120000_60");
+    fs::write(
+        seg.join("talents/facets.json"),
+        json!([{"facet": "alpha"}]).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        seg.join("audio.jsonl"),
+        concat!(
+            "{\"raw\":\"hindi-multivoice-dialogue-v1.wav\",\"timing_granularity\":\"token_starts\"}\n",
+            "{\"start\":\"12:00:00\",\"speaker\":1,\"sentence_id\":1,\"text\":\"हमारे क्षेत्र में बहुत से पक्षी देखने को मिलते हैं जैसे कि कौआ कोयल\"}\n",
+            "{\"start\":\"12:00:10\",\"speaker\":2,\"sentence_id\":2,\"text\":\"किसी भी चीज की जानकारी प्राप्त करनी हो तो हम हमारे मोबाइल में उस चीज का नाम डालकर जानकारी प्राप्त कर सकते हैं\"}\n",
+            "{\"start\":\"12:00:22\",\"speaker\":1,\"sentence_id\":3,\"text\":\"बहुत से पक्षी हैं और हम लोग तोता अपने घरों में पालते हैं उनकी देखभाल अच्छी तरह से करते हैं\"}\n",
+            "{\"start\":\"12:00:37\",\"speaker\":2,\"sentence_id\":4,\"text\":\"आज हम उस मोबाइल के जरिए दूसरों से डिलेवरी करवा सकते हैं घर बैठे किसी वस्तु को मंगवा सकते हैं\"}\n",
+        ),
+    )
+    .unwrap();
+    fs::write(
+        seg.join("talents/speaker_labels.json"),
+        json!({
+            "attribution_policy": 2,
+            "labels": [
+                {"sentence_id": 1, "speaker": "meera_sharma", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 2, "speaker": "arjun_verma", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 3, "speaker": "meera_sharma", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 4, "speaker": "arjun_verma", "method": "acoustic", "confidence": "high", "attribution_policy": 2}
+            ]
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    // Separate standalone Hinglish control segment matching mucs-22.wav (Devanagari loanwords).
+    let seg_mucs = segment_dir(journal.path(), "20260812", "field", "120500_30");
+    fs::write(
+        seg_mucs.join("talents/facets.json"),
+        json!([{"facet": "alpha"}]).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        seg_mucs.join("audio.jsonl"),
+        concat!(
+            "{\"raw\":\"mucs-22.wav\",\"timing_granularity\":\"token_starts\"}\n",
+            "{\"start\":\"12:05:00\",\"speaker\":1,\"sentence_id\":1,\"text\":\"इनबॉक्स पर क्लिक करें इनबॉक्स जीमेल अकाउंट से प्राप्त मेल दर्शाता है\"}\n",
+        ),
+    )
+    .unwrap();
+    fs::write(
+        seg_mucs.join("talents/speaker_labels.json"),
+        json!({
+            "attribution_policy": 2,
+            "labels": [
+                {"sentence_id": 1, "speaker": "arjun_verma", "method": "acoustic", "confidence": "high", "attribution_policy": 2}
+            ]
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    grant(journal.path(), &["transcripts"], ReadScope::WholeJournal);
+
+    // 1. Positive owner indexer_query::search hits for Devanagari loanwords (post-10s-silence
+    //    डिलेवरी and standalone mucs-22 इनबॉक्स), plus 0-hit negative Latin twins.
+    for dev_term in ["डिलेवरी", "इनबॉक्स"] {
+        let req = solstone_core_indexer_query::SearchRequest::new(
+            dev_term,
+            solstone_core_indexer_query::Order::Relevance,
+        );
+        let res = solstone_core_indexer_query::search(
+            journal.path(),
+            solstone_core_indexer_query::OwnerBoundary,
+            &req,
+            jiff::civil::date(2026, 8, 12),
+        )
+        .unwrap();
+        assert_eq!(res.results.len(), 1, "owner query {dev_term}");
+        assert!(res.results[0].metadata.path.ends_with("audio.jsonl"));
+    }
+    for latin_term in ["mobile", "delivery", "inbox"] {
+        let req = solstone_core_indexer_query::SearchRequest::new(
+            latin_term,
+            solstone_core_indexer_query::Order::Relevance,
+        );
+        let res = solstone_core_indexer_query::search(
+            journal.path(),
+            solstone_core_indexer_query::OwnerBoundary,
+            &req,
+            jiff::civil::date(2026, 8, 12),
+        )
+        .unwrap();
+        assert_eq!(
+            res.results.len(),
+            0,
+            "owner Latin loanword query {latin_term} must return 0 hits"
+        );
+    }
+
+    // 2. MCP speaker-filtered hits with exact turn times and cross-speaker negative twins.
+    // Turn 1 (Speaker A): कोयल
+    let koyal_meera = probe(
+        journal.path(),
+        "search",
+        json!({"query": "कोयल", "speaker": "Meera Sharma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(koyal_meera["results"].as_array().unwrap().len(), 1);
+    assert_eq!(koyal_meera["results"][0]["time"], "12:00:00");
+    assert_eq!(koyal_meera["results"][0]["speaker"], "Meera Sharma");
+    let koyal_arjun = probe(
+        journal.path(),
+        "search",
+        json!({"query": "कोयल", "speaker": "Arjun Verma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(koyal_arjun["results"].as_array().unwrap().len(), 0);
+
+    // Turn 3 (Speaker A): तोता
+    let tota_meera = probe(
+        journal.path(),
+        "search",
+        json!({"query": "तोता", "speaker": "Meera Sharma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(tota_meera["results"].as_array().unwrap().len(), 1);
+    assert_eq!(tota_meera["results"][0]["time"], "12:00:22");
+    let tota_arjun = probe(
+        journal.path(),
+        "search",
+        json!({"query": "तोता", "speaker": "Arjun Verma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(tota_arjun["results"].as_array().unwrap().len(), 0);
+
+    // Multi-turn Speaker A (Turns 1 & 3): पक्षी
+    let pakshi_meera = probe(
+        journal.path(),
+        "search",
+        json!({"query": "पक्षी", "speaker": "Meera Sharma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    let mut pakshi_times: Vec<&str> = pakshi_meera["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["time"].as_str().unwrap())
+        .collect();
+    pakshi_times.sort();
+    assert_eq!(pakshi_times, vec!["12:00:00", "12:00:22"]);
+    let pakshi_arjun = probe(
+        journal.path(),
+        "search",
+        json!({"query": "पक्षी", "speaker": "Arjun Verma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(pakshi_arjun["results"].as_array().unwrap().len(), 0);
+
+    // Multi-turn Speaker B Devanagari loanword (Turns 2 & 4): मोबाइल
+    let mobile_arjun = probe(
+        journal.path(),
+        "search",
+        json!({"query": "मोबाइल", "speaker": "Arjun Verma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    let mut mobile_times: Vec<&str> = mobile_arjun["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["time"].as_str().unwrap())
+        .collect();
+    mobile_times.sort();
+    assert_eq!(mobile_times, vec!["12:00:10", "12:00:37"]);
+    let mobile_meera = probe(
+        journal.path(),
+        "search",
+        json!({"query": "मोबाइल", "speaker": "Meera Sharma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(mobile_meera["results"].as_array().unwrap().len(), 0);
+
+    // Turn 4 post-10s-silence Devanagari loanword (Speaker B): डिलेवरी
+    let delivery_arjun = probe(
+        journal.path(),
+        "search",
+        json!({"query": "डिलेवरी", "speaker": "Arjun Verma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(delivery_arjun["results"].as_array().unwrap().len(), 1);
+    assert_eq!(delivery_arjun["results"][0]["time"], "12:00:37");
+    assert_eq!(delivery_arjun["results"][0]["speaker"], "Arjun Verma");
+    let delivery_meera = probe(
+        journal.path(),
+        "search",
+        json!({"query": "डिलेवरी", "speaker": "Meera Sharma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(delivery_meera["results"].as_array().unwrap().len(), 0);
+
+    // Standalone mucs-22 Devanagari loanword (Speaker B): इनबॉक्स
+    let inbox_arjun = probe(
+        journal.path(),
+        "search",
+        json!({"query": "इनबॉक्स", "speaker": "Arjun Verma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(inbox_arjun["results"].as_array().unwrap().len(), 1);
+    assert_eq!(inbox_arjun["results"][0]["time"], "12:05:00");
+    let inbox_meera = probe(
+        journal.path(),
+        "search",
+        json!({"query": "इनबॉक्स", "speaker": "Meera Sharma", "dedup": "none", "limit": 10}),
+    )
+    .unwrap();
+    assert_eq!(inbox_meera["results"].as_array().unwrap().len(), 0);
+
+    // 3. Negative Latin queries on MCP search return 0 hits.
+    for latin_term in ["mobile", "delivery", "inbox"] {
+        let res = probe(
+            journal.path(),
+            "search",
+            json!({"query": latin_term, "dedup": "none", "limit": 10}),
+        )
+        .unwrap();
+        assert_eq!(
+            res["results"].as_array().unwrap().len(),
+            0,
+            "MCP Latin loanword query {latin_term} must return 0 hits"
+        );
+    }
+}

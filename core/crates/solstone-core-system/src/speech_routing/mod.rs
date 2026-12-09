@@ -961,6 +961,7 @@ pub fn read_settings_speech_projections(
                     disk_used_bytes: 0,
                     reclaimable_bytes: 0,
                     peak_install_bytes: None,
+                    shared_with_other_languages: false,
                     shared_with_other_journals: false,
                     rollback_available: false,
                     notices_available: false,
@@ -1114,11 +1115,8 @@ pub fn read_settings_speech_projections(
             overall_metered = raw_snap.metered_connection;
         }
 
-        let shared_with_active_offered_sibling = shared_offered
-            .iter()
-            .any(|sibling| !policy.is_suppressed(sibling));
         let reclaimable_bytes =
-            if snap.shared_with_other_journals || shared_with_active_offered_sibling {
+            if snap.shared_with_other_journals || snap.shared_with_other_languages {
                 0
             } else {
                 snap.reclaimable_bytes
@@ -1131,6 +1129,7 @@ pub fn read_settings_speech_projections(
             "offer_state": avail.offer_state.as_str(),
             "family_id": avail.family_id,
             "shared_with_offered_tags": shared_offered,
+            "shared_with_other_languages": snap.shared_with_other_languages,
             "shared_with_other_journals": snap.shared_with_other_journals,
             "state": pack_state.as_str(),
             "usable_now": snap.usable_now(),
@@ -1978,6 +1977,7 @@ mod tests {
             disk_used_bytes: 0,
             reclaimable_bytes: 0,
             peak_install_bytes: Some(1_400_000_000),
+            shared_with_other_languages: false,
             shared_with_other_journals: false,
             rollback_available: false,
             notices_available: false,
@@ -2139,6 +2139,7 @@ mod tests {
                 disk_used_bytes: 0,
                 reclaimable_bytes: 0,
                 peak_install_bytes: None,
+                shared_with_other_languages: false,
                 shared_with_other_journals: false,
                 rollback_available: false,
                 notices_available: false,
@@ -2193,6 +2194,7 @@ mod tests {
             disk_used_bytes: INDIC_600M_EXT2_MODEL_BYTES,
             reclaimable_bytes: INDIC_600M_EXT2_MODEL_BYTES,
             peak_install_bytes: Some(1_400_000_000),
+            shared_with_other_languages: false,
             shared_with_other_journals: false,
             rollback_available: true,
             notices_available: true,
@@ -2235,6 +2237,7 @@ mod tests {
             disk_used_bytes: 0,
             reclaimable_bytes: 0,
             peak_install_bytes: None,
+            shared_with_other_languages: false,
             shared_with_other_journals: false,
             rollback_available: false,
             notices_available: false,
@@ -2397,6 +2400,7 @@ mod tests {
             disk_used_bytes: 0,
             reclaimable_bytes: 0,
             peak_install_bytes: Some(1_400_000_000),
+            shared_with_other_languages: false,
             shared_with_other_journals: false,
             rollback_available: false,
             notices_available: false,
@@ -2790,6 +2794,7 @@ mod tests {
                 disk_used_bytes: INDIC_600M_EXT2_MODEL_BYTES,
                 reclaimable_bytes: INDIC_600M_EXT2_MODEL_BYTES,
                 peak_install_bytes: Some(1_400_000_000),
+                shared_with_other_languages: false,
                 shared_with_other_journals: true,
                 rollback_available: false,
                 notices_available: false,
@@ -2889,6 +2894,7 @@ mod tests {
                 disk_used_bytes: INDIC_600M_EXT2_MODEL_BYTES,
                 reclaimable_bytes: INDIC_600M_EXT2_MODEL_BYTES,
                 peak_install_bytes: Some(1_400_000_000),
+                shared_with_other_languages: false,
                 shared_with_other_journals: false,
                 rollback_available: true,
                 notices_available: true,
@@ -3387,5 +3393,164 @@ mod tests {
             assert!(!r_err.errors.is_empty());
             assert!(intent_path(tmp.path(), &unit_id).exists());
         }
+    }
+
+    #[test]
+    fn settings_projection_reclaimable_bytes_honors_claimed_sibling_not_offered_sibling() {
+        struct PerLanguageReadiness {
+            snaps: std::collections::HashMap<String, HostPackSnapshot>,
+        }
+        impl HostSpeechReadiness for PerLanguageReadiness {
+            fn probe(&self, demand: &PackDemand) -> HostPackSnapshot {
+                self.snaps
+                    .get(&demand.language_tag)
+                    .cloned()
+                    .unwrap_or_else(|| {
+                        HostPackSnapshot::dark_unsupported(Some(INDIC_600M_EXT2_MODEL_BYTES))
+                    })
+            }
+            fn ensure_demand(&self, demand: &PackDemand, _claimant_id: &str) -> HostPackSnapshot {
+                self.probe(demand)
+            }
+            fn withdraw_demand(&self, _demand: &PackDemand, _claimant_id: &str) {}
+            fn acquire_generation_lease(
+                &self,
+                demand: &PackDemand,
+            ) -> Result<GenerationLease, HostPackSnapshot> {
+                Err(self.probe(demand))
+            }
+        }
+
+        let tmp = tempfile::tempdir().unwrap();
+        let cfg = serde_json::from_value::<Map<String, Value>>(json!({
+            "transcribe": { "language": "te" }
+        }))
+        .unwrap();
+        let dual_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled)
+            .with_language_release_state("hi", ReleaseOfferState::LocalPilot);
+
+        let make_ready = |tag: &str, profile: &str, shared_lang: bool, shared_journal: bool| {
+            let mut snap = HostPackSnapshot::ready(
+                InstalledPackGeneration {
+                    generation_id: "gen-r1".to_owned(),
+                    family_id: INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                    profile_id: profile.to_owned(),
+                    host_bundle_path: None,
+                    revision: Some("r1".to_owned()),
+                    verified_members: Vec::new(),
+                },
+                PackTransferEstimate::complete(
+                    INDIC_600M_EXT2_MODEL_BYTES,
+                    0,
+                    2_121,
+                    0,
+                    None,
+                    Some(0),
+                ),
+            );
+            // Intentionally keep non-zero reclaimable_bytes on the raw snapshot so the projection
+            // gate itself is proved to enforce shared_with_other_languages / shared_with_other_journals.
+            snap.reclaimable_bytes = INDIC_600M_EXT2_MODEL_BYTES;
+            snap.shared_with_other_languages = shared_lang;
+            snap.shared_with_other_journals = shared_journal;
+            (tag.to_owned(), snap)
+        };
+
+        let mut unclaimed_hi =
+            HostPackSnapshot::dark_unsupported(Some(INDIC_600M_EXT2_MODEL_BYTES));
+        unclaimed_hi.state = HostPackReadinessState::NotInstalledAuto;
+        unclaimed_hi.reclaimable_bytes = 0;
+
+        // 1. Both te and hi offered; only te is claimed (shared_with_other_languages == false)
+        //    while hi is unclaimed and unsuppressed -> te MUST project full reclaimable_bytes!
+        let r_single = PerLanguageReadiness {
+            snaps: std::collections::HashMap::from([
+                make_ready("te", INDIC_600M_EXT2_TE_PROFILE_ID, false, false),
+                ("hi".to_owned(), unclaimed_hi.clone()),
+            ]),
+        };
+        let proj_single = read_settings_speech_projections(
+            tmp.path(),
+            Some(&cfg),
+            &dual_catalog,
+            &r_single,
+            &HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .speech_packs
+        .expect("speech_packs projected");
+        let packs_single = proj_single["packs"].as_array().unwrap();
+        let te_single = packs_single.iter().find(|p| p["tag"] == "te").unwrap();
+        let hi_single = packs_single.iter().find(|p| p["tag"] == "hi").unwrap();
+        assert_eq!(te_single["shared_with_offered_tags"], json!(["hi"]));
+        assert_eq!(te_single["shared_with_other_languages"], false);
+        assert_eq!(te_single["shared_with_other_journals"], false);
+        assert_eq!(te_single["reclaimable_bytes"], INDIC_600M_EXT2_MODEL_BYTES);
+        assert_eq!(hi_single["state"], "not_installed_auto");
+        assert_eq!(hi_single["reclaimable_bytes"], 0);
+
+        // 2. Both te and hi claimed (shared_with_other_languages == true) even with non-zero raw
+        //    reclaimable_bytes -> projection MUST force reclaimable_bytes to 0 for both.
+        let r_dual = PerLanguageReadiness {
+            snaps: std::collections::HashMap::from([
+                make_ready("te", INDIC_600M_EXT2_TE_PROFILE_ID, true, false),
+                make_ready("hi", "indic-600m-ext2-r1-hi", true, false),
+            ]),
+        };
+        let proj_dual = read_settings_speech_projections(
+            tmp.path(),
+            Some(&cfg),
+            &dual_catalog,
+            &r_dual,
+            &HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .speech_packs
+        .expect("speech_packs projected dual");
+        for tag in ["te", "hi"] {
+            let p = proj_dual["packs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["tag"] == tag)
+                .unwrap();
+            assert_eq!(p["reclaimable_bytes"], 0, "claimed sibling must zero {tag}");
+            assert_eq!(
+                p["shared_with_other_languages"], true,
+                "claimed sibling must report shared_with_other_languages=true for {tag}"
+            );
+            assert_eq!(p["shared_with_other_journals"], false);
+        }
+
+        // 3. Single language on this journal shared with another journal (shared_with_other_journals == true)
+        //    even with non-zero raw reclaimable_bytes -> projection MUST force reclaimable_bytes to 0.
+        let r_other_j = PerLanguageReadiness {
+            snaps: std::collections::HashMap::from([
+                make_ready("te", INDIC_600M_EXT2_TE_PROFILE_ID, false, true),
+                ("hi".to_owned(), unclaimed_hi),
+            ]),
+        };
+        let proj_other_j = read_settings_speech_projections(
+            tmp.path(),
+            Some(&cfg),
+            &dual_catalog,
+            &r_other_j,
+            &HostedSpeechCapabilities::production_default(),
+            "linux",
+            "x86_64",
+        )
+        .speech_packs
+        .expect("speech_packs projected other journal");
+        let te_other_j = proj_other_j["packs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["tag"] == "te")
+            .unwrap();
+        assert_eq!(te_other_j["shared_with_other_languages"], false);
+        assert_eq!(te_other_j["shared_with_other_journals"], true);
+        assert_eq!(te_other_j["reclaimable_bytes"], 0);
     }
 }

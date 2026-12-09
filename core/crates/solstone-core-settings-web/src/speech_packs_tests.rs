@@ -151,6 +151,7 @@ fn sample_snapshot(state: HostPackReadinessState, op_id: Option<&str>) -> HostPa
             0
         },
         peak_install_bytes: Some(1_400_000_000),
+        shared_with_other_languages: false,
         shared_with_other_journals: false,
         rollback_available: false,
         notices_available: true,
@@ -1866,6 +1867,7 @@ mod part_b1_live_host_tests {
     struct StaticOrigin {
         base_url: String,
         stop: Arc<AtomicBool>,
+        requests: Arc<std::sync::atomic::AtomicUsize>,
         handle: Option<thread::JoinHandle<()>>,
     }
 
@@ -1875,18 +1877,22 @@ mod part_b1_live_host_tests {
             listener.set_nonblocking(true).unwrap();
             let addr = listener.local_addr().unwrap();
             let stop = Arc::new(AtomicBool::new(false));
+            let requests = Arc::new(std::sync::atomic::AtomicUsize::new(0));
             let st = Arc::clone(&stop);
+            let reqs = Arc::clone(&requests);
             let handle = thread::spawn(move || {
                 while !st.load(Ordering::Acquire) {
                     match listener.accept() {
                         Ok((mut stream, _)) => {
                             let files_c = files.clone();
+                            let reqs_c = Arc::clone(&reqs);
                             thread::spawn(move || {
                                 let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
                                 let mut buf = [0u8; 4096];
                                 let Ok(n) = stream.read(&mut buf) else {
                                     return;
                                 };
+                                reqs_c.fetch_add(1, Ordering::AcqRel);
                                 let req = String::from_utf8_lossy(&buf[..n]);
                                 let path = req
                                     .lines()
@@ -1921,8 +1927,13 @@ mod part_b1_live_host_tests {
             Self {
                 base_url: format!("http://127.0.0.1:{}", addr.port()),
                 stop,
+                requests,
                 handle: Some(handle),
             }
+        }
+
+        fn requests(&self) -> usize {
+            self.requests.load(Ordering::Acquire)
         }
     }
 
@@ -2507,5 +2518,783 @@ sha256 = "{}"
             live_r2.probe(&te_demand).state,
             HostPackReadinessState::NotInstalledAuto
         );
+    }
+
+    #[tokio::test]
+    async fn same_journal_dual_language_failed_settings_save_http_contract() {
+        let weights = vec![0x42u8; 2048];
+        let (r1_toml, mut blobs) = make_recipe("r1", &weights);
+        let (r2_toml, r2_blobs) = make_recipe("r2", &weights);
+        let (r3_toml, r3_blobs) = make_recipe("r3", &weights);
+        let r1_total_bytes: u64 = blobs.values().map(|b| b.len() as u64).sum();
+        let r1_digest = sp::FamilyDescriptor::from_toml_str(&r1_toml)
+            .unwrap()
+            .descriptor_digest();
+        let r2_digest = sp::FamilyDescriptor::from_toml_str(&r2_toml)
+            .unwrap()
+            .descriptor_digest();
+        blobs.extend(r2_blobs);
+        blobs.extend(r3_blobs);
+        let server = StaticOrigin::start(blobs);
+
+        let dual_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled)
+            .with_language_release_state("hi", ReleaseOfferState::LocalPilot);
+        let te_demand = PackDemand {
+            language_tag: "te".to_owned(),
+            family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+            profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+        };
+        let hi_demand = PackDemand {
+            language_tag: "hi".to_owned(),
+            family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+            profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
+        };
+        let fast_lock = LockOptions {
+            timeout: Duration::from_millis(120),
+            poll_interval: Duration::from_millis(15),
+            mode: Some(0o600),
+        };
+        let hold_cfg_lock_opts = LockOptions {
+            timeout: Duration::from_secs(2),
+            poll_interval: Duration::from_millis(10),
+            mode: Some(0o600),
+        };
+
+        // Case 1: Suppressed Hindi over active Telugu on r1; holding config/journal.json.lock
+        // causes Step 4 to fail with 409 busy -> Telugu stays Ready with full reclaimable_bytes,
+        // Hindi remains suppressed and unclaimed, 0 pending cold-cancel receipts across restart.
+        {
+            let tmp = TempDir::new().unwrap();
+            let cache = tmp.path().join("cache");
+            let state = tmp.path().join("state");
+            let j_dir = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "transcribe": {
+                    "language": "te",
+                    "pilots": ["te", "hi"],
+                    "speech_packs": {
+                        "auto_download": true,
+                        "suppressed_languages": ["hi"]
+                    }
+                }
+            }));
+            let live = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-dual-http-1",
+                dual_catalog.clone(),
+                &r1_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let binding = live.journal_binding_id().to_owned();
+            let _ = live.install(&binding, &te_demand, false).unwrap();
+            live.manager().join_background_workers();
+            assert_eq!(live.probe(&te_demand).state, HostPackReadinessState::Ready);
+
+            let app = routes_with_speech_packs(
+                j_dir.path().to_path_buf(),
+                TargetUseOwner::new(j_dir.path()),
+                fast_lock,
+                settings_service_from_live(live.clone(), dual_catalog.clone()),
+            );
+
+            let cfg_lock = solstone_core_journal_io::hold_lock(
+                j_dir.path().join("config/journal.json"),
+                hold_cfg_lock_opts,
+            )
+            .expect("hold config lock case 1");
+            let (st, body) = send_json(
+                &app,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({"tag": "hi", "expected_journal_binding_id": binding})),
+            )
+            .await;
+            drop(cfg_lock);
+            assert_eq!(st, StatusCode::CONFLICT, "case 1 expected 409 busy: {body}");
+            assert_eq!(body["reason_code"], "busy");
+            assert_eq!(live.probe(&te_demand).state, HostPackReadinessState::Ready);
+            assert_eq!(live.probe(&te_demand).reclaimable_bytes, r1_total_bytes);
+            assert!(!live.probe(&te_demand).shared_with_other_languages);
+            assert_eq!(
+                live.probe(&hi_demand).state,
+                HostPackReadinessState::Suppressed
+            );
+            assert!(live.probe(&hi_demand).usable_generation.is_none());
+            assert!(
+                live.pending_cold_cancel_receipts(&binding)
+                    .unwrap()
+                    .is_empty()
+            );
+
+            // Restart reconciliation preserves te Ready and hi suppressed with 0 materialized cancels.
+            let live_re = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache,
+                state,
+                "inst-dual-http-1",
+                dual_catalog.clone(),
+                &r1_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let rep =
+                reconcile_journal_speech_state(&live_re, None, LockOptions::default()).unwrap();
+            assert_eq!(rep.materialized_cold_cancels, 0);
+            assert_eq!(
+                live_re.probe(&te_demand).state,
+                HostPackReadinessState::Ready
+            );
+            assert_eq!(
+                read_disk_config(j_dir.path())["transcribe"]["speech_packs"]["suppressed_languages"],
+                json!(["hi"])
+            );
+        }
+
+        // Case 2: Both te and hi active on r1 (te installed first, hi warm-bound r1 with 0 extra
+        // origin requests), r2 pre-sealed on disk so Step 3 fast-publishes r2 for te while
+        // config/journal.json.lock is held -> Step 4 fails 409 busy, state.json epoch advances,
+        // rollback reverts BOTH te and hi back to r1 with predecessor == None and 0 cancel receipts.
+        {
+            let tmp = TempDir::new().unwrap();
+            let cache = tmp.path().join("cache");
+            let state = tmp.path().join("state");
+            let j_dir = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "transcribe": {
+                    "language": "te",
+                    "pilots": ["te", "hi"]
+                }
+            }));
+            let seeder_dir = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "transcribe": {"language": "te", "pilots": ["te"]}
+            }));
+            let live_r1 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-dual-http-2",
+                dual_catalog.clone(),
+                &r1_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let binding = live_r1.journal_binding_id().to_owned();
+            let _ = live_r1.install(&binding, &te_demand, false).unwrap();
+            live_r1.manager().join_background_workers();
+            let reqs_after_te = server.requests();
+            let hi_warm = live_r1.install(&binding, &hi_demand, false).unwrap();
+            assert_eq!(hi_warm.state, HostPackReadinessState::Ready);
+            assert_eq!(server.requests(), reqs_after_te, "warm hi bind = 0 HTTP");
+
+            // Pre-seal r2 on disk via sibling journal so Step 3 fast-publishes r2 synchronously.
+            let seeder_r2 = LiveHostSpeechPackService::for_loopback_test(
+                seeder_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-dual-http-2",
+                dual_catalog.clone(),
+                &r2_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let _ = seeder_r2
+                .install(seeder_r2.journal_binding_id(), &te_demand, false)
+                .unwrap();
+            seeder_r2.manager().join_background_workers();
+            assert_eq!(
+                seeder_r2
+                    .probe(&te_demand)
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2_digest.as_str())
+            );
+
+            let live_r2 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-dual-http-2",
+                dual_catalog.clone(),
+                &r2_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let epoch_before = sp::policy::read_state_read_only(live_r2.manager().paths())
+                .unwrap()
+                .journal(live_r2.scope())
+                .unwrap()
+                .current_operation_epoch("te");
+            let reqs_before_r2_call = server.requests();
+
+            let app = routes_with_speech_packs(
+                j_dir.path().to_path_buf(),
+                TargetUseOwner::new(j_dir.path()),
+                fast_lock,
+                settings_service_from_live(live_r2.clone(), dual_catalog.clone()),
+            );
+            let cfg_lock = solstone_core_journal_io::hold_lock(
+                j_dir.path().join("config/journal.json"),
+                hold_cfg_lock_opts,
+            )
+            .expect("hold config lock case 2");
+            let (st, body) = send_json(
+                &app,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({"tag": "te", "expected_journal_binding_id": binding})),
+            )
+            .await;
+            drop(cfg_lock);
+            assert_eq!(st, StatusCode::CONFLICT, "case 2 expected 409 busy: {body}");
+            assert_eq!(body["reason_code"], "busy");
+            assert_eq!(
+                server.requests(),
+                reqs_before_r2_call,
+                "pre-sealed r2 fast-publish + rollback must make 0 extra origin requests"
+            );
+
+            let reg_after = sp::policy::read_state_read_only(live_r2.manager().paths()).unwrap();
+            let j_after = reg_after.journal(live_r2.scope()).unwrap();
+            assert!(
+                j_after.current_operation_epoch("te") > epoch_before,
+                "operation_epoch must advance across Step 3 fast-publish + Step 4 rollback"
+            );
+            let fam_after = j_after.families.get(sp::INDIC_600M_EXT2_FAMILY_ID).unwrap();
+            assert_eq!(
+                fam_after
+                    .active
+                    .as_ref()
+                    .map(|a| a.descriptor_digest.as_str()),
+                Some(r1_digest.as_str()),
+                "rollback must revert active generation back to r1"
+            );
+            assert!(
+                fam_after.predecessor.is_none(),
+                "reverted rollback must consume predecessor cleanly"
+            );
+            for d in [&te_demand, &hi_demand] {
+                let snap = live_r2.probe(d);
+                assert_eq!(snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    snap.usable_generation
+                        .as_ref()
+                        .map(|g| g.generation_id.as_str()),
+                    Some(r1_digest.as_str())
+                );
+            }
+            assert!(
+                live_r2
+                    .pending_cold_cancel_receipts(&binding)
+                    .unwrap()
+                    .is_empty()
+            );
+
+            // Restart reconciliation keeps both te and hi Ready on r1 with 0 cancel receipts.
+            let live_r2_re = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-dual-http-2",
+                dual_catalog.clone(),
+                &r2_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let rep =
+                reconcile_journal_speech_state(&live_r2_re, None, LockOptions::default()).unwrap();
+            assert_eq!(rep.materialized_cold_cancels, 0);
+            assert_eq!(
+                live_r2_re
+                    .probe(&te_demand)
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r1_digest.as_str())
+            );
+
+            // Case 3: Direct sibling-update preservation — when te explicitly activates r2 before
+            // hi's failed-save rollback executes, te's committed r2 MUST stay active!
+            let hi_r2_snap = live_r2_re.install(&binding, &hi_demand, false).unwrap();
+            let te_r2_snap = live_r2_re.install(&binding, &te_demand, false).unwrap();
+            assert_eq!(
+                te_r2_snap
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2_digest.as_str())
+            );
+            live_r2_re.rollback_uncommitted_install(&binding, &hi_demand, &hi_r2_snap, true);
+            assert_eq!(
+                live_r2_re
+                    .probe(&te_demand)
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2_digest.as_str()),
+                "hi rollback must preserve te's committed r2 activation"
+            );
+            assert!(
+                live_r2_re
+                    .pending_cold_cancel_receipts(&binding)
+                    .unwrap()
+                    .is_empty()
+            );
+        }
+
+        // Case 4: Production single-language enrolled Telugu release (`ReleaseCatalog::default()`
+        // with `transcribe.pilots: ["te"]`, Hindi strictly Dark). Verifies full reclaimable_bytes,
+        // empty shared_with_offered_tags, dark Hindi refusal, legacy state.json upgrade (without
+        // `activated_generation_digest`) through a failed settings save on r2 reverting to r1,
+        // and full byte reclaim on remove.
+        {
+            let tmp = TempDir::new().unwrap();
+            let cache = tmp.path().join("cache");
+            let state = tmp.path().join("state");
+            let j_dir = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "transcribe": {
+                    "language": "te",
+                    "pilots": ["te"]
+                }
+            }));
+            let seeder_dir = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "transcribe": {
+                    "language": "te",
+                    "pilots": ["te"]
+                }
+            }));
+            let prod_catalog = ReleaseCatalog::default();
+            let live_r1 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-prod-te-single",
+                prod_catalog.clone(),
+                &r1_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let binding = live_r1.journal_binding_id().to_owned();
+            let app_r1 = routes_with_speech_packs(
+                j_dir.path().to_path_buf(),
+                TargetUseOwner::new(j_dir.path()),
+                fast_lock,
+                settings_service_from_live(live_r1.clone(), prod_catalog.clone()),
+            );
+
+            // Cold GET exposes ONLY Telugu; Hindi stays dark and POST /install(hi) fails closed.
+            let (st_cold, cold_body) =
+                send_json(&app_r1, Method::GET, "/app/settings/api/transcribe", None).await;
+            assert_eq!(st_cold, StatusCode::OK);
+            let packs_cold = cold_body["speech_packs"]["packs"].as_array().unwrap();
+            assert_eq!(packs_cold.len(), 1);
+            assert_eq!(packs_cold[0]["tag"], "te");
+            assert_eq!(packs_cold[0]["shared_with_offered_tags"], json!([]));
+
+            let (st_hi, hi_err) = send_json(
+                &app_r1,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "hi",
+                    "expected_journal_binding_id": binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            assert_eq!(
+                st_hi,
+                StatusCode::BAD_REQUEST,
+                "dark hi must be refused: {hi_err}"
+            );
+            assert_eq!(hi_err["reason_code"], "unsupported_language");
+
+            // Install Telugu on r1 and confirm full reclaimable_bytes on single-language release.
+            let (st_te, _) = send_json(
+                &app_r1,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            assert_eq!(st_te, StatusCode::OK);
+            live_r1.manager().join_background_workers();
+
+            let (st_ready, ready_body) =
+                send_json(&app_r1, Method::GET, "/app/settings/api/transcribe", None).await;
+            assert_eq!(st_ready, StatusCode::OK);
+            let te_ready = &ready_body["speech_packs"]["packs"][0];
+            assert_eq!(te_ready["tag"], "te");
+            assert_eq!(te_ready["state"], "ready");
+            assert_eq!(te_ready["reclaimable_bytes"], r1_total_bytes);
+            assert_eq!(te_ready["shared_with_other_languages"], false);
+            assert_eq!(te_ready["shared_with_other_journals"], false);
+            assert_eq!(te_ready["shared_with_offered_tags"], json!([]));
+
+            // Simulate pre-repair state.json without `activated_generation_digest`.
+            let state_path = state.join("state.json");
+            let mut raw_state: Value =
+                serde_json::from_str(&std::fs::read_to_string(&state_path).unwrap()).unwrap();
+            for inst in raw_state["installations"]
+                .as_object_mut()
+                .unwrap()
+                .values_mut()
+            {
+                for j in inst["journals"].as_object_mut().unwrap().values_mut() {
+                    if let Some(claim) = j["claims"].get_mut("te").and_then(Value::as_object_mut) {
+                        claim.remove("activated_generation_digest");
+                    }
+                }
+            }
+            std::fs::write(
+                &state_path,
+                serde_json::to_string_pretty(&raw_state).unwrap(),
+            )
+            .unwrap();
+
+            // Pre-seal r2 via a sibling journal, then fail settings save on j_dir under lock ->
+            // single-language Telugu reverts cleanly to r1 with full reclaimable_bytes.
+            let seeder_r2 = LiveHostSpeechPackService::for_loopback_test(
+                seeder_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-prod-te-single",
+                prod_catalog.clone(),
+                &r2_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let _ = seeder_r2
+                .install(seeder_r2.journal_binding_id(), &te_demand, false)
+                .unwrap();
+            seeder_r2.manager().join_background_workers();
+
+            let live_r2 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-prod-te-single",
+                prod_catalog.clone(),
+                &r2_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let app_r2 = routes_with_speech_packs(
+                j_dir.path().to_path_buf(),
+                TargetUseOwner::new(j_dir.path()),
+                fast_lock,
+                settings_service_from_live(live_r2.clone(), prod_catalog.clone()),
+            );
+
+            let cfg_lock = solstone_core_journal_io::hold_lock(
+                j_dir.path().join("config/journal.json"),
+                hold_cfg_lock_opts,
+            )
+            .expect("hold config lock case 4");
+            let (st_busy, busy_body) = send_json(
+                &app_r2,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            drop(cfg_lock);
+            assert_eq!(st_busy, StatusCode::CONFLICT, "case 4 busy: {busy_body}");
+            assert_eq!(busy_body["reason_code"], "busy");
+            assert_eq!(
+                live_r2
+                    .probe(&te_demand)
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r1_digest.as_str()),
+                "single-language enrolled Telugu must revert cleanly to r1"
+            );
+            assert!(
+                live_r2
+                    .pending_cold_cancel_receipts(&binding)
+                    .unwrap()
+                    .is_empty()
+            );
+
+            // Drop seeder's r2 claim and retire unreferenced r2 so j_dir is sole owner of r1 on
+            // disk, then remove single-language Telugu and confirm exact r1 byte reclaim.
+            let _ = seeder_r2
+                .remove(seeder_r2.journal_binding_id(), &te_demand)
+                .unwrap();
+            let gc_after_seeder = seeder_r2.manager().gc().unwrap();
+            assert_eq!(
+                gc_after_seeder.retired_generations.len(),
+                1,
+                "unreferenced r2 generation should retire cleanly after seeder removal"
+            );
+            let (st_rm, rm_body) = send_json(
+                &app_r2,
+                Method::POST,
+                "/app/settings/api/speech-packs/remove",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": binding
+                })),
+            )
+            .await;
+            assert_eq!(st_rm, StatusCode::OK, "case 4 remove: {rm_body}");
+            assert_eq!(rm_body["reclaimed_bytes"], r1_total_bytes);
+        }
+
+        // Case 5: r2 committed with r1 retained; HTTP failed Settings save on pending r3
+        // (before publication) AND on same-r2 rebind MUST both keep r2 active, keep r1 retained,
+        // and preserve `te`'s durable `activated_generation_digest == r2` (never relabel to r1).
+        {
+            let tmp = TempDir::new().unwrap();
+            let cache = tmp.path().join("cache");
+            let state = tmp.path().join("state");
+            let j_dir = temp_journal(json!({
+                "setup": {"completed_at": 1},
+                "transcribe": {
+                    "language": "te",
+                    "pilots": ["te", "hi"]
+                }
+            }));
+            let live_r1 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-http-r2-r3",
+                dual_catalog.clone(),
+                &r1_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let binding = live_r1.journal_binding_id().to_owned();
+            let _ = live_r1.install(&binding, &te_demand, false).unwrap();
+            live_r1.manager().join_background_workers();
+
+            let live_r2 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-http-r2-r3",
+                dual_catalog.clone(),
+                &r2_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let _ = live_r2.install(&binding, &te_demand, false).unwrap();
+            live_r2.manager().join_background_workers();
+            assert_eq!(
+                live_r2
+                    .probe(&te_demand)
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2_digest.as_str())
+            );
+
+            // (a) Failed Settings save on pending r3 while install.lock prevents r3 publication.
+            let live_r3 = LiveHostSpeechPackService::for_loopback_test(
+                j_dir.path().to_path_buf(),
+                cache.clone(),
+                state.clone(),
+                "inst-http-r2-r3",
+                dual_catalog.clone(),
+                &r3_toml,
+                &server.base_url,
+                true,
+                false,
+                Some(1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(NoopSink),
+            );
+            let app_r3 = routes_with_speech_packs(
+                j_dir.path().to_path_buf(),
+                TargetUseOwner::new(j_dir.path()),
+                fast_lock,
+                settings_service_from_live(live_r3.clone(), dual_catalog.clone()),
+            );
+            let install_lock = solstone_core_journal_io::hold_lock(
+                live_r3.manager().paths().install_lock_target(),
+                hold_cfg_lock_opts,
+            )
+            .expect("hold install lock case 5");
+            let cfg_lock = solstone_core_journal_io::hold_lock(
+                j_dir.path().join("config/journal.json"),
+                hold_cfg_lock_opts,
+            )
+            .expect("hold cfg lock case 5a");
+            let (st_r3_busy, r3_busy_body) = send_json(
+                &app_r3,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            drop(cfg_lock);
+            drop(install_lock);
+            live_r3.manager().join_background_workers();
+            assert_eq!(st_r3_busy, StatusCode::CONFLICT, "case 5a: {r3_busy_body}");
+
+            let state_after_r3: Value =
+                serde_json::from_str(&std::fs::read_to_string(state.join("state.json")).unwrap())
+                    .unwrap();
+            let j_rec_r3 =
+                &state_after_r3["installations"]["inst-http-r2-r3"]["journals"][&binding];
+            assert_eq!(
+                j_rec_r3["families"][sp::INDIC_600M_EXT2_FAMILY_ID]["active"]["descriptor_digest"],
+                json!(r2_digest)
+            );
+            assert_eq!(
+                j_rec_r3["families"][sp::INDIC_600M_EXT2_FAMILY_ID]["predecessor"]["descriptor_digest"],
+                json!(r1_digest)
+            );
+            assert_eq!(
+                j_rec_r3["claims"]["te"]["activated_generation_digest"],
+                json!(r2_digest),
+                "HTTP failed pending r3 save must preserve te's committed r2 activation"
+            );
+
+            // (b) Failed Settings save on same-r2 rebind with r1 still retained.
+            let app_r2 = routes_with_speech_packs(
+                j_dir.path().to_path_buf(),
+                TargetUseOwner::new(j_dir.path()),
+                fast_lock,
+                settings_service_from_live(live_r2.clone(), dual_catalog.clone()),
+            );
+            let cfg_lock_b = solstone_core_journal_io::hold_lock(
+                j_dir.path().join("config/journal.json"),
+                hold_cfg_lock_opts,
+            )
+            .expect("hold cfg lock case 5b");
+            let (st_r2_busy, r2_busy_body) = send_json(
+                &app_r2,
+                Method::POST,
+                "/app/settings/api/speech-packs/install",
+                Some(json!({
+                    "tag": "te",
+                    "expected_journal_binding_id": binding,
+                    "allow_metered": false
+                })),
+            )
+            .await;
+            drop(cfg_lock_b);
+            assert_eq!(st_r2_busy, StatusCode::CONFLICT, "case 5b: {r2_busy_body}");
+
+            let state_after_r2: Value =
+                serde_json::from_str(&std::fs::read_to_string(state.join("state.json")).unwrap())
+                    .unwrap();
+            let j_rec_r2 =
+                &state_after_r2["installations"]["inst-http-r2-r3"]["journals"][&binding];
+            assert_eq!(
+                j_rec_r2["families"][sp::INDIC_600M_EXT2_FAMILY_ID]["active"]["descriptor_digest"],
+                json!(r2_digest)
+            );
+            assert_eq!(
+                j_rec_r2["families"][sp::INDIC_600M_EXT2_FAMILY_ID]["predecessor"]["descriptor_digest"],
+                json!(r1_digest)
+            );
+            assert_eq!(
+                j_rec_r2["claims"]["te"]["activated_generation_digest"],
+                json!(r2_digest),
+                "HTTP failed same-r2 rebind save must preserve te's committed r2 activation"
+            );
+        }
     }
 }

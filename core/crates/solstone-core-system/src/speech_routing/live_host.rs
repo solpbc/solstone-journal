@@ -92,6 +92,53 @@ struct JournalComponentIntents {
     pending_cold_cancels: BTreeMap<String, PendingComponentCancelReceipt>,
 }
 
+fn component_intent_key(family_id: &str, language_tag: &str) -> String {
+    format!("{family_id}::{language_tag}")
+}
+
+impl JournalComponentIntents {
+    fn get_for(&self, family_id: &str, language_tag: &str) -> Option<&DurableComponentIntent> {
+        let key = component_intent_key(family_id, language_tag);
+        if let Some(ent) = self.families.get(&key) {
+            return Some(ent);
+        }
+        self.families
+            .get(family_id)
+            .filter(|ent| ent.language_tag == language_tag)
+    }
+
+    fn get_mut_for(
+        &mut self,
+        family_id: &str,
+        language_tag: &str,
+    ) -> Option<&mut DurableComponentIntent> {
+        let key = component_intent_key(family_id, language_tag);
+        if self.families.contains_key(&key) {
+            return self.families.get_mut(&key);
+        }
+        if self
+            .families
+            .get(family_id)
+            .is_some_and(|ent| ent.language_tag == language_tag)
+        {
+            return self.families.get_mut(family_id);
+        }
+        None
+    }
+
+    fn insert_for(&mut self, intent: DurableComponentIntent) {
+        if self
+            .families
+            .get(&intent.family_id)
+            .is_some_and(|ent| ent.language_tag == intent.language_tag)
+        {
+            self.families.remove(&intent.family_id);
+        }
+        let key = component_intent_key(&intent.family_id, &intent.language_tag);
+        self.families.insert(key, intent);
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct PendingComponentCancelReceipt {
     language_tag: String,
@@ -192,44 +239,60 @@ struct ActiveComponentJob {
 
 #[derive(Default)]
 struct ComponentJobCoordinator {
-    active: Mutex<HashMap<String, ActiveComponentJob>>,
+    active: Mutex<HashMap<(String, String), ActiveComponentJob>>,
     threads: Mutex<Vec<thread::JoinHandle<()>>>,
 }
 
 impl ComponentJobCoordinator {
-    fn active_for_family(&self, family_id: &str) -> Option<ActiveComponentJob> {
+    fn active_for_demand(&self, family_id: &str, language_tag: &str) -> Option<ActiveComponentJob> {
         self.active
             .lock()
             .expect("lock component jobs")
-            .get(family_id)
+            .get(&(family_id.to_owned(), language_tag.to_owned()))
             .cloned()
     }
 
     fn insert_active(
         &self,
         family_id: String,
+        language_tag: String,
         job: ActiveComponentJob,
     ) -> Option<ActiveComponentJob> {
         self.active
             .lock()
             .expect("lock component jobs")
-            .insert(family_id, job)
+            .insert((family_id, language_tag), job)
     }
 
-    fn remove_if_op(&self, family_id: &str, operation_id: &str) -> Option<ActiveComponentJob> {
+    fn mark_explicit(&self, family_id: &str, language_tag: &str, operation_id: &str) {
+        let mut guard = self.active.lock().expect("lock component jobs");
+        if let Some(job) = guard.get_mut(&(family_id.to_owned(), language_tag.to_owned()))
+            && job.operation_id == operation_id
+        {
+            job.explicit_install = true;
+        }
+    }
+
+    fn remove_if_op(
+        &self,
+        family_id: &str,
+        language_tag: &str,
+        operation_id: &str,
+    ) -> Option<ActiveComponentJob> {
+        let key = (family_id.to_owned(), language_tag.to_owned());
         let mut guard = self.active.lock().expect("lock component jobs");
         if guard
-            .get(family_id)
+            .get(&key)
             .is_some_and(|job| job.operation_id == operation_id)
         {
-            guard.remove(family_id)
+            guard.remove(&key)
         } else {
             None
         }
     }
 
-    fn cancel_matching(&self, family_id: &str, operation_id: &str) -> bool {
-        if let Some(job) = self.remove_if_op(family_id, operation_id) {
+    fn cancel_matching(&self, family_id: &str, language_tag: &str, operation_id: &str) -> bool {
+        if let Some(job) = self.remove_if_op(family_id, language_tag, operation_id) {
             job.cancel.store(true, Ordering::Release);
             true
         } else {
@@ -237,13 +300,11 @@ impl ComponentJobCoordinator {
         }
     }
 
-    fn cancel_auto_for_family(&self, family_id: &str) -> Option<String> {
+    fn cancel_auto_for(&self, family_id: &str, language_tag: &str) -> Option<String> {
+        let key = (family_id.to_owned(), language_tag.to_owned());
         let mut guard = self.active.lock().expect("lock component jobs");
-        if guard
-            .get(family_id)
-            .is_some_and(|job| !job.explicit_install)
-        {
-            let job = guard.remove(family_id).expect("checked above");
+        if guard.get(&key).is_some_and(|job| !job.explicit_install) {
+            let job = guard.remove(&key).expect("checked above");
             job.cancel.store(true, Ordering::Release);
             Some(job.operation_id)
         } else {
@@ -1081,24 +1142,33 @@ impl LiveHostSpeechPackService {
         };
 
         // Check if THIS journal already has an active uncancelled in-process component job for
-        // this family with matching repair posture (or upgrading auto -> explicit).
-        if let Some(existing) = self.component_jobs.active_for_family(&demand.family_id)
+        // this `(family_id, language_tag)` with matching repair posture (or upgrading auto -> explicit).
+        if let Some(mut existing) = self
+            .component_jobs
+            .active_for_demand(&demand.family_id, &demand.language_tag)
             && !existing.cancel.load(Ordering::Acquire)
             && existing.repair_corrupt == repair_corrupt
         {
             if explicit_install && !existing.explicit_install {
                 let scope_key = scope_intent_key(&self.scope);
-                let _ = mutate_component_intent_store(&self.manager.paths().state_root, |st| {
+                mutate_component_intent_store(&self.manager.paths().state_root, |st| {
                     if let Some(j) = st.journals.get_mut(&scope_key) {
                         j.pending_cold_cancels.remove(&demand.language_tag);
-                        if let Some(ent) = j.families.get_mut(&demand.family_id)
+                        if let Some(ent) = j.get_mut_for(&demand.family_id, &demand.language_tag)
                             && ent.operation_id == existing.operation_id
                         {
                             ent.explicit_install = true;
                             ent.allow_metered |= allow_metered;
                         }
                     }
-                });
+                })
+                .map_err(|code| SpeechPackControlError::Unavailable(code.to_owned()))?;
+                self.component_jobs.mark_explicit(
+                    &demand.family_id,
+                    &demand.language_tag,
+                    &existing.operation_id,
+                );
+                existing.explicit_install = true;
             }
             let policy = self.read_policy_strict().unwrap_or_default();
             return Ok(self.build_active_component_snapshot(
@@ -1137,7 +1207,7 @@ impl LiveHostSpeechPackService {
             if explicit_install {
                 j.pending_cold_cancels.remove(&demand.language_tag);
             }
-            j.families.insert(demand.family_id.clone(), rec.clone());
+            j.insert_for(rec.clone());
             rec
         })
         .map_err(|code| SpeechPackControlError::Unavailable(code.to_owned()))?;
@@ -1158,11 +1228,12 @@ impl LiveHostSpeechPackService {
             cancel: Arc::clone(&cancel),
             progress: Arc::clone(&progress),
         };
-        if let Some(prev) = self
-            .component_jobs
-            .insert_active(demand.family_id.clone(), active_job.clone())
-        {
-            // Supersede any prior in-process caller on THIS journal immediately.
+        if let Some(prev) = self.component_jobs.insert_active(
+            demand.family_id.clone(),
+            demand.language_tag.clone(),
+            active_job.clone(),
+        ) {
+            // Supersede any prior in-process caller for THIS language on THIS journal immediately.
             prev.cancel.store(true, Ordering::Release);
         }
 
@@ -1218,7 +1289,8 @@ impl LiveHostSpeechPackService {
                     on_progress: Some(on_progress),
                 });
 
-                let _ = bg_jobs.remove_if_op(&bg_demand.family_id, &bg_op_id);
+                let _ =
+                    bg_jobs.remove_if_op(&bg_demand.family_id, &bg_demand.language_tag, &bg_op_id);
                 let bg_scope_key = scope_intent_key(&bg_scope);
 
                 match outcome {
@@ -1254,7 +1326,7 @@ impl LiveHostSpeechPackService {
                         let current_intent = durable
                             .journals
                             .get(&bg_scope_key)
-                            .and_then(|j| j.families.get(&bg_demand.family_id))
+                            .and_then(|j| j.get_for(&bg_demand.family_id, &bg_demand.language_tag))
                             .cloned();
                         let Some(cur) = current_intent else {
                             return;
@@ -1286,10 +1358,10 @@ impl LiveHostSpeechPackService {
                             .is_err()
                         {
                             let _ = mutate_component_intent_store(&bg_state_root, |st| {
-                                if let Some(ent) = st
-                                    .journals
-                                    .get_mut(&bg_scope_key)
-                                    .and_then(|j| j.families.get_mut(&bg_demand.family_id))
+                                if let Some(ent) =
+                                    st.journals.get_mut(&bg_scope_key).and_then(|j| {
+                                        j.get_mut_for(&bg_demand.family_id, &bg_demand.language_tag)
+                                    })
                                     && ent.operation_id == bg_op_id
                                 {
                                     ent.terminal_state = Some("failed_runtime".to_owned());
@@ -1301,11 +1373,9 @@ impl LiveHostSpeechPackService {
                         }
                         // Mark component phase completed atomically ONLY if still current.
                         let still_owned = mutate_component_intent_store(&bg_state_root, |st| {
-                            if let Some(ent) = st
-                                .journals
-                                .get_mut(&bg_scope_key)
-                                .and_then(|j| j.families.get_mut(&bg_demand.family_id))
-                                && ent.operation_id == bg_op_id
+                            if let Some(ent) = st.journals.get_mut(&bg_scope_key).and_then(|j| {
+                                j.get_mut_for(&bg_demand.family_id, &bg_demand.language_tag)
+                            }) && ent.operation_id == bg_op_id
                                 && ent.claim_epoch == bg_claim_epoch
                                 && !ent.cancelled
                             {
@@ -1339,11 +1409,9 @@ impl LiveHostSpeechPackService {
                     }
                     ComponentInstallOutcome::Cancelled => {
                         let _ = mutate_component_intent_store(&bg_state_root, |st| {
-                            if let Some(ent) = st
-                                .journals
-                                .get_mut(&bg_scope_key)
-                                .and_then(|j| j.families.get_mut(&bg_demand.family_id))
-                                && ent.operation_id == bg_op_id
+                            if let Some(ent) = st.journals.get_mut(&bg_scope_key).and_then(|j| {
+                                j.get_mut_for(&bg_demand.family_id, &bg_demand.language_tag)
+                            }) && ent.operation_id == bg_op_id
                             {
                                 ent.cancelled = true;
                             }
@@ -1366,11 +1434,9 @@ impl LiveHostSpeechPackService {
                             | ComponentInstallOutcome::Cancelled => unreachable!(),
                         };
                         let _ = mutate_component_intent_store(&bg_state_root, |st| {
-                            if let Some(ent) = st
-                                .journals
-                                .get_mut(&bg_scope_key)
-                                .and_then(|j| j.families.get_mut(&bg_demand.family_id))
-                                && ent.operation_id == bg_op_id
+                            if let Some(ent) = st.journals.get_mut(&bg_scope_key).and_then(|j| {
+                                j.get_mut_for(&bg_demand.family_id, &bg_demand.language_tag)
+                            }) && ent.operation_id == bg_op_id
                                 && !ent.cancelled
                             {
                                 ent.terminal_state = Some(t_state.to_owned());
@@ -2092,31 +2158,38 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
                     let Some(j) = st.journals.get_mut(&scope_key) else {
                         return Err(SpeechPackControlError::StaleOperation);
                     };
-                    let Some(ent) = j.families.get_mut(&demand.family_id) else {
+                    let Some(ent) = j.get_mut_for(&demand.family_id, &demand.language_tag) else {
                         return Err(SpeechPackControlError::StaleOperation);
                     };
-                    if ent.operation_id != expected_operation_id || ent.completed {
+                    if ent.language_tag != demand.language_tag
+                        || ent.operation_id != expected_operation_id
+                        || ent.completed
+                    {
                         return Err(SpeechPackControlError::StaleOperation);
                     }
                     if ent.cancelled {
                         return Ok((true, ent.operation_epoch));
                     }
                     ent.cancelled = true;
+                    let op_id = ent.operation_id.clone();
+                    let op_epoch = ent.operation_epoch;
                     j.pending_cold_cancels.insert(
                         demand.language_tag.clone(),
                         PendingComponentCancelReceipt {
                             language_tag: demand.language_tag.clone(),
-                            operation_id: ent.operation_id.clone(),
-                            operation_epoch: ent.operation_epoch,
+                            operation_id: op_id,
+                            operation_epoch: op_epoch,
                         },
                     );
-                    Ok((false, ent.operation_epoch))
+                    Ok((false, op_epoch))
                 })
                 .map_err(|code| SpeechPackControlError::Unavailable(code.to_owned()))?;
             let (idempotent_replay, op_epoch) = cancel_res?;
-            let _ = self
-                .component_jobs
-                .cancel_matching(&demand.family_id, expected_operation_id);
+            let _ = self.component_jobs.cancel_matching(
+                &demand.family_id,
+                &demand.language_tag,
+                expected_operation_id,
+            );
             let mut post_policy = self.read_policy_strict().unwrap_or_default();
             post_policy.suppress(&demand.language_tag);
             let post_intent = sp::JournalSpeechIntent {
@@ -2205,17 +2278,22 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
         if self.read_only {
             return Err(SpeechPackControlError::Unavailable("read_only".to_owned()));
         }
-        // Cancel any active or pending component install for this family on THIS journal.
-        if let Some(active) = self.component_jobs.active_for_family(&demand.family_id) {
-            let _ = self
-                .component_jobs
-                .cancel_matching(&demand.family_id, &active.operation_id);
+        // Cancel any active or pending component install for this `(family_id, language_tag)` on THIS journal.
+        if let Some(active) = self
+            .component_jobs
+            .active_for_demand(&demand.family_id, &demand.language_tag)
+        {
+            let _ = self.component_jobs.cancel_matching(
+                &demand.family_id,
+                &demand.language_tag,
+                &active.operation_id,
+            );
         }
         let scope_key = scope_intent_key(&self.scope);
         if component_intents_path(&self.manager.paths().state_root).exists() {
             let _ = mutate_component_intent_store(&self.manager.paths().state_root, |st| {
                 if let Some(j) = st.journals.get_mut(&scope_key) {
-                    if let Some(ent) = j.families.get_mut(&demand.family_id) {
+                    if let Some(ent) = j.get_mut_for(&demand.family_id, &demand.language_tag) {
                         ent.cancelled = true;
                     }
                     j.pending_cold_cancels.remove(&demand.language_tag);
@@ -2368,24 +2446,26 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
         // explicit installs or sibling journals.
         let store = read_component_intent_store_read_only(&self.manager.paths().state_root);
         let scope_key = scope_intent_key(&self.scope);
-        let auto_families: Vec<String> = store
+        let auto_intents: Vec<(String, String)> = store
             .journals
             .get(&scope_key)
             .map(|j| {
                 j.families
-                    .iter()
-                    .filter(|(_, f)| !f.explicit_install && !f.cancelled && !f.completed)
-                    .map(|(fid, _)| fid.clone())
+                    .values()
+                    .filter(|f| !f.explicit_install && !f.cancelled && !f.completed)
+                    .map(|f| (f.family_id.clone(), f.language_tag.clone()))
                     .collect()
             })
             .unwrap_or_default();
-        for family_id in auto_families {
-            let _ = self.component_jobs.cancel_auto_for_family(&family_id);
+        for (family_id, language_tag) in auto_intents {
+            let _ = self
+                .component_jobs
+                .cancel_auto_for(&family_id, &language_tag);
             let _ = mutate_component_intent_store(&self.manager.paths().state_root, |st| {
                 if let Some(ent) = st
                     .journals
                     .get_mut(&scope_key)
-                    .and_then(|j| j.families.get_mut(&family_id))
+                    .and_then(|j| j.get_mut_for(&family_id, &language_tag))
                     && !ent.explicit_install
                     && !ent.completed
                 {
@@ -2505,16 +2585,17 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
                 if let Some(ent) = st
                     .journals
                     .get_mut(&scope_key)
-                    .and_then(|j| j.families.get_mut(&demand.family_id))
+                    .and_then(|j| j.get_mut_for(&demand.family_id, &demand.language_tag))
+                    && ent.language_tag == demand.language_tag
                     && ent.operation_id == op_id
                     && admitted.claim_epoch.is_none_or(|ce| ent.claim_epoch == ce)
                 {
                     ent.cancelled = true;
                 }
             });
-            let _ = self
-                .component_jobs
-                .cancel_matching(&demand.family_id, op_id);
+            let _ =
+                self.component_jobs
+                    .cancel_matching(&demand.family_id, &demand.language_tag, op_id);
             return;
         }
         if let Some(admitted_epoch) = admitted.claim_epoch {
@@ -2791,7 +2872,7 @@ pub fn reconcile_journal_speech_state(
         }
         // Also cancel any lingering durable component intent for a language suppressed in config.
         let scope_key = scope_intent_key(&service.scope);
-        let suppressed_comp: Vec<(String, String)> =
+        let suppressed_comp: Vec<(String, String, String)> =
             read_component_intent_store_read_only(&service.manager.paths().state_root)
                 .journals
                 .get(&scope_key)
@@ -2801,15 +2882,21 @@ pub fn reconcile_journal_speech_state(
                         .filter(|f| {
                             !f.cancelled && !f.completed && policy.is_suppressed(&f.language_tag)
                         })
-                        .map(|f| (f.family_id.clone(), f.operation_id.clone()))
+                        .map(|f| {
+                            (
+                                f.family_id.clone(),
+                                f.language_tag.clone(),
+                                f.operation_id.clone(),
+                            )
+                        })
                         .collect()
                 })
                 .unwrap_or_default();
         if !suppressed_comp.is_empty() {
             let _ = mutate_component_intent_store(&service.manager.paths().state_root, |st| {
                 if let Some(j) = st.journals.get_mut(&scope_key) {
-                    for (fid, op_id) in &suppressed_comp {
-                        if let Some(ent) = j.families.get_mut(fid)
+                    for (fid, lang, op_id) in &suppressed_comp {
+                        if let Some(ent) = j.get_mut_for(fid, lang)
                             && ent.operation_id == *op_id
                         {
                             ent.cancelled = true;
@@ -2817,8 +2904,8 @@ pub fn reconcile_journal_speech_state(
                     }
                 }
             });
-            for (fid, op_id) in suppressed_comp {
-                let _ = service.component_jobs.cancel_matching(&fid, &op_id);
+            for (fid, lang, op_id) in suppressed_comp {
+                let _ = service.component_jobs.cancel_matching(&fid, &lang, &op_id);
             }
         }
     }
@@ -2893,7 +2980,7 @@ pub fn reconcile_journal_speech_state(
             for ci in durable_comp_intents {
                 if service
                     .component_jobs
-                    .active_for_family(&ci.family_id)
+                    .active_for_demand(&ci.family_id, &ci.language_tag)
                     .is_some_and(|j| !j.cancel.load(Ordering::Acquire))
                 {
                     continue;
@@ -2914,10 +3001,10 @@ pub fn reconcile_journal_speech_state(
                             let _ = mutate_component_intent_store(
                                 &service.manager.paths().state_root,
                                 |st| {
-                                    if let Some(ent) = st
-                                        .journals
-                                        .get_mut(&scope_key)
-                                        .and_then(|j| j.families.get_mut(&ci.family_id))
+                                    if let Some(ent) =
+                                        st.journals.get_mut(&scope_key).and_then(|j| {
+                                            j.get_mut_for(&ci.family_id, &ci.language_tag)
+                                        })
                                         && ent.operation_id == ci.operation_id
                                     {
                                         ent.completed = true;
@@ -3067,7 +3154,7 @@ pub fn reconcile_journal_speech_state(
                         && current.update_status == sp::PackUpdateStatus::Downloading)
                         || service
                             .component_jobs
-                            .active_for_family(&family_id)
+                            .active_for_demand(&family_id, &lang)
                             .is_some_and(|j| !j.cancel.load(Ordering::Acquire))
                     {
                         continue;
@@ -3512,9 +3599,11 @@ fn finalize_host_snapshot(
 ) -> HostPackSnapshot {
     let descriptor = manager.catalog().family(&demand.family_id);
 
-    // 1. Project active in-process helper download progress BEFORE model download starts.
-    if let Some(jobs) = component_jobs
-        && let Some(job) = jobs.active_for_family(&demand.family_id)
+    // 1. Project active in-process helper download progress BEFORE model download starts,
+    //    strictly scoped to `(family_id, language_tag)` and never overriding per-language suppression.
+    if !policy.is_suppressed(&demand.language_tag)
+        && let Some(jobs) = component_jobs
+        && let Some(job) = jobs.active_for_demand(&demand.family_id, &demand.language_tag)
         && !job.cancel.load(Ordering::Acquire)
     {
         let prog = *job.progress.lock().expect("lock component progress");
@@ -3598,7 +3687,7 @@ fn finalize_host_snapshot(
         if let Some(ent) = store
             .journals
             .get(&scope_intent_key(scope))
-            .and_then(|j| j.families.get(&demand.family_id))
+            .and_then(|j| j.get_for(&demand.family_id, &demand.language_tag))
             && !ent.cancelled
             && !ent.completed
             && let Some(t_state) = ent.terminal_state.as_deref()
@@ -3724,6 +3813,7 @@ fn convert_snapshot(s: sp::HostPackSnapshot, claim_epoch: Option<u64>) -> HostPa
         disk_used_bytes: s.disk_used_bytes,
         reclaimable_bytes: s.reclaimable_bytes,
         peak_install_bytes: (s.peak_install_bytes > 0).then_some(s.peak_install_bytes),
+        shared_with_other_languages: s.shared_with_other_languages,
         shared_with_other_journals: s.shared_with_other_journals,
         rollback_available: s.rollback_available,
         notices_available: s.notices_available,
@@ -3776,6 +3866,7 @@ fn unknown_snapshot_with_reason(reason: &'static str) -> HostPackSnapshot {
         disk_used_bytes: 0,
         reclaimable_bytes: 0,
         peak_install_bytes: None,
+        shared_with_other_languages: false,
         shared_with_other_journals: false,
         rollback_available: false,
         notices_available: false,
@@ -3799,6 +3890,7 @@ fn suppressed_snapshot(reason: &'static str) -> HostPackSnapshot {
         disk_used_bytes: 0,
         reclaimable_bytes: 0,
         peak_install_bytes: None,
+        shared_with_other_languages: false,
         shared_with_other_journals: false,
         rollback_available: false,
         notices_available: false,
@@ -4073,6 +4165,8 @@ mod tests {
                     operation_epoch: 1,
                     pending_allow_metered_once: true,
                     claim_epoch: 1,
+                    activated_generation_digest: None,
+                    pending_rollback_activation: None,
                 },
             );
             let state_bytes_before = serde_json::to_vec_pretty(&st).expect("serialize state");
@@ -4601,6 +4695,8 @@ sha256 = "{}"
                         operation_epoch: 10,
                         pending_allow_metered_once: false,
                         claim_epoch: 10,
+                        activated_generation_digest: None,
+                        pending_rollback_activation: None,
                     },
                 );
                 Ok(())
@@ -6818,6 +6914,919 @@ sha256 = "{}"
                 );
                 assert!(!cache_root.exists(), "{label}: must not create cache_root");
                 assert!(!state_root.exists(), "{label}: must not create state_root");
+            }
+        }
+
+        fn make_dual_indic_onnx_test_recipe(
+            revision: &str,
+            weights: &[u8],
+        ) -> (String, BTreeMap<String, Vec<u8>>, u64) {
+            let notice = sp::INDIC_600M_EXT2_R1_NOTICE_BYTES.to_vec();
+            let tokens = b"0 <blk>\n1 a\n".to_vec();
+            let graph_te = build_valid_onnx_graph(
+                "indic-conformer-600m.int8.weights",
+                weights.len() as u64,
+                5633,
+                8,
+            );
+            let mut graph_hi = build_valid_onnx_graph(
+                "indic-conformer-600m.int8.weights",
+                weights.len() as u64,
+                5633,
+                8,
+            );
+            // Append an extra benign ModelProto doc_string field (field 10, wire type 2) so
+            // te.int8.onnx and hi.int8.onnx have distinct SHA-256 digests like real r1 graphs.
+            graph_hi.extend_from_slice(&[(10 << 3) | 2, 2, b'h', b'i']);
+            let unit = "speech-pack-indic-600m-ext2";
+            let mut files = BTreeMap::new();
+            files.insert(
+                format!("assets/{unit}/{revision}/indic-conformer-600m.int8.weights"),
+                weights.to_vec(),
+            );
+            files.insert(
+                format!("assets/{unit}/{revision}/te.int8.onnx"),
+                graph_te.clone(),
+            );
+            files.insert(
+                format!("assets/{unit}/{revision}/hi.int8.onnx"),
+                graph_hi.clone(),
+            );
+            files.insert(
+                format!("assets/{unit}/{revision}/tokens.txt"),
+                tokens.clone(),
+            );
+            files.insert(
+                format!("assets/{unit}/{revision}/NOTICE.txt"),
+                notice.clone(),
+            );
+            let unique_bytes: u64 = files
+                .values()
+                .map(|b| (sha256_hex(b), b.len() as u64))
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .map(|(_, sz)| sz)
+                .sum();
+            let toml = format!(
+                r#"
+schema = 1
+unit = "{unit}"
+family_id = "indic-600m-ext2"
+revision = "{revision}"
+upstream_repo = "example/indic"
+upstream_revision = "rev-{revision}"
+adapter = "sherpa-nemo-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 240000
+expected_vocab_size = 5633
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-te"
+language_tag = "te"
+graph_member = "te.int8.onnx"
+
+[[profiles]]
+profile_id = "indic-600m-ext2-r1-hi"
+language_tag = "hi"
+graph_member = "hi.int8.onnx"
+
+[[members]]
+filename = "indic-conformer-600m.int8.weights"
+role = "weights"
+origin_key = "assets/{unit}/{revision}/indic-conformer-600m.int8.weights"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "te.int8.onnx"
+role = "model_graph"
+origin_key = "assets/{unit}/{revision}/te.int8.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "hi.int8.onnx"
+role = "model_graph"
+origin_key = "assets/{unit}/{revision}/hi.int8.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/{unit}/{revision}/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/{unit}/{revision}/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+                weights.len(),
+                sha256_hex(weights),
+                graph_te.len(),
+                sha256_hex(&graph_te),
+                graph_hi.len(),
+                sha256_hex(&graph_hi),
+                tokens.len(),
+                sha256_hex(&tokens),
+                notice.len(),
+                sha256_hex(&notice),
+            );
+            (toml, files, unique_bytes)
+        }
+
+        fn dual_pilot_catalog() -> ReleaseCatalog {
+            use solstone_core_journal_config::speech_language::{
+                PilotAdmission, ReleaseOfferState,
+            };
+            ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled)
+                .with_language_release_state("hi", ReleaseOfferState::LocalPilot)
+        }
+
+        struct GatedOriginServer {
+            base_url: String,
+            stop: Arc<AtomicBool>,
+            gate_open: Arc<AtomicBool>,
+            gated_hits: Arc<std::sync::atomic::AtomicUsize>,
+            total_hits: Arc<std::sync::atomic::AtomicUsize>,
+            handle: Option<thread::JoinHandle<()>>,
+        }
+
+        impl GatedOriginServer {
+            fn start(
+                files: BTreeMap<String, Vec<u8>>,
+                gated_key: String,
+                initially_open: bool,
+            ) -> Self {
+                use std::io::{Read, Write};
+                use std::net::TcpListener;
+                use std::sync::atomic::AtomicUsize;
+
+                let listener = TcpListener::bind("127.0.0.1:0").expect("bind gated origin");
+                listener.set_nonblocking(true).expect("nonblocking");
+                let addr = listener.local_addr().expect("local addr");
+                let stop = Arc::new(AtomicBool::new(false));
+                let gate_open = Arc::new(AtomicBool::new(initially_open));
+                let gated_hits = Arc::new(AtomicUsize::new(0));
+                let total_hits = Arc::new(AtomicUsize::new(0));
+                let st = Arc::clone(&stop);
+                let go = Arc::clone(&gate_open);
+                let gh = Arc::clone(&gated_hits);
+                let th = Arc::clone(&total_hits);
+                let handle = thread::spawn(move || {
+                    while !st.load(Ordering::Acquire) {
+                        match listener.accept() {
+                            Ok((mut stream, _)) => {
+                                let files_c = files.clone();
+                                let gated_c = gated_key.clone();
+                                let st_c = Arc::clone(&st);
+                                let go_c = Arc::clone(&go);
+                                let gh_c = Arc::clone(&gh);
+                                let th_c = Arc::clone(&th);
+                                thread::spawn(move || {
+                                    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                                    let mut buf = [0u8; 4096];
+                                    let Ok(n) = stream.read(&mut buf) else {
+                                        return;
+                                    };
+                                    let req = String::from_utf8_lossy(&buf[..n]);
+                                    let path = req
+                                        .lines()
+                                        .next()
+                                        .unwrap_or("")
+                                        .split_whitespace()
+                                        .nth(1)
+                                        .unwrap_or("/")
+                                        .trim_start_matches('/')
+                                        .to_owned();
+                                    th_c.fetch_add(1, Ordering::AcqRel);
+                                    let Some(body) = files_c.get(&path) else {
+                                        let _ = stream.write_all(
+                                            b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                                        );
+                                        return;
+                                    };
+                                    if path == gated_c {
+                                        gh_c.fetch_add(1, Ordering::AcqRel);
+                                        let hdr = format!(
+                                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                            body.len()
+                                        );
+                                        let _ = stream.write_all(hdr.as_bytes());
+                                        let split = body.len().min(64);
+                                        let _ = stream.write_all(&body[..split]);
+                                        let _ = stream.flush();
+                                        while !go_c.load(Ordering::Acquire)
+                                            && !st_c.load(Ordering::Acquire)
+                                        {
+                                            thread::sleep(Duration::from_millis(10));
+                                        }
+                                        if st_c.load(Ordering::Acquire) {
+                                            return;
+                                        }
+                                        let _ = stream.write_all(&body[split..]);
+                                        let _ = stream.flush();
+                                    } else {
+                                        let hdr = format!(
+                                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                            body.len()
+                                        );
+                                        let _ = stream.write_all(hdr.as_bytes());
+                                        let _ = stream.write_all(body);
+                                        let _ = stream.flush();
+                                    }
+                                });
+                            }
+                            Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                                thread::sleep(Duration::from_millis(10));
+                            }
+                            Err(_) => break,
+                        }
+                    }
+                });
+                Self {
+                    base_url: format!("http://127.0.0.1:{}", addr.port()),
+                    stop,
+                    gate_open,
+                    gated_hits,
+                    total_hits,
+                    handle: Some(handle),
+                }
+            }
+
+            fn wait_for_gated_hit(&self, expected: usize) {
+                let deadline = std::time::Instant::now() + Duration::from_secs(10);
+                while self.gated_hits.load(Ordering::Acquire) < expected {
+                    assert!(
+                        std::time::Instant::now() < deadline,
+                        "timed out waiting for gated helper archive request"
+                    );
+                    thread::sleep(Duration::from_millis(10));
+                }
+            }
+
+            fn open_gate(&self) {
+                self.gate_open.store(true, Ordering::Release);
+            }
+
+            fn gated_hits(&self) -> usize {
+                self.gated_hits.load(Ordering::Acquire)
+            }
+
+            fn total_hits(&self) -> usize {
+                self.total_hits.load(Ordering::Acquire)
+            }
+        }
+
+        impl Drop for GatedOriginServer {
+            fn drop(&mut self) {
+                self.stop.store(true, Ordering::Release);
+                self.gate_open.store(true, Ordering::Release);
+                if let Some(h) = self.handle.take() {
+                    let _ = h.join();
+                }
+            }
+        }
+
+        fn build_real_component_probe_and_origin(
+            data_root: &Path,
+            weights: &[u8],
+            initially_open: bool,
+        ) -> (
+            String,
+            u64,
+            GatedOriginServer,
+            Arc<crate::speech_routing::native_runtime::NativeSpeechRuntimeProbe>,
+        ) {
+            let (toml, mut origin_files, model_total_bytes) =
+                make_dual_indic_onnx_test_recipe("r1", weights);
+            let (_base_pin, manifest_bytes, worker_bytes, ort_bytes) =
+                make_component_pin_and_files(1);
+            let target = crate::speech_routing::native_runtime::host_speech_component_target()
+                .expect("desktop target");
+            let ext = crate::speech_routing::native_runtime::expected_archive_extension_for_target(
+                target,
+            )
+            .expect("archive ext");
+            let worker_name = if cfg!(windows) {
+                "solstone-speech-worker.exe"
+            } else {
+                "solstone-speech-worker"
+            };
+            let ort_name = if cfg!(windows) {
+                "onnxruntime.dll"
+            } else if cfg!(target_os = "macos") {
+                "libonnxruntime.1.31.0.dylib"
+            } else {
+                "libonnxruntime.so.1.31.0"
+            };
+            let archive_bytes_vec = build_real_host_component_archive(
+                &manifest_bytes,
+                worker_name,
+                &worker_bytes,
+                ort_name,
+                &ort_bytes,
+            );
+            let archive_sha = wire::sha256_hex(&archive_bytes_vec);
+            let archive_len = archive_bytes_vec.len() as u64;
+            let comp_key =
+                format!("assets/speech-worker-v1/{target}/speech-worker-v1-{target}{ext}");
+            origin_files.insert(comp_key.clone(), archive_bytes_vec);
+
+            let server = GatedOriginServer::start(origin_files, comp_key.clone(), initially_open);
+            let loopback = solstone_core_artifact_download::RuntimeFetchLoopback {
+                base_url: server.base_url.clone(),
+                allowed_hosts: vec!["127.0.0.1".to_owned()],
+                allow_http: true,
+            };
+            let handle = solstone_core_assets::runtime_fetch_handle_fixture(
+                "speech-worker-v1",
+                Box::leak(comp_key.into_boxed_str()),
+                Box::leak(archive_sha.into_boxed_str()),
+                archive_len,
+            );
+            let pin =
+                crate::speech_routing::native_runtime::SpeechComponentPin::from_manifest_json(
+                    &manifest_bytes,
+                )
+                .expect("pin")
+                .with_fetch_handle(handle)
+                .expect("attach handle");
+            let real_installer = Arc::new(
+                crate::speech_routing::native_runtime::SpeechComponentInstallerAdapter::with_loopback(
+                    loopback,
+                ),
+            );
+            let probe = Arc::new(
+                crate::speech_routing::native_runtime::NativeSpeechRuntimeProbe::with_pin(
+                    data_root.to_path_buf(),
+                    pin,
+                )
+                .with_installer(
+                    real_installer
+                        as Arc<
+                            dyn crate::speech_routing::native_runtime::HostSpeechComponentInstaller,
+                        >,
+                ),
+            );
+            (toml, model_total_bytes, server, probe)
+        }
+
+        fn wait_for_ready(svc: &LiveHostSpeechPackService, demand: &PackDemand) {
+            let deadline = std::time::Instant::now() + Duration::from_secs(15);
+            loop {
+                if svc.probe(demand).state == HostPackReadinessState::Ready {
+                    return;
+                }
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "timed out waiting for {} Ready (last={:?})",
+                    demand.language_tag,
+                    svc.probe(demand).state
+                );
+                thread::sleep(Duration::from_millis(20));
+            }
+        }
+
+        #[test]
+        fn shared_family_component_coalescing_isolation_and_live_reclaimable_wiring() {
+            let te = PackDemand {
+                language_tag: "te".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+            };
+            let hi = PackDemand {
+                language_tag: "hi".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
+            };
+            let catalog = dual_pilot_catalog();
+
+            // 1. Live `shared_with_other_languages` + `read_settings_speech_projections` end-to-end
+            //    wiring while BOTH te and hi are offered and unsuppressed.
+            {
+                let tmp = TempDir::new().expect("tempdir 1");
+                let data_root = tmp.path().join("data");
+                let state_root = data_root.join("speech-packs");
+                let cache_root = tmp.path().join("cache");
+                let j = tmp.path().join("j-reclaim");
+                setup_journal(
+                    &j,
+                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+                );
+                let (toml, model_total_bytes, server, probe) =
+                    build_real_component_probe_and_origin(&data_root, &vec![0x51u8; 4096], true);
+                let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                    j.clone(),
+                    cache_root,
+                    state_root,
+                    "inst-reclaim",
+                    catalog.clone(),
+                    &toml,
+                    &server.base_url,
+                    true,
+                    false,
+                    Some(probe),
+                    Some(2 * 1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(RecordingWakeSink::new(false)),
+                );
+                let binding = svc.journal_binding_id().to_owned();
+                let _ = svc.install(&binding, &te, false).expect("install te");
+                wait_for_ready(&svc, &te);
+                svc.join_component_workers();
+                svc.manager().join_background_workers();
+
+                let te_snap_single = svc.probe(&te);
+                assert!(!te_snap_single.shared_with_other_languages);
+                assert_eq!(te_snap_single.reclaimable_bytes, model_total_bytes);
+                let cfg = read_journal_config(&j).unwrap().config.unwrap();
+                let proj1 = crate::speech_routing::read_settings_speech_projections(
+                    &j,
+                    Some(&cfg),
+                    &catalog,
+                    svc.as_ref(),
+                    &HostedSpeechCapabilities::production_default(),
+                    std::env::consts::OS,
+                    std::env::consts::ARCH,
+                )
+                .speech_packs
+                .expect("speech_packs 1");
+                let te_row1 = proj1["packs"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|p| p["tag"] == "te")
+                    .unwrap();
+                assert_eq!(te_row1["shared_with_offered_tags"], json!(["hi"]));
+                assert_eq!(
+                    te_row1["reclaimable_bytes"], model_total_bytes,
+                    "sole claimed te with offered unclaimed hi must report full reclaimable_bytes"
+                );
+
+                // Warm Hindi install: 0 extra origin requests, shared_with_other_languages flips true.
+                let hits_before_hi = server.total_hits();
+                let hi_snap = svc.install(&binding, &hi, false).expect("warm install hi");
+                assert_eq!(hi_snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    server.total_hits(),
+                    hits_before_hi,
+                    "warm hi install after te must make 0 extra origin requests"
+                );
+                assert!(svc.probe(&te).shared_with_other_languages);
+                assert!(svc.probe(&hi).shared_with_other_languages);
+                let proj2 = crate::speech_routing::read_settings_speech_projections(
+                    &j,
+                    Some(&cfg),
+                    &catalog,
+                    svc.as_ref(),
+                    &HostedSpeechCapabilities::production_default(),
+                    std::env::consts::OS,
+                    std::env::consts::ARCH,
+                )
+                .speech_packs
+                .expect("speech_packs 2");
+                for tag in ["te", "hi"] {
+                    let row = proj2["packs"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|p| p["tag"] == tag)
+                        .unwrap();
+                    assert_eq!(row["reclaimable_bytes"], 0);
+                }
+
+                // Removing hi reclaims 0 bytes, leaves te Ready, and restores te's reclaimable_bytes.
+                let rm_hi = svc.remove(&binding, &hi).expect("remove hi");
+                assert_eq!(rm_hi.reclaimed_bytes, 0);
+                assert_eq!(svc.probe(&te).state, HostPackReadinessState::Ready);
+                assert!(!svc.probe(&te).shared_with_other_languages);
+                let proj3 = crate::speech_routing::read_settings_speech_projections(
+                    &j,
+                    Some(&cfg),
+                    &catalog,
+                    svc.as_ref(),
+                    &HostedSpeechCapabilities::production_default(),
+                    std::env::consts::OS,
+                    std::env::consts::ARCH,
+                )
+                .speech_packs
+                .expect("speech_packs 3");
+                let te_row3 = proj3["packs"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|p| p["tag"] == "te")
+                    .unwrap();
+                assert_eq!(te_row3["reclaimable_bytes"], model_total_bytes);
+                assert!(svc.shutdown_and_join_bounded(Duration::from_secs(5)));
+            }
+
+            // 2. Positive-twin real C1 coalescing: concurrent te + hi cold installs issue exactly
+            //    1 helper archive HTTP request, get distinct comp:* operation_ids, and both reach Ready.
+            {
+                let tmp = TempDir::new().expect("tempdir 2");
+                let data_root = tmp.path().join("data");
+                let state_root = data_root.join("speech-packs");
+                let cache_root = tmp.path().join("cache");
+                let j = tmp.path().join("j-coalesce-ok");
+                setup_journal(
+                    &j,
+                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+                );
+                let (toml, _, server, probe) =
+                    build_real_component_probe_and_origin(&data_root, &vec![0x52u8; 4096], false);
+                let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                    j,
+                    cache_root,
+                    state_root,
+                    "inst-coalesce-ok",
+                    catalog.clone(),
+                    &toml,
+                    &server.base_url,
+                    true,
+                    false,
+                    Some(probe),
+                    Some(2 * 1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(RecordingWakeSink::new(false)),
+                );
+                let binding = svc.journal_binding_id().to_owned();
+                let te_snap = svc.install(&binding, &te, false).expect("te start");
+                server.wait_for_gated_hit(1);
+                let te_op = te_snap.operation_id.clone().expect("te comp op");
+                assert!(te_op.starts_with("comp:"));
+
+                let hi_snap = svc.install(&binding, &hi, false).expect("hi start");
+                let hi_op = hi_snap.operation_id.clone().expect("hi comp op");
+                assert!(hi_op.starts_with("comp:"));
+                assert_ne!(
+                    te_op, hi_op,
+                    "sibling languages must get distinct operation_ids"
+                );
+
+                // Allow hi's worker thread to join C1 coalescing before releasing the helper stream.
+                thread::sleep(Duration::from_millis(80));
+                server.open_gate();
+                wait_for_ready(&svc, &te);
+                wait_for_ready(&svc, &hi);
+                svc.join_component_workers();
+                svc.manager().join_background_workers();
+                assert_eq!(
+                    server.gated_hits(),
+                    1,
+                    "concurrent te + hi cold installs must fetch helper archive exactly once"
+                );
+                assert!(svc.shutdown_and_join_bounded(Duration::from_secs(5)));
+            }
+
+            // 3. Component-phase isolation & partial rollback: while te downloads helper,
+            //    unclaimed/suppressed hi never leaks te's op, cancel/remove/rollback on hi never
+            //    interrupts te, and te completes to Ready with 1 helper HTTP request.
+            {
+                let tmp = TempDir::new().expect("tempdir 3");
+                let data_root = tmp.path().join("data");
+                let state_root = data_root.join("speech-packs");
+                let cache_root = tmp.path().join("cache");
+                let j = tmp.path().join("j-comp-iso");
+                setup_journal(
+                    &j,
+                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+                );
+                let (toml, _, server, probe) =
+                    build_real_component_probe_and_origin(&data_root, &vec![0x53u8; 4096], false);
+                let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                    j.clone(),
+                    cache_root,
+                    state_root,
+                    "inst-comp-iso",
+                    catalog.clone(),
+                    &toml,
+                    &server.base_url,
+                    true,
+                    false,
+                    Some(probe),
+                    Some(2 * 1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(RecordingWakeSink::new(false)),
+                );
+                let binding = svc.journal_binding_id().to_owned();
+                let te_snap = svc.install(&binding, &te, false).expect("te start");
+                server.wait_for_gated_hit(1);
+                let te_op = te_snap.operation_id.clone().expect("te op");
+
+                // Untouched hi probe must NOT show te's operation_id or Downloading.
+                let hi_probe = svc.probe(&hi);
+                assert_eq!(hi_probe.state, HostPackReadinessState::NotInstalledAuto);
+                assert!(hi_probe.operation_id.is_none());
+
+                // Cross-language cancel with te's op_id fails StaleOperation; remove("hi") spares te.
+                assert_eq!(
+                    svc.cancel(&binding, &hi, &te_op),
+                    Err(SpeechPackControlError::StaleOperation)
+                );
+                let _ = svc.remove(&binding, &hi).expect("remove unclaimed hi");
+                assert_eq!(svc.probe(&te).operation_id.as_deref(), Some(te_op.as_str()));
+
+                // Concurrent hi install starts with distinct op_id, joins coalescing, then rolls back.
+                let hi_started = svc.install(&binding, &hi, false).expect("hi start");
+                let hi_op = hi_started.operation_id.clone().expect("hi op");
+                assert_ne!(hi_op, te_op);
+
+                // Even if hi has an active comp:* job, suppressing hi in config forces probe(&hi)
+                // to Suppressed (never Downloading).
+                setup_journal(
+                    &j,
+                    Some(
+                        r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":true,"suppressed_languages":["hi"]}}}"#,
+                    ),
+                );
+                assert_eq!(svc.probe(&hi).state, HostPackReadinessState::Suppressed);
+                setup_journal(
+                    &j,
+                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+                );
+
+                thread::sleep(Duration::from_millis(80));
+                svc.rollback_uncommitted_install(&binding, &hi, &hi_started, false);
+                assert!(
+                    svc.pending_cold_cancel_receipts(&binding)
+                        .expect("receipts")
+                        .is_empty()
+                );
+
+                server.open_gate();
+                wait_for_ready(&svc, &te);
+                svc.join_component_workers();
+                svc.manager().join_background_workers();
+                assert_eq!(server.gated_hits(), 1);
+                assert_eq!(svc.probe(&te).state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    svc.probe(&hi).state,
+                    HostPackReadinessState::NotInstalledAuto
+                );
+                assert!(svc.probe(&hi).usable_generation.is_none());
+                assert!(
+                    svc.pending_cold_cancel_receipts(&binding)
+                        .expect("receipts after")
+                        .is_empty()
+                );
+                assert!(svc.shutdown_and_join_bounded(Duration::from_secs(5)));
+            }
+
+            // 4. Terminal component failure & legacy bare-family_id isolation + reconcile resume.
+            {
+                let tmp = TempDir::new().expect("tempdir 4");
+                let data_root = tmp.path().join("data");
+                let state_root = data_root.join("speech-packs");
+                let cache_root = tmp.path().join("cache");
+                let j = tmp.path().join("j-legacy-iso");
+                setup_journal(
+                    &j,
+                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+                );
+                let (toml, _, server, probe) =
+                    build_real_component_probe_and_origin(&data_root, &vec![0x54u8; 4096], true);
+                let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                    j,
+                    cache_root,
+                    state_root.clone(),
+                    "inst-legacy-iso",
+                    catalog.clone(),
+                    &toml,
+                    &server.base_url,
+                    true,
+                    false,
+                    Some(probe),
+                    Some(2 * 1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(RecordingWakeSink::new(false)),
+                );
+                let binding = svc.journal_binding_id().to_owned();
+                let sk = scope_intent_key(svc.scope());
+                let legacy_op = format_component_operation_id(&svc.scope().journal_id, 11);
+
+                // Seed canonical terminal failure for te -> projects on te, NOT on hi.
+                mutate_component_intent_store(&state_root, |st| {
+                    st.next_epoch = 11;
+                    st.journals
+                        .entry(sk.clone())
+                        .or_default()
+                        .insert_for(DurableComponentIntent {
+                            language_tag: "te".to_owned(),
+                            family_id: te.family_id.clone(),
+                            profile_id: te.profile_id.clone(),
+                            operation_id: legacy_op.clone(),
+                            operation_epoch: 11,
+                            claim_epoch: 11,
+                            explicit_install: true,
+                            allow_metered: false,
+                            repair_corrupt: false,
+                            cancelled: false,
+                            completed: false,
+                            terminal_state: Some("offline_retrying".to_owned()),
+                            terminal_reason: Some("network_unreachable".to_owned()),
+                        });
+                })
+                .expect("seed canonical terminal");
+                assert_eq!(
+                    svc.probe(&te).state,
+                    HostPackReadinessState::OfflineRetrying
+                );
+                assert_eq!(
+                    svc.probe(&hi).state,
+                    HostPackReadinessState::NotInstalledAuto
+                );
+
+                // Replace with legacy bare-family_id entry for te with failed_runtime -> projects
+                // on te only; cancel/remove/insert on hi leave te's legacy entry undisturbed!
+                mutate_component_intent_store(&state_root, |st| {
+                    let j_ent = st.journals.entry(sk.clone()).or_default();
+                    j_ent.families.clear();
+                    j_ent.families.insert(
+                        te.family_id.clone(),
+                        DurableComponentIntent {
+                            language_tag: "te".to_owned(),
+                            family_id: te.family_id.clone(),
+                            profile_id: te.profile_id.clone(),
+                            operation_id: legacy_op.clone(),
+                            operation_epoch: 11,
+                            claim_epoch: 11,
+                            explicit_install: true,
+                            allow_metered: false,
+                            repair_corrupt: false,
+                            cancelled: false,
+                            completed: false,
+                            terminal_state: Some("failed_runtime".to_owned()),
+                            terminal_reason: Some("archive_invalid".to_owned()),
+                        },
+                    );
+                })
+                .expect("seed legacy terminal");
+                assert_eq!(svc.probe(&te).state, HostPackReadinessState::FailedRuntime);
+                assert_eq!(
+                    svc.probe(&hi).state,
+                    HostPackReadinessState::NotInstalledAuto
+                );
+                assert_eq!(
+                    svc.cancel(&binding, &hi, &legacy_op),
+                    Err(SpeechPackControlError::StaleOperation)
+                );
+                let _ = svc.remove(&binding, &hi).expect("remove hi over legacy te");
+                mutate_component_intent_store(&state_root, |st| {
+                    st.journals
+                        .entry(sk.clone())
+                        .or_default()
+                        .insert_for(DurableComponentIntent {
+                            language_tag: "hi".to_owned(),
+                            family_id: hi.family_id.clone(),
+                            profile_id: hi.profile_id.clone(),
+                            operation_id: format_component_operation_id(
+                                &svc.scope().journal_id,
+                                12,
+                            ),
+                            operation_epoch: 12,
+                            claim_epoch: 12,
+                            explicit_install: true,
+                            allow_metered: false,
+                            repair_corrupt: false,
+                            cancelled: true,
+                            completed: false,
+                            terminal_state: None,
+                            terminal_reason: None,
+                        });
+                })
+                .expect("insert hi alongside legacy te");
+                assert_eq!(svc.probe(&te).state, HostPackReadinessState::FailedRuntime);
+
+                // Clear te's terminal error so reconcile_journal_speech_state resumes legacy te -> Ready.
+                mutate_component_intent_store(&state_root, |st| {
+                    let ent = st
+                        .journals
+                        .get_mut(&sk)
+                        .and_then(|j| j.get_mut_for(&te.family_id, "te"))
+                        .expect("legacy te preserved");
+                    ent.terminal_state = None;
+                    ent.terminal_reason = None;
+                })
+                .expect("clear legacy terminal");
+                let rep =
+                    reconcile_journal_speech_state(&svc, None, LockOptions::default()).unwrap();
+                assert_eq!(rep.resumed_pending_transfers, 1);
+                wait_for_ready(&svc, &te);
+                svc.join_component_workers();
+                svc.manager().join_background_workers();
+                assert_eq!(svc.probe(&te).state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    svc.probe(&hi).state,
+                    HostPackReadinessState::NotInstalledAuto
+                );
+                assert!(svc.shutdown_and_join_bounded(Duration::from_secs(5)));
+            }
+
+            // 5. `on_auto_download_changed(binding, false)` with `auto_download: false` persisted
+            //    on disk pauses automatic hi while preserving (a) explicit te AND (b) auto-upgraded-to-explicit te.
+            for upgrade_auto_te in [false, true] {
+                let tmp = TempDir::new().expect("tempdir 5");
+                let data_root = tmp.path().join("data");
+                let state_root = data_root.join("speech-packs");
+                let cache_root = tmp.path().join("cache");
+                let j = tmp.path().join("j-auto-pause");
+                setup_journal(
+                    &j,
+                    Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+                );
+                let (toml, _, server, probe) =
+                    build_real_component_probe_and_origin(&data_root, &vec![0x55u8; 4096], false);
+                let svc = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                    j.clone(),
+                    cache_root,
+                    state_root,
+                    "inst-auto-pause",
+                    catalog.clone(),
+                    &toml,
+                    &server.base_url,
+                    true,
+                    false,
+                    Some(probe),
+                    Some(2 * 1024 * 1024 * 1024),
+                    MeteredConnectionState::Unmetered,
+                    false,
+                    false,
+                    Arc::new(SpeechWakeCoordinator::new()),
+                    Arc::new(RecordingWakeSink::new(false)),
+                );
+                let binding = svc.journal_binding_id().to_owned();
+                if upgrade_auto_te {
+                    let auto_te = svc.ensure_demand(&te, "claimant-te-auto");
+                    assert!(
+                        auto_te
+                            .operation_id
+                            .as_deref()
+                            .is_some_and(|s| s.starts_with("comp:"))
+                    );
+                    server.wait_for_gated_hit(1);
+                    let upgraded = svc
+                        .install(&binding, &te, false)
+                        .expect("upgrade te to explicit");
+                    assert_eq!(upgraded.operation_id, auto_te.operation_id);
+                } else {
+                    let _ = svc.install(&binding, &te, false).expect("explicit te");
+                    server.wait_for_gated_hit(1);
+                }
+                let auto_hi = svc.ensure_demand(&hi, "claimant-hi-auto");
+                assert!(
+                    auto_hi
+                        .operation_id
+                        .as_deref()
+                        .is_some_and(|s| s.starts_with("comp:"))
+                );
+                thread::sleep(Duration::from_millis(60));
+
+                // Persist auto_download: false BEFORE calling on_auto_download_changed so post-helper
+                // handoff actually proves durable explicit_install == true!
+                setup_journal(
+                    &j,
+                    Some(
+                        r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                    ),
+                );
+                svc.on_auto_download_changed(&binding, false);
+                server.open_gate();
+                wait_for_ready(&svc, &te);
+                svc.join_component_workers();
+                svc.manager().join_background_workers();
+
+                assert_eq!(
+                    svc.probe(&te).state,
+                    HostPackReadinessState::Ready,
+                    "upgrade_auto_te={upgrade_auto_te}: explicit te must complete to Ready"
+                );
+                assert_eq!(
+                    svc.probe(&hi).state,
+                    HostPackReadinessState::NotInstalledManual,
+                    "upgrade_auto_te={upgrade_auto_te}: automatic hi must be paused"
+                );
+                assert!(svc.probe(&hi).usable_generation.is_none());
+                assert!(svc.shutdown_and_join_bounded(Duration::from_secs(5)));
             }
         }
     }

@@ -340,6 +340,7 @@ mod tests {
                     disk_used_bytes: 0,
                     reclaimable_bytes: 0,
                     peak_install_bytes: Some(1_400_000_000),
+                    shared_with_other_languages: false,
                     shared_with_other_journals: false,
                     rollback_available: false,
                     notices_available: false,

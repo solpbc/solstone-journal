@@ -2255,6 +2255,8 @@ mod full_suite {
                     operation_epoch: ep,
                     pending_allow_metered_once: false,
                     claim_epoch: ep,
+                    activated_generation_digest: None,
+                    pending_rollback_activation: None,
                 },
             );
             Ok(())
@@ -3878,7 +3880,7 @@ mod full_suite {
                 &server.base_url,
                 Arc::new(TrackingProbe::ok()),
                 Arc::new(RecordingWakeSink::new()),
-                disk,
+                disk.clone(),
             );
             let _ = mgr_r2
                 .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
@@ -3906,6 +3908,973 @@ mod full_suite {
                     .expect("receipts")
                     .is_empty()
             );
+        }
+
+        // Case D: Warm-bound sibling ordering: Telugu installs r1 (published_epoch E1),
+        // Hindi warm-binds r1 (claim_epoch E2 > E1), then Telugu fast-publishes pre-sealed r2
+        // and fails its Settings save -> MUST revert back to r1 (not mistake Hindi's warm r1
+        // bind for an r2 activation).
+        {
+            let tmp_d = TempDir::new().expect("tempdir d");
+            let paths_d =
+                SpeechPackPaths::new(tmp_d.path().join("cache"), tmp_d.path().join("state"));
+            let sc_d = scope("inst-same-journal-multi-lang", "journal-warm-revert");
+            let other_sc = scope("inst-same-journal-multi-lang", "journal-seeder");
+            let mgr_r1 = make_manager(
+                paths_d.clone(),
+                sc_d.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 d");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi warm r1 d");
+
+            let seeder_r2 = make_manager(
+                paths_d.clone(),
+                other_sc,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = seeder_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("seed r2 on disk");
+
+            let mgr_r2 = make_manager(
+                paths_d.clone(),
+                sc_d,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let (te_snap, te_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te fast-publish r2 d");
+            assert_eq!(
+                te_snap
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2.descriptor.descriptor_digest().as_str())
+            );
+
+            let undone = mgr_r2
+                .compensate_uncommitted_install(&te_demand(), te_epoch, true)
+                .expect("compensate te d");
+            assert!(undone);
+            for demand in [te_demand(), hi_demand()] {
+                let snap = mgr_r2.probe(&demand, auto_intent());
+                assert_eq!(snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    snap.usable_generation
+                        .as_ref()
+                        .map(|g| g.generation_id.as_str()),
+                    Some(r1.descriptor.descriptor_digest().as_str()),
+                    "warm-bound sibling must not block reverting uncommitted r2 to r1"
+                );
+            }
+            assert!(
+                mgr_r2
+                    .pending_cold_cancel_receipts()
+                    .expect("receipts d")
+                    .is_empty()
+            );
+        }
+
+        // Case E: Dual concurrent Step-4 failure: both Telugu and Hindi admit r2, r2 publishes,
+        // and BOTH fail their Settings save sequentially (te first, then hi) -> MUST revert to r1!
+        {
+            let tmp_e = TempDir::new().expect("tempdir e");
+            let paths_e =
+                SpeechPackPaths::new(tmp_e.path().join("cache"), tmp_e.path().join("state"));
+            let sc_e = scope("inst-same-journal-multi-lang", "journal-dual-rollback");
+            let mgr_r1 = make_manager(
+                paths_e.clone(),
+                sc_e.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 e");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 e");
+
+            let mgr_r2 = make_manager(
+                paths_e.clone(),
+                sc_e,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let install_lock = hold_lock(
+                paths_e.install_lock_target(),
+                LockOptions {
+                    timeout: Duration::from_secs(2),
+                    ..LockOptions::default()
+                },
+            )
+            .expect("hold install lock e");
+            let (_te_snap, te_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 e");
+            let (_hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r2 e");
+            drop(install_lock);
+            mgr_r2.join_background_workers();
+
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&te_demand(), te_epoch, true)
+                    .expect("compensate te e")
+            );
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&hi_demand(), hi_epoch, true)
+                    .expect("compensate hi e")
+            );
+            for demand in [te_demand(), hi_demand()] {
+                let snap = mgr_r2.probe(&demand, auto_intent());
+                assert_eq!(snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    snap.usable_generation
+                        .as_ref()
+                        .map(|g| g.generation_id.as_str()),
+                    Some(r1.descriptor.descriptor_digest().as_str()),
+                    "sequential rollback of both uncommitted upgrades must revert to r1"
+                );
+            }
+            assert!(
+                mgr_r2
+                    .pending_cold_cancel_receipts()
+                    .expect("receipts e")
+                    .is_empty()
+            );
+        }
+
+        // Case F: Suppressed/unclaimed Hindi (`pre_existing_usable = false`) fast-publishes
+        // pre-sealed r2 over Telugu's active r1 and fails Step 4 -> drops Hindi claim AND reverts
+        // Telugu back to r1!
+        {
+            let tmp_f = TempDir::new().expect("tempdir f");
+            let paths_f =
+                SpeechPackPaths::new(tmp_f.path().join("cache"), tmp_f.path().join("state"));
+            let sc_f = scope("inst-same-journal-multi-lang", "journal-suppressed-r2");
+            let seeder_sc = scope("inst-same-journal-multi-lang", "journal-seeder-f");
+            let mgr_r1 = make_manager(
+                paths_f.clone(),
+                sc_f.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 f");
+
+            let seeder_r2 = make_manager(
+                paths_f.clone(),
+                seeder_sc,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = seeder_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("seed r2 f");
+
+            let mgr_r2 = make_manager(
+                paths_f.clone(),
+                sc_f,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let (hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi fast-publish r2 f");
+            assert_eq!(
+                hi_snap
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2.descriptor.descriptor_digest().as_str())
+            );
+
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&hi_demand(), hi_epoch, false)
+                    .expect("compensate suppressed hi f")
+            );
+            let te_after = mgr_r2.probe(&te_demand(), auto_intent());
+            assert_eq!(te_after.state, HostPackReadinessState::Ready);
+            assert_eq!(
+                te_after
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r1.descriptor.descriptor_digest().as_str()),
+                "failed suppressed Hindi r2 bind must revert Telugu back to r1"
+            );
+            let hi_after = mgr_r2.probe(&hi_demand(), auto_intent());
+            assert!(hi_after.usable_generation.is_none());
+            assert!(
+                mgr_r2
+                    .pending_cold_cancel_receipts()
+                    .expect("receipts f")
+                    .is_empty()
+            );
+        }
+
+        // Case G: Pending Telugu r2 upgrade cancelled before publication, then Hindi locally
+        // binds pre-sealed r2 and compensates -> Telugu never activated r2, so Hindi's rollback
+        // still reverts fam.active to r1!
+        {
+            let tmp_g = TempDir::new().expect("tempdir g");
+            let paths_g =
+                SpeechPackPaths::new(tmp_g.path().join("cache"), tmp_g.path().join("state"));
+            let sc_g = scope("inst-same-journal-multi-lang", "journal-cancel-race");
+            let seeder_sc = scope("inst-same-journal-multi-lang", "journal-seeder-g");
+            let mgr_r1 = make_manager(
+                paths_g.clone(),
+                sc_g.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 g");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 g");
+
+            let mgr_r2 = make_manager(
+                paths_g.clone(),
+                sc_g,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let install_lock = hold_lock(
+                paths_g.install_lock_target(),
+                LockOptions {
+                    timeout: Duration::from_secs(2),
+                    ..LockOptions::default()
+                },
+            )
+            .expect("hold install lock g");
+            let (te_pending, _te_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te pending r2 g");
+            let te_op_id = te_pending.operation_id.expect("te pending op_id");
+            let cancel_out = mgr_r2
+                .cancel_download_by_operation_id(&te_demand(), &te_op_id, None)
+                .expect("cancel te update g");
+            assert!(matches!(cancel_out, CancelOutcome::CancelledUpdate(_)));
+            drop(install_lock);
+            mgr_r2.join_background_workers();
+
+            let seeder_r2 = make_manager(
+                paths_g.clone(),
+                seeder_sc,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk,
+            );
+            let _ = seeder_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("seed r2 g");
+            let (_hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi fast-publish r2 g");
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&hi_demand(), hi_epoch, true)
+                    .expect("compensate hi g")
+            );
+            for demand in [te_demand(), hi_demand()] {
+                let snap = mgr_r2.probe(&demand, auto_intent());
+                assert_eq!(snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    snap.usable_generation
+                        .as_ref()
+                        .map(|g| g.generation_id.as_str()),
+                    Some(r1.descriptor.descriptor_digest().as_str()),
+                    "cancelled Telugu update must not block reverting Hindi's uncommitted r2"
+                );
+            }
+            assert!(
+                mgr_r2
+                    .pending_cold_cancel_receipts()
+                    .expect("receipts g")
+                    .is_empty()
+            );
+        }
+
+        // Case H: Pending r3 save fails BEFORE publication while r2 is committed and r1 is
+        // retained -> MUST keep r2 active AND preserve `te`'s activated digest as r2 (never
+        // relabel it as r1), AND a subsequent background-published r3 failed save reverts r3 -> r2.
+        {
+            let tmp_h = TempDir::new().expect("tempdir h");
+            let paths_h =
+                SpeechPackPaths::new(tmp_h.path().join("cache"), tmp_h.path().join("state"));
+            let sc_h = scope("inst-same-journal-multi-lang", "journal-r3-pending");
+            let r3 = build_fixture_pack(
+                "r3",
+                r1.blobs[&r1.weights_key].clone(),
+                vec![0x55u8; 8 * 1024],
+                vec![0x66u8; 8 * 1024],
+                b"tok-r3\n".to_vec(),
+            );
+            let mut blobs_h = r1.blobs.clone();
+            blobs_h.extend(r2.blobs.clone());
+            blobs_h.extend(r3.blobs.clone());
+            let server_h = LoopbackOriginServer::start(blobs_h);
+            let disk_h = Arc::new(FixedDisk {
+                available: 50 * 1024 * 1024,
+                same_vol: true,
+            });
+            let r1_digest = r1.descriptor.descriptor_digest();
+            let r2_digest = r2.descriptor.descriptor_digest();
+
+            let mgr_r1 = make_manager(
+                paths_h.clone(),
+                sc_h.clone(),
+                r1.descriptor.clone(),
+                &server_h.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_h.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 h");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 h");
+
+            let mgr_r2 = make_manager(
+                paths_h.clone(),
+                sc_h.clone(),
+                r2.descriptor.clone(),
+                &server_h.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_h.clone(),
+            );
+            let _ = mgr_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 h");
+
+            let mgr_r3 = make_manager(
+                paths_h.clone(),
+                sc_h.clone(),
+                r3.descriptor.clone(),
+                &server_h.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_h.clone(),
+            );
+            // Hold install.lock so r3 stays pending (unpublished) when Settings save fails.
+            let install_lock = hold_lock(
+                paths_h.install_lock_target(),
+                LockOptions {
+                    timeout: Duration::from_secs(2),
+                    ..LockOptions::default()
+                },
+            )
+            .expect("hold install lock h");
+            let (_r3_snap, r3_epoch) = mgr_r3
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te pending r3 h");
+            assert!(
+                mgr_r3
+                    .compensate_uncommitted_install(&te_demand(), r3_epoch, true)
+                    .expect("compensate pending r3 h")
+            );
+            drop(install_lock);
+            mgr_r3.join_background_workers();
+
+            let st_after_pending = read_state_read_only(&paths_h).expect("state after pending r3");
+            let j_h = st_after_pending.journal(&sc_h).expect("journal h");
+            let fam_h = j_h.families.get(INDIC_600M_EXT2_FAMILY_ID).expect("fam h");
+            assert_eq!(
+                fam_h.active.as_ref().map(|a| a.descriptor_digest.as_str()),
+                Some(r2_digest.as_str()),
+                "pending r3 failed save before publish must leave r2 active"
+            );
+            assert_eq!(
+                fam_h
+                    .predecessor
+                    .as_ref()
+                    .map(|p| p.descriptor_digest.as_str()),
+                Some(r1_digest.as_str()),
+                "pending r3 failed save before publish must retain r1 predecessor"
+            );
+            assert_eq!(
+                j_h.claims
+                    .get("te")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r2_digest.as_str()),
+                "pending r3 failed save must preserve te's committed r2 activation (not relabel as r1)"
+            );
+            assert_eq!(
+                j_h.claims
+                    .get("te")
+                    .and_then(|c| c.pending_rollback_activation.as_ref()),
+                None
+            );
+            assert_eq!(
+                j_h.claims
+                    .get("hi")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r1_digest.as_str())
+            );
+
+            // Now let r3 finish publishing in the background and fail Settings save -> MUST revert r3 -> r2!
+            let (_r3_pub_snap, r3_pub_epoch) = mgr_r3
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te publish r3 h");
+            mgr_r3.join_background_workers();
+            assert_eq!(
+                mgr_r3
+                    .probe(&te_demand(), auto_intent())
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r3.descriptor.descriptor_digest().as_str())
+            );
+            assert!(
+                mgr_r3
+                    .compensate_uncommitted_install(&te_demand(), r3_pub_epoch, true)
+                    .expect("compensate published r3 h")
+            );
+            let st_after_pub_rb = read_state_read_only(&paths_h).expect("state after r3 pub rb");
+            let j_pub = st_after_pub_rb.journal(&sc_h).expect("journal pub rb");
+            assert_eq!(
+                j_pub
+                    .families
+                    .get(INDIC_600M_EXT2_FAMILY_ID)
+                    .and_then(|f| f.active.as_ref())
+                    .map(|a| a.descriptor_digest.as_str()),
+                Some(r2_digest.as_str()),
+                "failed save after r3 published must revert back to r2"
+            );
+            assert_eq!(
+                j_pub
+                    .claims
+                    .get("te")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r2_digest.as_str())
+            );
+        }
+
+        // Case I: Failed same-r2 rebind with r1 retained — both for `te` (already committed r2)
+        // and for `hi` (only committed r1): each language restores its exact pre-attempt
+        // committed activation, while r2 stays active and r1 stays retained.
+        {
+            let tmp_i = TempDir::new().expect("tempdir i");
+            let paths_i =
+                SpeechPackPaths::new(tmp_i.path().join("cache"), tmp_i.path().join("state"));
+            let sc_i = scope("inst-same-journal-multi-lang", "journal-same-r2-rebind");
+            let disk_i = Arc::new(FixedDisk {
+                available: 50 * 1024 * 1024,
+                same_vol: true,
+            });
+            let r1_digest = r1.descriptor.descriptor_digest();
+            let r2_digest = r2.descriptor.descriptor_digest();
+
+            let mgr_r1 = make_manager(
+                paths_i.clone(),
+                sc_i.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_i.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 i");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 i");
+
+            let mgr_r2 = make_manager(
+                paths_i.clone(),
+                sc_i.clone(),
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_i,
+            );
+            let _ = mgr_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 i");
+
+            // Subcase I1: `te` (already committed r2) performs same-r2 rebind and fails save.
+            let (_te_rebind_snap, te_rebind_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te same-r2 rebind");
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&te_demand(), te_rebind_epoch, true)
+                    .expect("compensate te same-r2 rebind")
+            );
+            let st_i1 = read_state_read_only(&paths_i).expect("state i1");
+            let j_i1 = st_i1.journal(&sc_i).expect("journal i1");
+            let fam_i1 = j_i1
+                .families
+                .get(INDIC_600M_EXT2_FAMILY_ID)
+                .expect("fam i1");
+            assert_eq!(
+                fam_i1.active.as_ref().map(|a| a.descriptor_digest.as_str()),
+                Some(r2_digest.as_str())
+            );
+            assert_eq!(
+                fam_i1
+                    .predecessor
+                    .as_ref()
+                    .map(|p| p.descriptor_digest.as_str()),
+                Some(r1_digest.as_str())
+            );
+            assert_eq!(
+                j_i1.claims
+                    .get("te")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r2_digest.as_str()),
+                "failed same-r2 rebind for te must keep te's r2 activation (not relabel as r1)"
+            );
+
+            // Subcase I2: `hi` (only committed r1) performs same-r2 rebind and fails save ->
+            // `hi` reverts back to r1 while `te`'s r2 keeps fam.active on r2!
+            let (_hi_rebind_snap, hi_rebind_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi same-r2 rebind");
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&hi_demand(), hi_rebind_epoch, true)
+                    .expect("compensate hi same-r2 rebind")
+            );
+            let st_i2 = read_state_read_only(&paths_i).expect("state i2");
+            let j_i2 = st_i2.journal(&sc_i).expect("journal i2");
+            let fam_i2 = j_i2
+                .families
+                .get(INDIC_600M_EXT2_FAMILY_ID)
+                .expect("fam i2");
+            assert_eq!(
+                fam_i2.active.as_ref().map(|a| a.descriptor_digest.as_str()),
+                Some(r2_digest.as_str())
+            );
+            assert_eq!(
+                fam_i2
+                    .predecessor
+                    .as_ref()
+                    .map(|p| p.descriptor_digest.as_str()),
+                Some(r1_digest.as_str())
+            );
+            assert_eq!(
+                j_i2.claims
+                    .get("te")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r2_digest.as_str())
+            );
+            assert_eq!(
+                j_i2.claims
+                    .get("hi")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r1_digest.as_str()),
+                "failed same-r2 rebind for r1-only sibling must restore hi's prior r1 activation"
+            );
+        }
+
+        // Case J: Sequential fast-publish (`te`) + same-r2 rebind (`hi`) where BOTH fail
+        // Settings save (`te` first, then `hi`) -> MUST revert fam.active back to r1!
+        {
+            let tmp_j = TempDir::new().expect("tempdir j");
+            let paths_j =
+                SpeechPackPaths::new(tmp_j.path().join("cache"), tmp_j.path().join("state"));
+            let sc_j = scope("inst-same-journal-multi-lang", "journal-fastpub-rebind");
+            let seeder_sc = scope("inst-same-journal-multi-lang", "journal-seeder-j");
+            let disk_j = Arc::new(FixedDisk {
+                available: 50 * 1024 * 1024,
+                same_vol: true,
+            });
+            let r1_digest = r1.descriptor.descriptor_digest();
+            let r2_digest = r2.descriptor.descriptor_digest();
+
+            let mgr_r1 = make_manager(
+                paths_j.clone(),
+                sc_j.clone(),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_j.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 j");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 j");
+
+            let seeder_r2 = make_manager(
+                paths_j.clone(),
+                seeder_sc,
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_j.clone(),
+            );
+            let _ = seeder_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("seed r2 j");
+
+            let mgr_r2 = make_manager(
+                paths_j.clone(),
+                sc_j.clone(),
+                r2.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_j,
+            );
+            let (_te_snap, te_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te fast-publish r2 j");
+            let (_hi_snap, hi_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi same-r2 bind j");
+            assert!(hi_epoch > te_epoch);
+
+            // `te` fails first -> `hi` still has r2 activation, so fam.active stays r2 for now.
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&te_demand(), te_epoch, true)
+                    .expect("compensate te j")
+            );
+            assert_eq!(
+                mgr_r2
+                    .probe(&hi_demand(), auto_intent())
+                    .usable_generation
+                    .as_ref()
+                    .map(|g| g.generation_id.as_str()),
+                Some(r2_digest.as_str())
+            );
+
+            // `hi` fails second -> neither language retains r2 activation, so fam.active reverts to r1!
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&hi_demand(), hi_epoch, true)
+                    .expect("compensate hi j")
+            );
+            for demand in [te_demand(), hi_demand()] {
+                let snap = mgr_r2.probe(&demand, auto_intent());
+                assert_eq!(snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    snap.usable_generation
+                        .as_ref()
+                        .map(|g| g.generation_id.as_str()),
+                    Some(r1_digest.as_str()),
+                    "sequential fast-publish + same-r2 rebind failures must revert to r1"
+                );
+            }
+        }
+
+        // Case K: Legacy state.json created BEFORE `activated_generation_digest` and
+        // `pending_rollback_activation` existed — exercises pending r3, same-r2 rebind with r1
+        // retained (for both committed-r2 and r1-only siblings), and warm-bound r1 sibling during
+        // uncommitted r2 rollback.
+        {
+            let strip_new_fields = |paths: &SpeechPackPaths| {
+                let p = paths.state_file();
+                let mut raw: serde_json::Value =
+                    serde_json::from_str(&fs::read_to_string(&p).expect("read legacy state"))
+                        .expect("parse legacy state");
+                for inst in raw["installations"]
+                    .as_object_mut()
+                    .expect("installations")
+                    .values_mut()
+                {
+                    for j in inst["journals"]
+                        .as_object_mut()
+                        .expect("journals")
+                        .values_mut()
+                    {
+                        for claim in j["claims"].as_object_mut().expect("claims").values_mut() {
+                            if let Some(obj) = claim.as_object_mut() {
+                                obj.remove("activated_generation_digest");
+                                obj.remove("pending_rollback_activation");
+                            }
+                        }
+                        for fam in j["families"]
+                            .as_object_mut()
+                            .expect("families")
+                            .values_mut()
+                        {
+                            if let Some(obj) = fam.as_object_mut() {
+                                obj.remove("deferred_uncommitted_revert_digest");
+                            }
+                        }
+                    }
+                }
+                fs::write(&p, serde_json::to_string_pretty(&raw).expect("ser"))
+                    .expect("write legacy state");
+            };
+
+            // Subcase K1: Legacy state with `te` committed r2 (via background download), `hi`
+            // only warm-bound r1, r1 retained as predecessor.
+            let tmp_k1 = TempDir::new().expect("tempdir k1");
+            let paths_k1 =
+                SpeechPackPaths::new(tmp_k1.path().join("cache"), tmp_k1.path().join("state"));
+            let sc_k1 = scope("inst-same-journal-multi-lang", "journal-legacy-r2-r3");
+            let r3 = build_fixture_pack(
+                "r3",
+                r1.blobs[&r1.weights_key].clone(),
+                vec![0x55u8; 8 * 1024],
+                vec![0x66u8; 8 * 1024],
+                b"tok-r3\n".to_vec(),
+            );
+            let mut blobs_k = r1.blobs.clone();
+            blobs_k.extend(r2.blobs.clone());
+            blobs_k.extend(r3.blobs.clone());
+            let server_k = LoopbackOriginServer::start(blobs_k);
+            let disk_k = Arc::new(FixedDisk {
+                available: 50 * 1024 * 1024,
+                same_vol: true,
+            });
+            let r1_digest = r1.descriptor.descriptor_digest();
+            let r2_digest = r2.descriptor.descriptor_digest();
+
+            let mgr_r1 = make_manager(
+                paths_k1.clone(),
+                sc_k1.clone(),
+                r1.descriptor.clone(),
+                &server_k.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_k.clone(),
+            );
+            let _ = mgr_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 k1");
+            let _ = mgr_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi r1 k1");
+
+            let mgr_r2 = make_manager(
+                paths_k1.clone(),
+                sc_k1.clone(),
+                r2.descriptor.clone(),
+                &server_k.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_k.clone(),
+            );
+            let _ = mgr_r2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r2 k1");
+
+            // Strip new fields to simulate state.json written before this repair.
+            strip_new_fields(&paths_k1);
+
+            // (a) Legacy `te` pending r3 save fails before publish -> keeps r2 active AND records te=r2!
+            let mgr_r3 = make_manager(
+                paths_k1.clone(),
+                sc_k1.clone(),
+                r3.descriptor.clone(),
+                &server_k.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_k.clone(),
+            );
+            let install_lock = hold_lock(
+                paths_k1.install_lock_target(),
+                LockOptions {
+                    timeout: Duration::from_secs(2),
+                    ..LockOptions::default()
+                },
+            )
+            .expect("hold install lock k1");
+            let (_r3_snap, r3_epoch) = mgr_r3
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("legacy te pending r3");
+            assert!(
+                mgr_r3
+                    .compensate_uncommitted_install(&te_demand(), r3_epoch, true)
+                    .expect("compensate legacy te pending r3")
+            );
+            drop(install_lock);
+            mgr_r3.join_background_workers();
+
+            let st_k1a = read_state_read_only(&paths_k1).expect("state k1a");
+            let j_k1a = st_k1a.journal(&sc_k1).expect("journal k1a");
+            assert_eq!(
+                j_k1a
+                    .families
+                    .get(INDIC_600M_EXT2_FAMILY_ID)
+                    .and_then(|f| f.active.as_ref())
+                    .map(|a| a.descriptor_digest.as_str()),
+                Some(r2_digest.as_str())
+            );
+            assert_eq!(
+                j_k1a
+                    .claims
+                    .get("te")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r2_digest.as_str()),
+                "legacy te committed r2 must not be relabeled r1 on failed pending r3"
+            );
+
+            // (b) Re-strip new fields; legacy `te` same-r2 rebind fails -> keeps te=r2!
+            strip_new_fields(&paths_k1);
+            let (_te_rb_snap, te_rb_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("legacy te same-r2 rebind");
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&te_demand(), te_rb_epoch, true)
+                    .expect("compensate legacy te same-r2 rebind")
+            );
+            let st_k1b = read_state_read_only(&paths_k1).expect("state k1b");
+            assert_eq!(
+                st_k1b
+                    .journal(&sc_k1)
+                    .and_then(|j| j.claims.get("te"))
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r2_digest.as_str()),
+                "legacy te same-r2 rebind must preserve te=r2"
+            );
+
+            // (c) Re-strip new fields; legacy r1-only `hi` same-r2 rebind fails -> reverts hi=r1
+            // while legacy `te` (still stripped!) keeps fam.active on r2!
+            strip_new_fields(&paths_k1);
+            let (_hi_rb_snap, hi_rb_epoch) = mgr_r2
+                .start_install_with_claim_epoch(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("legacy hi same-r2 rebind");
+            assert!(
+                mgr_r2
+                    .compensate_uncommitted_install(&hi_demand(), hi_rb_epoch, true)
+                    .expect("compensate legacy hi same-r2 rebind")
+            );
+            let st_k1c = read_state_read_only(&paths_k1).expect("state k1c");
+            let j_k1c = st_k1c.journal(&sc_k1).expect("journal k1c");
+            assert_eq!(
+                j_k1c
+                    .families
+                    .get(INDIC_600M_EXT2_FAMILY_ID)
+                    .and_then(|f| f.active.as_ref())
+                    .map(|a| a.descriptor_digest.as_str()),
+                Some(r2_digest.as_str())
+            );
+            assert_eq!(
+                j_k1c
+                    .claims
+                    .get("hi")
+                    .and_then(|c| c.activated_generation_digest.as_deref()),
+                Some(r1_digest.as_str()),
+                "legacy r1-only hi same-r2 rebind must restore hi=r1"
+            );
+
+            // Subcase K2: Legacy warm-bound `hi` on r1 (claim_epoch > r1.published_epoch, no new
+            // fields) must NOT block reverting `te`'s uncommitted fast-published r2 back to r1!
+            let tmp_k2 = TempDir::new().expect("tempdir k2");
+            let paths_k2 =
+                SpeechPackPaths::new(tmp_k2.path().join("cache"), tmp_k2.path().join("state"));
+            let sc_k2 = scope("inst-same-journal-multi-lang", "journal-legacy-warm");
+            let seeder_k2 = scope("inst-same-journal-multi-lang", "journal-seeder-k2");
+            let mgr_k2_r1 = make_manager(
+                paths_k2.clone(),
+                sc_k2.clone(),
+                r1.descriptor.clone(),
+                &server_k.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_k.clone(),
+            );
+            let _ = mgr_k2_r1
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te r1 k2");
+            let _ = mgr_k2_r1
+                .install_blocking(&hi_demand(), MeteredOverride::DeferOnMetered)
+                .expect("hi warm r1 k2");
+            strip_new_fields(&paths_k2);
+
+            let seeder_mgr_k2 = make_manager(
+                paths_k2.clone(),
+                seeder_k2,
+                r2.descriptor.clone(),
+                &server_k.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_k.clone(),
+            );
+            let _ = seeder_mgr_k2
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("seed r2 k2");
+
+            let mgr_k2_r2 = make_manager(
+                paths_k2.clone(),
+                sc_k2,
+                r2.descriptor.clone(),
+                &server_k.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk_k,
+            );
+            let (_te_k2_snap, te_k2_epoch) = mgr_k2_r2
+                .start_install_with_claim_epoch(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("te fast-publish r2 k2");
+            assert!(
+                mgr_k2_r2
+                    .compensate_uncommitted_install(&te_demand(), te_k2_epoch, true)
+                    .expect("compensate te k2")
+            );
+            for demand in [te_demand(), hi_demand()] {
+                let snap = mgr_k2_r2.probe(&demand, auto_intent());
+                assert_eq!(snap.state, HostPackReadinessState::Ready);
+                assert_eq!(
+                    snap.usable_generation
+                        .as_ref()
+                        .map(|g| g.generation_id.as_str()),
+                    Some(r1_digest.as_str()),
+                    "legacy warm-bound hi on r1 must not block reverting uncommitted r2 to r1"
+                );
+            }
         }
     }
 }

@@ -35,12 +35,11 @@ use crate::disk::{
     generation_structurally_complete_for_inventory,
 };
 use crate::paths::SpeechPackPaths;
-#[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
-use crate::policy::JournalFamilyRecord;
 use crate::policy::{
-    InstallFailureRecord, JobRecord, LanguageClaim, PublishedGenerationRef, RegistryState,
-    StoreError, UpgradeFailureRecord, lock_state, read_job_read_only, read_state_read_only,
-    remove_job, update_state, write_job, write_state_locked,
+    InstallFailureRecord, JobRecord, JournalFamilyRecord, LanguageClaim, PublishedGenerationRef,
+    RegistryState, RollbackActivationSnapshot, StoreError, UpgradeFailureRecord, lock_state,
+    read_job_read_only, read_state_read_only, remove_job, update_state, write_job,
+    write_state_locked,
 };
 use crate::types::{
     ActiveOperation, CancelOutcome, CancelReceipt, GenerationUseLease, HostPackReadinessState,
@@ -49,6 +48,28 @@ use crate::types::{
     PackNoticeDocument, PackStorageAccounting, PackTransferEstimate, PackUpdateStatus,
     format_operation_id, parse_operation_id,
 };
+
+/// Resolve the descriptor digest a claim had previously activated, including
+/// legacy `state.json` claims persisted before `activated_generation_digest` existed.
+fn resolve_claim_prior_activated_digest(
+    fam: Option<&JournalFamilyRecord>,
+    claim: &LanguageClaim,
+) -> Option<String> {
+    if claim.activated_generation_digest.is_some() {
+        return claim.activated_generation_digest.clone();
+    }
+    if !claim.desired || claim.pending_target_digest.is_some() {
+        return None;
+    }
+    let fam = fam?;
+    let active = fam.active.as_ref()?;
+    if let Some(pred) = fam.predecessor.as_ref()
+        && claim.operation_epoch < active.published_epoch
+    {
+        return Some(pred.descriptor_digest.clone());
+    }
+    Some(active.descriptor_digest.clone())
+}
 
 const ABORT_NONE: u8 = 0;
 const ABORT_CANCELLED: u8 = 1;
@@ -1197,45 +1218,95 @@ impl HostSpeechPackManager {
             let mut target_digest: Option<String> = None;
             let mut should_gc = false;
 
+            let active_info = journal
+                .families
+                .get(&demand.family_id)
+                .and_then(|f| f.active.as_ref())
+                .map(|a| (a.descriptor_digest.clone(), a.published_epoch));
+            let active_digest = active_info.as_ref().map(|(d, _)| d.clone());
+            let active_published_by_attempt = active_info
+                .as_ref()
+                .is_some_and(|(_, pub_epoch)| *pub_epoch >= expected_claim_epoch);
+            let pred_digest = journal
+                .families
+                .get(&demand.family_id)
+                .and_then(|f| f.predecessor.as_ref())
+                .map(|p| p.descriptor_digest.clone());
+            let fam_before_mutation = journal.families.get(&demand.family_id).cloned();
+
             if pre_existing_usable {
                 if let Some(claim) = journal.claims.get_mut(&demand.language_tag) {
                     target_digest = claim.pending_target_digest.take();
                     claim.pending_allow_metered_once = false;
+                    let rollback_snapshot = claim
+                        .pending_rollback_activation
+                        .take()
+                        .filter(|snap| snap.for_claim_epoch == expected_claim_epoch);
+                    let restored_activated = if let Some(snap) = rollback_snapshot {
+                        snap.prior_activated_digest
+                    } else if target_digest.is_none() && active_published_by_attempt {
+                        // Legacy/snapshot-less fallback when this attempt published `active`.
+                        pred_digest.clone().or_else(|| active_digest.clone())
+                    } else {
+                        // Unpublished pending attempt or rebind without snapshot: preserve
+                        // existing committed activation (or infer from legacy state.json).
+                        claim.activated_generation_digest.clone().or_else(|| {
+                            resolve_claim_prior_activated_digest(
+                                fam_before_mutation.as_ref(),
+                                claim,
+                            )
+                        })
+                    };
+                    claim.activated_generation_digest = restored_activated;
                     claim.operation_epoch = new_epoch;
                     claim.claim_epoch = new_epoch;
-                }
-                // Preserve a family-wide update activated by another language on this same
-                // journal sharing the generation (whether admitted before or after this
-                // uncommitted attempt).
-                let pred_epoch = journal
-                    .families
-                    .get(&demand.family_id)
-                    .and_then(|f| f.predecessor.as_ref())
-                    .map(|p| p.published_epoch);
-                let other_lang_activated_update = journal.claims.iter().any(|(lang, c)| {
-                    lang != &demand.language_tag
-                        && c.desired
-                        && c.family_id == demand.family_id
-                        && (c.claim_epoch > expected_claim_epoch
-                            || pred_epoch.is_some_and(|pe| c.claim_epoch > pe))
-                });
-                if !other_lang_activated_update
-                    && let Some(fam) = journal.families.get_mut(&demand.family_id)
-                {
-                    if target_digest.is_none()
-                        && fam.predecessor.is_some()
-                        && fam
-                            .active
-                            .as_ref()
-                            .is_some_and(|a| a.published_epoch >= expected_claim_epoch)
-                    {
-                        fam.active = fam.predecessor.take();
-                    }
-                    fam.last_upgrade_error = None;
                 }
             } else {
                 let removed = journal.claims.remove(&demand.language_tag);
                 target_digest = removed.and_then(|c| c.pending_target_digest);
+            }
+
+            // After restoring/removing THIS language's claim, check whether ANY desired
+            // language on this journal still holds an active commitment to `fam.active`.
+            let any_lang_still_activated_active = active_digest.as_deref().is_some_and(|act| {
+                journal.claims.values().any(|c| {
+                    c.desired
+                        && c.family_id == demand.family_id
+                        && resolve_claim_prior_activated_digest(fam_before_mutation.as_ref(), c)
+                            .as_deref()
+                            == Some(act)
+                })
+            });
+
+            if pre_existing_usable {
+                if let Some(fam) = journal.families.get_mut(&demand.family_id) {
+                    if target_digest.is_none() && fam.predecessor.is_some() {
+                        let deferred_matches_active = active_digest.as_deref().is_some_and(|act| {
+                            fam.deferred_uncommitted_revert_digest.as_deref() == Some(act)
+                        });
+                        if !any_lang_still_activated_active
+                            && (active_published_by_attempt || deferred_matches_active)
+                        {
+                            fam.active = fam.predecessor.take();
+                            fam.deferred_uncommitted_revert_digest = None;
+                        } else if any_lang_still_activated_active && active_published_by_attempt {
+                            // This uncommitted attempt published `fam.active`, but a sibling
+                            // language still retains an activation on it; remember this digest
+                            // so a sequential sibling compensation can still revert to
+                            // `predecessor` once no desired language commits `active`.
+                            fam.deferred_uncommitted_revert_digest = active_digest.clone();
+                        }
+                    }
+                    if !any_lang_still_activated_active
+                        || fam
+                            .last_upgrade_error
+                            .as_ref()
+                            .is_some_and(|e| e.failed_epoch >= expected_claim_epoch)
+                    {
+                        fam.last_upgrade_error = None;
+                    }
+                }
+            } else {
                 let remaining_on_journal = journal
                     .claims
                     .values()
@@ -1250,6 +1321,26 @@ impl HostSpeechPackManager {
                     fam.last_upgrade_error = None;
                     fam.active_integrity_failed_digest = None;
                     fam.rolled_back_from_digest = None;
+                    fam.deferred_uncommitted_revert_digest = None;
+                } else if let Some(fam) = journal.families.get_mut(&demand.family_id)
+                    && target_digest.is_none()
+                    && fam.predecessor.is_some()
+                {
+                    let deferred_matches_active = active_digest.as_deref().is_some_and(|act| {
+                        fam.deferred_uncommitted_revert_digest.as_deref() == Some(act)
+                    });
+                    if !any_lang_still_activated_active
+                        && (active_published_by_attempt || deferred_matches_active)
+                    {
+                        // An uncommitted cold/suppressed sibling install fast-published a newer
+                        // generation over an existing sibling's active predecessor; revert so
+                        // the surviving sibling stays on its committed generation.
+                        fam.active = fam.predecessor.take();
+                        fam.last_upgrade_error = None;
+                        fam.deferred_uncommitted_revert_digest = None;
+                    } else if any_lang_still_activated_active && active_published_by_attempt {
+                        fam.deferred_uncommitted_revert_digest = active_digest.clone();
+                    }
                 }
                 should_gc = state
                     .all_journals()
@@ -1475,6 +1566,7 @@ impl HostSpeechPackManager {
                 if let Some(claim) = journal.claims.get_mut(&demand.language_tag) {
                     claim.pending_target_digest = None;
                     claim.pending_allow_metered_once = false;
+                    claim.pending_rollback_activation = None;
                 }
                 if let Some(fam) = journal.families.get_mut(&demand.family_id) {
                     fam.last_upgrade_error = None;
@@ -1722,6 +1814,7 @@ impl HostSpeechPackManager {
                     fam.last_upgrade_error = None;
                     fam.active_integrity_failed_digest = None;
                     fam.rolled_back_from_digest = None;
+                    fam.deferred_uncommitted_revert_digest = None;
                 }
 
                 let remaining_journals = state
@@ -2063,6 +2156,7 @@ impl HostSpeechPackManager {
             fam.last_upgrade_error = None;
             fam.active_integrity_failed_digest = None;
             fam.rolled_back_from_digest = rolled_back_from;
+            fam.deferred_uncommitted_revert_digest = None;
 
             for (lang, claim) in &mut journal.claims {
                 if claim.family_id == demand.family_id && claim.desired {
@@ -2070,6 +2164,8 @@ impl HostSpeechPackManager {
                     claim.pending_allow_metered_once = false;
                     claim.operation_epoch = new_epoch;
                     claim.claim_epoch = new_epoch;
+                    claim.activated_generation_digest = Some(predecessor.descriptor_digest.clone());
+                    claim.pending_rollback_activation = None;
                     journal
                         .last_operation_epochs
                         .insert(lang.clone(), new_epoch);
@@ -2558,6 +2654,12 @@ impl HostSpeechPackManager {
         let op_epoch = update_state(&self.shared.paths, |state| {
             let new_epoch = state.bump_epoch();
             let journal = state.journal_mut(&self.scope);
+            let fam_snapshot = journal.families.get(&descriptor.family_id);
+            let prior_activated_digest = journal
+                .claims
+                .get(&demand.language_tag)
+                .filter(|c| c.family_id == descriptor.family_id)
+                .and_then(|c| resolve_claim_prior_activated_digest(fam_snapshot, c));
             journal.claims.insert(
                 demand.language_tag.clone(),
                 LanguageClaim {
@@ -2568,6 +2670,11 @@ impl HostSpeechPackManager {
                     operation_epoch: new_epoch,
                     pending_allow_metered_once: allow_once,
                     claim_epoch: new_epoch,
+                    activated_generation_digest: prior_activated_digest.clone(),
+                    pending_rollback_activation: Some(RollbackActivationSnapshot {
+                        for_claim_epoch: new_epoch,
+                        prior_activated_digest,
+                    }),
                 },
             );
             journal
@@ -2743,6 +2850,12 @@ impl HostSpeechPackManager {
             let new_epoch = state.bump_epoch();
             let new_ref = PublishedGenerationRef::from_descriptor(descriptor, new_epoch)?;
             let journal = state.journal_mut(&self.scope);
+            let fam_snapshot = journal.families.get(&descriptor.family_id);
+            let prior_activated_digest = journal
+                .claims
+                .get(&demand.language_tag)
+                .filter(|c| c.family_id == descriptor.family_id)
+                .and_then(|c| resolve_claim_prior_activated_digest(fam_snapshot, c));
             journal.claims.insert(
                 demand.language_tag.clone(),
                 LanguageClaim {
@@ -2753,6 +2866,11 @@ impl HostSpeechPackManager {
                     operation_epoch: new_epoch,
                     pending_allow_metered_once: false,
                     claim_epoch: new_epoch,
+                    activated_generation_digest: Some(digest.to_owned()),
+                    pending_rollback_activation: Some(RollbackActivationSnapshot {
+                        for_claim_epoch: new_epoch,
+                        prior_activated_digest,
+                    }),
                 },
             );
             journal
@@ -2779,6 +2897,7 @@ impl HostSpeechPackManager {
                     fam.predecessor = Some(prev);
                 }
                 fam.active = Some(new_ref.clone());
+                fam.deferred_uncommitted_revert_digest = None;
             }
             fam.published_epoch = new_epoch;
             fam.last_install_error = None;
@@ -4004,6 +4123,7 @@ impl HostSpeechPackManager {
                         claim.pending_target_digest = None;
                         claim.pending_allow_metered_once = false;
                         claim.operation_epoch = new_epoch;
+                        claim.activated_generation_digest = Some(digest.to_owned());
                         matched_langs.push(lang.clone());
                     }
                 }
@@ -4034,6 +4154,7 @@ impl HostSpeechPackManager {
                 fam.last_upgrade_error = None;
                 fam.active_integrity_failed_digest = None;
                 fam.rolled_back_from_digest = None;
+                fam.deferred_uncommitted_revert_digest = None;
 
                 published_count += 1;
                 if &target_scope == initiating_scope {

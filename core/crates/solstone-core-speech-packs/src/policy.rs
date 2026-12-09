@@ -30,6 +30,17 @@ use crate::types::{CancelReceipt, HostPackReadinessState, JournalScope, MeteredC
 /// Current durable host-local state schema version.
 pub const REGISTRY_SCHEMA_VERSION: u32 = 1;
 
+/// Snapshot of a claim's prior committed activation recorded when an explicit
+/// install/upgrade admission starts (`claim_epoch = for_claim_epoch`), so
+/// `compensate_uncommitted_install` can restore the exact pre-attempt activation
+/// even if the attempt bound an already-active generation or published a new one.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RollbackActivationSnapshot {
+    pub for_claim_epoch: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prior_activated_digest: Option<String>,
+}
+
 /// One durable logical-language physical claim owned by a specific `(installation_id, journal_id)`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LanguageClaim {
@@ -50,6 +61,17 @@ pub struct LanguageClaim {
     #[serde(default)]
     pub pending_allow_metered_once: bool,
     pub claim_epoch: u64,
+    /// Descriptor digest of the generation actually activated by THIS language claim
+    /// (written only on bind, publication, rollback, or compensation — never on pending
+    /// admission — so failed-save compensation can distinguish a sibling language that
+    /// activated an upgrade from one that only warm-bound the predecessor).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activated_generation_digest: Option<String>,
+    /// Pre-attempt activation snapshot scoped to `for_claim_epoch`, used strictly by
+    /// `compensate_uncommitted_install` to restore this claim's prior committed
+    /// activation without mislabeling committed generations on failed saves.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending_rollback_activation: Option<RollbackActivationSnapshot>,
 }
 
 /// Persisted full generation inventory so multi-journal GC can protect
@@ -137,6 +159,12 @@ pub struct JournalFamilyRecord {
     /// `ensure_demand` does not immediately auto-re-upgrade to the broken revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rolled_back_from_digest: Option<String>,
+    /// Set when an uncommitted admission published `active` and failed its Settings save,
+    /// while a sibling language on this journal still held an activation on that same
+    /// `active` digest; allows a sequential second sibling compensation to revert `active`
+    /// to `predecessor` once no desired language retains an activation on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deferred_uncommitted_revert_digest: Option<String>,
 }
 
 /// All durable physical speech-pack claims, generation bindings, and operation

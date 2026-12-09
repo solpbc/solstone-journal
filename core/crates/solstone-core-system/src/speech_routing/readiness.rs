@@ -351,6 +351,9 @@ pub struct HostPackSnapshot {
     pub reclaimable_bytes: u64,
     /// Peak free space required on the host cache volume during staging/extraction + headroom.
     pub peak_install_bytes: Option<u64>,
+    /// True when another language claim on this same journal binding also claims this physical
+    /// family (`false` when sibling languages are merely offered and unclaimed).
+    pub shared_with_other_languages: bool,
     /// True when another journal binding (either on this same installation or on another
     /// installation under this OS account) also claims this physical family. Strictly boolean:
     /// never discloses foreign journal names or paths.
@@ -403,6 +406,7 @@ impl HostPackSnapshot {
             disk_used_bytes: 0,
             reclaimable_bytes: 0,
             peak_install_bytes: None,
+            shared_with_other_languages: false,
             shared_with_other_journals: false,
             rollback_available: false,
             notices_available: false,
@@ -429,6 +433,7 @@ impl HostPackSnapshot {
             disk_used_bytes: disk_used,
             reclaimable_bytes: disk_used,
             peak_install_bytes: None,
+            shared_with_other_languages: false,
             shared_with_other_journals: false,
             rollback_available: false,
             notices_available: true,
