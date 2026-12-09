@@ -2610,8 +2610,13 @@ mod tests {
             ),
             "a second attempt must wait before decoding or publishing"
         );
-        let published = b"{\"raw\":\"audio.wav\"}\n";
-        fs::write(&output, published).unwrap();
+        // A finished result carries its processing record; a bare note is re-entered.
+        let header = json!({"raw": "audio.wav", "_solstone_processing": {
+            "schema": vocab::SCHEMA, "handler": vocab::HANDLER_TRANSCRIBE,
+            "state": "empty", "reason_code": "no_speech"
+        }});
+        let published = format!("{header}\n");
+        fs::write(&output, &published).unwrap();
         drop(claim);
         assert_eq!(
             done_rx
@@ -2621,7 +2626,7 @@ mod tests {
             super::ProcessOutcome::Skipped
         );
         worker.join().unwrap();
-        assert_eq!(fs::read(output).unwrap(), published);
+        assert_eq!(fs::read(output).unwrap(), published.as_bytes());
     }
 
     #[cfg(feature = "full-tests")]
