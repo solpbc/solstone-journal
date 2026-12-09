@@ -14,10 +14,10 @@
 //! the saving, never the description.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use solstone_core_format::segment::segment_key;
+use solstone_core_format::segment::{segment_key, without_segment_prefix};
 use solstone_core_journal_io::DEFAULT_STREAM;
 use solstone_core_processing_record::vocab;
 
@@ -55,7 +55,9 @@ pub(crate) fn resolve(journal: &Path, video: &Path, recipe_id: &str) -> Option<C
     if crate::decode::is_still(video) {
         return None;
     }
-    let stem = video.file_stem()?.to_str()?;
+    // A device may name each file with its segment key, so the same screen has a
+    // different file name in every segment.
+    let screen = without_segment_prefix(video.file_stem()?.to_str()?);
     let segment_dir = video.parent()?;
     let segment = segment_dir.file_name()?.to_str()?;
     let stream_dir = segment_dir.parent()?;
@@ -75,7 +77,8 @@ pub(crate) fn resolve(journal: &Path, video: &Path, recipe_id: &str) -> Option<C
     let predecessor =
         solstone_core_system_health::resolve_predecessor(journal, &day, Some(stream), segment)?;
     let predecessor = predecessor.get("segment")?.as_str()?;
-    let (header, rows) = read_screen(&stream_dir.join(predecessor).join(format!("{stem}.jsonl")))?;
+    let previous_output = screen_output(&stream_dir.join(predecessor), screen)?;
+    let (header, rows) = read_screen(&previous_output)?;
     let record = header.get("_solstone_processing")?;
     if record.get("state").and_then(Value::as_str) != Some(vocab::STATE_ANALYZED)
         || PhoneScreen::from_segment_meta(&header).is_some()
@@ -95,14 +98,15 @@ pub(crate) fn resolve(journal: &Path, video: &Path, recipe_id: &str) -> Option<C
     }
     // A carried row's text lives where it was described; `carried_from` always names that
     // segment, so this is at most one step back.
-    let (origin_segment, origin_row) = match row.get("carried_from") {
+    let (origin_segment, origin_row, origin_output) = match row.get("carried_from") {
         Some(origin) => {
             let segment = origin
                 .get("segment")?
                 .as_str()
                 .filter(|segment| segment_key(segment).as_deref() == Some(*segment))?;
             let frame_id = origin.get("frame_id")?.as_u64()?;
-            let (_, rows) = read_screen(&stream_dir.join(segment).join(format!("{stem}.jsonl")))?;
+            let output = screen_output(&stream_dir.join(segment), screen)?;
+            let (_, rows) = read_screen(&output)?;
             let described = rows
                 .into_iter()
                 .find(|row| row.get("frame_id").and_then(Value::as_u64) == Some(frame_id))?;
@@ -110,10 +114,11 @@ pub(crate) fn resolve(journal: &Path, video: &Path, recipe_id: &str) -> Option<C
             if described.get("analysis") != row.get("analysis") {
                 return None;
             }
-            (segment.to_owned(), described)
+            (segment.to_owned(), described, output)
         }
-        None => (predecessor.to_owned(), row.clone()),
+        None => (predecessor.to_owned(), row.clone(), previous_output),
     };
+    let origin_stem = origin_output.file_stem()?;
     let frame_id = origin_row.get("frame_id")?.as_u64()?;
     let offset = screen_ocr::segment_offset_millis(origin_row.get("timestamp")?.as_f64()?);
     let occurrences = screen_ocr::load_segment_sidecars(&stream_dir.join(&origin_segment))
@@ -122,7 +127,7 @@ pub(crate) fn resolve(journal: &Path, video: &Path, recipe_id: &str) -> Option<C
             sidecar.recipe_id == recipe_id
                 && Path::new(&sidecar.source_name)
                     .file_stem()
-                    .is_some_and(|name| name == stem)
+                    .is_some_and(|name| name == origin_stem)
         })
         .find_map(|sidecar| {
             sidecar.frames.into_iter().find(|frame| {
@@ -139,6 +144,23 @@ pub(crate) fn resolve(journal: &Path, video: &Path, recipe_id: &str) -> Option<C
         row,
         origin,
     })
+}
+
+/// The output for `screen` in a segment, when exactly one file there is that screen's.
+fn screen_output(segment_dir: &Path, screen: &str) -> Option<PathBuf> {
+    let mut matches = fs::read_dir(segment_dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension().is_some_and(|ext| ext == "jsonl")
+                && path
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .is_some_and(|stem| without_segment_prefix(stem) == screen)
+        });
+    let output = matches.next()?;
+    matches.next().is_none().then_some(output)
 }
 
 /// A screen output's header and rows; `None` when any line is not a JSON object.

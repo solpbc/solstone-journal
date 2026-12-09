@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
+use solstone_core_format::segment::without_segment_prefix;
 use solstone_core_journal_config::JournalConfigRead;
 use solstone_core_journal_io::LockOptions;
 use solstone_core_observe_audio::{AudioError, SAMPLE_RATE, decode_f32_mono};
@@ -1852,7 +1853,8 @@ fn audio_capture_meta() -> Option<Map<String, Value>> {
 }
 pub(crate) fn source_from_path(path: &Path) -> Option<String> {
     let stem = path.file_stem()?.to_str()?;
-    stem.strip_suffix("_audio")
+    without_segment_prefix(stem)
+        .strip_suffix("_audio")
         .filter(|value| !value.is_empty())
         .map(str::to_owned)
 }
@@ -2213,6 +2215,23 @@ where
 mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
+
+    #[test]
+    fn a_segment_key_in_the_file_name_is_not_an_audio_source() {
+        for (name, source) in [
+            ("audio.m4a", None),
+            ("143022_300_audio.m4a", None),
+            ("mic_audio.flac", Some("mic")),
+            ("143022_300_mic_audio.m4a", Some("mic")),
+            ("sys_audio.flac", Some("sys")),
+        ] {
+            assert_eq!(
+                super::source_from_path(Path::new(name)).as_deref(),
+                source,
+                "{name}"
+            );
+        }
+    }
 
     #[test]
     fn base_time_us_of_day_reads_placement_offset() {

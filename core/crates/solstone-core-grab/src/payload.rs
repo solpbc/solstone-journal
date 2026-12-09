@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use serde_json::{Map, Value, json};
+use solstone_core_format::segment::without_segment_prefix;
 
 use crate::encode::{refuse_conflicts_in, save_frame_in};
 use crate::error::GrabFailure;
@@ -501,7 +502,7 @@ fn sum(rows: &[Value], key: &str) -> usize {
         .sum::<u64>() as usize
 }
 fn parse_screen_filename(stem: &str) -> (&str, &str) {
-    let parts: Vec<_> = stem.split('_').collect();
+    let parts: Vec<_> = without_segment_prefix(stem).split('_').collect();
     if parts.len() == 3
         && parts[2] == "screen"
         && !parts[0].is_empty()
@@ -543,6 +544,38 @@ mod tests {
             parse_screen_filename("center_DP-3_screen"),
             ("center", "DP-3")
         );
+    }
+
+    #[test]
+    fn a_screen_named_with_its_segment_key_keeps_that_name_as_its_token() {
+        let temp = tempdir().unwrap();
+        let segment = temp.path().join("chronicle/20260809/work/120000_300");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(
+            segment.join("120000_300_display_1_screen.jsonl"),
+            "{\"raw\": \"120000_300_display_1_screen.mp4\"}\n{\"frame_id\": 7, \"timestamp\": 1.5, \"analysis\": {\"primary\": \"editor\"}}\n",
+        )
+        .unwrap();
+        let browse = |tokens: &[&str]| {
+            let mut diagnostics = RecordingDiagnostics::default();
+            run(
+                temp.path(),
+                GrabRequest {
+                    tokens: tokens.iter().map(|token| (*token).to_owned()).collect(),
+                    ..GrabRequest::default()
+                },
+                &mut diagnostics,
+            )
+            .unwrap()
+            .payload
+        };
+        let listed = browse(&["20260809", "work", "120000_300"]);
+        let screen = &listed["data"]["screens"][0];
+        assert_eq!(screen["position"], "display");
+        assert_eq!(screen["connector"], "1");
+        assert_eq!(screen["screen"], "120000_300_display_1");
+        let frames = browse(&["20260809", "work", "120000_300", "120000_300_display_1"]);
+        assert!(frames["data"]["summary"].is_object(), "{frames}");
     }
 
     #[test]

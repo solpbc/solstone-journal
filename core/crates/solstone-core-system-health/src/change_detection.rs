@@ -9,7 +9,9 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
-use solstone_core_format::segment::{is_date_key, segment_parse, segment_start_and_end_seconds};
+use solstone_core_format::segment::{
+    is_date_key, segment_parse, segment_start_and_end_seconds, without_segment_prefix,
+};
 use solstone_core_journal_io::{DEFAULT_STREAM, PathOrDay, iter_segments};
 
 const SCREEN_DHASH_THRESHOLD: u32 = 8;
@@ -223,6 +225,7 @@ pub fn detect_segment_change(
 }
 
 fn screen_monitor_name(stem: &str) -> String {
+    let stem = without_segment_prefix(stem);
     let mut parts = stem.split('_');
     let (Some(position), Some(connector), Some("screen"), None) =
         (parts.next(), parts.next(), parts.next(), parts.next())
@@ -750,6 +753,38 @@ mod tests {
         assert_ne!(
             state["transcript"]["content_hash"],
             format!("sha256:{:x}", Sha256::digest(b"bare words"))
+        );
+    }
+
+    #[test]
+    fn each_display_named_with_its_segment_key_is_its_own_monitor() {
+        let root = tempfile::tempdir().unwrap();
+        let state = |name: &str, first_display_count: u64| {
+            let directory = segment(root.path(), None, name);
+            for (display, count) in [(1, first_display_count), (5, 1)] {
+                fs::write(
+                    directory.join(format!("{name}_display_{display}_screen.jsonl")),
+                    format!(
+                        "{{\"first_hash\":\"0\",\"last_hash\":\"0\",\"qualified_count\":{count}}}\n"
+                    ),
+                )
+                .unwrap();
+            }
+            assemble_sensor_state(&directory)["screen"].clone()
+        };
+        let previous = state("090000_300", 1);
+        let current = state("090500_300", 3);
+        for screen in [&previous, &current] {
+            let monitors = screen["monitors"].as_object().unwrap();
+            assert_eq!(
+                monitors.keys().collect::<Vec<_>>(),
+                ["display:1", "display:5"]
+            );
+        }
+        // Only the first display moved, and the last file does not hide it.
+        assert_eq!(
+            compare_screen(&previous, &current),
+            json!({"present":true,"changed":true})
         );
     }
 

@@ -11,7 +11,9 @@ use jiff::civil::Time;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
-use solstone_core_format::{stored_markdown::Document, talent_display::Copy};
+use solstone_core_format::{
+    segment::without_segment_prefix, stored_markdown::Document, talent_display::Copy,
+};
 use solstone_core_transcripts::EntrySource;
 use unicode_general_category::{GeneralCategory, get_general_category};
 
@@ -367,7 +369,7 @@ fn source_day(source: &EntrySource) -> Option<String> {
 // Same closed screen-name projection as the native raw-screen header. It is
 // used only for the frozen value/alias key; it is not a monitor identity claim.
 fn monitor_key(file: &str) -> String {
-    let parsed = file
+    let parsed = without_segment_prefix(file)
         .strip_suffix("_screen.jsonl")
         .and_then(|stem| stem.rsplit_once('_'));
     if let Some((position, connector)) = parsed
@@ -541,6 +543,20 @@ fn render(group: &Group, out: &mut Document) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_screen_file_named_with_its_segment_key_still_names_its_display() {
+        for file in [
+            "display_1_screen.jsonl",
+            "090000_300_display_1_screen.jsonl",
+        ] {
+            assert_eq!(
+                monitor_key(file),
+                "# Frame Analyses (display - 1)",
+                "{file}"
+            );
+        }
+    }
 
     fn message(subject: Value, text: Value) -> Value {
         json!({"sender":"Sender","timestamp":null,"subject":subject,"text":text})

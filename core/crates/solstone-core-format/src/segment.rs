@@ -60,6 +60,28 @@ pub fn segment_key(value: &str) -> Option<String> {
     None
 }
 
+/// `name` without the segment key a device may put in front of a file name:
+/// `143022_300_display_1_screen.jsonl` is `display_1_screen.jsonl`. The mac app
+/// names its files this way. The key is the one the device sent, which can differ
+/// from the folder the journal filed the segment in, so any leading key is skipped.
+pub fn without_segment_prefix(name: &str) -> &str {
+    let mut parts = name.splitn(3, '_');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(time), Some(length), Some(rest))
+            if time.len() == 6
+                && !length.is_empty()
+                && !rest.is_empty()
+                && time
+                    .bytes()
+                    .chain(length.bytes())
+                    .all(|byte| byte.is_ascii_digit()) =>
+        {
+            rest
+        }
+        _ => name,
+    }
+}
+
 pub fn segment_parse(value: &str) -> Option<SegmentTimes> {
     let name = if value.contains('/') || value.contains('\\') {
         let normalized = value.replace('\\', "/");
@@ -185,6 +207,25 @@ fn is_word_byte(byte: u8) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_leading_segment_key_is_read_past() {
+        assert_eq!(
+            without_segment_prefix("143022_300_display_1_screen.jsonl"),
+            "display_1_screen.jsonl"
+        );
+        assert_eq!(without_segment_prefix("143022_300_screen"), "screen");
+        for name in [
+            "display_1_screen",
+            "center_DP-3_screen",
+            "screen",
+            "143022_300.jsonl",
+            "143022_300_",
+            "14302_300_screen",
+        ] {
+            assert_eq!(without_segment_prefix(name), name);
+        }
+    }
 
     #[test]
     fn segment_key_matches_python_boundary_semantics() {

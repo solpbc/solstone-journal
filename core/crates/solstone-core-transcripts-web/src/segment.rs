@@ -30,7 +30,7 @@ use solstone_core_format::content::{
     FileFacts, FileFormat, FormatterView, SegmentReader, format_file, segment_file_offers,
 };
 use solstone_core_format::objects::objects_overlay_for_locale;
-use solstone_core_format::segment::segment_parse;
+use solstone_core_format::segment::{segment_parse, without_segment_prefix};
 use solstone_core_processing_record::vocab;
 use solstone_core_system_health::{DataState, derive_modality_state};
 use solstone_core_time::Precision;
@@ -1933,10 +1933,11 @@ fn screen_chunks(
     );
     let produced =
         produce_raw_percept_chunks_for_locale(RawPerceptFamily::RawScreen, &rel, &text, locale);
-    let monitor = if name == "screen.jsonl" {
+    let screen_name = without_segment_prefix(name);
+    let monitor = if screen_name == "screen.jsonl" {
         ""
     } else {
-        name.trim_end_matches("_screen.jsonl")
+        screen_name.trim_end_matches("_screen.jsonl")
     };
     for chunk in produced.chunks {
         let source = chunk.source.unwrap_or_default();
@@ -4254,6 +4255,29 @@ mod tests {
             segment.data_state.0.get("screen").map(|s| s.as_str())
         );
         assert_eq!(segment.data_state.0.get("image"), None);
+    }
+
+    #[test]
+    fn a_screen_file_named_with_its_segment_key_carries_its_display_as_the_monitor() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let segment_dir = root.join("chronicle/20260101/mac/090000_300");
+        std::fs::create_dir_all(&segment_dir).unwrap();
+        std::fs::write(
+            segment_dir.join("090000_300_display_1_screen.jsonl"),
+            concat!(
+                "{\"raw\":\"090000_300_display_1_screen.mp4\",\"_solstone_processing\":{\"handler\":\"describe\",\"state\":\"analyzed\"}}\n",
+                "{\"frame_id\":1,\"timestamp\":0.0,\"analysis\":{\"visual_description\":\"an editor\",\"primary\":\"reading\"},",
+                "\"content\":{\"reading\":\"notes\"}}\n",
+            ),
+        )
+        .unwrap();
+
+        let now = "2026-08-02T00:00:00Z".parse::<Timestamp>().unwrap();
+        let value = super::prepare_segment(root, "20260101", "mac", "090000_300", now).unwrap();
+        let chunks = value["chunks"].as_array().unwrap();
+        assert_eq!(chunks.len(), 1, "{chunks:?}");
+        assert_eq!(chunks[0]["source_ref"]["monitor"], "display_1");
     }
 
     #[test]

@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::{
     JsonObject, ProducedChunks, capitalize, display_value, recorded_chunk, truthy_display,
 };
-use crate::segment::{is_date_key, segment_parse};
+use crate::segment::{is_date_key, segment_key, segment_parse};
 
 /// The metadata fields that describe the recording itself. The rest of a metadata line is how
 /// the audio was handled (device, power, transcription and speaker-analysis tooling, capture
@@ -144,7 +144,8 @@ pub(super) fn render(rel: &str, records: &[JsonObject]) -> ProducedChunks {
             parts.push(format!("[{start}]"));
         }
         let source = record.get("source").map(display_value).unwrap_or_default();
-        if !source.is_empty() {
+        // Some transcripts from the mac app stored the segment key as their source.
+        if !source.is_empty() && segment_key(&source).as_deref() != Some(source.as_str()) {
             parts.push(format!("({source})"));
         }
         parts.push(
@@ -421,6 +422,24 @@ mod source_tests {
 #[cfg(test)]
 mod clock_tests {
     use super::*;
+
+    #[test]
+    fn a_stored_segment_key_is_not_shown_as_a_source() {
+        let records = [("143022_300", "first"), ("mic", "second")].map(|(source, text)| {
+            serde_json::json!({"start":"14:30:22","text":text,"source":source})
+                .as_object()
+                .unwrap()
+                .clone()
+        });
+        let produced = render("20260101/mac/143022_300/143022_300_audio.jsonl", &records);
+        let first = &produced.chunks[0].content;
+        assert!(
+            first.contains("first") && !first.contains("143022_300"),
+            "{first}"
+        );
+        let second = &produced.chunks[1].content;
+        assert!(second.contains("(mic)"), "{second}");
+    }
 
     #[test]
     fn published_absolute_clock_is_anchored_once() {

@@ -13,7 +13,7 @@ use super::{
     JsonObject, ProducedChunks, ScreenTalentRawScreen, json_truthy, recorded_chunk,
     recorded_chunk_for_locale,
 };
-use crate::segment::{is_date_key, segment_parse};
+use crate::segment::{is_date_key, segment_parse, without_segment_prefix};
 
 const TMUX_PROJECTION_GUIDE: &str = "## Tmux change encoding\n\nEach Tmux change advances visible pane state scoped by session, window id, and pane id. `snapshot` sets the complete pane to `lines` joined with newline characters. `splice` replaces `delete_count` lines at zero-based `start_line` with `lines`. `unchanged` preserves the prior pane; `disappeared` removes it. Geometry and active state apply to this change. Links preserve visible labels and targets as data.";
 
@@ -955,7 +955,7 @@ fn screen_header(rel: &str) -> String {
 }
 
 fn parse_screen_filename(filename: &str) -> (&str, &str) {
-    let Some(prefix) = filename.strip_suffix("_screen") else {
+    let Some(prefix) = without_segment_prefix(filename).strip_suffix("_screen") else {
         return ("unknown", "unknown");
     };
     if prefix.starts_with("tmux_") {
@@ -1106,6 +1106,20 @@ mod tests {
 
     use super::*;
     use crate::content::OccurrenceTimeMs;
+
+    #[test]
+    fn a_screen_file_named_with_its_segment_key_still_names_its_display() {
+        for file in [
+            "display_1_screen.jsonl",
+            "090000_300_display_1_screen.jsonl",
+        ] {
+            assert_eq!(
+                screen_header(&format!("20260101/mac/090000_300/{file}")),
+                "# Frame Analyses (display - 1)",
+                "{file}"
+            );
+        }
+    }
 
     fn record(timestamp: Value, marker: &str) -> JsonObject {
         json!({"timestamp": timestamp, "content": {"marker": marker}})

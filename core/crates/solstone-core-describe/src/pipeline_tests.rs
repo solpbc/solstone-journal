@@ -2381,6 +2381,64 @@ fn an_unchanged_screen_carries_its_description_across_segments_without_model_cal
     assert_eq!(artifact_body(&test.artifact()), body);
 }
 
+/// As `carry_segment`, for a recorder that puts the segment key in front of each file name.
+fn keyed_segment(test: &mut TestRun, segment: &str, display: u32) {
+    carry_segment(test, segment);
+    let video = test
+        .video
+        .with_file_name(format!("{segment}_display_{display}_screen.mp4"));
+    fs::rename(&test.video, &video).unwrap();
+    test.video = video;
+}
+
+#[test]
+fn a_screen_named_with_its_segment_key_carries_from_the_same_screen() {
+    let mut test = TestRun::new("carry-keyed");
+    // Two displays, the second with one more frame, so a copy shows which it came from.
+    for (display, frames) in [(1, vec![1, 2]), (5, vec![1, 2, 3])] {
+        keyed_segment(&mut test, "090000_300", display);
+        describe_segment(&test, test.options(false, Vec::new()), decoded(&frames));
+    }
+    for segment in ["090500_300", "091000_300"] {
+        for (display, last) in [(1, 2), (5, 3)] {
+            keyed_segment(&mut test, segment, display);
+            let requests =
+                describe_segment(&test, test.options(false, Vec::new()), carried_start(&[]));
+            assert!(requests.is_empty(), "{segment} display {display}");
+            assert_eq!(
+                test.rows()[1]["carried_from"],
+                json!({"segment": "090000_300", "frame_id": last}),
+                "{segment} display {display}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_keyed_screen_carries_only_when_one_earlier_output_is_its_own() {
+    let mut test = TestRun::new("carry-keyed-other");
+    keyed_segment(&mut test, "090000_300", 5);
+    describe_segment(&test, test.options(false, Vec::new()), decoded(&[1, 2]));
+    let other_display = test.artifact();
+
+    // The segment before recorded display 5 only, so display 1 starts on its own.
+    keyed_segment(&mut test, "090500_300", 1);
+    describe_segment(&test, test.options(false, Vec::new()), carried_start(&[]));
+    assert_eq!(test.rows().len(), 1);
+    assert_eq!(test.rows()[0]["_solstone_processing"]["state"], "empty");
+
+    // Two outputs that are both display 5: neither is chosen.
+    let second = other_display.with_file_name("085959_300_display_5_screen.jsonl");
+    fs::copy(&other_display, &second).unwrap();
+    keyed_segment(&mut test, "090500_300", 5);
+    describe_segment(&test, test.options(false, Vec::new()), carried_start(&[]));
+    assert_eq!(test.rows().len(), 1);
+
+    fs::remove_file(&second).unwrap();
+    describe_segment(&test, test.options(true, Vec::new()), carried_start(&[]));
+    assert!(test.rows()[1].get("carried_from").is_some());
+}
+
 #[test]
 fn a_screen_without_a_usable_predecessor_is_described_on_its_own() {
     fn expect_fallback(test: &TestRun, options: DescribeOptions<'_>, case: &str) {
