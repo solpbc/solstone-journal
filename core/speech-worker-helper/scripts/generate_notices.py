@@ -168,7 +168,10 @@ def index_archives_by_sha256(
 
 
 def build_cpp_notices(
-    recipe: dict, sherpa_archive: pathlib.Path, deps_dir: pathlib.Path
+    recipe: dict,
+    sherpa_archive: pathlib.Path,
+    deps_dir: pathlib.Path,
+    component_version: str = "v1",
 ) -> bytes:
     by_sha = index_archives_by_sha256(sherpa_archive, deps_dir)
     expected_kissfft_bsd3 = recipe["notices"]["kissfft_bsd3_sha256"]
@@ -185,7 +188,7 @@ def build_cpp_notices(
 
     lines: list[str] = [
         "THIRD-PARTY SOFTWARE NOTICES AND LICENSES",
-        "solstone-speech-worker (speech-worker-v1)",
+        f"solstone-speech-worker (speech-worker-{component_version})",
         "",
         "This file contains the verbatim license and copyright notices for",
         "sherpa-onnx v2.0.3 and all pinned static C/C++ dependencies compiled into",
@@ -259,7 +262,7 @@ def elect_rust_license(expr: str) -> str:
     raise AssertionError("unreachable")
 
 
-def build_rust_notices(repo_root: pathlib.Path) -> bytes:
+def build_rust_notices(repo_root: pathlib.Path, component_version: str = "v1") -> bytes:
     lock_path = repo_root / "core/speech-worker-helper/Cargo.lock"
     sources_path = repo_root / "core/distribution/windows-rust-sources.json"
     notices_path = repo_root / "core/distribution/windows-rust-NOTICES.txt"
@@ -308,7 +311,7 @@ def build_rust_notices(repo_root: pathlib.Path) -> bytes:
 
     lines: list[str] = [
         "THIRD-PARTY RUST RUNTIME CRATE NOTICES",
-        "solstone-speech-worker (speech-worker-v1)",
+        f"solstone-speech-worker (speech-worker-{component_version})",
         "",
         "This file covers the 22 linked third-party Rust runtime crates in",
         "core/speech-worker-helper/Cargo.lock across the five desktop targets",
@@ -532,10 +535,15 @@ def build_linux_toolchain_notices(recipe: dict, zig_dir: pathlib.Path) -> bytes:
     return ("\n".join(lines).rstrip("\n") + "\n").encode("utf-8")
 
 
-def build_stamped_source_directions(repo_root: pathlib.Path, source_commit: str) -> bytes:
+def build_stamped_source_directions(
+    repo_root: pathlib.Path,
+    source_commit: str,
+    component_version: str = "v1",
+) -> bytes:
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         fail(f"--source-commit must be a 40-character lowercase hex SHA, got {source_commit!r}")
-    src_path = repo_root / "core/speech-worker-helper/SOURCE-DIRECTIONS.md"
+    src_name = "SOURCE-DIRECTIONS.md" if component_version == "v1" else "SOURCE-DIRECTIONS-v2.md"
+    src_path = repo_root / "core/speech-worker-helper" / src_name
     text = src_path.read_text(encoding="utf-8")
     placeholder = "Source commit: UNSTAMPED"
     if placeholder not in text:
@@ -559,11 +567,13 @@ def main() -> None:
     ap.add_argument("--rust-std-version", required=True)
     ap.add_argument("--rust-std-dir", type=pathlib.Path, default=None)
     ap.add_argument("--zig-licenses-dir", type=pathlib.Path, default=None)
+    ap.add_argument("--component-version", choices=("v1", "v2"), default="v1")
     ap.add_argument("--out-dir", required=True, type=pathlib.Path)
     args = ap.parse_args()
 
     repo_root = args.repo_root.resolve()
-    recipe_path = repo_root / "core/speech-worker-helper/recipe.toml"
+    recipe_name = "recipe.toml" if args.component_version == "v1" else "recipe-v2.toml"
+    recipe_path = repo_root / "core/speech-worker-helper" / recipe_name
     recipe_bytes = recipe_path.read_bytes()
     recipe = tomllib.loads(recipe_bytes.decode("utf-8"))
 
@@ -572,12 +582,16 @@ def main() -> None:
     if sha256_bytes(license_bytes) != expected_lic_sha:
         fail(f"repository LICENSE sha256 mismatch: expected {expected_lic_sha}, got {sha256_bytes(license_bytes)}")
 
-    cpp_notices = build_cpp_notices(recipe, args.sherpa_archive, args.sherpa_deps_dir)
-    rust_notices = build_rust_notices(repo_root)
+    cpp_notices = build_cpp_notices(
+        recipe, args.sherpa_archive, args.sherpa_deps_dir, args.component_version
+    )
+    rust_notices = build_rust_notices(repo_root, args.component_version)
     rust_std_notices = build_rust_std_notices(
         repo_root, recipe, args.rust_std_version, args.rust_std_dir
     )
-    source_directions = build_stamped_source_directions(repo_root, args.source_commit)
+    source_directions = build_stamped_source_directions(
+        repo_root, args.source_commit, args.component_version
+    )
 
     written: dict[str, str] = {}
 

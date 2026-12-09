@@ -30,7 +30,8 @@ use crate::additional_recognizer::{
     AdditionalSpeechRecognizer, AdditionalSpeechSession,
 };
 use crate::speech::{
-    ModelInfo, Precision, Recognition, SpeechSpan, recognize_windows_with_spacing,
+    ModelInfo, Precision, Recognition, SeamSpacing, SpeechSpan, needs_seam_space,
+    recognize_windows_with_spacing,
 };
 
 /// Default window overlap (1.5 s at 16 kHz) for word/token-timed adapters.
@@ -219,8 +220,10 @@ fn resolve_open_members(
 ) -> Result<Vec<wire::ModelMember>, AdditionalRecognizeError> {
     let mut required_roles: Vec<(wire::ModelRole, &str, u64, &str)> = Vec::new();
     for member in &family.members {
-        match member.role {
-            sp::MemberRole::ModelGraph if member.filename == profile.graph_member => {
+        match (family.adapter, member.role) {
+            (sp::AdapterKind::SherpaNemoCtcV1, sp::MemberRole::ModelGraph)
+                if member.filename == profile.graph_member =>
+            {
                 required_roles.push((
                     wire::ModelRole::Graph,
                     member.filename.as_str(),
@@ -228,7 +231,43 @@ fn resolve_open_members(
                     member.sha256.as_str(),
                 ));
             }
-            sp::MemberRole::Weights => {
+            (
+                sp::AdapterKind::SherpaNemoTransducerV1
+                | sp::AdapterKind::SherpaZipformerTransducerV1,
+                sp::MemberRole::EncoderGraph,
+            ) if member.filename == profile.graph_member => {
+                required_roles.push((
+                    wire::ModelRole::EncoderGraph,
+                    member.filename.as_str(),
+                    member.size_bytes,
+                    member.sha256.as_str(),
+                ));
+            }
+            (
+                sp::AdapterKind::SherpaNemoTransducerV1
+                | sp::AdapterKind::SherpaZipformerTransducerV1,
+                sp::MemberRole::DecoderGraph,
+            ) if profile.decoder_member.as_deref() == Some(member.filename.as_str()) => {
+                required_roles.push((
+                    wire::ModelRole::DecoderGraph,
+                    member.filename.as_str(),
+                    member.size_bytes,
+                    member.sha256.as_str(),
+                ));
+            }
+            (
+                sp::AdapterKind::SherpaNemoTransducerV1
+                | sp::AdapterKind::SherpaZipformerTransducerV1,
+                sp::MemberRole::JoinerGraph,
+            ) if profile.joiner_member.as_deref() == Some(member.filename.as_str()) => {
+                required_roles.push((
+                    wire::ModelRole::JoinerGraph,
+                    member.filename.as_str(),
+                    member.size_bytes,
+                    member.sha256.as_str(),
+                ));
+            }
+            (_, sp::MemberRole::Weights) => {
                 required_roles.push((
                     wire::ModelRole::ExternalWeights,
                     member.filename.as_str(),
@@ -236,7 +275,7 @@ fn resolve_open_members(
                     member.sha256.as_str(),
                 ));
             }
-            sp::MemberRole::Tokenizer => {
+            (_, sp::MemberRole::Tokenizer) => {
                 required_roles.push((
                     wire::ModelRole::Tokens,
                     member.filename.as_str(),
@@ -244,17 +283,19 @@ fn resolve_open_members(
                     member.sha256.as_str(),
                 ));
             }
-            sp::MemberRole::ModelGraph | sp::MemberRole::Notice => {}
+            _ => {}
         }
     }
-    if required_roles.is_empty()
-        || !required_roles
-            .iter()
-            .any(|(role, ..)| *role == wire::ModelRole::Graph)
-        || !required_roles
-            .iter()
-            .any(|(role, ..)| *role == wire::ModelRole::Tokens)
-    {
+    let has_role = |role: wire::ModelRole| required_roles.iter().any(|(r, ..)| *r == role);
+    let graphs_complete = match family.adapter {
+        sp::AdapterKind::SherpaNemoCtcV1 => has_role(wire::ModelRole::Graph),
+        sp::AdapterKind::SherpaNemoTransducerV1 | sp::AdapterKind::SherpaZipformerTransducerV1 => {
+            has_role(wire::ModelRole::EncoderGraph)
+                && has_role(wire::ModelRole::DecoderGraph)
+                && has_role(wire::ModelRole::JoinerGraph)
+        }
+    };
+    if required_roles.is_empty() || !graphs_complete || !has_role(wire::ModelRole::Tokens) {
         return Err(prereq_err("speech_pack_unknown_profile"));
     }
 
@@ -447,9 +488,17 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
             observed_native_precision: None,
             max_window_samples,
             overlap_samples: self.overlap_samples,
-            emitted_nonempty_interval: false,
+            last_emitted_char: None,
             faulted_or_cancelled: false,
         }))
+    }
+}
+
+fn seam_spacing_for_adapter(adapter: wire::AdapterKind) -> SeamSpacing {
+    match adapter {
+        wire::AdapterKind::SherpaNemoCtcV1 => SeamSpacing::AlwaysSpace,
+        wire::AdapterKind::SherpaNemoTransducerV1
+        | wire::AdapterKind::SherpaZipformerTransducerV1 => SeamSpacing::MixedLatinWordBoundary,
     }
 }
 
@@ -469,7 +518,7 @@ struct LiveAdditionalSpeechSession<'a> {
     observed_native_precision: Option<wire::NativePrecision>,
     max_window_samples: usize,
     overlap_samples: usize,
-    emitted_nonempty_interval: bool,
+    last_emitted_char: Option<char>,
     faulted_or_cancelled: bool,
 }
 
@@ -503,7 +552,8 @@ impl LiveAdditionalSpeechSession<'_> {
             }));
         };
         let multi_window = policy.plan(pcm_16k_mono.len()).len() > 1;
-        let space_delimited_seams = self.adapter == wire::AdapterKind::SherpaNemoCtcV1;
+        let seam_spacing = seam_spacing_for_adapter(self.adapter);
+        let allow_window_only_downgrade = !self.adapter.is_transducer();
         let expected_precision = self.expected_precision;
         let mut pass_precision = self.observed_native_precision;
         let rate = f64::from(wire::SAMPLE_RATE);
@@ -517,11 +567,8 @@ impl LiveAdditionalSpeechSession<'_> {
         })?;
         let faulted = &mut self.faulted_or_cancelled;
 
-        let recognition = recognize_windows_with_spacing(
-            pcm_16k_mono,
-            policy,
-            space_delimited_seams,
-            |window_pcm| {
+        let recognition =
+            recognize_windows_with_spacing(pcm_16k_mono, policy, seam_spacing, |window_pcm| {
                 if checkpoint().is_err() {
                     *faulted = true;
                     return Err(PassError::Fatal(AdditionalRecognizeError::Cancelled));
@@ -544,7 +591,8 @@ impl LiveAdditionalSpeechSession<'_> {
                         }));
                     }
                     if win_timing != expected_precision
-                        && payload.precision != wire::NativePrecision::WindowOnly
+                        && (!allow_window_only_downgrade
+                            || payload.precision != wire::NativePrecision::WindowOnly)
                     {
                         *faulted = true;
                         return Err(PassError::Fatal(AdditionalRecognizeError::DecodeFailed {
@@ -561,7 +609,8 @@ impl LiveAdditionalSpeechSession<'_> {
                             detail: "speech_worker_precision_mismatch".to_owned(),
                         }));
                     }
-                    if allow_window_only_retry
+                    if allow_window_only_downgrade
+                        && allow_window_only_retry
                         && multi_window
                         && overlap_samples > 0
                         && pass_precision.is_none()
@@ -588,8 +637,7 @@ impl LiveAdditionalSpeechSession<'_> {
                     spans,
                     text: payload.text,
                 })
-            },
-        )?;
+            })?;
 
         Ok((recognition, pass_precision))
     }
@@ -643,13 +691,22 @@ impl AdditionalSpeechSession for LiveAdditionalSpeechSession<'_> {
         self.observed_native_precision = pass_precision;
 
         if !recognition.spans.is_empty() {
-            if self.emitted_nonempty_interval
-                && self.adapter == wire::AdapterKind::SherpaNemoCtcV1
-                && !recognition.spans[0].text.starts_with(char::is_whitespace)
-            {
-                recognition.spans[0].text.insert(0, ' ');
+            if let Some(prev_ch) = self.last_emitted_char {
+                let mut left_buf = [0u8; 4];
+                let left_str = prev_ch.encode_utf8(&mut left_buf);
+                let spacing = seam_spacing_for_adapter(self.adapter);
+                if needs_seam_space(spacing, left_str, &recognition.spans[0].text) {
+                    recognition.spans[0].text.insert(0, ' ');
+                }
             }
-            self.emitted_nonempty_interval = true;
+            if let Some(ch) = recognition
+                .spans
+                .iter()
+                .rev()
+                .find_map(|s| s.text.chars().next_back())
+            {
+                self.last_emitted_char = Some(ch);
+            }
         }
 
         Ok(recognition)

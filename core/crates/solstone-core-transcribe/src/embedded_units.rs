@@ -6409,7 +6409,7 @@ mod tests {
         use solstone_core_journal_config::JournalConfigRead;
         use solstone_core_journal_config::speech_language::{PilotAdmission, ReleaseCatalog};
         use solstone_core_system::speech_routing::{
-            DarkHostSpeechReadiness, HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+            DarkHostSpeechReadiness, HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
             HostedSpeechCapability, HostedV2Precision, intent_dir_exists,
         };
@@ -6463,7 +6463,7 @@ mod tests {
             profile_id: "indic-600m-ext2-r1-te".to_owned(),
             protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
             sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
-            max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+            max_window_samples: HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             overlap_samples: 24_000,
             precision: HostedV2Precision::TokenOnset,
         });

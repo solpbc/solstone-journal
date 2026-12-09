@@ -2,9 +2,10 @@
 # Copyright (c) 2026 sol pbc
 #
 # Network-denied controlled offline Windows x64 and ARM64 build for
-# solstone-speech-worker (speech-worker-v1):
-#   1. CPU-only reduced-ops ONNX Runtime 1.25.0 (Indic 37-op config, telemetry OFF,
-#      contrib/ML ops OFF, ARM64 FP16 activation patch + Arm KleidiAI v1.20.0).
+# solstone-speech-worker (speech-worker-v1 / speech-worker-v2):
+#   1. CPU-only reduced-ops ONNX Runtime 1.25.0 (37-op Indic config for v1 or
+#      unified 54-op speech config for v2, telemetry OFF, contrib/ML ops OFF,
+#      ARM64 FP16 activation patch + Arm KleidiAI v1.20.0).
 #   2. Static sherpa-onnx v2.0.3 (pinned local archives seeded in build root
 #      under outbound firewall deny rules; kaldi-hmm-gmm /MT->/MD patch
 #      verified preimage/postimage).
@@ -21,7 +22,8 @@ param(
     [Parameter(Mandatory = $true)][string]$OutputRoot,
     [Parameter(Mandatory = $true)][string]$ReportRoot,
     [Parameter(Mandatory = $false)][string]$ExpectedProductCommit = '',
-    [Parameter(Mandatory = $false)][string]$BuilderHost = $env:COMPUTERNAME
+    [Parameter(Mandatory = $false)][string]$BuilderHost = $env:COMPUTERNAME,
+    [Parameter(Mandatory = $false)][ValidateSet('v1', 'v2')][string]$ComponentVersion = 'v1'
 )
 
 Set-StrictMode -Version Latest
@@ -246,9 +248,15 @@ try {
         Assert-Sha (Join-Path $InputsRoot ('sherpa-deps\' + $kv.Key)) $kv.Value $kv.Key
     }
 
-    $indicOpsSrc = Join-Path $RepositoryRoot 'core\speech-worker-helper\indic-required-operators.config'
-    $expectedIndicOpsSha = 'aaa4b6adda4024601dba63510716d563a60e3a9c683403d18adea09065354b9f'
-    Assert-Sha $indicOpsSrc $expectedIndicOpsSha 'indic-required-operators.config'
+    if ($ComponentVersion -eq 'v2') {
+        $opsConfigName = 'speech-required-operators.config'
+        $expectedOpsSha = 'ea82505e3f4bef8c67fd92cc952f89b346fe19eab18c3dbff08e1f078bb27a5a'
+    } else {
+        $opsConfigName = 'indic-required-operators.config'
+        $expectedOpsSha = 'aaa4b6adda4024601dba63510716d563a60e3a9c683403d18adea09065354b9f'
+    }
+    $opsSrc = Join-Path $RepositoryRoot ('core\speech-worker-helper\' + $opsConfigName)
+    Assert-Sha $opsSrc $expectedOpsSha $opsConfigName
 
     $armPatch = Join-Path $RepositoryRoot 'core\distribution\patches\onnxruntime-arm64-fp16-activation.patch'
     Assert-Sha $armPatch '453619afbf05d9005a582ce987f82883c89968a2092cbfa4fc86e08c07f241f8' 'onnxruntime-arm64-fp16-activation.patch'
@@ -340,15 +348,15 @@ try {
     Run-Checked 'Extract ORT 1.25.0 source (arm64)' $tarExe @('-xzf', (Join-Path $InputsRoot 'win-ort-inputs\onnx-source-faces.tar.gz'), '-C', $ortSrcArm64)
     Run-Checked 'Extract sherpa-onnx v2.0.3 source' $tarExe @('-xzf', (Join-Path $InputsRoot 'sherpa-onnx-v2.0.3.tar.gz'), '-C', $WorkRoot)
 
-    # CRITICAL GUARD: remove embedded face/VAD required-operators.config so build.py can ONLY see Indic 37-op config
+    # CRITICAL GUARD: remove embedded face/VAD required-operators.config so build.py can ONLY see the selected speech ops config
     foreach ($srcDir in @($ortSrcX64, $ortSrcArm64)) {
         $embeddedFaceCfg = Join-Path $srcDir 'required-operators.config'
         if (Test-Path -LiteralPath $embeddedFaceCfg) {
             Remove-Item -LiteralPath $embeddedFaceCfg -Force
         }
-        $dstOps = Join-Path $srcDir 'indic-required-operators.config'
-        Copy-Item -LiteralPath $indicOpsSrc -Destination $dstOps
-        Assert-Sha $dstOps $expectedIndicOpsSha "staged indic-required-operators.config in $srcDir"
+        $dstOps = Join-Path $srcDir $opsConfigName
+        Copy-Item -LiteralPath $opsSrc -Destination $dstOps
+        Assert-Sha $dstOps $expectedOpsSha "staged $opsConfigName in $srcDir"
     }
 
     # Apply and verify ARM64 ORT FP16 activation patch preimage -> postimage
@@ -425,8 +433,8 @@ try {
 
     $baseEnv = Save-ProcessEnv
 
-    $x64OpsPath = Join-Path $ortSrcX64 'indic-required-operators.config'
-    Assert-Sha $x64OpsPath $expectedIndicOpsSha 'x64 indic-required-operators.config pre-build'
+    $x64OpsPath = Join-Path $ortSrcX64 $opsConfigName
+    Assert-Sha $x64OpsPath $expectedOpsSha "x64 $opsConfigName pre-build"
     [IO.File]::WriteAllText($pythonPth, "python312.zip`n.`n$(Join-Path $ortSrcX64 'tools/ci_build')`n$(Join-Path $ortSrcX64 'tools/python')`n$fbPyDir`n", $utf8)
     foreach ($name in @('CL','_CL_','CFLAGS','CXXFLAGS','CPPFLAGS','LDFLAGS','CMAKE_TOOLCHAIN_FILE','CMAKE_GENERATOR','CMAKE_GENERATOR_PLATFORM','CMAKE_GENERATOR_TOOLSET','PYTHONHOME','PYTHONPATH')) { Remove-Item ('Env:\' + $name) -ErrorAction SilentlyContinue }
     $x64BuildArgs = @(
@@ -447,8 +455,8 @@ try {
     Run-Checked 'Build controlled CPU ORT 1.25.0 (x64)' $pythonExe $x64BuildArgs
 
     Restore-ProcessEnv $baseEnv
-    $armOpsPath = Join-Path $ortSrcArm64 'indic-required-operators.config'
-    Assert-Sha $armOpsPath $expectedIndicOpsSha 'arm64 indic-required-operators.config pre-build'
+    $armOpsPath = Join-Path $ortSrcArm64 $opsConfigName
+    Assert-Sha $armOpsPath $expectedOpsSha "arm64 $opsConfigName pre-build"
     [IO.File]::WriteAllText($pythonPth, "python312.zip`n.`n$(Join-Path $ortSrcArm64 'tools/ci_build')`n$(Join-Path $ortSrcArm64 'tools/python')`n$fbPyDir`n", $utf8)
     Import-VcEnv $vcvars $cmdExe 'x64_arm64' 'ARM64 vcvars environment'
     foreach ($name in @('CL','_CL_','CFLAGS','CXXFLAGS','CPPFLAGS','LDFLAGS','CMAKE_TOOLCHAIN_FILE','CMAKE_GENERATOR','CMAKE_GENERATOR_PLATFORM','CMAKE_GENERATOR_TOOLSET','PYTHONHOME','PYTHONPATH')) { Remove-Item ('Env:\' + $name) -ErrorAction SilentlyContinue }
@@ -500,7 +508,10 @@ try {
         msvc_version = $msvcRoot.Name
         ort_version = '1.25.0'
         ort_commit = '7a71bc575b189cdedea7fa2c0f87389f870bd10e'
-        indic_ops_config_sha256 = $expectedIndicOpsSha
+        component_version = $ComponentVersion
+        ops_config_name = $opsConfigName
+        ops_config_sha256 = $expectedOpsSha
+        indic_ops_config_sha256 = $expectedOpsSha
         firewall_denied_tools_count = $FirewallRules.Count
         cmake_cache_sha256 = [ordered]@{
             windows_x86_64 = (Sha $x64Cache)

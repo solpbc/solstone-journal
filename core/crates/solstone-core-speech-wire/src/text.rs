@@ -8,7 +8,26 @@
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 
 use crate::frame::SAMPLE_RATE;
-use crate::protocol::{DecodePayload, DecodedFragment, NativePrecision, ValidationError};
+use crate::protocol::{
+    AdapterKind, DecodePayload, DecodedFragment, NativePrecision, ValidationError,
+};
+
+fn collapse_whitespace(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut prev_space = false;
+    for ch in text.chars() {
+        if ch.is_whitespace() {
+            if !prev_space {
+                out.push(' ');
+                prev_space = true;
+            }
+        } else {
+            out.push(ch);
+            prev_space = false;
+        }
+    }
+    out
+}
 
 #[must_use]
 pub fn is_control_tag(token: &str) -> bool {
@@ -121,7 +140,7 @@ pub fn normalize_sherpa_output(
             }
             continue;
         }
-        let mut cleaned = strip_control_tokens(part);
+        let mut cleaned = collapse_whitespace(&strip_control_tokens(part));
         // Fold standalone bare "▁" / whitespace-only tokens into `pending_space`
         // so words never glue and no blank fragment is emitted.
         if cleaned.trim().is_empty() {
@@ -172,7 +191,7 @@ pub fn normalize_sherpa_output(
         });
     }
 
-    let cleaned_text = strip_control_tokens(&raw_text.replace('▁', " "));
+    let cleaned_text = collapse_whitespace(&strip_control_tokens(&raw_text.replace('▁', " ")));
     let trimmed_clean_text = cleaned_text.trim();
     if trimmed_clean_text.is_empty() && fragments.is_empty() {
         return Ok(DecodePayload {
@@ -270,4 +289,48 @@ pub fn normalize_sherpa_output(
         text: joined_nfc,
         fragments: nfc_fragments,
     })
+}
+
+/// Adapter-dispatched wrapper around raw sherpa recognizer output normalization.
+///
+/// Routes all current SentencePiece adapters (`SherpaNemoCtcV1`,
+/// `SherpaNemoTransducerV1`, `SherpaZipformerTransducerV1`) while providing the
+/// single adapter entry point for language-specific join extensions.
+pub fn normalize_sherpa_output_for_adapter(
+    adapter: AdapterKind,
+    raw_text: &str,
+    tokens: &[String],
+    timestamps_sec: &[f32],
+    durations_sec: &[f32],
+    samples_len: u32,
+) -> Result<DecodePayload, ValidationError> {
+    match adapter {
+        AdapterKind::SherpaNemoCtcV1
+        | AdapterKind::SherpaNemoTransducerV1
+        | AdapterKind::SherpaZipformerTransducerV1 => {
+            normalize_sherpa_output(raw_text, tokens, timestamps_sec, durations_sec, samples_len)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn non_ascii_whitespace_collapses_consistently_with_fragments() {
+        let tokens = vec!["hello\u{00A0}".to_owned(), "▁world".to_owned()];
+        let payload =
+            normalize_sherpa_output("hello\u{00A0} world", &tokens, &[0.1, 0.4], &[], 16_000)
+                .expect("normalize succeeds");
+        assert_eq!(payload.precision, NativePrecision::TokenOnset);
+        assert_eq!(payload.text, "hello world");
+
+        let tab_tokens = vec!["foo\t".to_owned(), "▁bar".to_owned()];
+        let tab_payload =
+            normalize_sherpa_output("foo\t bar", &tab_tokens, &[0.1, 0.4], &[], 16_000)
+                .expect("tab normalize succeeds");
+        assert_eq!(tab_payload.precision, NativePrecision::TokenOnset);
+        assert_eq!(tab_payload.text, "foo bar");
+    }
 }

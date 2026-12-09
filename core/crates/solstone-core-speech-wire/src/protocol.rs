@@ -25,6 +25,10 @@ pub const MAX_MEMBERS: usize = 16;
 pub enum AdapterKind {
     /// NeMo EncDec CTC offline model (e.g. IndicConformer-600M INT8 ext-split-2mb).
     SherpaNemoCtcV1,
+    /// NeMo EncDec RNNT transducer offline model (e.g. Pathumma ASR RNNT 0.6B).
+    SherpaNemoTransducerV1,
+    /// Icefall Zipformer2 transducer offline model (e.g. X-ASR-zh-en).
+    SherpaZipformerTransducerV1,
 }
 
 impl AdapterKind {
@@ -32,7 +36,17 @@ impl AdapterKind {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::SherpaNemoCtcV1 => "sherpa-nemo-ctc-v1",
+            Self::SherpaNemoTransducerV1 => "sherpa-nemo-transducer-v1",
+            Self::SherpaZipformerTransducerV1 => "sherpa-zipformer-transducer-v1",
         }
+    }
+
+    #[must_use]
+    pub const fn is_transducer(self) -> bool {
+        matches!(
+            self,
+            Self::SherpaNemoTransducerV1 | Self::SherpaZipformerTransducerV1
+        )
     }
 }
 
@@ -57,8 +71,21 @@ impl HelperProtocol {
 #[serde(rename_all = "snake_case")]
 pub enum ModelRole {
     Graph,
+    EncoderGraph,
+    DecoderGraph,
+    JoinerGraph,
     ExternalWeights,
     Tokens,
+}
+
+impl ModelRole {
+    #[must_use]
+    pub const fn is_graph(self) -> bool {
+        matches!(
+            self,
+            Self::Graph | Self::EncoderGraph | Self::DecoderGraph | Self::JoinerGraph
+        )
+    }
 }
 
 /// Native timing granularity actually produced by the adapter.
@@ -358,6 +385,9 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
     }
     let mut seen_lower = BTreeSet::new();
     let mut graph_count = 0usize;
+    let mut encoder_count = 0usize;
+    let mut decoder_count = 0usize;
+    let mut joiner_count = 0usize;
     let mut tokens_count = 0usize;
     let mut weights_count = 0usize;
     for member in &req.members {
@@ -378,15 +408,37 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
         }
         match member.role {
             ModelRole::Graph => graph_count += 1,
+            ModelRole::EncoderGraph => encoder_count += 1,
+            ModelRole::DecoderGraph => decoder_count += 1,
+            ModelRole::JoinerGraph => joiner_count += 1,
             ModelRole::Tokens => tokens_count += 1,
             ModelRole::ExternalWeights => weights_count += 1,
         }
     }
     match req.adapter {
         AdapterKind::SherpaNemoCtcV1 => {
-            if graph_count != 1 || tokens_count != 1 || weights_count > 1 {
+            if graph_count != 1
+                || encoder_count != 0
+                || decoder_count != 0
+                || joiner_count != 0
+                || tokens_count != 1
+                || weights_count > 1
+            {
                 return Err(ValidationError::new(
                     "sherpa-nemo-ctc-v1 requires 1 graph, 1 tokens, and at most 1 external_weights member",
+                ));
+            }
+        }
+        AdapterKind::SherpaNemoTransducerV1 | AdapterKind::SherpaZipformerTransducerV1 => {
+            if graph_count != 0
+                || encoder_count != 1
+                || decoder_count != 1
+                || joiner_count != 1
+                || tokens_count != 1
+                || weights_count > 1
+            {
+                return Err(ValidationError::new(
+                    "transducer adapter requires 1 encoder_graph, 1 decoder_graph, 1 joiner_graph, 1 tokens, and at most 1 external_weights member",
                 ));
             }
         }

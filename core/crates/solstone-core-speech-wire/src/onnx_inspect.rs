@@ -20,7 +20,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
-use crate::protocol::is_safe_plain_filename;
+use crate::protocol::{AdapterKind, ModelRole, is_safe_plain_filename};
 
 const MAX_GRAPH_DEPTH: usize = 16;
 
@@ -488,4 +488,67 @@ pub fn verify_expected_model_metadata(
         }
     }
     Ok(())
+}
+
+/// Verify ONNX graph metadata according to the closed `(AdapterKind, ModelRole)`
+/// placement contract:
+/// - `SherpaNemoCtcV1` (`Graph`): verifies `vocab_size` and `subsampling_factor`.
+/// - `SherpaNemoTransducerV1` (`EncoderGraph`): verifies `vocab_size`,
+///   `subsampling_factor`, and non-contradictory NeMo `model_type` if present;
+///   `DecoderGraph` and `JoinerGraph` carry empty metadata in NeMo exports.
+/// - `SherpaZipformerTransducerV1`: verifies `subsampling_factor` (if specified)
+///   and non-contradictory Zipformer/Conformer `model_type` on `EncoderGraph`;
+///   verifies `vocab_size` on `DecoderGraph`; `JoinerGraph` requires no vocab key.
+pub fn verify_adapter_graph_metadata(
+    adapter: AdapterKind,
+    role: ModelRole,
+    summary: &OnnxGraphSummary,
+    expected_vocab_size: Option<u32>,
+    expected_subsampling_factor: Option<u32>,
+) -> Result<(), OnnxInspectError> {
+    match (adapter, role) {
+        (AdapterKind::SherpaNemoCtcV1, ModelRole::Graph) => verify_expected_model_metadata(
+            summary,
+            expected_vocab_size,
+            expected_subsampling_factor,
+        ),
+        (AdapterKind::SherpaNemoTransducerV1, ModelRole::EncoderGraph) => {
+            if let Some(model_type) = summary.metadata.get("model_type")
+                && !matches!(
+                    model_type.as_str(),
+                    "EncDecRNNTBPEModel" | "EncDecHybridRNNTCTCBPEModel"
+                )
+            {
+                return Err(OnnxInspectError::new(
+                    "unexpected model_type for nemo transducer encoder",
+                ));
+            }
+            verify_expected_model_metadata(
+                summary,
+                expected_vocab_size,
+                expected_subsampling_factor,
+            )
+        }
+        (AdapterKind::SherpaNemoTransducerV1, ModelRole::DecoderGraph | ModelRole::JoinerGraph) => {
+            Ok(())
+        }
+        (AdapterKind::SherpaZipformerTransducerV1, ModelRole::EncoderGraph) => {
+            if let Some(model_type) = summary.metadata.get("model_type")
+                && !matches!(
+                    model_type.as_str(),
+                    "zipformer2" | "zipformer" | "conformer"
+                )
+            {
+                return Err(OnnxInspectError::new(
+                    "unexpected model_type for zipformer transducer encoder",
+                ));
+            }
+            verify_expected_model_metadata(summary, None, expected_subsampling_factor)
+        }
+        (AdapterKind::SherpaZipformerTransducerV1, ModelRole::DecoderGraph) => {
+            verify_expected_model_metadata(summary, expected_vocab_size, None)
+        }
+        (AdapterKind::SherpaZipformerTransducerV1, ModelRole::JoinerGraph) => Ok(()),
+        _ => Err(OnnxInspectError::new("unexpected graph role for adapter")),
+    }
 }

@@ -1,0 +1,66 @@
+# Pinned transformation recipe and flat generation descriptor for the Thai
+# Pathumma ASR RNNT 0.6B INT8 external-weights encoder + FP32 decoder/joiner pack.
+
+schema = 1
+unit = "speech-pathumma-0.6b-ext2"
+family_id = "pathumma-0.6b-ext2"
+revision = "r1"
+upstream_repo = "https://huggingface.co/nectec/Pathumma-asr-rnnt-0.6b"
+upstream_revision = "09950c860c624fbc4a8a94ac7675a85e4c0b4818"
+upstream_base_repo = "https://huggingface.co/nvidia/parakeet-rnnt-0.6b"
+upstream_base_revision = "cc-by-4.0-derivative"
+adapter = "sherpa-nemo-transducer-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+expected_vocab_size = 2048
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "pathumma-0.6b-ext2-r1-th"
+language_tag = "th"
+graph_member = "encoder.int8.onnx"
+decoder_member = "decoder.onnx"
+joiner_member = "joiner.onnx"
+
+[[members]]
+filename = "encoder.int8.weights"
+role = "weights"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights"
+size_bytes = 650874624
+sha256 = "280265377cf9314cd54d7cab7421fdfd65846e4256f937d10977ac72f135ba7e"
+
+[[members]]
+filename = "encoder.int8.onnx"
+role = "encoder_graph"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx"
+size_bytes = 1649504
+sha256 = "a970970a4d9b82b74907965bed4e903f01fc87ae43a5d74c785910b739b90c17"
+
+[[members]]
+filename = "decoder.onnx"
+role = "decoder_graph"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx"
+size_bytes = 31505103
+sha256 = "a22183778ff2507af77dbd2ef5eace6d0fb97e88551ae6b376ebc1fc2a3d9891"
+
+[[members]]
+filename = "joiner.onnx"
+role = "joiner_graph"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx"
+size_bytes = 9520292
+sha256 = "14f334a81b37a67ae8043f5597c85b5a80c4e840b1788a8ea7f05f078fb3baac"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt"
+size_bytes = 31888
+sha256 = "4db0575d9abb9b053b4c1c4211865968e90c694fa4dfd9c21f0626d55b1dc94d"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt"
+size_bytes = 2193
+sha256 = "f41a34a4005ccda6d8a682cfbbc0455632892c3d64fdff125b3990ada2c49d6f"

@@ -10,7 +10,7 @@
 
 use std::env;
 use std::fs::File;
-use std::io::{BufReader, Read};
+use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Instant;
@@ -529,8 +529,464 @@ fn run_negative_suite(
     Ok(json!(checks))
 }
 
+struct TransducerOpenSpec<'a> {
+    adapter: AdapterKind,
+    profile_id: &'a str,
+    model_dir: &'a Path,
+    encoder_name: &'a str,
+    weights_name: Option<&'a str>,
+    decoder_name: &'a str,
+    joiner_name: &'a str,
+    tokens_name: &'a str,
+    threads: u16,
+    window_samples: u32,
+    expected_vocab_size: Option<u32>,
+    expected_subsampling_factor: Option<u32>,
+}
+
+fn make_transducer_open_request(spec: &TransducerOpenSpec<'_>) -> Result<OpenRequest, String> {
+    let (e_sz, e_sha) = hash_file(&spec.model_dir.join(spec.encoder_name))?;
+    let (d_sz, d_sha) = hash_file(&spec.model_dir.join(spec.decoder_name))?;
+    let (j_sz, j_sha) = hash_file(&spec.model_dir.join(spec.joiner_name))?;
+    let (t_sz, t_sha) = hash_file(&spec.model_dir.join(spec.tokens_name))?;
+    let mut members = vec![ModelMember {
+        role: ModelRole::EncoderGraph,
+        filename: spec.encoder_name.to_owned(),
+        size_bytes: e_sz,
+        sha256: e_sha,
+    }];
+    if let Some(w_name) = spec.weights_name {
+        let (w_sz, w_sha) = hash_file(&spec.model_dir.join(w_name))?;
+        members.push(ModelMember {
+            role: ModelRole::ExternalWeights,
+            filename: w_name.to_owned(),
+            size_bytes: w_sz,
+            sha256: w_sha,
+        });
+    }
+    members.push(ModelMember {
+        role: ModelRole::DecoderGraph,
+        filename: spec.decoder_name.to_owned(),
+        size_bytes: d_sz,
+        sha256: d_sha,
+    });
+    members.push(ModelMember {
+        role: ModelRole::JoinerGraph,
+        filename: spec.joiner_name.to_owned(),
+        size_bytes: j_sz,
+        sha256: j_sha,
+    });
+    members.push(ModelMember {
+        role: ModelRole::Tokens,
+        filename: spec.tokens_name.to_owned(),
+        size_bytes: t_sz,
+        sha256: t_sha,
+    });
+    let gen_dir_utf8 = OpenRequest::validate_generation_path(spec.model_dir)
+        .map_err(|e| format!("invalid generation path: {e}"))?;
+    Ok(OpenRequest {
+        protocol_version: PROTOCOL_VERSION,
+        helper_protocol: HelperProtocol::SpeechWorkerV1,
+        profile_id: spec.profile_id.to_owned(),
+        generation_id: None,
+        adapter: spec.adapter,
+        generation_dir: gen_dir_utf8,
+        members,
+        num_threads: spec.threads,
+        sample_rate: SAMPLE_RATE,
+        max_window_samples: spec.window_samples,
+        expected_vocab_size: spec.expected_vocab_size,
+        expected_subsampling_factor: spec.expected_subsampling_factor,
+    })
+}
+
+fn run_negative_suite_for_open(
+    worker_exe: &Path,
+    base_open: &OpenRequest,
+) -> Result<serde_json::Value, String> {
+    let mut checks = Vec::new();
+    let other_profile = if base_open.profile_id == "indic-600m-ext2-r1-hi" {
+        "indic-600m-ext2-r1-te"
+    } else {
+        "indic-600m-ext2-r1-hi"
+    };
+
+    // 1. DecodeRequest before Open/Ready -> NotReady.
+    {
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let (pcm_bytes, sha) =
+            encode_pcm_f32le(&[0.0; 160], base_open.max_window_samples as usize).unwrap();
+        let req = DecodeRequest {
+            request_id: 1,
+            profile_id: base_open.profile_id.clone(),
+            sample_rate: SAMPLE_RATE,
+            samples_len: 160,
+            audio_sha256: sha,
+        };
+        let frame = Frame::encode_json(MessageKind::DecodeRequest, &req, pcm_bytes).unwrap();
+        let _ = write_frame(&mut stdin, &frame, MAX_REQUEST_BODY_BYTES);
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg1 read: {e}"))?
+            .ok_or("neg1 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::NotReady);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "decode_before_ready", "passed": true, "code": err.code}));
+    }
+
+    // 2. Corrupt tokens digest -> VerificationFailed.
+    {
+        let mut open = base_open.clone();
+        let tok = open
+            .members
+            .iter_mut()
+            .find(|m| m.role == ModelRole::Tokens)
+            .ok_or("missing tokens member")?;
+        tok.sha256 = "0".repeat(64);
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg2 read: {e}"))?
+            .ok_or("neg2 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::VerificationFailed);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "digest_mismatch_tokens", "passed": true, "code": err.code}));
+    }
+
+    // 3. Missing ExternalWeights when graph uses external data -> VerificationFailed.
+    if base_open
+        .members
+        .iter()
+        .any(|m| m.role == ModelRole::ExternalWeights)
+    {
+        let mut open = base_open.clone();
+        open.members
+            .retain(|m| m.role != ModelRole::ExternalWeights);
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg3 read: {e}"))?
+            .ok_or("neg3 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::VerificationFailed);
+        assert!(!child.wait().unwrap().success());
+        checks
+            .push(json!({"case": "undeclared_external_weights", "passed": true, "code": err.code}));
+    }
+
+    // 4. Path traversal filename -> BadRequest.
+    {
+        let mut open = base_open.clone();
+        open.members[0].filename = format!("../{}", open.members[0].filename);
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg4 read: {e}"))?
+            .ok_or("neg4 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::BadRequest);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "path_traversal_member", "passed": true, "code": err.code}));
+    }
+
+    // 5. Poisoned env ignored + non-finite PCM rejected + profile mismatch rejected.
+    {
+        let open = base_open.clone();
+        let mut child = spawn_worker(worker_exe, true)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg5 read: {e}"))?
+            .ok_or("neg5 expected ready frame")?;
+        assert_eq!(resp.kind, MessageKind::ReadyResponse);
+        let ready: ReadyResponse = resp.decode_header().unwrap();
+        validate_ready_response(&open, &ready).map_err(|e| e.to_string())?;
+        let mut bad_body = vec![0u8; 4 * 4];
+        bad_body[0..4].copy_from_slice(&f32::NAN.to_le_bytes());
+        let bad_sha = solstone_core_speech_wire::sha256_hex(&bad_body);
+        let bad_req = DecodeRequest {
+            request_id: 1,
+            profile_id: open.profile_id.clone(),
+            sample_rate: SAMPLE_RATE,
+            samples_len: 4,
+            audio_sha256: bad_sha,
+        };
+        let bad_frame = Frame::encode_json(MessageKind::DecodeRequest, &bad_req, bad_body).unwrap();
+        write_frame(&mut stdin, &bad_frame, MAX_REQUEST_BODY_BYTES).unwrap();
+        let err_resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg5b read: {e}"))?
+            .ok_or("neg5b expected error frame")?;
+        assert_eq!(err_resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = err_resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::BadRequest);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "ambient_lib_env_ignored", "passed": true, "ort_version": ready.ort_version, "telemetry_disabled": ready.telemetry_disabled}));
+        checks.push(json!({"case": "nonfinite_pcm_rejected", "passed": true, "code": err.code}));
+    }
+
+    // 6. Profile mismatch -> BadRequest.
+    {
+        let open = base_open.clone();
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg6 ready read: {e}"))?
+            .ok_or("neg6 expected ready frame")?;
+        assert_eq!(resp.kind, MessageKind::ReadyResponse);
+        let (pcm_bytes, sha) =
+            encode_pcm_f32le(&[0.0; 160], base_open.max_window_samples as usize).unwrap();
+        let bad_req = DecodeRequest {
+            request_id: 1,
+            profile_id: other_profile.to_owned(),
+            sample_rate: SAMPLE_RATE,
+            samples_len: 160,
+            audio_sha256: sha,
+        };
+        let bad_frame =
+            Frame::encode_json(MessageKind::DecodeRequest, &bad_req, pcm_bytes).unwrap();
+        write_frame(&mut stdin, &bad_frame, MAX_REQUEST_BODY_BYTES).unwrap();
+        drop(stdin);
+        let err_resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg6 mismatch read: {e}"))?
+            .ok_or("neg6 expected error frame")?;
+        assert_eq!(err_resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = err_resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::BadRequest);
+        assert!(!child.wait().unwrap().success());
+        checks.push(
+            json!({"case": "profile_id_mismatch_rejected", "passed": true, "code": err.code}),
+        );
+    }
+
+    // 7. Corrupt decoder digest (transducer) -> VerificationFailed.
+    if base_open
+        .members
+        .iter()
+        .any(|m| m.role == ModelRole::DecoderGraph)
+    {
+        let mut open = base_open.clone();
+        if let Some(dec) = open
+            .members
+            .iter_mut()
+            .find(|m| m.role == ModelRole::DecoderGraph)
+        {
+            dec.sha256 = "0".repeat(64);
+        }
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg7 read: {e}"))?
+            .ok_or("neg7 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::VerificationFailed);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "digest_mismatch_decoder", "passed": true, "code": err.code}));
+    }
+
+    // 8. Oversize frame rejected.
+    {
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let mut hdr = Vec::with_capacity(20);
+        hdr.extend_from_slice(b"SPCH");
+        hdr.extend_from_slice(&1u16.to_le_bytes());
+        hdr.extend_from_slice(&(MessageKind::DecodeRequest as u16).to_le_bytes());
+        hdr.extend_from_slice(&10u32.to_le_bytes());
+        hdr.extend_from_slice(&((MAX_REQUEST_BODY_BYTES as u32) + 4096).to_le_bytes());
+        let _ = stdin.write_all(&hdr);
+        let _ = stdin.flush();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg8 read: {e}"))?
+            .ok_or("neg8 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::TooLarge);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "oversize_frame_rejected", "passed": true, "code": err.code}));
+    }
+
+    // 9. Exec root == generation_dir refused -> VerificationFailed.
+    {
+        let mut open = base_open.clone();
+        let worker_dir = worker_exe.parent().ok_or("worker has no parent")?;
+        open.generation_dir = worker_dir.to_string_lossy().into_owned();
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg9 read: {e}"))?
+            .ok_or("neg9 expected error frame")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::VerificationFailed);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "exec_root_overlap_refused", "passed": true, "code": err.code}));
+    }
+
+    // 10. Duplicate OpenRequest -> BadRequest.
+    {
+        let open = base_open.clone();
+        let mut child = spawn_worker(worker_exe, false)?;
+        let mut stdin = child.stdin.take().unwrap();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        let ready = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg10 ready: {e}"))?
+            .ok_or("neg10 expected ready")?;
+        assert_eq!(ready.kind, MessageKind::ReadyResponse);
+        write_frame(&mut stdin, &frame, 0).unwrap();
+        drop(stdin);
+        let resp = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
+            .map_err(|e| format!("neg10 dup: {e}"))?
+            .ok_or("neg10 expected error")?;
+        assert_eq!(resp.kind, MessageKind::ErrorResponse);
+        let err: ErrorResponse = resp.decode_header().unwrap();
+        assert_eq!(err.code, ErrorCode::BadRequest);
+        assert!(!child.wait().unwrap().success());
+        checks.push(json!({"case": "duplicate_open_rejected", "passed": true, "code": err.code}));
+    }
+
+    Ok(json!(checks))
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--transducer") {
+        if args.len() < 12 {
+            eprintln!(
+                "usage: speech-eval-driver --transducer <nemo|zipformer> <worker-exe> <model-dir> <encoder> <weights|none> <decoder> <joiner> <tokens> <profile-id> <threads> [--window-sec 30] [--vocab N] [--subsampling N] [--run-negatives] <wav1> [wav2 ...]"
+            );
+            std::process::exit(2);
+        }
+        let adapter = match args[2].as_str() {
+            "nemo" => AdapterKind::SherpaNemoTransducerV1,
+            "zipformer" => AdapterKind::SherpaZipformerTransducerV1,
+            other => {
+                eprintln!("unsupported transducer kind: {other}");
+                std::process::exit(2);
+            }
+        };
+        let worker_exe = PathBuf::from(&args[3]);
+        let model_dir = PathBuf::from(&args[4]);
+        let encoder_name = &args[5];
+        let weights_name = (args[6] != "none").then_some(args[6].as_str());
+        let decoder_name = &args[7];
+        let joiner_name = &args[8];
+        let tokens_name = &args[9];
+        let profile_id = &args[10];
+        let threads: u16 = args[11].parse().expect("threads u16");
+
+        let mut window_sec: u32 = 30;
+        let mut expected_vocab: Option<u32> = None;
+        let mut expected_subsampling: Option<u32> = None;
+        let mut run_negatives = false;
+        let mut wavs = Vec::new();
+        let mut idx = 12usize;
+        while idx < args.len() {
+            match args[idx].as_str() {
+                "--window-sec" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --window-sec");
+                        std::process::exit(2);
+                    });
+                    window_sec = raw.parse().unwrap_or_else(|_| {
+                        eprintln!("invalid --window-sec value: {raw}");
+                        std::process::exit(2);
+                    });
+                    if !(2..=30).contains(&window_sec) {
+                        eprintln!("--window-sec must be in 2..=30, got {window_sec}");
+                        std::process::exit(2);
+                    }
+                }
+                "--vocab" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --vocab");
+                        std::process::exit(2);
+                    });
+                    expected_vocab = Some(raw.parse().unwrap_or_else(|_| {
+                        eprintln!("invalid --vocab value: {raw}");
+                        std::process::exit(2);
+                    }));
+                }
+                "--subsampling" => {
+                    idx += 1;
+                    let raw = args.get(idx).unwrap_or_else(|| {
+                        eprintln!("missing value after --subsampling");
+                        std::process::exit(2);
+                    });
+                    expected_subsampling = Some(raw.parse().unwrap_or_else(|_| {
+                        eprintln!("invalid --subsampling value: {raw}");
+                        std::process::exit(2);
+                    }));
+                }
+                "--run-negatives" => run_negatives = true,
+                other => wavs.push(PathBuf::from(other)),
+            }
+            idx += 1;
+        }
+        let window_samples = window_sec * SAMPLE_RATE;
+        let open = make_transducer_open_request(&TransducerOpenSpec {
+            adapter,
+            profile_id,
+            model_dir: &model_dir,
+            encoder_name,
+            weights_name,
+            decoder_name,
+            joiner_name,
+            tokens_name,
+            threads,
+            window_samples,
+            expected_vocab_size: expected_vocab,
+            expected_subsampling_factor: expected_subsampling,
+        })
+        .expect("make transducer open request");
+        let neg_report = if run_negatives {
+            Some(run_negative_suite_for_open(&worker_exe, &open).expect("negative suite"))
+        } else {
+            None
+        };
+        run_eval_session(&worker_exe, &open, window_samples, &wavs, neg_report);
+        return;
+    }
+
     if args.len() < 7 {
         eprintln!(
             "usage: speech-eval-driver <worker-exe> <model-dir> <graph-file> <weights-file> <tokens-file> <threads> [--run-negatives] <wav1> [wav2 ...]"
@@ -573,8 +1029,6 @@ fn main() {
     };
 
     let window_samples: u32 = 15 * SAMPLE_RATE;
-    let overlap_samples: usize = 24_000; // 1.5 s
-    let open_start = Instant::now();
     let lang_suffix = graph_name.trim_end_matches(".int8.onnx");
     let canonical_profile_id = format!("indic-600m-ext2-r1-{lang_suffix}");
     let open = make_open_request(
@@ -587,12 +1041,24 @@ fn main() {
         window_samples,
     )
     .expect("make open request");
+    run_eval_session(&worker_exe, &open, window_samples, &wavs, neg_report);
+}
 
-    let mut child = spawn_worker(&worker_exe, false).expect("spawn worker");
+fn run_eval_session(
+    worker_exe: &Path,
+    open: &OpenRequest,
+    window_samples: u32,
+    wavs: &[PathBuf],
+    neg_report: Option<serde_json::Value>,
+) {
+    let overlap_samples: usize = 24_000; // 1.5 s
+    let open_start = Instant::now();
+
+    let mut child = spawn_worker(worker_exe, false).expect("spawn worker");
     let mut stdin = child.stdin.take().unwrap();
     let mut stdout = BufReader::new(child.stdout.take().unwrap());
 
-    let open_frame = Frame::encode_json(MessageKind::OpenRequest, &open, Vec::new()).unwrap();
+    let open_frame = Frame::encode_json(MessageKind::OpenRequest, open, Vec::new()).unwrap();
     write_frame(&mut stdin, &open_frame, 0).expect("write open");
     let ready_frame = read_frame(&mut stdout, DEFAULT_MAX_OUTPUT_BYTES)
         .expect("read ready")
@@ -603,7 +1069,7 @@ fn main() {
         std::process::exit(1);
     }
     let ready: ReadyResponse = ready_frame.decode_header().unwrap();
-    validate_ready_response(&open, &ready).expect("validate ready");
+    validate_ready_response(open, &ready).expect("validate ready");
     let open_ms = open_start.elapsed().as_millis() as u64;
 
     let mut req_id = 0u64;
@@ -611,7 +1077,7 @@ fn main() {
     let mut total_audio_sec = 0.0_f64;
     let mut total_decode_ms = 0u64;
 
-    for wav in &wavs {
+    for wav in wavs {
         let pcm = read_wav_f32_mono_16k(wav).expect("read wav");
         let audio_sec = pcm.len() as f64 / f64::from(SAMPLE_RATE);
         total_audio_sec += audio_sec;
@@ -647,7 +1113,9 @@ fn main() {
         let clip_t0 = Instant::now();
         let mut merged_fragments = Vec::new();
         let mut win_records = Vec::new();
-        for &(ws, we, cs, ce) in &windows {
+        let last_win_idx = windows.len().saturating_sub(1);
+        for (win_idx, &(ws, we, cs, ce)) in windows.iter().enumerate() {
+            let is_last = win_idx == last_win_idx;
             req_id += 1;
             let slice = &pcm[ws..we];
             let (body, sha) = encode_pcm_f32le(slice, cap).expect("encode pcm");
@@ -679,7 +1147,12 @@ fn main() {
             for frag in &payload.fragments {
                 let global_start = ws + frag.start_sample as usize;
                 let global_end = ws + frag.end_sample as usize;
-                if global_start >= cs && global_start < ce {
+                let in_window = if is_last {
+                    global_start >= cs && global_start <= ce
+                } else {
+                    global_start >= cs && global_start < ce
+                };
+                if in_window {
                     merged_fragments.push(json!({
                         "join": frag.join,
                         "start_sample": global_start,

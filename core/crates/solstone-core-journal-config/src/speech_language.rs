@@ -50,6 +50,17 @@ pub const INDIC_600M_EXT2_MODEL_BYTES: u64 = 660_678_093;
 pub const INDIC_600M_EXT2_TE_PROFILE_ID: &str = "indic-600m-ext2-r1-te";
 pub const INDIC_600M_EXT2_HI_PROFILE_ID: &str = "indic-600m-ext2-r1-hi";
 
+/// Thai Pathumma ASR RNNT 0.6B external-weights family identifier (held dark on `main`).
+pub const PATHUMMA_0_6B_EXT2_FAMILY_ID: &str = "pathumma-0.6b-ext2";
+
+/// Measured byte subtotal for the five Pathumma 0.6B model/tokenizer files only
+/// (`encoder.int8.weights`, `encoder.int8.onnx`, `decoder.onnx`, `joiner.onnx`, `tokens.txt`),
+/// excluding optional per-target native helper and notice files.
+pub const PATHUMMA_0_6B_EXT2_MODEL_BYTES: u64 = 693_581_411;
+
+/// Canonical logical profile identifier for Thai Pathumma 0.6B (`r1`).
+pub const PATHUMMA_0_6B_EXT2_TH_PROFILE_ID: &str = "pathumma-0.6b-ext2-r1-th";
+
 /// Number of European baseline languages served by Parakeet v3.
 pub const BASELINE_EUROPEAN_LANGUAGE_COUNT: usize = 25;
 
@@ -1119,11 +1130,11 @@ impl ReleaseCatalog {
                 tag: "th",
                 autonym: "ไทย",
                 release_state: ReleaseOfferState::Dark,
-                family_id: None,
-                profile_id: "th-unreleased",
-                model_bytes: None,
+                family_id: Some(PATHUMMA_0_6B_EXT2_FAMILY_ID),
+                profile_id: PATHUMMA_0_6B_EXT2_TH_PROFILE_ID,
+                model_bytes: Some(PATHUMMA_0_6B_EXT2_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::TokenStarts,
-                supports_desktop_local: false,
+                supports_desktop_local: true,
                 qualified_local_targets: None,
             },
             LanguageOffer {
@@ -2228,5 +2239,37 @@ mod tests {
         // Malformed non-array transcribe.pilots degrades cleanly without panicking.
         let malformed = map(json!({"transcribe": {"pilots": "te"}}));
         assert!(read_journal_speech_pilots(&malformed).is_empty());
+    }
+
+    #[test]
+    fn thai_dark_catalog_metadata_stays_strictly_dark_even_with_pilot_enrollment() {
+        let dark = ReleaseCatalog::dark();
+        let offer = dark.offer_for("th").expect("th cataloged");
+        assert_eq!(offer.release_state, ReleaseOfferState::Dark);
+        assert_eq!(offer.family_id, Some(PATHUMMA_0_6B_EXT2_FAMILY_ID));
+        assert_eq!(offer.profile_id, PATHUMMA_0_6B_EXT2_TH_PROFILE_ID);
+        assert_eq!(offer.model_bytes, Some(PATHUMMA_0_6B_EXT2_MODEL_BYTES));
+        assert_eq!(offer.timing_precision, SpeechTimingPrecision::TokenStarts);
+        assert!(offer.supports_desktop_local);
+
+        let cfg = map(json!({"transcribe": {"pilots": ["th"]}}));
+        let prod_with_th_pilot = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
+        assert!(!prod_with_th_pilot.has_any_additional_offer());
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("windows", "x86_64"),
+            ("windows", "aarch64"),
+        ] {
+            let eval = prod_with_th_pilot
+                .evaluate("th", os, arch, ActiveSpeechLane::Local, false)
+                .unwrap();
+            assert!(eval.target_eligible);
+            assert_eq!(eval.offer_state, OfferState::NotOffered);
+            assert_eq!(eval.route_tier, RouteTier::UnsupportedRelease);
+            assert!(!eval.is_selectable());
+            assert!(!eval.is_optional_local_eligible());
+        }
     }
 }

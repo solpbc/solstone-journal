@@ -34,7 +34,7 @@ pub use frame::{
 };
 pub use onnx_inspect::{
     ExternalDataRef, OnnxGraphSummary, OnnxInspectError, inspect_and_verify_onnx_graph,
-    verify_expected_model_metadata,
+    verify_adapter_graph_metadata, verify_expected_model_metadata,
 };
 pub use protocol::{
     AdapterKind, CloseAck, CloseRequest, DecodePayload, DecodeRequest, DecodeResponseHeader,
@@ -44,6 +44,7 @@ pub use protocol::{
     validate_decode_payload, validate_open_request, validate_ready_response,
     validate_ready_response_with_cap,
 };
+pub use text::{normalize_sherpa_output, normalize_sherpa_output_for_adapter};
 
 #[cfg(test)]
 mod tests {
@@ -1289,5 +1290,298 @@ mod tests {
                 assert!(envs.contains_key("SystemRoot"));
             }
         }
+    }
+
+    #[test]
+    fn transducer_open_request_roles_are_closed_per_adapter() {
+        let transducer_members = || {
+            vec![
+                ModelMember {
+                    role: ModelRole::EncoderGraph,
+                    filename: "encoder.int8.onnx".to_owned(),
+                    size_bytes: 1_649_504,
+                    sha256: hex_sha('1'),
+                },
+                ModelMember {
+                    role: ModelRole::ExternalWeights,
+                    filename: "encoder.int8.weights".to_owned(),
+                    size_bytes: 650_874_624,
+                    sha256: hex_sha('2'),
+                },
+                ModelMember {
+                    role: ModelRole::DecoderGraph,
+                    filename: "decoder.onnx".to_owned(),
+                    size_bytes: 31_505_103,
+                    sha256: hex_sha('3'),
+                },
+                ModelMember {
+                    role: ModelRole::JoinerGraph,
+                    filename: "joiner.onnx".to_owned(),
+                    size_bytes: 9_520_292,
+                    sha256: hex_sha('4'),
+                },
+                ModelMember {
+                    role: ModelRole::Tokens,
+                    filename: "tokens.txt".to_owned(),
+                    size_bytes: 31_888,
+                    sha256: hex_sha('5'),
+                },
+            ]
+        };
+
+        for adapter in [
+            AdapterKind::SherpaNemoTransducerV1,
+            AdapterKind::SherpaZipformerTransducerV1,
+        ] {
+            let mut req = OpenRequest {
+                adapter,
+                profile_id: "pathumma-0.6b-ext2-r1-th".to_owned(),
+                max_window_samples: 480_000,
+                expected_vocab_size: Some(2048),
+                expected_subsampling_factor: Some(8),
+                members: transducer_members(),
+                ..sample_open()
+            };
+            validate_open_request(&req).expect("valid 5-member transducer request");
+
+            // 4-member transducer without external_weights is also valid.
+            let mut no_weights = req.clone();
+            no_weights
+                .members
+                .retain(|m| m.role != ModelRole::ExternalWeights);
+            validate_open_request(&no_weights).expect("4-member inline transducer valid");
+
+            // Missing joiner fails closed.
+            let mut missing_joiner = req.clone();
+            missing_joiner
+                .members
+                .retain(|m| m.role != ModelRole::JoinerGraph);
+            assert!(validate_open_request(&missing_joiner).is_err());
+
+            // Missing decoder fails closed.
+            let mut missing_decoder = req.clone();
+            missing_decoder
+                .members
+                .retain(|m| m.role != ModelRole::DecoderGraph);
+            assert!(validate_open_request(&missing_decoder).is_err());
+
+            // Duplicate encoder fails closed.
+            let mut dup_encoder = req.clone();
+            dup_encoder.members.push(ModelMember {
+                role: ModelRole::EncoderGraph,
+                filename: "encoder2.onnx".to_owned(),
+                size_bytes: 128,
+                sha256: hex_sha('6'),
+            });
+            assert!(validate_open_request(&dup_encoder).is_err());
+
+            // >1 ExternalWeights fails closed.
+            let mut dup_weights = req.clone();
+            dup_weights.members.push(ModelMember {
+                role: ModelRole::ExternalWeights,
+                filename: "weights2.bin".to_owned(),
+                size_bytes: 128,
+                sha256: hex_sha('7'),
+            });
+            assert!(validate_open_request(&dup_weights).is_err());
+
+            // Mixing CTC Graph role into transducer fails closed.
+            req.members.push(ModelMember {
+                role: ModelRole::Graph,
+                filename: "extra.onnx".to_owned(),
+                size_bytes: 128,
+                sha256: hex_sha('8'),
+            });
+            assert!(validate_open_request(&req).is_err());
+        }
+
+        // CTC rejects stray transducer roles (never silently ignored).
+        for stray_role in [
+            ModelRole::EncoderGraph,
+            ModelRole::DecoderGraph,
+            ModelRole::JoinerGraph,
+        ] {
+            let mut ctc = sample_open();
+            ctc.members.push(ModelMember {
+                role: stray_role,
+                filename: "stray.onnx".to_owned(),
+                size_bytes: 128,
+                sha256: hex_sha('e'),
+            });
+            assert!(validate_open_request(&ctc).is_err());
+        }
+    }
+
+    #[test]
+    fn adapter_routed_onnx_metadata_and_contrib_domain_checks() {
+        let empty_ext = BTreeMap::new();
+        let make_summary = |meta: &[(&str, &str)]| {
+            let bytes = encode_model(Some(&[]), &[("", 17)], meta);
+            inspect_and_verify_onnx_graph(&bytes, &empty_ext).unwrap()
+        };
+
+        // NeMo transducer: encoder carries vocab_size + subsampling_factor + model_type;
+        // decoder/joiner carry empty metadata {}.
+        let nemo_enc = make_summary(&[
+            ("vocab_size", "2048"),
+            ("subsampling_factor", "8"),
+            ("model_type", "EncDecRNNTBPEModel"),
+        ]);
+        let empty_meta = make_summary(&[]);
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaNemoTransducerV1,
+            ModelRole::EncoderGraph,
+            &nemo_enc,
+            Some(2048),
+            Some(8),
+        )
+        .unwrap();
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaNemoTransducerV1,
+            ModelRole::DecoderGraph,
+            &empty_meta,
+            Some(2048),
+            Some(8),
+        )
+        .unwrap();
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaNemoTransducerV1,
+            ModelRole::JoinerGraph,
+            &empty_meta,
+            Some(2048),
+            Some(8),
+        )
+        .unwrap();
+        // Absent vocab_size on NeMo encoder fails when expected_vocab_size is Some.
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaNemoTransducerV1,
+                ModelRole::EncoderGraph,
+                &empty_meta,
+                Some(2048),
+                Some(8),
+            )
+            .is_err()
+        );
+        // Contradictory model_type on NeMo encoder fails.
+        let bad_nemo = make_summary(&[
+            ("vocab_size", "2048"),
+            ("subsampling_factor", "8"),
+            ("model_type", "zipformer2"),
+        ]);
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaNemoTransducerV1,
+                ModelRole::EncoderGraph,
+                &bad_nemo,
+                Some(2048),
+                Some(8),
+            )
+            .is_err()
+        );
+
+        // Zipformer transducer: encoder carries model_type=zipformer2 (no vocab_size),
+        // decoder carries vocab_size=5000.
+        let zip_enc = make_summary(&[("model_type", "zipformer2")]);
+        let zip_dec = make_summary(&[("vocab_size", "5000"), ("context_size", "2")]);
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaZipformerTransducerV1,
+            ModelRole::EncoderGraph,
+            &zip_enc,
+            Some(5000),
+            None,
+        )
+        .unwrap();
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaZipformerTransducerV1,
+            ModelRole::DecoderGraph,
+            &zip_dec,
+            Some(5000),
+            None,
+        )
+        .unwrap();
+        verify_adapter_graph_metadata(
+            AdapterKind::SherpaZipformerTransducerV1,
+            ModelRole::JoinerGraph,
+            &empty_meta,
+            Some(5000),
+            None,
+        )
+        .unwrap();
+        // Missing vocab_size on Zipformer decoder fails when expected_vocab_size is Some.
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaZipformerTransducerV1,
+                ModelRole::DecoderGraph,
+                &empty_meta,
+                Some(5000),
+                None,
+            )
+            .is_err()
+        );
+        // Contradictory model_type on Zipformer encoder fails.
+        let bad_zip = make_summary(&[("model_type", "EncDecRNNTBPEModel")]);
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaZipformerTransducerV1,
+                ModelRole::EncoderGraph,
+                &bad_zip,
+                Some(5000),
+                None,
+            )
+            .is_err()
+        );
+        // Mismatched (adapter, role) fails closed.
+        assert!(
+            verify_adapter_graph_metadata(
+                AdapterKind::SherpaNemoCtcV1,
+                ModelRole::EncoderGraph,
+                &nemo_enc,
+                Some(2048),
+                Some(8),
+            )
+            .is_err()
+        );
+        // Contrib op domain (e.g. com.microsoft::DynamicQuantizeLSTM) rejected pre-ORT.
+        let contrib = encode_model(Some(&[]), &[("", 17), ("com.microsoft", 1)], &[]);
+        assert!(inspect_and_verify_onnx_graph(&contrib, &empty_ext).is_err());
+    }
+
+    #[test]
+    fn double_bare_sentencepiece_space_preserves_token_onset_and_real_mismatch_falls_back() {
+        // Real FLEURS Thai mixed-English shape: raw_text contains double ASCII space ("ina  fern")
+        // from adjacent bare "▁" + "▁f". Must normalize to single space and keep TokenOnset.
+        let tokens: Vec<String> = ["▁in", "a", "▁", "▁f", "er", "n"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        let ts = [0.10_f32, 0.18, 0.24, 0.30, 0.38, 0.46];
+        let payload = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaNemoTransducerV1,
+            "ina  fern",
+            &tokens,
+            &ts,
+            &[],
+            16_000,
+        )
+        .unwrap();
+        assert_eq!(payload.precision, NativePrecision::TokenOnset);
+        assert_eq!(payload.text, "ina fern");
+        assert_eq!(payload.fragments.len(), 5);
+        validate_decode_payload(&payload, 16_000).unwrap();
+
+        // Negative twin: a genuine word omission/mismatch between raw_text and tokens still
+        // falls back to WindowOnly rather than masking content divergence.
+        let mismatch = normalize_sherpa_output_for_adapter(
+            AdapterKind::SherpaNemoTransducerV1,
+            "ina fern extra",
+            &tokens,
+            &ts,
+            &[],
+            16_000,
+        )
+        .unwrap();
+        assert_eq!(mismatch.precision, NativePrecision::WindowOnly);
+        assert_eq!(mismatch.text, "ina fern extra");
     }
 }

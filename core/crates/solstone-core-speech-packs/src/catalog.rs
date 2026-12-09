@@ -28,11 +28,39 @@ pub const INDIC_600M_EXT2_FAMILY_ID: &str = "indic-600m-ext2";
 pub const INDIC_600M_EXT2_R1_HI_PROFILE_ID: &str = "indic-600m-ext2-r1-hi";
 pub const INDIC_600M_EXT2_R1_TE_PROFILE_ID: &str = "indic-600m-ext2-r1-te";
 
+/// Committed single-source-of-truth recipe for the Thai Pathumma ASR RNNT 0.6B
+/// INT8 external-weights encoder + FP32 decoder/joiner family (`r1`).
+pub const PATHUMMA_0_6B_EXT2_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/pathumma-0.6b-ext2-r1/recipe.toml");
+
+/// Committed CC BY 4.0 attribution and modification notice shipped inside the
+/// `pathumma-0.6b-ext2` `r1` sealed generation.
+pub const PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/pathumma-0.6b-ext2-r1/NOTICE.txt");
+
+/// Canonical family and profile identifiers for the Thai Pathumma 0.6B pack.
+pub const PATHUMMA_0_6B_EXT2_FAMILY_ID: &str = "pathumma-0.6b-ext2";
+pub const PATHUMMA_0_6B_EXT2_R1_TH_PROFILE_ID: &str = "pathumma-0.6b-ext2-r1-th";
+
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AdapterKind {
     #[serde(rename = "sherpa-nemo-ctc-v1")]
     SherpaNemoCtcV1,
+    #[serde(rename = "sherpa-nemo-transducer-v1")]
+    SherpaNemoTransducerV1,
+    #[serde(rename = "sherpa-zipformer-transducer-v1")]
+    SherpaZipformerTransducerV1,
+}
+
+impl AdapterKind {
+    #[must_use]
+    pub const fn is_transducer(self) -> bool {
+        matches!(
+            self,
+            Self::SherpaNemoTransducerV1 | Self::SherpaZipformerTransducerV1
+        )
+    }
 }
 
 /// Closed worker protocol enum admitted by compiled code.
@@ -51,8 +79,21 @@ pub enum HelperProtocol {
 pub enum MemberRole {
     Weights,
     ModelGraph,
+    EncoderGraph,
+    DecoderGraph,
+    JoinerGraph,
     Tokenizer,
     Notice,
+}
+
+impl MemberRole {
+    #[must_use]
+    pub const fn is_graph(self) -> bool {
+        matches!(
+            self,
+            Self::ModelGraph | Self::EncoderGraph | Self::DecoderGraph | Self::JoinerGraph
+        )
+    }
 }
 
 /// Logical spoken-language profile backed by one shared physical family.
@@ -62,6 +103,10 @@ pub struct ProfileDescriptor {
     pub profile_id: String,
     pub language_tag: String,
     pub graph_member: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decoder_member: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub joiner_member: Option<String>,
 }
 
 /// One flat, content-addressed member inside a sealed speech pack generation.
@@ -161,10 +206,17 @@ impl FamilyDescriptor {
                 return Err(CatalogError::Invalid(format!("invalid {label}: {value:?}")));
             }
         }
-        if self.sample_rate_hz == 0 || self.max_window_samples == 0 {
-            return Err(CatalogError::Invalid(
-                "sample_rate_hz and max_window_samples must be nonzero".to_owned(),
-            ));
+        if self.sample_rate_hz != 16_000 {
+            return Err(CatalogError::Invalid(format!(
+                "sample_rate_hz must be 16000, got {}",
+                self.sample_rate_hz
+            )));
+        }
+        if self.max_window_samples == 0 || self.max_window_samples > 480_000 {
+            return Err(CatalogError::Invalid(format!(
+                "max_window_samples must be in 1..=480000, got {}",
+                self.max_window_samples
+            )));
         }
         if self.members.is_empty() {
             return Err(CatalogError::Invalid(
@@ -179,9 +231,13 @@ impl FamilyDescriptor {
 
         let mut seen_exact = BTreeSet::new();
         let mut seen_lower = BTreeSet::new();
-        let mut graph_members = BTreeSet::new();
+        let mut ctc_graphs = BTreeSet::new();
+        let mut encoder_graphs = BTreeSet::new();
+        let mut decoder_graphs = BTreeSet::new();
+        let mut joiner_graphs = BTreeSet::new();
         let mut has_notice = false;
-        let mut has_tokenizer = false;
+        let mut tokenizer_count = 0usize;
+        let mut weights_count = 0usize;
 
         let expected_key_prefix = format!("assets/{}/{}/", self.unit, self.revision);
 
@@ -230,11 +286,20 @@ impl FamilyDescriptor {
                         has_notice = true;
                     }
                 }
-                MemberRole::Tokenizer => has_tokenizer = true,
+                MemberRole::Tokenizer => tokenizer_count += 1,
                 MemberRole::ModelGraph => {
-                    graph_members.insert(member.filename.as_str());
+                    ctc_graphs.insert(member.filename.as_str());
                 }
-                MemberRole::Weights => {}
+                MemberRole::EncoderGraph => {
+                    encoder_graphs.insert(member.filename.as_str());
+                }
+                MemberRole::DecoderGraph => {
+                    decoder_graphs.insert(member.filename.as_str());
+                }
+                MemberRole::JoinerGraph => {
+                    joiner_graphs.insert(member.filename.as_str());
+                }
+                MemberRole::Weights => weights_count += 1,
             }
         }
 
@@ -243,10 +308,35 @@ impl FamilyDescriptor {
                 "family descriptor must include a NOTICE.txt notice member".to_owned(),
             ));
         }
-        if !has_tokenizer {
-            return Err(CatalogError::Invalid(
-                "family descriptor must include a tokenizer member".to_owned(),
-            ));
+        if tokenizer_count != 1 {
+            return Err(CatalogError::Invalid(format!(
+                "family descriptor must include exactly one tokenizer member, got {tokenizer_count}"
+            )));
+        }
+        if weights_count > 1 {
+            return Err(CatalogError::Invalid(format!(
+                "family descriptor may declare at most one weights member, got {weights_count}"
+            )));
+        }
+
+        match self.adapter {
+            AdapterKind::SherpaNemoCtcV1 => {
+                if !encoder_graphs.is_empty()
+                    || !decoder_graphs.is_empty()
+                    || !joiner_graphs.is_empty()
+                {
+                    return Err(CatalogError::Invalid(
+                        "CTC family must not declare transducer graph roles".to_owned(),
+                    ));
+                }
+            }
+            AdapterKind::SherpaNemoTransducerV1 | AdapterKind::SherpaZipformerTransducerV1 => {
+                if !ctc_graphs.is_empty() {
+                    return Err(CatalogError::Invalid(
+                        "transducer family must not declare model_graph role".to_owned(),
+                    ));
+                }
+            }
         }
 
         let mut seen_profiles = BTreeSet::new();
@@ -269,11 +359,53 @@ impl FamilyDescriptor {
                     profile.language_tag
                 )));
             }
-            if !graph_members.contains(profile.graph_member.as_str()) {
-                return Err(CatalogError::Invalid(format!(
-                    "profile {} references undeclared model_graph member {}",
-                    profile.profile_id, profile.graph_member
-                )));
+            match self.adapter {
+                AdapterKind::SherpaNemoCtcV1 => {
+                    if !ctc_graphs.contains(profile.graph_member.as_str()) {
+                        return Err(CatalogError::Invalid(format!(
+                            "profile {} references undeclared model_graph member {}",
+                            profile.profile_id, profile.graph_member
+                        )));
+                    }
+                    if profile.decoder_member.is_some() || profile.joiner_member.is_some() {
+                        return Err(CatalogError::Invalid(format!(
+                            "CTC profile {} must not declare decoder_member or joiner_member",
+                            profile.profile_id
+                        )));
+                    }
+                }
+                AdapterKind::SherpaNemoTransducerV1 | AdapterKind::SherpaZipformerTransducerV1 => {
+                    if !encoder_graphs.contains(profile.graph_member.as_str()) {
+                        return Err(CatalogError::Invalid(format!(
+                            "transducer profile {} references undeclared encoder_graph member {}",
+                            profile.profile_id, profile.graph_member
+                        )));
+                    }
+                    let Some(dec) = profile.decoder_member.as_deref() else {
+                        return Err(CatalogError::Invalid(format!(
+                            "transducer profile {} missing decoder_member",
+                            profile.profile_id
+                        )));
+                    };
+                    if !decoder_graphs.contains(dec) {
+                        return Err(CatalogError::Invalid(format!(
+                            "transducer profile {} references undeclared decoder_graph member {dec}",
+                            profile.profile_id
+                        )));
+                    }
+                    let Some(joi) = profile.joiner_member.as_deref() else {
+                        return Err(CatalogError::Invalid(format!(
+                            "transducer profile {} missing joiner_member",
+                            profile.profile_id
+                        )));
+                    };
+                    if !joiner_graphs.contains(joi) {
+                        return Err(CatalogError::Invalid(format!(
+                            "transducer profile {} references undeclared joiner_graph member {joi}",
+                            profile.profile_id
+                        )));
+                    }
+                }
             }
         }
         Ok(())
@@ -378,24 +510,46 @@ pub struct SpeechPackCatalog {
 }
 
 impl SpeechPackCatalog {
-    /// Load the compiled release catalog from the committed in-repo recipe and
-    /// verify embedded `NOTICE.txt` byte/digest agreement.
+    /// Load the compiled release catalog from committed in-repo recipes and
+    /// verify each family's embedded `NOTICE.txt` byte/digest agreement.
     pub fn compiled() -> Result<Self, CatalogError> {
+        let verify_notice = |descriptor: &FamilyDescriptor,
+                             embedded: &[u8]|
+         -> Result<(), CatalogError> {
+            let notice_member = descriptor
+                .members
+                .iter()
+                .find(|m| m.filename == "NOTICE.txt")
+                .ok_or_else(|| CatalogError::Invalid("missing NOTICE.txt member".to_owned()))?;
+            let embedded_len = embedded.len() as u64;
+            let embedded_sha = format!("{:x}", Sha256::digest(embedded));
+            if notice_member.size_bytes != embedded_len || notice_member.sha256 != embedded_sha {
+                return Err(CatalogError::Invalid(format!(
+                    "committed NOTICE.txt for {} ({embedded_len} B, {embedded_sha}) disagrees with recipe.toml ({} B, {})",
+                    descriptor.family_id, notice_member.size_bytes, notice_member.sha256
+                )));
+            }
+            Ok(())
+        };
+
         let indic = FamilyDescriptor::from_toml_str(INDIC_600M_EXT2_R1_RECIPE_TOML)?;
-        let notice_member = indic
-            .members
-            .iter()
-            .find(|m| m.filename == "NOTICE.txt")
-            .ok_or_else(|| CatalogError::Invalid("missing NOTICE.txt member".to_owned()))?;
-        let embedded_len = INDIC_600M_EXT2_R1_NOTICE_BYTES.len() as u64;
-        let embedded_sha = format!("{:x}", Sha256::digest(INDIC_600M_EXT2_R1_NOTICE_BYTES));
-        if notice_member.size_bytes != embedded_len || notice_member.sha256 != embedded_sha {
-            return Err(CatalogError::Invalid(format!(
-                "committed NOTICE.txt ({embedded_len} B, {embedded_sha}) disagrees with recipe.toml ({} B, {})",
-                notice_member.size_bytes, notice_member.sha256
-            )));
+        verify_notice(&indic, INDIC_600M_EXT2_R1_NOTICE_BYTES)?;
+
+        let pathumma = FamilyDescriptor::from_toml_str(PATHUMMA_0_6B_EXT2_R1_RECIPE_TOML)?;
+        verify_notice(&pathumma, PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES)?;
+
+        Self::from_families(vec![indic, pathumma])
+    }
+
+    /// Embedded compile-time `NOTICE.txt` bytes for a compiled speech pack family,
+    /// enabling offline pre-install notice display without network access.
+    #[must_use]
+    pub fn embedded_notice_bytes(family_id: &str) -> Option<&'static [u8]> {
+        match family_id {
+            INDIC_600M_EXT2_FAMILY_ID => Some(INDIC_600M_EXT2_R1_NOTICE_BYTES),
+            PATHUMMA_0_6B_EXT2_FAMILY_ID => Some(PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES),
+            _ => None,
         }
-        Self::from_families(vec![indic])
     }
 
     /// Construct a validated catalog from explicit family descriptors.
@@ -468,9 +622,11 @@ impl SpeechPackCatalog {
 
 pub(crate) fn is_safe_flat_filename(name: &str) -> bool {
     !name.is_empty()
+        && name.len() <= 255
         && !name.starts_with('.')
         && !name.ends_with(['.', ' '])
         && !name.contains(['/', '\\', ':', '\0'])
+        && !name.bytes().any(|b| b < 0x20 || b == 0x7f)
         && name != ".."
         && !name.contains("..")
 }
@@ -480,4 +636,130 @@ pub(crate) fn is_lower_sha256(value: &str) -> bool {
         && value
             .bytes()
             .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+#[cfg(test)]
+mod thai_catalog_tests {
+    use super::*;
+
+    /// Literal `indic-600m-ext2` `r1` canonical `descriptor_digest()` pinned before
+    /// adding optional transducer fields to `ProfileDescriptor`.
+    const PINNED_INDIC_R1_DESCRIPTOR_DIGEST: &str =
+        "df52182a2c3429dbd69a445c36233221bf2ae1508216779c2d600b497026edb2";
+
+    #[test]
+    fn compiled_catalog_preserves_indic_descriptor_digest_and_loads_pathumma_thai() {
+        let catalog = SpeechPackCatalog::compiled().expect("compiled catalog valid");
+        let indic = catalog
+            .family(INDIC_600M_EXT2_FAMILY_ID)
+            .expect("indic family present");
+        assert_eq!(
+            indic.descriptor_digest(),
+            PINNED_INDIC_R1_DESCRIPTOR_DIGEST,
+            "adding optional transducer fields must not shift indic-600m-ext2-r1 descriptor_digest"
+        );
+        // Verify Indic ProfileDescriptor serialization omits decoder_member / joiner_member keys.
+        let profile_json = serde_json::to_string(&indic.profiles[0]).unwrap();
+        assert!(!profile_json.contains("decoder_member"));
+        assert!(!profile_json.contains("joiner_member"));
+
+        let thai = catalog
+            .family(PATHUMMA_0_6B_EXT2_FAMILY_ID)
+            .expect("pathumma thai family present");
+        assert_eq!(thai.adapter, AdapterKind::SherpaNemoTransducerV1);
+        assert_eq!(thai.helper_protocol, HelperProtocol::SpeechWorkerV1);
+        assert_eq!(thai.sample_rate_hz, 16_000);
+        assert_eq!(thai.max_window_samples, 480_000);
+        assert_eq!(thai.expected_vocab_size, Some(2048));
+        assert_eq!(thai.expected_subsampling_factor, Some(8));
+        assert_eq!(thai.model_bytes(), 693_581_411);
+        assert_eq!(thai.notices_bytes(), 2193);
+        assert_eq!(thai.members.len(), 6);
+        let profile = thai
+            .profile_for_demand(PATHUMMA_0_6B_EXT2_R1_TH_PROFILE_ID, "th")
+            .expect("thai profile present");
+        assert_eq!(profile.graph_member, "encoder.int8.onnx");
+        assert_eq!(profile.decoder_member.as_deref(), Some("decoder.onnx"));
+        assert_eq!(profile.joiner_member.as_deref(), Some("joiner.onnx"));
+        assert!(SpeechPackCatalog::embedded_notice_bytes(PATHUMMA_0_6B_EXT2_FAMILY_ID).is_some());
+        assert!(SpeechPackCatalog::embedded_notice_bytes(INDIC_600M_EXT2_FAMILY_ID).is_some());
+        assert!(SpeechPackCatalog::embedded_notice_bytes("unknown-family").is_none());
+    }
+
+    #[test]
+    fn transducer_and_ctc_catalog_role_invariants_fail_closed() {
+        let catalog = SpeechPackCatalog::compiled().unwrap();
+        let indic = catalog.family(INDIC_600M_EXT2_FAMILY_ID).unwrap().clone();
+        let thai = catalog
+            .family(PATHUMMA_0_6B_EXT2_FAMILY_ID)
+            .unwrap()
+            .clone();
+
+        // CTC profile with decoder_member fails closed.
+        let mut ctc_with_dec = indic.clone();
+        ctc_with_dec.profiles[0].decoder_member = Some("te.int8.onnx".to_owned());
+        assert!(ctc_with_dec.validate().is_err());
+
+        // CTC family declaring encoder_graph member fails closed.
+        let mut ctc_with_enc_role = indic;
+        ctc_with_enc_role.members[1].role = MemberRole::EncoderGraph;
+        assert!(ctc_with_enc_role.validate().is_err());
+
+        // Transducer missing decoder_member fails closed.
+        let mut th_no_dec = thai.clone();
+        th_no_dec.profiles[0].decoder_member = None;
+        assert!(th_no_dec.validate().is_err());
+
+        // Transducer missing joiner_member fails closed.
+        let mut th_no_joi = thai.clone();
+        th_no_joi.profiles[0].joiner_member = None;
+        assert!(th_no_joi.validate().is_err());
+
+        // Transducer pointing decoder_member at joiner_graph member fails closed.
+        let mut th_swapped = thai.clone();
+        th_swapped.profiles[0].decoder_member = Some("joiner.onnx".to_owned());
+        assert!(th_swapped.validate().is_err());
+
+        // Transducer declaring CTC model_graph role fails closed.
+        let mut th_ctc_role = thai.clone();
+        th_ctc_role.members[1].role = MemberRole::ModelGraph;
+        assert!(th_ctc_role.validate().is_err());
+
+        // Duplicate tokenizer, duplicate weights, bad sample_rate_hz, oversize window, and
+        // control characters in filenames all fail closed at catalog validation time.
+        let mut th_dup_tok = thai.clone();
+        let mut extra_tok = th_dup_tok
+            .members
+            .iter()
+            .find(|m| m.role == MemberRole::Tokenizer)
+            .unwrap()
+            .clone();
+        extra_tok.filename = "tokens2.txt".to_owned();
+        extra_tok.origin_key = "assets/speech-pathumma-0.6b-ext2/r1/tokens2.txt".to_owned();
+        th_dup_tok.members.push(extra_tok);
+        assert!(th_dup_tok.validate().is_err());
+
+        let mut th_dup_weights = thai.clone();
+        let mut extra_w = th_dup_weights
+            .members
+            .iter()
+            .find(|m| m.role == MemberRole::Weights)
+            .unwrap()
+            .clone();
+        extra_w.filename = "weights2.bin".to_owned();
+        extra_w.origin_key = "assets/speech-pathumma-0.6b-ext2/r1/weights2.bin".to_owned();
+        th_dup_weights.members.push(extra_w);
+        assert!(th_dup_weights.validate().is_err());
+
+        let mut th_bad_rate = thai.clone();
+        th_bad_rate.sample_rate_hz = 8_000;
+        assert!(th_bad_rate.validate().is_err());
+
+        let mut th_bad_win = thai.clone();
+        th_bad_win.max_window_samples = 480_001;
+        assert!(th_bad_win.validate().is_err());
+
+        assert!(!is_safe_flat_filename("bad\x07name.onnx"));
+        assert!(!is_safe_flat_filename(&"a".repeat(256)));
+    }
 }

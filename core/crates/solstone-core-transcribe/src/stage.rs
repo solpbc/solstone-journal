@@ -7740,7 +7740,7 @@ mod tests {
                 protocol_version: solstone_core_system::speech_routing::HOSTED_SPEECH_V2_PROTOCOL,
                 sample_rate: solstone_core_system::speech_routing::HOSTED_SPEECH_V2_SAMPLE_RATE,
                 max_window_samples:
-                    solstone_core_system::speech_routing::HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+                    solstone_core_system::speech_routing::HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
                 overlap_samples: 24_000,
                 precision: solstone_core_system::speech_routing::HostedV2Precision::TokenOnset,
             }
@@ -8153,7 +8153,7 @@ mod tests {
                     sample_rate:
                         solstone_core_system::speech_routing::HOSTED_SPEECH_V2_SAMPLE_RATE,
                     max_window_samples:
-                        solstone_core_system::speech_routing::HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+                        solstone_core_system::speech_routing::HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
                     overlap_samples: 24_000,
                     precision: solstone_core_system::speech_routing::HostedV2Precision::TokenOnset,
                 }],

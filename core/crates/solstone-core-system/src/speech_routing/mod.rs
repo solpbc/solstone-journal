@@ -39,10 +39,10 @@ pub use solstone_core_journal_config::speech_language::{
 };
 
 pub use hosted_caps::{
-    COMPILED_HOSTED_SPEECH_CAPABILITIES, HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
-    HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
-    HostedSpeechCapability, HostedSpeechCapabilityTuple, HostedV2Precision, is_lowercase_hex,
-    is_valid_hosted_capability_tuple,
+    COMPILED_HOSTED_SPEECH_CAPABILITIES, HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
+    HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES, HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE,
+    HostedSpeechCapabilities, HostedSpeechCapability, HostedSpeechCapabilityTuple,
+    HostedV2Precision, is_lowercase_hex, is_valid_hosted_capability_tuple,
 };
 pub use intent::{
     RawFileDigest, RetargetError, RetargetOutcome, RetargetRequest, SPEECH_INTENT_DIR,
@@ -2966,7 +2966,7 @@ mod tests {
             profile_id: profile,
             protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
             sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
-            max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+            max_window_samples: HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             overlap_samples: 24_000,
             precision: HostedV2Precision::TokenOnset,
         };
@@ -3224,7 +3224,7 @@ mod tests {
                     profile_id: INDIC_600M_EXT2_TE_PROFILE_ID,
                     protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
                     sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
-                    max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
+                    max_window_samples: HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
                     overlap_samples: 24_000,
                     precision: HostedV2Precision::TokenOnset,
                 }],

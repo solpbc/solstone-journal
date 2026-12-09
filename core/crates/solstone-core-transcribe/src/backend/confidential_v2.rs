@@ -1951,7 +1951,7 @@ mod tests {
                 ..base
             },
             HostedSpeechCapabilityTuple {
-                max_window_samples: 240_001,
+                max_window_samples: MAX_V2_WINDOW_SAMPLES + 1,
                 ..base
             },
             HostedSpeechCapabilityTuple {
@@ -2480,6 +2480,20 @@ mod tests {
         let tuple = HostedSpeechCapability::from(TEST_TUPLES[0]);
         assert!(prepare_v2_window_request(&[], &tuple).is_err());
         assert!(prepare_v2_window_request(&vec![0.0; 240_001], &tuple).is_err());
+        // 30 s Thai transducer capability accepts 480_000 samples (960 KB WAV < 2 MiB body cap)
+        // and rejects 480_001, while 15 s Indic capability above remains strictly capped at 240_000.
+        let thai_tuple = HostedSpeechCapability {
+            language_tag: "th".to_owned(),
+            profile_id: "pathumma-0.6b-ext2-r1-th".to_owned(),
+            max_window_samples: 480_000,
+            overlap_samples: 24_000,
+            ..tuple.clone()
+        };
+        assert!(thai_tuple.is_valid());
+        let th_req = prepare_v2_window_request(&vec![0.0; 480_000], &thai_tuple).unwrap();
+        assert_eq!(th_req.samples_len, 480_000);
+        assert!(th_req.body.len() <= MAX_V2_REQUEST_BODY_BYTES);
+        assert!(prepare_v2_window_request(&vec![0.0; 480_001], &thai_tuple).is_err());
         assert!(prepare_v2_window_request(&[0.0, f32::NAN, 0.0], &tuple).is_err());
         assert!(prepare_v2_window_request(&[f32::INFINITY], &tuple).is_err());
         assert!(prepare_v2_window_request(&[f32::NEG_INFINITY], &tuple).is_err());

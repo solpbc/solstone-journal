@@ -152,14 +152,19 @@ def expected_member_spec(target: str, recipe: dict) -> dict[str, tuple[str, bool
     raise AssertionError("unreachable")
 
 
-def target_metadata(target: str) -> tuple[str, str, str]:
+def target_metadata(target: str, component_version: str = "v1") -> tuple[str, str, str]:
     """Return (onnxruntime_version, min_os, enabled_ops)."""
     if target in ("linux-x86_64", "linux-aarch64"):
         return ("1.31.0", "glibc-2.28", "ort-1.31.0-cpu-full")
     if target == "macos-arm64":
         return ("1.31.0", "macos-15.0", "ort-1.31.0-cpu-full")
     if target in ("windows-x86_64", "windows-aarch64"):
-        return ("1.25.0", "windows-11", "ort-1.25.0-cpu-indic-37ops")
+        ops = (
+            "ort-1.25.0-cpu-indic-37ops"
+            if component_version == "v1"
+            else "ort-1.25.0-cpu-speech-54ops"
+        )
+        return ("1.25.0", "windows-11", ops)
     fail(f"unsupported target: {target}")
     raise AssertionError("unreachable")
 
@@ -372,12 +377,14 @@ def main() -> None:
     ap.add_argument("--target", required=True, choices=VALID_TARGETS)
     ap.add_argument("--compiler", required=True)
     ap.add_argument("--rustc-version", required=True)
+    ap.add_argument("--component-version", choices=("v1", "v2"), default="v1")
     ap.add_argument("--out-archive", required=True, type=pathlib.Path)
     ap.add_argument("--out-manifest", type=pathlib.Path, default=None)
     args = ap.parse_args()
 
     repo_root = args.repo_root.resolve()
-    recipe_bytes = (repo_root / "core/speech-worker-helper/recipe.toml").read_bytes()
+    recipe_name = "recipe.toml" if args.component_version == "v1" else "recipe-v2.toml"
+    recipe_bytes = (repo_root / "core/speech-worker-helper" / recipe_name).read_bytes()
     recipe = tomllib.loads(recipe_bytes.decode("utf-8"))
 
     if args.target.startswith("windows-"):
@@ -391,7 +398,7 @@ def main() -> None:
         repo_root, args.stage_dir, args.target, args.rustc_version, recipe, recipe_bytes
     )
 
-    ort_ver, min_os, enabled_ops = target_metadata(args.target)
+    ort_ver, min_os, enabled_ops = target_metadata(args.target, args.component_version)
     manifest_files = []
     for name in sorted(files_data.keys()):
         role, is_exec = spec[name]
@@ -406,13 +413,14 @@ def main() -> None:
             }
         )
 
+    adapters = list(recipe.get("adapters", ["sherpa-nemo-ctc-v1"]))
     manifest = {
         "schema": "solstone.speech-component.v1",
-        "component_id": f"speech-worker-v1-{args.target}",
+        "component_id": f"speech-worker-{args.component_version}-{args.target}",
         "target": args.target,
         "helper_protocol": "speech-worker-v1",
         "protocol_version": 1,
-        "adapters": ["sherpa-nemo-ctc-v1"],
+        "adapters": adapters,
         "worker_version": "0.1.0",
         "sherpa_onnx_version": "2.0.3",
         "onnxruntime_version": ort_ver,

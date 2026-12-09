@@ -17,9 +17,9 @@ use std::time::Instant;
 
 use sha2::{Digest, Sha256};
 use solstone_core_speech_wire::onnx_inspect::{
-    inspect_and_verify_onnx_graph, verify_expected_model_metadata,
+    inspect_and_verify_onnx_graph, verify_adapter_graph_metadata,
 };
-use solstone_core_speech_wire::text::normalize_sherpa_output;
+use solstone_core_speech_wire::text::normalize_sherpa_output_for_adapter;
 use solstone_core_speech_wire::{
     AdapterKind, CloseAck, DEFAULT_MAX_OUTPUT_BYTES, DecodeRequest, DecodeResponseHeader,
     ErrorCode, ErrorResponse, Frame, MessageKind, ModelRole, OpenRequest, PROTOCOL_VERSION,
@@ -55,6 +55,17 @@ trait SpeechBackend {
         &self,
         graph_path: &Path,
         tokens_path: &Path,
+        num_threads: u16,
+        sample_rate: u32,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)>;
+    #[allow(clippy::too_many_arguments)]
+    fn open_transducer(
+        &self,
+        encoder_path: &Path,
+        decoder_path: &Path,
+        joiner_path: &Path,
+        tokens_path: &Path,
+        model_type: &str,
         num_threads: u16,
         sample_rate: u32,
     ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)>;
@@ -94,6 +105,15 @@ mod native_backend {
         fn solstone_speech_open_nemo_ctc(
             model_path: *const c_char,
             tokens_path: *const c_char,
+            num_threads: i32,
+            sample_rate: i32,
+        ) -> *mut SolstoneRecognizerHandle;
+        fn solstone_speech_open_transducer(
+            encoder_path: *const c_char,
+            decoder_path: *const c_char,
+            joiner_path: *const c_char,
+            tokens_path: *const c_char,
+            model_type: *const c_char,
             num_threads: i32,
             sample_rate: i32,
         ) -> *mut SolstoneRecognizerHandle;
@@ -258,6 +278,53 @@ mod native_backend {
             }
             Ok(Box::new(NativeRecognizer(rec_ptr)))
         }
+
+        fn open_transducer(
+            &self,
+            encoder_path: &Path,
+            decoder_path: &Path,
+            joiner_path: &Path,
+            tokens_path: &Path,
+            model_type: &str,
+            num_threads: u16,
+            sample_rate: u32,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            let path_to_c = |p: &Path, label: &str| -> Result<CString, (ErrorCode, String)> {
+                let utf8 = p.to_str().ok_or_else(|| {
+                    (
+                        ErrorCode::ModelLoadFailed,
+                        format!("non-UTF-8 {label} path"),
+                    )
+                })?;
+                CString::new(utf8)
+                    .map_err(|_| (ErrorCode::ModelLoadFailed, format!("NUL in {label} path")))
+            };
+            let encoder_c = path_to_c(encoder_path, "encoder")?;
+            let decoder_c = path_to_c(decoder_path, "decoder")?;
+            let joiner_c = path_to_c(joiner_path, "joiner")?;
+            let tokens_c = path_to_c(tokens_path, "tokens")?;
+            let model_type_c = CString::new(model_type)
+                .map_err(|_| (ErrorCode::ModelLoadFailed, "NUL in model_type".to_owned()))?;
+
+            let rec_ptr = unsafe {
+                solstone_speech_open_transducer(
+                    encoder_c.as_ptr(),
+                    decoder_c.as_ptr(),
+                    joiner_c.as_ptr(),
+                    tokens_c.as_ptr(),
+                    model_type_c.as_ptr(),
+                    i32::from(num_threads),
+                    sample_rate as i32,
+                )
+            };
+            if rec_ptr.is_null() {
+                return Err((
+                    ErrorCode::ModelLoadFailed,
+                    format!("transducer open failed: {}", c_last_error()),
+                ));
+            }
+            Ok(Box::new(NativeRecognizer(rec_ptr)))
+        }
     }
 
     impl RecognizerInstance for NativeRecognizer {
@@ -328,6 +395,22 @@ impl SpeechBackend for UnavailableBackend {
             "native sherpa-onnx backend not enabled in this build".to_owned(),
         ))
     }
+
+    fn open_transducer(
+        &self,
+        _encoder_path: &Path,
+        _decoder_path: &Path,
+        _joiner_path: &Path,
+        _tokens_path: &Path,
+        _model_type: &str,
+        _num_threads: u16,
+        _sample_rate: u32,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+        Err((
+            ErrorCode::RuntimeLoadFailed,
+            "native sherpa-onnx backend not enabled in this build".to_owned(),
+        ))
+    }
 }
 
 /// Protect binary protocol output on Unix by duping FD 1 to a private File
@@ -368,6 +451,37 @@ fn is_reparse_or_symlink(meta: &fs::Metadata) -> bool {
         }
     }
     false
+}
+
+fn read_and_hash_regular_file(
+    path: &Path,
+    max_bytes: u64,
+) -> Result<(Vec<u8>, u64, String), String> {
+    let meta = fs::symlink_metadata(path).map_err(|_| "member unreadable".to_owned())?;
+    if !meta.is_file() || is_reparse_or_symlink(&meta) {
+        return Err("member is not a plain regular file".to_owned());
+    }
+    if meta.len() > max_bytes {
+        return Err("graph header exceeds pre-parse limit".to_owned());
+    }
+    let file = File::open(path).map_err(|_| "failed to open file".to_owned())?;
+    let mut bytes = Vec::with_capacity(meta.len().min(max_bytes) as usize);
+    file.take(max_bytes.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|_| "failed reading file".to_owned())?;
+    if bytes.len() as u64 > max_bytes {
+        return Err("graph header exceeds pre-parse limit".to_owned());
+    }
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    let digest = hasher.finalize();
+    let mut hex = String::with_capacity(64);
+    for b in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut hex, "{b:02x}");
+    }
+    let total = bytes.len() as u64;
+    Ok((bytes, total, hex))
 }
 
 fn hash_regular_file(path: &Path) -> Result<(u64, String), String> {
@@ -413,6 +527,7 @@ fn send_error(
 
 struct OpenedSession {
     profile_id: String,
+    adapter: AdapterKind,
     sample_rate: u32,
     max_window_samples: u32,
     last_request_id: u64,
@@ -460,7 +575,11 @@ fn handle_open(
     let mut verified = Vec::with_capacity(req.members.len());
     let mut external_sizes: BTreeMap<String, u64> = BTreeMap::new();
     let mut graph_path: Option<PathBuf> = None;
+    let mut encoder_path: Option<PathBuf> = None;
+    let mut decoder_path: Option<PathBuf> = None;
+    let mut joiner_path: Option<PathBuf> = None;
     let mut tokens_path: Option<PathBuf> = None;
+    let mut graphs_to_inspect: Vec<(ModelRole, Vec<u8>)> = Vec::new();
 
     for member in &req.members {
         let candidate = gen_canonical.join(&member.filename);
@@ -488,8 +607,28 @@ fn handle_open(
                 format!("model member escapes generation_dir: {}", member.filename),
             ));
         }
-        let (actual_size, actual_sha256) =
-            hash_regular_file(&canonical).map_err(|e| (ErrorCode::VerificationFailed, e))?;
+        let is_graph = matches!(
+            member.role,
+            ModelRole::Graph
+                | ModelRole::EncoderGraph
+                | ModelRole::DecoderGraph
+                | ModelRole::JoinerGraph
+        );
+        let (actual_size, actual_sha256, graph_bytes) = if is_graph {
+            if member.size_bytes > MAX_GRAPH_HEADER_BYTES {
+                return Err((
+                    ErrorCode::VerificationFailed,
+                    "graph header exceeds pre-parse limit".to_owned(),
+                ));
+            }
+            let (bytes, sz, sha) = read_and_hash_regular_file(&canonical, MAX_GRAPH_HEADER_BYTES)
+                .map_err(|e| (ErrorCode::VerificationFailed, e))?;
+            (sz, sha, Some(bytes))
+        } else {
+            let (sz, sha) =
+                hash_regular_file(&canonical).map_err(|e| (ErrorCode::VerificationFailed, e))?;
+            (sz, sha, None)
+        };
         if actual_size != member.size_bytes || actual_sha256 != member.sha256 {
             return Err((
                 ErrorCode::VerificationFailed,
@@ -497,7 +636,25 @@ fn handle_open(
             ));
         }
         match member.role {
-            ModelRole::Graph => graph_path = Some(canonical),
+            ModelRole::Graph => {
+                graphs_to_inspect.push((ModelRole::Graph, graph_bytes.expect("graph bytes")));
+                graph_path = Some(canonical);
+            }
+            ModelRole::EncoderGraph => {
+                graphs_to_inspect
+                    .push((ModelRole::EncoderGraph, graph_bytes.expect("encoder bytes")));
+                encoder_path = Some(canonical);
+            }
+            ModelRole::DecoderGraph => {
+                graphs_to_inspect
+                    .push((ModelRole::DecoderGraph, graph_bytes.expect("decoder bytes")));
+                decoder_path = Some(canonical);
+            }
+            ModelRole::JoinerGraph => {
+                graphs_to_inspect
+                    .push((ModelRole::JoinerGraph, graph_bytes.expect("joiner bytes")));
+                joiner_path = Some(canonical);
+            }
             ModelRole::Tokens => tokens_path = Some(canonical),
             ModelRole::ExternalWeights => {
                 external_sizes.insert(member.filename.clone(), actual_size);
@@ -511,12 +668,6 @@ fn handle_open(
         });
     }
 
-    let graph_path = graph_path.ok_or_else(|| {
-        (
-            ErrorCode::VerificationFailed,
-            "missing graph member".to_owned(),
-        )
-    })?;
     let tokens_path = tokens_path.ok_or_else(|| {
         (
             ErrorCode::VerificationFailed,
@@ -524,39 +675,71 @@ fn handle_open(
         )
     })?;
 
-    // Inspect ONNX ModelProto header before ORT touches it: reject custom op domains,
-    // path traversal, undeclared external weight files, or out-of-bounds tensor offsets.
-    let graph_len = fs::metadata(&graph_path)
-        .map_err(|_| (ErrorCode::VerificationFailed, "graph unreadable".to_owned()))?
-        .len();
-    if graph_len > MAX_GRAPH_HEADER_BYTES {
-        return Err((
-            ErrorCode::VerificationFailed,
-            "graph header exceeds pre-parse limit".to_owned(),
-        ));
+    // Inspect EVERY already-hashed ONNX ModelProto buffer in memory before ORT touches disk:
+    // eliminates TOCTOU / double-read overhead and rejects custom op domains, path traversal,
+    // undeclared external weight files, oversized headers, out-of-bounds tensor offsets, and
+    // adapter metadata mismatches. Drop each buffer as it finishes before ORT loads weights.
+    for (role, graph_bytes) in graphs_to_inspect {
+        let summary =
+            inspect_and_verify_onnx_graph(&graph_bytes, &external_sizes).map_err(|e| {
+                (
+                    ErrorCode::VerificationFailed,
+                    format!("ONNX inspection failed: {e}"),
+                )
+            })?;
+        verify_adapter_graph_metadata(
+            req.adapter,
+            role,
+            &summary,
+            req.expected_vocab_size,
+            req.expected_subsampling_factor,
+        )
+        .map_err(|e| (ErrorCode::VerificationFailed, e.to_string()))?;
     }
-    let graph_bytes = fs::read(&graph_path).map_err(|_| {
-        (
-            ErrorCode::VerificationFailed,
-            "failed reading graph".to_owned(),
-        )
-    })?;
-    let summary = inspect_and_verify_onnx_graph(&graph_bytes, &external_sizes).map_err(|e| {
-        (
-            ErrorCode::VerificationFailed,
-            format!("ONNX inspection failed: {e}"),
-        )
-    })?;
-    verify_expected_model_metadata(
-        &summary,
-        req.expected_vocab_size,
-        req.expected_subsampling_factor,
-    )
-    .map_err(|e| (ErrorCode::VerificationFailed, e.to_string()))?;
 
     let recognizer = match req.adapter {
         AdapterKind::SherpaNemoCtcV1 => {
+            let graph_path = graph_path.ok_or_else(|| {
+                (
+                    ErrorCode::VerificationFailed,
+                    "missing graph member".to_owned(),
+                )
+            })?;
             backend.open_nemo_ctc(&graph_path, &tokens_path, req.num_threads, req.sample_rate)?
+        }
+        AdapterKind::SherpaNemoTransducerV1 | AdapterKind::SherpaZipformerTransducerV1 => {
+            let encoder_path = encoder_path.ok_or_else(|| {
+                (
+                    ErrorCode::VerificationFailed,
+                    "missing encoder_graph member".to_owned(),
+                )
+            })?;
+            let decoder_path = decoder_path.ok_or_else(|| {
+                (
+                    ErrorCode::VerificationFailed,
+                    "missing decoder_graph member".to_owned(),
+                )
+            })?;
+            let joiner_path = joiner_path.ok_or_else(|| {
+                (
+                    ErrorCode::VerificationFailed,
+                    "missing joiner_graph member".to_owned(),
+                )
+            })?;
+            let model_type = match req.adapter {
+                AdapterKind::SherpaNemoTransducerV1 => "nemo_transducer",
+                AdapterKind::SherpaZipformerTransducerV1 => "transducer",
+                AdapterKind::SherpaNemoCtcV1 => unreachable!(),
+            };
+            backend.open_transducer(
+                &encoder_path,
+                &decoder_path,
+                &joiner_path,
+                &tokens_path,
+                model_type,
+                req.num_threads,
+                req.sample_rate,
+            )?
         }
     };
 
@@ -583,6 +766,7 @@ fn handle_open(
 
     let session = OpenedSession {
         profile_id: req.profile_id.clone(),
+        adapter: req.adapter,
         sample_rate: req.sample_rate,
         max_window_samples: req.max_window_samples,
         last_request_id: 0,
@@ -614,7 +798,8 @@ fn handle_decode(
         .decode(session.sample_rate, &samples)
         .map_err(|msg| (ErrorCode::InferenceFailed, msg))?;
 
-    let payload = normalize_sherpa_output(
+    let payload = normalize_sherpa_output_for_adapter(
+        session.adapter,
         &raw.text,
         &raw.tokens,
         &raw.timestamps,
@@ -924,6 +1109,7 @@ mod tests {
 
     struct MockBackend {
         identity: RuntimeIdentity,
+        last_model_type: std::sync::Mutex<Option<String>>,
     }
 
     impl SpeechBackend for MockBackend {
@@ -938,6 +1124,21 @@ mod tests {
             _num_threads: u16,
             _sample_rate: u32,
         ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            *self.last_model_type.lock().unwrap() = Some("nemo_ctc".to_owned());
+            Ok(Box::new(MockRecognizer))
+        }
+
+        fn open_transducer(
+            &self,
+            _encoder_path: &Path,
+            _decoder_path: &Path,
+            _joiner_path: &Path,
+            _tokens_path: &Path,
+            model_type: &str,
+            _num_threads: u16,
+            _sample_rate: u32,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            *self.last_model_type.lock().unwrap() = Some(model_type.to_owned());
             Ok(Box::new(MockRecognizer))
         }
     }
@@ -1018,6 +1219,7 @@ mod tests {
                 ort_version: "1.31.0".to_owned(),
                 sherpa_version: "2.0.3".to_owned(),
             },
+            last_model_type: std::sync::Mutex::new(None),
         };
 
         // 1. Happy path: Open -> Decode -> Close.
@@ -1093,5 +1295,293 @@ mod tests {
             .decode_header()
             .unwrap();
         assert_eq!(err_big.code, ErrorCode::TooLarge);
+    }
+
+    fn build_custom_onnx(
+        opset_domain: &str,
+        opset_version: u64,
+        ext_ref: Option<(&str, usize)>,
+        meta: &[(&str, &str)],
+    ) -> Vec<u8> {
+        let mut graph = Vec::new();
+        if let Some((weights_name, weights_len)) = ext_ref {
+            let mut tensor = Vec::new();
+            encode_len_field(
+                13,
+                &encode_string_entry("location", weights_name),
+                &mut tensor,
+            );
+            encode_len_field(13, &encode_string_entry("offset", "0"), &mut tensor);
+            encode_len_field(
+                13,
+                &encode_string_entry("length", &weights_len.to_string()),
+                &mut tensor,
+            );
+            encode_varint_field(14, 1, &mut tensor);
+            encode_len_field(5, &tensor, &mut graph);
+        }
+        let mut opset = Vec::new();
+        if !opset_domain.is_empty() {
+            encode_len_field(1, opset_domain.as_bytes(), &mut opset);
+        }
+        encode_varint_field(2, opset_version, &mut opset);
+
+        let mut model = Vec::new();
+        encode_varint_field(1, 9, &mut model);
+        encode_len_field(7, &graph, &mut model);
+        encode_len_field(8, &opset, &mut model);
+        for &(k, v) in meta {
+            encode_len_field(14, &encode_string_entry(k, v), &mut model);
+        }
+        model
+    }
+
+    #[test]
+    fn mock_backend_transducer_open_dispatch_and_pre_ort_decoder_joiner_rejection() {
+        let comp = TempDirGuard::new("comp-tr");
+        let backend = MockBackend {
+            identity: RuntimeIdentity {
+                component_root: comp.0.canonicalize().unwrap(),
+                worker_sha256: hex_sha('1'),
+                ort_sha256: hex_sha('2'),
+                ort_version: "1.31.0".to_owned(),
+                sherpa_version: "2.0.3".to_owned(),
+            },
+            last_model_type: std::sync::Mutex::new(None),
+        };
+
+        // 1. NeMo transducer (Pathumma shape): encoder carries vocab_size=2048 & subsampling=8,
+        //    decoder/joiner carry empty metadata; dispatches model_type="nemo_transducer".
+        let gen_th = TempDirGuard::new("gen-th");
+        let weights = b"thai-encoder-weights";
+        let enc = build_custom_onnx(
+            "",
+            17,
+            Some(("encoder.int8.weights", weights.len())),
+            &[
+                ("vocab_size", "2048"),
+                ("subsampling_factor", "8"),
+                ("model_type", "EncDecRNNTBPEModel"),
+            ],
+        );
+        let dec = build_custom_onnx("", 17, None, &[]);
+        let joi = build_custom_onnx("", 17, None, &[]);
+        let tok = b"<blk> 0\n";
+        fs::write(gen_th.0.join("encoder.int8.weights"), weights).unwrap();
+        fs::write(gen_th.0.join("encoder.int8.onnx"), &enc).unwrap();
+        fs::write(gen_th.0.join("decoder.onnx"), &dec).unwrap();
+        fs::write(gen_th.0.join("joiner.onnx"), &joi).unwrap();
+        fs::write(gen_th.0.join("tokens.txt"), tok).unwrap();
+
+        let open_th = OpenRequest {
+            protocol_version: PROTOCOL_VERSION,
+            helper_protocol: HelperProtocol::SpeechWorkerV1,
+            profile_id: "pathumma-0.6b-ext2-r1-th".to_owned(),
+            generation_id: Some(hex_sha('a')),
+            adapter: AdapterKind::SherpaNemoTransducerV1,
+            generation_dir: gen_th.0.to_str().unwrap().to_owned(),
+            members: vec![
+                ModelMember {
+                    role: ModelRole::EncoderGraph,
+                    filename: "encoder.int8.onnx".to_owned(),
+                    size_bytes: enc.len() as u64,
+                    sha256: sha256_hex(&enc),
+                },
+                ModelMember {
+                    role: ModelRole::ExternalWeights,
+                    filename: "encoder.int8.weights".to_owned(),
+                    size_bytes: weights.len() as u64,
+                    sha256: sha256_hex(weights),
+                },
+                ModelMember {
+                    role: ModelRole::DecoderGraph,
+                    filename: "decoder.onnx".to_owned(),
+                    size_bytes: dec.len() as u64,
+                    sha256: sha256_hex(&dec),
+                },
+                ModelMember {
+                    role: ModelRole::JoinerGraph,
+                    filename: "joiner.onnx".to_owned(),
+                    size_bytes: joi.len() as u64,
+                    sha256: sha256_hex(&joi),
+                },
+                ModelMember {
+                    role: ModelRole::Tokens,
+                    filename: "tokens.txt".to_owned(),
+                    size_bytes: tok.len() as u64,
+                    sha256: sha256_hex(tok),
+                },
+            ],
+            num_threads: 4,
+            sample_rate: SAMPLE_RATE,
+            max_window_samples: 480_000,
+            expected_vocab_size: Some(2048),
+            expected_subsampling_factor: Some(8),
+        };
+
+        let mut input = Vec::new();
+        write_frame(
+            &mut input,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_th, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        write_frame(
+            &mut input,
+            &Frame::encode_json(MessageKind::CloseRequest, &CloseRequest {}, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&input), &mut out),
+            0
+        );
+        assert_eq!(
+            backend.last_model_type.lock().unwrap().as_deref(),
+            Some("nemo_transducer")
+        );
+
+        // 2. Zipformer transducer (X-ASR-zh-en shape): vocab_size=5000 on decoder, model_type=zipformer2
+        //    on encoder; dispatches model_type="transducer".
+        let gen_zh = TempDirGuard::new("gen-zh");
+        let z_enc = build_custom_onnx(
+            "",
+            13,
+            Some(("encoder.int8.weights", weights.len())),
+            &[("model_type", "zipformer2")],
+        );
+        let z_dec = build_custom_onnx("", 13, None, &[("vocab_size", "5000")]);
+        let z_joi = build_custom_onnx("", 13, None, &[]);
+        fs::write(gen_zh.0.join("encoder.int8.weights"), weights).unwrap();
+        fs::write(gen_zh.0.join("encoder.int8.onnx"), &z_enc).unwrap();
+        fs::write(gen_zh.0.join("decoder.onnx"), &z_dec).unwrap();
+        fs::write(gen_zh.0.join("joiner.int8.onnx"), &z_joi).unwrap();
+        fs::write(gen_zh.0.join("tokens.txt"), tok).unwrap();
+
+        let open_zh = OpenRequest {
+            profile_id: "x-asr-zh-en-ext2-r1-zh-hans".to_owned(),
+            adapter: AdapterKind::SherpaZipformerTransducerV1,
+            generation_dir: gen_zh.0.to_str().unwrap().to_owned(),
+            members: vec![
+                ModelMember {
+                    role: ModelRole::EncoderGraph,
+                    filename: "encoder.int8.onnx".to_owned(),
+                    size_bytes: z_enc.len() as u64,
+                    sha256: sha256_hex(&z_enc),
+                },
+                ModelMember {
+                    role: ModelRole::ExternalWeights,
+                    filename: "encoder.int8.weights".to_owned(),
+                    size_bytes: weights.len() as u64,
+                    sha256: sha256_hex(weights),
+                },
+                ModelMember {
+                    role: ModelRole::DecoderGraph,
+                    filename: "decoder.onnx".to_owned(),
+                    size_bytes: z_dec.len() as u64,
+                    sha256: sha256_hex(&z_dec),
+                },
+                ModelMember {
+                    role: ModelRole::JoinerGraph,
+                    filename: "joiner.int8.onnx".to_owned(),
+                    size_bytes: z_joi.len() as u64,
+                    sha256: sha256_hex(&z_joi),
+                },
+                ModelMember {
+                    role: ModelRole::Tokens,
+                    filename: "tokens.txt".to_owned(),
+                    size_bytes: tok.len() as u64,
+                    sha256: sha256_hex(tok),
+                },
+            ],
+            expected_vocab_size: Some(5000),
+            expected_subsampling_factor: None,
+            ..open_th.clone()
+        };
+        let mut input_zh = Vec::new();
+        write_frame(
+            &mut input_zh,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_zh, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        write_frame(
+            &mut input_zh,
+            &Frame::encode_json(MessageKind::CloseRequest, &CloseRequest {}, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out_zh = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&input_zh), &mut out_zh),
+            0
+        );
+        assert_eq!(
+            backend.last_model_type.lock().unwrap().as_deref(),
+            Some("transducer")
+        );
+
+        // 3. Contrib op domain (com.microsoft) inside decoder.onnx MUST fail closed BEFORE open_transducer!
+        *backend.last_model_type.lock().unwrap() = None;
+        let bad_dec = build_custom_onnx("com.microsoft", 1, None, &[]);
+        fs::write(gen_th.0.join("decoder.onnx"), &bad_dec).unwrap();
+        let mut open_bad_dec = open_th.clone();
+        open_bad_dec.members[2].size_bytes = bad_dec.len() as u64;
+        open_bad_dec.members[2].sha256 = sha256_hex(&bad_dec);
+        let mut in_bad = Vec::new();
+        write_frame(
+            &mut in_bad,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_bad_dec, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out_bad = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_bad), &mut out_bad),
+            5
+        );
+        let err_bad: ErrorResponse = read_frame(&mut Cursor::new(&out_bad), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_bad.code, ErrorCode::VerificationFailed);
+        assert!(
+            backend.last_model_type.lock().unwrap().is_none(),
+            "open_transducer must never be called when decoder fails pre-ORT domain inspection"
+        );
+
+        // 4. Out-of-bounds external data ref inside joiner.onnx MUST fail closed BEFORE open_transducer!
+        fs::write(gen_th.0.join("decoder.onnx"), &dec).unwrap();
+        let bad_joi = build_custom_onnx(
+            "",
+            17,
+            Some(("encoder.int8.weights", weights.len() + 4)),
+            &[],
+        );
+        fs::write(gen_th.0.join("joiner.onnx"), &bad_joi).unwrap();
+        let mut open_bad_joi = open_th;
+        open_bad_joi.members[3].size_bytes = bad_joi.len() as u64;
+        open_bad_joi.members[3].sha256 = sha256_hex(&bad_joi);
+        let mut in_bad_j = Vec::new();
+        write_frame(
+            &mut in_bad_j,
+            &Frame::encode_json(MessageKind::OpenRequest, &open_bad_joi, Vec::new()).unwrap(),
+            0,
+        )
+        .unwrap();
+        let mut out_bad_j = Vec::new();
+        assert_eq!(
+            run_worker_loop(&backend, &mut Cursor::new(&in_bad_j), &mut out_bad_j),
+            5
+        );
+        let err_bad_j: ErrorResponse = read_frame(&mut Cursor::new(&out_bad_j), 0)
+            .unwrap()
+            .unwrap()
+            .decode_header()
+            .unwrap();
+        assert_eq!(err_bad_j.code, ErrorCode::VerificationFailed);
+        assert!(backend.last_model_type.lock().unwrap().is_none());
     }
 }

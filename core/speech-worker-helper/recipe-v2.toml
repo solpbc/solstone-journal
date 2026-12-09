@@ -1,0 +1,205 @@
+schema_version = 1
+protocol_version = 1
+helper_protocol = "speech-worker-v1"
+adapters = [
+  "sherpa-nemo-ctc-v1",
+  "sherpa-nemo-transducer-v1",
+  "sherpa-zipformer-transducer-v1",
+]
+
+[settings]
+cpu_only = true
+telemetry = false
+sample_rate = 16000
+max_header_bytes = 16384
+max_request_body_bytes = 20971520
+default_max_output_bytes = 4194304
+
+[notices]
+license_sha256 = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+ort_license_sha256 = "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+ort_131_third_party_notices_sha256 = "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+ort_125_third_party_notices_sha256 = "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"
+kissfft_bsd3_sha256 = "4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed"
+
+[toolchain.rust_std."1.96.0"]
+source_url = "https://github.com/rust-lang/rust/tree/1.96.0"
+copyright_sha256 = "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af"
+license_mit_sha256 = "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1"
+license_apache_sha256 = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+copyright_library_html_sha256 = "78c163fcec50e64bfd85fedb850c273595602fafa2b41f30f75d4e410b80ee83"
+
+[toolchain.rust_std."1.97.1"]
+source_url = "https://github.com/rust-lang/rust/tree/1.97.1"
+copyright_sha256 = "411f49b090643ffe046ae9abcbc71d174a2a207cb92f2185fb393226dbd399a8"
+license_mit_sha256 = "ed52e551bb7742745a2c0e24f031ce00215c0828584fcf9973006ce285cd68b8"
+license_apache_sha256 = "95bd3988beee069fa2848f648dab43cc6e0b2add2ad6bcb17360caf749802bcc"
+copyright_library_html_sha256 = "0a65bb747c49c7bb816cbc7188319bd6e4e8d08091c1190b8a3c0971c47968ed"
+
+[toolchain.linux_zig]
+version = "0.16.0"
+license_sha256 = "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177"
+libcxx_license_sha256 = "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+libcxxabi_license_sha256 = "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+libunwind_license_sha256 = "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+
+[source.sherpa_onnx]
+version = "2.0.3"
+license = "Apache-2.0"
+url = "https://github.com/k2-fsa/sherpa-onnx/archive/refs/tags/v2.0.3.tar.gz"
+sha256 = "40e2ded061e16eda9750a49d1dee78ba308d5c37fc544108d8a660611d3b4c8d"
+
+[source.patches.kaldi_hmm_gmm_msvc_md]
+path = "core/speech-worker-helper/patches/kaldi-hmm-gmm-msvc-md.patch"
+sha256 = "961bdde21ee6491fe5eba6733dd27a68fecd0f416597172ee047e038176791ec"
+target_member = "kaldi-hmm-gmm-1.2.1/CMakeLists.txt"
+preimage_sha256 = "7b68f5f90159cce557247ad27180b7c58cbd27af2c8dd9ecf29e167a8016de51"
+postimage_sha256 = "72ba6f3395a050f90dc5c2ce0679a4aef2a09dd31d318e49f614022d4b9a90df"
+
+[[source.fetchcontent_deps]]
+name = "kaldi-native-fbank"
+version = "1.23.1"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/kaldi-native-fbank/archive/refs/tags/v1.23.1.tar.gz"
+sha256 = "c9722d55bf791d591baf6f79c8db8c66b7eeacf3bec59a4ac37864eacf2e8f37"
+
+[[source.fetchcontent_deps]]
+name = "kissfft"
+version = "febd4caeed32e33ad8b2e0bb5ea77542c40f18ec"
+license = "BSD-3-Clause"
+url = "https://github.com/mborgerding/kissfft/archive/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec.zip"
+sha256 = "497103e664168ebe39580b757adbe616f6cf85a16572af581ca7bc42d0ab13fd"
+
+[[source.fetchcontent_deps]]
+name = "eigen"
+version = "5.0.1"
+license = "MPL-2.0"
+url = "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz"
+sha256 = "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec"
+
+[[source.fetchcontent_deps]]
+name = "kaldi_native_io"
+version = "1.23.2"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/kaldi_native_io/archive/refs/tags/v1.23.2.tar.gz"
+sha256 = "8c0eadd3aa2d9cafe62e82c2e3075a57bc41cac7e83f9553671413f07b070426"
+
+[[source.fetchcontent_deps]]
+name = "openfst"
+version = "v1.8.5-2026-07-09"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/openfst/archive/refs/tags/v1.8.5-2026-07-09.tar.gz"
+sha256 = "2ff712a32952fcb01d351121a6bc8ccf4fdc6b2aa06ce8df2b3095dedd518c0e"
+
+[[source.fetchcontent_deps]]
+name = "utf8proc"
+version = "2.12.0"
+license = "MIT"
+url = "https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.12.0.tar.gz"
+sha256 = "f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111"
+
+[[source.fetchcontent_deps]]
+name = "kaldifst"
+version = "1.9.0"
+license = "Apache-2.0"
+url = "https://github.com/k2-fsa/kaldifst/archive/refs/tags/v1.9.0.tar.gz"
+sha256 = "225d8377d1d262e3aedab23558fead106b4cbc83462fb29f1c5e7d9e3b0c14dd"
+
+[[source.fetchcontent_deps]]
+name = "kaldi-decoder"
+version = "0.4.0"
+license = "Apache-2.0"
+url = "https://github.com/k2-fsa/kaldi-decoder/archive/refs/tags/v0.4.0.tar.gz"
+sha256 = "078f2ebb9927c19445096549f880b4ac6db14b7eeb263062f50697873901c955"
+
+[[source.fetchcontent_deps]]
+name = "kaldi-hmm-gmm"
+version = "1.2.1"
+license = "Apache-2.0"
+url = "https://github.com/csukuangfj/kaldi-hmm-gmm/archive/refs/tags/v1.2.1.tar.gz"
+sha256 = "8344681ef464373bab54d548877ffa1cc82c16097e4f0975ce7b497c2e5b6e33"
+
+[[source.fetchcontent_deps]]
+name = "simple-sentencepiece"
+version = "0.7"
+license = "Apache-2.0"
+url = "https://github.com/pkufool/simple-sentencepiece/archive/refs/tags/v0.7.tar.gz"
+sha256 = "1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af"
+
+[[source.fetchcontent_deps]]
+name = "nlohmann-json"
+version = "3.12.0"
+license = "MIT"
+url = "https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz"
+sha256 = "4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187"
+
+[runtime.unix]
+version = "1.31.0"
+ort_source_revision = "402979ac1bef89dcd55add41eaa7277c407599eb"
+ort_eigen_revision = "1d8b82b0740839c0de7f1242a3585e3390ff5f33"
+ort_eigen_sha256 = "6a60d76351f97132669daeeb721d6bf14b008101883ad2d687a3201c5c461eb0"
+linux_max_glibc = "2.28"
+linux_build_lane = "GNU Zig"
+macos_min_os = "15.0"
+
+[runtime.unix.linux_x86_64]
+filename = "onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/0d/ac/67ebbaab4b3083f2a6b27ee6c4aa400c7f8d6c72b5499aac7e4cd6ba74f5/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl"
+sha256 = "37fd78cee5160c7a43a1730ccb3682ffd880af9c9e80385d625c0c2f8b125809"
+ort_library_name = "libonnxruntime.so.1.31.0"
+ort_library_sha256 = "21901b1b02233484b80888c16f4f5473742f796bf5528d5d0c4073dbe9802001"
+
+[runtime.unix.linux_aarch64]
+filename = "onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl"
+url = "https://files.pythonhosted.org/packages/8a/d0/3677fe93ec0fa3c637744aa4c3ae6ef89a93ee229cd3c5157820f267c7bd/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl"
+sha256 = "ad663106f6eeff3d454f24a786450459d07f30e74863851104fc1b8b3f368127"
+ort_library_name = "libonnxruntime.so.1.31.0"
+ort_library_sha256 = "b79d2fcf36b8870f4b2da95784a6ad846c47f05511ffa7be409c79a44f9dc9a4"
+
+[runtime.unix.macos_arm64]
+filename = "onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl"
+url = "https://files.pythonhosted.org/packages/e0/2b/117f94d73a3bac4276c285c47e384e1b3ea67b191aa4c7592df9d3f4a136/onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl"
+sha256 = "0ba02a44acb6203040354d9a1f160e3f37a43feac7bb05caa3e0ea545efed505"
+ort_library_name = "libonnxruntime.1.31.0.dylib"
+ort_library_unsigned_sha256 = "9d2945b4de2ca594608f33b99498c8a81e6696e75da7ae9c67bc9ad3cc36c0d6"
+
+[runtime.windows]
+version = "1.25.0"
+ort_source_revision = "7a71bc575b189cdedea7fa2c0f87389f870bd10e"
+ort_eigen_revision = "1d8b82b0740839c0de7f1242a3585e3390ff5f33"
+ort_eigen_sha256 = "6a60d76351f97132669daeeb721d6bf14b008101883ad2d687a3201c5c461eb0"
+ort_inputs_manifest = "core/distribution/onnx-windows-inputs.toml"
+reduced_ops_config = "core/speech-worker-helper/speech-required-operators.config"
+reduced_ops_sha256 = "ea82505e3f4bef8c67fd92cc952f89b346fe19eab18c3dbff08e1f078bb27a5a"
+telemetry = false
+telemetry_cmake_define = "onnxruntime_USE_TELEMETRY=OFF"
+msvc_redist_version = "14.44.35112"
+arm64_source_patch = "core/distribution/patches/onnxruntime-arm64-fp16-activation.patch"
+arm64_source_patch_sha256 = "453619afbf05d9005a582ce987f82883c89968a2092cbfa4fc86e08c07f241f8"
+arm64_kleidiai_version = "1.20.0"
+arm64_kleidiai_url = "https://github.com/ARM-software/kleidiai/archive/refs/tags/v1.20.0.tar.gz"
+arm64_kleidiai_sha256 = "e4b84c369f0f39af1660ac71c30f74038d4b89e1f20dde070bb96398382a111f"
+arm64_kleidiai_license_sha256 = "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
+
+[runtime.windows.windows_x86_64]
+msvc_notice_path = "core/speech-worker-helper/windows-x86_64-msvc-NOTICE.md"
+msvc_notice_sha256 = "2a058e9e136cc22653e82784e5fd81a83cac2dac8734a4bff4c742548565da1b"
+crt_vsix_filename = "Microsoft.VC.14.44.17.14.CRT.Redist.X64.base.vsix"
+crt_vsix_sha256 = "4aaf54db0bfc9435f7c3660e1a00237a4b556042bfeea64bde44c2e0194e6ee5"
+
+[runtime.windows.windows_x86_64.crt_dlls]
+"msvcp140.dll" = "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+"msvcp140_1.dll" = "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
+"vcruntime140.dll" = "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+"vcruntime140_1.dll" = "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+
+[runtime.windows.windows_aarch64]
+msvc_notice_path = "core/speech-worker-helper/windows-aarch64-msvc-NOTICE.md"
+msvc_notice_sha256 = "235fba736ac9c07dcc7ee4bf0eaa0a8efa68138a622df60e328ae401fdfe6cd9"
+crt_vsix_filename = "Microsoft.VC.14.44.17.14.CRT.Redist.ARM64.base.vsix"
+crt_vsix_sha256 = "fc8f37250188509818258582758a3b704810c77b6d25845486d583ea99d9aa1f"
+
+[runtime.windows.windows_aarch64.crt_dlls]
+"msvcp140.dll" = "045faeab0b5710816ae160ea20dae8495ffc11bb51feca15d22aaf7ff3752cb3"
+"msvcp140_1.dll" = "af9dd287c5e5d47186fec391099e140bf9e758245d39c78e94f8cb4ffaada1e5"
+"vcruntime140.dll" = "d8a8513921544569837e400d37cc71302819967ae6defa932266a7ecb41dbaf9"

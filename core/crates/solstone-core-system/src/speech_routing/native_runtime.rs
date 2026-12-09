@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -105,6 +105,22 @@ pub fn is_repairable_component_integrity_code(code: &str) -> bool {
 pub fn map_adapter_kind(adapter: sp::AdapterKind) -> wire::AdapterKind {
     match adapter {
         sp::AdapterKind::SherpaNemoCtcV1 => wire::AdapterKind::SherpaNemoCtcV1,
+        sp::AdapterKind::SherpaNemoTransducerV1 => wire::AdapterKind::SherpaNemoTransducerV1,
+        sp::AdapterKind::SherpaZipformerTransducerV1 => {
+            wire::AdapterKind::SherpaZipformerTransducerV1
+        }
+    }
+}
+
+/// Map a 2A graph `MemberRole` onto its corresponding `solstone-core-speech-wire::ModelRole`.
+#[must_use]
+pub fn map_graph_member_role(role: sp::MemberRole) -> Option<wire::ModelRole> {
+    match role {
+        sp::MemberRole::ModelGraph => Some(wire::ModelRole::Graph),
+        sp::MemberRole::EncoderGraph => Some(wire::ModelRole::EncoderGraph),
+        sp::MemberRole::DecoderGraph => Some(wire::ModelRole::DecoderGraph),
+        sp::MemberRole::JoinerGraph => Some(wire::ModelRole::JoinerGraph),
+        sp::MemberRole::Weights | sp::MemberRole::Tokenizer | sp::MemberRole::Notice => None,
     }
 }
 
@@ -1020,26 +1036,66 @@ impl sp::PackReadinessProbe for NativeSpeechRuntimeProbe {
         descriptor: &sp::FamilyDescriptor,
         staged_dir: &Path,
     ) -> Result<(), String> {
+        descriptor
+            .validate()
+            .map_err(|_| "staged_descriptor_invalid".to_owned())?;
         sp::StructuralNoticeProbe.verify_staged(descriptor, staged_dir)?;
         self.verify_runtime_for_family(descriptor, staged_dir)
             .map_err(|err| err.code().to_owned())?;
 
-        // Pre-ORT staged ONNX graph external-data and metadata verification.
+        let staged_meta =
+            fs::symlink_metadata(staged_dir).map_err(|_| "staged_dir_missing".to_owned())?;
+        if !staged_meta.file_type().is_dir() || is_reparse_or_symlink(&staged_meta) {
+            return Err("staged_dir_invalid_type".to_owned());
+        }
+        let staged_canonical = staged_dir
+            .canonicalize()
+            .map_err(|_| "staged_dir_canonicalize_failed".to_owned())?;
+
+        // Pre-ORT staged ONNX graph external-data and adapter-routed metadata verification.
+        let wire_adapter = map_adapter_kind(descriptor.adapter);
         let mut external_sizes: BTreeMap<String, u64> = BTreeMap::new();
         for member in &descriptor.members {
             if member.role == sp::MemberRole::Weights {
-                external_sizes.insert(member.filename.clone(), member.size_bytes);
+                if !wire::is_safe_plain_filename(&member.filename) {
+                    return Err("staged_weights_filename_invalid".to_owned());
+                }
+                let weights_path = staged_canonical.join(&member.filename);
+                let meta = fs::symlink_metadata(&weights_path)
+                    .map_err(|_| "staged_weights_missing".to_owned())?;
+                if !meta.file_type().is_file() || is_reparse_or_symlink(&meta) {
+                    return Err("staged_weights_invalid_type".to_owned());
+                }
+                let canonical = weights_path
+                    .canonicalize()
+                    .map_err(|_| "staged_weights_escape".to_owned())?;
+                if canonical.parent() != Some(staged_canonical.as_path()) {
+                    return Err("staged_weights_escape".to_owned());
+                }
+                if meta.len() == 0 || meta.len() != member.size_bytes {
+                    return Err("staged_weights_size_invalid".to_owned());
+                }
+                external_sizes.insert(member.filename.clone(), meta.len());
             }
         }
         for member in &descriptor.members {
-            if member.role != sp::MemberRole::ModelGraph {
+            let Some(wire_role) = map_graph_member_role(member.role) else {
                 continue;
+            };
+            if !wire::is_safe_plain_filename(&member.filename) {
+                return Err("staged_onnx_graph_filename_invalid".to_owned());
             }
-            let graph_path = staged_dir.join(&member.filename);
+            let graph_path = staged_canonical.join(&member.filename);
             let meta = fs::symlink_metadata(&graph_path)
                 .map_err(|_| "staged_onnx_graph_missing".to_owned())?;
             if !meta.file_type().is_file() || is_reparse_or_symlink(&meta) {
                 return Err("staged_onnx_graph_invalid_type".to_owned());
+            }
+            let canonical = graph_path
+                .canonicalize()
+                .map_err(|_| "staged_onnx_graph_escape".to_owned())?;
+            if canonical.parent() != Some(staged_canonical.as_path()) {
+                return Err("staged_onnx_graph_escape".to_owned());
             }
             if meta.len() == 0
                 || meta.len() > MAX_STAGED_ONNX_GRAPH_BYTES
@@ -1047,11 +1103,23 @@ impl sp::PackReadinessProbe for NativeSpeechRuntimeProbe {
             {
                 return Err("staged_onnx_graph_size_invalid".to_owned());
             }
-            let bytes =
-                fs::read(&graph_path).map_err(|_| "staged_onnx_graph_read_failed".to_owned())?;
+            let mut file = fs::File::open(&canonical)
+                .map_err(|_| "staged_onnx_graph_read_failed".to_owned())?;
+            let mut bytes = Vec::with_capacity(member.size_bytes as usize);
+            std::io::Read::take(&mut file, MAX_STAGED_ONNX_GRAPH_BYTES.saturating_add(1))
+                .read_to_end(&mut bytes)
+                .map_err(|_| "staged_onnx_graph_read_failed".to_owned())?;
+            if bytes.len() as u64 != member.size_bytes {
+                return Err("staged_onnx_graph_size_invalid".to_owned());
+            }
+            if wire::sha256_hex(&bytes) != member.sha256 {
+                return Err("staged_onnx_graph_digest_mismatch".to_owned());
+            }
             let summary = wire::inspect_and_verify_onnx_graph(&bytes, &external_sizes)
                 .map_err(|_| "staged_onnx_graph_rejected".to_owned())?;
-            wire::verify_expected_model_metadata(
+            wire::verify_adapter_graph_metadata(
+                wire_adapter,
+                wire_role,
                 &summary,
                 descriptor.expected_vocab_size,
                 descriptor.expected_subsampling_factor,
@@ -1653,5 +1721,247 @@ sha256 = "{}"
                 repairable: true,
             }
         );
+    }
+
+    fn build_minimal_onnx_with_meta(
+        domain: &str,
+        ext_ref: Option<(&str, u64, u64)>,
+        meta: &[(&str, &str)],
+    ) -> Vec<u8> {
+        let mut graph = Vec::new();
+        if let Some((weights_name, offset, length)) = ext_ref {
+            let mut tensor = Vec::new();
+            encode_len_delim(13, &encode_kv("location", weights_name), &mut tensor);
+            encode_len_delim(13, &encode_kv("offset", &offset.to_string()), &mut tensor);
+            encode_len_delim(13, &encode_kv("length", &length.to_string()), &mut tensor);
+            encode_varint_field(14, 1, &mut tensor);
+            encode_len_delim(5, &tensor, &mut graph);
+        }
+        let mut opset = Vec::new();
+        if !domain.is_empty() {
+            encode_len_delim(1, domain.as_bytes(), &mut opset);
+        }
+        encode_varint_field(2, 17, &mut opset);
+        let mut model = Vec::new();
+        encode_varint_field(1, 9, &mut model);
+        encode_len_delim(7, &graph, &mut model);
+        encode_len_delim(8, &opset, &mut model);
+        for &(k, v) in meta {
+            encode_len_delim(14, &encode_kv(k, v), &mut model);
+        }
+        model
+    }
+
+    fn build_staged_thai_pack(
+        staged_dir: &Path,
+        enc_bytes: &[u8],
+        dec_bytes: &[u8],
+        joi_bytes: &[u8],
+        weights_bytes: &[u8],
+    ) -> sp::FamilyDescriptor {
+        let tokens = b"<blk> 0\n".to_vec();
+        let notice = b"Pathumma notice\n".to_vec();
+        fs::create_dir_all(staged_dir).expect("create staged dir");
+        fs::write(staged_dir.join("encoder.int8.weights"), weights_bytes).expect("write weights");
+        fs::write(staged_dir.join("encoder.int8.onnx"), enc_bytes).expect("write enc");
+        fs::write(staged_dir.join("decoder.onnx"), dec_bytes).expect("write dec");
+        fs::write(staged_dir.join("joiner.onnx"), joi_bytes).expect("write joi");
+        fs::write(staged_dir.join("tokens.txt"), &tokens).expect("write tokens");
+        fs::write(staged_dir.join("NOTICE.txt"), &notice).expect("write notice");
+        let toml = format!(
+            r#"
+schema = 1
+unit = "speech-pathumma-0.6b-ext2"
+family_id = "pathumma-0.6b-ext2"
+revision = "r1"
+upstream_repo = "nectec/Pathumma-asr-rnnt-0.6b"
+upstream_revision = "09950c860c624fbc4a8a94ac7675a85e4c0b4818"
+adapter = "sherpa-nemo-transducer-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+expected_vocab_size = 2048
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "pathumma-0.6b-ext2-r1-th"
+language_tag = "th"
+graph_member = "encoder.int8.onnx"
+decoder_member = "decoder.onnx"
+joiner_member = "joiner.onnx"
+
+[[members]]
+filename = "encoder.int8.weights"
+role = "weights"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "encoder.int8.onnx"
+role = "encoder_graph"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "decoder.onnx"
+role = "decoder_graph"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "joiner.onnx"
+role = "joiner_graph"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+            weights_bytes.len(),
+            wire::sha256_hex(weights_bytes),
+            enc_bytes.len(),
+            wire::sha256_hex(enc_bytes),
+            dec_bytes.len(),
+            wire::sha256_hex(dec_bytes),
+            joi_bytes.len(),
+            wire::sha256_hex(joi_bytes),
+            tokens.len(),
+            wire::sha256_hex(&tokens),
+            notice.len(),
+            wire::sha256_hex(&notice),
+        );
+        sp::FamilyDescriptor::from_toml_str(&toml).expect("valid thai descriptor")
+    }
+
+    #[test]
+    fn v1_component_rejects_transducer_before_install_and_v2_verifies_all_three_graphs() {
+        let Some(target) = host_speech_component_target() else {
+            return;
+        };
+        let tmp = TempDir::new().expect("tempdir");
+        let data_v1 = tmp.path().join("data-v1");
+        let data_v2 = tmp.path().join("data-v2");
+        let weights = vec![0u8; 512];
+        let enc = build_minimal_onnx_with_meta(
+            "",
+            Some(("encoder.int8.weights", 0, 512)),
+            &[
+                ("vocab_size", "2048"),
+                ("subsampling_factor", "8"),
+                ("model_type", "EncDecRNNTBPEModel"),
+            ],
+        );
+        let dec = build_minimal_onnx_with_meta("", None, &[]);
+        let joi = build_minimal_onnx_with_meta("", None, &[]);
+        let staged_ok = tmp.path().join("staged-ok");
+        let desc = build_staged_thai_pack(&staged_ok, &enc, &dec, &joi, &weights);
+
+        // 1. Old v1 CTC-only helper rejects Thai transducer BEFORE any download/install.
+        let (v1_pin, _) = write_test_component(
+            &data_v1,
+            target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            None,
+        );
+        let v1_probe = NativeSpeechRuntimeProbe::with_pin(data_v1, v1_pin);
+        assert_eq!(
+            v1_probe.inspect_component_status(&desc, None),
+            SpeechComponentStatus::IntegrityFailed {
+                code: "speech_runtime_adapter_unsupported",
+                repairable: false,
+            }
+        );
+        // Same v1 helper still accepts Indic CTC pack cleanly.
+        let indic_staged = tmp.path().join("staged-indic");
+        let indic_onnx = build_minimal_onnx("", "weights.bin", 0, 256, 5633, 8);
+        let indic_desc = build_staged_pack(&indic_staged, &indic_onnx, &weights);
+        assert!(matches!(
+            v1_probe.inspect_component_status(&indic_desc, None),
+            SpeechComponentStatus::Verified(_)
+        ));
+        v1_probe
+            .verify_staged(&indic_desc, &indic_staged)
+            .expect("v1 probe accepts Indic CTC");
+
+        // 2. Unified v2 helper verifies all 3 Thai graphs (encoder + empty-meta decoder + joiner).
+        let (v2_pin, _) = write_test_component(
+            &data_v2,
+            target,
+            vec![
+                wire::AdapterKind::SherpaNemoCtcV1,
+                wire::AdapterKind::SherpaNemoTransducerV1,
+                wire::AdapterKind::SherpaZipformerTransducerV1,
+            ],
+            None,
+        );
+        let v2_probe = NativeSpeechRuntimeProbe::with_pin(data_v2, v2_pin);
+        v2_probe
+            .verify_staged(&desc, &staged_ok)
+            .expect("v2 probe verifies valid 3-graph Thai pack");
+
+        // 3. Contrib op domain (com.microsoft) inside decoder.onnx MUST be rejected pre-ORT.
+        let bad_dec = build_minimal_onnx_with_meta("com.microsoft", None, &[]);
+        let staged_bad_dec = tmp.path().join("staged-bad-dec");
+        let desc_bad_dec = build_staged_thai_pack(&staged_bad_dec, &enc, &bad_dec, &joi, &weights);
+        assert_eq!(
+            v2_probe.verify_staged(&desc_bad_dec, &staged_bad_dec),
+            Err("staged_onnx_graph_rejected".to_owned())
+        );
+
+        // 4. Out-of-bounds external tensor reference in joiner.onnx MUST be rejected pre-ORT.
+        let bad_joi =
+            build_minimal_onnx_with_meta("", Some(("encoder.int8.weights", 0, 1024)), &[]);
+        let staged_bad_joi = tmp.path().join("staged-bad-joi");
+        let desc_bad_joi = build_staged_thai_pack(&staged_bad_joi, &enc, &dec, &bad_joi, &weights);
+        assert_eq!(
+            v2_probe.verify_staged(&desc_bad_joi, &staged_bad_joi),
+            Err("staged_onnx_graph_rejected".to_owned())
+        );
+
+        // 5. Missing vocab_size metadata on encoder.int8.onnx MUST be rejected pre-ORT.
+        let bad_enc = build_minimal_onnx_with_meta(
+            "",
+            Some(("encoder.int8.weights", 0, 512)),
+            &[("subsampling_factor", "8")],
+        );
+        let staged_bad_enc = tmp.path().join("staged-bad-enc");
+        let desc_bad_enc = build_staged_thai_pack(&staged_bad_enc, &bad_enc, &dec, &joi, &weights);
+        assert_eq!(
+            v2_probe.verify_staged(&desc_bad_enc, &staged_bad_enc),
+            Err("staged_onnx_metadata_mismatch".to_owned())
+        );
+
+        // 6. Tampered graph bytes with matching length MUST be rejected via SHA-256 check.
+        let mut tampered_dec = dec.clone();
+        tampered_dec[0] ^= 0xFF;
+        fs::write(staged_ok.join("decoder.onnx"), &tampered_dec).unwrap();
+        assert_eq!(
+            v2_probe.verify_staged(&desc, &staged_ok),
+            Err("staged_onnx_graph_digest_mismatch".to_owned())
+        );
+        fs::write(staged_ok.join("decoder.onnx"), &dec).unwrap();
+
+        // 7. Truncated or missing staged weights MUST be rejected before ORT inspection.
+        fs::write(staged_ok.join("encoder.int8.weights"), &weights[..16]).unwrap();
+        assert_eq!(
+            v2_probe.verify_staged(&desc, &staged_ok),
+            Err("staged_weights_size_invalid".to_owned())
+        );
+        fs::write(staged_ok.join("encoder.int8.weights"), &weights).unwrap();
     }
 }

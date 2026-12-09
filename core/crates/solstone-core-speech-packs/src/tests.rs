@@ -256,6 +256,8 @@ fn catalog_validation_rejects_unsafe_filenames_digests_roles_and_unknown_fields(
         profile_id: base.profiles[0].profile_id.clone(),
         language_tag: "mr".to_owned(),
         graph_member: "hi.int8.onnx".to_owned(),
+        decoder_member: None,
+        joiner_member: None,
     });
     assert!(dup_prof.validate().is_err());
 
@@ -264,6 +266,8 @@ fn catalog_validation_rejects_unsafe_filenames_digests_roles_and_unknown_fields(
         profile_id: "indic-600m-ext2-r1-hi-alt".to_owned(),
         language_tag: "hi".to_owned(),
         graph_member: "hi.int8.onnx".to_owned(),
+        decoder_member: None,
+        joiner_member: None,
     });
     assert!(dup_lang.validate().is_err());
 
@@ -1236,11 +1240,15 @@ mod full_suite {
                     profile_id: INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
                     language_tag: "hi".to_owned(),
                     graph_member: "hi.int8.onnx".to_owned(),
+                    decoder_member: None,
+                    joiner_member: None,
                 },
                 ProfileDescriptor {
                     profile_id: INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
                     language_tag: "te".to_owned(),
                     graph_member: "te.int8.onnx".to_owned(),
+                    decoder_member: None,
+                    joiner_member: None,
                 },
             ],
             members,

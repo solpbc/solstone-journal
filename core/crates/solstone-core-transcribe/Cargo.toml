@@ -31,6 +31,12 @@ path = "tests/speech_worker_adapter.rs"
 harness = false
 required-features = ["full-tests", "test-hooks"]
 
+[[test]]
+name = "speech_worker_thai"
+path = "tests/speech_worker_thai.rs"
+harness = false
+required-features = ["full-tests", "test-hooks"]
+
 [dependencies]
 unicode-normalization.workspace = true
 unicode-segmentation = "1.13.3"

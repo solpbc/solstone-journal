@@ -498,6 +498,8 @@ mod desktop {
                 profile_id: "indic-600m-ext2-r1-te".to_owned(),
                 language_tag: "te".to_owned(),
                 graph_member: "te.int8.onnx".to_owned(),
+                decoder_member: None,
+                joiner_member: None,
             }],
             members: vec![
                 PackMember {

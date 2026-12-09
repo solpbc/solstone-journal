@@ -20,8 +20,13 @@ pub const HOSTED_SPEECH_V2_PROTOCOL: u16 = 2;
 /// Canonical 16 kHz mono PCM sample rate required by hosted speech v2 profiles.
 pub const HOSTED_SPEECH_V2_SAMPLE_RATE: u32 = 16_000;
 
-/// Maximum bounded audio window length (15 s at 16 kHz) for hosted speech v2 requests.
-pub const HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES: u32 = 240_000;
+/// Maximum bounded audio window length (15 s at 16 kHz) for Indic CTC hosted speech v2 profiles.
+pub const HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES: u32 = 240_000;
+
+/// Maximum bounded audio window length (30 s at 16 kHz) admitted by the hosted speech v2
+/// wire protocol ceiling. Individual profiles enforce their own lower negotiated bound
+/// (for example 240,000 samples / 15 s for Indic CTC profiles).
+pub const HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES: u32 = 480_000;
 
 /// Timing precision declared by a hosted speech v2 profile.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -539,5 +544,40 @@ mod tests {
                 )
                 .is_some()
         );
+    }
+
+    #[test]
+    fn hosted_v2_30s_ceiling_admits_thai_30s_and_keeps_indic_15s_and_empty_prod_table() {
+        assert_eq!(HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES, 240_000);
+        assert_eq!(HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES, 480_000);
+        assert!(COMPILED_HOSTED_SPEECH_CAPABILITIES.is_empty());
+
+        let te_15s = HostedSpeechCapabilityTuple {
+            image_pcr_sha256: PIN_A,
+            language_tag: "te",
+            profile_id: TE_PROFILE,
+            protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+            sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+            max_window_samples: HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
+            overlap_samples: 24_000,
+            precision: HostedV2Precision::TokenOnset,
+        };
+        let th_30s = HostedSpeechCapabilityTuple {
+            image_pcr_sha256: PIN_A,
+            language_tag: "th",
+            profile_id: "pathumma-0.6b-ext2-r1-th",
+            protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+            sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+            max_window_samples: 480_000,
+            overlap_samples: 24_000,
+            precision: HostedV2Precision::TokenOnset,
+        };
+        let th_over = HostedSpeechCapabilityTuple {
+            max_window_samples: 480_001,
+            ..th_30s
+        };
+        assert!(is_valid_hosted_capability_tuple(&te_15s));
+        assert!(is_valid_hosted_capability_tuple(&th_30s));
+        assert!(!is_valid_hosted_capability_tuple(&th_over));
     }
 }

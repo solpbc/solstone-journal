@@ -850,7 +850,12 @@ impl HostSpeechPackManager {
             .ok_or_else(|| {
                 SpeechPackError::Integrity("catalog descriptor missing NOTICE.txt".to_owned())
             })?;
-        let embedded = crate::catalog::INDIC_600M_EXT2_R1_NOTICE_BYTES;
+        let embedded = crate::catalog::SpeechPackCatalog::embedded_notice_bytes(&demand.family_id)
+            .ok_or_else(|| {
+                SpeechPackError::Integrity(
+                    "embedded catalog NOTICE.txt missing for family".to_owned(),
+                )
+            })?;
         let embedded_sha = {
             use sha2::{Digest, Sha256};
             let digest = Sha256::digest(embedded);

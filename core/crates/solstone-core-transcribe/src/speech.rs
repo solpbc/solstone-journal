@@ -133,6 +133,67 @@ impl StreamingNfc {
     }
 }
 
+/// Policy governing synthetic ASCII space insertion across window seams where
+/// token 0 of the following window lost its leading SentencePiece separator.
+#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SeamSpacing {
+    /// Never insert synthetic spaces across window seams (Parakeet baseline).
+    #[cfg(any(test, target_os = "linux", windows))]
+    None,
+    /// Always insert a space across non-overlapping/fallback seams unless
+    /// whitespace is already present (space-delimited Indic CTC adapters).
+    AlwaysSpace,
+    /// Preserve unspaced Thai/Han joins across seams while inserting a single
+    /// space when Latin/ASCII word boundaries (or Thai/Han <-> Latin transitions)
+    /// meet across a non-overlapping, fallback, or inter-interval seam.
+    MixedLatinWordBoundary,
+}
+
+#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
+fn is_unspaced_thai_or_han(ch: char) -> bool {
+    matches!(
+        ch as u32,
+        0x0E00..=0x0E7F // Thai
+            | 0x3400..=0x4DBF // CJK Unified Ideographs Extension A
+            | 0x4E00..=0x9FFF // CJK Unified Ideographs
+            | 0xF900..=0xFAFF // CJK Compatibility Ideographs
+            | 0x20000..=0x323AF // CJK Extensions B..I
+    )
+}
+
+#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
+fn is_spaced_word_char(ch: char) -> bool {
+    ch.is_alphanumeric() && !is_unspaced_thai_or_han(ch)
+}
+
+#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
+pub(crate) fn needs_seam_space(spacing: SeamSpacing, left: &str, right: &str) -> bool {
+    if left.is_empty()
+        || right.is_empty()
+        || left.ends_with(char::is_whitespace)
+        || right.starts_with(char::is_whitespace)
+    {
+        return false;
+    }
+    match spacing {
+        #[cfg(any(test, target_os = "linux", windows))]
+        SeamSpacing::None => false,
+        SeamSpacing::AlwaysSpace => true,
+        SeamSpacing::MixedLatinWordBoundary => {
+            let (Some(l), Some(r)) = (left.chars().next_back(), right.chars().next()) else {
+                return false;
+            };
+            let ascii_clause_or_closing =
+                matches!(l, '.' | ',' | '!' | '?' | ':' | ';' | ')' | ']' | '%');
+            (is_spaced_word_char(l) && is_spaced_word_char(r))
+                || (is_unspaced_thai_or_han(l) && is_spaced_word_char(r))
+                || (is_spaced_word_char(l) && is_unspaced_thai_or_han(r))
+                || (ascii_clause_or_closing && (r.is_alphabetic() || is_unspaced_thai_or_han(r)))
+        }
+    }
+}
+
 /// Decode one retained interval. A failed window discards the entire interval.
 #[cfg(any(test, target_os = "linux", windows))]
 pub(crate) fn recognize_windows<E>(
@@ -140,17 +201,17 @@ pub(crate) fn recognize_windows<E>(
     policy: solstone_core_parakeet_wire::chunk::AcousticWindows,
     decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
 ) -> Result<Recognition, E> {
-    recognize_windows_with_spacing(pcm, policy, false, decode)
+    recognize_windows_with_spacing(pcm, policy, SeamSpacing::None, decode)
 }
 
-/// Decode one retained interval across bounded acoustic windows, optionally
-/// inserting a single space across non-overlapping and fallback-cut seams for
-/// space-delimited token-precision adapters whose token 0 omits leading whitespace.
+/// Decode one retained interval across bounded acoustic windows, applying
+/// [`SeamSpacing`] at non-overlapping and fallback-cut seams where window token 0
+/// omits leading whitespace.
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn recognize_windows_with_spacing<E>(
     pcm: &[f32],
     policy: solstone_core_parakeet_wire::chunk::AcousticWindows,
-    space_delimited_seams: bool,
+    seam_spacing: SeamSpacing,
     mut decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
 ) -> Result<Recognition, E> {
     let windows = policy.plan(pcm.len());
@@ -189,8 +250,8 @@ pub(crate) fn recognize_windows_with_spacing<E>(
         let cur_win = windows[idx + 1];
         if prev_win.slice_end <= cur_win.slice_start {
             // Non-overlapping windows share no PCM; never deduplicate across them.
-            if space_delimited_seams && !acc.is_empty() {
-                prepend_space_if_needed(acc.last(), &mut next_units);
+            if !acc.is_empty() {
+                prepend_space_if_needed(seam_spacing, acc.last(), &mut next_units);
             }
             min_left_idx = acc.len();
             acc.extend(next_units);
@@ -201,7 +262,7 @@ pub(crate) fn recognize_windows_with_spacing<E>(
                 prev_win,
                 cur_win,
                 min_left_idx,
-                space_delimited_seams,
+                seam_spacing,
             );
         }
     }
@@ -226,14 +287,18 @@ pub(crate) fn recognize_windows_with_spacing<E>(
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-fn prepend_space_if_needed(prev_last: Option<&AtomicUnit>, next_units: &mut [AtomicUnit]) {
+fn prepend_space_if_needed(
+    seam_spacing: SeamSpacing,
+    prev_last: Option<&AtomicUnit>,
+    next_units: &mut [AtomicUnit],
+) {
     let Some(prev) = prev_last else {
         return;
     };
     let Some(first) = next_units.first_mut() else {
         return;
     };
-    if prev.text.ends_with(char::is_whitespace) || first.text.starts_with(char::is_whitespace) {
+    if !needs_seam_space(seam_spacing, &prev.text, &first.text) {
         return;
     }
     if let Some(first_span) = first.spans.first_mut() {
@@ -411,7 +476,7 @@ fn reconcile_overlap_pair(
     prev_win: solstone_core_parakeet_wire::chunk::PcmChunk,
     cur_win: solstone_core_parakeet_wire::chunk::PcmChunk,
     min_left_idx: usize,
-    space_delimited_seams: bool,
+    seam_spacing: SeamSpacing,
 ) -> usize {
     const MAX_CANDIDATE_UNITS: usize = 256;
     const MATCH_BASE_SCORE: i32 = 10;
@@ -627,8 +692,8 @@ fn reconcile_overlap_pair(
         skip_right += 1;
     }
     acc.truncate(keep_left);
-    if space_delimited_seams && keep_left > 0 && skip_right == 0 {
-        prepend_space_if_needed(acc.last(), &mut next_units);
+    if keep_left > 0 && skip_right == 0 {
+        prepend_space_if_needed(seam_spacing, acc.last(), &mut next_units);
     }
     acc.extend(next_units.into_iter().skip(skip_right));
     keep_left
@@ -1298,5 +1363,243 @@ mod tests {
         };
         assert!(!state.observe(&word(" long", 0.0), None));
         assert!(!state.observe(&word(" pause", 5.0), None));
+    }
+
+    #[test]
+    fn mixed_latin_seam_spacing_preserves_english_spaces_and_unspaced_thai_han() {
+        // Direct boundary predicate checks.
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "Wild",
+            "Card"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "ค่า",
+            "pH"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "pH",
+            "ของ"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "模型",
+            "PyTorch"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "เหตุ",
+            "ผล"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "中文",
+            "测试"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "ค่า ",
+            "pH"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "Wild",
+            "."
+        ));
+        assert!(!needs_seam_space(SeamSpacing::None, "Wild", "Card"));
+
+        // Non-overlapping 2-window seam (zero overlap): English "Wild" | "Card" keeps space,
+        // Thai "เหตุ" | "ผล" stays unspaced, Han "中文" | "测试" stays unspaced.
+        let policy_zero =
+            solstone_core_parakeet_wire::chunk::AcousticWindows::bounded(16_000, 0).unwrap();
+        let pcm_2s = vec![0.0_f32; 32_000];
+
+        let mut call = 0usize;
+        let rec_en = recognize_windows_with_spacing(
+            &pcm_2s,
+            policy_zero,
+            SeamSpacing::MixedLatinWordBoundary,
+            |_| {
+                call += 1;
+                if call == 1 {
+                    Ok::<_, ()>(Recognition {
+                        text: "ค่า Wild".to_owned(),
+                        spans: vec![fragment("ค่า", 0.1), fragment(" Wild", 0.6)],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: "Card ของ".to_owned(),
+                        spans: vec![fragment("Card", 0.1), fragment(" ของ", 0.5)],
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec_en.text, "ค่า Wild Card ของ");
+
+        let mut call_th = 0usize;
+        let rec_th = recognize_windows_with_spacing(
+            &pcm_2s,
+            policy_zero,
+            SeamSpacing::MixedLatinWordBoundary,
+            |_| {
+                call_th += 1;
+                if call_th == 1 {
+                    Ok::<_, ()>(Recognition {
+                        text: "เหตุ".to_owned(),
+                        spans: vec![fragment("เหตุ", 0.5)],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: "ผล".to_owned(),
+                        spans: vec![fragment("ผล", 0.2)],
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec_th.text, "เหตุผล");
+
+        let mut call_zh = 0usize;
+        let rec_zh = recognize_windows_with_spacing(
+            &pcm_2s,
+            policy_zero,
+            SeamSpacing::MixedLatinWordBoundary,
+            |_| {
+                call_zh += 1;
+                if call_zh == 1 {
+                    Ok::<_, ()>(Recognition {
+                        text: "中文".to_owned(),
+                        spans: vec![fragment("中文", 0.5)],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: "测试".to_owned(),
+                        spans: vec![fragment("测试", 0.2)],
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec_zh.text, "中文测试");
+
+        // Overlapping 2-window seam (1.5 s overlap) with English phrase crossing cut +
+        // BPE subword continuation ("f"+"er"+"n"): overlap alignment preserves "Wild Card"
+        // AND keeps BPE subword "fern" unsplit.
+        let policy_ov =
+            solstone_core_parakeet_wire::chunk::AcousticWindows::bounded(64_000, 24_000).unwrap(); // 4s win, 1.5s ov -> win0 [0..4s], win1 [2.5..6.5s], cut at 3.25s
+        let pcm_6s = vec![0.0_f32; 96_000];
+        let mut call_ov = 0usize;
+        let rec_ov = recognize_windows_with_spacing(
+            &pcm_6s,
+            policy_ov,
+            SeamSpacing::MixedLatinWordBoundary,
+            |_| {
+                call_ov += 1;
+                if call_ov == 1 {
+                    Ok::<_, ()>(Recognition {
+                        text: "ซื้อบัตร Wild Card".to_owned(),
+                        spans: vec![
+                            fragment("ซื้อบัตร", 1.0),
+                            fragment(" Wild", 2.8),
+                            fragment(" Card", 3.3),
+                        ],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: "Wild Card fern".to_owned(),
+                        spans: vec![
+                            fragment("Wild", 0.3),  // global 2.8s (leading space stripped as token 0)
+                            fragment(" Card", 0.8), // global 3.3s
+                            fragment(" f", 1.2),    // global 3.7s
+                            fragment("er", 1.3),    // BPE continuation: must NOT gain a space
+                            fragment("n", 1.4),
+                        ],
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec_ov.text, "ซื้อบัตร Wild Card fern");
+
+        // Fallback cut (zero overlap anchor matches) on English boundary inserts single space
+        // while keeping Thai fallback unspaced.
+        let mut call_fb = 0usize;
+        let rec_fb = recognize_windows_with_spacing(
+            &pcm_6s,
+            policy_ov,
+            SeamSpacing::MixedLatinWordBoundary,
+            |_| {
+                call_fb += 1;
+                if call_fb == 1 {
+                    Ok::<_, ()>(Recognition {
+                        text: "Wild".to_owned(),
+                        spans: vec![fragment("Wild", 2.9)],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: "Card".to_owned(),
+                        spans: vec![fragment("Card", 1.0)], // global 3.5s >= cut 3.25s -> skip_right == 0
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec_fb.text, "Wild Card");
+
+        // Punctuation-terminated Latin, closing delimiters, and non-ASCII Latin insert a single
+        // seam space while preserving decimals, thousands separators, and CJK/Thai unspaced seams.
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "Hello.",
+            "world"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "Hello.",
+            "你好"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "Hello!",
+            "สวัสดี"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "10%",
+            "off"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "(AI)",
+            "ของ"
+        ));
+        assert!(needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "café",
+            "latte"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "3.",
+            "5"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "1,",
+            "000"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "你好。",
+            "世界"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "สวัสดี",
+            "ครับ"
+        ));
     }
 }

@@ -27,7 +27,9 @@ mod tests;
 pub use catalog::{
     AdapterKind, CatalogError, FamilyDescriptor, HelperProtocol, INDIC_600M_EXT2_FAMILY_ID,
     INDIC_600M_EXT2_R1_HI_PROFILE_ID, INDIC_600M_EXT2_R1_NOTICE_BYTES,
-    INDIC_600M_EXT2_R1_RECIPE_TOML, INDIC_600M_EXT2_R1_TE_PROFILE_ID, MemberRole, PackMember,
+    INDIC_600M_EXT2_R1_RECIPE_TOML, INDIC_600M_EXT2_R1_TE_PROFILE_ID, MemberRole,
+    PATHUMMA_0_6B_EXT2_FAMILY_ID, PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES,
+    PATHUMMA_0_6B_EXT2_R1_RECIPE_TOML, PATHUMMA_0_6B_EXT2_R1_TH_PROFILE_ID, PackMember,
     ProfileDescriptor, SpeechPackCatalog,
 };
 pub use disk::{

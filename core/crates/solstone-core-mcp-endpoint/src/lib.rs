@@ -105,6 +105,8 @@ mod source_release;
 mod speaker_filter;
 #[cfg(test)]
 mod speech_search_tests;
+#[cfg(test)]
+mod speech_search_thai_tests;
 #[cfg(all(unix, any(test, feature = "test-hooks")))]
 mod test_seam;
 #[cfg(all(test, unix, not(feature = "full-tests")))]

@@ -22,6 +22,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <exception>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -37,13 +38,47 @@ namespace {
 
 using OrtGetApiBaseFn = const OrtApiBase *(ORT_API_CALL *)(void);
 
+constexpr int32_t kRequiredSampleRateHz = 16000;
+constexpr int32_t kMinThreads = 1;
+constexpr int32_t kMaxThreads = 64;
+constexpr int32_t kMaxDecodeSamples = 480000;
+
 std::mutex g_init_mu;
 bool g_ort_ready = false;
 const OrtApiBase *g_ort_api_base = nullptr;
 const OrtApi *g_ort_api = nullptr;
 OrtEnv *g_ort_env = nullptr;
 std::string g_ort_version;
-std::string g_last_error;
+thread_local std::string g_last_error;
+
+struct RecognizerDeleter {
+  void operator()(const SherpaOnnxOfflineRecognizer *rec) const noexcept {
+    if (rec) {
+      SherpaOnnxDestroyOfflineRecognizer(rec);
+    }
+  }
+};
+using RecognizerPtr =
+    std::unique_ptr<const SherpaOnnxOfflineRecognizer, RecognizerDeleter>;
+
+struct StreamDeleter {
+  void operator()(const SherpaOnnxOfflineStream *stream) const noexcept {
+    if (stream) {
+      SherpaOnnxDestroyOfflineStream(stream);
+    }
+  }
+};
+using StreamPtr = std::unique_ptr<const SherpaOnnxOfflineStream, StreamDeleter>;
+
+struct ResultDeleter {
+  void operator()(const SherpaOnnxOfflineRecognizerResult *res) const noexcept {
+    if (res) {
+      SherpaOnnxDestroyOfflineRecognizerResult(res);
+    }
+  }
+};
+using ResultPtr =
+    std::unique_ptr<const SherpaOnnxOfflineRecognizerResult, ResultDeleter>;
 
 void set_error(const std::string &msg) {
   g_last_error = msg;
@@ -122,6 +157,7 @@ int32_t solstone_speech_init_ort(const char *ort_library_path) {
   get_api_base = reinterpret_cast<OrtGetApiBaseFn>(
       GetProcAddress(handle, "OrtGetApiBase"));
   if (!get_api_base) {
+    FreeLibrary(handle);
     set_error("GetProcAddress(OrtGetApiBase) failed");
     return -4;
   }
@@ -139,34 +175,39 @@ int32_t solstone_speech_init_ort(const char *ort_library_path) {
   if (!get_api_base) {
     const char *err = dlerror();
     set_error(std::string("dlsym(OrtGetApiBase) failed: ") + (err ? err : "unknown"));
+    dlclose(handle);
     return -4;
   }
 #endif
 
   const OrtApiBase *base = get_api_base();
   if (!base || !base->GetApi || !base->GetVersionString) {
+#if defined(_WIN32)
+    FreeLibrary(handle);
+#else
+    dlclose(handle);
+#endif
     set_error("OrtGetApiBase returned invalid table");
     return -5;
   }
 
   const OrtApi *api = base->GetApi(ORT_API_VERSION);
   if (!api) {
+#if defined(_WIN32)
+    FreeLibrary(handle);
+#else
+    dlclose(handle);
+#endif
     set_error("ONNX Runtime does not support compiled ORT_API_VERSION " +
               std::to_string(ORT_API_VERSION));
     return -6;
   }
 
-  g_ort_api_base = base;
-  g_ort_api = api;
-  Ort::InitApi(api);
-
-  const char *ver = base->GetVersionString();
-  g_ort_version = ver ? ver : "";
-
+  OrtEnv *env = nullptr;
   // Create process-lifetime OrtEnv and immediately disable telemetry before
-  // any sherpa-onnx model class constructs its own Ort::Env handle.
+  // publishing globals or constructing any sherpa-onnx recognizer handle.
   OrtStatus *st = api->CreateEnv(
-      ORT_LOGGING_LEVEL_ERROR, "solstone-speech-worker", &g_ort_env);
+      ORT_LOGGING_LEVEL_ERROR, "solstone-speech-worker", &env);
   if (st != nullptr) {
     const char *msg = api->GetErrorMessage(st);
     set_error(std::string("CreateEnv failed: ") + (msg ? msg : "unknown"));
@@ -174,14 +215,22 @@ int32_t solstone_speech_init_ort(const char *ort_library_path) {
     return -7;
   }
 
-  st = api->DisableTelemetryEvents(g_ort_env);
+  st = api->DisableTelemetryEvents(env);
   if (st != nullptr) {
     const char *msg = api->GetErrorMessage(st);
     set_error(std::string("DisableTelemetryEvents failed: ") + (msg ? msg : "unknown"));
     api->ReleaseStatus(st);
+    api->ReleaseEnv(env);
     return -8;
   }
 
+  g_ort_api_base = base;
+  g_ort_api = api;
+  g_ort_env = env;
+  Ort::InitApi(api);
+
+  const char *ver = base->GetVersionString();
+  g_ort_version = ver ? ver : "";
   g_ort_ready = true;
   return 0;
 }
@@ -199,8 +248,16 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
     set_error("ORT runtime not initialized");
     return nullptr;
   }
-  if (!model_path || !tokens_path) {
-    set_error("null model_path or tokens_path");
+  if (!model_path || !*model_path || !tokens_path || !*tokens_path) {
+    set_error("null or empty model_path or tokens_path");
+    return nullptr;
+  }
+  if (num_threads < kMinThreads || num_threads > kMaxThreads) {
+    set_error("num_threads out of bounds");
+    return nullptr;
+  }
+  if (sample_rate != kRequiredSampleRateHz) {
+    set_error("unsupported sample_rate");
     return nullptr;
   }
   try {
@@ -215,8 +272,7 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
     cfg.model_config.provider = "cpu";
     cfg.decoding_method = "greedy_search";
 
-    const SherpaOnnxOfflineRecognizer *rec =
-        SherpaOnnxCreateOfflineRecognizer(&cfg);
+    RecognizerPtr rec(SherpaOnnxCreateOfflineRecognizer(&cfg));
     if (!rec) {
       set_error("SherpaOnnxCreateOfflineRecognizer returned null");
       return nullptr;
@@ -228,13 +284,84 @@ SolstoneRecognizerHandle *solstone_speech_open_nemo_ctc(
         g_ort_api->ReleaseStatus(st);
       }
     }
-    auto *handle = new SolstoneRecognizerHandle{rec};
+    auto *handle = new SolstoneRecognizerHandle{rec.get()};
+    rec.release();
     return handle;
   } catch (const std::exception &e) {
     set_error(std::string("open_nemo_ctc exception: ") + e.what());
     return nullptr;
   } catch (...) {
     set_error("open_nemo_ctc unknown C++ exception");
+    return nullptr;
+  }
+}
+
+SolstoneRecognizerHandle *solstone_speech_open_transducer(
+    const char *encoder_path,
+    const char *decoder_path,
+    const char *joiner_path,
+    const char *tokens_path,
+    const char *model_type,
+    int32_t num_threads,
+    int32_t sample_rate) {
+  if (!g_ort_ready) {
+    set_error("ORT runtime not initialized");
+    return nullptr;
+  }
+  if (!encoder_path || !*encoder_path || !decoder_path || !*decoder_path ||
+      !joiner_path || !*joiner_path || !tokens_path || !*tokens_path ||
+      !model_type || !*model_type) {
+    set_error("null or empty transducer model path or model_type");
+    return nullptr;
+  }
+  if (num_threads < kMinThreads || num_threads > kMaxThreads) {
+    set_error("num_threads out of bounds");
+    return nullptr;
+  }
+  if (sample_rate != kRequiredSampleRateHz) {
+    set_error("unsupported sample_rate");
+    return nullptr;
+  }
+  if (std::strcmp(model_type, "nemo_transducer") != 0 &&
+      std::strcmp(model_type, "transducer") != 0) {
+    set_error(std::string("unsupported transducer model_type: ") + model_type);
+    return nullptr;
+  }
+  try {
+    SherpaOnnxOfflineRecognizerConfig cfg;
+    std::memset(&cfg, 0, sizeof(cfg));
+    cfg.feat_config.sample_rate = sample_rate;
+    cfg.feat_config.feature_dim = 80;
+    cfg.model_config.transducer.encoder = encoder_path;
+    cfg.model_config.transducer.decoder = decoder_path;
+    cfg.model_config.transducer.joiner = joiner_path;
+    cfg.model_config.tokens = tokens_path;
+    cfg.model_config.model_type = model_type;
+    cfg.model_config.num_threads = num_threads;
+    cfg.model_config.debug = 0;
+    cfg.model_config.provider = "cpu";
+    cfg.decoding_method = "greedy_search";
+
+    RecognizerPtr rec(SherpaOnnxCreateOfflineRecognizer(&cfg));
+    if (!rec) {
+      set_error("SherpaOnnxCreateOfflineRecognizer returned null");
+      return nullptr;
+    }
+    // Defense in depth: re-assert telemetry disabled after recognizer init.
+    if (g_ort_api && g_ort_env) {
+      OrtStatus *st = g_ort_api->DisableTelemetryEvents(g_ort_env);
+      if (st != nullptr) {
+        g_ort_api->ReleaseStatus(st);
+      }
+    }
+    auto *handle = new SolstoneRecognizerHandle{rec.get()};
+    rec.release();
+    return handle;
+  } catch (const std::exception &e) {
+    set_error(std::string("open_transducer exception: ") + e.what());
+    return nullptr;
+  } catch (...) {
+    set_error("open_transducer unknown C++ exception");
     return nullptr;
   }
 }
@@ -261,22 +388,22 @@ SolstoneDecodeResult *solstone_speech_decode(
     int32_t sample_rate,
     const float *samples,
     int32_t n_samples) {
-  if (!handle || !handle->recognizer || !samples || n_samples <= 0) {
+  if (!handle || !handle->recognizer || !samples ||
+      sample_rate != kRequiredSampleRateHz ||
+      n_samples <= 0 || n_samples > kMaxDecodeSamples) {
     set_error("invalid decode arguments");
     return nullptr;
   }
   try {
-    const SherpaOnnxOfflineStream *stream =
-        SherpaOnnxCreateOfflineStream(handle->recognizer);
+    StreamPtr stream(SherpaOnnxCreateOfflineStream(handle->recognizer));
     if (!stream) {
       set_error("SherpaOnnxCreateOfflineStream returned null");
       return nullptr;
     }
-    SherpaOnnxAcceptWaveformOffline(stream, sample_rate, samples, n_samples);
-    SherpaOnnxDecodeOfflineStream(handle->recognizer, stream);
-    const SherpaOnnxOfflineRecognizerResult *raw =
-        SherpaOnnxGetOfflineStreamResult(stream);
-    SherpaOnnxDestroyOfflineStream(stream);
+    SherpaOnnxAcceptWaveformOffline(stream.get(), sample_rate, samples, n_samples);
+    SherpaOnnxDecodeOfflineStream(handle->recognizer, stream.get());
+    ResultPtr raw(SherpaOnnxGetOfflineStreamResult(stream.get()));
+    stream.reset();
     if (!raw) {
       set_error("SherpaOnnxGetOfflineStreamResult returned null");
       return nullptr;
@@ -287,7 +414,7 @@ SolstoneDecodeResult *solstone_speech_decode(
     out->tokens = raw->tokens_arr;
     out->timestamps = raw->timestamps;
     out->durations = raw->durations;
-    out->raw = raw;
+    out->raw = raw.release();
     return out;
   } catch (const std::exception &e) {
     set_error(std::string("decode exception: ") + e.what());
