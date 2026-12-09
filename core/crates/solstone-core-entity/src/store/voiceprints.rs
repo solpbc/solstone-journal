@@ -553,10 +553,12 @@ fn voiceprints_of(
         crate::hold_entity_trust_lock(journal_root).map_err(EntityLifecycleError::TrustLock)?;
     let entities = super::journal_entities::live_journal_entities(journal_root)
         .map_err(|error| VoiceprintOperationError::Lifecycle(EntityLifecycleError::Store(error)))?;
-    for (_, entity) in entities {
+    for (entity_dir, entity) in entities {
         // Each person on their own: one whose voices can't be read keeps
-        // them, and is named; the rest still go.
-        let archive = match try_load_entity_voiceprints_file(journal_root, &entity.id) {
+        // them, and is named; the rest still go. The folder comes from the
+        // one identity scan above: resolving each id again would read every
+        // identity once per person.
+        let archive = match try_load_entity_voiceprints_in_dir(journal_root, &entity_dir) {
             Ok(Some(archive)) => archive,
             Ok(None) => continue,
             Err(error) => {
@@ -612,19 +614,25 @@ pub fn prune_removed_recording_voiceprints(
 ) -> Result<usize, VoiceprintOperationError> {
     let _trust =
         crate::hold_entity_trust_lock(journal_root).map_err(EntityLifecycleError::TrustLock)?;
-    let ids: Vec<String> = match entity {
-        Some(id) => vec![id.to_owned()],
+    // Every live entity comes with its folder from one identity scan; a
+    // single named one is resolved on its own.
+    let entities: Vec<(Option<String>, String)> = match entity {
+        Some(id) => vec![(None, id.to_owned())],
         None => super::journal_entities::live_journal_entities(journal_root)
             .map_err(|error| {
                 VoiceprintOperationError::Lifecycle(EntityLifecycleError::Store(error))
             })?
             .into_iter()
-            .map(|(_, entity)| entity.id)
+            .map(|(entity_dir, entity)| (Some(entity_dir), entity.id))
             .collect(),
     };
     let mut pruned = 0;
-    for id in ids {
-        let Some(archive) = try_load_entity_voiceprints_file(journal_root, &id)? else {
+    for (entity_dir, id) in entities {
+        let archive = match entity_dir {
+            Some(entity_dir) => try_load_entity_voiceprints_in_dir(journal_root, &entity_dir)?,
+            None => try_load_entity_voiceprints_file(journal_root, &id)?,
+        };
+        let Some(archive) = archive else {
             continue;
         };
         let removals: Vec<VoiceprintRemoval> = parse_metadata_values(&archive.metadata)?

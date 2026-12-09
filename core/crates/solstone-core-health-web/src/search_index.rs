@@ -13,8 +13,8 @@ use solstone_core_indexer_store::db::{
     read_index_build_state, read_segment_aggregate_migration,
 };
 use solstone_core_system_health::{
-    IndexHealth, IndexHealthState, IndexingAttemptObservation, IndexingDiagnostics,
-    evaluate_index_health_recent_in, read_indexing_observations,
+    IndexHealth, IndexHealthState, IndexingDiagnostics, evaluate_index_health_recent_in,
+    read_indexing_observations_recent,
 };
 
 pub trait IndexMetadata: Send + Sync {
@@ -49,7 +49,6 @@ pub struct SearchIndexHealth {
     pub observed_failure: bool,
     pub text: String,
     pub index: IndexHealth,
-    pub outcomes: Vec<IndexingAttemptObservation>,
     pub classification: SearchClassification,
     pub diagnostics: IndexingDiagnostics,
 }
@@ -73,7 +72,7 @@ pub(crate) fn evaluate_search_index_in(
     now: Timestamp,
     locale: &str,
 ) -> SearchIndexHealth {
-    let observations = read_indexing_observations(journal_root, now);
+    let observations = read_indexing_observations_recent(journal_root, now);
     let observed_failure = observations
         .outcomes
         .iter()
@@ -209,9 +208,8 @@ pub(crate) fn evaluate_search_index_in(
         observed_failure,
         text: index.text.clone(),
         index,
-        outcomes: observations.outcomes,
         classification,
-        diagnostics: observations.diagnostics,
+        diagnostics: observations.diagnostics.clone(),
     }
 }
 

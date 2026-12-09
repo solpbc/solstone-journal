@@ -98,7 +98,8 @@ pub use indexing_observation::{
     IndexingAttemptObservation, IndexingDiagnostics, IndexingObservations,
     LIMIT_TOKEN_FAILURES_NOT_RETAINED_PAST_HISTORY, LIMIT_TOKEN_PUBLICATION_NOT_CRASH_ATOMIC,
     LIMIT_TOKEN_UNFINISHED_NO_DAY_INDEX, LIMIT_TOKEN_UNOBSERVED_OUTSIDE_DAYS,
-    indexing_window_bounds, normalize_indexing_identity, read_indexing_observations,
+    indexing_window_bounds, last_written_before, normalize_indexing_identity,
+    read_indexing_observations, read_indexing_observations_recent,
 };
 pub use integrity::{
     ChecksumVerificationSummary, ChecksumVerifyOptions, DEFAULT_SCAN_BUDGET, DEFAULT_VERIFY_BUDGET,

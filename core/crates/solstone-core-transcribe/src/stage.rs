@@ -277,14 +277,61 @@ pub(crate) fn finish_context_output_admitted(
 }
 
 // Read only while holding this transcript's output claim. Ordinary retries
-// have no explicit retry context, but own replacement of their failed output.
+// have no explicit retry context, but own replacement of their failed output,
+// and of a sidecar with no processing record that holds no transcript.
+/// Where a transcript that replaced another program's speechless note keeps
+/// that note's header, whatever the outcome: it is the only record of where
+/// the file came from.
+pub(crate) const REPLACED_SIDECAR_KEY: &str = "replaced_sidecar";
+
+/// A kept header is bounded well under the 64 KB a record reader takes in, so
+/// keeping it can never make the new record unreadable.
+const REPLACED_SIDECAR_LIMIT: usize = 8 * 1024;
+
+/// The header the next write keeps. Replacing another program's note (no
+/// record) takes its one row as it is. Rewriting our own record, as on a
+/// retry after a failure, carries forward the header that record already
+/// kept, so it is kept once, never nested.
+fn replaced_sidecar(output: &Path, replaces_note: bool) -> Option<Value> {
+    match read_processing_record_header(output) {
+        Some(record) => (record["handler"]
+            == solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE)
+            .then(|| record.get(REPLACED_SIDECAR_KEY).cloned())
+            .flatten(),
+        None if replaces_note => {
+            let bytes = fs::read(output).ok()?;
+            if bytes.len() > REPLACED_SIDECAR_LIMIT {
+                return None;
+            }
+            serde_json::from_slice::<Value>(&bytes)
+                .ok()
+                .filter(Value::is_object)
+        }
+        None => None,
+    }
+}
+
+fn keep_replaced_sidecar(facts: &mut InputFacts, output: &Path, replaces_note: bool) {
+    if let Some(header) = replaced_sidecar(output, replaces_note) {
+        facts
+            .record_extra
+            .insert(REPLACED_SIDECAR_KEY.to_owned(), header);
+    }
+}
+
 fn automatic_retry_replaces_output(output: &Path) -> bool {
     use solstone_core_processing_record::{should_reenter_analysis_output, vocab};
-    read_processing_record_header(output).is_some_and(|record| {
-        record["schema"] == vocab::SCHEMA
-            && record["handler"] == vocab::HANDLER_TRANSCRIBE
-            && should_reenter_analysis_output(Some(&record), output, vocab::HANDLER_TRANSCRIBE)
-    })
+    match read_processing_record_header(output) {
+        Some(record) => {
+            record["schema"] == vocab::SCHEMA
+                && record["handler"] == vocab::HANDLER_TRANSCRIBE
+                && should_reenter_analysis_output(Some(&record), output, vocab::HANDLER_TRANSCRIBE)
+        }
+        None => {
+            output.is_file()
+                && should_reenter_analysis_output(None, output, vocab::HANDLER_TRANSCRIBE)
+        }
+    }
 }
 
 /// True when this context is already the held attempt for the output.
@@ -610,6 +657,7 @@ pub(crate) fn process_one_with_in(
     if owner_voice_print.is_some() {
         facts.record_extra = crate::owner_voice::flag_extra();
     }
+    keep_replaced_sidecar(&mut facts, &output, automatic_retry);
     let mut timings = Timings::default();
     if let Some(queue_wait_ms) = queue_wait_ms() {
         timings.add_ms("queue_wait", queue_wait_ms);
@@ -871,7 +919,9 @@ pub(crate) fn process_one_with_in(
                 &observation.input_sha256(),
                 &print.values,
             );
-            facts.record_extra = crate::owner_voice::success_extra(&filter);
+            facts
+                .record_extra
+                .extend(crate::owner_voice::success_extra(&filter));
             let masked_vad = masked_audio_vad(
                 &step.audio,
                 config,
@@ -2209,8 +2259,9 @@ mod tests {
 
     use super::{
         BackendErrorContext, InputFacts, TerminalOutcome, capture_input_facts, decode_failure,
-        emit_backend_error, remove_orphan_npz, stt_zero_statements, stt_zero_statements_with,
-        transcript_paths, vad_no_speech, vad_no_speech_with,
+        emit_backend_error, merge_record_extra, remove_orphan_npz, stt_zero_statements,
+        stt_zero_statements_with, transcript_paths, vad_no_speech, vad_no_speech_with,
+        write_failed_record,
     };
     use crate::TranscribeError;
     use crate::event::Timings;
@@ -3792,44 +3843,7 @@ mod tests {
             if empty {
                 stt_zero_statements(&facts, replaces, None, None, None).unwrap();
             } else {
-                let speaker = crate::speakers::SpeakerAnalyzeResult {
-                    statements: vec![
-                        json!({"id":1,"start":0.0,"end":1.0,"text":"retained recovered speech"})
-                            .as_object()
-                            .unwrap()
-                            .clone(),
-                    ],
-                    embedding_payload: None,
-                    speaker_evidence: "none".into(),
-                    speaker_evidence_multi_fraction: 0.0,
-                    overlap_fraction: 0.0,
-                    statement_labels: None,
-                    turn_ranges: None,
-                    overlap_ranges: None,
-                };
-                super::write_full_transcript(super::FullTranscriptWrite {
-                    raw_path: &facts.path,
-                    jsonl_path: &jsonl,
-                    npz_path: &npz,
-                    base_time_us_of_day: 0,
-                    source: None,
-                    speaker_result: &speaker,
-                    backend: Some("confidential"),
-                    model: Some("fixture"),
-                    device: Some("remote"),
-                    compute_type: None,
-                    observer: None,
-                    vad_result: None,
-                    segment_meta: None,
-                    overlap_detector: None,
-                    speaker_evidence_version: "windowed-slots-v1",
-                    processing: &crate::processing::analyzed_record(facts.input_size),
-                    sound_tags: None,
-                    sound_tag_status: None,
-                    speaker_analysis_producer: None,
-                    redo: replaces,
-                })
-                .unwrap();
+                write_recovered_speech(&facts, &jsonl, &npz, replaces);
             }
             assert_eq!(
                 read_header(&jsonl)["_solstone_processing"]["state"],
@@ -3844,6 +3858,237 @@ mod tests {
             }
             assert!(!super::automatic_retry_replaces_output(&jsonl));
             assert_eq!(fs::read(&facts.path).unwrap(), original);
+        }
+    }
+
+    fn write_recovered_speech(facts: &InputFacts, jsonl: &Path, npz: &Path, redo: bool) {
+        let speaker = crate::speakers::SpeakerAnalyzeResult {
+            statements: vec![
+                json!({"id":1,"start":0.0,"end":1.0,"text":"retained recovered speech"})
+                    .as_object()
+                    .unwrap()
+                    .clone(),
+            ],
+            embedding_payload: None,
+            speaker_evidence: "none".into(),
+            speaker_evidence_multi_fraction: 0.0,
+            overlap_fraction: 0.0,
+            statement_labels: None,
+            turn_ranges: None,
+            overlap_ranges: None,
+        };
+        super::write_full_transcript(super::FullTranscriptWrite {
+            raw_path: &facts.path,
+            jsonl_path: jsonl,
+            npz_path: npz,
+            base_time_us_of_day: 0,
+            source: None,
+            speaker_result: &speaker,
+            backend: Some("confidential"),
+            model: Some("fixture"),
+            device: Some("remote"),
+            compute_type: None,
+            observer: None,
+            vad_result: None,
+            segment_meta: None,
+            overlap_detector: None,
+            speaker_evidence_version: "windowed-slots-v1",
+            processing: &{
+                let mut processing = crate::processing::analyzed_record(facts.input_size);
+                merge_record_extra(&mut processing, &facts.record_extra);
+                processing
+            },
+            sound_tags: None,
+            sound_tag_status: None,
+            speaker_analysis_producer: None,
+            redo,
+        })
+        .unwrap();
+    }
+
+    /// Retrying our own failed record used to take that record's header as if
+    /// it were another program's note, nesting one level per retry until the
+    /// record was too long to read. A retry now only carries forward what the
+    /// record already kept.
+    #[test]
+    fn a_retry_keeps_a_replaced_note_once_and_adds_none_of_its_own() {
+        use solstone_core_processing_record::vocab;
+        use solstone_core_segment::output_attempt::{InputObservation, OutputClaims};
+        let bridge =
+            json!({"raw": "clip.wav", "model": "bridge", "transcript_status": "not_emitted"});
+        let failed = |kept: Option<&Value>| {
+            let mut record = json!({
+                "schema": vocab::SCHEMA,
+                "state": vocab::STATE_FAILED,
+                "handler": vocab::HANDLER_TRANSCRIBE,
+                "reason_code": "server_not_ready",
+                "attempts": 1,
+            });
+            if let Some(kept) = kept {
+                record[super::REPLACED_SIDECAR_KEY] = kept.clone();
+            }
+            format!(
+                "{}\n",
+                json!({"raw": "clip.wav", "_solstone_processing": record})
+            )
+        };
+        // Retry `cycles` times after a failure that never exhausts, ending in
+        // speech, and return each failed header's length and the last record.
+        let retry = |start: String, cycles: usize| {
+            let temporary = tempfile::tempdir().unwrap();
+            let (jsonl, npz) = transcript_paths(&temporary.path().join("clip.wav"));
+            fs::write(&jsonl, start).unwrap();
+            let mut lengths = Vec::new();
+            for cycle in 0..=cycles {
+                let mut facts = input(temporary.path());
+                let claims = OutputClaims::acquire([jsonl.clone()], Default::default()).unwrap();
+                let observed = InputObservation::capture(&claims, &facts.path).unwrap();
+                let replaces = super::automatic_retry_replaces_output(&jsonl);
+                assert!(replaces, "cycle {cycle}");
+                super::keep_replaced_sidecar(&mut facts, &jsonl, replaces);
+                let _commit = observed.commit(&claims).unwrap();
+                if cycle < cycles {
+                    let processing = json!({
+                        "schema": vocab::SCHEMA,
+                        "state": vocab::STATE_FAILED,
+                        "handler": vocab::HANDLER_TRANSCRIBE,
+                        "reason_code": "server_not_ready",
+                    });
+                    write_failed_record(&facts, replaces, processing, None).unwrap();
+                    let header = fs::read_to_string(&jsonl).unwrap();
+                    lengths.push(header.lines().next().unwrap().len());
+                } else {
+                    write_recovered_speech(&facts, &jsonl, &npz, replaces);
+                }
+            }
+            (lengths, read_header(&jsonl)["_solstone_processing"].clone())
+        };
+
+        // Our own failure, retried: no key appears, and the record stays one size
+        // apart from its attempt count.
+        let (lengths, record) = retry(failed(None), 5);
+        assert!(
+            record.get(super::REPLACED_SIDECAR_KEY).is_none(),
+            "{record}"
+        );
+        assert!(
+            lengths.windows(2).all(|pair| pair[1] <= pair[0] + 1),
+            "{lengths:?}"
+        );
+
+        // A note replaced by a failure, then retried to speech: the note's header
+        // is kept as it was, once.
+        let (lengths, record) = retry(failed(Some(&bridge)), 3);
+        assert_eq!(record["state"], "analyzed");
+        assert_eq!(record[super::REPLACED_SIDECAR_KEY], bridge);
+        assert!(
+            lengths.windows(2).all(|pair| pair[1] <= pair[0] + 1),
+            "{lengths:?}"
+        );
+
+        // A note too long to keep inside a readable record is replaced, not kept.
+        let temporary = tempfile::tempdir().unwrap();
+        let mut facts = input(temporary.path());
+        let (jsonl, _) = transcript_paths(&facts.path);
+        let long = json!({"raw": "clip.wav", "detail": "x".repeat(9 * 1024)});
+        fs::write(&jsonl, format!("{long}\n")).unwrap();
+        assert!(super::automatic_retry_replaces_output(&jsonl));
+        super::keep_replaced_sidecar(&mut facts, &jsonl, true);
+        assert!(!facts.record_extra.contains_key(super::REPLACED_SIDECAR_KEY));
+    }
+
+    /// A recording that arrives beside a sidecar another program wrote, with
+    /// no speech in it, is transcribed and the transcript takes the sidecar's
+    /// place. A sidecar that holds speech is kept as it is.
+    #[test]
+    fn a_recordless_sidecar_with_no_speech_is_replaced_by_the_transcript() {
+        use solstone_core_segment::output_attempt::{InputObservation, OutputClaims};
+        let bridge = concat!(
+            r#"{"raw":"clip.wav","backend":"bridge","model":"bridge-raw-audio","transcript_status":"not_emitted"}"#,
+            "\n"
+        );
+        let bridge_header: Value = serde_json::from_str(bridge.trim()).unwrap();
+        for outcome in ["analyzed", "empty", "failed"] {
+            let temporary = tempfile::tempdir().unwrap();
+            let mut facts = input(temporary.path());
+            let original = fs::read(&facts.path).unwrap();
+            let (jsonl, npz) = transcript_paths(&facts.path);
+            assert!(!super::automatic_retry_replaces_output(&jsonl));
+            fs::write(&jsonl, bridge).unwrap();
+            assert!(!crate::args::should_skip_process_one_processed(
+                &facts.path,
+                false,
+                None,
+                None
+            ));
+            let claims = OutputClaims::acquire([jsonl.clone()], Default::default()).unwrap();
+            let observed = InputObservation::capture(&claims, &facts.path).unwrap();
+            let replaces = super::automatic_retry_replaces_output(&jsonl);
+            assert!(replaces);
+            super::keep_replaced_sidecar(&mut facts, &jsonl, replaces);
+            let _commit = observed.commit(&claims).unwrap();
+            match outcome {
+                "analyzed" => write_recovered_speech(&facts, &jsonl, &npz, replaces),
+                "empty" => {
+                    stt_zero_statements(&facts, replaces, None, None, None).unwrap();
+                }
+                _ => {
+                    let error = AudioError::CorruptInput {
+                        path: facts.path.clone(),
+                        detail: "invalid data".to_owned(),
+                        errno: None,
+                    };
+                    decode_failure(&facts, replaces, &error, None).unwrap();
+                }
+            }
+            let record = &read_header(&jsonl)["_solstone_processing"];
+            assert_eq!(record["state"], outcome);
+            // Whatever the outcome, the sidecar's header is kept as it was.
+            assert_eq!(
+                record[super::REPLACED_SIDECAR_KEY],
+                bridge_header,
+                "{outcome}"
+            );
+            assert!(!super::automatic_retry_replaces_output(&jsonl));
+            assert!(crate::args::should_skip_process_one_processed(
+                &facts.path,
+                false,
+                None,
+                None
+            ));
+            assert_eq!(fs::read(&facts.path).unwrap(), original);
+        }
+
+        let temporary = tempfile::tempdir().unwrap();
+        let facts = input(temporary.path());
+        let (jsonl, _) = transcript_paths(&facts.path);
+        let kept = [
+            concat!(
+                r#"{"raw":"clip.wav","model":"bridge"}"#,
+                "\n",
+                r#"{"start":"00:00:00","text":"their words"}"#,
+                "\n"
+            ),
+            // Their speech starts after a row that holds none.
+            concat!(
+                r#"{"raw":"clip.wav","model":"bridge"}"#,
+                "\n",
+                r#"{"topics":"meeting"}"#,
+                "\n",
+                r#"{"start":"00:00:00","text":"their words"}"#,
+                "\n"
+            ),
+        ];
+        for theirs in kept {
+            fs::write(&jsonl, theirs).unwrap();
+            assert!(!super::automatic_retry_replaces_output(&jsonl), "{theirs}");
+            assert!(crate::args::should_skip_process_one_processed(
+                &facts.path,
+                false,
+                None,
+                None
+            ));
+            assert_eq!(fs::read_to_string(&jsonl).unwrap(), theirs);
         }
     }
 

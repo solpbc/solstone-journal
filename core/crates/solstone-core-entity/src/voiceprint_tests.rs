@@ -876,6 +876,61 @@ fn fixture() -> Value {
     serde_json::from_str(VOICEPRINT_FIXTURE).unwrap()
 }
 
+/// A delete on a journal holding thousands of people once read every
+/// identity again for each of them. The people are read once for a look, and
+/// once more for each person whose rows go.
+#[test]
+fn a_recordings_voices_are_read_and_taken_in_one_pass_over_the_people() {
+    use crate::store::test_counters::test_instrumentation as counters;
+
+    let temporary = fixture_journal();
+    // Most people hold no saved voice.
+    for index in 0..24 {
+        let directory = temporary
+            .path()
+            .join("entities")
+            .join(format!("person_{index}"));
+        fs::create_dir_all(&directory).unwrap();
+        fs::write(
+            directory.join("entity.json"),
+            json!({"id": format!("person_{index}"), "name": format!("Person {index}"), "type": "Person"})
+                .to_string(),
+        )
+        .unwrap();
+    }
+    let recordings = std::collections::BTreeSet::from([(
+        "20260805".to_owned(),
+        "_default".to_owned(),
+        "width".to_owned(),
+    )]);
+
+    counters::reset_test_counters();
+    let read = crate::recording_voiceprints(temporary.path(), &recordings).unwrap();
+    assert_eq!(read.len(), 1);
+    assert_eq!(read[0].entity_id, fixture_entity_id());
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+
+    counters::reset_test_counters();
+    let taken = crate::take_recording_voiceprints(temporary.path(), &recordings).unwrap();
+    assert_eq!(taken.len(), 1);
+    assert_eq!(counters::entities_dir_listing_count(), 2);
+    assert!(
+        crate::recording_voiceprints(temporary.path(), &recordings)
+            .unwrap()
+            .is_empty()
+    );
+    let kept = load_entity_voiceprints_file(temporary.path(), fixture_entity_id()).unwrap();
+    assert_eq!(kept.rows, 6);
+
+    // A speakers wipe coming back prunes every person the same way.
+    counters::reset_test_counters();
+    assert_eq!(
+        crate::prune_removed_recording_voiceprints(temporary.path(), None).unwrap(),
+        0
+    );
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+}
+
 fn fixture_entity_id() -> &'static str {
     "voiceprint_fixture"
 }

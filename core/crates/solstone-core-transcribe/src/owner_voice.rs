@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_observe_audio::VadResult;
 use solstone_core_processing_record::{
     OWNER_VOICE_FILTER_KEY, OWNER_VOICE_KEY, OwnerVoiceFilter, OwnerVoiceOriginal, OwnerVoicePrint,
-    owner_voice_filtered, read_processing_record_header, vocab,
+    jsonl_has_row_with_key, owner_voice_filtered, read_processing_record_header, vocab,
 };
 
 use crate::speakers::{SpeakerAnalyzeError, SpeakerAnalyzeResult};
@@ -69,7 +69,11 @@ pub(crate) fn eligibility(audio_path: &Path, output: &Path, setting_on: bool) ->
             }
         }
         Some(_) => Eligibility::Today,
-        None if output.exists() => Eligibility::Today,
+        // A transcript from before the processing record was made unfiltered.
+        None if jsonl_has_row_with_key(output, vocab::AUDIO_TRANSCRIPT_ROW_KEY) => {
+            Eligibility::Today
+        }
+        // Nothing is transcribed yet, with or without a sidecar that holds no speech.
         None if setting_on => Eligibility::Filtered,
         None => Eligibility::Today,
     }
@@ -827,6 +831,10 @@ mod tests {
         assert_eq!(eligibility(&audio, &output, true), Eligibility::Today);
         std::fs::write(&output, "{\"start\":\"12:00:00\"}\n").unwrap();
         assert_eq!(eligibility(&audio, &output, true), Eligibility::Today);
+        // A sidecar another program wrote, holding no speech: still a first time.
+        std::fs::write(&output, "{\"raw\":\"120000_300.m4a\"}\n").unwrap();
+        assert_eq!(eligibility(&audio, &output, true), Eligibility::Filtered);
+        assert_eq!(eligibility(&audio, &output, false), Eligibility::Today);
 
         let import = dir
             .path()

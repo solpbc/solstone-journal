@@ -1781,10 +1781,76 @@ fn retain_best(
     failed.truncate(candidates, RANKED);
 }
 
+/// Days at most this old hold the newest work (bands 1-3). The same line as
+/// `solstone_core_system::priority::classify`, pinned by a test.
+const NEWEST_DAYS: i64 = 7;
+
+/// The days a pass inspects first: the newest week, and every day the owner
+/// asked about or asked to retry. Their work runs ahead of imports, so no
+/// imported work goes to the queue until they have all been inspected.
+fn front_days<'a>(
+    days: &BTreeMap<String, PathBuf>,
+    pass_day: &str,
+    asked: impl IntoIterator<Item = &'a String>,
+) -> BTreeSet<String> {
+    let newest = solstone_core_time::parse_day(pass_day)
+        .and_then(|day| day.checked_sub(jiff::Span::new().days(NEWEST_DAYS)).ok())
+        .map(solstone_core_time::day_key);
+    let asked = asked.into_iter().collect::<BTreeSet<_>>();
+    days.keys()
+        .filter(|day| {
+            newest
+                .as_deref()
+                .is_some_and(|newest| day.as_str() >= newest)
+                || asked.contains(day)
+        })
+        .cloned()
+        .collect()
+}
+
+/// The order a pass inspects days in: the front days (see [`front_days`]),
+/// then the days an import still owes thinking, then the rest, each newest
+/// first. An owner who just imported is waiting to see it begin, and on a
+/// long history a walk of every day before reaching them takes many minutes.
+fn inspection_order<'a>(
+    days: &BTreeMap<String, PathBuf>,
+    front: &BTreeSet<String>,
+    owed_by_imports: impl IntoIterator<Item = &'a String>,
+) -> VecDeque<String> {
+    let owed = owed_by_imports.into_iter().collect::<BTreeSet<_>>();
+    let mut ordered = days.keys().rev().collect::<Vec<_>>();
+    // A stable sort keeps each group newest first.
+    ordered.sort_by_key(|day| {
+        if front.contains(*day) {
+            0
+        } else if owed.contains(day) {
+            1
+        } else {
+            2
+        }
+    });
+    ordered.into_iter().cloned().collect()
+}
+
+/// Whether a pass hands work to the queue as soon as it finds it rather than
+/// when the pass ends. Work of the newest week and the owner's (bands 1-3) is
+/// handed over as found. Imported work (band 4) is handed over once every
+/// front day has been inspected, so it reaches the queue after the work the
+/// pass knew of at its start that runs ahead of it. Work made only at the
+/// pass end (an ask's week page runs) and day requests arriving mid-pass can
+/// find imported jobs already running; the queue never stops a running job.
+fn handed_over_early(priority: Option<WorkPriority>, front_inspected: bool) -> bool {
+    priority.is_some_and(|priority| {
+        priority.band <= WorkBand::Recent || (priority.band == WorkBand::Import && front_inspected)
+    })
+}
+
 #[cfg(test)]
 thread_local! {
     /// How many times this thread checked whether a candidate is still owed.
     static STILL_OWED_CHECKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// The days this thread's passes inspected, in order.
+    static INSPECTED_DAYS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// A candidate's readiness depends on its own coordinate, never its siblings.
@@ -2581,7 +2647,30 @@ fn reconcile_pass_with_roots(
     let mut early_considered: Option<BTreeSet<String>> = None;
     // Check owner requests before the history pass and between days. Source
     // reads run only here, never on the supervisor's event loop.
-    let mut ordered = days.keys().rev().cloned().collect::<VecDeque<_>>();
+    // A hold the owner asked to retry, whose ask has not been spent, runs in
+    // band 2 (`retry_band`) on any day.
+    let owner_retry_days = held_records
+        .iter()
+        .filter(|record| {
+            record
+                .owner
+                .as_ref()
+                .is_some_and(|owner| !record.consumed.contains(&format!("owner:{owner}")))
+        })
+        .map(|record| record.unit.day().to_owned())
+        .collect::<Vec<_>>();
+    let front = front_days(&days, &pass_day, asks.days().chain(&owner_retry_days));
+    let mut ordered = inspection_order(
+        &days,
+        &front,
+        imports.imports.iter().flat_map(|import| {
+            import
+                .segments
+                .iter()
+                .map(|coordinate| &coordinate.day)
+                .chain(&import.days)
+        }),
+    );
     let email_caps = EmailAttachmentCapabilities::default();
     loop {
         if stopped.load(Ordering::Acquire) || checkpoint().is_err() {
@@ -2909,6 +2998,8 @@ fn reconcile_pass_with_roots(
             day.clone(),
             (history_day, !day_report.unreadable.is_empty()),
         );
+        #[cfg(test)]
+        INSPECTED_DAYS.with(|days| days.borrow_mut().push(day.clone()));
         inspected.insert(day.clone());
         day_reports.insert(day, day_report);
         if stopped.load(Ordering::Acquire) || checkpoint().is_err() {
@@ -2927,17 +3018,15 @@ fn reconcile_pass_with_roots(
             report.publish_checked(journal, checkpoint)?;
             last_publish = Instant::now();
         }
-        // Newest work (bands 1-2) goes to the queue as soon as it is found,
-        // beside the older work it already holds, which keeps running while
-        // the pass walks history. The queue checks each as still owed when it
-        // starts, so handing it over again changes nothing.
+        // The newest week's and the owner's work go to the queue as soon as
+        // they are found, and imported work once all of that has been found,
+        // beside the older work the queue already holds, which keeps running
+        // while the pass walks history. The queue checks each as still
+        // owed when it starts, so handing it over again changes nothing.
+        let front_inspected = front.iter().all(|day| inspected.contains(day));
         let early = candidates
             .iter()
-            .filter(|task| {
-                task.request
-                    .priority
-                    .is_some_and(|p| p.band <= WorkBand::Waiting)
-            })
+            .filter(|task| handed_over_early(task.request.priority, front_inspected))
             .cloned()
             .collect::<Vec<_>>();
         let considered = early
@@ -3423,14 +3512,15 @@ mod tests {
 
     /// A segment that reads as unsensed while Sense finds nothing in it to
     /// process gets no repair, which could only skip it again on every pass.
-    /// A recording still owed its transcript, or a transcript whose failure
+    /// A recording still owed its transcript, whether or not another program
+    /// left a sidecar with no speech beside it, or a transcript whose failure
     /// is due another attempt, still gets one.
     #[test]
     fn discovery_queues_no_repair_that_sense_has_nothing_to_do_for() {
         let day = "19990101";
         let key = "192700_60";
         let reference = format!("supervisor-work-{day}-mentra-live-{key}");
-        let pass = |transcript: Option<&str>| {
+        let pass = |files: &[(&str, &str)]| {
             let root = fixture("local");
             let dir = root
                 .path()
@@ -3439,9 +3529,8 @@ mod tests {
                 .join("mentra-live")
                 .join(key);
             std::fs::create_dir_all(&dir).unwrap();
-            std::fs::write(dir.join("audio.flac"), "recording").unwrap();
-            if let Some(transcript) = transcript {
-                std::fs::write(dir.join("audio.jsonl"), transcript).unwrap();
+            for (name, contents) in files {
+                std::fs::write(dir.join(name), contents).unwrap();
             }
             let (inv, queue) = inventory_after_a_pass(root.path());
             let pending = inv
@@ -3455,21 +3544,40 @@ mod tests {
                 format!("{inv:?}"),
             )
         };
+        let recording = ("audio.flac", "recording");
 
-        // Written beside its recording by another program: no processing
-        // record and no speech. Sense never redoes it, yet it reads as owed.
-        let (queued, pending, inv) = pass(Some("{\"raw\":\"audio.flac\",\"source\":\"bridge\"}\n"));
+        // A screen sidecar with no frames, no processing record and no
+        // recording beside it: Sense has no file to run, yet it reads as owed.
+        let (queued, pending, inv) = pass(&[("screen.jsonl", "{\"raw\":\"screen.webm\"}\n")]);
         assert!(!queued, "{inv}");
         assert_eq!(pending, 1, "{inv}");
 
-        let (queued, pending, inv) = pass(None);
+        let (queued, pending, inv) = pass(&[recording]);
         assert!(queued, "{inv}");
         assert_eq!(pending, 0, "{inv}");
 
-        let (queued, pending, inv) = pass(Some(concat!(
-            r#"{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","reason_code":"analysis_failed","attempts":1}}"#,
-            "\n"
-        )));
+        // Written beside its recording by another program, with no speech:
+        // the recording is still to transcribe.
+        let (queued, pending, inv) = pass(&[
+            recording,
+            (
+                "audio.jsonl",
+                "{\"raw\":\"audio.flac\",\"source\":\"bridge\"}\n",
+            ),
+        ]);
+        assert!(queued, "{inv}");
+        assert_eq!(pending, 0, "{inv}");
+
+        let (queued, pending, inv) = pass(&[
+            recording,
+            (
+                "audio.jsonl",
+                concat!(
+                    r#"{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","reason_code":"analysis_failed","attempts":1}}"#,
+                    "\n"
+                ),
+            ),
+        ]);
         assert!(queued, "{inv}");
         assert_eq!(pending, 0, "{inv}");
     }
@@ -5239,6 +5347,184 @@ mod tests {
                 .iter()
                 .any(|hold| hold.reason == "segment_prerequisites")
         );
+    }
+
+    /// Imported work used to reach the queue only when a pass had walked every
+    /// day, and an import on an old day was found only near the walk's end.
+    #[test]
+    fn a_pass_reaches_imported_days_right_after_the_newest_week_and_asked_days() {
+        let days = [
+            "20240101", "20250301", "20250415", "20251120", "20251124", "20251125", "20251130",
+            "20251201", "20251202",
+        ]
+        .into_iter()
+        .map(|day| (day.to_owned(), PathBuf::from(day)))
+        .collect::<BTreeMap<_, _>>();
+        let asked = ["20250415".to_owned(), "19990101".to_owned()];
+        let front = front_days(&days, "20251201", &asked);
+        assert_eq!(
+            front.iter().map(String::as_str).collect::<Vec<_>>(),
+            [
+                "20250415", "20251124", "20251125", "20251130", "20251201", "20251202"
+            ]
+        );
+        let imported = [
+            "20240101".to_owned(),
+            "20251124".to_owned(),
+            "20250301".to_owned(),
+        ];
+        assert_eq!(
+            Vec::from(inspection_order(&days, &front, &imported)),
+            [
+                "20251202", "20251201", "20251130", "20251125", "20251124", "20250415", "20250301",
+                "20240101", "20251120",
+            ]
+        );
+        assert_eq!(
+            Vec::from(inspection_order(&days, &BTreeSet::new(), &[])),
+            days.keys().rev().cloned().collect::<Vec<_>>()
+        );
+
+        let priority = |band| {
+            Some(WorkPriority {
+                band,
+                source_time: 0,
+            })
+        };
+        for band in [WorkBand::Now, WorkBand::Waiting, WorkBand::Recent] {
+            assert!(handed_over_early(priority(band), false), "{band:?}");
+        }
+        assert!(!handed_over_early(priority(WorkBand::Import), false));
+        assert!(handed_over_early(priority(WorkBand::Import), true));
+        for band in [WorkBand::Completing, WorkBand::Remake] {
+            assert!(!handed_over_early(priority(band), true), "{band:?}");
+        }
+        assert!(!handed_over_early(None, true));
+
+        // The newest week ends where priority's recent band does.
+        let today = solstone_core_time::parse_day("20251201").unwrap();
+        let segment_on = |day: &str| {
+            ["think", "--day", day, "--segment", "090000_60"]
+                .map(str::to_owned)
+                .to_vec()
+        };
+        assert_eq!(
+            solstone_core_system::priority::classify(&segment_on("20251124"), today).band,
+            WorkBand::Recent
+        );
+        assert!(
+            solstone_core_system::priority::classify(&segment_on("20251123"), today).band
+                > WorkBand::Recent
+        );
+        assert!(front_days(&days, "20251201", &[]).contains("20251124"));
+    }
+
+    /// Imported work used to reach the queue only when the pass ended, after
+    /// a walk over every day newest first. A pass now inspects the newest
+    /// week and the owner's days first, then the days an import owes, then
+    /// the rest, and hands imported work over once that front is inspected.
+    #[test]
+    fn a_pass_inspects_the_front_then_imported_days_and_hands_imports_over_after_the_front() {
+        use solstone_core_import::publish::{
+            IndexPublicationOutcomes, PUBLICATION_SCHEMA, PublicationRecord, PublicationStatus,
+            SegmentBindingOutcome, SegmentPublicationOutcome, write_publication_record,
+        };
+        let root = fixture("local");
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+            .date();
+        let ago = |days: i64| {
+            solstone_core_time::day_key(today.checked_sub(jiff::Span::new().days(days)).unwrap())
+        };
+        let (recent_import, recent) = (ago(1), ago(5));
+        let (asked, old_import) = ("19990101".to_owned(), "19990601".to_owned());
+        let day_asked = "19990301".to_owned();
+        let history = ["20000101", "20000201", "20000301"].map(str::to_owned);
+        for day in [&recent_import, &recent, &asked, &day_asked, &old_import]
+            .into_iter()
+            .chain(&history)
+        {
+            segment(root.path(), day, "090000_60");
+        }
+        // The owner asked to retry held work on the oldest day.
+        let sensed = root
+            .path()
+            .join("chronicle")
+            .join(&asked)
+            .join("notes/090000_60/talents");
+        std::fs::create_dir_all(&sensed).unwrap();
+        std::fs::write(sensed.join("sense.json"), "{}").unwrap();
+        let unit = Unit::Segment {
+            day: asked.clone(),
+            stream: "notes".into(),
+            segment: "090000_60".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let input = work_retry::input::current(root.path(), &unit).unwrap();
+        work_retry::observe_held(root.path(), &unit, "send_failed", &input).unwrap();
+        work_retry::request(root.path(), &unit).unwrap();
+        // The owner asked about another old day.
+        solstone_core_system::owner_ask::record(root.path(), &day_asked, &[], true, 1).unwrap();
+        // One import owes a recent day and an old one.
+        let directory = root.path().join("imports/fixture");
+        std::fs::create_dir_all(&directory).unwrap();
+        let bound = |day: &String| SegmentPublicationOutcome {
+            day: day.clone(),
+            stream: "notes".into(),
+            segment: "090000_60".into(),
+            outcome: SegmentBindingOutcome::Bound {
+                prev_day: None,
+                prev_segment: None,
+                seq: 1,
+            },
+            body_only: false,
+        };
+        let record = PublicationRecord {
+            schema: PUBLICATION_SCHEMA.into(),
+            status: PublicationStatus::Success,
+            segments: vec![bound(&recent_import), bound(&old_import)],
+            indexing: IndexPublicationOutcomes::default(),
+            day_markers: Vec::new(),
+        };
+        write_publication_record(Some(&directory), &record).unwrap();
+
+        let queue = queue(root.path());
+        let imported = format!("supervisor-work-{recent_import}-notes-090000_60");
+        let newest_week = format!("supervisor-work-{recent}-notes-090000_60");
+        // What the queue held when imported work first reached it.
+        let seen = std::cell::Cell::new(None);
+        INSPECTED_DAYS.with(|days| days.borrow_mut().clear());
+        reconcile_pass_checked(root.path(), &queue, &AtomicBool::new(false), false, &|| {
+            if seen.get().is_none() && queue.contains_reference(&imported) {
+                seen.set(Some((
+                    queue.contains_reference(&newest_week),
+                    queue
+                        .any_reference(|reference: &str| reference.contains(&format!("-{asked}-"))),
+                )));
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(
+            INSPECTED_DAYS.with(|days| days.borrow().clone()),
+            [
+                recent_import.clone(),
+                recent.clone(),
+                day_asked.clone(),
+                asked.clone(),
+                old_import.clone(),
+                history[2].clone(),
+                history[1].clone(),
+                history[0].clone(),
+            ]
+        );
+        assert_eq!(
+            seen.get(),
+            Some((true, true)),
+            "(newest week's work queued, the owner's retry queued) when imported work arrived"
+        );
+        assert!(queue.contains_reference(&format!("supervisor-work-{old_import}-notes-090000_60")));
     }
 
     /// Owner-requested daily work is early work, and checking whether it is still

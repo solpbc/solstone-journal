@@ -12,13 +12,14 @@ use serde_json::Value;
 use crate::rows::{LeadingRow, read_leading_rows};
 use crate::{analysis_row_key, is_failure_exhausted, vocab};
 
-/// Branch-2 allowlist for recordless re-entry (describe | depict).
+/// The handlers whose unfinished output is theirs to redo: one that failed
+/// with attempts left, or one with no processing record and none of the
+/// handler's rows.
 fn reenters_on_analysis_output(handler: &str) -> bool {
-    matches!(handler, vocab::HANDLER_DESCRIBE | vocab::HANDLER_DEPICT)
-}
-
-fn reenters_failed_analysis_record(handler: &str) -> bool {
-    reenters_on_analysis_output(handler) || handler == vocab::HANDLER_TRANSCRIBE
+    matches!(
+        handler,
+        vocab::HANDLER_DESCRIBE | vocab::HANDLER_DEPICT | vocab::HANDLER_TRANSCRIBE
+    )
 }
 
 /// Read one bounded JSONL metadata header (the first row) as an object.
@@ -143,10 +144,13 @@ pub fn try_jsonl_has_row_with_key_from(file: impl Read, row_key: &str) -> std::i
 
 /// Return whether an existing analysis output should be retried by `handler`.
 ///
-/// Transcribe re-enters failed, non-exhausted records via branch 1, and its
-/// handler skip guards consult this predicate (`transcribe/src/args.rs:297`
-/// `already_processed`). Describe also retries incomplete sidecars with no screen
-/// rows, even when they already hold a processing header.
+/// A failed record with attempts left re-enters. So does an output with no
+/// processing record and none of the handler's rows: no handler finished it,
+/// whoever wrote it. A recording that arrives beside a transcript sidecar
+/// holding no speech is still transcribed, and a sidecar that holds speech is
+/// kept as it is. Transcribe's own skip guard asks this too (`already_processed`).
+/// Describe also retries incomplete sidecars with no screen rows, even when
+/// they already hold a processing header.
 pub fn should_reenter_analysis_output(
     record: Option<&Value>,
     output_path: &Path,
@@ -167,14 +171,52 @@ pub fn should_reenter_analysis_output(
         && record
             .get("handler")
             .and_then(Value::as_str)
-            .is_some_and(reenters_failed_analysis_record)
+            .is_some_and(reenters_on_analysis_output)
         && !is_failure_exhausted(record)
     {
         return true;
     }
     record.is_none()
         && reenters_on_analysis_output(handler)
-        && analysis_row_key(handler).is_some_and(|key| !jsonl_has_row_with_key(output_path, key))
+        && analysis_row_key(handler).is_some_and(|key| {
+            !jsonl_has_row_with_key(output_path, key)
+                // Re-entering a transcript replaces the file, so only another
+                // program's one-row note is re-entered (see `is_header_only_note`).
+                && (handler != vocab::HANDLER_TRANSCRIBE || is_header_only_note(output_path))
+        })
+}
+
+/// Keys that make a row more than a note: speech, a processing record (a
+/// header too long for the record reader still has one), and a Granola note,
+/// which health counts as ready.
+const NOTE_PROTECTED_KEYS: [&str; 3] = [
+    vocab::AUDIO_TRANSCRIPT_ROW_KEY,
+    "_solstone_processing",
+    "granola",
+];
+
+/// Whether the file is one JSON object row and nothing else, holding none of
+/// [`NOTE_PROTECTED_KEYS`]: a note another program left that no transcript
+/// was made, or an empty file. Only such a file may be replaced by the
+/// transcript, so nothing but its header is lost, and the transcript keeps
+/// that. A file that cannot be read, or holds a second row, is not a note.
+fn is_header_only_note(path: &Path) -> bool {
+    let Ok(file) = File::open(path) else {
+        return false;
+    };
+    let mut rows = BufReader::new(file)
+        .lines()
+        .filter(|line| line.as_ref().map_or(true, |line| !line.trim().is_empty()));
+    let first = match (rows.next(), rows.next()) {
+        // An empty file holds nothing to lose.
+        (None, _) => return true,
+        (Some(Ok(first)), None) => first,
+        _ => return false,
+    };
+    matches!(
+        serde_json::from_str::<Value>(&first),
+        Ok(Value::Object(row)) if !NOTE_PROTECTED_KEYS.iter().any(|key| row.contains_key(*key))
+    )
 }
 
 #[cfg(test)]
@@ -269,8 +311,88 @@ mod tests {
             &path,
             vocab::HANDLER_DESCRIBE
         ));
+        fs::remove_file(path).expect("remove sidecar");
+    }
+
+    /// A sidecar another program wrote beside a recording, with no speech in
+    /// it, leaves the recording still to transcribe. One that holds speech,
+    /// or that transcribe finished with nothing heard, is kept.
+    #[test]
+    fn recordless_transcripts_reenter_only_without_speech_rows() {
+        let path = temporary_path("transcribe-recordless");
+        write(
+            &path,
+            "{\"raw\":\"audio.wav\",\"model\":\"bridge-raw-audio\",\"transcript_status\":\"not_emitted\"}\n",
+        );
+        assert!(should_reenter_analysis_output(
+            None,
+            &path,
+            vocab::HANDLER_TRANSCRIBE
+        ));
+
+        write(
+            &path,
+            "{\"raw\":\"audio.wav\",\"model\":\"bridge\"}\n{\"start\":\"00:00:00\",\"text\":\"speech\"}\n",
+        );
         assert!(!should_reenter_analysis_output(
             None,
+            &path,
+            vocab::HANDLER_TRANSCRIBE
+        ));
+
+        // Speech after a row that holds none is still speech: the file stays.
+        write(
+            &path,
+            "{\"raw\":\"audio.wav\"}\n{\"topics\":\"meeting\"}\n{\"start\":\"00:00:01\",\"text\":\"speech\"}\n",
+        );
+        assert!(!should_reenter_analysis_output(
+            None,
+            &path,
+            vocab::HANDLER_TRANSCRIBE
+        ));
+        // Only a one-row note is replaced: a second row, with or without
+        // speech, is another program's content, and the file stays.
+        for kept in [
+            "{\"raw\":\"audio.wav\"}\n{\"topics\":\"meeting\"}\n",
+            "{\"raw\":\"audio.wav\"}\nnot json\n",
+            "{\"granola\":{\"id\":\"note\"},\"raw\":\"audio.wav\"}\n",
+            "[\"raw\"]\n",
+        ] {
+            write(&path, kept);
+            assert!(
+                !should_reenter_analysis_output(None, &path, vocab::HANDLER_TRANSCRIBE),
+                "{kept}"
+            );
+        }
+        // Blank lines around the one row are not rows, and an empty file
+        // holds nothing to keep.
+        for note in ["\n{\"raw\":\"audio.wav\"}\n\n", "", "\n"] {
+            write(&path, note);
+            assert!(
+                should_reenter_analysis_output(None, &path, vocab::HANDLER_TRANSCRIBE),
+                "{note:?}"
+            );
+        }
+        // A record past what a header read takes in (64 KB) is still a record.
+        let long = json!({
+            "raw": "audio.wav",
+            "sound_tags": "x".repeat(70 * 1024),
+            "_solstone_processing": {"state": vocab::STATE_EMPTY, "handler": vocab::HANDLER_TRANSCRIBE},
+        });
+        write(&path, &format!("{long}\n"));
+        assert!(!should_reenter_analysis_output(
+            None,
+            &path,
+            vocab::HANDLER_TRANSCRIBE
+        ));
+
+        let empty = json!({
+            "state": vocab::STATE_EMPTY,
+            "handler": vocab::HANDLER_TRANSCRIBE,
+        });
+        write(&path, "{\"raw\":\"audio.wav\"}\n");
+        assert!(!should_reenter_analysis_output(
+            Some(&empty),
             &path,
             vocab::HANDLER_TRANSCRIBE
         ));

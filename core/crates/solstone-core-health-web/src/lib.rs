@@ -204,7 +204,17 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
             matches!(policy.lane, solstone_core_system::work_policy::ThinkingLane::Unavailable)
         });
         let work_error = work.as_ref().err().cloned();
-        let (retry_records, retry_errors) = solstone_core_system::work_retry::list(&root);
+        // The page shows a held record only beside the inventory hold that
+        // names it, so it reads those records, not every one in the journal.
+        let (retry_records, retry_errors) = solstone_core_system::work_retry::list_named(
+            &root,
+            work.as_ref()
+                .ok()
+                .and_then(Option::as_ref)
+                .into_iter()
+                .flat_map(|inventory| &inventory.holds)
+                .filter_map(|hold| hold.retry_unit.as_deref()),
+        );
         let (history_confirmed, confirmation_available, backfill_paused, thinking_available) =
             policy
                 .map(|p| {

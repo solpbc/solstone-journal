@@ -832,7 +832,11 @@ mod tests {
     fn batch_and_per_file_processed_guards_are_independent() {
         let temporary = tempfile::tempdir().unwrap();
         let audio = temporary.path().join("120000_60.wav");
-        fs::write(audio.with_extension("jsonl"), b"done").unwrap();
+        fs::write(
+            audio.with_extension("jsonl"),
+            b"{\"raw\":\"120000_60.wav\"}\n{\"start\":\"00:00:00\",\"text\":\"done\"}\n",
+        )
+        .unwrap();
         assert!(should_skip_batch_processed(&audio, false));
         assert!(should_skip_process_one_processed(&audio, false, None, None));
         assert!(should_skip_process_audio_processed(&audio, false));

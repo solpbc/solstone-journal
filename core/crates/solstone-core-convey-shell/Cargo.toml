@@ -341,6 +341,7 @@ sha2.workspace = true
 solstone-core-local = { workspace = true, features = ["test-hooks"] }
 spl-transport.workspace = true
 solstone-core-system = { workspace = true, features = ["test-hooks"] }
+solstone-core-entity = { workspace = true, features = ["test-hooks"] }
 tokio = { workspace = true, features = ["macros", "rt"] }
 tokio-rustls = { version = "0.26.4", default-features = false, features = ["aws_lc_rs"] }
 tokio-tungstenite = { version = "0.26.2", default-features = false, features = ["connect", "handshake"] }

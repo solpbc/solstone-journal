@@ -187,7 +187,7 @@ pub async fn review(
         let labels = labels_by_sentence(&segment, &source);
         let admitted_speaker_ids = journal_entities(&root.0)
             .iter()
-            .filter(|(_, entity)| is_admissible_speaker_entity(entity))
+            .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))
             .map(|(entity_id, _)| entity_id.clone())
             .collect::<BTreeSet<_>>();
         let mut ordinal = 0;
@@ -252,7 +252,7 @@ pub async fn status(
         let entities = journal_entities(&root.0);
         let admitted_speaker_ids = entities
             .iter()
-            .filter(|(_, entity)| is_admissible_speaker_entity(entity))
+            .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))
             .map(|(entity_id, _)| entity_id.clone())
             .collect::<BTreeSet<_>>();
         let voiceprint = solstone_core_speaker_resolve::owner_voice::voiceprint_state(&root.0);
@@ -446,10 +446,25 @@ fn jsonl_values(path: &Path) -> Vec<Value> {
         .collect()
 }
 
-fn journal_entities(root: &Path) -> BTreeMap<String, Value> {
+/// A live entity with the folder it was read from.
+struct FiledEntity {
+    folder: String,
+    value: Value,
+}
+
+/// Live entities by id, each with its folder, from one read of them all.
+fn journal_entities(root: &Path) -> BTreeMap<String, FiledEntity> {
     live_entities(root)
         .into_iter()
-        .map(|(_, entity)| (entity.id, entity.value))
+        .map(|(folder, entity)| {
+            (
+                entity.id,
+                FiledEntity {
+                    folder,
+                    value: entity.value,
+                },
+            )
+        })
         .collect()
 }
 
@@ -548,17 +563,22 @@ fn owner_section(
 
 fn speakers_section(
     root: &Path,
-    entities: &BTreeMap<String, Value>,
+    entities: &BTreeMap<String, FiledEntity>,
     admitted_speaker_ids: &BTreeSet<String>,
 ) -> Result<Value, solstone_core_journal_io::zip2_name::Zip2NameFailure> {
     let mut speakers = Vec::new();
-    for (id, entity) in entities {
+    for (id, filed) in entities {
         if !admitted_speaker_ids.contains(id) {
             continue;
         }
-        let Some(archive) = crate::speakers_npz::entity_voiceprints_for_read(root, id)? else {
+        // Read from the folder already in hand: resolving each id again
+        // would read every person once per person.
+        let Some(archive) =
+            crate::speakers_npz::entity_folder_voiceprints_for_read(root, &filed.folder)?
+        else {
             continue;
         };
+        let entity = &filed.value;
         let metadata = archive
             .metadata
             .iter()
@@ -1024,7 +1044,10 @@ mod tests {
 
     use solstone_core_journal_io::SegmentLayout;
 
-    use super::{CatalogedSegment, active_speaker_label, attribution_section, speakers_section};
+    use super::{
+        CatalogedSegment, FiledEntity, active_speaker_label, attribution_section,
+        is_admissible_speaker_entity, journal_entities, speakers_section,
+    };
 
     #[test]
     fn sentence_embedding_read_reports_unproved_names_instead_of_no_embeddings() {
@@ -1039,6 +1062,54 @@ mod tests {
         assert!(super::embedded_sentence_ids(&archive).is_err());
     }
 
+    /// The status read resolved each admitted person's folder again, and each
+    /// resolve read every person: a journal of thousands of people paid
+    /// millions of reads per page load.
+    #[test]
+    fn speakers_status_reads_every_person_once() {
+        let root = tempfile::tempdir().unwrap();
+        for n in 0..12 {
+            let id = format!("person-{n}");
+            let folder = root.path().join("entities").join(&id);
+            fs::create_dir_all(&folder).unwrap();
+            fs::write(
+                folder.join("entity.json"),
+                json!({"id": id, "type": "Person", "name": format!("Person {n}")}).to_string(),
+            )
+            .unwrap();
+            if n % 3 == 0 {
+                solstone_core_entity::save_voiceprints_batch(
+                    root.path(),
+                    &id,
+                    &[solstone_core_entity::VoiceprintItem {
+                        embedding: vec![1.0; 256],
+                        metadata: json!({"day":"20260808","stream":"main","segment_key":"120000_1","source":"audio","sentence_id":n}),
+                    }],
+                    &solstone_core_entity::EncoderIdentity {
+                        id: "test".to_owned(),
+                        sha256: "0".repeat(64),
+                        width: 256,
+                    },
+                )
+                .unwrap();
+            }
+        }
+        use solstone_core_entity::test_instrumentation::{
+            entities_dir_listing_count, reset_test_counters,
+        };
+        reset_test_counters();
+        let entities = journal_entities(root.path());
+        let admitted = entities
+            .iter()
+            .filter(|(_, entity)| is_admissible_speaker_entity(&entity.value))
+            .map(|(id, _)| id.clone())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(admitted.len(), 12);
+        let speakers = speakers_section(root.path(), &entities, &admitted).unwrap();
+        assert_eq!(speakers.as_array().map(Vec::len), Some(4));
+        assert_eq!(entities_dir_listing_count(), 1);
+    }
+
     #[test]
     fn speakers_status_reports_unproved_names_instead_of_omitting_the_person() {
         let root = tempfile::tempdir().unwrap();
@@ -1046,7 +1117,13 @@ mod tests {
         fs::create_dir_all(&entity).unwrap();
         let value = json!({"id":"person","type":"Person"});
         fs::write(entity.join("entity.json"), value.to_string()).unwrap();
-        let entities = BTreeMap::from([("person".to_owned(), value)]);
+        let entities = BTreeMap::from([(
+            "person".to_owned(),
+            FiledEntity {
+                folder: "person".to_owned(),
+                value,
+            },
+        )]);
         let admitted = BTreeSet::from(["person".to_owned()]);
         assert_eq!(
             speakers_section(root.path(), &entities, &admitted).unwrap(),
@@ -1127,7 +1204,19 @@ mod tests {
         }];
         let admitted = BTreeSet::from(["person".to_owned()]);
 
-        let speakers = speakers_section(&root, &entities, &admitted).unwrap();
+        let filed = entities
+            .iter()
+            .map(|(id, value)| {
+                (
+                    id.clone(),
+                    FiledEntity {
+                        folder: id.clone(),
+                        value: value.clone(),
+                    },
+                )
+            })
+            .collect::<BTreeMap<_, _>>();
+        let speakers = speakers_section(&root, &filed, &admitted).unwrap();
         assert_eq!(speakers.as_array().map(Vec::len), Some(1));
         assert_eq!(speakers[0]["entity_id"], "person");
 

@@ -201,7 +201,29 @@ pub(crate) fn entity_voiceprints_for_read(
     root: &Path,
     entity_id: &str,
 ) -> Result<Option<solstone_core_entity::VoiceprintArchive>, Zip2NameFailure> {
-    match solstone_core_entity::try_load_entity_voiceprints_file(root, entity_id) {
+    readable(solstone_core_entity::try_load_entity_voiceprints_file(
+        root, entity_id,
+    ))
+}
+
+/// As [`entity_voiceprints_for_read`], for a caller that already holds the
+/// entity's folder from one read of every entity.
+pub(crate) fn entity_folder_voiceprints_for_read(
+    root: &Path,
+    folder: &str,
+) -> Result<Option<solstone_core_entity::VoiceprintArchive>, Zip2NameFailure> {
+    readable(solstone_core_entity::try_load_entity_voiceprints_in_dir(
+        root, folder,
+    ))
+}
+
+fn readable(
+    loaded: Result<
+        Option<solstone_core_entity::VoiceprintArchive>,
+        solstone_core_entity::VoiceprintOperationError,
+    >,
+) -> Result<Option<solstone_core_entity::VoiceprintArchive>, Zip2NameFailure> {
+    match loaded {
         Ok(archive) => Ok(archive),
         Err(solstone_core_entity::VoiceprintOperationError::Npz(
             solstone_core_entity::VoiceprintNpzError::NameProof(failure),

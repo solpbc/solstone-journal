@@ -7,7 +7,6 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
-#[cfg(not(all(test, feature = "full-tests")))]
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::{Duration, SystemTime};
 
@@ -748,6 +747,25 @@ fn fold_indexing_attempts(
     }
 }
 
+/// Clocks and file systems disagree a little: a log counts as written before
+/// a time only when its last write is this much earlier still.
+const LAST_WRITE_SLACK: SignedDuration = SignedDuration::from_hours(24);
+
+/// Whether a log was last written well before `since`. Rows carry the time
+/// they were written or earlier, so such a log holds none from `since` on and
+/// a reader looking only at later rows can skip it. A log whose write time
+/// cannot be read is never skipped.
+pub fn last_written_before(path: &Path, since: Timestamp) -> bool {
+    let Ok(since) = since.checked_sub(LAST_WRITE_SLACK) else {
+        return false;
+    };
+    fs::metadata(path)
+        .and_then(|metadata| metadata.modified())
+        .ok()
+        .and_then(|modified| Timestamp::try_from(modified).ok())
+        .is_some_and(|modified| modified < since)
+}
+
 fn read_indexing_observations_with(
     journal: &Path,
     now: Timestamp,
@@ -758,6 +776,7 @@ fn read_indexing_observations_with(
     }
 
     let (window_start_ms, window_end_ms) = indexing_window_bounds(journal, now);
+    let window_start = Timestamp::from_millisecond(window_start_ms).unwrap_or(now);
 
     let mut partial = false;
     let mut detail_lines = Vec::new();
@@ -832,11 +851,14 @@ fn read_indexing_observations_with(
                     }
                 };
                 let path = entry.path();
+                // Talent day logs are kept for good; one last written before
+                // the window holds no attempt inside it.
                 if path.extension().and_then(|x| x.to_str()) == Some("jsonl")
                     && path
                         .file_stem()
                         .and_then(|x| x.to_str())
                         .is_some_and(|stem| stem.len() == 8)
+                    && !last_written_before(&path, window_start)
                 {
                     paths.push(path);
                 }
@@ -925,6 +947,335 @@ fn read_indexing_observations_with(
 ///   make publication notification crash-atomic.
 pub fn read_indexing_observations(journal: &Path, now: Timestamp) -> IndexingObservations {
     read_indexing_observations_with(journal, now, true)
+}
+
+/// A read that takes this long is kept for pages to reuse.
+const EXPENSIVE_READ: Duration = Duration::from_millis(250);
+/// How long a kept read is served before one background read refreshes it.
+const REUSE_READ_FOR: Duration = Duration::from_secs(60);
+
+struct KeptRead {
+    observations: std::sync::Arc<IndexingObservations>,
+    at: std::time::Instant,
+    /// The whole-journal restore generation the read began under.
+    generation: u64,
+}
+
+fn kept_reads() -> &'static Mutex<HashMap<PathBuf, KeptRead>> {
+    static KEPT: OnceLock<Mutex<HashMap<PathBuf, KeptRead>>> = OnceLock::new();
+    KEPT.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Journals with a refresh read running. Kept apart from the kept reads, so
+/// replacing or dropping a read never touches it: only the read's own guard
+/// ends it. Taken after `kept_reads()` when both are held.
+fn reading() -> &'static Mutex<HashSet<PathBuf>> {
+    static READING: OnceLock<Mutex<HashSet<PathBuf>>> = OnceLock::new();
+    READING.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+fn restore_generation(journal: &Path) -> u64 {
+    solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(journal)
+}
+
+/// Read and keep the observations when the read was expensive. A cheap read
+/// drops what was kept, so the next read is fresh again. A read that began
+/// before the kept one finished is older than it, and changes nothing.
+fn read_and_keep(
+    journal: &Path,
+    read: impl FnOnce(&Path) -> IndexingObservations,
+) -> std::sync::Arc<IndexingObservations> {
+    let started = std::time::Instant::now();
+    let generation = restore_generation(journal);
+    let observations = std::sync::Arc::new(read(journal));
+    let mut kept = kept_reads().lock().unwrap_or_else(PoisonError::into_inner);
+    let superseded = kept.get(journal).is_some_and(|entry| entry.at > started);
+    if superseded {
+        return observations;
+    }
+    if started.elapsed() >= EXPENSIVE_READ {
+        kept.insert(
+            journal.to_path_buf(),
+            KeptRead {
+                observations: std::sync::Arc::clone(&observations),
+                at: std::time::Instant::now(),
+                generation,
+            },
+        );
+    } else {
+        kept.remove(journal);
+    }
+    observations
+}
+
+/// Ends a refresh read however it ends, a panic included. Only this guard
+/// removes the journal from `reading()`, so one refresh read runs at a time.
+struct RefreshingRead(PathBuf);
+
+impl Drop for RefreshingRead {
+    fn drop(&mut self) {
+        reading()
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&self.0);
+    }
+}
+
+/// As [`read_indexing_observations`] for a page that is read often. A journal
+/// whose read is cheap is read every time. One whose read is expensive (the
+/// newest 30 days' health logs of a large journal) serves its last read while
+/// one background read refreshes it. Only the first read, or the first after
+/// a whole-journal restore, waits. On a journal whose read takes over a
+/// minute, every read used to start cold again, because the files read first
+/// had left the per-file cache by the end, so the page never answered.
+pub fn read_indexing_observations_recent(
+    journal: &Path,
+    now: Timestamp,
+) -> std::sync::Arc<IndexingObservations> {
+    recent_observations(journal, move |journal| {
+        read_indexing_observations(journal, now)
+    })
+}
+
+fn recent_observations(
+    journal: &Path,
+    read: impl FnOnce(&Path) -> IndexingObservations + Send + 'static,
+) -> std::sync::Arc<IndexingObservations> {
+    let served = {
+        let kept = kept_reads().lock().unwrap_or_else(PoisonError::into_inner);
+        match kept.get(journal) {
+            Some(entry) if entry.generation != restore_generation(journal) => None,
+            Some(entry) if entry.at.elapsed() < REUSE_READ_FOR => {
+                return std::sync::Arc::clone(&entry.observations);
+            }
+            Some(entry) => {
+                // A read already running is the refresh; none starts beside it.
+                if !reading()
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .insert(journal.to_path_buf())
+                {
+                    return std::sync::Arc::clone(&entry.observations);
+                }
+                Some(std::sync::Arc::clone(&entry.observations))
+            }
+            None => None,
+        }
+    };
+    let Some(served) = served else {
+        return read_and_keep(journal, read);
+    };
+    // Spawned with the lock released: the guard takes it when the read ends.
+    let refreshing = RefreshingRead(journal.to_path_buf());
+    std::thread::spawn(move || {
+        let refreshing = refreshing;
+        read_and_keep(&refreshing.0, read);
+    });
+    served
+}
+
+#[cfg(test)]
+mod recent_read_tests {
+    use super::*;
+    use std::sync::Arc;
+    use std::sync::mpsc::{Receiver, channel};
+
+    fn observations(outcomes: usize) -> IndexingObservations {
+        IndexingObservations {
+            outcomes: (0..outcomes)
+                .map(|n| IndexingAttemptObservation {
+                    path: format!("{n}.md"),
+                    identity: format!("{n}.md"),
+                    outcome: "indexed".into(),
+                    ts: 0,
+                    warnings: Vec::new(),
+                    cause: None,
+                })
+                .collect(),
+            diagnostics: IndexingDiagnostics {
+                think_days: Vec::new(),
+                window_start_ms: 0,
+                window_end_ms: 0,
+                partial: false,
+                lines: Vec::new(),
+            },
+        }
+    }
+
+    /// A read that is expensive, returns `outcomes` once released, and
+    /// records the thread it ran on.
+    fn slow_read(
+        outcomes: usize,
+        ran_on: Arc<Mutex<Vec<std::thread::ThreadId>>>,
+        release: Receiver<()>,
+    ) -> impl FnOnce(&Path) -> IndexingObservations + Send + 'static {
+        move |_| {
+            ran_on.lock().unwrap().push(std::thread::current().id());
+            let _ = release.recv_timeout(Duration::from_secs(30));
+            std::thread::sleep(EXPENSIVE_READ);
+            observations(outcomes)
+        }
+    }
+
+    fn kept(journal: &Path) -> Option<(usize, bool)> {
+        kept_reads().lock().unwrap().get(journal).map(|entry| {
+            (
+                entry.observations.outcomes.len(),
+                reading().lock().unwrap().contains(journal),
+            )
+        })
+    }
+
+    fn age(journal: &Path, by: Duration) {
+        let mut kept = kept_reads().lock().unwrap();
+        let entry = kept.get_mut(journal).unwrap();
+        entry.at = std::time::Instant::now().checked_sub(by).unwrap();
+    }
+
+    fn until(what: &str, done: impl Fn() -> bool) {
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        while !done() {
+            assert!(std::time::Instant::now() < deadline, "{what}");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    #[test]
+    fn a_page_gets_the_kept_read_while_one_background_read_refreshes_it() {
+        let journal = tempfile::tempdir().unwrap();
+        let ran_on = Arc::new(Mutex::new(Vec::new()));
+        // The first read waits for its own result and keeps it.
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        let first =
+            recent_observations(journal.path(), slow_read(3, Arc::clone(&ran_on), released));
+        assert_eq!(first.outcomes.len(), 3);
+        assert_eq!(kept(journal.path()), Some((3, false)));
+        // Fresh: served as kept, nothing read.
+        let (_unused, never) = channel();
+        let served = recent_observations(journal.path(), slow_read(9, Arc::clone(&ran_on), never));
+        assert_eq!(served.outcomes.len(), 3);
+        assert_eq!(ran_on.lock().unwrap().len(), 1);
+        // Stale: still served as kept, while one read runs elsewhere.
+        age(journal.path(), REUSE_READ_FOR * 2);
+        let (release, released) = channel();
+        let served =
+            recent_observations(journal.path(), slow_read(5, Arc::clone(&ran_on), released));
+        assert_eq!(served.outcomes.len(), 3, "the page waited for the read");
+        assert_eq!(kept(journal.path()), Some((3, true)));
+        // A second page meanwhile starts no second read.
+        let (_unused, never) = channel();
+        let served = recent_observations(journal.path(), slow_read(9, Arc::clone(&ran_on), never));
+        assert_eq!(served.outcomes.len(), 3);
+        release.send(()).unwrap();
+        until("the refresh lands", || {
+            kept(journal.path()) == Some((5, false))
+        });
+        let threads = ran_on.lock().unwrap().clone();
+        assert_eq!(threads.len(), 2, "{threads:?}");
+        assert_ne!(threads[1], std::thread::current().id());
+    }
+
+    #[test]
+    fn a_cheap_read_is_never_kept() {
+        let journal = tempfile::tempdir().unwrap();
+        for outcomes in [1, 2] {
+            let read = recent_observations(journal.path(), move |_| observations(outcomes));
+            assert_eq!(read.outcomes.len(), outcomes);
+        }
+        assert_eq!(kept(journal.path()), None);
+    }
+
+    /// A refresh that comes back cheap (the files now in the OS cache) used to
+    /// be thrown away while the old read stayed, served until restart.
+    #[test]
+    fn a_cheap_refresh_ends_the_kept_read() {
+        let journal = tempfile::tempdir().unwrap();
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        recent_observations(journal.path(), slow_read(3, Arc::default(), released));
+        age(journal.path(), REUSE_READ_FOR * 2);
+        let served = recent_observations(journal.path(), |_| observations(4));
+        assert_eq!(served.outcomes.len(), 3);
+        until("the cheap refresh drops the kept read", || {
+            kept(journal.path()).is_none()
+        });
+        let fresh = recent_observations(journal.path(), |_| observations(6));
+        assert_eq!(fresh.outcomes.len(), 6);
+    }
+
+    /// A restore while a refresh reads makes the next read run in the
+    /// request, and a cheap one there drops what was kept. The running read
+    /// is still the refresh: no second one starts beside it.
+    #[test]
+    fn a_read_beside_a_running_refresh_starts_no_second_refresh() {
+        let journal = tempfile::tempdir().unwrap();
+        let ran_on = Arc::new(Mutex::new(Vec::new()));
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        recent_observations(journal.path(), slow_read(3, Arc::clone(&ran_on), released));
+        age(journal.path(), REUSE_READ_FOR * 2);
+        let (release_first, first) = channel();
+        recent_observations(journal.path(), slow_read(4, Arc::clone(&ran_on), first));
+        until("the refresh reads", || ran_on.lock().unwrap().len() == 2);
+        // A restore; a cheap read in the request drops what was kept, and an
+        // expensive one after it keeps its own.
+        kept_reads()
+            .lock()
+            .unwrap()
+            .get_mut(journal.path())
+            .unwrap()
+            .generation += 1;
+        recent_observations(journal.path(), |_| observations(1));
+        assert_eq!(kept(journal.path()), None);
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        recent_observations(journal.path(), slow_read(5, Arc::clone(&ran_on), released));
+        assert_eq!(kept(journal.path()), Some((5, true)));
+        age(journal.path(), REUSE_READ_FOR * 2);
+        let (_unused, never) = channel();
+        let served = recent_observations(journal.path(), slow_read(9, Arc::clone(&ran_on), never));
+        assert_eq!(served.outcomes.len(), 5);
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(ran_on.lock().unwrap().len(), 3, "a second refresh started");
+        // The kept read was taken after the first refresh began, as in use.
+        age(journal.path(), Duration::ZERO);
+        release_first.send(()).unwrap();
+        until("the first refresh ends", || {
+            kept(journal.path()) == Some((5, false))
+        });
+    }
+
+    #[test]
+    fn a_refresh_that_panics_is_tried_again() {
+        let journal = tempfile::tempdir().unwrap();
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        recent_observations(journal.path(), slow_read(3, Arc::default(), released));
+        age(journal.path(), REUSE_READ_FOR * 2);
+        recent_observations(journal.path(), |_| panic!("injected"));
+        until("the mark clears", || {
+            kept(journal.path()) == Some((3, false))
+        });
+    }
+
+    #[test]
+    fn a_read_from_before_a_restore_is_not_served() {
+        let journal = tempfile::tempdir().unwrap();
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        recent_observations(journal.path(), slow_read(3, Arc::default(), released));
+        kept_reads()
+            .lock()
+            .unwrap()
+            .get_mut(journal.path())
+            .unwrap()
+            .generation += 1;
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        let read = recent_observations(journal.path(), slow_read(4, Arc::default(), released));
+        assert_eq!(read.outcomes.len(), 4);
+    }
 }
 
 // Independent pre-cache reader: keep parsing and folding separate from the
@@ -2307,5 +2658,76 @@ mod tests {
         // Next read of dir1 drops deleted dir2 root from cache
         let _ = read_indexing_observations(dir.path(), now);
         assert!(!observation_cache_journals().contains(&p2));
+    }
+
+    /// Talent day logs are never pruned, so the reader used to parse every
+    /// one ever written for an attempt inside the last 30 days.
+    #[test]
+    fn a_talent_log_last_written_before_the_window_is_not_read() {
+        let dir = tempdir().unwrap();
+        setup_utc_journal(dir.path());
+        let now = Timestamp::now();
+        let (window_start_ms, _) = indexing_window_bounds(dir.path(), now);
+        let talents = dir.path().join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        let row = |path: &str| {
+            serde_json::json!({
+                "index_attempts": [{"ts": now.as_millisecond() - 1000, "path": path, "outcome": "failed"}]
+            })
+            .to_string()
+        };
+        fs::write(talents.join("20200101.jsonl"), row("20200101/stale.md")).unwrap();
+        fs::write(talents.join("20200102.jsonl"), row("20200102/recent.md")).unwrap();
+        fs::write(talents.join("20200103.jsonl"), row("20200103/edge.md")).unwrap();
+        let at = |ms: i64| filetime::FileTime::from_unix_time(ms.div_euclid(1000), 0);
+        let day_ms = 86_400_000;
+        filetime::set_file_mtime(
+            talents.join("20200101.jsonl"),
+            at(window_start_ms - 2 * day_ms),
+        )
+        .unwrap();
+        // Inside the slack a write time is trusted no further than a day.
+        filetime::set_file_mtime(
+            talents.join("20200103.jsonl"),
+            at(window_start_ms - day_ms / 2),
+        )
+        .unwrap();
+
+        let paths = |observations: &IndexingObservations| {
+            let mut paths = observations
+                .outcomes
+                .iter()
+                .map(|o| o.path.clone())
+                .collect::<Vec<_>>();
+            paths.sort();
+            paths
+        };
+        let observed = read_indexing_observations_with(dir.path(), now, false);
+        assert_eq!(paths(&observed), ["20200102/recent.md", "20200103/edge.md"]);
+        assert_eq!(
+            read_indexing_observations_with(dir.path(), now, true),
+            observed
+        );
+    }
+
+    #[test]
+    fn a_log_counts_as_written_before_only_past_the_slack() {
+        let dir = tempdir().unwrap();
+        let log = dir.path().join("log.jsonl");
+        fs::write(&log, "{}").unwrap();
+        let written = utc(2026, 10, 5, 12, 0, 0);
+        filetime::set_file_mtime(
+            &log,
+            filetime::FileTime::from_unix_time(written.as_second(), 0),
+        )
+        .unwrap();
+        let hours = |h: i64| SignedDuration::from_hours(h);
+        assert!(last_written_before(&log, written + hours(25)));
+        assert!(!last_written_before(&log, written + hours(24)));
+        assert!(!last_written_before(&log, written));
+        assert!(!last_written_before(
+            &dir.path().join("absent.jsonl"),
+            written + hours(48)
+        ));
     }
 }

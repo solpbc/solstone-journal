@@ -590,11 +590,38 @@ pub fn list(journal: &Path) -> (Vec<Record>, Vec<String>) {
             .and_then(|s| s.to_str())
             .unwrap_or_default();
         match read(journal, id) {
-            Ok(Some(record))
-                if matches!(&record.unit, Unit::Daily { talent, .. }
-                    if crate::daily_coverage::RETIRED_DAILY_TALENTS.contains(&talent.as_str())) => {
-            }
-            Ok(Some(record)) if record.held => records.push(record),
+            Ok(Some(record)) if listed(&record) => records.push(record),
+            Ok(_) => {}
+            Err(e) => errors.push(format!("{}: {e}", path.display())),
+        }
+    }
+    records.sort_by(|a, b| b.unit.day().cmp(a.unit.day()));
+    (records, errors)
+}
+
+/// Whether [`list`] shows a record: held work, never a retired daily talent's.
+fn listed(record: &Record) -> bool {
+    record.held
+        && !matches!(&record.unit, Unit::Daily { talent, .. }
+            if crate::daily_coverage::RETIRED_DAILY_TALENTS.contains(&talent.as_str()))
+}
+
+/// As [`list`], for the named records only: what a surface showing those
+/// units needs, without reading every record in the journal. A name that is
+/// not a record id, or has no record, is left out; an unreadable record is
+/// an error, as in [`list`].
+pub fn list_named<'a>(
+    journal: &Path,
+    ids: impl IntoIterator<Item = &'a str>,
+) -> (Vec<Record>, Vec<String>) {
+    let mut records = Vec::new();
+    let mut errors = Vec::new();
+    for id in ids.into_iter().collect::<BTreeSet<_>>() {
+        let Ok(path) = path(journal, id) else {
+            continue;
+        };
+        match read(journal, id) {
+            Ok(Some(record)) if listed(&record) => records.push(record),
             Ok(_) => {}
             Err(e) => errors.push(format!("{}: {e}", path.display())),
         }
@@ -1221,6 +1248,57 @@ mod tests {
         assert!(errors.is_empty(), "{errors:?}");
         assert_eq!(records.len(), 1);
         assert_eq!(records[0].unit, daily("morning_briefing"));
+    }
+
+    /// The health page names the records it shows. Reading only those must
+    /// answer as the whole list does for them, and read nothing else.
+    #[test]
+    fn a_named_read_answers_as_the_list_does_for_the_named_units() {
+        let root = tempfile::tempdir().unwrap();
+        let daily = |talent: &str, day: &str| Unit::Daily {
+            day: day.into(),
+            talent: talent.into(),
+            facet: None,
+        };
+        let shown = daily("morning_briefing", "20260910");
+        let older = daily("morning_briefing", "20260909");
+        let unnamed = daily("documents", "20260910");
+        let retired = daily("schedule", "20260910");
+        let released = daily("documents", "20260908");
+        for unit in [&shown, &older, &unnamed, &retired, &released] {
+            observe_held(root.path(), unit, "schema_invalid", "input-a").unwrap();
+        }
+        reconcile_accepted(root.path(), &released).unwrap();
+        let id = |unit: &Unit| unit.id().unwrap();
+        let unreadable = daily("documents", "20260907");
+        std::fs::write(
+            root.path()
+                .join("health/work-retry")
+                .join(format!("{}.json", id(&unreadable))),
+            "{",
+        )
+        .unwrap();
+
+        let named = [
+            id(&older),
+            id(&shown),
+            id(&shown),
+            id(&retired),
+            id(&released),
+            id(&unreadable),
+            id(&daily("documents", "20260906")),
+            "not-a-record-id".to_owned(),
+        ];
+        let (records, errors) = list_named(root.path(), named.iter().map(String::as_str));
+        let units = |records: &[Record]| records.iter().map(|r| r.unit.clone()).collect::<Vec<_>>();
+        assert_eq!(units(&records), [shown.clone(), older.clone()]);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].contains(&id(&unreadable)), "{errors:?}");
+
+        let (all, all_errors) = list(root.path());
+        assert_eq!(units(&all).len(), 3);
+        assert!(units(&all).contains(&unnamed));
+        assert_eq!(all_errors.len(), 1);
     }
 
     #[test]

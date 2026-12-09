@@ -19,6 +19,7 @@ fn today_at(root: &std::path::Path, now: Timestamp) -> (Vec<Value>, bool) {
     let Ok(entries) = std::fs::read_dir(directory) else {
         return (Vec::new(), true);
     };
+    let since = day_start(now, &zone);
     let mut all = Vec::new();
     let mut ok = true;
     for entry in entries.flatten() {
@@ -28,6 +29,7 @@ fn today_at(root: &std::path::Path, now: Timestamp) -> (Vec<Value>, bool) {
                 .file_stem()
                 .and_then(|x| x.to_str())
                 .is_none_or(|x| x.len() != 8)
+            || solstone_core_system_health::last_written_before(&path, since)
         {
             continue;
         }
@@ -43,6 +45,14 @@ fn today_at(root: &std::path::Path, now: Timestamp) -> (Vec<Value>, bool) {
         }
     }
     (failures(all), ok)
+}
+
+/// The start of `now`'s day in the owner's zone. A day log last written
+/// before it holds no execution from today, so it is not read.
+fn day_start(now: Timestamp, zone: &TimeZone) -> Timestamp {
+    now.to_zoned_datetime(zone.clone())
+        .start_of_day()
+        .map_or(now, |start| start.timestamp())
 }
 
 // Historical log files can hold executions from today. Read their timestamps,
@@ -317,5 +327,42 @@ mod tests {
             "status": "completed"
         }));
         assert!(super::failures(with_real_success).is_empty());
+    }
+
+    /// Every talent day log ever written was read on each health page load to
+    /// find today's failures.
+    #[test]
+    fn a_day_log_last_written_before_yesterday_is_not_read() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("config")).unwrap();
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"timezone":"UTC"}}"#,
+        )
+        .unwrap();
+        let talents = dir.path().join("talents");
+        std::fs::create_dir_all(&talents).unwrap();
+        let now = jiff::Timestamp::now();
+        let failure = |name: &str| {
+            format!(
+                r#"{{"ts":{},"name":"{name}","status":"error"}}"#,
+                now.as_millisecond()
+            )
+        };
+        std::fs::write(talents.join("20200101.jsonl"), failure("stale")).unwrap();
+        std::fs::write(talents.join("20200102.jsonl"), failure("fresh")).unwrap();
+        let three_days_ago = now.as_second() - 3 * 86_400;
+        filetime::set_file_mtime(
+            talents.join("20200101.jsonl"),
+            filetime::FileTime::from_unix_time(three_days_ago, 0),
+        )
+        .unwrap();
+        let (items, ok) = super::today_at(dir.path(), now);
+        assert!(ok);
+        let names = items
+            .iter()
+            .map(|item| item["name"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        assert_eq!(names, ["fresh"]);
     }
 }

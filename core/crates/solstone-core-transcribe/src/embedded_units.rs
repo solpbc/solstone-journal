@@ -1182,7 +1182,9 @@ fn finish_filter(job: &mut EmbeddedJob<'_>, filter: &FilterAccum) {
         &job.observation.input_sha256(),
         &print.values,
     );
-    job.facts.record_extra = crate::owner_voice::success_extra(&record);
+    job.facts
+        .record_extra
+        .extend(crate::owner_voice::success_extra(&record));
 }
 
 fn filter_span(

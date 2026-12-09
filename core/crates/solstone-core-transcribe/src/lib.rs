@@ -2070,7 +2070,11 @@ mod tests {
             let seg = dir.path().join("chronicle/20261130/mic/090000_60");
             std::fs::create_dir_all(&seg).unwrap();
             std::fs::write(seg.join("audio.flac"), b"fake").unwrap();
-            std::fs::write(seg.join("audio.jsonl"), b"{\"status\":\"completed\"}\n").unwrap();
+            std::fs::write(
+                seg.join("audio.jsonl"),
+                b"{\"raw\":\"audio.flac\"}\n{\"start\":\"00:00:00\",\"text\":\"hello\"}\n",
+            )
+            .unwrap();
             let run2 = run_cli_in_with_policy(
                 None,
                 ["--all".to_owned()],

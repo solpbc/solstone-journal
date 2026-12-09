@@ -1970,6 +1970,90 @@ mod multi_file_tests {
         }
     }
 
+    /// A segment another program sent whole: a recording beside a sidecar
+    /// that says no transcript came with it, one described photo, and a
+    /// screen sidecar already holding its frame. Only the recording is owed,
+    /// and Sense picks it up, so the segment can finish.
+    #[test]
+    fn a_recording_sent_with_a_speechless_sidecar_is_still_to_transcribe() {
+        let root = TempDir::new().unwrap();
+        let dir = root
+            .path()
+            .join("chronicle")
+            .join(DAY)
+            .join("bridge-live")
+            .join("192700_60");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("audio.wav"), "recording").unwrap();
+        fs::write(
+            dir.join("audio.jsonl"),
+            concat!(
+                r#"{"raw": "audio.wav", "backend": "bridge", "model": "bridge-raw-audio", "source": "bridge-notes", "observer": "bridge-live", "stream": "bridge-live", "modality": "raw_audio", "transcript_status": "not_emitted_by_bridge"}"#,
+                "\n"
+            ),
+        )
+        .unwrap();
+        fs::write(dir.join("bridge-photo-1781573276993.jpg"), "photo").unwrap();
+        fs::write(
+            dir.join("bridge-photo-1781573276993.jsonl"),
+            concat!(
+                r#"{"raw": "bridge-photo-1781573276993.jpg", "kind": "image", "stream": "bridge-live"}"#,
+                "\n",
+                r#"{"start": "00:00:00", "text": "xxx"}"#,
+                "\n"
+            ),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("screen.jsonl"),
+            concat!(
+                r#"{"raw": "bridge-photo-1781573276993.jpg", "source": "bridge-notes", "observer": "bridge-live", "modality": "photo", "mime_type": "image/jpeg"}"#,
+                "\n",
+                r#"{"frame_id": 1781573276993, "timestamp": 56, "raw": "bridge-photo-1781573276993.jpg", "analysis": {"primary": "media", "visual_description": "xxx"}, "content": {"media": {"description": "xxx", "photo_url": "", "photo_file": "bridge-photo-1781573276993.jpg", "mime_type": "image/jpeg"}}}"#,
+                "\n"
+            ),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("signals.jsonl"),
+            concat!(
+                r#"{"source": "bridge-notes", "observer": "bridge-live", "modality": "signal", "note": "xxx"}"#,
+                "\n"
+            ),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("stream.json"),
+            r#"{"stream": "bridge-live", "prev_day": "20260615", "prev_segment": "192800_60", "seq": 513}"#,
+        )
+        .unwrap();
+
+        let state = crate::read_segment_data_state(
+            root.path(),
+            DAY,
+            "192700_60",
+            Some("bridge-live"),
+            Timestamp::now(),
+        );
+        assert_eq!(state.0["audio"], "pending");
+        assert_eq!(state.0["screen"], "analyzed");
+        assert_eq!(state.0["image"], "analyzed");
+        assert_eq!(state.0.len(), 3, "{:?}", state.0);
+        assert!(!segment_fully_sensed(&state));
+
+        let work = solstone_core_sense::batch::scan_unprocessed(
+            root.path(),
+            &root.path().join("chronicle").join(DAY),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(work.len(), 1, "{work:?}");
+        assert_eq!(work[0].path, dir.join("audio.wav"));
+        assert_eq!(work[0].handler, "transcribe");
+    }
+
     #[test]
     fn source_absent_audio_keeps_its_content_outcomes_and_analysis_markers() {
         for (header, rows, marker, expected) in [
