@@ -1889,7 +1889,7 @@ async fn speech_pack_coordinator_task(
     run_reconcile(&service).await;
 
     let wake_retry = service.wake_retry_notify();
-    let socket_path = service.journal_root().join("health/callosum.sock");
+    let socket_path = service.journal_root().join("health").join("callosum.sock");
     let mut connection = Some({
         let mut conn = CallosumSocketConnection::new(&socket_path, serde_json::Map::new());
         conn.start();

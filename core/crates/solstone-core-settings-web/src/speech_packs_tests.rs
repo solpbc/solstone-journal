@@ -94,6 +94,8 @@ struct MockHostState {
     corrupt_config_on_install: Option<PathBuf>,
     cancel_on_rollback_returns_stale: bool,
     swap_before_install: Option<(PathBuf, PathBuf, PathBuf)>,
+    #[cfg(windows)]
+    windows_rename_refused: bool,
     barrier_in_install: Option<Arc<Barrier>>,
     barrier_in_auto_download: Option<Arc<Barrier>>,
 }
@@ -163,8 +165,19 @@ impl HostSpeechReadiness for MockHost {
     fn probe(&self, _demand: &PackDemand) -> HostPackSnapshot {
         let mut st = self.state.lock().unwrap();
         if let Some((orig, moved_aside, replacement)) = st.swap_before_install.take() {
-            fs::rename(&orig, &moved_aside).expect("move original root aside");
-            fs::rename(&replacement, &orig).expect("move replacement into place");
+            #[cfg(unix)]
+            {
+                fs::rename(&orig, &moved_aside).expect("move original root aside");
+                fs::rename(&replacement, &orig).expect("move replacement into place");
+            }
+            #[cfg(windows)]
+            {
+                let _ = replacement;
+                let err = fs::rename(&orig, &moved_aside)
+                    .expect_err("Windows NTFS must refuse renaming a handle-pinned journal root");
+                assert_eq!(err.kind(), std::io::ErrorKind::PermissionDenied);
+                st.windows_rename_refused = true;
+            }
         }
         st.snapshot.clone().unwrap_or_else(|| {
             HostPackSnapshot::dark_unsupported(Some(INDIC_600M_EXT2_MODEL_BYTES))
@@ -760,10 +773,29 @@ async fn ac2_restore_mid_request_swap_fencing_and_read_only_convey() {
         Some(json!({"tag": "te", "expected_journal_binding_id": live2_binding})),
     )
     .await;
-    assert_eq!(st, StatusCode::CONFLICT, "{body}");
-    assert_eq!(body["reason_code"], "journal_binding_mismatch");
-    assert_eq!(mid_host.state.lock().unwrap().install_calls, 0);
-    assert!(!live2.join("health/speech-pack-policy.lock").exists());
+    #[cfg(unix)]
+    {
+        assert_eq!(st, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["reason_code"], "journal_binding_mismatch");
+        assert_eq!(mid_host.state.lock().unwrap().install_calls, 0);
+        assert!(
+            !live2
+                .join("health")
+                .join("speech-pack-policy.lock")
+                .exists()
+        );
+    }
+    #[cfg(windows)]
+    {
+        assert!(mid_host.state.lock().unwrap().windows_rename_refused);
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert!(
+            !swapped2
+                .join("health")
+                .join("speech-pack-policy.lock")
+                .exists()
+        );
+    }
 
     // 5. Read-only Convey router: all 5 POST routes -> 405 read_only; GET notices stays read-only.
     let ro_dir = temp_journal(json!({"setup": {"completed_at": 1}}));
