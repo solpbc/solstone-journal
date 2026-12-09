@@ -109,6 +109,39 @@ class WingetControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.check()
 
+    def test_prepare_writes_privacy_url_after_publisher_support_url(self):
+        self.prepare()
+        locale = yaml.safe_load((self.directory / f"{W.PACKAGE}.locale.en-US.yaml").read_text())
+        self.assertEqual(locale.get("PrivacyUrl"), "https://solpbc.org/privacy")
+        keys = list(locale.keys())
+        self.assertEqual(keys.index("PrivacyUrl"), keys.index("PublisherSupportUrl") + 1)
+
+    def test_check_rejects_missing_empty_or_mismatched_privacy_url_before_network(self):
+        self.prepare()
+        locale_path = self.directory / f"{W.PACKAGE}.locale.en-US.yaml"
+        original = yaml.safe_load(locale_path.read_text())
+        for case, value in (
+            ("missing", None),
+            ("empty", ""),
+            ("trailing-slash", "https://solpbc.org/privacy/"),
+            ("wrong-host", "https://solstone.app/privacy"),
+        ):
+            with self.subTest(case=case):
+                locale = dict(original)
+                if value is None:
+                    locale.pop("PrivacyUrl", None)
+                else:
+                    locale["PrivacyUrl"] = value
+                locale_path.write_text(yaml.safe_dump(locale, sort_keys=False))
+                self.feed.reset_mock()
+                self.download.reset_mock()
+                with patch.object(W, "github_json") as github:
+                    with self.assertRaisesRegex(ValueError, "PrivacyUrl"):
+                        self.check()
+                    self.feed.assert_not_called()
+                    self.download.assert_not_called()
+                    github.assert_not_called()
+
 
 class DownloadControls(unittest.TestCase):
     def response(self, body, length=None):

@@ -25,6 +25,7 @@ PACK_ID = "SolstoneJournal"
 SCHEMA = "1.28.0"
 UPSTREAM = "microsoft/winget-pkgs"
 ORIGIN = "https://updates.solstone.app/solstone-journal/release/windows"
+PRIVACY_URL = "https://solpbc.org/privacy"
 DIRECTORY = Path(__file__).resolve().parents[1] / "packaging" / "winget"
 TARGETS = {
     "x64": ("releases.win.json", "windows-x86_64"),
@@ -142,8 +143,8 @@ def prepare(args):
     ), "installer")
     write_manifest(".locale.en-US", dict(
         **common, PackageLocale="en-US", Publisher="sol pbc", PublisherUrl="https://solpbc.org",
-        PublisherSupportUrl="https://support.solstone.app", PackageName="journal",
-        PackageUrl="https://solstone.app", License="AGPL-3.0-only",
+        PublisherSupportUrl="https://support.solstone.app", PrivacyUrl=PRIVACY_URL,
+        PackageName="journal", PackageUrl="https://solstone.app", License="AGPL-3.0-only",
         LicenseUrl="https://github.com/solpbc/solstone-journal/blob/main/LICENSE",
         ShortDescription="your journal on windows", Moniker="solstone-journal",
         Tags=["journal", "open-source", "solstone"]
@@ -164,6 +165,8 @@ def check(args):
     version = manifests[0]["PackageVersion"]
     if any(doc["PackageIdentifier"] != PACKAGE or doc["PackageVersion"] != version for doc in manifests):
         raise ValueError("the three committed manifests disagree on package or version")
+    if manifests[2].get("PrivacyUrl") != PRIVACY_URL:
+        raise ValueError(f"defaultLocale manifest PrivacyUrl must be {PRIVACY_URL}")
     architectures = ("x64", "arm64") if args.with_arm64 else ("x64",)
     installers = manifests[1]["Installers"]
     if (len(installers) != len(architectures)
