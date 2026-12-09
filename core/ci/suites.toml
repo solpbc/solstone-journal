@@ -1251,10 +1251,10 @@ id = "package::solstone-core-origin"
 package = "solstone-core-origin"
 set = "component"
 areas = ["system"]
-platforms = ["linux", "macos"]
+platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
-default_full = false
+default_full = true
 runtime = "none"
 
 [[package_suites]]
@@ -5468,7 +5468,7 @@ package = "solstone-core-origin"
 target = "origin_mirror_lifecycle"
 set = "component"
 areas = ["system"]
-platforms = ["linux", "macos"]
+platforms = ["linux", "macos", "windows"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
