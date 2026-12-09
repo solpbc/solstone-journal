@@ -43,12 +43,15 @@ Configure `sherpa-onnx` v2.0.3 with `-DSHERPA_ONNX_ENABLE_C_API=ON`,
 `-DSHERPA_ONNX_ENABLE_BINARY=OFF`, `-DSHERPA_ONNX_ENABLE_TESTS=OFF`,
 `-DSHERPA_ONNX_ENABLE_PORTAUDIO=OFF`, `-DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF`,
 `-DSHERPA_ONNX_ENABLE_TTS=OFF`, `-DSHERPA_ONNX_ENABLE_SPEAKER_DIARIZATION=OFF`,
-`-DSHERPA_ONNX_ENABLE_GPU=OFF`, `-DSHERPA_ONNX_ENABLE_DIRECTML=OFF`, and
+`-DSHERPA_ONNX_ENABLE_GPU=OFF`, `-DSHERPA_ONNX_ENABLE_DIRECTML=OFF`,
+`-DSHERPA_ONNX_USE_PRE_INSTALLED_ONNXRUNTIME_IF_AVAILABLE=ON`, and
 `-DBUILD_SHARED_LIBS=OFF`, with `-DORT_API_MANUAL_INIT=1` (and
-`-DSHERPA_ONNX_DISABLE_COREML` on macOS) via compiler definitions, placing all
-pinned FetchContent archives from `recipe.toml` in the CMake build directory so
-`sherpa-onnx` resolves every dependency locally with zero network access (or
-pre-extracting them into `_deps/<name>-src` if passing
+`-DSHERPA_ONNX_DISABLE_COREML` on macOS) via compiler definitions. Set `SHERPA_ONNXRUNTIME_INCLUDE_DIR` and `SHERPA_ONNXRUNTIME_LIB_DIR` to the
+pinned ONNX Runtime headers and library directory (on Windows, set
+`SHERPA_ONNXRUNTIME_LIB_DIR` to the zero-import stub directory below), and place
+all pinned FetchContent archives from `recipe.toml` in the CMake build directory
+so `sherpa-onnx` resolves every dependency locally with zero network access (or
+pre-extract them into `_deps/<name>-src` if passing
 `-DFETCHCONTENT_FULLY_DISCONNECTED=ON`).
 
 Two upstream CMake details apply to offline builds:
@@ -62,7 +65,11 @@ Two upstream CMake details apply to offline builds:
    remains governed by MPL-2.0 and is available at
    [Eigen 5.0.1 source](https://gitlab.com/libeigen/eigen/-/tree/5.0.1).
 2. **Windows MSVC `/MD` alignment:** Pass `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`,
-   `-DPython3_EXECUTABLE=<python>`, and `-Dlocation_onnxruntime_lib2=<path/to/onnxruntime.lib>`,
+   `-DSHERPA_ONNX_USE_STATIC_CRT=OFF`, `-DPython3_EXECUTABLE=<python>`, and
+   `-Dlocation_onnxruntime_lib2=<path/to/stub-dir/onnxruntime.lib>` alongside
+   `SHERPA_ONNXRUNTIME_LIB_DIR=<path/to/stub-dir>` (using a zero-import stub
+   `onnxruntime.lib` so `solstone-speech-worker.exe` does not statically import
+   `onnxruntime.dll`),
    and apply `core/speech-worker-helper/patches/kaldi-hmm-gmm-msvc-md.patch`
    (SHA-256 `961bdde21ee6491fe5eba6733dd27a68fecd0f416597172ee047e038176791ec`)
    to `kaldi-hmm-gmm` v1.2.1 `CMakeLists.txt` (preimage SHA-256
@@ -90,9 +97,14 @@ Two upstream CMake details apply to offline builds:
   [ONNX Runtime v1.25.0 source](https://github.com/microsoft/onnxruntime/tree/7a71bc575b189cdedea7fa2c0f87389f870bd10e)
   using the pinned dependency mirror and `protoc` in
   `core/distribution/onnx-windows-inputs.toml`, pinned CMake and Python in
-  `core/distribution/builder-inputs.toml`, and the reference build controls
+  `core/distribution/builder-inputs.toml`, the reference build controls
   in `core/distribution/onnx-windows-build.ps1` (x64) and
-  `core/distribution/onnx-windows-arm64-build.ps1` (ARM64). Pass and verify in
+  `core/distribution/onnx-windows-arm64-build.ps1` (ARM64), and the Windows
+  build driver at
+  `core/speech-worker-helper/scripts/build_windows_ort_and_helper.ps1` (which
+  pre-fetches Rust targets and locked crates, then blocks outbound network
+  access via Windows Firewall for the ORT, `sherpa-onnx`, and
+  `cargo build --locked --offline` builds). Pass and verify in
   `CMakeCache.txt`: `onnxruntime_BUILD_SHARED_LIB=ON`,
   `onnxruntime_REDUCED_OPS_BUILD=ON`, `onnxruntime_DISABLE_CONTRIB_OPS=ON`,
   `onnxruntime_DISABLE_ML_OPS=ON`, `onnxruntime_USE_TELEMETRY=OFF`,
