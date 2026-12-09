@@ -2225,19 +2225,26 @@ fn router_with_roots_and_options(
         .route("/api/system/restart", post(system::restart_journal))
         .route(
             "/sse/events",
-            get({
+            if read_only {
+                // No supervisor or bus stands behind a read-only journal.
                 let journal_root = journal_root.clone();
                 let policy_changed = dashboard_lock_changed.clone();
-                move |capture: Option<
-                    Extension<Arc<solstone_core_callosum::BrainStartupCapture>>,
-                >| {
-                    sse::events(
-                        journal_root.clone(),
-                        capture.map(|Extension(capture)| capture),
-                        policy_changed.clone(),
-                    )
-                }
-            }),
+                get(move || sse::read_only_events(journal_root.clone(), policy_changed.clone()))
+            } else {
+                get({
+                    let journal_root = journal_root.clone();
+                    let policy_changed = dashboard_lock_changed.clone();
+                    move |capture: Option<
+                        Extension<Arc<solstone_core_callosum::BrainStartupCapture>>,
+                    >| {
+                        sse::events(
+                            journal_root.clone(),
+                            capture.map(|Extension(capture)| capture),
+                            policy_changed.clone(),
+                        )
+                    }
+                })
+            },
         );
     for prefix in network::NETWORK_ROUTE_PREFIXES {
         routes = routes
@@ -3690,6 +3697,51 @@ mod tests {
             content_type.starts_with("text/event-stream"),
             "unexpected SSE content-type: {content_type}"
         );
+    }
+
+    async fn first_continuity(app: Router) -> String {
+        use futures_util::StreamExt;
+        let response = app
+            .oneshot(
+                Request::get("/sse/events")
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let mut body = response.into_body().into_data_stream();
+        let mut wire = String::new();
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            while !wire.contains("event: continuity") || !wire.ends_with("\n\n") {
+                let chunk = body.next().await.expect("stream open").unwrap();
+                wire.push_str(std::str::from_utf8(&chunk).unwrap());
+            }
+        })
+        .await
+        .expect("continuity arrives");
+        let frame = wire
+            .split("\n\n")
+            .find(|f| f.contains("event: continuity"))
+            .unwrap();
+        let data = frame
+            .lines()
+            .find_map(|l| l.strip_prefix("data: "))
+            .unwrap();
+        serde_json::from_str::<Value>(data).unwrap()["state"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    }
+
+    #[tokio::test]
+    async fn read_only_live_stream_is_a_journal_at_rest_and_the_owner_stream_is_the_bus() {
+        let journal = established_temp_journal();
+        let read_only = read_only_router(journal.path().to_path_buf(), None, Vec::new());
+        assert_eq!(first_continuity(read_only).await, "connected");
+        // No supervisor runs here either; the owner's stream reports its bus as it is.
+        let owner = router(journal.path().to_path_buf());
+        assert_ne!(first_continuity(owner).await, "connected");
     }
 
     #[tokio::test]

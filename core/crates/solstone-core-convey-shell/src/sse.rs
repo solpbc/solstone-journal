@@ -268,21 +268,122 @@ where
     }
 }
 
-pub async fn events(
+/// What a read-only journal says on its live stream. It has no bus behind it
+/// and never reaches for one. It reads as the journal at rest that it shows:
+/// connected, with this serving process as its one running service, and
+/// nothing queued, held, crashed or thinking. Both statuses repeat at the
+/// heartbeat interval, as a supervisor and cortex at rest would send them.
+struct ReadOnlyLive {
+    continuity: bool,
+    cortex: bool,
+    status: Pin<Box<tokio::time::Sleep>>,
+    period: Duration,
+}
+
+impl ReadOnlyLive {
+    fn new(period: Duration) -> Self {
+        Self {
+            continuity: true,
+            cortex: false,
+            // The first statuses follow the continuity frame at once.
+            status: Box::pin(tokio::time::sleep(Duration::ZERO)),
+            period,
+        }
+    }
+}
+
+fn serving_since() -> std::time::Instant {
+    static SINCE: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    *SINCE.get_or_init(std::time::Instant::now)
+}
+
+fn read_only_supervisor_status() -> Map<String, serde_json::Value> {
+    let mut status = solstone_core_system::status_wire::project_supervisor_status(
+        solstone_core_system::status_wire::SupervisorStatusWireInput {
+            services: vec![
+                solstone_core_system::status_wire::ServiceCandidate::SupervisorSelf {
+                    reference: "supervisor".into(),
+                    pid: std::process::id(),
+                    uptime_seconds: serving_since().elapsed().as_secs(),
+                },
+            ],
+            crashed: Vec::new(),
+            queue: solstone_core_system::queue::TaskQueueStatusSnapshot {
+                thinking_retry_at_ms: None,
+                tasks: Vec::new(),
+                recent_tasks: Vec::new(),
+                queues: Default::default(),
+                held: Vec::new(),
+                queue_hold: None,
+            },
+            stale_heartbeats: Vec::new(),
+            schedules: Vec::new(),
+            callosum_clients: 0,
+            sense_pending_queue_depth: None,
+            sense_pending_age_ms: None,
+            sense_pending_received: false,
+        },
+    );
+    status.insert("tract".into(), json!("supervisor"));
+    status.insert("event".into(), json!("status"));
+    status
+}
+
+fn read_only_cortex_status() -> serde_json::Value {
+    json!({"tract": "cortex", "event": "status", "running_uses": 0, "uses": [], "queue_depth": 0})
+}
+
+impl Stream for ReadOnlyLive {
+    type Item = Result<Event, Infallible>;
+
+    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        if std::mem::take(&mut self.continuity) {
+            let event = Event::default()
+                .event("continuity")
+                .json_data(json!({"state": "connected", "generation": 0, "epoch": 0}))
+                .expect("JSON continuity");
+            return Poll::Ready(Some(Ok(event)));
+        }
+        if std::mem::take(&mut self.cortex) {
+            let event = Event::default()
+                .json_data(read_only_cortex_status())
+                .expect("JSON cortex status");
+            return Poll::Ready(Some(Ok(event)));
+        }
+        if self.status.as_mut().poll(cx).is_pending() {
+            return Poll::Pending;
+        }
+        let deadline = tokio::time::Instant::now() + self.period;
+        self.status.as_mut().reset(deadline);
+        self.cortex = true;
+        let event = Event::default()
+            .json_data(read_only_supervisor_status())
+            .expect("JSON supervisor status");
+        Poll::Ready(Some(Ok(event)))
+    }
+}
+
+/// The live stream of a journal served read-only: the same `hello` and
+/// heartbeat as [`events`], over [`ReadOnlyLive`] instead of the bus.
+pub async fn read_only_events(
     journal_root: PathBuf,
-    capture: Option<Arc<BrainStartupCapture>>,
     changed: Arc<tokio::sync::Notify>,
 ) -> axum::response::Response {
-    let connection =
-        CallosumSocketConnection::new(journal_root.join("health/callosum.sock"), Map::new());
-    let live = LiveEvents::new(connection, capture, Some(journal_root.clone()));
+    serving_since();
     let stream = Heartbeating::new(
-        live,
+        ReadOnlyLive::new(HEARTBEAT_INTERVAL),
         crate::assets::server_build(),
         HEARTBEAT_INTERVAL,
         Some(journal_root),
         changed,
     );
+    sse_response(stream)
+}
+
+fn sse_response<S>(stream: S) -> axum::response::Response
+where
+    S: Stream<Item = Result<Event, Infallible>> + Send + 'static,
+{
     let mut response = Sse::new(stream)
         .keep_alive(
             KeepAlive::new()
@@ -301,10 +402,29 @@ pub async fn events(
     response
 }
 
+pub async fn events(
+    journal_root: PathBuf,
+    capture: Option<Arc<BrainStartupCapture>>,
+    changed: Arc<tokio::sync::Notify>,
+) -> axum::response::Response {
+    let connection =
+        CallosumSocketConnection::new(journal_root.join("health/callosum.sock"), Map::new());
+    let live = LiveEvents::new(connection, capture, Some(journal_root.clone()));
+    let stream = Heartbeating::new(
+        live,
+        crate::assets::server_build(),
+        HEARTBEAT_INTERVAL,
+        Some(journal_root),
+        changed,
+    );
+    sse_response(stream)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use futures_util::StreamExt;
+    use serde_json::Value;
     use solstone_core_callosum::CallosumRetrySource;
 
     struct ClosedRetries;
@@ -333,6 +453,77 @@ mod tests {
         .await
         .expect("frame arrives");
         wire
+    }
+
+    fn frames(wire: &str) -> Vec<(Option<&str>, Value)> {
+        wire.split("\n\n")
+            .filter_map(|frame| {
+                let event = frame.lines().find_map(|line| line.strip_prefix("event: "));
+                let data = frame.lines().find_map(|line| line.strip_prefix("data: "))?;
+                Some((event, serde_json::from_str(data).expect("JSON data frame")))
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn read_only_stream_is_connected_and_repeats_a_journal_at_rest() {
+        let stream = Heartbeating::new(
+            ReadOnlyLive::new(Duration::from_millis(40)),
+            "build",
+            Duration::from_secs(60),
+            None,
+            Arc::new(tokio::sync::Notify::new()),
+        );
+        let mut body = Sse::new(stream)
+            .into_response()
+            .into_body()
+            .into_data_stream();
+        let first = read_wire(&mut body, "\"tract\":\"cortex\"").await;
+        let first = frames(&first);
+        assert_eq!(first[0].0, Some("hello"), "{first:?}");
+        assert_eq!(first[1].0, Some("continuity"), "{first:?}");
+        assert_eq!(first[1].1["state"], "connected");
+        let supervisor = &first[2].1;
+        assert_eq!(first[2].0, None);
+        assert_eq!(supervisor["tract"], "supervisor");
+        assert_eq!(supervisor["event"], "status");
+        let services = supervisor["services"].as_array().expect("services");
+        assert_eq!(services.len(), 1, "{supervisor}");
+        assert_eq!(services[0]["name"], "supervisor");
+        assert_eq!(services[0]["phase"], "running");
+        assert_eq!(services[0]["pid"], std::process::id());
+        for empty in [
+            "crashed",
+            "tasks",
+            "recent_tasks",
+            "held",
+            "stale_heartbeats",
+            "stale_heartbeat_details",
+            "schedules",
+        ] {
+            assert_eq!(supervisor[empty], json!([]), "{empty}: {supervisor}");
+        }
+        assert_eq!(supervisor["queues"], json!({}));
+        assert_eq!(supervisor["queue_hold"], Value::Null);
+        assert!(
+            supervisor
+                .get("thinking_retry_at_ms")
+                .is_none_or(Value::is_null),
+            "{supervisor}"
+        );
+        assert_eq!(
+            first[3].1,
+            json!({"tract": "cortex", "event": "status", "running_uses": 0, "uses": [], "queue_depth": 0})
+        );
+        // Health's freshness window is 30 s; both statuses repeat well inside it.
+        let again = frames(&read_wire(&mut body, "\"tract\":\"cortex\"").await)
+            .into_iter()
+            .map(|(event, data)| (event.map(str::to_owned), data["tract"].clone()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            again,
+            vec![(None, json!("supervisor")), (None, json!("cortex"))],
+        );
     }
 
     #[tokio::test]
