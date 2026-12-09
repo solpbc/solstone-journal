@@ -34,6 +34,51 @@ pub(crate) fn bound_extraction_markdown(text: &str) -> (String, bool) {
     (sanitized, changed)
 }
 
+/// A markdown answer that stopped at its output ceiling. On a single screen
+/// that is almost always a loop, so keep what was read: drop the line the stop
+/// cut, collapse a run of three or more identical lines to one, close an open
+/// code fence, then bound it as usual and mark it. `None` when nothing is left,
+/// so a blank or unbroken answer is still refused.
+pub(crate) fn bound_ceiling_markdown(text: &str) -> Option<String> {
+    let complete = text.rfind('\n').map_or("", |end| &text[..end]);
+    let mut kept: Vec<&str> = Vec::new();
+    let mut run = 0;
+    for line in complete.split('\n') {
+        let same = kept
+            .last()
+            .is_some_and(|last| last.trim_end() == line.trim_end());
+        run = if same { run + 1 } else { 1 };
+        kept.push(line);
+        // A run reaching three collapses back to its first line.
+        if run == 3 {
+            kept.truncate(kept.len() - 2);
+        } else if run > 3 {
+            kept.pop();
+        }
+    }
+    let mut collapsed = kept.join("\n");
+    if kept
+        .iter()
+        .filter(|line| line.trim_start().starts_with("```"))
+        .count()
+        % 2
+        == 1
+    {
+        collapsed.push_str("\n```");
+    }
+    let sanitized = sanitize_markdown(&collapsed);
+    if sanitized.lines().all(|line| {
+        let line = line.trim();
+        line.is_empty() || line.starts_with("```")
+    }) {
+        return None;
+    }
+    let budget = MAX_EXTRACTION_CHARS - EXTRACTION_BOUND_MARKER.chars().count();
+    let mut bounded: String = sanitized.chars().take(budget).collect();
+    bounded.push_str(&EXTRACTION_BOUND_MARKER);
+    Some(bounded)
+}
+
 #[cfg(all(test, not(feature = "full-tests")))]
 mod tests {
     use super::{EXTRACTION_BOUND_MARKER, MAX_EXTRACTION_CHARS, bound_extraction_markdown};

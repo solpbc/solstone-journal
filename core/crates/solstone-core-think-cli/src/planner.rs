@@ -2309,6 +2309,7 @@ fn history_progress(
 fn aggregate(
     report: &mut WorkInventory,
     day_reports: &BTreeMap<String, WorkInventory>,
+    carried: &[WorkHold],
     import_errors: &[String],
     days: &BTreeMap<String, PathBuf>,
     days_inspected: usize,
@@ -2325,11 +2326,41 @@ fn aggregate(
             .unreadable
             .extend(day_report.unreadable.iter().cloned());
     }
+    report
+        .holds
+        .extend(unreached_holds(carried, day_reports, days));
     report.days_inspected = days_inspected;
     report.days_total = days.len();
     report.oldest_day = days.keys().next().cloned();
     report.newest_day = days.keys().next_back().cloned();
     report.as_of_ms = jiff::Timestamp::now().as_millisecond();
+}
+
+/// The last published set-aside units that are still set aside, so a pass
+/// shows them until it reaches their day instead of dropping them when it
+/// starts. Holds that policy or an owner's request decide are never carried:
+/// this pass works those out afresh.
+fn carried_holds(last: Vec<WorkHold>, held: &[work_retry::Record]) -> Vec<WorkHold> {
+    let held = held
+        .iter()
+        .filter(|record| record.held)
+        .filter_map(|record| record.unit.id().ok())
+        .collect::<BTreeSet<_>>();
+    last.into_iter()
+        .filter(|hold| hold.retry_unit.as_ref().is_some_and(|id| held.contains(id)))
+        .collect()
+}
+
+/// Carried holds for days this pass hasn't inspected yet and still owns.
+fn unreached_holds<'a>(
+    carried: &'a [WorkHold],
+    day_reports: &'a BTreeMap<String, WorkInventory>,
+    days: &'a BTreeMap<String, PathBuf>,
+) -> impl Iterator<Item = WorkHold> + 'a {
+    carried
+        .iter()
+        .filter(|hold| days.contains_key(&hold.day) && !day_reports.contains_key(&hold.day))
+        .cloned()
 }
 
 #[cfg(test)]
@@ -2387,20 +2418,24 @@ fn reconcile_pass_with_roots(
     let pass_started = Instant::now();
     // One small reporting snapshot, before this pass publishes its progress.
     // No day or segment is read again to obtain the rate baseline.
-    let (last_history, last_current) = match solstone_core_system::work_inventory::read(journal) {
-        Ok(inventory) => (
-            inventory
-                .as_ref()
-                .and_then(|inventory| inventory.history.clone()),
-            inventory.is_some_and(|inventory| {
-                inventory.current_at(jiff::Timestamp::now().as_millisecond())
-            }),
-        ),
-        Err(error) => {
-            log::warn!("previous history progress unreadable: {error}");
-            (None, false)
-        }
-    };
+    let (last_history, last_current, last_holds) =
+        match solstone_core_system::work_inventory::read(journal) {
+            Ok(inventory) => (
+                inventory
+                    .as_ref()
+                    .and_then(|inventory| inventory.history.clone()),
+                inventory.as_ref().is_some_and(|inventory| {
+                    inventory.current_at(jiff::Timestamp::now().as_millisecond())
+                }),
+                inventory
+                    .map(|inventory| inventory.holds)
+                    .unwrap_or_default(),
+            ),
+            Err(error) => {
+                log::warn!("previous history progress unreadable: {error}");
+                (None, false, Vec::new())
+            }
+        };
     let policy = WorkPolicy::read(journal)?;
     // A day holding only calendar notes or body records holds nothing the owner
     // did, so it owes no work.
@@ -2456,6 +2491,7 @@ fn reconcile_pass_with_roots(
     let (held_activities, held_errors) = crate::discover_held_activities(journal);
     let (held_records, mut retry_errors) = work_retry::list(journal);
     let held_records = settle_body_data_holds(journal, held_records, &mut retry_errors);
+    let carried = carried_holds(last_holds, &held_records);
     let mut held_talent_by_day: BTreeMap<String, Vec<work_retry::Record>> = BTreeMap::new();
     for record in &held_records {
         if matches!(record.unit, Unit::Segment { .. } | Unit::Activity { .. })
@@ -2524,6 +2560,11 @@ fn reconcile_pass_with_roots(
     if last_current && report.unreadable.is_empty() {
         report.history = last_history.clone();
     }
+    // Set-aside work found by the last pass stays listed until this one
+    // reaches its day; the same rule applies to every progress publish.
+    report
+        .holds
+        .extend(unreached_holds(&carried, &BTreeMap::new(), &days));
     report.publish_checked(journal, checkpoint)?;
     let mut last_publish = Instant::now();
     let mut candidates = Vec::new();
@@ -2878,6 +2919,7 @@ fn reconcile_pass_with_roots(
             aggregate(
                 &mut report,
                 &day_reports,
+                &carried,
                 &import_errors,
                 &days,
                 inspected.len(),
@@ -2921,6 +2963,7 @@ fn reconcile_pass_with_roots(
     aggregate(
         &mut report,
         &day_reports,
+        &carried,
         &import_errors,
         &days,
         inspected.len(),
@@ -5858,6 +5901,147 @@ mod tests {
         );
     }
 
+    fn hold(day: &str, unit: Option<&str>, reason: &str) -> WorkHold {
+        WorkHold {
+            retry_unit: unit.map(str::to_owned),
+            day: day.into(),
+            segment: None,
+            stream: None,
+            band: WorkBand::Import,
+            reason: reason.into(),
+        }
+    }
+
+    /// Progress publishes keep the last pass's set-aside units for days this
+    /// pass hasn't reached, and replace them once it has.
+    #[test]
+    fn aggregate_carries_held_units_only_for_days_this_pass_has_not_reached() {
+        let days = BTreeMap::from([
+            ("19990101".to_string(), PathBuf::from("a")),
+            ("19990102".to_string(), PathBuf::from("b")),
+        ]);
+        let carried = [
+            hold("19990101", Some("unit-a"), "analysis_failed"),
+            hold("19990102", Some("unit-b-old"), "analysis_failed"),
+            hold("19990103", Some("unit-gone"), "analysis_failed"),
+        ];
+        let mut fresh = WorkInventory::default();
+        fresh.band(WorkBand::Import).segments_owed = 2;
+        fresh
+            .holds
+            .push(hold("19990102", Some("unit-b"), "analysis_failed"));
+        let reports = BTreeMap::from([("19990102".to_string(), fresh)]);
+        let mut total = WorkInventory::default();
+        aggregate(&mut total, &reports, &carried, &[], &days, 1);
+        let units = total
+            .holds
+            .iter()
+            .map(|hold| hold.retry_unit.clone().unwrap())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(units, BTreeSet::from(["unit-a".into(), "unit-b".into()]));
+        assert_eq!(total.band(WorkBand::Import).segments_owed, 2);
+        // Before any day is inspected, both of this pass's days keep theirs.
+        aggregate(&mut total, &BTreeMap::new(), &carried, &[], &days, 0);
+        let units = total
+            .holds
+            .iter()
+            .map(|hold| hold.retry_unit.clone().unwrap())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(
+            units,
+            BTreeSet::from(["unit-a".into(), "unit-b-old".into()])
+        );
+    }
+
+    /// Only units still set aside are carried; holds that policy decides are
+    /// worked out afresh by every pass.
+    #[test]
+    fn only_units_still_set_aside_are_carried() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = |segment: &str| Unit::Raw {
+            day: "19990101".into(),
+            stream: "desktop".into(),
+            segment: segment.into(),
+            handler: "describe".into(),
+            output: "screen.jsonl".into(),
+            direct: false,
+        };
+        let (kept, released) = (unit("120000_300"), unit("130000_300"));
+        for unit in [&kept, &released] {
+            work_retry::observe_held(root.path(), unit, "analysis_failed", "input").unwrap();
+        }
+        {
+            let _claim = work_retry::execution_claim(root.path(), &released).unwrap();
+            work_retry::reconcile_accepted(root.path(), &released).unwrap();
+        }
+        let (records, errors) = work_retry::list(root.path());
+        assert!(errors.is_empty(), "{errors:?}");
+        let (kept_id, released_id) = (kept.id().unwrap(), released.id().unwrap());
+        let carried = carried_holds(
+            vec![
+                hold("19990101", Some(&kept_id), "analysis_failed"),
+                hold("19990101", Some(&released_id), "analysis_failed"),
+                hold("19990101", None, "thinking_unavailable"),
+                hold("19990101", None, "spending_confirmation"),
+            ],
+            &records,
+        );
+        assert_eq!(carried.len(), 1, "{carried:?}");
+        assert_eq!(carried[0].retry_unit.as_deref(), Some(kept_id.as_str()));
+    }
+
+    /// A pass starting over doesn't take set-aside work off the status page
+    /// until it reaches that work's day.
+    #[test]
+    fn a_pass_keeps_the_last_passs_holds_for_days_it_has_not_reached() {
+        let root = fixture("local");
+        failing_talent(root.path(), "screen", 30, "provider_request_rejected", true);
+        segment(root.path(), "19990105", "120000_60");
+        let queue = queue(root.path());
+        let id = held_unit("screen").id().unwrap();
+        let listed = |report: &WorkInventory| {
+            report
+                .holds
+                .iter()
+                .any(|hold| hold.retry_unit.as_deref() == Some(&id))
+        };
+        reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+        let report = solstone_core_system::work_inventory::read(root.path())
+            .unwrap()
+            .unwrap();
+        assert!(listed(&report));
+        let as_of = report.as_of_ms;
+        let mid_pass_reads = std::cell::Cell::new(0);
+        let missing = std::cell::Cell::new(false);
+        let checkpoint = || {
+            if let Ok(Some(report)) = solstone_core_system::work_inventory::read(root.path())
+                && report.as_of_ms != as_of
+                && report.days_inspected < report.days_total
+            {
+                mid_pass_reads.set(mid_pass_reads.get() + 1);
+                missing.set(missing.get() || !listed(&report));
+            }
+            Ok(())
+        };
+        reconcile_pass_checked(
+            root.path(),
+            &queue,
+            &AtomicBool::new(false),
+            false,
+            &checkpoint,
+        )
+        .unwrap();
+        assert!(mid_pass_reads.get() > 0, "no progress publish was read");
+        assert!(
+            !missing.get(),
+            "a progress publish dropped the set-aside unit"
+        );
+        let report = solstone_core_system::work_inventory::read(root.path())
+            .unwrap()
+            .unwrap();
+        assert!(listed(&report));
+    }
+
     /// A talent that fails on every attempt is set aside rather than repaired
     /// on every pass, its day's outputs wait with it, and it comes back for
     /// changed input or an owner's ask, one retry per cause.
@@ -6956,7 +7140,7 @@ mod tests {
         let days = BTreeMap::from([(day.to_string(), root.path().join("chronicle").join(day))]);
         let reports = BTreeMap::from([(day.to_string(), report)]);
         let mut total = WorkInventory::default();
-        aggregate(&mut total, &reports, &[], &days, 1);
+        aggregate(&mut total, &reports, &[], &[], &days, 1);
         let history = history_progress(
             &total,
             &BTreeMap::from([(day.to_string(), (work.history, false))]),

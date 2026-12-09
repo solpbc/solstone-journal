@@ -103,22 +103,28 @@ pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAss
         None
     };
 
-    // Keep what an unfinished JSON answer said, so an owner can see where the
-    // model ran on. A blank one has nothing to keep.
-    let capture_error = match &failure {
-        Some(ValidationFailure::IncompleteJson { finish_reason }) if !blank => {
-            crate::incomplete_answer::record_incomplete_answer(
-                &crate::incomplete_answer::IncompleteAnswer {
-                    journal_path: view.journal_path,
-                    context: view.context,
-                    model: view.model,
-                    finish_reason: finish_reason.as_str(),
-                    usage: view.usage,
-                    text: view.text,
-                },
-            )
-            .err()
+    // Keep what an unfinished answer said, so an owner can see where the model
+    // ran on: a JSON answer refused as incomplete, or a text answer that ran
+    // to its ceiling. A blank one has nothing to keep. The outcome is unchanged.
+    let unfinished = match &failure {
+        Some(ValidationFailure::IncompleteJson { finish_reason }) => Some(*finish_reason),
+        None if !view.json_output && finish_reason == SanitizedFinishReason::MaxTokens => {
+            Some(finish_reason)
         }
+        _ => None,
+    };
+    let capture_error = match unfinished {
+        Some(finish_reason) if !blank => crate::incomplete_answer::record_incomplete_answer(
+            &crate::incomplete_answer::IncompleteAnswer {
+                journal_path: view.journal_path,
+                context: view.context,
+                model: view.model,
+                finish_reason: finish_reason.as_str(),
+                usage: view.usage,
+                text: view.text,
+            },
+        )
+        .err(),
         _ => None,
     };
     if let Some(error) = &capture_error {
@@ -381,13 +387,34 @@ mod tests {
                 finish_reason: SanitizedFinishReason::MaxTokens,
             })
         );
-        // A plain-text answer that ran out is accepted as it is.
+        assert!(incomplete_answer_lines(&journal).is_empty());
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn a_text_answer_that_ran_to_its_ceiling_is_accepted_and_kept() {
+        let journal = temp_journal();
+        let usage = json!({"input_tokens": 1806, "output_tokens": 5120});
+        // Finished, or blank at the ceiling: nothing to keep.
         assert!(
-            assess_provider_result(view(&journal, "a long reply", "length", &usage))
+            assess_provider_result(view(&journal, "a short reply", "stop", &usage))
                 .failure
                 .is_none()
         );
+        assert!(
+            assess_provider_result(view(&journal, "  \n", "length", &usage))
+                .failure
+                .is_some()
+        );
         assert!(incomplete_answer_lines(&journal).is_empty());
+        // At the ceiling: still accepted as it is, and its text is kept.
+        let assessment = assess_provider_result(view(&journal, "a long reply", "length", &usage));
+        assert!(assessment.failure.is_none());
+        assert!(assessment.capture_error.is_none());
+        let lines = incomplete_answer_lines(&journal);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert_eq!(lines[0]["finish_reason"], "max_tokens");
+        assert_eq!(lines[0]["answer_head"], "a long reply");
         let _ = fs::remove_dir_all(journal);
     }
 

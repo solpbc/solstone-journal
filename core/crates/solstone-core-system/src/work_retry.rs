@@ -330,6 +330,15 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         introduced: "2.0.103",
         raw_handler: Some("describe"),
     },
+    DeclaredFix {
+        // A text screen reading that ran to its output ceiling was refused and
+        // retried; on one screen that is a loop, and describe now keeps what it
+        // read, with a repeated line written once.
+        id: "ceiling-markdown-kept",
+        reason: "analysis_failed",
+        introduced: "2.0.103",
+        raw_handler: Some("describe"),
+    },
 ];
 
 impl DeclaredFix {
@@ -1057,6 +1066,59 @@ mod tests {
         assert!(held.permission("input", earlier).is_none());
         let grant = held.permission("input", DECLARED_FIXES).unwrap();
         assert_eq!(grant.cause, "fix:bounded-detection-list");
+    }
+
+    #[test]
+    fn a_describe_hold_that_spent_the_calendar_fix_gets_one_attempt_from_the_ceiling_fix() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = Unit::Raw {
+            day: "20260729".into(),
+            stream: "desktop".into(),
+            segment: "145600_300".into(),
+            handler: "describe".into(),
+            output: "screen.jsonl".into(),
+            direct: false,
+        };
+        let id = unit.id().unwrap();
+        // A journal on 2.0.104 knew every fix up to the calendar bound.
+        let position = DECLARED_FIXES
+            .iter()
+            .position(|fix| fix.id == "ceiling-markdown-kept")
+            .unwrap();
+        let earlier = &DECLARED_FIXES[..position];
+        observe_held(root.path(), &unit, "analysis_failed", "input").unwrap();
+        let spent = read(root.path(), &id)
+            .unwrap()
+            .unwrap()
+            .permission("input", earlier)
+            .unwrap();
+        assert_eq!(spent.cause, "fix:bounded-calendar-events");
+        consume(
+            root.path(),
+            &unit,
+            &spent,
+            "analysis_failed",
+            "input",
+            earlier,
+        )
+        .unwrap();
+        finish(root.path(), &unit, &spent, Some("analysis_failed")).unwrap();
+        let held = read(root.path(), &id).unwrap().unwrap();
+        assert!(held.permission("input", earlier).is_none());
+        let grant = held.permission("input", DECLARED_FIXES).unwrap();
+        assert_eq!(grant.cause, "fix:ceiling-markdown-kept");
+        consume(
+            root.path(),
+            &unit,
+            &grant,
+            "analysis_failed",
+            "input",
+            DECLARED_FIXES,
+        )
+        .unwrap();
+        finish(root.path(), &unit, &grant, Some("analysis_failed")).unwrap();
+        let held = read(root.path(), &id).unwrap().unwrap();
+        assert!(held.permission("input", DECLARED_FIXES).is_none());
     }
 
     #[test]

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Keeps the start and end of a JSON answer the model never finished.
+//! Keeps the start and end of an answer the model never finished.
 //!
-//! An incomplete answer is refused with only a reason code, so without this an
-//! owner whose model loops or runs on to its ceiling has no trace of what it
-//! wrote. One line per refused call goes to
+//! An incomplete JSON answer is refused with only a reason code, and a text
+//! answer cut at its ceiling is kept only in part, so without this an owner
+//! whose model loops or runs on to its ceiling has no trace of what it wrote.
+//! One line per such call (a refused JSON answer, or a text answer that reached
+//! its ceiling) goes to
 //! `health/incomplete-answers/<owner day>.jsonl`. Nothing is written for a
 //! finished answer. The daily log cleanup removes these files after about a
 //! week (retention class `incomplete_answers`), and backups and portable copies

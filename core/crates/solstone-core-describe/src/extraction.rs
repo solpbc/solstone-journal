@@ -9,7 +9,7 @@ use base64::Engine;
 use serde_json::Value;
 use solstone_core_generate::{ContentPart, GenerateRequest};
 
-use crate::bounding::bound_extraction_markdown;
+use crate::bounding::{bound_ceiling_markdown, bound_extraction_markdown};
 use crate::categories::{CATEGORIES_META, CategoryMeta, OutputKind};
 use crate::decode::resize_for_vlm_png;
 use crate::phone::PhoneScreen;
@@ -120,8 +120,21 @@ pub(crate) fn parse_extraction(
                 )
             });
     }
-    // `length` is the native truncation marker; a "", "stop", or "unknown" finish
-    // reason is clean, but the body itself must still be non-empty (checked below).
+    // An answer that ran to its ceiling is kept bounded and marked: on one
+    // screen that is a loop, and refusing it only buys the same loop again.
+    if matches!(finish_reason, "length" | "max_tokens") {
+        return bound_ceiling_markdown(text)
+            .map(|text| (Value::String(text), true))
+            .ok_or_else(|| {
+                solstone_core_cli_copy::display_for(
+                    solstone_core_cli_copy::ENGLISH,
+                    "journal.cli.describe.stored.error.empty",
+                    [("category", &(category.name))],
+                )
+            });
+    }
+    // A "", "stop", or "unknown" finish reason is clean, but the body itself
+    // must still be non-empty (checked below). Any other reason is refused.
     if !matches!(finish_reason, "" | "stop" | "unknown") {
         return Err(solstone_core_cli_copy::display_for(
             solstone_core_cli_copy::ENGLISH,
@@ -308,7 +321,9 @@ mod tests {
             ("# kept", "", true),
             ("# kept", "stop", true),
             ("# kept", "unknown", true),
-            ("# kept", "length", false),
+            ("# kept\nmore", "length", true),
+            ("   \n", "length", false),
+            ("# kept\nmore", "content_filter", false),
         ];
         for (text, finish, ok) in cases {
             assert_eq!(
@@ -317,6 +332,68 @@ mod tests {
                 "text={text:?} finish={finish:?}"
             );
         }
+    }
+
+    fn terminal() -> &'static CategoryMeta {
+        CATEGORIES_META
+            .iter()
+            .find(|category| category.name == "terminal")
+            .expect("terminal category")
+    }
+
+    const MARKER: &str = "\n\n[solstone: extraction output bounded before journaling - degenerate length sanitized/truncated]";
+
+    #[test]
+    fn a_terminal_answer_that_loops_to_its_ceiling_is_kept_once_and_marked() {
+        let looped = "Compiling solstone-core v2.0.104";
+        let mut text =
+            String::from("# zsh ~/src\n\nShown before the loop:\n\n```\n$ make\nfirst line\n");
+        for _ in 0..200 {
+            text.push_str(looped);
+            text.push('\n');
+        }
+        text.push_str("Compiling solst");
+        let (value, bounded) = super::parse_extraction(terminal(), &text, "length").unwrap();
+        let stored = value.as_str().unwrap();
+        assert!(bounded);
+        assert_eq!(stored.matches(looped).count(), 1, "{stored}");
+        assert!(!stored.contains("Compiling solst\n") && !stored.ends_with("Compiling solst"));
+        assert!(stored.contains("first line"));
+        assert_eq!(
+            stored
+                .lines()
+                .filter(|l| l.trim_start().starts_with("```"))
+                .count()
+                % 2,
+            0
+        );
+        assert!(stored.ends_with(MARKER), "{stored}");
+        assert_eq!(stored.matches(MARKER).count(), 1);
+    }
+
+    #[test]
+    fn a_ceiling_stop_keeps_whole_lines_and_short_repeats_and_refuses_what_has_none() {
+        let keep = |text: &str| {
+            super::parse_extraction(terminal(), text, "length").map(|(value, _)| {
+                value
+                    .as_str()
+                    .unwrap()
+                    .strip_suffix(MARKER)
+                    .unwrap()
+                    .to_owned()
+            })
+        };
+        // The stop landed after a whole line: nothing is dropped.
+        assert_eq!(keep("# kept\nline\n").unwrap(), "# kept\nline");
+        // Two identical lines are a screen, not a loop.
+        assert_eq!(keep("# t\nok\nok\ncut").unwrap(), "# t\nok\nok");
+        // No line break, or only overlong lines: nothing is left to keep.
+        assert!(keep("the the the the").is_err());
+        assert!(keep(&format!("{}\n{}", "x".repeat(2049), "cut")).is_err());
+        // A clean answer is never collapsed.
+        let (value, bounded) = super::parse_extraction(terminal(), "a\na\na\nb", "stop").unwrap();
+        assert_eq!(value.as_str().unwrap(), "a\na\na\nb");
+        assert!(!bounded);
     }
 
     #[test]
