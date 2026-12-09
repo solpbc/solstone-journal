@@ -4215,3 +4215,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = ပြန်�
 journal.window.transcripts.speech.provenance.timing.word.bounds = ပြန်ဖွင့်ရာတွင် ပြောဆိုချက်တစ်ခုစီသို့ ခုန်သွားပြီး စကားလုံးအလိုက် အချိန်မှတ်တမ်းကို သိမ်းထားသည်။
 
 journal.window.transcripts.speech.provenance.timing.segment = ပြန်ဖွင့်ရာတွင် ဤအသံဖိုင်၏ အစသို့ ခုန်သွားသည်။
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } သည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိပြီးသား စကားသံဖိုင်များကို ထပ်မံဒေါင်းလုဒ်မလုပ်ဘဲ အသုံးပြုသည်။
+
+journal.window.transcripts.speech.provenance.hindi.script.note = { $language } စကားပြောထဲရှိ အင်္ဂလိပ်စကားလုံးများသည် အသံထွက်အတိုင်း ဒေဝနာဂရီအက္ခရာဖြင့် ပေါ်လာသည်။

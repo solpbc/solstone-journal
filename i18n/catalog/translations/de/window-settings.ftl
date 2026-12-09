@@ -6923,3 +6923,11 @@ journal.window.settings.speech.packs.error.unavailable = die Sprachpaket-Steueru
 journal.window.settings.speech.packs.error.notices.unavailable = Namensnennung und Lizenzen konnten gerade nicht geladen werden.
 
 journal.window.settings.speech.packs.error.save.failed = diese Einstellung konnte gerade nicht gespeichert werden. versuch es in einem Moment noch einmal.
+journal.window.settings.spoken.readiness.hindi.script.note = englische Wörter in gesprochenem { $language } erscheinen in Devanagari so, wie sie klingen.
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+    [one] { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; { $other_languages } nutzt die gemeinsam genutzten Modelldateien von { $family_size } noch).
+   *[other] { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; { $other_languages } nutzen die gemeinsam genutzten Modelldateien von { $family_size } noch).
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; ein anderes Journal auf dem Computer deines Journals nutzt die gemeinsam genutzten Modelldateien von { $family_size } noch).

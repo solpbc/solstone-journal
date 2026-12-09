@@ -6123,3 +6123,10 @@ journal.window.settings.speech.packs.error.unavailable = 目前无法访问你�
 journal.window.settings.speech.packs.error.notices.unavailable = 目前无法加载署名和许可。
 
 journal.window.settings.speech.packs.error.save.failed = 目前无法保存该设置。过一会儿再试。
+journal.window.settings.spoken.readiness.hindi.script.note = { $language }语音中的英语词会按读音以天城文显示。
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+   *[other] 已为这个 journal 关闭{ $language }（释放 0 MB；{ $other_languages }仍在使用共享的 { $family_size } 模型文件）。
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = 已为这个 journal 关闭{ $language }（释放 0 MB；你的 journal 所在的电脑上的另一个 journal 仍在使用共享的 { $family_size } 模型文件）。

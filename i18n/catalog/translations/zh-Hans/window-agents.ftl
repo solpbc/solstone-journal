@@ -4230,3 +4230,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = 新的思考任
 journal.window.thinking.confidential.off.body.dynamic.local = 新的思考任务将重新由你的本机模型处理。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 
 journal.window.thinking.confidential.off.body.dynamic.pause = 新的思考会暂停，直到你选择另一种思考方式。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = 音频转写将回到你的 journal 所在的电脑，{ $language }会使用那里已有的语音文件，无需额外下载。

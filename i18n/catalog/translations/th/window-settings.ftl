@@ -5918,3 +5918,10 @@ journal.window.settings.speech.packs.error.unavailable = ขณะนี้ต�
 journal.window.settings.speech.packs.error.notices.unavailable = ขณะนี้โหลดข้อมูลการระบุแหล่งที่มาและสัญญาอนุญาตไม่ได้
 
 journal.window.settings.speech.packs.error.save.failed = ขณะนี้บันทึกการตั้งค่านั้นไม่ได้ ลองอีกครั้งในอีกสักครู่
+journal.window.settings.spoken.readiness.hindi.script.note = คำภาษาอังกฤษที่พูดในภาษา{ $language }จะปรากฏเป็นอักษรเทวนาครีตามเสียงที่พูด
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+   *[other] ปิดใช้ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB เนื่องจากภาษา{ $other_languages }ยังคงใช้ไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } อยู่)
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = ปิดใช้ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB เนื่องจาก journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ยังคงใช้ไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } อยู่)

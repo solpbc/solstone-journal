@@ -4210,3 +4210,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = การเ�
 journal.window.transcripts.speech.provenance.timing.word.bounds = การเล่นจะข้ามไปยังแต่ละข้อความที่พูด โดยบันทึกเวลาระดับคำไว้ด้วย
 
 journal.window.transcripts.speech.provenance.timing.segment = การเล่นจะข้ามไปยังจุดเริ่มต้นของไฟล์บันทึกเสียงนี้
+journal.window.transcripts.speech.retarget.size.note.zero.extra = ภาษา{ $language }ใช้ไฟล์เสียงพูดที่มีอยู่แล้วบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ โดยไม่ต้องดาวน์โหลดเพิ่มเติม
+
+journal.window.transcripts.speech.provenance.hindi.script.note = คำภาษาอังกฤษที่พูดในภาษา{ $language }จะปรากฏเป็นอักษรเทวนาครีตามเสียงที่พูด

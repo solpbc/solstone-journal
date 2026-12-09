@@ -793,6 +793,13 @@
       const itemState = String(item.state || 'unknown');
       const updateStatus = String(item.update_status || 'none');
       const tone = String(item.tone || 'neutral');
+      const waitingCount = Number(item.waiting_count || 0);
+      if (itemState === 'ready' && updateStatus === 'none') {
+        continue;
+      }
+      if (itemState === 'not_installed_auto' && waitingCount === 0) {
+        continue;
+      }
       activeTags.add(tag);
 
       const row = document.createElement('div');
@@ -823,7 +830,9 @@
       const complete = item.total_bytes_complete === true && total > 0;
       const isUpdateFailed = itemState === 'ready' && updateStatus === 'failed';
       const isUpdateMetered = itemState === 'ready' && updateStatus === 'metered_hold';
-      const isActiveDownload = itemState === 'downloading' || (itemState === 'ready' && updateStatus === 'downloading');
+      const isActiveDownload = itemState === 'downloading'
+        || (itemState === 'not_installed_auto' && waitingCount > 0)
+        || (itemState === 'ready' && updateStatus === 'downloading');
       const isVerifying = itemState === 'verifying' || (itemState === 'ready' && updateStatus === 'verifying');
 
       let announceKey = '';
@@ -951,7 +960,6 @@
       if (hasExplanation) row.appendChild(expP);
       if (progressEl) row.appendChild(progressEl);
 
-      const waitingCount = Number(item.waiting_count || 0);
       if (waitingCount > 0) {
         const waitP = document.createElement('p');
         waitP.className = 'speech-packs-waiting';
@@ -983,6 +991,11 @@
         if (announceKey) announcedParts.push(announceKey);
       }
       renderedRows.push(row);
+    }
+
+    if (renderedRows.length === 0) {
+      hideSpeechPacks();
+      return;
     }
 
     for (const prevTag of [...speechPacksLastTransitions.keys()]) {

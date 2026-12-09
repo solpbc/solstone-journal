@@ -5845,6 +5845,152 @@ test('multi-source independence, statement seek, timeupdate isolation, wait stat
   assert.ok(!env.requested.slice(fetchesBefore).some((u) => u.includes('/reprocess') || u.includes('speech-packs')));
 });
 
+test('hindi warm zero-byte retarget note and indic-only provenance script note honor profile and baseline guards', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
+  const pills = getZoomPills(env.doc);
+
+  // 1. Warm zero-byte Hindi option renders zero-extra note; baseline hides size note; null incremental falls back to model-only
+  pills[0].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'mic_audio.wav',
+      journal_default_language: { tag: 'te', autonym: 'తెలుగు' },
+      sources: [samplePendingSource({
+        bound_language: { tag: 'te', autonym: 'తెలుగు', origin: 'explicit_setting', correction_revision: 0 },
+      })],
+      retarget_options: [
+        { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+        { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: null, total_bytes_complete: true },
+        { tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true },
+      ],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+  pane.querySelector('[data-action="open-retarget"]').dispatchEvent({ type: 'click' });
+  const select = pane.querySelector('[data-role="retarget-lang"]');
+  const sizeNote = pane.querySelector('[data-role="retarget-size-note"]');
+
+  // Select te (incremental_bytes: null) -> model-only fallback (never falsely zero-extra)
+  select.value = 'te';
+  select.dispatchEvent({ type: 'change', target: select });
+  assert.strictEqual(sizeNote.hidden, false);
+  assert.strictEqual(
+    sizeNote.textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.speech.retarget.size.note.model.only', [['language', 'తెలుగు'], ['model_size', '661 MB']]),
+  );
+
+  // Switch to warm Hindi (incremental_bytes: 0, total_bytes_complete: true) -> zero-extra note
+  select.value = 'hi';
+  select.dispatchEvent({ type: 'change', target: select });
+  assert.strictEqual(sizeNote.hidden, false);
+  assert.ok(sizeNote.querySelector('span[lang="hi"]'), 'zero-extra note wraps Hindi autonym with lang="hi"');
+  assert.strictEqual(
+    sizeNote.textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.speech.retarget.size.note.zero.extra', [['language', 'हिन्दी']]),
+  );
+
+  // Switch to baseline English (model_bytes: 0) -> size note stays hidden
+  select.value = 'en-US';
+  select.dispatchEvent({ type: 'change', target: select });
+  assert.strictEqual(sizeNote.hidden, true);
+
+  // 2. Analyzed IndicConformer Hindi recording shows Devanagari script note inside collapsed provenance fold
+  const hiUrl = '/app/transcripts/api/serve_file/20200115/room/115500_300/hindi.wav';
+  pills[1].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('analyzed', {
+    chunks: [
+      { type: 'audio', time: '11:55:00', timestamp: 500, audio_url: hiUrl, audio_origin: 0, text: 'हमारे क्षेत्र में बहुत से पक्षी हैं' },
+      { type: 'audio', time: '11:55:37', timestamp: 37905, audio_url: hiUrl, audio_origin: 0, text: 'आज हम मोबाइल से डिलेवरी करवा सकते हैं' },
+    ],
+    data_state: { audio: 'analyzed' },
+    audio_file: hiUrl,
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'hindi.wav',
+      sources: [{
+        source_id: 'hindi.wav',
+        unit_id: 'u-hi-1',
+        audio_file: hiUrl,
+        original_available: true,
+        in_trash: false,
+        state: 'analyzed',
+        cas_revision: 'v1:u-hi-1:0:cccc',
+        bound_language: { tag: 'hi', autonym: 'हिन्दी', origin: 'explicit_setting', correction_revision: 0 },
+        wait: null,
+        retarget_allowed: false,
+        published_provenance: {
+          spoken_tag: 'hi',
+          spoken_autonym: 'हिन्दी',
+          timing_precision: 'token_starts',
+          profile_id: 'indic-600m-ext2-r1-hi',
+        },
+      }],
+      retarget_options: [],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const hiPane = env.doc.querySelector('#tr-tabpanel-transcript');
+  const hiProv = hiPane.querySelector('details[data-role="speech-provenance"]');
+  assert.ok(hiProv && !hiProv.hasAttribute('open'), 'Hindi provenance starts collapsed');
+  const scriptNote = hiProv.querySelector('[data-role="provenance-script-note"]');
+  assert.ok(scriptNote, 'IndicConformer Hindi provenance renders script note');
+  assert.ok(scriptNote.querySelector('span[lang="hi"]'), 'script note wraps Hindi autonym with lang="hi"');
+  assert.strictEqual(
+    scriptNote.textContent,
+    env.window.JournalI18n.render('journal.window.transcripts.speech.provenance.hindi.script.note', [['language', 'हिन्दी']]),
+  );
+
+  // Clicking second Hindi statement seeks audio to turn-4 offset (37.905s)
+  const hiAudio = hiPane.querySelector('audio[data-role="segment-audio"]');
+  const hiEntries = hiPane.querySelectorAll('.tr-entry-audio');
+  hiEntries[1].dispatchEvent({ type: 'click' });
+  assert.strictEqual(hiAudio.currentTime, 37.905);
+
+  // 3. Negative twin: pre-pilot Parakeet recording with spoken_tag: 'hi' must NOT show Devanagari script note
+  const legacyUrl = '/app/transcripts/api/serve_file/20200115/desk/114500_300/legacy.wav';
+  pills[2].dispatchEvent({ type: 'click' });
+  env.segmentGetRequests.at(-1).resolve('analyzed', {
+    chunks: [{ type: 'audio', time: '11:45:00', timestamp: 0, audio_url: legacyUrl, audio_origin: 0, text: 'legacy baseline output' }],
+    data_state: { audio: 'analyzed' },
+    audio_file: legacyUrl,
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'legacy.wav',
+      sources: [{
+        source_id: 'legacy.wav',
+        unit_id: 'u-hi-legacy',
+        audio_file: legacyUrl,
+        original_available: true,
+        in_trash: false,
+        state: 'analyzed',
+        cas_revision: 'v1:u-hi-legacy:0:dddd',
+        bound_language: { tag: 'hi', autonym: 'हिन्दी', origin: 'journal_follow', correction_revision: 0 },
+        wait: null,
+        retarget_allowed: false,
+        published_provenance: {
+          spoken_tag: 'hi',
+          spoken_autonym: 'हिन्दी',
+          timing_precision: 'word_bounds',
+          profile_id: 'parakeet-tdt-0.6b-v3',
+        },
+      }],
+      retarget_options: [],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+
+  const legacyPane = env.doc.querySelector('#tr-tabpanel-transcript');
+  const legacyProv = legacyPane.querySelector('details[data-role="speech-provenance"]');
+  assert.ok(legacyProv, 'provenance renders for legacy Parakeet recording');
+  assert.strictEqual(legacyProv.querySelector('[data-role="provenance-script-note"]'), null, 'Parakeet recording must never show Devanagari script note');
+});
+
 function photoMomentSeg(key, start = '08:30', extra = {}) {
   return {
     key,

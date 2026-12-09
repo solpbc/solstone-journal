@@ -4664,3 +4664,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = die Wiedergab
 journal.window.transcripts.speech.provenance.timing.word.bounds = die Wiedergabe springt zu jeder gesprochenen Äußerung, mit gespeicherten Zeitangaben auf Wortebene.
 
 journal.window.transcripts.speech.provenance.timing.segment = die Wiedergabe springt an den Anfang dieser Aufnahme.
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } nutzt Sprachdateien, die bereits auf dem Computer deines Journals liegen, ohne zusätzlichen Download.
+
+journal.window.transcripts.speech.provenance.hindi.script.note = englische Wörter in gesprochenem { $language } erscheinen in Devanagari so, wie sie klingen.

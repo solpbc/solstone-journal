@@ -1,0 +1,25 @@
+{
+  "description": "Settings view. Post-removal receipt when turning off a language keeps shared model files on disk because another journal on the same computer still uses them.",
+  "context": "Journal window, settings view. Speech packs removal receipt when $language is turned off for this journal and $family_size shared model files remain on disk because another journal on the same computer still uses them (never naming the other journal).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "family_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a65f1fecbad057c52f1d68b4752e53c34a4eb6c07f5987f2890c7a8db45cb5b4",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

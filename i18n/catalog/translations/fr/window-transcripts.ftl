@@ -5103,3 +5103,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = la lecture va
 journal.window.transcripts.speech.provenance.timing.word.bounds = la lecture va directement à chaque réplique, avec le minutage mot à mot enregistré.
 
 journal.window.transcripts.speech.provenance.timing.segment = la lecture va directement au début de cet enregistrement.
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } utilise des fichiers vocaux déjà présents sur l’ordinateur de ton journal, sans téléchargement supplémentaire.
+
+journal.window.transcripts.speech.provenance.hindi.script.note = les mots anglais prononcés en { $language } apparaissent en devanagari tels qu’ils se prononcent.

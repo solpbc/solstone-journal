@@ -4322,3 +4322,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = नया व�
 journal.window.thinking.confidential.off.body.dynamic.local = नया विश्लेषण फिर आपके स्थानीय मॉडल पर होगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 
 journal.window.thinking.confidential.off.body.dynamic.pause = जब तक आप विश्लेषण का कोई दूसरा तरीका न चुनें, तब तक नया विश्लेषण रुकेगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा, और { $language } वहाँ पहले से मौजूद बोली फ़ाइलों का इस्तेमाल करेगी, बिना किसी अतिरिक्त डाउनलोड के।

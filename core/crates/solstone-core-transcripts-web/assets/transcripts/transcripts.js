@@ -5805,9 +5805,21 @@
       if (sizeEl) {
         const lane = source.wait?.lane || 'local';
         const localDownloadApplies = lane !== 'confidential' && lane !== 'disabled';
-        const hasTotal = localDownloadApplies && selectedOpt.total_bytes_complete === true && Number(selectedOpt.incremental_bytes) > 0;
         const hasModel = localDownloadApplies && Number(selectedOpt.model_bytes) > 0;
-        if (hasTotal) {
+        const isZeroInc = hasModel
+          && selectedOpt.total_bytes_complete === true
+          && typeof selectedOpt.incremental_bytes === 'number'
+          && selectedOpt.incremental_bytes === 0;
+        const hasTotal = localDownloadApplies && selectedOpt.total_bytes_complete === true && Number(selectedOpt.incremental_bytes) > 0;
+        if (isZeroInc) {
+          sizeEl.hidden = false;
+          renderI18nMarkupInto(
+            sizeEl,
+            'journal.window.transcripts.speech.retarget.size.note.zero.extra',
+            [],
+            { fixed: { language: makeLangSpan(selectedOpt.tag, selectedOpt.autonym) } }
+          );
+        } else if (hasTotal) {
           sizeEl.hidden = false;
           renderI18nMarkupInto(
             sizeEl,
@@ -6399,6 +6411,18 @@
             : 'journal.window.transcripts.speech.provenance.timing.segment';
         timingLine.textContent = window.JournalI18n.render(timingKey);
         item.appendChild(timingLine);
+
+        if (prov.spoken_tag === 'hi' && prov.profile_id === 'indic-600m-ext2-r1-hi') {
+          const scriptLine = document.createElement('span');
+          scriptLine.setAttribute('data-role', 'provenance-script-note');
+          renderI18nMarkupInto(
+            scriptLine,
+            'journal.window.transcripts.speech.provenance.hindi.script.note',
+            [],
+            { fixed: { language: makeLangSpan(prov.spoken_tag, prov.spoken_autonym || 'हिन्दी') } }
+          );
+          item.appendChild(scriptLine);
+        }
         list.appendChild(item);
       });
       details.appendChild(list);

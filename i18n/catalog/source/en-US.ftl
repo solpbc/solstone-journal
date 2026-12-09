@@ -29795,6 +29795,8 @@ journal.window.settings.spoken.readiness.view.status = view journal status
 
 journal.window.settings.spoken.readiness.open.thinking = open thinking
 
+journal.window.settings.spoken.readiness.hindi.script.note = English words in { $language } speech appear in Devanagari as they sound.
+
 journal.window.settings.speech.packs.heading = speech packs
 
 journal.window.settings.speech.packs.intro = optional language files live on your journal's computer. your download preferences travel with your journal.
@@ -29943,6 +29945,13 @@ journal.window.settings.speech.packs.receipt.update.cancelled = update cancelled
 journal.window.settings.speech.packs.receipt.removed.freed = removed { $language } speech files and freed about { $reclaimable } on your journal's computer.
 
 journal.window.settings.speech.packs.receipt.removed.shared = turned off { $language } for this journal (0 MB freed; shared { $family_size } model files kept).
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+    [one] turned off { $language } for this journal (0 MB freed; { $other_languages } still uses the shared { $family_size } model files).
+   *[other] turned off { $language } for this journal (0 MB freed; { $other_languages } still use the shared { $family_size } model files).
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = turned off { $language } for this journal (0 MB freed; another journal on your journal's computer still uses the shared { $family_size } model files).
 
 journal.window.settings.speech.packs.receipt.removed.deferred = turned off { $language } for this journal. your journal's computer will free the space once current work finishes.
 
@@ -30131,6 +30140,8 @@ journal.window.transcripts.speech.retarget.size.note.model.only = if { $language
 
 journal.window.transcripts.speech.retarget.size.note.total = if { $language } isn't installed yet and automatic downloads are allowed for { $language }, your journal's computer downloads about { $total_size } of speech files.
 
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } uses speech files already on your journal's computer, with no extra download.
+
 journal.window.transcripts.speech.retarget.submit = use { $language } for this recording
 
 journal.window.transcripts.speech.retarget.cancel = keep { $current_language }
@@ -30155,6 +30166,8 @@ journal.window.transcripts.speech.provenance.timing.word.bounds = playback jumps
 
 journal.window.transcripts.speech.provenance.timing.segment = playback jumps to the start of this recording.
 
+journal.window.transcripts.speech.provenance.hindi.script.note = English words in { $language } speech appear in Devanagari as they sound.
+
 journal.window.thinking.confidential.off.speech.clause.ready = audio transcription returns to your journal's computer.
 
 journal.window.thinking.confidential.off.speech.clause.ready.predecessor = audio transcription returns to your journal's computer using the installed { $language } speech files.
@@ -30164,6 +30177,8 @@ journal.window.thinking.confidential.off.speech.clause.ready.predecessor.update.
 journal.window.thinking.confidential.off.speech.clause.will.download.model.only = audio transcription returns to your journal's computer, which will download about { $model_size } of { $language } model files plus the local speech helper for waiting or new recordings set to { $language }.
 
 journal.window.thinking.confidential.off.speech.clause.will.download.total = audio transcription returns to your journal's computer, which will download about { $total_size } of { $language } speech files for waiting or new recordings set to { $language }.
+
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = audio transcription returns to your journal's computer, and { $language } will use speech files already there, with no extra download.
 
 journal.window.thinking.confidential.off.speech.clause.metered = { $language } transcription will wait while your journal's computer is on a metered connection, or you can start the download in transcription settings.
 

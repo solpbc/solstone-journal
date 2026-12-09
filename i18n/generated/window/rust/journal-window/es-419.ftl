@@ -21971,6 +21971,14 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e72656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e736861726564 = se desactivó { $language } para este diario (0 MB liberados; se conservaron los archivos compartidos del modelo de { $family_size }).
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c = se desactivó { $language } para este diario (0 MB liberados; otro diario en la computadora de tu diario todavía usa los archivos compartidos del modelo de { $family_size }).
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e7368617265642e6c616e67 = { $i18nCategory ->
+    [one] se desactivó { $language } para este diario (0 MB liberados; { $other_languages } todavía usa los archivos compartidos del modelo de { $family_size }).
+    [many] se desactivó { $language } para este diario (0 MB liberados; { $other_languages } todavía usan los archivos compartidos del modelo de { $family_size }).
+   *[other] se desactivó { $language } para este diario (0 MB liberados; { $other_languages } todavía usan los archivos compartidos del modelo de { $family_size }).
+}
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e726f6c6c65642e6261636b = se revirtió { $language } a la versión verificada anterior en la computadora de tu diario.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e7570646174652e63616e63656c6c6564 = actualización cancelada. los archivos de habla en { $language } instalados siguen listos en la computadora de tu diario.
@@ -22090,6 +22098,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e646f776e6c6f6164696e672e72656365697665642e6f6e6c79 = descargando archivos de habla en { $language } en la computadora de tu diario ({ $received } descargados).
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6661696c6564 = no se pudieron preparar los archivos de habla en { $language } en la computadora de tu diario. vuelve a intentarlo más abajo en paquetes de habla.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465 = las palabras en inglés al hablar en { $language } aparecen en devanagari tal como suenan.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = el procesamiento confidencial todavía no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }, o espera hasta que el procesamiento confidencial sea compatible.
 
@@ -29047,6 +29057,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f666
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e646f776e6c6f61642e746f74616c = la transcripción de audio vuelve a la computadora de tu diario, que descargará alrededor de { $total_size } de archivos de habla en { $language } para las grabaciones en espera o nuevas configuradas en { $language }.
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e7573652e696e7374616c6c6564 = la transcripción de audio vuelve a la computadora de tu diario, y { $language } usará archivos de habla que ya están ahí, sin descarga adicional.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f70656e2e706f7274616c = abrir el portal de servicios
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e7374617475732e756e726561636861626c65 = no se puede conectar
@@ -32216,6 +32228,8 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e626f756e642
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e6f726967696e2e6f76657272696465 = cambiado para esta grabación
 
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e68696e64692e7363726970742e6e6f7465 = las palabras en inglés al hablar en { $language } aparecen en devanagari tal como suenan.
+
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e6c616e6775616765 = idioma hablado: { $language }
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e73756d6d617279 = detalles de la transcripción
@@ -32253,6 +32267,8 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e6d6f64656c2e6f6e6c79 = si { $language } todavía no está instalado y las descargas automáticas están permitidas para { $language }, la computadora de tu diario descarga alrededor de { $model_size } de archivos del modelo más el auxiliar local de habla.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e746f74616c = si { $language } todavía no está instalado y las descargas automáticas están permitidas para { $language }, la computadora de tu diario descarga alrededor de { $total_size } de archivos de habla.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e7a65726f2e6578747261 = { $language } usa archivos de habla que ya están en la computadora de tu diario, sin descarga adicional.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e736f757263652e6c6162656c = fuente de audio
 

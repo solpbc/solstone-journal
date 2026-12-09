@@ -161528,6 +161528,79 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.speech.packs.receipt.removed.shared.journal",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e7368617265642e6a6f75726e616c",
+      "namespace": "journal.window.settings.speech.packs.receipt.removed.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "family_size",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.speech.packs.receipt.removed.shared.lang",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e72656d6f7665642e7368617265642e6c616e67",
+      "namespace": "journal.window.settings.speech.packs.receipt.removed.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "other_count",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "other_languages",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "family_size",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "other_count",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.settings.speech.packs.receipt.rolled.back",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7370656563682e7061636b732e726563656970742e726f6c6c65642e6261636b",
       "namespace": "journal.window.settings.speech.packs.receipt.rolled",
@@ -162620,6 +162693,26 @@
       "id": "journal.window.settings.spoken.readiness.failed",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6661696c6564",
       "namespace": "journal.window.settings.spoken.readiness",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.spoken.readiness.hindi.script.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465",
+      "namespace": "journal.window.settings.spoken.readiness.hindi.script",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -212023,6 +212116,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.thinking.confidential.off.speech.clause.will.use.installed",
+      "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f66662e7370656563682e636c617573652e77696c6c2e7573652e696e7374616c6c6564",
+      "namespace": "journal.window.thinking.confidential.off.speech.clause.will.use",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.thinking.confidential.open.portal",
       "resource": "m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636f6e666964656e7469616c2e6f70656e2e706f7274616c",
       "namespace": "journal.window.thinking.confidential.open",
@@ -234808,6 +234921,26 @@
       "selector": null
     },
     {
+      "id": "journal.window.transcripts.speech.provenance.hindi.script.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e68696e64692e7363726970742e6e6f7465",
+      "namespace": "journal.window.transcripts.speech.provenance.hindi.script",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.transcripts.speech.provenance.language",
       "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e70726f76656e616e63652e6c616e6775616765",
       "namespace": "journal.window.transcripts.speech.provenance",
@@ -235088,6 +235221,26 @@
         },
         {
           "name": "total_size",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.transcripts.speech.retarget.size.note.zero.extra",
+      "resource": "m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e72657461726765742e73697a652e6e6f74652e7a65726f2e6578747261",
+      "namespace": "journal.window.transcripts.speech.retarget.size.note.zero",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "language",
           "type": "string",
           "numeric_style": null,
           "min": null,

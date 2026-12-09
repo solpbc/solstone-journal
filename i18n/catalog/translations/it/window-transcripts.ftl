@@ -5106,3 +5106,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = la riproduzio
 journal.window.transcripts.speech.provenance.timing.word.bounds = la riproduzione salta a ogni frase pronunciata, con i tempi parola per parola salvati.
 
 journal.window.transcripts.speech.provenance.timing.segment = la riproduzione salta all'inizio di questa registrazione.
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } usa file del parlato già presenti sul computer del tuo diario, senza alcun download aggiuntivo.
+
+journal.window.transcripts.speech.provenance.hindi.script.note = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.

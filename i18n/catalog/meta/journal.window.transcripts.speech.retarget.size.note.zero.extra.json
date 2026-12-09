@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view. Retarget drawer size note when the selected optional speech language reuses speech files already on the journal's computer with zero extra download.",
+  "context": "Journal window, transcripts view. Per-recording language retarget drawer note when choosing $language (rendered as an untranslated autonym span) requires no extra download because the shared or installed speech files are already on the journal's computer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a2b7f55ca81ad512c3f33c482d4b4e6682c0aa710a09e4bc56282d2e6db2541c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

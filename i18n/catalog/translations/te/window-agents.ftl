@@ -3650,3 +3650,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = కొత్త
 journal.window.thinking.confidential.off.body.dynamic.local = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 journal.window.thinking.confidential.off.body.dynamic.pause = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది, అదనపు డౌన్‌లోడ్ లేకుండా { $language } అక్కడ ఇప్పటికే ఉన్న మాటల ఫైళ్లను ఉపయోగిస్తుంది.

@@ -4792,3 +4792,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = ऑडिय�
 journal.window.transcripts.speech.provenance.timing.word.bounds = ऑडियो चलाने पर यह हर बोले गए वाक्य पर जाता है, और हर शब्द का समय सहेजा जाता है।
 
 journal.window.transcripts.speech.provenance.timing.segment = ऑडियो चलाने पर यह इस रिकॉर्डिंग की शुरुआत पर जाता है।
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } आपके जर्नल के कंप्यूटर पर पहले से मौजूद बोली फ़ाइलों का इस्तेमाल करती है, बिना किसी अतिरिक्त डाउनलोड के।
+
+journal.window.transcripts.speech.provenance.hindi.script.note = { $language } बोली में आने वाले अंग्रेज़ी शब्द जैसे सुनाई देते हैं, वैसे देवनागरी में दिखाई देते हैं।

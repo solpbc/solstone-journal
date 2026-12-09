@@ -5118,6 +5118,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.ready');
     }
     if (speechState === 'will_download_on_first_recording') {
+      const zeroIncTotal = fallback.local_speech_total_bytes_complete === true
+        && typeof fallback.local_speech_download_bytes === 'number'
+        && fallback.local_speech_download_bytes === 0;
+      if (zeroIncTotal) {
+        return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.will.use.installed', [
+          ['language', langName],
+        ]);
+      }
       const totalComplete = fallback.local_speech_total_bytes_complete === true && Number(fallback.local_speech_download_bytes) > 0;
       if (totalComplete) {
         return window.JournalI18n.render('journal.window.thinking.confidential.off.speech.clause.will.download.total', [

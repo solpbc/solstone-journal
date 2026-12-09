@@ -1,0 +1,38 @@
+{
+  "description": "Settings view. Post-removal receipt when turning off a language keeps shared model files on disk because one or more other languages on this journal still use them.",
+  "context": "Journal window, settings view. Speech packs removal receipt naming the active sibling language(s) ($other_languages) still using the shared model files of size $family_size after turning off $language. $other_count selects singular/plural verb agreement.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "other_languages",
+      "type": "string"
+    },
+    {
+      "name": "family_size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2c2e274a3c2270bf9ea4c0e140321c1ffba9acd79218428415c2a17a227bb4ed",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "other_count",
+    "type": "cardinal"
+  }
+}

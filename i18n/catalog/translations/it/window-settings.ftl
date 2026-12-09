@@ -7103,3 +7103,12 @@ journal.window.settings.speech.packs.error.unavailable = non è stato possibile 
 journal.window.settings.speech.packs.error.notices.unavailable = non è stato possibile caricare attribuzioni e licenze in questo momento.
 
 journal.window.settings.speech.packs.error.save.failed = non è stato possibile salvare questa impostazione in questo momento. riprova tra un momento.
+journal.window.settings.spoken.readiness.hindi.script.note = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+    [one] { $language } disattivato per questo diario (0 MB liberati; { $other_languages } usa ancora i file del modello condivisi da { $family_size }).
+    [many] { $language } disattivato per questo diario (0 MB liberati; { $other_languages } usano ancora i file del modello condivisi da { $family_size }).
+   *[other] { $language } disattivato per questo diario (0 MB liberati; { $other_languages } usano ancora i file del modello condivisi da { $family_size }).
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = { $language } disattivato per questo diario (0 MB liberati; un altro diario sul computer del tuo diario usa ancora i file del modello condivisi da { $family_size }).

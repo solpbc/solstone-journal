@@ -4230,3 +4230,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = စဉ်းစ
 journal.window.thinking.confidential.off.body.dynamic.local = စဉ်းစားမှုအသစ်များက စက်တွင်း မော်ဒယ်ကို ပြန်သုံးမည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
 
 journal.window.thinking.confidential.off.body.dynamic.pause = အခြား စဉ်းစားနည်း မရွေးမချင်း စဉ်းစားမှုအသစ်များ ရပ်မည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်ဖြစ်ပြီး { $language } သည် ထိုနေရာတွင် ရှိပြီးသား စကားသံဖိုင်များကို ထပ်မံဒေါင်းလုဒ်မလုပ်ဘဲ အသုံးပြုမည်။

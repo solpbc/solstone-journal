@@ -6936,3 +6936,11 @@ journal.window.settings.speech.packs.error.unavailable = ప్రస్తు�
 journal.window.settings.speech.packs.error.notices.unavailable = ప్రస్తుతం క్రెడిట్‌లు మరియు లైసెన్స్‌లను లోడ్ చేయలేకపోయింది.
 
 journal.window.settings.speech.packs.error.save.failed = ప్రస్తుతం ఆ సెట్టింగ్‌ను సేవ్ చేయలేకపోయింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.spoken.readiness.hindi.script.note = { $language } మాటల్లో వినిపించే ఇంగ్లీష్ పదాలు పలికిన విధంగా దేవనాగరిలో కనిపిస్తాయి.
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+    [one] ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది (0 MB ఖాళీ అయింది; పంచుకున్న { $family_size } మోడల్ ఫైళ్లను { $other_languages } ఇంకా ఉపయోగిస్తోంది).
+   *[other] ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది (0 MB ఖాళీ అయింది; పంచుకున్న { $family_size } మోడల్ ఫైళ్లను { $other_languages } ఇంకా ఉపయోగిస్తున్నాయి).
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది (0 MB ఖాళీ అయింది; మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ పంచుకున్న { $family_size } మోడల్ ఫైళ్లను ఇంకా ఉపయోగిస్తోంది).

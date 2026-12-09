@@ -4448,3 +4448,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = les prochaines 
 journal.window.thinking.confidential.off.body.dynamic.local = les prochaines réflexions utilisent de nouveau ton modèle local. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
 
 journal.window.thinking.confidential.off.body.dynamic.pause = les prochaines réflexions sont suspendues jusqu’à ce que tu choisisses un autre mode de réflexion. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = la transcription audio reprend sur l’ordinateur de ton journal, et { $language } utilisera des fichiers vocaux déjà présents sur place, sans téléchargement supplémentaire.

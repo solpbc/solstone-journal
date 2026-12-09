@@ -196,6 +196,39 @@ const thinkingLinks = host.querySelectorAll((n) => n.tagName === 'A');
 assert.strictEqual(thinkingLinks.length, 1);
 assert.strictEqual(thinkingLinks[0].getAttribute('href'), '/app/thinking/');
 
+// 5b. Hindi local pilot and hosted-unavailable transitions carry lang="hi" and right action links
+renderLanguageNote({
+  language_note: {
+    tag: 'hi',
+    name: 'हिन्दी',
+    kind: 'local_pilot',
+    model_bytes: 660678093,
+    incremental_bytes: null,
+    total_bytes_complete: false,
+    settings_href: '/app/settings/#transcription',
+  },
+});
+assert.strictEqual(host.hidden, false);
+assert.strictEqual(host.getAttribute('data-language-note-kind'), 'local_pilot');
+assert.strictEqual(host.children[0].textContent, t('journal.window.home.languages.pilot.local.heading', [['language', 'हिन्दी']]));
+assert.strictEqual(
+  host.children[1].textContent,
+  t('journal.window.home.languages.pilot.local.body.model.only', [['language', 'हिन्दी'], ['model_size', '661 MB']]),
+);
+assert.ok(host.querySelectorAll((n) => n.tagName === 'SPAN' && n.getAttribute('lang') === 'hi').length >= 1, 'Hindi autonym carries lang="hi"');
+
+renderLanguageNote({
+  language_note: {
+    tag: 'hi',
+    name: 'हिन्दी',
+    kind: 'hosted_unavailable_local_pilot',
+    model_bytes: 660678093,
+  },
+});
+assert.strictEqual(host.getAttribute('data-language-note-kind'), 'hosted_unavailable_local_pilot');
+assert.strictEqual(host.children[0].textContent, t('journal.window.home.languages.pilot.hosted.unavailable.heading', [['language', 'हिन्दी']]));
+assert.strictEqual(host.querySelectorAll((n) => n.tagName === 'A')[0].getAttribute('href'), '/app/thinking/');
+
 // 6. One-time dismissal hides the note and persists PUT /app/home/api/language-note
 dismissLanguageNote();
 assert.strictEqual(host.hidden, true);

@@ -3406,3 +3406,65 @@ test('speech packs byte parity, progress honesty, non-tick aria-live, latched fa
   assert.strictEqual(host.hidden, true);
   assert.strictEqual(env.doc.activeElement, title, 'focus recovers to #brain .card-title');
 });
+
+test('dual-enrolled speech packs filters calm ready/unneeded siblings and never renders unknown for healthy sibling', async () => {
+  const env = createSpeechEnvironment();
+  let payload = {
+    schema_version: 1,
+    applicable: true,
+    visible: true,
+    overall_tone: 'neutral',
+    items: [
+      {
+        tag: 'te',
+        autonym: 'తెలుగు',
+        state: 'ready',
+        usable_now: true,
+        update_status: 'none',
+        tone: 'ok',
+        waiting_count: 0,
+        next_action: 'none',
+      },
+      {
+        tag: 'hi',
+        autonym: 'हिन्दी',
+        state: 'downloading',
+        usable_now: false,
+        update_status: 'none',
+        tone: 'neutral',
+        waiting_count: 1,
+        bytes_received: 120000000,
+        bytes_total: 660680214,
+        total_bytes_complete: true,
+        next_action: 'open_status',
+      },
+    ],
+  };
+  env.context.getJson = async () => payload;
+
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  const host = env.doc.getElementById('speechPacksStatus');
+  assert.strictEqual(host.hidden, false);
+  const rows = host.querySelectorAll('.speech-packs-item');
+  assert.strictEqual(rows.length, 1, 'healthy ready sibling is filtered out instead of rendering unknown');
+  assert.strictEqual(rows[0].getAttribute('data-pack-tag'), 'hi');
+  assert.ok(rows[0].querySelector('span[lang="hi"]'), 'Hindi row carries lang="hi"');
+  assert.strictEqual(
+    rows[0].querySelector('[data-role="pack-state"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.state.downloading', [['language', 'हिन्दी']]),
+  );
+
+  // When only calm ready/not_installed_auto (0 waiting) items remain, host hides cleanly
+  payload = {
+    schema_version: 1,
+    applicable: true,
+    visible: true,
+    overall_tone: 'ok',
+    items: [
+      { tag: 'te', autonym: 'తెలుగు', state: 'ready', usable_now: true, update_status: 'none', tone: 'ok', waiting_count: 0 },
+      { tag: 'hi', autonym: 'हिन्दी', state: 'not_installed_auto', usable_now: false, update_status: 'none', tone: 'ok', waiting_count: 0 },
+    ],
+  };
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  assert.strictEqual(host.hidden, true, 'all-calm items hide #speechPacksStatus cleanly');
+});

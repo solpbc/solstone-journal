@@ -4230,3 +4230,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = การคิ
 journal.window.thinking.confidential.off.body.dynamic.local = การคิดใหม่จะกลับไปใช้โมเดลบนเครื่อง { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
 
 journal.window.thinking.confidential.off.body.dynamic.pause = การคิดใหม่จะพักจนกว่าจะเลือกวิธีคิดแบบอื่น { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ และภาษา{ $language }จะใช้ไฟล์เสียงพูดที่มีอยู่แล้วที่นั่น โดยไม่ต้องดาวน์โหลดเพิ่มเติม

@@ -1,0 +1,21 @@
+{
+  "description": "Thinking view. Confidential processing turn-off speech fallback clause when returning to local transcription reuses speech files already on the journal's computer with zero extra download.",
+  "context": "Journal window, thinking view. Inserted as $speech_clause inside the confidential processing turn-off confirmation body when audio transcription returns locally and $language will use speech files already on the journal's computer with no extra download.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1913b4f2507cc13e12cb93f19d4ce070e01d87093ed6b01bb63bd34e8d7b3d61",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

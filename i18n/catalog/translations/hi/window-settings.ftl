@@ -6371,3 +6371,11 @@ journal.window.settings.speech.packs.error.unavailable = अभी आपके 
 journal.window.settings.speech.packs.error.notices.unavailable = अभी श्रेय और लाइसेंस लोड नहीं हो सके।
 
 journal.window.settings.speech.packs.error.save.failed = अभी वह सेटिंग सहेजी नहीं जा सकी। थोड़ी देर में फिर कोशिश करें।
+journal.window.settings.spoken.readiness.hindi.script.note = { $language } बोली में आने वाले अंग्रेज़ी शब्द जैसे सुनाई देते हैं, वैसे देवनागरी में दिखाई देते हैं।
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+    [one] इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; { $other_languages } अब भी साझा की गई { $family_size } मॉडल फ़ाइलों का इस्तेमाल करती है)।
+   *[other] इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; { $other_languages } अब भी साझा की गई { $family_size } मॉडल फ़ाइलों का इस्तेमाल करती हैं)।
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; आपके जर्नल के कंप्यूटर पर एक अन्य जर्नल अब भी साझा की गई { $family_size } मॉडल फ़ाइलों का इस्तेमाल करता है)।

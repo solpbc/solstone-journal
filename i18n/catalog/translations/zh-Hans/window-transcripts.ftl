@@ -4210,3 +4210,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = 播放会跳�
 journal.window.transcripts.speech.provenance.timing.word.bounds = 播放会跳到每句发言，并保存了逐词时间信息。
 
 journal.window.transcripts.speech.provenance.timing.segment = 播放会跳到这段录音的开头。
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language }会使用你的 journal 所在的电脑上已有的语音文件，无需额外下载。
+
+journal.window.transcripts.speech.provenance.hindi.script.note = { $language }语音中的英语词会按读音以天城文显示。

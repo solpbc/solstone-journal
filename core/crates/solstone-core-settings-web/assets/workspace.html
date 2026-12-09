@@ -3575,7 +3575,7 @@ button:focus:not(:focus-visible) {
         <select id="field-transcribe-backend">
           <!-- Options populated dynamically from /api/transcribe -->
         </select>
-        <small>{{journal.window.settings.visible.text.speech.to.text.engine.to.use}}</small>
+        <small id="transcribeBackendHelp">{{journal.window.settings.visible.text.speech.to.text.engine.to.use}}</small>
       </div>
 
       <div id="transcribeResourceNotice" class="provider-key-warning" style="display:none">
@@ -8788,8 +8788,10 @@ function syncSpeechPacksPollTimer() {
 function renderTranscribeLanguagesNote(speechLanguage) {
   const bodyEl = document.getElementById('transcribeLanguagesBody');
   const pilotDetailEl = document.getElementById('transcribeLanguagesPilotDetail');
+  const backendHelpEl = document.getElementById('transcribeBackendHelp');
   if (!bodyEl) return;
   const summary = speechLanguage?.availability_summary;
+  const localEnabledTags = Array.isArray(summary?.local_enabled_tags) ? summary.local_enabled_tags : [];
   const pilotTags = Array.isArray(summary?.local_pilot_tags) ? summary.local_pilot_tags : [];
   const workingTags = Array.isArray(summary?.still_working_on_tags) ? summary.still_working_on_tags : [];
   if (pilotTags.length > 0) {
@@ -8813,6 +8815,96 @@ function renderTranscribeLanguagesNote(speechLanguage) {
       pilotDetailEl.hidden = true;
     }
   }
+  if (backendHelpEl) {
+    backendHelpEl.textContent = window.JournalI18n.render(
+      localEnabledTags.length > 0
+        ? 'journal.window.settings.transcribe.backend.description.local.multilingual'
+        : 'journal.window.settings.visible.text.speech.to.text.engine.to.use'
+    );
+  }
+}
+
+function isSpeechPackActivelyClaimed(p) {
+  if (!p || typeof p !== 'object' || p.suppressed === true) return false;
+  return (
+    p.usable_now === true
+    || Number(p.disk_used_bytes || 0) > 0
+    || p.state === 'downloading'
+    || p.state === 'verifying'
+    || p.state === 'failed_integrity'
+    || p.state === 'failed_runtime'
+  );
+}
+
+function activeSharedSiblingTags(pack, allPacks) {
+  if (!pack || typeof pack !== 'object') return [];
+  const tag = String(pack.tag || '');
+  const familyId = pack.family_id || null;
+  const offeredSiblings = Array.isArray(pack.shared_with_offered_tags)
+    ? pack.shared_with_offered_tags.filter(t => t && t !== tag)
+    : [];
+
+  const packList = Array.isArray(allPacks) ? allPacks : [];
+  const byTag = new Map();
+  for (const p of packList) {
+    if (p && p.tag) byTag.set(String(p.tag), p);
+  }
+
+  const active = [];
+  for (const p of packList) {
+    if (!p || !p.tag || String(p.tag) === tag) continue;
+    const sameFamily = familyId ? p.family_id === familyId : offeredSiblings.includes(String(p.tag));
+    if (sameFamily && isSpeechPackActivelyClaimed(p)) {
+      active.push(String(p.tag));
+    }
+  }
+  if (active.length > 0) return active;
+
+  if (pack.shared_with_other_languages === false) return [];
+
+  const missingFromPacks = offeredSiblings.filter(t => !byTag.has(String(t)));
+  if (missingFromPacks.length === 0) return [];
+
+  if (pack.shared_with_other_languages === true) return missingFromPacks;
+  if (Number(pack.reclaimable_bytes || 0) === 0 && pack.shared_with_other_journals !== true) {
+    return missingFromPacks;
+  }
+  return [];
+}
+
+function syncReadinessCardFromSpeechPacks(speechPacks) {
+  if (!latestSpeechLanguage || !latestSpeechLanguage.readiness || !speechPacks) return;
+  const offerState = latestSpeechLanguage.offer_state || '';
+  if (offerState === 'not_offered' || offerState === 'pilot_dark') return;
+  if (latestSpeechLanguage.active_lane !== 'local' || latestSpeechLanguage.route_tier === 'baseline') return;
+  const effTag = latestSpeechLanguage.effective_tag || '';
+  const packs = Array.isArray(speechPacks.packs) ? speechPacks.packs : [];
+  const matched = packs.find(p => p && p.tag === effTag);
+  if (!matched) {
+    renderSpeechReadinessCard(latestSpeechLanguage);
+    return;
+  }
+  const r = latestSpeechLanguage.readiness;
+  r.state = matched.state || r.state;
+  r.usable_now = matched.usable_now === true;
+  r.predecessor_usable = matched.predecessor_usable === true;
+  r.update_status = matched.update_status || 'none';
+  r.upgrade_error_code = matched.upgrade_error_code || null;
+  if (typeof matched.waiting_count === 'number') r.waiting_count = matched.waiting_count;
+  r.transfer = {
+    ...(r.transfer || {}),
+    model_bytes: matched.model_bytes ?? r.transfer?.model_bytes,
+    runtime_bytes: matched.runtime_bytes ?? r.transfer?.runtime_bytes,
+    notices_bytes: matched.notices_bytes ?? r.transfer?.notices_bytes,
+    incremental_bytes: matched.incremental_bytes,
+    bytes_received: matched.bytes_received,
+    bytes_total: matched.bytes_total,
+    total_bytes_complete: matched.total_bytes_complete === true,
+    resumable_bytes: matched.resumable_bytes ?? r.transfer?.resumable_bytes,
+    free_space_bytes: matched.free_space_bytes ?? r.transfer?.free_space_bytes,
+    required_space_bytes: matched.required_space_bytes ?? r.transfer?.required_space_bytes,
+  };
+  renderSpeechReadinessCard(latestSpeechLanguage);
 }
 
 function renderSpeechReadinessCard(speechLanguage) {
@@ -8887,10 +8979,17 @@ function renderSpeechReadinessCard(speechLanguage) {
           ? 'journal.window.settings.spoken.readiness.ready.baseline.confidential'
           : 'journal.window.settings.spoken.readiness.ready.baseline.local'
       );
-    } else if (Array.isArray(r.family?.shared_with_offered_tags) && r.family.shared_with_offered_tags.length > 1) {
-      mainP.textContent = window.JournalI18n.render('journal.window.settings.spoken.readiness.ready.shared');
     } else {
-      mainP.textContent = window.JournalI18n.render('journal.window.settings.spoken.readiness.ready');
+      const packsList = Array.isArray(latestSpeechPacks?.packs) ? latestSpeechPacks.packs : [];
+      const currentPack = packsList.find(p => p && p.tag === effTag) || null;
+      const activelyShared = currentPack
+        ? (activeSharedSiblingTags(currentPack, packsList).length > 0 || currentPack.shared_with_other_journals === true)
+        : false;
+      mainP.textContent = window.JournalI18n.render(
+        activelyShared
+          ? 'journal.window.settings.spoken.readiness.ready.shared'
+          : 'journal.window.settings.spoken.readiness.ready'
+      );
     }
   } else if (stateVal === 'not_installed_auto') {
     const hasTotal = transfer.total_bytes_complete === true && Number(transfer.incremental_bytes) > 0;
@@ -8963,6 +9062,22 @@ function renderSpeechReadinessCard(speechLanguage) {
 
   const children = [mainP];
   if (progressEl) children.push(progressEl);
+
+  const showHindiDevanagariNote = effTag === 'hi'
+    && !isUnsupportedOffer
+    && activeLane === 'local'
+    && speechLanguage.target_eligible !== false
+    && stateVal !== 'hosted_unavailable'
+    && stateVal !== 'lane_disabled'
+    && stateVal !== 'target_unsupported'
+    && r.family?.id === 'indic-600m-ext2';
+  if (showHindiDevanagariNote) {
+    const scriptNoteP = document.createElement('p');
+    scriptNoteP.className = 'speech-pack-meta';
+    scriptNoteP.setAttribute('data-role', 'readiness-script-note');
+    renderSpeechI18nMarkup(scriptNoteP, 'journal.window.settings.spoken.readiness.hindi.script.note', [], langBinding());
+    children.push(scriptNoteP);
+  }
 
   const waitingCount = Number(r.waiting_count || 0);
   if (waitingCount > 0) {
@@ -9242,10 +9357,31 @@ async function runSpeechPackAction({ action, pack, allowMetered = false, binding
         if (body.deferred_reclaim === true) {
           msg = window.JournalI18n.render('journal.window.settings.speech.packs.receipt.removed.deferred', [['language', autonym]]);
         } else if (Number(body.reclaimed_bytes || 0) === 0) {
-          msg = window.JournalI18n.render('journal.window.settings.speech.packs.receipt.removed.shared', [
-            ['language', autonym],
-            ['family_size', formatSpeechBytes(pack.model_bytes || pack.disk_used_bytes || 0)],
-          ]);
+          const famSize = formatSpeechBytes(pack.model_bytes || pack.disk_used_bytes || 0);
+          const postPacks = Array.isArray(body.speech_packs?.packs)
+            ? body.speech_packs.packs
+            : (Array.isArray(latestSpeechPacks?.packs) ? latestSpeechPacks.packs : []);
+          const remainingActiveSiblings = activeSharedSiblingTags(pack, postPacks);
+          const wasSharedWithOtherJournals = body.shared_with_other_journals === true || pack.shared_with_other_journals === true;
+          if (remainingActiveSiblings.length > 0) {
+            const siblingNames = remainingActiveSiblings.map(t => resolveSpeechAutonym(t)).join(', ');
+            msg = window.JournalI18n.render('journal.window.settings.speech.packs.receipt.removed.shared.lang', [
+              ['other_count', window.JournalI18n.cardinalQuantity(remainingActiveSiblings.length)],
+              ['language', autonym],
+              ['other_languages', siblingNames],
+              ['family_size', famSize],
+            ]);
+          } else if (wasSharedWithOtherJournals) {
+            msg = window.JournalI18n.render('journal.window.settings.speech.packs.receipt.removed.shared.journal', [
+              ['language', autonym],
+              ['family_size', famSize],
+            ]);
+          } else {
+            msg = window.JournalI18n.render('journal.window.settings.speech.packs.receipt.removed.shared', [
+              ['language', autonym],
+              ['family_size', famSize],
+            ]);
+          }
         } else {
           msg = window.JournalI18n.render('journal.window.settings.speech.packs.receipt.removed.freed', [
             ['language', autonym],
@@ -9260,6 +9396,7 @@ async function runSpeechPackAction({ action, pack, allowMetered = false, binding
       if (body.speech_packs && typeof body.speech_packs === 'object') {
         latestSpeechPacks = body.speech_packs;
         renderSpeechPacksSection(latestSpeechPacks);
+        syncReadinessCardFromSpeechPacks(latestSpeechPacks);
       } else {
         await loadTranscribeBackends({ quiet: true });
       }
@@ -9450,11 +9587,13 @@ function buildSpeechPackRow(pack, speechPacks) {
   const sharedTags = Array.isArray(pack.shared_with_offered_tags)
     ? pack.shared_with_offered_tags.filter(t => t && t !== tag)
     : [];
-  if (sharedTags.length > 0) {
+  const activeSharedTags = activeSharedSiblingTags(pack, speechPacks?.packs);
+  const displaySharedTags = usableNow ? activeSharedTags : sharedTags;
+  if (displaySharedTags.length > 0) {
     const sharedP = document.createElement('p');
     sharedP.className = 'speech-pack-meta';
     sharedP.setAttribute('data-role', 'pack-shared-languages');
-    const siblingAutonyms = sharedTags.map(t => resolveSpeechAutonym(t)).join(', ');
+    const siblingAutonyms = displaySharedTags.map(t => resolveSpeechAutonym(t)).join(', ');
     sharedP.textContent = window.JournalI18n.render('journal.window.settings.speech.packs.shared.languages', [
       ['family_size', formatSpeechBytes(pack.model_bytes || pack.disk_used_bytes || 0)],
       ['other_languages', siblingAutonyms],
@@ -9593,7 +9732,9 @@ function buildSpeechPackRow(pack, speechPacks) {
     });
   } else if (stateVal === 'not_installed_auto') {
     addButton({
-      label: window.JournalI18n.render('journal.window.settings.speech.packs.action.preinstall'),
+      label: zeroIncTotal
+        ? window.JournalI18n.render('journal.window.settings.speech.packs.action.install', [['language', autonym]])
+        : window.JournalI18n.render('journal.window.settings.speech.packs.action.preinstall'),
       action: 'install',
       onClick: (btn) => runSpeechPackAction({ action: 'install', pack, allowMetered: false, bindingId: btn.dataset.journalBindingId, triggerEl: btn }),
     });
@@ -9686,13 +9827,13 @@ function buildSpeechPackRow(pack, speechPacks) {
     spaceP.setAttribute('data-role', 'remove-confirm-space');
     const reclaimable = Number(pack.reclaimable_bytes || 0);
     const familySize = formatSpeechBytes(pack.model_bytes || pack.disk_used_bytes || 0);
-    if (reclaimable === 0 && sharedTags.length > 0) {
-      const siblingNames = sharedTags.map(t => resolveSpeechAutonym(t)).join(', ');
+    if (reclaimable === 0 && activeSharedTags.length > 0) {
+      const siblingNames = activeSharedTags.map(t => resolveSpeechAutonym(t)).join(', ');
       renderSpeechI18nMarkup(
         spaceP,
         'journal.window.settings.speech.packs.remove.confirm.shared.lang',
         [
-          ['other_count', window.JournalI18n.cardinalQuantity(sharedTags.length)],
+          ['other_count', window.JournalI18n.cardinalQuantity(activeSharedTags.length)],
           ['family_size', familySize],
           ['other_languages', siblingNames],
         ],

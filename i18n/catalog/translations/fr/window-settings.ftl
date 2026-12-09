@@ -6596,3 +6596,12 @@ journal.window.settings.speech.packs.error.unavailable = impossible de joindre l
 journal.window.settings.speech.packs.error.notices.unavailable = impossible de charger les crédits et licences pour le moment.
 
 journal.window.settings.speech.packs.error.save.failed = impossible d’enregistrer ce paramètre pour le moment. réessaie dans un instant.
+journal.window.settings.spoken.readiness.hindi.script.note = les mots anglais prononcés en { $language } apparaissent en devanagari tels qu’ils se prononcent.
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+    [one] { $language } désactivé pour ce journal (0 Mo libéré ; { $other_languages } utilise encore les fichiers de modèle partagés de { $family_size }).
+    [many] { $language } désactivé pour ce journal (0 Mo libéré ; { $other_languages } utilisent encore les fichiers de modèle partagés de { $family_size }).
+   *[other] { $language } désactivé pour ce journal (0 Mo libéré ; { $other_languages } utilisent encore les fichiers de modèle partagés de { $family_size }).
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = { $language } désactivé pour ce journal (0 Mo libéré ; un autre journal sur l’ordinateur de ton journal utilise encore les fichiers de modèle partagés de { $family_size }).

@@ -5945,3 +5945,10 @@ journal.window.settings.speech.packs.error.unavailable = ဂျာနယ် ဖ�
 journal.window.settings.speech.packs.error.notices.unavailable = ရည်ညွှန်းချက်နှင့် လိုင်စင်များကို ယခု မဖွင့်နိုင်ခဲ့ပါ။
 
 journal.window.settings.speech.packs.error.save.failed = ထိုဆက်တင်ကို ယခု မသိမ်းနိုင်ခဲ့ပါ။ ခဏနေ ထပ်စမ်းပါ။
+journal.window.settings.spoken.readiness.hindi.script.note = { $language } စကားပြောထဲရှိ အင်္ဂလိပ်စကားလုံးများသည် အသံထွက်အတိုင်း ဒေဝနာဂရီအက္ခရာဖြင့် ပေါ်လာသည်။
+
+journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_count ->
+   *[other] ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များကို { $other_languages } က ဆက်သုံးနေဆဲဖြစ်သည်)။
+}
+
+journal.window.settings.speech.packs.receipt.removed.shared.journal = ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များကို ဆက်သုံးနေဆဲဖြစ်သည်)။

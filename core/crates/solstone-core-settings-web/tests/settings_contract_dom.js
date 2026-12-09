@@ -3902,5 +3902,306 @@ module.exports = async function settingsContractCases(crateDir) {
       assert.ok(!cp.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="cancel"]'), `no Cancel button for ${c.state}`);
     }
   });
+
+  await test('dual-enrolled Indic (te+hi): Note C plural, backend help, warm 0B reuse, active-sibling remove confirm & receipts, readiness sync, and Hindi script note gating', async () => {
+    const BINDING = 'bind-dual-indic-01';
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+
+    const makeDualPayload = ({
+      effectiveTag = 'te',
+      activeLane = 'local',
+      readinessState = 'ready',
+      readinessTransfer = { model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true },
+      familyId = 'indic-600m-ext2',
+      tePack = {},
+      hiPack = {},
+      pilotTags = ['te', 'hi'],
+      workingTags = ['zh-Hans', 'th', 'my'],
+    } = {}) => ({
+      backends: [],
+      owner_voice: null,
+      speech_language: {
+        schema_version: 1,
+        configured_mode: 'explicit',
+        configured_tag: effectiveTag,
+        journal_language_raw: 'en-US',
+        effective_tag: effectiveTag,
+        effective_autonym: effectiveTag === 'hi' ? 'हिन्दी' : 'తెలుగు',
+        active_lane: activeLane,
+        target_eligible: true,
+        offer_state: 'pilot_enrolled',
+        route_tier: 'local_pilot',
+        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        readiness: {
+          state: readinessState,
+          usable_now: readinessState === 'ready',
+          update_status: 'none',
+          waiting_count: 0,
+          transfer: readinessTransfer,
+          family: familyId ? { id: familyId, shared_with_offered_tags: pilotTags } : null,
+        },
+        options: [
+          { tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' },
+          ...(pilotTags.includes('te') ? [{ tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, total_bytes_complete: true }] : []),
+          ...(pilotTags.includes('hi') ? [{ tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true }] : []),
+        ],
+        availability_summary: {
+          baseline_count: 25,
+          local_enabled_tags: pilotTags,
+          local_pilot_tags: pilotTags,
+          confidential_enabled_tags: [],
+          still_working_on_tags: workingTags,
+        },
+      },
+      speech_packs: {
+        schema_version: 1,
+        journal_binding_id: BINDING,
+        auto_download: true,
+        suppressed_languages: [],
+        metered_connection: 'unmetered',
+        metered_detection_supported: true,
+        total_disk_used_bytes: 660678093,
+        packs: [
+          {
+            tag: 'te',
+            autonym: 'తెలుగు',
+            tier: 'local_pilot',
+            offer_state: 'pilot_enrolled',
+            family_id: 'indic-600m-ext2',
+            shared_with_offered_tags: ['hi'],
+            shared_with_other_languages: false,
+            shared_with_other_journals: true,
+            state: 'ready',
+            usable_now: true,
+            predecessor_usable: false,
+            update_status: 'none',
+            suppressed: false,
+            waiting_count: 0,
+            model_bytes: 660678093,
+            incremental_bytes: 0,
+            total_bytes_complete: true,
+            resumable_bytes: 0,
+            disk_used_bytes: 660678093,
+            reclaimable_bytes: 0,
+            peak_install_bytes: 1400000000,
+            rollback_available: false,
+            notices_available: true,
+            operation_id: null,
+            ...tePack,
+          },
+          {
+            tag: 'hi',
+            autonym: 'हिन्दी',
+            tier: 'local_pilot',
+            offer_state: 'pilot_enrolled',
+            family_id: 'indic-600m-ext2',
+            shared_with_offered_tags: ['te'],
+            shared_with_other_languages: false,
+            shared_with_other_journals: false,
+            state: 'not_installed_auto',
+            usable_now: false,
+            predecessor_usable: false,
+            update_status: 'none',
+            suppressed: false,
+            waiting_count: 0,
+            model_bytes: 660678093,
+            incremental_bytes: 0,
+            total_bytes_complete: true,
+            resumable_bytes: 0,
+            disk_used_bytes: 0,
+            reclaimable_bytes: 0,
+            peak_install_bytes: 1400000000,
+            rollback_available: false,
+            notices_available: true,
+            operation_id: null,
+            ...hiPack,
+          },
+        ],
+      },
+    });
+
+    // 1. Cold single-installed te + unclaimed hi + shared_with_other_journals: true
+    //    -> backend help switches to local.multilingual, te remove confirm blames another journal (NOT unclaimed hi!),
+    //       and hi warm 0B row offers install हिन्दी (NOT download for offline use).
+    let state1 = makeDualPayload({ effectiveTag: 'te', tePack: { shared_with_other_languages: false, shared_with_other_journals: true, reclaimable_bytes: 0 } });
+    const baseAnswers = journal();
+    let nextPostResp = null;
+    const p1 = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        const method = String(opts?.method || 'GET').toUpperCase();
+        if (u.pathname === '/app/settings/api/transcribe' && method === 'GET') return dup(state1);
+        if (u.pathname.startsWith('/app/settings/api/speech-packs/') && method === 'POST') return dup(nextPostResp);
+        return baseAnswers(url, opts);
+      },
+    });
+    const t1 = (id, args) => p1.window.JournalI18n.render(id, args);
+
+    assert.strictEqual(
+      p1.byId('transcribeBackendHelp').textContent,
+      t1('journal.window.settings.transcribe.backend.description.local.multilingual'),
+      'enrolled pilot updates backend help line to local.multilingual',
+    );
+    assert.strictEqual(p1.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'), null, 'Telugu readiness has no Hindi script note');
+
+    // Warm 0B Hindi row button uses install हिन्दी (not download for offline use)
+    const hiInstallBtn = p1.q('.speech-pack-row[data-pack-tag="hi"] [data-pack-action="install"]');
+    assert.strictEqual(hiInstallBtn.textContent, t1('journal.window.settings.speech.packs.action.install', [['language', 'हिन्दी']]));
+
+    // Removing te while hi is UNCLAIMED and another journal shares -> confirm says another journal, NOT हिन्दी!
+    p1.doc.dispatch(p1.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="open-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p1.q('.speech-pack-row[data-pack-tag="te"] [data-role="remove-confirm-space"]').textContent,
+      t1('journal.window.settings.speech.packs.remove.confirm.shared.journal', [['language', 'తెలుగు'], ['family_size', '661 MB']]),
+    );
+    // Confirm removal -> post-removal receipt blames another journal (even though refreshed te pack resets shared_with_other_journals to false)
+    const afterTeRemoveOtherJournal = makeDualPayload({
+      effectiveTag: 'te',
+      tePack: { state: 'suppressed', usable_now: false, suppressed: true, disk_used_bytes: 0, reclaimable_bytes: 0, shared_with_other_journals: false },
+    });
+    nextPostResp = {
+      status: 'removed',
+      tag: 'te',
+      reclaimed_bytes: 0,
+      deferred_reclaim: false,
+      suppressed: true,
+      journal_binding_id: BINDING,
+      speech_packs: afterTeRemoveOtherJournal.speech_packs,
+    };
+    p1.doc.dispatch(p1.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="confirm-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p1.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t1('journal.window.settings.speech.packs.receipt.removed.shared.journal', [['language', 'తెలుగు'], ['family_size', '661 MB']]),
+    );
+
+    // 2. Dual-installed (te + hi), effectiveTag = hi:
+    //    -> readiness shows ready.shared + Hindi Devanagari note;
+    //    -> removing te names हिन्दी in confirm AND post-removal receipt;
+    //    -> refreshed hi row drops stale pack-shared-languages and readiness card syncs from ready.shared to ready!
+    let state2 = makeDualPayload({
+      effectiveTag: 'hi',
+      readinessState: 'not_installed_auto',
+      tePack: { shared_with_other_languages: false, shared_with_other_journals: false, reclaimable_bytes: 660678093 },
+      hiPack: { state: 'not_installed_auto', usable_now: false, disk_used_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+    });
+    const p2 = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        const method = String(opts?.method || 'GET').toUpperCase();
+        if (u.pathname === '/app/settings/api/transcribe' && method === 'GET') return dup(state2);
+        if (u.pathname.startsWith('/app/settings/api/speech-packs/') && method === 'POST') return dup(nextPostResp);
+        return baseAnswers(url, opts);
+      },
+    });
+    const t2 = (id, args) => p2.window.JournalI18n.render(id, args);
+
+    // Before installing hi: readiness shows auto.zero.extra + Hindi Devanagari note
+    assert.strictEqual(
+      p2.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
+      t2('journal.window.settings.spoken.readiness.auto.zero.extra', [['language', 'हिन्दी']]),
+    );
+    assert.strictEqual(
+      p2.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]').textContent,
+      t2('journal.window.settings.spoken.readiness.hindi.script.note', [['language', 'हिन्दी']]),
+    );
+    // Installed te row has NO active sibling yet -> no pack-shared-languages subline
+    assert.strictEqual(p2.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-shared-languages"]'), null);
+
+    // Install hi (0-byte warm adoption) -> readiness card syncs immediately to ready.shared!
+    const bothInstalled = makeDualPayload({
+      effectiveTag: 'hi',
+      readinessState: 'ready',
+      tePack: { shared_with_other_languages: true, shared_with_other_journals: false, reclaimable_bytes: 0 },
+      hiPack: { state: 'ready', usable_now: true, disk_used_bytes: 660678093, reclaimable_bytes: 0, shared_with_other_languages: true, shared_with_other_journals: false },
+    });
+    nextPostResp = {
+      status: 'ready',
+      tag: 'hi',
+      usable_now: true,
+      update_status: 'none',
+      suppressed: false,
+      journal_binding_id: BINDING,
+      operation_id: null,
+      speech_packs: bothInstalled.speech_packs,
+    };
+    p2.doc.dispatch(p2.q('.speech-pack-row[data-pack-tag="hi"] [data-pack-action="install"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p2.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
+      t2('journal.window.settings.spoken.readiness.ready.shared'),
+      'readiness card syncs to ready.shared right after warm Hindi install',
+    );
+    assert.ok(p2.q('.speech-pack-row[data-pack-tag="hi"] [data-role="pack-shared-languages"]'), 'both installed shows shared subline');
+
+    // Remove te while hi stays installed -> confirm names हिन्दी -> post-removal receipt names हिन्दी -> hi readiness syncs to ready!
+    p2.doc.dispatch(p2.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="open-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p2.q('.speech-pack-row[data-pack-tag="te"] [data-role="remove-confirm-space"]').textContent,
+      t2('journal.window.settings.speech.packs.remove.confirm.shared.lang', [
+        ['other_count', p2.window.JournalI18n.cardinalQuantity(1)],
+        ['language', 'తెలుగు'],
+        ['family_size', '661 MB'],
+        ['other_languages', 'हिन्दी'],
+      ]),
+    );
+    const afterTeRemovedHiStays = makeDualPayload({
+      effectiveTag: 'hi',
+      readinessState: 'ready',
+      tePack: { state: 'suppressed', usable_now: false, suppressed: true, disk_used_bytes: 0, reclaimable_bytes: 0, shared_with_other_languages: false, shared_with_other_journals: false },
+      hiPack: { state: 'ready', usable_now: true, disk_used_bytes: 660678093, reclaimable_bytes: 660678093, shared_with_other_languages: false, shared_with_other_journals: false },
+    });
+    nextPostResp = {
+      status: 'removed',
+      tag: 'te',
+      reclaimed_bytes: 0,
+      deferred_reclaim: false,
+      suppressed: true,
+      journal_binding_id: BINDING,
+      speech_packs: afterTeRemovedHiStays.speech_packs,
+    };
+    p2.doc.dispatch(p2.q('.speech-pack-row[data-pack-tag="te"] [data-pack-action="confirm-remove"]'), { type: 'click' });
+    await settle();
+    assert.strictEqual(
+      p2.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]').textContent,
+      t2('journal.window.settings.speech.packs.receipt.removed.shared.lang', [
+        ['other_count', p2.window.JournalI18n.cardinalQuantity(1)],
+        ['language', 'తెలుగు'],
+        ['other_languages', 'हिन्दी'],
+        ['family_size', '661 MB'],
+      ]),
+    );
+    assert.strictEqual(
+      p2.q('.speech-pack-row[data-pack-tag="hi"] [data-role="pack-shared-languages"]'),
+      null,
+      'sole remaining installed hi row no longer claims to share with turned-off te',
+    );
+    assert.strictEqual(
+      p2.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
+      t2('journal.window.settings.spoken.readiness.ready'),
+      'sole remaining hi readiness card syncs from ready.shared back to ready',
+    );
+
+    // 3. Negative twin: hosted_unavailable Hindi on Confidential Processing must NOT show Devanagari script note
+    const hostedHi = makeDualPayload({
+      effectiveTag: 'hi',
+      activeLane: 'confidential',
+      readinessState: 'hosted_unavailable',
+    });
+    const p3 = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') return dup(hostedHi);
+        return baseAnswers(url, opts);
+      },
+    });
+    assert.strictEqual(
+      p3.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'),
+      null,
+      'hosted_unavailable Hindi must not show local Devanagari script note',
+    );
+  });
   return cases;
 };

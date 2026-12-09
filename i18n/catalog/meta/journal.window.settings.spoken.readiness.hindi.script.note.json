@@ -1,0 +1,21 @@
+{
+  "description": "Settings view. Quiet Devanagari script note on the spoken-language readiness card when local Hindi is active on the Indic pack.",
+  "context": "Journal window, settings view. Spoken-language readiness note explaining that English words spoken during Hindi recordings appear phonetically in Devanagari script. $language is rendered as the untranslated autonym span (हिन्दी).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7816996e01a5e5aa270d5d65e07ed4707deaccad4aa7720493e155446f671a08",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

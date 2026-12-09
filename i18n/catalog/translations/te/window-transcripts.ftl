@@ -4662,3 +4662,6 @@ journal.window.transcripts.speech.provenance.timing.token.starts = ప్లే�
 journal.window.transcripts.speech.provenance.timing.word.bounds = ప్లేబ్యాక్ మాట్లాడిన ప్రతి వాక్యానికి వెళ్తుంది, ప్రతి పదం సమయం కూడా సేవ్ అయింది.
 
 journal.window.transcripts.speech.provenance.timing.segment = ప్లేబ్యాక్ ఈ రికార్డింగ్ ఆరంభానికి వెళ్తుంది.
+journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } మీ జర్నల్ కంప్యూటర్‌లో ఇప్పటికే ఉన్న మాటల ఫైళ్లను ఉపయోగిస్తుంది, అదనపు డౌన్‌లోడ్ అవసరం లేదు.
+
+journal.window.transcripts.speech.provenance.hindi.script.note = { $language } మాటల్లో వినిపించే ఇంగ్లీష్ పదాలు పలికిన విధంగా దేవనాగరిలో కనిపిస్తాయి.

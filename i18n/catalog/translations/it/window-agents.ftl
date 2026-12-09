@@ -3770,3 +3770,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = il nuovo ragion
 journal.window.thinking.confidential.off.body.dynamic.local = il nuovo ragionamento torna al tuo modello in locale. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
 
 journal.window.thinking.confidential.off.body.dynamic.pause = il nuovo ragionamento si mette in pausa finché non scegli un altro modo per ragionare. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = la trascrizione audio torna sul computer del tuo diario, e { $language } userà i file del parlato già presenti lì, senza alcun download aggiuntivo.

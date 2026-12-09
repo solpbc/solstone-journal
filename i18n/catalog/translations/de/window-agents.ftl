@@ -3650,3 +3650,4 @@ journal.window.thinking.confidential.off.body.dynamic.endpoint = für neues Denk
 journal.window.thinking.confidential.off.body.dynamic.local = für neues Denken wird wieder dein lokales Modell verwendet. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
 
 journal.window.thinking.confidential.off.body.dynamic.pause = neues Denken pausiert, bis du eine andere Art des Denkens wählst. { $speech_clause } Was schon in deinem Journal ist, bleibt unverändert. Durch das Ausschalten hier ändert sich im Diensteportal nichts.
+journal.window.thinking.confidential.off.speech.clause.will.use.installed = Die Audio-Transkription läuft wieder auf dem Computer deines Journals, und { $language } nutzt Sprachdateien, die dort bereits vorhanden sind, ohne zusätzlichen Download.
