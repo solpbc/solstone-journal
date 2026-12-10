@@ -19,6 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- opening photos in sources, or syncing your photos library from an iphone, ipad or mac, could keep your journal busy for minutes on journals that received many photos from older versions of the solstone app: your journal re-read its list of every photo it had received, once for each older photo. it now reads that list once. on one journal holding about 27,000 received photos, an answer went from almost 3 minutes to about 2 seconds.
 - the today page and its daily briefing load several times faster on journals with a long history: on one journal with two years of recordings, the today page went from 6 to 15 seconds to about 2 or 3.
 - on linux, running `solstone` against a private `solstone link serve` endpoint with `SOLSTONE_JOURNAL_SOCKET` (or against an explicit `SOLSTONE_CONVEY_PORT`) no longer fails with `"couldn't reach the selected journal."` when `SOLSTONE_JOURNAL` isn't set. previously, the `solstone` launcher installed in `~/.local/bin/solstone` always set your default journal folder even when a socket or port was given. existing launchers pick up the fix the next time `solstone journal setup` runs.
 - when an agent tried to connect before you made a pairing code, some agents showed a JSON parse error instead of the message asking you to make a code first. your journal now returns those connection errors in the format they expect, so they show that message instead.

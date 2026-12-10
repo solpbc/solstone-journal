@@ -263,7 +263,7 @@ pub(crate) fn lookup_cloud_only(
 ///   claim an unproven historical bare ID; `true` otherwise for un-unpaired legacy journals.
 pub(crate) fn legacy_bare_record_belongs_to_device(
     journal: &Path,
-    store: &JournalPhotoReceiptStore,
+    segment_carries_namespace: &mut dyn FnMut(&PhotoSegmentCoordinate, &str) -> io::Result<bool>,
     existing: &PhotoReceiptRecord,
     device_cid: &str,
     local_id: &str,
@@ -295,15 +295,29 @@ pub(crate) fn legacy_bare_record_belongs_to_device(
         .source_refs
         .iter()
         .any(|r| r.alias_namespace == lib_ns)
-        || store
-            .lookup_segment_receipts(&existing.coordinate())
-            .map_err(map_store_error)?
-            .iter()
-            .any(|rec| rec.source_refs.iter().any(|r| r.alias_namespace == lib_ns));
+        || segment_carries_namespace(&existing.coordinate(), lib_ns)?;
     if has_other_scoped {
         return Ok(false);
     }
     Ok(!had_unpaired_scanner)
+}
+
+/// Whether any receipt for `coord` carries a source ref in `namespace`, read
+/// from the store for a single lookup.
+fn store_segment_carries_namespace(
+    store: &JournalPhotoReceiptStore,
+    coord: &PhotoSegmentCoordinate,
+    namespace: &str,
+) -> io::Result<bool> {
+    Ok(store
+        .lookup_segment_receipts(coord)
+        .map_err(map_store_error)?
+        .iter()
+        .any(|rec| {
+            rec.source_refs
+                .iter()
+                .any(|r| r.alias_namespace == namespace)
+        }))
 }
 
 /// Fail-closed device-scoped lookup matching the unified identity rule used across
@@ -345,7 +359,7 @@ pub(crate) fn lookup_received_for_device(
         && (canonical_id.starts_with("dev:")
             || legacy_bare_record_belongs_to_device(
                 journal,
-                &store,
+                &mut |coord, namespace| store_segment_carries_namespace(&store, coord, namespace),
                 &rec,
                 device_cid,
                 canonical_id,
@@ -512,6 +526,7 @@ pub struct ReceivedLedgerSnapshot {
     present_hashes: HashSet<String>,
     parsed: HashMap<String, PhotoReceiptRecord>,
     live_cache: HashMap<(String, String, String), bool>,
+    segment_namespaces: Option<Result<HashMap<PhotoSegmentCoordinate, HashSet<String>>, String>>,
 }
 
 impl ReceivedLedgerSnapshot {
@@ -528,6 +543,7 @@ impl ReceivedLedgerSnapshot {
             present_hashes,
             parsed: HashMap::new(),
             live_cache: HashMap::new(),
+            segment_namespaces: None,
         }
     }
 
@@ -538,12 +554,53 @@ impl ReceivedLedgerSnapshot {
             present_hashes: HashSet::new(),
             parsed: HashMap::new(),
             live_cache: HashMap::new(),
+            segment_namespaces: None,
         }
     }
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.present_hashes.is_empty()
+    }
+
+    /// Whether any receipt for `coord` carries a source ref in `namespace`.
+    /// A legacy receipt has no segment index entry, so the store would read the
+    /// whole ledger to answer each one; the snapshot reads it once instead.
+    fn segment_carries_namespace(
+        &mut self,
+        coord: &PhotoSegmentCoordinate,
+        namespace: &str,
+    ) -> io::Result<bool> {
+        if self.segment_namespaces.is_none() {
+            let mut by_segment: HashMap<PhotoSegmentCoordinate, HashSet<String>> = HashMap::new();
+            let mut unreadable = false;
+            let read =
+                JournalPhotoReceiptStore::new(&self.journal).inspect_present_receipts(|record| {
+                    match record {
+                        Some(rec) => by_segment
+                            .entry(rec.coordinate())
+                            .or_default()
+                            .extend(rec.source_refs.iter().map(|r| r.alias_namespace.clone())),
+                        None => unreadable = true,
+                    }
+                });
+            // A failed read is kept too, so a damaged ledger fails each check
+            // without being read again for it.
+            self.segment_namespaces = Some(match read {
+                Err(err) => Err(map_store_error(err).to_string()),
+                Ok(_) if unreadable => {
+                    Err("photos received ledger holds an unreadable receipt".to_owned())
+                }
+                Ok(_) => Ok(by_segment),
+            });
+        }
+        match self.segment_namespaces.as_ref() {
+            Some(Ok(by_segment)) => Ok(by_segment
+                .get(coord)
+                .is_some_and(|namespaces| namespaces.contains(namespace))),
+            Some(Err(detail)) => Err(io::Error::new(io::ErrorKind::InvalidData, detail.clone())),
+            None => Ok(false),
+        }
     }
 
     fn read_cached_hash(&mut self, hash: &str) -> io::Result<PhotoReceiptRecord> {
@@ -639,11 +696,7 @@ impl ReceivedLedgerSnapshot {
                         .source_refs
                         .iter()
                         .any(|r| r.alias_namespace == lib_ns)
-                        || store
-                            .lookup_segment_receipts(&existing.coordinate())
-                            .map_err(map_store_error)?
-                            .iter()
-                            .any(|rec| rec.source_refs.iter().any(|r| r.alias_namespace == lib_ns));
+                        || self.segment_carries_namespace(&existing.coordinate(), lib_ns)?;
                     !has_scoped_ref
                 }
             }
@@ -765,10 +818,10 @@ impl ReceivedLedgerSnapshot {
         } else {
             false
         };
-        let store = JournalPhotoReceiptStore::new(&self.journal);
+        let journal = self.journal.clone();
         let belongs = legacy_bare_record_belongs_to_device(
-            &self.journal,
-            &store,
+            &journal,
+            &mut |coord, namespace| self.segment_carries_namespace(coord, namespace),
             &existing,
             device_cid,
             local_id,
@@ -844,10 +897,10 @@ impl ReceivedLedgerSnapshot {
                 let belongs = if canonical_id.starts_with("dev:") {
                     true
                 } else {
-                    let store = JournalPhotoReceiptStore::new(&self.journal);
+                    let journal = self.journal.clone();
                     legacy_bare_record_belongs_to_device(
-                        &self.journal,
-                        &store,
+                        &journal,
+                        &mut |coord, namespace| self.segment_carries_namespace(coord, namespace),
                         &rec,
                         device_cid,
                         canonical_id,
@@ -918,5 +971,104 @@ impl ReceivedLedgerSnapshot {
         let live = is_segment_live(&self.journal, receipt);
         self.live_cache.insert(key, live);
         live
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn legacy_record(day: &str, segment: &str) -> PhotoReceiptRecord {
+        PhotoReceipt {
+            schema: PHOTO_RECEIPT_SCHEMA_V1,
+            day: day.to_owned(),
+            stream: "photos".to_owned(),
+            segment: segment.to_owned(),
+            received_at: "2026-01-01T00:00:00Z".to_owned(),
+            receipt_id: None,
+            source_sha256: None,
+            source_bytes: None,
+            owner_suppressed: false,
+        }
+        .to_record()
+    }
+
+    /// The dashboard checks every legacy receipt's segment; reading the whole
+    /// ledger for each one made a single status request take minutes.
+    #[test]
+    fn a_snapshot_answers_every_legacy_segment_check_from_one_read_of_the_ledger() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let store = JournalPhotoReceiptStore::new(journal);
+        let records = [
+            legacy_record("20260101", "120000_1"),
+            legacy_record("20260102", "120000_1"),
+        ];
+        for (index, record) in records.iter().enumerate() {
+            store
+                .upsert_legacy_library_receipt(&format!("asset-{index}"), None, record)
+                .unwrap();
+        }
+        // A later scanner's receipt on the first segment names its device.
+        let scoped_ref = serde_json::json!({
+            "alias_namespace": "lib_asset:device-a",
+            "alias_hash": "a".repeat(64),
+            "coordinate": records[0].coordinate(),
+        });
+        for shard in std::fs::read_dir(journal.join("config/photos/received")).unwrap() {
+            let shard = shard.unwrap().path();
+            if !shard.is_dir() || shard.file_name().is_some_and(|n| n.len() != 2) {
+                continue;
+            }
+            for file in std::fs::read_dir(shard).unwrap() {
+                let file = file.unwrap().path();
+                let mut value: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+                if value["day"] == "20260101" {
+                    value["source_refs"] = serde_json::json!([scoped_ref.clone()]);
+                    std::fs::write(&file, serde_json::to_vec(&value).unwrap()).unwrap();
+                }
+            }
+        }
+        let mut expected = Vec::new();
+        for record in &records {
+            let coord = record.coordinate();
+            let namespaces: HashSet<String> = store
+                .lookup_segment_receipts(&coord)
+                .unwrap()
+                .iter()
+                .flat_map(|rec| rec.source_refs.iter().map(|r| r.alias_namespace.clone()))
+                .collect();
+            expected.push((coord, namespaces));
+        }
+        assert_eq!(
+            expected
+                .iter()
+                .map(|(_, namespaces)| namespaces.len())
+                .collect::<Vec<_>>(),
+            vec![1, 0]
+        );
+
+        let mut snapshot = ReceivedLedgerSnapshot::load(journal).unwrap();
+        let check = |snapshot: &mut ReceivedLedgerSnapshot| {
+            for (coord, namespaces) in &expected {
+                for namespace in namespaces {
+                    assert!(
+                        snapshot
+                            .segment_carries_namespace(coord, namespace)
+                            .unwrap()
+                    );
+                }
+                assert!(
+                    !snapshot
+                        .segment_carries_namespace(coord, "another-device")
+                        .unwrap()
+                );
+            }
+        };
+        check(&mut snapshot);
+        // Every later check is answered without reading the ledger again.
+        std::fs::remove_dir_all(journal.join("config/photos/received")).unwrap();
+        check(&mut snapshot);
     }
 }
