@@ -114,7 +114,7 @@ pub(super) fn usage_stats(root: &Path, month: Option<&str>) -> Result<Value, Str
         if !is_day(day) || month.is_some_and(|value| !day.starts_with(value)) {
             continue;
         }
-        let (requests, tokens) = fold_day_tokens(root, day)?;
+        let (requests, tokens) = fold_day_tokens_kept(root, day, &path)?;
         if requests > 0 {
             rows.insert(day.to_owned(), number_value(tokens));
         }
@@ -166,6 +166,36 @@ fn fold_day_tokens(root: &Path, day: &str) -> Result<(u64, f64), String> {
             .unwrap_or(0.0);
     }
     Ok((requests, tokens))
+}
+
+type FileStamp = (u64, Option<std::time::SystemTime>);
+type KeptFolds = std::collections::HashMap<std::path::PathBuf, (FileStamp, (u64, f64))>;
+
+/// Each day's token count, kept while its log's size and modified time stay
+/// the same: a past day's log is never written again, so the index reads only
+/// the logs that changed instead of every token log in the journal.
+fn fold_day_tokens_kept(root: &Path, day: &str, path: &Path) -> Result<(u64, f64), String> {
+    static KEPT: std::sync::OnceLock<std::sync::Mutex<KeptFolds>> = std::sync::OnceLock::new();
+    let kept = KEPT.get_or_init(Default::default);
+    let stamp = std::fs::metadata(path)
+        .ok()
+        .map(|meta| (meta.len(), meta.modified().ok()));
+    if let Some(stamp) = stamp
+        && let Some((kept_stamp, folded)) = kept
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(path)
+        && *kept_stamp == stamp
+    {
+        return Ok(*folded);
+    }
+    let folded = fold_day_tokens(root, day)?;
+    if let Some(stamp) = stamp {
+        kept.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(path.to_path_buf(), (stamp, folded));
+    }
+    Ok(folded)
 }
 
 fn usage_number(usage: &Map<String, Value>, key: &str) -> f64 {
@@ -532,6 +562,49 @@ mod tests {
         assert_eq!(
             stats["20260815"],
             aggregate(root.path(), "20260815").expect("aggregate")["total"]["tokens"]
+        );
+    }
+
+    #[test]
+    fn a_kept_day_count_follows_its_log_and_an_unchanged_log_is_not_parsed_again() {
+        let root = tempfile::tempdir().expect("root");
+        fs::create_dir(root.path().join("tokens")).expect("tokens");
+        write_token_log(
+            root.path(),
+            "20260801.jsonl",
+            "{\"usage\":{\"total_tokens\":5}}\n",
+        );
+        assert_eq!(
+            usage_stats(root.path(), None).unwrap(),
+            json!({"20260801": 5})
+        );
+
+        // A line appended later is counted on the next read.
+        write_token_log(
+            root.path(),
+            "20260801.jsonl",
+            "{\"usage\":{\"total_tokens\":5}}\n{\"usage\":{\"total_tokens\":7}}\n",
+        );
+        assert_eq!(
+            usage_stats(root.path(), None).unwrap(),
+            json!({"20260801": 12})
+        );
+
+        // Unchanged, the kept count answers: a log that no longer parses as an
+        // object, swapped in with the same size and modified time, isn't read.
+        let path = root.path().join("tokens/20260801.jsonl");
+        let modified = fs::metadata(&path).unwrap().modified().unwrap();
+        let len = fs::metadata(&path).unwrap().len() as usize;
+        fs::write(&path, format!("[{}]\n", " ".repeat(len - 3))).unwrap();
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+        assert_eq!(
+            usage_stats(root.path(), None).unwrap(),
+            json!({"20260801": 12})
         );
     }
 
