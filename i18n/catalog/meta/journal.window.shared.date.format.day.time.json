@@ -1,6 +1,6 @@
 {
   "description": "A moment in the journal: its day, said as the journal says days, then its time.",
-  "context": "Journal window, shared date format. A day label such as \"today\", \"yesterday\", a weekday or a short date, then a time of day such as \"9:47 am\". Example: \"today 9:47 am\".",
+  "context": "Journal window, shared date format. A day label such as \"today\", \"yesterday\", a weekday or a short date, then a time of day such as \"9:47 am\". Example: \"today, 9:47 am\".",
   "bundles": [
     "journal-window"
   ],

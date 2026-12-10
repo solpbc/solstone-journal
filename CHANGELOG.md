@@ -14,7 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - when you correct who spoke in a recording, who you spoke with on the today page and the entities page now updates once your journal next catches up in the background, rather than on the next page load.
 - the year view shows its days sooner. places and names now load when you open threads, and while the year loads the page says so instead of staying blank.
-- the day pages, entities and agents now say a day the same way: today, yesterday, a weekday within the last week, then a date. request times in the agents app read the same way.
+- the day pages, entities and the agents app now say a day the same way: today, yesterday, a weekday within the last week, then a date. request times in the agents app read the same way.
 - an entity opened from a link loads sooner, because it no longer waits for the whole list first.
 
 ### Fixed
@@ -28,11 +28,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - deleting several people or things at once is faster on journals with many facet links. before, your journal read every facet link four times for each person or thing in a bulk delete; it now reads them once when starting the delete and once as each one moves to trash. if a facet link can't be read during the move, the entities page now keeps that person or thing marked as not moved instead of saying it's no longer listed, and `solstone call entities delete` reports the unreadable link.
 - the today page, the status page and `solstone journal doctor` no longer keep reporting that your journal couldn't accept uploads from a source on a paired device after you turn that source off. if you turn the source back on without a successful upload, or if a newer upload is turned away, the warning appears again.
 - your journal no longer leaves a retry note or extra lock files in `health/work-retry/` each time it looks for a document to read or finishes routine background work. nothing ever acted on those old notes or listed them, and daily housekeeping now clears the old notes and lock files that built up there. thanks @dvanduzer for the report (#436).
-- if the year can't load, the page now offers report this, with the details behind the error.
+- if the year can't load, the page now offers "report this", with the details behind the error.
 - on the map, a time from a device whose clock is set to another time zone now shows that clock's offset, so a time that seems to jump back says why.
 - thinking setup now marks the active option with the dot its intro describes. it no longer repeats the endpoint notice or tells you to change your model in setup while you're already there.
 - hiding an entity now shows a notice with an unhide button, and the counts of names that look like an ID and possible duplicates update right away.
-- while an entity loads, merging waits until it's ready, and buttons you can't use yet look unavailable.
+- while an entity loads, you can merge it once it's ready, and buttons you can't use yet look unavailable.
 - voice sample links on speakers and entities now use the journal's link color.
 - import no longer stretches across very wide windows.
 - the report dialog says there are no recent errors instead of showing an empty box.
