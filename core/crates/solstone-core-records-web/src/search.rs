@@ -147,8 +147,12 @@ fn status_response_in(journal_root: PathBuf, locale: &str) -> Response {
     let db_unreadable = matches!(access, Err(IndexAccessError::Unreadable { .. }));
     drop(access);
 
-    let observations =
-        solstone_core_system_health::read_indexing_observations(&journal_root, Timestamp::now());
+    // The page polls this every few seconds while the index rebuilds: serve the
+    // kept read the health page uses, never a fresh 30-day read per poll.
+    let observations = solstone_core_system_health::read_indexing_observations_recent(
+        &journal_root,
+        Timestamp::now(),
+    );
     let health = solstone_core_system_health::evaluate_index_health_recent_in(
         &journal_root,
         &observations,

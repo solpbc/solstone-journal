@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- the search page no longer keeps your journal busy while the index rebuilds. it checked the index's progress every few seconds by rereading a month of indexing records each time, which took up to several seconds per check on a large journal; it now reuses the status page's latest check, refreshed about once a minute.
 - opening a place on the map, or saving an edit to one, is faster: it no longer works out every place in your journal first. on one journal with about 400 places, each place took about 8 seconds to open.
 - the suggestions page, and its count on the more page, load much faster on journals with many suggestions that two speakers are the same person. your journal checked whether each recording was in the trash once for every suggestion that used it, and worked out the whole list just to count it. on one journal with about 8,000 of them, the suggestions page went from about 20 seconds to about 3, and the count on the more page, which could be missing there, now shows in under a second.
 - opening photos in sources, or syncing your photos library from an iphone, ipad or mac, could keep your journal busy for minutes on journals that received many photos from older versions of the solstone app: your journal re-read its list of every photo it had received, once for each older photo. it now reads that list once. on one journal holding about 27,000 received photos, an answer went from almost 3 minutes to about 2 seconds.
