@@ -715,3 +715,22 @@ fn current_version_layout_present_missing_stream_does_not_probe() {
         OwnerTierOutcome::None(OwnerTierReason::BelowRowFloor)
     );
 }
+
+/// The today view asks for the owner's tier on every load: a saved voice is
+/// found from one read of the journal's entities, never by reading them all
+/// again to admit the owner it has just admitted.
+#[test]
+fn a_saved_voice_resolves_from_one_read_of_the_entities() {
+    let temporary = TempDir::new();
+    seed_provisional_store(&temporary, "stream");
+    fs::write(
+        owner_path(temporary.path()),
+        owner_archive(&vector(3.0, 4.0), 0.55, true),
+    )
+    .expect("write confirmed centroid");
+
+    solstone_core_entity::reset_test_counters();
+    let outcome = resolve_owner_tier(temporary.path()).unwrap();
+    assert!(matches!(outcome, OwnerTierOutcome::Confirmed(_)));
+    assert_eq!(solstone_core_entity::entities_dir_listing_count(), 1);
+}

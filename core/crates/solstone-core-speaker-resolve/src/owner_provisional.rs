@@ -21,8 +21,10 @@ use solstone_core_speaker_id::calibration::{
 };
 use solstone_core_speaker_id::embeddings::{EmbeddingsFile, load_embeddings_file};
 
-use crate::owner_admission::{OwnerAdmission, admitted_owner_id};
-use crate::owner_centroid::{OwnerCentroid, OwnerCentroidError, load_owner_centroid};
+use crate::owner_admission::{OwnerAdmission, admitted_owner_among};
+use crate::owner_centroid::{
+    OwnerCentroid, OwnerCentroidError, load_centroid_of_admitted_owner_in,
+};
 
 const MANUAL_OWNER_METHODS: [&str; 3] = ["user_assigned", "user_corrected", "user_confirmed"];
 
@@ -143,12 +145,20 @@ enum ConfirmedGate {
 
 /// Resolve the journal owner's confirmed or provisional centroid tier.
 pub fn resolve_owner_tier(journal_root: &Path) -> Result<OwnerTierOutcome, OwnerProvisionalError> {
-    let principal_id = match admitted_owner_id(journal_root) {
+    // One read of the journal's entities admits the owner and gives the
+    // folder that holds them; nothing below reads them all again.
+    let Ok(live) = solstone_core_entity::live_journal_entities(journal_root) else {
+        return Ok(OwnerTierOutcome::IdentityInvalid);
+    };
+    let principal_id = match admitted_owner_among(live.iter().map(|(_, entity)| entity)) {
         OwnerAdmission::Admitted(id) => id,
         OwnerAdmission::Invalid => return Ok(OwnerTierOutcome::IdentityInvalid),
     };
+    let Some((owner_dir, _)) = live.iter().find(|(_, entity)| entity.id == principal_id) else {
+        return Ok(OwnerTierOutcome::IdentityInvalid);
+    };
 
-    match evaluate_confirmed_tier(journal_root, &principal_id)? {
+    match evaluate_confirmed_tier(journal_root, owner_dir)? {
         ConfirmedGate::Resolved(centroid) => return Ok(OwnerTierOutcome::Confirmed(centroid)),
         ConfirmedGate::Suppressed(reason) => return Ok(OwnerTierOutcome::None(reason)),
         ConfirmedGate::Absent => {}
@@ -231,14 +241,15 @@ pub fn collect_manual_owner_embeddings(
 
 fn evaluate_confirmed_tier(
     journal_root: &Path,
-    principal_id: &str,
+    owner_dir: &str,
 ) -> Result<ConfirmedGate, OwnerProvisionalError> {
-    let centroid = crate::owner_centroid::owner_centroid_file(journal_root, principal_id)
-        .map_err(OwnerProvisionalError::EntityPath)?;
+    let centroid = solstone_core_entity::entity_identity_path(journal_root, owner_dir)
+        .map_err(|error| OwnerProvisionalError::EntityPath(error.into()))?
+        .with_file_name("owner_centroid.npz");
     if !centroid.exists() {
         return Ok(ConfirmedGate::Absent);
     }
-    let gate = match load_owner_centroid(journal_root, principal_id) {
+    let gate = match load_centroid_of_admitted_owner_in(journal_root, owner_dir) {
         Ok(Some(centroid)) => ConfirmedGate::Resolved(centroid),
         Ok(None) => ConfirmedGate::Suppressed(OwnerTierReason::ConfirmedZeroNorm),
         Err(OwnerCentroidError::MissingRequiredMember(_)) => {

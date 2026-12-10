@@ -1906,15 +1906,18 @@ fn reconcile_edges_handing_off(
             }
         };
         // A stale file waits for the bounded refresh below; its bytes are unchanged.
+        // A speaker label file is current only while its recording's evidence
+        // matches its stamp, so one that lost its stamp is indexed again.
         match db_mtimes.get(rel) {
             Some(&stored)
                 if stored == STALE_EDGE_MTIME
                     || (stored == mtime
-                        && inputs.get(rel).is_none_or(|before| {
-                            solstone_core_indexer::activity_speech::edge_inputs(journal, rel)
-                                .as_ref()
-                                == Some(before)
-                        })) => {}
+                        && (!rel.ends_with("/talents/speaker_labels.json")
+                            || inputs.get(rel)
+                                == solstone_core_indexer::activity_speech::edge_inputs(
+                                    journal, rel,
+                                )
+                                .as_ref())) => {}
             _ => to_index.push((rel.clone(), path.clone(), mtime)),
         }
     }
@@ -4825,6 +4828,69 @@ mod tests {
     }
 
     #[test]
+    fn a_speaker_label_file_indexed_without_a_stamp_is_stamped_once_its_recording_reads() {
+        let root = temp_root("label-stamp-heals");
+        let rel = "20240101/default/090000_300/talents/speaker_labels.json";
+        write(&root, &format!("chronicle/{rel}"), "{}");
+        // An audio name that isn't a file leaves the recording's evidence unreadable.
+        let audio = root.join("chronicle/20240101/default/090000_300/audio.jsonl");
+        fs::create_dir_all(&audio).expect("unreadable audio");
+        let stamp = |root: &Path| {
+            Connection::open(db_path(root))
+                .expect("open db")
+                .query_row(
+                    "SELECT version FROM speaker_edge_inputs WHERE path=?",
+                    [rel],
+                    |row| row.get::<_, String>(0),
+                )
+                .optional()
+                .expect("stamp query")
+        };
+
+        assert_eq!(
+            scan_journal(&root, false)
+                .expect("first scan")
+                .edges_indexed,
+            1
+        );
+        assert_eq!(stamp(&root), None);
+        let conn = Connection::open(db_path(&root)).expect("open db");
+        assert_eq!(
+            edge_file_mtime(&conn, rel),
+            Some(file_mtime_secs(&root.join(format!("chronicle/{rel}"))).expect("label mtime"))
+        );
+        drop(conn);
+
+        // While the evidence stays unreadable there is nothing to stamp, so the
+        // file is not indexed again on every scan.
+        assert_eq!(
+            scan_journal(&root, false)
+                .expect("unchanged scan")
+                .edges_indexed,
+            0
+        );
+        assert_eq!(stamp(&root), None);
+
+        fs::remove_dir(&audio).expect("readable audio");
+        let expected = solstone_core_indexer::activity_speech::edge_inputs(&root, rel);
+        assert!(expected.is_some());
+        assert_eq!(
+            scan_journal(&root, false)
+                .expect("healing scan")
+                .edges_indexed,
+            1
+        );
+        assert_eq!(stamp(&root), expected);
+        assert_eq!(
+            scan_journal(&root, false)
+                .expect("settled scan")
+                .edges_indexed,
+            0
+        );
+        fs::remove_dir_all(root).expect("cleanup label stamp root");
+    }
+
+    #[test]
     fn scan_indexes_copresence_edges_and_second_scan_is_zero_delta() {
         let root = temp_root("edge-copresence");
         seed_edge_entity(&root, "alice", "Alice Edge");
@@ -6523,6 +6589,16 @@ mod tests {
             )
             .expect("seed historical edge mtime");
         }
+        // A scanned journal stamps each label file with its recording's evidence.
+        conn.execute(
+            "REPLACE INTO speaker_edge_inputs(path,version) VALUES (?,?)",
+            params![
+                sibling,
+                solstone_core_indexer::activity_speech::edge_inputs(&root, sibling)
+                    .expect("sibling evidence")
+            ],
+        )
+        .expect("seed sibling stamp");
         drop(conn);
         fs::remove_file(root.join(format!("chronicle/{removed}"))).expect("remove edge source");
 

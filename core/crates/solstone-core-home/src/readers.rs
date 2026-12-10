@@ -56,20 +56,21 @@ pub fn count_journal_age_days(context: &HomeContext) -> i64 {
         let ts = jiff::Timestamp::from_millisecond(ms).ok()?;
         Some(context.zone().to_datetime(ts).date())
     });
-    let earliest = entries
+    let mut days = entries
         .filter_map(Result::ok)
         .filter_map(|entry| {
             entry.file_type().ok().filter(|kind| kind.is_dir())?;
             let day = entry.file_name().to_string_lossy().into_owned();
-            if day.len() != 8 || !day.bytes().all(|byte| byte.is_ascii_digit()) {
-                return None;
-            }
-            if solstone_core_segment::day_is_backfill_only(journal, &day) {
-                return None;
-            }
-            solstone_core_time::parse_day(&day)
+            (day.len() == 8 && day.bytes().all(|byte| byte.is_ascii_digit())).then_some(day)
         })
-        .min()
+        .collect::<Vec<_>>();
+    // Day names sort as dates, so the earliest live day is the first one that
+    // qualifies: stop there rather than read every later day's segments.
+    days.sort_unstable();
+    let earliest = days
+        .iter()
+        .filter(|day| !solstone_core_segment::day_is_backfill_only(journal, day))
+        .find_map(|day| solstone_core_time::parse_day(day))
         .map(|live| match setup_day {
             Some(setup) => live.max(setup),
             None => live,
@@ -3442,6 +3443,33 @@ mod tests {
         );
         // Screenshots from before the stream began are history it brought in.
         for day in ["20250101", "20260528", "20260529", "20260601"] {
+            write(
+                root.path(),
+                &format!("chronicle/{day}/phone_shots/101500_1/screenshot_screen.png"),
+                "png",
+            );
+        }
+        assert_eq!(count_journal_age_days(&context), 5);
+    }
+
+    #[test]
+    fn an_invalid_day_folder_before_the_first_live_day_does_not_reset_the_age() {
+        let root = TempDir::new().unwrap();
+        let context = context(root.path());
+        write(
+            root.path(),
+            "config/journal.json",
+            r#"{"identity":{"timezone":"UTC"}}"#,
+        );
+        write(
+            root.path(),
+            "streams/phone_shots.json",
+            r#"{"name":"phone_shots","kind":"observer","host":null,"platform":null,"created_at":1779969600,"last_day":null,"last_segment":null,"seq":1,"source":"screenshots","cid":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}"#,
+        );
+        // An empty folder named like a day that isn't one, and history the
+        // stream brought in, both sort before the first day the owner lived.
+        fs::create_dir_all(root.path().join("chronicle/20241399")).unwrap();
+        for day in ["20250101", "20260528", "20260601"] {
             write(
                 root.path(),
                 &format!("chronicle/{day}/phone_shots/101500_1/screenshot_screen.png"),

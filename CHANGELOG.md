@@ -10,8 +10,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Thunderbolt on the web (app.thunderbolt.io) can now connect to your journal over solstone.me, including directly from your browser.
 
+### Changed
+
+- when you correct who spoke in a recording, who you spoke with on the today page and the entities page now updates once your journal next catches up in the background, rather than on the next page load.
+
 ### Fixed
 
+- the today page and its daily briefing load several times faster on journals with a long history: on one journal with two years of recordings, the today page went from 6 to 15 seconds to about 2 or 3.
 - on linux, running `solstone` against a private `solstone link serve` endpoint with `SOLSTONE_JOURNAL_SOCKET` (or against an explicit `SOLSTONE_CONVEY_PORT`) no longer fails with `"couldn't reach the selected journal."` when `SOLSTONE_JOURNAL` isn't set. previously, the `solstone` launcher installed in `~/.local/bin/solstone` always set your default journal folder even when a socket or port was given. existing launchers pick up the fix the next time `solstone journal setup` runs.
 - when an agent tried to connect before you made a pairing code, some agents showed a JSON parse error instead of the message asking you to make a code first. your journal now returns those connection errors in the format they expect, so they show that message instead.
 - linking photos and screenshots to activities no longer stops on days that also have a facet folder that isn't listed in settings, and days that had already stopped retrying try again automatically after you update. your journal also now catches up on older photos and screenshots in the background, without re-running days it has already finished or already-checked days whose remaining photos and screenshots are still waiting to be described.

@@ -62,8 +62,6 @@ pub struct EdgeResolver {
     drops: EdgeDropCounter,
     owner_timezone: Option<Result<TimeZone, EdgeError>>,
     speaker_entities: Option<SpeakerEntityIndex>,
-    speaker_folders: Option<BTreeMap<String, String>>,
-    admissible_speakers: BTreeMap<String, bool>,
 }
 
 impl EdgeResolver {
@@ -79,8 +77,6 @@ impl EdgeResolver {
             drops: EdgeDropCounter::default(),
             owner_timezone: None,
             speaker_entities: None,
-            speaker_folders: None,
-            admissible_speakers: BTreeMap::new(),
         }
     }
 
@@ -271,36 +267,6 @@ impl EdgeResolver {
         let timezone = super::owner_timezone_for_journal(&self.journal);
         self.owner_timezone = Some(timezone.clone());
         timezone
-    }
-
-    /// A pair needs only the named people's folders and eligibility. Building
-    /// the mention matcher would read and tokenize every person's name.
-    pub(super) fn admitted_speaker_folder(
-        &mut self,
-        id: &str,
-    ) -> Result<Option<String>, EdgeError> {
-        if self.speaker_folders.is_none() {
-            self.speaker_folders =
-                Some(identity_dirs_by_id(&self.journal).map_err(|e| EdgeError::Io(e.to_string()))?);
-        }
-        let folder = self
-            .speaker_folders
-            .as_ref()
-            .and_then(|folders| folders.get(id))
-            .map_or(id, String::as_str);
-        if !self.admissible_speakers.contains_key(folder) {
-            let admitted = solstone_core_entity::read_entity_identity(&self.journal, folder)
-                .ok()
-                .flatten()
-                .and_then(|s| {
-                    s.value()
-                        .as_object()
-                        .map(super::speaker::is_admissible_speaker_entity)
-                })
-                .unwrap_or(false);
-            self.admissible_speakers.insert(folder.to_owned(), admitted);
-        }
-        Ok(self.admissible_speakers[folder].then(|| folder.to_owned()))
     }
 
     pub(super) fn speaker_entities(&mut self) -> Result<&SpeakerEntityIndex, EdgeError> {
