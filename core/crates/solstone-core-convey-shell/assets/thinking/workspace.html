@@ -100,7 +100,14 @@
 
     .thinking-workspace .backlink {
       align-self: flex-start;
+      justify-self: start;
       font-size: 0.93rem;
+    }
+
+    /* A line with nothing to say leaves no empty box behind. */
+    .thinking-workspace .intro:empty,
+    .thinking-workspace .notice:empty {
+      display: none;
     }
 
     .thinking-workspace .glance {
@@ -532,6 +539,27 @@
     .thinking-workspace .activetag {
       justify-self: start;
       font-size: 0.75rem;
+    }
+
+    /* The lede says "the one with the dot": the active lane's tag is that dot,
+       beside its title. Its word stays for screen readers. */
+    .thinking-workspace .lanehead .activetag {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      min-height: 0;
+      padding: 0;
+      margin-right: -4px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--orange);
+      color: transparent;
+      font-size: 0;
+      overflow: hidden;
+    }
+
+    .thinking-workspace .lanehead .activetag + h2 {
+      margin-right: auto;
     }
 
     .thinking-workspace .btn,
@@ -1575,6 +1603,7 @@
       <section class="lanegrid" aria-label="{{journal.window.thinking.accessible.name.thinking.options}}">
         <article class="lane" id="lane-local" data-lane="local" data-open-view="local-setup" role="button" tabindex="0">
           <div class="lanehead">
+            <span class="activetag" id="localActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
             <h2 id="localLaneTitle"></h2>
             <span class="pill" id="localLanePill">{{journal.window.thinking.visible.text.checking}}</span>
           </div>
@@ -1591,12 +1620,12 @@
             </div>
           </dl>
           <p class="lane-languages" id="localLaneLanguages" hidden>{{journal.window.thinking.lane.languages.local}}</p>
-          <span class="activetag" id="localActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="local-setup" id="localLaneStatus"></button>
         </article>
 
         <article class="lane" id="lane-confidential" data-lane="confidential" data-open-view="confidential-setup" role="button" tabindex="0">
           <div class="lanehead">
+            <span class="activetag" id="confidentialActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
             <h2 id="confidentialLaneTitle"></h2>
             <span class="pill" id="confidentialLanePill"></span>
           </div>
@@ -1612,12 +1641,12 @@
             </div>
           </dl>
           <p class="lane-languages" id="confidentialLaneLanguages" hidden>{{journal.window.thinking.lane.languages.confidential}}</p>
-          <span class="activetag" id="confidentialActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="confidential-setup" id="confidentialLaneStatus"></button>
         </article>
 
         <article class="lane" id="lane-byo" data-lane="byo" data-open-view="byo-setup" role="button" tabindex="0">
           <div class="lanehead">
+            <span class="activetag" id="byoActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
             <h2 id="byoLaneTitle"></h2>
             <span class="pill" id="byoLanePill">{{journal.window.thinking.visible.text.off}}</span>
           </div>
@@ -1646,7 +1675,6 @@
             <span id="byoLaneChatGptPlanLabel"></span>
             <a class="textlink" id="byoLaneChatGptManage" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer"></a>
           </div>
-          <span class="activetag" id="byoActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="byo-setup" id="byoLaneStatus"></button>
         </article>
       </section>

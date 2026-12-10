@@ -3035,7 +3035,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     let activeValue = brain.headline || '';
 
     if (brain.state === 'ready') {
-      intro = window.JournalI18n.render('journal.window.thinking.window.explanation.your.model.is.ready.you.can');
+      // the glance below already says thinking is ready, and this is setup
+      intro = '';
     } else if (brain.reason_code === 'thinking_engine_not_chosen') {
       if (state.savedLane === 'byo') {
         glanceState = 'saved';
@@ -4153,7 +4154,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         title: window.JournalI18n.render('journal.window.thinking.section.heading.local'),
         sub: window.JournalI18n.render('journal.window.thinking.sub.you.re.pointed.at.your.own'),
         message: '',
-        notice: window.JournalI18n.render('journal.window.thinking.notice.you.re.pointed.at.your.own'),
+        // the endpoint notice above the model carries this, with its clear button
+        notice: '',
         activate: false,
         bootstrap: false,
         tone: '',
