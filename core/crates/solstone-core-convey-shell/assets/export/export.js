@@ -1314,9 +1314,16 @@
       fresh.appendChild(el(doc, 'span', null, partialText));
       root.appendChild(fresh);
 
-      const pct = progress && progress.segments_total > 0
-        ? Math.max(8, Math.min(95, Math.round((progress.segments_scanned / progress.segments_total) * 100)))
-        : 20;
+      let pct = 12;
+      if (progress) {
+        if (progress.days_total > 0) {
+          pct = Math.max(8, Math.min(95, Math.round((progress.days_scanned / progress.days_total) * 100)));
+        } else if (progress.segments_total > 0) {
+          pct = Math.max(8, Math.min(95, Math.round((progress.segments_scanned / progress.segments_total) * 100)));
+        } else if (progress.files_measured > 0) {
+          pct = 20;
+        }
+      }
       const track = el(doc, 'div', 'export-prog-track');
       const fill = el(doc, 'div', 'export-prog-fill');
       fill.style.width = `${pct}%`;
@@ -1472,7 +1479,7 @@
 
     const chosenFits = ui.mode === 'full' ? fullFits : lightFits;
     const stagingUnavailable = (state && state.status === 'unavailable') || (estimate && estimate.staging_available === false);
-    const canPrepare = !isMeasuring && !isMeasureError && !stagingUnavailable && chosenFits && !(state && state.other_requester_busy) && !ui.startingJob;
+    const canPrepare = !stagingUnavailable && (isMeasuring || isMeasureError || chosenFits) && !(state && state.other_requester_busy) && !ui.startingJob;
     const actRow = el(doc, 'div', 'export-actions');
     actRow.appendChild(
       createButton(doc, {

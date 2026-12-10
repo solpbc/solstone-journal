@@ -38,7 +38,7 @@ use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_journal_archive::{
     ArchiveError, ArchiveSource, EncodeArchiveError, EncodeArchiveRequest, EncodeOptions,
     EncodeProgress, EstimateProgress, ExportBreakdown, ExportMode, encode_archive_with_options,
-    evaluate_lighter_export,
+    estimate_live_export, evaluate_lighter_export,
 };
 use solstone_core_journal_config::owner_zone;
 use solstone_core_journal_io::disk_space::JournalDiskSpace;
@@ -420,6 +420,7 @@ impl ExportService {
                 if stale {
                     state.estimate.running = true;
                     state.estimate.status = EstimateStatus::Measuring;
+                    state.estimate.progress = EstimateProgress::default();
                     state.estimate.error = None;
                     true
                 } else {
@@ -432,22 +433,11 @@ impl ExportService {
         }
         let inner = Arc::clone(&self.inner);
         tokio::task::spawn_blocking(move || {
-            let outcome = (|| -> Result<ExportBreakdown, String> {
-                let source = ArchiveSource::open_live(&inner.journal_root)
-                    .map_err(|error| error.to_string())?;
-                let plan = evaluate_lighter_export(
-                    &inner.journal_root,
-                    source.inventory(),
-                    None,
-                    None,
-                    |progress| {
-                        let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
-                        state.estimate.progress = progress;
-                    },
-                )
-                .map_err(|_| "estimate cancelled".to_owned())?;
-                Ok(plan.breakdown)
-            })();
+            let outcome = estimate_live_export(&inner.journal_root, None, None, |progress| {
+                let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
+                state.estimate.progress = progress;
+            })
+            .map_err(|_| "estimate cancelled".to_owned());
             let mut state = inner.state.lock().unwrap_or_else(|e| e.into_inner());
             state.estimate.running = false;
             match outcome {

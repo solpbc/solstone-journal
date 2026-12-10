@@ -43,7 +43,8 @@ mod writer;
 
 pub use eligibility::{
     EligibilityError, EstimateProgress, ExportBreakdown, ExportMode, LighterExportPlan,
-    OffloadCatalogCounts, PopulationBucket, evaluate_lighter_export, summarize_offload_catalog,
+    OffloadCatalogCounts, PopulationBucket, estimate_live_export, evaluate_lighter_export,
+    summarize_offload_catalog,
 };
 pub use encode::{
     DayWindow, EncodeArchiveError, EncodeArchiveFollowOn, EncodeArchiveRequest, EncodeOptions,

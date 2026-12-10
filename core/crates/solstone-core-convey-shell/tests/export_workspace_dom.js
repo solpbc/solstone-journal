@@ -222,7 +222,7 @@ async function run(name, fn) {
     await flush();
     assert.strictEqual(h.getReady(), 'content');
     assert.ok(h.root.textContent.includes('measuring your journal'));
-    assert.ok(h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
+    assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
 
     est = sampleEstimate();
     h.timers[0].fn();
