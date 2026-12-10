@@ -10,8 +10,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_entity::{
-    EntityIdentityMap, hidden_participation_entity_ids, live_merge_successor_in,
-    load_all_journal_entities, read_identity_map,
+    EntityIdentityMap, hidden_participation_ids_for_live, live_journal_entities,
+    live_merge_successor_in, read_identity_map,
 };
 use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
@@ -194,10 +194,13 @@ pub struct ExperienceHydrationContext {
 impl ExperienceHydrationContext {
     /// Read the journal's entity state as it is now.
     pub fn load(journal_root: &Path) -> Self {
-        let hidden_ids = hidden_participation_entity_ids(journal_root);
-        let entities_by_id = load_all_journal_entities(journal_root)
-            .unwrap_or_default()
+        // One listing of the journal's entities serves both the hidden set and
+        // the names, as each read it before.
+        let live = live_journal_entities(journal_root).unwrap_or_default();
+        let hidden_ids = hidden_participation_ids_for_live(journal_root, &live);
+        let entities_by_id = live
             .into_iter()
+            .map(|(_, e)| e)
             .filter(|e| !e.is_blocked())
             .map(|e| {
                 let name = e
