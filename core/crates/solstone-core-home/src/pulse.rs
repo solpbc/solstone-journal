@@ -132,63 +132,24 @@ fn build_pulse_context(
     let last_observe_relative = last_observe_relative_seconds(context)
         .map(|seconds| relative_time_ago(seconds as f64, context.locale()));
 
-    let briefing = load_briefing(account_context, &today);
-    let briefing_document = briefing.clone().unwrap_or(Value::Null);
-    let mut rendered_sections = render_briefing_sections(&briefing_document);
-    // A briefing whose only content is its needs-attention section is still a
-    // briefing: home no longer shows that section, but a quiet day's briefing
-    // must not read as one that was never written.
-    let briefing_exists = !rendered_sections.is_empty();
-    rendered_sections.remove("needs_attention");
-    let briefing_sections = Value::Object(
-        rendered_sections
-            .into_iter()
-            .map(|(key, value)| (key, Value::String(value)))
-            .collect(),
+    let briefing = Briefing::read(
+        context,
+        account_context,
+        &today,
+        &yesterday,
+        segment_count,
+        last_observe_relative.is_some(),
     );
-    let briefing_meta = briefing_document
-        .get("metadata")
-        .cloned()
-        .unwrap_or(Value::Null);
-    let briefing_not_yet = if briefing_exists {
-        None
-    } else {
-        solstone_core_system_health::journal_not_yet(
-            context.journal_root(),
-            account_context.now_local().datetime(),
-        )
-    };
-    let body_data = solstone_core_location::body_records::has_body_data(context.journal_root());
-    let not_yet_phase = briefing_not_yet_phase(
-        briefing_exists,
-        briefing_not_yet,
-        segment_count > 0 || last_observe_relative.is_some(),
-    );
-    // Nothing the owner did yesterday, so no briefing is coming: nothing may
-    // say one is late, pending or due. A not-yet phase says what the first
-    // briefing waits on and keeps its place, except beside body lines, which
-    // stand alone.
-    let briefing_phase = if !briefing_exists
-        && (body_data || not_yet_phase.is_none())
-        && !owes_a_briefing(context.journal_root(), &yesterday)
-    {
-        "none_owed"
-    } else {
-        not_yet_phase.unwrap_or_else(|| {
-            compute_briefing_phase(segment_count, account_context.local_hour(), briefing_exists)
-        })
-    };
-    let briefing_lateness = briefing_lateness_state(&account_context.now_local(), briefing_phase);
+    let body_data = briefing.body_data;
     let reflection_state = latest_weekly_reflection
         .get("state")
         .and_then(Value::as_str);
     // A journal holding body data or yesterday experiences isn't empty, even on a day with no lines.
-    let briefing_experiences = collect_day_experiences(context.journal_root(), &yesterday);
     let show_welcome = !body_data
-        && briefing_experiences.is_empty()
+        && briefing.experiences.is_empty()
         && narrative_content.is_none()
         && activities.is_empty()
-        && !briefing_exists
+        && !briefing.exists
         && attention.is_null()
         && pulse_needs.is_empty()
         && !matches!(reflection_state, Some("week") | Some("unreadable"))
@@ -330,32 +291,18 @@ fn build_pulse_context(
     fields.insert("flow_updated_at".to_owned(), flow_updated_at.into());
     fields.insert("activities".to_owned(), Value::Array(activities));
     fields.insert("needs_you_items".to_owned(), Value::Array(needs_you_items));
-    fields.insert("briefing_sections".to_owned(), briefing_sections);
-    // The day's body lines, composed when read and never stored: a hide or a
-    // late import shows at once, and the briefing stays as its model wrote it.
-    // A read that fails leaves the section out, never the panel.
-    let briefing_body = solstone_core_location::body_records::day_lines_in(
-        context.journal_root(),
-        &yesterday,
-        context.locale(),
-    )
-    .unwrap_or_default();
-    fields.insert("briefing_body".to_owned(), Value::Array(briefing_body));
+    let saved_lane = briefing.saved_lane();
+    fields.insert("briefing_sections".to_owned(), briefing.sections);
+    fields.insert("briefing_body".to_owned(), Value::Array(briefing.body));
     fields.insert(
         "briefing_experiences".to_owned(),
-        Value::Array(briefing_experiences),
+        Value::Array(briefing.experiences),
     );
-    fields.insert("briefing_meta".to_owned(), briefing_meta);
-    fields.insert("briefing_phase".to_owned(), briefing_phase.into());
-    let briefing_saved_lane = match briefing_not_yet {
-        Some(solstone_core_system_health::NotYet::AwaitingEngine(Some(lane))) => {
-            Value::String(lane.as_str().to_owned())
-        }
-        _ => Value::Null,
-    };
-    fields.insert("briefing_saved_lane".to_owned(), briefing_saved_lane);
-    fields.insert("briefing_lateness".to_owned(), briefing_lateness);
-    fields.insert("briefing_exists".to_owned(), briefing_exists.into());
+    fields.insert("briefing_meta".to_owned(), briefing.meta);
+    fields.insert("briefing_phase".to_owned(), briefing.phase.into());
+    fields.insert("briefing_saved_lane".to_owned(), saved_lane);
+    fields.insert("briefing_lateness".to_owned(), briefing.lateness);
+    fields.insert("briefing_exists".to_owned(), briefing.exists.into());
     fields.insert(
         "latest_weekly_reflection".to_owned(),
         latest_weekly_reflection,
@@ -671,18 +618,142 @@ pub fn briefing_payload(context: &HomeContext) -> Value {
 }
 
 pub fn briefing_payload_at(context: &HomeContext, account_time: Option<jiff::Timestamp>) -> Value {
-    let payload = pulse_payload_with_search(context, account_time, None);
-    let field = |name: &str| payload.get(name).cloned().unwrap_or(Value::Null);
+    // Only what the briefing reads, as the pulse reads it: building the whole
+    // pulse here doubled every home open's work.
+    let account = account_time.map(|now| {
+        HomeContext::with_zone(context.journal_root(), now, context.zone().clone())
+            .with_locale(context.locale())
+    });
+    let account_context = account.as_ref().unwrap_or(context);
+    let today = account_context.today();
+    let yesterday = account_context.yesterday();
+    let segment_count = read_home_day(account_context, &today)
+        .unwrap_or_default()
+        .stats
+        .transcript_segments
+        .unwrap_or(0);
+    let briefing = Briefing::read(
+        context,
+        account_context,
+        &today,
+        &yesterday,
+        segment_count,
+        last_observe_relative_seconds(context).is_some(),
+    );
+    let saved_lane = briefing.saved_lane();
     json!({
-        "exists": field("briefing_exists"),
-        "phase": field("briefing_phase"),
-        "saved_lane": field("briefing_saved_lane"),
-        "analysis_day": field("briefing_analysis_day"),
-        "meta": field("briefing_meta"),
-        "sections": field("briefing_sections"),
-        "body": field("briefing_body"),
-        "experiences": field("briefing_experiences"),
+        "exists": briefing.exists,
+        "phase": briefing.phase,
+        "saved_lane": saved_lane,
+        "analysis_day": yesterday,
+        "meta": briefing.meta,
+        "sections": briefing.sections,
+        "body": briefing.body,
+        "experiences": briefing.experiences,
     })
+}
+
+/// Home's briefing panel: what the pulse and the briefing read both show.
+struct Briefing {
+    exists: bool,
+    sections: Value,
+    meta: Value,
+    not_yet: Option<solstone_core_system_health::NotYet>,
+    phase: &'static str,
+    lateness: Value,
+    experiences: Vec<Value>,
+    body: Vec<Value>,
+    body_data: bool,
+}
+
+impl Briefing {
+    fn read(
+        context: &HomeContext,
+        account_context: &HomeContext,
+        today: &str,
+        yesterday: &str,
+        segment_count: i64,
+        observed: bool,
+    ) -> Self {
+        let briefing = load_briefing(account_context, today);
+        let briefing_document = briefing.clone().unwrap_or(Value::Null);
+        let mut rendered_sections = render_briefing_sections(&briefing_document);
+        // A briefing whose only content is its needs-attention section is still a
+        // briefing: home no longer shows that section, but a quiet day's briefing
+        // must not read as one that was never written.
+        let briefing_exists = !rendered_sections.is_empty();
+        rendered_sections.remove("needs_attention");
+        let briefing_sections = Value::Object(
+            rendered_sections
+                .into_iter()
+                .map(|(key, value)| (key, Value::String(value)))
+                .collect(),
+        );
+        let briefing_meta = briefing_document
+            .get("metadata")
+            .cloned()
+            .unwrap_or(Value::Null);
+        let briefing_not_yet = if briefing_exists {
+            None
+        } else {
+            solstone_core_system_health::journal_not_yet(
+                context.journal_root(),
+                account_context.now_local().datetime(),
+            )
+        };
+        let body_data = solstone_core_location::body_records::has_body_data(context.journal_root());
+        let not_yet_phase = briefing_not_yet_phase(
+            briefing_exists,
+            briefing_not_yet,
+            segment_count > 0 || observed,
+        );
+        // Nothing the owner did yesterday, so no briefing is coming: nothing may
+        // say one is late, pending or due. A not-yet phase says what the first
+        // briefing waits on and keeps its place, except beside body lines, which
+        // stand alone.
+        let briefing_phase = if !briefing_exists
+            && (body_data || not_yet_phase.is_none())
+            && !owes_a_briefing(context.journal_root(), yesterday)
+        {
+            "none_owed"
+        } else {
+            not_yet_phase.unwrap_or_else(|| {
+                compute_briefing_phase(segment_count, account_context.local_hour(), briefing_exists)
+            })
+        };
+        let briefing_lateness =
+            briefing_lateness_state(&account_context.now_local(), briefing_phase);
+        let briefing_experiences = collect_day_experiences(context.journal_root(), yesterday);
+        // The day's body lines, composed when read and never stored: a hide or a
+        // late import shows at once, and the briefing stays as its model wrote it.
+        // A read that fails leaves the section out, never the panel.
+        let briefing_body = solstone_core_location::body_records::day_lines_in(
+            context.journal_root(),
+            yesterday,
+            context.locale(),
+        )
+        .unwrap_or_default();
+        Self {
+            exists: briefing_exists,
+            sections: briefing_sections,
+            meta: briefing_meta,
+            not_yet: briefing_not_yet,
+            phase: briefing_phase,
+            lateness: briefing_lateness,
+            experiences: briefing_experiences,
+            body: briefing_body,
+            body_data,
+        }
+    }
+
+    fn saved_lane(&self) -> Value {
+        match self.not_yet {
+            Some(solstone_core_system_health::NotYet::AwaitingEngine(Some(lane))) => {
+                Value::String(lane.as_str().to_owned())
+            }
+            _ => Value::Null,
+        }
+    }
 }
 
 fn format_now(now: &ZonedDateTime) -> String {
@@ -1457,6 +1528,34 @@ mod tests {
                     && value.as_str().is_none_or(|value| !value.is_empty()),
                 "seeded payload field {pointer} must be non-empty"
             );
+        }
+    }
+
+    #[test]
+    fn the_briefing_read_alone_matches_the_pulses_briefing_fields() {
+        for hour in [3, 11, 21] {
+            let (_fixture, context) = fixture_context(
+                "convey_home_seeded_journal",
+                crate::test_time::utc_at(2026, 8, 14, hour, 0, 0),
+            );
+            for account_time in [None, Some(crate::test_time::utc_at(2026, 8, 15, 9, 0, 0))] {
+                let pulse = pulse_payload_with_search(&context, account_time, None);
+                let field = |name: &str| pulse.get(name).cloned().unwrap_or(Value::Null);
+                assert_eq!(
+                    briefing_payload_at(&context, account_time),
+                    json!({
+                        "exists": field("briefing_exists"),
+                        "phase": field("briefing_phase"),
+                        "saved_lane": field("briefing_saved_lane"),
+                        "analysis_day": field("briefing_analysis_day"),
+                        "meta": field("briefing_meta"),
+                        "sections": field("briefing_sections"),
+                        "body": field("briefing_body"),
+                        "experiences": field("briefing_experiences"),
+                    }),
+                    "hour {hour}, account time {account_time:?}"
+                );
+            }
         }
     }
 

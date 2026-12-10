@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- opening the today page does about half the work it did. the daily briefing worked out everything the today page shows just to keep its own part; it now reads only what the briefing shows.
 - with the location accuracy download installed, the map's list of places and the places on the year page load in about half the time or less. looking up each place's name read the same parts of the download over and over; places near each other are now looked up together. on one journal with about 400 places, the list went from about 7 seconds to about 3.
 - your journal does less reading in the background while it checks which days still need thinking. on every pass over your days it reread its own settings once for every recording, to work out today's date, and reread each source's details once per recording rather than once per day.
 - the stats page's day picker opens faster once you've opened it, on journals with a long history of thinking. it reread every day's usage log each time to find the days that had any; a past day's total is now kept while your journal runs, until its log changes.
