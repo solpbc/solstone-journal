@@ -1316,7 +1316,11 @@ mod tests {
         fs::create_dir_all(evidence_path.parent().unwrap()).unwrap();
         fs::write(&evidence_path, br#"{"stale":true}"#).unwrap();
 
-        let segment = root.join("chronicle/20260808/mic/120000_300");
+        let segment = root
+            .join("chronicle")
+            .join("20260808")
+            .join("mic")
+            .join("120000_300");
         fs::create_dir_all(segment.join("talents")).unwrap();
         let mut seg_vec = vec![0.0_f32; 256];
         seg_vec[2] = 1.0;
