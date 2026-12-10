@@ -314,6 +314,7 @@ bundle-dist-journal: unlock-signing signing-check journal-native-runtime-accepte
 			rm -f "$$RPATH_LOG"; \
 			exit 1; \
 		fi
+	@scripts/strip-build-rpaths.sh strip journal.app/Contents/MacOS/journal journal.app/Contents/MacOS/solstone-watchdog
 	@codesign --force --options runtime --timestamp \
 		--sign "$(DEVELOPER_ID_APP)" --keychain "$(SIGNING_KEYCHAIN)" \
 		journal.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Installer.xpc
@@ -362,6 +363,7 @@ bundle-dist-journal: unlock-signing signing-check journal-native-runtime-accepte
 		--info-plist "$(abspath journal.app/Contents/Info.plist)" \
 		--output "$(abspath $(JOURNAL_NATIVE_RUNTIME_ENTRY_PROVENANCE))" \
 		--tree-map "$(abspath $(JOURNAL_NATIVE_RUNTIME_TREE_MAP))"
+	@scripts/strip-build-rpaths.sh check journal.app
 	@echo "✓ Signed: journal.app (native journal runtime, no profile/keychain-group verified)"
 
 run-journal: journal-app-dev
