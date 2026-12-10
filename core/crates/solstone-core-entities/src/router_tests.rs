@@ -10697,3 +10697,119 @@ async fn journal_moments_fold_cross_facet_duplicates_in_all_view_only_and_page_a
     assert_eq!(home_items[0]["id"], 1);
     assert_eq!(home_items[0]["facet"], "home");
 }
+
+#[tokio::test]
+async fn journal_entity_route_surfaces_looks_like_id_voice_count_and_hydrated_voice_samples() {
+    let journal = Journal::new();
+    let root = journal.path();
+
+    // 1. ID-like entity with 0 notes sets looks_like_id = true.
+    solstone_core_entity::save_entity_identity(
+        root,
+        "tkt_8f3a2c",
+        &json!({ "id": "tkt_8f3a2c", "name": "tkt_8f3a2c", "type": "Project" }),
+        None,
+    )
+    .unwrap();
+    let (status, id_payload) = call(root, "/app/entities/api/journal/entity/tkt_8f3a2c").await;
+    assert_eq!(status, 200, "{id_payload}");
+    assert_eq!(id_payload["looks_like_id"], true);
+    assert_eq!(id_payload["voice_sample_count"], 0);
+    assert_eq!(id_payload["open_merge_suggestions_count"], 0);
+    assert!(id_payload["open_merge_suggestion"].is_null());
+
+    // 2. Person with saved voiceprints + segment audio + transcript reports count
+    //    on detail and hydrates audio_url/text/offset_s/end_s when ?hydrate=1.
+    solstone_core_entity::save_entity_identity(
+        root,
+        "maya",
+        &json!({ "id": "maya", "name": "Maya Chen", "type": "Person" }),
+        None,
+    )
+    .unwrap();
+    let encoder = solstone_core_entity::EncoderIdentity {
+        id: "test-enc".to_owned(),
+        sha256: "a".repeat(64),
+        width: 256,
+    };
+    let sample_meta = json!({
+        "day": "20261120",
+        "stream_layout": "named",
+        "stream": "watch",
+        "segment_key": "085000_120",
+        "source": "audio",
+        "sentence_id": 1,
+    });
+    let sample_meta_2 = json!({
+        "day": "20261120",
+        "stream_layout": "named",
+        "stream": "watch",
+        "segment_key": "085000_120",
+        "source": "audio",
+        "sentence_id": 2,
+    });
+    let mut emb1 = vec![0.0f32; 256];
+    emb1[0] = 1.0;
+    let mut emb2 = vec![0.0f32; 256];
+    emb2[1] = 1.0;
+    solstone_core_entity::save_voiceprints_batch(
+        root,
+        "maya",
+        &[
+            solstone_core_entity::VoiceprintItem {
+                embedding: emb1,
+                metadata: sample_meta,
+            },
+            solstone_core_entity::VoiceprintItem {
+                embedding: emb2,
+                metadata: sample_meta_2,
+            },
+        ],
+        &encoder,
+    )
+    .unwrap();
+    let seg_dir = root.join("chronicle/20261120/watch/085000_120");
+    fs::create_dir_all(&seg_dir).unwrap();
+    fs::write(seg_dir.join("audio.flac"), b"audio-bytes").unwrap();
+    fs::write(
+        seg_dir.join("audio.jsonl"),
+        concat!(
+            "{\"created_at\": 1}\n",
+            "{\"sentence_id\": 1, \"text\": \"hello from the watch\", \"timing\": {\"start\": 2.0, \"end\": 5.5}}\n",
+            "{\"sentence_id\": 2, \"text\": \"second sentence\", \"timing\": {\"start\": 6.0, \"end\": 8.0}}\n",
+        ),
+    )
+    .unwrap();
+
+    let (status, maya_payload) = call(root, "/app/entities/api/journal/entity/maya").await;
+    assert_eq!(status, 200, "{maya_payload}");
+    assert_eq!(maya_payload["looks_like_id"], false);
+    assert_eq!(maya_payload["voice_sample_count"], 2);
+
+    // Default unhydrated voice-samples stays lean without audio_url/text.
+    let (status, plain) = call(root, "/app/entities/api/journal/entity/maya/voice-samples").await;
+    assert_eq!(status, 200, "{plain}");
+    assert_eq!(plain["total"], 2);
+    assert!(plain["items"][0].get("audio_url").is_none());
+    assert!(plain["items"][0].get("text").is_none());
+
+    // Hydrated with limit=1 returns playback fields and next cursor.
+    let (status, hydrated) = call(
+        root,
+        "/app/entities/api/journal/entity/maya/voice-samples?hydrate=1&limit=1",
+    )
+    .await;
+    assert_eq!(status, 200, "{hydrated}");
+    assert_eq!(hydrated["total"], 2);
+    assert_eq!(hydrated["cursor"], 1);
+    assert_eq!(hydrated["items"].as_array().unwrap().len(), 1);
+    assert_eq!(hydrated["items"][0]["removed"], false);
+    assert_eq!(
+        hydrated["items"][0]["audio_url"],
+        "/app/speakers/api/serve_audio/20261120/watch/085000_120/audio.flac"
+    );
+    assert_eq!(hydrated["items"][0]["text"], "hello from the watch");
+    assert_eq!(hydrated["items"][0]["offset_s"], 2.0);
+    assert_eq!(hydrated["items"][0]["end_s"], 5.5);
+    assert_eq!(hydrated["items"][0]["duration_s"], 3.5);
+}

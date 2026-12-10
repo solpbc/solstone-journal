@@ -4924,3 +4924,52 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = जह�
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = आपका जर्नल इस दिन का कुछ स्थान डेटा नहीं पढ़ सका।
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = आपकी घड़ी सिर्फ़ अनुमानित स्थान देती है। उसकी रीडिंग कस्बे का नाम बताती हैं, इमारत का नहीं।
+
+journal.window.entities.detail.tabs.label = इकाई अनुभाग
+
+journal.window.entities.detail.tab.voice = आवाज़
+
+journal.window.entities.detail.tab.manage = प्रबंधित करें
+
+journal.window.entities.detail.hero.clue.badge = संकेत
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } छिपा हुआ है
+
+journal.window.entities.detail.hero.hidden.body = इसके नोट्स और इसके पहलुओं में इसकी पहचान खोज से बाहर रहती है, और जुड़े एजेंट उन तक नहीं पहुँच सकते। फिर से दिखाने पर यह वापस आ जाता है।
+
+journal.window.entities.detail.hero.id.title = यह नाम किसी ID जैसा लगता है
+
+journal.window.entities.detail.hero.id.body = इसमें अभी कोई नोट्स नहीं हैं। इसे छिपाएँ, या
+
+journal.window.entities.detail.hero.duplicate.title = संभावित डुप्लिकेट: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = मर्ज की समीक्षा करें
+
+journal.window.entities.detail.loading.named = { $entity_name } लोड हो रहा है…
+
+journal.window.entities.detail.moments.hidden.notice = जब तक { $entity_name } छिपा हुआ है, नोट्स छिपे रहेंगे। उन्हें वापस लाने के लिए ऊपर से फिर दिखाएँ।
+
+journal.window.entities.connections.direct.heading = सीधा साक्ष्य ({ $count })
+
+journal.window.entities.connections.calendar.heading = केवल आपके कैलेंडर से ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } केवल साझा कार्यक्रमों से
+   *[other] { $events } केवल साझा कार्यक्रमों से
+}
+
+journal.window.entities.voice.subtitle = जब आप कोई नमूना चलाते हैं तभी ऑडियो लोड होता है। जो नमूना { $name } का नहीं है, उसे हटा दें।
+
+journal.window.entities.voice.subtitle.unnamed = जब आप कोई नमूना चलाते हैं तभी ऑडियो लोड होता है। जो नमूना यहाँ का नहीं है, उसे हटा दें।
+
+journal.window.entities.voice.play = नमूना चलाएँ
+
+journal.window.entities.voice.stop = नमूना रोकें
+
+journal.window.entities.voice.playing = नमूना चल रहा है…
+
+journal.window.entities.voice.recording.removed = रिकॉर्डिंग आपके जर्नल से हटा दी गई है
+
+journal.window.entities.voice.audio.unavailable = ऑडियो नमूना उपलब्ध नहीं है
+
+journal.window.entities.voice.removed.done = आवाज़ का नमूना हटा दिया गया।

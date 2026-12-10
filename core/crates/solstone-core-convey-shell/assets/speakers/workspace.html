@@ -1651,7 +1651,173 @@
 }
 
 .spk-known-card > a:first-child { display: block; color: inherit; text-decoration: none; }
-.spk-samples-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--orange-text-aa); text-decoration: underline; }
+.spk-samples-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 0.18em; }
+.spk-known-card--expanded {
+  grid-column: 1 / -1;
+  border-color: var(--orange-ink);
+  background: var(--cream-bright);
+}
+.spk-known-footer {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.spk-known-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.spk-known-listen-btn:hover { background: var(--cream); border-color: var(--ink-faint); }
+.spk-known-listen-btn.is-open {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink-on-brand);
+  font-weight: 600;
+}
+.spk-inline-drawer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.spk-sample-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.spk-sample-nav-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+.spk-sample-step-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--hairline-2);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.spk-sample-step-btn:hover { background: var(--cream); color: var(--ink); }
+.spk-sample-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+.spk-sample-play-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.spk-play-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.spk-play-btn:hover { background: var(--cream); border-color: var(--orange-ink); }
+.spk-play-btn.is-playing {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink-on-brand);
+}
+.spk-sample-quote {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.spk-sample-meta {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.spk-sample-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.spk-sample-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 56px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.spk-sample-progress[hidden] { display: none; }
+.spk-sample-bar {
+  flex: 1 1 140px;
+  max-width: 240px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+.spk-sample-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--orange-ink);
+  transition: width 100ms linear;
+}
+.spk-sample-confirm {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--danger-wash);
+  border: 1px solid var(--hairline-2);
+}
+.spk-sample-confirm p { margin: 0 0 8px; font-size: 13.5px; color: var(--ink); }
+.spk-sample-confirm-title { font-weight: 600; }
+.spk-sample-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.spk-btn-danger {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--danger);
+  background: var(--danger);
+  color: var(--ink-on-danger);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .spk-sample-progress { padding-left: 0; }
+}
 
 .spk-card-title {
   margin: 0 0 8px;
@@ -5606,6 +5772,292 @@ function runOverview(ctx, page) {
   // are one tap away, and the desktop grid is unaffected.
   const KNOWN_PHONE_CAP = 12;
 
+  // On-demand known-voice sample preview state (0 upfront fetches on page load).
+  const knownListenState = {
+    expandedId: null,
+    cache: new Map(), // entity_id -> { loading, error, items, total, index, confirmKey, removing, status }
+    playback: null,   // { key, audio, playBtn, progressEl, barFill }
+    requestSeq: 0,
+  };
+
+  function stopKnownSamplePlayback() {
+    const cur = knownListenState.playback;
+    knownListenState.playback = null;
+    if (!cur) return;
+    try {
+      if (cur.audio) {
+        cur.audio.onloadedmetadata = null;
+        cur.audio.ontimeupdate = null;
+        cur.audio.onended = null;
+        cur.audio.onerror = null;
+        cur.audio.pause();
+        cur.audio.src = '';
+      }
+    } catch (_) {}
+    if (cur.playBtn) {
+      cur.playBtn.classList?.remove?.('is-playing');
+      cur.playBtn.setAttribute?.('aria-label', window.JournalI18n.render('journal.window.entities.voice.play'));
+      cur.playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
+    }
+    if (cur.progressEl) cur.progressEl.hidden = true;
+    if (cur.barFill) cur.barFill.style.width = '0%';
+  }
+
+  function playKnownSample(sample, playBtn, progressEl, barFill, errNote) {
+    if (knownListenState.playback && knownListenState.playback.key === sample.key) {
+      stopKnownSamplePlayback();
+      return;
+    }
+    stopKnownSamplePlayback();
+    if (typeof Audio === 'undefined' || !sample.audio_url) return;
+    const audio = new Audio(sample.audio_url);
+    const startS = Number.isFinite(Number(sample.offset_s)) ? Math.max(0, Number(sample.offset_s)) : 0;
+    const endS = Number.isFinite(Number(sample.end_s)) && Number(sample.end_s) > startS
+      ? Number(sample.end_s) + 0.25
+      : (Number.isFinite(Number(sample.duration_s)) && Number(sample.duration_s) > 0 ? startS + Number(sample.duration_s) + 0.25 : null);
+    const span = endS !== null ? Math.max(0.5, endS - startS) : null;
+    const state = { key: sample.key, audio, playBtn, progressEl, barFill };
+    knownListenState.playback = state;
+    playBtn.classList?.add?.('is-playing');
+    playBtn.setAttribute?.('aria-label', window.JournalI18n.render('journal.window.entities.voice.stop'));
+    playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+    if (progressEl) progressEl.hidden = false;
+    if (errNote) { errNote.hidden = true; errNote.textContent = ''; }
+
+    let seeked = startS <= 0;
+    const go = () => {
+      if (knownListenState.playback !== state) return;
+      if (!seeked) {
+        seeked = true;
+        try { audio.currentTime = startS; } catch (_) {}
+      }
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (knownListenState.playback === state) {
+            stopKnownSamplePlayback();
+            if (errNote) {
+              errNote.textContent = window.JournalI18n.render('journal.window.entities.voice.audio.unavailable');
+              errNote.hidden = false;
+            }
+          }
+        });
+      }
+    };
+    audio.ontimeupdate = () => {
+      if (knownListenState.playback !== state) return;
+      const pos = Math.max(0, (audio.currentTime || 0) - startS);
+      if (span && barFill) {
+        barFill.style.width = `${Math.min(100, Math.round((pos / span) * 100))}%`;
+      } else if (Number.isFinite(audio.duration) && audio.duration > 0 && barFill) {
+        barFill.style.width = `${Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))}%`;
+      }
+      if (endS !== null && audio.currentTime >= endS) stopKnownSamplePlayback();
+    };
+    audio.onended = () => { if (knownListenState.playback === state) stopKnownSamplePlayback(); };
+    audio.onerror = () => {
+      if (knownListenState.playback === state) {
+        stopKnownSamplePlayback();
+        if (errNote) {
+          errNote.textContent = window.JournalI18n.render('journal.window.entities.voice.audio.unavailable');
+          errNote.hidden = false;
+        }
+      }
+    };
+    if (startS > 0) {
+      audio.onloadedmetadata = go;
+      audio.load();
+    } else {
+      go();
+    }
+  }
+
+  function formatKnownSampleMeta(sample) {
+    const day = String(sample.day || '');
+    const segment = String(sample.segment_key || '');
+    const stream = sample.stream || '_default';
+    const dayText = window.JournalFormat?.dayFull ? window.JournalFormat.dayFull(day) : day;
+    const timeText = window.JournalFormat?.segmentTimeOfDay ? window.JournalFormat.segmentTimeOfDay(segment, { omitMissing: true }) : '';
+    const deviceText = window.JournalFormat?.stream ? window.JournalFormat.stream(stream) : stream;
+    return [dayText, timeText, deviceText].filter(Boolean).join(' · ');
+  }
+
+  function knownSampleRecordingHref(sample) {
+    const day = String(sample.day || '');
+    const segment = String(sample.segment_key || '');
+    const stream = sample.stream || '_default';
+    const layout = sample.stream_layout || (stream === '_default' ? 'direct' : 'named');
+    return `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment]))}`;
+  }
+
+  async function loadKnownSamplesFor(entityId) {
+    const seq = ++knownListenState.requestSeq;
+    const entry = { loading: true, error: null, items: [], total: 0, index: 0, confirmKey: null, removing: false, status: null };
+    knownListenState.cache.set(entityId, entry);
+    if (lastKnownData) renderKnown(lastKnownData);
+    try {
+      const data = await apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/voice-samples?hydrate=1&limit=10`);
+      if (ctx.disposed || seq !== knownListenState.requestSeq) {
+        if (knownListenState.cache.get(entityId) === entry) knownListenState.cache.delete(entityId);
+        return;
+      }
+      entry.loading = false;
+      entry.items = Array.isArray(data?.items) ? data.items : [];
+      entry.total = Number(data?.total || entry.items.length || 0);
+      entry.index = 0;
+      if (lastKnownData) renderKnown(lastKnownData);
+    } catch (err) {
+      if (ctx.disposed || seq !== knownListenState.requestSeq) {
+        if (knownListenState.cache.get(entityId) === entry) knownListenState.cache.delete(entityId);
+        return;
+      }
+      entry.loading = false;
+      entry.error = window.SurfaceState?.serverMessageFrom?.(err) || window.JournalI18n.render('journal.window.speakers.known.samples.error');
+      if (lastKnownData) renderKnown(lastKnownData);
+    }
+  }
+
+  async function removeKnownSample(speaker, sample) {
+    const entry = knownListenState.cache.get(speaker.entity_id);
+    if (!entry || entry.removing) return;
+    entry.removing = true;
+    entry.error = null;
+    if (lastKnownData) renderKnown(lastKnownData);
+    try {
+      const result = await apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(speaker.entity_id)}/voice-samples/remove`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: sample.key }),
+      });
+      if (ctx.disposed) return;
+      if (!result?.removed) throw new Error(window.JournalI18n.render('journal.window.entities.copy.voice.changed'));
+      stopKnownSamplePlayback();
+      entry.removing = false;
+      entry.confirmKey = null;
+      entry.items = entry.items.filter((item) => item.key !== sample.key);
+      entry.total = Math.max(0, entry.total - 1);
+      if (entry.index >= entry.items.length) entry.index = Math.max(0, entry.items.length - 1);
+      speaker.embedding_count = Math.max(0, Number(speaker.embedding_count || 0) - 1);
+      entry.status = window.JournalI18n.render('journal.window.entities.voice.removed.done');
+      if (entry.total === 0) {
+        knownListenState.expandedId = null;
+        knownListenState.cache.delete(speaker.entity_id);
+        loadKnown();
+        return;
+      }
+      if (entry.items.length === 0 && entry.total > 0) {
+        loadKnownSamplesFor(speaker.entity_id);
+        return;
+      }
+      if (lastKnownData) renderKnown(lastKnownData);
+    } catch (err) {
+      if (ctx.disposed) return;
+      entry.removing = false;
+      entry.error = window.SurfaceState?.serverMessageFrom?.(err) || window.JournalI18n.render('journal.window.entities.copy.voice.error');
+      if (lastKnownData) renderKnown(lastKnownData);
+    }
+  }
+
+  function renderKnownInlineDrawer(speaker) {
+    const entry = knownListenState.cache.get(speaker.entity_id);
+    const rawName = String(speaker.name || '').trim();
+    const displayName = rawName || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet');
+    if (!entry || entry.loading) {
+      return `<div class="spk-inline-drawer" role="region" aria-label="${escapeHtml(displayName)}"><p class="spk-card-line">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.samples.loading'))}</p></div>`;
+    }
+    if (entry.error && !entry.items.length) {
+      return `<div class="spk-inline-drawer" role="region" aria-label="${escapeHtml(displayName)}"><p class="spk-card-line">${escapeHtml(entry.error)}</p></div>`;
+    }
+    if (!entry.items.length) {
+      return `<div class="spk-inline-drawer" role="region" aria-label="${escapeHtml(displayName)}"><p class="spk-card-line">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.samples.empty'))}</p></div>`;
+    }
+    const idx = Math.min(entry.index, entry.items.length - 1);
+    const sample = entry.items[idx];
+    const hasAudio = sample.removed !== true && Boolean(sample.audio_url);
+    const confirming = entry.confirmKey === sample.key;
+    const totalSaved = Number(entry.total || entry.items.length);
+    const isLast = totalSaved <= 1;
+    const counterText = totalSaved > entry.items.length
+      ? window.JournalI18n.render('journal.window.speakers.known.sample.counter.capped', [
+          ['current', String(idx + 1)],
+          ['shown', String(entry.items.length)],
+          ['total', String(totalSaved)],
+        ])
+      : window.JournalI18n.render('journal.window.speakers.known.sample.counter', [
+          ['current', String(idx + 1)],
+          ['total', String(entry.items.length)],
+        ]);
+    const navBtns = entry.items.length > 1
+      ? `<div class="spk-sample-nav-btns">
+           <button type="button" class="spk-sample-step-btn" data-spk-step="${escapeHtml(speaker.entity_id)}" data-dir="-1">‹ ${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.sample.prev'))}</button>
+           <button type="button" class="spk-sample-step-btn" data-spk-step="${escapeHtml(speaker.entity_id)}" data-dir="1">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.sample.next'))} ›</button>
+         </div>`
+      : '';
+    const quoteHtml = sample.removed === true
+      ? `<p class="spk-sample-meta">${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.recording.removed'))}</p>`
+      : (sample.text ? `<p class="spk-sample-quote">"${escapeHtml(sample.text)}"</p>` : '');
+    const playBtnHtml = hasAudio
+      ? `<button type="button" class="spk-play-btn" data-spk-play="${escapeHtml(speaker.entity_id)}" aria-label="${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.play'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg></button>`
+      : '';
+    const notThemLabel = rawName
+      ? window.JournalI18n.render('journal.window.speakers.known.not.them.remove', [['name', rawName]])
+      : window.JournalI18n.render('journal.window.speakers.known.not.them.remove.unnamed');
+    const removeTitle = isLast
+      ? (rawName
+          ? window.JournalI18n.render('journal.window.entities.voice.remove.last.title', [['name', rawName]])
+          : window.JournalI18n.render('journal.window.entities.voice.remove.last.title.unnamed'))
+      : window.JournalI18n.render('journal.window.entities.copy.voice.remove.title');
+    const removeBody = isLast
+      ? (rawName
+          ? window.JournalI18n.render('journal.window.entities.voice.remove.last.body', [['name', rawName]])
+          : window.JournalI18n.render('journal.window.entities.voice.remove.last.body.unnamed'))
+      : (rawName
+          ? window.JournalI18n.render('journal.window.entities.voice.remove.body', [['name', rawName]])
+          : window.JournalI18n.render('journal.window.entities.voice.remove.body.unnamed'));
+    const removeConfirmLabel = isLast
+      ? window.JournalI18n.render('journal.window.entities.copy.voice.remove.last.confirm')
+      : window.JournalI18n.render('journal.window.entities.copy.voice.remove.confirm');
+    const keepLabel = window.JournalI18n.render('journal.window.entities.copy.voice.remove.cancel');
+    const durLabel = Number.isFinite(Number(sample.duration_s)) && Number(sample.duration_s) > 0
+      ? `<span>${Number(sample.duration_s).toFixed(1)}s</span>`
+      : '';
+
+    return `
+      <div class="spk-inline-drawer" role="region" aria-label="${escapeHtml(displayName)}">
+        ${entry.status ? `<p class="spk-card-line" role="status">${escapeHtml(entry.status)}</p>` : ''}
+        <div class="spk-sample-nav">
+          <span>${escapeHtml(counterText)}</span>
+          ${navBtns}
+        </div>
+        <div class="spk-sample-row">
+          <div class="spk-sample-play-group">
+            ${playBtnHtml}
+            <div>
+              ${quoteHtml}
+              <div class="spk-sample-meta">${escapeHtml(formatKnownSampleMeta(sample))}</div>
+              <p class="spk-sample-meta" data-spk-audio-err hidden></p>
+            </div>
+          </div>
+          <div class="spk-sample-actions">
+            <a class="spk-samples-link" href="${knownSampleRecordingHref(sample)}">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.open.recording'))}</a>
+            ${!confirming ? `<button type="button" class="spk-sample-step-btn" data-spk-ask-remove="${escapeHtml(speaker.entity_id)}">${escapeHtml(notThemLabel)}</button>` : ''}
+          </div>
+        </div>
+        ${hasAudio ? `<div class="spk-sample-progress" data-spk-progress role="status" hidden><span>${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.playing'))}</span><div class="spk-sample-bar"><div class="spk-sample-bar-fill" data-spk-bar-fill></div></div>${durLabel}</div>` : ''}
+        ${confirming ? `
+          <div class="spk-sample-confirm" role="group">
+            <p class="spk-sample-confirm-title">${escapeHtml(removeTitle)}</p>
+            <p>${escapeHtml(removeBody)}</p>
+            ${entry.error ? `<p class="spk-card-line">${escapeHtml(entry.error)}</p>` : ''}
+            <div class="spk-sample-confirm-actions">
+              <button type="button" class="spk-btn-danger" data-spk-confirm-remove="${escapeHtml(speaker.entity_id)}" ${entry.removing ? 'disabled' : ''}>${escapeHtml(removeConfirmLabel)}</button>
+              <button type="button" class="spk-sample-step-btn" data-spk-cancel-remove="${escapeHtml(speaker.entity_id)}" ${entry.removing ? 'disabled' : ''}>${escapeHtml(keepLabel)}</button>
+            </div>
+          </div>` : ''}
+      </div>
+    `;
+  }
+
   function renderKnown(data) {
     lastKnownData = data;
     const speakers = data.speakers || [];
@@ -5620,13 +6072,24 @@ function runOverview(ctx, page) {
     const query = knownFilter.value.trim().toLowerCase();
     const renderCard = (speaker) => {
       const href = `/app/speakers/${TODAY}?speaker=${encodeURIComponent(speaker.entity_id)}`;
+      const expanded = knownListenState.expandedId === speaker.entity_id;
+      const count = Number(speaker.embedding_count || 0);
+      const allSamplesLabel = count > 0
+        ? window.JournalI18n.render('journal.window.speakers.known.all.samples', [...speakerCountArgs('samples', count)])
+        : COPY.SPK_VIEW_VOICE_SAMPLES;
+      const listenLabel = expanded
+        ? window.JournalI18n.render('journal.window.speakers.known.close.player')
+        : `▶ ${window.JournalI18n.render('journal.window.speakers.known.listen')}`;
       return `
-        <div class="spk-known-card"><a href="${href}">
+        <div class="spk-known-card${expanded ? ' spk-known-card--expanded' : ''}" data-spk-entity-id="${escapeHtml(speaker.entity_id)}"><a href="${href}">
           <h3 class="spk-card-title">${escapeHtml(speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet'))}</h3>
-          <p class="spk-card-line">${window.JournalI18n.renderHtml((speaker.embedding_count || 0) === 1 ? 'journal.window.speakers.known.count.sample.one' : 'journal.window.speakers.known.count.sample.other', [['count', String(speaker.embedding_count || 0)]])} · ${window.JournalI18n.renderHtml((speaker.segment_count || 0) === 1 ? 'journal.window.speakers.known.count.segment.one' : 'journal.window.speakers.known.count.segment.other', [['count', String(speaker.segment_count || 0)]])}</p>
+          <p class="spk-card-line">${window.JournalI18n.renderHtml(count === 1 ? 'journal.window.speakers.known.count.sample.one' : 'journal.window.speakers.known.count.sample.other', [['count', String(count)]])} · ${window.JournalI18n.renderHtml((speaker.segment_count || 0) === 1 ? 'journal.window.speakers.known.count.segment.one' : 'journal.window.speakers.known.count.segment.other', [['count', String(speaker.segment_count || 0)]])}</p>
           <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_CARD_LAST_HEARD_PREFIX)}: ${relativeTime(speaker.last_seen_ts)}</p>
           ${cohesion(speaker.intra_cosine_p25)}
-        </a><a class="spk-samples-link" href="/app/entities#${encodeURIComponent(speaker.entity_id)}">${escapeHtml(COPY.SPK_VIEW_VOICE_SAMPLES)}</a></div>
+        </a><div class="spk-known-footer">
+          ${count > 0 ? `<button type="button" class="spk-known-listen-btn${expanded ? ' is-open' : ''}" data-spk-listen="${escapeHtml(speaker.entity_id)}" aria-expanded="${expanded ? 'true' : 'false'}">${escapeHtml(listenLabel)}</button>` : ''}
+          <a class="spk-samples-link" href="/app/entities?tab=voice#${encodeURIComponent(speaker.entity_id)}">${escapeHtml(allSamplesLabel)}</a>
+        </div>${expanded ? renderKnownInlineDrawer(speaker) : ''}</div>
       `;
     };
     // Placeholder identities ("Speaker 1", "Speaker 2", ...) are the voices
@@ -5659,6 +6122,85 @@ function runOverview(ctx, page) {
     document.getElementById('spkKnownShowAll')?.addEventListener('click', (event) => {
       knownContainer.querySelector('.spk-known-grid')?.removeAttribute('data-capped');
       event.currentTarget.remove();
+    });
+    knownContainer.querySelectorAll('[data-spk-listen]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.spkListen;
+        stopKnownSamplePlayback();
+        if (knownListenState.expandedId === id) {
+          knownListenState.expandedId = null;
+          renderKnown(lastKnownData);
+          return;
+        }
+        knownListenState.expandedId = id;
+        const cached = knownListenState.cache.get(id);
+        if (!cached || cached.error || cached.loading) {
+          loadKnownSamplesFor(id);
+        } else {
+          cached.confirmKey = null;
+          cached.status = null;
+          renderKnown(lastKnownData);
+        }
+      });
+    });
+    knownContainer.querySelectorAll('[data-spk-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.spkStep;
+        const dir = Number(btn.dataset.dir) || 1;
+        const entry = knownListenState.cache.get(id);
+        if (!entry || !entry.items.length) return;
+        stopKnownSamplePlayback();
+        entry.confirmKey = null;
+        entry.status = null;
+        entry.index = (entry.index + dir + entry.items.length) % entry.items.length;
+        renderKnown(lastKnownData);
+      });
+    });
+    knownContainer.querySelectorAll('[data-spk-play]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.spkPlay;
+        const entry = knownListenState.cache.get(id);
+        const sample = entry?.items?.[entry.index];
+        if (!sample) return;
+        const card = btn.closest('.spk-known-card');
+        playKnownSample(
+          sample,
+          btn,
+          card?.querySelector('[data-spk-progress]'),
+          card?.querySelector('[data-spk-bar-fill]'),
+          card?.querySelector('[data-spk-audio-err]')
+        );
+      });
+    });
+    knownContainer.querySelectorAll('[data-spk-ask-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.spkAskRemove;
+        const entry = knownListenState.cache.get(id);
+        const sample = entry?.items?.[entry.index];
+        if (!entry || !sample) return;
+        entry.confirmKey = sample.key;
+        entry.error = null;
+        renderKnown(lastKnownData);
+      });
+    });
+    knownContainer.querySelectorAll('[data-spk-cancel-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.spkCancelRemove;
+        const entry = knownListenState.cache.get(id);
+        if (!entry) return;
+        entry.confirmKey = null;
+        entry.error = null;
+        renderKnown(lastKnownData);
+      });
+    });
+    knownContainer.querySelectorAll('[data-spk-confirm-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.spkConfirmRemove;
+        const speaker = (lastKnownData?.speakers || []).find((s) => s.entity_id === id);
+        const entry = knownListenState.cache.get(id);
+        const sample = entry?.items?.[entry.index];
+        if (speaker && sample) removeKnownSample(speaker, sample);
+      });
     });
   }
 
@@ -6255,6 +6797,7 @@ function runOverview(ctx, page) {
 
 
   ctx.onDispose(() => {
+    stopKnownSamplePlayback();
     if (whoIsThisSheet) {
       if (whoIsThisSheet.dialog.contains(document.activeElement)) ctx.focus(document.getElementById('main-content'));
       whoIsThisSheet.destroy();

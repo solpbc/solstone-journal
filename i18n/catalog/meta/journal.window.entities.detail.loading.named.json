@@ -1,0 +1,21 @@
+{
+  "description": "Loading status message when opening a specific named entity.",
+  "context": "Journal window, entities view. Shown in the detail loading placeholder when the entity name is already known.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2eaacb4fab0fb7689cb854ba3c536cbd9310f272d480aaac7871bd082981fb81",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

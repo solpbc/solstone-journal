@@ -1,0 +1,25 @@
+{
+  "description": "Position indicator in the inline voice sample stepper when all saved samples are loaded.",
+  "context": "Journal window, speakers view. Shows which sample is active out of the total.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8ac37f28214755e3417aab4e6cb4154d094ad4c3a431426688d6fc4f6cd217b1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

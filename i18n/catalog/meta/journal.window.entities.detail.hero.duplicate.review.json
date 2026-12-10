@@ -1,0 +1,16 @@
+{
+  "description": "Action button label to open the merge preview from the duplicate hero banner.",
+  "context": "Journal window, entities view. Button label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c565fdfff92ee140122a1a933e069bdece792f51d59d198040f4a8651333718b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

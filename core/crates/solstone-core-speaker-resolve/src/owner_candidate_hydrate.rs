@@ -3,6 +3,7 @@
 
 //! Response-time owner candidate sample hydration and evidentiary verification.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -10,7 +11,7 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::normalize_embedding;
 use solstone_core_speaker_id::embeddings::load_embeddings_file;
-use solstone_core_speaker_id::transcript::{TranscriptError, read_transcript_rows};
+use solstone_core_speaker_id::transcript::{TranscriptError, TranscriptRow, read_transcript_rows};
 
 use crate::audio_sample::{AUDIO_FORMATS, audio_info};
 use crate::owner_candidate::OwnerCandidate;
@@ -417,6 +418,179 @@ fn compute_offset(value: &Value, segment_key: &str) -> Option<f64> {
     Some(offset)
 }
 
+/// Hydrated playback metadata for one saved entity voice sample.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VoiceSamplePlayback {
+    pub removed: bool,
+    pub audio_url: Option<String>,
+    pub audio_mime: Option<String>,
+    pub text: Option<String>,
+    pub offset_s: Option<f64>,
+    pub end_s: Option<f64>,
+    pub duration_s: Option<f64>,
+}
+
+type TranscriptCacheKey = (String, String, String, String, String);
+type TranscriptCache = HashMap<TranscriptCacheKey, Option<Vec<TranscriptRow>>>;
+
+/// On-demand playback hydration for a page of saved voice samples (entity Voice
+/// tab and Speakers known-voices inline listen). Recordings in the trash or
+/// erased return `removed: true` with no audio URL or transcript quote.
+pub fn hydrate_voice_samples_playback(
+    journal_root: &Path,
+    samples: &[Value],
+) -> Vec<VoiceSamplePlayback> {
+    let mut transcript_cache: TranscriptCache = HashMap::new();
+    samples
+        .iter()
+        .map(|sample| {
+            hydrate_one_voice_sample_playback(journal_root, sample, &mut transcript_cache)
+        })
+        .collect()
+}
+
+fn hydrate_one_voice_sample_playback(
+    journal_root: &Path,
+    sample: &Value,
+    transcript_cache: &mut TranscriptCache,
+) -> VoiceSamplePlayback {
+    if sample_removed(journal_root, sample) {
+        return VoiceSamplePlayback {
+            removed: true,
+            audio_url: None,
+            audio_mime: None,
+            text: None,
+            offset_s: None,
+            end_s: None,
+            duration_s: None,
+        };
+    }
+
+    let day = sample
+        .get("day")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let stream_layout_val = sample.get("stream_layout");
+    let stream_layout_key = stream_layout_val
+        .and_then(Value::as_str)
+        .unwrap_or("named")
+        .to_owned();
+    let stream = sample
+        .get("stream")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let segment_key = sample
+        .get("segment_key")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let source = sample
+        .get("source")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let sentence_id = sample.get("sentence_id").and_then(Value::as_i64);
+    let mut duration_s = sample.get("duration_s").and_then(Value::as_f64);
+
+    let layout_res = decode_stream_layout_value(stream_layout_val);
+    let segment_dir = match lookup_segment(journal_root, day, stream, segment_key, layout_res) {
+        crate::segment_catalog::SegmentLookup::Present(path) => Some(path),
+        _ => None,
+    };
+
+    let (audio_url, audio_mime) = match (segment_dir.as_deref(), layout_res) {
+        (Some(dir), Ok(layout)) => audio_info(dir, day, stream, segment_key, source, layout),
+        _ => (None, None),
+    };
+
+    let mut text = None;
+    let mut offset_s = None;
+    let mut end_s = None;
+
+    if let (Some(dir), Some(sid)) = (segment_dir.as_deref(), sentence_id) {
+        let cache_key = (
+            day.to_owned(),
+            stream_layout_key,
+            stream.to_owned(),
+            segment_key.to_owned(),
+            source.to_owned(),
+        );
+        let rows = transcript_cache.entry(cache_key).or_insert_with(|| {
+            let path = dir.join(format!("{source}.jsonl"));
+            let bytes = fs::read(&path).ok()?;
+            read_transcript_rows(&bytes).ok().map(|r| r.rows)
+        });
+        if let Some(rows) = rows.as_deref() {
+            let mut matches = rows.iter().filter(|r| r.sentence_id == sid);
+            if let Some(row) = matches.next()
+                && matches.next().is_none()
+            {
+                let raw_text = row
+                    .value
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .unwrap_or_default();
+                if !raw_text.is_empty() {
+                    text = Some(raw_text.to_owned());
+                }
+                offset_s = compute_row_field_offset(&row.value, "start", segment_key);
+                end_s = compute_row_field_offset(&row.value, "end", segment_key);
+                if let (Some(start), Some(end)) = (offset_s, end_s)
+                    && end > start
+                {
+                    duration_s = Some(end - start);
+                }
+            }
+        }
+    }
+
+    VoiceSamplePlayback {
+        removed: false,
+        audio_url,
+        audio_mime,
+        text,
+        offset_s,
+        end_s,
+        duration_s,
+    }
+}
+
+fn compute_row_field_offset(value: &Value, field: &str, segment_key: &str) -> Option<f64> {
+    let timing_limit = parse_segment_key_timing(segment_key).and_then(|(_, dur)| dur);
+    if let Some(num) = value
+        .get("timing")
+        .and_then(|t| t.get(field))
+        .and_then(Value::as_f64)
+        && num.is_finite()
+        && num >= 0.0
+        && timing_limit.is_none_or(|dur| num <= dur + 1.0)
+    {
+        return Some(num);
+    }
+
+    let field_val = value.get(field)?;
+    let statement_s = if let Some(time_str) = field_val.as_str() {
+        time_to_seconds(time_str)? as f64
+    } else {
+        let num = field_val.as_f64()?;
+        if !num.is_finite() || num < 0.0 {
+            return None;
+        }
+        num
+    };
+    let (segment_start_s, duration_s) = parse_segment_key_timing(segment_key)?;
+    let offset = if field_val.is_string() || statement_s >= segment_start_s {
+        (statement_s - segment_start_s).max(0.0)
+    } else {
+        statement_s
+    };
+    if let Some(dur) = duration_s
+        && offset > dur + 1.0
+    {
+        return None;
+    }
+    Some(offset)
+}
+
 fn parse_segment_key_timing(segment_key: &str) -> Option<(f64, Option<f64>)> {
     let (time_part, rest) = segment_key.split_once('_')?;
     if time_part.len() < 6 {
@@ -814,5 +988,80 @@ mod tests {
         assert_eq!(hydrated[1]["evidence_state"], "mismatch");
         assert_eq!(hydrated[1]["evidence_reason"], "embedding_missing");
         assert_eq!(hydrated[1]["artifact_eligible"], false);
+    }
+
+    #[test]
+    fn voice_samples_playback_hydrates_audio_quote_and_honors_removed_segments() {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let seg_dir = root.join("chronicle/20260918/watch/143000_120");
+        fs::create_dir_all(&seg_dir).unwrap();
+        let transcript = concat!(
+            "{\"created_at\": 1}\n",
+            "{\"sentence_id\": 1, \"text\": \"first spoken line\", \"timing\": {\"start\": 4.5, \"end\": 7.25}}\n",
+            "{\"sentence_id\": 2, \"text\": \"second line\", \"start\": \"14:30:10\", \"end\": \"14:30:14\"}\n",
+        );
+        fs::write(seg_dir.join("audio.jsonl"), transcript).unwrap();
+        fs::write(seg_dir.join("audio.flac"), b"fake-flac").unwrap();
+
+        let removed_seg = root.join("chronicle/20260919/watch/090000_60");
+        fs::create_dir_all(&removed_seg).unwrap();
+        fs::write(
+            removed_seg.join("audio.jsonl"),
+            "{\"created_at\": 1}\n{\"sentence_id\": 1, \"text\": \"should stay hidden\", \"timing\": {\"start\": 1.0, \"end\": 2.0}}\n",
+        )
+        .unwrap();
+        fs::write(removed_seg.join("audio.flac"), b"fake-flac").unwrap();
+        fs::write(removed_seg.join("tombstone.json"), b"{\"removed\": true}").unwrap();
+
+        let samples = vec![
+            json!({
+                "day": "20260918",
+                "stream_layout": "named",
+                "stream": "watch",
+                "segment_key": "143000_120",
+                "source": "audio",
+                "sentence_id": 1,
+            }),
+            json!({
+                "day": "20260918",
+                "stream_layout": "named",
+                "stream": "watch",
+                "segment_key": "143000_120",
+                "source": "audio",
+                "sentence_id": 2,
+            }),
+            json!({
+                "day": "20260919",
+                "stream_layout": "named",
+                "stream": "watch",
+                "segment_key": "090000_60",
+                "source": "audio",
+                "sentence_id": 1,
+            }),
+        ];
+
+        let out = hydrate_voice_samples_playback(root, &samples);
+        assert_eq!(out.len(), 3);
+
+        assert!(!out[0].removed);
+        assert_eq!(
+            out[0].audio_url.as_deref(),
+            Some("/app/speakers/api/serve_audio/20260918/watch/143000_120/audio.flac")
+        );
+        assert_eq!(out[0].text.as_deref(), Some("first spoken line"));
+        assert_eq!(out[0].offset_s, Some(4.5));
+        assert_eq!(out[0].end_s, Some(7.25));
+        assert_eq!(out[0].duration_s, Some(2.75));
+
+        assert!(!out[1].removed);
+        assert_eq!(out[1].text.as_deref(), Some("second line"));
+        assert_eq!(out[1].offset_s, Some(10.0));
+        assert_eq!(out[1].end_s, Some(14.0));
+        assert_eq!(out[1].duration_s, Some(4.0));
+
+        assert!(out[2].removed);
+        assert!(out[2].audio_url.is_none());
+        assert!(out[2].text.is_none());
     }
 }

@@ -5109,3 +5109,33 @@ journal.window.transcripts.speech.provenance.timing.segment = la riproduzione sa
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } usa file del parlato già presenti sul computer del tuo diario, senza alcun download aggiuntivo.
 
 journal.window.transcripts.speech.provenance.hindi.script.note = le parole inglesi pronunciate in { $language } compaiono in devanagari così come suonano.
+
+journal.window.speakers.known.listen = ascolta
+
+journal.window.speakers.known.close.player = chiudi lettore
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } campione
+    [many] tutti i { $samples } campioni
+   *[other] tutti i { $samples } campioni
+}
+
+journal.window.speakers.known.sample.counter = campione { $current } di { $total }
+
+journal.window.speakers.known.sample.counter.capped = campione { $current } di { $shown } ({ $total } salvati)
+
+journal.window.speakers.known.sample.prev = prec.
+
+journal.window.speakers.known.sample.next = avanti
+
+journal.window.speakers.known.not.them.remove = non è { $name }, rimuovi
+
+journal.window.speakers.known.not.them.remove.unnamed = non è questa persona, rimuovi
+
+journal.window.speakers.known.open.recording = apri la registrazione
+
+journal.window.speakers.known.samples.loading = caricamento dei campioni di voce…
+
+journal.window.speakers.known.samples.empty = nessun campione di voce salvato trovato.
+
+journal.window.speakers.known.samples.error = impossibile caricare i campioni di voce.

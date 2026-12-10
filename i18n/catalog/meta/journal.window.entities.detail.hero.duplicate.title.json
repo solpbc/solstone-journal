@@ -1,0 +1,21 @@
+{
+  "description": "Banner heading when an open merge suggestion exists for this entity.",
+  "context": "Journal window, entities view. Hero banner heading naming a possible duplicate entity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "other_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f1943dc92e2502759cdb3e1818342ab78529737dcdab0e7f5309e264a5e46d0f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

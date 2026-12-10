@@ -4795,3 +4795,32 @@ journal.window.transcripts.speech.provenance.timing.segment = ऑडियो �
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } आपके जर्नल के कंप्यूटर पर पहले से मौजूद बोली फ़ाइलों का इस्तेमाल करती है, बिना किसी अतिरिक्त डाउनलोड के।
 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } बोली में आने वाले अंग्रेज़ी शब्द जैसे सुनाई देते हैं, वैसे देवनागरी में दिखाई देते हैं।
+
+journal.window.speakers.known.listen = सुनें
+
+journal.window.speakers.known.close.player = प्लेयर बंद करें
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } नमूना
+   *[other] सभी { $samples } नमूने
+}
+
+journal.window.speakers.known.sample.counter = नमूना { $current } / { $total }
+
+journal.window.speakers.known.sample.counter.capped = नमूना { $current } / { $shown } ({ $total } सहेजे गए)
+
+journal.window.speakers.known.sample.prev = पिछला
+
+journal.window.speakers.known.sample.next = आगे
+
+journal.window.speakers.known.not.them.remove = यह { $name } नहीं हैं, हटाएँ
+
+journal.window.speakers.known.not.them.remove.unnamed = यह व्यक्ति नहीं हैं, हटाएँ
+
+journal.window.speakers.known.open.recording = रिकॉर्डिंग खोलें
+
+journal.window.speakers.known.samples.loading = आवाज़ के नमूने लोड हो रहे हैं…
+
+journal.window.speakers.known.samples.empty = कोई सहेजा गया आवाज़ का नमूना नहीं मिला।
+
+journal.window.speakers.known.samples.error = आवाज़ के नमूने लोड नहीं हो सके।

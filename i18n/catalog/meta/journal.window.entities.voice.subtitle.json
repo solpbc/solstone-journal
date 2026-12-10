@@ -1,0 +1,21 @@
+{
+  "description": "Subtitle at the top of a named person's voice samples tab.",
+  "context": "Journal window, entities view. Explains that audio loads on demand and lets the owner remove mismatched samples.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "54774de19a14f73a334b5d3a40a9acec9fc4749819523c4748c0755b2af3bcfc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

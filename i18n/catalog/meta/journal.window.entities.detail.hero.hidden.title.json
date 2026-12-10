@@ -1,0 +1,21 @@
+{
+  "description": "Banner heading when viewing a hidden entity.",
+  "context": "Journal window, entities view. Hero banner heading for a hidden entity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bb8f482afd6b3b12c4af48e40f11e184b6f8c59ef4c60398a4f9d01f6d7aa54d",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

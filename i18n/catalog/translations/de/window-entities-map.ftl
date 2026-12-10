@@ -4978,3 +4978,52 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = wo zwei
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = dein Journal konnte einen Teil der Ortsdaten für diesen Tag nicht lesen.
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = deine Uhr liefert nur einen ungefähren Standort. damit lässt sich die Ortschaft benennen, aber nicht das Gebäude.
+
+journal.window.entities.detail.tabs.label = Entitätsbereiche
+
+journal.window.entities.detail.tab.voice = Stimme
+
+journal.window.entities.detail.tab.manage = verwalten
+
+journal.window.entities.detail.hero.clue.badge = Hinweis
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } ist ausgeblendet
+
+journal.window.entities.detail.hero.hidden.body = die Notizen und Fundstellen in seinen Facetten bleiben aus der Suche heraus, und verbundene Agenten können sie nicht erreichen. durch Einblenden kommt alles zurück.
+
+journal.window.entities.detail.hero.id.title = dieser Name sieht wie eine ID aus
+
+journal.window.entities.detail.hero.id.body = es gibt noch keine Notizen. blende ihn aus, oder
+
+journal.window.entities.detail.hero.duplicate.title = mögliches Duplikat: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = Zusammenführung prüfen
+
+journal.window.entities.detail.loading.named = { $entity_name } wird geladen…
+
+journal.window.entities.detail.moments.hidden.notice = Notizen sind ausgeblendet, solange { $entity_name } ausgeblendet ist. blende oben wieder ein, um sie zurückzuholen.
+
+journal.window.entities.connections.direct.heading = direkter Nachweis ({ $count })
+
+journal.window.entities.connections.calendar.heading = nur aus deinem Kalender ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } nur aus gemeinsamen Terminen
+   *[other] { $events } nur aus gemeinsamen Terminen
+}
+
+journal.window.entities.voice.subtitle = Audio wird erst beim Abspielen geladen. entferne jede Probe, die nicht { $name } ist.
+
+journal.window.entities.voice.subtitle.unnamed = Audio wird erst beim Abspielen geladen. entferne jede Probe, die nicht hierher gehört.
+
+journal.window.entities.voice.play = Probe abspielen
+
+journal.window.entities.voice.stop = Probe anhalten
+
+journal.window.entities.voice.playing = Probe wird abgespielt…
+
+journal.window.entities.voice.recording.removed = Aufnahme aus deinem Journal entfernt
+
+journal.window.entities.voice.audio.unavailable = Audioprobe nicht verfügbar
+
+journal.window.entities.voice.removed.done = Stimmprobe entfernt.

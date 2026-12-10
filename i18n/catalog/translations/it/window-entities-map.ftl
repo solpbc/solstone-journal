@@ -5356,3 +5356,53 @@ journal.window.facets.experiences.error.group.choose.space = questo gruppo elenc
 journal.window.facets.experiences.error.group.no.listing = questo gruppo non ha ancora elencato uno spazio di ricordi condivisi.
 
 journal.window.facets.experiences.error.group.sign.in = accedi di nuovo ad Atmosphere così il tuo diario potrà controllare chi può leggere i ricordi di questo gruppo.
+
+journal.window.entities.detail.tabs.label = sezioni dell’entità
+
+journal.window.entities.detail.tab.voice = voce
+
+journal.window.entities.detail.tab.manage = gestisci
+
+journal.window.entities.detail.hero.clue.badge = indizio
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } è nascosto
+
+journal.window.entities.detail.hero.hidden.body = le sue note e i suoi rilevamenti nelle sue faccette restano fuori dalla ricerca, e gli agenti connessi non possono accedervi. mostrarlo di nuovo li riporta indietro.
+
+journal.window.entities.detail.hero.id.title = questo nome sembra un ID
+
+journal.window.entities.detail.hero.id.body = non ha ancora note. nascondilo, oppure
+
+journal.window.entities.detail.hero.duplicate.title = possibile duplicato: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = rivedi unione
+
+journal.window.entities.detail.loading.named = caricamento di { $entity_name }…
+
+journal.window.entities.detail.moments.hidden.notice = le note sono nascoste finché { $entity_name } rimane nascosto. mostralo sopra per recuperarle.
+
+journal.window.entities.connections.direct.heading = prova diretta ({ $count })
+
+journal.window.entities.connections.calendar.heading = solo dal tuo calendario ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } solo da eventi condivisi
+    [many] { $events } solo da eventi condivisi
+   *[other] { $events } solo da eventi condivisi
+}
+
+journal.window.entities.voice.subtitle = l’audio si carica quando riproduci un campione. rimuovi qualsiasi campione che non sia di { $name }.
+
+journal.window.entities.voice.subtitle.unnamed = l’audio si carica quando riproduci un campione. rimuovi qualsiasi campione che non appartenga qui.
+
+journal.window.entities.voice.play = riproduci campione
+
+journal.window.entities.voice.stop = ferma campione
+
+journal.window.entities.voice.playing = riproduzione campione…
+
+journal.window.entities.voice.recording.removed = registrazione rimossa dal tuo diario
+
+journal.window.entities.voice.audio.unavailable = campione audio non disponibile
+
+journal.window.entities.voice.removed.done = campione di voce rimosso.

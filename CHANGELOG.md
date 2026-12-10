@@ -12,11 +12,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- in the whole-journal view on entities, each person or thing's page now leads with a profile header and tabs for moments, connections, facets, and manage, plus voice for people, putting notes first while loading other tabs when you open them. opening a whole-journal link to someone or something goes straight to their page without loading the full list first.
+- saved voice samples now play with their spoken line on both a person's voice tab in entities and each known voice card on speakers, where you can listen and remove a mismatched sample inline.
 - connected agents now receive shorter descriptions for your journal's tools, cutting the tool overhead they load on every turn by roughly half without changing what those tools can read or do.
 - when you correct who spoke in a recording, who you spoke with on the today page and the entities page now updates once your journal next catches up in the background, rather than on the next page load.
 - the year view shows its days sooner. places and names now load when you open threads, and while the year loads the page says so instead of staying blank.
 - the day pages, entities and the agents app now say a day the same way: today, yesterday, a weekday within the last week, then a date. request times in the agents app read the same way.
-- an entity opened from a link loads sooner, because it no longer waits for the whole list first.
 
 ### Fixed
 

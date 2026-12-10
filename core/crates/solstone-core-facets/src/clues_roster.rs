@@ -14,11 +14,13 @@ use std::path::Path;
 
 use serde::Serialize;
 use serde_json::Value;
-use solstone_core_entity::read_identity_map;
+use solstone_core_entity::{
+    ResolvedEntityIdentities, every_journal_entity_with_resolved_identities,
+};
 
 use crate::{
     FacetDeclarationSnapshot, FacetStoreError, ScopedFacetEntity,
-    list_scoped_facet_entities_tolerant_with_resolved_ids, observation_summary,
+    list_scoped_facet_entities_tolerant_with_identities, observation_summary,
     observe_declared_facet_inventory, observe_facet_declaration,
 };
 
@@ -162,9 +164,8 @@ pub fn compute_facet_clues_roster(
         });
     }
 
-    let resolved: HashMap<String, String> = read_identity_map(journal_root)
-        .map(|map| map.resolved)
-        .unwrap_or_default();
+    let (_, resolved_identities) = every_journal_entity_with_resolved_identities(journal_root)
+        .unwrap_or_else(|_| (Vec::new(), HashMap::new()));
 
     let titles_by_facet: HashMap<String, String> = enabled_decls
         .iter()
@@ -187,12 +188,12 @@ pub fn compute_facet_clues_roster(
     let mut notes_by_entity: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
 
     for (facet, _) in &enabled_decls {
-        let live = list_scoped_facet_entities_tolerant_with_resolved_ids(
+        let live = list_scoped_facet_entities_tolerant_with_identities(
             journal_root,
             facet,
             false,
             false,
-            &resolved,
+            &resolved_identities,
         )
         .unwrap_or_default();
         let mut has_principal = false;
@@ -343,6 +344,221 @@ pub fn compute_facet_clues_roster(
         facets,
         muted_facets,
         clue_facet_by_entity,
+    })
+}
+
+/// Single-entity clue result matching [`compute_facet_clues_roster`] without
+/// scanning observations across every facet when avoidable.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EntityClueStatus {
+    pub clue_facet: Option<String>,
+    pub active_facet_count: usize,
+}
+
+/// Per-facet active link stats for one entity:
+/// `facet_slug -> Vec<(relationship_dir, observation_count, latest_observed_at)>`.
+pub type EntityFacetActiveLinks = BTreeMap<String, Vec<(String, usize, Option<i64>)>>;
+
+/// Determine whether `entity_id` currently occupies a top-20 clue slot in one
+/// active facet, reusing preloaded identities and the entity's own per-facet
+/// link observation counts.
+pub fn clue_facet_for_entity(
+    journal_root: &Path,
+    entity_id: &str,
+    entity_identity: &Value,
+    entity_active_links: &EntityFacetActiveLinks,
+    resolved_identities: &ResolvedEntityIdentities,
+) -> Result<EntityClueStatus, FacetStoreError> {
+    let inventory = observe_declared_facet_inventory(journal_root)?;
+    let mut enabled_facets: Vec<String> = Vec::new();
+    for facet in &inventory.enabled {
+        if let Ok(Some(_)) = observe_facet_declaration(journal_root, facet) {
+            enabled_facets.push(facet.clone());
+        }
+    }
+    let active_facet_count = enabled_facets.len();
+    if active_facet_count < 2
+        || entity_identity.get("blocked") == Some(&Value::Bool(true))
+        || is_principal_identity(entity_identity)
+    {
+        return Ok(EntityClueStatus {
+            clue_facet: None,
+            active_facet_count,
+        });
+    }
+
+    let mut by_facet: BTreeMap<String, usize> = BTreeMap::new();
+    for facet in &enabled_facets {
+        if let Some(links) = entity_active_links.get(facet)
+            && !links.is_empty()
+        {
+            let total = links
+                .iter()
+                .map(|(_, count, _)| *count)
+                .fold(0usize, usize::saturating_add);
+            by_facet.insert(facet.clone(), total);
+        }
+    }
+    if by_facet.is_empty() {
+        return Ok(EntityClueStatus {
+            clue_facet: None,
+            active_facet_count,
+        });
+    }
+
+    let Some((winner_facet, _)) = majority_facet(&by_facet) else {
+        return Ok(EntityClueStatus {
+            clue_facet: None,
+            active_facet_count,
+        });
+    };
+
+    let winner_links = list_scoped_facet_entities_tolerant_with_identities(
+        journal_root,
+        &winner_facet,
+        false,
+        false,
+        resolved_identities,
+    )
+    .unwrap_or_default();
+    let winner_live: Vec<ScopedFacetEntity> = winner_links
+        .into_iter()
+        .filter(|e| !is_principal_identity(&e.identity))
+        .collect();
+
+    if !winner_live.iter().any(|e| e.entity_id == entity_id) {
+        return Ok(EntityClueStatus {
+            clue_facet: None,
+            active_facet_count,
+        });
+    }
+
+    if winner_live.len() <= MAX_CLUES_PER_FACET {
+        return Ok(EntityClueStatus {
+            clue_facet: Some(winner_facet),
+            active_facet_count,
+        });
+    }
+
+    let my_name_lower = identity_field(entity_identity, "name").to_lowercase();
+    let my_best = entity_active_links.get(&winner_facet).and_then(|links| {
+        links
+            .iter()
+            .map(|(rel_dir, count, obs)| {
+                (
+                    Reverse(*count),
+                    Reverse(obs.unwrap_or(0)),
+                    my_name_lower.clone(),
+                    rel_dir.clone(),
+                )
+            })
+            .min()
+    });
+    let Some(my_best_key) = my_best else {
+        return Ok(EntityClueStatus {
+            clue_facet: None,
+            active_facet_count,
+        });
+    };
+
+    // Score every other link in winner_facet and keep only links that rank
+    // ahead of our best link.
+    let mut winner_totals_by_entity: HashMap<String, usize> = HashMap::new();
+    let mut better_links: Vec<String> = Vec::new();
+    for entry in &winner_live {
+        if entry.entity_id == entity_id {
+            continue;
+        }
+        let (notes, latest_observed_at) = observation_signal(journal_root, &winner_facet, entry);
+        let total_entry = winner_totals_by_entity
+            .entry(entry.entity_id.clone())
+            .or_insert(0);
+        *total_entry = total_entry.saturating_add(notes);
+        let entry_key = (
+            Reverse(notes),
+            Reverse(latest_observed_at.unwrap_or(0)),
+            identity_field(&entry.identity, "name").to_lowercase(),
+            entry.relationship_dir.clone(),
+        );
+        if entry_key < my_best_key {
+            better_links.push(entry.entity_id.clone());
+        }
+    }
+
+    if better_links.len() < MAX_CLUES_PER_FACET {
+        return Ok(EntityClueStatus {
+            clue_facet: Some(winner_facet),
+            active_facet_count,
+        });
+    }
+
+    // Only competitors that beat our rank in winner_facet need cross-facet
+    // distinctiveness checks. Load other enabled facets' links once.
+    let candidate_ids: std::collections::HashSet<&str> =
+        better_links.iter().map(String::as_str).collect();
+    let mut other_links_by_entity: HashMap<String, Vec<(String, ScopedFacetEntity)>> =
+        HashMap::new();
+    for other_facet in &enabled_facets {
+        if other_facet == &winner_facet {
+            continue;
+        }
+        let other_live = list_scoped_facet_entities_tolerant_with_identities(
+            journal_root,
+            other_facet,
+            false,
+            false,
+            resolved_identities,
+        )
+        .unwrap_or_default();
+        for link in other_live {
+            if candidate_ids.contains(link.entity_id.as_str()) {
+                other_links_by_entity
+                    .entry(link.entity_id.clone())
+                    .or_default()
+                    .push((other_facet.clone(), link));
+            }
+        }
+    }
+
+    let mut distinctive_cache: HashMap<String, bool> = HashMap::new();
+    let mut distinctive_better = 0usize;
+    for comp_id in &better_links {
+        let is_distinct = if let Some(&cached) = distinctive_cache.get(comp_id) {
+            cached
+        } else {
+            let distinct = match other_links_by_entity.get(comp_id) {
+                None => true,
+                Some(others) => {
+                    let mut comp_by_facet: BTreeMap<String, usize> = BTreeMap::new();
+                    comp_by_facet.insert(
+                        winner_facet.clone(),
+                        winner_totals_by_entity.get(comp_id).copied().unwrap_or(0),
+                    );
+                    for (other_facet, link) in others {
+                        let (count, _) = observation_signal(journal_root, other_facet, link);
+                        let slot = comp_by_facet.entry(other_facet.clone()).or_insert(0);
+                        *slot = slot.saturating_add(count);
+                    }
+                    is_facet_distinctive(&winner_facet, &comp_by_facet)
+                }
+            };
+            distinctive_cache.insert(comp_id.clone(), distinct);
+            distinct
+        };
+        if is_distinct {
+            distinctive_better += 1;
+            if distinctive_better >= MAX_CLUES_PER_FACET {
+                return Ok(EntityClueStatus {
+                    clue_facet: None,
+                    active_facet_count,
+                });
+            }
+        }
+    }
+
+    Ok(EntityClueStatus {
+        clue_facet: Some(winner_facet),
+        active_facet_count,
     })
 }
 
@@ -633,5 +849,50 @@ mod tests {
         );
         assert_eq!(roster.clue_facet_by_entity.get("alice"), None);
         assert_eq!(roster.clue_facet_by_entity.get("owner"), None);
+
+        // Single-entity fast path must match compute_facet_clues_roster for every entity.
+        let (_, resolved_identities) =
+            every_journal_entity_with_resolved_identities(root.path()).unwrap();
+        let enabled_facets = ["work", "home"];
+        for (entity_id, (_, identity)) in &resolved_identities {
+            let mut active_links: BTreeMap<String, Vec<(String, usize, Option<i64>)>> =
+                BTreeMap::new();
+            for facet in enabled_facets {
+                let links = crate::list_scoped_facet_links_for_entity(
+                    root.path(),
+                    facet,
+                    entity_id,
+                    entity_id,
+                    identity,
+                    false,
+                )
+                .unwrap();
+                for link in links {
+                    let (count, obs) = observation_signal(root.path(), facet, &link);
+                    active_links.entry(facet.to_owned()).or_default().push((
+                        link.relationship_dir,
+                        count,
+                        obs,
+                    ));
+                }
+            }
+            let status = clue_facet_for_entity(
+                root.path(),
+                entity_id,
+                identity,
+                &active_links,
+                &resolved_identities,
+            )
+            .unwrap();
+            assert_eq!(status.active_facet_count, 2, "entity={entity_id}");
+            assert_eq!(
+                status.clue_facet.as_deref(),
+                roster
+                    .clue_facet_by_entity
+                    .get(entity_id)
+                    .map(String::as_str),
+                "clue_facet_for_entity diverged for entity={entity_id}"
+            );
+        }
     }
 }

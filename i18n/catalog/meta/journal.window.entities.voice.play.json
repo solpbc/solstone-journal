@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the button that plays a saved voice sample.",
+  "context": "Journal window, entities and speakers views. Play button aria-label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f4f9a725e90d3a94290fcbf2bc2215902d25656218cea52bcd1355dfcb2138d4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4667,3 +4667,32 @@ journal.window.transcripts.speech.provenance.timing.segment = die Wiedergabe spr
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } nutzt Sprachdateien, die bereits auf dem Computer deines Journals liegen, ohne zusätzlichen Download.
 
 journal.window.transcripts.speech.provenance.hindi.script.note = englische Wörter in gesprochenem { $language } erscheinen in Devanagari so, wie sie klingen.
+
+journal.window.speakers.known.listen = anhören
+
+journal.window.speakers.known.close.player = Player schließen
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } Probe
+   *[other] alle { $samples } Proben
+}
+
+journal.window.speakers.known.sample.counter = Probe { $current } von { $total }
+
+journal.window.speakers.known.sample.counter.capped = Probe { $current } von { $shown } ({ $total } gespeichert)
+
+journal.window.speakers.known.sample.prev = zurück
+
+journal.window.speakers.known.sample.next = weiter
+
+journal.window.speakers.known.not.them.remove = nicht { $name }, entfernen
+
+journal.window.speakers.known.not.them.remove.unnamed = nicht diese Person, entfernen
+
+journal.window.speakers.known.open.recording = Aufnahme öffnen
+
+journal.window.speakers.known.samples.loading = Stimmproben werden geladen…
+
+journal.window.speakers.known.samples.empty = keine gespeicherten Stimmproben gefunden.
+
+journal.window.speakers.known.samples.error = Stimmproben konnten nicht geladen werden.

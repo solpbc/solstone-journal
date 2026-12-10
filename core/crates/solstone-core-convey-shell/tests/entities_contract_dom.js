@@ -1171,6 +1171,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const p = await boot(env);
     listRows(p)[3].click();
     await settle();
+    p.byId('journal-tab-manage').click();
+    await settle();
     const button = p.byId('journal-detail-delete-btn');
     button.focus();
     button.click();
@@ -1200,6 +1202,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
   await test('back with the delete dialog open, focus on its button, puts focus on the row, not the page', async () => {
     const p = await boot(env);
     listRows(p)[3].click();
+    await settle();
+    p.byId('journal-tab-manage').click();
     await settle();
     p.byId('journal-detail-delete-btn').click();
     await settle();
@@ -1232,6 +1236,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const serve = journal(copy);
     const answers = (url, opts) => (opts?.method === 'DELETE' ? { success: true, trash: { id: 't1', erase_at: null } } : serve(url, opts));
     const p = await boot(env, '/app/entities/#p3', { answers });
+    p.byId('journal-tab-manage').click();
+    await settle();
     const button = p.byId('journal-detail-delete-btn');
     button.focus();
     button.click();
@@ -1245,6 +1251,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
 
   await test('a dialog closed after its opener has gone leaves focus in the view', async () => {
     const p = await boot(env, '/app/entities/#p3');
+    p.byId('journal-tab-manage').click();
+    await settle();
     const button = p.byId('journal-detail-delete-btn');
     button.focus();
     button.click();
@@ -1440,6 +1448,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
       return serve(url, opts);
     };
     const p = await boot(env, '/app/entities/#p3', { answers });
+    p.byId('journal-tab-connections').click();
+    await settle();
     p.byId('journal-detail-connections').querySelector('.entity-conn-with-you-toggle').click();
     await settle();
     const days = p.byId('journal-detail-connections').querySelectorAll('a.entity-conn-evidence-date').map((a) => a.getAttribute('href'));
@@ -1683,6 +1693,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
       },
     });
     const normal = await open({ is_principal: false, blocked: false });
+    normal.byId('journal-tab-manage').click();
+    await settle();
     assert.ok(normal.visible('journal-lifecycle-hide-card'), 'hide card is shown');
     assert.ok(normal.visible('journal-lifecycle-delete-card'), 'delete card is shown beside hide for non-principal');
     normal.byId('journal-detail-delete-btn').click();
@@ -1690,6 +1702,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(normal.byId('entityDeleteModalHideInstead').hidden, false, 'delete modal offers hide instead for active non-principal entity');
 
     const principal = await open({ is_principal: true, blocked: false });
+    principal.byId('journal-tab-manage').click();
+    await settle();
     assert.ok(!principal.visible('journal-lifecycle-delete-card'), 'principal omits delete card');
     assert.strictEqual(principal.byId('journal-detail-block-btn').disabled, true, 'principal cannot be hidden');
   });
@@ -2088,6 +2102,78 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialUndo, 'partial undo failure reloads entity');
     assert.strictEqual(p.notices.length, noticesBeforePartialUndo + 1, 'partial undo failure emits restore error toast');
     failUrls.clear();
+  });
+
+  await test('deep-linking an entity opens moments first, skips summary and tidy-up, and lazy-loads other tabs', async () => {
+    const serve = journal(copy);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.voice_sample_count = 2;
+        body.looks_like_id = false;
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/network') {
+        return {
+          resolved: 'p3',
+          reference_day: '20261101',
+          neighbors: [
+            { entity_id: 'n1', name: 'Direct Peer', evidence_class: 'semantic', total: 3, last_day: '20261101', kinds: { 'spoke-with': { count: 3 } } },
+            { entity_id: 'n2', name: 'Event Peer', evidence_class: 'attendance', total: 2, last_day: '20261030', kinds: { 'attended-with': { count: 2 } } },
+          ],
+        };
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/voice-samples') {
+        return { total: 1, cursor: null, items: [{ key: 'k1', day: '20261101', stream: 'watch', stream_layout: 'named', segment_key: '080000_60', source: 'audio', sentence_id: 1, removed: false, audio_url: '/app/speakers/api/serve_audio/20261101/watch/080000_60/audio.flac', text: 'hello there', offset_s: 1.0, end_s: 3.0, duration_s: 2.0 }] };
+      }
+      return serve(url, opts);
+    };
+    const p = await boot(env, '/app/entities/#p3', { answers });
+    assert.strictEqual(p.reads('/app/entities/api/journal/summary').length, 0, 'deep-link skips journal summary');
+    assert.strictEqual(p.reads('/app/entities/api/journal/tidy-up').length, 0, 'deep-link skips tidy-up');
+    assert.strictEqual(p.reads('/app/entities/api/network').length, 0, 'connections tab lazy-loads on click');
+    assert.strictEqual(p.reads('/app/entities/api/journal/entity/p3/voice-samples').length, 0, 'voice tab lazy-loads on click');
+    assert.strictEqual(p.reads('/app/entities/api/merge-candidates').length, 0, 'manage tab lazy-loads on click');
+    assert.strictEqual(p.byId('journal-tab-moments').getAttribute('aria-selected'), 'true', 'moments tab is active on open');
+    assert.strictEqual(p.byId('journal-tab-count-voice').textContent, '2', 'voice tab badge comes from single-entity payload');
+
+    // Connections tab lazy-loads once and folds events-only peers behind a disclosure
+    p.byId('journal-tab-connections').click();
+    await settle();
+    assert.strictEqual(p.reads('/app/entities/api/network').length, 1, 'connections reads once when opened');
+    assert.ok(p.byId('journal-detail-connections').querySelector('.entity-conn-events-disclosure'), 'events-only peers fold behind disclosure');
+
+    // Voice tab lazy-loads hydrated samples with ?hydrate=1
+    p.byId('journal-tab-voice').click();
+    await settle();
+    const voiceReads = p.calls.filter((c) => c.url.includes('/voice-samples'));
+    assert.strictEqual(voiceReads.length, 1, 'voice tab reads once when opened');
+    assert.ok(voiceReads[0].url.includes('hydrate=1'), 'voice tab requests hydrated playback data');
+
+    // Manage tab lazy-loads history & merge-candidates once
+    p.byId('journal-tab-manage').click();
+    await settle();
+    assert.strictEqual(p.reads('/app/entities/api/merge-candidates').length, 1, 'manage tab reads merge-candidates when opened');
+
+    // Navigating back to the list loads summary on demand
+    p.q('#journal-entity-detail-view [data-entities-action="list"]').click();
+    await settle();
+    assert.strictEqual(p.reads('/app/entities/api/journal/summary').length, 1, 'returning to list loads summary');
+  });
+
+  await test('deep-linking with ?tab=voice opens the voice tab immediately', async () => {
+    const serve = journal(copy);
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3/voice-samples') {
+        return { total: 0, cursor: null, items: [] };
+      }
+      return serve(url, opts);
+    };
+    const p = await boot(env, '/app/entities/?tab=voice#p3', { answers });
+    assert.strictEqual(p.byId('journal-tab-voice').getAttribute('aria-selected'), 'true', 'voice tab is selected from ?tab=voice');
+    assert.strictEqual(p.calls.filter((c) => c.url.includes('/voice-samples')).length, 1, 'voice samples load immediately for ?tab=voice');
   });
 
   return cases;

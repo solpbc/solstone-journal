@@ -1,0 +1,21 @@
+{
+  "description": "Section heading above connections that come from calendar schedules only.",
+  "context": "Journal window, entities view. Subheading in the connections tab showing count of calendar-only connections.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "23a40d886e72dec6df08dd652f138b83bb6384b34f4a137348ded8481ef22be8",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

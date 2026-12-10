@@ -1,0 +1,30 @@
+{
+  "description": "Disclosure summary for connections based only on shared calendar events.",
+  "context": "Journal window, entities view. Summary line for the collapsed shared-events-only connections list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "events_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "events",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "b35e973a1e581e37b6de186d0d33c887789afa321b77494cd37c52068ef265e2",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "events_quantity",
+    "type": "cardinal"
+  }
+}

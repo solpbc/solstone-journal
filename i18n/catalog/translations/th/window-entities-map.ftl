@@ -4578,3 +4578,51 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = หา�
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = journal ของคุณอ่านข้อมูลตำแหน่งของวันนั้นบางส่วนไม่ได้
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = นาฬิกาของคุณให้ข้อมูลตำแหน่งโดยประมาณเท่านั้น ค่าที่วัดได้จึงระบุชื่อเมืองโดยไม่ระบุอาคาร
+
+journal.window.entities.detail.tabs.label = ส่วนต่าง ๆ ของรายการ
+
+journal.window.entities.detail.tab.voice = เสียง
+
+journal.window.entities.detail.tab.manage = จัดการ
+
+journal.window.entities.detail.hero.clue.badge = เบาะแส
+
+journal.window.entities.detail.hero.hidden.title = ซ่อน { $entity_name } อยู่
+
+journal.window.entities.detail.hero.hidden.body = บันทึกและการตรวจพบใน facet ของรายการนี้จะไม่แสดงในการค้นหา และเอเจนต์ที่เชื่อมต่อจะเข้าถึงไม่ได้ การเลิกซ่อนจะนำกลับมา
+
+journal.window.entities.detail.hero.id.title = ชื่อนี้ดูเหมือน ID
+
+journal.window.entities.detail.hero.id.body = ยังไม่มีบันทึก ซ่อนไว้ หรือ
+
+journal.window.entities.detail.hero.duplicate.title = อาจซ้ำกับ: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = ตรวจสอบการรวม
+
+journal.window.entities.detail.loading.named = กำลังโหลด { $entity_name }…
+
+journal.window.entities.detail.moments.hidden.notice = บันทึกจะถูกซ่อนไว้ตราบใดที่ { $entity_name } ยังถูกซ่อน เลิกซ่อนด้านบนเพื่อนำกลับมา
+
+journal.window.entities.connections.direct.heading = หลักฐานโดยตรง ({ $count })
+
+journal.window.entities.connections.calendar.heading = จากปฏิทินของคุณเท่านั้น ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+   *[other] { $events } จากเหตุการณ์ที่เข้าร่วมด้วยกันเท่านั้น
+}
+
+journal.window.entities.voice.subtitle = เสียงจะโหลดเมื่อคุณกดเล่นตัวอย่าง นำตัวอย่างที่ไม่ใช่ของ { $name } ออกได้เลย
+
+journal.window.entities.voice.subtitle.unnamed = เสียงจะโหลดเมื่อคุณกดเล่นตัวอย่าง นำตัวอย่างที่ไม่เกี่ยวข้องออกได้เลย
+
+journal.window.entities.voice.play = เล่นตัวอย่างเสียง
+
+journal.window.entities.voice.stop = หยุดตัวอย่างเสียง
+
+journal.window.entities.voice.playing = กำลังเล่นตัวอย่างเสียง…
+
+journal.window.entities.voice.recording.removed = นำไฟล์ที่บันทึกไว้ออกจากบันทึกของคุณแล้ว
+
+journal.window.entities.voice.audio.unavailable = ไม่สามารถเล่นตัวอย่างเสียงได้
+
+journal.window.entities.voice.removed.done = นำตัวอย่างเสียงออกแล้ว

@@ -4578,3 +4578,51 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = ပေ�
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = ဤရက်၏ တည်နေရာ တစ်စိတ်တစ်ပိုင်းကို ဂျာနယ်က ဖတ်မရပါ။
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = လက်ပတ်နာရီက ခန့်မှန်းတည်နေရာကိုသာ ပေးသဖြင့် ၎င်း၏ တိုင်းတာချက်များတွင် မြို့အမည်ကိုသာ ပြပြီး အဆောက်အအုံအမည် မပြပါ။
+
+journal.window.entities.detail.tabs.label = အကြောင်းအရာ အပိုင်းများ
+
+journal.window.entities.detail.tab.voice = အသံ
+
+journal.window.entities.detail.tab.manage = စီမံခန့်ခွဲ
+
+journal.window.entities.detail.hero.clue.badge = သဲလွန်စ
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } ကို ဖျောက်ထားသည်
+
+journal.window.entities.detail.hero.hidden.body = ၎င်း၏ မှတ်စုများနှင့် ၎င်း၏ ကဏ္ဍများအတွင်း တွေ့ရှိချက်များသည် ရှာဖွေမှုမှ ဖယ်ထားမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသော အေးဂျင့်များ မဖတ်နိုင်ပါ။ ပြန်ဖော်ပါက ပြန်ပေါ်လာမည်။
+
+journal.window.entities.detail.hero.id.title = ဤအမည်သည် ID တစ်ခုနှင့် တူနေသည်
+
+journal.window.entities.detail.hero.id.body = မှတ်စုများ မရှိသေးပါ။ ဖျောက်ထားပါ၊ သို့မဟုတ်
+
+journal.window.entities.detail.hero.duplicate.title = ထပ်နေနိုင်သော အရာ: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = ပေါင်းစည်းမှု စစ်ဆေး
+
+journal.window.entities.detail.loading.named = { $entity_name } ကို ဖွင့်နေသည်…
+
+journal.window.entities.detail.moments.hidden.notice = { $entity_name } ကို ဖျောက်ထားစဉ် မှတ်စုများကို ဖျောက်ထားသည်။ ပြန်မြင်ရန် အပေါ်တွင် ပြန်ဖော်ပါ။
+
+journal.window.entities.connections.direct.heading = တိုက်ရိုက်အထောက်အထား ({ $count })
+
+journal.window.entities.connections.calendar.heading = သင့်ပြက္ခဒိန်မှသာ ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+   *[other] အတူပါဝင်ခဲ့သည့် အစီအစဉ်များမှသာ { $events } ခု
+}
+
+journal.window.entities.voice.subtitle = နမူနာတစ်ခုကို ဖွင့်သည့်အခါမှ အသံကို ဖွင့်ယူသည်။ { $name } မဟုတ်သော နမူနာများကို ဖယ်ရှားပါ။
+
+journal.window.entities.voice.subtitle.unnamed = နမူနာတစ်ခုကို ဖွင့်သည့်အခါမှ အသံကို ဖွင့်ယူသည်။ ဤနေရာနှင့် မသက်ဆိုင်သော နမူနာများကို ဖယ်ရှားပါ။
+
+journal.window.entities.voice.play = နမူနာ ဖွင့်
+
+journal.window.entities.voice.stop = နမူနာ ရပ်
+
+journal.window.entities.voice.playing = နမူနာ ဖွင့်နေသည်…
+
+journal.window.entities.voice.recording.removed = အသံဖိုင်ကို သင့်မှတ်တမ်းမှ ဖယ်ရှားပြီးဖြစ်သည်
+
+journal.window.entities.voice.audio.unavailable = အသံနမူနာ မရရှိနိုင်ပါ
+
+journal.window.entities.voice.removed.done = အသံနမူနာကို ဖယ်ရှားပြီးပါပြီ။

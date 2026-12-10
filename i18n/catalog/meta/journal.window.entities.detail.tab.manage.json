@@ -1,0 +1,16 @@
+{
+  "description": "Tab label for editing, hiding, merging, and deleting an entity.",
+  "context": "Journal window, entities view. Tab label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c3cda47e16702960d9a8cf9bb12eee713d406914917e06e1892bb3e5f49d17e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

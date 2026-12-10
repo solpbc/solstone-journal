@@ -1,0 +1,16 @@
+{
+  "description": "Banner heading when an entity name looks like a raw identifier.",
+  "context": "Journal window, entities view. Hero banner heading for an entity whose name looks like an ID.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c488ab2e54f71fea68eee7d9681bfd9b43ca3025f3c2e73703e90a0dadb4a563",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

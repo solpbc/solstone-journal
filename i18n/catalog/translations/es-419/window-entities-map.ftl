@@ -5504,3 +5504,53 @@ journal.window.facets.experiences.error.group.sign.in = vuelve a iniciar sesión
 journal.window.facets.experiences.error.group.no.listing = este grupo todavía no incluyó un espacio de recuerdos compartidos en su lista.
 
 journal.window.facets.experiences.error.group.choose.space = este grupo muestra más de un espacio de recuerdos compartidos. usa el enlace del espacio que quieres.
+
+journal.window.entities.detail.tabs.label = secciones de la entidad
+
+journal.window.entities.detail.tab.voice = voz
+
+journal.window.entities.detail.tab.manage = administrar
+
+journal.window.entities.detail.hero.clue.badge = pista
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } está oculto
+
+journal.window.entities.detail.hero.hidden.body = sus notas y sus detecciones en sus facetas quedan fuera de la búsqueda, y los agentes conectados no pueden verlas. mostrarlo de nuevo las devuelve.
+
+journal.window.entities.detail.hero.id.title = este nombre parece un ID
+
+journal.window.entities.detail.hero.id.body = aún no tiene notas. ocúltalo, o
+
+journal.window.entities.detail.hero.duplicate.title = posible duplicado: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = revisar fusión
+
+journal.window.entities.detail.loading.named = cargando { $entity_name }…
+
+journal.window.entities.detail.moments.hidden.notice = las notas permanecen ocultas mientras { $entity_name } esté oculto. muéstralo arriba para recuperarlas.
+
+journal.window.entities.connections.direct.heading = evidencia directa ({ $count })
+
+journal.window.entities.connections.calendar.heading = solo de tu calendario ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } solo por eventos compartidos
+    [many] { $events } solo por eventos compartidos
+   *[other] { $events } solo por eventos compartidos
+}
+
+journal.window.entities.voice.subtitle = el audio se carga cuando reproduces una muestra. quita cualquier muestra que no sea de { $name }.
+
+journal.window.entities.voice.subtitle.unnamed = el audio se carga cuando reproduces una muestra. quita cualquier muestra que no corresponda.
+
+journal.window.entities.voice.play = reproducir muestra
+
+journal.window.entities.voice.stop = detener muestra
+
+journal.window.entities.voice.playing = reproduciendo muestra…
+
+journal.window.entities.voice.recording.removed = grabación eliminada de tu diario
+
+journal.window.entities.voice.audio.unavailable = muestra de audio no disponible
+
+journal.window.entities.voice.removed.done = muestra de voz quitada.

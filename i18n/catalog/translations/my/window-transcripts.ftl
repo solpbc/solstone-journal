@@ -4218,3 +4218,31 @@ journal.window.transcripts.speech.provenance.timing.segment = ပြန်ဖွ
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } သည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ရှိပြီးသား စကားသံဖိုင်များကို ထပ်မံဒေါင်းလုဒ်မလုပ်ဘဲ အသုံးပြုသည်။
 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } စကားပြောထဲရှိ အင်္ဂလိပ်စကားလုံးများသည် အသံထွက်အတိုင်း ဒေဝနာဂရီအက္ခရာဖြင့် ပေါ်လာသည်။
+
+journal.window.speakers.known.listen = နားထောင်
+
+journal.window.speakers.known.close.player = ဖွင့်စက် ပိတ်
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+   *[other] နမူနာအားလုံး { $samples } ခု
+}
+
+journal.window.speakers.known.sample.counter = နမူနာ { $current } / { $total }
+
+journal.window.speakers.known.sample.counter.capped = နမူနာ { $current } / { $shown } (စုစုပေါင်း { $total } ခု သိမ်းထား)
+
+journal.window.speakers.known.sample.prev = နောက်သို့
+
+journal.window.speakers.known.sample.next = ရှေ့သို့
+
+journal.window.speakers.known.not.them.remove = { $name } မဟုတ်ပါ၊ ဖယ်ရှား
+
+journal.window.speakers.known.not.them.remove.unnamed = ဤလူ မဟုတ်ပါ၊ ဖယ်ရှား
+
+journal.window.speakers.known.open.recording = အသံဖိုင် ဖွင့်
+
+journal.window.speakers.known.samples.loading = အသံနမူနာများ ဖွင့်နေသည်…
+
+journal.window.speakers.known.samples.empty = သိမ်းထားသော အသံနမူနာများ မတွေ့ပါ။
+
+journal.window.speakers.known.samples.error = အသံနမူနာများကို ဖွင့်၍မရပါ။

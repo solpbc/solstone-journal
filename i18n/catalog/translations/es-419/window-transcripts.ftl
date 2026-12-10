@@ -5247,3 +5247,33 @@ journal.window.transcripts.speech.provenance.timing.segment = la reproducción s
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } usa archivos de habla que ya están en la computadora de tu diario, sin descarga adicional.
 
 journal.window.transcripts.speech.provenance.hindi.script.note = las palabras en inglés al hablar en { $language } aparecen en devanagari tal como suenan.
+
+journal.window.speakers.known.listen = escuchar
+
+journal.window.speakers.known.close.player = cerrar reproductor
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } muestra
+    [many] las { $samples } muestras
+   *[other] las { $samples } muestras
+}
+
+journal.window.speakers.known.sample.counter = muestra { $current } de { $total }
+
+journal.window.speakers.known.sample.counter.capped = muestra { $current } de { $shown } ({ $total } guardadas)
+
+journal.window.speakers.known.sample.prev = anterior
+
+journal.window.speakers.known.sample.next = siguiente
+
+journal.window.speakers.known.not.them.remove = no es { $name }, quitar
+
+journal.window.speakers.known.not.them.remove.unnamed = no es esta persona, quitar
+
+journal.window.speakers.known.open.recording = abrir grabación
+
+journal.window.speakers.known.samples.loading = cargando muestras de voz…
+
+journal.window.speakers.known.samples.empty = no se encontraron muestras de voz guardadas.
+
+journal.window.speakers.known.samples.error = no se pudieron cargar las muestras de voz.

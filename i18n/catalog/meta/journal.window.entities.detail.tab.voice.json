@@ -1,0 +1,16 @@
+{
+  "description": "Tab label for a person's saved voice samples on an entity page.",
+  "context": "Journal window, entities view. Tab label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e414992f65ab2704a1bae923c1770bd0bddacabc25306345f6e155cb6bfa0c8b",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

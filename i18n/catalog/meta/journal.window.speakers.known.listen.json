@@ -1,0 +1,16 @@
+{
+  "description": "Button label on a known voice card to open the inline sample player.",
+  "context": "Journal window, speakers view. Opens the inline voice sample player on a known voice card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74b13d67de19b1733a73448eaff5ccaa96e3326e91f4722f72b4a6b52dec675c",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Section heading above connections backed by direct evidence.",
+  "context": "Journal window, entities view. Subheading in the connections tab showing count of direct-evidence connections.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5460cc49be7e029a48bd2442cdce9c9a61076a48e42d994637a35fccdc043112",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

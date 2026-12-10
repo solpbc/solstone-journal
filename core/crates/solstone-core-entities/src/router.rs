@@ -3,7 +3,7 @@
 
 #[cfg(test)]
 use std::cell::Cell;
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -2570,11 +2570,8 @@ pub(crate) fn assemble_journal_entity_records(
         .iter()
         .filter_map(|(id, dirs)| dirs.first().map(|dir| (dir.clone(), id.clone())))
         .collect();
-    let resolved = groups
-        .groups
-        .iter()
-        .filter_map(|(id, dirs)| dirs.first().map(|dir| (id.clone(), dir.clone())))
-        .collect();
+    let mut resolved_identities: solstone_core_entity::ResolvedEntityIdentities =
+        HashMap::with_capacity(winner_by_folder.len());
     let mut records = Vec::new();
     let zone = solstone_core_journal_config::owner_zone(root);
     let today =
@@ -2594,6 +2591,9 @@ pub(crate) fn assemble_journal_entity_records(
         let entity_id = winner_by_folder
             .get(&entity_dir)
             .cloned()
+            .inspect(|id| {
+                resolved_identities.insert(id.clone(), (entity_dir.clone(), value.clone()));
+            })
             .map(Value::String)
             .unwrap_or(Value::Null);
         let blocked = Value::Bool(solstone_core_entity::entity_is_hidden(value));
@@ -2649,10 +2649,32 @@ pub(crate) fn assemble_journal_entity_records(
             .and_then(Value::as_str)
             .filter(|value| !value.is_empty());
         let icon_svg = solstone_core_convey_http::icons::svg(icon);
-        let mut scoped_entities =
-            solstone_core_facets::list_scoped_facet_entities_tolerant_with_resolved_ids(
-                root, &facet_dir, true, true, &resolved,
-            )?;
+        let mut scoped_entities = if let Some(only_dir) = only {
+            match winner_by_folder.get(only_dir) {
+                Some(target_entity_id) => match resolved_identities.get(target_entity_id) {
+                    Some((_, identity)) => {
+                        solstone_core_facets::list_scoped_facet_links_for_entity(
+                            root,
+                            &facet_dir,
+                            only_dir,
+                            target_entity_id,
+                            identity,
+                            true,
+                        )?
+                    }
+                    None => Vec::new(),
+                },
+                None => Vec::new(),
+            }
+        } else {
+            solstone_core_facets::list_scoped_facet_entities_tolerant_with_identities(
+                root,
+                &facet_dir,
+                true,
+                true,
+                &resolved_identities,
+            )?
+        };
         scoped_entities.retain(|scoped| record_indexes.contains_key(&scoped.entity_dir));
         if scoped_entities.is_empty() {
             continue;
@@ -3160,6 +3182,335 @@ async fn journal_tidy_up_route(
     }
 }
 
+fn unique_principal_id(
+    resolved_identities: &solstone_core_entity::ResolvedEntityIdentities,
+) -> Option<&str> {
+    let mut principals = resolved_identities.iter().filter_map(|(id, (_, val))| {
+        (solstone_core_entity::identity_is_principal(val)
+            && !solstone_core_entity::entity_is_hidden(val))
+        .then_some(id.as_str())
+    });
+    let first = principals.next()?;
+    principals.next().is_none().then_some(first)
+}
+
+fn entity_open_merge_summary(
+    root: &Path,
+    entity_dir: &str,
+    entity_id: Option<&str>,
+    resolved_identities: &solstone_core_entity::ResolvedEntityIdentities,
+) -> (usize, Option<Value>) {
+    let Some(target_id) = entity_id else {
+        return (0, None);
+    };
+    let Ok(rows) = solstone_core_entity::load_merge_candidates(root, None, None) else {
+        return (0, None);
+    };
+    let mut matches: Vec<(f64, String, Value)> = Vec::new();
+    let mut seen_others = HashSet::<String>::new();
+    for row in rows {
+        if solstone_core_entity::entity_merge_open_class(&row)
+            != solstone_core_entity::EntityMergeOpenClass::Open
+        {
+            continue;
+        }
+        let source_slug = row
+            .get("source_slug")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let target_slug = row
+            .get("target_slug")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let matches_self = |slug: &str| slug == target_id || slug == entity_dir;
+        let other_slug = if matches_self(source_slug) && !matches_self(target_slug) {
+            target_slug
+        } else if matches_self(target_slug) && !matches_self(source_slug) {
+            source_slug
+        } else {
+            continue;
+        };
+        let Some((other_dir, other_identity)) = resolved_identities.get(other_slug) else {
+            continue;
+        };
+        if solstone_core_entity::entity_is_hidden(other_identity) {
+            continue;
+        }
+        let facet = row.get("facet").and_then(Value::as_str).unwrap_or_default();
+        let evidence = row.get("evidence").and_then(Value::as_object);
+        let strength =
+            solstone_core_entity::json_i64(evidence.and_then(|e| e.get("detection_count"))) as f64;
+        let basis = evidence
+            .and_then(|e| e.get("basis"))
+            .and_then(Value::as_str)
+            .unwrap_or("name-variant");
+        let key = solstone_core_entity::entity_merge_row_key(facet, source_slug, target_slug);
+        let other_name = other_identity
+            .get("name")
+            .and_then(Value::as_str)
+            .filter(|n| !n.is_empty())
+            .unwrap_or(other_slug);
+        matches.push((
+            strength,
+            key.clone(),
+            json!({
+                "key": key,
+                "facet": facet,
+                "basis": basis,
+                "source_slug": source_slug,
+                "target_slug": target_slug,
+                "other_id": other_slug,
+                "other_dir": other_dir,
+                "other_name": other_name,
+            }),
+        ));
+    }
+    matches.sort_by(|left, right| {
+        solstone_core_entity::cmp_composite_then_key(left.0, &left.1, right.0, &right.1)
+    });
+    let mut best = None;
+    for (_, _, item) in matches {
+        let other_id = item["other_id"].as_str().unwrap_or_default().to_owned();
+        if seen_others.insert(other_id) && best.is_none() {
+            best = Some(item);
+        }
+    }
+    (seen_others.len(), best)
+}
+
+fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Value>, String> {
+    let Some(identity) =
+        solstone_core_entity::read_entity_identity(root, id).map_err(|e| e.to_string())?
+    else {
+        return Ok(None);
+    };
+    let (_, resolved_identities) =
+        solstone_core_entity::every_journal_entity_with_resolved_identities(root)
+            .map_err(|e| e.to_string())?;
+    let is_winner = resolved_identities
+        .get(identity.entity_id())
+        .is_some_and(|(winner_dir, _)| winner_dir == id);
+    let winning_entity_id: Option<String> = is_winner.then(|| identity.entity_id().to_owned());
+
+    let faces_enabled = crate::photos::enabled_for_lists(root);
+    let zone = solstone_core_journal_config::owner_zone(root);
+    let today =
+        solstone_core_time::day_key(Timestamp::now().to_zoned_datetime(zone.clone()).date());
+    let value = identity.value();
+    let identity_last_seen_ts = valid_last_seen_day(value)
+        .filter(|&day| day <= today.as_str())
+        .and_then(|day| solstone_core_entity::journal_day_start_ms(day, &zone));
+    let blocked = solstone_core_entity::entity_is_hidden(value);
+
+    let mut facets: Vec<Value> = Vec::new();
+    let mut observation_count: u64 = 0;
+    let mut observation_err = false;
+    let mut facet_activity_ts: Option<i64> = None;
+    let mut active_links: BTreeMap<String, Vec<(String, usize, Option<i64>)>> = BTreeMap::new();
+
+    if let Some(ref target_entity_id) = winning_entity_id {
+        for facet_dir in
+            solstone_core_facets::list_facet_directories(root).map_err(|e| e.to_string())?
+        {
+            let declaration = match solstone_core_facets::read_facet_declaration(root, &facet_dir) {
+                Ok(Some(declaration)) => declaration,
+                Ok(None) | Err(_) => continue,
+            };
+            let muted = declaration.muted == Some(true);
+            let declaration = declaration.value();
+            let title = declaration
+                .get("title")
+                .and_then(Value::as_str)
+                .unwrap_or(&facet_dir);
+            let color = declaration
+                .get("color")
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let emoji = declaration
+                .get("emoji")
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let icon = declaration
+                .get("icon")
+                .and_then(Value::as_str)
+                .filter(|v| !v.is_empty());
+            let icon_svg = solstone_core_convey_http::icons::svg(icon);
+
+            let scoped_entities = solstone_core_facets::list_scoped_facet_links_for_entity(
+                root,
+                &facet_dir,
+                id,
+                target_entity_id,
+                value,
+                true,
+            )
+            .map_err(|e| e.to_string())?;
+            if scoped_entities.is_empty() {
+                continue;
+            }
+            let summaries: Vec<_> = scoped_entities
+                .iter()
+                .map(|scoped| {
+                    solstone_core_facets::observation_summary(
+                        root,
+                        &facet_dir,
+                        &scoped.relationship_dir,
+                    )
+                    .ok()
+                })
+                .collect();
+            let link_refs: Vec<_> = scoped_entities
+                .iter()
+                .zip(&summaries)
+                .map(|(scoped, summary)| {
+                    let established_day =
+                        link_established_day(&scoped.relationship, summary.as_ref(), &today);
+                    solstone_core_facets::DetectedLinkRef {
+                        relationship_dir: &scoped.relationship_dir,
+                        entity_dir: &scoped.entity_dir,
+                        entity_id: &scoped.entity_id,
+                        established_day,
+                    }
+                })
+                .collect();
+            let detected_days =
+                solstone_core_facets::load_detected_link_days(root, &facet_dir, &link_refs, &today)
+                    .map_err(|e| e.to_string())?;
+            for (scoped, summary) in scoped_entities.into_iter().zip(summaries) {
+                let obs_count_json = json!(summary.as_ref().map(|s| s.count));
+                let relationship = &scoped.relationship;
+                let detected_day = detected_days
+                    .get(&scoped.relationship_dir)
+                    .map(String::as_str);
+                let activity_ts =
+                    scoped_activity_ts(relationship, summary.as_ref(), detected_day, &today, &zone);
+                let mut facet = json!({
+                    "name": facet_dir,
+                    "title": title,
+                    "color": color,
+                    "emoji": emoji,
+                    "icon": icon.unwrap_or(""),
+                    "icon_svg": icon_svg,
+                    "description": relationship.get("description").cloned().unwrap_or_else(|| json!("")),
+                    "last_seen": relationship.get("last_seen").cloned().unwrap_or(Value::Null),
+                    "attached_at": relationship.get("attached_at").cloned().unwrap_or(Value::Null),
+                    "updated_at": relationship.get("updated_at").cloned().unwrap_or(Value::Null),
+                    "observation_count": obs_count_json,
+                    "has_voiceprint": has_voiceprint_in_entity_dir(root, &scoped.entity_dir),
+                });
+                insert_activity(
+                    facet.as_object_mut().expect("facet record is an object"),
+                    activity_ts,
+                    &zone,
+                );
+                if muted {
+                    facet
+                        .as_object_mut()
+                        .expect("facet record is an object")
+                        .insert("muted".to_owned(), Value::Bool(true));
+                }
+                if scoped.detached {
+                    facet
+                        .as_object_mut()
+                        .expect("facet record is an object")
+                        .insert("detached".to_owned(), Value::Bool(true));
+                } else {
+                    if !muted {
+                        let (count, latest_obs) = summary
+                            .as_ref()
+                            .map(|s| (s.count as usize, s.latest_observed_at))
+                            .unwrap_or((0, None));
+                        active_links.entry(facet_dir.clone()).or_default().push((
+                            scoped.relationship_dir.clone(),
+                            count,
+                            latest_obs,
+                        ));
+                        match summary {
+                            Some(s) => observation_count += s.count,
+                            None => observation_err = true,
+                        }
+                    }
+                    facet_activity_ts = facet_activity_ts.max(activity_ts);
+                }
+                facets.push(facet);
+            }
+        }
+    }
+
+    facets.sort_by_key(|facet| std::cmp::Reverse(facet["last_active_ts"].as_i64().unwrap_or(0)));
+    let activity_ts = facet_activity_ts
+        .into_iter()
+        .chain(identity_last_seen_ts)
+        .max();
+
+    let mut entity = json!({
+        "id": id,
+        "entity_id": winning_entity_id.clone().map(Value::String).unwrap_or(Value::Null),
+        "name": value.get("name").cloned().unwrap_or_else(|| json!("")),
+        "type": value.get("type").cloned().unwrap_or_else(|| json!("")),
+        "aka": value.get("aka").cloned().unwrap_or_else(|| json!([])),
+        "is_principal": value.get("is_principal").cloned().unwrap_or_else(|| json!(false)),
+        "blocked": Value::Bool(blocked),
+        "has_photo": crate::photos::has_photo_in_dir(root, id, faces_enabled),
+        "facets": facets,
+        "total_observation_count": if observation_err { Value::Null } else { json!(observation_count) },
+    });
+    insert_activity(
+        entity.as_object_mut().expect("entity record is an object"),
+        activity_ts,
+        &zone,
+    );
+
+    let principal_id = unique_principal_id(&resolved_identities);
+    let panel = crate::photos::panel_for_resolved(
+        root,
+        winning_entity_id.as_deref().unwrap_or(identity.entity_id()),
+        principal_id,
+    )
+    .map_err(|e| format!("{e:?}"))?;
+    entity["photo_state"] = json!(panel.state);
+
+    let lookup_id = winning_entity_id.as_deref().unwrap_or(id);
+    if let Ok(clue_status) = solstone_core_facets::clues_roster::clue_facet_for_entity(
+        root,
+        lookup_id,
+        value,
+        &active_links,
+        &resolved_identities,
+    ) {
+        entity["clue_facet"] = json!(clue_status.clue_facet);
+        entity["active_facet_count"] = json!(clue_status.active_facet_count);
+    }
+
+    let name = value.get("name").and_then(Value::as_str).unwrap_or("");
+    let looks_like_id = is_winner
+        && crate::id_shape::looks_like_generated_id(name)
+        && !blocked
+        && !solstone_core_entity::entity_is_hide_protected(&identity)
+        && !observation_err
+        && observation_count == 0;
+
+    let voice_sample_count = match winning_entity_id.as_deref() {
+        Some(eid) => solstone_core_entity::try_load_entity_voiceprints_file(root, eid)
+            .ok()
+            .flatten()
+            .map(|archive| archive.metadata.len())
+            .unwrap_or(0),
+        None => 0,
+    };
+
+    let (open_merge_suggestions_count, open_merge_suggestion) =
+        entity_open_merge_summary(root, id, winning_entity_id.as_deref(), &resolved_identities);
+
+    Ok(Some(json!({
+        "entity": entity,
+        "looks_like_id": looks_like_id,
+        "voice_sample_count": voice_sample_count,
+        "open_merge_suggestions_count": open_merge_suggestions_count,
+        "open_merge_suggestion": open_merge_suggestion,
+    })))
+}
+
 async fn journal_entity_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
@@ -3169,40 +3520,12 @@ async fn journal_entity_route(
         return r;
     }
     match solstone_core_serving::seam::run_blocking(move || {
-        match solstone_core_entity::read_entity_identity(&root, &id) {
-            Err(error) => Err(error.to_string()),
-            Ok(None) => Ok(None),
-            Ok(Some(_)) => {
-                let mut entity = assemble_journal_entity_records(&root, Some(&id))
-                    .map_err(|e| e.to_string())?
-                    .pop();
-                if let Some(entity) = entity.as_mut() {
-                    let panel = crate::photos::panel(&root, &id).map_err(|e| format!("{e:?}"))?;
-                    entity["photo_state"] = json!(panel.state);
-                    if let Ok(roster) =
-                        solstone_core_facets::clues_roster::compute_facet_clues_roster(&root)
-                    {
-                        let lookup_id = entity
-                            .get("entity_id")
-                            .and_then(Value::as_str)
-                            .unwrap_or(&id);
-                        let clue_facet = if roster.active_facet_count >= 2 {
-                            roster.clue_facet_by_entity.get(lookup_id).cloned()
-                        } else {
-                            None
-                        };
-                        entity["clue_facet"] = json!(clue_facet);
-                        entity["active_facet_count"] = json!(roster.active_facet_count);
-                    }
-                }
-                Ok(entity)
-            }
-        }
+        read_single_journal_entity_payload(&root, &id)
     })
     .await
     {
-        Ok(Ok(entity)) => match entity {
-            Some(entity) => Json(json!({"entity":entity})).into_response(),
+        Ok(Ok(payload)) => match payload {
+            Some(payload) => Json(payload).into_response(),
             None => refusal(
                 ReasonCode::EntityNotFound,
                 RefusalDetail::Catalog("journal.window.entities.response.detail.entity.not.found"),
@@ -3337,82 +3660,90 @@ fn journal_entity_moments(
     let mut hidden_moments = Vec::new();
     let mut facet_counts = Vec::new();
     if !solstone_core_entity::entity_is_hidden(identity.value()) {
-        let groups =
-            solstone_core_entity::read_identity_group_map(root).map_err(|e| e.to_string())?;
-        let resolved: HashMap<String, String> = groups
-            .groups
-            .iter()
-            .filter_map(|(id, dirs)| dirs.first().map(|dir| (id.clone(), dir.clone())))
-            .collect();
-        let zone = solstone_core_journal_config::owner_zone(root);
-        for facet_dir in
-            solstone_core_facets::list_facet_directories(root).map_err(|e| e.to_string())?
-        {
-            let declaration = match solstone_core_facets::read_facet_declaration(root, &facet_dir) {
-                Ok(Some(declaration)) => declaration,
-                Ok(None) | Err(_) => continue,
-            };
-            if declaration.muted == Some(true) {
-                continue;
-            }
-            let links =
-                solstone_core_facets::list_scoped_facet_entities_tolerant_with_resolved_ids(
-                    root, &facet_dir, false, false, &resolved,
-                )
+        let (_, resolved_identities) =
+            solstone_core_entity::every_journal_entity_with_resolved_identities(root)
                 .map_err(|e| e.to_string())?;
-            let facet_title = if declaration.title.is_empty() {
-                facet_dir.clone()
-            } else {
-                declaration.title.clone()
-            };
-            let mut facet_live_count: usize = 0;
-            let mut read = HashSet::new();
-            for link in links
-                .into_iter()
-                .filter(|link| link.entity_dir == entity_dir)
+        let target_entity_id = identity.entity_id();
+        let is_winner = resolved_identities
+            .get(target_entity_id)
+            .is_some_and(|(winner_dir, _)| winner_dir == entity_dir);
+        let zone = solstone_core_journal_config::owner_zone(root);
+        if is_winner {
+            for facet_dir in
+                solstone_core_facets::list_facet_directories(root).map_err(|e| e.to_string())?
             {
-                if !read.insert(link.relationship_dir.clone()) {
+                let declaration =
+                    match solstone_core_facets::read_facet_declaration(root, &facet_dir) {
+                        Ok(Some(declaration)) => declaration,
+                        Ok(None) | Err(_) => continue,
+                    };
+                if declaration.muted == Some(true) {
                     continue;
                 }
-                let parsed = solstone_core_facets::read_parsed_observations(
+                let links = solstone_core_facets::list_scoped_facet_links_for_entity(
                     root,
                     &facet_dir,
-                    &link.relationship_dir,
+                    entity_dir,
+                    target_entity_id,
+                    identity.value(),
+                    false,
                 )
                 .map_err(|e| e.to_string())?;
-                for row in parsed.full_rows {
-                    let moment = JournalMoment {
-                        day: journal_moment_day(row.source_day.as_deref(), row.observed_at, &zone),
-                        facet: facet_dir.clone(),
-                        facet_title: facet_title.clone(),
-                        facet_color: declaration.color.clone(),
-                        id: row.id,
-                        content: row.content,
-                        observed_at: row.observed_at,
-                        source_day: row.source_day,
-                        by: row.by,
-                        edited: !row.history.is_empty(),
-                    };
-                    if row.retired.is_none() {
-                        facet_live_count += 1;
-                        moments.push(moment);
-                    } else if include_hidden
-                        && row
-                            .retired
-                            .as_ref()
-                            .is_some_and(solstone_core_entity::Retired::is_owner_hidden)
-                    {
-                        hidden_moments.push(moment);
+                let facet_title = if declaration.title.is_empty() {
+                    facet_dir.clone()
+                } else {
+                    declaration.title.clone()
+                };
+                let mut facet_live_count: usize = 0;
+                let mut read = HashSet::new();
+                for link in links {
+                    if !read.insert(link.relationship_dir.clone()) {
+                        continue;
+                    }
+                    let parsed = solstone_core_facets::read_parsed_observations(
+                        root,
+                        &facet_dir,
+                        &link.relationship_dir,
+                    )
+                    .map_err(|e| e.to_string())?;
+                    for row in parsed.full_rows {
+                        let moment = JournalMoment {
+                            day: journal_moment_day(
+                                row.source_day.as_deref(),
+                                row.observed_at,
+                                &zone,
+                            ),
+                            facet: facet_dir.clone(),
+                            facet_title: facet_title.clone(),
+                            facet_color: declaration.color.clone(),
+                            id: row.id,
+                            content: row.content,
+                            observed_at: row.observed_at,
+                            source_day: row.source_day,
+                            by: row.by,
+                            edited: !row.history.is_empty(),
+                        };
+                        if row.retired.is_none() {
+                            facet_live_count += 1;
+                            moments.push(moment);
+                        } else if include_hidden
+                            && row
+                                .retired
+                                .as_ref()
+                                .is_some_and(solstone_core_entity::Retired::is_owner_hidden)
+                        {
+                            hidden_moments.push(moment);
+                        }
                     }
                 }
-            }
-            if facet_live_count > 0 {
-                facet_counts.push(JournalFacetCount {
-                    facet: facet_dir,
-                    title: facet_title,
-                    color: declaration.color,
-                    count: facet_live_count,
-                });
+                if facet_live_count > 0 {
+                    facet_counts.push(JournalFacetCount {
+                        facet: facet_dir,
+                        title: facet_title,
+                        color: declaration.color,
+                        count: facet_live_count,
+                    });
+                }
             }
         }
     }

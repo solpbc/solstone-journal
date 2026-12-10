@@ -1,0 +1,21 @@
+{
+  "description": "Notice shown in the moments tab when the entity is hidden.",
+  "context": "Journal window, entities view. Shown instead of notes when viewing a hidden entity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entity_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7bac2d22f46984e909ca05f13d2c052f42c0b67d27d11009dd5bf1e62b4373a8",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

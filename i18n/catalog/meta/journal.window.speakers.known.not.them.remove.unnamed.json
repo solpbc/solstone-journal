@@ -1,0 +1,16 @@
+{
+  "description": "Button label to start removing a mismatched voice sample for an unnamed speaker.",
+  "context": "Journal window, speakers view. Inline action button on a known voice card when the speaker has no name yet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a1233d65f7555b703250335833f2d3fc68f2220c7a032f786354540ceb2d71b",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

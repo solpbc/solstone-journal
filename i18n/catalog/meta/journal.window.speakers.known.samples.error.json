@@ -1,0 +1,16 @@
+{
+  "description": "Error message shown when loading voice samples inside a known voice card fails.",
+  "context": "Journal window, speakers view. Inline load error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b21a58a44797aee21533bc69288a198dbeea73f4623c18ae68b77658e097be24",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

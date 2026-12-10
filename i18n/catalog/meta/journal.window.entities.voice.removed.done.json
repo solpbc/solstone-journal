@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation status shown after removing a saved voice sample.",
+  "context": "Journal window, entities and speakers views. Brief status message after successful sample removal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e169a6ce0b98d9efe19fc35460450bd4aedde7a0ec878ec18b223ec9f33a52fc",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -207,6 +207,85 @@ pub fn list_scoped_facet_entities_tolerant_with_resolved_ids(
     Ok(entities)
 }
 
+/// Tolerant sibling of [`list_scoped_facet_entities_with_identities`]: joins
+/// facet links against already-loaded `(entity_dir, identity_json)` entries
+/// without re-reading `entities/*/identity.json` per facet, skipping malformed
+/// relationship records.
+pub fn list_scoped_facet_entities_tolerant_with_identities(
+    journal_root: &Path,
+    facet_dir: &str,
+    include_detached: bool,
+    include_blocked: bool,
+    resolved_identities: &solstone_core_entity::ResolvedEntityIdentities,
+) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
+    let mut entities = Vec::new();
+    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
+        let link = match read_facet_entity_link(journal_root, facet_dir, &relationship_dir) {
+            Ok(Some(link)) => link,
+            Ok(None) | Err(_) => continue,
+        };
+        let detached = link.value().get("detached") == Some(&Value::Bool(true));
+        if detached && !include_detached {
+            continue;
+        }
+        let entity_id = link.entity_id().to_owned();
+        let Some((entity_dir, identity)) = resolved_identities.get(&entity_id) else {
+            continue;
+        };
+        let blocked = identity.get("blocked") == Some(&Value::Bool(true));
+        if blocked && !include_blocked {
+            continue;
+        }
+        entities.push(ScopedFacetEntity {
+            entity_id,
+            entity_dir: entity_dir.clone(),
+            relationship_dir,
+            relationship: link.value().clone(),
+            identity: identity.clone(),
+            detached,
+            blocked,
+        });
+    }
+    Ok(entities)
+}
+
+/// Find every relationship link in `facet_dir` targeting a single resolved
+/// journal entity without reading `identity.json` for any other entity.
+pub fn list_scoped_facet_links_for_entity(
+    journal_root: &Path,
+    facet_dir: &str,
+    entity_dir: &str,
+    target_entity_id: &str,
+    identity: &Value,
+    include_detached: bool,
+) -> Result<Vec<ScopedFacetEntity>, FacetEntityWriteError> {
+    let blocked = identity.get("blocked") == Some(&Value::Bool(true));
+    let mut entities = Vec::new();
+    for relationship_dir in list_facet_entity_directories(journal_root, facet_dir)? {
+        let link = match read_facet_entity_link(journal_root, facet_dir, &relationship_dir) {
+            Ok(Some(link)) => link,
+            Ok(None) | Err(_) => continue,
+        };
+        if link.entity_id() != target_entity_id {
+            continue;
+        }
+        let detached = link.value().get("detached") == Some(&Value::Bool(true));
+        if detached && !include_detached {
+            continue;
+        }
+        entities.push(ScopedFacetEntity {
+            entity_id: target_entity_id.to_owned(),
+            entity_dir: entity_dir.to_owned(),
+            relationship_dir,
+            relationship: link.value().clone(),
+            identity: identity.clone(),
+            detached,
+            blocked,
+        });
+    }
+    Ok(entities)
+}
+
 /// Attach a journal entity by normalized written name, or create a fresh identity.
 pub fn attach_or_reactivate_entity(
     journal_root: &Path,

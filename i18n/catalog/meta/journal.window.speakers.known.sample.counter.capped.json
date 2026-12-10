@@ -1,0 +1,29 @@
+{
+  "description": "Position indicator in the inline voice sample stepper when more samples are saved than shown inline.",
+  "context": "Journal window, speakers view. Shows current position out of inline shown count plus total saved count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    },
+    {
+      "name": "shown",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9fc5849ab28c16c8b5cbf326061e4ff685b4c71bc5b64b59dc7aed2e66a1bfaa",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

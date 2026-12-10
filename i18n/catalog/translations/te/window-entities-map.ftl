@@ -4981,3 +4981,52 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = రె�
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = మీ జర్నల్ ఈ రోజు లొకేషన్‌లోని కొంత భాగాన్ని చదవలేకపోయింది.
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = మీ వాచ్ ఉజ్జాయింపు లొకేషన్ మాత్రమే ఇస్తుంది. దాని కొలతలు పట్టణాన్ని గుర్తిస్తాయి, భవనాన్ని కాదు.
+
+journal.window.entities.detail.tabs.label = ఎంటిటీ విభాగాలు
+
+journal.window.entities.detail.tab.voice = గొంతు
+
+journal.window.entities.detail.tab.manage = నిర్వహించు
+
+journal.window.entities.detail.hero.clue.badge = ఆధారం
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } దాచబడింది
+
+journal.window.entities.detail.hero.hidden.body = దీని నోట్స్ మరియు దీని ఫాసెట్‌లలోని గుర్తింపులు శోధనలో కనిపించవు, కనెక్ట్ చేసిన ఏజెంట్‌లు వాటిని చూడలేవు. మళ్లీ చూపిస్తే అవి తిరిగి వస్తాయి.
+
+journal.window.entities.detail.hero.id.title = ఈ పేరు ఒక ID లా కనిపిస్తోంది
+
+journal.window.entities.detail.hero.id.body = దీనికి ఇంకా నోట్స్ లేవు. దీన్ని దాచండి, లేదా
+
+journal.window.entities.detail.hero.duplicate.title = సాధ్యమైన నకిలీ: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = విలీనాన్ని సమీక్షించండి
+
+journal.window.entities.detail.loading.named = { $entity_name } లోడ్ అవుతోంది…
+
+journal.window.entities.detail.moments.hidden.notice = { $entity_name } దాచబడి ఉన్నంత వరకు నోట్స్ కనిపించవు. వాటిని తిరిగి తీసుకురావడానికి పైన మళ్లీ చూపించండి.
+
+journal.window.entities.connections.direct.heading = ప్రత్యక్ష ఆధారం ({ $count })
+
+journal.window.entities.connections.calendar.heading = మీ క్యాలెండర్ నుండి మాత్రమే ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే
+   *[other] { $events } ఉమ్మడి ఈవెంట్‌ల నుండి మాత్రమే
+}
+
+journal.window.entities.voice.subtitle = మీరు నమూనాను ప్లే చేసినప్పుడు మాత్రమే ఆడియో లోడ్ అవుతుంది. { $name } ది కాని ఏ నమూనానైనా తీసివేయండి.
+
+journal.window.entities.voice.subtitle.unnamed = మీరు నమూనాను ప్లే చేసినప్పుడు మాత్రమే ఆడియో లోడ్ అవుతుంది. ఇక్కడికి చెందని ఏ నమూనానైనా తీసివేయండి.
+
+journal.window.entities.voice.play = నమూనా ప్లే చేయండి
+
+journal.window.entities.voice.stop = నమూనా ఆపండి
+
+journal.window.entities.voice.playing = నమూనా ప్లే అవుతోంది…
+
+journal.window.entities.voice.recording.removed = రికార్డింగ్ మీ జర్నల్ నుండి తీసివేయబడింది
+
+journal.window.entities.voice.audio.unavailable = ఆడియో నమూనా అందుబాటులో లేదు
+
+journal.window.entities.voice.removed.done = గొంతు నమూనా తీసివేయబడింది.

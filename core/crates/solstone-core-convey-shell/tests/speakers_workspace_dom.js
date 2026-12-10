@@ -733,6 +733,58 @@ async function selectLandingCases(manifestDir) {
     assert.ok(landed, 'focus is back on the sort');
     assert.ok(p.doc.activeElement === sortSelect, 'the list drawn again leaves focus on the same sort');
   });
+
+  await pickCase('known voices: listen fetches hydrated samples on demand, steps, and removes via inline confirmation', async () => {
+    const p = await boot('/app/speakers/');
+    assert.strictEqual(
+      p.calls.filter((c) => c.url.includes('/voice-samples')).length,
+      0,
+      'known voices overview fetches zero voice samples up front'
+    );
+    const firstCard = p.q('.spk-known-card');
+    assert.ok(firstCard, 'known voice card renders');
+    const entityId = firstCard.getAttribute('data-spk-entity-id');
+    const samplesLink = firstCard.querySelector('.spk-samples-link');
+    assert.ok(
+      samplesLink && samplesLink.getAttribute('href').includes('/app/entities?tab=voice#'),
+      'all samples link routes directly to entity voice tab'
+    );
+
+    const listenBtn = firstCard.querySelector('[data-spk-listen]');
+    assert.ok(listenBtn, 'listen toggle renders on known voice card');
+    let sampleList = [
+      { key: 'k1', day: '20261120', stream: 'watch', stream_layout: 'named', segment_key: '085000_120', source: 'audio', sentence_id: 1, removed: false, audio_url: '/app/speakers/api/serve_audio/20261120/watch/085000_120/audio.flac', text: 'first clip quote', offset_s: 1.0, end_s: 3.5, duration_s: 2.5 },
+      { key: 'k2', day: '20261121', stream: 'mac', stream_layout: 'named', segment_key: '101500_120', source: 'audio', sentence_id: 2, removed: false, audio_url: '/app/speakers/api/serve_audio/20261121/mac/101500_120/audio.flac', text: 'second clip quote', offset_s: 2.0, end_s: 4.0, duration_s: 2.0 },
+    ];
+    p.holds.push((call) => call.url.includes('/voice-samples'));
+    listenBtn.click();
+    await kit.settle();
+    const fetchCall = p.calls.find((c) => c.url.includes('/voice-samples') && !c.settled);
+    assert.ok(fetchCall && fetchCall.url.includes('hydrate=1'), 'clicking listen fetches hydrated samples lazily');
+    fetchCall.answer({ total: sampleList.length, cursor: null, items: sampleList });
+    await kit.settle();
+
+    const expanded = p.q('.spk-known-card--expanded');
+    assert.ok(expanded, 'card expands inline');
+    assert.ok(expanded.textContent.includes('first clip quote'), 'first spoken quote renders');
+    expanded.querySelector('[data-spk-step][data-dir="1"]').click();
+    await kit.settle();
+    assert.ok(p.q('.spk-known-card--expanded').textContent.includes('second clip quote'), 'stepping advances to next sample');
+
+    // Removing opens inline confirm before posting
+    p.q('.spk-known-card--expanded [data-spk-ask-remove]').click();
+    await kit.settle();
+    assert.strictEqual(p.calls.filter((c) => c.url.endsWith('/voice-samples/remove')).length, 0, 'remove asks inline first');
+    p.q('.spk-known-card--expanded [data-spk-confirm-remove]').click();
+    await kit.settle();
+    const removeCall = p.calls.find((c) => c.url.endsWith('/voice-samples/remove') && !c.settled);
+    assert.ok(removeCall, 'confirming posts sample removal');
+    const removePayload = typeof removeCall.body === 'string' ? JSON.parse(removeCall.body) : removeCall.body;
+    assert.strictEqual(removePayload?.key, 'k2', 'posts the currently viewed sample key');
+    removeCall.answer({ removed: 1 });
+    await kit.settle();
+    assert.ok(p.q('.spk-known-card--expanded').textContent.includes('first clip quote'), 'remaining sample stays visible after removal');
+  });
 }
 
 async function main() {

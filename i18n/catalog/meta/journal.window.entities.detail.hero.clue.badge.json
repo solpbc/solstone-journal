@@ -1,0 +1,16 @@
+{
+  "description": "Badge on a facet chip marking it as the clue facet for this entity.",
+  "context": "Journal window, entities view. Short badge next to a facet name in the entity profile header.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6586e57ccd389f668c08d28ee05fd36aff2e57245756326fefad8e36b2164e4f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -5332,3 +5332,53 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = quand d
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = ton journal n’a pas pu lire une partie des données de localisation de ce jour.
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = ta montre ne donne qu’une localisation approximative. ses relevés nomment donc la ville, pas le bâtiment.
+
+journal.window.entities.detail.tabs.label = sections de la fiche
+
+journal.window.entities.detail.tab.voice = voix
+
+journal.window.entities.detail.tab.manage = gérer
+
+journal.window.entities.detail.hero.clue.badge = indice
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } est masqué
+
+journal.window.entities.detail.hero.hidden.body = ses notes et ses détections dans ses facettes restent hors de la recherche, et les agents connectés n’y ont pas accès. le réafficher les remet en place.
+
+journal.window.entities.detail.hero.id.title = ce nom ressemble à un ID
+
+journal.window.entities.detail.hero.id.body = il n’a pas encore de notes. masque-le, ou
+
+journal.window.entities.detail.hero.duplicate.title = doublon possible : { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = examiner la fusion
+
+journal.window.entities.detail.loading.named = chargement de { $entity_name }…
+
+journal.window.entities.detail.moments.hidden.notice = les notes restent masquées tant que { $entity_name } est masqué. réaffiche-le ci-dessus pour les faire revenir.
+
+journal.window.entities.connections.direct.heading = preuves directes ({ $count })
+
+journal.window.entities.connections.calendar.heading = uniquement depuis ton calendrier ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } uniquement par événements partagés
+    [many] { $events } uniquement par événements partagés
+   *[other] { $events } uniquement par événements partagés
+}
+
+journal.window.entities.voice.subtitle = l’audio se charge quand tu lis un échantillon. retire tout échantillon qui n’est pas de { $name }.
+
+journal.window.entities.voice.subtitle.unnamed = l’audio se charge quand tu lis un échantillon. retire tout échantillon qui n’a pas sa place ici.
+
+journal.window.entities.voice.play = lire l’échantillon
+
+journal.window.entities.voice.stop = arrêter l’échantillon
+
+journal.window.entities.voice.playing = lecture de l’échantillon…
+
+journal.window.entities.voice.recording.removed = enregistrement retiré de ton journal
+
+journal.window.entities.voice.audio.unavailable = échantillon audio indisponible
+
+journal.window.entities.voice.removed.done = échantillon de voix retiré.

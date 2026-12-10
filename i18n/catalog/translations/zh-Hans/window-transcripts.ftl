@@ -4213,3 +4213,31 @@ journal.window.transcripts.speech.provenance.timing.segment = 播放会跳到这
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language }会使用你的 journal 所在的电脑上已有的语音文件，无需额外下载。
 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language }语音中的英语词会按读音以天城文显示。
+
+journal.window.speakers.known.listen = 试听
+
+journal.window.speakers.known.close.player = 关闭播放器
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+   *[other] 全部 { $samples } 个样本
+}
+
+journal.window.speakers.known.sample.counter = 第 { $current } / { $total } 个样本
+
+journal.window.speakers.known.sample.counter.capped = 第 { $current } / { $shown } 个样本（共保存 { $total } 个）
+
+journal.window.speakers.known.sample.prev = 上一个
+
+journal.window.speakers.known.sample.next = 下一个
+
+journal.window.speakers.known.not.them.remove = 不是 { $name }，移除
+
+journal.window.speakers.known.not.them.remove.unnamed = 不是这个人，移除
+
+journal.window.speakers.known.open.recording = 打开录音文件
+
+journal.window.speakers.known.samples.loading = 正在加载声音样本…
+
+journal.window.speakers.known.samples.empty = 未找到已保存的声音样本。
+
+journal.window.speakers.known.samples.error = 无法加载声音样本。

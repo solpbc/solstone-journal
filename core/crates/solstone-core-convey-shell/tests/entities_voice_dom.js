@@ -86,5 +86,19 @@ module.exports = async function(manifestDir) {
   const speakersLink = section.all(n => n.tagName === 'A').find(a => a.href === '/app/speakers/#your-voice');
   check(Boolean(speakersLink), 'owner entity empty voice section points directly to /app/speakers/#your-voice');
   check(section.textContent.includes(copy.ENT_VOICE_OWNER_NOTICE), 'owner entity shows owner-managed voice notice');
+
+  // Hydrated sample renders play button + spoken quote; removed recording hides audio/quote while keeping remove.
+  samples = [
+    { key: 'hyd-1', day: '20261112', stream: 'mic', stream_layout: 'named', segment_key: '120000_300', source: 'audio', sentence_id: 2, removed: false, audio_url: '/app/speakers/api/serve_audio/20261112/mic/120000_300/audio.flac', text: 'spoken sample line', offset_s: 1.0, end_s: 3.5, duration_s: 2.5 },
+    { key: 'hyd-2', day: '20261113', stream: 'mic', stream_layout: 'named', segment_key: '130000_300', source: 'audio', sentence_id: 3, removed: true, audio_url: null, text: null },
+  ];
+  context.currentDetailEntity = entity;
+  await context.loadVoiceSamples(entity);
+  const hydRows = section.all(n => n.className === 'voice-sample-row');
+  check(hydRows.length === 2, 'both hydrated rows render');
+  check(Boolean(hydRows[0].all(n => n.dataset?.voiceAction === 'play')[0]), 'hydrated sample with audio renders play control');
+  check(hydRows[0].textContent.includes('spoken sample line'), 'hydrated sample renders spoken quote');
+  check(hydRows[1].all(n => n.dataset?.voiceAction === 'play').length === 0, 'removed recording renders no play control');
+  check(hydRows[1].all(n => n.tagName === 'BUTTON').length >= 1, 'removed recording still lets the owner remove its voiceprint');
   return cases;
 };

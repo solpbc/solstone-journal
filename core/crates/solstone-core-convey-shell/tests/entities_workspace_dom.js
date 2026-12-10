@@ -1142,6 +1142,11 @@ async function selectLandingCases(manifestDir) {
     await p.mount();
     p.startRouter();
     await kit.settle();
+    const editBtn = p.byId('journal-hero-edit-btn');
+    if (editBtn && !editBtn.hidden) {
+      editBtn.click();
+      await kit.settle();
+    }
     const select = p.byId('journal-detail-edit-type');
     assert.ok(select && select.checkVisibility(), 'the type select is shown');
     const other = select.querySelectorAll('option').map((option) => option.value).find((value) => value && value !== select.value);

@@ -4665,3 +4665,32 @@ journal.window.transcripts.speech.provenance.timing.segment = ప్లేబ్
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } మీ జర్నల్ కంప్యూటర్‌లో ఇప్పటికే ఉన్న మాటల ఫైళ్లను ఉపయోగిస్తుంది, అదనపు డౌన్‌లోడ్ అవసరం లేదు.
 
 journal.window.transcripts.speech.provenance.hindi.script.note = { $language } మాటల్లో వినిపించే ఇంగ్లీష్ పదాలు పలికిన విధంగా దేవనాగరిలో కనిపిస్తాయి.
+
+journal.window.speakers.known.listen = వినండి
+
+journal.window.speakers.known.close.player = ప్లేయర్ మూసివేయండి
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } నమూనా
+   *[other] మొత్తం { $samples } నమూనాలు
+}
+
+journal.window.speakers.known.sample.counter = నమూనా { $current } / { $total }
+
+journal.window.speakers.known.sample.counter.capped = నమూనా { $current } / { $shown } ({ $total } సేవ్ అయ్యాయి)
+
+journal.window.speakers.known.sample.prev = మునుపటి
+
+journal.window.speakers.known.sample.next = తర్వాత
+
+journal.window.speakers.known.not.them.remove = { $name } కాదు, తీసివేయండి
+
+journal.window.speakers.known.not.them.remove.unnamed = ఈ వ్యక్తి కాదు, తీసివేయండి
+
+journal.window.speakers.known.open.recording = రికార్డింగ్ తెరవండి
+
+journal.window.speakers.known.samples.loading = గొంతు నమూనాలు లోడ్ అవుతున్నాయి…
+
+journal.window.speakers.known.samples.empty = సేవ్ చేసిన గొంతు నమూనాలు ఏవీ కనబడలేదు.
+
+journal.window.speakers.known.samples.error = గొంతు నమూనాలను లోడ్ చేయలేకపోయాము.

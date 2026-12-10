@@ -1,0 +1,16 @@
+{
+  "description": "Note shown when the recording behind a saved voice sample was removed from the journal.",
+  "context": "Journal window, entities and speakers views. Shown in place of playback when source recording is gone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "459c5c72ef01bd52578418474031f6d1200a76ebff598777f42cbf53f71c1c3d",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

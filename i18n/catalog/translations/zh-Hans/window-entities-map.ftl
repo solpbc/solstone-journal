@@ -4578,3 +4578,51 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = 当两�
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = 你的 journal 无法读取这一天的部分位置。
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = 你的手表只给出大致位置，所以它的读数只标明城镇，不标明建筑物。
+
+journal.window.entities.detail.tabs.label = 条目分区
+
+journal.window.entities.detail.tab.voice = 声音
+
+journal.window.entities.detail.tab.manage = 管理
+
+journal.window.entities.detail.hero.clue.badge = 线索
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } 已隐藏
+
+journal.window.entities.detail.hero.hidden.body = 它的笔记以及所属分面中的识别记录不会出现在搜索结果中，已连接的代理也无法访问。取消隐藏即可恢复。
+
+journal.window.entities.detail.hero.id.title = 这个名字看起来像是一个 ID
+
+journal.window.entities.detail.hero.id.body = 目前还没有笔记。可以隐藏它，或者
+
+journal.window.entities.detail.hero.duplicate.title = 可能重复：{ $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = 查看合并
+
+journal.window.entities.detail.loading.named = 正在加载 { $entity_name }…
+
+journal.window.entities.detail.moments.hidden.notice = { $entity_name } 处于隐藏状态时，笔记不会显示。在上方取消隐藏即可恢复。
+
+journal.window.entities.connections.direct.heading = 直接证据（{ $count }）
+
+journal.window.entities.connections.calendar.heading = 仅来自你的日历（{ $count }）
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+   *[other] { $events } 项仅来自一起的日程
+}
+
+journal.window.entities.voice.subtitle = 音频仅在你播放样本时加载。如果某个样本不是 { $name }，可以将其移除。
+
+journal.window.entities.voice.subtitle.unnamed = 音频仅在你播放样本时加载。如果某个样本不属于这里，可以将其移除。
+
+journal.window.entities.voice.play = 播放样本
+
+journal.window.entities.voice.stop = 停止样本
+
+journal.window.entities.voice.playing = 正在播放样本…
+
+journal.window.entities.voice.recording.removed = 录音已从你的日志中移除
+
+journal.window.entities.voice.audio.unavailable = 音频样本不可用
+
+journal.window.entities.voice.removed.done = 已移除声音样本。

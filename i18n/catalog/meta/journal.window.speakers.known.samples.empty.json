@@ -1,0 +1,16 @@
+{
+  "description": "Empty state shown if a known voice card has no saved voice samples.",
+  "context": "Journal window, speakers view. Inline empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e7ac8155a8b48d5b369439abfd9fdaba1c9015bb4abcd0acb7ed79f43d2ccb7d",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

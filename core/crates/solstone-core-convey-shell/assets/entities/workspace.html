@@ -2558,6 +2558,597 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .voice-sample-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .voice-owner-notice { margin: 8px 0 12px; color: var(--ink-soft-paper, var(--ink-soft)); }
 .voice-owner-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+
+/* ── Entity Page OX Redesign (Concept A: Dossier + Tabs) ── */
+.workspace-content.is-journal-detail {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.workspace-content.is-journal-detail > .entities-scope-anchor {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -44px;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.workspace-content.is-journal-detail > .entities-scope-anchor > * {
+  pointer-events: auto;
+}
+.workspace-content.is-journal-detail .entities-scope-control {
+  margin: 0;
+}
+.workspace-content.is-journal-detail .entities-scope-menu {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 640px) {
+  .workspace-content.is-journal-detail > .entities-scope-anchor {
+    justify-content: flex-start;
+    margin-bottom: 4px;
+  }
+  .workspace-content.is-journal-detail .entities-scope-menu {
+    left: 0;
+    right: auto;
+  }
+}
+
+#journal-entity-detail-view.entity-detail-view {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.entity-detail-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 44px;
+  margin-bottom: 10px;
+  padding-right: 220px;
+}
+.entity-detail-topbar .entity-detail-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+.entity-detail-topbar .entity-detail-back:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .entity-detail-topbar {
+    padding-right: 0;
+  }
+}
+#journal-entity-detail-view .entity-detail-back {
+  min-height: 44px;
+  margin-bottom: 0;
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  font-size: 14px;
+  font-weight: 500;
+}
+.entity-dossier-panel {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+}
+.entity-hero-card {
+  padding: 22px 24px 18px;
+  margin-bottom: 16px;
+}
+.entity-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.entity-hero-avatar-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+.entity-hero-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: var(--orange-wash);
+  border: 1px solid var(--hairline-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.entity-hero-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.entity-hero-avatar.is-suggested {
+  border: 2px dashed var(--orange-ink);
+}
+.entity-hero-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.entity-hero-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+#journal-entity-detail-view .entity-detail-title {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+#journal-entity-detail-view .entity-detail-name {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  word-break: break-word;
+}
+#journal-entity-detail-view .entity-detail-type {
+  font-size: 12.5px;
+  border: 1px solid var(--hairline);
+}
+#journal-entity-detail-view .entity-detail-principal-badge {
+  background: var(--orange-wash);
+  color: var(--ink);
+  border: 1px solid var(--hairline-2);
+  font-weight: 600;
+}
+#journal-entity-detail-view .entity-detail-blocked-badge {
+  background: var(--warn-wash);
+  color: var(--warn-ink);
+  font-weight: 600;
+}
+.entity-hero-edit-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm, 9px);
+  border: 1px solid var(--hairline-2);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.entity-hero-edit-btn:hover {
+  background: var(--cream);
+  color: var(--ink);
+}
+#journal-entity-detail-view .entity-detail-aka {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+#journal-entity-detail-view .entity-detail-aka:empty {
+  display: none;
+}
+#journal-entity-detail-view .entity-detail-indicators {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.entity-hero-facets {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.entity-hero-facets[hidden] { display: none; }
+.entity-hero-facet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--hairline-2);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.entity-hero-facet-chip:hover { background: var(--cream); }
+.entity-hero-facet-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+}
+.entity-hero-clue-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--orange-wash);
+  color: var(--ink);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+/* Contextual Hero Banners */
+.entity-hero-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.entity-hero-banners:empty { display: none; }
+.entity-hero-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--cream);
+  border: 1px solid var(--hairline-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  font-size: 14px;
+}
+.entity-hero-banner--warn {
+  background: var(--warn-wash);
+  border-color: transparent;
+}
+.entity-hero-banner-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.entity-hero-banner-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.entity-hero-banner-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.entity-hero-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.entity-hero-banner-actions .btn {
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.entity-hero-banner .journal-tidy-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  margin: -10px -4px;
+}
+#journal-detail-hero-photo-slot > #journal-detail-photo {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 10px;
+  background: var(--cream);
+}
+
+/* Unified Tab Bar */
+.entity-detail-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  border-top: 1px solid var(--hairline);
+  margin: 16px -24px -18px;
+  padding: 0 18px;
+}
+.entity-detail-tab {
+  appearance: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 46px;
+  padding: 0 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.entity-detail-tab:hover { color: var(--ink); }
+.entity-detail-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--orange-ink);
+}
+.entity-detail-tab[hidden] { display: none; }
+.entity-detail-tab-count {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+.entity-detail-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.entity-detail-tab-dot[hidden] { display: none; }
+
+/* Tab panels */
+.entity-tab-panel[hidden] { display: none; }
+#journal-entity-detail-view .entity-tab-card {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+#journal-entity-detail-view .entity-tab-card h4 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#journal-entity-detail-view.blocked .entity-tab-card.entity-detail-section {
+  opacity: 1;
+  pointer-events: auto;
+}
+#journal-entity-detail-view.blocked #journal-detail-edit-card,
+#journal-entity-detail-view.blocked #journal-detail-trust-section {
+  opacity: 0.65;
+}
+.entity-manage-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.entity-manage-stack > .entity-tab-card {
+  margin-bottom: 0;
+}
+.entity-history-disclosure {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  padding: 6px 20px;
+}
+.entity-history-disclosure > summary {
+  list-style: none;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.entity-history-disclosure > summary::-webkit-details-marker { display: none; }
+.entity-history-disclosure > summary::after {
+  content: "▸";
+  font-size: 13px;
+  color: var(--ink-faint);
+  transition: transform 140ms ease;
+}
+.entity-history-disclosure[open] > summary::after { transform: rotate(90deg); }
+.entity-history-disclosure[open] { padding-bottom: 16px; }
+#journal-detail-manage-photo-slot:empty { display: none; }
+#journal-detail-manage-photo-slot > #journal-detail-photo {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius, 14px);
+  padding: 20px 24px;
+}
+
+/* Calm Loading Skeleton */
+.entity-loading-skeleton[hidden] { display: none; }
+.entity-skel {
+  background: linear-gradient(90deg, var(--hairline) 25%, var(--cream) 50%, var(--hairline) 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: entity-skel-shimmer 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entity-skel { animation: none; }
+}
+@keyframes entity-skel-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.entity-skel-note {
+  margin: 16px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-faint);
+}
+
+/* Direct vs folded events-only connections */
+.entity-conn-shelf-head {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin: 14px 0 8px;
+}
+.entity-conn-events-disclosure {
+  margin-top: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 4px 14px;
+  background: var(--cream-bright);
+}
+.entity-conn-events-disclosure > summary {
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.entity-conn-events-disclosure > summary::-webkit-details-marker { display: none; }
+.entity-conn-events-disclosure > summary::after {
+  content: "▸";
+  font-size: 13px;
+  color: var(--ink-faint);
+  transition: transform 140ms ease;
+}
+.entity-conn-events-disclosure[open] > summary::after { transform: rotate(90deg); }
+.entity-conn-events-disclosure[open] { padding-bottom: 12px; }
+
+/* Playable Voice Samples */
+.voice-samples-subtitle {
+  margin: -6px 0 14px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+#journal-detail-voice-samples .voice-sample-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
+}
+#journal-detail-voice-samples .voice-sample-row:first-of-type {
+  border-top: none;
+  padding-top: 4px;
+}
+.voice-play-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 44px;
+  padding: 0;
+}
+.voice-play-btn:hover {
+  background: var(--cream);
+  border-color: var(--orange-ink);
+}
+.voice-play-btn.is-playing {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink-on-brand);
+}
+.voice-sample-body {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.voice-sample-quote {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.voice-sample-status-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+#journal-detail-voice-samples .voice-sample-row .btn-secondary {
+  border: 1px solid var(--hairline-2);
+}
+#journal-detail-voice-samples .voice-sample-progress {
+  flex: 1 0 100%;
+  width: 100%;
+  overflow-wrap: normal;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 58px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+#journal-detail-voice-samples .voice-sample-progress > div:not(.voice-sample-bar) {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+#journal-detail-voice-samples .voice-sample-progress[hidden] { display: none; }
+#journal-detail-voice-samples .voice-sample-bar {
+  flex: 1 1 140px;
+  max-width: 240px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+.voice-sample-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--orange-ink);
+  transition: width 100ms linear;
+}
+.voice-sample-open-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--orange-text-aa);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .entity-hero-card,
+  #journal-entity-detail-view .entity-tab-card {
+    padding: 16px;
+  }
+  .entity-hero-top { gap: 12px; }
+  .entity-hero-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    font-size: 21px;
+  }
+  .entity-detail-tabs {
+    margin: 14px -16px -16px;
+    padding: 0 10px;
+  }
+  #journal-detail-voice-samples .voice-sample-progress {
+    padding-left: 0;
+  }
+}
 </style>
 
 <div class="workspace-content">
@@ -2619,119 +3210,211 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     <div class="journal-tidy-toast" id="journal-tidy-toast" role="status" aria-live="polite" hidden></div>
   </div>
 
-  <!-- Journal entity detail view (all-facet mode) -->
+  <!-- Journal entity detail view (all-facet mode, Concept A: Dossier + Tabs) -->
   <div id="journal-entity-detail-view" class="entity-detail-view" style="display: none;">
-    <div class="entity-detail-header">
+    <div class="entity-detail-topbar">
       <a class="entity-detail-back" href="#" data-entities-action="list">{{journal.window.entities.link.label.back.to.entities}}</a>
-      <div class="entity-detail-title">
-        <h2 class="entity-detail-name" id="journal-detail-name"></h2>
-        <span class="entity-detail-type" id="journal-detail-type"></span>
-      </div>
-      <div class="entity-detail-aka" id="journal-detail-aka"></div>
-      <div class="entity-detail-indicators" id="journal-detail-indicators"></div>
     </div>
 
-    <section class="entity-detail-section entity-faces" id="journal-detail-photo" aria-labelledby="journal-detail-photo-heading" hidden></section>
-    <section class="entity-detail-section" id="journal-detail-voice-samples" aria-live="polite" hidden></section>
-
-    <div class="entity-detail-section">
-      <h4>{{journal.window.entities.visible.text.facets}}</h4>
-      <p class="entity-section-sub" id="journal-detail-facets-sub" hidden></p>
-      <div id="journal-detail-facets"></div>
-    </div>
-
-    <div class="entity-detail-section">
-      <h4>{{journal.window.entities.visible.text.connections}}</h4>
-      <div id="journal-detail-connections"></div>
-    </div>
-
-    <div class="entity-detail-section" id="journal-detail-moments-section" hidden>
-      <div class="notes-header-row">
-        <h4 id="journal-detail-moments-heading"></h4>
-        <button type="button" class="btn btn-secondary btn-sm" id="journal-add-note-btn" hidden></button>
-      </div>
-      <div id="journal-notes-composer" class="notes-composer" hidden></div>
-      <div id="journal-notes-filters" class="notes-filter-pills" hidden></div>
-      <div id="journal-detail-moments"></div>
-      <div id="journal-hidden-notes"></div>
-    </div>
-
-    <div class="entity-detail-section" id="journal-detail-trust-section">
-      <h4 id="journal-detail-trust-heading"></h4>
-      <div id="journal-detail-trust-error" class="error-message" style="display: none;"></div>
-      <div class="entity-trust-controls">
-        <label for="journal-detail-merge-target" id="journal-detail-merge-label"></label>
-        <div class="entity-merge-picker" id="journal-detail-merge-picker">
-          <input type="text" id="journal-detail-merge-target" role="combobox" autocomplete="off"
-                 aria-autocomplete="list" aria-expanded="false" aria-controls="journal-detail-merge-results">
-          <ul id="journal-detail-merge-results" class="entity-merge-results" role="listbox" hidden></ul>
-        </div>
-        <button type="button" class="btn btn-primary" id="journal-detail-merge-btn"></button>
-      </div>
-      <div class="entity-trust-panel" id="journal-detail-merge-preview" hidden></div>
-      <div class="entity-trust-panel" id="journal-detail-merge-panel" hidden></div>
-      <h4 id="journal-detail-suggestions-heading" style="margin-top: 1.5em;"></h4>
-      <div id="journal-detail-suggestions"></div>
-      <h4 id="journal-detail-history-heading" style="margin-top: 1.5em;"></h4>
-      <div id="journal-detail-history"></div>
-    </div>
-
-    <div class="entity-detail-section">
-      <h4>{{journal.window.entities.visible.text.edit.entity}}</h4>
-      <p class="entity-edit-note" id="journal-detail-edit-note">{{journal.window.entities.visible.text.loading.this.entity}}</p>
-      <div id="journal-detail-edit-error" class="error-message" style="display: none;"></div>
-      <form class="entity-edit-form" id="journal-detail-edit-form">
-        <!-- G2-B01: disabled until the entity resolves. Every control below
-             asserts a value, and before the read lands the app has no values
-             to assert. -->
-        <fieldset class="entity-edit-fields" id="journal-detail-edit-fields" disabled>
-        <div class="form-group">
-          <label for="journal-detail-edit-name">{{journal.window.entities.field.label.name}}</label>
-          <input type="text" id="journal-detail-edit-name" required>
-        </div>
-        <div class="form-group">
-          <label for="journal-detail-edit-type">{{journal.window.entities.field.label.type}}</label>
-          <select id="journal-detail-edit-type">
-            <!-- Populated by loadEntityTypes(); the selected option is set
-                 only once the entity has been read (setJournalEditType). -->
-          </select>
-          <p id="journal-detail-edit-type-warning" class="entity-edit-type-warning" role="status" hidden></p>
-        </div>
-        <div class="form-group">
-          <label for="journal-detail-edit-akas">{{journal.window.entities.field.label.alternative.names.akas}}</label>
-          <input type="text" id="journal-detail-edit-akas" placeholder="{{journal.window.entities.field.placeholder.alias1.alias2.alias3}}">
-          <small>{{journal.window.entities.visible.text.comma.separated.list.of.alternative.names}}</small>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="journal-detail-save-btn">{{journal.window.entities.button.label.save.changes}}</button>
-        </div>
-        </fieldset>
-      </form>
-    </div>
-
-    <div class="entity-action-section entity-detach-section">
-      <h4 class="entity-lifecycle-heading" id="journal-lifecycle-heading">{{journal.window.entities.curation.lifecycle.heading}}</h4>
-      <div id="block-action-error" class="error-message" style="display: none;"></div>
-      <div class="entity-lifecycle-grid" id="journal-lifecycle-grid">
-        <div class="entity-lifecycle-card" id="journal-lifecycle-hide-card">
-          <h5 id="journal-lifecycle-hide-title">{{journal.window.entities.curation.lifecycle.hide.title}}</h5>
-          <p id="journal-lifecycle-hide-desc"></p>
-          <div class="entity-lifecycle-card-actions">
-            <button class="btn btn-secondary" id="journal-detail-block-btn" disabled>{{journal.window.entities.button.label.hide}}</button>
+    <div id="journal-detail-loading-skeleton" class="entity-loading-skeleton" role="status" aria-busy="true" hidden>
+      <div class="entity-dossier-panel entity-hero-card">
+        <div class="entity-hero-top">
+          <div class="entity-skel" style="width:72px;height:72px;border-radius:16px;flex:0 0 auto;"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding-top:4px;min-width:0;">
+            <div class="entity-skel" style="width:210px;max-width:75%;height:28px;"></div>
+            <div class="entity-skel" style="width:320px;max-width:90%;height:16px;"></div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <div class="entity-skel" style="width:92px;height:32px;border-radius:999px;"></div>
+              <div class="entity-skel" style="width:104px;height:32px;border-radius:999px;"></div>
+            </div>
           </div>
         </div>
-        <div class="entity-lifecycle-card" id="journal-lifecycle-delete-card" hidden>
-          <h5 id="journal-lifecycle-delete-title">{{journal.window.entities.curation.lifecycle.delete.title}}</h5>
-          <p id="journal-lifecycle-delete-desc"></p>
-          <div class="entity-lifecycle-card-actions">
-            <button type="button" class="btn btn-secondary" id="journal-detail-delete-btn" hidden></button>
+        <p class="entity-skel-note" id="journal-detail-loading-label">{{journal.window.entities.visible.text.loading}}</p>
+      </div>
+      <div class="entity-dossier-panel entity-tab-card">
+        <div class="entity-skel" style="width:130px;height:20px;margin-bottom:16px;"></div>
+        <div class="entity-skel" style="width:92%;height:16px;margin-bottom:10px;"></div>
+        <div class="entity-skel" style="width:76%;height:16px;margin-bottom:20px;"></div>
+        <div class="entity-skel" style="width:88%;height:16px;margin-bottom:10px;"></div>
+        <div class="entity-skel" style="width:62%;height:16px;"></div>
+      </div>
+    </div>
+
+    <div id="journal-detail-error-slot" hidden></div>
+
+    <div id="journal-detail-ready-shell">
+      <section class="entity-dossier-panel entity-hero-card entity-detail-header">
+        <div class="entity-hero-top">
+          <div class="entity-hero-avatar-wrap">
+            <div class="entity-hero-avatar" id="journal-detail-hero-avatar" aria-hidden="true"></div>
+          </div>
+          <div class="entity-hero-main">
+            <div class="entity-hero-title-row">
+              <div class="entity-detail-title">
+                <h2 class="entity-detail-name" id="journal-detail-name" tabindex="-1"></h2>
+                <span class="entity-detail-type" id="journal-detail-type"></span>
+              </div>
+              <button type="button" class="entity-hero-edit-btn" id="journal-hero-edit-btn" hidden>{{journal.window.entities.link.label.edit}}</button>
+            </div>
+            <div class="entity-detail-aka" id="journal-detail-aka"></div>
+            <div class="entity-detail-indicators" id="journal-detail-indicators"></div>
+            <div class="entity-hero-facets" id="journal-detail-hero-facets" hidden></div>
+          </div>
+        </div>
+
+        <div class="entity-hero-banners" id="journal-detail-hero-banners"></div>
+        <div id="journal-detail-hero-photo-slot"></div>
+
+        <div class="entity-detail-tabs" id="journal-detail-tabs" role="tablist" aria-label="{{journal.window.entities.detail.tabs.label}}">
+          <button type="button" class="entity-detail-tab" id="journal-tab-moments" role="tab" data-entity-tab="moments" aria-selected="true" aria-controls="journal-panel-moments">
+            <span>{{journal.window.entities.copy.obs.heading}}</span>
+            <span class="entity-detail-tab-count" id="journal-tab-count-moments"></span>
+          </button>
+          <button type="button" class="entity-detail-tab" id="journal-tab-connections" role="tab" data-entity-tab="connections" aria-selected="false" aria-controls="journal-panel-connections">
+            <span>{{journal.window.entities.visible.text.connections}}</span>
+            <span class="entity-detail-tab-count" id="journal-tab-count-connections"></span>
+          </button>
+          <button type="button" class="entity-detail-tab" id="journal-tab-voice" role="tab" data-entity-tab="voice" aria-selected="false" aria-controls="journal-panel-voice" hidden>
+            <span>{{journal.window.entities.detail.tab.voice}}</span>
+            <span class="entity-detail-tab-count" id="journal-tab-count-voice"></span>
+          </button>
+          <button type="button" class="entity-detail-tab" id="journal-tab-facets" role="tab" data-entity-tab="facets" aria-selected="false" aria-controls="journal-panel-facets">
+            <span>{{journal.window.entities.visible.text.facets}}</span>
+            <span class="entity-detail-tab-count" id="journal-tab-count-facets"></span>
+          </button>
+          <button type="button" class="entity-detail-tab" id="journal-tab-manage" role="tab" data-entity-tab="manage" aria-selected="false" aria-controls="journal-panel-manage">
+            <span>{{journal.window.entities.detail.tab.manage}}</span>
+            <span class="entity-detail-tab-dot" id="journal-tab-dot-manage" hidden></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab 1: Moments (default active, above the fold) -->
+      <div class="entity-tab-panel" id="journal-panel-moments" role="tabpanel" aria-labelledby="journal-tab-moments" data-entity-tab-panel="moments">
+        <div class="entity-detail-section entity-tab-card" id="journal-detail-moments-section" hidden>
+          <div class="notes-header-row">
+            <h4 id="journal-detail-moments-heading"></h4>
+            <button type="button" class="btn btn-secondary btn-sm" id="journal-add-note-btn" hidden></button>
+          </div>
+          <div id="journal-notes-composer" class="notes-composer" hidden></div>
+          <div id="journal-notes-filters" class="notes-filter-pills" hidden></div>
+          <div id="journal-detail-moments"></div>
+          <div id="journal-hidden-notes"></div>
+        </div>
+        <div class="entity-dossier-panel entity-tab-card" id="journal-detail-moments-hidden-notice" hidden></div>
+      </div>
+
+      <!-- Tab 2: Connections (lazy-loaded) -->
+      <div class="entity-tab-panel" id="journal-panel-connections" role="tabpanel" aria-labelledby="journal-tab-connections" data-entity-tab-panel="connections" hidden>
+        <div class="entity-detail-section entity-tab-card">
+          <h4>{{journal.window.entities.visible.text.connections}}</h4>
+          <div id="journal-detail-connections"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Voice (lazy-loaded with audio + quotes) -->
+      <div class="entity-tab-panel" id="journal-panel-voice" role="tabpanel" aria-labelledby="journal-tab-voice" data-entity-tab-panel="voice" hidden>
+        <section class="entity-detail-section entity-tab-card" id="journal-detail-voice-samples" aria-live="polite" hidden></section>
+      </div>
+
+      <!-- Tab 4: Facets & Clues -->
+      <div class="entity-tab-panel" id="journal-panel-facets" role="tabpanel" aria-labelledby="journal-tab-facets" data-entity-tab-panel="facets" hidden>
+        <div class="entity-detail-section entity-tab-card">
+          <h4>{{journal.window.entities.visible.text.facets}}</h4>
+          <p class="entity-section-sub" id="journal-detail-facets-sub" hidden></p>
+          <div id="journal-detail-facets"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Manage (Edit, Profile pic, Merge, History, Hide/Delete) -->
+      <div class="entity-tab-panel" id="journal-panel-manage" role="tabpanel" aria-labelledby="journal-tab-manage" data-entity-tab-panel="manage" hidden>
+        <div class="entity-manage-stack">
+          <div class="entity-detail-section entity-tab-card" id="journal-detail-edit-card">
+            <h4>{{journal.window.entities.visible.text.edit.entity}}</h4>
+            <p class="entity-edit-note" id="journal-detail-edit-note">{{journal.window.entities.visible.text.loading.this.entity}}</p>
+            <div id="journal-detail-edit-error" class="error-message" style="display: none;"></div>
+            <form class="entity-edit-form" id="journal-detail-edit-form">
+              <!-- G2-B01: disabled until the entity resolves. Every control below
+                   asserts a value, and before the read lands the app has no values
+                   to assert. -->
+              <fieldset class="entity-edit-fields" id="journal-detail-edit-fields" disabled>
+              <div class="form-group">
+                <label for="journal-detail-edit-name">{{journal.window.entities.field.label.name}}</label>
+                <input type="text" id="journal-detail-edit-name" required>
+              </div>
+              <div class="form-group">
+                <label for="journal-detail-edit-type">{{journal.window.entities.field.label.type}}</label>
+                <select id="journal-detail-edit-type">
+                  <!-- Populated by loadEntityTypes(); the selected option is set
+                       only once the entity has been read (setJournalEditType). -->
+                </select>
+                <p id="journal-detail-edit-type-warning" class="entity-edit-type-warning" role="status" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="journal-detail-edit-akas">{{journal.window.entities.field.label.alternative.names.akas}}</label>
+                <input type="text" id="journal-detail-edit-akas" placeholder="{{journal.window.entities.field.placeholder.alias1.alias2.alias3}}">
+                <small>{{journal.window.entities.visible.text.comma.separated.list.of.alternative.names}}</small>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="journal-detail-save-btn">{{journal.window.entities.button.label.save.changes}}</button>
+              </div>
+              </fieldset>
+            </form>
+          </div>
+
+          <div id="journal-detail-manage-photo-slot">
+            <section class="entity-detail-section entity-faces" id="journal-detail-photo" aria-labelledby="journal-detail-photo-heading" hidden></section>
+          </div>
+
+          <div class="entity-detail-section entity-tab-card" id="journal-detail-trust-section">
+            <h4 id="journal-detail-trust-heading"></h4>
+            <div id="journal-detail-trust-error" class="error-message" style="display: none;"></div>
+            <div class="entity-trust-controls">
+              <label for="journal-detail-merge-target" id="journal-detail-merge-label"></label>
+              <div class="entity-merge-picker" id="journal-detail-merge-picker">
+                <input type="text" id="journal-detail-merge-target" role="combobox" autocomplete="off"
+                       aria-autocomplete="list" aria-expanded="false" aria-controls="journal-detail-merge-results">
+                <ul id="journal-detail-merge-results" class="entity-merge-results" role="listbox" hidden></ul>
+              </div>
+              <button type="button" class="btn btn-primary" id="journal-detail-merge-btn"></button>
+            </div>
+            <div class="entity-trust-panel" id="journal-detail-merge-preview" hidden></div>
+            <div class="entity-trust-panel" id="journal-detail-merge-panel" hidden></div>
+            <h4 id="journal-detail-suggestions-heading" style="margin-top: 1.5em;"></h4>
+            <div id="journal-detail-suggestions"></div>
+          </div>
+
+          <details class="entity-history-disclosure" id="journal-detail-history-disclosure">
+            <summary id="journal-detail-history-heading"></summary>
+            <div id="journal-detail-history"></div>
+          </details>
+
+          <div class="entity-action-section entity-detach-section entity-tab-card">
+            <h4 class="entity-lifecycle-heading" id="journal-lifecycle-heading">{{journal.window.entities.curation.lifecycle.heading}}</h4>
+            <div id="block-action-error" class="error-message" style="display: none;"></div>
+            <div class="entity-lifecycle-grid" id="journal-lifecycle-grid">
+              <div class="entity-lifecycle-card" id="journal-lifecycle-hide-card">
+                <h5 id="journal-lifecycle-hide-title">{{journal.window.entities.curation.lifecycle.hide.title}}</h5>
+                <p id="journal-lifecycle-hide-desc"></p>
+                <div class="entity-lifecycle-card-actions">
+                  <button class="btn btn-secondary" id="journal-detail-block-btn" disabled>{{journal.window.entities.button.label.hide}}</button>
+                </div>
+              </div>
+              <div class="entity-lifecycle-card" id="journal-lifecycle-delete-card" hidden>
+                <h5 id="journal-lifecycle-delete-title">{{journal.window.entities.curation.lifecycle.delete.title}}</h5>
+                <p id="journal-lifecycle-delete-desc"></p>
+                <div class="entity-lifecycle-card-actions">
+                  <button type="button" class="btn btn-secondary" id="journal-detail-delete-btn" hidden></button>
+                </div>
+              </div>
+            </div>
+            <p class="lifecycle-legacy-help" aria-hidden="true">
+              <span id="journal-detail-hide-help"><strong>{{journal.window.entities.visible.text.hide}}</strong></span>
+              <span id="journal-detail-delete-help" hidden></span>
+            </p>
           </div>
         </div>
       </div>
-      <p class="lifecycle-legacy-help" aria-hidden="true">
-        <span id="journal-detail-hide-help"><strong>{{journal.window.entities.visible.text.hide}}</strong></span>
-        <span id="journal-detail-delete-help" hidden></span>
-      </p>
     </div>
   </div>
 
@@ -4781,6 +5464,12 @@ function renderJournalMoments(entity, token) {
     }
   }
 
+  const momentsCountEl = document.getElementById('journal-tab-count-moments');
+  if (momentsCountEl) {
+    const shownTotal = hasServerFacetCounts ? allCount : total;
+    momentsCountEl.textContent = Number.isFinite(Number(shownTotal)) ? String(shownTotal) : '';
+  }
+
   const visibleItems = journalMoments.filterFacet === 'all'
     ? items
     : items.filter((row) => row.facet === journalMoments.filterFacet);
@@ -5032,6 +5721,12 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal) {
     if (neighbors.length === 0 && !hasWithYou) {
       renderConnectionsEmpty(container);
     }
+    if (containerId === 'journal-detail-connections') {
+      const connCountEl = document.getElementById('journal-tab-count-connections');
+      if (connCountEl) {
+        connCountEl.textContent = String(neighbors.length + (hasWithYou ? 1 : 0));
+      }
+    }
     if (network.horizon_day && network.horizon_earlier_days > 0) {
       const line = document.createElement('div');
       line.className = 'entity-conn-horizon';
@@ -5123,12 +5818,80 @@ function renderConnectionsNetwork(container, entityId, neighbors, referenceDay, 
       : window.JournalI18n.render('journal.window.entities.connections.summary', facts);
     container.appendChild(summary);
 
-    const list = document.createElement('div');
-    list.className = 'entity-conn-list';
-    neighbors.forEach(neighbor => {
-      list.appendChild(renderConnectionNeighborRow(entityId, neighbor, referenceDay));
-    });
-    container.appendChild(list);
+    const directNeighbors = neighbors.filter(neighbor => (
+      neighbor.evidence_class === 'semantic' || neighbor.evidence_class === 'mixed'
+    ));
+    const scheduledNeighbors = neighbors.filter(neighbor => neighbor.evidence_class === 'scheduled');
+    const attendanceNeighbors = neighbors.filter(neighbor => neighbor.evidence_class === 'attendance');
+    const otherNeighbors = neighbors.filter(neighbor => (
+      neighbor.evidence_class !== 'semantic'
+      && neighbor.evidence_class !== 'mixed'
+      && neighbor.evidence_class !== 'scheduled'
+      && neighbor.evidence_class !== 'attendance'
+    ));
+
+    if (directNeighbors.length > 0) {
+      if (attendanceNeighbors.length > 0 || scheduledNeighbors.length > 0) {
+        const shelfHead = document.createElement('div');
+        shelfHead.className = 'entity-conn-shelf-head';
+        shelfHead.textContent = entityWindowText('journal.window.entities.connections.direct.heading', {
+          count: String(directNeighbors.length),
+        });
+        container.appendChild(shelfHead);
+      }
+      const list = document.createElement('div');
+      list.className = 'entity-conn-list';
+      directNeighbors.forEach(neighbor => {
+        list.appendChild(renderConnectionNeighborRow(entityId, neighbor, referenceDay));
+      });
+      container.appendChild(list);
+    }
+
+    if (scheduledNeighbors.length > 0) {
+      if (directNeighbors.length > 0 || attendanceNeighbors.length > 0) {
+        const shelfHead = document.createElement('div');
+        shelfHead.className = 'entity-conn-shelf-head';
+        shelfHead.textContent = entityWindowText('journal.window.entities.connections.calendar.heading', {
+          count: String(scheduledNeighbors.length),
+        });
+        container.appendChild(shelfHead);
+      }
+      const list = document.createElement('div');
+      list.className = 'entity-conn-list';
+      scheduledNeighbors.forEach(neighbor => {
+        list.appendChild(renderConnectionNeighborRow(entityId, neighbor, referenceDay));
+      });
+      container.appendChild(list);
+    }
+
+    if (otherNeighbors.length > 0) {
+      const list = document.createElement('div');
+      list.className = 'entity-conn-list';
+      otherNeighbors.forEach(neighbor => {
+        list.appendChild(renderConnectionNeighborRow(entityId, neighbor, referenceDay));
+      });
+      container.appendChild(list);
+    }
+
+    if (attendanceNeighbors.length > 0) {
+      const details = document.createElement('details');
+      details.className = 'entity-conn-events-disclosure';
+      if (directNeighbors.length === 0 && scheduledNeighbors.length === 0 && otherNeighbors.length === 0 && isPrincipal) {
+        details.open = true;
+      }
+      const disclosureSummary = document.createElement('summary');
+      disclosureSummary.textContent = window.JournalI18n.render(
+        'journal.window.entities.connections.events.disclosure',
+        entityCountArgs('events', attendanceNeighbors.length, String(attendanceNeighbors.length))
+      );
+      const list = document.createElement('div');
+      list.className = 'entity-conn-list';
+      attendanceNeighbors.forEach(neighbor => {
+        list.appendChild(renderConnectionNeighborRow(entityId, neighbor, referenceDay));
+      });
+      details.append(disclosureSummary, list);
+      container.appendChild(details);
+    }
   }
 
   return withYouSlot;
@@ -5736,10 +6499,10 @@ function renderFacetEmptyView() {
 function handleHashChange() {
   const hash = location.hash.slice(1);
   if (hash) {
-    showDetailView(hash);
-  } else {
-    showListView();
+    return showDetailView(hash);
   }
+  showListView();
+  return null;
 }
 
 function syncEntityRoute() {
@@ -5805,13 +6568,16 @@ let listScroll = 0;
 function navigateToEntity(entityId) {
   if (!location.hash) listScroll = window.scrollY || 0;
   if (!ownEntry('push', `${ENTITIES_PATH}${location.search}#${entityId}`)) return;
-  handleHashChange();
+  const done = handleHashChange();
   window.scrollTo(0, 0);
-  holdFocus(true, null, restoredFocusTarget);
+  holdFocus(true, done, restoredFocusTarget);
 }
 
 function navigateToList() {
-  if (!ownEntry('push', `${ENTITIES_PATH}${location.search}`)) return;
+  const params = new URLSearchParams(location.search);
+  params.delete('tab');
+  const query = params.toString();
+  if (!ownEntry('push', `${ENTITIES_PATH}${query ? `?${query}` : ''}`)) return;
   showListView();
   window.scrollTo(0, listScroll);
   reportEntitiesReady(journalSummary || entitiesData ? 'content' : 'empty');
@@ -5825,6 +6591,8 @@ function hideAllViews() {
   document.getElementById('entities-list-view').style.display = 'none';
   document.getElementById('entity-detail-view').style.display = 'none';
   document.getElementById('facet-entities-empty-view').style.display = 'none';
+  document.querySelector('.workspace-content')?.classList.remove('is-journal-detail');
+  if (typeof stopVoiceSamplePlayback === 'function') stopVoiceSamplePlayback();
 }
 
 function showListView() {
@@ -5837,6 +6605,12 @@ function showListView() {
     }
   } else {
     document.getElementById('journal-entities-view').style.display = 'block';
+    if (journalSummary === null && typeof loadJournalEntities === 'function') {
+      loadJournalEntities();
+    }
+    if (typeof tidyState !== 'undefined' && !tidyState.data && !tidyState.loading && typeof loadTidyGroups === 'function') {
+      loadTidyGroups();
+    }
   }
   currentDetailEntity = null;
 }
@@ -5848,11 +6622,12 @@ function showDetailView(entityId) {
   if (currentFacet) {
     // Facet-specific detail view
     document.getElementById('entity-detail-view').style.display = 'block';
-    showFacetDetailView(entityId);
+    return showFacetDetailView(entityId);
   } else {
     // Journal-wide detail view
+    document.querySelector('.workspace-content')?.classList.add('is-journal-detail');
     document.getElementById('journal-entity-detail-view').style.display = 'block';
-    showJournalDetailView(entityId);
+    return showJournalDetailView(entityId);
   }
 }
 
@@ -5872,7 +6647,7 @@ function showFacetDetailView(entityId) {
   loadObservationDayGrid(currentFacet, entityId, openToken);
 
   // Fetch entity details
-  fetch(`/app/entities/api/${encodeURIComponent(currentFacet)}/entity/${encodeURIComponent(entityId)}`)
+  return fetch(`/app/entities/api/${encodeURIComponent(currentFacet)}/entity/${encodeURIComponent(entityId)}`)
     .then(response => response.json())
     .then(data => {
       if (!detailObservationTokenCurrent(openToken)) return;
@@ -6027,7 +6802,7 @@ let earlyJournalEntityRead = null;
 
 function startEarlyJournalEntityRead() {
   const entityId = location.hash.slice(1);
-  if (currentFacet || !entityId) return null;
+  if (currentFacet || new URLSearchParams(location.search).get('facet') || !entityId) return null;
   earlyJournalEntityRead = {
     id: entityId,
     promise: fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`).then(response => response.json()),
@@ -6042,23 +6817,172 @@ function readJournalEntity(entityId) {
   return fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`).then(response => response.json());
 }
 
+const JOURNAL_DETAIL_TABS = ['moments', 'connections', 'voice', 'facets', 'manage'];
+let journalDetailTabState = {
+  entityId: null,
+  active: 'moments',
+  loaded: { connections: false, voice: false, manage: false },
+};
+
+function requestedJournalDetailTab(entity) {
+  const requested = (new URLSearchParams(location.search).get('tab') || '').trim().toLowerCase();
+  const isPerson = entity?.type === 'Person' || entity?.is_principal === true;
+  if (requested === 'voice' && !isPerson) return 'moments';
+  return JOURNAL_DETAIL_TABS.includes(requested) ? requested : 'moments';
+}
+
+function journalEntityInitials(name) {
+  const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toLowerCase();
+  return String(parts[0]?.[0] || '?').toLowerCase();
+}
+
+function syncHeroAvatar(entity, facesData = null) {
+  const host = document.getElementById('journal-detail-hero-avatar');
+  if (!host || !entity) return;
+  host.replaceChildren();
+  host.classList.remove('is-suggested');
+  const state = facesData?.state || entity.photo_state || (entity.has_photo ? 'confirmed' : 'none');
+  if (state === 'confirmed' || (!facesData && entity.has_photo)) {
+    const img = document.createElement('img');
+    const ver = facesData?.last_action ? `?v=${encodeURIComponent(facesData.last_action)}` : '';
+    img.src = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/photo${ver}`;
+    img.alt = '';
+    img.dataset.photoFor = entity.id;
+    img.onerror = () => {
+      host.replaceChildren(document.createTextNode(journalEntityInitials(entity.name)));
+    };
+    host.appendChild(img);
+    return;
+  }
+  if (state === 'suggested' && Array.isArray(facesData?.faces) && facesData.faces.length > 0) {
+    const pick = facesData.faces.find((f) => typeof sameFaceKey === 'function' && sameFaceKey(f.key, facesData.default)) || facesData.faces[0];
+    if (pick?.crop_url) {
+      host.classList.add('is-suggested');
+      const img = document.createElement('img');
+      img.src = pick.crop_url;
+      img.alt = '';
+      host.appendChild(img);
+      return;
+    }
+  }
+  host.textContent = journalEntityInitials(entity.name);
+}
+
+function selectJournalDetailTab(tabId, { focusTab = false } = {}) {
+  const entity = currentDetailEntity;
+  const isPerson = entity?.type === 'Person' || entity?.is_principal === true;
+  let next = JOURNAL_DETAIL_TABS.includes(tabId) ? tabId : 'moments';
+  if (next === 'voice' && !isPerson) next = 'moments';
+  if (journalDetailTabState.active === 'voice' && next !== 'voice' && typeof stopVoiceSamplePlayback === 'function') {
+    stopVoiceSamplePlayback();
+  }
+  journalDetailTabState.active = next;
+  const tabList = document.getElementById('journal-detail-tabs');
+  if (tabList) {
+    tabList.querySelectorAll('[data-entity-tab]').forEach((btn) => {
+      const active = btn.dataset.entityTab === next;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      btn.tabIndex = active ? 0 : -1;
+      if (active && focusTab) btn.focus?.();
+    });
+  }
+  document.querySelectorAll('#journal-entity-detail-view [data-entity-tab-panel]').forEach((panel) => {
+    panel.hidden = panel.dataset.entityTabPanel !== next;
+  });
+  if (!entity || journalDetailTabState.entityId !== entity.id) return;
+  if (next === 'connections' && !journalDetailTabState.loaded.connections) {
+    journalDetailTabState.loaded.connections = true;
+    renderConnectionsSection(entity.id, 'journal-detail-connections', entity.is_principal === true);
+  } else if (next === 'voice' && !journalDetailTabState.loaded.voice) {
+    journalDetailTabState.loaded.voice = true;
+    loadVoiceSamples(entity);
+  } else if (next === 'manage' && !journalDetailTabState.loaded.manage) {
+    journalDetailTabState.loaded.manage = true;
+    loadJournalTrustDetails(entity.id);
+  }
+}
+
+function wireJournalDetailTabsOnce() {
+  const tabList = document.getElementById('journal-detail-tabs');
+  if (!tabList || tabList.dataset.wired === '1') return;
+  tabList.dataset.wired = '1';
+  tabList.querySelectorAll('[data-entity-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectJournalDetailTab(btn.dataset.entityTab);
+    });
+  });
+  tabList.addEventListener('keydown', (event) => {
+    const visibleTabs = Array.from(tabList.querySelectorAll('[data-entity-tab]')).filter((b) => !b.hidden);
+    const idx = visibleTabs.indexOf(document.activeElement);
+    if (idx < 0 || !visibleTabs.length) return;
+    let nextIdx = -1;
+    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % visibleTabs.length;
+    else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + visibleTabs.length) % visibleTabs.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = visibleTabs.length - 1;
+    if (nextIdx >= 0) {
+      event.preventDefault();
+      selectJournalDetailTab(visibleTabs[nextIdx].dataset.entityTab, { focusTab: true });
+    }
+  });
+  const editBtn = document.getElementById('journal-hero-edit-btn');
+  if (editBtn) {
+    editBtn.addEventListener('click', () => {
+      selectJournalDetailTab('manage');
+      document.getElementById('journal-detail-edit-name')?.focus?.();
+    });
+  }
+}
+
+function setJournalDetailLoadingState(isLoading, knownName = '') {
+  const skel = document.getElementById('journal-detail-loading-skeleton');
+  const shell = document.getElementById('journal-detail-ready-shell');
+  const errSlot = document.getElementById('journal-detail-error-slot');
+  if (errSlot) { errSlot.hidden = true; errSlot.replaceChildren(); }
+  if (skel) {
+    skel.hidden = !isLoading;
+    const label = document.getElementById('journal-detail-loading-label');
+    if (label) {
+      label.textContent = knownName
+        ? entityWindowText('journal.window.entities.detail.loading.named', { entity_name: knownName })
+        : window.JournalI18n.render('journal.window.entities.visible.text.loading');
+    }
+  }
+  if (shell) shell.hidden = isLoading;
+}
+
 function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
+  wireJournalDetailTabsOnce();
   // X-03: this view had no request guard at all, so opening one entity and
   // then another raced two reads at the same form: the slower one won and the
   // owner edited a record they were no longer looking at. Same token the facet
   // detail view uses, so opening either one retires the other's in-flight read.
   const openToken = beginDetailObservationOpen();
   const initialFilterFacet = preserveFilterFacet || 'all';
-  // Show loading state
+  // Show calm loading skeleton while the single-entity read lands
   currentDetailEntity = null;
+  journalDetailTabState = {
+    entityId: null,
+    active: 'moments',
+    loaded: { connections: false, voice: false, manage: false },
+  };
+  if (typeof stopVoiceSamplePlayback === 'function') stopVoiceSamplePlayback();
   const knownName = knownEntityName(entityId);
+  setJournalDetailLoadingState(true, knownName);
   document.getElementById('journal-detail-name').textContent = knownName || window.JournalI18n.render('journal.window.entities.visible.text.loading');
   setJournalEditLoading(window.JournalI18n.render('journal.window.entities.window.state.text.loading.this.entity'), window.JournalI18n.render('journal.window.entities.state.edit.loading'));
   document.getElementById('journal-detail-type').textContent = '';
   document.getElementById('journal-detail-aka').textContent = '';
   document.getElementById('journal-detail-indicators').innerHTML = '';
-  document.getElementById('journal-detail-facets').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
-  document.getElementById('journal-detail-connections').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
+  const heroFacets = document.getElementById('journal-detail-hero-facets');
+  if (heroFacets) { heroFacets.hidden = true; heroFacets.replaceChildren(); }
+  const heroBanners = document.getElementById('journal-detail-hero-banners');
+  if (heroBanners) heroBanners.replaceChildren();
+  const hiddenNotice = document.getElementById('journal-detail-moments-hidden-notice');
+  if (hiddenNotice) { hiddenNotice.hidden = true; hiddenNotice.replaceChildren(); }
+  document.getElementById('journal-detail-facets').replaceChildren();
+  document.getElementById('journal-detail-connections').replaceChildren();
   // The last entity's moments go; this one's come with its record.
   journalMoments = makeJournalMomentsState(openToken, initialFilterFacet);
   document.getElementById('journal-detail-moments-section').hidden = true;
@@ -6081,25 +7005,35 @@ function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
   voiceSamplesRequest += 1;
 
   // Fetch journal entity details
-  readJournalEntity(entityId)
+  return readJournalEntity(entityId)
     .then(data => {
       if (!detailObservationTokenCurrent(openToken)) return;
       if (data.error) {
         throw new Error(data.detail || data.error);
       }
-      currentDetailEntity = data.entity;
-      renderJournalDetailView(data.entity, { initialFilterFacet });
+      const entity = data.entity;
+      if (typeof data.looks_like_id === 'boolean') entity._looks_like_id = data.looks_like_id;
+      if (Number.isFinite(Number(data.voice_sample_count))) entity._voice_sample_count = Number(data.voice_sample_count);
+      if (Number.isFinite(Number(data.open_merge_suggestions_count))) entity._open_merge_suggestions_count = Number(data.open_merge_suggestions_count);
+      if (data.open_merge_suggestion) entity._open_merge_suggestion = data.open_merge_suggestion;
+      currentDetailEntity = entity;
+      setJournalDetailLoadingState(false);
+      renderJournalDetailView(entity, { initialFilterFacet });
       reportEntitiesReady('content');
     })
     .catch(error => {
       if (!detailObservationTokenCurrent(openToken)) return;
       console.error('Error loading journal entity details:', error);
       reportEntitiesReady('error');
+      setJournalDetailLoadingState(false);
+      const shell = document.getElementById('journal-detail-ready-shell');
+      if (shell) shell.hidden = true;
       document.getElementById('journal-detail-name').textContent = knownName;
       setJournalEditLoading(window.JournalI18n.render('journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded'), window.JournalI18n.render('journal.window.entities.state.edit.unavailable'));
-      const container = document.getElementById('journal-detail-facets');
-      if (container) {
-        container.innerHTML = window.SurfaceState.error({
+      const errSlot = document.getElementById('journal-detail-error-slot');
+      if (errSlot) {
+        errSlot.hidden = false;
+        errSlot.innerHTML = window.SurfaceState.error({
           heading: window.JournalI18n.render('journal.window.entities.heading.this.entity.couldn.t.be.loaded'),
           desc: window.CONVEY_COPY.RELOAD_HINT,
           serverMessage: entityErrorMessage(error),
@@ -6676,12 +7610,198 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
     }
   }
 
+  // Hero portrait / initials, edit button, clickable facet chips, and contextual banners
+  syncHeroAvatar(entity);
+  const heroEditBtn = document.getElementById('journal-hero-edit-btn');
+  if (heroEditBtn) heroEditBtn.hidden = isBlocked;
+
+  const heroFacetsEl = document.getElementById('journal-detail-hero-facets');
+  if (heroFacetsEl) {
+    heroFacetsEl.replaceChildren();
+    if (!isBlocked && liveFacets.length > 0) {
+      liveFacets.forEach((facet) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'entity-hero-facet-chip';
+        chip.dataset.heroFacet = facet.name;
+        const dot = document.createElement('span');
+        dot.className = 'entity-hero-facet-dot';
+        dot.style.background = facet.color || 'var(--ink-faint)';
+        const label = document.createElement('span');
+        label.textContent = facet.title || facet.name;
+        chip.append(dot, label);
+        if (showCluePill && entity.clue_facet === facet.name) {
+          const clue = document.createElement('span');
+          clue.className = 'entity-hero-clue-badge';
+          clue.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.clue.badge');
+          chip.appendChild(clue);
+        }
+        chip.onclick = () => {
+          selectJournalDetailTab('moments');
+          const nextFacet = journalMoments.filterFacet === facet.name ? 'all' : facet.name;
+          loadJournalMoments(entity, detailObservationState.token, { more: false, facet: nextFacet, keepFilters: true });
+        };
+        heroFacetsEl.appendChild(chip);
+      });
+      heroFacetsEl.hidden = false;
+    } else {
+      heroFacetsEl.hidden = true;
+    }
+  }
+
+  const heroBannersEl = document.getElementById('journal-detail-hero-banners');
+  if (heroBannersEl) {
+    heroBannersEl.replaceChildren();
+    if (isBlocked) {
+      const banner = document.createElement('div');
+      banner.className = 'entity-hero-banner entity-hero-banner--warn';
+      const txt = document.createElement('div');
+      txt.className = 'entity-hero-banner-text';
+      const title = document.createElement('p');
+      title.className = 'entity-hero-banner-title';
+      title.textContent = entityWindowText('journal.window.entities.detail.hero.hidden.title', { entity_name: entity.name || entity.id || '' });
+      const sub = document.createElement('p');
+      sub.className = 'entity-hero-banner-sub';
+      sub.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.hidden.body');
+      txt.append(title, sub);
+      const actions = document.createElement('div');
+      actions.className = 'entity-hero-banner-actions';
+      const unhideBtn = document.createElement('button');
+      unhideBtn.type = 'button';
+      unhideBtn.className = 'btn btn-primary';
+      unhideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.unhide.button');
+      unhideBtn.onclick = unblockJournalEntity;
+      actions.appendChild(unhideBtn);
+      banner.append(txt, actions);
+      heroBannersEl.appendChild(banner);
+    } else {
+      if (entity._looks_like_id === true) {
+        const banner = document.createElement('div');
+        banner.className = 'entity-hero-banner entity-hero-banner--warn';
+        banner.dataset.tidyState = 'id-note';
+        const txt = document.createElement('div');
+        txt.className = 'entity-hero-banner-text';
+        const title = document.createElement('p');
+        title.className = 'entity-hero-banner-title';
+        title.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.id.title');
+        const sub = document.createElement('p');
+        sub.className = 'entity-hero-banner-sub';
+        sub.append(window.JournalI18n.render('journal.window.entities.detail.hero.id.body') + ' ');
+        const reviewLink = document.createElement('button');
+        reviewLink.type = 'button';
+        reviewLink.className = 'journal-tidy-link';
+        reviewLink.textContent = window.JournalI18n.render('journal.window.entities.visible.text.review.the.group');
+        reviewLink.onclick = () => {
+          navigateToList();
+          selectJournalFolder('ids');
+        };
+        sub.appendChild(reviewLink);
+        txt.append(title, sub);
+        const actions = document.createElement('div');
+        actions.className = 'entity-hero-banner-actions';
+        const hideBtn = document.createElement('button');
+        hideBtn.type = 'button';
+        hideBtn.className = 'btn btn-primary';
+        hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.lifecycle.hide.button');
+        hideBtn.onclick = blockJournalEntity;
+        actions.appendChild(hideBtn);
+        banner.append(txt, actions);
+        heroBannersEl.appendChild(banner);
+      }
+      if (entity._open_merge_suggestion) {
+        const sug = entity._open_merge_suggestion;
+        const banner = document.createElement('div');
+        banner.className = 'entity-hero-banner';
+        const txt = document.createElement('div');
+        txt.className = 'entity-hero-banner-text';
+        const title = document.createElement('p');
+        title.className = 'entity-hero-banner-title';
+        title.textContent = entityWindowText('journal.window.entities.detail.hero.duplicate.title', {
+          other_name: sug.other_name || sug.other_id || '',
+        });
+        const sub = document.createElement('p');
+        sub.className = 'entity-hero-banner-sub';
+        let basisText = '';
+        if (sug.basis === FACES_MERGE_BASIS) {
+          basisText = ENT_COPY.ENT_FACES_MERGE_REASON || '';
+        } else if (sug.basis === 'same-email') {
+          basisText = window.JournalI18n.render('journal.window.entities.merge.evidence.same.email');
+        } else if (sug.basis === 'shared-alias') {
+          basisText = window.JournalI18n.render('journal.window.entities.merge.evidence.shared.alias');
+        } else if (sug.basis === 'name-variant') {
+          basisText = window.JournalI18n.render('journal.window.entities.merge.evidence.name.variant');
+        }
+        sub.textContent = basisText
+          ? (sug.facet ? `${basisText} (${sug.facet})` : basisText)
+          : (sug.facet || '');
+        txt.append(title, sub);
+        const actions = document.createElement('div');
+        actions.className = 'entity-hero-banner-actions';
+        const reviewBtn = document.createElement('button');
+        reviewBtn.type = 'button';
+        reviewBtn.className = 'btn btn-secondary';
+        reviewBtn.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.duplicate.review');
+        reviewBtn.onclick = () => {
+          selectJournalDetailTab('manage');
+          const targetId = sug.other_dir || sug.other_id;
+          if (targetId) {
+            selectJournalMergeTarget({ id: targetId, name: sug.other_name || targetId });
+            previewJournalEntityMerge(entity.id, targetId);
+          }
+        };
+        actions.appendChild(reviewBtn);
+        banner.append(txt, actions);
+        heroBannersEl.appendChild(banner);
+      }
+    }
+  }
+
+  const hiddenNotice = document.getElementById('journal-detail-moments-hidden-notice');
+  if (hiddenNotice) {
+    if (isBlocked) {
+      hiddenNotice.hidden = false;
+      hiddenNotice.textContent = entityWindowText('journal.window.entities.detail.moments.hidden.notice', {
+        entity_name: entity.name || entity.id || '',
+      });
+    } else {
+      hiddenNotice.hidden = true;
+      hiddenNotice.replaceChildren();
+    }
+  }
+
+  // Configure tab visibility & initial badges from the single-entity payload
+  const isPerson = entity.type === 'Person' || isPrincipal;
+  const voiceTabBtn = document.getElementById('journal-tab-voice');
+  if (voiceTabBtn) voiceTabBtn.hidden = !isPerson;
+  const momentsCountEl = document.getElementById('journal-tab-count-moments');
+  if (momentsCountEl) {
+    const obsCount = isBlocked ? 0 : (Number(entity.total_observation_count) || 0);
+    momentsCountEl.textContent = String(obsCount);
+  }
+  const connCountEl = document.getElementById('journal-tab-count-connections');
+  if (connCountEl) connCountEl.textContent = '';
+  const voiceCountEl = document.getElementById('journal-tab-count-voice');
+  if (voiceCountEl) {
+    voiceCountEl.textContent = Number.isFinite(entity._voice_sample_count)
+      ? String(entity._voice_sample_count)
+      : '';
+  }
+  const facetsCountEl = document.getElementById('journal-tab-count-facets');
+  if (facetsCountEl) facetsCountEl.textContent = String(liveFacets.length);
+  const manageDotEl = document.getElementById('journal-tab-dot-manage');
+  if (manageDotEl) {
+    manageDotEl.hidden = !((entity._open_merge_suggestions_count || 0) > 0 && !isBlocked);
+  }
+
+  journalDetailTabState = {
+    entityId: entity.id,
+    active: 'moments',
+    loaded: { connections: false, voice: false, manage: false },
+  };
+
   openFacesPanel(entity);
-  loadVoiceSamples(entity);
-  renderConnectionsSection(entity.id, 'journal-detail-connections', isPrincipal);
   loadJournalMoments(entity, detailObservationState.token, { facet: initialFilterFacet });
   renderJournalTrustControls(entity);
-  loadJournalTrustDetails(entity.id);
 
   // Edit form — opened only now that there is a record behind it (G2-B01).
   setJournalEditReady();
@@ -6689,6 +7809,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all' } = {}) {
   setJournalEditType(entity.type);
   document.getElementById('journal-detail-edit-akas').value = (entity.aka || []).join(', ');
   document.getElementById('journal-detail-edit-error').style.display = 'none';
+
+  selectJournalDetailTab(requestedJournalDetailTab(entity));
 }
 
 function entityWindowArgs(values) {
@@ -8980,16 +10102,20 @@ function adoptJournalSummary(summary) {
 
 /// `stateLoaded`, when given, is the entities state read already under way:
 /// the scope is restored with its copy, so it waits for that read here.
-async function loadEntityScopeMetadata(stateLoaded = null) {
+async function loadEntityScopeMetadata(stateLoaded = null, { skipSummary = false } = {}) {
   readJournalListState();
   try {
-    const [facetPayload, summary] = await Promise.all([
-      apiJson('/app/settings/api/facets'),
-      fetchJournalSummary(),
-    ]);
+    const [facetPayload, summary] = skipSummary
+      ? [await apiJson('/app/settings/api/facets'), null]
+      : await Promise.all([
+          apiJson('/app/settings/api/facets'),
+          fetchJournalSummary(),
+        ]);
     if (stateLoaded && !await stateLoaded) return false;
     facetRoster = facetPayload.facets || [];
-    adoptJournalSummary(summary);
+    if (summary !== null) {
+      adoptJournalSummary(summary);
+    }
     hideJournalListError();
     scopeMetadataDirty = false;
     restoreEntityScopeFromLocation();
@@ -9022,19 +10148,23 @@ let entitiesFirstDraw = null;
 
 // Edit form submission
 async function initEntities() {
+  // Deep-linking directly to a journal-wide entity starts the single-entity
+  // read right away and skips the full list summary and tidy-up counts until
+  // the owner returns to the list.
+  const isJournalDetailDeepLink = !new URLSearchParams(location.search).get('facet') && Boolean(location.hash.slice(1));
+  const earlyEntity = isJournalDetailDeepLink ? startEarlyJournalEntityRead() : null;
   // The state read and the scope reads don't depend on each other, so they
   // start together; the scope waits for the state's copy before it draws.
   const stateLoaded = loadEntitiesState();
-  if (!await loadEntityScopeMetadata(stateLoaded) || !await stateLoaded) {
+  if (!await loadEntityScopeMetadata(stateLoaded, { skipSummary: isJournalDetailDeepLink }) || !await stateLoaded) {
     return;
   }
   loadEntityTypes();  // Load entity types first for UI elements
-  const earlyEntity = startEarlyJournalEntityRead();
+  if (!earlyEntity) startEarlyJournalEntityRead();
   entitiesFirstDraw = loadEntities();
   // The tidy card belongs to the list; on an address that opens one entity
-  // it waits for that entity, rather than compete with it.
-  if (earlyEntity) earlyEntity.catch(() => {}).then(() => loadTidyGroups());
-  else loadTidyGroups();
+  // it defers until the owner opens the list.
+  if (!isJournalDetailDeepLink) loadTidyGroups();
 
   // Entity search
   const entitySearchInput = document.getElementById('entity-search');
@@ -9115,11 +10245,17 @@ async function loadEntities() {
   hideAllViews();
   document.getElementById('entities-loading').style.display = 'flex';
 
-  if (scopeMetadataDirty && !await loadEntityScopeMetadata()) {
+  const isJournalDetailRoute = !currentFacet && Boolean(location.hash.slice(1));
+  if (scopeMetadataDirty && !await loadEntityScopeMetadata(null, { skipSummary: isJournalDetailRoute })) {
     return;
   }
 
   if (!currentFacet) {
+    if (isJournalDetailRoute) {
+      document.getElementById('entities-loading').style.display = 'none';
+      renderScopeControl();
+      return handleHashChange();
+    }
     // All-facet mode renders the journal response cached for this page session.
     return loadJournalEntities();
   }
@@ -11202,6 +12338,9 @@ async function renderJournalDetailIdNote(entity) {
   if (!host) return;
   host.querySelector('.journal-detail-id-note')?.remove();
   if (!entity?.entity_id) return;
+  // When the single-entity payload already computed looks_like_id in O(1),
+  // the hero banner renders it without triggering the full-journal tidy-up scan.
+  if (typeof entity._looks_like_id === 'boolean') return;
   if (!tidyState.data) await (tidyState.loading && tidyState.pending ? tidyState.pending : loadTidyGroups());
   const members = idMembers();
   if (!members || !members.includes(entity.entity_id)) return;
@@ -11532,9 +12671,19 @@ function facesStatusLine() {
 function renderFacesPanel() {
   const section = facesSection();
   if (!section) return;
-  section.replaceChildren();
   const data = facesPanel.data;
   const state = data?.state || 'none';
+  const heroPhotoSlot = document.getElementById('journal-detail-hero-photo-slot');
+  const managePhotoSlot = document.getElementById('journal-detail-manage-photo-slot');
+  if (heroPhotoSlot && managePhotoSlot) {
+    const placeInHero = state === 'suggested' || state === 'possible' || (Boolean(facesPanel.status) && state !== 'dismissed');
+    const targetSlot = placeInHero ? heroPhotoSlot : managePhotoSlot;
+    if (section.parentElement !== targetSlot) targetSlot.appendChild(section);
+  }
+  if (typeof syncHeroAvatar === 'function' && currentDetailEntity && currentDetailEntity.id === facesPanel.entityId) {
+    syncHeroAvatar(currentDetailEntity, data);
+  }
+  section.replaceChildren();
   const showing = state !== 'none' || facesPanel.status || facesPanel.error;
   section.hidden = !showing;
   section.dataset.facesState = state;
@@ -11660,21 +12809,123 @@ async function loadFacesPanel(entityId, name, {keep = false} = {}) {
 
 // Saved voice samples belong to the journal-wide person.
 let voiceSamplesRequest = 0;
+let activeVoicePlayback = null;
+
+function stopVoiceSamplePlayback() {
+  const cur = activeVoicePlayback;
+  activeVoicePlayback = null;
+  if (!cur) return;
+  try {
+    if (cur.audio) {
+      cur.audio.onloadedmetadata = null;
+      cur.audio.ontimeupdate = null;
+      cur.audio.onended = null;
+      cur.audio.onerror = null;
+      cur.audio.pause();
+      cur.audio.src = '';
+    }
+  } catch (_) {}
+  if (cur.playBtn) {
+    cur.playBtn.classList?.remove?.('is-playing');
+    cur.playBtn.setAttribute?.('aria-label', window.JournalI18n.render('journal.window.entities.voice.play'));
+    cur.playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
+  }
+  if (cur.progressEl) cur.progressEl.hidden = true;
+  if (cur.barFill) cur.barFill.style.width = '0%';
+}
+
+function toggleVoiceSamplePlayback(sample, playBtn, progressEl, barFill, statusNote) {
+  if (activeVoicePlayback && activeVoicePlayback.key === sample.key) {
+    stopVoiceSamplePlayback();
+    return;
+  }
+  stopVoiceSamplePlayback();
+  if (typeof Audio === 'undefined' || !sample.audio_url) return;
+  const audio = new Audio(sample.audio_url);
+  const startS = Number.isFinite(Number(sample.offset_s)) ? Math.max(0, Number(sample.offset_s)) : 0;
+  const endS = Number.isFinite(Number(sample.end_s)) && Number(sample.end_s) > startS
+    ? Number(sample.end_s) + 0.25
+    : (Number.isFinite(Number(sample.duration_s)) && Number(sample.duration_s) > 0 ? startS + Number(sample.duration_s) + 0.25 : null);
+  const clipSpan = endS !== null ? Math.max(0.5, endS - startS) : null;
+  const state = { key: sample.key, audio, playBtn, progressEl, barFill };
+  activeVoicePlayback = state;
+  playBtn.classList?.add?.('is-playing');
+  playBtn.setAttribute?.('aria-label', window.JournalI18n.render('journal.window.entities.voice.stop'));
+  playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  if (progressEl) progressEl.hidden = false;
+  if (statusNote) { statusNote.hidden = true; statusNote.textContent = ''; }
+
+  let seeked = startS <= 0;
+  const seekAndPlay = () => {
+    if (activeVoicePlayback !== state) return;
+    if (!seeked) {
+      seeked = true;
+      try { audio.currentTime = startS; } catch (_) {}
+    }
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (activeVoicePlayback === state) {
+          stopVoiceSamplePlayback();
+          if (statusNote) {
+            statusNote.textContent = window.JournalI18n.render('journal.window.entities.voice.audio.unavailable');
+            statusNote.hidden = false;
+          }
+        }
+      });
+    }
+  };
+  audio.ontimeupdate = () => {
+    if (activeVoicePlayback !== state) return;
+    const pos = Math.max(0, (audio.currentTime || 0) - startS);
+    if (clipSpan && barFill) {
+      barFill.style.width = `${Math.min(100, Math.round((pos / clipSpan) * 100))}%`;
+    } else if (Number.isFinite(audio.duration) && audio.duration > 0 && barFill) {
+      barFill.style.width = `${Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))}%`;
+    }
+    if (endS !== null && audio.currentTime >= endS) {
+      stopVoiceSamplePlayback();
+    }
+  };
+  audio.onended = () => { if (activeVoicePlayback === state) stopVoiceSamplePlayback(); };
+  audio.onerror = () => {
+    if (activeVoicePlayback === state) {
+      stopVoiceSamplePlayback();
+      if (statusNote) {
+        statusNote.textContent = window.JournalI18n.render('journal.window.entities.voice.audio.unavailable');
+        statusNote.hidden = false;
+      }
+    }
+  };
+  if (startS > 0) {
+    audio.onloadedmetadata = seekAndPlay;
+    audio.load();
+  } else {
+    seekAndPlay();
+  }
+}
+
 async function loadVoiceSamples(entity, cursor = 0, append = false) {
   const panel = document.getElementById('journal-detail-voice-samples');
   if (!panel) return;
   const request = ++voiceSamplesRequest;
   panel.hidden = entity.type !== 'Person' && !entity.is_principal;
   if (panel.hidden) return;
-  if (!append) panel.replaceChildren();
+  if (!append) {
+    stopVoiceSamplePlayback();
+    panel.replaceChildren();
+  }
   const status = document.createElement('p');
   status.textContent = ENT_COPY.ENT_VOICE_LOADING;
   panel.appendChild(status);
   try {
     const base = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/voice-samples`;
-    const data = await apiJson(`${base}?cursor=${cursor}`);
+    const data = await apiJson(`${base}?cursor=${cursor}&limit=20&hydrate=1`);
     if (request !== voiceSamplesRequest || ctx.disposed || currentDetailEntity?.id !== entity.id) return;
     status.remove();
+    const voiceTabCount = document.getElementById('journal-tab-count-voice');
+    if (voiceTabCount) voiceTabCount.textContent = String(data.total || 0);
+    const personName = String(entity.name || '').trim();
     if (!append) {
       const heading = document.createElement('h4');
       heading.id = 'voice-samples-heading';
@@ -11683,6 +12934,14 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
         ...entityCountArgs('samples', data.total, String(data.total)),
       ]);
       panel.appendChild(heading);
+      if (data.total > 0) {
+        const sub = document.createElement('p');
+        sub.className = 'voice-samples-subtitle';
+        sub.textContent = personName
+          ? entityWindowText('journal.window.entities.voice.subtitle', { name: personName })
+          : window.JournalI18n.render('journal.window.entities.voice.subtitle.unnamed');
+        panel.appendChild(sub);
+      }
     }
     if (!data.total) {
       if (entity.is_principal) {
@@ -11700,12 +12959,31 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
         panel.appendChild(empty);
       }
     }
-    const personName = String(entity.name || '').trim();
     const isLastSample = Number(data.total || 0) <= 1;
     for (const sample of data.items) {
       const row = document.createElement('div');
       row.className = 'voice-sample-row';
+      const hasAudio = sample.removed !== true && Boolean(sample.audio_url);
+      let playBtn = null;
+      let progressEl = null;
+      let barFill = null;
+      let statusNote = null;
+      if (hasAudio) {
+        playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'voice-play-btn';
+        playBtn.dataset.voiceAction = 'play';
+        playBtn.setAttribute('aria-label', window.JournalI18n.render('journal.window.entities.voice.play'));
+        playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
+      }
       const provenance = document.createElement('div');
+      provenance.className = 'voice-sample-body';
+      if (sample.removed !== true && sample.text) {
+        const quote = document.createElement('p');
+        quote.className = 'voice-sample-quote';
+        quote.textContent = `"${sample.text}"`;
+        provenance.appendChild(quote);
+      }
       const day = String(sample.day || '');
       const segment = String(sample.segment_key || '');
       const stream = sample.stream || '_default';
@@ -11724,7 +13002,19 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       const detail = document.createElement('small');
       detail.append(device, ` · ${entityWindowText('journal.window.entities.voice.sample.sentence', { sentence_id: sample.sentence_id })}`);
       provenance.append(title, detail);
+      if (sample.removed === true) {
+        const removedNote = document.createElement('p');
+        removedNote.className = 'voice-sample-status-note';
+        removedNote.textContent = window.JournalI18n.render('journal.window.entities.voice.recording.removed');
+        provenance.appendChild(removedNote);
+      } else if (hasAudio) {
+        statusNote = document.createElement('p');
+        statusNote.className = 'voice-sample-status-note';
+        statusNote.hidden = true;
+        provenance.appendChild(statusNote);
+      }
       const open = document.createElement('a');
+      open.className = 'voice-sample-open-link';
       const layout = sample.stream_layout || (stream === '_default' ? 'direct' : 'named');
       open.href = `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment]))}`;
       open.textContent = ENT_COPY.ENT_VOICE_OPEN;
@@ -11732,6 +13022,26 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       remove.type = 'button';
       remove.className = 'btn btn-secondary';
       remove.textContent = ENT_COPY.ENT_VOICE_REMOVE;
+      if (hasAudio && playBtn) {
+        progressEl = document.createElement('div');
+        progressEl.className = 'voice-sample-progress';
+        progressEl.setAttribute('role', 'status');
+        progressEl.hidden = true;
+        const playingLabel = document.createElement('div');
+        playingLabel.textContent = window.JournalI18n.render('journal.window.entities.voice.playing');
+        const bar = document.createElement('div');
+        bar.className = 'voice-sample-bar';
+        barFill = document.createElement('div');
+        barFill.className = 'voice-sample-bar-fill';
+        bar.appendChild(barFill);
+        progressEl.append(playingLabel, bar);
+        if (Number.isFinite(Number(sample.duration_s)) && Number(sample.duration_s) > 0) {
+          const dur = document.createElement('div');
+          dur.textContent = `${Number(sample.duration_s).toFixed(1)}s`;
+          progressEl.appendChild(dur);
+        }
+        playBtn.onclick = () => toggleVoiceSamplePlayback(sample, playBtn, progressEl, barFill, statusNote);
+      }
       const confirmBox = document.createElement('div');
       confirmBox.className = 'voice-sample-confirm';
       confirmBox.setAttribute('role', 'group');
@@ -11794,6 +13104,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
           const result = await apiJson(`${base}/remove`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({key: sample.key})});
           if (row.parentNode !== panel || ctx.disposed || currentDetailEntity?.id !== entity.id) return;
           if (!result.removed) throw new Error(ENT_COPY.ENT_VOICE_CHANGED);
+          if (activeVoicePlayback?.key === sample.key) stopVoiceSamplePlayback();
           const mergePreview = document.getElementById('journal-detail-merge-preview');
           if (mergePreview) { mergePreview.replaceChildren(); mergePreview.hidden = true; }
           await loadVoiceSamples(entity);
@@ -11806,7 +13117,10 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
           cancelBtn.disabled = false;
         }
       };
-      row.append(provenance, open, remove, confirmBox, error);
+      if (playBtn) row.append(playBtn);
+      row.append(provenance, open, remove);
+      if (progressEl) row.append(progressEl);
+      row.append(confirmBox, error);
       panel.appendChild(row);
     }
     if (data.cursor !== null) {
@@ -12025,6 +13339,7 @@ function renderFacetPhotoHint(entity) {
 ctx.onDispose(() => {
   if (entitiesHooks === noticeHooks) entitiesHooks = null;
   noticeHooks = null;
+  if (typeof stopVoiceSamplePlayback === 'function') stopVoiceSamplePlayback();
   closeEntityDeleteDialog(false);
   closeScopeMenu();
   hideObservationDayGrid();

@@ -1,0 +1,30 @@
+{
+  "description": "Link label on a known voice card that opens all saved voice samples on the person's entity page.",
+  "context": "Journal window, speakers view. Link to the person's Voice tab on Entities.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "samples_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "samples",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f3e1c93c80c0288bfaf619d001c109719ddad2774861725a2265ce97ad1248a5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "samples_quantity",
+    "type": "cardinal"
+  }
+}

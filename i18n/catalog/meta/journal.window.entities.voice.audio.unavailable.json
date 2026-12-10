@@ -1,0 +1,16 @@
+{
+  "description": "Error note shown when a voice sample's audio fails to play.",
+  "context": "Journal window, entities and speakers views. Shown inline if audio playback fails.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2de8bf06125670fefd2262acf17211d33b902396141aa1cc93d32416160bb376",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

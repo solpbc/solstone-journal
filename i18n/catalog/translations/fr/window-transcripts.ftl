@@ -5106,3 +5106,33 @@ journal.window.transcripts.speech.provenance.timing.segment = la lecture va dire
 journal.window.transcripts.speech.retarget.size.note.zero.extra = { $language } utilise des fichiers vocaux déjà présents sur l’ordinateur de ton journal, sans téléchargement supplémentaire.
 
 journal.window.transcripts.speech.provenance.hindi.script.note = les mots anglais prononcés en { $language } apparaissent en devanagari tels qu’ils se prononcent.
+
+journal.window.speakers.known.listen = écouter
+
+journal.window.speakers.known.close.player = fermer le lecteur
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } échantillon
+    [many] les { $samples } échantillons
+   *[other] les { $samples } échantillons
+}
+
+journal.window.speakers.known.sample.counter = échantillon { $current } sur { $total }
+
+journal.window.speakers.known.sample.counter.capped = échantillon { $current } sur { $shown } ({ $total } enregistrés)
+
+journal.window.speakers.known.sample.prev = préc.
+
+journal.window.speakers.known.sample.next = suiv.
+
+journal.window.speakers.known.not.them.remove = ce n’est pas { $name }, retirer
+
+journal.window.speakers.known.not.them.remove.unnamed = ce n’est pas cette personne, retirer
+
+journal.window.speakers.known.open.recording = ouvrir l’enregistrement
+
+journal.window.speakers.known.samples.loading = chargement des échantillons de voix…
+
+journal.window.speakers.known.samples.empty = aucun échantillon de voix enregistré.
+
+journal.window.speakers.known.samples.error = impossible de charger les échantillons de voix.

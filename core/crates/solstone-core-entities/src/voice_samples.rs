@@ -36,15 +36,62 @@ fn failure(locale: &str, detail: impl std::fmt::Display) -> Response {
     .into_response()
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 pub(crate) fn list(root: &Path, id: &str, cursor: usize) -> Result<Value, String> {
+    list_with_options(root, id, cursor, PAGE_SIZE, false)
+}
+
+pub(crate) fn list_with_options(
+    root: &Path,
+    id: &str,
+    cursor: usize,
+    limit: usize,
+    hydrate: bool,
+) -> Result<Value, String> {
     let id = photos::entity_id(root, id).map_err(|e| format!("{e:?}"))?;
     let archive = try_load_entity_voiceprints_file(root, &id).map_err(|e| e.to_string())?;
     let metadata = archive.map(|a| a.metadata).unwrap_or_default();
     let total = metadata.len();
-    let mut items = Vec::new();
-    for raw in metadata.iter().skip(cursor).take(PAGE_SIZE) {
+    let take = limit.clamp(1, PAGE_SIZE);
+    let mut raw_entries: Vec<(&String, Value)> = Vec::new();
+    for raw in metadata.iter().skip(cursor).take(take) {
         let value: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
-        items.push(json!({"key": URL_SAFE_NO_PAD.encode(raw), "day": value["day"], "stream": value["stream"], "stream_layout": value["stream_layout"], "segment_key": value["segment_key"], "source": value["source"], "sentence_id": value["sentence_id"]}));
+        raw_entries.push((raw, value));
+    }
+    let hydrated = if hydrate {
+        let values: Vec<Value> = raw_entries.iter().map(|(_, v)| v.clone()).collect();
+        Some(
+            solstone_core_speaker_resolve::owner_candidate_hydrate::hydrate_voice_samples_playback(
+                root, &values,
+            ),
+        )
+    } else {
+        None
+    };
+    let mut items = Vec::with_capacity(raw_entries.len());
+    for (idx, (raw, value)) in raw_entries.into_iter().enumerate() {
+        let mut item = json!({
+            "key": URL_SAFE_NO_PAD.encode(raw),
+            "day": value["day"],
+            "stream": value["stream"],
+            "stream_layout": value["stream_layout"],
+            "segment_key": value["segment_key"],
+            "source": value["source"],
+            "sentence_id": value["sentence_id"],
+        });
+        if let Some(ref playback_list) = hydrated
+            && let Some(pb) = playback_list.get(idx)
+            && let Some(obj) = item.as_object_mut()
+        {
+            obj.insert("removed".to_owned(), json!(pb.removed));
+            obj.insert("audio_url".to_owned(), json!(pb.audio_url));
+            obj.insert("audio_mime".to_owned(), json!(pb.audio_mime));
+            obj.insert("text".to_owned(), json!(pb.text));
+            obj.insert("offset_s".to_owned(), json!(pb.offset_s));
+            obj.insert("end_s".to_owned(), json!(pb.end_s));
+            obj.insert("duration_s".to_owned(), json!(pb.duration_s));
+        }
+        items.push(item);
     }
     let next = cursor.saturating_add(items.len());
     Ok(json!({"items": items, "total": total, "cursor": if next < total {Some(next)} else {None}}))
@@ -84,6 +131,21 @@ pub(crate) fn remove(root: &Path, id: &str, key: &str) -> Result<Value, String> 
 pub(crate) struct Page {
     #[serde(default)]
     cursor: usize,
+    #[serde(default)]
+    limit: Option<usize>,
+    #[serde(default, deserialize_with = "deserialize_bool_flag")]
+    hydrate: bool,
+}
+
+fn deserialize_bool_flag<'de, D>(deserializer: D) -> Result<bool, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw: Option<String> = Option::deserialize(deserializer)?;
+    Ok(matches!(
+        raw.as_deref().map(str::trim),
+        Some("1" | "true" | "yes")
+    ))
 }
 
 pub(crate) async fn panel(
@@ -97,7 +159,12 @@ pub(crate) async fn panel(
         return r;
     }
     let locale = response_locale(locale);
-    match solstone_core_serving::seam::run_blocking(move || list(&root, &id, page.cursor)).await {
+    let limit = page.limit.unwrap_or(PAGE_SIZE);
+    match solstone_core_serving::seam::run_blocking(move || {
+        list_with_options(&root, &id, page.cursor, limit, page.hydrate)
+    })
+    .await
+    {
         Ok(Ok(v)) => Json(v).into_response(),
         Ok(Err(e)) => failure(locale, e),
         Err(e) => failure(locale, e),

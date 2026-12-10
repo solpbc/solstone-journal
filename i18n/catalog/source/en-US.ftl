@@ -30298,3 +30298,80 @@ journal.window.agents.permission.presets.label = quick presets
 
 journal.window.agents.permission.facets.choose = choose which facets this agent may see
 
+journal.window.entities.detail.tabs.label = entity sections
+
+journal.window.entities.detail.tab.voice = voice
+
+journal.window.entities.detail.tab.manage = manage
+
+journal.window.entities.detail.hero.clue.badge = clue
+
+journal.window.entities.detail.hero.hidden.title = { $entity_name } is hidden
+
+journal.window.entities.detail.hero.hidden.body = its notes and its detections in its facets stay out of search, and connected agents can't reach them. unhiding brings it back.
+
+journal.window.entities.detail.hero.id.title = this name looks like an ID
+
+journal.window.entities.detail.hero.id.body = it has no notes yet. hide it, or
+
+journal.window.entities.detail.hero.duplicate.title = possible duplicate: { $other_name }
+
+journal.window.entities.detail.hero.duplicate.review = review merge
+
+journal.window.entities.detail.loading.named = loading { $entity_name }…
+
+journal.window.entities.detail.moments.hidden.notice = notes are hidden while { $entity_name } is hidden. unhide above to bring them back.
+
+journal.window.entities.connections.direct.heading = direct evidence ({ $count })
+
+journal.window.entities.connections.calendar.heading = from your calendar only ({ $count })
+
+journal.window.entities.connections.events.disclosure = { $events_quantity ->
+    [one] { $events } from shared events only
+   *[other] { $events } from shared events only
+}
+
+journal.window.entities.voice.subtitle = audio loads when you play a sample. remove any sample that isn't { $name }.
+
+journal.window.entities.voice.subtitle.unnamed = audio loads when you play a sample. remove any sample that doesn't belong here.
+
+journal.window.entities.voice.play = play sample
+
+journal.window.entities.voice.stop = stop sample
+
+journal.window.entities.voice.playing = playing sample…
+
+journal.window.entities.voice.recording.removed = recording removed from your journal
+
+journal.window.entities.voice.audio.unavailable = audio sample unavailable
+
+journal.window.entities.voice.removed.done = voice sample removed.
+
+journal.window.speakers.known.listen = listen
+
+journal.window.speakers.known.close.player = close player
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+    [one] { $samples } sample
+   *[other] all { $samples } samples
+}
+
+journal.window.speakers.known.sample.counter = sample { $current } of { $total }
+
+journal.window.speakers.known.sample.counter.capped = sample { $current } of { $shown } ({ $total } saved)
+
+journal.window.speakers.known.sample.prev = prev
+
+journal.window.speakers.known.sample.next = next
+
+journal.window.speakers.known.not.them.remove = not { $name }, remove
+
+journal.window.speakers.known.not.them.remove.unnamed = not this person, remove
+
+journal.window.speakers.known.open.recording = open recording
+
+journal.window.speakers.known.samples.loading = loading voice samples…
+
+journal.window.speakers.known.samples.empty = no saved voice samples found.
+
+journal.window.speakers.known.samples.error = couldn't load voice samples.

@@ -1,0 +1,16 @@
+{
+  "description": "Banner explanation when viewing a hidden entity.",
+  "context": "Journal window, entities view. Hero banner body explaining what hiding does and how to undo it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be9a1a808879cd72c4bb059c2658ba9fef923c1743b06759d7574918b6f0e91c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Link label to open the recording a saved voice sample came from.",
+  "context": "Journal window, speakers view. Link inside the inline sample drawer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a20fccb4e3a22cecb547d783b76573d76eacb5e32f5c9c9970914b3cb439a10",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

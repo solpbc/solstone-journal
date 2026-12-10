@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the section tab bar on an entity's whole-journal page.",
+  "context": "Journal window, entities view. Accessible name for tablist switching between moments, connections, voice, facets, and manage.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a04e1744ae6accf3001584aa6e120bb41b0ceac29625b0aa21fa001501566a79",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

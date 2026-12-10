@@ -4213,3 +4213,31 @@ journal.window.transcripts.speech.provenance.timing.segment = การเล่
 journal.window.transcripts.speech.retarget.size.note.zero.extra = ภาษา{ $language }ใช้ไฟล์เสียงพูดที่มีอยู่แล้วบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ โดยไม่ต้องดาวน์โหลดเพิ่มเติม
 
 journal.window.transcripts.speech.provenance.hindi.script.note = คำภาษาอังกฤษที่พูดในภาษา{ $language }จะปรากฏเป็นอักษรเทวนาครีตามเสียงที่พูด
+
+journal.window.speakers.known.listen = ฟัง
+
+journal.window.speakers.known.close.player = ปิดตัวเล่น
+
+journal.window.speakers.known.all.samples = { $samples_quantity ->
+   *[other] ทั้งหมด { $samples } ตัวอย่าง
+}
+
+journal.window.speakers.known.sample.counter = ตัวอย่างที่ { $current } จาก { $total }
+
+journal.window.speakers.known.sample.counter.capped = ตัวอย่างที่ { $current } จาก { $shown } (บันทึกไว้ { $total })
+
+journal.window.speakers.known.sample.prev = ก่อนหน้า
+
+journal.window.speakers.known.sample.next = ถัดไป
+
+journal.window.speakers.known.not.them.remove = ไม่ใช่ { $name } นำออก
+
+journal.window.speakers.known.not.them.remove.unnamed = ไม่ใช่คนนี้ นำออก
+
+journal.window.speakers.known.open.recording = เปิดไฟล์ที่บันทึกไว้
+
+journal.window.speakers.known.samples.loading = กำลังโหลดตัวอย่างเสียง…
+
+journal.window.speakers.known.samples.empty = ไม่พบตัวอย่างเสียงที่บันทึกไว้
+
+journal.window.speakers.known.samples.error = ไม่สามารถโหลดตัวอย่างเสียงได้

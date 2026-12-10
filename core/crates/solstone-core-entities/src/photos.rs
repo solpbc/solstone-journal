@@ -100,13 +100,21 @@ struct Context {
 /// The only panel computation: every detail, image and MCP read uses it.
 fn context(journal: &Path, entity: &str) -> Result<Context, Error> {
     let id = entity_id(journal, entity)?;
-    let (archive, state) = fp::load(journal, &id)?;
     let principal = solstone_core_entity::read_journal_principal(journal)
         .map_err(|e| Error::Read(e.to_string()))?;
     let principal_id = principal
         .as_ref()
         .and_then(|p| p.get("id"))
         .and_then(serde_json::Value::as_str);
+    context_for_resolved(journal, id, principal_id)
+}
+
+fn context_for_resolved(
+    journal: &Path,
+    id: String,
+    principal_id: Option<&str>,
+) -> Result<Context, Error> {
+    let (archive, state) = fp::load(journal, &id)?;
     let owner = if let Some(owner) = principal_id.filter(|owner| *owner != id) {
         fp::load(journal, owner)?
             .0
@@ -168,7 +176,7 @@ pub(crate) fn decode_key(key: &str) -> Result<fp::FaceKey, Error> {
 pub fn panel(journal: &Path, entity: &str) -> Result<Panel, Error> {
     let _trust = solstone_core_entity::hold_entity_trust_lock(journal)
         .map_err(|e| Error::Read(e.to_string()))?;
-    entity_id(journal, entity)?;
+    let id = entity_id(journal, entity)?;
     if !fp::enabled(journal)? {
         return Ok(Panel {
             state: State::None,
@@ -180,7 +188,41 @@ pub fn panel(journal: &Path, entity: &str) -> Result<Panel, Error> {
         });
     }
     let photo_match_enabled = fp::photo_faces_active(journal)?;
-    let c = context(journal, entity)?;
+    let principal = solstone_core_entity::read_journal_principal(journal)
+        .map_err(|e| Error::Read(e.to_string()))?;
+    let principal_id = principal
+        .as_ref()
+        .and_then(|p| p.get("id"))
+        .and_then(serde_json::Value::as_str);
+    let c = context_for_resolved(journal, id, principal_id)?;
+    Ok(build_panel(c, photo_match_enabled))
+}
+
+/// Fast single-entity panel computation when the caller already resolved the
+/// durable `entity_id` and journal `principal_id` from a single identity scan.
+pub(crate) fn panel_for_resolved(
+    journal: &Path,
+    resolved_entity_id: &str,
+    principal_id: Option<&str>,
+) -> Result<Panel, Error> {
+    let _trust = solstone_core_entity::hold_entity_trust_lock(journal)
+        .map_err(|e| Error::Read(e.to_string()))?;
+    if !fp::enabled(journal)? {
+        return Ok(Panel {
+            state: State::None,
+            faces: vec![],
+            default: None,
+            looks: 0,
+            last_action: None,
+            photo_match_enabled: false,
+        });
+    }
+    let photo_match_enabled = fp::photo_faces_active(journal)?;
+    let c = context_for_resolved(journal, resolved_entity_id.to_owned(), principal_id)?;
+    Ok(build_panel(c, photo_match_enabled))
+}
+
+fn build_panel(c: Context, photo_match_enabled: bool) -> Panel {
     let faces = c
         .panel
         .faces
@@ -200,14 +242,14 @@ pub fn panel(journal: &Path, entity: &str) -> Result<Panel, Error> {
             quality: f.metadata.quality,
         })
         .collect();
-    Ok(Panel {
+    Panel {
         state: c.panel.state.into(),
         faces,
         default: c.panel.default,
         looks: c.panel.looks,
         last_action: c.state.last.map(|u| u.token),
         photo_match_enabled,
-    })
+    }
 }
 
 fn read_crop(journal: &Path, face: &fp::Face) -> Result<Vec<u8>, Error> {

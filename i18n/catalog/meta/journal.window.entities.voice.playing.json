@@ -1,0 +1,16 @@
+{
+  "description": "Live playback status label while a voice sample is playing.",
+  "context": "Journal window, entities and speakers views. Shown next to the progress bar during playback.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "79f4278ff69fa77d0cdf0f7ac6cdc8ec7e44b3cfbf1a82851abcd952f5ed6d6b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

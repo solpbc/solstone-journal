@@ -1,0 +1,16 @@
+{
+  "description": "Lead-in text before the review-group link in the ID-like entity banner.",
+  "context": "Journal window, entities view. Hero banner text followed immediately by the 'review the group' action button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "060de02ba760f8b1ac9c291876ee6694312240f46ec229a6ffa5222b8c378bf6",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

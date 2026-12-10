@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the button that stops playing a saved voice sample.",
+  "context": "Journal window, entities and speakers views. Stop button aria-label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b08e5356feb75e7185509aa3f984379af4feb9a37b4389bb107dae45dad8090c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

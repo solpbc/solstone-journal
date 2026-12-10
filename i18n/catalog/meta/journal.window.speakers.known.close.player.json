@@ -1,0 +1,16 @@
+{
+  "description": "Button label on an expanded known voice card to close the inline sample player.",
+  "context": "Journal window, speakers view. Closes the inline voice sample player.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dd628e08cb8f703c8d5ab36fa445e78cc51ce96296af4aaae8279c085f841df9",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
