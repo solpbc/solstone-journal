@@ -287,10 +287,10 @@ pub fn read_places(journal: &Path) -> Result<Vec<PlaceView>, area::AreaTierError
     let store = places::PlaceStore::read(journal);
     let stays = projection::all_stays(journal);
     let zone = solstone_core_journal_config::owner_zone(journal);
-    let mut views: Vec<PlaceView> = members_by_place(&store, &stays)
-        .into_iter()
-        .map(|(place, members)| place_view(place, members, tier, packs.as_deref(), &zone))
-        .collect();
+    let mut views: Vec<PlaceView> =
+        in_spatial_order(members_by_place(&store, &stays), |place, members| {
+            place_view(place, members, tier, packs.as_deref(), &zone)
+        });
     views.sort_by(|a, b| {
         b.description
             .last
@@ -360,9 +360,8 @@ pub fn read_place_days_between_in(
         projection::stays_between(journal, from, to)
     };
     let zone = solstone_core_journal_config::owner_zone(journal);
-    Ok(members_by_place(&store, &stays)
-        .into_iter()
-        .filter_map(|(place, members)| {
+    Ok(
+        in_spatial_order(members_by_place(&store, &stays), |place, members| {
             let days: BTreeSet<String> = members
                 .iter()
                 .map(|stay| stay.day.clone())
@@ -378,7 +377,48 @@ pub fn read_place_days_between_in(
                 days,
             })
         })
-        .collect())
+        .into_iter()
+        .flatten()
+        .collect(),
+    )
+}
+
+/// `f` over each place and its stays, run in an order that keeps neighbouring
+/// places together, with the results in the order given. Neighbours share the
+/// location-pack blocks their words are found in, so looking them up one after
+/// another finds those blocks still decoded instead of reading them again.
+fn in_spatial_order<'a, T, R>(
+    items: Vec<(&'a places::Place, T)>,
+    mut f: impl FnMut(&'a places::Place, T) -> R,
+) -> Vec<R> {
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by_cached_key(|&index| {
+        let place = items[index].0;
+        spatial_key(place.latitude, place.longitude)
+    });
+    let mut items: Vec<Option<(&'a places::Place, T)>> = items.into_iter().map(Some).collect();
+    let mut results: Vec<Option<R>> = items.iter().map(|_| None).collect();
+    for index in order {
+        if let Some((place, value)) = items[index].take() {
+            results[index] = Some(f(place, value));
+        }
+    }
+    results.into_iter().flatten().collect()
+}
+
+/// A point's place on a Z-order curve: points near each other mostly sort
+/// near each other.
+fn spatial_key(latitude: f64, longitude: f64) -> u64 {
+    let scale = |value: f64, low: f64, span: f64| {
+        // Clamped to [0, 1] first, so the product fits a u32.
+        (((value - low) / span).clamp(0.0, 1.0) * f64::from(u32::MAX)) as u32
+    };
+    let x = scale(longitude, -180.0, 360.0);
+    let y = scale(latitude, -90.0, 180.0);
+    (0..32).fold(0u64, |key, bit| {
+        key | (u64::from((x >> bit) & 1) << (2 * bit))
+            | (u64::from((y >> bit) & 1) << (2 * bit + 1))
+    })
 }
 
 /// Each shown place, in the store's order, with the stays it rests on in

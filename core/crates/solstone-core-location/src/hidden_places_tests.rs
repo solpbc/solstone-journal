@@ -466,3 +466,49 @@ fn one_place_reads_as_the_list_shows_it() {
     assert!(crate::read_places(root.path()).unwrap().is_empty());
     assert!(crate::read_place(root.path(), &id).unwrap().is_none());
 }
+
+#[test]
+fn places_looked_up_in_spatial_order_come_back_in_the_order_given() {
+    let at = |id: &str, latitude: f64, longitude: f64| Place {
+        id: id.to_owned(),
+        latitude,
+        longitude,
+        name: None,
+        alias: None,
+        hidden: false,
+        days: Vec::new(),
+        dormant: false,
+    };
+    let places = [
+        at("denver", VISIT.0, VISIT.1),
+        at("sydney", -33.87, 151.21),
+        at("boulder", STAY.0, STAY.1),
+        at("golden", GOLDEN.0, GOLDEN.1),
+    ];
+    let mut looked_up = Vec::new();
+    let results = crate::in_spatial_order(
+        places
+            .iter()
+            .enumerate()
+            .map(|(index, place)| (place, index))
+            .collect(),
+        |place, index| {
+            looked_up.push(place.id.clone());
+            (place.id.clone(), index)
+        },
+    );
+    assert_eq!(
+        results
+            .iter()
+            .map(|(id, _)| id.as_str())
+            .collect::<Vec<_>>(),
+        ["denver", "sydney", "boulder", "golden"]
+    );
+    assert_eq!(
+        results.iter().map(|(_, index)| *index).collect::<Vec<_>>(),
+        [0, 1, 2, 3]
+    );
+    // The three Colorado places are looked up next to each other.
+    let sydney = looked_up.iter().position(|id| id == "sydney").unwrap();
+    assert!(sydney == 0 || sydney == 3, "{looked_up:?}");
+}

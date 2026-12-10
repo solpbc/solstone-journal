@@ -511,14 +511,18 @@ impl Pack {
 
     fn block(&self, index: usize) -> Result<Arc<Block>, PackError> {
         let (_, offset, size) = self.directory[index];
-        if let Some((_, block)) = self
-            .cache
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .iter()
-            .find(|(cached, _)| *cached == offset)
         {
-            return Ok(Arc::clone(block));
+            // Least recently used goes first: a hit moves to the back.
+            let mut cache = self
+                .cache
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some(found) = cache.iter().position(|(cached, _)| *cached == offset) {
+                let hit = cache.remove(found).expect("found in the cache");
+                let block = Arc::clone(&hit.1);
+                cache.push_back(hit);
+                return Ok(block);
+            }
         }
         let raw = self.read_raw(offset, size)?;
         let block = Arc::new(match self.kind {
