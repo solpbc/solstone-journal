@@ -1994,7 +1994,7 @@ async function test(name, body) {
       ...door({listening: true}),
       ...byo({enabled: true, dns_verdict: 'admitted', socket_listening: true, certificate_active: true, next_action: 'none'}),
     }));
-    has(remoteByo.view, 'aria-checked="true" data-lane="byo"');
+    has(remoteByo.view, 'aria-selected="true" data-lane="byo"');
 
     // 4. Remote viewer with local/LAN port conflict auto-opens [data-own-minimized] and uses remote port status.
     const remotePort = await boot(baseState({

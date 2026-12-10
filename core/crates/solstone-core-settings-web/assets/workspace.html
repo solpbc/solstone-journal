@@ -6,7 +6,7 @@
   display: flex;
   min-height: calc(100vh - 60px - 40px);
   /* nav + gap + content + side padding, so the pair centres as one block */
-  max-width: calc(180px + 2em + 720px + 2em);
+  max-width: calc(196px + 2em + 720px + 2em);
   margin: 0 auto;
   padding: 1em;
   gap: 2em;
@@ -23,14 +23,14 @@
 /* Left navigation */
 .settings-nav {
   background: var(--panel);
-  width: 180px;
+  width: 196px;
   flex-shrink: 0;
   position: sticky;
   top: 1em;
   align-self: flex-start;
   max-height: calc(100vh - 60px - 3em);
   overflow-y: auto;
-  padding: 0.75rem 0.75rem 0.75rem 0.5rem;
+  padding: 0.75rem 0.65rem 0.75rem 0.5rem;
   border-radius: 12px;
 }
 
@@ -55,9 +55,13 @@
 
 .settings-nav-item {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   width: 100%;
-  padding: 0.375rem 1.25rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  margin-bottom: 2px;
   border: none;
   background: none;
   text-align: left;
@@ -242,6 +246,8 @@
 .settings-field textarea,
 .settings-field select {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 0.7em 0.85em;
   border: 1px solid var(--hairline);
   border-radius: 8px;
@@ -249,6 +255,18 @@
   font-family: inherit;
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
+}
+
+.settings-field select {
+  text-overflow: ellipsis;
+}
+
+.settings-languages {
+  margin-bottom: 1.5rem;
+}
+
+#streamOverridesMount:not(:empty) {
+  margin-bottom: 1.5rem;
 }
 
 .maintenance-time-controls {
@@ -1213,16 +1231,24 @@ input:checked + .slider:before {
   flex: 1;
   font-size: 0.9em;
   color: var(--ink);
-  cursor: default;
-  padding: 0.25em 0.5em;
+  cursor: pointer;
+  padding: 0.35em 0.55em;
   border-radius: 4px;
-  border: 1px solid transparent;
+  border: 1px dashed var(--hairline-2);
+  background: var(--paper);
   min-height: 1.4em;
   word-break: break-word;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .redact-text:hover {
-  border-color: var(--hairline-2);
+  border-color: var(--orange);
+  background: var(--cream-bright);
+}
+
+.redact-text:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .redact-input {
@@ -1406,13 +1432,14 @@ input:checked + .slider:before {
   opacity: 0;
 }
 
-/* Vision extraction display (double-click to edit) */
+/* Vision extraction display (click or press Enter/Space to edit) */
 .vision-extraction-display {
   display: block;
-  padding: 0.4em 0.6em;
+  padding: 0.45em 0.65em;
   font-size: 0.85em;
-  border: 1px solid transparent;
+  border: 1px dashed var(--hairline-2);
   border-radius: 4px;
+  background: var(--paper);
   cursor: pointer;
   transition: all 0.15s;
   line-height: 1.4;
@@ -1420,7 +1447,12 @@ input:checked + .slider:before {
 
 .vision-extraction-display:hover {
   background: var(--cream-bright);
-  border-color: var(--hairline-2);
+  border-color: var(--orange);
+}
+
+.vision-extraction-display:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .vision-extraction-display.vision-extraction-default {
@@ -1974,12 +2006,53 @@ button:focus:not(:focus-visible) {
 }
 
 /* Button variants */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5em 1.1em;
+  background: var(--orange);
+  color: var(--ink-on-brand);
+  border: 1px solid var(--orange);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.btn:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   padding: 0.5em 1em;
   background: var(--paper);
   color: var(--ink-soft);
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
+  font-family: inherit;
   font-size: 0.9em;
   cursor: pointer;
   transition: all 0.15s;
@@ -2835,6 +2908,17 @@ button:focus:not(:focus-visible) {
 }
 
 /* Responsive */
+@media (max-width: 960px) {
+  .settings-wrap {
+    gap: 1rem;
+    padding: 0.75rem;
+  }
+
+  .settings-content {
+    padding: 1.125rem 1.25rem 1.75rem;
+  }
+}
+
 @media (max-width: 768px) {
   .settings-wrap {
     flex-direction: column;
@@ -10859,17 +10943,18 @@ function renderVisionCategories(data) {
 
         html += `</div></div>`;
 
-        // Extraction text (double-click to edit, disabled when importance is ignore)
+        // Extraction text (click or press Enter/Space to edit; disabled when importance is ignore)
         const isIgnored = level === 'ignore';
         const effectiveExtraction = extraction || defaultExtraction;
         const isOverride = !!extraction;
+        const editHint = window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit');
         html += `<div class="vision-extraction" data-category="${item.name}" style="padding-left:0.5em;">`;
         if (isIgnored) {
           html += `<span class="vision-extraction-display vision-extraction-disabled">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.disabled.for.ignored.categories')}</span>`;
         } else if (effectiveExtraction) {
-          html += `<span class="vision-extraction-display${isOverride ? '' : ' vision-extraction-default'}" data-category="${item.name}" data-default="${escapeAttr(defaultExtraction)}">${escapeAttr(effectiveExtraction)}</span>`;
+          html += `<span class="vision-extraction-display${isOverride ? '' : ' vision-extraction-default'}" data-category="${item.name}" data-default="${escapeAttr(defaultExtraction)}" tabindex="0" role="button" title="${editHint}">${escapeAttr(effectiveExtraction)}</span>`;
         } else {
-          html += `<span class="vision-extraction-display vision-extraction-empty" data-category="${item.name}" data-default="">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}</span>`;
+          html += `<span class="vision-extraction-display vision-extraction-empty" data-category="${item.name}" data-default="" tabindex="0" role="button" title="${editHint}">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}</span>`;
         }
         html += `<input type="text" class="vision-extraction-input" data-category="${item.name}" value="${escapeAttr(extraction)}" data-default="${escapeAttr(defaultExtraction)}" style="display:none;">`;
         html += `</div>`;
@@ -10920,27 +11005,27 @@ function setupVisionEventListeners() {
     });
   });
 
-  // Double-click to edit extraction guidance
+  // Click, tap, or Enter/Space to edit extraction guidance
   document.querySelectorAll('.vision-extraction-display[data-category]').forEach(display => {
-    let tapTimeout = null;
-    display.addEventListener('click', () => {
-      if (!tapTimeout) {
-        tapTimeout = setTimeout(() => tapTimeout = null, 300);
-      } else {
-        clearTimeout(tapTimeout);
-        tapTimeout = null;
-        // Switch to edit mode
-        const category = display.dataset.category;
-        const input = document.querySelector(`.vision-extraction-input[data-category="${category}"]`);
-        const defaultVal = display.dataset.default || '';
-        // If showing default, populate input with it for easy editing
-        if (display.classList.contains('vision-extraction-default') || display.classList.contains('vision-extraction-empty')) {
-          input.value = defaultVal;
-        }
-        display.style.display = 'none';
-        input.style.display = 'block';
-        input.focus();
-        input.select();
+    const startEdit = () => {
+      const category = display.dataset.category;
+      const input = document.querySelector(`.vision-extraction-input[data-category="${category}"]`);
+      if (!input) return;
+      const defaultVal = display.dataset.default || '';
+      // If showing default, populate input with it for easy editing
+      if (display.classList.contains('vision-extraction-default') || display.classList.contains('vision-extraction-empty')) {
+        input.value = defaultVal;
+      }
+      display.style.display = 'none';
+      input.style.display = 'block';
+      input.focus();
+      input.select();
+    };
+    display.addEventListener('click', startEdit);
+    display.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startEdit();
       }
     });
   });
@@ -11080,9 +11165,10 @@ function renderRedactRules(data) {
     return;
   }
 
+  const editHint = window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit');
   container.innerHTML = rules.map((rule, index) => `
     <div class="redact-item" data-index="${index}">
-      <span class="redact-text" data-index="${index}">${escapeHtml(rule)}</span>
+      <span class="redact-text" data-index="${index}" tabindex="0" role="button" title="${editHint}">${escapeHtml(rule)}</span>
       <input type="text" class="redact-input" data-index="${index}" value="${escapeHtml(rule)}" maxlength="200" style="display:none">
       <button class="redact-remove" data-index="${index}" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.remove')}">&times;</button>
     </div>
@@ -11092,21 +11178,22 @@ function renderRedactRules(data) {
 }
 
 function setupRedactListeners() {
-  // Double-click to edit (tap-timeout pattern matching vision categories)
+  // Click, tap, or Enter/Space to edit redaction rule
   document.querySelectorAll('.redact-text').forEach(display => {
-    let tapTimeout = null;
-    display.addEventListener('click', () => {
-      if (!tapTimeout) {
-        tapTimeout = setTimeout(() => tapTimeout = null, 300);
-      } else {
-        clearTimeout(tapTimeout);
-        tapTimeout = null;
-        const index = display.dataset.index;
-        const input = document.querySelector(`.redact-input[data-index="${index}"]`);
-        display.style.display = 'none';
-        input.style.display = 'block';
-        input.focus();
-        input.select();
+    const startEdit = () => {
+      const index = display.dataset.index;
+      const input = document.querySelector(`.redact-input[data-index="${index}"]`);
+      if (!input) return;
+      display.style.display = 'none';
+      input.style.display = 'block';
+      input.focus();
+      input.select();
+    };
+    display.addEventListener('click', startEdit);
+    display.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startEdit();
       }
     });
   });
@@ -11304,8 +11391,8 @@ function renderActivities(data) {
         <span class="activity-icon" aria-hidden="true">${a.icon_svg || escapeHtml(a.emoji || '')}</span>
         <div class="activity-info">
           <div class="activity-name">${escapeHtml(a.name)}</div>
-          <div class="activity-desc activity-desc-editable" data-id="${a.id}" data-source-description="${escapeHtml(a.description ?? '')}" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit')}">${escapeHtml(activityDescription(a)) || `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.description')}</em>`}</div>
-          <div class="activity-instructions activity-instructions-editable" data-id="${a.id}" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit.instructions')}">${a.instructions ? escapeHtml(a.instructions) : `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.instructions')}</em>`}</div>
+          <div class="activity-desc activity-desc-editable" data-id="${a.id}" data-source-description="${escapeHtml(a.description ?? '')}" tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit')}">${escapeHtml(activityDescription(a)) || `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.description')}</em>`}</div>
+          <div class="activity-instructions activity-instructions-editable" data-id="${a.id}" tabindex="0" role="button" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit.instructions')}">${a.instructions ? escapeHtml(a.instructions) : `<em>${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.instructions')}</em>`}</div>
         </div>
         <div class="activity-controls">
           <select class="activity-priority" data-id="${a.id}" data-saved="${escapeHtml(a.priority || 'normal')}">
@@ -11452,29 +11539,23 @@ function setupAttachedActivityListeners() {
     });
   });
 
-  // Double-click description to edit
+  // Click, tap, or Enter/Space to edit description
   document.querySelectorAll('.activity-desc-editable').forEach(desc => {
-    let tapTimeout = null;
-    desc.addEventListener('click', () => {
-      if (!tapTimeout) {
-        tapTimeout = setTimeout(() => tapTimeout = null, 300);
-      } else {
-        clearTimeout(tapTimeout);
-        tapTimeout = null;
+    desc.addEventListener('click', () => startEditField(desc, 'description'));
+    desc.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
         startEditField(desc, 'description');
       }
     });
   });
 
-  // Double-click instructions to edit
+  // Click, tap, or Enter/Space to edit instructions
   document.querySelectorAll('.activity-instructions-editable').forEach(el => {
-    let tapTimeout = null;
-    el.addEventListener('click', () => {
-      if (!tapTimeout) {
-        tapTimeout = setTimeout(() => tapTimeout = null, 300);
-      } else {
-        clearTimeout(tapTimeout);
-        tapTimeout = null;
+    el.addEventListener('click', () => startEditField(el, 'instructions'));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
         startEditField(el, 'instructions');
       }
     });
@@ -11482,6 +11563,7 @@ function setupAttachedActivityListeners() {
 }
 
 function startEditField(el, field) {
+  if (el.style.display === 'none') return;
   const activityId = el.dataset.id;
   const currentText = (field === 'description' ? el.dataset.sourceDescription ?? el.textContent : el.textContent).trim();
   const isPlaceholder = el.querySelector('em') !== null;

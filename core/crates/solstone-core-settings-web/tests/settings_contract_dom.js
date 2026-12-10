@@ -2305,12 +2305,11 @@ module.exports = async function settingsContractCases(crateDir) {
   const listGets = (p) => p.calls.filter((c) => c.method === 'GET' && c.url === `/app/settings/api/facet/${SLUG}/activities`).length;
   const failed = (p) => p.notices.filter((notice) => notice.icon === 'circle-x').length;
   const NOT_FOUND = [{ error: 'activity not found', reason_code: 'activity_not_found' }, 404];
-  // A double-click opens the field's edit; its input takes focus.
+  // A click opens the field's edit; its input takes focus.
   function openEdit(p, kind, id) {
     const made = p.doc.createElement.bind(p.doc);
     p.doc.createElement = (tag) => { const el = editable(made(tag)); blurFires(p, el); return el; };
     const field = p.qa(`#attachedActivitiesList .activity-${kind}-editable`).find((el) => el.dataset.id === id);
-    p.press(field);
     p.press(field);
     const input = p.q('#attachedActivitiesList .activity-desc-input');
     assert.ok(input && p.doc.activeElement === input, `editing: ${at(p)}`);

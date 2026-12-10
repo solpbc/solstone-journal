@@ -1203,7 +1203,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     // A way in.
     p.press(p.q('[data-lane="me"]'));
     await settle();
-    assert.ok(p.q('[data-lane="me"]').getAttribute('aria-checked') === 'true', 'a way is chosen');
+    assert.ok(p.q('[data-lane="me"]').getAttribute('aria-selected') === 'true', 'a way is chosen');
     // A dialog, and its close.
     p.press(p.q('[data-action="connect"]'));
     await settle();

@@ -10,7 +10,18 @@
 
 .body-shell {
   max-width: 1180px;
+  margin: 16px auto;
+  width: calc(100% - 32px);
   background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+}
+
+@media (max-width: 768px) {
+  .body-shell {
+    margin: 8px auto;
+    width: calc(100% - 16px);
+  }
 }
 
 /* No import yet: the day picker has nothing to navigate to, so it stays
@@ -1378,8 +1389,8 @@ a.body-day-cell:focus-visible {
   }
 
   function emptyImportInstructions() {
-    const imports = bodyTextLink('/app/import/', '');
-    const docs = bodyTextLink('https://github.com/solpbc/solstone-journal/blob/main/docs/health_imports.md', '');
+    const imports = bodyTextLink('/app/import/', '', 'body-link');
+    const docs = bodyTextLink('https://github.com/solpbc/solstone-journal/blob/main/docs/health_imports.md', '', 'body-link');
     docs.target = '_blank';
     docs.rel = 'noopener noreferrer';
     return bodyInlineHtml('journal.window.body.empty.workouts.import', [], {}, { import_link: imports }) + ' '
