@@ -866,8 +866,8 @@ pub fn queue_build_if_absent(journal: &Path) -> Result<bool, StoreError> {
 }
 
 /// Queue an upgrade pass when an existing search index predates speech
-/// transcript indexing or holds facet-owned classifications missing facet
-/// memberships that can now be resolved.
+/// transcript indexing, holds facet-owned classifications missing facet
+/// memberships that can now be resolved, or predates connection edge cleanup.
 ///
 /// Opens the index read-only and takes no writer lease. Steady-state healthy
 /// indexes return `Ok(false)` without touching facet declarations on disk.
@@ -882,6 +882,7 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
     }
     let scan_full_listed = listed_attempts(journal, Token::ScanFull)?.is_some();
     let reclassify_listed = listed_attempts(journal, Token::Reclassify)?.is_some();
+    let entity_search_listed = listed_attempts(journal, Token::EntitySearch)?.is_some();
     if scan_full_listed && reclassify_listed {
         return Ok(false);
     }
@@ -910,6 +911,10 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
     let need_reclassify = !reclassify_listed
         && crate::reconcile::has_healable_missing_facet_owned_memberships(&conn, journal)
             .unwrap_or(false);
+    let need_edge_upgrade = !scan_full_listed
+        && !need_scan_full
+        && !entity_search_listed
+        && crate::edge_refresh::needs_edge_upgrade(&conn, journal);
     drop(conn);
     let mut queued = false;
     if need_scan_full {
@@ -925,6 +930,14 @@ pub fn queue_upgrade_if_needed(journal: &Path) -> Result<bool, StoreError> {
         log::info!(
             target: "solstone::indexer",
             "search index has facet-owned classifications missing facet memberships; queued reclassification to heal them"
+        );
+        queued = true;
+    }
+    if need_edge_upgrade {
+        enqueue_token(journal, Token::EntitySearch)?;
+        log::info!(
+            target: "solstone::indexer",
+            "search index predates connection edge cleanup; queued an edge upgrade pass"
         );
         queued = true;
     }

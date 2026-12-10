@@ -1786,3 +1786,118 @@ fn a_batch_of_speaker_labels_reads_the_people_once() {
         "four files in a batch read the people as often as one"
     );
 }
+
+#[test]
+fn upgrade_queue_purges_legacy_mentions_and_refreshes_legacy_me_screen_edges_without_looping() {
+    let journal = Journal::new();
+    let root = journal.path();
+    fs::create_dir_all(root.join("entities/alice")).unwrap();
+    fs::write(
+        root.join("entities/alice/entity.json"),
+        r#"{"name":"Alice Owner","type":"Person","is_principal":true}"#,
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("entities/bob")).unwrap();
+    fs::write(
+        root.join("entities/bob/entity.json"),
+        r#"{"name":"Bob Colleague","type":"Person"}"#,
+    )
+    .unwrap();
+    fs::create_dir_all(root.join("entities/me")).unwrap();
+    fs::write(
+        root.join("entities/me/entity.json"),
+        r#"{"name":"Me","type":"Person"}"#,
+    )
+    .unwrap();
+    let screen_rel = "20260430/default/090000_300/screen.jsonl";
+    let screen_path = root.join("chronicle").join(screen_rel);
+    fs::create_dir_all(screen_path.parent().unwrap()).unwrap();
+    fs::write(
+        &screen_path,
+        r#"{"content":{"messaging":{"view":"conversation","app":"Messages","thread":"Bob","messages":[{"sender":"Me","timestamp":1,"text":"hi"},{"sender":"Bob Colleague","timestamp":2,"text":"hey"}]}}}
+"#,
+    )
+    .unwrap();
+
+    scan_journal(root, true).unwrap();
+
+    // Simulate a pre-upgrade index: remove the two new markers, inject a legacy
+    // speaker mention row, and downgrade the screen lookup + edge to legacy ("Me" -> "me").
+    {
+        let conn = open_index(root).unwrap();
+        conn.execute(
+            "DELETE FROM edge_files WHERE path IN ('edges:retire-speaker-mentions', 'edges:principal')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO edges(src, dst, kind, directed, source, path, weight) VALUES \
+             ('alice', 'just', 'mentioned', 1, 'mention', '20260430/default/090000_300/talents/speaker_labels.json', 9)",
+            [],
+        )
+        .unwrap();
+        conn.execute("DELETE FROM edges WHERE path = ?", [screen_rel])
+            .unwrap();
+        conn.execute(
+            "INSERT INTO edges(src, dst, kind, directed, source, path, weight) VALUES \
+             ('bob', 'me', 'messaged-with', 0, 'messaging', ?, 2)",
+            [screen_rel],
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE edge_lookups SET confident = 0, entity_id = 'me' WHERE path = ? AND name = 'Me'",
+            [screen_rel],
+        )
+        .unwrap();
+    }
+
+    // Corrupt journal config must not loop queue_upgrade_if_needed.
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(root.join("config/journal.json"), "{corrupt").unwrap();
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(listed(root).is_empty());
+    fs::remove_file(root.join("config/journal.json")).unwrap();
+
+    // Healthy config: queues EntitySearch once, does not double-queue.
+    assert!(queue_upgrade_if_needed(root).unwrap());
+    assert_eq!(inspect(root).unwrap().keys, [Token::EntitySearch.key()]);
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+
+    // First drain runs EntitySearch (purges mentions, marks screen file stale, queues Edges);
+    // second drain runs Edges (re-extracts screen file onto alice).
+    let report = drain_now(root).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+    let report = drain_now(root).unwrap();
+    assert_eq!(report.failed, 0, "{report:?}");
+
+    let conn = open_index(root).unwrap();
+    let legacy_mentions: i64 = conn
+        .query_row(
+            "SELECT count(*) FROM edges WHERE kind = 'mentioned' AND source = 'mention'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(legacy_mentions, 0);
+    let messaging: Vec<(String, String)> = conn
+        .prepare("SELECT src, dst FROM edges WHERE kind = 'messaged-with' AND path = ?")
+        .unwrap()
+        .query_map([screen_rel], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(messaging, vec![("alice".to_owned(), "bob".to_owned())]);
+    let upgraded_mode: i64 = conn
+        .query_row(
+            "SELECT confident FROM edge_lookups WHERE path = ? AND name = 'Me'",
+            [screen_rel],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(upgraded_mode, 2);
+    drop(conn);
+
+    // Steady state: no further upgrade queued.
+    assert!(!queue_upgrade_if_needed(root).unwrap());
+    assert!(listed(root).is_empty());
+}

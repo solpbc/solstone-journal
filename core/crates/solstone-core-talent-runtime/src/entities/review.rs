@@ -454,12 +454,7 @@ fn build_review_inputs(journal: &Path, facet: &str, day: &str) -> Result<ReviewI
             let fullest = contexts
                 .iter()
                 .map(|context| context["name"].as_str().unwrap_or_default())
-                .filter(|name| {
-                    !matches!(
-                        default_case_fold_str(name.trim()).as_str(),
-                        "you" | "yourself"
-                    )
-                })
+                .filter(|name| !crate::is_owner_self_pronoun(name))
                 .max_by_key(|name| {
                     (
                         name.split_whitespace().count(),
@@ -1056,6 +1051,10 @@ pub fn prepare_publication(
             skipped += 1;
             continue;
         };
+        let candidate_type = candidate
+            .get("type")
+            .and_then(Value::as_str)
+            .ok_or_else(|| MessageDetail::message("journal.cli.talent.daily.review.type", []))?;
         let aliases = row
             .get("aliases")
             .and_then(Value::as_array)
@@ -1063,7 +1062,10 @@ pub fn prepare_publication(
             .iter()
             .filter_map(Value::as_str)
             .map(str::trim)
-            .filter(|alias| !alias.is_empty())
+            .filter(|alias| {
+                !alias.is_empty()
+                    && (candidate_type != "Person" || !crate::is_owner_self_pronoun(alias))
+            })
             .map(str::to_owned)
             .collect::<Vec<_>>();
         let _facet_guard =
@@ -1088,12 +1090,7 @@ pub fn prepare_publication(
         let promotion = solstone_core_facets::prepare_review_promotion(
             journal,
             facet,
-            candidate
-                .get("type")
-                .and_then(Value::as_str)
-                .ok_or_else(|| {
-                    MessageDetail::message("journal.cli.talent.daily.review.type", [])
-                })?,
+            candidate_type,
             candidate
                 .get("name")
                 .and_then(Value::as_str)
@@ -3671,5 +3668,117 @@ mod tests {
         );
         let owner3 = JournalOwner::load(root3.path()).unwrap();
         assert!(owner3.id.is_none());
+    }
+
+    #[test]
+    fn review_never_promotes_me_myself_i_and_strips_owner_pronoun_aliases() {
+        use crate::{ExecutionContext, PreparedTalent};
+        use serde_json::json;
+
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        // No principal yet: only "Me", "Myself", "I" recurring across 3 days must never
+        // surface as standalone candidates or become the owner's display name.
+        for day in ["20260401", "20260402", "20260403"] {
+            let path = root
+                .path()
+                .join(format!("facets/work/entities/{day}.jsonl"));
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(
+                path,
+                "{\"name\":\"Me\",\"type\":\"Person\",\"description\":\"Sent a message.\"}\n\
+                 {\"name\":\"Myself\",\"type\":\"Person\",\"description\":\"Took a note.\"}\n\
+                 {\"name\":\"I\",\"type\":\"Person\",\"description\":\"Spoke.\"}\n\
+                 {\"name\":\"Alice Rivera\",\"type\":\"Person\",\"description\":\"Design collaborator.\"}\n",
+            )
+            .unwrap();
+        }
+        let inputs = build_review_inputs(root.path(), "work", "20260403").unwrap();
+        let names = inputs
+            .eligible
+            .iter()
+            .filter_map(|item| item.get("name").and_then(Value::as_str))
+            .collect::<Vec<_>>();
+        assert_eq!(names, vec!["Alice Rivera"]);
+
+        // Promoting Alice Rivera with ["Me", "You", "Myself", "I", "Ally"] strips owner
+        // self-pronouns from aka while keeping real aliases.
+        let prepared = PreparedTalent::new(
+            "entities:entities_review".to_owned(),
+            json!({
+                "day": "20260403",
+                "facet": "work",
+                "type": "generate",
+                "hook": {"pre": "entities:entities_review", "post": "entities:entities_review"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let context = ExecutionContext {
+            journal: root.path().to_path_buf(),
+        };
+        let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+        let (prepared, _) = crate::daily_prepare::thaw(&packet).unwrap();
+        let output = json!({
+            "promotions": [{
+                "name": "Alice Rivera",
+                "promote": true,
+                "description": "Design collaborator on work projects.",
+                "aliases": ["Me", "You", "Myself", "I", "Ally"]
+            }],
+            "merges": []
+        })
+        .to_string();
+        let actions =
+            prepare_publication(root.path(), &output, "work", "20260403", &prepared).unwrap();
+        for action in actions {
+            match action {
+                crate::writers::PreparedDailyAction::Identity { change, .. } => {
+                    solstone_core_entity::publish_identity_change(
+                        root.path(),
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                crate::writers::PreparedDailyAction::Attachment { change } => {
+                    solstone_core_facets::publish_review_attachment(
+                        root.path(),
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                crate::writers::PreparedDailyAction::Aliases { change, .. } => {
+                    solstone_core_facets::publish_review_aliases(
+                        root.path(),
+                        "work",
+                        &change,
+                        true,
+                        || Ok(()),
+                        || Ok(()),
+                    )
+                    .unwrap();
+                }
+                _ => {}
+            }
+        }
+        let saved = solstone_core_entity::read_entity_identity(root.path(), "alice_rivera")
+            .unwrap()
+            .unwrap();
+        let aka = saved
+            .value()
+            .get("aka")
+            .and_then(Value::as_array)
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>();
+        assert_eq!(aka, vec!["Ally"]);
     }
 }

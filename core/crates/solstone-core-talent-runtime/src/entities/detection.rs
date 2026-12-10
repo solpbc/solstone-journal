@@ -1713,4 +1713,57 @@ mod tests {
         assert_eq!(outcome["wrote"], 1);
         assert_eq!(outcome["dropped_by"], serde_json::json!({"owner": 1}));
     }
+
+    #[test]
+    fn detection_drops_me_myself_i_under_owner_while_keeping_non_owner_people() {
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(journal, "personal", "Personal", "", "", "", None)
+            .unwrap();
+        let seg = journal.join("chronicle/20260102/090000_300/talents");
+        fs::create_dir_all(&seg).unwrap();
+        fs::write(
+            seg.join("sense.json"),
+            r#"{"facets":[{"facet":"work","activity":"chat","level":"high"},{"facet":"personal","activity":"chat","level":"medium"}],"entities":[{"name":"Me","type":"Person","level":"high","facet":null},{"name":"Myself","type":"Person","level":"high","facet":null},{"name":"I","type":"Person","level":"high","facet":null},{"name":"May","type":"Person","level":"high","facet":null},{"name":"Don","type":"Person","level":"high","facet":null}]}"#,
+        )
+        .unwrap();
+        let mut prepared = PreparedTalent::new(
+            "entity_detection".into(),
+            serde_json::json!({"day": "20260102", "segment": "090000_300"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
+        let context = ExecutionContext {
+            journal: journal.to_path_buf(),
+        };
+        let state = build(&mut prepared, &context).unwrap();
+        let PrePostState::EntityDetection(DetectionState {
+            packet,
+            inline_output: None,
+        }) = state
+        else {
+            panic!("expected non-inline detection state");
+        };
+        assert!(packet.contains("### May"), "{packet}");
+        assert!(packet.contains("### Don"), "{packet}");
+        assert!(!packet.contains("### Me"), "{packet}");
+        assert!(!packet.contains("### Myself"), "{packet}");
+        assert!(!packet.contains("### I\n"), "{packet}");
+
+        apply_result(
+            journal,
+            r#"{"detections":[{"name":"Me","facet":"work","description":"Self"},{"name":"Myself","facet":"work","description":"Self"},{"name":"I","facet":"work","description":"Self"},{"name":"May","facet":"work","description":"Colleague"},{"name":"Don","facet":"work","description":"Neighbor"}]}"#,
+            "20260102",
+            "090000_300",
+            None,
+        )
+        .unwrap();
+        let outcome: Value =
+            serde_json::from_str(&fs::read_to_string(seg.join("detection_outcome.json")).unwrap())
+                .unwrap();
+        assert_eq!(outcome["wrote"], 2);
+        assert_eq!(outcome["dropped_by"], serde_json::json!({"owner": 3}));
+    }
 }

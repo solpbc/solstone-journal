@@ -106,7 +106,7 @@ fn messaging_rows(
             .map(|(_key, sender)| sender.clone())
             .collect();
         for sender in senders {
-            if let Some(entity_id) = resolver.resolve(context, &sender)? {
+            if let Some(entity_id) = resolver.resolve_messaging_sender(context, &sender)? {
                 sender_ids.insert(sender, entity_id);
             }
         }

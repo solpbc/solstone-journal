@@ -24,7 +24,7 @@ $review_packet
 
 ## Candidates
 
-Each candidate under "Recurring candidates" gets exactly one decision. Promote it when the days show a clear, specific person, company, project, tool or other named thing that will help future context in this area. Decline it when it is a generic word or category, a placeholder, a role or title with no name, or when the days contradict each other about what it is.
+Each candidate under "Recurring candidates" gets exactly one decision. Promote it when the days show a clear, specific person, company, project, tool or other named thing that will help future context in this area. Decline it when it is a pronoun in any language, a generic word or category, a placeholder, a family or relationship label without a proper name, a role or title with no name, a self-label referring to the journal's owner, or when the days contradict each other about what it is. For a Person, the heading must be a real proper name or handle identifying a specific human, never a pronoun or unnamed relationship word.
 
 A promoted candidate's description says what it is and why it matters in this area, in one or two plain sentences that will still be true next year. Write only what the days agree on, in their terms: name a role, employer or relationship only when the notes state it, and leave out one named on one day and contradicted on another. Fold repeated contexts into one statement and leave out dates, single events and what happened in a particular session. A declined candidate's description is a few words on why.
 

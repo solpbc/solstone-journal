@@ -228,7 +228,7 @@ impl fmt::Display for EdgeError {
 impl std::error::Error for EdgeError {}
 
 pub fn extract_file_edges(
-    journal: &Path,
+    _journal: &Path,
     rel: &str,
     path: &Path,
     resolver: &mut EdgeResolver,
@@ -267,7 +267,7 @@ pub fn extract_file_edges(
         day: metadata.day,
         facet: metadata.facet,
     };
-    let mut warnings = Vec::new();
+    let warnings = Vec::new();
     let rows = match kind {
         EdgeSourceKind::Activity => {
             let mut entries = read_jsonl_objects(path)?;
@@ -314,9 +314,7 @@ pub fn extract_file_edges(
                     Value::Array(view.rows.into_iter().map(Value::Object).collect()),
                 );
             }
-            let extracted = speaker::extract_speaker_edges(&payload, &context, journal, resolver)?;
-            warnings = extracted.warnings;
-            extracted.rows
+            speaker::extract_speaker_edges(&payload, &context, resolver)?
         }
     };
     Ok(EdgeFileRows {
@@ -1917,31 +1915,32 @@ mod tests {
     }
 
     #[test]
-    fn speaker_mentions_use_physical_line_indexes_and_filter_candidates() {
-        let root = temp_root("speaker-mentions");
+    fn speaker_edges_do_not_emit_transcript_mentions_for_entity_names_or_contractions() {
+        let root = temp_root("speaker-no-mentions");
         seed_entity_value(
             &root,
             "edge_speaker",
-            json!({"name":"Alice Speaker","aka":["Captain A"]}),
+            json!({"name":"Alice Speaker","type":"Person","aka":["Captain A"]}),
+        );
+        seed_entity_value(
+            &root,
+            "edge_partner",
+            json!({"name":"Bob Speaker","type":"Person"}),
         );
         seed_entity_value(
             &root,
             "edge_target",
-            json!({"name":"Cora Target","aka":["Project Zephyr"]}),
+            json!({"name":"Cora Target","type":"Person","aka":["Project Zephyr"]}),
         );
-        seed_entity_value(&root, "edge_sam", json!({"name":"Sam Target"}));
-        seed_entity_value(
-            &root,
-            "edge_blocked",
-            json!({"name":"Blocked Target","blocked":true}),
-        );
+        seed_entity_value(&root, "don", json!({"name":"Don","type":"Person"}));
+        seed_entity_value(&root, "just", json!({"name":"just","type":"Tool"}));
         let rel = "20260430/default/120000_300/talents/speaker_labels.json";
         write_json(
             &root,
             &format!("chronicle/{rel}"),
             json!({"labels":[
                 {"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1},
-                {"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":2}
+                {"method":"user_assigned","confidence":"high","speaker":"edge_partner","sentence_id":2}
             ]}),
         );
         write_jsonl(
@@ -1949,8 +1948,8 @@ mod tests {
             "chronicle/20260430/default/120000_300/audio.jsonl",
             &[
                 json!({"header":true}),
-                json!({"text":"Project Zephyr met Blocked Target and Captain A."}),
-                json!({"text":"Project Zephyr followed up with \u{017f}am Target."}),
+                json!({"text":"I don't just think Project Zephyr met Cora Target."}),
+                json!({"text":"We don't need just that either."}),
             ],
         );
 
@@ -1958,130 +1957,138 @@ mod tests {
         resolver.begin_file();
         let extracted =
             extract_file_edges(&root, rel, &root.join("chronicle").join(rel), &mut resolver)
-                .expect("extract speaker mention edges");
+                .expect("extract speaker edges");
         assert!(extracted.warnings.is_empty());
-        assert_eq!(extracted.rows.len(), 2);
-        let by_dst = extracted
-            .rows
-            .iter()
-            .map(|row| (row.dst.as_str(), row))
-            .collect::<std::collections::BTreeMap<_, _>>();
-        let sam = by_dst.get("edge_sam").expect("long-s mention row");
-        assert_eq!(sam.kind, "mentioned");
-        assert_eq!(sam.src, "edge_speaker");
-        assert_eq!(sam.directed, 1);
-        assert_eq!(sam.source, "mention");
-        assert_eq!(sam.label, EdgeValue::Text("Sam Target".to_string()));
-        assert_eq!(sam.dst_name, EdgeValue::Text("Sam Target".to_string()));
-        assert_eq!(sam.weight, 1);
-        let target = by_dst
-            .get("edge_target")
-            .expect("project zephyr mention row");
-        assert_eq!(target.kind, "mentioned");
-        assert_eq!(target.src, "edge_speaker");
-        assert_eq!(target.directed, 1);
-        assert_eq!(target.source, "mention");
-        assert_eq!(target.label, EdgeValue::Text("Project Zephyr".to_string()));
-        assert_eq!(target.dst_name, EdgeValue::Text("Cora Target".to_string()));
-        assert_eq!(target.weight, 2);
-        fs::remove_dir_all(root).expect("cleanup speaker mentions root");
+        assert_eq!(extracted.rows.len(), 1);
+        assert_eq!(extracted.rows[0].kind, "spoke-with");
+        assert_eq!(extracted.rows[0].src, "edge_partner");
+        assert_eq!(extracted.rows[0].dst, "edge_speaker");
+        assert!(extracted.rows.iter().all(|row| row.kind != "mentioned"));
+        fs::remove_dir_all(root).expect("cleanup speaker no-mentions root");
     }
 
     #[test]
-    fn speaker_transcript_warnings_and_npz_precedence_match_python() {
-        let root = temp_root("speaker-transcripts");
-        seed_entity_value(&root, "edge_speaker", json!({"name":"Speaker One"}));
-        seed_entity_value(&root, "edge_audio", json!({"name":"Audio Target"}));
-        seed_entity_value(&root, "edge_mic", json!({"name":"Mic Target"}));
-
-        let unresolved_rel = "20260430/default/121000_300/talents/speaker_labels.json";
+    fn speaker_edges_emit_no_transcript_warnings_when_audio_is_absent() {
+        let root = temp_root("speaker-no-transcript-warnings");
+        seed_entity_value(&root, "edge_a", json!({"name":"Alice One","type":"Person"}));
+        seed_entity_value(&root, "edge_b", json!({"name":"Bob Two","type":"Person"}));
+        let rel = "20260430/default/121000_300/talents/speaker_labels.json";
         write_json(
             &root,
-            &format!("chronicle/{unresolved_rel}"),
-            json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1}]}),
+            &format!("chronicle/{rel}"),
+            json!({"labels":[
+                {"method":"user_assigned","confidence":"high","speaker":"edge_a","sentence_id":1},
+                {"method":"user_assigned","confidence":"high","speaker":"edge_b","sentence_id":2}
+            ]}),
         );
         let mut resolver = EdgeResolver::new(&root);
         resolver.begin_file();
-        let unresolved = extract_file_edges(
-            &root,
-            unresolved_rel,
-            &root.join("chronicle").join(unresolved_rel),
-            &mut resolver,
-        )
-        .expect("extract unresolved speaker labels");
-        assert_eq!(
-            unresolved
-                .warnings
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>(),
-            vec!["speaker edge transcript unresolved for 20260430/default/121000_300"]
-        );
+        let extracted =
+            extract_file_edges(&root, rel, &root.join("chronicle").join(rel), &mut resolver)
+                .expect("extract without transcript");
+        assert!(extracted.warnings.is_empty());
+        assert_eq!(extracted.rows.len(), 1);
+        assert_eq!(extracted.rows[0].kind, "spoke-with");
+        fs::remove_dir_all(root).expect("cleanup speaker no-warning root");
+    }
 
-        let missing_rel = "20260430/default/122000_300/talents/speaker_labels.json";
+    #[test]
+    fn messaging_me_resolves_to_principal_while_copresence_and_document_stay_isolated() {
+        let root = temp_root("messaging-me-isolation");
+        seed_entity_value(
+            &root,
+            "owner_alice",
+            json!({"name":"Alice Owner","type":"Person","is_principal":true}),
+        );
+        seed_entity_value(
+            &root,
+            "bob",
+            json!({"name":"Bob Colleague","type":"Person"}),
+        );
+        seed_entity_value(&root, "me", json!({"name":"Me","type":"Person"}));
         write_json(
             &root,
-            &format!("chronicle/{missing_rel}"),
-            json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1}]}),
+            "facets/work/entities/owner_alice/entity.json",
+            json!({}),
         );
-        let missing_npz = root
-            .join("chronicle")
-            .join("20260430/default/122000_300/audio.npz");
-        fs::write(&missing_npz, b"").expect("write missing npz marker");
-        resolver.begin_file();
-        let missing = extract_file_edges(
-            &root,
-            missing_rel,
-            &root.join("chronicle").join(missing_rel),
-            &mut resolver,
-        )
-        .expect("extract missing speaker transcript");
-        assert_eq!(
-            missing
-                .warnings
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>(),
-            vec!["speaker edge transcript missing for 20260430/default/122000_300"]
-        );
+        write_json(&root, "facets/work/entities/bob/entity.json", json!({}));
 
-        let precedence_rel = "20260430/default/123000_300/talents/speaker_labels.json";
-        write_json(
-            &root,
-            &format!("chronicle/{precedence_rel}"),
-            json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1}]}),
-        );
+        // Screen messaging resolves "Me" -> owner_alice (ignoring entities/me), with Null names.
+        let screen_rel = "20260430/default/120000_300/screen.jsonl";
         write_jsonl(
             &root,
-            "chronicle/20260430/default/123000_300/audio.jsonl",
-            &[json!({"header":true}), json!({"text":"Audio Target"})],
+            &format!("chronicle/{screen_rel}"),
+            &[json!({
+                "content": {
+                    "messaging": {
+                        "view": "conversation",
+                        "app": "Messages",
+                        "thread": "Bob",
+                        "messages": [
+                            {"sender": "Me", "timestamp": 1, "text": "hi"},
+                            {"sender": "Bob Colleague", "timestamp": 2, "text": "hey"}
+                        ]
+                    }
+                }
+            })],
         );
-        write_jsonl(
-            &root,
-            "chronicle/20260430/default/123000_300/mic_audio.jsonl",
-            &[json!({"header":true}), json!({"text":"Mic Target"})],
-        );
-        let mic_npz = root
-            .join("chronicle")
-            .join("20260430/default/123000_300/mic_audio.npz");
-        fs::write(&mic_npz, b"").expect("write mic npz marker");
         let mut resolver = EdgeResolver::new(&root);
         resolver.begin_file();
-        let precedence = extract_file_edges(
+        let screen = extract_file_edges(
             &root,
-            precedence_rel,
-            &root.join("chronicle").join(precedence_rel),
+            screen_rel,
+            &root.join("chronicle").join(screen_rel),
             &mut resolver,
         )
-        .expect("extract npz precedence speaker labels");
-        assert!(precedence.warnings.is_empty());
-        assert_eq!(precedence.rows.len(), 1);
-        assert_eq!(precedence.rows[0].dst, "edge_mic");
-        assert_eq!(
-            precedence.rows[0].label,
-            EdgeValue::Text("Mic Target".to_string())
+        .expect("screen edges");
+        assert_eq!(screen.rows.len(), 1);
+        assert_eq!(screen.rows[0].kind, "messaged-with");
+        assert_eq!(screen.rows[0].src, "bob");
+        assert_eq!(screen.rows[0].dst, "owner_alice");
+        assert_eq!(screen.rows[0].src_name, EdgeValue::Null);
+        assert_eq!(screen.rows[0].dst_name, EdgeValue::Null);
+
+        // Facet-scoped copresence does NOT remap "Me" to owner_alice or store src_name = "Me".
+        let cop_rel = "facets/work/entities/20260430.jsonl";
+        write_jsonl(
+            &root,
+            cop_rel,
+            &[
+                json!({"name": "Me", "segments": ["s1"]}),
+                json!({"name": "Bob Colleague", "segments": ["s1"]}),
+            ],
         );
-        fs::remove_dir_all(root).expect("cleanup speaker transcript root");
+        resolver.begin_file();
+        let cop = extract_file_edges(&root, cop_rel, &root.join(cop_rel), &mut resolver)
+            .expect("copresence edges");
+        assert!(
+            cop.rows.is_empty(),
+            "copresence must not map 'Me' onto owner_alice: {:?}",
+            cop.rows
+        );
+
+        // Document parties do NOT remap "I" onto owner_alice.
+        let doc_rel = "20260430/default/120000_300/talents/documents.json";
+        write_json(
+            &root,
+            &format!("chronicle/{doc_rel}"),
+            json!({"parties": [{"name": "I"}, {"name": "Bob Colleague"}]}),
+        );
+        resolver.begin_file();
+        let doc = extract_file_edges(
+            &root,
+            doc_rel,
+            &root.join("chronicle").join(doc_rel),
+            &mut resolver,
+        )
+        .expect("document edges");
+        assert!(
+            doc.rows.is_empty(),
+            "document parties must not map 'I' onto owner_alice: {:?}",
+            doc.rows
+        );
+
+        fs::remove_dir_all(root).expect("cleanup messaging isolation root");
     }
 
     #[test]

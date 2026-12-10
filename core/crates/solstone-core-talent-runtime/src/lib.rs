@@ -228,6 +228,16 @@ pub(crate) enum NamedActor {
 pub(crate) const AGENT_ACTOR: &str = "your agent";
 pub(crate) const UNKNOWN_ACTOR: &str = "unknown";
 
+/// Self-reference labels that mean the journal owner rather than another person
+/// (second-person narrative labels plus first-person labels from messaging captures
+/// and transcripts). Never treated as a proper name for phonetic matching or promotion.
+pub(crate) const OWNER_SELF_PRONOUNS: &[&str] = &["you", "yourself", "me", "myself", "i"];
+
+pub(crate) fn is_owner_self_pronoun(name: &str) -> bool {
+    let folded = fold_name(name);
+    OWNER_SELF_PRONOUNS.contains(&folded.as_str())
+}
+
 /// The journal owner as derived rows refer to them: the principal entity's
 /// id and every name that means the owner.
 pub(crate) struct JournalOwner {
@@ -340,19 +350,23 @@ impl JournalOwner {
             })
         };
 
-        let mut names = vec!["you".to_owned(), "yourself".to_owned()];
-        names.extend(solstone_core_entity::journal_identity_names(journal));
+        let mut raw_forms = solstone_core_entity::journal_identity_names(journal);
         if let Some(entity) = principal {
             let value = entity.value.as_object().cloned().unwrap_or_default();
-            names.extend(value.get("name").and_then(Value::as_str).map(str::to_owned));
-            names.extend(string_values(&value, "aka"));
+            raw_forms.extend(value.get("name").and_then(Value::as_str).map(str::to_owned));
+            raw_forms.extend(string_values(&value, "aka"));
         }
-        let forms: Vec<String> = names
-            .iter()
-            .skip(2)
+        let forms: Vec<String> = raw_forms
+            .into_iter()
             .map(|name| name.trim().to_owned())
-            .filter(|name| !name.is_empty())
+            .filter(|name| !name.is_empty() && !is_owner_self_pronoun(name))
             .collect();
+        let mut names: Vec<String> = OWNER_SELF_PRONOUNS
+            .iter()
+            .copied()
+            .map(str::to_owned)
+            .collect();
+        names.extend(forms.iter().cloned());
 
         // Extract given-name tokens and "First L" / "First L." forms from
         // multi-word owner names (e.g. "Will", "Will S" from "Will Sterling")
@@ -364,7 +378,8 @@ impl JournalOwner {
             if words.len() >= 2 {
                 let given = words[0].trim_matches(|c: char| !c.is_alphanumeric());
                 if possible_names::retrieval::compact(given).chars().count() >= 2 {
-                    if !collides_with_other_person(given)
+                    if !is_owner_self_pronoun(given)
+                        && !collides_with_other_person(given)
                         && !derived_given_names
                             .iter()
                             .any(|seen: &String| seen.eq_ignore_ascii_case(given))
@@ -6836,5 +6851,57 @@ mod entity_detection_trust_retry_tests {
             assert_eq!(rec.reason, "trust_lock_busy");
             assert_eq!(rec.failure_count(), 1);
         }
+    }
+
+    #[test]
+    fn journal_owner_treats_first_and_second_person_pronouns_as_owner_without_entering_forms() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("config")).unwrap();
+        fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"name":"Jordan Rivera","preferred_name":"Myself"}}"#,
+        )
+        .unwrap();
+        solstone_core_entity::save_entity_identity(
+            root.path(),
+            "jordan_rivera",
+            &json!({
+                "id": "jordan_rivera",
+                "name": "Jordan Rivera",
+                "type": "Person",
+                "is_principal": true,
+                "aka": ["Me", "Yourself", "Jordy"]
+            }),
+            None,
+        )
+        .unwrap();
+
+        let owner = JournalOwner::load(root.path()).unwrap();
+        for pronoun in ["me", "Me", "  MYSELF ", "I", "i", "you", "Yourself"] {
+            assert_eq!(
+                owner.actor(pronoun),
+                NamedActor::Owner,
+                "{pronoun} should classify as Owner"
+            );
+        }
+        // Unrelated short names stay Other and never phonetically collide with pronouns.
+        for other in ["May", "Don", "Mia", "Misel"] {
+            assert_eq!(owner.actor(other), NamedActor::Other, "{other}");
+            assert!(
+                !owner.sounds_like(other),
+                "{other} must not sounds_like owner"
+            );
+        }
+        // Pronouns stripped from forms and single_word_targets even when stored in config/aka.
+        assert!(owner.forms.iter().all(|f| !is_owner_self_pronoun(f)));
+        assert!(
+            owner
+                .single_word_targets
+                .iter()
+                .all(|t| !is_owner_self_pronoun(t))
+        );
+        // Real owner forms still work.
+        assert_eq!(owner.actor("Jordy"), NamedActor::Owner);
+        assert!(owner.sounds_like("Jordie"));
     }
 }

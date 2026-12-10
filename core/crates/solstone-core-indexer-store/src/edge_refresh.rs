@@ -18,7 +18,8 @@ use std::time::{Duration, Instant};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use solstone_core_format::paths::CHRONICLE_DIR;
 use solstone_core_format::segment::day_of;
-use solstone_core_indexer::edges::candidates::EdgeResolver;
+use solstone_core_indexer::edges::candidates::{EdgeResolver, LookupMode, is_owner_self_pronoun};
+use solstone_core_indexer::edges::registry::{EdgeSourceKind, edge_source_for_rel};
 
 use crate::StoreError;
 
@@ -33,6 +34,8 @@ pub(crate) const EDGE_EXTRACTOR_VERSION: i64 = 1;
 const EXTRACTOR_PATH: &str = "edges:extractor";
 const TIMEZONE_PATH: &str = "edges:timezone";
 const SPEAKER_TIERS_PATH: &str = "edges:speaker-tiers";
+const RETIRE_SPEAKER_MENTIONS_PATH: &str = "edges:retire-speaker-mentions";
+const PRINCIPAL_PATH: &str = "edges:principal";
 const SPEAKERS_PATH: &str = "edges:speakers";
 const CANDIDATES_PREFIX: &str = "edges:candidates:";
 const SPEAKER_LABELS_SUFFIX: &str = "/talents/speaker_labels.json";
@@ -127,6 +130,84 @@ pub(crate) fn invalidate_edges(
         tx.commit()?;
     }
 
+    // Retire transcript-regex mention edges immediately in one atomic transaction
+    // without touching spoke-with or any other edge kind.
+    if !known.contains_key(RETIRE_SPEAKER_MENTIONS_PATH) {
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute(
+            "DELETE FROM edges WHERE kind = 'mentioned' AND source = 'mention'",
+            [],
+        )?;
+        set_marker(&tx, RETIRE_SPEAKER_MENTIONS_PATH, 1)?;
+        crate::db::admit_scan_journal(checkpoint)?;
+        tx.commit()?;
+    }
+
+    let principal = resolver.principal_digest().map_err(edge_error)?;
+    if known.get(PRINCIPAL_PATH) != Some(&principal) {
+        let asked = {
+            let mut statement = conn.prepare(
+                "SELECT DISTINCT name, entity_id FROM edge_lookups \
+                 WHERE facet = '' AND confident = ?",
+            )?;
+            let rows = statement.query_map([LookupMode::MessagingSender.to_sql()], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+            })?;
+            rows.collect::<Result<Vec<_>, _>>()?
+        };
+        let mut changed = Vec::new();
+        for (name, answered) in asked {
+            if !is_owner_self_pronoun(&name) {
+                continue;
+            }
+            let answer = resolver
+                .answer("", LookupMode::MessagingSender, &name)
+                .map_err(edge_error)?;
+            if answer != answered {
+                changed.push((name, answered));
+            }
+        }
+        // Pre-upgrade screen files stored messaging sender lookups under
+        // `confident = 0`. Mark any such screen file that looked up an owner
+        // self-pronoun stale once so it refreshes under `MessagingSender`.
+        let legacy_screen_paths = {
+            let mut statement = conn.prepare(
+                "SELECT DISTINCT path, name FROM edge_lookups \
+                 WHERE facet = '' AND confident = ?",
+            )?;
+            let rows = statement.query_map([LookupMode::Standard.to_sql()], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?;
+            let mut paths = Vec::new();
+            for row in rows {
+                let (path, name) = row?;
+                if is_owner_self_pronoun(&name)
+                    && matches!(edge_source_for_rel(&path), Ok(Some(EdgeSourceKind::Screen)))
+                {
+                    paths.push(path);
+                }
+            }
+            paths
+        };
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let sender_mode = LookupMode::MessagingSender.to_sql();
+        for (name, answered) in &changed {
+            report.marked += mark_where(
+                &tx,
+                "path IN (SELECT path FROM edge_lookups \
+                 WHERE facet = '' AND confident = ? AND name = ? AND entity_id IS ?)",
+                &[&sender_mode, name, answered],
+            )?;
+        }
+        for path in &legacy_screen_paths {
+            report.marked += mark_where(&tx, "path = ?", &[path])?;
+        }
+        set_marker(&tx, PRINCIPAL_PATH, principal)?;
+        crate::db::admit_scan_journal(checkpoint)?;
+        tx.commit()?;
+        report.people_changed = true;
+    }
+
     let speakers = resolver.speakers_digest().map_err(edge_error)?;
     if known.get(SPEAKERS_PATH) != Some(&speakers) {
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -161,7 +242,7 @@ pub(crate) fn invalidate_edges(
             )?;
             let rows = statement.query_map([&facet], |row| {
                 Ok((
-                    row.get::<_, bool>(0)?,
+                    LookupMode::from_sql(row.get::<_, i64>(0)?),
                     row.get::<_, String>(1)?,
                     row.get::<_, Option<String>>(2)?,
                 ))
@@ -169,21 +250,19 @@ pub(crate) fn invalidate_edges(
             rows.collect::<Result<Vec<_>, _>>()?
         };
         let mut changed = Vec::new();
-        for (confident, name, answered) in asked {
-            let answer = resolver
-                .answer(&facet, confident, &name)
-                .map_err(edge_error)?;
+        for (mode, name, answered) in asked {
+            let answer = resolver.answer(&facet, mode, &name).map_err(edge_error)?;
             if answer != answered {
-                changed.push((confident, name, answered));
+                changed.push((mode.to_sql(), name, answered));
             }
         }
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        for (confident, name, answered) in &changed {
+        for (mode, name, answered) in &changed {
             report.marked += mark_where(
                 &tx,
                 "path IN (SELECT path FROM edge_lookups \
                  WHERE facet = ? AND confident = ? AND name = ? AND entity_id IS ?)",
-                &[&facet, confident, name, answered],
+                &[&facet, mode, name, answered],
             )?;
         }
         set_marker(&tx, &marker, digest)?;
@@ -201,6 +280,38 @@ pub(crate) fn invalidate_edges(
         tx.commit()?;
     }
     Ok(report)
+}
+
+/// Whether an existing writable index predates speaker-mention retirement or
+/// principal tracking and can safely run `invalidate_edges` on startup.
+///
+/// Steady-state healthy indexes return `false` from read-only SQLite lookups
+/// without touching the filesystem.
+pub(crate) fn needs_edge_upgrade(conn: &Connection, journal: &Path) -> bool {
+    let has_edges_state = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM edge_files WHERE path = ?1) \
+             OR EXISTS(SELECT 1 FROM edges WHERE kind = 'mentioned' AND source = 'mention')",
+            [EXTRACTOR_PATH],
+            |row| row.get::<_, bool>(0),
+        )
+        .unwrap_or(false);
+    if !has_edges_state {
+        return false;
+    }
+    let missing_marker = conn
+        .query_row(
+            "SELECT (SELECT count(*) FROM edge_files WHERE path IN (?1, ?2)) < 2",
+            [RETIRE_SPEAKER_MENTIONS_PATH, PRINCIPAL_PATH],
+            |row| row.get::<_, bool>(0),
+        )
+        .unwrap_or(false);
+    if !missing_marker {
+        return false;
+    }
+    // Guard against re-enqueue loops when journal config or entities are unreadable.
+    let mut resolver = EdgeResolver::new(journal);
+    resolver.preflight_owner_timezone().is_ok() && resolver.principal_digest().is_ok()
 }
 
 fn edge_error(error: solstone_core_indexer::edges::EdgeError) -> StoreError {

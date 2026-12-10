@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- connections on the today page and entities page no longer get crowded out by everyday words or short names matched inside contractions. your journal no longer counts transcript word matches as connections and clears older ones when it catches up. messages sent as "Me" now point to you instead of a separate person, self-references like "Me" or "I" are no longer added as people, and other pronouns or relationship words without a name are less likely to be added.
 - your journal no longer keeps skipping a photo after you unhide it, restore it from Recently Deleted in your Photos library, or put it back in a folder you've added. once your device reports the photo again, or includes it in a full rescan, it can go into your journal.
 - your journal no longer loses part of its list of the photos on your iphone, ipad or mac if it stops while saving a change. photos still on your device are no longer skipped when the device sends a change again after a dropped connection.
 - the items page opens faster, and so do its tabs, on journals with a long history. to show one page it read every transcript in your journal in full, and which facet each recording belonged to; it now reads those only for the items on the page. searching still reads everything. on one journal with about 97,000 items, once the page is open, switching tabs went from about 6.5 seconds to under 4.

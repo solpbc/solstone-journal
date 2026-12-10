@@ -1487,16 +1487,53 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
   const parseEnd = workspace.indexOf('function formatDateShort(', parseStart);
   const connMapStart = workspace.indexOf('function entityConnCopyMap(');
   const connMapEnd = workspace.indexOf('async function fetchEntityConnJson(', connMapStart);
+  const loadNetStart = workspace.indexOf('function loadEntityNetwork(');
+  const loadNetEnd = workspace.indexOf('function loadWithYouHistory(', loadNetStart);
+  const renderSecStart = workspace.indexOf('async function renderConnectionsSection(');
+  const renderSecEnd = workspace.indexOf('function renderConnectionsNetwork(', renderSecStart);
   const netStart = workspace.indexOf('function renderConnectionsNetwork(');
   const netEnd = workspace.indexOf('async function toggleConnectionEvidence(', netStart);
-  check(parseStart !== -1 && parseEnd !== -1 && connMapStart !== -1 && connMapEnd !== -1 && netStart !== -1 && netEnd !== -1, 'connections workspace slices exist');
+  check(
+    parseStart !== -1 && parseEnd !== -1 && connMapStart !== -1 && connMapEnd !== -1
+      && loadNetStart !== -1 && loadNetEnd !== -1 && renderSecStart !== -1 && renderSecEnd !== -1
+      && netStart !== -1 && netEnd !== -1,
+    'connections workspace slices exist',
+  );
 
+  const fetchedUrls = [];
+  const sectionContainer = new Element(null, 'section-connections');
   const connDoc = {
     createElement() { return new Element(connDoc); },
+    getElementById(id) { return id === 'section-connections' ? sectionContainer : null; },
   };
+  sectionContainer.ownerDocument = connDoc;
   const connContext = {
     document: connDoc,
     console,
+    URLSearchParams,
+    currentDetailEntity: { id: 'self' },
+    isCurrentConnectionEntity(id) { return id === 'self'; },
+    fetchEntityConnJson(url) {
+      fetchedUrls.push(url);
+      return Promise.resolve({
+        resolved: 'self',
+        reference_day: '20260530',
+        neighbors: [
+          { entity_id: 'single', name: 'Kai', evidence_class: 'semantic', count: 5, last_seen: '20260530', kinds: { mentioned: { count: 5, weighted: 5 } } },
+          { entity_id: 'multi', name: 'Gallery At Reunion (The)', evidence_class: 'semantic', count: 40, last_seen: '20260530', evidence: [{ label: 'The' }], kinds: { mentioned: { count: 40, weighted: 40 } } },
+          ...Array.from({ length: 16 }, (_, i) => ({
+            entity_id: `p${i}`,
+            name: `Person ${i}`,
+            evidence_class: 'direct',
+            count: 5,
+            last_seen: '20260530',
+            kinds: { 'spoke-with': { count: 5, weighted: 5 } },
+          })),
+        ],
+      });
+    },
+    renderConnectionsEmpty() {},
+    renderConnectionsAmbiguous() {},
     ENT_COPY: {
       ENT_CONN_CALENDAR_ONLY: 'ENT_CONN_CALENDAR_ONLY',
       ENT_CONN_EVENTS_ONLY: 'ENT_CONN_EVENTS_ONLY',
@@ -1510,6 +1547,8 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     'function groupedCount(value) { return String(value); }',
     workspace.slice(parseStart, parseEnd),
     workspace.slice(connMapStart, connMapEnd),
+    workspace.slice(loadNetStart, loadNetEnd),
+    workspace.slice(renderSecStart, renderSecEnd),
     workspace.slice(netStart, netEnd),
   ].join('\n');
   runWithJournalCatalog(connSource, connContext, { filename: 'entities-connections.js' });
@@ -1522,56 +1561,21 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     return list;
   }
 
-  // The panel drops the extraction artifacts home's connections card drops.
-  // Cases mirror solstone-core-home/src/connections.rs's tests, so the two
-  // rules are checked against the same examples.
-  const mentions = count => ({mentioned: {count}});
-  [
-    ['make', {mentioned: {count: 1329}, 'co-present': {count: 4}}],
-    ['just', mentions(3249)],
-    ['Own', mentions(991)],
-    ['Élan', mentions(991)],
-    ['jean-luc', mentions(991)],
-  ].forEach(([name, kinds]) => {
-    check(connContext.isEntityConnMentionOnlyWord({name, kinds}), `${name} is a word the journal only ever mentioned`);
-  });
-  [
-    ['Ada', {'spoke-with': {count: 12}, mentioned: {count: 400}}],
-    ['ada', {'attended-with': {count: 3}, mentioned: {count: 40}}],
-    ['Ada Lovelace', mentions(900)],
-    ['studio 54', mentions(900)],
-    ['Kai', {mentioned: {count: 98}, 'spoke-with': {count: 2}}],
-    ['make', undefined],
-    ['make', {}],
-    ['   ', mentions(5)],
-  ].forEach(([name, kinds]) => {
-    check(!connContext.isEntityConnMentionOnlyWord({name, kinds}), `${JSON.stringify(name)} stays a connection`);
-  });
-  ['the', ' The ', 'and', 'A', 'x', '1979', '—', 'of'].forEach(label => {
-    check(connContext.isEntityConnResidueEvidence({name: 'Gallery At Reunion (The)', evidence: [{label}], kinds: mentions(40)}),
-      `${JSON.stringify(label)} is a token, not a connection`);
-  });
-  [
-    {name: 'Gallery At Reunion (The)', evidence: [{label: 'Reunion'}], kinds: mentions(40)},
-    {name: 'Gallery At Reunion (The)', evidence: [{label: 'the gallery'}], kinds: mentions(40)},
-    {name: 'Ada Lovelace', evidence: [{label: 'the'}], kinds: {mentioned: {count: 40}, 'spoke-with': {count: 9}}},
-    {name: 'Ada Lovelace', kinds: mentions(40)},
-    {name: 'Ada Lovelace', evidence: [{label: ''}], kinds: mentions(40)},
-    {name: 'He', evidence: [{label: 'He'}], kinds: mentions(40)},
-    {name: 'An', evidence: [{label: 'an'}], kinds: mentions(40)},
-    {name: '何', evidence: [{label: '何'}], kinds: mentions(40)},
-  ].forEach(row => {
-    check(!connContext.isEntityConnResidueEvidence(row), `${row.name} / ${JSON.stringify(row.evidence)} stays a connection`);
-  });
-  const fetched = [
-    {entity_id: 'just', name: 'just', kinds: mentions(3680), evidence: [{label: 'just'}]},
-    {entity_id: 'gallery', name: 'Gallery At Reunion (The)', kinds: mentions(5578), evidence: [{label: 'The'}]},
-    ...Array.from({length: 20}, (_, i) => ({entity_id: `p${i}`, name: `Person ${i}`, kinds: {'spoke-with': {count: 5}}})),
-  ];
-  const shown = connContext.shownConnectionNeighbors(fetched);
-  check(shown.length === 15, 'the panel stays full after dropping artifacts');
-  check(shown[0].entity_id === 'p0' && !shown.some(row => row.entity_id === 'just' || row.entity_id === 'gallery'),
-    'artifacts are dropped and the next real neighbours move up');
+  // loadEntityNetwork requests limit=15 directly (no 40-row band-aid padding) and
+  // renderConnectionsSection passes up to 15 neighbors straight through without
+  // client-side English residue filtering.
+  await connContext.renderConnectionsSection('self', 'section-connections', true);
+  check(
+    fetchedUrls.length === 1 && fetchedUrls[0] === '/app/entities/api/network?entity=self&limit=15&evidence_limit=1',
+    `loadEntityNetwork requests limit=15 directly (got ${fetchedUrls[0]})`,
+  );
+  const sectionRows = allDescendants(sectionContainer).filter(node => node.className === 'entity-conn-row');
+  check(sectionRows.length === 15, `renderConnectionsSection caps at 15 neighbors (got ${sectionRows.length})`);
+  const sectionNames = sectionRows.map(row => allDescendants(row).find(n => n.className === 'entity-conn-name')?.textContent);
+  check(
+    sectionNames[0] === 'Kai' && sectionNames[1] === 'Gallery At Reunion (The)',
+    `neighbors pass straight through without residue filtering (got ${sectionNames.slice(0, 2).join(', ')})`,
+  );
 
   const connContainer = new Element(connDoc, 'connections-container');
   const testNeighbors = [

@@ -37,13 +37,54 @@ impl EdgeDropCounter {
     }
 }
 
+/// How a name lookup resolves against entities. Stored in `edge_lookups.confident`
+/// so invalidation re-checks each file with the same rules extraction used.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum LookupMode {
+    /// Standard fuzzy entity matching (`EdgeResolver::resolve`).
+    Standard,
+    /// High-confidence match only: exact name, email, or entity id (`EdgeResolver::resolve_confident`).
+    Confident,
+    /// Messaging sender resolution (`EdgeResolver::resolve_messaging_sender`): owner self-pronouns
+    /// map exclusively to the unique live admissible principal; other names match as `Standard`.
+    MessagingSender,
+}
+
+impl LookupMode {
+    pub fn to_sql(self) -> i64 {
+        match self {
+            Self::Standard => 0,
+            Self::Confident => 1,
+            Self::MessagingSender => 2,
+        }
+    }
+
+    pub fn from_sql(value: i64) -> Self {
+        match value {
+            1 => Self::Confident,
+            2 => Self::MessagingSender,
+            _ => Self::Standard,
+        }
+    }
+}
+
+/// Whether `name` is an owner self-reference pronoun as written by messaging UI
+/// chrome ("Me", "You", etc.). Kept strictly to the closed owner-self set so
+/// messaging sender resolution never steals third-party names.
+pub fn is_owner_self_pronoun(name: &str) -> bool {
+    matches!(
+        name.trim().to_lowercase().as_str(),
+        "me" | "myself" | "i" | "you" | "yourself"
+    )
+}
+
 /// One name a file asked the resolver about, and who it resolved to. An edge
 /// file's rows depend on these answers as much as on its own bytes, so the
 /// index keeps them to tell which files an entity change reaches.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct EdgeLookup {
     pub facet: String,
-    pub confident: bool,
+    pub mode: LookupMode,
     pub name: String,
     pub entity_id: Option<String>,
 }
@@ -55,9 +96,11 @@ pub struct EdgeResolver {
     matchers: BTreeMap<String, NameMatcher>,
     /// The journal's entities, read once and shared by every facet.
     journal_entities: Option<JournalEntities>,
+    /// Cached unique live admissible principal folder, read at most once.
+    principal_dir: Option<Option<String>>,
     // A resolver reads the entities once, so a name resolves the same way for
     // its whole life: remember each answer instead of matching it again.
-    answers: BTreeMap<(String, bool, String), Option<String>>,
+    answers: BTreeMap<(String, LookupMode, String), Option<String>>,
     file_lookups: BTreeSet<EdgeLookup>,
     drops: EdgeDropCounter,
     owner_timezone: Option<Result<TimeZone, EdgeError>>,
@@ -72,6 +115,7 @@ impl EdgeResolver {
             confident: BTreeMap::new(),
             matchers: BTreeMap::new(),
             journal_entities: None,
+            principal_dir: None,
             answers: BTreeMap::new(),
             file_lookups: BTreeSet::new(),
             drops: EdgeDropCounter::default(),
@@ -94,7 +138,7 @@ impl EdgeResolver {
     pub fn answer(
         &mut self,
         facet: &str,
-        confident: bool,
+        mode: LookupMode,
         name: &str,
     ) -> Result<Option<String>, EdgeError> {
         let context = EdgeContext {
@@ -102,7 +146,7 @@ impl EdgeResolver {
             day: String::new(),
             facet: facet.to_owned(),
         };
-        let answer = self.resolve_with(&context, name, confident);
+        let answer = self.resolve_with(&context, name, mode);
         self.file_lookups.clear();
         answer
     }
@@ -120,7 +164,7 @@ impl EdgeResolver {
         context: &EdgeContext,
         name: &str,
     ) -> Result<Option<String>, EdgeError> {
-        self.resolve_with(context, name, false)
+        self.resolve_with(context, name, LookupMode::Standard)
     }
 
     /// Resolve a name only to an entity it names with high confidence: as
@@ -131,24 +175,36 @@ impl EdgeResolver {
         context: &EdgeContext,
         name: &str,
     ) -> Result<Option<String>, EdgeError> {
-        self.resolve_with(context, name, true)
+        self.resolve_with(context, name, LookupMode::Confident)
+    }
+
+    /// Resolve a messaging sender label: owner self-pronouns ("Me", "You", etc.)
+    /// map exclusively to the journal's unique live admissible principal folder
+    /// (never falling through to a literal entity named "Me"); all other sender
+    /// names resolve with standard fuzzy matching.
+    pub fn resolve_messaging_sender(
+        &mut self,
+        context: &EdgeContext,
+        name: &str,
+    ) -> Result<Option<String>, EdgeError> {
+        self.resolve_with(context, name, LookupMode::MessagingSender)
     }
 
     fn resolve_with(
         &mut self,
         context: &EdgeContext,
         name: &str,
-        confident: bool,
+        mode: LookupMode,
     ) -> Result<Option<String>, EdgeError> {
         if name.trim().is_empty() {
             self.record_drop();
             return Ok(None);
         }
-        let key = (context.facet.clone(), confident, name.to_owned());
+        let key = (context.facet.clone(), mode, name.to_owned());
         let answer = match self.answers.get(&key).cloned() {
             Some(answer) => answer,
             None => {
-                let answer = self.match_name(context, name, confident)?;
+                let answer = self.match_name(context, name, mode)?;
                 self.answers.insert(key, answer.clone());
                 answer
             }
@@ -158,7 +214,7 @@ impl EdgeResolver {
         }
         self.file_lookups.insert(EdgeLookup {
             facet: context.facet.clone(),
-            confident,
+            mode,
             name: name.to_owned(),
             entity_id: answer.clone(),
         });
@@ -169,37 +225,72 @@ impl EdgeResolver {
         &mut self,
         context: &EdgeContext,
         name: &str,
-        confident: bool,
+        mode: LookupMode,
     ) -> Result<Option<String>, EdgeError> {
+        if mode == LookupMode::MessagingSender && is_owner_self_pronoun(name) {
+            return self.principal_dir();
+        }
         self.load_facet(&context.facet)?;
         let candidates = self.cache.get(&context.facet).ok_or_else(|| {
             EdgeError::Io(format!("candidate cache missing for {:?}", context.facet))
         })?;
-        let candidate = if confident {
-            let matcher = self
-                .confident
-                .entry(context.facet.clone())
-                .or_insert_with(|| ConfidentMatcher::new(candidates));
-            matcher
-                .find(name)
-                .and_then(|index| candidates.get(index))
-                .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
-        } else {
-            let matcher = self
-                .matchers
-                .entry(context.facet.clone())
-                .or_insert_with(|| NameMatcher::new(candidates));
-            match matcher.find_detailed(name, 90.0) {
-                EntityNameMatchOutcome::Matched {
-                    candidate_index, ..
-                } => candidates.get(candidate_index),
-                _ => None,
+        let candidate = match mode {
+            LookupMode::Confident => {
+                let matcher = self
+                    .confident
+                    .entry(context.facet.clone())
+                    .or_insert_with(|| ConfidentMatcher::new(candidates));
+                matcher
+                    .find(name)
+                    .and_then(|index| candidates.get(index))
+                    .filter(|candidate| candidate.id.as_deref().is_some_and(|id| !id.is_empty()))
+            }
+            LookupMode::Standard | LookupMode::MessagingSender => {
+                let matcher = self
+                    .matchers
+                    .entry(context.facet.clone())
+                    .or_insert_with(|| NameMatcher::new(candidates));
+                match matcher.find_detailed(name, 90.0) {
+                    EntityNameMatchOutcome::Matched {
+                        candidate_index, ..
+                    } => candidates.get(candidate_index),
+                    _ => None,
+                }
             }
         };
         let entity_id = candidate.and_then(|candidate| candidate.id.as_deref());
         Ok(entity_id
             .filter(|entity_id| !entity_id.is_empty())
             .map(str::to_string))
+    }
+
+    /// The folder holding the journal's unique live, unblocked, non-placeholder
+    /// `Person` principal, matching `solstone_core_entity::journal_principal_entry`.
+    pub(crate) fn principal_dir(&mut self) -> Result<Option<String>, EdgeError> {
+        if let Some(cached) = &self.principal_dir {
+            return Ok(cached.clone());
+        }
+        let found = match solstone_core_entity::journal_principal_entry(&self.journal)
+            .map_err(|error| EdgeError::Io(format!("principal lookup failed: {error}")))?
+        {
+            Some((dir, identity))
+                if !identity
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .is_some_and(solstone_core_entity::is_placeholder_name) =>
+            {
+                Some(dir)
+            }
+            _ => None,
+        };
+        self.principal_dir = Some(found.clone());
+        Ok(found)
+    }
+
+    /// A digest of the unique live admissible principal folder, so a principal
+    /// grant, revocation, or ambiguity re-evaluates messaging owner-self lookups.
+    pub fn principal_digest(&mut self) -> Result<i64, EdgeError> {
+        Ok(digest_i64(self.principal_dir()?.unwrap_or_default()))
     }
 
     fn load_facet(&mut self, facet: &str) -> Result<(), EdgeError> {
@@ -235,7 +326,7 @@ impl EdgeResolver {
         Ok(digest_i64(candidates_digest_text(candidates)))
     }
 
-    /// A digest of everything speaker labels and mentions resolve against.
+    /// A digest of everything speaker labels resolve against.
     pub fn speakers_digest(&mut self) -> Result<i64, EdgeError> {
         let mut text = String::new();
         self.speaker_entities()?.describe(&mut text);
@@ -924,5 +1015,130 @@ mod tests {
         let facet_candidates = load_facet_candidates(&root, "work").expect("load facet candidates");
         assert!(facet_candidates[0].emails.is_empty());
         fs::remove_dir_all(root).expect("cleanup emails root");
+    }
+
+    #[test]
+    fn messaging_sender_pronouns_resolve_to_unique_live_admissible_principal_only() {
+        let root = temp_root("messaging-sender-principal");
+        write_json(
+            &root,
+            "entities/alice_dir/entity.json",
+            json!({"id":"alice","name":"Alice Owner","type":"Person","is_principal":true}),
+        );
+        // Legacy bogus "Me" entity must never intercept owner self-pronouns.
+        write_json(
+            &root,
+            "entities/me/entity.json",
+            json!({"name":"Me","type":"Person"}),
+        );
+        write_json(
+            &root,
+            "entities/bob/entity.json",
+            json!({"name":"Bob Example","type":"Person"}),
+        );
+
+        let ctx = EdgeContext {
+            path: "20260430/default/090000_300/screen.jsonl".to_owned(),
+            day: "20260430".to_owned(),
+            facet: String::new(),
+        };
+        let mut resolver = EdgeResolver::new(&root);
+        for pronoun in ["Me", "me", "  MYSELF ", "I", "You", "yourself"] {
+            assert_eq!(
+                resolver
+                    .resolve_messaging_sender(&ctx, pronoun)
+                    .expect("resolve pronoun"),
+                Some("alice_dir".to_owned()),
+                "{pronoun} should resolve to principal folder"
+            );
+        }
+        assert_eq!(
+            resolver
+                .resolve_messaging_sender(&ctx, "Bob Example")
+                .expect("resolve non-pronoun sender"),
+            Some("bob".to_owned())
+        );
+
+        // Standard resolution (copresence/event/document) is unchanged and does NOT
+        // silently remap pronouns to the principal folder.
+        assert_eq!(
+            resolver.resolve(&ctx, "Me").expect("standard resolve"),
+            Some("me".to_owned())
+        );
+
+        // Identity-map collision loser carrying is_principal: true must NOT disable
+        // principal_dir(): winner stays the unique live principal.
+        write_json(
+            &root,
+            "entities/z_alice_loser/entity.json",
+            json!({"id":"alice","name":"Alice Owner","type":"Person","is_principal":true}),
+        );
+        let mut resolver = EdgeResolver::new(&root);
+        assert_eq!(
+            resolver
+                .resolve_messaging_sender(&ctx, "Me")
+                .expect("winner survives collision loser"),
+            Some("alice_dir".to_owned())
+        );
+        fs::remove_dir_all(root.join("entities/z_alice_loser")).expect("remove loser");
+
+        // Second live principal => ambiguous => None (never falls back to entities/me).
+        write_json(
+            &root,
+            "entities/carol/entity.json",
+            json!({"name":"Carol Second","type":"Person","is_principal":true}),
+        );
+        let mut resolver = EdgeResolver::new(&root);
+        assert_eq!(
+            resolver
+                .resolve_messaging_sender(&ctx, "Me")
+                .expect("two principals"),
+            None
+        );
+        fs::remove_dir_all(root.join("entities/carol")).expect("remove second principal");
+
+        // Blocked principal => None (never falls back to entities/me).
+        write_json(
+            &root,
+            "entities/alice_dir/entity.json",
+            json!({"id":"alice","name":"Alice Owner","type":"Person","is_principal":true,"blocked":true}),
+        );
+        let mut resolver = EdgeResolver::new(&root);
+        assert_eq!(
+            resolver
+                .resolve_messaging_sender(&ctx, "Me")
+                .expect("blocked principal"),
+            None
+        );
+
+        // Placeholder-named principal => None.
+        write_json(
+            &root,
+            "entities/alice_dir/entity.json",
+            json!({"id":"alice","name":"Speaker 1","type":"Person","is_principal":true}),
+        );
+        let mut resolver = EdgeResolver::new(&root);
+        assert_eq!(
+            resolver
+                .resolve_messaging_sender(&ctx, "Me")
+                .expect("placeholder principal"),
+            None
+        );
+
+        // Non-Person principal => None.
+        write_json(
+            &root,
+            "entities/alice_dir/entity.json",
+            json!({"id":"alice","name":"Alice Tool","type":"Tool","is_principal":true}),
+        );
+        let mut resolver = EdgeResolver::new(&root);
+        assert_eq!(
+            resolver
+                .resolve_messaging_sender(&ctx, "Me")
+                .expect("non-person principal"),
+            None
+        );
+
+        fs::remove_dir_all(root).expect("cleanup messaging principal root");
     }
 }

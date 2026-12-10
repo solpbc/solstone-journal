@@ -2545,7 +2545,7 @@ fn replace_edge_lookups(
         insert.execute(params![
             path,
             lookup.facet,
-            lookup.confident,
+            lookup.mode.to_sql(),
             lookup.name,
             lookup.entity_id
         ])?;
@@ -4266,7 +4266,7 @@ mod tests {
     /// refresh keeps are left out.
     fn edge_file_paths(conn: &Connection) -> Vec<String> {
         conn.prepare(
-            "SELECT path FROM edge_files WHERE path NOT IN ('edges:extractor', 'edges:timezone', 'edges:speakers') \
+            "SELECT path FROM edge_files WHERE path NOT IN ('edges:extractor', 'edges:timezone', 'edges:speakers', 'edges:principal') \
              AND path NOT LIKE 'edges:candidates:%' ORDER BY path",
         )
             .expect("prepare edge files")
@@ -7367,6 +7367,7 @@ mod tests {
             vec![
                 "edges:__schema__".to_string(),
                 "edges:calendar-people".to_string(),
+                "edges:retire-speaker-mentions".to_string(),
                 "edges:retired-plans".to_string(),
                 "edges:speaker-tiers".to_string(),
                 "facets/work/entities/123.jsonl".to_string(),
@@ -10583,5 +10584,230 @@ not json
         assert_eq!(clean_full.indexed, 0);
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn retire_speaker_mentions_purges_once_and_preserves_other_edges() {
+        let root = temp_root("retire-speaker-mentions");
+        let mut conn = open_index(&root).expect("open index");
+        conn.execute(
+            "INSERT INTO edges(src, dst, kind, directed, source, path, weight) VALUES \
+             ('alice', 'just', 'mentioned', 1, 'mention', '20260430/default/120000_300/talents/speaker_labels.json', 4), \
+             ('alice', 'bob', 'spoke-with', 0, 'speaker', '20260430/default/120000_300/talents/speaker_labels.json', 1), \
+             ('alice', 'bob', 'messaged-with', 0, 'messaging', '20260430/default/120000_300/screen.jsonl', 2), \
+             ('alice', 'carol', 'mentioned', 1, 'other-source', 'facets/work/activities/20260430.jsonl', 1)",
+            [],
+        )
+        .expect("seed edges");
+        // Seed speaker-tiers so only the new mention-retirement migration fires.
+        conn.execute(
+            "REPLACE INTO edge_files(path, mtime) VALUES ('edges:speaker-tiers', 1)",
+            [],
+        )
+        .expect("seed speaker-tiers marker");
+
+        let mut resolver = EdgeResolver::new(&root);
+        crate::edge_refresh::invalidate_edges(&mut conn, &root, &mut resolver, &|| Ok(()))
+            .expect("first invalidation");
+
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'mentioned' AND source = 'mention'"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'spoke-with'"
+            ),
+            1
+        );
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'messaged-with'"
+            ),
+            1
+        );
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'mentioned' AND source = 'other-source'"
+            ),
+            1
+        );
+        assert_eq!(
+            edge_file_mtime(&conn, "edges:retire-speaker-mentions"),
+            Some(1)
+        );
+
+        // Prove the purge is marker-gated rather than an unconditional delete.
+        conn.execute(
+            "INSERT INTO edges(src, dst, kind, directed, source, path, weight) VALUES \
+             ('alice', 'probe', 'mentioned', 1, 'mention', '20260430/default/120000_300/talents/speaker_labels.json', 1)",
+            [],
+        )
+        .expect("re-seed probe mention row");
+        let mut resolver = EdgeResolver::new(&root);
+        crate::edge_refresh::invalidate_edges(&mut conn, &root, &mut resolver, &|| Ok(()))
+            .expect("second invalidation");
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'mentioned' AND source = 'mention' AND dst = 'probe'"
+            ),
+            1,
+            "marker-gated migration must not re-run once recorded"
+        );
+        drop(conn);
+        fs::remove_dir_all(root).expect("cleanup retire speaker mentions root");
+    }
+
+    #[test]
+    fn principal_lifecycle_invalidates_messaging_me_lookups_and_relinks_calendar_people() {
+        let root = temp_root("principal-messaging-lifecycle");
+        write(
+            &root,
+            "config/journal.json",
+            r#"{"identity":{"timezone":"America/Denver","email_addresses":["alice@example.com"]}}"#,
+        );
+        write(
+            &root,
+            "entities/alice/entity.json",
+            r#"{"name":"Alice Owner","type":"Person","emails":["alice@example.com"]}"#,
+        );
+        write(
+            &root,
+            "entities/bob/entity.json",
+            r#"{"name":"Bob Colleague","type":"Person","emails":["bob@example.com"]}"#,
+        );
+        write(
+            &root,
+            "entities/me/entity.json",
+            r#"{"name":"Me","type":"Person"}"#,
+        );
+        let screen_rel = "20260430/default/090000_300/screen.jsonl";
+        write(
+            &root,
+            &format!("chronicle/{screen_rel}"),
+            r#"{"content":{"messaging":{"view":"conversation","app":"Messages","thread":"Bob","messages":[{"sender":"Me","timestamp":1,"text":"hi"},{"sender":"Bob Colleague","timestamp":2,"text":"hey"}]}}}
+"#,
+        );
+
+        write(
+            &root,
+            "streams/phone_calendar.json",
+            r#"{"name":"phone_calendar","kind":"observer","host":null,"platform":null,"created_at":0,"last_day":null,"last_segment":null,"seq":1,"cid":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source":"calendar"}"#,
+        );
+        write(
+            &root,
+            "chronicle/20261019/phone_calendar/094200_60/stream.json",
+            r#"{"stream":"phone_calendar","prev_day":null,"prev_segment":null,"seq":1}"#,
+        );
+        write(
+            &root,
+            "chronicle/20261019/phone_calendar/094200_60/calendar_test.jsonl",
+            "{\"all_day\":false,\"attendees\":[{\"email\":\"bob@example.com\",\"name\":\"Bob Colleague\",\"status\":\"accepted\",\"you\":false},{\"email\":\"alice@example.com\",\"name\":null,\"status\":\"accepted\",\"you\":true}],\"calendar\":\"Work\",\"change\":\"added\",\"changed_at\":\"2026-10-19T09:42:00-06:00\",\"end\":\"2026-10-27T11:00:00-06:00\",\"event\":\"6CF25C80-68D2-44D9-B52C-6CAD5BEC8C10\",\"location\":null,\"notes\":null,\"occurrence\":null,\"organizer\":{\"email\":\"bob@example.com\",\"name\":\"Bob Colleague\"},\"repeats\":null,\"start\":\"2026-10-27T10:00:00-06:00\",\"time_zone\":\"America/Denver\",\"title\":\"Sync\",\"url\":null,\"v\":1}\n",
+        );
+
+        // Initial scan without a principal: "Me" drops (never binds to entities/me),
+        // and the calendar note cannot emit scheduled-with yet because there is no principal.
+        scan_journal(&root, true).expect("initial scan without principal");
+        let conn = Connection::open(db_path(&root)).expect("open db");
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'messaged-with'"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'scheduled-with'"
+            ),
+            0
+        );
+        drop(conn);
+
+        // 1. Grant is_principal: true without changing name/aka/emails.
+        write(
+            &root,
+            "entities/alice/entity.json",
+            r#"{"name":"Alice Owner","type":"Person","emails":["alice@example.com"],"is_principal":true}"#,
+        );
+        let report = rebuild_edges(&root).expect("refresh after principal grant");
+        assert_eq!(report.marked, 1);
+        assert_eq!(report.files, 1);
+        let conn = Connection::open(db_path(&root)).expect("open db after grant");
+        let messaging: Vec<(String, String)> = conn
+            .prepare("SELECT src, dst FROM edges WHERE kind = 'messaged-with'")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(messaging, vec![("alice".to_owned(), "bob".to_owned())]);
+        let scheduled: Vec<(String, String)> = conn
+            .prepare("SELECT src, dst FROM edges WHERE kind = 'scheduled-with'")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(scheduled, vec![("alice".to_owned(), "bob".to_owned())]);
+        drop(conn);
+
+        // 2. Adding a second live principal makes identity ambiguous -> drops "Me" edge.
+        write(
+            &root,
+            "entities/carol/entity.json",
+            r#"{"name":"Carol Second","type":"Person","is_principal":true}"#,
+        );
+        let report = rebuild_edges(&root).expect("refresh after second principal");
+        assert_eq!(report.marked, 1);
+        let conn = Connection::open(db_path(&root)).expect("open db after second principal");
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'messaged-with'"
+            ),
+            0
+        );
+        drop(conn);
+
+        // 3. Removing the second principal restores alice -> messaging edge returns.
+        fs::remove_dir_all(root.join("entities/carol")).expect("remove second principal");
+        rebuild_edges(&root).expect("refresh after removing second principal");
+        let conn = Connection::open(db_path(&root)).expect("open db after restore");
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'messaged-with' AND src = 'alice' AND dst = 'bob'"
+            ),
+            1
+        );
+        drop(conn);
+
+        // 4. Blocking alice revokes principal -> drops messaging edge (never binds entities/me).
+        write(
+            &root,
+            "entities/alice/entity.json",
+            r#"{"name":"Alice Owner","type":"Person","emails":["alice@example.com"],"is_principal":true,"blocked":true}"#,
+        );
+        rebuild_edges(&root).expect("refresh after blocking principal");
+        let conn = Connection::open(db_path(&root)).expect("open db after block");
+        assert_eq!(
+            count(
+                &conn,
+                "SELECT count(*) FROM edges WHERE kind = 'messaged-with'"
+            ),
+            0
+        );
+        drop(conn);
+
+        fs::remove_dir_all(root).expect("cleanup principal lifecycle root");
     }
 }

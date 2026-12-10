@@ -1367,4 +1367,39 @@ mod tests {
         assert_eq!(facets[1]["facet"], "work");
         assert_eq!(facets[1]["level"], "low");
     }
+
+    #[test]
+    fn ground_strips_first_person_pronoun_people_while_preserving_real_short_names() {
+        let j = tempfile::tempdir().unwrap();
+        let prepared = PreparedTalent::new(
+            "sense".into(),
+            json!({"day": "20261118", "stream": "screen", "segment": "122000_119"})
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
+        let response = json!({
+            "density": "active",
+            "content_type": "messaging",
+            "meeting_detected": false,
+            "facets": [{"facet": "personal", "activity": "Messaged with Don and May.", "level": "high"}],
+            "entities": [
+                {"name": "Me", "type": "Person", "role": "mentioned", "level": "high", "context": "Sent messages."},
+                {"name": "Myself", "type": "Person", "role": "mentioned", "level": "low", "context": "Self."},
+                {"name": "I", "type": "Person", "role": "mentioned", "level": "low", "context": "Self."},
+                {"name": "May", "type": "Person", "role": "mentioned", "level": "high", "context": "Replied in chat."},
+                {"name": "Don", "type": "Person", "role": "mentioned", "level": "high", "context": "Shared a link."}
+            ]
+        })
+        .to_string();
+        let out: Value =
+            serde_json::from_str(&ground(&prepared, j.path(), &response).unwrap()).unwrap();
+        let names = out["entities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["name"].as_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(names, vec!["May", "Don"]);
+    }
 }
