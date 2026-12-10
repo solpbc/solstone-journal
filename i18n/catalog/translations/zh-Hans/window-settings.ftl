@@ -6137,3 +6137,439 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = 已为这个 journal 关闭{ $language }（释放 0 MB；你的 journal 所在的电脑上的另一个 journal 仍在使用共享的 { $family_size } 模型文件）。
+
+journal.window.sources.photos.row.attention.access.mac = { $device } 上的照片权限已关闭。不会有新照片从该设备进来。
+
+journal.window.sources.photos.choose.rules.imports = 从相机或存储卡导入的照片，会在你标记后进来（例如收藏、编辑或添加到自己的相簿）。
+
+journal.window.sources.photos.choose.range.helper.mac = 开始后，符合条件的新照片会在你的 mac 处于唤醒状态时导入。你可以稍后扩大此范围。
+
+journal.window.sources.photos.bringing.honesty.mac = 你的 mac 处于唤醒状态时，以及你的其他设备打开 solstone 应用时，照片才会传来，因此大批照片可能需要一些时间。
+
+journal.window.sources.photos.attention.access.mac = { $device } 上的照片权限已关闭，因此不会有新照片从该设备进来。在 { $device } 的“系统设置”中打开 solstone。已经在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.row.label = 照片
+
+journal.window.sources.folders.photos.row.ready = 可以在 { $device } 的 solstone 应用中扫描照片了。
+
+journal.window.sources.folders.photos.row.ready.nodevice = 可以在 solstone 应用中扫描照片了。
+
+journal.window.sources.folders.photos.row.scanning = 正在扫描此文件夹中的照片…
+
+journal.window.sources.folders.photos.row.scan.paused = { $device } 上的照片扫描已暂停。
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = 照片扫描已暂停。
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+    *[other] 扫描完成 · { $count } 张照片可以检查了
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = 扫描完成 · 选择要进来的内容
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+    *[other] 正在导入 { $done } / { $total } 张照片
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+    *[other] 已在 { $done } / { $total } 张照片处暂停
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = 文件夹照片已暂停
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+    *[other] 你的 journal 里有 { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = 你的 journal 里有 0 张照片 · 符合条件的新照片出现时会进来
+
+journal.window.sources.folders.photos.row.off = 文件夹照片已关闭 · 已在你的 journal 里的照片会保留
+
+journal.window.sources.folders.photos.row.action.choose = 选择要进来的内容
+
+journal.window.sources.folders.photos.row.action.manage = 管理照片
+
+journal.window.sources.folders.photos.row.action.open = 打开照片
+
+journal.window.sources.folders.photos.fallback.title = 文件夹照片
+
+journal.window.sources.folders.photos.disabled.lede = 此 journal 已关闭文件夹照片。
+
+journal.window.sources.folders.photos.disabled.body = 文件夹照片关闭期间，此文件夹的照片控件不可用。已在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.ambiguous.body = 此链接没有指明要打开哪台设备的文件夹。在“来源”中选择该文件夹，再打开照片设置。
+
+journal.window.sources.folders.photos.ambiguous.action = 返回来源
+
+journal.window.sources.folders.photos.error.load = 无法加载此文件夹的照片设置。
+
+journal.window.sources.folders.photos.error.action = 无法保存该更改。重试。
+
+journal.window.sources.folders.photos.error.readonly = 你的 journal 正以只读模式打开，因此目前无法更改照片设置。
+
+journal.window.sources.folders.photos.error.restore = journal 恢复进行中。完成后重试。
+
+journal.window.sources.folders.photos.export.takeout = 此文件夹看起来像是 Google Takeout 导出内容。这里的照片会按普通文件夹照片处理，任何配套 JSON 文件都不会用于读取日期或说明文字。
+
+journal.window.sources.folders.photos.export.generic = 此文件夹看起来像是导出的照片图库。这里的照片会按普通文件夹照片处理，导出的配套文件不会用于读取日期或说明文字。
+
+journal.window.sources.folders.photos.ready.body = 先在 { $device } 上打开 solstone 应用，扫描此文件夹的照片详细信息。在你检查扫描结果并做出选择之前，不会有照片进来。
+
+journal.window.sources.folders.photos.ready.body.nodevice = 先在你的设备上打开 solstone 应用，扫描此文件夹的照片详细信息。在你检查扫描结果并做出选择之前，不会有照片进来。
+
+journal.window.sources.folders.photos.ready.upgraded = 此文件夹已在将文件导入你的 journal。在 { $device } 上打开 solstone 应用扫描其中的照片；除非你选择范围，否则较早的照片不会进来。
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = 此文件夹已在将文件导入你的 journal。在你的设备上打开 solstone 应用扫描其中的照片；除非你选择范围，否则较早的照片不会进来。
+
+journal.window.sources.folders.photos.scan.heading = 正在扫描照片详细信息
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+    *[other] 已检查 { $checked } / { $total } 项
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+    *[other] 目前已检查 { $checked } 项
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = 正在开始扫描照片…
+
+journal.window.sources.folders.photos.scan.paused = { $device } 上的扫描已暂停。在该设备的 solstone 中继续。
+
+journal.window.sources.folders.photos.scan.paused.nodevice = 文件夹扫描已暂停。在存放此文件夹的设备上通过 solstone 继续。
+
+journal.window.sources.folders.photos.scan.note.fresh = 目前仅检查照片详细信息。在你选择之前，不会有照片进来。
+
+journal.window.sources.folders.photos.scan.note.rescan = 正在检查新添加或已更改的照片。你现有的照片和选择保持原样。
+
+journal.window.sources.folders.photos.choose.lede = 扫描完成。在你选择之前不会导入任何照片。
+
+journal.window.sources.folders.photos.choose.upgraded = 此文件夹已向你的 journal 导入过文件。你在下方选择范围之前，较早的照片默认不会导入。
+
+journal.window.sources.folders.photos.kind.heading = 这是什么种类的文件夹？
+
+journal.window.sources.folders.photos.kind.intro = 此项决定你的 journal 对出处不明的照片有多谨慎。
+
+journal.window.sources.folders.photos.kind.mixed.title = 混合文件夹
+
+journal.window.sources.folders.photos.kind.mixed.desc = 除照片外，还存放文档、下载文件或共享文件。来自设备相机文件夹且带日期的照片，以及你标记过且带日期的照片会自动进来；其他未标记的照片会排除，除非已开启头像建议且照片在某个时刻前后包含你的 journal 认出的人。
+
+journal.window.sources.folders.photos.kind.personal.title = 个人照片合集
+
+journal.window.sources.folders.photos.kind.personal.desc = 主要是你自己的照片，例如相机备份或旅行文件夹。带日期的照片会进来，而截图、视频和近似重复照片会排除。
+
+journal.window.sources.folders.photos.kind.updating = 正在更新数量…
+
+journal.window.sources.folders.photos.kind.modal.title = 更改文件夹种类？
+
+journal.window.sources.folders.photos.kind.modal.to.personal = 切换为“个人照片合集”会在你选择的范围内纳入更多带日期的照片，并可能从 { $device } 导入更多照片。已在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = 切换为“个人照片合集”会在你选择的范围内纳入更多带日期的照片，并可能从你的设备导入更多照片。已在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = 切换为“混合文件夹”后，对尚未在你的 journal 里的照片会适用更严格的规则。已在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.kind.modal.confirm = 更改文件夹种类
+
+journal.window.sources.folders.photos.kind.modal.cancel = 保留当前种类
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+    *[other] { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.range.none.count = 0 张较早照片
+
+journal.window.sources.folders.photos.range.helper = 符合条件的新照片出现在此文件夹中时会自动进来。你可以稍后扩大此范围。
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+    *[other] { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+    *[other] 新增 { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = 0 张较早照片
+
+journal.window.sources.folders.photos.estimate.zero.segments = 0 段
+
+journal.window.sources.folders.photos.estimate.zero.days = 0 天历史
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = 0 次待补处理的思考
+
+journal.window.sources.folders.photos.estimate.gloss.one = 每张照片会被描述一次，以便你搜索。原始文件留在你的文件夹中。
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = 较早的日期会按从新到旧的顺序处理，排在近期日期之后。你可以随时暂停或继续较早历史，入口在
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = 状态
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = 。
+
+journal.window.sources.folders.photos.estimate.no.thinking = 思考尚未设置。你的照片仍可立即导入，并等待描述。
+
+journal.window.sources.folders.photos.originals.heading = 照片文件大小
+
+journal.window.sources.folders.photos.originals.choose.label = 保留原始照片文件
+
+journal.window.sources.folders.photos.originals.choose.desc = 默认情况下，你的 journal 会为每张照片保存小尺寸副本。打开此项后，还会为所选照片保存原始 JPEG、PNG、WebP 或 GIF 文件（最大 64 MB）。无论如何，你的原始文件都会留在此文件夹中。
+
+journal.window.sources.folders.photos.originals.steady.label = 此后保留原始照片文件
+
+journal.window.sources.folders.photos.originals.steady.desc = 此后会为新照片以及新扩大范围中的照片保存原始 JPEG、PNG、WebP 或 GIF 文件（最大 64 MB）。已在你所选范围内的照片保持原样。
+
+journal.window.sources.folders.photos.originals.saved = 已保存
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+    *[other] 导入 { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+    *[other] 已排除 { $count } 项
+    }
+
+journal.window.sources.folders.photos.leftout.note = 已排除的项目不会保留照片内容。下方列出暂放待检查的照片时，你可以按需纳入。
+
+journal.window.sources.folders.photos.reason.undated = 没有拍摄日期
+
+journal.window.sources.folders.photos.reason.uncertain = 混合文件夹中未标记
+
+journal.window.sources.folders.photos.reason.rejected = 已标记为拒绝
+
+journal.window.sources.folders.photos.reason.near.duplicates = 近似重复照片
+
+journal.window.sources.folders.photos.reason.videos = 视频
+
+journal.window.sources.folders.photos.reason.saved.shared = 已保存和共享的图像
+
+journal.window.sources.folders.photos.reason.busy.moments = 同一时刻拍摄的多余照片
+
+journal.window.sources.folders.photos.reason.screenshots = 截图
+
+journal.window.sources.folders.photos.reason.noise = 已排除的无效照片
+
+journal.window.sources.folders.photos.bringing.heading = 正在导入你选择的照片
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+    *[other] 已从 { $device } 收到 { $done } / { $total } 张照片。
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+    *[other] 已收到 { $done } / { $total } 张照片。
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = 在你的 journal 里
+
+journal.window.sources.folders.photos.bringing.stat.pending = 等待描述
+
+journal.window.sources.folders.photos.bringing.stat.waiting = 在设备上等待
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+    *[other] 正在等待 { $device } 重新连接。那里还有 { $waiting } 张照片在等待。
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+    *[other] 正在等待你的设备重新连接。那里还有 { $waiting } 张照片在等待。
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = 在状态中查看或暂停较早历史
+
+journal.window.sources.folders.photos.bringing.status.paused = 较早的历史内容已在“状态”中暂停处理。今天的照片到达后仍会生成描述；较早的照片会等待描述。
+
+journal.window.sources.folders.photos.bringing.status.paused.link = 打开状态
+
+journal.window.sources.folders.photos.paused.heading = 文件夹照片已暂停
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+    *[other] 已在收到 { $done } / { $total } 张照片时暂停。在你继续之前，不会有更多照片进来。
+    }
+
+journal.window.sources.folders.photos.paused.steady = 暂停期间，不会有照片从此文件夹进来。已在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.action.pause = 暂停
+
+journal.window.sources.folders.photos.action.resume = 继续
+
+journal.window.sources.folders.photos.action.bring.older = 导入较早的照片
+
+journal.window.sources.folders.photos.action.widen = 扩大范围
+
+journal.window.sources.folders.photos.action.turn.off = 关闭文件夹照片
+
+journal.window.sources.folders.photos.action.view.journal = 查看你的 journal 里的照片
+
+journal.window.sources.folders.photos.steady.boundary = 即使你从此文件夹中删除了某张照片，已在你的 journal 里的这张照片仍会保留。
+
+journal.window.sources.folders.photos.prefs.heading = 照片设置
+
+journal.window.sources.folders.photos.widen.heading = 导入较早的照片
+
+journal.window.sources.folders.photos.widen.intro = 在下方选择更大的范围，导入前即可先查看会新增多少张照片、多少天以及多少次思考。
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+    *[other] 新增 { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.widen.total = 共 { $count } 张
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+    *[other] 再导入 { $count } 张照片
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = 只会导入此范围内新增的照片；已在你的 journal 里的照片不会重复复制。
+
+journal.window.sources.folders.photos.fact.in.journal = 在你的 journal 里
+
+journal.window.sources.folders.photos.fact.chosen = 已选择
+
+journal.window.sources.folders.photos.fact.range = 范围
+
+journal.window.sources.folders.photos.fact.range.since = { $start } 至今天
+
+journal.window.sources.folders.photos.fact.range.today = 自开始起
+
+journal.window.sources.folders.photos.fact.device = 设备
+
+journal.window.sources.folders.photos.fact.last.added = 上次添加照片
+
+journal.window.sources.folders.photos.fact.last.checked = 上次检查
+
+journal.window.sources.folders.photos.fact.originals = 原始文件
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+    *[other] { $count } 张照片已设为保留原始文件
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = 已在你的 journal 里
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+    *[other] { $count } 张照片与现有照片匹配
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = 已关联，未添加新副本。
+
+journal.window.sources.folders.photos.fact.unavailable = 不可用
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+    *[other] { $count } 张照片不可用
+    }
+
+journal.window.sources.folders.photos.fact.trashed = 你已移到回收站
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+    *[other] { $count } 张照片不会自动重新导入
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } 张仅在云端（未下载到设备）
+
+journal.window.sources.folders.photos.avail.offline = { $count } 张位于离线磁盘上
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } 张在设备上无法读取
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } 张等待从云端下载
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+    *[other] { $count } 个原始文件不受支持（超过 64 MB 或类型不受支持）
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = 关闭文件夹照片？
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = 这会停止从此文件夹向你的 journal 导入照片，并清除已扫描的照片详细信息和设置。
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = 已在你的 journal 里的照片会保留。
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = 此文件夹中的其他文件仍会像之前一样进入你的 journal。
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = 你可以稍后在 { $device } 的 solstone 应用中重新打开文件夹照片。
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = 你可以稍后在你设备的 solstone 应用中重新打开文件夹照片。
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = 保持照片开启
+
+journal.window.sources.folders.photos.off.heading = 文件夹照片已关闭
+
+journal.window.sources.folders.photos.off.body = 已在你的 journal 里的照片会保留。要重新开始从此文件夹导入照片，在 { $device } 的 solstone 应用中重新打开即可。
+
+journal.window.sources.folders.photos.off.body.nodevice = 已在你的 journal 里的照片会保留。要重新开始从此文件夹导入照片，在你设备的 solstone 应用中重新打开即可。
+
+journal.window.sources.folders.photos.attn.grant.lost = { $device } 上的 solstone 应用失去了对此文件夹的访问权限。在恢复访问权限之前，不会有新照片进来。已在你的 journal 里的照片会保留。在 { $device } 上重新打开 solstone 应用，再次授予文件夹访问权限。
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = solstone 应用失去了对此文件夹的访问权限。在恢复访问权限之前，不会有新照片进来。已在你的 journal 里的照片会保留。在你的设备上重新打开 solstone 应用，再次授予文件夹访问权限。
+
+journal.window.sources.folders.photos.attn.volume.offline = { $device } 上存放此文件夹的磁盘未连接。照片会等待磁盘恢复连接。已在你的 journal 里的照片会保留。重新连接该磁盘，并在 { $device } 上打开 solstone 应用。
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = 存放此文件夹的磁盘未连接。照片会等待磁盘恢复连接。已在你的 journal 里的照片会保留。重新连接该磁盘，并在你的设备上打开 solstone 应用。
+
+journal.window.sources.folders.photos.attn.access.limited = { $device } 上的 solstone 应用仅对此文件夹拥有部分访问权限。在授予完整文件夹访问权限之前，不会有新照片进来。已在你的 journal 里的照片会保留。在 { $device } 上打开 solstone 应用，更新文件夹访问权限。
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = solstone 应用仅对此文件夹拥有部分访问权限。在授予完整文件夹访问权限之前，不会有新照片进来。已在你的 journal 里的照片会保留。在你的设备上打开 solstone 应用，更新文件夹访问权限。
+
+journal.window.sources.folders.photos.attn.folder.missing = 在 { $device } 上已保存的位置未找到此文件夹。已在你的 journal 里的照片会保留。在 { $device } 上打开 solstone 应用，检查或重新连接此文件夹。
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = 在已保存的位置未找到此文件夹。已在你的 journal 里的照片会保留。在你的设备上打开 solstone 应用，检查或重新连接此文件夹。
+
+journal.window.sources.folders.photos.attn.generic = { $device } 上的文件夹照片需要先处理，新照片才能进来。已在你的 journal 里的照片会保留。在 { $device } 上打开 solstone 应用，检查此文件夹。
+
+journal.window.sources.folders.photos.attn.generic.nodevice = 文件夹照片需要先处理，新照片才能进来。已在你的 journal 里的照片会保留。在你的设备上打开 solstone 应用，检查此文件夹。
+
+journal.window.sources.folders.photos.row.attn.grant.lost = { $device } 上的文件夹访问权限已丢失
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = 文件夹访问权限已丢失
+
+journal.window.sources.folders.photos.row.attn.volume.offline = { $device } 上的磁盘已离线
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = 磁盘已离线
+
+journal.window.sources.folders.photos.row.attn.access.limited = { $device } 上仅有部分文件夹访问权限
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = 仅有部分文件夹访问权限
+
+journal.window.sources.folders.photos.row.attn.folder.missing = 在 { $device } 上未找到文件夹
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = 未找到文件夹
+
+journal.window.sources.folders.photos.row.attn.generic = 在 { $device } 上打开 solstone 应用，检查文件夹照片
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = 打开 solstone 应用，检查文件夹照片
+
+journal.window.sources.folders.photos.review.heading = 暂放待检查的照片
+
+journal.window.sources.folders.photos.review.lede = 这些照片已自动排除，例如没有拍摄日期或在混合文件夹中未标记的照片。你可以将想要的照片纳入你的 journal。
+
+journal.window.sources.folders.photos.review.lede.attention = 这些照片已自动排除。先解决上方的文件夹问题，再将照片添加到你的 journal。
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+    *[other] 检查 { $count } 张已排除的照片
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = 没有拍摄日期（{ $count }）
+
+journal.window.sources.folders.photos.review.tab.uncertain = 未标记（{ $count }）
+
+journal.window.sources.folders.photos.review.tab.all = 全部暂放（{ $count }）
+
+journal.window.sources.folders.photos.review.tablist.label = 已排除照片类别
+
+journal.window.sources.folders.photos.review.meta.nodate = 没有拍摄日期
+
+journal.window.sources.folders.photos.review.meta.marked = 你已标记
+
+journal.window.sources.folders.photos.review.meta.cloud.only = 仅在云端
+
+journal.window.sources.folders.photos.review.meta.offline = 离线磁盘
+
+journal.window.sources.folders.photos.review.meta.unavailable = 不可用
+
+journal.window.sources.folders.photos.review.action.include = 纳入
+
+journal.window.sources.folders.photos.review.action.add = 添加到 journal
+
+journal.window.sources.folders.photos.review.action.add.paused = 继续后添加
+
+journal.window.sources.folders.photos.review.included.choose = 已纳入你的选择。在上方确认后会进来。
+
+journal.window.sources.folders.photos.review.included.active = 已添加到你的选择。
+
+journal.window.sources.folders.photos.review.included.paused = 已添加到你的选择。继续后会进来。
+
+journal.window.sources.folders.photos.review.empty = 此标签页已没有待检查的照片。
+
+journal.window.sources.folders.photos.review.loading = 正在加载待检查的照片…
+
+journal.window.sources.folders.photos.review.show.more = 显示更多（剩余 { $remaining } 张）

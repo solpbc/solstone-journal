@@ -23823,455 +23823,455 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e6b696e642e7472616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e6c656465 = ప్రతి ఫోల్డర్‌ను అది ఉన్న పరికరంలోని solstone యాప్‌లో సెటప్ చేస్తారు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572 = bring in older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572 = పాత ఫోటోలను తీసుకురండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365 = pause
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365 = పాజ్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65 = resume
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65 = కొనసాగించండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666 = turn off folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666 = ఫోల్డర్ ఫోటోలను ఆఫ్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c = view photos in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c = మీ జర్నల్‌లోని ఫోటోలను చూడండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e = widen range
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e = కాలపరిధిని పెంచండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e = back to sources
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e = మూలాలకు తిరిగి వెళ్ళండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479 = this link didn't name which device's folder to open. pick the folder from sources to open its photo settings.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479 = ఏ పరికరంలోని ఫోల్డర్‌ను తెరవాలో ఈ లింక్‌లో లేదు. దాని ఫోటో సెట్టింగ్‌లను తెరవడానికి మూలాల నుండి ఆ ఫోల్డర్‌ను ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564 = the solstone app on { $device } only has partial access to this folder. no new photos can come in until full folder access is granted. photos already in your journal stay. open the solstone app on { $device } to update folder access.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564 = { $device } పరికరంలోని solstone యాప్‌కు ఈ ఫోల్డర్‌పై పాక్షిక యాక్సెస్ మాత్రమే ఉంది. పూర్తి ఫోల్డర్ యాక్సెస్‌కు అనుమతి ఇచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్ యాక్సెస్‌ను అప్‌డేట్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = the solstone app only has partial access to this folder. no new photos can come in until full folder access is granted. photos already in your journal stay. open the solstone app on your device to update folder access.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = solstone యాప్‌కు ఈ ఫోల్డర్‌పై పాక్షిక యాక్సెస్ మాత్రమే ఉంది. పూర్తి ఫోల్డర్ యాక్సెస్‌కు అనుమతి ఇచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్ యాక్సెస్‌ను అప్‌డేట్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67 = this folder wasn't found at its saved location on { $device }. photos already in your journal stay. open the solstone app on { $device } to check or reconnect the folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67 = { $device } పరికరంలో సేవ్ చేసిన స్థానంలో ఈ ఫోల్డర్ కనబడలేదు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్‌ను సరిచూడటానికి లేదా మళ్ళీ కనెక్ట్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = this folder wasn't found at its saved location. photos already in your journal stay. open the solstone app on your device to check or reconnect the folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = సేవ్ చేసిన స్థానంలో ఈ ఫోల్డర్ కనబడలేదు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్‌ను సరిచూడటానికి లేదా మళ్ళీ కనెక్ట్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963 = folder photos on { $device } need attention before new photos can come in. photos already in your journal stay. open the solstone app on { $device } to check this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963 = కొత్త ఫోటోలు రావాలంటే ముందు { $device } పరికరంలోని ఫోల్డర్ ఫోటోలను సరిచూడాలి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్‌ను సరిచూడటానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365 = folder photos need attention before new photos can come in. photos already in your journal stay. open the solstone app on your device to check this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365 = కొత్త ఫోటోలు రావాలంటే ముందు ఫోల్డర్ ఫోటోలను సరిచూడాలి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్‌ను సరిచూడటానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374 = the solstone app on { $device } lost access to this folder. no new photos can come in until access is restored. photos already in your journal stay. reopen the solstone app on { $device } and grant folder access again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374 = { $device } పరికరంలోని solstone యాప్‌కు ఈ ఫోల్డర్ యాక్సెస్ పోయింది. యాక్సెస్ తిరిగి వచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. { $device } పరికరంలో solstone యాప్‌ను మళ్ళీ తెరిచి ఫోల్డర్ యాక్సెస్‌కు మళ్ళీ అనుమతి ఇవ్వండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = the solstone app lost access to this folder. no new photos can come in until access is restored. photos already in your journal stay. reopen the solstone app on your device and grant folder access again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = solstone యాప్‌కు ఈ ఫోల్డర్ యాక్సెస్ పోయింది. యాక్సెస్ తిరిగి వచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ పరికరంలో solstone యాప్‌ను మళ్ళీ తెరిచి ఫోల్డర్ యాక్సెస్‌కు మళ్ళీ అనుమతి ఇవ్వండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65 = the drive holding this folder isn't connected on { $device }. photos wait until the drive is back. photos already in your journal stay. reconnect the drive and open the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65 = ఈ ఫోల్డర్ ఉన్న డ్రైవ్ { $device } పరికరానికి కనెక్ట్ కాలేదు. డ్రైవ్ తిరిగి కనెక్ట్ అయ్యే వరకు ఫోటోలు వేచి ఉంటాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేసి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = the drive holding this folder isn't connected. photos wait until the drive is back. photos already in your journal stay. reconnect the drive and open the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = ఈ ఫోల్డర్ ఉన్న డ్రైవ్ కనెక్ట్ కాలేదు. డ్రైవ్ తిరిగి కనెక్ట్ అయ్యే వరకు ఫోటోలు వేచి ఉంటాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేసి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79 = { $count } cloud-only (not downloaded on device)
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79 = { $count } క్లౌడ్‌లో మాత్రమే (పరికరంలో డౌన్‌లోడ్ కాలేదు)
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67 = { $count } waiting for cloud download
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67 = { $count } క్లౌడ్ డౌన్‌లోడ్ కోసం వేచి ఉన్నాయి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65 = { $count } on an offline drive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65 = { $count } ఆఫ్‌లైన్ డ్రైవ్‌లో ఉన్నాయి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65 = { $count } unreadable on device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65 = { $count } పరికరంలో చదవలేనివి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e737570706f727465642e6f726967696e616c = { $i18nCategory ->
-    [one] 1 original file not supported (over 64 MB or unsupported type)
-   *[other] { $count } original files not supported (over 64 MB or unsupported type)
+    [one] 1 అసలు ఫైల్‌కు మద్దతు లేదు (64 MB కంటే పెద్దది లేదా మద్దతు లేని రకం)
+   *[other] { $count } అసలు ఫైల్‌లకు మద్దతు లేదు (64 MB కంటే పెద్దవి లేదా మద్దతు లేని రకం)
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67 = bringing in your chosen photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67 = మీరు ఎంచుకున్న ఫోటోలను తీసుకొస్తోంది
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e65 = { $i18nCategory ->
-    [one] waiting for { $device } to reconnect. 1 photo is still waiting there.
-   *[other] waiting for { $device } to reconnect. { $waiting } photos are still waiting there.
+    [one] { $device } మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా 1 ఫోటో వేచి ఉంది.
+   *[other] { $device } మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా { $waiting } ఫోటోలు వేచి ఉన్నాయి.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e652e6e6f646576696365 = { $i18nCategory ->
-    [one] waiting for your device to reconnect. 1 photo is still waiting there.
-   *[other] waiting for your device to reconnect. { $waiting } photos are still waiting there.
+    [one] మీ పరికరం మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా 1 ఫోటో వేచి ఉంది.
+   *[other] మీ పరికరం మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా { $waiting } ఫోటోలు వేచి ఉన్నాయి.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
-    [one] { $done } of 1 photo received from { $device }.
-   *[other] { $done } of { $total } photos received from { $device }.
+    [one] { $device } పరికరం నుండి మొత్తం 1 ఫోటోలో { $done } అందుకుంది.
+   *[other] { $device } పరికరం నుండి మొత్తం { $total } ఫోటోలలో { $done } అందుకుంది.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f67726573732e6e6f646576696365 = { $i18nCategory ->
-    [one] { $done } of 1 photo received.
-   *[other] { $done } of { $total } photos received.
+    [one] మొత్తం 1 ఫోటోలో { $done } అందుకుంది.
+   *[other] మొత్తం { $total } ఫోటోలలో { $done } అందుకుంది.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c = in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c = మీ జర్నల్‌లో
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67 = awaiting description
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67 = వివరణ కోసం వేచి ఉన్నవి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67 = waiting on device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67 = పరికరంలో వేచి ఉన్నవి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b = follow or pause older history on status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b = స్థితిలో పాత చరిత్ర పురోగతిని చూడండి లేదా పాజ్ చేయండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = older-history processing is paused on status. photos from today are still described when they land; older photos wait to be described.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = స్థితి పేజీలో పాత చరిత్ర ప్రాసెసింగ్ పాజ్ అయి ఉంది. ఈ రోజు ఫోటోలు చేరినప్పుడు వాటికి వివరణలు తయారవుతూనే ఉంటాయి; పాత ఫోటోలు వివరణ కోసం వేచి ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = open status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = స్థితిని తెరవండి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e636f6e6669726d = { $i18nCategory ->
-    [one] bring in 1 photo
-   *[other] bring in { $count } photos
+    [one] 1 ఫోటోను తీసుకురండి
+   *[other] { $count } ఫోటోలను తీసుకురండి
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465 = scan finished. no photos come in until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465 = స్కాన్ పూర్తయింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = this folder already brought files into your journal. older photos stay out by default until you pick a range below.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = ఈ ఫోల్డర్ ఇప్పటికే ఫైల్‌లను మీ జర్నల్‌లోకి తీసుకొచ్చింది. మీరు కింద కాలపరిధిని ఎంచుకునే వరకు పాత ఫోటోలు డిఫాల్ట్‌గా రాకుండా ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = this folder's photo controls are unavailable while folder photos are off. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నంతసేపూ ఈ ఫోల్డర్ ఫోటో నియంత్రణలు అందుబాటులో ఉండవు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = folder photos are turned off on this journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = ఈ జర్నల్‌లో ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e = couldn't save that change. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e = ఆ మార్పును సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164 = couldn't load photo settings for this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164 = ఈ ఫోల్డర్ ఫోటో సెట్టింగ్‌లను లోడ్ చేయలేకపోయింది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79 = your journal is open in read-only mode, so photo settings can't be changed right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79 = మీ జర్నల్ రీడ్-ఓన్లీ మోడ్‌లో తెరిచి ఉంది, కాబట్టి ఇప్పుడు ఫోటో సెట్టింగ్‌లను మార్చలేరు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265 = a journal restore is in progress. try again once it finishes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265 = జర్నల్ రీస్టోర్ జరుగుతోంది. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = each photo is described once so you can search it. originals stay in your folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = మీరు వెతకగలిగేలా ప్రతి ఫోటోకు ఒకసారి వివరణ తయారవుతుంది. అసలు ప్రతులు మీ ఫోల్డర్‌లోనే ఉంటాయి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6166746572 = .
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = older days are processed newest first, behind recent days. you can pause or resume older history any time on
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = ఇటీవలి రోజుల తర్వాత పాత రోజుల ప్రాసెసింగ్ జరుగుతుంది. వాటిలో కొత్త వాటితో మొదలవుతుంది. పాత చరిత్ర ప్రాసెసింగ్‌ను ఎప్పుడైనా పాజ్ చేయడానికి లేదా కొనసాగించడానికి చూడండి:
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b = status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b = స్థితి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6d6f72652e70686f746f73 = { $i18nCategory ->
-    [one] 1 more photo
-   *[other] { $count } more photos
+    [one] మరో 1 ఫోటో
+   *[other] మరో { $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67 = thinking isn't set up yet. your photos can still come in now and wait to be described.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67 = ఆలోచన ఇంకా సెటప్ కాలేదు. మీ ఫోటోలు ఇప్పుడే వచ్చి, వివరణ తయారయ్యే వరకు వేచి ఉండవచ్చు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e70686f746f73 = { $i18nCategory ->
-    [one] 1 photo
-   *[other] { $count } photos
+    [one] 1 ఫోటో
+   *[other] { $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973 = 0 past days
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973 = 0 గత రోజులు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73 = 0 older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73 = 0 పాత ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473 = 0 segments
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473 = 0 సెగ్మెంట్‌లు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473 = 0 thoughts to catch up
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473 = పూర్తి చేయాల్సినవి 0 ఆలోచనలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963 = this folder looks like an exported photo library. photos here are handled as regular folder photos, and export sidecar files aren't read for dates or captions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963 = ఈ ఫోల్డర్ ఎక్స్‌పోర్ట్ చేసిన ఫోటో లైబ్రరీ లాగా ఉంది. ఇక్కడి ఫోటోలను సాధారణ ఫోల్డర్ ఫోటోల్లానే నిర్వహిస్తుంది. తేదీలు లేదా క్యాప్షన్‌ల కోసం ఎక్స్‌పోర్ట్ sidecar ఫైల్‌లను చదవదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574 = this folder looks like a Google Takeout export. photos here are handled as regular folder photos, and any sidecar JSON files aren't read for dates or captions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574 = ఈ ఫోల్డర్ Google Takeout ఎక్స్‌పోర్ట్ లాగా ఉంది. ఇక్కడి ఫోటోలను సాధారణ ఫోల్డర్ ఫోటోల్లానే నిర్వహిస్తుంది. తేదీలు లేదా క్యాప్షన్‌ల కోసం sidecar JSON ఫైల్‌లను చదవదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e = chosen
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e = ఎంచుకున్నవి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365 = device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365 = పరికరం
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573 = already in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573 = ఇప్పటికే మీ జర్నల్‌లో ఉన్నవి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562 = linked without adding another copy.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562 = మరో కాపీ చేర్చకుండానే లింక్ చేసింది.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e76616c7565 = { $i18nCategory ->
-    [one] 1 photo matched an existing photo
-   *[other] { $count } photos matched existing photos
+    [one] ఇప్పటికే ఉన్న ఫోటోతో సరిపోలిన 1 ఫోటో
+   *[other] ఇప్పటికే ఉన్న ఫోటోలతో సరిపోలిన { $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c = in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c = మీ జర్నల్‌లో
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564 = last photo added
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564 = చివరిగా చేర్చిన ఫోటో
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564 = last checked
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564 = చివరిసారి సరిచూసింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73 = originals
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73 = అసలు ప్రతులు
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c732e76616c7565 = { $i18nCategory ->
-    [one] 1 photo set to keep original file
-   *[other] { $count } photos set to keep original files
+    [one] అసలు ఫైల్‌ను ఉంచేలా అమర్చిన 1 ఫోటో
+   *[other] అసలు ఫైల్‌లను ఉంచేలా అమర్చిన { $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765 = range
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765 = కాలపరిధి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365 = { $start } to today
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365 = { $start } నుండి ఈ రోజు వరకు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179 = from when you started
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179 = మీరు ప్రారంభించినప్పటి నుండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564 = moved to trash by you
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564 = మీరు ట్రాష్‌కు తరలించినవి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e747261736865642e76616c7565 = { $i18nCategory ->
-    [one] 1 photo won't come back automatically
-   *[other] { $count } photos won't come back automatically
+    [one] 1 ఫోటో ఆటోమేటిక్‌గా తిరిగి రాదు
+   *[other] { $count } ఫోటోలు ఆటోమేటిక్‌గా తిరిగి రావు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65 = unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65 = అందుబాటులో లేనివి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c652e76616c7565 = { $i18nCategory ->
-    [one] 1 photo unavailable
-   *[other] { $count } photos unavailable
+    [one] 1 ఫోటో అందుబాటులో లేదు
+   *[other] { $count } ఫోటోలు అందుబాటులో లేవు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65 = folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65 = ఫోల్డర్ ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67 = what kind of folder is this?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67 = ఇది ఎలాంటి ఫోల్డర్?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f = this sets how careful your journal is about photos whose origin isn't clear.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f = ఎక్కడి నుండి వచ్చాయో స్పష్టంగా తెలియని ఫోటోల విషయంలో మీ జర్నల్ ఎంత జాగ్రత్తగా ఉండాలో ఇది నిర్ణయిస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363 = holds documents, downloads, or shared files alongside photos. dated photos from a device camera folder and dated photos you marked come in automatically; other unmarked photos stay out unless profile pic suggestions are on and they show someone your journal recognizes near a moment.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363 = ఫోటోలతో పాటు డాక్యుమెంట్‌లు, డౌన్‌లోడ్‌లు లేదా షేర్ చేసిన ఫైల్‌లు ఉంటాయి. తేదీ ఉన్న ఫోటోలలో పరికర కెమెరా ఫోల్డర్‌లోనివి, మీరు గుర్తు పెట్టినవి ఆటోమేటిక్‌గా వస్తాయి; ప్రొఫైల్ చిత్రం సూచనలు ఆన్‌లో ఉండి, క్షణానికి దగ్గరగా మీ జర్నల్ గుర్తుపట్టిన వారు కనిపిస్తే తప్ప ఇతర గుర్తు పెట్టనివి రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65 = mixed folder
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65 = మిశ్రమ ఫోల్డర్
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c = keep current kind
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c = ప్రస్తుత రకాన్నే ఉంచండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d = change folder kind
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d = ఫోల్డర్ రకాన్ని మార్చండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65 = change folder kind?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65 = ఫోల్డర్ రకాన్ని మార్చాలా?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564 = switching to mixed folder uses stricter rules for photos not yet in your journal. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564 = మిశ్రమ ఫోల్డర్‌కు మారితే మీ జర్నల్‌లో ఇంకా లేని ఫోటోలకు మరింత కఠినమైన నియమాలు వర్తిస్తాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c = switching to personal photo collection will include more dated photos in your chosen range, and may bring in additional photos from { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c = వ్యక్తిగత ఫోటో సేకరణకు మారితే మీరు ఎంచుకున్న కాలపరిధిలో మరిన్ని తేదీ ఉన్న ఫోటోలు చేరతాయి, { $device } పరికరం నుండి అదనపు ఫోటోలు కూడా రావచ్చు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365 = switching to personal photo collection will include more dated photos in your chosen range, and may bring in additional photos from your device. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365 = వ్యక్తిగత ఫోటో సేకరణకు మారితే మీరు ఎంచుకున్న కాలపరిధిలో మరిన్ని తేదీ ఉన్న ఫోటోలు చేరతాయి, మీ పరికరం నుండి అదనపు ఫోటోలు కూడా రావచ్చు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363 = mostly your own photos, like a camera backup or trip folder. dated photos come in while screenshots, videos, and near-duplicates stay out.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363 = కెమెరా బ్యాకప్ లేదా ట్రిప్ ఫోల్డర్ లాగా ఎక్కువగా మీ సొంత ఫోటోలు ఉంటాయి. తేదీ ఉన్న ఫోటోలు వస్తాయి; స్క్రీన్‌షాట్‌లు, వీడియోలు, దాదాపు ఒకేలా ఉన్న ఫోటోలు రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65 = personal photo collection
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65 = వ్యక్తిగత ఫోటో సేకరణ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67 = updating counts…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67 = సంఖ్యలను అప్‌డేట్ చేస్తోంది…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465 = no photo content is kept for anything left out. photos set aside for review can be included below when listed.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465 = మినహాయించిన వేటి ఫోటో కంటెంట్‌నూ జర్నల్ ఉంచుకోదు. సమీక్ష కోసం పక్కన పెట్టిన ఫోటోలు కింద జాబితాలో కనిపిస్తే వాటిని చేర్చుకోవచ్చు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e73756d6d617279 = { $i18nCategory ->
-    [one] 1 item left out
-   *[other] { $count } items left out
+    [one] 1 అంశం మినహాయించబడింది
+   *[other] { $count } అంశాలు మినహాయించబడ్డాయి
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479 = photos already in your journal stay. to start bringing photos from this folder again, turn them back on in the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479 = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్ నుండి ఫోటోలను మళ్ళీ తీసుకురావడానికి, { $device } పరికరంలోని solstone యాప్‌లో వాటిని మళ్ళీ ఆన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = photos already in your journal stay. to start bringing photos from this folder again, turn them back on in the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్ నుండి ఫోటోలను మళ్ళీ తీసుకురావడానికి, మీ పరికరంలోని solstone యాప్‌లో వాటిని మళ్ళీ ఆన్ చేయండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = folder photos are off
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నాయి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = by default, your journal saves a small copy of each photo. turn this on to also save original JPEG, PNG, WebP, or GIF files up to 64 MB for chosen photos. your originals stay in this folder either way.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = డిఫాల్ట్‌గా మీ జర్నల్ ప్రతి ఫోటో చిన్న కాపీని సేవ్ చేస్తుంది. ఎంచుకున్న ఫోటోలకు 64 MB వరకు అసలు JPEG, PNG, WebP లేదా GIF ఫైల్‌లను కూడా సేవ్ చేయడానికి దీన్ని ఆన్ చేయండి. ఎలాగైనా మీ అసలు ప్రతులు ఈ ఫోల్డర్‌లోనే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c = keep original photo files
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c = అసలు ఫోటో ఫైల్‌లను ఉంచండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67 = photo file size
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67 = ఫోటో ఫైల్ పరిమాణం
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564 = saved
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564 = సేవ్ అయింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363 = saves original JPEG, PNG, WebP, or GIF files up to 64 MB for new photos and newly widened ranges going forward. photos already in your chosen range stay as they are.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363 = ఇకపై కొత్త ఫోటోలకు, కొత్తగా పెంచిన కాలపరిధులకు 64 MB వరకు అసలు JPEG, PNG, WebP లేదా GIF ఫైల్‌లను సేవ్ చేస్తుంది. మీరు ఎంచుకున్న కాలపరిధిలో ఇప్పటికే ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c = keep original photo files going forward
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c = ఇకపై అసలు ఫోటో ఫైల్‌లను ఉంచండి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
-    [one] paused at { $done } of 1 photo received. no more photos are coming in until you resume.
-   *[other] paused at { $done } of { $total } photos received. no more photos are coming in until you resume.
+    [one] మొత్తం 1 ఫోటోలో { $done } అందుకున్నాక పాజ్ అయింది. మీరు కొనసాగించే వరకు ఇక ఫోటోలు రావు.
+   *[other] మొత్తం { $total } ఫోటోలలో { $done } అందుకున్నాక పాజ్ అయింది. మీరు కొనసాగించే వరకు ఇక ఫోటోలు రావు.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67 = folder photos are paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67 = ఫోల్డర్ ఫోటోలు పాజ్ అయి ఉన్నాయి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479 = no photos are coming in from this folder while paused. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479 = పాజ్‌లో ఉన్నంతసేపూ ఈ ఫోల్డర్ నుండి ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67 = photo settings
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67 = ఫోటో సెట్టింగ్‌లు
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e636f756e74 = { $i18nCategory ->
-    [one] 1 photo
-   *[other] { $count } photos
+    [one] 1 ఫోటో
+   *[other] { $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572 = new matching photos come in automatically as they appear in this folder. you can widen this range later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572 = ఈ ఫోల్డర్‌లో సరిపోలే కొత్త ఫోటోలు చేరిన కొద్దీ అవి ఆటోమేటిక్‌గా వస్తాయి. తర్వాత ఈ కాలపరిధిని పెంచవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74 = 0 older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74 = 0 పాత ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479 = open the solstone app on { $device } to scan this folder's photo details first. no photos come in until you review what was found and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479 = ఈ ఫోల్డర్ ఫోటో వివరాలను ముందు స్కాన్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి. దొరికిన వాటిని సమీక్షించి మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365 = open the solstone app on your device to scan this folder's photo details first. no photos come in until you review what was found and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365 = ఈ ఫోల్డర్ ఫోటో వివరాలను ముందు స్కాన్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి. దొరికిన వాటిని సమీక్షించి మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564 = this folder already brings files into your journal. open the solstone app on { $device } to scan its photos; older photos won't come in unless you choose a range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564 = ఈ ఫోల్డర్ ఇప్పటికే ఫైల్‌లను మీ జర్నల్‌లోకి తీసుకొస్తోంది. దీని ఫోటోలను స్కాన్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి; మీరు కాలపరిధిని ఎంచుకుంటే తప్ప పాత ఫోటోలు రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365 = this folder already brings files into your journal. open the solstone app on your device to scan its photos; older photos won't come in unless you choose a range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365 = ఈ ఫోల్డర్ ఇప్పటికే ఫైల్‌లను మీ జర్నల్‌లోకి తీసుకొస్తోంది. దీని ఫోటోలను స్కాన్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి; మీరు కాలపరిధిని ఎంచుకుంటే తప్ప పాత ఫోటోలు రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473 = extra shots in busy moments
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473 = ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు షాట్‌లు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573 = near-duplicates
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573 = దాదాపు ఒకేలా ఉన్న ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365 = left out as noise
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365 = పనికిరానివిగా మినహాయించినవి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564 = marked as rejected
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564 = తిరస్కరించినవిగా గుర్తు పెట్టినవి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564 = saved and shared images
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564 = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473 = screenshots
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473 = స్క్రీన్‌షాట్‌లు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e = not marked in a mixed folder
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e = మిశ్రమ ఫోల్డర్‌లో గుర్తు పెట్టనివి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564 = no date taken
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564 = తీసిన తేదీ లేదు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73 = videos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73 = వీడియోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464 = add to journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464 = జర్నల్‌లో చేర్చండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564 = add when resumed
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564 = కొనసాగించినప్పుడు చేర్చండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465 = include
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465 = చేర్చండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479 = no photos left to review in this tab.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479 = ఈ ట్యాబ్‌లో సమీక్షించడానికి ఫోటోలేవీ మిగలలేదు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e666f6c642e73756d6d617279 = { $i18nCategory ->
-    [one] review 1 left-out photo
-   *[other] review { $count } left-out photos
+    [one] మినహాయించిన 1 ఫోటోను సమీక్షించండి
+   *[other] మినహాయించిన { $count } ఫోటోలను సమీక్షించండి
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67 = photos set aside for review
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67 = సమీక్ష కోసం పక్కన పెట్టిన ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665 = added to your selection.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665 = మీ ఎంపికలో చేరింది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365 = included in your selection. it will come in when you confirm above.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365 = మీ ఎంపికలో చేరింది. మీరు పైన నిర్ధారించినప్పుడు ఇది వస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564 = added to your selection. it will come in once you resume.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564 = మీ ఎంపికలో చేరింది. మీరు కొనసాగించిన తర్వాత ఇది వస్తుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465 = these photos stayed out automatically, such as photos with no date taken or unmarked in a mixed folder. include any you want in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465 = తీసిన తేదీ లేనివి లేదా మిశ్రమ ఫోల్డర్‌లో గుర్తు పెట్టనివి వంటి ఈ ఫోటోలు ఆటోమేటిక్‌గా రాకుండా ఉండిపోయాయి. మీ జర్నల్‌లో కావాలనుకున్న వాటిని చేర్చండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e = these photos stayed out automatically. fix the folder issue above before adding any to your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e = ఈ ఫోటోలు ఆటోమేటిక్‌గా రాకుండా ఉండిపోయాయి. మీ జర్నల్‌లో వేటినైనా చేర్చే ముందు పైన ఉన్న ఫోల్డర్ సమస్యను పరిష్కరించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67 = loading photos to review…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67 = సమీక్షించాల్సిన ఫోటోలు లోడ్ అవుతున్నాయి…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79 = cloud-only
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79 = క్లౌడ్‌లో మాత్రమే
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564 = marked by you
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564 = మీరు గుర్తు పెట్టినది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465 = no date taken
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465 = తీసిన తేదీ లేదు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65 = offline drive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65 = ఆఫ్‌లైన్ డ్రైవ్
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65 = unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65 = అందుబాటులో లేదు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265 = show more ({ $remaining } left)
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265 = మరిన్ని చూపండి ({ $remaining } మిగిలాయి)
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c = all set aside ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c = పక్కన పెట్టినవన్నీ ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e = not marked ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e = గుర్తు పెట్టనివి ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564 = no date taken ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564 = తీసిన తేదీ లేదు ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c = left-out photo categories
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c = మినహాయించిన ఫోటో వర్గాలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365 = choose what comes in
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365 = ఏవి తీసుకురావాలో ఎంచుకోండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765 = manage photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765 = ఫోటోలను నిర్వహించండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e = open photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e = ఫోటోలను తెరవండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564 = partial folder access on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564 = { $device } పరికరంలో పాక్షిక ఫోల్డర్ యాక్సెస్
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = partial folder access
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = పాక్షిక ఫోల్డర్ యాక్సెస్
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67 = folder not found on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67 = { $device } పరికరంలో ఫోల్డర్ కనబడలేదు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = folder not found
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = ఫోల్డర్ కనబడలేదు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963 = open the solstone app on { $device } to check folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963 = ఫోల్డర్ ఫోటోలను సరిచూడటానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365 = open the solstone app to check folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365 = ఫోల్డర్ ఫోటోలను సరిచూడటానికి solstone యాప్‌ను తెరవండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374 = folder access lost on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374 = { $device } పరికరంలో ఫోల్డర్ యాక్సెస్ పోయింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = folder access lost
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = ఫోల్డర్ యాక్సెస్ పోయింది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65 = drive offline on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65 = { $device } పరికరంలో డ్రైవ్ ఆఫ్‌లైన్‌లో ఉంది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = drive offline
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = డ్రైవ్ ఆఫ్‌లైన్‌లో ఉంది
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6272696e67696e672e696e = { $i18nCategory ->
-    [one] bringing in { $done } of 1 photo
-   *[other] bringing in { $done } of { $total } photos
+    [one] మొత్తం 1 ఫోటోలో { $done } తీసుకొస్తోంది
+   *[other] మొత్తం { $total } ఫోటోలలో { $done } తీసుకొస్తోంది
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f7365 = { $i18nCategory ->
-    [one] scan finished · 1 photo ready to review
-   *[other] scan finished · { $count } photos ready to review
+    [one] స్కాన్ పూర్తయింది · 1 ఫోటో సమీక్షించడానికి సిద్ధంగా ఉంది
+   *[other] స్కాన్ పూర్తయింది · { $count } ఫోటోలు సమీక్షించడానికి సిద్ధంగా ఉన్నాయి
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963 = scan finished · choose what comes in
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963 = స్కాన్ పూర్తయింది · ఏవి తీసుకురావాలో ఎంచుకోండి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c = { $i18nCategory ->
-    [one] 1 photo in your journal
-   *[other] { $count } photos in your journal
+    [one] మీ జర్నల్‌లో 1 ఫోటో
+   *[other] మీ జర్నల్‌లో { $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65 = 0 photos in your journal · new matching photos come in as they appear
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65 = మీ జర్నల్‌లో 0 ఫోటోలు · సరిపోలే కొత్త ఫోటోలు చేరిన కొద్దీ వస్తాయి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c = photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c = ఫోటోలు
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = folder photos off · photos already in your journal stay
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నాయి · ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e6261636b66696c6c = { $i18nCategory ->
-    [one] paused at { $done } of 1 photo
-   *[other] paused at { $done } of { $total } photos
+    [one] మొత్తం 1 ఫోటోలో { $done } వద్ద పాజ్ అయింది
+   *[other] మొత్తం { $total } ఫోటోలలో { $done } వద్ద పాజ్ అయింది
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479 = folder photos paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479 = ఫోల్డర్ ఫోటోలు పాజ్ అయి ఉన్నాయి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479 = ready to scan photos in the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479 = { $device } పరికరంలోని solstone యాప్‌లో ఫోటోలను స్కాన్ చేయడానికి సిద్ధంగా ఉంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365 = ready to scan photos in the solstone app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365 = solstone యాప్‌లో ఫోటోలను స్కాన్ చేయడానికి సిద్ధంగా ఉంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564 = photo scan paused on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564 = { $device } పరికరంలో ఫోటో స్కాన్ పాజ్ అయింది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = photo scan paused.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = ఫోటో స్కాన్ పాజ్ అయింది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67 = scanning photos in this folder…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67 = ఈ ఫోల్డర్‌లోని ఫోటోలను స్కాన్ చేస్తోంది…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67 = scanning photo details
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67 = ఫోటో వివరాలను స్కాన్ చేస్తోంది
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368 = only photo details are being checked right now. no photos come in until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368 = ప్రస్తుతం ఫోటో వివరాలను మాత్రమే సరిచూస్తోంది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e = checking for newly added or changed photos. your existing photos and choices stay as they are.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e = కొత్తగా చేరిన లేదా మారిన ఫోటోల కోసం సరిచూస్తోంది. మీ ప్రస్తుత ఫోటోలు, ఎంపికలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564 = scan paused on { $device }. resume in solstone on that device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564 = { $device } పరికరంలో స్కాన్ పాజ్ అయింది. ఆ పరికరంలోని solstone యాప్‌లో కొనసాగించండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = folder scan paused. resume in solstone on the device with this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = ఫోల్డర్ స్కాన్ పాజ్ అయింది. ఈ ఫోల్డర్ ఉన్న పరికరంలోని solstone యాప్‌లో కొనసాగించండి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f6772657373 = { $i18nCategory ->
-    [one] { $checked } of 1 item checked
-   *[other] { $checked } of { $total } items checked
+    [one] మొత్తం 1 అంశంలో { $checked } సరిచూసింది
+   *[other] మొత్తం { $total } అంశాలలో { $checked } సరిచూసింది
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e636f756e74696e67 = { $i18nCategory ->
-    [one] 1 item checked so far
-   *[other] { $checked } items checked so far
+    [one] ఇప్పటివరకు 1 అంశాన్ని సరిచూసింది
+   *[other] ఇప్పటివరకు { $checked } అంశాలను సరిచూసింది
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479 = starting photo scan…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479 = ఫోటో స్కాన్ స్టార్ట్ అవుతోంది…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = a photo already in your journal stays if you delete it from this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = మీరు ఈ ఫోల్డర్ నుండి ఫోటోను తొలగించినా, ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఆ ఫోటో అలాగే ఉంటుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = other files in this folder still come into your journal as before.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = ఈ ఫోల్డర్‌లోని ఇతర ఫైల్‌లు మునుపటిలాగే మీ జర్నల్‌లోకి వస్తూనే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = this stops bringing photos from this folder into your journal and clears its scanned photo details and settings.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = దీనితో ఈ ఫోల్డర్ నుండి ఫోటోలను మీ జర్నల్‌లోకి తీసుకురావడం ఆగి, ఈ ఫోల్డర్‌కు సంబంధించిన స్కాన్ చేసిన ఫోటో వివరాలు, సెట్టింగ్‌లు తొలగిపోతాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65 = you can turn folder photos back on later from the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65 = మీరు తర్వాత { $device } పరికరంలోని solstone యాప్ నుండి ఫోల్డర్ ఫోటోలను మళ్ళీ ఆన్ చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365 = you can turn folder photos back on later from the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365 = మీరు తర్వాత మీ పరికరంలోని solstone యాప్ నుండి ఫోల్డర్ ఫోటోలను మళ్ళీ ఆన్ చేయవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f = photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c = keep photos on
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c = ఫోటోలను ఆన్‌లోనే ఉంచండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65 = turn off folder photos?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65 = ఫోల్డర్ ఫోటోలను ఆఫ్ చేయాలా?
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e636f6e6669726d = { $i18nCategory ->
-    [one] bring in 1 more photo
-   *[other] bring in { $count } more photos
+    [one] మరో 1 ఫోటోను తీసుకురండి
+   *[other] మరో { $count } ఫోటోలను తీసుకురండి
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e64656c7461 = { $i18nCategory ->
-    [one] +1 photo
-   *[other] +{ $count } photos
+    [one] +1 ఫోటో
+   *[other] +{ $count } ఫోటోలు
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373 = only the additional photos in this range are brought in; photos already in your journal aren't copied again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373 = ఈ కాలపరిధిలోని అదనపు ఫోటోలు మాత్రమే వస్తాయి; ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలను మళ్ళీ కాపీ చేయదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67 = bring in older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67 = పాత ఫోటోలను తీసుకురండి
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f = pick a wider range below to see how many additional photos, days, and thoughts it would add before anything comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f = ఏవీ రాకముందే అదనంగా ఎన్ని ఫోటోలు, రోజులు, ఆలోచనలు చేరుతాయో చూడటానికి కింద మరింత విస్తృతమైన కాలపరిధిని ఎంచుకోండి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c = { $count } total
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c = మొత్తం { $count }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e7365676d656e7473 = { $i18nCategory ->
     [one] 1 సెగ్మెంట్
@@ -24384,7 +24384,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e77696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = { $device } పరికరంలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. { $device } సెట్టింగ్‌లలో పూర్తి ఫోటో యాక్సెస్‌ను అనుమతించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = { $device } పరికరంలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. { $device } పరికరంలోని System Settingsలో solstone యాప్‌ను ఆన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = మీ పరికరాలలో ఒకదానిలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. ఆ పరికరం సెట్టింగ్‌లలో solstone యాప్‌కు ఫోటో యాక్సెస్‌ను అనుమతించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
@@ -24402,7 +24402,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479 = solstone యాప్ తెరిచి ఉన్నప్పుడు ఫోటోలు మీ జర్నల్‌కు చేరతాయి. ఎక్కువ ఫోటోలు ఉంటే, మీరు యాప్ తెరిచినప్పుడల్లా కొన్ని చొప్పున వస్తాయి.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = మీ mac మేల్కొని ఉన్నప్పుడు దాని నుండి, మీ ఇతర పరికరాలలో solstone యాప్ తెరిచి ఉన్నప్పుడు వాటి నుండి ఫోటోలు వస్తాయి. కాబట్టి ఎక్కువ ఫోటోలు ఉంటే కొంత సమయం పట్టవచ్చు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e69636c6f7564 = { $i18nCategory ->
     [one] { $device }లో 1 ఫోటో iCloud నుంచి డౌన్‌లోడ్ అయ్యేందుకు వేచి ఉంది.
@@ -24462,13 +24462,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c706572 = మీరు ప్రారంభించిన తర్వాత solstone యాప్ తెరిచినప్పుడు సరిపోలే కొత్త ఫోటోలు వస్తాయి. తర్వాత ఈ కాలపరిధిని పెంచవచ్చు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = మీరు ప్రారంభించిన తర్వాత మీ mac మేల్కొని ఉన్నప్పుడు, సరిపోలే కొత్త ఫోటోలు దాని నుండి వస్తాయి. తర్వాత ఈ కాలపరిధిని పెంచవచ్చు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = 0 పాత ఫోటోలు
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573 = మీరు తీసినవి, మీరు గుర్తు పెట్టినవి (ఇష్టమైనవిగా పెట్టినవి, ఎడిట్ చేసినవి లేదా మీ సొంత ఆల్బమ్‌లలోనివి) మీ జర్నల్ ఎంచుకుంటుంది. ప్రొఫైల్ ఫోటో సూచనలు ఆన్‌లో ఉంటే, మీ క్షణాలకు దగ్గరగా ఇతరులు తీసిన ఫోటోలలో మీటింగ్‌ల నుంచి జర్నల్ గుర్తుపట్టినవారు కనిపించే ఫోటోలను కూడా ఎంచుకుంటుంది. ఒరిజినల్‌లు మీ ఫోటో లైబ్రరీలోనే ఉంటాయి. మీరు ఎంచుకున్న కాలపరిధిలోని చిన్న కాపీలను మాత్రమే మీ జర్నల్ అడుగుతుంది.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = కెమెరా లేదా మెమరీ కార్డు నుండి ఇంపోర్ట్ చేసిన ఫోటోలను మీరు గుర్తు పెట్టిన తర్వాత అవి వస్తాయి (ఇష్టమైనదిగా పెట్టడం, ఎడిట్ చేయడం లేదా మీ సొంత ఆల్బమ్‌లో చేర్చడం వంటివి).
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d617279 = { $device }లో { $earliest } వరకు వెనక్కి వెళ్ళి { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
@@ -24631,7 +24631,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e76696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = { $device } పరికరంలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. అక్కడి నుండి కొత్తవేవీ రావడం లేదు.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = { $device } పరికరంలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది. అక్కడి నుండి కొత్తవేవీ రావడం లేదు.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = మీ పరికరాలలో ఒకదానిలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. అక్కడి నుండి కొత్తవేవీ రావడం లేదు.
 

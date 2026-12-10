@@ -22627,455 +22627,431 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e6b696e642e7472616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e6c656465 = ဖိုင်တွဲတစ်ခုစီကို ၎င်းရှိသည့် စက်ပေါ်မှ solstone အက်ပ်တွင် စီစဉ်သတ်မှတ်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572 = bring in older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572 = ဓာတ်ပုံအဟောင်းများ ထည့်သွင်း
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365 = pause
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365 = ခဏရပ်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65 = resume
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65 = ဆက်လုပ်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666 = turn off folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666 = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c = view photos in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c = သင့်ဂျာနယ်ရှိ ဓာတ်ပုံများ ကြည့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e = widen range
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e = ရက်အပိုင်းအခြား ချဲ့
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e = back to sources
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e = ရင်းမြစ်များသို့ ပြန်သွား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479 = this link didn't name which device's folder to open. pick the folder from sources to open its photo settings.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479 = ဤလင့်ခ်တွင် မည်သည့်စက်၏ ဖိုင်တွဲကို ဖွင့်ရမည်ကို ဖော်ပြမထားပါ။ ဓာတ်ပုံ ဆက်တင်များ ဖွင့်ရန် ရင်းမြစ်များမှ ဖိုင်တွဲကို ရွေးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564 = the solstone app on { $device } only has partial access to this folder. no new photos can come in until full folder access is granted. photos already in your journal stay. open the solstone app on { $device } to update folder access.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564 = { $device } ရှိ solstone အက်ပ်တွင် ဤဖိုင်တွဲအတွက် တစ်စိတ်တစ်ပိုင်း ဝင်ရောက်အသုံးပြုခွင့်သာ ရှိသည်။ အပြည့်အဝ ဝင်ရောက်အသုံးပြုခွင့် မပေးမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် အပ်ဒိတ်လုပ်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = the solstone app only has partial access to this folder. no new photos can come in until full folder access is granted. photos already in your journal stay. open the solstone app on your device to update folder access.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = solstone အက်ပ်တွင် ဤဖိုင်တွဲအတွက် တစ်စိတ်တစ်ပိုင်း ဝင်ရောက်အသုံးပြုခွင့်သာ ရှိသည်။ အပြည့်အဝ ဝင်ရောက်အသုံးပြုခွင့် မပေးမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် အပ်ဒိတ်လုပ်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67 = this folder wasn't found at its saved location on { $device }. photos already in your journal stay. open the solstone app on { $device } to check or reconnect the folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67 = ဤဖိုင်တွဲကို { $device } ရှိ သိမ်းထားသည့် နေရာတွင် မတွေ့ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲကို စစ်ဆေးရန် သို့မဟုတ် ပြန်ချိတ်ဆက်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = this folder wasn't found at its saved location. photos already in your journal stay. open the solstone app on your device to check or reconnect the folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = ဤဖိုင်တွဲကို သိမ်းထားသည့် နေရာတွင် မတွေ့ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲကို စစ်ဆေးရန် သို့မဟုတ် ပြန်ချိတ်ဆက်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963 = folder photos on { $device } need attention before new photos can come in. photos already in your journal stay. open the solstone app on { $device } to check this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963 = ဓာတ်ပုံအသစ်များ မဝင်မီ { $device } ရှိ ဖိုင်တွဲ ဓာတ်ပုံများကို စစ်ဆေးရန်လိုသည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲကို စစ်ဆေးရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365 = folder photos need attention before new photos can come in. photos already in your journal stay. open the solstone app on your device to check this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365 = ဓာတ်ပုံအသစ်များ မဝင်မီ ဖိုင်တွဲ ဓာတ်ပုံများကို စစ်ဆေးရန်လိုသည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲကို စစ်ဆေးရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374 = the solstone app on { $device } lost access to this folder. no new photos can come in until access is restored. photos already in your journal stay. reopen the solstone app on { $device } and grant folder access again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374 = { $device } ရှိ solstone အက်ပ်သည် ဤဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသွားသည်။ ဝင်ရောက်အသုံးပြုခွင့် ပြန်မရမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပြီး ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ပြန်ပေးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = the solstone app lost access to this folder. no new photos can come in until access is restored. photos already in your journal stay. reopen the solstone app on your device and grant folder access again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = solstone အက်ပ်သည် ဤဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသွားသည်။ ဝင်ရောက်အသုံးပြုခွင့် ပြန်မရမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ သင့်စက်ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပြီး ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ပြန်ပေးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65 = the drive holding this folder isn't connected on { $device }. photos wait until the drive is back. photos already in your journal stay. reconnect the drive and open the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65 = ဤဖိုင်တွဲရှိသည့် ဒရိုက်ဗ်ကို { $device } တွင် မချိတ်ဆက်ထားပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ဆက်သည့်အထိ ဓာတ်ပုံများ စောင့်နေမည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဒရိုက်ဗ်ကို ပြန်ချိတ်ဆက်ပြီး { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = the drive holding this folder isn't connected. photos wait until the drive is back. photos already in your journal stay. reconnect the drive and open the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = ဤဖိုင်တွဲရှိသည့် ဒရိုက်ဗ်ကို မချိတ်ဆက်ထားပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ဆက်သည့်အထိ ဓာတ်ပုံများ စောင့်နေမည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဒရိုက်ဗ်ကို ပြန်ချိတ်ဆက်ပြီး သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79 = { $count } cloud-only (not downloaded on device)
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79 = { $count } ပုံ ကလောက်ဒ်တွင်သာ ရှိသည် (စက်တွင် ဒေါင်းလုဒ်မလုပ်ရသေးပါ)
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67 = { $count } waiting for cloud download
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67 = { $count } ပုံ ကလောက်ဒ် ဒေါင်းလုဒ် စောင့်နေသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65 = { $count } on an offline drive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65 = { $count } ပုံ အော့ဖ်လိုင်း ဒရိုက်ဗ်တွင် ရှိသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65 = { $count } unreadable on device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65 = { $count } ပုံ စက်တွင် ဖတ်မရပါ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e737570706f727465642e6f726967696e616c = { $i18nCategory ->
-    [one] 1 original file not supported (over 64 MB or unsupported type)
-   *[other] { $count } original files not supported (over 64 MB or unsupported type)
+   *[other] မူရင်းဖိုင် { $count } ဖိုင် မပံ့ပိုးပါ (64 MB ကျော် သို့မဟုတ် မပံ့ပိုးသည့် အမျိုးအစား)
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67 = bringing in your chosen photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67 = ရွေးထားသည့် ဓာတ်ပုံများ ထည့်သွင်းနေသည်
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e65 = { $i18nCategory ->
-    [one] waiting for { $device } to reconnect. 1 photo is still waiting there.
-   *[other] waiting for { $device } to reconnect. { $waiting } photos are still waiting there.
+   *[other] { $device } ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်တွင် ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e652e6e6f646576696365 = { $i18nCategory ->
-    [one] waiting for your device to reconnect. 1 photo is still waiting there.
-   *[other] waiting for your device to reconnect. { $waiting } photos are still waiting there.
+   *[other] စက် ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်တွင် ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
-    [one] { $done } of 1 photo received from { $device }.
-   *[other] { $done } of { $total } photos received from { $device }.
+   *[other] { $device } မှ ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ လက်ခံရရှိပြီး။
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f67726573732e6e6f646576696365 = { $i18nCategory ->
-    [one] { $done } of 1 photo received.
-   *[other] { $done } of { $total } photos received.
+   *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ လက်ခံရရှိပြီး။
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c = in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c = ဂျာနယ်ထဲတွင် ရှိသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67 = awaiting description
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67 = ဖော်ပြချက် စောင့်နေသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67 = waiting on device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67 = စက်တွင် စောင့်နေသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b = follow or pause older history on status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b = ယခင်မှတ်တမ်း တိုးတက်မှုကို အခြေအနေတွင် ကြည့်ပါ သို့မဟုတ် ခဏရပ်ပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = older-history processing is paused on status. photos from today are still described when they land; older photos wait to be described.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေ စာမျက်နှာတွင် ခဏရပ်ထားသည်။ ယနေ့ ဓာတ်ပုံများ ရောက်ရှိချိန်တွင် ဆက်ဖော်ပြပေးပြီး ဓာတ်ပုံအဟောင်းများ ဖော်ပြရန် စောင့်နေသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = open status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = အခြေအနေ ဖွင့်
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e636f6e6669726d = { $i18nCategory ->
-    [one] bring in 1 photo
-   *[other] bring in { $count } photos
+   *[other] ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465 = scan finished. no photos come in until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465 = စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = this folder already brought files into your journal. older photos stay out by default until you pick a range below.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = ဤဖိုင်တွဲက သင့်ဂျာနယ်ထဲသို့ ဖိုင်များ ထည့်သွင်းခဲ့ပြီးဖြစ်သည်။ အောက်တွင် ရက်အပိုင်းအခြား မရွေးမချင်း ဓာတ်ပုံအဟောင်းများကို မူလသတ်မှတ်ချက်အရ ချန်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = this folder's photo controls are unavailable while folder photos are off. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားစဉ် ဤဖိုင်တွဲ၏ ဓာတ်ပုံ ထိန်းချုပ်မှုများ မရနိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = folder photos are turned off on this journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = ဤဂျာနယ်တွင် ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e = couldn't save that change. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e = ထိုပြောင်းလဲမှုကို သိမ်း၍ မရပါ။ ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164 = couldn't load photo settings for this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164 = ဤဖိုင်တွဲအတွက် ဓာတ်ပုံ ဆက်တင်များ ဖွင့်၍ မရပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79 = your journal is open in read-only mode, so photo settings can't be changed right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79 = သင့်ဂျာနယ်ကို ဖတ်ရန်သာ မုဒ်ဖြင့် ဖွင့်ထားသဖြင့် ယခုအချိန်တွင် ဓာတ်ပုံ ဆက်တင်များကို ပြောင်းမရပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265 = a journal restore is in progress. try again once it finishes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265 = ဂျာနယ် ပြန်ယူခြင်း လုပ်ဆောင်နေသည်။ ပြီးစီးချိန်တွင် ထပ်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = each photo is described once so you can search it. originals stay in your folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = ရှာဖွေနိုင်ရန် ဓာတ်ပုံတစ်ပုံစီကို တစ်ကြိမ် ဖော်ပြသည်။ မူရင်းများသည် သင့်ဖိုင်တွဲတွင် ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6166746572 = .
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6166746572 = ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = older days are processed newest first, behind recent days. you can pause or resume older history any time on
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = ယခင်ရက်များကို မကြာမီက ရက်များပြီးမှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b = status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b = အခြေအနေ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6d6f72652e70686f746f73 = { $i18nCategory ->
-    [one] 1 more photo
-   *[other] { $count } more photos
+   *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67 = thinking isn't set up yet. your photos can still come in now and wait to be described.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67 = စဉ်းစားမှု မစီစဉ်ရသေးပါ။ ဓာတ်ပုံများ ယခု ဝင်နိုင်ပြီး ဖော်ပြရန် စောင့်နေမည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e70686f746f73 = { $i18nCategory ->
-    [one] 1 photo
-   *[other] { $count } photos
+   *[other] ဓာတ်ပုံ { $count } ပုံ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973 = 0 past days
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973 = ယခင်ရက် 0 ရက်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73 = 0 older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73 = ဓာတ်ပုံအဟောင်း 0 ပုံ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473 = 0 segments
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473 = အပိုင်း 0 ခု
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473 = 0 thoughts to catch up
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473 = အမီလိုက် စဉ်းစားချက် 0 ခု
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963 = this folder looks like an exported photo library. photos here are handled as regular folder photos, and export sidecar files aren't read for dates or captions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963 = ဤဖိုင်တွဲသည် ထုတ်ယူထားသည့် ဓာတ်ပုံစု ဖြစ်ပုံရသည်။ ဤနေရာရှိ ဓာတ်ပုံများကို သာမန် ဖိုင်တွဲ ဓာတ်ပုံများအဖြစ် ကိုင်တွယ်ပြီး ရက်စွဲ သို့မဟုတ် စာတန်းများအတွက် ထုတ်ယူမှု တွဲဖိုင်များကို မဖတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574 = this folder looks like a Google Takeout export. photos here are handled as regular folder photos, and any sidecar JSON files aren't read for dates or captions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574 = ဤဖိုင်တွဲသည် Google Takeout ထုတ်ယူမှု ဖြစ်ပုံရသည်။ ဤနေရာရှိ ဓာတ်ပုံများကို သာမန် ဖိုင်တွဲ ဓာတ်ပုံများအဖြစ် ကိုင်တွယ်ပြီး ရက်စွဲ သို့မဟုတ် စာတန်းများအတွက် မည်သည့် JSON တွဲဖိုင်ကိုမျှ မဖတ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e = chosen
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e = ရွေးထားသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365 = device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365 = စက်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573 = already in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573 = ဂျာနယ်ထဲတွင် ရှိပြီးသား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562 = linked without adding another copy.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562 = နောက်ထပ် မိတ္တူ မထည့်ဘဲ ဆက်စပ်ထားသည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e76616c7565 = { $i18nCategory ->
-    [one] 1 photo matched an existing photo
-   *[other] { $count } photos matched existing photos
+   *[other] ရှိပြီးသား ဓာတ်ပုံနှင့် ကိုက်ညီသည့် ဓာတ်ပုံ { $count } ပုံ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c = in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c = ဂျာနယ်ထဲတွင် ရှိသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564 = last photo added
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564 = နောက်ဆုံး ဓာတ်ပုံ ထည့်ခဲ့ချိန်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564 = last checked
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564 = နောက်ဆုံး စစ်ဆေးချိန်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73 = originals
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73 = မူရင်းများ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c732e76616c7565 = { $i18nCategory ->
-    [one] 1 photo set to keep original file
-   *[other] { $count } photos set to keep original files
+   *[other] မူရင်းဖိုင် သိမ်းထားရန် သတ်မှတ်ထားသည့် ဓာတ်ပုံ { $count } ပုံ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765 = range
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765 = ရက်အပိုင်းအခြား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365 = { $start } to today
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365 = { $start } မှ ယနေ့အထိ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179 = from when you started
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179 = စတင်ချိန်မှစ၍
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564 = moved to trash by you
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564 = မိမိ အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်များ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e747261736865642e76616c7565 = { $i18nCategory ->
-    [one] 1 photo won't come back automatically
-   *[other] { $count } photos won't come back automatically
+   *[other] ဓာတ်ပုံ { $count } ပုံ အလိုအလျောက် ပြန်မဝင်ပါ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65 = unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65 = မရနိုင်ပါ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c652e76616c7565 = { $i18nCategory ->
-    [one] 1 photo unavailable
-   *[other] { $count } photos unavailable
+   *[other] ဓာတ်ပုံ { $count } ပုံ မရနိုင်ပါ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65 = folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65 = ဖိုင်တွဲ ဓာတ်ပုံများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67 = what kind of folder is this?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67 = ဤဖိုင်တွဲသည် မည်သည့်အမျိုးအစား ဖြစ်သနည်း။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f = this sets how careful your journal is about photos whose origin isn't clear.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f = မူလရင်းမြစ် မရှင်းလင်းသည့် ဓာတ်ပုံများအပေါ် သင့်ဂျာနယ် မည်မျှ သတိထားစိစစ်မည်ကို ဤနေရာတွင် သတ်မှတ်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363 = holds documents, downloads, or shared files alongside photos. dated photos from a device camera folder and dated photos you marked come in automatically; other unmarked photos stay out unless profile pic suggestions are on and they show someone your journal recognizes near a moment.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363 = ဓာတ်ပုံအပြင် စာရွက်စာတမ်း၊ ဒေါင်းလုဒ် သို့မဟုတ် မျှဝေဖိုင်များ ရှိသည်။ စက်ကင်မရာဖိုင်တွဲမှ ရက်စွဲပါပုံနှင့် မိမိ အမှတ်အသားပြုသည့် ရက်စွဲပါပုံများ အလိုအလျောက် ဝင်သည်။ ပရိုဖိုင်ပုံ အကြံပြုချက် ဖွင့်ထားပြီး အခိုက်အတန့်အနီး ဂျာနယ် မှတ်မိသူ ပါမှလွဲ၍ အခြား အမှတ်အသား မပြုသည့် ပုံများ ချန်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65 = mixed folder
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65 = ရောနှော ဖိုင်တွဲ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c = keep current kind
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c = လက်ရှိ အမျိုးအစား ဆက်ထား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d = change folder kind
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d = ဖိုင်တွဲ အမျိုးအစား ပြောင်း
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65 = change folder kind?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65 = ဖိုင်တွဲ အမျိုးအစား ပြောင်းမည်လား။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564 = switching to mixed folder uses stricter rules for photos not yet in your journal. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564 = ရောနှော ဖိုင်တွဲသို့ ပြောင်းလျှင် သင့်ဂျာနယ်ထဲ မရောက်သေးသည့် ဓာတ်ပုံများအတွက် ပိုမိုတင်းကျပ်သည့် စည်းမျဉ်းများကို သုံးသည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c = switching to personal photo collection will include more dated photos in your chosen range, and may bring in additional photos from { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c = ကိုယ်ပိုင် ဓာတ်ပုံစုသို့ ပြောင်းလျှင် ရွေးထားသည့် ရက်အပိုင်းအခြားအတွင်း ရက်စွဲပါ ဓာတ်ပုံများ ပိုမိုပါဝင်လာပြီး { $device } မှ နောက်ထပ် ဓာတ်ပုံများ ဝင်လာနိုင်သည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365 = switching to personal photo collection will include more dated photos in your chosen range, and may bring in additional photos from your device. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365 = ကိုယ်ပိုင် ဓာတ်ပုံစုသို့ ပြောင်းလျှင် ရွေးထားသည့် ရက်အပိုင်းအခြားအတွင်း ရက်စွဲပါ ဓာတ်ပုံများ ပိုမိုပါဝင်လာပြီး သင့်စက်မှ နောက်ထပ် ဓာတ်ပုံများ ဝင်လာနိုင်သည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363 = mostly your own photos, like a camera backup or trip folder. dated photos come in while screenshots, videos, and near-duplicates stay out.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363 = ကင်မရာ အရန်မိတ္တူ သို့မဟုတ် ခရီးသွားဖိုင်တွဲကဲ့သို့ ကိုယ်ပိုင်ဓာတ်ပုံ အများစု ပါဝင်သည်။ ရက်စွဲပါ ဓာတ်ပုံများ ဝင်လာပြီး မျက်နှာပြင်ပုံများ၊ ဗီဒီယိုများနှင့် ဆင်တူလွန်းသည့် ပုံများကို ချန်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65 = personal photo collection
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65 = ကိုယ်ပိုင် ဓာတ်ပုံစု
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67 = updating counts…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67 = အရေအတွက် အပ်ဒိတ်လုပ်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465 = no photo content is kept for anything left out. photos set aside for review can be included below when listed.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465 = ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ပြန်စစ်ရန် ဖယ်ထားသည့် ဓာတ်ပုံများကို စာရင်းပြထားသည့်အခါ အောက်တွင် ထည့်သွင်းနိုင်သည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e73756d6d617279 = { $i18nCategory ->
-    [one] 1 item left out
-   *[other] { $count } items left out
+   *[other] အရာ { $count } ခု ချန်ထားသည်
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479 = photos already in your journal stay. to start bringing photos from this folder again, turn them back on in the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479 = သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲမှ ဓာတ်ပုံများ ပြန်ထည့်သွင်းရန် { $device } ရှိ solstone အက်ပ်တွင် ၎င်းတို့ကို ပြန်ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = photos already in your journal stay. to start bringing photos from this folder again, turn them back on in the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲမှ ဓာတ်ပုံများ ပြန်ထည့်သွင်းရန် သင့်စက်ရှိ solstone အက်ပ်တွင် ၎င်းတို့ကို ပြန်ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = folder photos are off
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = by default, your journal saves a small copy of each photo. turn this on to also save original JPEG, PNG, WebP, or GIF files up to 64 MB for chosen photos. your originals stay in this folder either way.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = မူလသတ်မှတ်ချက်အရ သင့်ဂျာနယ်က ဓာတ်ပုံတစ်ပုံစီ၏ မိတ္တူအသေးကို သိမ်းထားသည်။ ရွေးထားသည့် ဓာတ်ပုံများအတွက် 64 MB အထိရှိ မူရင်း JPEG၊ PNG၊ WebP သို့မဟုတ် GIF ဖိုင်များကိုပါ သိမ်းရန် ယင်းကို ဖွင့်ပါ။ မည်သို့ပင်ဖြစ်စေ သင့်မူရင်းများ ဤဖိုင်တွဲတွင် ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c = keep original photo files
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c = မူရင်း ဓာတ်ပုံဖိုင်များ သိမ်းထား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67 = photo file size
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67 = ဓာတ်ပုံ ဖိုင်အရွယ်အစား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564 = saved
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564 = သိမ်းပြီး
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363 = saves original JPEG, PNG, WebP, or GIF files up to 64 MB for new photos and newly widened ranges going forward. photos already in your chosen range stay as they are.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363 = နောက်ပိုင်း ဓာတ်ပုံအသစ်များနှင့် အသစ်ချဲ့ထားသည့် ရက်အပိုင်းအခြားများအတွက် 64 MB အထိရှိ မူရင်း JPEG၊ PNG၊ WebP သို့မဟုတ် GIF ဖိုင်များကို သိမ်းထားသည်။ ရွေးထားပြီးသား ရက်အပိုင်းအခြားရှိ ဓာတ်ပုံများ ရှိနေသည့်အတိုင်း ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c = keep original photo files going forward
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c = နောက်ပိုင်းအတွက် မူရင်း ဓာတ်ပုံဖိုင်များ သိမ်းထား
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
-    [one] paused at { $done } of 1 photo received. no more photos are coming in until you resume.
-   *[other] paused at { $done } of { $total } photos received. no more photos are coming in until you resume.
+   *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ လက်ခံရရှိပြီး ခဏရပ်ထားသည်။ ပြန်မဆက်မချင်း ဓာတ်ပုံ ထပ်မဝင်ပါ။
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67 = folder photos are paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67 = ဖိုင်တွဲ ဓာတ်ပုံများ ခဏရပ်ထားသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479 = no photos are coming in from this folder while paused. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479 = ခဏရပ်ထားစဉ် ဤဖိုင်တွဲမှ ဓာတ်ပုံ မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67 = photo settings
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67 = ဓာတ်ပုံ ဆက်တင်များ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e636f756e74 = { $i18nCategory ->
-    [one] 1 photo
-   *[other] { $count } photos
+   *[other] ဓာတ်ပုံ { $count } ပုံ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572 = new matching photos come in automatically as they appear in this folder. you can widen this range later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572 = ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဤဖိုင်တွဲတွင် ပေါ်လာသည့်အတိုင်း အလိုအလျောက် ဝင်လာသည်။ ဤရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74 = 0 older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74 = ဓာတ်ပုံအဟောင်း 0 ပုံ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479 = open the solstone app on { $device } to scan this folder's photo details first. no photos come in until you review what was found and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479 = ဤဖိုင်တွဲ၏ ဓာတ်ပုံ အသေးစိတ်များကို ဦးစွာ စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365 = open the solstone app on your device to scan this folder's photo details first. no photos come in until you review what was found and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365 = ဤဖိုင်တွဲ၏ ဓာတ်ပုံ အသေးစိတ်များကို ဦးစွာ စကင်ဖတ်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564 = this folder already brings files into your journal. open the solstone app on { $device } to scan its photos; older photos won't come in unless you choose a range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564 = ဤဖိုင်တွဲက သင့်ဂျာနယ်ထဲသို့ ဖိုင်များ ထည့်သွင်းနေပြီးဖြစ်သည်။ ဓာတ်ပုံများကို စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ ရက်အပိုင်းအခြား မရွေးမချင်း ဓာတ်ပုံအဟောင်းများ မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365 = this folder already brings files into your journal. open the solstone app on your device to scan its photos; older photos won't come in unless you choose a range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365 = ဤဖိုင်တွဲက သင့်ဂျာနယ်ထဲသို့ ဖိုင်များ ထည့်သွင်းနေပြီးဖြစ်သည်။ ဓာတ်ပုံများကို စကင်ဖတ်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ ရက်အပိုင်းအခြား မရွေးမချင်း ဓာတ်ပုံအဟောင်းများ မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473 = extra shots in busy moments
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473 = အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573 = near-duplicates
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573 = ဆင်တူလွန်းသည့် ပုံများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365 = left out as noise
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365 = မလိုအပ်သဖြင့် ချန်ထားသည်များ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564 = marked as rejected
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564 = ပယ်ချထားသည်ဟု အမှတ်အသားပြုထားသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564 = saved and shared images
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564 = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473 = screenshots
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473 = မျက်နှာပြင်ပုံများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e = not marked in a mixed folder
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e = ရောနှော ဖိုင်တွဲတွင် အမှတ်အသား မပြုထား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564 = no date taken
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564 = ရိုက်ကူးရက်စွဲ မပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73 = videos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73 = ဗီဒီယိုများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464 = add to journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464 = ဂျာနယ်ထဲ ထည့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564 = add when resumed
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564 = ပြန်ဆက်လုပ်ချိန်တွင် ထည့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465 = include
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465 = ထည့်သွင်း
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479 = no photos left to review in this tab.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479 = ဤတဘ်တွင် ပြန်စစ်ရန် ဓာတ်ပုံ မကျန်တော့ပါ။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e666f6c642e73756d6d617279 = { $i18nCategory ->
-    [one] review 1 left-out photo
-   *[other] review { $count } left-out photos
+   *[other] ချန်ထားသည့် ဓာတ်ပုံ { $count } ပုံကို ပြန်စစ်
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67 = photos set aside for review
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67 = ပြန်စစ်ရန် ဖယ်ထားသည့် ဓာတ်ပုံများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665 = added to your selection.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665 = သင့်ရွေးချယ်မှုထဲ ထည့်ပြီး။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365 = included in your selection. it will come in when you confirm above.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365 = သင့်ရွေးချယ်မှုတွင် ထည့်သွင်းပြီး။ အထက်တွင် အတည်ပြုချိန်၌ ဝင်လာမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564 = added to your selection. it will come in once you resume.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564 = သင့်ရွေးချယ်မှုထဲ ထည့်ပြီး။ ပြန်ဆက်လုပ်ချိန်တွင် ဝင်လာမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465 = these photos stayed out automatically, such as photos with no date taken or unmarked in a mixed folder. include any you want in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465 = ရိုက်ကူးရက်စွဲ မပါသည့်ပုံများ သို့မဟုတ် ရောနှော ဖိုင်တွဲတွင် အမှတ်အသား မပြုထားသည့်ပုံများကဲ့သို့သော ဤဓာတ်ပုံများကို အလိုအလျောက် ချန်ထားသည်။ သင့်ဂျာနယ်ထဲ လိုချင်သည့် မည်သည့်ပုံကိုမဆို ထည့်သွင်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e = these photos stayed out automatically. fix the folder issue above before adding any to your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e = ဤဓာတ်ပုံများကို အလိုအလျောက် ချန်ထားသည်။ သင့်ဂျာနယ်ထဲ မထည့်မီ အထက်ပါ ဖိုင်တွဲပြဿနာကို ဖြေရှင်းပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67 = loading photos to review…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67 = ပြန်စစ်ရန် ဓာတ်ပုံများ ဖွင့်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79 = cloud-only
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79 = ကလောက်ဒ်တွင်သာ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564 = marked by you
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564 = မိမိ အမှတ်အသားပြုထားသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465 = no date taken
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465 = ရိုက်ကူးရက်စွဲ မပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65 = offline drive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65 = အော့ဖ်လိုင်း ဒရိုက်ဗ်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65 = unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65 = မရနိုင်ပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265 = show more ({ $remaining } left)
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265 = ထပ်ပြ ({ $remaining } ပုံ ကျန်သည်)
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c = all set aside ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c = ဖယ်ထားသမျှ ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e = not marked ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e = အမှတ်အသား မပြုထား ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564 = no date taken ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564 = ရိုက်ကူးရက်စွဲ မပါ ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c = left-out photo categories
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c = ချန်ထားသည့် ဓာတ်ပုံ အမျိုးအစားများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365 = choose what comes in
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365 = လက်ခံမည့်အရာ ရွေး
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765 = manage photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765 = ဓာတ်ပုံများ စီမံ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e = open photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e = ဓာတ်ပုံများ ဖွင့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564 = partial folder access on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564 = { $device } တွင် တစ်စိတ်တစ်ပိုင်း ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့်သာ ရှိသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = partial folder access
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = တစ်စိတ်တစ်ပိုင်း ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67 = folder not found on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67 = { $device } တွင် ဖိုင်တွဲ မတွေ့ပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = folder not found
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = ဖိုင်တွဲ မတွေ့ပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963 = open the solstone app on { $device } to check folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963 = ဖိုင်တွဲ ဓာတ်ပုံများ စစ်ဆေးရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365 = open the solstone app to check folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365 = ဖိုင်တွဲ ဓာတ်ပုံများ စစ်ဆေးရန် solstone အက်ပ်ကို ဖွင့်ပါ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374 = folder access lost on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374 = { $device } တွင် ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = folder access lost
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65 = drive offline on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65 = { $device } တွင် ဒရိုက်ဗ် အော့ဖ်လိုင်းဖြစ်နေသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = drive offline
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = ဒရိုက်ဗ် အော့ဖ်လိုင်းဖြစ်နေသည်
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6272696e67696e672e696e = { $i18nCategory ->
-    [one] bringing in { $done } of 1 photo
-   *[other] bringing in { $done } of { $total } photos
+   *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ ထည့်သွင်းနေသည်
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f7365 = { $i18nCategory ->
-    [one] scan finished · 1 photo ready to review
-   *[other] scan finished · { $count } photos ready to review
+   *[other] စကင်ဖတ်ပြီး · ဓာတ်ပုံ { $count } ပုံ ပြန်စစ်နိုင်ပြီ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963 = scan finished · choose what comes in
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963 = စကင်ဖတ်ပြီး · လက်ခံမည့်အရာ ရွေး
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c = { $i18nCategory ->
-    [one] 1 photo in your journal
-   *[other] { $count } photos in your journal
+   *[other] ဂျာနယ်ထဲတွင် ဓာတ်ပုံ { $count } ပုံ ရှိသည်
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65 = 0 photos in your journal · new matching photos come in as they appear
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65 = ဂျာနယ်ထဲတွင် ဓာတ်ပုံ 0 ပုံ ရှိသည် · ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ပေါ်လာသည့်အတိုင်း ဝင်လာသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c = photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c = ဓာတ်ပုံများ
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = folder photos off · photos already in your journal stay
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားသည် · ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e6261636b66696c6c = { $i18nCategory ->
-    [one] paused at { $done } of 1 photo
-   *[other] paused at { $done } of { $total } photos
+   *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံတွင် ခဏရပ်ထားသည်
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479 = folder photos paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479 = ဖိုင်တွဲ ဓာတ်ပုံများ ခဏရပ်ထားသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479 = ready to scan photos in the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479 = { $device } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများ စကင်ဖတ်ရန် အဆင်သင့်ဖြစ်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365 = ready to scan photos in the solstone app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365 = solstone အက်ပ်တွင် ဓာတ်ပုံများ စကင်ဖတ်ရန် အဆင်သင့်ဖြစ်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564 = photo scan paused on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564 = { $device } တွင် ဓာတ်ပုံ စကင်ဖတ်မှု ခဏရပ်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = photo scan paused.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = ဓာတ်ပုံ စကင်ဖတ်မှု ခဏရပ်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67 = scanning photos in this folder…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67 = ဤဖိုင်တွဲရှိ ဓာတ်ပုံများ စကင်ဖတ်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67 = scanning photo details
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67 = ဓာတ်ပုံ အသေးစိတ်များ စကင်ဖတ်နေသည်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368 = only photo details are being checked right now. no photos come in until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368 = ယခုအချိန်တွင် ဓာတ်ပုံ အသေးစိတ်များကိုသာ စစ်ဆေးနေသည်။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e = checking for newly added or changed photos. your existing photos and choices stay as they are.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e = အသစ်ထည့်ထားသည့် သို့မဟုတ် ပြောင်းလဲထားသည့် ဓာတ်ပုံများ ရှိမရှိ စစ်ဆေးနေသည်။ ရှိပြီးသား ဓာတ်ပုံများနှင့် ရွေးချယ်မှုများ ရှိနေသည့်အတိုင်း ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564 = scan paused on { $device }. resume in solstone on that device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564 = { $device } တွင် စကင်ဖတ်မှု ခဏရပ်ထားသည်။ ထိုစက်ရှိ solstone တွင် ဆက်လုပ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = folder scan paused. resume in solstone on the device with this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = ဖိုင်တွဲ စကင်ဖတ်မှု ခဏရပ်ထားသည်။ ဤဖိုင်တွဲရှိသည့် စက်ပေါ်မှ solstone တွင် ဆက်လုပ်ပါ။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f6772657373 = { $i18nCategory ->
-    [one] { $checked } of 1 item checked
-   *[other] { $checked } of { $total } items checked
+   *[other] အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e636f756e74696e67 = { $i18nCategory ->
-    [one] 1 item checked so far
-   *[other] { $checked } items checked so far
+   *[other] ယခုအထိ အရာ { $checked } ခု စစ်ပြီး
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479 = starting photo scan…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479 = ဓာတ်ပုံ စကင်ဖတ်မှု စတင်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = a photo already in your journal stays if you delete it from this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို ဤဖိုင်တွဲမှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = other files in this folder still come into your journal as before.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = ဤဖိုင်တွဲရှိ အခြားဖိုင်များသည် ယခင်အတိုင်း သင့်ဂျာနယ်ထဲ ဆက်ဝင်မည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = this stops bringing photos from this folder into your journal and clears its scanned photo details and settings.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = ဤလုပ်ဆောင်မှုက ဤဖိုင်တွဲမှ ဓာတ်ပုံများကို သင့်ဂျာနယ်ထဲ ထည့်သွင်းခြင်းကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံ အသေးစိတ်နှင့် ဆက်တင်များကို ရှင်းလင်းမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65 = you can turn folder photos back on later from the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65 = နောက်မှ { $device } ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲ ဓာတ်ပုံများကို ပြန်ဖွင့်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365 = you can turn folder photos back on later from the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365 = နောက်မှ သင့်စက်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲ ဓာတ်ပုံများကို ပြန်ဖွင့်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f = photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f = သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c = keep photos on
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c = ဓာတ်ပုံများ ဆက်ဖွင့်ထား
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65 = turn off folder photos?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65 = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်မည်လား။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e636f6e6669726d = { $i18nCategory ->
-    [one] bring in 1 more photo
-   *[other] bring in { $count } more photos
+   *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e64656c7461 = { $i18nCategory ->
-    [one] +1 photo
-   *[other] +{ $count } photos
+   *[other] ဓာတ်ပုံ +{ $count } ပုံ
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373 = only the additional photos in this range are brought in; photos already in your journal aren't copied again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373 = ဤရက်အပိုင်းအခြားရှိ နောက်ထပ် ဓာတ်ပုံများကိုသာ ထည့်သွင်းမည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများကို ထပ်မကူးယူပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67 = bring in older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67 = ဓာတ်ပုံအဟောင်းများ ထည့်သွင်း
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f = pick a wider range below to see how many additional photos, days, and thoughts it would add before anything comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f = မည်သည့်အရာမျှ မဝင်မီ နောက်ထပ် ဓာတ်ပုံ၊ ရက်နှင့် စဉ်းစားချက် မည်မျှ ထပ်တိုးမည်ကို ကြည့်ရန် အောက်တွင် ပိုကျယ်သည့် ရက်အပိုင်းအခြား ရွေးပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c = { $count } total
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c = စုစုပေါင်း { $count } ခု
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e7365676d656e7473 = { $i18nCategory ->
    *[other] အပိုင်း { $count } ခု
@@ -23185,7 +23161,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e77696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ { $device } ရှိ Settings တွင် အပြည့်အဝ ဝင်ရောက်အသုံးပြုခွင့် ပေးပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ { $device } ရှိ System Settings တွင် solstone ကို ဖွင့်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = သင့်စက်များအနက် တစ်လုံးတွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ ထိုစက်၏ Settings တွင် solstone အက်ပ်အတွက် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပေးပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
@@ -23203,7 +23179,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479 = solstone အက်ပ် ဖွင့်ထားစဉ် ဓာတ်ပုံများ ဂျာနယ်ထဲ ရောက်သည်။ ပုံအများကြီးရှိသည့် အစုများက အက်ပ်ဖွင့်သည့်အခါတိုင်း တဖြည်းဖြည်း ရောက်မည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = သင့် mac အိပ်မနေဘဲ ဖွင့်ထားစဉ် ၎င်းမှ ဓာတ်ပုံများ ဝင်လာပြီး သင့်အခြားစက်များတွင် solstone အက်ပ် ဖွင့်ထားစဉ် ၎င်းတို့မှ ဝင်လာသဖြင့် ပုံအများအပြားပါသည့် အစုများအတွက် အချိန်အတန်ကြာနိုင်သည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e69636c6f7564 = { $i18nCategory ->
    *[other] { $device } တွင် ဓာတ်ပုံ { $count } ပုံက iCloud မှ ဒေါင်းလုဒ်လုပ်ရန် စောင့်နေသည်။
@@ -23255,13 +23231,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c706572 = စတင်ပြီးနောက် solstone အက်ပ်ကို ဖွင့်လျှင် ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဤရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = စတင်ပြီးနောက် သင့် mac အိပ်မနေဘဲ ဖွင့်ထားစဉ် ၎င်းမှ ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဤရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = ဓာတ်ပုံအဟောင်း 0 ပုံ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573 = ဂျာနယ်က မိမိရိုက်ခဲ့သည့် ပုံများ၊ မိမိအမှတ်အသားပြုသည့် ပုံများ (အကြိုက်ဆုံး၊ တည်းဖြတ်ထားသည့် ပုံများ သို့မဟုတ် ကိုယ်ပိုင်အယ်လ်ဘမ်များကဲ့သို့) နှင့် ပရိုဖိုင်ပုံ အကြံပြုချက်များ ဖွင့်ထားလျှင် မိမိ၏ အခိုက်အတန့်များနှင့် နီးချိန်တွင် အခြားသူများ ရိုက်ခဲ့ပြီး အစည်းအဝေးများမှ ဂျာနယ် မှတ်မိသည့် လူများပါသော ပုံများကို ရွေးသည်။ မူရင်းများ ဓာတ်ပုံစုထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်က ရွေးသည့် ရက်အပိုင်းအခြားမှ မိတ္တူအသေးများကိုသာ တောင်းသည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = ကင်မရာ သို့မဟုတ် မမ်မိုရီကတ်မှ ထည့်သွင်းထားသည့် ဓာတ်ပုံများကို (အကြိုက်ဆုံး၊ တည်းဖြတ်မှု သို့မဟုတ် ကိုယ်ပိုင်အယ်လ်ဘမ်တစ်ခုကဲ့သို့) အမှတ်အသားပြုပြီးမှသာ ထိုပုံများ ဝင်လာသည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d617279 = { $device } တွင် { $earliest } အထိ နောက်ပြန် အရာ { $total } ခု စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
@@ -23415,7 +23391,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e76696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ၎င်းမှ အသစ် မဝင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသည်။ ၎င်းမှ အသစ် မဝင်ပါ။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = သင့်စက်များအနက် တစ်လုံးတွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ၎င်းမှ အသစ် မဝင်ပါ။
 

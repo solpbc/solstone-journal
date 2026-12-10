@@ -6951,3 +6951,463 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = ఈ జర్నల్ కోసం { $language } ఆఫ్ చేయబడింది (0 MB ఖాళీ అయింది; మీ జర్నల్ కంప్యూటర్‌లోని మరో జర్నల్ పంచుకున్న { $family_size } మోడల్ ఫైళ్లను ఇంకా ఉపయోగిస్తోంది).
+
+journal.window.sources.photos.row.attention.access.mac = { $device } పరికరంలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది. అక్కడి నుండి కొత్తవేవీ రావడం లేదు.
+
+journal.window.sources.photos.choose.rules.imports = కెమెరా లేదా మెమరీ కార్డు నుండి ఇంపోర్ట్ చేసిన ఫోటోలను మీరు గుర్తు పెట్టిన తర్వాత అవి వస్తాయి (ఇష్టమైనదిగా పెట్టడం, ఎడిట్ చేయడం లేదా మీ సొంత ఆల్బమ్‌లో చేర్చడం వంటివి).
+
+journal.window.sources.photos.choose.range.helper.mac = మీరు ప్రారంభించిన తర్వాత మీ mac మేల్కొని ఉన్నప్పుడు, సరిపోలే కొత్త ఫోటోలు దాని నుండి వస్తాయి. తర్వాత ఈ కాలపరిధిని పెంచవచ్చు.
+
+journal.window.sources.photos.bringing.honesty.mac = మీ mac మేల్కొని ఉన్నప్పుడు దాని నుండి, మీ ఇతర పరికరాలలో solstone యాప్ తెరిచి ఉన్నప్పుడు వాటి నుండి ఫోటోలు వస్తాయి. కాబట్టి ఎక్కువ ఫోటోలు ఉంటే కొంత సమయం పట్టవచ్చు.
+
+journal.window.sources.photos.attention.access.mac = { $device } పరికరంలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. { $device } పరికరంలోని System Settingsలో solstone యాప్‌ను ఆన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.row.label = ఫోటోలు
+
+journal.window.sources.folders.photos.row.ready = { $device } పరికరంలోని solstone యాప్‌లో ఫోటోలను స్కాన్ చేయడానికి సిద్ధంగా ఉంది.
+
+journal.window.sources.folders.photos.row.ready.nodevice = solstone యాప్‌లో ఫోటోలను స్కాన్ చేయడానికి సిద్ధంగా ఉంది.
+
+journal.window.sources.folders.photos.row.scanning = ఈ ఫోల్డర్‌లోని ఫోటోలను స్కాన్ చేస్తోంది…
+
+journal.window.sources.folders.photos.row.scan.paused = { $device } పరికరంలో ఫోటో స్కాన్ పాజ్ అయింది.
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = ఫోటో స్కాన్ పాజ్ అయింది.
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+        [one] స్కాన్ పూర్తయింది · 1 ఫోటో సమీక్షించడానికి సిద్ధంగా ఉంది
+       *[other] స్కాన్ పూర్తయింది · { $count } ఫోటోలు సమీక్షించడానికి సిద్ధంగా ఉన్నాయి
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = స్కాన్ పూర్తయింది · ఏవి తీసుకురావాలో ఎంచుకోండి
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } తీసుకొస్తోంది
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } తీసుకొస్తోంది
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } వద్ద పాజ్ అయింది
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } వద్ద పాజ్ అయింది
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = ఫోల్డర్ ఫోటోలు పాజ్ అయి ఉన్నాయి
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+        [one] మీ జర్నల్‌లో 1 ఫోటో
+       *[other] మీ జర్నల్‌లో { $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = మీ జర్నల్‌లో 0 ఫోటోలు · సరిపోలే కొత్త ఫోటోలు చేరిన కొద్దీ వస్తాయి
+
+journal.window.sources.folders.photos.row.off = ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నాయి · ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి
+
+journal.window.sources.folders.photos.row.action.choose = ఏవి తీసుకురావాలో ఎంచుకోండి
+
+journal.window.sources.folders.photos.row.action.manage = ఫోటోలను నిర్వహించండి
+
+journal.window.sources.folders.photos.row.action.open = ఫోటోలను తెరవండి
+
+journal.window.sources.folders.photos.fallback.title = ఫోల్డర్ ఫోటోలు
+
+journal.window.sources.folders.photos.disabled.lede = ఈ జర్నల్‌లో ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నాయి.
+
+journal.window.sources.folders.photos.disabled.body = ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నంతసేపూ ఈ ఫోల్డర్ ఫోటో నియంత్రణలు అందుబాటులో ఉండవు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.ambiguous.body = ఏ పరికరంలోని ఫోల్డర్‌ను తెరవాలో ఈ లింక్‌లో లేదు. దాని ఫోటో సెట్టింగ్‌లను తెరవడానికి మూలాల నుండి ఆ ఫోల్డర్‌ను ఎంచుకోండి.
+
+journal.window.sources.folders.photos.ambiguous.action = మూలాలకు తిరిగి వెళ్ళండి
+
+journal.window.sources.folders.photos.error.load = ఈ ఫోల్డర్ ఫోటో సెట్టింగ్‌లను లోడ్ చేయలేకపోయింది.
+
+journal.window.sources.folders.photos.error.action = ఆ మార్పును సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.folders.photos.error.readonly = మీ జర్నల్ రీడ్-ఓన్లీ మోడ్‌లో తెరిచి ఉంది, కాబట్టి ఇప్పుడు ఫోటో సెట్టింగ్‌లను మార్చలేరు.
+
+journal.window.sources.folders.photos.error.restore = జర్నల్ రీస్టోర్ జరుగుతోంది. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.folders.photos.export.takeout = ఈ ఫోల్డర్ Google Takeout ఎక్స్‌పోర్ట్ లాగా ఉంది. ఇక్కడి ఫోటోలను సాధారణ ఫోల్డర్ ఫోటోల్లానే నిర్వహిస్తుంది. తేదీలు లేదా క్యాప్షన్‌ల కోసం sidecar JSON ఫైల్‌లను చదవదు.
+
+journal.window.sources.folders.photos.export.generic = ఈ ఫోల్డర్ ఎక్స్‌పోర్ట్ చేసిన ఫోటో లైబ్రరీ లాగా ఉంది. ఇక్కడి ఫోటోలను సాధారణ ఫోల్డర్ ఫోటోల్లానే నిర్వహిస్తుంది. తేదీలు లేదా క్యాప్షన్‌ల కోసం ఎక్స్‌పోర్ట్ sidecar ఫైల్‌లను చదవదు.
+
+journal.window.sources.folders.photos.ready.body = ఈ ఫోల్డర్ ఫోటో వివరాలను ముందు స్కాన్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి. దొరికిన వాటిని సమీక్షించి మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.folders.photos.ready.body.nodevice = ఈ ఫోల్డర్ ఫోటో వివరాలను ముందు స్కాన్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి. దొరికిన వాటిని సమీక్షించి మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.folders.photos.ready.upgraded = ఈ ఫోల్డర్ ఇప్పటికే ఫైల్‌లను మీ జర్నల్‌లోకి తీసుకొస్తోంది. దీని ఫోటోలను స్కాన్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి; మీరు కాలపరిధిని ఎంచుకుంటే తప్ప పాత ఫోటోలు రావు.
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = ఈ ఫోల్డర్ ఇప్పటికే ఫైల్‌లను మీ జర్నల్‌లోకి తీసుకొస్తోంది. దీని ఫోటోలను స్కాన్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి; మీరు కాలపరిధిని ఎంచుకుంటే తప్ప పాత ఫోటోలు రావు.
+
+journal.window.sources.folders.photos.scan.heading = ఫోటో వివరాలను స్కాన్ చేస్తోంది
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+        [one] మొత్తం 1 అంశంలో { $checked } సరిచూసింది
+       *[other] మొత్తం { $total } అంశాలలో { $checked } సరిచూసింది
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+        [one] ఇప్పటివరకు 1 అంశాన్ని సరిచూసింది
+       *[other] ఇప్పటివరకు { $checked } అంశాలను సరిచూసింది
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = ఫోటో స్కాన్ స్టార్ట్ అవుతోంది…
+
+journal.window.sources.folders.photos.scan.paused = { $device } పరికరంలో స్కాన్ పాజ్ అయింది. ఆ పరికరంలోని solstone యాప్‌లో కొనసాగించండి.
+
+journal.window.sources.folders.photos.scan.paused.nodevice = ఫోల్డర్ స్కాన్ పాజ్ అయింది. ఈ ఫోల్డర్ ఉన్న పరికరంలోని solstone యాప్‌లో కొనసాగించండి.
+
+journal.window.sources.folders.photos.scan.note.fresh = ప్రస్తుతం ఫోటో వివరాలను మాత్రమే సరిచూస్తోంది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.folders.photos.scan.note.rescan = కొత్తగా చేరిన లేదా మారిన ఫోటోల కోసం సరిచూస్తోంది. మీ ప్రస్తుత ఫోటోలు, ఎంపికలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.choose.lede = స్కాన్ పూర్తయింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+
+journal.window.sources.folders.photos.choose.upgraded = ఈ ఫోల్డర్ ఇప్పటికే ఫైల్‌లను మీ జర్నల్‌లోకి తీసుకొచ్చింది. మీరు కింద కాలపరిధిని ఎంచుకునే వరకు పాత ఫోటోలు డిఫాల్ట్‌గా రాకుండా ఉంటాయి.
+
+journal.window.sources.folders.photos.kind.heading = ఇది ఎలాంటి ఫోల్డర్?
+
+journal.window.sources.folders.photos.kind.intro = ఎక్కడి నుండి వచ్చాయో స్పష్టంగా తెలియని ఫోటోల విషయంలో మీ జర్నల్ ఎంత జాగ్రత్తగా ఉండాలో ఇది నిర్ణయిస్తుంది.
+
+journal.window.sources.folders.photos.kind.mixed.title = మిశ్రమ ఫోల్డర్
+
+journal.window.sources.folders.photos.kind.mixed.desc = ఫోటోలతో పాటు డాక్యుమెంట్‌లు, డౌన్‌లోడ్‌లు లేదా షేర్ చేసిన ఫైల్‌లు ఉంటాయి. తేదీ ఉన్న ఫోటోలలో పరికర కెమెరా ఫోల్డర్‌లోనివి, మీరు గుర్తు పెట్టినవి ఆటోమేటిక్‌గా వస్తాయి; ప్రొఫైల్ చిత్రం సూచనలు ఆన్‌లో ఉండి, క్షణానికి దగ్గరగా మీ జర్నల్ గుర్తుపట్టిన వారు కనిపిస్తే తప్ప ఇతర గుర్తు పెట్టనివి రావు.
+
+journal.window.sources.folders.photos.kind.personal.title = వ్యక్తిగత ఫోటో సేకరణ
+
+journal.window.sources.folders.photos.kind.personal.desc = కెమెరా బ్యాకప్ లేదా ట్రిప్ ఫోల్డర్ లాగా ఎక్కువగా మీ సొంత ఫోటోలు ఉంటాయి. తేదీ ఉన్న ఫోటోలు వస్తాయి; స్క్రీన్‌షాట్‌లు, వీడియోలు, దాదాపు ఒకేలా ఉన్న ఫోటోలు రావు.
+
+journal.window.sources.folders.photos.kind.updating = సంఖ్యలను అప్‌డేట్ చేస్తోంది…
+
+journal.window.sources.folders.photos.kind.modal.title = ఫోల్డర్ రకాన్ని మార్చాలా?
+
+journal.window.sources.folders.photos.kind.modal.to.personal = వ్యక్తిగత ఫోటో సేకరణకు మారితే మీరు ఎంచుకున్న కాలపరిధిలో మరిన్ని తేదీ ఉన్న ఫోటోలు చేరతాయి, { $device } పరికరం నుండి అదనపు ఫోటోలు కూడా రావచ్చు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = వ్యక్తిగత ఫోటో సేకరణకు మారితే మీరు ఎంచుకున్న కాలపరిధిలో మరిన్ని తేదీ ఉన్న ఫోటోలు చేరతాయి, మీ పరికరం నుండి అదనపు ఫోటోలు కూడా రావచ్చు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = మిశ్రమ ఫోల్డర్‌కు మారితే మీ జర్నల్‌లో ఇంకా లేని ఫోటోలకు మరింత కఠినమైన నియమాలు వర్తిస్తాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.kind.modal.confirm = ఫోల్డర్ రకాన్ని మార్చండి
+
+journal.window.sources.folders.photos.kind.modal.cancel = ప్రస్తుత రకాన్నే ఉంచండి
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.range.none.count = 0 పాత ఫోటోలు
+
+journal.window.sources.folders.photos.range.helper = ఈ ఫోల్డర్‌లో సరిపోలే కొత్త ఫోటోలు చేరిన కొద్దీ అవి ఆటోమేటిక్‌గా వస్తాయి. తర్వాత ఈ కాలపరిధిని పెంచవచ్చు.
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+        [one] మరో 1 ఫోటో
+       *[other] మరో { $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = 0 పాత ఫోటోలు
+
+journal.window.sources.folders.photos.estimate.zero.segments = 0 సెగ్మెంట్‌లు
+
+journal.window.sources.folders.photos.estimate.zero.days = 0 గత రోజులు
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = పూర్తి చేయాల్సినవి 0 ఆలోచనలు
+
+journal.window.sources.folders.photos.estimate.gloss.one = మీరు వెతకగలిగేలా ప్రతి ఫోటోకు ఒకసారి వివరణ తయారవుతుంది. అసలు ప్రతులు మీ ఫోల్డర్‌లోనే ఉంటాయి.
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = ఇటీవలి రోజుల తర్వాత పాత రోజుల ప్రాసెసింగ్ జరుగుతుంది. వాటిలో కొత్త వాటితో మొదలవుతుంది. పాత చరిత్ర ప్రాసెసింగ్‌ను ఎప్పుడైనా పాజ్ చేయడానికి లేదా కొనసాగించడానికి చూడండి:
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = స్థితి
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = .
+
+journal.window.sources.folders.photos.estimate.no.thinking = ఆలోచన ఇంకా సెటప్ కాలేదు. మీ ఫోటోలు ఇప్పుడే వచ్చి, వివరణ తయారయ్యే వరకు వేచి ఉండవచ్చు.
+
+journal.window.sources.folders.photos.originals.heading = ఫోటో ఫైల్ పరిమాణం
+
+journal.window.sources.folders.photos.originals.choose.label = అసలు ఫోటో ఫైల్‌లను ఉంచండి
+
+journal.window.sources.folders.photos.originals.choose.desc = డిఫాల్ట్‌గా మీ జర్నల్ ప్రతి ఫోటో చిన్న కాపీని సేవ్ చేస్తుంది. ఎంచుకున్న ఫోటోలకు 64 MB వరకు అసలు JPEG, PNG, WebP లేదా GIF ఫైల్‌లను కూడా సేవ్ చేయడానికి దీన్ని ఆన్ చేయండి. ఎలాగైనా మీ అసలు ప్రతులు ఈ ఫోల్డర్‌లోనే ఉంటాయి.
+
+journal.window.sources.folders.photos.originals.steady.label = ఇకపై అసలు ఫోటో ఫైల్‌లను ఉంచండి
+
+journal.window.sources.folders.photos.originals.steady.desc = ఇకపై కొత్త ఫోటోలకు, కొత్తగా పెంచిన కాలపరిధులకు 64 MB వరకు అసలు JPEG, PNG, WebP లేదా GIF ఫైల్‌లను సేవ్ చేస్తుంది. మీరు ఎంచుకున్న కాలపరిధిలో ఇప్పటికే ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.originals.saved = సేవ్ అయింది
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+        [one] 1 ఫోటోను తీసుకురండి
+       *[other] { $count } ఫోటోలను తీసుకురండి
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+        [one] 1 అంశం మినహాయించబడింది
+       *[other] { $count } అంశాలు మినహాయించబడ్డాయి
+    }
+
+journal.window.sources.folders.photos.leftout.note = మినహాయించిన వేటి ఫోటో కంటెంట్‌నూ జర్నల్ ఉంచుకోదు. సమీక్ష కోసం పక్కన పెట్టిన ఫోటోలు కింద జాబితాలో కనిపిస్తే వాటిని చేర్చుకోవచ్చు.
+
+journal.window.sources.folders.photos.reason.undated = తీసిన తేదీ లేదు
+
+journal.window.sources.folders.photos.reason.uncertain = మిశ్రమ ఫోల్డర్‌లో గుర్తు పెట్టనివి
+
+journal.window.sources.folders.photos.reason.rejected = తిరస్కరించినవిగా గుర్తు పెట్టినవి
+
+journal.window.sources.folders.photos.reason.near.duplicates = దాదాపు ఒకేలా ఉన్న ఫోటోలు
+
+journal.window.sources.folders.photos.reason.videos = వీడియోలు
+
+journal.window.sources.folders.photos.reason.saved.shared = సేవ్ చేసిన, షేర్ చేసిన చిత్రాలు
+
+journal.window.sources.folders.photos.reason.busy.moments = ఎక్కువ ఫోటోలు తీసిన క్షణాల్లోని అదనపు షాట్‌లు
+
+journal.window.sources.folders.photos.reason.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.sources.folders.photos.reason.noise = పనికిరానివిగా మినహాయించినవి
+
+journal.window.sources.folders.photos.bringing.heading = మీరు ఎంచుకున్న ఫోటోలను తీసుకొస్తోంది
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+        [one] { $device } పరికరం నుండి మొత్తం 1 ఫోటోలో { $done } అందుకుంది.
+       *[other] { $device } పరికరం నుండి మొత్తం { $total } ఫోటోలలో { $done } అందుకుంది.
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } అందుకుంది.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } అందుకుంది.
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = మీ జర్నల్‌లో
+
+journal.window.sources.folders.photos.bringing.stat.pending = వివరణ కోసం వేచి ఉన్నవి
+
+journal.window.sources.folders.photos.bringing.stat.waiting = పరికరంలో వేచి ఉన్నవి
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+        [one] { $device } మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా 1 ఫోటో వేచి ఉంది.
+       *[other] { $device } మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా { $waiting } ఫోటోలు వేచి ఉన్నాయి.
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+        [one] మీ పరికరం మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా 1 ఫోటో వేచి ఉంది.
+       *[other] మీ పరికరం మళ్ళీ కనెక్ట్ అయ్యే వరకు వేచి ఉంది. అక్కడ ఇంకా { $waiting } ఫోటోలు వేచి ఉన్నాయి.
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = స్థితిలో పాత చరిత్ర పురోగతిని చూడండి లేదా పాజ్ చేయండి
+
+journal.window.sources.folders.photos.bringing.status.paused = స్థితి పేజీలో పాత చరిత్ర ప్రాసెసింగ్ పాజ్ అయి ఉంది. ఈ రోజు ఫోటోలు చేరినప్పుడు వాటికి వివరణలు తయారవుతూనే ఉంటాయి; పాత ఫోటోలు వివరణ కోసం వేచి ఉంటాయి.
+
+journal.window.sources.folders.photos.bringing.status.paused.link = స్థితిని తెరవండి
+
+journal.window.sources.folders.photos.paused.heading = ఫోల్డర్ ఫోటోలు పాజ్ అయి ఉన్నాయి
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+        [one] మొత్తం 1 ఫోటోలో { $done } అందుకున్నాక పాజ్ అయింది. మీరు కొనసాగించే వరకు ఇక ఫోటోలు రావు.
+       *[other] మొత్తం { $total } ఫోటోలలో { $done } అందుకున్నాక పాజ్ అయింది. మీరు కొనసాగించే వరకు ఇక ఫోటోలు రావు.
+    }
+
+journal.window.sources.folders.photos.paused.steady = పాజ్‌లో ఉన్నంతసేపూ ఈ ఫోల్డర్ నుండి ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.action.pause = పాజ్ చేయండి
+
+journal.window.sources.folders.photos.action.resume = కొనసాగించండి
+
+journal.window.sources.folders.photos.action.bring.older = పాత ఫోటోలను తీసుకురండి
+
+journal.window.sources.folders.photos.action.widen = కాలపరిధిని పెంచండి
+
+journal.window.sources.folders.photos.action.turn.off = ఫోల్డర్ ఫోటోలను ఆఫ్ చేయండి
+
+journal.window.sources.folders.photos.action.view.journal = మీ జర్నల్‌లోని ఫోటోలను చూడండి
+
+journal.window.sources.folders.photos.steady.boundary = మీరు ఈ ఫోల్డర్ నుండి ఫోటోను తొలగించినా, ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఆ ఫోటో అలాగే ఉంటుంది.
+
+journal.window.sources.folders.photos.prefs.heading = ఫోటో సెట్టింగ్‌లు
+
+journal.window.sources.folders.photos.widen.heading = పాత ఫోటోలను తీసుకురండి
+
+journal.window.sources.folders.photos.widen.intro = ఏవీ రాకముందే అదనంగా ఎన్ని ఫోటోలు, రోజులు, ఆలోచనలు చేరుతాయో చూడటానికి కింద మరింత విస్తృతమైన కాలపరిధిని ఎంచుకోండి.
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+        [one] +1 ఫోటో
+       *[other] +{ $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.widen.total = మొత్తం { $count }
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+        [one] మరో 1 ఫోటోను తీసుకురండి
+       *[other] మరో { $count } ఫోటోలను తీసుకురండి
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = ఈ కాలపరిధిలోని అదనపు ఫోటోలు మాత్రమే వస్తాయి; ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలను మళ్ళీ కాపీ చేయదు.
+
+journal.window.sources.folders.photos.fact.in.journal = మీ జర్నల్‌లో
+
+journal.window.sources.folders.photos.fact.chosen = ఎంచుకున్నవి
+
+journal.window.sources.folders.photos.fact.range = కాలపరిధి
+
+journal.window.sources.folders.photos.fact.range.since = { $start } నుండి ఈ రోజు వరకు
+
+journal.window.sources.folders.photos.fact.range.today = మీరు ప్రారంభించినప్పటి నుండి
+
+journal.window.sources.folders.photos.fact.device = పరికరం
+
+journal.window.sources.folders.photos.fact.last.added = చివరిగా చేర్చిన ఫోటో
+
+journal.window.sources.folders.photos.fact.last.checked = చివరిసారి సరిచూసింది
+
+journal.window.sources.folders.photos.fact.originals = అసలు ప్రతులు
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+        [one] అసలు ఫైల్‌ను ఉంచేలా అమర్చిన 1 ఫోటో
+       *[other] అసలు ఫైల్‌లను ఉంచేలా అమర్చిన { $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = ఇప్పటికే మీ జర్నల్‌లో ఉన్నవి
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+        [one] ఇప్పటికే ఉన్న ఫోటోతో సరిపోలిన 1 ఫోటో
+       *[other] ఇప్పటికే ఉన్న ఫోటోలతో సరిపోలిన { $count } ఫోటోలు
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = మరో కాపీ చేర్చకుండానే లింక్ చేసింది.
+
+journal.window.sources.folders.photos.fact.unavailable = అందుబాటులో లేనివి
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+        [one] 1 ఫోటో అందుబాటులో లేదు
+       *[other] { $count } ఫోటోలు అందుబాటులో లేవు
+    }
+
+journal.window.sources.folders.photos.fact.trashed = మీరు ట్రాష్‌కు తరలించినవి
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+        [one] 1 ఫోటో ఆటోమేటిక్‌గా తిరిగి రాదు
+       *[other] { $count } ఫోటోలు ఆటోమేటిక్‌గా తిరిగి రావు
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } క్లౌడ్‌లో మాత్రమే (పరికరంలో డౌన్‌లోడ్ కాలేదు)
+
+journal.window.sources.folders.photos.avail.offline = { $count } ఆఫ్‌లైన్ డ్రైవ్‌లో ఉన్నాయి
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } పరికరంలో చదవలేనివి
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } క్లౌడ్ డౌన్‌లోడ్ కోసం వేచి ఉన్నాయి
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+        [one] 1 అసలు ఫైల్‌కు మద్దతు లేదు (64 MB కంటే పెద్దది లేదా మద్దతు లేని రకం)
+       *[other] { $count } అసలు ఫైల్‌లకు మద్దతు లేదు (64 MB కంటే పెద్దవి లేదా మద్దతు లేని రకం)
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = ఫోల్డర్ ఫోటోలను ఆఫ్ చేయాలా?
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = దీనితో ఈ ఫోల్డర్ నుండి ఫోటోలను మీ జర్నల్‌లోకి తీసుకురావడం ఆగి, ఈ ఫోల్డర్‌కు సంబంధించిన స్కాన్ చేసిన ఫోటో వివరాలు, సెట్టింగ్‌లు తొలగిపోతాయి.
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = ఈ ఫోల్డర్‌లోని ఇతర ఫైల్‌లు మునుపటిలాగే మీ జర్నల్‌లోకి వస్తూనే ఉంటాయి.
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = మీరు తర్వాత { $device } పరికరంలోని solstone యాప్ నుండి ఫోల్డర్ ఫోటోలను మళ్ళీ ఆన్ చేయవచ్చు.
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = మీరు తర్వాత మీ పరికరంలోని solstone యాప్ నుండి ఫోల్డర్ ఫోటోలను మళ్ళీ ఆన్ చేయవచ్చు.
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = ఫోటోలను ఆన్‌లోనే ఉంచండి
+
+journal.window.sources.folders.photos.off.heading = ఫోల్డర్ ఫోటోలు ఆఫ్‌లో ఉన్నాయి
+
+journal.window.sources.folders.photos.off.body = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్ నుండి ఫోటోలను మళ్ళీ తీసుకురావడానికి, { $device } పరికరంలోని solstone యాప్‌లో వాటిని మళ్ళీ ఆన్ చేయండి.
+
+journal.window.sources.folders.photos.off.body.nodevice = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్ నుండి ఫోటోలను మళ్ళీ తీసుకురావడానికి, మీ పరికరంలోని solstone యాప్‌లో వాటిని మళ్ళీ ఆన్ చేయండి.
+
+journal.window.sources.folders.photos.attn.grant.lost = { $device } పరికరంలోని solstone యాప్‌కు ఈ ఫోల్డర్ యాక్సెస్ పోయింది. యాక్సెస్ తిరిగి వచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. { $device } పరికరంలో solstone యాప్‌ను మళ్ళీ తెరిచి ఫోల్డర్ యాక్సెస్‌కు మళ్ళీ అనుమతి ఇవ్వండి.
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = solstone యాప్‌కు ఈ ఫోల్డర్ యాక్సెస్ పోయింది. యాక్సెస్ తిరిగి వచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. మీ పరికరంలో solstone యాప్‌ను మళ్ళీ తెరిచి ఫోల్డర్ యాక్సెస్‌కు మళ్ళీ అనుమతి ఇవ్వండి.
+
+journal.window.sources.folders.photos.attn.volume.offline = ఈ ఫోల్డర్ ఉన్న డ్రైవ్ { $device } పరికరానికి కనెక్ట్ కాలేదు. డ్రైవ్ తిరిగి కనెక్ట్ అయ్యే వరకు ఫోటోలు వేచి ఉంటాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేసి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = ఈ ఫోల్డర్ ఉన్న డ్రైవ్ కనెక్ట్ కాలేదు. డ్రైవ్ తిరిగి కనెక్ట్ అయ్యే వరకు ఫోటోలు వేచి ఉంటాయి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేసి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.access.limited = { $device } పరికరంలోని solstone యాప్‌కు ఈ ఫోల్డర్‌పై పాక్షిక యాక్సెస్ మాత్రమే ఉంది. పూర్తి ఫోల్డర్ యాక్సెస్‌కు అనుమతి ఇచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్ యాక్సెస్‌ను అప్‌డేట్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = solstone యాప్‌కు ఈ ఫోల్డర్‌పై పాక్షిక యాక్సెస్ మాత్రమే ఉంది. పూర్తి ఫోల్డర్ యాక్సెస్‌కు అనుమతి ఇచ్చే వరకు కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్ యాక్సెస్‌ను అప్‌డేట్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.folder.missing = { $device } పరికరంలో సేవ్ చేసిన స్థానంలో ఈ ఫోల్డర్ కనబడలేదు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్‌ను సరిచూడటానికి లేదా మళ్ళీ కనెక్ట్ చేయడానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = సేవ్ చేసిన స్థానంలో ఈ ఫోల్డర్ కనబడలేదు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఫోల్డర్‌ను సరిచూడటానికి లేదా మళ్ళీ కనెక్ట్ చేయడానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.generic = కొత్త ఫోటోలు రావాలంటే ముందు { $device } పరికరంలోని ఫోల్డర్ ఫోటోలను సరిచూడాలి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్‌ను సరిచూడటానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.attn.generic.nodevice = కొత్త ఫోటోలు రావాలంటే ముందు ఫోల్డర్ ఫోటోలను సరిచూడాలి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి. ఈ ఫోల్డర్‌ను సరిచూడటానికి మీ పరికరంలోని solstone యాప్‌ను తెరవండి.
+
+journal.window.sources.folders.photos.row.attn.grant.lost = { $device } పరికరంలో ఫోల్డర్ యాక్సెస్ పోయింది
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = ఫోల్డర్ యాక్సెస్ పోయింది
+
+journal.window.sources.folders.photos.row.attn.volume.offline = { $device } పరికరంలో డ్రైవ్ ఆఫ్‌లైన్‌లో ఉంది
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = డ్రైవ్ ఆఫ్‌లైన్‌లో ఉంది
+
+journal.window.sources.folders.photos.row.attn.access.limited = { $device } పరికరంలో పాక్షిక ఫోల్డర్ యాక్సెస్
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = పాక్షిక ఫోల్డర్ యాక్సెస్
+
+journal.window.sources.folders.photos.row.attn.folder.missing = { $device } పరికరంలో ఫోల్డర్ కనబడలేదు
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = ఫోల్డర్ కనబడలేదు
+
+journal.window.sources.folders.photos.row.attn.generic = ఫోల్డర్ ఫోటోలను సరిచూడటానికి { $device } పరికరంలోని solstone యాప్‌ను తెరవండి
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = ఫోల్డర్ ఫోటోలను సరిచూడటానికి solstone యాప్‌ను తెరవండి
+
+journal.window.sources.folders.photos.review.heading = సమీక్ష కోసం పక్కన పెట్టిన ఫోటోలు
+
+journal.window.sources.folders.photos.review.lede = తీసిన తేదీ లేనివి లేదా మిశ్రమ ఫోల్డర్‌లో గుర్తు పెట్టనివి వంటి ఈ ఫోటోలు ఆటోమేటిక్‌గా రాకుండా ఉండిపోయాయి. మీ జర్నల్‌లో కావాలనుకున్న వాటిని చేర్చండి.
+
+journal.window.sources.folders.photos.review.lede.attention = ఈ ఫోటోలు ఆటోమేటిక్‌గా రాకుండా ఉండిపోయాయి. మీ జర్నల్‌లో వేటినైనా చేర్చే ముందు పైన ఉన్న ఫోల్డర్ సమస్యను పరిష్కరించండి.
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+        [one] మినహాయించిన 1 ఫోటోను సమీక్షించండి
+       *[other] మినహాయించిన { $count } ఫోటోలను సమీక్షించండి
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = తీసిన తేదీ లేదు ({ $count })
+
+journal.window.sources.folders.photos.review.tab.uncertain = గుర్తు పెట్టనివి ({ $count })
+
+journal.window.sources.folders.photos.review.tab.all = పక్కన పెట్టినవన్నీ ({ $count })
+
+journal.window.sources.folders.photos.review.tablist.label = మినహాయించిన ఫోటో వర్గాలు
+
+journal.window.sources.folders.photos.review.meta.nodate = తీసిన తేదీ లేదు
+
+journal.window.sources.folders.photos.review.meta.marked = మీరు గుర్తు పెట్టినది
+
+journal.window.sources.folders.photos.review.meta.cloud.only = క్లౌడ్‌లో మాత్రమే
+
+journal.window.sources.folders.photos.review.meta.offline = ఆఫ్‌లైన్ డ్రైవ్
+
+journal.window.sources.folders.photos.review.meta.unavailable = అందుబాటులో లేదు
+
+journal.window.sources.folders.photos.review.action.include = చేర్చండి
+
+journal.window.sources.folders.photos.review.action.add = జర్నల్‌లో చేర్చండి
+
+journal.window.sources.folders.photos.review.action.add.paused = కొనసాగించినప్పుడు చేర్చండి
+
+journal.window.sources.folders.photos.review.included.choose = మీ ఎంపికలో చేరింది. మీరు పైన నిర్ధారించినప్పుడు ఇది వస్తుంది.
+
+journal.window.sources.folders.photos.review.included.active = మీ ఎంపికలో చేరింది.
+
+journal.window.sources.folders.photos.review.included.paused = మీ ఎంపికలో చేరింది. మీరు కొనసాగించిన తర్వాత ఇది వస్తుంది.
+
+journal.window.sources.folders.photos.review.empty = ఈ ట్యాబ్‌లో సమీక్షించడానికి ఫోటోలేవీ మిగలలేదు.
+
+journal.window.sources.folders.photos.review.loading = సమీక్షించాల్సిన ఫోటోలు లోడ్ అవుతున్నాయి…
+
+journal.window.sources.folders.photos.review.show.more = మరిన్ని చూపండి ({ $remaining } మిగిలాయి)

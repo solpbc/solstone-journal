@@ -5959,3 +5959,439 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = ဤဂျာနယ်အတွက် { $language } ကို ပိတ်လိုက်သည် (နေရာ 0 MB လွတ်သည်၊ ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာရှိ အခြားဂျာနယ်တစ်ခုက မျှဝေသုံးသည့် { $family_size } မော်ဒယ်ဖိုင်များကို ဆက်သုံးနေဆဲဖြစ်သည်)။
+
+journal.window.sources.photos.row.attention.access.mac = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသည်။ ၎င်းမှ အသစ် မဝင်ပါ။
+
+journal.window.sources.photos.choose.rules.imports = ကင်မရာ သို့မဟုတ် မမ်မိုရီကတ်မှ ထည့်သွင်းထားသည့် ဓာတ်ပုံများကို (အကြိုက်ဆုံး၊ တည်းဖြတ်မှု သို့မဟုတ် ကိုယ်ပိုင်အယ်လ်ဘမ်တစ်ခုကဲ့သို့) အမှတ်အသားပြုပြီးမှသာ ထိုပုံများ ဝင်လာသည်။
+
+journal.window.sources.photos.choose.range.helper.mac = စတင်ပြီးနောက် သင့် mac အိပ်မနေဘဲ ဖွင့်ထားစဉ် ၎င်းမှ ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဝင်လာမည်။ ဤရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
+
+journal.window.sources.photos.bringing.honesty.mac = သင့် mac အိပ်မနေဘဲ ဖွင့်ထားစဉ် ၎င်းမှ ဓာတ်ပုံများ ဝင်လာပြီး သင့်အခြားစက်များတွင် solstone အက်ပ် ဖွင့်ထားစဉ် ၎င်းတို့မှ ဝင်လာသဖြင့် ပုံအများအပြားပါသည့် အစုများအတွက် အချိန်အတန်ကြာနိုင်သည်။
+
+journal.window.sources.photos.attention.access.mac = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ { $device } ရှိ System Settings တွင် solstone ကို ဖွင့်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.row.label = ဓာတ်ပုံများ
+
+journal.window.sources.folders.photos.row.ready = { $device } ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများ စကင်ဖတ်ရန် အဆင်သင့်ဖြစ်သည်။
+
+journal.window.sources.folders.photos.row.ready.nodevice = solstone အက်ပ်တွင် ဓာတ်ပုံများ စကင်ဖတ်ရန် အဆင်သင့်ဖြစ်သည်။
+
+journal.window.sources.folders.photos.row.scanning = ဤဖိုင်တွဲရှိ ဓာတ်ပုံများ စကင်ဖတ်နေသည်…
+
+journal.window.sources.folders.photos.row.scan.paused = { $device } တွင် ဓာတ်ပုံ စကင်ဖတ်မှု ခဏရပ်ထားသည်။
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = ဓာတ်ပုံ စကင်ဖတ်မှု ခဏရပ်ထားသည်။
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+    *[other] စကင်ဖတ်ပြီး · ဓာတ်ပုံ { $count } ပုံ ပြန်စစ်နိုင်ပြီ
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = စကင်ဖတ်ပြီး · လက်ခံမည့်အရာ ရွေး
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+    *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ ထည့်သွင်းနေသည်
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+    *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံတွင် ခဏရပ်ထားသည်
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = ဖိုင်တွဲ ဓာတ်ပုံများ ခဏရပ်ထားသည်
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+       *[other] ဂျာနယ်ထဲတွင် ဓာတ်ပုံ { $count } ပုံ ရှိသည်
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = ဂျာနယ်ထဲတွင် ဓာတ်ပုံ 0 ပုံ ရှိသည် · ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ပေါ်လာသည့်အတိုင်း ဝင်လာသည်
+
+journal.window.sources.folders.photos.row.off = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားသည် · ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်
+
+journal.window.sources.folders.photos.row.action.choose = လက်ခံမည့်အရာ ရွေး
+
+journal.window.sources.folders.photos.row.action.manage = ဓာတ်ပုံများ စီမံ
+
+journal.window.sources.folders.photos.row.action.open = ဓာတ်ပုံများ ဖွင့်
+
+journal.window.sources.folders.photos.fallback.title = ဖိုင်တွဲ ဓာတ်ပုံများ
+
+journal.window.sources.folders.photos.disabled.lede = ဤဂျာနယ်တွင် ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားသည်။
+
+journal.window.sources.folders.photos.disabled.body = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားစဉ် ဤဖိုင်တွဲ၏ ဓာတ်ပုံ ထိန်းချုပ်မှုများ မရနိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.ambiguous.body = ဤလင့်ခ်တွင် မည်သည့်စက်၏ ဖိုင်တွဲကို ဖွင့်ရမည်ကို ဖော်ပြမထားပါ။ ဓာတ်ပုံ ဆက်တင်များ ဖွင့်ရန် ရင်းမြစ်များမှ ဖိုင်တွဲကို ရွေးပါ။
+
+journal.window.sources.folders.photos.ambiguous.action = ရင်းမြစ်များသို့ ပြန်သွား
+
+journal.window.sources.folders.photos.error.load = ဤဖိုင်တွဲအတွက် ဓာတ်ပုံ ဆက်တင်များ ဖွင့်၍ မရပါ။
+
+journal.window.sources.folders.photos.error.action = ထိုပြောင်းလဲမှုကို သိမ်း၍ မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.folders.photos.error.readonly = သင့်ဂျာနယ်ကို ဖတ်ရန်သာ မုဒ်ဖြင့် ဖွင့်ထားသဖြင့် ယခုအချိန်တွင် ဓာတ်ပုံ ဆက်တင်များကို ပြောင်းမရပါ။
+
+journal.window.sources.folders.photos.error.restore = ဂျာနယ် ပြန်ယူခြင်း လုပ်ဆောင်နေသည်။ ပြီးစီးချိန်တွင် ထပ်စမ်းပါ။
+
+journal.window.sources.folders.photos.export.takeout = ဤဖိုင်တွဲသည် Google Takeout ထုတ်ယူမှု ဖြစ်ပုံရသည်။ ဤနေရာရှိ ဓာတ်ပုံများကို သာမန် ဖိုင်တွဲ ဓာတ်ပုံများအဖြစ် ကိုင်တွယ်ပြီး ရက်စွဲ သို့မဟုတ် စာတန်းများအတွက် မည်သည့် JSON တွဲဖိုင်ကိုမျှ မဖတ်ပါ။
+
+journal.window.sources.folders.photos.export.generic = ဤဖိုင်တွဲသည် ထုတ်ယူထားသည့် ဓာတ်ပုံစု ဖြစ်ပုံရသည်။ ဤနေရာရှိ ဓာတ်ပုံများကို သာမန် ဖိုင်တွဲ ဓာတ်ပုံများအဖြစ် ကိုင်တွယ်ပြီး ရက်စွဲ သို့မဟုတ် စာတန်းများအတွက် ထုတ်ယူမှု တွဲဖိုင်များကို မဖတ်ပါ။
+
+journal.window.sources.folders.photos.ready.body = ဤဖိုင်တွဲ၏ ဓာတ်ပုံ အသေးစိတ်များကို ဦးစွာ စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.folders.photos.ready.body.nodevice = ဤဖိုင်တွဲ၏ ဓာတ်ပုံ အသေးစိတ်များကို ဦးစွာ စကင်ဖတ်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ တွေ့ရှိသည်များကို ပြန်စစ်ပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.folders.photos.ready.upgraded = ဤဖိုင်တွဲက သင့်ဂျာနယ်ထဲသို့ ဖိုင်များ ထည့်သွင်းနေပြီးဖြစ်သည်။ ဓာတ်ပုံများကို စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ ရက်အပိုင်းအခြား မရွေးမချင်း ဓာတ်ပုံအဟောင်းများ မဝင်ပါ။
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = ဤဖိုင်တွဲက သင့်ဂျာနယ်ထဲသို့ ဖိုင်များ ထည့်သွင်းနေပြီးဖြစ်သည်။ ဓာတ်ပုံများကို စကင်ဖတ်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။ ရက်အပိုင်းအခြား မရွေးမချင်း ဓာတ်ပုံအဟောင်းများ မဝင်ပါ။
+
+journal.window.sources.folders.photos.scan.heading = ဓာတ်ပုံ အသေးစိတ်များ စကင်ဖတ်နေသည်
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+    *[other] အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+    *[other] ယခုအထိ အရာ { $checked } ခု စစ်ပြီး
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = ဓာတ်ပုံ စကင်ဖတ်မှု စတင်နေသည်…
+
+journal.window.sources.folders.photos.scan.paused = { $device } တွင် စကင်ဖတ်မှု ခဏရပ်ထားသည်။ ထိုစက်ရှိ solstone တွင် ဆက်လုပ်ပါ။
+
+journal.window.sources.folders.photos.scan.paused.nodevice = ဖိုင်တွဲ စကင်ဖတ်မှု ခဏရပ်ထားသည်။ ဤဖိုင်တွဲရှိသည့် စက်ပေါ်မှ solstone တွင် ဆက်လုပ်ပါ။
+
+journal.window.sources.folders.photos.scan.note.fresh = ယခုအချိန်တွင် ဓာတ်ပုံ အသေးစိတ်များကိုသာ စစ်ဆေးနေသည်။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.folders.photos.scan.note.rescan = အသစ်ထည့်ထားသည့် သို့မဟုတ် ပြောင်းလဲထားသည့် ဓာတ်ပုံများ ရှိမရှိ စစ်ဆေးနေသည်။ ရှိပြီးသား ဓာတ်ပုံများနှင့် ရွေးချယ်မှုများ ရှိနေသည့်အတိုင်း ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.choose.lede = စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+
+journal.window.sources.folders.photos.choose.upgraded = ဤဖိုင်တွဲက သင့်ဂျာနယ်ထဲသို့ ဖိုင်များ ထည့်သွင်းခဲ့ပြီးဖြစ်သည်။ အောက်တွင် ရက်အပိုင်းအခြား မရွေးမချင်း ဓာတ်ပုံအဟောင်းများကို မူလသတ်မှတ်ချက်အရ ချန်ထားသည်။
+
+journal.window.sources.folders.photos.kind.heading = ဤဖိုင်တွဲသည် မည်သည့်အမျိုးအစား ဖြစ်သနည်း။
+
+journal.window.sources.folders.photos.kind.intro = မူလရင်းမြစ် မရှင်းလင်းသည့် ဓာတ်ပုံများအပေါ် သင့်ဂျာနယ် မည်မျှ သတိထားစိစစ်မည်ကို ဤနေရာတွင် သတ်မှတ်သည်။
+
+journal.window.sources.folders.photos.kind.mixed.title = ရောနှော ဖိုင်တွဲ
+
+journal.window.sources.folders.photos.kind.mixed.desc = ဓာတ်ပုံအပြင် စာရွက်စာတမ်း၊ ဒေါင်းလုဒ် သို့မဟုတ် မျှဝေဖိုင်များ ရှိသည်။ စက်ကင်မရာဖိုင်တွဲမှ ရက်စွဲပါပုံနှင့် မိမိ အမှတ်အသားပြုသည့် ရက်စွဲပါပုံများ အလိုအလျောက် ဝင်သည်။ ပရိုဖိုင်ပုံ အကြံပြုချက် ဖွင့်ထားပြီး အခိုက်အတန့်အနီး ဂျာနယ် မှတ်မိသူ ပါမှလွဲ၍ အခြား အမှတ်အသား မပြုသည့် ပုံများ ချန်ထားသည်။
+
+journal.window.sources.folders.photos.kind.personal.title = ကိုယ်ပိုင် ဓာတ်ပုံစု
+
+journal.window.sources.folders.photos.kind.personal.desc = ကင်မရာ အရန်မိတ္တူ သို့မဟုတ် ခရီးသွားဖိုင်တွဲကဲ့သို့ ကိုယ်ပိုင်ဓာတ်ပုံ အများစု ပါဝင်သည်။ ရက်စွဲပါ ဓာတ်ပုံများ ဝင်လာပြီး မျက်နှာပြင်ပုံများ၊ ဗီဒီယိုများနှင့် ဆင်တူလွန်းသည့် ပုံများကို ချန်ထားသည်။
+
+journal.window.sources.folders.photos.kind.updating = အရေအတွက် အပ်ဒိတ်လုပ်နေသည်…
+
+journal.window.sources.folders.photos.kind.modal.title = ဖိုင်တွဲ အမျိုးအစား ပြောင်းမည်လား။
+
+journal.window.sources.folders.photos.kind.modal.to.personal = ကိုယ်ပိုင် ဓာတ်ပုံစုသို့ ပြောင်းလျှင် ရွေးထားသည့် ရက်အပိုင်းအခြားအတွင်း ရက်စွဲပါ ဓာတ်ပုံများ ပိုမိုပါဝင်လာပြီး { $device } မှ နောက်ထပ် ဓာတ်ပုံများ ဝင်လာနိုင်သည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = ကိုယ်ပိုင် ဓာတ်ပုံစုသို့ ပြောင်းလျှင် ရွေးထားသည့် ရက်အပိုင်းအခြားအတွင်း ရက်စွဲပါ ဓာတ်ပုံများ ပိုမိုပါဝင်လာပြီး သင့်စက်မှ နောက်ထပ် ဓာတ်ပုံများ ဝင်လာနိုင်သည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = ရောနှော ဖိုင်တွဲသို့ ပြောင်းလျှင် သင့်ဂျာနယ်ထဲ မရောက်သေးသည့် ဓာတ်ပုံများအတွက် ပိုမိုတင်းကျပ်သည့် စည်းမျဉ်းများကို သုံးသည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.kind.modal.confirm = ဖိုင်တွဲ အမျိုးအစား ပြောင်း
+
+journal.window.sources.folders.photos.kind.modal.cancel = လက်ရှိ အမျိုးအစား ဆက်ထား
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+    *[other] ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.folders.photos.range.none.count = ဓာတ်ပုံအဟောင်း 0 ပုံ
+
+journal.window.sources.folders.photos.range.helper = ကိုက်ညီသည့် ဓာတ်ပုံအသစ်များ ဤဖိုင်တွဲတွင် ပေါ်လာသည့်အတိုင်း အလိုအလျောက် ဝင်လာသည်။ ဤရက်အပိုင်းအခြားကို နောက်မှ ချဲ့နိုင်သည်။
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+    *[other] ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+       *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = ဓာတ်ပုံအဟောင်း 0 ပုံ
+
+journal.window.sources.folders.photos.estimate.zero.segments = အပိုင်း 0 ခု
+
+journal.window.sources.folders.photos.estimate.zero.days = ယခင်ရက် 0 ရက်
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = အမီလိုက် စဉ်းစားချက် 0 ခု
+
+journal.window.sources.folders.photos.estimate.gloss.one = ရှာဖွေနိုင်ရန် ဓာတ်ပုံတစ်ပုံစီကို တစ်ကြိမ် ဖော်ပြသည်။ မူရင်းများသည် သင့်ဖိုင်တွဲတွင် ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = ယခင်ရက်များကို မကြာမီက ရက်များပြီးမှ အသစ်ဆုံး အရင် စီမံလုပ်ဆောင်သည်။ ယခင်မှတ်တမ်းကို အချိန်မရွေး ခဏရပ်ရန် သို့မဟုတ် ဆက်လုပ်ရန် သွားရမည့်နေရာမှာ
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = အခြေအနေ
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = ။
+
+journal.window.sources.folders.photos.estimate.no.thinking = စဉ်းစားမှု မစီစဉ်ရသေးပါ။ ဓာတ်ပုံများ ယခု ဝင်နိုင်ပြီး ဖော်ပြရန် စောင့်နေမည်။
+
+journal.window.sources.folders.photos.originals.heading = ဓာတ်ပုံ ဖိုင်အရွယ်အစား
+
+journal.window.sources.folders.photos.originals.choose.label = မူရင်း ဓာတ်ပုံဖိုင်များ သိမ်းထား
+
+journal.window.sources.folders.photos.originals.choose.desc = မူလသတ်မှတ်ချက်အရ သင့်ဂျာနယ်က ဓာတ်ပုံတစ်ပုံစီ၏ မိတ္တူအသေးကို သိမ်းထားသည်။ ရွေးထားသည့် ဓာတ်ပုံများအတွက် 64 MB အထိရှိ မူရင်း JPEG၊ PNG၊ WebP သို့မဟုတ် GIF ဖိုင်များကိုပါ သိမ်းရန် ယင်းကို ဖွင့်ပါ။ မည်သို့ပင်ဖြစ်စေ သင့်မူရင်းများ ဤဖိုင်တွဲတွင် ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.originals.steady.label = နောက်ပိုင်းအတွက် မူရင်း ဓာတ်ပုံဖိုင်များ သိမ်းထား
+
+journal.window.sources.folders.photos.originals.steady.desc = နောက်ပိုင်း ဓာတ်ပုံအသစ်များနှင့် အသစ်ချဲ့ထားသည့် ရက်အပိုင်းအခြားများအတွက် 64 MB အထိရှိ မူရင်း JPEG၊ PNG၊ WebP သို့မဟုတ် GIF ဖိုင်များကို သိမ်းထားသည်။ ရွေးထားပြီးသား ရက်အပိုင်းအခြားရှိ ဓာတ်ပုံများ ရှိနေသည့်အတိုင်း ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.originals.saved = သိမ်းပြီး
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+       *[other] ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+       *[other] အရာ { $count } ခု ချန်ထားသည်
+    }
+
+journal.window.sources.folders.photos.leftout.note = ချန်ထားသည့် ပုံများ၏ အကြောင်းအရာကို မသိမ်းပါ။ ပြန်စစ်ရန် ဖယ်ထားသည့် ဓာတ်ပုံများကို စာရင်းပြထားသည့်အခါ အောက်တွင် ထည့်သွင်းနိုင်သည်။
+
+journal.window.sources.folders.photos.reason.undated = ရိုက်ကူးရက်စွဲ မပါ
+
+journal.window.sources.folders.photos.reason.uncertain = ရောနှော ဖိုင်တွဲတွင် အမှတ်အသား မပြုထား
+
+journal.window.sources.folders.photos.reason.rejected = ပယ်ချထားသည်ဟု အမှတ်အသားပြုထားသည်
+
+journal.window.sources.folders.photos.reason.near.duplicates = ဆင်တူလွန်းသည့် ပုံများ
+
+journal.window.sources.folders.photos.reason.videos = ဗီဒီယိုများ
+
+journal.window.sources.folders.photos.reason.saved.shared = သိမ်းထားသည့်ပုံနှင့် မျှဝေထားသည့်ပုံများ
+
+journal.window.sources.folders.photos.reason.busy.moments = အလုပ်များသည့် အခိုက်အတန့်များမှ ပုံအပိုများ
+
+journal.window.sources.folders.photos.reason.screenshots = မျက်နှာပြင်ပုံများ
+
+journal.window.sources.folders.photos.reason.noise = မလိုအပ်သဖြင့် ချန်ထားသည်များ
+
+journal.window.sources.folders.photos.bringing.heading = ရွေးထားသည့် ဓာတ်ပုံများ ထည့်သွင်းနေသည်
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+    *[other] { $device } မှ ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ လက်ခံရရှိပြီး။
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+    *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ လက်ခံရရှိပြီး။
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = ဂျာနယ်ထဲတွင် ရှိသည်
+
+journal.window.sources.folders.photos.bringing.stat.pending = ဖော်ပြချက် စောင့်နေသည်
+
+journal.window.sources.folders.photos.bringing.stat.waiting = စက်တွင် စောင့်နေသည်
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+       *[other] { $device } ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်တွင် ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+       *[other] စက် ပြန်ချိတ်ဆက်ရန် စောင့်နေသည်။ ထိုစက်တွင် ဓာတ်ပုံ { $waiting } ပုံ စောင့်နေဆဲ ဖြစ်သည်။
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = ယခင်မှတ်တမ်း တိုးတက်မှုကို အခြေအနေတွင် ကြည့်ပါ သို့မဟုတ် ခဏရပ်ပါ
+
+journal.window.sources.folders.photos.bringing.status.paused = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေ စာမျက်နှာတွင် ခဏရပ်ထားသည်။ ယနေ့ ဓာတ်ပုံများ ရောက်ရှိချိန်တွင် ဆက်ဖော်ပြပေးပြီး ဓာတ်ပုံအဟောင်းများ ဖော်ပြရန် စောင့်နေသည်။
+
+journal.window.sources.folders.photos.bringing.status.paused.link = အခြေအနေ ဖွင့်
+
+journal.window.sources.folders.photos.paused.heading = ဖိုင်တွဲ ဓာတ်ပုံများ ခဏရပ်ထားသည်
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+    *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ လက်ခံရရှိပြီး ခဏရပ်ထားသည်။ ပြန်မဆက်မချင်း ဓာတ်ပုံ ထပ်မဝင်ပါ။
+    }
+
+journal.window.sources.folders.photos.paused.steady = ခဏရပ်ထားစဉ် ဤဖိုင်တွဲမှ ဓာတ်ပုံ မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.action.pause = ခဏရပ်
+
+journal.window.sources.folders.photos.action.resume = ဆက်လုပ်
+
+journal.window.sources.folders.photos.action.bring.older = ဓာတ်ပုံအဟောင်းများ ထည့်သွင်း
+
+journal.window.sources.folders.photos.action.widen = ရက်အပိုင်းအခြား ချဲ့
+
+journal.window.sources.folders.photos.action.turn.off = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်
+
+journal.window.sources.folders.photos.action.view.journal = သင့်ဂျာနယ်ရှိ ဓာတ်ပုံများ ကြည့်
+
+journal.window.sources.folders.photos.steady.boundary = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို ဤဖိုင်တွဲမှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.prefs.heading = ဓာတ်ပုံ ဆက်တင်များ
+
+journal.window.sources.folders.photos.widen.heading = ဓာတ်ပုံအဟောင်းများ ထည့်သွင်း
+
+journal.window.sources.folders.photos.widen.intro = မည်သည့်အရာမျှ မဝင်မီ နောက်ထပ် ဓာတ်ပုံ၊ ရက်နှင့် စဉ်းစားချက် မည်မျှ ထပ်တိုးမည်ကို ကြည့်ရန် အောက်တွင် ပိုကျယ်သည့် ရက်အပိုင်းအခြား ရွေးပါ။
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+    *[other] ဓာတ်ပုံ +{ $count } ပုံ
+    }
+
+journal.window.sources.folders.photos.widen.total = စုစုပေါင်း { $count } ခု
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+       *[other] နောက်ထပ် ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = ဤရက်အပိုင်းအခြားရှိ နောက်ထပ် ဓာတ်ပုံများကိုသာ ထည့်သွင်းမည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများကို ထပ်မကူးယူပါ။
+
+journal.window.sources.folders.photos.fact.in.journal = ဂျာနယ်ထဲတွင် ရှိသည်
+
+journal.window.sources.folders.photos.fact.chosen = ရွေးထားသည်
+
+journal.window.sources.folders.photos.fact.range = ရက်အပိုင်းအခြား
+
+journal.window.sources.folders.photos.fact.range.since = { $start } မှ ယနေ့အထိ
+
+journal.window.sources.folders.photos.fact.range.today = စတင်ချိန်မှစ၍
+
+journal.window.sources.folders.photos.fact.device = စက်
+
+journal.window.sources.folders.photos.fact.last.added = နောက်ဆုံး ဓာတ်ပုံ ထည့်ခဲ့ချိန်
+
+journal.window.sources.folders.photos.fact.last.checked = နောက်ဆုံး စစ်ဆေးချိန်
+
+journal.window.sources.folders.photos.fact.originals = မူရင်းများ
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+    *[other] မူရင်းဖိုင် သိမ်းထားရန် သတ်မှတ်ထားသည့် ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = ဂျာနယ်ထဲတွင် ရှိပြီးသား
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+    *[other] ရှိပြီးသား ဓာတ်ပုံနှင့် ကိုက်ညီသည့် ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = နောက်ထပ် မိတ္တူ မထည့်ဘဲ ဆက်စပ်ထားသည်။
+
+journal.window.sources.folders.photos.fact.unavailable = မရနိုင်ပါ
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+    *[other] ဓာတ်ပုံ { $count } ပုံ မရနိုင်ပါ
+    }
+
+journal.window.sources.folders.photos.fact.trashed = မိမိ အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်များ
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+    *[other] ဓာတ်ပုံ { $count } ပုံ အလိုအလျောက် ပြန်မဝင်ပါ
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } ပုံ ကလောက်ဒ်တွင်သာ ရှိသည် (စက်တွင် ဒေါင်းလုဒ်မလုပ်ရသေးပါ)
+
+journal.window.sources.folders.photos.avail.offline = { $count } ပုံ အော့ဖ်လိုင်း ဒရိုက်ဗ်တွင် ရှိသည်
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } ပုံ စက်တွင် ဖတ်မရပါ
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } ပုံ ကလောက်ဒ် ဒေါင်းလုဒ် စောင့်နေသည်
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+    *[other] မူရင်းဖိုင် { $count } ဖိုင် မပံ့ပိုးပါ (64 MB ကျော် သို့မဟုတ် မပံ့ပိုးသည့် အမျိုးအစား)
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်မည်လား။
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = ဤလုပ်ဆောင်မှုက ဤဖိုင်တွဲမှ ဓာတ်ပုံများကို သင့်ဂျာနယ်ထဲ ထည့်သွင်းခြင်းကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံ အသေးစိတ်နှင့် ဆက်တင်များကို ရှင်းလင်းမည်။
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = ဤဖိုင်တွဲရှိ အခြားဖိုင်များသည် ယခင်အတိုင်း သင့်ဂျာနယ်ထဲ ဆက်ဝင်မည်။
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = နောက်မှ { $device } ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲ ဓာတ်ပုံများကို ပြန်ဖွင့်နိုင်သည်။
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = နောက်မှ သင့်စက်ရှိ solstone အက်ပ်မှတစ်ဆင့် ဖိုင်တွဲ ဓာတ်ပုံများကို ပြန်ဖွင့်နိုင်သည်။
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = ဓာတ်ပုံများ ဆက်ဖွင့်ထား
+
+journal.window.sources.folders.photos.off.heading = ဖိုင်တွဲ ဓာတ်ပုံများ ပိတ်ထားသည်
+
+journal.window.sources.folders.photos.off.body = သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲမှ ဓာတ်ပုံများ ပြန်ထည့်သွင်းရန် { $device } ရှိ solstone အက်ပ်တွင် ၎င်းတို့ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.off.body.nodevice = သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲမှ ဓာတ်ပုံများ ပြန်ထည့်သွင်းရန် သင့်စက်ရှိ solstone အက်ပ်တွင် ၎င်းတို့ကို ပြန်ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.grant.lost = { $device } ရှိ solstone အက်ပ်သည် ဤဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသွားသည်။ ဝင်ရောက်အသုံးပြုခွင့် ပြန်မရမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပြီး ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ပြန်ပေးပါ။
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = solstone အက်ပ်သည် ဤဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသွားသည်။ ဝင်ရောက်အသုံးပြုခွင့် ပြန်မရမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ သင့်စက်ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပြီး ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ပြန်ပေးပါ။
+
+journal.window.sources.folders.photos.attn.volume.offline = ဤဖိုင်တွဲရှိသည့် ဒရိုက်ဗ်ကို { $device } တွင် မချိတ်ဆက်ထားပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ဆက်သည့်အထိ ဓာတ်ပုံများ စောင့်နေမည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဒရိုက်ဗ်ကို ပြန်ချိတ်ဆက်ပြီး { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = ဤဖိုင်တွဲရှိသည့် ဒရိုက်ဗ်ကို မချိတ်ဆက်ထားပါ။ ဒရိုက်ဗ် ပြန်ချိတ်ဆက်သည့်အထိ ဓာတ်ပုံများ စောင့်နေမည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဒရိုက်ဗ်ကို ပြန်ချိတ်ဆက်ပြီး သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.access.limited = { $device } ရှိ solstone အက်ပ်တွင် ဤဖိုင်တွဲအတွက် တစ်စိတ်တစ်ပိုင်း ဝင်ရောက်အသုံးပြုခွင့်သာ ရှိသည်။ အပြည့်အဝ ဝင်ရောက်အသုံးပြုခွင့် မပေးမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် အပ်ဒိတ်လုပ်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = solstone အက်ပ်တွင် ဤဖိုင်တွဲအတွက် တစ်စိတ်တစ်ပိုင်း ဝင်ရောက်အသုံးပြုခွင့်သာ ရှိသည်။ အပြည့်အဝ ဝင်ရောက်အသုံးပြုခွင့် မပေးမချင်း ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် အပ်ဒိတ်လုပ်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.folder.missing = ဤဖိုင်တွဲကို { $device } ရှိ သိမ်းထားသည့် နေရာတွင် မတွေ့ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲကို စစ်ဆေးရန် သို့မဟုတ် ပြန်ချိတ်ဆက်ရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = ဤဖိုင်တွဲကို သိမ်းထားသည့် နေရာတွင် မတွေ့ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဖိုင်တွဲကို စစ်ဆေးရန် သို့မဟုတ် ပြန်ချိတ်ဆက်ရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.generic = ဓာတ်ပုံအသစ်များ မဝင်မီ { $device } ရှိ ဖိုင်တွဲ ဓာတ်ပုံများကို စစ်ဆေးရန်လိုသည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲကို စစ်ဆေးရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.attn.generic.nodevice = ဓာတ်ပုံအသစ်များ မဝင်မီ ဖိုင်တွဲ ဓာတ်ပုံများကို စစ်ဆေးရန်လိုသည်။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။ ဤဖိုင်တွဲကို စစ်ဆေးရန် သင့်စက်ရှိ solstone အက်ပ်ကို ဖွင့်ပါ။
+
+journal.window.sources.folders.photos.row.attn.grant.lost = { $device } တွင် ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသည်
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့် ဆုံးရှုံးသည်
+
+journal.window.sources.folders.photos.row.attn.volume.offline = { $device } တွင် ဒရိုက်ဗ် အော့ဖ်လိုင်းဖြစ်နေသည်
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = ဒရိုက်ဗ် အော့ဖ်လိုင်းဖြစ်နေသည်
+
+journal.window.sources.folders.photos.row.attn.access.limited = { $device } တွင် တစ်စိတ်တစ်ပိုင်း ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့်သာ ရှိသည်
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = တစ်စိတ်တစ်ပိုင်း ဖိုင်တွဲ ဝင်ရောက်အသုံးပြုခွင့်
+
+journal.window.sources.folders.photos.row.attn.folder.missing = { $device } တွင် ဖိုင်တွဲ မတွေ့ပါ
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = ဖိုင်တွဲ မတွေ့ပါ
+
+journal.window.sources.folders.photos.row.attn.generic = ဖိုင်တွဲ ဓာတ်ပုံများ စစ်ဆေးရန် { $device } ရှိ solstone အက်ပ်ကို ဖွင့်ပါ
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = ဖိုင်တွဲ ဓာတ်ပုံများ စစ်ဆေးရန် solstone အက်ပ်ကို ဖွင့်ပါ
+
+journal.window.sources.folders.photos.review.heading = ပြန်စစ်ရန် ဖယ်ထားသည့် ဓာတ်ပုံများ
+
+journal.window.sources.folders.photos.review.lede = ရိုက်ကူးရက်စွဲ မပါသည့်ပုံများ သို့မဟုတ် ရောနှော ဖိုင်တွဲတွင် အမှတ်အသား မပြုထားသည့်ပုံများကဲ့သို့သော ဤဓာတ်ပုံများကို အလိုအလျောက် ချန်ထားသည်။ သင့်ဂျာနယ်ထဲ လိုချင်သည့် မည်သည့်ပုံကိုမဆို ထည့်သွင်းပါ။
+
+journal.window.sources.folders.photos.review.lede.attention = ဤဓာတ်ပုံများကို အလိုအလျောက် ချန်ထားသည်။ သင့်ဂျာနယ်ထဲ မထည့်မီ အထက်ပါ ဖိုင်တွဲပြဿနာကို ဖြေရှင်းပါ။
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+    *[other] ချန်ထားသည့် ဓာတ်ပုံ { $count } ပုံကို ပြန်စစ်
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = ရိုက်ကူးရက်စွဲ မပါ ({ $count })
+
+journal.window.sources.folders.photos.review.tab.uncertain = အမှတ်အသား မပြုထား ({ $count })
+
+journal.window.sources.folders.photos.review.tab.all = ဖယ်ထားသမျှ ({ $count })
+
+journal.window.sources.folders.photos.review.tablist.label = ချန်ထားသည့် ဓာတ်ပုံ အမျိုးအစားများ
+
+journal.window.sources.folders.photos.review.meta.nodate = ရိုက်ကူးရက်စွဲ မပါ
+
+journal.window.sources.folders.photos.review.meta.marked = မိမိ အမှတ်အသားပြုထားသည်
+
+journal.window.sources.folders.photos.review.meta.cloud.only = ကလောက်ဒ်တွင်သာ
+
+journal.window.sources.folders.photos.review.meta.offline = အော့ဖ်လိုင်း ဒရိုက်ဗ်
+
+journal.window.sources.folders.photos.review.meta.unavailable = မရနိုင်ပါ
+
+journal.window.sources.folders.photos.review.action.include = ထည့်သွင်း
+
+journal.window.sources.folders.photos.review.action.add = ဂျာနယ်ထဲ ထည့်
+
+journal.window.sources.folders.photos.review.action.add.paused = ပြန်ဆက်လုပ်ချိန်တွင် ထည့်
+
+journal.window.sources.folders.photos.review.included.choose = သင့်ရွေးချယ်မှုတွင် ထည့်သွင်းပြီး။ အထက်တွင် အတည်ပြုချိန်၌ ဝင်လာမည်။
+
+journal.window.sources.folders.photos.review.included.active = သင့်ရွေးချယ်မှုထဲ ထည့်ပြီး။
+
+journal.window.sources.folders.photos.review.included.paused = သင့်ရွေးချယ်မှုထဲ ထည့်ပြီး။ ပြန်ဆက်လုပ်ချိန်တွင် ဝင်လာမည်။
+
+journal.window.sources.folders.photos.review.empty = ဤတဘ်တွင် ပြန်စစ်ရန် ဓာတ်ပုံ မကျန်တော့ပါ။
+
+journal.window.sources.folders.photos.review.loading = ပြန်စစ်ရန် ဓာတ်ပုံများ ဖွင့်နေသည်…
+
+journal.window.sources.folders.photos.review.show.more = ထပ်ပြ ({ $remaining } ပုံ ကျန်သည်)

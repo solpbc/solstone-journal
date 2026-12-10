@@ -7124,3 +7124,487 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = se desactivó { $language } para este diario (0 MB liberados; otro diario en la computadora de tu diario todavía usa los archivos compartidos del modelo de { $family_size }).
+
+journal.window.sources.photos.row.attention.access.mac = el acceso a fotos en { $device } está desactivado. no entra nada nuevo desde ahí.
+
+journal.window.sources.photos.choose.rules.imports = las fotos importadas desde una cámara o tarjeta de memoria entran una vez que las marcas (como favoritas, con una edición o en uno de tus propios álbumes).
+
+journal.window.sources.photos.choose.range.helper.mac = una vez que empieces, las fotos nuevas que coincidan entran desde tu mac mientras está activa. puedes ampliar este período más adelante.
+
+journal.window.sources.photos.bringing.honesty.mac = las fotos llegan desde tu mac mientras está activa, y desde tus otros dispositivos mientras la app de solstone está abierta en ellos, así que los grupos grandes pueden tardar un poco.
+
+journal.window.sources.photos.attention.access.mac = el acceso a fotos en { $device } está desactivado, así que no entran fotos nuevas desde ahí. activa solstone en Configuración del Sistema en { $device }. las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.row.label = fotos
+
+journal.window.sources.folders.photos.row.ready = todo listo para examinar fotos en la app de solstone en { $device }.
+
+journal.window.sources.folders.photos.row.ready.nodevice = todo listo para examinar fotos en la app de solstone.
+
+journal.window.sources.folders.photos.row.scanning = examinando fotos en esta carpeta…
+
+journal.window.sources.folders.photos.row.scan.paused = revisión de fotos en pausa en { $device }.
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = revisión de fotos en pausa.
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+    [one] revisión completa · 1 foto lista para revisar
+    [many] revisión completa · { $count } de fotos listas para revisar
+    *[other] revisión completa · { $count } fotos listas para revisar
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = revisión completa · elige qué fotos agregar
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+    [one] agregando { $done } de 1 foto
+    [many] agregando { $done } de { $total } de fotos
+    *[other] agregando { $done } de { $total } fotos
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+    [one] en pausa: { $done } de 1 foto
+    [many] en pausa: { $done } de { $total } de fotos
+    *[other] en pausa: { $done } de { $total } fotos
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = fotos de la carpeta en pausa
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+    [one] 1 foto en tu diario
+    [many] { $count } de fotos en tu diario
+    *[other] { $count } fotos en tu diario
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = 0 fotos en tu diario · las fotos nuevas que coincidan entran a medida que aparecen
+
+journal.window.sources.folders.photos.row.off = fotos de la carpeta desactivadas · las fotos que ya están en tu diario se quedan
+
+journal.window.sources.folders.photos.row.action.choose = elegir qué fotos agregar
+
+journal.window.sources.folders.photos.row.action.manage = administrar fotos
+
+journal.window.sources.folders.photos.row.action.open = abrir fotos
+
+journal.window.sources.folders.photos.fallback.title = fotos de la carpeta
+
+journal.window.sources.folders.photos.disabled.lede = las fotos de carpetas están desactivadas en este diario.
+
+journal.window.sources.folders.photos.disabled.body = los controles de fotos de esta carpeta no están disponibles mientras las fotos de carpetas están desactivadas. las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.ambiguous.body = este enlace no indicó de qué dispositivo abrir la carpeta. elige la carpeta en fuentes para abrir su configuración de fotos.
+
+journal.window.sources.folders.photos.ambiguous.action = volver a fuentes
+
+journal.window.sources.folders.photos.error.load = no se pudo cargar la configuración de fotos de esta carpeta.
+
+journal.window.sources.folders.photos.error.action = no se pudo guardar ese cambio. vuelve a intentarlo.
+
+journal.window.sources.folders.photos.error.readonly = tu diario está abierto en modo de solo lectura, así que no se puede cambiar la configuración de fotos en este momento.
+
+journal.window.sources.folders.photos.error.restore = hay una restauración del diario en curso. vuelve a intentarlo cuando termine.
+
+journal.window.sources.folders.photos.export.takeout = esta carpeta parece una exportación de Google Takeout. las fotos aquí se tratan como fotos normales de carpeta y no se leen los archivos JSON complementarios para obtener fechas ni pies de foto.
+
+journal.window.sources.folders.photos.export.generic = esta carpeta parece una fototeca exportada. las fotos aquí se tratan como fotos normales de carpeta y no se leen los archivos complementarios de exportación para obtener fechas ni pies de foto.
+
+journal.window.sources.folders.photos.ready.body = abre la app de solstone en { $device } para examinar primero los detalles de las fotos de esta carpeta. no entra ninguna foto hasta que revises lo que se encontró y elijas.
+
+journal.window.sources.folders.photos.ready.body.nodevice = abre la app de solstone en tu dispositivo para examinar primero los detalles de las fotos de esta carpeta. no entra ninguna foto hasta que revises lo que se encontró y elijas.
+
+journal.window.sources.folders.photos.ready.upgraded = esta carpeta ya agrega archivos a tu diario. abre la app de solstone en { $device } para examinar sus fotos; las fotos anteriores no entrarán a menos que elijas un período.
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = esta carpeta ya agrega archivos a tu diario. abre la app de solstone en tu dispositivo para examinar sus fotos; las fotos anteriores no entrarán a menos que elijas un período.
+
+journal.window.sources.folders.photos.scan.heading = examinando detalles de fotos
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+    [one] { $checked } de 1 elemento revisado
+    [many] { $checked } de { $total } de elementos revisados
+    *[other] { $checked } de { $total } elementos revisados
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+    [one] 1 elemento revisado hasta ahora
+    [many] { $checked } de elementos revisados hasta ahora
+    *[other] { $checked } elementos revisados hasta ahora
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = iniciando revisión de fotos…
+
+journal.window.sources.folders.photos.scan.paused = la revisión se pausó en { $device }. reanúdala en solstone en ese dispositivo.
+
+journal.window.sources.folders.photos.scan.paused.nodevice = la revisión de la carpeta se pausó. reanúdala en solstone en el dispositivo que tiene esta carpeta.
+
+journal.window.sources.folders.photos.scan.note.fresh = por ahora solo se revisan los detalles de las fotos. no entra ninguna foto hasta que elijas.
+
+journal.window.sources.folders.photos.scan.note.rescan = revisando si hay fotos nuevas o modificadas. tus fotos existentes y tus elecciones quedan como están.
+
+journal.window.sources.folders.photos.choose.lede = revisión completa. no se reciben fotos hasta que elijas.
+
+journal.window.sources.folders.photos.choose.upgraded = esta carpeta ya agregó archivos a tu diario. las fotos anteriores quedan fuera de forma predeterminada hasta que elijas un período abajo.
+
+journal.window.sources.folders.photos.kind.heading = ¿qué tipo de carpeta es esta?
+
+journal.window.sources.folders.photos.kind.intro = esto define qué tan cuidadoso es tu diario con las fotos cuyo origen no está claro.
+
+journal.window.sources.folders.photos.kind.mixed.title = carpeta mixta
+
+journal.window.sources.folders.photos.kind.mixed.desc = contiene documentos, descargas o archivos compartidos junto con fotos. las fotos con fecha que provienen de una carpeta de cámara de un dispositivo y las fotos con fecha que marcaste entran automáticamente; las demás fotos sin marcar quedan fuera, a menos que las sugerencias de fotos de perfil estén activadas y esas fotos muestren a alguien que tu diario reconoce cerca de un momento.
+
+journal.window.sources.folders.photos.kind.personal.title = colección personal de fotos
+
+journal.window.sources.folders.photos.kind.personal.desc = sobre todo tus propias fotos, como una copia de seguridad de cámara o una carpeta de viaje. entran las fotos con fecha, mientras que las capturas de pantalla, los videos y las fotos casi duplicadas quedan fuera.
+
+journal.window.sources.folders.photos.kind.updating = actualizando cantidades…
+
+journal.window.sources.folders.photos.kind.modal.title = ¿cambiar el tipo de carpeta?
+
+journal.window.sources.folders.photos.kind.modal.to.personal = cambiar a colección personal de fotos incluirá más fotos con fecha del período que elegiste y puede agregar fotos adicionales desde { $device }. las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = cambiar a colección personal de fotos incluirá más fotos con fecha del período que elegiste y puede agregar fotos adicionales desde tu dispositivo. las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = cambiar a carpeta mixta aplica reglas más estrictas a las fotos que todavía no están en tu diario. las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.kind.modal.confirm = cambiar tipo de carpeta
+
+journal.window.sources.folders.photos.kind.modal.cancel = mantener el tipo actual
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+    [one] 1 foto
+    [many] { $count } de fotos
+    *[other] { $count } fotos
+    }
+
+journal.window.sources.folders.photos.range.none.count = 0 fotos anteriores
+
+journal.window.sources.folders.photos.range.helper = las fotos nuevas que coincidan entran automáticamente a medida que aparecen en esta carpeta. puedes ampliar este período más adelante.
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+    [one] 1 foto
+    [many] { $count } de fotos
+    *[other] { $count } fotos
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+    [one] 1 foto más
+    [many] { $count } de fotos más
+    *[other] { $count } fotos más
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = 0 fotos anteriores
+
+journal.window.sources.folders.photos.estimate.zero.segments = 0 segmentos
+
+journal.window.sources.folders.photos.estimate.zero.days = 0 días pasados
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = 0 pensamientos para ponerse al día
+
+journal.window.sources.folders.photos.estimate.gloss.one = cada foto se describe una vez para que puedas buscarla. los originales se quedan en tu carpeta.
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = los días anteriores se procesan del más reciente al más antiguo, después de los días recientes. puedes pausar o reanudar el historial anterior cuando quieras en
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = estado
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = .
+
+journal.window.sources.folders.photos.estimate.no.thinking = todavía no se configuró el razonamiento. puedes agregar tus fotos ahora y quedarán en espera de una descripción.
+
+journal.window.sources.folders.photos.originals.heading = tamaño de archivos de fotos
+
+journal.window.sources.folders.photos.originals.choose.label = conservar archivos originales de fotos
+
+journal.window.sources.folders.photos.originals.choose.desc = de forma predeterminada, tu diario guarda una copia pequeña de cada foto. activa esto para guardar también archivos originales JPEG, PNG, WebP o GIF de hasta 64 MB de las fotos elegidas. tus originales se quedan en esta carpeta de cualquier modo.
+
+journal.window.sources.folders.photos.originals.steady.label = conservar archivos originales de fotos de ahora en adelante
+
+journal.window.sources.folders.photos.originals.steady.desc = guarda archivos originales JPEG, PNG, WebP o GIF de hasta 64 MB para fotos nuevas y períodos que amplíes de ahora en adelante. las fotos que ya están en el período elegido quedan como están.
+
+journal.window.sources.folders.photos.originals.saved = guardado
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+    [one] agregar 1 foto
+    [many] agregar { $count } de fotos
+    *[other] agregar { $count } fotos
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+    [one] 1 elemento quedó fuera
+    [many] { $count } de elementos quedaron fuera
+    *[other] { $count } elementos quedaron fuera
+    }
+
+journal.window.sources.folders.photos.leftout.note = no se guarda el contenido de las fotos que quedaron fuera. las fotos apartadas para revisar se pueden incluir abajo cuando aparezcan en la lista.
+
+journal.window.sources.folders.photos.reason.undated = sin fecha de toma
+
+journal.window.sources.folders.photos.reason.uncertain = sin marcar en una carpeta mixta
+
+journal.window.sources.folders.photos.reason.rejected = marcadas como rechazadas
+
+journal.window.sources.folders.photos.reason.near.duplicates = fotos casi duplicadas
+
+journal.window.sources.folders.photos.reason.videos = videos
+
+journal.window.sources.folders.photos.reason.saved.shared = imágenes guardadas y compartidas
+
+journal.window.sources.folders.photos.reason.busy.moments = tomas adicionales en momentos con muchas fotos
+
+journal.window.sources.folders.photos.reason.screenshots = capturas de pantalla
+
+journal.window.sources.folders.photos.reason.noise = descartadas como ruido
+
+journal.window.sources.folders.photos.bringing.heading = agregando las fotos que elegiste
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+    [one] { $done } de 1 foto recibida de { $device }.
+    [many] { $done } de { $total } de fotos recibidas de { $device }.
+    *[other] { $done } de { $total } fotos recibidas de { $device }.
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+    [one] { $done } de 1 foto recibida.
+    [many] { $done } de { $total } de fotos recibidas.
+    *[other] { $done } de { $total } fotos recibidas.
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = en tu diario
+
+journal.window.sources.folders.photos.bringing.stat.pending = en espera de descripción
+
+journal.window.sources.folders.photos.bringing.stat.waiting = en espera en el dispositivo
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+    [one] en espera de que { $device } se vuelva a conectar. 1 foto sigue en espera ahí.
+    [many] en espera de que { $device } se vuelva a conectar. { $waiting } de fotos siguen en espera ahí.
+    *[other] en espera de que { $device } se vuelva a conectar. { $waiting } fotos siguen en espera ahí.
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+    [one] en espera de que tu dispositivo se vuelva a conectar. 1 foto sigue en espera ahí.
+    [many] en espera de que tu dispositivo se vuelva a conectar. { $waiting } de fotos siguen en espera ahí.
+    *[other] en espera de que tu dispositivo se vuelva a conectar. { $waiting } fotos siguen en espera ahí.
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = seguir o pausar el historial anterior en estado
+
+journal.window.sources.folders.photos.bringing.status.paused = el procesamiento del historial anterior está en pausa en estado. las fotos de hoy se siguen describiendo cuando llegan; las fotos anteriores quedan en espera de descripción.
+
+journal.window.sources.folders.photos.bringing.status.paused.link = abrir estado
+
+journal.window.sources.folders.photos.paused.heading = las fotos de la carpeta están en pausa
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+    [one] en pausa. { $done } de 1 foto recibida. no se reciben más fotos hasta que reanudes.
+    [many] en pausa. { $done } de { $total } de fotos recibidas. no se reciben más fotos hasta que reanudes.
+    *[other] en pausa. { $done } de { $total } fotos recibidas. no se reciben más fotos hasta que reanudes.
+    }
+
+journal.window.sources.folders.photos.paused.steady = no entran fotos de esta carpeta mientras está en pausa. las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.action.pause = pausar
+
+journal.window.sources.folders.photos.action.resume = reanudar
+
+journal.window.sources.folders.photos.action.bring.older = agregar fotos anteriores
+
+journal.window.sources.folders.photos.action.widen = ampliar período
+
+journal.window.sources.folders.photos.action.turn.off = desactivar fotos de la carpeta
+
+journal.window.sources.folders.photos.action.view.journal = ver fotos en tu diario
+
+journal.window.sources.folders.photos.steady.boundary = una foto que ya está en tu diario se queda si la eliminas de esta carpeta.
+
+journal.window.sources.folders.photos.prefs.heading = configuración de fotos
+
+journal.window.sources.folders.photos.widen.heading = agregar fotos anteriores
+
+journal.window.sources.folders.photos.widen.intro = elige un período más amplio abajo para ver cuántas fotos, días y pensamientos adicionales agregaría antes de que entre algo.
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+    [one] +1 foto
+    [many] +{ $count } de fotos
+    *[other] +{ $count } fotos
+    }
+
+journal.window.sources.folders.photos.widen.total = { $count } en total
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+    [one] agregar 1 foto más
+    [many] agregar { $count } de fotos más
+    *[other] agregar { $count } fotos más
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = solo se agregan las fotos adicionales de este período; las fotos que ya están en tu diario no se vuelven a copiar.
+
+journal.window.sources.folders.photos.fact.in.journal = en tu diario
+
+journal.window.sources.folders.photos.fact.chosen = elegidas
+
+journal.window.sources.folders.photos.fact.range = período
+
+journal.window.sources.folders.photos.fact.range.since = desde { $start } hasta hoy
+
+journal.window.sources.folders.photos.fact.range.today = desde que empezaste
+
+journal.window.sources.folders.photos.fact.device = dispositivo
+
+journal.window.sources.folders.photos.fact.last.added = última foto agregada
+
+journal.window.sources.folders.photos.fact.last.checked = última revisión
+
+journal.window.sources.folders.photos.fact.originals = originales
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+    [one] 1 foto configurada para conservar el archivo original
+    [many] { $count } de fotos configuradas para conservar los archivos originales
+    *[other] { $count } fotos configuradas para conservar los archivos originales
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = ya en tu diario
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+    [one] 1 foto coincidió con una foto existente
+    [many] { $count } de fotos coincidieron con fotos existentes
+    *[other] { $count } fotos coincidieron con fotos existentes
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = enlazadas sin agregar otra copia.
+
+journal.window.sources.folders.photos.fact.unavailable = no disponibles
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+    [one] 1 foto no disponible
+    [many] { $count } de fotos no disponibles
+    *[other] { $count } fotos no disponibles
+    }
+
+journal.window.sources.folders.photos.fact.trashed = fotos que moviste a la papelera
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+    [one] 1 foto no volverá automáticamente
+    [many] { $count } de fotos no volverán automáticamente
+    *[other] { $count } fotos no volverán automáticamente
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } solo en la nube (sin descargar en el dispositivo)
+
+journal.window.sources.folders.photos.avail.offline = { $count } en una unidad sin conexión
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } sin poder leerse en el dispositivo
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } en espera de descarga desde la nube
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+    [one] 1 archivo original no compatible (más de 64 MB o tipo no compatible)
+    [many] { $count } de archivos originales no compatibles (más de 64 MB o tipo no compatible)
+    *[other] { $count } archivos originales no compatibles (más de 64 MB o tipo no compatible)
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = ¿desactivar las fotos de la carpeta?
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = esto deja de agregar fotos de esta carpeta a tu diario y borra los detalles examinados de sus fotos y su configuración.
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = las fotos que ya están en tu diario se quedan.
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = los demás archivos de esta carpeta siguen entrando a tu diario como antes.
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = puedes volver a activar las fotos de la carpeta más adelante desde la app de solstone en { $device }.
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = puedes volver a activar las fotos de la carpeta más adelante desde la app de solstone en tu dispositivo.
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = mantener fotos activadas
+
+journal.window.sources.folders.photos.off.heading = las fotos de la carpeta están desactivadas
+
+journal.window.sources.folders.photos.off.body = las fotos que ya están en tu diario se quedan. para volver a agregar fotos de esta carpeta, actívalas de nuevo en la app de solstone en { $device }.
+
+journal.window.sources.folders.photos.off.body.nodevice = las fotos que ya están en tu diario se quedan. para volver a agregar fotos de esta carpeta, actívalas de nuevo en la app de solstone en tu dispositivo.
+
+journal.window.sources.folders.photos.attn.grant.lost = la app de solstone en { $device } perdió el acceso a esta carpeta. no pueden entrar fotos nuevas hasta que se restablezca el acceso. las fotos que ya están en tu diario se quedan. vuelve a abrir la app de solstone en { $device } y concede de nuevo el acceso a la carpeta.
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = la app de solstone perdió el acceso a esta carpeta. no pueden entrar fotos nuevas hasta que se restablezca el acceso. las fotos que ya están en tu diario se quedan. vuelve a abrir la app de solstone en tu dispositivo y concede de nuevo el acceso a la carpeta.
+
+journal.window.sources.folders.photos.attn.volume.offline = la unidad que contiene esta carpeta no está conectada en { $device }. las fotos esperan hasta que la unidad vuelva a conectarse. las fotos que ya están en tu diario se quedan. vuelve a conectar la unidad y abre la app de solstone en { $device }.
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = la unidad que contiene esta carpeta no está conectada. las fotos esperan hasta que la unidad vuelva a conectarse. las fotos que ya están en tu diario se quedan. vuelve a conectar la unidad y abre la app de solstone en tu dispositivo.
+
+journal.window.sources.folders.photos.attn.access.limited = la app de solstone en { $device } solo tiene acceso parcial a esta carpeta. no pueden entrar fotos nuevas hasta que se conceda acceso completo a la carpeta. las fotos que ya están en tu diario se quedan. abre la app de solstone en { $device } para actualizar el acceso a la carpeta.
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = la app de solstone solo tiene acceso parcial a esta carpeta. no pueden entrar fotos nuevas hasta que se conceda acceso completo a la carpeta. las fotos que ya están en tu diario se quedan. abre la app de solstone en tu dispositivo para actualizar el acceso a la carpeta.
+
+journal.window.sources.folders.photos.attn.folder.missing = no se encontró esta carpeta en su ubicación guardada en { $device }. las fotos que ya están en tu diario se quedan. abre la app de solstone en { $device } para revisar o volver a conectar la carpeta.
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = no se encontró esta carpeta en su ubicación guardada. las fotos que ya están en tu diario se quedan. abre la app de solstone en tu dispositivo para revisar o volver a conectar la carpeta.
+
+journal.window.sources.folders.photos.attn.generic = las fotos de esta carpeta en { $device } necesitan atención antes de que puedan entrar fotos nuevas. las fotos que ya están en tu diario se quedan. abre la app de solstone en { $device } para revisar esta carpeta.
+
+journal.window.sources.folders.photos.attn.generic.nodevice = las fotos de esta carpeta necesitan atención antes de que puedan entrar fotos nuevas. las fotos que ya están en tu diario se quedan. abre la app de solstone en tu dispositivo para revisar esta carpeta.
+
+journal.window.sources.folders.photos.row.attn.grant.lost = se perdió el acceso a la carpeta en { $device }
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = se perdió el acceso a la carpeta
+
+journal.window.sources.folders.photos.row.attn.volume.offline = unidad sin conexión en { $device }
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = unidad sin conexión
+
+journal.window.sources.folders.photos.row.attn.access.limited = acceso parcial a la carpeta en { $device }
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = acceso parcial a la carpeta
+
+journal.window.sources.folders.photos.row.attn.folder.missing = carpeta no encontrada en { $device }
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = carpeta no encontrada
+
+journal.window.sources.folders.photos.row.attn.generic = abre la app de solstone en { $device } para revisar las fotos de la carpeta
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = abre la app de solstone para revisar las fotos de la carpeta
+
+journal.window.sources.folders.photos.review.heading = fotos apartadas para revisar
+
+journal.window.sources.folders.photos.review.lede = estas fotos quedaron fuera automáticamente, como las fotos sin fecha de toma o sin marcar en una carpeta mixta. incluye las que quieras en tu diario.
+
+journal.window.sources.folders.photos.review.lede.attention = estas fotos quedaron fuera automáticamente. soluciona primero el problema de la carpeta de arriba antes de agregar alguna a tu diario.
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+    [one] revisar 1 foto que quedó fuera
+    [many] revisar { $count } de fotos que quedaron fuera
+    *[other] revisar { $count } fotos que quedaron fuera
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = sin fecha de toma ({ $count })
+
+journal.window.sources.folders.photos.review.tab.uncertain = sin marcar ({ $count })
+
+journal.window.sources.folders.photos.review.tab.all = todas las apartadas ({ $count })
+
+journal.window.sources.folders.photos.review.tablist.label = categorías de fotos que quedaron fuera
+
+journal.window.sources.folders.photos.review.meta.nodate = sin fecha de toma
+
+journal.window.sources.folders.photos.review.meta.marked = marcada por ti
+
+journal.window.sources.folders.photos.review.meta.cloud.only = solo en la nube
+
+journal.window.sources.folders.photos.review.meta.offline = unidad sin conexión
+
+journal.window.sources.folders.photos.review.meta.unavailable = no disponible
+
+journal.window.sources.folders.photos.review.action.include = incluir
+
+journal.window.sources.folders.photos.review.action.add = agregar al diario
+
+journal.window.sources.folders.photos.review.action.add.paused = agregar al reanudar
+
+journal.window.sources.folders.photos.review.included.choose = incluida en tu selección. entrará cuando confirmes arriba.
+
+journal.window.sources.folders.photos.review.included.active = agregada a tu selección.
+
+journal.window.sources.folders.photos.review.included.paused = agregada a tu selección. entrará cuando reanudes.
+
+journal.window.sources.folders.photos.review.empty = no quedan fotos por revisar en esta pestaña.
+
+journal.window.sources.folders.photos.review.loading = cargando fotos para revisar…
+
+journal.window.sources.folders.photos.review.show.more = mostrar más ({ $remaining } por ver)

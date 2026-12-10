@@ -25197,455 +25197,479 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e6b696e642e7472616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e6c656465 = chaque dossier se configure dans l’app solstone sur l’appareil où il se trouve.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572 = bring in older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572 = recevoir des photos plus anciennes
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365 = pause
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365 = mettre en pause
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65 = resume
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65 = reprendre
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666 = turn off folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666 = désactiver les photos du dossier
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c = view photos in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c = voir les photos dans ton journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e = widen range
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e = élargir la période
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e = back to sources
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e = retour aux sources
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479 = this link didn't name which device's folder to open. pick the folder from sources to open its photo settings.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479 = ce lien ne précisait pas l’appareil du dossier à ouvrir. choisis le dossier dans les sources pour ouvrir ses paramètres photo.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564 = the solstone app on { $device } only has partial access to this folder. no new photos can come in until full folder access is granted. photos already in your journal stay. open the solstone app on { $device } to update folder access.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564 = l’app solstone sur { $device } n’a qu’un accès partiel à ce dossier. aucune nouvelle photo ne peut arriver tant que l’accès complet au dossier n’est pas autorisé. les photos déjà dans ton journal y restent. ouvre l’app solstone sur { $device } pour mettre à jour l’accès au dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = the solstone app only has partial access to this folder. no new photos can come in until full folder access is granted. photos already in your journal stay. open the solstone app on your device to update folder access.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = l’app solstone n’a qu’un accès partiel à ce dossier. aucune nouvelle photo ne peut arriver tant que l’accès complet au dossier n’est pas autorisé. les photos déjà dans ton journal y restent. ouvre l’app solstone sur ton appareil pour mettre à jour l’accès au dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67 = this folder wasn't found at its saved location on { $device }. photos already in your journal stay. open the solstone app on { $device } to check or reconnect the folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67 = ce dossier est introuvable à son emplacement enregistré sur { $device }. les photos déjà dans ton journal y restent. ouvre l’app solstone sur { $device } pour vérifier ou reconnecter le dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = this folder wasn't found at its saved location. photos already in your journal stay. open the solstone app on your device to check or reconnect the folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = ce dossier est introuvable à son emplacement enregistré. les photos déjà dans ton journal y restent. ouvre l’app solstone sur ton appareil pour vérifier ou reconnecter le dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963 = folder photos on { $device } need attention before new photos can come in. photos already in your journal stay. open the solstone app on { $device } to check this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963 = les photos du dossier sur { $device } sont à vérifier avant que de nouvelles photos puissent arriver. les photos déjà dans ton journal y restent. ouvre l’app solstone sur { $device } pour vérifier ce dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365 = folder photos need attention before new photos can come in. photos already in your journal stay. open the solstone app on your device to check this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365 = les photos du dossier sont à vérifier avant que de nouvelles photos puissent arriver. les photos déjà dans ton journal y restent. ouvre l’app solstone sur ton appareil pour vérifier ce dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374 = the solstone app on { $device } lost access to this folder. no new photos can come in until access is restored. photos already in your journal stay. reopen the solstone app on { $device } and grant folder access again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374 = l’app solstone sur { $device } a perdu l’accès à ce dossier. aucune nouvelle photo ne peut arriver tant que l’accès n’est pas rétabli. les photos déjà dans ton journal y restent. rouvre l’app solstone sur { $device } et autorise à nouveau l’accès au dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = the solstone app lost access to this folder. no new photos can come in until access is restored. photos already in your journal stay. reopen the solstone app on your device and grant folder access again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = l’app solstone a perdu l’accès à ce dossier. aucune nouvelle photo ne peut arriver tant que l’accès n’est pas rétabli. les photos déjà dans ton journal y restent. rouvre l’app solstone sur ton appareil et autorise à nouveau l’accès au dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65 = the drive holding this folder isn't connected on { $device }. photos wait until the drive is back. photos already in your journal stay. reconnect the drive and open the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65 = le disque qui contient ce dossier n’est pas connecté sur { $device }. les photos attendent le retour du disque. les photos déjà dans ton journal y restent. reconnecte le disque et ouvre l’app solstone sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = the drive holding this folder isn't connected. photos wait until the drive is back. photos already in your journal stay. reconnect the drive and open the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = le disque qui contient ce dossier n’est pas connecté. les photos attendent le retour du disque. les photos déjà dans ton journal y restent. reconnecte le disque et ouvre l’app solstone sur ton appareil.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79 = { $count } cloud-only (not downloaded on device)
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79 = uniquement dans le cloud (non téléchargées sur l’appareil) : { $count }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67 = { $count } waiting for cloud download
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67 = en attente de téléchargement depuis le cloud : { $count }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65 = { $count } on an offline drive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65 = sur un disque hors ligne : { $count }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65 = { $count } unreadable on device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65 = illisibles sur l’appareil : { $count }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e737570706f727465642e6f726967696e616c = { $i18nCategory ->
-    [one] 1 original file not supported (over 64 MB or unsupported type)
-   *[other] { $count } original files not supported (over 64 MB or unsupported type)
+    [one] { $count } fichier d’origine non pris en charge (plus de 64 Mo ou type non pris en charge)
+    [many] { $count } de fichiers d’origine non pris en charge (plus de 64 Mo ou type non pris en charge)
+   *[other] { $count } fichiers d’origine non pris en charge (plus de 64 Mo ou type non pris en charge)
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67 = bringing in your chosen photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67 = réception des photos choisies
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e65 = { $i18nCategory ->
-    [one] waiting for { $device } to reconnect. 1 photo is still waiting there.
-   *[other] waiting for { $device } to reconnect. { $waiting } photos are still waiting there.
+    [one] en attente de la reconnexion de l’appareil { $device }. { $waiting } photo y attend encore.
+    [many] en attente de la reconnexion de l’appareil { $device }. { $waiting } de photos y attendent encore.
+   *[other] en attente de la reconnexion de l’appareil { $device }. { $waiting } photos y attendent encore.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e652e6e6f646576696365 = { $i18nCategory ->
-    [one] waiting for your device to reconnect. 1 photo is still waiting there.
-   *[other] waiting for your device to reconnect. { $waiting } photos are still waiting there.
+    [one] en attente de la reconnexion de ton appareil. { $waiting } photo y attend encore.
+    [many] en attente de la reconnexion de ton appareil. { $waiting } de photos y attendent encore.
+   *[other] en attente de la reconnexion de ton appareil. { $waiting } photos y attendent encore.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
-    [one] { $done } of 1 photo received from { $device }.
-   *[other] { $done } of { $total } photos received from { $device }.
+    [one] { $done } sur { $total } photo reçue depuis { $device }.
+    [many] { $done } sur { $total } de photos reçues depuis { $device }.
+   *[other] { $done } sur { $total } photos reçues depuis { $device }.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f67726573732e6e6f646576696365 = { $i18nCategory ->
-    [one] { $done } of 1 photo received.
-   *[other] { $done } of { $total } photos received.
+    [one] { $done } sur { $total } photo reçue.
+    [many] { $done } sur { $total } de photos reçues.
+   *[other] { $done } sur { $total } photos reçues.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c = in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c = dans ton journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67 = awaiting description
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67 = en attente de description
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67 = waiting on device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67 = en attente sur l’appareil
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b = follow or pause older history on status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b = suivre ou mettre en pause l’historique plus ancien dans l’état du journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = older-history processing is paused on status. photos from today are still described when they land; older photos wait to be described.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = le traitement de l’historique plus ancien est en pause dans l’état du journal. les photos d’aujourd’hui continuent d’être décrites à leur arrivée ; les photos plus anciennes attendent d’être décrites.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = open status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = ouvrir la page d’état
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e636f6e6669726d = { $i18nCategory ->
-    [one] bring in 1 photo
-   *[other] bring in { $count } photos
+    [one] recevoir { $count } photo
+    [many] recevoir { $count } de photos
+   *[other] recevoir { $count } photos
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465 = scan finished. no photos come in until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465 = analyse terminée. aucune photo n’arrive avant ton choix.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = this folder already brought files into your journal. older photos stay out by default until you pick a range below.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564 = ce dossier a déjà importé des fichiers dans ton journal. les photos plus anciennes restent exclues par défaut tant que tu ne choisis pas une période ci-dessous.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = this folder's photo controls are unavailable while folder photos are off. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479 = les commandes photo de ce dossier sont indisponibles tant que les photos de dossiers sont désactivées. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = folder photos are turned off on this journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465 = les photos de dossiers sont désactivées dans ce journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e = couldn't save that change. try again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e = impossible d’enregistrer cette modification. réessaie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164 = couldn't load photo settings for this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164 = impossible de charger les paramètres photo de ce dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79 = your journal is open in read-only mode, so photo settings can't be changed right now.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79 = ton journal est ouvert en lecture seule ; les paramètres photo ne peuvent donc pas être modifiés pour l’instant.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265 = a journal restore is in progress. try again once it finishes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265 = une restauration du journal est en cours. réessaie une fois qu’elle est terminée.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = each photo is described once so you can search it. originals stay in your folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65 = chaque photo est décrite une fois pour que tu puisses la retrouver. les originaux restent dans ton dossier.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6166746572 = .
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = older days are processed newest first, behind recent days. you can pause or resume older history any time on
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265 = les jours anciens sont traités du plus récent au plus ancien, après les jours récents. tu peux mettre en pause ou reprendre leur traitement à tout moment dans
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b = status
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b = l’état du journal
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6d6f72652e70686f746f73 = { $i18nCategory ->
-    [one] 1 more photo
-   *[other] { $count } more photos
+    [one] { $count } photo de plus
+    [many] { $count } de photos en plus
+   *[other] { $count } photos de plus
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67 = thinking isn't set up yet. your photos can still come in now and wait to be described.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67 = la réflexion n’est pas encore configurée. tes photos peuvent déjà arriver et attendre leur description.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e70686f746f73 = { $i18nCategory ->
-    [one] 1 photo
+    [one] { $count } photo
+    [many] { $count } de photos
    *[other] { $count } photos
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973 = 0 past days
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973 = 0 jour passé
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73 = 0 older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73 = 0 photo plus ancienne
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473 = 0 segments
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473 = 0 segment
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473 = 0 thoughts to catch up
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473 = 0 réflexion à rattraper
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963 = this folder looks like an exported photo library. photos here are handled as regular folder photos, and export sidecar files aren't read for dates or captions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963 = ce dossier ressemble à une photothèque exportée. ses photos sont traitées comme des photos de dossier ordinaires, et les fichiers annexes de l’exportation ne sont pas lus pour les dates ni les légendes.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574 = this folder looks like a Google Takeout export. photos here are handled as regular folder photos, and any sidecar JSON files aren't read for dates or captions.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574 = ce dossier ressemble à une exportation Google Takeout. ses photos sont traitées comme des photos de dossier ordinaires, et les éventuels fichiers JSON annexes ne sont pas lus pour les dates ni les légendes.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e = chosen
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e = choisies
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365 = device
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365 = appareil
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573 = already in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573 = déjà dans ton journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562 = linked without adding another copy.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562 = lien créé sans ajouter d’autre copie.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e76616c7565 = { $i18nCategory ->
-    [one] 1 photo matched an existing photo
-   *[other] { $count } photos matched existing photos
+    [one] { $count } photo correspond à une photo existante
+    [many] { $count } de photos correspondent à des photos existantes
+   *[other] { $count } photos correspondent à des photos existantes
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c = in your journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c = dans ton journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564 = last photo added
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564 = dernier ajout de photo
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564 = last checked
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564 = dernière vérification
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73 = originals
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73 = originaux
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c732e76616c7565 = { $i18nCategory ->
-    [one] 1 photo set to keep original file
-   *[other] { $count } photos set to keep original files
+    [one] { $count } photo configurée pour conserver le fichier d’origine
+    [many] { $count } de photos configurées pour conserver les fichiers d’origine
+   *[other] { $count } photos configurées pour conserver les fichiers d’origine
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765 = range
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765 = période
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365 = { $start } to today
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365 = de { $start } à aujourd’hui
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179 = from when you started
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179 = depuis le démarrage
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564 = moved to trash by you
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564 = mises à la corbeille par toi
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e747261736865642e76616c7565 = { $i18nCategory ->
-    [one] 1 photo won't come back automatically
-   *[other] { $count } photos won't come back automatically
+    [one] { $count } photo ne reviendra pas automatiquement
+    [many] { $count } de photos ne reviendront pas automatiquement
+   *[other] { $count } photos ne reviendront pas automatiquement
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65 = unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65 = indisponible
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c652e76616c7565 = { $i18nCategory ->
-    [one] 1 photo unavailable
-   *[other] { $count } photos unavailable
+    [one] { $count } photo indisponible
+    [many] { $count } de photos indisponibles
+   *[other] { $count } photos indisponibles
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65 = folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65 = photos du dossier
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67 = what kind of folder is this?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67 = de quel type de dossier s’agit-il ?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f = this sets how careful your journal is about photos whose origin isn't clear.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f = ce choix détermine la prudence de ton journal envers les photos dont l’origine n’est pas claire.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363 = holds documents, downloads, or shared files alongside photos. dated photos from a device camera folder and dated photos you marked come in automatically; other unmarked photos stay out unless profile pic suggestions are on and they show someone your journal recognizes near a moment.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363 = contient des documents, téléchargements ou fichiers partagés en plus des photos. les photos datées issues d’un dossier d’appareil photo ou marquées par toi arrivent automatiquement ; les autres, non marquées, restent exclues sauf si les suggestions de photos de profil sont activées et que ces photos montrent une personne reconnue par ton journal près d’un moment.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65 = mixed folder
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65 = dossier mixte
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c = keep current kind
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c = garder le type actuel
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d = change folder kind
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d = modifier le type de dossier
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65 = change folder kind?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65 = modifier le type de dossier ?
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564 = switching to mixed folder uses stricter rules for photos not yet in your journal. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564 = passer en dossier mixte applique des règles plus strictes aux photos qui ne sont pas encore dans ton journal. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c = switching to personal photo collection will include more dated photos in your chosen range, and may bring in additional photos from { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c = passer en collection personnelle de photos inclura plus de photos datées dans ta période choisie, et des photos supplémentaires pourront arriver depuis { $device }. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365 = switching to personal photo collection will include more dated photos in your chosen range, and may bring in additional photos from your device. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365 = passer en collection personnelle de photos inclura plus de photos datées dans ta période choisie, et des photos supplémentaires pourront arriver depuis ton appareil. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363 = mostly your own photos, like a camera backup or trip folder. dated photos come in while screenshots, videos, and near-duplicates stay out.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363 = surtout tes propres photos, comme une sauvegarde d’appareil photo ou un dossier de voyage. les photos datées arrivent, tandis que les captures d’écran, les vidéos et les quasi-doublons restent exclus.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65 = personal photo collection
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65 = collection personnelle de photos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67 = updating counts…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67 = mise à jour des nombres en cours…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465 = no photo content is kept for anything left out. photos set aside for review can be included below when listed.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465 = le contenu des photos exclues n’est pas conservé. les photos mises de côté pour examen peuvent être incluses ci-dessous lorsqu’elles figurent dans la liste.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e73756d6d617279 = { $i18nCategory ->
-    [one] 1 item left out
-   *[other] { $count } items left out
+    [one] { $count } élément exclu
+    [many] { $count } d’éléments exclus
+   *[other] { $count } éléments exclus
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479 = photos already in your journal stay. to start bringing photos from this folder again, turn them back on in the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479 = les photos déjà dans ton journal y restent. pour recommencer à recevoir des photos de ce dossier, réactive-les dans l’app solstone sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = photos already in your journal stay. to start bringing photos from this folder again, turn them back on in the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365 = les photos déjà dans ton journal y restent. pour recommencer à recevoir des photos de ce dossier, réactive-les dans l’app solstone sur ton appareil.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = folder photos are off
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67 = les photos du dossier sont désactivées
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = by default, your journal saves a small copy of each photo. turn this on to also save original JPEG, PNG, WebP, or GIF files up to 64 MB for chosen photos. your originals stay in this folder either way.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363 = par défaut, ton journal enregistre une petite copie de chaque photo. active cette option pour aussi enregistrer les fichiers JPEG, PNG, WebP ou GIF d’origine jusqu’à 64 Mo pour les photos choisies. tes originaux restent dans ce dossier dans tous les cas.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c = keep original photo files
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c = conserver les fichiers photo d’origine
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67 = photo file size
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67 = taille des fichiers photo
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564 = saved
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564 = enregistré
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363 = saves original JPEG, PNG, WebP, or GIF files up to 64 MB for new photos and newly widened ranges going forward. photos already in your chosen range stay as they are.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363 = cette option enregistre désormais les fichiers JPEG, PNG, WebP ou GIF d’origine jusqu’à 64 Mo pour les nouvelles photos et les périodes élargies par la suite. les photos déjà dans ta période choisie restent telles quelles.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c = keep original photo files going forward
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c = conserver les fichiers photo d’origine à partir de maintenant
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
-    [one] paused at { $done } of 1 photo received. no more photos are coming in until you resume.
-   *[other] paused at { $done } of { $total } photos received. no more photos are coming in until you resume.
+    [one] en pause à { $done } sur { $total } photo reçue. aucune autre photo n’arrive avant la reprise.
+    [many] en pause à { $done } sur { $total } de photos reçues. aucune autre photo n’arrive avant la reprise.
+   *[other] en pause à { $done } sur { $total } photos reçues. aucune autre photo n’arrive avant la reprise.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67 = folder photos are paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67 = les photos du dossier sont en pause
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479 = no photos are coming in from this folder while paused. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479 = aucune photo n’arrive de ce dossier pendant la pause. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67 = photo settings
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67 = paramètres photo
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e636f756e74 = { $i18nCategory ->
-    [one] 1 photo
+    [one] { $count } photo
+    [many] { $count } de photos
    *[other] { $count } photos
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572 = new matching photos come in automatically as they appear in this folder. you can widen this range later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572 = les nouvelles photos qui correspondent arrivent automatiquement à mesure qu’elles apparaissent dans ce dossier. tu peux élargir cette période plus tard.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74 = 0 older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74 = 0 photo plus ancienne
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479 = open the solstone app on { $device } to scan this folder's photo details first. no photos come in until you review what was found and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479 = ouvre l’app solstone sur { $device } pour analyser d’abord les détails des photos de ce dossier. aucune photo n’arrive avant que tu examines ce qui a été trouvé et que tu choisisses.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365 = open the solstone app on your device to scan this folder's photo details first. no photos come in until you review what was found and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365 = ouvre l’app solstone sur ton appareil pour analyser d’abord les détails des photos de ce dossier. aucune photo n’arrive avant que tu examines ce qui a été trouvé et que tu choisisses.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564 = this folder already brings files into your journal. open the solstone app on { $device } to scan its photos; older photos won't come in unless you choose a range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564 = ce dossier importe déjà des fichiers dans ton journal. ouvre l’app solstone sur { $device } pour analyser ses photos ; les photos plus anciennes n’arriveront pas sauf si tu choisis une période.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365 = this folder already brings files into your journal. open the solstone app on your device to scan its photos; older photos won't come in unless you choose a range.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365 = ce dossier importe déjà des fichiers dans ton journal. ouvre l’app solstone sur ton appareil pour analyser ses photos ; les photos plus anciennes n’arriveront pas sauf si tu choisis une période.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473 = extra shots in busy moments
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473 = prises de vue en trop dans les moments chargés
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573 = near-duplicates
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573 = quasi-doublons
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365 = left out as noise
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365 = clichés écartés à la description
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564 = marked as rejected
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564 = marquées comme rejetées
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564 = saved and shared images
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564 = images enregistrées et partagées
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473 = screenshots
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473 = captures d’écran
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e = not marked in a mixed folder
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e = non marquées dans un dossier mixte
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564 = no date taken
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564 = sans date de prise de vue
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73 = videos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73 = vidéos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464 = add to journal
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464 = ajouter au journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564 = add when resumed
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564 = ajouter à la reprise
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465 = include
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465 = inclure
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479 = no photos left to review in this tab.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479 = plus aucune photo à examiner dans cet onglet.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e666f6c642e73756d6d617279 = { $i18nCategory ->
-    [one] review 1 left-out photo
-   *[other] review { $count } left-out photos
+    [one] examiner { $count } photo exclue
+    [many] examiner { $count } de photos exclues
+   *[other] examiner { $count } photos exclues
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67 = photos set aside for review
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67 = photos mises de côté pour examen
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665 = added to your selection.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665 = ajoutée à ta sélection.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365 = included in your selection. it will come in when you confirm above.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365 = incluse dans ta sélection. elle arrivera quand tu confirmeras ci-dessus.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564 = added to your selection. it will come in once you resume.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564 = ajoutée à ta sélection. elle arrivera dès que tu reprendras.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465 = these photos stayed out automatically, such as photos with no date taken or unmarked in a mixed folder. include any you want in your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465 = ces photos ont été exclues automatiquement, par exemple sans date de prise de vue ou non marquées dans un dossier mixte. inclus celles que tu veux dans ton journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e = these photos stayed out automatically. fix the folder issue above before adding any to your journal.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e = ces photos ont été exclues automatiquement. résous le problème du dossier ci-dessus avant d’en ajouter à ton journal.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67 = loading photos to review…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67 = chargement des photos à examiner…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79 = cloud-only
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79 = uniquement dans le cloud
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564 = marked by you
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564 = marquée par toi
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465 = no date taken
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465 = sans date de prise de vue
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65 = offline drive
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65 = disque hors ligne
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65 = unavailable
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65 = indisponible
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265 = show more ({ $remaining } left)
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265 = afficher plus (encore { $remaining })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c = all set aside ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c = toutes mises de côté ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e = not marked ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e = non marquées ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564 = no date taken ({ $count })
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564 = sans date de prise de vue ({ $count })
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c = left-out photo categories
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c = catégories de photos exclues
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365 = choose what comes in
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365 = choisir ce qui entre dans ton journal
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765 = manage photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765 = gérer les photos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e = open photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e = ouvrir les photos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564 = partial folder access on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564 = accès partiel au dossier sur { $device }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = partial folder access
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365 = accès partiel au dossier
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67 = folder not found on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67 = dossier introuvable sur { $device }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = folder not found
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365 = dossier introuvable
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963 = open the solstone app on { $device } to check folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963 = ouvre l’app solstone sur { $device } pour vérifier les photos du dossier
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365 = open the solstone app to check folder photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365 = ouvre l’app solstone pour vérifier les photos du dossier
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374 = folder access lost on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374 = accès au dossier perdu sur { $device }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = folder access lost
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365 = accès au dossier perdu
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65 = drive offline on { $device }
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65 = disque hors ligne sur { $device }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = drive offline
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365 = disque hors ligne
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6272696e67696e672e696e = { $i18nCategory ->
-    [one] bringing in { $done } of 1 photo
-   *[other] bringing in { $done } of { $total } photos
+    [one] réception : { $done } sur { $total } photo
+    [many] réception : { $done } sur { $total } de photos
+   *[other] réception : { $done } sur { $total } photos
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f7365 = { $i18nCategory ->
-    [one] scan finished · 1 photo ready to review
-   *[other] scan finished · { $count } photos ready to review
+    [one] analyse terminée · { $count } photo prête à examiner
+    [many] analyse terminée · { $count } de photos prêtes à examiner
+   *[other] analyse terminée · { $count } photos prêtes à examiner
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963 = scan finished · choose what comes in
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963 = analyse terminée · choisis ce qui entre dans ton journal
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c = { $i18nCategory ->
-    [one] 1 photo in your journal
-   *[other] { $count } photos in your journal
+    [one] { $count } photo dans ton journal
+    [many] { $count } de photos dans ton journal
+   *[other] { $count } photos dans ton journal
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65 = 0 photos in your journal · new matching photos come in as they appear
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65 = 0 photo dans ton journal · les nouvelles photos qui correspondent arrivent à mesure qu’elles apparaissent
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c = photos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = folder photos off · photos already in your journal stay
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666 = photos du dossier désactivées · les photos déjà dans ton journal y restent
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e6261636b66696c6c = { $i18nCategory ->
-    [one] paused at { $done } of 1 photo
-   *[other] paused at { $done } of { $total } photos
+    [one] en pause à { $done } sur { $total } photo
+    [many] en pause à { $done } sur { $total } de photos
+   *[other] en pause à { $done } sur { $total } photos
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479 = folder photos paused
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479 = photos du dossier en pause
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479 = ready to scan photos in the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479 = photos prêtes à analyser dans l’app solstone sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365 = ready to scan photos in the solstone app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365 = photos prêtes à analyser dans l’app solstone.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564 = photo scan paused on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564 = analyse des photos en pause sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = photo scan paused.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = analyse des photos en pause.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67 = scanning photos in this folder…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67 = analyse des photos de ce dossier en cours…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67 = scanning photo details
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67 = analyse des détails des photos
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368 = only photo details are being checked right now. no photos come in until you choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368 = seuls les détails des photos sont vérifiés pour l’instant. aucune photo n’arrive avant ton choix.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e = checking for newly added or changed photos. your existing photos and choices stay as they are.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e = vérification des photos ajoutées ou modifiées en cours. tes photos existantes et tes choix restent tels quels.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564 = scan paused on { $device }. resume in solstone on that device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564 = analyse en pause sur { $device }. reprends-la dans solstone sur cet appareil.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = folder scan paused. resume in solstone on the device with this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = analyse du dossier en pause. reprends-la dans solstone sur l’appareil qui contient ce dossier.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f6772657373 = { $i18nCategory ->
-    [one] { $checked } of 1 item checked
-   *[other] { $checked } of { $total } items checked
+    [one] { $checked } sur { $total } élément vérifié
+    [many] { $checked } sur { $total } d’éléments vérifiés
+   *[other] { $checked } sur { $total } éléments vérifiés
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e636f756e74696e67 = { $i18nCategory ->
-    [one] 1 item checked so far
-   *[other] { $checked } items checked so far
+    [one] { $checked } élément vérifié pour l’instant
+    [many] { $checked } d’éléments vérifiés pour l’instant
+   *[other] { $checked } éléments vérifiés pour l’instant
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479 = starting photo scan…
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479 = démarrage de l’analyse des photos en cours…
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = a photo already in your journal stays if you delete it from this folder.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = une photo déjà dans ton journal y reste si tu la supprimes de ce dossier.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = other files in this folder still come into your journal as before.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = les autres fichiers de ce dossier continuent d’arriver dans ton journal comme avant.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = this stops bringing photos from this folder into your journal and clears its scanned photo details and settings.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = cette action arrête la réception des photos de ce dossier dans ton journal et efface les détails de son analyse photo et ses paramètres.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65 = you can turn folder photos back on later from the solstone app on { $device }.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65 = tu peux réactiver les photos du dossier plus tard depuis l’app solstone sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365 = you can turn folder photos back on later from the solstone app on your device.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365 = tu peux réactiver les photos du dossier plus tard depuis l’app solstone sur ton appareil.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f = photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f = les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c = keep photos on
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c = laisser les photos activées
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65 = turn off folder photos?
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65 = désactiver les photos du dossier ?
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e636f6e6669726d = { $i18nCategory ->
-    [one] bring in 1 more photo
-   *[other] bring in { $count } more photos
+    [one] recevoir { $count } photo de plus
+    [many] recevoir { $count } de photos en plus
+   *[other] recevoir { $count } photos de plus
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e64656c7461 = { $i18nCategory ->
-    [one] +1 photo
+    [one] +{ $count } photo
+    [many] +{ $count } de photos
    *[other] +{ $count } photos
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373 = only the additional photos in this range are brought in; photos already in your journal aren't copied again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373 = seules les photos supplémentaires de cette période sont reçues ; les photos déjà dans ton journal ne sont pas copiées de nouveau.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67 = bring in older photos
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67 = recevoir des photos plus anciennes
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f = pick a wider range below to see how many additional photos, days, and thoughts it would add before anything comes in.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f = choisis une période plus large ci-dessous pour voir combien de photos, de jours et de réflexions cela ajouterait avant que quoi que ce soit n’arrive.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c = { $count } total
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c = { $count } au total
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e7365676d656e7473 = { $i18nCategory ->
     [one] { $count } segment
@@ -25761,7 +25785,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e77696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = l’accès aux photos sur { $device } est limité ou désactivé, aucune nouvelle photo n’en arrive donc. autorise l’accès complet dans Réglages sur { $device }. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = l’accès aux photos sur { $device } est désactivé, aucune nouvelle photo n’en arrive donc. active solstone dans Réglages Système sur { $device }. les photos déjà dans ton journal y restent.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = l’accès aux photos est limité ou désactivé sur l’un de tes appareils, aucune nouvelle photo n’en arrive donc. autorise l’accès aux photos pour l’app solstone dans les réglages de cet appareil. les photos déjà dans ton journal y restent.
 
@@ -25779,7 +25803,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e65737479 = les photos arrivent dans ton journal quand l’app solstone est ouverte. les grands ensembles arrivent donc au fur et à mesure que tu ouvres l’app.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = photos come from your mac while it's awake, and from your other devices while the solstone app is open on them, so large sets can take a while.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e686f6e657374792e6d6163 = les photos arrivent depuis ton mac tant qu’il n’est pas en veille, et depuis tes autres appareils pendant que l’app solstone y est ouverte. les grands ensembles peuvent donc prendre du temps.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e69636c6f7564 = { $i18nCategory ->
     [one] { $count } photo attend son téléchargement depuis iCloud sur { $device }.
@@ -25847,13 +25871,13 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c706572 = après le démarrage, les nouvelles photos qui correspondent arrivent quand tu ouvres l’app solstone. tu peux élargir cette période plus tard.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = new photos that match come in from your mac while it's awake, after you start. you can widen this range later.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e68656c7065722e6d6163 = une fois que tu as démarré, les nouvelles photos qui correspondent arrivent depuis ton mac tant qu’il n’est pas en veille. tu peux élargir cette période plus tard.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72616e67652e6e6f6e652e636f756e74 = 0 photo plus ancienne
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c6573 = ton journal choisit les photos que tu as prises, celles que tu as marquées (favoris, retouches ou albums à toi) et, si les suggestions de photos de profil sont activées, celles que d’autres ont prises près de tes moments et qui montrent des personnes que ton journal reconnaît d’après les réunions. les originaux restent dans ta photothèque. ton journal ne demande que de petites copies pour la période choisie.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = photos imported from a camera or memory card come in once you mark them (like a favorite, an edit, or one of your own albums).
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e72756c65732e696d706f727473 = les photos importées depuis un appareil photo ou une carte mémoire arrivent une fois que tu les as marquées (comme un favori, une retouche ou l’un de tes propres albums).
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e73756d6d617279 = { $total } éléments analysés sur { $device } en remontant jusqu’à { $earliest }. aucune photo n’arrive avant ton choix.
 
@@ -26025,7 +26049,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e76696
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = l’accès aux photos sur { $device } est limité ou désactivé. rien de nouveau n’en arrive.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = l’accès aux photos sur { $device } est désactivé. rien de nouveau n’en arrive.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = l’accès aux photos est limité ou désactivé sur l’un de tes appareils. rien de nouveau n’en arrive.
 

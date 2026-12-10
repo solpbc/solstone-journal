@@ -5932,3 +5932,439 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = ปิดใช้ภาษา{ $language }สำหรับ journal นี้แล้ว (คืนพื้นที่ 0 MB เนื่องจาก journal อื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ยังคงใช้ไฟล์โมเดลที่ใช้ร่วมกันขนาด { $family_size } อยู่)
+
+journal.window.sources.photos.row.attention.access.mac = สิทธิ์เข้าถึงรูปภาพบน { $device } ปิดอยู่ ไม่มีรายการใหม่เข้ามาจากอุปกรณ์นี้
+
+journal.window.sources.photos.choose.rules.imports = รูปภาพที่นำเข้าจากกล้องหรือการ์ดหน่วยความจำจะเข้ามาเมื่อคุณทำเครื่องหมายไว้ (เช่น รายการโปรด รูปที่แก้ไข หรืออัลบั้มของคุณเอง)
+
+journal.window.sources.photos.choose.range.helper.mac = หลังเริ่มแล้ว รูปภาพใหม่ที่ตรงเงื่อนไขจะเข้ามาจาก mac ของคุณขณะที่ไม่ได้พักเครื่อง คุณขยายช่วงนี้ได้ภายหลัง
+
+journal.window.sources.photos.bringing.honesty.mac = รูปภาพจะเข้ามาจาก mac ของคุณขณะที่ไม่ได้พักเครื่อง และจากอุปกรณ์อื่นขณะเปิดแอป solstone บนอุปกรณ์นั้น รูปภาพชุดใหญ่จึงอาจใช้เวลาสักระยะ
+
+journal.window.sources.photos.attention.access.mac = สิทธิ์เข้าถึงรูปภาพบน { $device } ปิดอยู่ จึงไม่มีรูปภาพใหม่เข้ามาจากอุปกรณ์นี้ เปิดสวิตช์ solstone ใน "การตั้งค่าระบบ" บน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.folders.photos.row.label = รูปภาพ
+
+journal.window.sources.folders.photos.row.ready = พร้อมสแกนรูปภาพในแอป solstone บน { $device }
+
+journal.window.sources.folders.photos.row.ready.nodevice = พร้อมสแกนรูปภาพในแอป solstone
+
+journal.window.sources.folders.photos.row.scanning = กำลังสแกนรูปภาพในโฟลเดอร์นี้…
+
+journal.window.sources.folders.photos.row.scan.paused = พักการสแกนรูปภาพบน { $device } อยู่
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = พักการสแกนรูปภาพอยู่
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+       *[other] สแกนเสร็จแล้ว · รูปภาพ { $count } รูปพร้อมให้ตรวจทาน
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = สแกนเสร็จแล้ว · เลือกสิ่งที่จะรับเข้า
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+       *[other] กำลังนำเข้า { $done } จาก { $total } รูป
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+       *[other] พักอยู่ที่ { $done } จาก { $total } รูป
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = พักรูปภาพในโฟลเดอร์อยู่
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+       *[other] รูปภาพ { $count } รูปใน journal ของคุณ
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = รูปภาพ 0 รูปใน journal ของคุณ · รูปภาพใหม่ที่ตรงเงื่อนไขจะเข้ามาเมื่อมีเพิ่ม
+
+journal.window.sources.folders.photos.row.off = รูปภาพในโฟลเดอร์ปิดอยู่ · รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.folders.photos.row.action.choose = เลือกสิ่งที่จะรับเข้า
+
+journal.window.sources.folders.photos.row.action.manage = จัดการรูปภาพ
+
+journal.window.sources.folders.photos.row.action.open = เปิดรูปภาพ
+
+journal.window.sources.folders.photos.fallback.title = รูปภาพในโฟลเดอร์
+
+journal.window.sources.folders.photos.disabled.lede = รูปภาพในโฟลเดอร์ปิดอยู่ใน journal นี้
+
+journal.window.sources.folders.photos.disabled.body = ตัวควบคุมรูปภาพของโฟลเดอร์นี้ใช้งานไม่ได้ขณะที่ปิดรูปภาพในโฟลเดอร์อยู่ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.folders.photos.ambiguous.body = ลิงก์นี้ไม่ได้ระบุว่าให้เปิดโฟลเดอร์ของอุปกรณ์ใด เลือกโฟลเดอร์จากหน้า "แหล่งข้อมูล" เพื่อเปิดการตั้งค่ารูปภาพ
+
+journal.window.sources.folders.photos.ambiguous.action = กลับไปยังแหล่งข้อมูล
+
+journal.window.sources.folders.photos.error.load = โหลดการตั้งค่ารูปภาพของโฟลเดอร์นี้ไม่ได้
+
+journal.window.sources.folders.photos.error.action = บันทึกการเปลี่ยนแปลงนั้นไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.folders.photos.error.readonly = journal ของคุณเปิดอยู่ในโหมดอ่านอย่างเดียว จึงเปลี่ยนการตั้งค่ารูปภาพตอนนี้ไม่ได้
+
+journal.window.sources.folders.photos.error.restore = กำลังกู้คืน journal อยู่ ลองอีกครั้งเมื่อเสร็จสิ้น
+
+journal.window.sources.folders.photos.export.takeout = โฟลเดอร์นี้ดูเหมือนไฟล์ส่งออกจาก Google Takeout ระบบจะจัดการรูปภาพที่นี่เหมือนรูปภาพในโฟลเดอร์ทั่วไป และไม่อ่านไฟล์ประกอบ JSON เพื่อดูวันที่หรือคำบรรยาย
+
+journal.window.sources.folders.photos.export.generic = โฟลเดอร์นี้ดูเหมือนคลังรูปภาพที่ส่งออกมา ระบบจะจัดการรูปภาพที่นี่เหมือนรูปภาพในโฟลเดอร์ทั่วไป และไม่อ่านไฟล์ประกอบจากการส่งออกเพื่อดูวันที่หรือคำบรรยาย
+
+journal.window.sources.folders.photos.ready.body = เปิดแอป solstone บน { $device } เพื่อสแกนรายละเอียดรูปภาพในโฟลเดอร์นี้ก่อน จะไม่มีรูปภาพเข้ามาจนกว่าคุณจะตรวจทานรายการที่พบและเลือก
+
+journal.window.sources.folders.photos.ready.body.nodevice = เปิดแอป solstone บนอุปกรณ์ของคุณเพื่อสแกนรายละเอียดรูปภาพในโฟลเดอร์นี้ก่อน จะไม่มีรูปภาพเข้ามาจนกว่าคุณจะตรวจทานรายการที่พบและเลือก
+
+journal.window.sources.folders.photos.ready.upgraded = โฟลเดอร์นี้นำเข้าไฟล์สู่ journal ของคุณอยู่แล้ว เปิดแอป solstone บน { $device } เพื่อสแกนรูปภาพในโฟลเดอร์ รูปภาพเก่าจะไม่เข้ามาเว้นแต่คุณจะเลือกช่วง
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = โฟลเดอร์นี้นำเข้าไฟล์สู่ journal ของคุณอยู่แล้ว เปิดแอป solstone บนอุปกรณ์ของคุณเพื่อสแกนรูปภาพในโฟลเดอร์ รูปภาพเก่าจะไม่เข้ามาเว้นแต่คุณจะเลือกช่วง
+
+journal.window.sources.folders.photos.scan.heading = กำลังสแกนรายละเอียดรูปภาพ
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+       *[other] ตรวจสอบแล้ว { $checked } จาก { $total } รายการ
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+       *[other] ตรวจสอบแล้ว { $checked } รายการจนถึงตอนนี้
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = กำลังเริ่มสแกนรูปภาพ…
+
+journal.window.sources.folders.photos.scan.paused = พักการสแกนบน { $device } อยู่ ทำต่อใน solstone บนอุปกรณ์นั้น
+
+journal.window.sources.folders.photos.scan.paused.nodevice = พักการสแกนโฟลเดอร์อยู่ ทำต่อใน solstone บนอุปกรณ์ที่มีโฟลเดอร์นี้
+
+journal.window.sources.folders.photos.scan.note.fresh = ตอนนี้กำลังตรวจสอบเฉพาะรายละเอียดรูปภาพ จะไม่มีรูปภาพเข้ามาจนกว่าคุณจะเลือก
+
+journal.window.sources.folders.photos.scan.note.rescan = กำลังตรวจสอบรูปภาพที่เพิ่มใหม่หรือเปลี่ยนแปลง รูปภาพและตัวเลือกเดิมของคุณจะคงเดิม
+
+journal.window.sources.folders.photos.choose.lede = สแกนเสร็จแล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
+
+journal.window.sources.folders.photos.choose.upgraded = โฟลเดอร์นี้นำเข้าไฟล์สู่ journal ของคุณอยู่แล้ว โดยค่าเริ่มต้นจะเว้นรูปภาพเก่าไว้จนกว่าคุณจะเลือกช่วงด้านล่าง
+
+journal.window.sources.folders.photos.kind.heading = โฟลเดอร์นี้เป็นชนิดใด?
+
+journal.window.sources.folders.photos.kind.intro = การตั้งค่านี้กำหนดว่า journal ของคุณจะระมัดระวังเพียงใดกับรูปภาพที่มีที่มาไม่ชัดเจน
+
+journal.window.sources.folders.photos.kind.mixed.title = โฟลเดอร์รวมหลายประเภท
+
+journal.window.sources.folders.photos.kind.mixed.desc = มีเอกสาร ไฟล์ที่ดาวน์โหลด หรือไฟล์ที่แชร์ร่วมกับรูปภาพ รูปที่มีวันที่จากโฟลเดอร์กล้องของอุปกรณ์และรูปที่มีวันที่ซึ่งคุณทำเครื่องหมายจะเข้ามาโดยอัตโนมัติ รูปอื่นที่ไม่ได้ทำเครื่องหมายจะเว้นไว้ ยกเว้นเมื่อเปิดการแนะนำรูปโปรไฟล์และมีคนที่ journal รู้จักใกล้ช่วงเวลาหนึ่ง
+
+journal.window.sources.folders.photos.kind.personal.title = คอลเลกชันรูปภาพส่วนตัว
+
+journal.window.sources.folders.photos.kind.personal.desc = ส่วนใหญ่เป็นรูปภาพของคุณเอง เช่น ข้อมูลสำรองจากกล้องหรือโฟลเดอร์ทริป ระบบจะนำเข้ารูปที่มีวันที่ ส่วนภาพหน้าจอ วิดีโอ และรูปที่เกือบซ้ำกันจะเว้นไว้
+
+journal.window.sources.folders.photos.kind.updating = กำลังอัปเดตจำนวน…
+
+journal.window.sources.folders.photos.kind.modal.title = เปลี่ยนชนิดของโฟลเดอร์หรือไม่?
+
+journal.window.sources.folders.photos.kind.modal.to.personal = การเปลี่ยนเป็นคอลเลกชันรูปภาพส่วนตัวจะรวมรูปภาพที่มีวันที่มากขึ้นในช่วงที่คุณเลือก และอาจนำเข้ารูปภาพเพิ่มเติมจาก { $device } รูปภาพที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = การเปลี่ยนเป็นคอลเลกชันรูปภาพส่วนตัวจะรวมรูปภาพที่มีวันที่มากขึ้นในช่วงที่คุณเลือก และอาจนำเข้ารูปภาพเพิ่มเติมจากอุปกรณ์ของคุณ รูปภาพที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = การเปลี่ยนเป็นโฟลเดอร์รวมหลายประเภทจะใช้กฎที่เข้มงวดขึ้นกับรูปภาพที่ยังไม่อยู่ใน journal ของคุณ รูปภาพที่อยู่ใน journal แล้วจะยังอยู่
+
+journal.window.sources.folders.photos.kind.modal.confirm = เปลี่ยนชนิดของโฟลเดอร์
+
+journal.window.sources.folders.photos.kind.modal.cancel = ใช้ชนิดเดิมต่อ
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+       *[other] รูปภาพ { $count } รูป
+    }
+
+journal.window.sources.folders.photos.range.none.count = รูปภาพเก่า 0 รูป
+
+journal.window.sources.folders.photos.range.helper = รูปภาพใหม่ที่ตรงเงื่อนไขจะเข้ามาโดยอัตโนมัติเมื่อปรากฏในโฟลเดอร์นี้ คุณขยายช่วงนี้ได้ภายหลัง
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+       *[other] รูปภาพ { $count } รูป
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+       *[other] เพิ่มอีก { $count } รูป
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = รูปภาพเก่า 0 รูป
+
+journal.window.sources.folders.photos.estimate.zero.segments = 0 ช่วง
+
+journal.window.sources.folders.photos.estimate.zero.days = วันย้อนหลัง 0 วัน
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = งานคิดย้อนหลัง 0 งาน
+
+journal.window.sources.folders.photos.estimate.gloss.one = ระบบอธิบายรูปภาพแต่ละรูปหนึ่งครั้ง เพื่อให้คุณค้นหาได้ ต้นฉบับจะอยู่ในโฟลเดอร์ของคุณ
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = วันย้อนหลังจะประมวลผลจากใหม่ไปเก่า หลังจากวันล่าสุด คุณพักหรือทำต่อได้ทุกเมื่อในหน้า
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = สถานะ
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = .
+
+journal.window.sources.folders.photos.estimate.no.thinking = ยังไม่ได้ตั้งค่าการคิด รูปภาพของคุณยังนำเข้าได้ตอนนี้และจะรอคำอธิบาย
+
+journal.window.sources.folders.photos.originals.heading = ขนาดไฟล์รูปภาพ
+
+journal.window.sources.folders.photos.originals.choose.label = เก็บไฟล์รูปภาพต้นฉบับ
+
+journal.window.sources.folders.photos.originals.choose.desc = โดยค่าเริ่มต้น journal ของคุณจะเก็บสำเนาขนาดเล็กของแต่ละรูป เปิดใช้เพื่อเก็บไฟล์ต้นฉบับแบบ JPEG, PNG, WebP หรือ GIF ขนาดไม่เกิน 64 MB สำหรับรูปภาพที่เลือกด้วย ไม่ว่าอย่างไรต้นฉบับของคุณจะยังอยู่ในโฟลเดอร์นี้
+
+journal.window.sources.folders.photos.originals.steady.label = เก็บไฟล์รูปภาพต้นฉบับต่อจากนี้
+
+journal.window.sources.folders.photos.originals.steady.desc = เก็บไฟล์ต้นฉบับแบบ JPEG, PNG, WebP หรือ GIF ขนาดไม่เกิน 64 MB สำหรับรูปภาพใหม่และช่วงที่ขยายเพิ่มต่อจากนี้ รูปภาพที่อยู่ในช่วงที่คุณเลือกแล้วจะคงเดิม
+
+journal.window.sources.folders.photos.originals.saved = บันทึกแล้ว
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+       *[other] นำเข้ารูปภาพ { $count } รูป
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+       *[other] เว้นไว้ { $count } รายการ
+    }
+
+journal.window.sources.folders.photos.leftout.note = ระบบไม่เก็บเนื้อหารูปของรายการใดที่เว้นไว้ คุณเลือกรวมรูปภาพที่แยกไว้ให้ตรวจทานได้ด้านล่างเมื่อมีรายการแสดง
+
+journal.window.sources.folders.photos.reason.undated = ไม่มีวันที่ถ่าย
+
+journal.window.sources.folders.photos.reason.uncertain = ไม่ได้ทำเครื่องหมายในโฟลเดอร์รวมหลายประเภท
+
+journal.window.sources.folders.photos.reason.rejected = ทำเครื่องหมายว่าปฏิเสธ
+
+journal.window.sources.folders.photos.reason.near.duplicates = รูปที่เกือบซ้ำกัน
+
+journal.window.sources.folders.photos.reason.videos = วิดีโอ
+
+journal.window.sources.folders.photos.reason.saved.shared = รูปที่บันทึกและแชร์
+
+journal.window.sources.folders.photos.reason.busy.moments = รูปที่ถ่ายเพิ่มในช่วงที่มีหลายอย่างเกิดขึ้น
+
+journal.window.sources.folders.photos.reason.screenshots = ภาพหน้าจอ
+
+journal.window.sources.folders.photos.reason.noise = เว้นไว้เพราะไม่มีประโยชน์
+
+journal.window.sources.folders.photos.bringing.heading = กำลังนำเข้ารูปภาพที่คุณเลือก
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+       *[other] ได้รับแล้ว { $done } จาก { $total } รูปจาก { $device }
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+       *[other] ได้รับแล้ว { $done } จาก { $total } รูป
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = อยู่ใน journal ของคุณ
+
+journal.window.sources.folders.photos.bringing.stat.pending = รอคำอธิบาย
+
+journal.window.sources.folders.photos.bringing.stat.waiting = รออยู่บนอุปกรณ์
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+       *[other] รอให้ { $device } เชื่อมต่อใหม่ ยังมีรูปภาพรออยู่บนเครื่องนั้น { $waiting } รูป
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+       *[other] รอให้อุปกรณ์ของคุณเชื่อมต่อใหม่ ยังมีรูปภาพรออยู่บนเครื่องนั้น { $waiting } รูป
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = ติดตามหรือพักการประมวลผลข้อมูลย้อนหลังในหน้าสถานะ
+
+journal.window.sources.folders.photos.bringing.status.paused = การประมวลผลข้อมูลย้อนหลังพักอยู่ในหน้า "สถานะ" ระบบยังสร้างคำอธิบายให้รูปภาพของวันนี้เมื่อเข้ามา ส่วนรูปภาพเก่าจะรอคำอธิบาย
+
+journal.window.sources.folders.photos.bringing.status.paused.link = เปิดหน้าสถานะ
+
+journal.window.sources.folders.photos.paused.heading = พักรูปภาพในโฟลเดอร์อยู่
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+       *[other] พักอยู่ที่ได้รับแล้ว { $done } จาก { $total } รูป จะไม่นำเข้ารูปเพิ่มจนกว่าคุณจะทำต่อ
+    }
+
+journal.window.sources.folders.photos.paused.steady = ไม่มีรูปภาพเข้ามาจากโฟลเดอร์นี้ขณะพัก รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.folders.photos.action.pause = พัก
+
+journal.window.sources.folders.photos.action.resume = ทำต่อ
+
+journal.window.sources.folders.photos.action.bring.older = นำเข้ารูปภาพเก่า
+
+journal.window.sources.folders.photos.action.widen = ขยายช่วง
+
+journal.window.sources.folders.photos.action.turn.off = ปิดรูปภาพในโฟลเดอร์
+
+journal.window.sources.folders.photos.action.view.journal = ดูรูปภาพใน journal ของคุณ
+
+journal.window.sources.folders.photos.steady.boundary = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่หากคุณลบจากโฟลเดอร์นี้
+
+journal.window.sources.folders.photos.prefs.heading = การตั้งค่ารูปภาพ
+
+journal.window.sources.folders.photos.widen.heading = นำเข้ารูปภาพเก่า
+
+journal.window.sources.folders.photos.widen.intro = เลือกช่วงที่กว้างขึ้นด้านล่างเพื่อดูว่าจะเพิ่มรูปภาพ จำนวนวัน และงานคิดอีกเท่าไรก่อนที่จะมีรายการใดเข้ามา
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+       *[other] +{ $count } รูป
+    }
+
+journal.window.sources.folders.photos.widen.total = รวม { $count } รูป
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+       *[other] นำเข้าเพิ่ม { $count } รูป
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = ระบบจะนำเข้าเฉพาะรูปภาพที่เพิ่มเข้ามาในช่วงนี้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะไม่คัดลอกซ้ำ
+
+journal.window.sources.folders.photos.fact.in.journal = อยู่ใน journal ของคุณ
+
+journal.window.sources.folders.photos.fact.chosen = ที่เลือก
+
+journal.window.sources.folders.photos.fact.range = ช่วง
+
+journal.window.sources.folders.photos.fact.range.since = { $start } ถึงวันนี้
+
+journal.window.sources.folders.photos.fact.range.today = ตั้งแต่คุณเริ่ม
+
+journal.window.sources.folders.photos.fact.device = อุปกรณ์
+
+journal.window.sources.folders.photos.fact.last.added = เพิ่มรูปภาพล่าสุด
+
+journal.window.sources.folders.photos.fact.last.checked = ตรวจสอบล่าสุด
+
+journal.window.sources.folders.photos.fact.originals = ไฟล์ต้นฉบับ
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+       *[other] รูปภาพ { $count } รูปตั้งค่าให้เก็บไฟล์ต้นฉบับ
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = อยู่ใน journal ของคุณแล้ว
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+       *[other] รูปภาพ { $count } รูปตรงกับรูปที่มีอยู่แล้ว
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = เชื่อมโยงแล้วโดยไม่เพิ่มสำเนาซ้ำ
+
+journal.window.sources.folders.photos.fact.unavailable = ใช้งานไม่ได้
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+       *[other] รูปภาพ { $count } รูปใช้งานไม่ได้
+    }
+
+journal.window.sources.folders.photos.fact.trashed = คุณย้ายไปถังขยะแล้ว
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+       *[other] รูปภาพ { $count } รูปจะไม่กลับมาโดยอัตโนมัติ
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } รายการอยู่บนคลาวด์เท่านั้น (ยังไม่ได้ดาวน์โหลดลงอุปกรณ์)
+
+journal.window.sources.folders.photos.avail.offline = { $count } รายการอยู่ในไดรฟ์ที่ออฟไลน์
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } รายการอ่านไม่ได้บนอุปกรณ์
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } รายการรอดาวน์โหลดจากคลาวด์
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+       *[other] ไฟล์ต้นฉบับ { $count } ไฟล์ไม่รองรับ (เกิน 64 MB หรือรูปแบบไม่รองรับ)
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = ปิดรูปภาพในโฟลเดอร์หรือไม่?
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = ระบบจะหยุดนำเข้ารูปภาพจากโฟลเดอร์นี้สู่ journal ของคุณ และล้างทั้งรายละเอียดรูปภาพที่สแกนไว้และการตั้งค่าของโฟลเดอร์นี้
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = ไฟล์อื่นในโฟลเดอร์นี้จะยังเข้าสู่ journal ของคุณตามเดิม
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = คุณเปิดรูปภาพในโฟลเดอร์อีกครั้งได้ภายหลังจากแอป solstone บน { $device }
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = คุณเปิดรูปภาพในโฟลเดอร์อีกครั้งได้ภายหลังจากแอป solstone บนอุปกรณ์ของคุณ
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = เปิดรูปภาพไว้ต่อ
+
+journal.window.sources.folders.photos.off.heading = รูปภาพในโฟลเดอร์ปิดอยู่
+
+journal.window.sources.folders.photos.off.body = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากต้องการนำเข้ารูปภาพจากโฟลเดอร์นี้อีกครั้ง ให้เปิดใช้ใหม่ในแอป solstone บน { $device }
+
+journal.window.sources.folders.photos.off.body.nodevice = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ หากต้องการนำเข้ารูปภาพจากโฟลเดอร์นี้อีกครั้ง ให้เปิดใช้ใหม่ในแอป solstone บนอุปกรณ์ของคุณ
+
+journal.window.sources.folders.photos.attn.grant.lost = แอป solstone บน { $device } สูญเสียสิทธิ์เข้าถึงโฟลเดอร์นี้ จะไม่มีรูปภาพใหม่เข้ามาจนกว่าจะคืนสิทธิ์ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บน { $device } อีกครั้งและให้สิทธิ์เข้าถึงโฟลเดอร์นี้ใหม่
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = แอป solstone สูญเสียสิทธิ์เข้าถึงโฟลเดอร์นี้ จะไม่มีรูปภาพใหม่เข้ามาจนกว่าจะคืนสิทธิ์ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บนอุปกรณ์ของคุณอีกครั้งและให้สิทธิ์เข้าถึงโฟลเดอร์นี้ใหม่
+
+journal.window.sources.folders.photos.attn.volume.offline = ไดรฟ์ที่เก็บโฟลเดอร์นี้ไม่ได้เชื่อมต่ออยู่บน { $device } รูปภาพจะรอจนกว่าไดรฟ์จะกลับมาเชื่อมต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อไดรฟ์ใหม่แล้วเปิดแอป solstone บน { $device }
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = ไดรฟ์ที่เก็บโฟลเดอร์นี้ไม่ได้เชื่อมต่ออยู่ รูปภาพจะรอจนกว่าไดรฟ์จะกลับมาเชื่อมต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เชื่อมต่อไดรฟ์ใหม่แล้วเปิดแอป solstone บนอุปกรณ์ของคุณ
+
+journal.window.sources.folders.photos.attn.access.limited = แอป solstone บน { $device } มีสิทธิ์เข้าถึงโฟลเดอร์นี้เพียงบางส่วน จะไม่มีรูปภาพใหม่เข้ามาจนกว่าจะให้สิทธิ์เข้าถึงโฟลเดอร์แบบเต็ม รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บน { $device } เพื่ออัปเดตสิทธิ์เข้าถึงโฟลเดอร์
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = แอป solstone มีสิทธิ์เข้าถึงโฟลเดอร์นี้เพียงบางส่วน จะไม่มีรูปภาพใหม่เข้ามาจนกว่าจะให้สิทธิ์เข้าถึงโฟลเดอร์แบบเต็ม รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บนอุปกรณ์ของคุณเพื่ออัปเดตสิทธิ์เข้าถึงโฟลเดอร์
+
+journal.window.sources.folders.photos.attn.folder.missing = ไม่พบโฟลเดอร์นี้ที่ตำแหน่งที่บันทึกไว้บน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บน { $device } เพื่อตรวจสอบหรือเชื่อมต่อโฟลเดอร์นี้ใหม่
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = ไม่พบโฟลเดอร์นี้ที่ตำแหน่งที่บันทึกไว้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บนอุปกรณ์ของคุณเพื่อตรวจสอบหรือเชื่อมต่อโฟลเดอร์นี้ใหม่
+
+journal.window.sources.folders.photos.attn.generic = รูปภาพในโฟลเดอร์บน { $device } ต้องตรวจสอบก่อนที่จะมีรูปภาพใหม่เข้ามา รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บน { $device } เพื่อตรวจสอบโฟลเดอร์นี้
+
+journal.window.sources.folders.photos.attn.generic.nodevice = รูปภาพในโฟลเดอร์ต้องตรวจสอบก่อนที่จะมีรูปภาพใหม่เข้ามา รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่ เปิดแอป solstone บนอุปกรณ์ของคุณเพื่อตรวจสอบโฟลเดอร์นี้
+
+journal.window.sources.folders.photos.row.attn.grant.lost = เสียสิทธิ์เข้าถึงโฟลเดอร์บน { $device }
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = เสียสิทธิ์เข้าถึงโฟลเดอร์
+
+journal.window.sources.folders.photos.row.attn.volume.offline = ไดรฟ์ออฟไลน์บน { $device }
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = ไดรฟ์ออฟไลน์
+
+journal.window.sources.folders.photos.row.attn.access.limited = สิทธิ์เข้าถึงโฟลเดอร์เพียงบางส่วนบน { $device }
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = สิทธิ์เข้าถึงโฟลเดอร์เพียงบางส่วน
+
+journal.window.sources.folders.photos.row.attn.folder.missing = ไม่พบโฟลเดอร์บน { $device }
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = ไม่พบโฟลเดอร์
+
+journal.window.sources.folders.photos.row.attn.generic = เปิดแอป solstone บน { $device } เพื่อตรวจสอบรูปภาพในโฟลเดอร์
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = เปิดแอป solstone เพื่อตรวจสอบรูปภาพในโฟลเดอร์
+
+journal.window.sources.folders.photos.review.heading = รูปภาพที่แยกไว้ให้ตรวจทาน
+
+journal.window.sources.folders.photos.review.lede = รูปภาพเหล่านี้เว้นไว้โดยอัตโนมัติ เช่น รูปที่ไม่มีวันที่ถ่ายหรือไม่ได้ทำเครื่องหมายในโฟลเดอร์รวมหลายประเภท เลือกรวมรูปที่คุณต้องการเข้า journal ของคุณ
+
+journal.window.sources.folders.photos.review.lede.attention = รูปภาพเหล่านี้เว้นไว้โดยอัตโนมัติ แก้ปัญหาของโฟลเดอร์ด้านบนก่อนเพิ่มรูปใดลงใน journal ของคุณ
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+       *[other] ตรวจทานรูปที่เว้นไว้ { $count } รูป
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = ไม่มีวันที่ถ่าย ({ $count })
+
+journal.window.sources.folders.photos.review.tab.uncertain = ไม่ได้ทำเครื่องหมาย ({ $count })
+
+journal.window.sources.folders.photos.review.tab.all = ที่แยกไว้ทั้งหมด ({ $count })
+
+journal.window.sources.folders.photos.review.tablist.label = หมวดหมู่รูปภาพที่เว้นไว้
+
+journal.window.sources.folders.photos.review.meta.nodate = ไม่มีวันที่ถ่าย
+
+journal.window.sources.folders.photos.review.meta.marked = คุณทำเครื่องหมายไว้
+
+journal.window.sources.folders.photos.review.meta.cloud.only = อยู่บนคลาวด์เท่านั้น
+
+journal.window.sources.folders.photos.review.meta.offline = ไดรฟ์ออฟไลน์
+
+journal.window.sources.folders.photos.review.meta.unavailable = ใช้งานไม่ได้
+
+journal.window.sources.folders.photos.review.action.include = รวมไว้
+
+journal.window.sources.folders.photos.review.action.add = เพิ่มลง journal
+
+journal.window.sources.folders.photos.review.action.add.paused = เพิ่มเมื่อทำต่อ
+
+journal.window.sources.folders.photos.review.included.choose = รวมไว้ในรายการที่เลือกแล้ว รูปจะเข้ามาเมื่อคุณยืนยันด้านบน
+
+journal.window.sources.folders.photos.review.included.active = เพิ่มในรายการที่เลือกแล้ว
+
+journal.window.sources.folders.photos.review.included.paused = เพิ่มในรายการที่เลือกแล้ว รูปจะเข้ามาเมื่อคุณทำต่อ
+
+journal.window.sources.folders.photos.review.empty = ไม่มีรูปภาพเหลือให้ตรวจทานในแท็บนี้
+
+journal.window.sources.folders.photos.review.loading = กำลังโหลดรูปภาพสำหรับตรวจทาน…
+
+journal.window.sources.folders.photos.review.show.more = แสดงเพิ่ม (เหลือ { $remaining } รูป)

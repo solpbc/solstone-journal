@@ -6938,3 +6938,463 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = { $language } wurde für dieses Journal ausgeschaltet (0 MB freigegeben; ein anderes Journal auf dem Computer deines Journals nutzt die gemeinsam genutzten Modelldateien von { $family_size } noch).
+
+journal.window.sources.photos.row.attention.access.mac = der Fotozugriff auf { $device } ist aus. von dort kommt nichts Neues herein.
+
+journal.window.sources.photos.choose.rules.imports = Fotos, die von einer Kamera oder Speicherkarte importiert wurden, kommen herein, sobald du sie markierst (etwa als Favorit, bearbeitet oder in einem deiner eigenen Alben).
+
+journal.window.sources.photos.choose.range.helper.mac = nach dem Start kommen passende neue Fotos von deinem Mac herein, solange er nicht im Ruhezustand ist. du kannst diesen Zeitraum später erweitern.
+
+journal.window.sources.photos.bringing.honesty.mac = Fotos kommen von deinem Mac, solange er nicht im Ruhezustand ist, und von deinen anderen Geräten, solange die solstone-App dort geöffnet ist; größere Mengen können daher etwas dauern.
+
+journal.window.sources.photos.attention.access.mac = der Fotozugriff auf { $device } ist ausgeschaltet, daher kommen von dort keine neuen Fotos herein. schalte solstone in den Systemeinstellungen auf { $device } ein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.row.label = Fotos
+
+journal.window.sources.folders.photos.row.ready = bereit, Fotos in der solstone-App auf { $device } zu prüfen.
+
+journal.window.sources.folders.photos.row.ready.nodevice = bereit, Fotos in der solstone-App zu prüfen.
+
+journal.window.sources.folders.photos.row.scanning = Fotos in diesem Ordner werden geprüft…
+
+journal.window.sources.folders.photos.row.scan.paused = Fotoprüfung auf { $device } pausiert.
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = Fotoprüfung pausiert.
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+    [one] Prüfung abgeschlossen · 1 Foto bereit zum Prüfen
+    *[other] Prüfung abgeschlossen · { $count } Fotos bereit zum Prüfen
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = Prüfung abgeschlossen · auswählen, was übernommen wird
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+    [one] Übernahme läuft: { $done } von 1 Foto
+    *[other] Übernahme läuft: { $done } von { $total } Fotos
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+    [one] pausiert bei { $done } von 1 Foto
+    *[other] pausiert bei { $done } von { $total } Fotos
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = Ordnerfotos pausiert
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+    [one] 1 Foto in deinem Journal
+    *[other] { $count } Fotos in deinem Journal
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = 0 Fotos in deinem Journal · passende neue Fotos kommen herein, sobald sie erscheinen
+
+journal.window.sources.folders.photos.row.off = Ordnerfotos aus · Fotos, die schon in deinem Journal sind, bleiben erhalten
+
+journal.window.sources.folders.photos.row.action.choose = auswählen, was übernommen wird
+
+journal.window.sources.folders.photos.row.action.manage = Fotos verwalten
+
+journal.window.sources.folders.photos.row.action.open = Fotos öffnen
+
+journal.window.sources.folders.photos.fallback.title = Ordnerfotos
+
+journal.window.sources.folders.photos.disabled.lede = Ordnerfotos sind in diesem Journal ausgeschaltet.
+
+journal.window.sources.folders.photos.disabled.body = die Steuerelemente für Fotos in diesem Ordner sind nicht verfügbar, solange Ordnerfotos aus sind. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.ambiguous.body = dieser Link hat nicht angegeben, von welchem Gerät der Ordner geöffnet werden soll. wähle den Ordner unter Quellen aus, um seine Fotoeinstellungen zu öffnen.
+
+journal.window.sources.folders.photos.ambiguous.action = zurück zu Quellen
+
+journal.window.sources.folders.photos.error.load = die Fotoeinstellungen für diesen Ordner konnten nicht geladen werden.
+
+journal.window.sources.folders.photos.error.action = diese Änderung konnte nicht gespeichert werden. versuche es noch einmal.
+
+journal.window.sources.folders.photos.error.readonly = dein Journal ist schreibgeschützt geöffnet, daher können Fotoeinstellungen gerade nicht geändert werden.
+
+journal.window.sources.folders.photos.error.restore = eine Wiederherstellung des Journals läuft gerade. versuche es noch einmal, sobald sie abgeschlossen ist.
+
+journal.window.sources.folders.photos.export.takeout = dieser Ordner sieht nach einem Google Takeout-Export aus. Fotos hier werden wie normale Ordnerfotos behandelt, und Sidecar-JSON-Dateien werden nicht für Datumsangaben oder Bildunterschriften gelesen.
+
+journal.window.sources.folders.photos.export.generic = dieser Ordner sieht nach einer exportierten Fotomediathek aus. Fotos hier werden wie normale Ordnerfotos behandelt, und Export-Sidecar-Dateien werden nicht für Datumsangaben oder Bildunterschriften gelesen.
+
+journal.window.sources.folders.photos.ready.body = öffne die solstone-App auf { $device }, um zuerst die Fotodetails dieses Ordners zu prüfen. es kommen keine Fotos herein, bis du geprüft hast, was gefunden wurde, und ausgewählt hast.
+
+journal.window.sources.folders.photos.ready.body.nodevice = öffne die solstone-App auf deinem Gerät, um zuerst die Fotodetails dieses Ordners zu prüfen. es kommen keine Fotos herein, bis du geprüft hast, was gefunden wurde, und ausgewählt hast.
+
+journal.window.sources.folders.photos.ready.upgraded = aus diesem Ordner gelangen bereits Dateien in dein Journal. öffne die solstone-App auf { $device }, um seine Fotos zu prüfen; ältere Fotos werden nicht übernommen, außer du wählst einen Zeitraum.
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = aus diesem Ordner gelangen bereits Dateien in dein Journal. öffne die solstone-App auf deinem Gerät, um seine Fotos zu prüfen; ältere Fotos werden nicht übernommen, außer du wählst einen Zeitraum.
+
+journal.window.sources.folders.photos.scan.heading = Fotodetails werden geprüft
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+    [one] { $checked } von 1 Element geprüft
+    *[other] { $checked } von { $total } Elementen geprüft
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+    [one] bisher 1 Element geprüft
+    *[other] bisher { $checked } Elemente geprüft
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = Fotoprüfung wird gestartet…
+
+journal.window.sources.folders.photos.scan.paused = Prüfung auf { $device } pausiert. setze sie in solstone auf diesem Gerät fort.
+
+journal.window.sources.folders.photos.scan.paused.nodevice = Ordnerprüfung pausiert. setze sie in solstone auf dem Gerät mit diesem Ordner fort.
+
+journal.window.sources.folders.photos.scan.note.fresh = gerade werden nur Fotodetails geprüft. erst nach deiner Auswahl werden Fotos übernommen.
+
+journal.window.sources.folders.photos.scan.note.rescan = es wird auf neu hinzugefügte oder geänderte Fotos geprüft. deine vorhandenen Fotos und deine Auswahl bleiben, wie sie sind.
+
+journal.window.sources.folders.photos.choose.lede = Prüfung abgeschlossen. erst nach deiner Auswahl werden Fotos übernommen.
+
+journal.window.sources.folders.photos.choose.upgraded = aus diesem Ordner wurden bereits Dateien in dein Journal übernommen. ältere Fotos werden standardmäßig ausgelassen, bis du unten einen Zeitraum wählst.
+
+journal.window.sources.folders.photos.kind.heading = was für ein Ordner ist das?
+
+journal.window.sources.folders.photos.kind.intro = das legt fest, wie vorsichtig dein Journal bei Fotos ist, deren Herkunft nicht klar ist.
+
+journal.window.sources.folders.photos.kind.mixed.title = gemischter Ordner
+
+journal.window.sources.folders.photos.kind.mixed.desc = Dokumente, Downloads oder geteilte Dateien neben Fotos. datierte Fotos aus Geräte-Kameraordnern und datierte, von dir markierte kommen automatisch herein; andere unmarkierte werden ausgelassen, außer Profilbildvorschläge sind an und sie zeigen jemanden, den dein Journal rund um einen Moment erkennt.
+
+journal.window.sources.folders.photos.kind.personal.title = persönliche Fotosammlung
+
+journal.window.sources.folders.photos.kind.personal.desc = überwiegend deine eigenen Fotos, etwa eine Kamerasicherung oder ein Reiseordner. datierte Fotos werden übernommen, während Bildschirmfotos, Videos und nahezu identische Bilder ausgelassen werden.
+
+journal.window.sources.folders.photos.kind.updating = Anzahl wird aktualisiert…
+
+journal.window.sources.folders.photos.kind.modal.title = Ordnerart ändern?
+
+journal.window.sources.folders.photos.kind.modal.to.personal = der Wechsel zu "persönliche Fotosammlung" bezieht mehr datierte Fotos im gewählten Zeitraum ein und kann zusätzliche Fotos von { $device } übernehmen. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = der Wechsel zu "persönliche Fotosammlung" bezieht mehr datierte Fotos im gewählten Zeitraum ein und kann zusätzliche Fotos von deinem Gerät übernehmen. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = der Wechsel zu "gemischter Ordner" wendet strengere Regeln auf Fotos an, die noch nicht in deinem Journal sind. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.kind.modal.confirm = Ordnerart ändern
+
+journal.window.sources.folders.photos.kind.modal.cancel = aktuelle Art behalten
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+    [one] 1 Foto
+    *[other] { $count } Fotos
+    }
+
+journal.window.sources.folders.photos.range.none.count = 0 ältere Fotos
+
+journal.window.sources.folders.photos.range.helper = passende neue Fotos kommen automatisch herein, sobald sie in diesem Ordner erscheinen. du kannst diesen Zeitraum später erweitern.
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+    [one] 1 Foto
+    *[other] { $count } Fotos
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+    [one] 1 weiteres Foto
+    *[other] { $count } weitere Fotos
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = 0 ältere Fotos
+
+journal.window.sources.folders.photos.estimate.zero.segments = 0 Segmente
+
+journal.window.sources.folders.photos.estimate.zero.days = 0 vergangene Tage
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = 0 Gedanken nachzuholen
+
+journal.window.sources.folders.photos.estimate.gloss.one = jedes Foto wird einmal beschrieben, damit du danach suchen kannst. Originale bleiben in deinem Ordner.
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = ältere Tage werden nach den letzten Tagen verarbeitet, die neuesten zuerst. du kannst die Verarbeitung des älteren Verlaufs jederzeit pausieren oder fortsetzen unter
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = Status
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = .
+
+journal.window.sources.folders.photos.estimate.no.thinking = Denken ist noch nicht eingerichtet. deine Fotos können trotzdem schon übernommen werden und warten dann auf ihre Beschreibung.
+
+journal.window.sources.folders.photos.originals.heading = Dateigröße der Fotos
+
+journal.window.sources.folders.photos.originals.choose.label = Original-Fotodateien behalten
+
+journal.window.sources.folders.photos.originals.choose.desc = standardmäßig speichert dein Journal eine kleine Kopie jedes Fotos. schalte das ein, um für ausgewählte Fotos auch Originaldateien (JPEG, PNG, WebP oder GIF bis 64 MB) zu speichern. deine Originale bleiben in jedem Fall in diesem Ordner.
+
+journal.window.sources.folders.photos.originals.steady.label = Original-Fotodateien ab jetzt behalten
+
+journal.window.sources.folders.photos.originals.steady.desc = speichert ab jetzt Originaldateien (JPEG, PNG, WebP oder GIF bis 64 MB) für neue Fotos und neu erweiterte Zeiträume. Fotos, die schon in deinem gewählten Zeitraum sind, bleiben, wie sie sind.
+
+journal.window.sources.folders.photos.originals.saved = gespeichert
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+    [one] 1 Foto übernehmen
+    *[other] { $count } Fotos übernehmen
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+    [one] 1 Element ausgelassen
+    *[other] { $count } Elemente ausgelassen
+    }
+
+journal.window.sources.folders.photos.leftout.note = von ausgelassenen Fotos wird kein Bildinhalt gespeichert. zur Prüfung zurückgestellte Fotos können unten einbezogen werden, wenn sie dort aufgeführt sind.
+
+journal.window.sources.folders.photos.reason.undated = kein Aufnahmedatum
+
+journal.window.sources.folders.photos.reason.uncertain = nicht markiert in einem gemischten Ordner
+
+journal.window.sources.folders.photos.reason.rejected = als abgelehnt markiert
+
+journal.window.sources.folders.photos.reason.near.duplicates = nahezu identische Bilder
+
+journal.window.sources.folders.photos.reason.videos = Videos
+
+journal.window.sources.folders.photos.reason.saved.shared = gespeicherte und geteilte Bilder
+
+journal.window.sources.folders.photos.reason.busy.moments = zusätzliche Aufnahmen in lebhaften Momenten
+
+journal.window.sources.folders.photos.reason.screenshots = Bildschirmfotos
+
+journal.window.sources.folders.photos.reason.noise = als unbrauchbar ausgelassen
+
+journal.window.sources.folders.photos.bringing.heading = deine ausgewählten Fotos werden übernommen
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+    [one] { $done } von 1 Foto von { $device } erhalten.
+    *[other] { $done } von { $total } Fotos von { $device } erhalten.
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+    [one] { $done } von 1 Foto erhalten.
+    *[other] { $done } von { $total } Fotos erhalten.
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = in deinem Journal
+
+journal.window.sources.folders.photos.bringing.stat.pending = wartet auf Beschreibung
+
+journal.window.sources.folders.photos.bringing.stat.waiting = wartet auf dem Gerät
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+    [one] wartet darauf, dass { $device } sich wieder verbindet. dort wartet noch 1 Foto.
+    *[other] wartet darauf, dass { $device } sich wieder verbindet. dort warten noch { $waiting } Fotos.
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+    [one] wartet darauf, dass dein Gerät sich wieder verbindet. dort wartet noch 1 Foto.
+    *[other] wartet darauf, dass dein Gerät sich wieder verbindet. dort warten noch { $waiting } Fotos.
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = Verarbeitung des älteren Verlaufs unter Status verfolgen oder pausieren
+
+journal.window.sources.folders.photos.bringing.status.paused = die Verarbeitung des älteren Verlaufs ist unter Status pausiert. Fotos von heute werden weiterhin beschrieben, sobald sie ankommen; ältere Fotos warten auf ihre Beschreibung.
+
+journal.window.sources.folders.photos.bringing.status.paused.link = Status öffnen
+
+journal.window.sources.folders.photos.paused.heading = Ordnerfotos sind pausiert
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+    [one] pausiert ({ $done } von 1 Foto erhalten). erst wenn du fortsetzt, werden weitere Fotos übernommen.
+    *[other] pausiert ({ $done } von { $total } Fotos erhalten). erst wenn du fortsetzt, werden weitere Fotos übernommen.
+    }
+
+journal.window.sources.folders.photos.paused.steady = während der Pause kommen keine Fotos aus diesem Ordner herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.action.pause = pausieren
+
+journal.window.sources.folders.photos.action.resume = fortsetzen
+
+journal.window.sources.folders.photos.action.bring.older = ältere Fotos übernehmen
+
+journal.window.sources.folders.photos.action.widen = Zeitraum erweitern
+
+journal.window.sources.folders.photos.action.turn.off = Ordnerfotos ausschalten
+
+journal.window.sources.folders.photos.action.view.journal = Fotos in deinem Journal anzeigen
+
+journal.window.sources.folders.photos.steady.boundary = ein Foto, das schon in deinem Journal ist, bleibt erhalten, wenn du es aus diesem Ordner löschst.
+
+journal.window.sources.folders.photos.prefs.heading = Fotoeinstellungen
+
+journal.window.sources.folders.photos.widen.heading = ältere Fotos übernehmen
+
+journal.window.sources.folders.photos.widen.intro = wähle unten einen größeren Zeitraum, um zu sehen, wie viele zusätzliche Fotos, Tage und Gedanken hinzukämen, bevor etwas übernommen wird.
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+    [one] +1 Foto
+    *[other] +{ $count } Fotos
+    }
+
+journal.window.sources.folders.photos.widen.total = insgesamt { $count }
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+    [one] 1 weiteres Foto übernehmen
+    *[other] { $count } weitere Fotos übernehmen
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = es werden nur die zusätzlichen Fotos aus diesem Zeitraum übernommen; Fotos, die schon in deinem Journal sind, werden nicht erneut kopiert.
+
+journal.window.sources.folders.photos.fact.in.journal = in deinem Journal
+
+journal.window.sources.folders.photos.fact.chosen = ausgewählt
+
+journal.window.sources.folders.photos.fact.range = Zeitraum
+
+journal.window.sources.folders.photos.fact.range.since = { $start } bis heute
+
+journal.window.sources.folders.photos.fact.range.today = seit dem Start
+
+journal.window.sources.folders.photos.fact.device = Gerät
+
+journal.window.sources.folders.photos.fact.last.added = letztes hinzugefügtes Foto
+
+journal.window.sources.folders.photos.fact.last.checked = zuletzt geprüft
+
+journal.window.sources.folders.photos.fact.originals = Originale
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+    [one] bei 1 Foto wird die Originaldatei behalten
+    *[other] bei { $count } Fotos werden die Originaldateien behalten
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = schon in deinem Journal
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+    [one] 1 Foto stimmte mit einem vorhandenen Foto überein
+    *[other] { $count } Fotos stimmten mit vorhandenen Fotos überein
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = verknüpft, ohne eine weitere Kopie hinzuzufügen.
+
+journal.window.sources.folders.photos.fact.unavailable = nicht verfügbar
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+    [one] 1 Foto nicht verfügbar
+    *[other] { $count } Fotos nicht verfügbar
+    }
+
+journal.window.sources.folders.photos.fact.trashed = von dir in den Papierkorb verschoben
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+    [one] 1 Foto kommt nicht automatisch zurück
+    *[other] { $count } Fotos kommen nicht automatisch zurück
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } nur in der Cloud (nicht auf dem Gerät heruntergeladen)
+
+journal.window.sources.folders.photos.avail.offline = { $count } auf einem Offline-Laufwerk
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } auf dem Gerät nicht lesbar
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } auf Cloud-Download wartend
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+    [one] 1 Originaldatei nicht unterstützt (über 64 MB oder nicht unterstützter Typ)
+    *[other] { $count } Originaldateien nicht unterstützt (über 64 MB oder nicht unterstützter Typ)
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = Ordnerfotos ausschalten?
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = dadurch werden keine Fotos aus diesem Ordner mehr in dein Journal übernommen und die geprüften Fotodetails sowie Einstellungen dieses Ordners werden gelöscht.
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = Fotos, die schon in deinem Journal sind, bleiben erhalten.
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = andere Dateien in diesem Ordner kommen weiterhin wie bisher in dein Journal.
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = du kannst Ordnerfotos später in der solstone-App auf { $device } wieder einschalten.
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = du kannst Ordnerfotos später in der solstone-App auf deinem Gerät wieder einschalten.
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = Fotos eingeschaltet lassen
+
+journal.window.sources.folders.photos.off.heading = Ordnerfotos sind aus
+
+journal.window.sources.folders.photos.off.body = Fotos, die schon in deinem Journal sind, bleiben erhalten. um wieder Fotos aus diesem Ordner zu übernehmen, schalte sie in der solstone-App auf { $device } wieder ein.
+
+journal.window.sources.folders.photos.off.body.nodevice = Fotos, die schon in deinem Journal sind, bleiben erhalten. um wieder Fotos aus diesem Ordner zu übernehmen, schalte sie in der solstone-App auf deinem Gerät wieder ein.
+
+journal.window.sources.folders.photos.attn.grant.lost = die solstone-App auf { $device } hat den Zugriff auf diesen Ordner verloren. bis der Zugriff wiederhergestellt ist, können keine neuen Fotos hereinkommen. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf { $device } erneut und gewähre wieder Zugriff auf den Ordner.
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = die solstone-App hat den Zugriff auf diesen Ordner verloren. bis der Zugriff wiederhergestellt ist, können keine neuen Fotos hereinkommen. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf deinem Gerät erneut und gewähre wieder Zugriff auf den Ordner.
+
+journal.window.sources.folders.photos.attn.volume.offline = das Laufwerk mit diesem Ordner ist auf { $device } nicht verbunden. Fotos warten, bis das Laufwerk wieder verbunden ist. Fotos, die schon in deinem Journal sind, bleiben erhalten. verbinde das Laufwerk erneut und öffne die solstone-App auf { $device }.
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = das Laufwerk mit diesem Ordner ist nicht verbunden. Fotos warten, bis das Laufwerk wieder verbunden ist. Fotos, die schon in deinem Journal sind, bleiben erhalten. verbinde das Laufwerk erneut und öffne die solstone-App auf deinem Gerät.
+
+journal.window.sources.folders.photos.attn.access.limited = die solstone-App auf { $device } hat nur teilweisen Zugriff auf diesen Ordner. bis voller Ordnerzugriff gewährt wird, können keine neuen Fotos hereinkommen. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf { $device }, um den Ordnerzugriff zu aktualisieren.
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = die solstone-App hat nur teilweisen Zugriff auf diesen Ordner. bis voller Ordnerzugriff gewährt wird, können keine neuen Fotos hereinkommen. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf deinem Gerät, um den Ordnerzugriff zu aktualisieren.
+
+journal.window.sources.folders.photos.attn.folder.missing = dieser Ordner wurde am gespeicherten Speicherort auf { $device } nicht gefunden. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf { $device }, um den Ordner zu prüfen oder wieder zu verbinden.
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = dieser Ordner wurde am gespeicherten Speicherort nicht gefunden. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf deinem Gerät, um den Ordner zu prüfen oder wieder zu verbinden.
+
+journal.window.sources.folders.photos.attn.generic = Ordnerfotos auf { $device } brauchen Aufmerksamkeit, bevor neue Fotos hereinkommen können. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf { $device }, um diesen Ordner zu prüfen.
+
+journal.window.sources.folders.photos.attn.generic.nodevice = Ordnerfotos brauchen Aufmerksamkeit, bevor neue Fotos hereinkommen können. Fotos, die schon in deinem Journal sind, bleiben erhalten. öffne die solstone-App auf deinem Gerät, um diesen Ordner zu prüfen.
+
+journal.window.sources.folders.photos.row.attn.grant.lost = Ordnerzugriff auf { $device } verloren
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = Ordnerzugriff verloren
+
+journal.window.sources.folders.photos.row.attn.volume.offline = Laufwerk auf { $device } offline
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = Laufwerk offline
+
+journal.window.sources.folders.photos.row.attn.access.limited = teilweiser Ordnerzugriff auf { $device }
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = teilweiser Ordnerzugriff
+
+journal.window.sources.folders.photos.row.attn.folder.missing = Ordner auf { $device } nicht gefunden
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = Ordner nicht gefunden
+
+journal.window.sources.folders.photos.row.attn.generic = öffne die solstone-App auf { $device }, um die Ordnerfotos zu prüfen
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = öffne die solstone-App, um die Ordnerfotos zu prüfen
+
+journal.window.sources.folders.photos.review.heading = zur Prüfung zurückgestellte Fotos
+
+journal.window.sources.folders.photos.review.lede = diese Fotos wurden automatisch ausgelassen, etwa Fotos ohne Aufnahmedatum oder unmarkierte in einem gemischten Ordner. beziehe alle ein, die du in deinem Journal haben möchtest.
+
+journal.window.sources.folders.photos.review.lede.attention = diese Fotos wurden automatisch ausgelassen. behebe das Ordnerproblem oben, bevor du Fotos deinem Journal hinzufügst.
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+    [one] 1 ausgelassenes Foto prüfen
+    *[other] { $count } ausgelassene Fotos prüfen
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = kein Aufnahmedatum ({ $count })
+
+journal.window.sources.folders.photos.review.tab.uncertain = nicht markiert ({ $count })
+
+journal.window.sources.folders.photos.review.tab.all = alle zurückgestellten ({ $count })
+
+journal.window.sources.folders.photos.review.tablist.label = Kategorien ausgelassener Fotos
+
+journal.window.sources.folders.photos.review.meta.nodate = kein Aufnahmedatum
+
+journal.window.sources.folders.photos.review.meta.marked = von dir markiert
+
+journal.window.sources.folders.photos.review.meta.cloud.only = nur in der Cloud
+
+journal.window.sources.folders.photos.review.meta.offline = Offline-Laufwerk
+
+journal.window.sources.folders.photos.review.meta.unavailable = nicht verfügbar
+
+journal.window.sources.folders.photos.review.action.include = einbeziehen
+
+journal.window.sources.folders.photos.review.action.add = dem Journal hinzufügen
+
+journal.window.sources.folders.photos.review.action.add.paused = beim Fortsetzen hinzufügen
+
+journal.window.sources.folders.photos.review.included.choose = in deine Auswahl einbezogen. es wird übernommen, sobald du oben bestätigst.
+
+journal.window.sources.folders.photos.review.included.active = deiner Auswahl hinzugefügt.
+
+journal.window.sources.folders.photos.review.included.paused = deiner Auswahl hinzugefügt. es wird übernommen, sobald du fortsetzt.
+
+journal.window.sources.folders.photos.review.empty = in diesem Tab sind keine Fotos mehr zum Prüfen übrig.
+
+journal.window.sources.folders.photos.review.loading = Fotos zum Prüfen werden geladen…
+
+journal.window.sources.folders.photos.review.show.more = mehr anzeigen ({ $remaining } übrig)

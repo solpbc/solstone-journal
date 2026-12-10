@@ -6386,3 +6386,463 @@ journal.window.settings.speech.packs.receipt.removed.shared.lang = { $other_coun
 }
 
 journal.window.settings.speech.packs.receipt.removed.shared.journal = इस जर्नल के लिए { $language } बंद कर दी गई (0 MB जगह खाली हुई; आपके जर्नल के कंप्यूटर पर एक अन्य जर्नल अब भी साझा की गई { $family_size } मॉडल फ़ाइलों का इस्तेमाल करता है)।
+
+journal.window.sources.photos.row.attention.access.mac = डिवाइस ({ $device }) पर फ़ोटो तक पहुँच बंद है। वहाँ से नया कुछ नहीं आ रहा।
+
+journal.window.sources.photos.choose.rules.imports = कैमरा या मेमोरी कार्ड से इंपोर्ट की गई फ़ोटो तब आती हैं जब आप उन्हें चिह्नित करें (जैसे पसंदीदा, कोई बदलाव या अपना कोई एल्बम)।
+
+journal.window.sources.photos.choose.range.helper.mac = शुरू करने के बाद, मेल खाने वाली नई फ़ोटो आपके Mac से तब आती हैं जब वह स्लीप में न हो। यह अवधि बाद में बढ़ाई जा सकती है।
+
+journal.window.sources.photos.bringing.honesty.mac = आपके Mac से फ़ोटो तब आती हैं जब वह स्लीप में न हो, और आपके दूसरे डिवाइसों से तब जब उन पर solstone ऐप खुला हो, इसलिए बड़ी संख्या में फ़ोटो आने में थोड़ा समय लग सकता है।
+
+journal.window.sources.photos.attention.access.mac = डिवाइस ({ $device }) पर फ़ोटो तक पहुँच बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। डिवाइस ({ $device }) की सिस्टम सेटिंग्ज़ में solstone चालू करें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.row.label = फ़ोटो
+
+journal.window.sources.folders.photos.row.ready = डिवाइस ({ $device }) पर solstone ऐप में फ़ोटो स्कैन करने के लिए तैयार।
+
+journal.window.sources.folders.photos.row.ready.nodevice = solstone ऐप में फ़ोटो स्कैन करने के लिए तैयार।
+
+journal.window.sources.folders.photos.row.scanning = इस फ़ोल्डर की फ़ोटो स्कैन हो रही हैं…
+
+journal.window.sources.folders.photos.row.scan.paused = डिवाइस ({ $device }) पर फ़ोटो स्कैन रुका है।
+
+journal.window.sources.folders.photos.row.scan.paused.nodevice = फ़ोटो स्कैन रुका है।
+
+journal.window.sources.folders.photos.row.choose = { $quantity ->
+        [one] स्कैन पूरा हुआ · समीक्षा के लिए { $count } फ़ोटो तैयार
+       *[other] स्कैन पूरा हुआ · समीक्षा के लिए { $count } फ़ोटो तैयार
+    }
+
+journal.window.sources.folders.photos.row.choose.generic = स्कैन पूरा हुआ · चुनें कि क्या आएगा
+
+journal.window.sources.folders.photos.row.bringing.in = { $quantity ->
+        [one] { $total } में से { $done } फ़ोटो आ रही है
+       *[other] { $total } में से { $done } फ़ोटो आ रही हैं
+    }
+
+journal.window.sources.folders.photos.row.paused.backfill = { $quantity ->
+        [one] { $total } में से { $done } फ़ोटो पर रुका
+       *[other] { $total } में से { $done } फ़ोटो पर रुका
+    }
+
+journal.window.sources.folders.photos.row.paused.steady = फ़ोल्डर की फ़ोटो रुकी हैं
+
+journal.window.sources.folders.photos.row.in.journal = { $quantity ->
+        [one] आपके जर्नल में { $count } फ़ोटो
+       *[other] आपके जर्नल में { $count } फ़ोटो
+    }
+
+journal.window.sources.folders.photos.row.in.journal.none = आपके जर्नल में 0 फ़ोटो · मेल खाने वाली नई फ़ोटो मिलते ही आती हैं
+
+journal.window.sources.folders.photos.row.off = फ़ोल्डर की फ़ोटो बंद · आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं
+
+journal.window.sources.folders.photos.row.action.choose = चुनें कि क्या आएगा
+
+journal.window.sources.folders.photos.row.action.manage = फ़ोटो प्रबंधित करें
+
+journal.window.sources.folders.photos.row.action.open = फ़ोटो खोलें
+
+journal.window.sources.folders.photos.fallback.title = फ़ोल्डर की फ़ोटो
+
+journal.window.sources.folders.photos.disabled.lede = इस जर्नल पर फ़ोल्डर की फ़ोटो बंद हैं।
+
+journal.window.sources.folders.photos.disabled.body = फ़ोल्डर की फ़ोटो बंद रहने के दौरान इस फ़ोल्डर के फ़ोटो कंट्रोल उपलब्ध नहीं हैं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.ambiguous.body = इस लिंक में यह नहीं बताया गया है कि किस डिवाइस का फ़ोल्डर खोलना है। इसकी फ़ोटो सेटिंग्स खोलने के लिए डेटा स्रोत से फ़ोल्डर चुनें।
+
+journal.window.sources.folders.photos.ambiguous.action = डेटा स्रोत पर वापस जाएँ
+
+journal.window.sources.folders.photos.error.load = इस फ़ोल्डर की फ़ोटो सेटिंग्स लोड नहीं हो सकीं।
+
+journal.window.sources.folders.photos.error.action = वह बदलाव सहेजा नहीं जा सका। फिर कोशिश करें।
+
+journal.window.sources.folders.photos.error.readonly = आपका जर्नल सिर्फ़ पढ़ने के मोड में खुला है, इसलिए अभी फ़ोटो सेटिंग्स नहीं बदली जा सकतीं।
+
+journal.window.sources.folders.photos.error.restore = जर्नल का रीस्टोर जारी है। इसके पूरा होने पर फिर कोशिश करें।
+
+journal.window.sources.folders.photos.export.takeout = यह फ़ोल्डर Google Takeout एक्सपोर्ट जैसा लगता है। यहाँ की फ़ोटो को सामान्य फ़ोल्डर की फ़ोटो की तरह हैंडल किया जाता है, और तारीख या कैप्शन के लिए साइडकार JSON फ़ाइलें नहीं पढ़ी जातीं।
+
+journal.window.sources.folders.photos.export.generic = यह फ़ोल्डर एक्सपोर्ट की गई फ़ोटो लाइब्रेरी जैसा लगता है। यहाँ की फ़ोटो को सामान्य फ़ोल्डर की फ़ोटो की तरह हैंडल किया जाता है, और तारीख या कैप्शन के लिए एक्सपोर्ट की साइडकार फ़ाइलें नहीं पढ़ी जातीं।
+
+journal.window.sources.folders.photos.ready.body = पहले इस फ़ोल्डर का फ़ोटो विवरण स्कैन करने के लिए डिवाइस ({ $device }) पर solstone ऐप खोलें। जब तक आप मिली जानकारी की समीक्षा करके चुन न लें, कोई फ़ोटो नहीं आती।
+
+journal.window.sources.folders.photos.ready.body.nodevice = पहले इस फ़ोल्डर का फ़ोटो विवरण स्कैन करने के लिए अपने डिवाइस पर solstone ऐप खोलें। जब तक आप मिली जानकारी की समीक्षा करके चुन न लें, कोई फ़ोटो नहीं आती।
+
+journal.window.sources.folders.photos.ready.upgraded = यह फ़ोल्डर पहले से आपके जर्नल में फ़ाइलें लाता है। इसकी फ़ोटो स्कैन करने के लिए डिवाइस ({ $device }) पर solstone ऐप खोलें। जब तक आप कोई अवधि न चुनें, पुरानी फ़ोटो नहीं आएँगी।
+
+journal.window.sources.folders.photos.ready.upgraded.nodevice = यह फ़ोल्डर पहले से आपके जर्नल में फ़ाइलें लाता है। इसकी फ़ोटो स्कैन करने के लिए अपने डिवाइस पर solstone ऐप खोलें। जब तक आप कोई अवधि न चुनें, पुरानी फ़ोटो नहीं आएँगी।
+
+journal.window.sources.folders.photos.scan.heading = फ़ोटो विवरण स्कैन हो रहा है
+
+journal.window.sources.folders.photos.scan.progress = { $quantity ->
+        [one] { $total } में से { $checked } आइटम की जाँच हुई
+       *[other] { $total } में से { $checked } आइटम जाँचे गए
+    }
+
+journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
+        [one] अब तक { $checked } आइटम की जाँच हुई
+       *[other] अब तक { $checked } आइटम जाँचे गए
+    }
+
+journal.window.sources.folders.photos.scan.progress.empty = फ़ोटो स्कैन शुरू हो रहा है…
+
+journal.window.sources.folders.photos.scan.paused = डिवाइस ({ $device }) पर स्कैन रुका है। उस डिवाइस पर solstone में इसे फिर शुरू करें।
+
+journal.window.sources.folders.photos.scan.paused.nodevice = फ़ोल्डर स्कैन रुका है। जिस डिवाइस पर यह फ़ोल्डर है, वहाँ solstone में इसे फिर शुरू करें।
+
+journal.window.sources.folders.photos.scan.note.fresh = अभी सिर्फ़ फ़ोटो विवरण जाँचा जा रहा है। आपके चुनाव तक कोई फ़ोटो नहीं आती।
+
+journal.window.sources.folders.photos.scan.note.rescan = नई जोड़ी गई या बदली हुई फ़ोटो की जाँच हो रही है। आपकी मौजूदा फ़ोटो और विकल्प वैसे ही रहते हैं।
+
+journal.window.sources.folders.photos.choose.lede = स्कैन पूरा हुआ। आपके चुनाव तक कोई फ़ोटो नहीं आती।
+
+journal.window.sources.folders.photos.choose.upgraded = यह फ़ोल्डर पहले से आपके जर्नल में फ़ाइलें ला चुका है। जब तक आप नीचे कोई अवधि न चुनें, पुरानी फ़ोटो डिफ़ॉल्ट रूप से शामिल नहीं होतीं।
+
+journal.window.sources.folders.photos.kind.heading = यह किस तरह का फ़ोल्डर है?
+
+journal.window.sources.folders.photos.kind.intro = इससे तय होता है कि जिन फ़ोटो का स्रोत स्पष्ट नहीं है, उनके बारे में आपका जर्नल कितनी सावधानी बरतेगा।
+
+journal.window.sources.folders.photos.kind.mixed.title = मिश्रित फ़ोल्डर
+
+journal.window.sources.folders.photos.kind.mixed.desc = इसमें फ़ोटो के साथ दस्तावेज़, डाउनलोड या साझा फ़ाइलें होती हैं। डिवाइस के कैमरा फ़ोल्डर की और आपकी चिह्नित तारीख वाली फ़ोटो अपने आप आती हैं। चिह्नित न की गई बाकी फ़ोटो बाहर रहती हैं, जब तक प्रोफ़ाइल फ़ोटो के सुझाव चालू न हों और उनमें किसी पल के आस-पास ऐसा व्यक्ति न दिखे जिसे आपका जर्नल पहचानता हो।
+
+journal.window.sources.folders.photos.kind.personal.title = व्यक्तिगत फ़ोटो संग्रह
+
+journal.window.sources.folders.photos.kind.personal.desc = मुख्य रूप से आपकी अपनी फ़ोटो, जैसे कैमरा बैकअप या यात्रा फ़ोल्डर। तारीख वाली फ़ोटो आती हैं, जबकि स्क्रीनशॉट, वीडियो और लगभग एक जैसी फ़ोटो शामिल नहीं होतीं।
+
+journal.window.sources.folders.photos.kind.updating = संख्या अपडेट हो रही है…
+
+journal.window.sources.folders.photos.kind.modal.title = क्या फ़ोल्डर का प्रकार बदलें?
+
+journal.window.sources.folders.photos.kind.modal.to.personal = व्यक्तिगत फ़ोटो संग्रह चुनने पर आपकी चुनी अवधि में तारीख वाली अधिक फ़ोटो शामिल होंगी और डिवाइस ({ $device }) से अतिरिक्त फ़ोटो आ सकती हैं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = व्यक्तिगत फ़ोटो संग्रह चुनने पर आपकी चुनी अवधि में तारीख वाली अधिक फ़ोटो शामिल होंगी और आपके डिवाइस से अतिरिक्त फ़ोटो आ सकती हैं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.kind.modal.to.mixed = मिश्रित फ़ोल्डर चुनने पर उन फ़ोटो के लिए सख्त नियम लागू होंगे जो अभी आपके जर्नल में नहीं हैं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.kind.modal.confirm = फ़ोल्डर का प्रकार बदलें
+
+journal.window.sources.folders.photos.kind.modal.cancel = मौजूदा प्रकार रखें
+
+journal.window.sources.folders.photos.range.count = { $quantity ->
+        [one] { $count } फ़ोटो
+       *[other] { $count } फ़ोटो
+    }
+
+journal.window.sources.folders.photos.range.none.count = 0 पुरानी फ़ोटो
+
+journal.window.sources.folders.photos.range.helper = इस फ़ोल्डर में आने पर मेल खाने वाली नई फ़ोटो अपने आप आ जाती हैं। यह अवधि बाद में बढ़ाई जा सकती है।
+
+journal.window.sources.folders.photos.estimate.photos = { $quantity ->
+        [one] { $count } फ़ोटो
+       *[other] { $count } फ़ोटो
+    }
+
+journal.window.sources.folders.photos.estimate.more.photos = { $quantity ->
+        [one] { $count } और फ़ोटो
+       *[other] { $count } और फ़ोटो
+    }
+
+journal.window.sources.folders.photos.estimate.zero.photos = 0 पुरानी फ़ोटो
+
+journal.window.sources.folders.photos.estimate.zero.segments = 0 खंड
+
+journal.window.sources.folders.photos.estimate.zero.days = 0 बीते दिन
+
+journal.window.sources.folders.photos.estimate.zero.thoughts = बाकी काम के लिए 0 विश्लेषण चरण
+
+journal.window.sources.folders.photos.estimate.gloss.one = हर फ़ोटो का विवरण एक बार तैयार होता है, ताकि उसे खोज सकें। मूल फ़ाइलें आपके फ़ोल्डर में रहती हैं।
+
+journal.window.sources.folders.photos.estimate.gloss.two.before = हाल के दिनों के बाद पुराने दिनों की प्रोसेसिंग होती है, सबसे नए से शुरू करके। पुराने इतिहास की प्रोसेसिंग किसी भी समय रोकने या फिर शुरू करने के लिए देखें:
+
+journal.window.sources.folders.photos.estimate.gloss.two.link = स्थिति
+
+journal.window.sources.folders.photos.estimate.gloss.two.after = ।
+
+journal.window.sources.folders.photos.estimate.no.thinking = विश्लेषण अभी सेट अप नहीं है। आपकी फ़ोटो अभी भी आ सकती हैं और उनके विवरण का काम बाद में होगा।
+
+journal.window.sources.folders.photos.originals.heading = फ़ोटो फ़ाइल का आकार
+
+journal.window.sources.folders.photos.originals.choose.label = मूल फ़ोटो फ़ाइलें रखें
+
+journal.window.sources.folders.photos.originals.choose.desc = डिफ़ॉल्ट रूप से आपका जर्नल हर फ़ोटो की छोटी कॉपी सहेजता है। चुनी गई फ़ोटो के लिए 64 MB तक की मूल JPEG, PNG, WebP या GIF फ़ाइलें भी सहेजने के लिए इसे चालू करें। दोनों स्थितियों में आपकी मूल फ़ाइलें इसी फ़ोल्डर में रहती हैं।
+
+journal.window.sources.folders.photos.originals.steady.label = आगे से मूल फ़ोटो फ़ाइलें रखें
+
+journal.window.sources.folders.photos.originals.steady.desc = आगे से नई फ़ोटो और नई बढ़ाई गई अवधियों के लिए 64 MB तक की मूल JPEG, PNG, WebP या GIF फ़ाइलें सहेजता है। आपकी चुनी हुई अवधि में पहले से मौजूद फ़ोटो वैसी ही रहती हैं।
+
+journal.window.sources.folders.photos.originals.saved = सहेजा गया
+
+journal.window.sources.folders.photos.choose.confirm = { $quantity ->
+        [one] { $count } फ़ोटो लाएँ
+       *[other] { $count } फ़ोटो लाएँ
+    }
+
+journal.window.sources.folders.photos.leftout.summary = { $quantity ->
+        [one] { $count } आइटम शामिल नहीं
+       *[other] { $count } आइटम शामिल नहीं
+    }
+
+journal.window.sources.folders.photos.leftout.note = शामिल न की गई किसी भी फ़ोटो की सामग्री नहीं रखी जाती। समीक्षा के लिए अलग रखी फ़ोटो सूची में दिखने पर नीचे से शामिल की जा सकती हैं।
+
+journal.window.sources.folders.photos.reason.undated = खींचने की तारीख नहीं
+
+journal.window.sources.folders.photos.reason.uncertain = मिश्रित फ़ोल्डर में चिह्नित नहीं
+
+journal.window.sources.folders.photos.reason.rejected = अस्वीकृत के रूप में चिह्नित
+
+journal.window.sources.folders.photos.reason.near.duplicates = लगभग एक जैसी फ़ोटो
+
+journal.window.sources.folders.photos.reason.videos = वीडियो
+
+journal.window.sources.folders.photos.reason.saved.shared = सहेजी और साझा तस्वीरें
+
+journal.window.sources.folders.photos.reason.busy.moments = व्यस्त पलों के अतिरिक्त शॉट
+
+journal.window.sources.folders.photos.reason.screenshots = स्क्रीनशॉट
+
+journal.window.sources.folders.photos.reason.noise = गैरज़रूरी मानकर छोड़ा गया
+
+journal.window.sources.folders.photos.bringing.heading = आपकी चुनी फ़ोटो आ रही हैं
+
+journal.window.sources.folders.photos.bringing.progress = { $quantity ->
+        [one] डिवाइस ({ $device }) से { $total } में से { $done } फ़ोटो मिली।
+       *[other] डिवाइस ({ $device }) से { $total } में से { $done } फ़ोटो मिलीं।
+    }
+
+journal.window.sources.folders.photos.bringing.progress.nodevice = { $quantity ->
+        [one] { $total } में से { $done } फ़ोटो मिली।
+       *[other] { $total } में से { $done } फ़ोटो मिलीं।
+    }
+
+journal.window.sources.folders.photos.bringing.stat.journal = आपके जर्नल में
+
+journal.window.sources.folders.photos.bringing.stat.pending = विवरण की प्रतीक्षा में
+
+journal.window.sources.folders.photos.bringing.stat.waiting = डिवाइस पर प्रतीक्षा में
+
+journal.window.sources.folders.photos.bringing.offline = { $quantity ->
+        [one] डिवाइस ({ $device }) के फिर कनेक्ट होने का इंतज़ार है। वहाँ अब भी { $waiting } फ़ोटो रुकी है।
+       *[other] डिवाइस ({ $device }) के फिर कनेक्ट होने का इंतज़ार है। वहाँ अब भी { $waiting } फ़ोटो रुकी हैं।
+    }
+
+journal.window.sources.folders.photos.bringing.offline.nodevice = { $quantity ->
+        [one] आपके डिवाइस के फिर कनेक्ट होने का इंतज़ार है। वहाँ अब भी { $waiting } फ़ोटो रुकी है।
+       *[other] आपके डिवाइस के फिर कनेक्ट होने का इंतज़ार है। वहाँ अब भी { $waiting } फ़ोटो रुकी हैं।
+    }
+
+journal.window.sources.folders.photos.bringing.status.link = स्थिति में पुराने इतिहास की प्रगति देखें या उसे रोकें
+
+journal.window.sources.folders.photos.bringing.status.paused = "स्थिति" पेज पर पुराने इतिहास की प्रोसेसिंग रुकी है। आज की फ़ोटो आने पर उनका विवरण अब भी बनता है। पुरानी फ़ोटो अपने विवरण की प्रतीक्षा में रहती हैं।
+
+journal.window.sources.folders.photos.bringing.status.paused.link = स्थिति खोलें
+
+journal.window.sources.folders.photos.paused.heading = फ़ोल्डर की फ़ोटो रुकी हुई हैं
+
+journal.window.sources.folders.photos.paused.backfill = { $quantity ->
+        [one] { $total } में से { $done } फ़ोटो मिलने पर रुका। आपके फिर शुरू करने तक अब और फ़ोटो नहीं आएँगी।
+       *[other] { $total } में से { $done } फ़ोटो मिलने पर रुका। आपके फिर शुरू करने तक अब और फ़ोटो नहीं आएँगी।
+    }
+
+journal.window.sources.folders.photos.paused.steady = रुके रहने के दौरान इस फ़ोल्डर से कोई फ़ोटो नहीं आती। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.action.pause = रोकें
+
+journal.window.sources.folders.photos.action.resume = फिर शुरू करें
+
+journal.window.sources.folders.photos.action.bring.older = पुरानी फ़ोटो लाएँ
+
+journal.window.sources.folders.photos.action.widen = अवधि बढ़ाएँ
+
+journal.window.sources.folders.photos.action.turn.off = फ़ोल्डर की फ़ोटो बंद करें
+
+journal.window.sources.folders.photos.action.view.journal = अपने जर्नल में फ़ोटो देखें
+
+journal.window.sources.folders.photos.steady.boundary = आपके जर्नल में पहले से मौजूद फ़ोटो इस फ़ोल्डर से मिटाने पर भी बनी रहती है।
+
+journal.window.sources.folders.photos.prefs.heading = फ़ोटो सेटिंग्स
+
+journal.window.sources.folders.photos.widen.heading = पुरानी फ़ोटो लाएँ
+
+journal.window.sources.folders.photos.widen.intro = कुछ भी आने से पहले यह देखने के लिए नीचे बड़ी अवधि चुनें कि इससे कितनी अतिरिक्त फ़ोटो, दिन और विश्लेषण चरण जुड़ेंगे।
+
+journal.window.sources.folders.photos.widen.delta = { $quantity ->
+        [one] +{ $count } फ़ोटो
+       *[other] +{ $count } फ़ोटो
+    }
+
+journal.window.sources.folders.photos.widen.total = कुल { $count }
+
+journal.window.sources.folders.photos.widen.confirm = { $quantity ->
+        [one] { $count } और फ़ोटो लाएँ
+       *[other] { $count } और फ़ोटो लाएँ
+    }
+
+journal.window.sources.folders.photos.widen.estimate.gloss = इस अवधि की सिर्फ़ अतिरिक्त फ़ोटो लाई जाती हैं। आपके जर्नल में पहले से मौजूद फ़ोटो की फिर कॉपी नहीं बनाई जाती।
+
+journal.window.sources.folders.photos.fact.in.journal = आपके जर्नल में
+
+journal.window.sources.folders.photos.fact.chosen = चुनी गई
+
+journal.window.sources.folders.photos.fact.range = अवधि
+
+journal.window.sources.folders.photos.fact.range.since = { $start } से आज तक
+
+journal.window.sources.folders.photos.fact.range.today = जब आपने शुरू किया, तब से
+
+journal.window.sources.folders.photos.fact.device = डिवाइस
+
+journal.window.sources.folders.photos.fact.last.added = आखिरी फ़ोटो जोड़ी गई
+
+journal.window.sources.folders.photos.fact.last.checked = आखिरी जाँच
+
+journal.window.sources.folders.photos.fact.originals = मूल फ़ाइलें
+
+journal.window.sources.folders.photos.fact.originals.value = { $quantity ->
+        [one] मूल फ़ाइल रखने के लिए { $count } फ़ोटो तय
+       *[other] मूल फ़ाइलें रखने के लिए { $count } फ़ोटो तय
+    }
+
+journal.window.sources.folders.photos.fact.duplicates = आपके जर्नल में पहले से मौजूद
+
+journal.window.sources.folders.photos.fact.duplicates.value = { $quantity ->
+        [one] { $count } फ़ोटो मौजूदा फ़ोटो से मेल खाती है
+       *[other] { $count } फ़ोटो मौजूदा फ़ोटो से मेल खाती हैं
+    }
+
+journal.window.sources.folders.photos.fact.duplicates.sub = दूसरी कॉपी जोड़े बिना लिंक की गई।
+
+journal.window.sources.folders.photos.fact.unavailable = उपलब्ध नहीं
+
+journal.window.sources.folders.photos.fact.unavailable.value = { $quantity ->
+        [one] { $count } फ़ोटो उपलब्ध नहीं
+       *[other] { $count } फ़ोटो उपलब्ध नहीं
+    }
+
+journal.window.sources.folders.photos.fact.trashed = आपने ट्रैश में भेजीं
+
+journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
+        [one] { $count } फ़ोटो अपने आप वापस नहीं आएगी
+       *[other] { $count } फ़ोटो अपने आप वापस नहीं आएँगी
+    }
+
+journal.window.sources.folders.photos.avail.cloud.only = { $count } सिर्फ़ क्लाउड में (डिवाइस पर डाउनलोड नहीं)
+
+journal.window.sources.folders.photos.avail.offline = { $count } फ़ोटो ऑफ़लाइन ड्राइव पर
+
+journal.window.sources.folders.photos.avail.unavailable = { $count } फ़ोटो को डिवाइस पर पढ़ना संभव नहीं
+
+journal.window.sources.folders.photos.avail.cloud.waiting = { $count } क्लाउड डाउनलोड की प्रतीक्षा में
+
+journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
+        [one] { $count } मूल फ़ाइल समर्थित नहीं (64 MB से बड़ी या असमर्थित प्रकार)
+       *[other] { $count } मूल फ़ाइलें समर्थित नहीं (64 MB से बड़ी या असमर्थित प्रकार)
+    }
+
+journal.window.sources.folders.photos.turnoff.modal.title = क्या फ़ोल्डर की फ़ोटो बंद करें?
+
+journal.window.sources.folders.photos.turnoff.modal.body.one = इससे इस फ़ोल्डर से आपके जर्नल में फ़ोटो आना रुक जाएगा और इसके स्कैन किए गए फ़ोटो विवरण और सेटिंग्स हट जाएँगी।
+
+journal.window.sources.folders.photos.turnoff.modal.body.two = आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+
+journal.window.sources.folders.photos.turnoff.modal.body.mixed = इस फ़ोल्डर की दूसरी फ़ाइलें पहले की तरह आपके जर्नल में आती रहती हैं।
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable = फ़ोल्डर की फ़ोटो बाद में डिवाइस ({ $device }) पर solstone ऐप से फिर चालू की जा सकती हैं।
+
+journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice = फ़ोल्डर की फ़ोटो बाद में आपके डिवाइस पर solstone ऐप से फिर चालू की जा सकती हैं।
+
+journal.window.sources.folders.photos.turnoff.modal.cancel = फ़ोटो चालू रखें
+
+journal.window.sources.folders.photos.off.heading = फ़ोल्डर की फ़ोटो बंद हैं
+
+journal.window.sources.folders.photos.off.body = आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। इस फ़ोल्डर से फ़ोटो लाना दोबारा शुरू करने के लिए उन्हें डिवाइस ({ $device }) पर solstone ऐप में फिर चालू करें।
+
+journal.window.sources.folders.photos.off.body.nodevice = आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। इस फ़ोल्डर से फ़ोटो लाना दोबारा शुरू करने के लिए उन्हें अपने डिवाइस पर solstone ऐप में फिर चालू करें।
+
+journal.window.sources.folders.photos.attn.grant.lost = डिवाइस ({ $device }) पर solstone ऐप की इस फ़ोल्डर तक पहुँच हट गई है। पहुँच वापस मिलने तक कोई नई फ़ोटो नहीं आ सकती। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। डिवाइस ({ $device }) पर solstone ऐप फिर खोलें और फ़ोल्डर की पहुँच दोबारा दें।
+
+journal.window.sources.folders.photos.attn.grant.lost.nodevice = solstone ऐप की इस फ़ोल्डर तक पहुँच हट गई है। पहुँच वापस मिलने तक कोई नई फ़ोटो नहीं आ सकती। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। अपने डिवाइस पर solstone ऐप फिर खोलें और फ़ोल्डर की पहुँच दोबारा दें।
+
+journal.window.sources.folders.photos.attn.volume.offline = जिस ड्राइव में यह फ़ोल्डर है, वह डिवाइस ({ $device }) से कनेक्ट नहीं है। ड्राइव वापस जुड़ने तक फ़ोटो प्रतीक्षा में रहती हैं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। ड्राइव फिर कनेक्ट करें और डिवाइस ({ $device }) पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.volume.offline.nodevice = जिस ड्राइव में यह फ़ोल्डर है, वह कनेक्ट नहीं है। ड्राइव वापस जुड़ने तक फ़ोटो प्रतीक्षा में रहती हैं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। ड्राइव फिर कनेक्ट करें और अपने डिवाइस पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.access.limited = डिवाइस ({ $device }) पर solstone ऐप के पास इस फ़ोल्डर की सिर्फ़ आंशिक पहुँच है। फ़ोल्डर की पूरी पहुँच मिलने तक कोई नई फ़ोटो नहीं आ सकती। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। फ़ोल्डर की पहुँच अपडेट करने के लिए डिवाइस ({ $device }) पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.access.limited.nodevice = solstone ऐप के पास इस फ़ोल्डर की सिर्फ़ आंशिक पहुँच है। फ़ोल्डर की पूरी पहुँच मिलने तक कोई नई फ़ोटो नहीं आ सकती। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। फ़ोल्डर की पहुँच अपडेट करने के लिए अपने डिवाइस पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.folder.missing = यह फ़ोल्डर डिवाइस ({ $device }) पर अपनी सहेजी गई जगह पर नहीं मिला। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। फ़ोल्डर जाँचने या फिर कनेक्ट करने के लिए डिवाइस ({ $device }) पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.folder.missing.nodevice = यह फ़ोल्डर अपनी सहेजी गई जगह पर नहीं मिला। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। फ़ोल्डर जाँचने या फिर कनेक्ट करने के लिए अपने डिवाइस पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.generic = नई फ़ोटो आने से पहले डिवाइस ({ $device }) की फ़ोल्डर फ़ोटो पर ध्यान देने की ज़रूरत है। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। यह फ़ोल्डर जाँचने के लिए डिवाइस ({ $device }) पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.attn.generic.nodevice = नई फ़ोटो आने से पहले फ़ोल्डर की फ़ोटो पर ध्यान देने की ज़रूरत है। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं। यह फ़ोल्डर जाँचने के लिए अपने डिवाइस पर solstone ऐप खोलें।
+
+journal.window.sources.folders.photos.row.attn.grant.lost = डिवाइस ({ $device }) पर फ़ोल्डर की पहुँच हट गई
+
+journal.window.sources.folders.photos.row.attn.grant.lost.nodevice = फ़ोल्डर की पहुँच हट गई
+
+journal.window.sources.folders.photos.row.attn.volume.offline = डिवाइस ({ $device }) पर ड्राइव ऑफ़लाइन है
+
+journal.window.sources.folders.photos.row.attn.volume.offline.nodevice = ड्राइव ऑफ़लाइन है
+
+journal.window.sources.folders.photos.row.attn.access.limited = डिवाइस ({ $device }) पर फ़ोल्डर की आंशिक पहुँच
+
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = फ़ोल्डर की आंशिक पहुँच
+
+journal.window.sources.folders.photos.row.attn.folder.missing = डिवाइस ({ $device }) पर फ़ोल्डर नहीं मिला
+
+journal.window.sources.folders.photos.row.attn.folder.missing.nodevice = फ़ोल्डर नहीं मिला
+
+journal.window.sources.folders.photos.row.attn.generic = फ़ोल्डर की फ़ोटो जाँचने के लिए डिवाइस ({ $device }) पर solstone ऐप खोलें
+
+journal.window.sources.folders.photos.row.attn.generic.nodevice = फ़ोल्डर की फ़ोटो जाँचने के लिए solstone ऐप खोलें
+
+journal.window.sources.folders.photos.review.heading = समीक्षा के लिए अलग रखी फ़ोटो
+
+journal.window.sources.folders.photos.review.lede = ये फ़ोटो अपने आप बाहर रहीं, जैसे वे फ़ोटो जिनमें खींचने की तारीख नहीं है या जो मिश्रित फ़ोल्डर में चिह्नित नहीं हैं। इनमें से जिन्हें अपने जर्नल में रखना चाहें, उन्हें शामिल करें।
+
+journal.window.sources.folders.photos.review.lede.attention = ये फ़ोटो अपने आप बाहर रहीं। अपने जर्नल में कोई भी फ़ोटो जोड़ने से पहले ऊपर दी गई फ़ोल्डर समस्या ठीक करें।
+
+journal.window.sources.folders.photos.review.fold.summary = { $quantity ->
+        [one] शामिल न की गई { $count } फ़ोटो की समीक्षा करें
+       *[other] शामिल न की गई { $count } फ़ोटो की समीक्षा करें
+    }
+
+journal.window.sources.folders.photos.review.tab.undated = खींचने की तारीख नहीं ({ $count })
+
+journal.window.sources.folders.photos.review.tab.uncertain = चिह्नित नहीं ({ $count })
+
+journal.window.sources.folders.photos.review.tab.all = सभी अलग रखी ({ $count })
+
+journal.window.sources.folders.photos.review.tablist.label = शामिल न की गई फ़ोटो की श्रेणियाँ
+
+journal.window.sources.folders.photos.review.meta.nodate = खींचने की तारीख नहीं
+
+journal.window.sources.folders.photos.review.meta.marked = आपने चिह्नित की
+
+journal.window.sources.folders.photos.review.meta.cloud.only = सिर्फ़ क्लाउड में
+
+journal.window.sources.folders.photos.review.meta.offline = ऑफ़लाइन ड्राइव
+
+journal.window.sources.folders.photos.review.meta.unavailable = उपलब्ध नहीं
+
+journal.window.sources.folders.photos.review.action.include = शामिल करें
+
+journal.window.sources.folders.photos.review.action.add = जर्नल में जोड़ें
+
+journal.window.sources.folders.photos.review.action.add.paused = फिर शुरू होने पर जोड़ें
+
+journal.window.sources.folders.photos.review.included.choose = आपके चुनाव में शामिल की गई। ऊपर पुष्टि करने पर यह आ जाएगी।
+
+journal.window.sources.folders.photos.review.included.active = आपके चुनाव में जोड़ी गई।
+
+journal.window.sources.folders.photos.review.included.paused = आपके चुनाव में जोड़ी गई। फिर शुरू करने पर यह आ जाएगी।
+
+journal.window.sources.folders.photos.review.empty = इस टैब में समीक्षा के लिए कोई फ़ोटो बाकी नहीं है।
+
+journal.window.sources.folders.photos.review.loading = समीक्षा के लिए फ़ोटो लोड हो रही हैं…
+
+journal.window.sources.folders.photos.review.show.more = और दिखाएँ ({ $remaining } बाकी)
