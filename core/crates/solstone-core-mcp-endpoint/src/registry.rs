@@ -200,9 +200,12 @@ const SUGGEST_CORRECTION: ToolRequirement = ToolRequirement {
 ///    scoped strictly to the agent's own notes about the owner and how to work
 ///    with them when asked (never journal entries, reflections, or trackers).
 /// 5. **Portable schemas:** keep every root `inputSchema` a flat `type: "object"`
-///    (no root `oneOf`/`anyOf`/`allOf`), keep validation keywords intact for
-///    `explain_arguments`, and preserve dynamic feature/capability gating (such
-///    as `same_person_ready()`).
+///    (no root `oneOf`/`anyOf`/`allOf`), keep canonical validation keywords
+///    (`minLength`/`maxLength`/`enum`) on `*_input_schema` for
+///    `explain_arguments`, and remember that `advertised_tools_list_with_options`
+///    strips `pattern`, `minLength`, `maxLength`, and `default` from advertised
+///    shipped tool schemas (so any non-obvious format, cap, or default must live
+///    in prose). Preserve dynamic capability gating (such as `same_person_ready()`).
 pub(crate) const TOOLS: &[ToolEntry] = &[
     ToolEntry {
         tool_name: crate::jsonrpc::ToolName::SaveMemory,
@@ -391,7 +394,7 @@ fn suggest_correction_input_schema_for(same_person: bool) -> Value {
             "reference": reference,
             "lines": {
                 "type": "array", "minItems": 1, "maxItems": 20,
-                "description": "required for who_said_it: line time and opening words.",
+                "description": "required for who_said_it: line time (HH:MM:SS) and opening words.",
                 "items": {
                     "type": "object",
                     "properties": {
@@ -426,7 +429,7 @@ fn suggest_correction_input_schema_for(same_person: bool) -> Value {
                 "description": value_description,
                 "properties": {
                     "text": {"type": "string", "minLength": 1, "maxLength": 600,
-                        "description": "what_happened: second-person text using you for the owner (I reads as owner) and naming others, including the agent; name: new name (up to 200 characters)."},
+                        "description": "what_happened: second-person text using you for the owner (I reads as owner) and naming others, including the agent (up to 600 characters); name: new name (up to 200 characters)."},
                     "speaker": {"type": "string", "minLength": 1,
                         "description": "owner, someone_else, or visible person reference."},
                     "mode": {"type": "string", "enum": ["replace", "also_known_as"]}
@@ -442,7 +445,7 @@ fn suggest_correction_input_schema_for(same_person: bool) -> Value {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
-                "description": "brief reason."
+                "description": "brief reason (up to 200 characters)."
             },
             "operation_id": {
                 "type": "string",
@@ -599,16 +602,70 @@ pub(crate) fn advertised_tools_list_with_options(
             };
             #[cfg(not(feature = "social-memory-dev"))]
             let description = entry.description;
+            let canonical_schema = (entry.input_schema)(&context);
+            let input_schema = if entry.tool_name.is_tile() {
+                canonical_schema
+            } else {
+                project_wire_input_schema(canonical_schema)
+            };
             json!({
                 "name": entry.wire_name,
                 "description": description,
-                "inputSchema": (entry.input_schema)(&context),
+                "inputSchema": input_schema,
                 "title": entry.title,
                 "annotations": annotations(entry),
             })
         })
         .collect::<Vec<_>>();
     json!({ "tools": tools })
+}
+
+const WIRE_STRIPPED_SCHEMA_KEYWORDS: &[&str] = &["pattern", "minLength", "maxLength", "default"];
+
+/// Project a canonical validation schema onto the advertised MCP wire schema.
+///
+/// Removes `pattern`, `minLength`, `maxLength`, and `default` from JSON Schema
+/// nodes so `tools/list` stays compact and portable across strict-mode clients,
+/// while preserving property key names (even if a property shares a keyword
+/// name) and keeping canonical constraints intact for `explain_arguments`.
+fn project_wire_input_schema(mut schema: Value) -> Value {
+    strip_wire_only_keywords(&mut schema);
+    schema
+}
+
+fn strip_wire_only_keywords(node: &mut Value) {
+    let Some(map) = node.as_object_mut() else {
+        return;
+    };
+    for key in WIRE_STRIPPED_SCHEMA_KEYWORDS {
+        map.remove(*key);
+    }
+    if let Some(properties) = map.get_mut("properties").and_then(Value::as_object_mut) {
+        for subschema in properties.values_mut() {
+            strip_wire_only_keywords(subschema);
+        }
+    }
+    if let Some(items) = map.get_mut("items") {
+        if let Some(list) = items.as_array_mut() {
+            for subschema in list {
+                strip_wire_only_keywords(subschema);
+            }
+        } else {
+            strip_wire_only_keywords(items);
+        }
+    }
+    for combinator in ["anyOf", "oneOf", "allOf"] {
+        if let Some(list) = map.get_mut(combinator).and_then(Value::as_array_mut) {
+            for subschema in list {
+                strip_wire_only_keywords(subschema);
+            }
+        }
+    }
+    if let Some(additional) = map.get_mut("additionalProperties")
+        && additional.is_object()
+    {
+        strip_wire_only_keywords(additional);
+    }
 }
 
 /// What a client may assume about a tool's effects. Every tool reads only
@@ -660,10 +717,11 @@ fn connection_facet_ids(journal_root: &Path, permission: &PermissionDecision) ->
 }
 
 /// Say what is wrong with a refused call's arguments, checked against the
-/// schema this connection is advertised, so the agent can correct the call.
+/// canonical schema for this connection, so the agent can correct the call.
 ///
-/// ⚠ Only a refusal reaches this, and the schema it reads names nothing the
-/// connection's own `tools/list` did not already show it.
+/// ⚠ Only a refusal reaches this, and the canonical schema names no parameter,
+/// category, or facet that the connection's own `tools/list` did not already
+/// show it.
 pub(crate) fn invalid_arguments_message(
     journal_root: &Path,
     permission: &PermissionDecision,
@@ -1105,7 +1163,7 @@ fn save_memory_input_schema(_context: &SchemaContext<'_>) -> Value {
         "properties": {
             "content": {"type": "string", "minLength": 1, "maxLength": 32768, "description": "exact UTF-8 text (up to 32,768 bytes)."},
             "operation_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "unique ID across agent history; reuse with the same content and key only to retry."},
-            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "reusable key for updates; write the full current note, not a delta."}
+            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "reusable key for updates (ASCII letters, digits, '.', '_', ':' or '-'); write the full current note, not a delta."}
         }
     })
 }
@@ -1117,7 +1175,7 @@ fn recall_memory_input_schema(_context: &SchemaContext<'_>) -> Value {
             "query": {"type": "string", "maxLength": MAX_QUERY_BYTES},
             "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "filter to one key."},
             "include_superseded": {"type": "boolean", "default": false, "description": "include replaced versions."},
-            "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5, "description": "default 5."},
             "day": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "single day."},
             "day_from": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range start."},
             "day_to": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range end."},
@@ -1264,7 +1322,7 @@ fn entity_input_schema(_context: &SchemaContext<'_>) -> Value {
                 "type": "string",
                 "enum": ["newest", "oldest"],
                 "default": "newest",
-                "description": "undated notes last.",
+                "description": "newest (default, undated notes last) or oldest.",
             },
             "cursor": {
                 "type": "string",
@@ -1387,7 +1445,7 @@ fn transcript_input_schema(context: &SchemaContext<'_>) -> Value {
             "display": { "type": "string", "minLength": 1, "maxLength": 255, "description": "screen display name from the returned list." },
             "audio": { "type": "boolean", "description": "16 kHz mono WAV clip (1 to 60 seconds) for one segment (requires include audio)." },
             "audio_start_ms": { "type": "integer", "minimum": 0, "maximum": crate::tools::transcripts::MAX_AUDIO_START_MS, "default": 0, "description": "clip start in milliseconds (pass audio.next_start_ms to continue)." },
-            "audio_duration_ms": { "type": "integer", "minimum": solstone_core_observe_audio::MIN_CLIP_DURATION_MS, "maximum": solstone_core_observe_audio::MAX_CLIP_DURATION_MS, "default": crate::tools::transcripts::DEFAULT_AUDIO_DURATION_MS, "description": "clip length in milliseconds." },
+            "audio_duration_ms": { "type": "integer", "minimum": solstone_core_observe_audio::MIN_CLIP_DURATION_MS, "maximum": solstone_core_observe_audio::MAX_CLIP_DURATION_MS, "default": crate::tools::transcripts::DEFAULT_AUDIO_DURATION_MS, "description": "clip length in milliseconds (default 30000)." },
             "audio_track": { "type": "string", "minLength": 1, "maxLength": 255, "description": "track name from audio.tracks." },
             "audio_encoding": { "type": "string", "enum": ["content", "base64"], "default": "content", "description": "content (MCP audio block) or base64 (inline audio.data_base64)." },
             "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
@@ -2252,5 +2310,321 @@ mod tests {
                 .get("other_reference")
                 .is_some()
         );
+    }
+
+    fn collect_schema_node_keywords(node: &Value, hits: &mut BTreeSet<String>) {
+        let Some(map) = node.as_object() else {
+            return;
+        };
+        for key in WIRE_STRIPPED_SCHEMA_KEYWORDS {
+            if map.contains_key(*key) {
+                hits.insert((*key).to_owned());
+            }
+        }
+        if let Some(properties) = map.get("properties").and_then(Value::as_object) {
+            for subschema in properties.values() {
+                collect_schema_node_keywords(subschema, hits);
+            }
+        }
+        if let Some(items) = map.get("items") {
+            if let Some(list) = items.as_array() {
+                for subschema in list {
+                    collect_schema_node_keywords(subschema, hits);
+                }
+            } else {
+                collect_schema_node_keywords(items, hits);
+            }
+        }
+        for combinator in ["anyOf", "oneOf", "allOf"] {
+            if let Some(list) = map.get(combinator).and_then(Value::as_array) {
+                for subschema in list {
+                    collect_schema_node_keywords(subschema, hits);
+                }
+            }
+        }
+        if let Some(additional) = map.get("additionalProperties")
+            && additional.is_object()
+        {
+            collect_schema_node_keywords(additional, hits);
+        }
+    }
+
+    fn assert_non_stripped_fields_equal(canonical: &Value, wire: &Value, path: &str) {
+        match (canonical, wire) {
+            (Value::Object(cmap), Value::Object(wmap)) => {
+                for (k, cv) in cmap {
+                    if WIRE_STRIPPED_SCHEMA_KEYWORDS.contains(&k.as_str()) {
+                        assert!(
+                            !wmap.contains_key(k),
+                            "{path}.{k} should have been stripped on wire"
+                        );
+                        continue;
+                    }
+                    let wv = wmap
+                        .get(k)
+                        .unwrap_or_else(|| panic!("{path}.{k} missing on wire"));
+                    if k == "properties" {
+                        let cprops = cv.as_object().unwrap();
+                        let wprops = wv.as_object().unwrap();
+                        assert_eq!(
+                            cprops.len(),
+                            wprops.len(),
+                            "{path}.properties key count drifted"
+                        );
+                        for (pk, pcv) in cprops {
+                            let pwv = wprops
+                                .get(pk)
+                                .unwrap_or_else(|| panic!("{path}.properties.{pk} missing"));
+                            assert_non_stripped_fields_equal(
+                                pcv,
+                                pwv,
+                                &format!("{path}.properties.{pk}"),
+                            );
+                        }
+                    } else if k == "items"
+                        || matches!(k.as_str(), "anyOf" | "oneOf" | "allOf")
+                        || (k == "additionalProperties" && cv.is_object())
+                    {
+                        assert_non_stripped_fields_equal(cv, wv, &format!("{path}.{k}"));
+                    } else {
+                        assert_eq!(cv, wv, "{path}.{k} value drifted on wire");
+                    }
+                }
+                for k in wmap.keys() {
+                    assert!(
+                        cmap.contains_key(k),
+                        "unexpected extra key {path}.{k} on wire"
+                    );
+                }
+            }
+            (Value::Array(carr), Value::Array(warr)) => {
+                assert_eq!(carr.len(), warr.len(), "{path} array length drifted");
+                for (i, (cv, wv)) in carr.iter().zip(warr.iter()).enumerate() {
+                    assert_non_stripped_fields_equal(cv, wv, &format!("{path}[{i}]"));
+                }
+            }
+            _ => assert_eq!(canonical, wire, "{path} scalar drifted"),
+        }
+    }
+
+    #[test]
+    fn advertised_shipped_schemas_strip_wire_only_keywords_while_preserving_canonical_structure() {
+        crate::suggestions::set_test_suggestions_ready(true);
+        let categories: BTreeSet<AdmittedCategory> = [
+            AdmittedCategory::Transcripts,
+            AdmittedCategory::AudioMedia,
+            AdmittedCategory::Messages,
+            AdmittedCategory::Transactions,
+            AdmittedCategory::Entities,
+            AdmittedCategory::Facets,
+            AdmittedCategory::ScreenText,
+            AdmittedCategory::Body,
+            AdmittedCategory::WomensHealth,
+            AdmittedCategory::Notes,
+            AdmittedCategory::Documents,
+            AdmittedCategory::Calendar,
+            AdmittedCategory::Places,
+            AdmittedCategory::Photos,
+            AdmittedCategory::ProfilePics,
+            AdmittedCategory::Screenshots,
+        ]
+        .into_iter()
+        .collect();
+        let facets = vec![FACET_A.to_owned(), FACET_B.to_owned()];
+        let ctx = context(&categories, &facets);
+        let snapshot = ConnectionReadSnapshot {
+            categories: categories.clone(),
+            scope: ConnectionScope::WholeJournal,
+            generation: 1,
+            places_precision: None,
+        };
+        let decision = PermissionDecision::Snapshot(snapshot);
+
+        // Non-vacuous check: canonical shipped schemas actually hold all 4 stripped keywords,
+        // including nested items, anyOf, target.lines[].time, and target.other_reference.
+        let mut canonical_hits = BTreeSet::new();
+        for entry in TOOLS.iter().filter(|e| !e.tool_name.is_tile()) {
+            let canonical = (entry.input_schema)(&ctx);
+            collect_schema_node_keywords(&canonical, &mut canonical_hits);
+        }
+        for key in WIRE_STRIPPED_SCHEMA_KEYWORDS {
+            assert!(
+                canonical_hits.contains(*key),
+                "canonical shipped schemas missing expected keyword {key}"
+            );
+        }
+        let sc_canonical = suggest_correction_input_schema(&ctx);
+        assert!(
+            sc_canonical["properties"]["target"]["properties"]["lines"]["items"]["properties"]
+                ["time"]
+                .get("pattern")
+                .is_some()
+        );
+        assert!(
+            sc_canonical["properties"]["target"]["properties"]["other_reference"]
+                .get("maxLength")
+                .is_some()
+        );
+
+        let shipped_list = advertised_tools_list_with_options(&decision, &facets, false);
+        let shipped_tools = shipped_list["tools"].as_array().unwrap();
+        assert_eq!(shipped_tools.len(), 13);
+        assert!(
+            shipped_tools
+                .iter()
+                .any(|t| t["name"] == "suggest_correction")
+        );
+
+        for tool in shipped_tools {
+            let wire_name = tool["name"].as_str().unwrap();
+            let entry = TOOLS.iter().find(|e| e.wire_name == wire_name).unwrap();
+            let canonical = (entry.input_schema)(&ctx);
+            let wire = &tool["inputSchema"];
+            let mut wire_hits = BTreeSet::new();
+            collect_schema_node_keywords(wire, &mut wire_hits);
+            assert!(
+                wire_hits.is_empty(),
+                "{wire_name} leaked wire-stripped keywords: {wire_hits:?}"
+            );
+            assert_non_stripped_fields_equal(&canonical, wire, wire_name);
+            assert_eq!(
+                project_wire_input_schema(wire.clone()),
+                *wire,
+                "{wire_name} projection must be idempotent"
+            );
+        }
+
+        // Verify nested suggest_correction fields exist and are stripped on wire.
+        let sc_wire = shipped_tools
+            .iter()
+            .find(|t| t["name"] == "suggest_correction")
+            .unwrap();
+        assert!(
+            sc_wire["inputSchema"]["properties"]["target"]["properties"]
+                .get("other_reference")
+                .is_some()
+        );
+
+        #[cfg(feature = "tiles-dev")]
+        {
+            let mixed_list = advertised_tools_list_with_options(&decision, &facets, true);
+            let mixed_tools = mixed_list["tools"].as_array().unwrap();
+            assert_eq!(mixed_tools.len(), 17);
+            for tool in mixed_tools {
+                let wire_name = tool["name"].as_str().unwrap();
+                let entry = TOOLS.iter().find(|e| e.wire_name == wire_name).unwrap();
+                let canonical = (entry.input_schema)(&ctx);
+                if entry.tool_name.is_tile() {
+                    assert_eq!(
+                        tool["inputSchema"], canonical,
+                        "tiles-dev tool {wire_name} must stay unprojected"
+                    );
+                } else {
+                    let mut wire_hits = BTreeSet::new();
+                    collect_schema_node_keywords(&tool["inputSchema"], &mut wire_hits);
+                    assert!(
+                        wire_hits.is_empty(),
+                        "{wire_name} leaked wire-stripped keywords in mixed tiles-dev list"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn both_production_refusal_entry_points_preserve_canonical_length_bounds() {
+        let journal = journal_with_two_facets();
+        let snapshot = ConnectionReadSnapshot {
+            categories: all_categories(),
+            scope: ConnectionScope::WholeJournal,
+            generation: 1,
+            places_precision: None,
+        };
+        let decision = PermissionDecision::Snapshot(snapshot);
+
+        // Journal read refusal entry point (`invalid_arguments_message`)
+        let long_query = "q".repeat(MAX_QUERY_BYTES + 1);
+        let msg = invalid_arguments_message(
+            journal.path(),
+            &decision,
+            crate::jsonrpc::ToolName::Search,
+            Some(&json!({"query": long_query})),
+        );
+        assert!(
+            msg.contains(&format!("at most {MAX_QUERY_BYTES} bytes")),
+            "got: {msg}"
+        );
+        let msg = invalid_arguments_message(
+            journal.path(),
+            &decision,
+            crate::jsonrpc::ToolName::Search,
+            Some(&json!({"cursor": ""})),
+        );
+        assert!(msg.contains("must not be empty"), "got: {msg}");
+
+        // Memory refusal entry point (`invalid_memory_arguments_message`)
+        let long_content = "x".repeat(32_769);
+        let msg = invalid_memory_arguments_message(
+            crate::jsonrpc::ToolName::SaveMemory,
+            Some(&json!({"content": long_content, "operation_id": "op-1"})),
+        );
+        assert!(msg.contains("at most 32768 bytes"), "got: {msg}");
+        let long_key = "k".repeat(129);
+        let msg = invalid_memory_arguments_message(
+            crate::jsonrpc::ToolName::SaveMemory,
+            Some(&json!({"content": "ok", "operation_id": "op-1", "key": long_key})),
+        );
+        assert!(msg.contains("at most 128 bytes"), "got: {msg}");
+        let msg = invalid_memory_arguments_message(
+            crate::jsonrpc::ToolName::SaveMemory,
+            Some(&json!({"content": "", "operation_id": "op-1"})),
+        );
+        assert!(msg.contains("must not be empty"), "got: {msg}");
+        let msg = invalid_memory_arguments_message(
+            crate::jsonrpc::ToolName::RecallMemory,
+            Some(&json!({"continuation": ""})),
+        );
+        assert!(msg.contains("must not be empty"), "got: {msg}");
+    }
+
+    #[test]
+    fn wire_schema_projector_preserves_literal_property_names_and_walks_all_containers() {
+        let synthetic = json!({
+            "type": "object",
+            "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z]+$",
+                "default": "abc"
+            },
+            "required": ["default", "pattern"],
+            "properties": {
+                "pattern": { "type": "string", "pattern": "^[0-9]+$", "minLength": 1, "maxLength": 10, "default": "1" },
+                "minLength": { "type": "integer", "minimum": 0, "maximum": 10, "default": 1 },
+                "maxLength": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 20 } },
+                "default": { "type": "array", "items": [{ "type": "string", "pattern": "^x$", "default": "x" }] },
+                "choice_any": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 12 }] },
+                "choice_one": { "oneOf": [{ "type": "string", "pattern": "^y$" }] },
+                "choice_all": { "allOf": [{ "type": "string", "default": "z" }] }
+            }
+        });
+
+        let wire = project_wire_input_schema(synthetic.clone());
+        let props = wire["properties"].as_object().unwrap();
+        for literal_key in ["pattern", "minLength", "maxLength", "default"] {
+            assert!(
+                props.contains_key(literal_key),
+                "literal property name {literal_key} was accidentally deleted"
+            );
+        }
+        let mut wire_hits = BTreeSet::new();
+        collect_schema_node_keywords(&wire, &mut wire_hits);
+        assert!(wire_hits.is_empty(), "leaked keywords: {wire_hits:?}");
+        assert_non_stripped_fields_equal(&synthetic, &wire, "synthetic");
+        assert_eq!(wire["properties"]["minLength"]["minimum"], 0);
+        assert_eq!(wire["properties"]["minLength"]["maximum"], 10);
+        assert_eq!(wire["properties"]["maxLength"]["minItems"], 1);
+        assert_eq!(wire["properties"]["maxLength"]["maxItems"], 5);
     }
 }

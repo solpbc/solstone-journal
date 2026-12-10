@@ -30,7 +30,7 @@ pub(crate) const MAX_OPAQUE_REFERENCE_BYTES: usize = 2_048;
 pub(crate) const MAX_DAY_BYTES: usize = 32;
 pub(crate) const MAX_FACET_BYTES: usize = 256;
 
-/// The day forms an agent may send, as written in every day argument's schema.
+/// The day forms an agent may send, kept on canonical day schemas.
 pub(crate) const DAY_PATTERN: &str = r"^([0-9]{8}|[0-9]{4}-[0-9]{2}-[0-9]{2})$";
 
 /// Bring an agent's day argument to the journal's `YYYYMMDD` day key.
