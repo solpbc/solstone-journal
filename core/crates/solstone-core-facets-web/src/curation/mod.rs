@@ -147,21 +147,11 @@ async fn summary(State(root): State<PathBuf>) -> Response {
     if let Some(response) = corrupt_config(&root) {
         return response;
     }
-    match load_state(
-        &root,
-        solstone_core_convey_http::window_catalog::ENGLISH,
-        false,
-    ) {
-        Ok(value) => {
-            let to_review = suggestions_to_review(&value);
-            Json(json!({ "to_review": to_review })).into_response()
-        }
-        Err(error) => http::error(
-            "entity_operation_failed",
-            "journal.window.facets.curation.response.error.message.that.entity.operation.couldn.t.be",
-            error.into(),
-            StatusCode::INTERNAL_SERVER_ERROR,
-        ),
+    // The count alone: building the whole review state to count it read every
+    // speaker pair's recordings.
+    match tokio::task::spawn_blocking(move || to_review_count(&root)).await {
+        Ok(to_review) => Json(json!({ "to_review": to_review })).into_response(),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
 }
 
@@ -184,6 +174,7 @@ fn facet_group_key(name: &str) -> String {
     }
 }
 
+#[cfg(test)]
 fn suggestions_to_review(state: &Value) -> usize {
     let mut facet_groups = std::collections::BTreeSet::new();
     if let Some(items) = state.get("facet_items").and_then(Value::as_array) {
@@ -521,11 +512,13 @@ fn load_state(root: &Path, locale: &str, owner_view: bool) -> Result<Value, Stri
     )
     .map(speaker_item)
     .collect::<Vec<_>>();
+    // Pairs share recordings: each one is checked against the trash once.
+    let mut removed_segments = std::collections::HashMap::new();
     let pair_items = pair_store::load_candidates(root)
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter(|row| row.get("status").and_then(Value::as_str) == Some("open"))
-        .map(|row| pair_item(root, row))
+        .map(|row| pair_item(root, row, &mut removed_segments))
         .collect::<Vec<_>>();
     Ok(json!({
         "facet_items": sorted(facet_items),
@@ -818,15 +811,30 @@ fn speaker_item(row: Value) -> Value {
     )
 }
 
-fn pair_item(root: &Path, row: Value) -> Value {
+fn pair_item(
+    root: &Path,
+    row: Value,
+    removed_segments: &mut std::collections::HashMap<(String, String, String), bool>,
+) -> Value {
     let mut evidence = object(&row, "evidence");
     // A recording in the trash, or erased, is never offered to listen to.
     for side in ["source_samples", "target_samples"] {
         if let Some(Value::Array(samples)) = evidence.get_mut(side) {
             samples.retain(|sample| {
-                !solstone_core_speaker_resolve::owner_candidate_hydrate::sample_removed(
-                    root, sample,
-                )
+                let field = |key: &str| {
+                    sample
+                        .get(key)
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned()
+                };
+                !*removed_segments
+                    .entry((field("day"), field("stream"), field("segment_key")))
+                    .or_insert_with(|| {
+                        solstone_core_speaker_resolve::owner_candidate_hydrate::sample_removed(
+                            root, sample,
+                        )
+                    })
             });
         }
     }
@@ -2628,6 +2636,63 @@ mod tests {
             echo_foxtrot.is_none(),
             "echo/foxtrot must not be in set-aside"
         );
+    }
+
+    #[test]
+    fn a_recording_in_the_trash_leaves_every_pair_that_shares_it() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let root = temp.path();
+        let samples = r#"[{"day":"20260510","segment_key":"100000_300"},{"day":"20260510","segment_key":"103000_300"}]"#;
+        let rows: String = [("alpha", "bravo"), ("alpha", "charlie")]
+            .iter()
+            .map(|(a, b)| {
+                format!(
+                    "{{\"key\":\"[\\\"{a}\\\",\\\"{b}\\\"]\",\"anchor_a\":\"{a}\",\"anchor_b\":\"{b}\",\"status\":\"open\",\"similarity\":0.7,\"evidence\":{{\"source_samples\":{samples},\"target_samples\":{samples}}}}}\n"
+                )
+            })
+            .collect();
+        fs::create_dir_all(root.join("speakers")).expect("speakers dir");
+        fs::write(
+            root.join("speakers/candidate-pair-review-candidates.jsonl"),
+            rows,
+        )
+        .expect("pair rows");
+        for key in ["100000_300", "103000_300"] {
+            fs::create_dir_all(root.join("chronicle/20260510").join(key)).expect("segment");
+        }
+        fs::write(
+            root.join("chronicle/20260510/100000_300/tombstone.json"),
+            "{}",
+        )
+        .expect("tombstone");
+        assert!(
+            solstone_core_speaker_resolve::owner_candidate_hydrate::sample_removed(
+                root,
+                &json!({"day": "20260510", "segment_key": "100000_300"}),
+            )
+        );
+
+        let state = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            false,
+        )
+        .expect("state");
+        let pairs = state["speaker_candidate_pair_items"]
+            .as_array()
+            .expect("pair items");
+        assert_eq!(pairs.len(), 2);
+        for pair in pairs {
+            for side in ["source_samples", "target_samples"] {
+                let kept: Vec<&str> = pair["evidence"][side]
+                    .as_array()
+                    .expect("samples")
+                    .iter()
+                    .filter_map(|sample| sample["segment_key"].as_str())
+                    .collect();
+                assert_eq!(kept, ["103000_300"], "{side} of {}", pair["key"]);
+            }
+        }
     }
 
     #[tokio::test]
