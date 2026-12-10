@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- opening a place on the map, or saving an edit to one, is faster: it no longer works out every place in your journal first. on one journal with about 400 places, each place took about 8 seconds to open.
 - the suggestions page, and its count on the more page, load much faster on journals with many suggestions that two speakers are the same person. your journal checked whether each recording was in the trash once for every suggestion that used it, and worked out the whole list just to count it. on one journal with about 8,000 of them, the suggestions page went from about 20 seconds to about 3, and the count on the more page, which could be missing there, now shows in under a second.
 - opening photos in sources, or syncing your photos library from an iphone, ipad or mac, could keep your journal busy for minutes on journals that received many photos from older versions of the solstone app: your journal re-read its list of every photo it had received, once for each older photo. it now reads that list once. on one journal holding about 27,000 received photos, an answer went from almost 3 minutes to about 2 seconds.
 - the today page and its daily briefing load several times faster on journals with a long history: on one journal with two years of recordings, the today page went from 6 to 15 seconds to about 2 or 3.

@@ -300,6 +300,27 @@ pub fn read_places(journal: &Path) -> Result<Vec<PlaceView>, area::AreaTierError
     Ok(views)
 }
 
+/// The one place [`read_places`] shows with `id`, as it shows it, or `None`.
+/// Only that place's words are looked up.
+pub fn read_place(journal: &Path, id: &str) -> Result<Option<PlaceView>, area::AreaTierError> {
+    let tier = area_tier()?;
+    let store = places::PlaceStore::read(journal);
+    if !store
+        .places
+        .iter()
+        .any(|place| place.id == id && !place.dormant)
+    {
+        return Ok(None);
+    }
+    let packs = accuracy::installed_packs(journal);
+    let stays = projection::all_stays(journal);
+    let zone = solstone_core_journal_config::owner_zone(journal);
+    Ok(members_by_place(&store, &stays)
+        .into_iter()
+        .find(|(place, _)| place.id == id)
+        .map(|(place, members)| place_view(place, members, tier, packs.as_deref(), &zone)))
+}
+
 /// One place [`read_places`] shows, by the days of its stays in a range.
 #[derive(Debug, Clone)]
 pub struct PlaceDays {

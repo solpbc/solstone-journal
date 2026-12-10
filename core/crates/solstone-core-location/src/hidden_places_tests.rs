@@ -442,3 +442,27 @@ fn a_damaged_places_store_renders_no_day_and_the_documents_stay() {
     assert!(repaired.failures.is_empty(), "{repaired:?}");
     assert!(document_path(root.path(), "20261004").is_file());
 }
+
+#[test]
+fn one_place_reads_as_the_list_shows_it() {
+    let root = tempfile::tempdir().unwrap();
+    seed_place_days(root.path());
+    reconcile(root.path(), &mut Reconciler::default());
+    let listed = crate::read_places(root.path()).unwrap();
+    assert_eq!(listed.len(), 1);
+    let id = listed[0].place.id.clone();
+    let one = crate::read_place(root.path(), &id)
+        .unwrap()
+        .expect("the place");
+    assert_eq!(format!("{one:?}"), format!("{:?}", listed[0]));
+    assert!(
+        crate::read_place(root.path(), "no-such-place")
+            .unwrap()
+            .is_none()
+    );
+
+    // A place whose stays are in the trash isn't shown, in the list or alone.
+    PlaceStore::update(root.path(), |store| store.places[0].dormant = true).unwrap();
+    assert!(crate::read_places(root.path()).unwrap().is_empty());
+    assert!(crate::read_place(root.path(), &id).unwrap().is_none());
+}

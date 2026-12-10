@@ -121,11 +121,9 @@ pub(crate) async fn show(
     }
     let journal_root = state.journal_root.clone();
     spawn_blocking_response(OwnerReadRole::MapPlace, move || {
-        match solstone_core_location::read_places(&journal_root) {
-            Ok(views) => match views.iter().find(|view| view.place.id == id) {
-                Some(view) => Json(view_json(view, true, locale)).into_response(),
-                None => unknown_place(locale),
-            },
+        match solstone_core_location::read_place(&journal_root, &id) {
+            Ok(Some(view)) => Json(view_json(&view, true, locale)).into_response(),
+            Ok(None) => unknown_place(locale),
             Err(error) => names_unavailable(locale, error.to_string()),
         }
     })
@@ -208,11 +206,9 @@ pub(crate) async fn edit(
             .into_response();
         }
     }
-    match solstone_core_location::read_places(&journal_root) {
-        Ok(views) => match views.iter().find(|view| view.place.id == id) {
-            Some(view) => Json(view_json(view, true, locale)).into_response(),
-            None => unknown_place(locale),
-        },
+    match solstone_core_location::read_place(&journal_root, &id) {
+        Ok(Some(view)) => Json(view_json(&view, true, locale)).into_response(),
+        Ok(None) => unknown_place(locale),
         Err(error) => names_unavailable(locale, error.to_string()),
     }
 }
