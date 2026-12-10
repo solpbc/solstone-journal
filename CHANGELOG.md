@@ -9,17 +9,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Thunderbolt on the web (app.thunderbolt.io) can now connect to your journal over solstone.me, including directly from your browser.
-- with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
-- the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
-- the journal on iphone opens its dashboard when ready and has a dim screen you can tap to wake.
-- private troubleshooting evidence now keeps connection details and how far the attempt got when confidential processing refuses a connection.
-- the android development app can review interrupted storage work while your journal stays stopped. it can remove temporary copies after checking that the originals are still complete.
-
-### Changed
-
-- your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
-- with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
-- the import page on android and iphone development journals no longer has a Plaud row.
 
 ### Fixed
 
@@ -30,47 +19,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - deleting several people or things at once is faster on journals with many facet links. before, your journal read every facet link four times for each person or thing in a bulk delete; it now reads them once when starting the delete and once as each one moves to trash. if a facet link can't be read during the move, the entities page now keeps that person or thing marked as not moved instead of saying it's no longer listed, and `solstone call entities delete` reports the unreadable link.
 - the today page, the status page and `solstone journal doctor` no longer keep reporting that your journal couldn't accept uploads from a source on a paired device after you turn that source off. if you turn the source back on without a successful upload, or if a newer upload is turned away, the warning appears again.
 - your journal no longer leaves a retry note or extra lock files in `health/work-retry/` each time it looks for a document to read or finishes routine background work. nothing ever acted on those old notes or listed them, and daily housekeeping now clears the old notes and lock files that built up there. thanks @dvanduzer for the report (#436).
-- your journal now starts a new sentence in a transcript after punctuation such as 。, । or ။.
-- photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
-- photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
-- security fix: updated a library used by journals on phones to address a memory-safety flaw.
-- if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
-- fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
-- the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.
-- home could show a speech repair message in the android and iphone development journals even when speech was ready. it now uses the same check as setup.
-- the android and iphone development journals now refresh the summary used by home, health and stats periodically while running.
-- fixed a status check that left home and health unable to report unfinished daily work in the android development journal.
-- original screen recordings can now finish opening in the android development journal when the player seeks ahead in the video.
-- the android development journal can save journal exports, its recovery key and troubleshooting logs to a file you choose.
-- local speech-to-text takes less time in the android and iphone development journals. the iphone development journal uses less memory when working through speech.
-- the iphone development journal can save its recovery key and journal exports through the native share sheet.
-- home and health now show daily processing status in the iphone development journal.
-- fixed another android permission error when downloading a journal archive.
-- fixed a failure when downloading a journal archive in the android and iphone development apps.
-- dimming the journal on iphone hides the keyboard and page controls until you wake it.
-- the journal on iphone keeps its folder permissions private when opening a new or existing journal.
-- fixed the stats page failing to open when your journal runs on android or ios.
-- reduced unnecessary background work while the journal on a phone is idle.
-- new recordings can now contribute to voice discovery on android and ios, and you can start teaching a voice before any speakers in that recording have been named.
-- fixed a failure when picking a folder to import in the android development app.
-- a folder you chose to import in the android or ios development app, other than an audio archive, can now be previewed and started from its import page, without choosing it again.
-- the development phone apps can now recover an explicit media offload request after a lost reply, using the request ID saved before sending it. repeating that request does not start another offload; an unknown result stays unknown.
-- home no longer shows a desktop agent command when your journal runs on a phone or tablet.
-- home no longer refuses removal approvals solely because your journal is on android or ios.
-- reopening the android or ios development app during a journal restore now opens recovery instead of failing during startup.
-- archive recovery in the android development app could be refused even with files in its own storage. this corrects that storage check.
-- android and ios no longer reject requests to retrieve offloaded media solely because of the platform.
-- a first restore on a phone or tablet now waits for work in your journal to finish before copying. if restore is interrupted, you can retry the same backup.
-- you can choose a file on the import screen in the android and ios owner apps and save it.
-- journals running on a phone now start their local agent connections and close them when you stop the journal. the agents page already offered these connections, but they did not start on phones.
-- on the settings page on an iphone, choosing any section but facets or support from the section menu now leaves focus on the menu. before, focus was dropped as the menu closed.
-- on an iphone, choosing from a menu now leaves focus on that menu in more places: in settings, the pronouns, transcription backend and parakeet.cpp device menus; the level menu in health's service logs; the source menu in import; the "call it" menu on a map place; and the type menu when you edit an entity. before, focus was dropped as the menu closed.
-- on an iphone, when a priority change on the settings page can't be saved, its menu no longer opens again by itself.
-- when you choose a large photo library range, including "all of it", the dashboard stays responsive and no longer stalls while bringing photos in.
-
-### Removed
-
-- the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
 
 ## [2.0.105] - 2026-12-09
 

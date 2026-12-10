@@ -31,15 +31,29 @@ done
 # contracts pin them: convey-shell's convey_route_contracts and thinking_corpus,
 # and solstone-core's core_journal_contracts. A change to them owes those suites.
 data=$( { git diff --no-renames --name-only "$base" -- core/payload core/fixtures tests/fixtures; git ls-files --others --exclude-standard -- core/payload core/fixtures tests/fixtures; } 2>/dev/null)
-consumers=""
+payload_consumers=""
 if [ -n "$data" ]; then
 	for package in solstone-core-convey-shell solstone-core; do
 		case " $packages " in
 		*" $package "*) ;;
-		*) consumers="$consumers $package" ;;
+		*) payload_consumers="$payload_consumers $package" ;;
 		esac
 	done
 fi
+
+# Sense's dispatch and reentry full-tests consume solstone-core-processing-record
+# output shapes directly, so a processing-record change owes solstone-core-sense.
+sense_consumers=""
+case " $packages " in
+*" solstone-core-processing-record "*)
+	case " $packages$payload_consumers " in
+	*" solstone-core-sense "*) ;;
+	*) sense_consumers=" solstone-core-sense" ;;
+	esac
+	;;
+esac
+
+consumers="$payload_consumers$sense_consumers"
 
 # A moved platform gate (#[cfg(windows)], cfg!(unix), target_os, ...) in a shared
 # crate changes what other targets compile, and make ci builds only this host's.
@@ -57,7 +71,8 @@ if [ -z "$packages$consumers" ]; then
 fi
 
 say "Changed-area commands for the packages this tree changes against origin/main (make ci ran none of these):"
-[ -n "$consumers" ] && say "  (payload or fixture files changed, so the served-byte contract packages are included:$consumers)"
+[ -n "$payload_consumers" ] && say "  (payload or fixture files changed, so the served-byte contract packages are included:$payload_consumers)"
+[ -n "$sense_consumers" ] && say "  (solstone-core-processing-record changed, so its Sense dispatch/reentry consumer is included:$sense_consumers)"
 [ -n "$packages" ] && say "  cargo clippy --manifest-path core/Cargo.toml$(for p in $packages; do printf ' -p %s' "$p"; done)${features:+ --features $features} --all-targets --locked -- -D warnings"
 case " $packages " in
 *" solstone-core-repository-contracts "*) suites="$packages$consumers" ;;
