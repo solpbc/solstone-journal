@@ -5527,17 +5527,17 @@ journal.window.sources.photos.action.turn.off = désactiver les photos
 
 journal.window.sources.photos.action.widen = élargir la période
 
-journal.window.sources.photos.attention.access = l’accès aux photos sur { $device } est limité ou désactivé. aucune nouvelle photo ne peut arriver. autorise l’accès complet dans Réglages sur { $device }. les photos déjà dans ton journal y restent.
+journal.window.sources.photos.attention.access = l’accès aux photos sur { $device } est limité ou désactivé, aucune nouvelle photo n’en arrive donc. autorise l’accès complet dans Réglages sur { $device }. les photos déjà dans ton journal y restent.
 
-journal.window.sources.photos.attention.access.nodevice = l’accès aux photos sur ton iphone ou ton ipad est limité ou désactivé. aucune nouvelle photo ne peut arriver. autorise l’accès complet dans Réglages sur ton iphone ou ton ipad. les photos déjà dans ton journal y restent.
+journal.window.sources.photos.attention.access.nodevice = l’accès aux photos est limité ou désactivé sur l’un de tes appareils, aucune nouvelle photo n’en arrive donc. autorise l’accès aux photos pour l’app solstone dans les réglages de cet appareil. les photos déjà dans ton journal y restent.
 
 journal.window.sources.photos.attention.album = ton journal n’a pas pu confirmer quelles photos tu as prises sur { $device }. la synchronisation s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
 
 journal.window.sources.photos.attention.album.nodevice = ton journal n’a pas pu confirmer quelles photos tu as prises. la synchronisation des photos s’est arrêtée pour éviter d’en manquer. vérifie si une mise à jour de solstone est disponible.
 
-journal.window.sources.photos.attention.restricted = une restriction désactive l’accès aux photos sur { $device }. aucune nouvelle photo ne peut arriver. les photos déjà dans ton journal y restent.
+journal.window.sources.photos.attention.restricted = l’accès aux photos sur { $device } est désactivé par une restriction de l’appareil, aucune nouvelle photo n’en arrive donc. les photos déjà dans ton journal y restent.
 
-journal.window.sources.photos.attention.restricted.nodevice = une restriction désactive l’accès aux photos sur ton iphone ou ton ipad. aucune nouvelle photo ne peut arriver. les photos déjà dans ton journal y restent.
+journal.window.sources.photos.attention.restricted.nodevice = l’accès aux photos sur l’un de tes appareils est désactivé par une restriction de l’appareil, aucune nouvelle photo n’en arrive donc. les photos déjà dans ton journal y restent.
 
 journal.window.sources.photos.boundary.stays = une photo déjà dans ton journal y reste si tu la supprimes de Photos.
 
@@ -5571,7 +5571,7 @@ journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.pause.caption = ton journal cesse de demander des photos à { $device } pendant la pause. les photos déjà dans ton journal y restent.
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = ton journal cesse de demander des photos à ton iphone ou ton ipad pendant la pause. les photos déjà dans ton journal y restent.
+journal.window.sources.photos.bringing.pause.caption.nodevice = mettre en pause arrête de demander des photos à tes appareils jusqu’à la reprise. les photos déjà dans ton journal y restent.
 
 journal.window.sources.photos.bringing.progress = { $quantity ->
         [one] { $done } sur { $total } photo vérifiée depuis { $device }.
@@ -5589,11 +5589,11 @@ journal.window.sources.photos.bringing.status.active = les jours anciens sont tr
 
 journal.window.sources.photos.bringing.status.active.link = suivre ou mettre en pause l’historique plus ancien dans l’état du journal
 
-journal.window.sources.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause dans l’état du journal. les photos de { $device } sont toujours décrites à leur arrivée. les jours anciens attendent leur traitement.
+journal.window.sources.photos.bringing.status.paused = le traitement de l’historique plus ancien est en pause dans état. les photos de l’appareil { $device } prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
 
 journal.window.sources.photos.bringing.status.paused.link = ouvrir la page d’état
 
-journal.window.sources.photos.bringing.status.paused.nodevice = le traitement de l’historique plus ancien est en pause dans l’état du journal. les photos sont toujours décrites à leur arrivée. les jours anciens attendent leur traitement.
+journal.window.sources.photos.bringing.status.paused.nodevice = le traitement de l’historique plus ancien est en pause dans état. les photos prises aujourd’hui continuent d’être décrites ; les plus anciennes attendent la reprise.
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
         [one] recevoir { $count } photo
@@ -5623,7 +5623,7 @@ journal.window.sources.photos.choose.summary.nodevice = { $total } éléments an
 
 journal.window.sources.photos.choose.summary.noearliest = { $total } éléments analysés sur { $device }. aucune photo n’arrive avant ton choix.
 
-journal.window.sources.photos.devices.multi = { $devices } · doublons ignorés automatiquement
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = l’action n’a pas abouti. réessaie.
 
@@ -5735,7 +5735,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.paused.heading = la synchronisation des photos est en pause
 
-journal.window.sources.photos.paused.steady = aucune photo n’arrive pendant la pause. les photos déjà dans ton journal y restent.
+journal.window.sources.photos.paused.steady = aucune photo n’arrive de ta photothèque pendant la pause. les photos déjà dans ton journal y restent.
 
 journal.window.sources.photos.picker.bar.clear = effacer la sélection
 
@@ -5783,9 +5783,9 @@ journal.window.sources.photos.reason.screenshots = captures d’écran
 
 journal.window.sources.photos.reason.videos = vidéos
 
-journal.window.sources.photos.row.attention.access = l’accès aux photos sur { $device } est limité ou désactivé. aucune nouvelle photo n’arrive.
+journal.window.sources.photos.row.attention.access = l’accès aux photos sur { $device } est limité ou désactivé. rien de nouveau n’en arrive.
 
-journal.window.sources.photos.row.attention.access.nodevice = l’accès aux photos sur ton iphone ou ton ipad est limité ou désactivé. aucune nouvelle photo n’arrive.
+journal.window.sources.photos.row.attention.access.nodevice = l’accès aux photos est limité ou désactivé sur l’un de tes appareils. rien de nouveau n’en arrive.
 
 journal.window.sources.photos.row.attention.album = ton journal n’a pas pu confirmer quelles photos tu as prises. la synchronisation s’est arrêtée. vérifie si une mise à jour de solstone est disponible.
 
@@ -5829,7 +5829,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] pause à { $done } sur { $total } photos vérifiées. aucune autre photo n’arrive.
     }
 
-journal.window.sources.photos.row.paused.steady = en pause. aucune photo n’est reçue.
+journal.window.sources.photos.row.paused.steady = en pause. aucune photo n’arrive de ta photothèque.
 
 journal.window.sources.photos.row.ready = active les photos dans l’app solstone sur un iphone, un ipad ou un mac pour analyser ta photothèque.
 
@@ -5845,11 +5845,11 @@ journal.window.sources.photos.row.scan.done.generic = analyse terminée. choisis
 
 journal.window.sources.photos.row.scan.paused = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone sur { $device } pour analyser de nouveau ta photothèque.
 
-journal.window.sources.photos.row.scan.paused.nodevice = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone sur ton iphone ou ton ipad pour analyser de nouveau ta photothèque.
+journal.window.sources.photos.row.scan.paused.nodevice = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone pour analyser de nouveau ta photothèque.
 
-journal.window.sources.photos.row.scanning = analyse de ta photothèque : { $checked } éléments vérifiés sur { $total }. aucune photo reçue pour l’instant.
+journal.window.sources.photos.row.scanning = analyse de ta photothèque en cours : { $checked } éléments vérifiés sur { $total }. aucune photo de ta photothèque importée pour l’instant.
 
-journal.window.sources.photos.row.scanning.empty = analyse de ta photothèque. aucune photo reçue pour l’instant.
+journal.window.sources.photos.row.scanning.empty = analyse de ta photothèque en cours. aucune photo de ta photothèque importée pour l’instant.
 
 journal.window.sources.photos.row.scanning.rescan = analyse de ta photothèque : { $checked } éléments vérifiés sur { $total }.
 
@@ -5857,7 +5857,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = analyse de ta phototh�
 
 journal.window.sources.photos.scan.heading = analyse de ta photothèque
 
-journal.window.sources.photos.scan.note = les photos masquées ne sont jamais lues. tu peux quitter cette page pendant l’analyse. aucune photo n’arrive avant que tu reviennes faire ton choix.
+journal.window.sources.photos.scan.note = les photos masquées ne sont jamais lues. tu peux quitter cette page pendant l’analyse. aucune photo de ta photothèque n’arrive avant ton retour et ton choix.
 
 journal.window.sources.photos.scan.note.rescan = les photos masquées ne sont jamais lues. tu peux quitter cette page pendant l’analyse.
 
@@ -5865,9 +5865,9 @@ journal.window.sources.photos.scan.paused = analyse en pause à { $checked } él
 
 journal.window.sources.photos.scan.paused.empty = analyse en pause. rouvre l’app solstone sur { $device } pour analyser de nouveau ta photothèque.
 
-journal.window.sources.photos.scan.paused.empty.nodevice = analyse en pause. rouvre l’app solstone sur ton iphone ou ton ipad pour analyser de nouveau ta photothèque.
+journal.window.sources.photos.scan.paused.empty.nodevice = analyse en pause. rouvre l’app solstone pour analyser de nouveau ta photothèque.
 
-journal.window.sources.photos.scan.paused.nodevice = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone sur ton iphone ou ton ipad pour analyser de nouveau ta photothèque.
+journal.window.sources.photos.scan.paused.nodevice = analyse en pause à { $checked } éléments sur { $total }. rouvre l’app solstone pour analyser de nouveau ta photothèque.
 
 journal.window.sources.photos.scan.progress = sur { $device }, { $checked } éléments vérifiés sur { $total }
 

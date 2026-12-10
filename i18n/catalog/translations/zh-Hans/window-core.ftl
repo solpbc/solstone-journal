@@ -4193,7 +4193,7 @@ journal.window.tiles.err.registrycorrupt = 你的 journal 无法读取其卡片�
 
 journal.window.tiles.err.reservedpath = 这张卡片使用了保留的文件路径，因此未添加。
 
-journal.window.tiles.err.sessionlimit = 当前打开的卡片过多。关闭一张后重试。
+journal.window.tiles.err.sessionlimit = 你的 journal 上打开的卡片过多。关闭一张未使用的卡片，或稍后再试。
 
 journal.window.tiles.err.sessionnotfound = 这个卡片视图已结束。重新打开该卡片即可继续。
 

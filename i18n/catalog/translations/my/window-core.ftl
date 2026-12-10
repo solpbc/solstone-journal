@@ -4020,7 +4020,7 @@ journal.window.tiles.err.registrycorrupt = ဂျာနယ်သည် ၎င်
 
 journal.window.tiles.err.reservedpath = ဤ tile သည် သီးသန့်သတ်မှတ်ထားသည့် ဖိုင်လမ်းကြောင်းကို သုံးထားသဖြင့် မထည့်သွင်းခဲ့ပါ။
 
-journal.window.tiles.err.sessionlimit = ယခု tile များစွာ ဖွင့်ထားသည်။ တစ်ခုကို ပိတ်ပြီး ထပ်စမ်းပါ။
+journal.window.tiles.err.sessionlimit = သင့်ဂျာနယ်တွင် ဖွင့်ထားသည့် tiles များလွန်းသည်။ မသုံးသည့်တစ်ခုကို ပိတ်ပါ သို့မဟုတ် နောက်မှ ထပ်စမ်းပါ။
 
 journal.window.tiles.err.sessionnotfound = ဤ tile မြင်ကွင်း ပြီးဆုံးသွားပြီ။ ဆက်လုပ်ရန် tile ကို ပြန်ဖွင့်ပါ။
 

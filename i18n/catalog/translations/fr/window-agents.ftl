@@ -674,7 +674,7 @@ journal.window.agents.pair.again.replaces.current = l’agent garde ses souvenir
 
 journal.window.agents.pair.chatgpt.add.server = sur chatgpt.com, ouvre { $plugins_start }Plugins{ $plugins_end }, choisis { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, colle l’adresse, choisis { $authorization_start }OAuth{ $authorization_end }, puis { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = il fonctionne alors dans tes chats et dans un dot si tu en utilises un. un serveur MCP ajouté dans les paramètres de l’app de bureau ChatGPT fonctionne uniquement dans Codex.
+journal.window.agents.pair.chatgpt.availability = un serveur MCP ajouté dans les paramètres de l’app de bureau ChatGPT fonctionne uniquement dans Codex.
 
 journal.window.agents.pair.claude.code.configure = exécute { $command } { $copy_button } puis, dans Claude Code, saisis { $menu_command }, choisis { $server } et authentifie-toi.
 
@@ -1086,7 +1086,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = téléch
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = huit caractères au hasard, sans rien qui vienne de toi. l’adresse obtient un vrai certificat et figure donc dans les logs publics de certificats. cette trace reste même si tu désactives solstone.me. elle indique qu’une adresse a existé, sans dire à qui elle était.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = chaque agent connecté peut enregistrer et retrouver ses propres souvenirs. ces choix règlent ses autres lectures du journal.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = chaque agent connecté peut enregistrer et retrouver ses propres notes. ces choix contrôlent ses autres lectures du journal.
 
 journal.window.agents.visible.text.facets = facettes
 
@@ -1270,7 +1270,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = un code plus
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = ajoute l’adresse là où ton agent demande un serveur MCP, puis demande-lui de se connecter. s’il a déjà l’adresse, demande-lui de se reconnecter.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = des agents de n’importe où, comme Claude sur le web, joignent ton journal à son adresse, via un relais qu’exploite { $slot1 } pour toi.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = des agents partout, comme ChatGPT et Claude, joignent ton journal à son adresse, via un relais que { $slot1 } exploite pour toi.
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = des agents de n’importe où joignent ton journal à une adresse sur un domaine à toi.
 
@@ -2174,9 +2174,9 @@ journal.window.oauth.cancel.before.code = ce n’est pas toi ou tu n’attendais
 
 journal.window.oauth.cancel.reconnect = tu as changé d’avis ? ferme cet onglet. rien ne change et ce code ne fonctionnera plus.
 
-journal.window.oauth.closed.heading = aucune connexion en attente ici.
+journal.window.oauth.closed.heading = crée d’abord un code d’association.
 
-journal.window.oauth.closed.instructions = pour connecter un agent, ouvre ton journal et génère d’abord un code d’association dans agents › connecter un agent. relance ensuite la connexion dans ton agent.
+journal.window.oauth.closed.instructions = ton journal n’autorise un agent à se connecter que tant qu’un code d’association à usage unique est ouvert.
 
 journal.window.oauth.code.explanation = c’est le fait d’être devant ton journal pour lire le code qui prouve que c’est bien toi. aucun mot de passe ni connexion à un compte.
 
@@ -2190,7 +2190,7 @@ journal.window.oauth.connect.heading = { $client_name } veut se connecter à ton
 
 journal.window.oauth.connect.return = une fois l’opération terminée, tu reviendras sur { $return_host }.
 
-journal.window.oauth.connect.return.and.scope = une fois l’opération terminée, tu reviendras sur { $return_host }. l’agent peut enregistrer et retrouver ses propres souvenirs. ses autres lectures du journal restent dans les limites que tu choisis.
+journal.window.oauth.connect.return.and.scope = une fois terminé, cela revient vers { $return_host }. il peut enregistrer et retrouver ses propres notes. ses autres lectures du journal restent dans les limites que tu choisis.
 
 journal.window.oauth.error.agent.code = ce code ne fonctionne plus pour l’agent auquel il était destiné. génères-en un nouveau dans l’app agents, puis relance la connexion dans ton agent.
 
@@ -2238,9 +2238,9 @@ journal.window.oauth.reconnect.scope = choisis ce à quoi { $agent_name } peut a
 
 journal.window.oauth.reconnect.scope.live = voici ce à quoi { $agent_name } peut accéder actuellement. modifie les autorisations ici ou plus tard dans l’app agents.
 
-journal.window.oauth.scope.choose.detail = ton code a correspondu. { $client_name } peut enregistrer et retrouver ses propres souvenirs. ses autres lectures du journal restent dans les limites que tu choisis.
+journal.window.oauth.scope.choose.detail = { $client_name } peut enregistrer ses propres notes. tout le reste demeure dans les limites que tu choisis.
 
-journal.window.oauth.scope.choose.heading = choisis ce à quoi { $client_name } peut accéder.
+journal.window.oauth.scope.choose.heading = connecter { $client_name } ?
 
 journal.window.oauth.scope.facets = uniquement les facettes que tu choisis
 
@@ -2252,7 +2252,7 @@ journal.window.oauth.scope.heading = ce à quoi { $client_name } peut accéder
 
 journal.window.oauth.scope.kinds = quels types de contenu
 
-journal.window.oauth.scope.required.after.code = choisis l’ensemble de ton journal ou au moins une facette, ainsi qu’au moins un type de contenu.
+journal.window.oauth.scope.required.after.code = laisse toutes les facettes de ton journal cochées ou choisis au moins une facette, et choisis au moins un type de contenu.
 
 journal.window.oauth.scope.required.before.code = choisis l’ensemble de ton journal ou uniquement les facettes de ton choix, ainsi qu’au moins un type de contenu. ton code n’a pas été utilisé. saisis-le de nouveau ci-dessous.
 

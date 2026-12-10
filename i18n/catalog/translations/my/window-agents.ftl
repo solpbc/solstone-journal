@@ -628,7 +628,7 @@ journal.window.agents.pair.again.replaces.current = ၎င်း၏ အမှတ
 
 journal.window.agents.pair.chatgpt.add.server = chatgpt.com တွင် { $plugins_start }Plugins{ $plugins_end } ကို ဖွင့်ပါ။ { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } ကို ရွေးပါ။ လိပ်စာကို ကူးထည့်ပါ။ { $authorization_start }OAuth{ $authorization_end } ကို ရွေးပါ။ ပြီးလျှင် { $create_plugin_start }Create as a plugin{ $create_plugin_end } ကို ရွေးပါ။
 
-journal.window.agents.pair.chatgpt.availability = ထို့နောက် စကားဝိုင်းများတွင် သုံးနိုင်သည်။ dot သုံးလျှင် ထိုနေရာတွင်လည်း သုံးနိုင်သည်။ ChatGPT ဒက်စတော့အက်ပ် ဆက်တင်များတွင် ထည့်ထားသည့် MCP ဆာဗာက Codex တွင်သာ အလုပ်လုပ်သည်။
+journal.window.agents.pair.chatgpt.availability = ChatGPT ဒက်စတော့အက်ပ် ဆက်တင်များတွင် ထည့်ထားသည့် MCP ဆာဗာသည် Codex တွင်သာ အလုပ်လုပ်သည်။
 
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } ကို လုပ်ဆောင်ပါ။ ပြီးလျှင် Claude Code တွင် { $menu_command } ကို ရိုက်ထည့်ပါ။ { $server } ကို ရွေးပြီး အထောက်အထား အတည်ပြုပါ။
 
@@ -1038,7 +1038,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = ဂျ�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = ကျပန်း စာလုံး 8 လုံးပါပြီး သင်နှင့် သက်ဆိုင်သည့် အချက်အလက် မပါပါ။ လိပ်စာအတွက် လက်မှတ်အစစ် ထုတ်ပေးသဖြင့် အများကြည့်နိုင်သည့် လက်မှတ်မှတ်တမ်းတွင် ထည့်ရေးထားသည်။ ဤအချက်က အမြဲတမ်း ကျန်သည်။ solstone.me ပိတ်လျှင်တောင် ရှိနေမည်။ လိပ်စာတစ်ခု ရှိခဲ့ကြောင်းသာ ပြပြီး ပိုင်ရှင်ကို မပြပါ။
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = ချိတ်ဆက်ထားသည့် အေးဂျင့်တိုင်းက ကိုယ်ပိုင် အမှတ်တရများ သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဤရွေးချယ်မှုများက အခြားဂျာနယ်ဖတ်ခွင့်ကို သတ်မှတ်သည်။
+journal.window.agents.visible.text.every.connected.agent.can.save.and = ချိတ်ဆက်ထားသည့် အေးဂျင့်တိုင်း ကိုယ်ပိုင်မှတ်စု သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဤရွေးချယ်မှုများက ဂျာနယ်ရှိ ကျန်အရာများ ဖတ်ခွင့် သတ်မှတ်သည်။
 
 journal.window.agents.visible.text.facets = ကဏ္ဍများ
 
@@ -1222,7 +1222,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = ကုဒ်
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = အေးဂျင့်က MCP ဆာဗာ တောင်းသည့်နေရာတွင် လိပ်စာကို ထည့်ပြီး ချိတ်ဆက်ခိုင်းပါ။ လိပ်စာ ရှိပြီးသားဆိုလျှင် ပြန်ချိတ်ဆက်ခိုင်းပါ။
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = ဝဘ်ပေါ်ရှိ Claude ကဲ့သို့ မည်သည့်နေရာမှ အေးဂျင့်မဆို { $slot1 } လည်ပတ်ပေးသည့် ရီလေးမှတစ်ဆင့် ဂျာနယ်ကို ၎င်း၏ ကိုယ်ပိုင်လိပ်စာတွင် ချိတ်ဆက်နိုင်သည်။
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = ChatGPT နှင့် Claude ကဲ့သို့ အေးဂျင့်များက { $slot1 } လည်ပတ်ပေးသည့် ရီလေးမှတစ်ဆင့် သင့်ဂျာနယ်၏ ကိုယ်ပိုင်လိပ်စာသို့ နေရာမရွေး ချိတ်ဆက်နိုင်သည်။
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = မည်သည့်နေရာမှ အေးဂျင့်မဆို ကိုယ်ပိုင် ဒိုမိန်းပေါ်ရှိ လိပ်စာတွင် ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
 
@@ -2102,9 +2102,9 @@ journal.window.oauth.cancel.before.code = ကိုယ်တိုင် လု�
 
 journal.window.oauth.cancel.reconnect = စိတ်ပြောင်းသွားသလား။ ဤတဘ်ကို ပိတ်ပါ။ ဘာမှ မပြောင်းလဲပါ။ ဤကုဒ်ကို ထပ်သုံး၍ မရတော့ပါ။
 
-journal.window.oauth.closed.heading = ဤနေရာတွင် ချိတ်ဆက်ရန် စောင့်နေသည့်အရာ မရှိပါ။
+journal.window.oauth.closed.heading = တွဲချိတ်ကုဒ်ကို ဦးစွာ ဖန်တီးပါ။
 
-journal.window.oauth.closed.instructions = အေးဂျင့် ချိတ်ဆက်ရန် ဂျာနယ်ကို ဖွင့်ပါ။ "အေးဂျင့်များ › အေးဂျင့် ချိတ်ဆက်" ကို သွားပြီး တွဲချိတ်ကုဒ် ဦးစွာ ဖန်တီးပါ။ ထို့နောက် အေးဂျင့်မှတစ်ဆင့် ပြန်ချိတ်ဆက်ပါ။
+journal.window.oauth.closed.instructions = တစ်ကြိမ်သုံး တွဲချိတ်ကုဒ် ဖွင့်ထားချိန်တွင်သာ သင့်ဂျာနယ်က အေးဂျင့်ကို ချိတ်ဆက်ခွင့်ပြုသည်။
 
 journal.window.oauth.code.explanation = ဂျာနယ်ရှိ ကုဒ်ကို ဖတ်နိုင်ခြင်းဖြင့် ကိုယ်တိုင်ဖြစ်ကြောင်း သက်သေပြသည်။ စကားဝှက် မလိုပါ။ လက်မှတ်ထိုးဝင်ရန် မလိုပါ။
 
@@ -2118,7 +2118,7 @@ journal.window.oauth.connect.heading = { $client_name } က ဂျာနယ်�
 
 journal.window.oauth.connect.return = ပြီးလျှင် { $return_host } ကို ပြန်သွားမည်။
 
-journal.window.oauth.connect.return.and.scope = ပြီးလျှင် { $return_host } ကို ပြန်သွားမည်။ အေးဂျင့်က ၎င်း၏ ကိုယ်ပိုင် အမှတ်တရများကို သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဂျာနယ်ထဲရှိ အခြားအရာများကို ရွေးထားသည့် ဘောင်အတွင်းတွင်သာ ဖတ်နိုင်သည်။
+journal.window.oauth.connect.return.and.scope = ပြီးလျှင် { $return_host } သို့ ပြန်သွားမည်။ အေးဂျင့်သည် ကိုယ်ပိုင်မှတ်စုများကို သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဂျာနယ်ထဲမှ ကျန်အရာများကို သင်ရွေးထားသည့် ဘောင်အတွင်းသာ ဖတ်နိုင်သည်။
 
 journal.window.oauth.error.agent.code = ဤကုဒ်ကို ၎င်းအတွက် ဖန်တီးခဲ့သည့် အေးဂျင့်တွင် သုံးမရတော့ပါ။ အေးဂျင့်များ အက်ပ်ထဲတွင် ကုဒ်အသစ် ဖန်တီးပြီး အေးဂျင့်မှတစ်ဆင့် ပြန်ချိတ်ဆက်ပါ။
 
@@ -2162,9 +2162,9 @@ journal.window.oauth.reconnect.scope = { $agent_name } ကြည့်နို�
 
 journal.window.oauth.reconnect.scope.live = ဤအရာများက { $agent_name } ယခု ကြည့်နိုင်သည့်အရာများ ဖြစ်သည်။ ကြည့်နိုင်သည့်အရာကို ဤနေရာတွင် သို့မဟုတ် နောက်မှ အေးဂျင့်များ အက်ပ်ထဲတွင် ပြောင်းပါ။
 
-journal.window.oauth.scope.choose.detail = ကုဒ် ကိုက်ညီသည်။ { $client_name } က ၎င်း၏ ကိုယ်ပိုင် အမှတ်တရများကို သိမ်းနိုင်၊ ပြန်ရှာနိုင်သည်။ ဂျာနယ်ထဲရှိ အခြားအရာများကို ရွေးထားသည့် ဘောင်အတွင်းတွင်သာ ဖတ်နိုင်သည်။
+journal.window.oauth.scope.choose.detail = { $client_name } သည် ကိုယ်ပိုင်မှတ်စုများကို သိမ်းနိုင်သည်။ ကျန်အရာအားလုံးသည် သင်ရွေးထားသည့် ဘောင်အတွင်းတွင်သာ ရှိသည်။
 
-journal.window.oauth.scope.choose.heading = { $client_name } ကြည့်နိုင်သည့်အရာကို ရွေးပါ။
+journal.window.oauth.scope.choose.heading = { $client_name } ကို ချိတ်ဆက်လိုပါသလား။
 
 journal.window.oauth.scope.facets = ရွေးထားသည့် ကဏ္ဍများသာ
 
@@ -2176,7 +2176,7 @@ journal.window.oauth.scope.heading = { $client_name } ကြည့်နို�
 
 journal.window.oauth.scope.kinds = မည်သည့် အချက်အလက် အမျိုးအစားများနည်း
 
-journal.window.oauth.scope.required.after.code = ဂျာနယ်တစ်ခုလုံး သို့မဟုတ် အနည်းဆုံး ကဏ္ဍတစ်ခု ရွေးပါ။ အချက်အလက် အမျိုးအစားလည်း အနည်းဆုံး တစ်မျိုး ရွေးပါ။
+journal.window.oauth.scope.required.after.code = သင့်ဂျာနယ်၏ ကဏ္ဍအားလုံးကို ဆက်ရွေးထားပါ သို့မဟုတ် အနည်းဆုံး ကဏ္ဍတစ်ခု ရွေးပါ။ ထို့ပြင် အချက်အလက်အမျိုးအစား အနည်းဆုံး တစ်မျိုး ရွေးပါ။
 
 journal.window.oauth.scope.required.before.code = ဂျာနယ်တစ်ခုလုံး သို့မဟုတ် ရွေးထားသည့် ကဏ္ဍများကိုသာ ရွေးပါ။ အချက်အလက် အမျိုးအစားလည်း အနည်းဆုံး တစ်မျိုး ရွေးပါ။ ကုဒ်ကို မသုံးရသေးသဖြင့် အောက်တွင် ထပ်ထည့်ပါ။
 

@@ -651,7 +651,7 @@ journal.window.agents.pair.again.replaces.current = అది తన జ్ఞ�
 
 journal.window.agents.pair.chatgpt.add.server = chatgpt.comలో { $plugins_start }Plugins{ $plugins_end } తెరవండి, { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } ఎంచుకోండి, చిరునామా పేస్ట్ చేయండి, { $authorization_start }OAuth{ $authorization_end } ఎంచుకోండి, తర్వాత { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = ఆ తర్వాత ఇది మీ చాట్‌లలో పని చేస్తుంది. మీరు dot వాడితే అందులో కూడా పని చేస్తుంది. ChatGPT డెస్క్‌టాప్ యాప్ సెట్టింగ్‌లలో చేర్చిన MCP సర్వర్ Codexలో మాత్రమే పని చేస్తుంది.
+journal.window.agents.pair.chatgpt.availability = ChatGPT డెస్క్‌టాప్ యాప్ సెట్టింగ్‌లలో చేర్చిన MCP సర్వర్ Codexలో మాత్రమే పని చేస్తుంది.
 
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } రన్ చేయండి, తర్వాత Claude Codeలో { $menu_command } టైప్ చేయండి, { $server } ఎంచుకోండి మరియు ఆథెంటికేట్ చేయండి.
 
@@ -1062,7 +1062,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = మీ �
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = మీది ఏమీ లేని ఎనిమిది యాదృచ్ఛిక అక్షరాలు. చిరునామాకు నిజమైన సర్టిఫికేట్ వస్తుంది కాబట్టి, అది పబ్లిక్ సర్టిఫికేట్ లాగ్‌లలో రాయబడుతుంది. ఆ నమోదు శాశ్వతం: solstone.me ఆఫ్ చేసినా అది ఉంటుంది, మరియు ఒక చిరునామా ఉండేదని చూపుతుంది, ఎవరిదో కాదు.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = కనెక్ట్ అయిన ఏజెంట్ తన జ్ఞాపకాలను సేవ్ చేసి తిరిగి తెచ్చుకోగలదు. జర్నల్‌లో ఏ ఇతర సమాచారం చదవగలదో ఈ ఎంపికలు నిర్ణయిస్తాయి.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = కనెక్ట్ అయిన ప్రతి ఏజెంట్ తన సొంత నోట్‌లను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లో ఏ ఇతర సమాచారం చదవవచ్చో ఈ ఎంపికలు నిర్ణయిస్తాయి.
 
 journal.window.agents.visible.text.facets = ఫాసెట్‌లు
 
@@ -1246,7 +1246,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = కొత్
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = మీ ఏజెంట్ MCP సర్వర్ అడిగే చోట చిరునామా చేర్చండి, తర్వాత కనెక్ట్ అవ్వమని అడగండి. దాని వద్ద చిరునామా ఇప్పటికే ఉంటే, మళ్ళీ కనెక్ట్ అవ్వమని అడగండి.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = వెబ్‌లోని Claude వంటి ఏజెంట్‌లు ఎక్కడి నుంచైనా మీ జర్నల్ సొంత చిరునామాకు కనెక్ట్ అవుతాయి. { $slot1 } మీ కోసం నడిపే రిలే ద్వారా ఇది జరుగుతుంది.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = ChatGPT, Claude వంటి ఏజెంట్‌లు ఎక్కడి నుండైనా { $slot1 } మీ కోసం నడిపే రిలే ద్వారా మీ జర్నల్‌తో దాని సొంత చిరునామా వద్ద కనెక్ట్ అవుతాయి.
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = మీ డొమైన్‌లోని చిరునామా వద్ద ఎక్కడున్న ఏజెంట్‌లైనా మీ జర్నల్‌కు చేరతాయి.
 
@@ -1466,9 +1466,9 @@ journal.window.oauth.cancel.before.code = మీరు కాదా, లేద�
 
 journal.window.oauth.cancel.reconnect = మనసు మార్చుకున్నారా? ఈ ట్యాబ్ మూసివేయండి. ఏమీ మారదు, ఈ కోడ్ మళ్ళీ పని చేయదు.
 
-journal.window.oauth.closed.heading = ఇక్కడ కనెక్ట్ అవ్వడానికి ఏదీ వేచి లేదు.
+journal.window.oauth.closed.heading = ముందు పెయిరింగ్ కోడ్ తయారు చేయండి.
 
-journal.window.oauth.closed.instructions = ఏజెంట్‌ను కనెక్ట్ చేయడానికి మీ జర్నల్ తెరవండి, ఏజెంట్‌లు › ఏజెంట్‌ను కనెక్ట్ చేయండి వద్దకు వెళ్ళండి, ముందు పెయిరింగ్ కోడ్ తయారు చేయండి. తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
+journal.window.oauth.closed.instructions = ఒకసారి వాడే పెయిరింగ్ కోడ్ తెరిచి ఉన్నప్పుడే మీ జర్నల్ ఏజెంట్‌ను కనెక్ట్ అవ్వనిస్తుంది.
 
 journal.window.oauth.code.explanation = కోడ్ చదవడానికి మీ జర్నల్ వద్ద ఉండటమే మీరని నిరూపిస్తుంది. పాస్‌వర్డ్ లేదు, సైన్-ఇన్ లేదు.
 
@@ -1482,7 +1482,7 @@ journal.window.oauth.connect.heading = { $client_name } మీ జర్నల�
 
 journal.window.oauth.connect.return = మీరు పూర్తి చేసిన తర్వాత, అది { $return_host } వద్దకు తిరిగి వెళ్తుంది.
 
-journal.window.oauth.connect.return.and.scope = మీరు పూర్తి చేసిన తర్వాత మళ్ళీ { $return_host } తెరుచుకుంటుంది. ఏజెంట్ తన సొంత జ్ఞాపకాలను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లో మిగతా సమాచారంలో మీరు అనుమతించినదే చదవగలదు.
+journal.window.oauth.connect.return.and.scope = మీరు పూర్తి చేసిన తర్వాత పేజీ తిరిగి { $return_host } చిరునామాకు వెళ్తుంది. ఏజెంట్ తన సొంత నోట్‌లను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లోని మిగతా సమాచారాన్ని మీరు ఎంచుకున్న పరిధిలోనే చదవగలదు.
 
 journal.window.oauth.error.agent.code = ఈ కోడ్ తయారు చేసిన ఏజెంట్‌కు ఇక పని చేయదు. ఏజెంట్‌ల యాప్‌లో కొత్తది తయారు చేయండి, తర్వాత మీ ఏజెంట్ నుండి మళ్ళీ కనెక్ట్ చేయండి.
 
@@ -1528,9 +1528,9 @@ journal.window.oauth.reconnect.scope = { $agent_name } ఏమి చూడవచ
 
 journal.window.oauth.reconnect.scope.live = { $agent_name } ఇప్పుడు ఏమి చూడవచ్చో ఇదిగో. అది ఏమి చూడవచ్చో ఇక్కడ మార్చండి, లేదా తర్వాత ఏజెంట్‌ల యాప్‌లో.
 
-journal.window.oauth.scope.choose.detail = మీ కోడ్ సరిపోయింది. { $client_name } తన సొంత జ్ఞాపకాలను సేవ్ చేసి తిరిగి పొందగలదు. జర్నల్‌లో మిగతా సమాచారంలో మీరు అనుమతించినదే చదవగలదు.
+journal.window.oauth.scope.choose.detail = { $client_name } తన నోట్‌లను సేవ్ చేయగలదు. మిగతాదంతా మీరు ఎంచుకున్న పరిధిలోనే ఉంటుంది.
 
-journal.window.oauth.scope.choose.heading = { $client_name } ఏమి చూడవచ్చో ఎంచుకోండి.
+journal.window.oauth.scope.choose.heading = { $client_name } కనెక్ట్ చేయాలా?
 
 journal.window.oauth.scope.facets = మీరు ఎంచుకునే ఫాసెట్‌లు మాత్రమే
 
@@ -1542,7 +1542,7 @@ journal.window.oauth.scope.heading = { $client_name } ఏమి చూడవచ�
 
 journal.window.oauth.scope.kinds = ఏ రకాల సమాచారం
 
-journal.window.oauth.scope.required.after.code = మీ జర్నల్ అంతా లేదా కనీసం ఒక ఫాసెట్, మరియు కనీసం ఒక రకం సమాచారం ఎంచుకోండి.
+journal.window.oauth.scope.required.after.code = మీ జర్నల్‌లోని అన్ని ఫాసెట్‌లను ఎంచుకున్నట్టే ఉంచండి లేదా కనీసం ఒక ఫాసెట్‌ను ఎంచుకోండి. ఏ ఎంపిక చేసినా, కనీసం ఒక రకం సమాచారాన్ని ఎంచుకోండి.
 
 journal.window.oauth.scope.required.before.code = మీ జర్నల్ అంతా, లేదా మీరు ఎంచుకునే ఫాసెట్‌లు మాత్రమే, మరియు కనీసం ఒక రకం సమాచారం ఎంచుకోండి. మీ కోడ్ ఇంకా వాడబడలేదు, కాబట్టి దాన్ని కింద మళ్ళీ ఎంటర్ చేయండి.
 

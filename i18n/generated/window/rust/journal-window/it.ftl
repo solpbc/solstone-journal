@@ -1022,7 +1022,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e62726f777365722e636865636
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e6164642e736572766572 = su chatgpt.com, apri { $plugins_start }Plugins{ $plugins_end }, scegli { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, incolla l'indirizzo, scegli { $authorization_start }OAuth{ $authorization_end }, poi { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = an MCP server added in ChatGPT's desktop app settings works only in Codex.
+m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e617661696c6162696c697479 = un server MCP aggiunto nelle impostazioni dell'app desktop di ChatGPT funziona solo in Codex.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e706169722e636861746770742e706c7567696e = in ChatGPT, open { $plugins_start }Plugins{ $plugins_end }, find { $solstone_start }solstone{ $solstone_end }, paste your solstone.me address into the journal URL, and connect.
 
@@ -1503,7 +1503,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e646f776e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e65696768742e72616e646f6d2e636861726163746572732e776974682e6e6f7468696e672e6f66 = otto caratteri casuali senza niente di tuo al loro interno. perché l'indirizzo ottiene un certificato reale, viene scritto nei registri pubblici dei certificati. quel registro è permanente: resta anche se disattivi solstone.me, e mostra che un indirizzo è esistito, non di chi.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e65766572792e636f6e6e65637465642e6167656e742e63616e2e736176652e616e64 = every connected agent can save and recall its own notes. these choices control other journal reads.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e65766572792e636f6e6e65637465642e6167656e742e63616e2e736176652e616e64 = ogni agente connesso può salvare e richiamare le proprie note. queste scelte stabiliscono cos'altro può leggere nel diario.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e666163657473 = faccette
 
@@ -1687,7 +1687,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6164642e7468652e616464726573732e77686572652e796f75722e6167656e74 = aggiungi l'indirizzo dove il tuo agente chiede un server MCP, poi chiedigli di connettersi. se ha già l'indirizzo, chiedigli di connettersi di nuovo.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e6c696b652e636c617564652e6f6e2e746865 = agents anywhere, like ChatGPT and Claude, reach your journal at its own address, through a relay { "sol pbc" } runs for you.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e6c696b652e636c617564652e6f6e2e746865 = da qualsiasi luogo, agenti come ChatGPT e Claude si connettono al tuo diario al suo indirizzo via un relay che { "sol pbc" } gestisce per te.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e6167656e74732e616e7977686572652e72656163682e796f75722e6a6f75726e616c2e6174 = gli agenti ovunque si connettono al tuo diario a un indirizzo su un dominio che possiedi.
 
@@ -17575,9 +17575,9 @@ m6a6f75726e616c2e77696e646f772e6f617574682e63616e63656c2e7265636f6e6e656374 = ha
 
 m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e636f6e74696e7565 = continue with my code
 
-m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e68656164696e67 = make a pairing code first.
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e68656164696e67 = crea prima un codice di abbinamento.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e696e737472756374696f6e73 = your journal only lets an agent connect while a one-time pairing code is open.
+m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e696e737472756374696f6e73 = il tuo diario consente a un agente di connettersi solo finché è attivo un codice di abbinamento monouso.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e636c6f7365642e6f70656e2e617070 = open the solstone app
 
@@ -17603,7 +17603,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e68656164696e67 = { $c
 
 m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e72657475726e = quando hai finito, si torna a { $return_host }.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e72657475726e2e616e642e73636f7065 = when you're done, it returns to { $return_host }. it can save and recall its own notes. other journal reads stay within what you choose.
+m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e72657475726e2e616e642e73636f7065 = quando hai finito, si torna a { $return_host }. l'agente può salvare e richiamare le proprie note. può leggere il resto del diario solo nei limiti che scegli.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e636f6e6e6563742e776974682e6576657279646179 = connect { $client_name } with everyday access
 
@@ -17713,9 +17713,9 @@ m6a6f75726e616c2e77696e646f772e6f617574682e7265636f6e6e6563742e73636f7065 = sceg
 
 m6a6f75726e616c2e77696e646f772e6f617574682e7265636f6e6e6563742e73636f70652e6c697665 = ecco cosa può vedere { $agent_name } ora. cambia cosa può vedere qui o più tardi nell'app degli agenti.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e64657461696c = { $client_name } can save its own notes. everything else stays within what you choose.
+m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e64657461696c = { $client_name } può salvare le proprie note. tutto il resto resta nei limiti che scegli.
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e68656164696e67 = connect { $client_name }?
+m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e63686f6f73652e68656164696e67 = connettere { $client_name }?
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e666163657473 = solo le faccette che scegli
 
@@ -17727,7 +17727,7 @@ m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e68656164696e67 = cosa pu�
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e6b696e6473 = quali tipi di materiale
 
-m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e72657175697265642e61667465722e636f6465 = keep all facets of your journal checked or pick at least one facet, and choose at least one kind of material.
+m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e72657175697265642e61667465722e636f6465 = lascia selezionate tutte le faccette del tuo diario o scegline almeno una, e scegli almeno un tipo di materiale.
 
 m6a6f75726e616c2e77696e646f772e6f617574682e73636f70652e72657175697265642e6265666f72652e636f6465 = scegli tutto il tuo diario o solo le faccette che scegli, e almeno un tipo di materiale. il tuo codice non è stato usato, quindi inseriscilo di nuovo qui sotto.
 
@@ -25755,19 +25755,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e74757
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e616374696f6e2e776964656e = amplia l’intervallo
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or turned off, so no new photos come in from it. allow full access in Settings on { $device }. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616363657373 = l'accesso alle foto su { $device } è limitato o disattivato, quindi non arrivano nuove foto da lì. consenti l'accesso completo in Impostazioni su { $device }. le foto già nel tuo diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is turned off, so no new photos come in from it. switch on solstone in System Settings on { $device }. photos already in your journal stay.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or turned off on one of your devices, so no new photos come in from it. allow photo access for the solstone app in that device's settings. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e6163636573732e6e6f646576696365 = l'accesso alle foto è limitato o disattivato su uno dei tuoi dispositivi, quindi non arrivano nuove foto da lì. consenti l'accesso alle foto per l'app di solstone nelle impostazioni di quel dispositivo. le foto già nel tuo diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d = il diario non è riuscito a verificare quali foto hai scattato su { $device } e ha interrotto la sincronizzazione per evitare di saltarne qualcuna. verifica se è disponibile un aggiornamento di solstone.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e616c62756d2e6e6f646576696365 = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione per evitare di saltarne qualcuna. verifica se è disponibile un aggiornamento di solstone.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = photo access on { $device } is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e72657374726963746564 = l'accesso alle foto su { $device } è disattivato da una restrizione del dispositivo, quindi non arrivano nuove foto da lì. le foto già nel tuo diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = photo access on one of your devices is turned off by a device restriction, so no new photos come in from it. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = l'accesso alle foto su uno dei tuoi dispositivi è disattivato da una restrizione del dispositivo, quindi non arrivano nuove foto da lì. le foto già nel tuo diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = se elimini dall’app Foto una foto già nel diario, la copia nel diario resta.
 
@@ -25803,7 +25803,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e = la pausa sospende le richieste di foto a { $device } finché non riprendi. le foto già nel diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = pausing stops asking your devices for photos until you resume. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70617573652e63617074696f6e2e6e6f646576696365 = la pausa interrompe le richieste di foto ai tuoi dispositivi finché non riprendi. le foto già nel tuo diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e70726f6772657373 = { $i18nCategory ->
     [one] da { $device } · { $done } foto controllate su 1.
@@ -25821,11 +25821,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e6163746976652e6c696e6b = segui o metti in pausa l’elaborazione dei giorni meno recenti in stato
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = older-history processing is paused on status. photos from { $device } taken today are still described; older photos wait until it resumes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e706175736564 = l'elaborazione della cronologia meno recente è in pausa nella pagina stato. le foto di { $device } scattate oggi continuano a essere descritte. quelle meno recenti restano in attesa fino alla ripresa.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b = apri stato
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6e6f646576696365 = older-history processing is paused on status. photos taken today are still described; older photos wait until it resumes.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6e6f646576696365 = l'elaborazione della cronologia meno recente è in pausa nella pagina stato. le foto scattate oggi continuano a essere descritte. quelle meno recenti restano in attesa fino alla ripresa.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e63686f6f73652e636f6e6669726d = { $i18nCategory ->
     [one] importa 1 foto
@@ -25971,7 +25971,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e62616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e68656164696e67 = sincronizzazione delle foto in pausa
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e737465616479 = no photos are coming in from your library while paused. photos already in your journal stay.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e737465616479 = mentre è in pausa non arrivano foto dalla tua libreria. le foto già nel tuo diario restano.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6261722e636c656172 = annulla selezione
 
@@ -26019,11 +26019,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e73637
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726561736f6e2e766964656f73 = video
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = photo access on { $device } is limited or off. nothing new is coming in from it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616363657373 = l'accesso alle foto su { $device } è limitato o disattivo. non arriva niente di nuovo da lì.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6d6163 = photo access on { $device } is off. nothing new is coming in from it.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = photo access is limited or off on one of your devices. nothing new is coming in from it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e6163636573732e6e6f646576696365 = l'accesso alle foto è limitato o disattivo su uno dei tuoi dispositivi. non arriva niente di nuovo da lì.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e617474656e74696f6e2e616c62756d = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione. verifica se è disponibile un aggiornamento di solstone.
 
@@ -26067,7 +26067,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
    *[other] in pausa · { $done } foto controllate su { $total }. non stanno arrivando altre foto.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = paused. no photos are coming in from your library.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = in pausa. non arrivano foto dalla tua libreria.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = attiva foto nell’app solstone su un iphone, ipad o mac per esaminare la libreria.
 
@@ -26083,11 +26083,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e706175736564 = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = scansione in pausa dopo { $checked } elementi su { $total }. riapri l'app di solstone per eseguire di nuovo la scansione della libreria.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = scanning your library: { $checked } of { $total } items checked. no photos brought in from your library yet.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = scansione della tua libreria in corso: { $checked } elementi controllati su { $total }. non sono ancora arrivate foto dalla tua libreria.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e672e656d707479 = scanning your library. no photos brought in from your library yet.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e672e656d707479 = scansione della tua libreria in corso. non sono ancora arrivate foto dalla tua libreria.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e672e72657363616e = scansione della libreria in corso · { $checked } elementi controllati su { $total }.
 
@@ -26095,7 +26095,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e68656164696e67 = scansione della libreria foto in corso
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e6e6f7465 = hidden photos are never read. you can leave this page while the scan runs. no photos from your library come in until you come back and choose.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e6e6f7465 = le foto nascoste non vengono mai lette. puoi lasciare questa pagina durante la scansione. non arrivano foto dalla tua libreria finché non torni e scegli.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e6e6f74652e72657363616e = le foto nascoste non vengono mai lette. puoi lasciare questa pagina durante la scansione.
 
@@ -26103,9 +26103,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e706175736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d707479 = scansione in pausa. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = scan paused. reopen the solstone app to scan your library again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e656d7074792e6e6f646576696365 = scansione in pausa. riapri l'app di solstone per eseguire di nuovo la scansione della libreria.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e7061757365642e6e6f646576696365 = scansione in pausa dopo { $checked } elementi su { $total }. riapri l'app di solstone per eseguire di nuovo la scansione della libreria.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e70726f6772657373 = { $checked } elementi controllati su { $total } su { $device }
 
@@ -30779,7 +30779,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6572722e7265676973747279636f727275707
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6572722e726573657276656470617468 = questo riquadro usa un percorso file riservato, quindi non è stato aggiunto.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6c696d6974 = too many tiles are open on your journal. close one you're not using, or try again later.
+m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6c696d6974 = ci sono troppi riquadri aperti nel tuo diario. chiudine uno che non usi o riprova più tardi.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6e6f74666f756e64 = questa vista del riquadro è terminata. riapri il riquadro per continuare.
 

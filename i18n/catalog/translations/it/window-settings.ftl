@@ -5662,19 +5662,19 @@ journal.window.sources.source.or.date.unit.label.photos = foto
 
 journal.window.sources.photos.title = foto
 
-journal.window.sources.photos.devices.multi = { $devices } · i duplicati vengono ignorati automaticamente
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.row.ready = attiva foto nell’app solstone su un iphone, ipad o mac per esaminare la libreria.
 
 journal.window.sources.photos.row.ready.device = attiva foto nell’app solstone su { $device_kind } per esaminare la libreria.
 
-journal.window.sources.photos.row.scanning = scansione della libreria in corso · { $checked } elementi controllati su { $total }. nessuna foto ancora importata.
+journal.window.sources.photos.row.scanning = scansione della tua libreria in corso: { $checked } elementi controllati su { $total }. non sono ancora arrivate foto dalla tua libreria.
 
-journal.window.sources.photos.row.scanning.empty = scansione della libreria in corso. nessuna foto ancora importata.
+journal.window.sources.photos.row.scanning.empty = scansione della tua libreria in corso. non sono ancora arrivate foto dalla tua libreria.
 
 journal.window.sources.photos.row.scan.paused = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
 
-journal.window.sources.photos.row.scan.paused.nodevice = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su iPhone o iPad per riprendere la scansione della libreria.
+journal.window.sources.photos.row.scan.paused.nodevice = scansione in pausa dopo { $checked } elementi su { $total }. riapri l'app di solstone per eseguire di nuovo la scansione della libreria.
 
 journal.window.sources.photos.row.scan.done = { $quantity ->
     [one] scansione terminata. 1 foto dell’ultimo anno è pronta da importare. scegli cosa importare.
@@ -5698,7 +5698,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
    *[other] in pausa · { $done } foto controllate su { $total }. non stanno arrivando altre foto.
     }
 
-journal.window.sources.photos.row.paused.steady = in pausa. non stanno arrivando nuove foto.
+journal.window.sources.photos.row.paused.steady = in pausa. non arrivano foto dalla tua libreria.
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
     [one] 1 foto nel diario
@@ -5712,9 +5712,9 @@ journal.window.sources.photos.row.left.out.summary = { $count } esclusi
 
 journal.window.sources.photos.row.left.out.note = delle foto lasciate fuori non viene conservato alcun contenuto.
 
-journal.window.sources.photos.row.attention.access = l’accesso alle foto su { $device } è limitato o disattivato. non stanno arrivando nuove foto.
+journal.window.sources.photos.row.attention.access = l'accesso alle foto su { $device } è limitato o disattivo. non arriva niente di nuovo da lì.
 
-journal.window.sources.photos.row.attention.access.nodevice = l’accesso alle foto su iPhone o iPad è limitato o disattivato. non stanno arrivando nuove foto.
+journal.window.sources.photos.row.attention.access.nodevice = l'accesso alle foto è limitato o disattivo su uno dei tuoi dispositivi. non arriva niente di nuovo da lì.
 
 journal.window.sources.photos.row.attention.album = il diario non è riuscito a verificare quali foto hai scattato e ha interrotto la sincronizzazione. verifica se è disponibile un aggiornamento di solstone.
 
@@ -5758,11 +5758,11 @@ journal.window.sources.photos.scan.stat.brought.zero = 0 (solo informazioni)
 
 journal.window.sources.photos.scan.stat.earliest = elemento controllato più vecchio finora
 
-journal.window.sources.photos.scan.note = le foto nascoste non vengono mai lette. puoi lasciare questa pagina durante la scansione. le foto arriveranno solo quando tornerai e farai la tua scelta.
+journal.window.sources.photos.scan.note = le foto nascoste non vengono mai lette. puoi lasciare questa pagina durante la scansione. non arrivano foto dalla tua libreria finché non torni e scegli.
 
 journal.window.sources.photos.scan.paused = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
 
-journal.window.sources.photos.scan.paused.nodevice = scansione in pausa · { $checked } elementi controllati su { $total }. riapri l’app solstone su iPhone o iPad per riprendere la scansione della libreria.
+journal.window.sources.photos.scan.paused.nodevice = scansione in pausa dopo { $checked } elementi su { $total }. riapri l'app di solstone per eseguire di nuovo la scansione della libreria.
 
 journal.window.sources.photos.choose.heading = scegli cosa arriva
 
@@ -5916,15 +5916,15 @@ journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.pause.caption = la pausa sospende le richieste di foto a { $device } finché non riprendi. le foto già nel diario restano.
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = la pausa sospende le richieste di foto al tuo iPhone o iPad finché non riprendi. le foto già nel diario restano.
+journal.window.sources.photos.bringing.pause.caption.nodevice = la pausa interrompe le richieste di foto ai tuoi dispositivi finché non riprendi. le foto già nel tuo diario restano.
 
 journal.window.sources.photos.bringing.status.active = i giorni meno recenti vengono elaborati dopo quelli più recenti.
 
 journal.window.sources.photos.bringing.status.active.link = segui o metti in pausa l’elaborazione dei giorni meno recenti in stato
 
-journal.window.sources.photos.bringing.status.paused = l’elaborazione dei giorni meno recenti è in pausa in stato. le foto in arrivo da { $device } vengono comunque descritte al loro arrivo. i giorni meno recenti restano in attesa.
+journal.window.sources.photos.bringing.status.paused = l'elaborazione della cronologia meno recente è in pausa nella pagina stato. le foto di { $device } scattate oggi continuano a essere descritte. quelle meno recenti restano in attesa fino alla ripresa.
 
-journal.window.sources.photos.bringing.status.paused.nodevice = l’elaborazione dei giorni meno recenti è in pausa in stato. le foto in arrivo vengono comunque descritte al loro arrivo. i giorni meno recenti restano in attesa.
+journal.window.sources.photos.bringing.status.paused.nodevice = l'elaborazione della cronologia meno recente è in pausa nella pagina stato. le foto scattate oggi continuano a essere descritte. quelle meno recenti restano in attesa fino alla ripresa.
 
 journal.window.sources.photos.bringing.status.paused.link = apri stato
 
@@ -5936,7 +5936,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
    *[other] in pausa · { $done } foto controllate su { $total }. non arriveranno altre foto finché non riprendi.
     }
 
-journal.window.sources.photos.paused.steady = mentre la sincronizzazione è in pausa non arrivano nuove foto. quelle già nel diario restano.
+journal.window.sources.photos.paused.steady = mentre è in pausa non arrivano foto dalla tua libreria. le foto già nel tuo diario restano.
 
 journal.window.sources.photos.fact.in.journal = nel tuo diario
 
@@ -6054,13 +6054,13 @@ journal.window.sources.photos.off.reentry = per riattivarla, apri foto nell’ap
 
 journal.window.sources.photos.off.reentry.nodevice = per riattivarla, apri foto nell’app solstone su un iphone, ipad o mac.
 
-journal.window.sources.photos.attention.access = su { $device } l’accesso alle foto è limitato o disattivato, quindi non possono arrivare nuove foto. consenti l’accesso completo in Impostazioni su { $device }. le foto già nel diario restano.
+journal.window.sources.photos.attention.access = l'accesso alle foto su { $device } è limitato o disattivato, quindi non arrivano nuove foto da lì. consenti l'accesso completo in Impostazioni su { $device }. le foto già nel tuo diario restano.
 
-journal.window.sources.photos.attention.access.nodevice = su iPhone o iPad l’accesso alle foto è limitato o disattivato, quindi non possono arrivare nuove foto. consenti l’accesso completo in Impostazioni su iPhone o iPad. le foto già nel diario restano.
+journal.window.sources.photos.attention.access.nodevice = l'accesso alle foto è limitato o disattivato su uno dei tuoi dispositivi, quindi non arrivano nuove foto da lì. consenti l'accesso alle foto per l'app di solstone nelle impostazioni di quel dispositivo. le foto già nel tuo diario restano.
 
-journal.window.sources.photos.attention.restricted = una restrizione del dispositivo disattiva l’accesso alle foto su { $device }, quindi non possono arrivare nuove foto. le foto già nel diario restano.
+journal.window.sources.photos.attention.restricted = l'accesso alle foto su { $device } è disattivato da una restrizione del dispositivo, quindi non arrivano nuove foto da lì. le foto già nel tuo diario restano.
 
-journal.window.sources.photos.attention.restricted.nodevice = una restrizione del dispositivo disattiva l’accesso alle foto su iPhone o iPad, quindi non possono arrivare nuove foto. le foto già nel diario restano.
+journal.window.sources.photos.attention.restricted.nodevice = l'accesso alle foto su uno dei tuoi dispositivi è disattivato da una restrizione del dispositivo, quindi non arrivano nuove foto da lì. le foto già nel tuo diario restano.
 
 journal.window.sources.photos.attention.album = il diario non è riuscito a verificare quali foto hai scattato su { $device } e ha interrotto la sincronizzazione per evitare di saltarne qualcuna. verifica se è disponibile un aggiornamento di solstone.
 
@@ -6078,7 +6078,7 @@ journal.window.sources.photos.scan.note.rescan = le foto nascoste non vengono ma
 
 journal.window.sources.photos.scan.paused.empty = scansione in pausa. riapri l’app solstone su { $device } per riprendere la scansione della libreria.
 
-journal.window.sources.photos.scan.paused.empty.nodevice = scansione in pausa. riapri l’app solstone su iPhone o iPad per riprendere la scansione della libreria.
+journal.window.sources.photos.scan.paused.empty.nodevice = scansione in pausa. riapri l'app di solstone per eseguire di nuovo la scansione della libreria.
 
 journal.window.settings.visible.text.export = esporta
 

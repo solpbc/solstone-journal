@@ -628,7 +628,7 @@ journal.window.agents.pair.again.replaces.current = เอเจนต์จะ�
 
 journal.window.agents.pair.chatgpt.add.server = บน chatgpt.com ให้เปิด { $plugins_start }Plugins{ $plugins_end } เลือก { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } วางที่อยู่ เลือก { $authorization_start }OAuth{ $authorization_end } แล้วเลือก { $create_plugin_start }Create as a plugin{ $create_plugin_end }
 
-journal.window.agents.pair.chatgpt.availability = จากนั้นจะใช้ได้ในแชตของคุณและใน dot หากคุณใช้อยู่ เซิร์ฟเวอร์ MCP ที่เพิ่มในการตั้งค่าแอปเดสก์ท็อปของ ChatGPT จะใช้ได้ใน Codex เท่านั้น
+journal.window.agents.pair.chatgpt.availability = เซิร์ฟเวอร์ MCP ที่เพิ่มในการตั้งค่าแอปเดสก์ท็อปของ ChatGPT ใช้ได้ใน Codex เท่านั้น
 
 journal.window.agents.pair.claude.code.configure = เรียกใช้ { $command } { $copy_button } จากนั้นพิมพ์ { $menu_command } ใน Claude Code เลือก { $server } แล้วยืนยันตัวตน
 
@@ -1038,7 +1038,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = ดา�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = เป็นอักขระสุ่มแปดตัวที่ไม่มีข้อมูลของคุณ ที่อยู่จะได้รับใบรับรองจริง จึงถูกบันทึกในบันทึกใบรับรองสาธารณะ รายการนี้อยู่ถาวรแม้คุณปิด solstone.me และแสดงเพียงว่าเคยมีที่อยู่นี้โดยไม่ระบุว่าเป็นของใคร
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = เอเจนต์ทุกตัวที่เชื่อมต่อแล้วบันทึกและย้อนดูความทรงจำของตัวเองได้ ตัวเลือกเหล่านี้กำหนดข้อมูลอื่นที่อ่านได้ใน journal
+journal.window.agents.visible.text.every.connected.agent.can.save.and = เอเจนต์ทุกตัวที่เชื่อมต่อแล้วบันทึกและย้อนดูโน้ตของตัวเองได้ ตัวเลือกเหล่านี้กำหนดข้อมูลอื่นที่อ่านได้ใน journal
 
 journal.window.agents.visible.text.facets = facet
 
@@ -1222,7 +1222,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = มีกา
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = เพิ่มที่อยู่ตรงที่เอเจนต์ขอเซิร์ฟเวอร์ MCP แล้วให้เอเจนต์เชื่อมต่อ หากมีที่อยู่แล้ว ให้เชื่อมต่ออีกครั้ง
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = เอเจนต์จากที่ไหนก็ได้ เช่น Claude บนเว็บ เข้าถึง journal ที่ที่อยู่ของ journal เองผ่านรีเลย์ที่ { $slot1 } ดำเนินการให้คุณ
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = เอเจนต์อย่าง ChatGPT และ Claude เชื่อมต่อกับ journal ของคุณได้จากทุกที่โดยใช้ที่อยู่ของ journal เอง ผ่านรีเลย์ที่ { $slot1 } ดำเนินการให้คุณ
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = เอเจนต์จากที่ไหนก็ได้เข้าถึง journal ที่ที่อยู่บนโดเมนของคุณเอง
 
@@ -2102,9 +2102,9 @@ journal.window.oauth.cancel.before.code = ไม่ได้เริ่มเ�
 
 journal.window.oauth.cancel.reconnect = เปลี่ยนใจไหม? ปิดแท็บนี้ ไม่มีอะไรเปลี่ยนแปลง และรหัสนี้จะใช้ซ้ำไม่ได้
 
-journal.window.oauth.closed.heading = ไม่มีรายการรอเชื่อมต่อที่นี่
+journal.window.oauth.closed.heading = สร้างรหัสจับคู่ก่อน
 
-journal.window.oauth.closed.instructions = หากต้องการเชื่อมต่อเอเจนต์ ให้เปิด journal ของคุณ ไปที่เอเจนต์ › เชื่อมต่อเอเจนต์ แล้วสร้างรหัสจับคู่ก่อน จากนั้นเชื่อมต่อจากเอเจนต์อีกครั้ง
+journal.window.oauth.closed.instructions = journal ของคุณจะให้เอเจนต์เชื่อมต่อได้เฉพาะตอนที่เปิดรหัสจับคู่แบบใช้ครั้งเดียวไว้เท่านั้น
 
 journal.window.oauth.code.explanation = การเปิด journal ของคุณเพื่ออ่านรหัสเป็นการยืนยันว่าเป็นคุณ ไม่ต้องใช้รหัสผ่านหรือลงชื่อเข้าใช้
 
@@ -2118,7 +2118,7 @@ journal.window.oauth.connect.heading = { $client_name } ต้องการเ
 
 journal.window.oauth.connect.return = เมื่อเสร็จแล้ว ระบบจะกลับไปที่ { $return_host }
 
-journal.window.oauth.connect.return.and.scope = เมื่อเสร็จแล้ว ระบบจะกลับไปที่ { $return_host } เอเจนต์บันทึกและย้อนดูความทรงจำของตัวเองได้ ส่วนข้อมูลอื่นใน journal จะอ่านได้ตามขอบเขตที่คุณเลือก
+journal.window.oauth.connect.return.and.scope = เมื่อเสร็จแล้วจะกลับไปที่ { $return_host } เอเจนต์บันทึกและย้อนดูโน้ตของตัวเองได้ ส่วนข้อมูลอื่นใน journal จะอ่านได้ตามที่คุณเลือก
 
 journal.window.oauth.error.agent.code = รหัสนี้ใช้กับเอเจนต์ที่สร้างรหัสให้ไม่ได้แล้ว สร้างรหัสใหม่ในแอปเอเจนต์ แล้วเชื่อมต่อจากเอเจนต์อีกครั้ง
 
@@ -2162,9 +2162,9 @@ journal.window.oauth.reconnect.scope = เลือกข้อมูลที�
 
 journal.window.oauth.reconnect.scope.live = นี่คือข้อมูลที่ { $agent_name } เข้าถึงได้ตอนนี้ เปลี่ยนข้อมูลที่ให้เข้าถึงได้ที่นี่หรือภายหลังในแอปเอเจนต์
 
-journal.window.oauth.scope.choose.detail = รหัสของคุณตรงกัน { $client_name } บันทึกและย้อนดูความทรงจำของตัวเองได้ ส่วนข้อมูลอื่นใน journal จะอ่านได้ตามขอบเขตที่คุณเลือก
+journal.window.oauth.scope.choose.detail = { $client_name } บันทึกโน้ตของตัวเองได้ ส่วนอื่นทั้งหมดอยู่ภายในขอบเขตที่คุณเลือก
 
-journal.window.oauth.scope.choose.heading = เลือกข้อมูลที่ { $client_name } เข้าถึงได้
+journal.window.oauth.scope.choose.heading = เชื่อมต่อ { $client_name } ไหม?
 
 journal.window.oauth.scope.facets = เฉพาะ facet ที่คุณเลือก
 
@@ -2176,7 +2176,7 @@ journal.window.oauth.scope.heading = ข้อมูลที่ { $client_name 
 
 journal.window.oauth.scope.kinds = ข้อมูลประเภทใด
 
-journal.window.oauth.scope.required.after.code = เลือก journal ทั้งหมดหรืออย่างน้อยหนึ่ง facet และเลือกเนื้อหาอย่างน้อยหนึ่งประเภท
+journal.window.oauth.scope.required.after.code = คงการเลือก facet ทั้งหมดใน journal ของคุณไว้ หรือเลือก facet อย่างน้อย 1 รายการ ทั้งสองกรณีต้องเลือกเนื้อหาอย่างน้อย 1 ประเภทด้วย
 
 journal.window.oauth.scope.required.before.code = เลือก journal ทั้งหมดหรือเฉพาะ facet ที่คุณเลือก และเลือกเนื้อหาอย่างน้อยหนึ่งประเภท รหัสยังไม่ถูกใช้ ให้ป้อนอีกครั้งด้านล่าง
 

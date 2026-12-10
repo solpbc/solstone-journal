@@ -4898,7 +4898,7 @@ journal.window.tiles.err.registrycorrupt = il tuo diario non ha potuto leggere l
 
 journal.window.tiles.err.reservedpath = questo riquadro usa un percorso file riservato, quindi non è stato aggiunto.
 
-journal.window.tiles.err.sessionlimit = ci sono troppi riquadri aperti in questo momento. chiudine uno e riprova.
+journal.window.tiles.err.sessionlimit = ci sono troppi riquadri aperti nel tuo diario. chiudine uno che non usi o riprova più tardi.
 
 journal.window.tiles.err.sessionnotfound = questa vista del riquadro è terminata. riapri il riquadro per continuare.
 

@@ -651,7 +651,7 @@ journal.window.agents.pair.again.replaces.current = es behält seine Erinnerunge
 
 journal.window.agents.pair.chatgpt.add.server = auf chatgpt.com, öffne { $plugins_start }Plugins{ $plugins_end }, wähl { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, füge die Adresse ein, wähl { $authorization_start }OAuth{ $authorization_end }, dann { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = der Connector funktioniert dann in deinen Chats und auch in deinem Dot, falls du einen nutzt. ein MCP-Server, den du in den Einstellungen der ChatGPT-Desktop-App hinzufügst, funktioniert nur in Codex.
+journal.window.agents.pair.chatgpt.availability = ein MCP-Server, den du in den Einstellungen der ChatGPT-Desktop-App hinzufügst, funktioniert nur in Codex.
 
 journal.window.agents.pair.claude.code.configure = führ { $command } { $copy_button } aus, tippe dann in Claude Code { $menu_command }, wähl { $server } und authentifiziere dich.
 
@@ -1062,7 +1062,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = lade das
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = acht zufällige Zeichen ohne etwas von dir. weil die Adresse ein echtes Zertifikat bekommt, wird sie in öffentliche Zertifikatsprotokolle geschrieben. dieser Datensatz bleibt dauerhaft, auch wenn du solstone.me ausschaltest, und zeigt, dass eine Adresse existiert hat, nicht wessen.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = jeder verbundene Agent kann eigene Agentenerinnerungen speichern und abrufen. diese Auswahlen steuern andere Journal-Lesezugriffe.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = jeder verbundene Agent kann eigene Notizen speichern und abrufen. diese Auswahlen steuern andere Journal-Lesezugriffe.
 
 journal.window.agents.visible.text.facets = Facetten
 
@@ -1246,7 +1246,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = ein neuerer 
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = trag die Adresse dort ein, wo dein Agent nach einem MCP-Server fragt, und bitte ihn, sich zu verbinden. kennt er die Adresse schon, bitte ihn erneut darum.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = Agenten überall, wie Claude im Web, erreichen dein Journal unter seiner eigenen Adresse, über ein Relay, das { $slot1 } für dich betreibt.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = Agenten überall, wie ChatGPT und Claude, erreichen dein Journal unter seiner eigenen Adresse, über ein Relay, das { $slot1 } für dich betreibt.
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = Agenten überall erreichen dein Journal unter einer Adresse auf einer Domain, die dir gehört.
 
@@ -1466,9 +1466,9 @@ journal.window.oauth.cancel.before.code = nicht du, oder hast du das nicht erwar
 
 journal.window.oauth.cancel.reconnect = hast du es dir anders überlegt? schließ diesen Tab. nichts ändert sich, und dieser Code funktioniert nicht noch einmal.
 
-journal.window.oauth.closed.heading = hier wartet nichts auf eine Verbindung.
+journal.window.oauth.closed.heading = erstelle zuerst einen Kopplungscode.
 
-journal.window.oauth.closed.instructions = um einen Agenten zu verbinden, öffne dein Journal, geh zu Agenten › Agenten verbinden und erstell zuerst einen Kopplungscode. dann verbind erneut von deinem Agenten aus.
+journal.window.oauth.closed.instructions = dein Journal lässt einen Agenten nur verbinden, solange ein einmaliger Kopplungscode offen ist.
 
 journal.window.oauth.code.explanation = an deinem Journal zu sein, um den Code zu lesen, beweist, dass du es bist. kein Passwort, keine Anmeldung.
 
@@ -1482,7 +1482,7 @@ journal.window.oauth.connect.heading = { $client_name } will sich mit deinem Jou
 
 journal.window.oauth.connect.return = wenn du fertig bist, geht es zurück zu { $return_host }.
 
-journal.window.oauth.connect.return.and.scope = wenn du fertig bist, geht es zurück zu { $return_host }. es kann eigene Agenten-Erinnerungen speichern und abrufen. andere Lesezugriffe auf das Journal bleiben innerhalb dessen, was du wählst.
+journal.window.oauth.connect.return.and.scope = wenn du fertig bist, geht es zurück zu { $return_host }. er kann eigene Notizen speichern und abrufen. andere Lesezugriffe auf das Journal bleiben innerhalb dessen, was du wählst.
 
 journal.window.oauth.error.agent.code = dieser Code funktioniert für den Agenten nicht mehr, für den er erstellt wurde. erstell in der Agenten-App einen neuen, dann verbind erneut von deinem Agenten aus.
 
@@ -1528,9 +1528,9 @@ journal.window.oauth.reconnect.scope = wähl, was { $agent_name } sehen darf.
 
 journal.window.oauth.reconnect.scope.live = das darf { $agent_name } jetzt sehen. ändere hier oder später in der Agenten-App, was es sehen darf.
 
-journal.window.oauth.scope.choose.detail = dein Code stimmt überein. { $client_name } kann eigene Agenten-Erinnerungen speichern und abrufen. andere Lesezugriffe auf das Journal bleiben innerhalb dessen, was du wählst.
+journal.window.oauth.scope.choose.detail = { $client_name } kann eigene Notizen speichern. alles andere bleibt innerhalb dessen, was du wählst.
 
-journal.window.oauth.scope.choose.heading = wähl, was { $client_name } sehen darf.
+journal.window.oauth.scope.choose.heading = { $client_name } verbinden?
 
 journal.window.oauth.scope.facets = nur die Facetten, die du wählst
 
@@ -1542,7 +1542,7 @@ journal.window.oauth.scope.heading = was { $client_name } sehen darf
 
 journal.window.oauth.scope.kinds = welche Arten von Material
 
-journal.window.oauth.scope.required.after.code = wähl dein ganzes Journal oder mindestens eine Facette und mindestens eine Art von Material.
+journal.window.oauth.scope.required.after.code = lass alle Facetten deines Journals ausgewählt oder wähle mindestens eine Facette, und wähle mindestens eine Art von Material.
 
 journal.window.oauth.scope.required.before.code = wähl dein ganzes Journal oder nur die Facetten, die du wählst, und mindestens eine Art von Material. dein Code wurde noch nicht verwendet, also gib ihn unten noch einmal ein.
 

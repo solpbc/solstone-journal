@@ -651,7 +651,7 @@ journal.window.agents.pair.again.replaces.current = इसकी यादें
 
 journal.window.agents.pair.chatgpt.add.server = chatgpt.com पर { $plugins_start }Plugins{ $plugins_end } खोलें। { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end } चुनें, पता पेस्ट करें, { $authorization_start }OAuth{ $authorization_end } चुनें और फिर { $create_plugin_start }Create as a plugin{ $create_plugin_end } चुनें।
 
-journal.window.agents.pair.chatgpt.availability = इसके बाद यह आपकी चैट में और अगर आप dot इस्तेमाल करें तो उसमें भी काम करता है। ChatGPT के डेस्कटॉप ऐप की सेटिंग्स में जोड़ा गया MCP सर्वर सिर्फ़ Codex में काम करता है।
+journal.window.agents.pair.chatgpt.availability = ChatGPT के डेस्कटॉप ऐप की सेटिंग्स में जोड़ा गया MCP सर्वर सिर्फ़ Codex में काम करता है।
 
 journal.window.agents.pair.claude.code.configure = { $command } { $copy_button } चलाएँ। फिर Claude Code में { $menu_command } टाइप करें, { $server } चुनें और अपनी पहचान सत्यापित करें।
 
@@ -1062,7 +1062,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = यह�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = बेतरतीब चुने हुए 8 वर्ण, जिनमें आपकी कोई जानकारी नहीं है। पते को असली प्रमाणपत्र मिलता है, इसलिए वह सार्वजनिक प्रमाणपत्र लॉग में दर्ज होता है। यह रिकॉर्ड स्थायी है। solstone.me बंद करने के बाद भी यह रहता है और सिर्फ़ यह बताता है कि कोई पता था, किसका था यह नहीं।
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = हर कनेक्टेड एजेंट अपनी यादें सहेज सकता है और उन्हें फिर ढूँढ सकता है। ये विकल्प तय करते हैं कि वह जर्नल में इसके अलावा क्या पढ़ सकता है।
+journal.window.agents.visible.text.every.connected.agent.can.save.and = जिस भी एजेंट का कनेक्शन है, वह अपने नोट सहेज और फिर ढूँढ सकता है। ये विकल्प तय करते हैं कि वह जर्नल में और क्या पढ़ सकता है।
 
 journal.window.agents.visible.text.facets = पहलू
 
@@ -1246,7 +1246,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = नया �
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = आपका एजेंट जहाँ MCP सर्वर माँगता है, वहाँ पता जोड़ें और उसे कनेक्ट करने को कहें। अगर उसके पास पहले से पता है, तो उसे फिर कनेक्ट करने को कहें।
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = वेब पर Claude जैसे एजेंट कहीं से भी आपके जर्नल के अपने पते तक पहुँच सकते हैं। इसके लिए { $slot1 } आपके लिए एक रिले चलाता है।
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = ChatGPT और Claude जैसे एजेंट कहीं से भी आपके जर्नल से उसके अपने पते पर कनेक्ट होते हैं। कनेक्शन उस रिले से होता है जो { $slot1 } आपके लिए चलाता है।
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = एजेंट कहीं से भी आपके अपने डोमेन के पते पर आपके जर्नल तक पहुँचते हैं।
 
@@ -2138,9 +2138,9 @@ journal.window.oauth.cancel.before.code = यह आपने शुरू न�
 
 journal.window.oauth.cancel.reconnect = इरादा बदल गया? यह टैब बंद करें। कुछ नहीं बदलेगा और यह कोड दोबारा काम नहीं करेगा।
 
-journal.window.oauth.closed.heading = यहाँ कोई कनेक्शन बाकी नहीं है।
+journal.window.oauth.closed.heading = पहले जोड़ी बनाने का कोड बनाएँ।
 
-journal.window.oauth.closed.instructions = एजेंट कनेक्ट करने के लिए अपना जर्नल खोलें। "एजेंट" › "एजेंट कनेक्ट करें" में जाएँ और पहले जोड़ी कोड बनाएँ। फिर अपने एजेंट से दोबारा कनेक्ट करें।
+journal.window.oauth.closed.instructions = आपका जर्नल किसी एजेंट को तभी कनेक्ट करने देता है जब जोड़ी बनाने का कोड सक्रिय हो। यह कोड सिर्फ़ एक बार इस्तेमाल किया जा सकता है।
 
 journal.window.oauth.code.explanation = अपने जर्नल में कोड पढ़ पाना ही साबित करता है कि यह आप हैं। पासवर्ड या साइन-इन की ज़रूरत नहीं है।
 
@@ -2154,7 +2154,7 @@ journal.window.oauth.connect.heading = { $client_name } आपके जर्�
 
 journal.window.oauth.connect.return = पूरा होने पर यह { $return_host } पर लौटता है।
 
-journal.window.oauth.connect.return.and.scope = पूरा होने पर यह { $return_host } पर लौटता है। एजेंट अपनी यादें सहेज और फिर ढूँढ सकता है। जर्नल में इसके अलावा वह सिर्फ़ वही पढ़ सकता है जो आप चुनते हैं।
+journal.window.oauth.connect.return.and.scope = जब आप ये चरण पूरे कर लें, तो पेज { $return_host } पर लौटता है। एजेंट अपने नोट सहेज और फिर ढूँढ सकता है। जर्नल में इसके अलावा वह सिर्फ़ वही पढ़ सकता है जिसे आप चुनें।
 
 journal.window.oauth.error.agent.code = यह कोड अब उस एजेंट के लिए काम नहीं करता जिसके लिए बनाया गया था। एजेंट ऐप में नया कोड बनाएँ, फिर अपने एजेंट से दोबारा कनेक्ट करें।
 
@@ -2200,9 +2200,9 @@ journal.window.oauth.reconnect.scope = चुनें कि { $agent_name } �
 
 journal.window.oauth.reconnect.scope.live = यहाँ दिख रहा है कि { $agent_name } अभी क्या देख सकता है। यह अनुमति यहाँ या बाद में एजेंट ऐप में बदलें।
 
-journal.window.oauth.scope.choose.detail = आपका कोड मेल खाता है। { $client_name } अपनी यादें सहेज और फिर ढूँढ सकता है। जर्नल में इसके अलावा वह सिर्फ़ वही पढ़ सकता है जो आप चुनते हैं।
+journal.window.oauth.scope.choose.detail = { $client_name } अपने नोट सहेज सकता है। बाकी सब कुछ आपके चुने हुए दायरे में रहता है।
 
-journal.window.oauth.scope.choose.heading = चुनें कि { $client_name } क्या देख सकता है।
+journal.window.oauth.scope.choose.heading = { $client_name } कनेक्ट करें?
 
 journal.window.oauth.scope.facets = सिर्फ़ आपके चुने पहलू
 
@@ -2214,7 +2214,7 @@ journal.window.oauth.scope.heading = { $client_name } क्या देख स
 
 journal.window.oauth.scope.kinds = किस तरह की सामग्री
 
-journal.window.oauth.scope.required.after.code = अपना पूरा जर्नल या कम से कम एक पहलू चुनें, और कम से कम एक तरह की सामग्री चुनें।
+journal.window.oauth.scope.required.after.code = अपने जर्नल के सभी पहलू चुने रहने दें या कम से कम एक पहलू चुनें। साथ ही, कम से कम एक प्रकार की सामग्री चुनें।
 
 journal.window.oauth.scope.required.before.code = अपना पूरा जर्नल या सिर्फ़ अपने चुने पहलू चुनें, और कम से कम एक तरह की सामग्री चुनें। आपका कोड इस्तेमाल नहीं हुआ, इसलिए उसे नीचे फिर डालें।
 

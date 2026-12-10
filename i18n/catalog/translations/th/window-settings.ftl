@@ -4957,17 +4957,17 @@ journal.window.sources.photos.action.turn.off = ปิดรูปภาพ
 
 journal.window.sources.photos.action.widen = ขยายช่วง
 
-journal.window.sources.photos.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาต "การเข้าถึงแบบเต็ม" ในการตั้งค่าบน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } มีจำกัดหรือปิดอยู่ จึงไม่มีรูปภาพใหม่เข้ามาจากอุปกรณ์นี้ ให้สิทธิ์เข้าถึงแบบเต็มใน "การตั้งค่า" บน { $device } รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.photos.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงนำเข้ารูปใหม่ไม่ได้ อนุญาต "การเข้าถึงแบบเต็ม" ในการตั้งค่าบน iphone หรือ ipad ของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบนอุปกรณ์เครื่องหนึ่งของคุณมีจำกัดหรือปิดอยู่ จึงไม่มีรูปภาพใหม่เข้ามาจากอุปกรณ์นั้น เปิด "การตั้งค่า" บนอุปกรณ์นั้น แล้วอนุญาตให้แอป solstone เข้าถึงรูปภาพ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.photos.attention.album = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใดบน { $device } จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
 
 journal.window.sources.photos.attention.album.nodevice = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใด จึงหยุดซิงก์เพื่อไม่ให้พลาดรูปของคุณ ตรวจสอบการอัปเดต solstone
 
-journal.window.sources.photos.attention.restricted = ข้อจำกัดของอุปกรณ์ปิดสิทธิ์เข้าถึงรูปภาพบน { $device } จึงนำเข้ารูปใหม่ไม่ได้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.attention.restricted = การเข้าถึงรูปภาพบน { $device } ปิดอยู่เนื่องจากข้อจำกัดของอุปกรณ์ จึงไม่มีรูปภาพใหม่เข้ามาจากอุปกรณ์นี้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.photos.attention.restricted.nodevice = ข้อจำกัดของอุปกรณ์ปิดสิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณ จึงนำเข้ารูปใหม่ไม่ได้ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.attention.restricted.nodevice = การเข้าถึงรูปภาพบนอุปกรณ์เครื่องหนึ่งของคุณปิดอยู่เนื่องจากข้อจำกัดของอุปกรณ์ จึงไม่มีรูปภาพใหม่เข้ามาจากอุปกรณ์นั้น รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.photos.boundary.stays = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่หากคุณลบจากแอปรูปภาพ
 
@@ -4993,7 +4993,7 @@ journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.pause.caption = การพักจะหยุดขอรูปภาพจาก { $device } จนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = การพักจะหยุดขอรูปภาพจาก iphone หรือ ipad ของคุณจนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.bringing.pause.caption.nodevice = การพักจะหยุดขอรูปภาพจากอุปกรณ์ของคุณจนกว่าคุณจะทำต่อ รูปภาพที่อยู่ใน journal แล้วจะยังอยู่
 
 journal.window.sources.photos.bringing.progress = { $quantity ->
        *[other] ตรวจสอบแล้ว { $done } จาก { $total } รูปจาก { $device }
@@ -5007,11 +5007,11 @@ journal.window.sources.photos.bringing.status.active = ระบบประม�
 
 journal.window.sources.photos.bringing.status.active.link = ติดตามหรือพักการประมวลผลข้อมูลย้อนหลังในหน้าสถานะ
 
-journal.window.sources.photos.bringing.status.paused = พักการประมวลผลข้อมูลย้อนหลังอยู่ในหน้าสถานะ ระบบยังอธิบายรูปภาพจาก { $device } เมื่อรูปเข้ามา ส่วนวันย้อนหลังจะรอประมวลผล
+journal.window.sources.photos.bringing.status.paused = การประมวลผลข้อมูลย้อนหลังพักอยู่ในหน้า "สถานะ" ระบบยังสร้างคำอธิบายให้รูปภาพจาก { $device } ที่ถ่ายวันนี้ ส่วนรูปภาพเก่ากว่านั้นจะรอจนกว่าจะประมวลผลต่อ
 
 journal.window.sources.photos.bringing.status.paused.link = เปิดหน้าสถานะ
 
-journal.window.sources.photos.bringing.status.paused.nodevice = พักการประมวลผลข้อมูลย้อนหลังอยู่ในหน้าสถานะ ระบบยังอธิบายรูปภาพเมื่อรูปเข้ามา ส่วนวันย้อนหลังจะรอประมวลผล
+journal.window.sources.photos.bringing.status.paused.nodevice = การประมวลผลข้อมูลย้อนหลังพักอยู่ในหน้า "สถานะ" ระบบยังสร้างคำอธิบายให้รูปภาพที่ถ่ายวันนี้ ส่วนรูปภาพเก่ากว่านั้นจะรอจนกว่าจะประมวลผลต่อ
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
        *[other] นำเข้ารูปภาพ { $count } รูป
@@ -5037,7 +5037,7 @@ journal.window.sources.photos.choose.summary.nodevice = สแกน { $total } 
 
 journal.window.sources.photos.choose.summary.noearliest = สแกน { $total } รายการบน { $device } แล้ว จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะเลือก
 
-journal.window.sources.photos.devices.multi = { $devices } · ข้ามรายการซ้ำโดยอัตโนมัติ
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = ทำรายการนั้นไม่สำเร็จ ลองอีกครั้ง
 
@@ -5133,7 +5133,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.paused.heading = พักการซิงก์รูปภาพอยู่
 
-journal.window.sources.photos.paused.steady = จะไม่มีรูปภาพเข้ามาขณะพัก รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.photos.paused.steady = ไม่มีรูปภาพเข้ามาจากคลังรูปภาพของคุณขณะพัก รูปภาพที่อยู่ใน journal แล้วจะยังอยู่
 
 journal.window.sources.photos.picker.bar.clear = ล้าง
 
@@ -5179,9 +5179,9 @@ journal.window.sources.photos.reason.screenshots = ภาพหน้าจอ
 
 journal.window.sources.photos.reason.videos = วิดีโอ
 
-journal.window.sources.photos.row.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } ถูกจำกัดหรือปิดอยู่ จึงไม่มีรูปใหม่เข้ามา
+journal.window.sources.photos.row.attention.access = สิทธิ์เข้าถึงรูปภาพบน { $device } มีจำกัดหรือปิดอยู่ ไม่มีรายการใหม่เข้ามาจากอุปกรณ์นี้
 
-journal.window.sources.photos.row.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบน iphone หรือ ipad ของคุณถูกจำกัดหรือปิดอยู่ จึงไม่มีรูปใหม่เข้ามา
+journal.window.sources.photos.row.attention.access.nodevice = สิทธิ์เข้าถึงรูปภาพบนอุปกรณ์เครื่องหนึ่งของคุณมีจำกัดหรือปิดอยู่ ไม่มีรายการใหม่เข้ามาจากอุปกรณ์นั้น
 
 journal.window.sources.photos.row.attention.album = journal ของคุณยืนยันไม่ได้ว่าคุณถ่ายรูปใด จึงหยุดซิงก์รูปภาพ ตรวจสอบการอัปเดต solstone
 
@@ -5217,7 +5217,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] พักอยู่ที่ตรวจสอบ { $done } จาก { $total } รูป ตอนนี้จะไม่มีรูปเพิ่ม
     }
 
-journal.window.sources.photos.row.paused.steady = พักอยู่ ไม่มีรูปภาพเข้ามา
+journal.window.sources.photos.row.paused.steady = พักอยู่ ไม่มีรูปภาพเข้ามาจากคลังรูปภาพของคุณ
 
 journal.window.sources.photos.row.ready = เปิดรูปภาพในแอป solstone บน iphone, ipad หรือ mac เพื่อสแกนคลังรูปภาพ
 
@@ -5231,11 +5231,11 @@ journal.window.sources.photos.row.scan.done.generic = สแกนเสร็�
 
 journal.window.sources.photos.row.scan.paused = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
 
-journal.window.sources.photos.row.scan.paused.nodevice = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+journal.window.sources.photos.row.scan.paused.nodevice = พักการสแกนไว้ที่ { $checked } จาก { $total } รายการ เปิดแอป solstone อีกครั้งเพื่อสแกนคลังรูปภาพของคุณ
 
-journal.window.sources.photos.row.scanning = กำลังสแกนคลังรูปภาพ: ตรวจสอบแล้ว { $checked } จาก { $total } รายการ ยังไม่ได้นำเข้ารูปภาพ
+journal.window.sources.photos.row.scanning = กำลังสแกนคลังรูปภาพของคุณ: ตรวจสอบแล้ว { $checked } จาก { $total } รายการ ยังไม่ได้นำเข้ารูปภาพจากคลังรูปภาพ
 
-journal.window.sources.photos.row.scanning.empty = กำลังสแกนคลังรูปภาพ ยังไม่ได้นำเข้ารูปภาพ
+journal.window.sources.photos.row.scanning.empty = กำลังสแกนคลังรูปภาพของคุณ ยังไม่ได้นำเข้ารูปภาพจากคลังรูปภาพ
 
 journal.window.sources.photos.row.scanning.rescan = กำลังสแกนคลังรูปภาพ: ตรวจสอบแล้ว { $checked } จาก { $total } รายการ
 
@@ -5243,7 +5243,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = กำลังสแ�
 
 journal.window.sources.photos.scan.heading = กำลังสแกนคลังรูปภาพของคุณ
 
-journal.window.sources.photos.scan.note = ระบบจะไม่อ่านรูปที่ซ่อน คุณออกจากหน้านี้ระหว่างสแกนได้ จะยังไม่นำเข้ารูปภาพจนกว่าคุณจะกลับมาเลือก
+journal.window.sources.photos.scan.note = ระบบไม่อ่านรูปภาพที่ซ่อนไว้เลย คุณออกจากหน้านี้ระหว่างสแกนได้ จะไม่มีรูปภาพจากคลังรูปภาพของคุณเข้ามาจนกว่าคุณจะกลับมาเลือก
 
 journal.window.sources.photos.scan.note.rescan = ระบบจะไม่อ่านรูปที่ซ่อน คุณออกจากหน้านี้ระหว่างสแกนได้
 
@@ -5251,9 +5251,9 @@ journal.window.sources.photos.scan.paused = พักการสแกนหล
 
 journal.window.sources.photos.scan.paused.empty = พักการสแกนอยู่ เปิดแอป solstone บน { $device } อีกครั้งเพื่อสแกนคลังรูปภาพ
 
-journal.window.sources.photos.scan.paused.empty.nodevice = พักการสแกนอยู่ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+journal.window.sources.photos.scan.paused.empty.nodevice = พักการสแกนอยู่ เปิดแอป solstone อีกครั้งเพื่อสแกนคลังรูปภาพของคุณ
 
-journal.window.sources.photos.scan.paused.nodevice = พักการสแกนหลังตรวจสอบ { $checked } จาก { $total } รายการ เปิดแอป solstone บน iphone หรือ ipad ของคุณอีกครั้งเพื่อสแกนคลังรูปภาพ
+journal.window.sources.photos.scan.paused.nodevice = พักการสแกนไว้ที่ { $checked } จาก { $total } รายการ เปิดแอป solstone อีกครั้งเพื่อสแกนคลังรูปภาพของคุณ
 
 journal.window.sources.photos.scan.progress = ตรวจสอบแล้ว { $checked } จาก { $total } รายการบน { $device }
 

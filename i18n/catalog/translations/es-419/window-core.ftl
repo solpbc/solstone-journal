@@ -4901,7 +4901,7 @@ journal.window.tiles.err.registrycorrupt = tu diario no pudo leer su lista de mo
 
 journal.window.tiles.err.reservedpath = este mosaico usa una ruta de archivo reservada, así que no se agregó.
 
-journal.window.tiles.err.sessionlimit = hay demasiados mosaicos abiertos ahora mismo. cierra uno y vuelve a intentarlo.
+journal.window.tiles.err.sessionlimit = hay demasiados mosaicos abiertos en tu diario. cierra uno que no estés usando o vuelve a intentarlo más tarde.
 
 journal.window.tiles.err.sessionnotfound = esta vista de mosaico terminó. vuelve a abrir el mosaico para continuar.
 

@@ -5313,17 +5313,17 @@ journal.window.sources.photos.action.turn.off = फ़ोटो बंद कर
 
 journal.window.sources.photos.action.widen = अवधि बढ़ाएँ
 
-journal.window.sources.photos.attention.access = { $device } पर फ़ोटो की पहुँच सीमित या बंद है। इसलिए नई फ़ोटो नहीं आ सकतीं। { $device } की सेटिंग्स में पूरी पहुँच दें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+journal.window.sources.photos.attention.access = डिवाइस ({ $device }) पर फ़ोटो तक पहुँच सीमित या बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। डिवाइस ({ $device }) के "सेटिंग्ज़" ऐप में पूरी पहुँच दें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
-journal.window.sources.photos.attention.access.nodevice = आपके iphone या ipad पर फ़ोटो की पहुँच सीमित या बंद है। इसलिए नई फ़ोटो नहीं आ सकतीं। अपने iphone या ipad की सेटिंग्स में पूरी पहुँच दें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+journal.window.sources.photos.attention.access.nodevice = आपके किसी डिवाइस पर फ़ोटो तक पहुँच सीमित या बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। उस डिवाइस पर "सेटिंग्ज़" में solstone ऐप को फ़ोटो तक पहुँच दें। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
 journal.window.sources.photos.attention.album = आपका जर्नल पुष्टि नहीं कर सका कि { $device } पर कौन-सी फ़ोटो आपने लीं। आपकी फ़ोटो छूट न जाएँ, इसलिए सिंक रुक गया। solstone अपडेट की जाँच करें।
 
 journal.window.sources.photos.attention.album.nodevice = आपका जर्नल पुष्टि नहीं कर सका कि कौन-सी फ़ोटो आपने ली थीं, इसलिए आपकी फ़ोटो छूटने से बचाने के लिए फ़ोटो सिंक रुक गया। solstone के अपडेट की जाँच करें।
 
-journal.window.sources.photos.attention.restricted = डिवाइस की पाबंदी के कारण { $device } पर फ़ोटो की पहुँच बंद है, इसलिए नई फ़ोटो नहीं आ सकतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+journal.window.sources.photos.attention.restricted = डिवाइस ({ $device }) पर लगी पाबंदी के कारण फ़ोटो तक पहुँच बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
-journal.window.sources.photos.attention.restricted.nodevice = डिवाइस की पाबंदी के कारण आपके iphone या ipad पर फ़ोटो की पहुँच बंद है, इसलिए नई फ़ोटो नहीं आ सकतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+journal.window.sources.photos.attention.restricted.nodevice = डिवाइस की पाबंदी के कारण आपके किसी डिवाइस पर फ़ोटो की पहुँच बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
 journal.window.sources.photos.boundary.stays = फ़ोटो ऐप में कोई फ़ोटो मिटाने पर वह जर्नल में बनी रहती है, अगर वह पहले से वहाँ है।
 
@@ -5357,7 +5357,7 @@ journal.window.sources.photos.bringing.offline.nodevice =
 
 journal.window.sources.photos.bringing.pause.caption = रोकने पर, आपके फिर शुरू करने तक { $device } से फ़ोटो नहीं माँगी जातीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = रोकने पर, आपके फिर शुरू करने तक आपके iphone या ipad से फ़ोटो नहीं माँगी जातीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+journal.window.sources.photos.bringing.pause.caption.nodevice = रोकने पर आपके फिर शुरू करने तक आपके डिवाइसों से फ़ोटो नहीं माँगी जातीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
 journal.window.sources.photos.bringing.progress =
     { $quantity ->
@@ -5375,11 +5375,11 @@ journal.window.sources.photos.bringing.status.active = हाल के दि�
 
 journal.window.sources.photos.bringing.status.active.link = स्थिति में पुराने इतिहास की प्रगति देखें या उसे रोकें
 
-journal.window.sources.photos.bringing.status.paused = स्थिति में पुराने इतिहास की प्रोसेसिंग रुकी हुई है। { $device } से आई फ़ोटो का विवरण आते ही बनता है। पुराने दिन प्रोसेसिंग की प्रतीक्षा में रहते हैं।
+journal.window.sources.photos.bringing.status.paused = "स्थिति" पेज पर पुराने दिनों की प्रोसेसिंग रुकी है। आज ली गई जो फ़ोटो डिवाइस ({ $device }) से आई हैं, उनके विवरण अब भी बनते हैं। पुरानी फ़ोटो के विवरण प्रोसेसिंग फिर शुरू होने पर ही बनेंगे।
 
 journal.window.sources.photos.bringing.status.paused.link = स्थिति खोलें
 
-journal.window.sources.photos.bringing.status.paused.nodevice = स्थिति में पुराने इतिहास की प्रोसेसिंग रुकी हुई है। आने वाली फ़ोटो का विवरण आते ही बनता है। पुराने दिन प्रोसेसिंग की प्रतीक्षा में रहते हैं।
+journal.window.sources.photos.bringing.status.paused.nodevice = "स्थिति" पेज पर पुराने दिनों की प्रोसेसिंग रुकी है। आज ली गई फ़ोटो के विवरण अब भी बनते हैं। पुरानी फ़ोटो के विवरण प्रोसेसिंग फिर शुरू होने पर ही बनेंगे।
 
 journal.window.sources.photos.choose.confirm =
     { $quantity ->
@@ -5409,7 +5409,7 @@ journal.window.sources.photos.choose.summary.nodevice = { $earliest } तक प
 
 journal.window.sources.photos.choose.summary.noearliest = { $device } पर { $total } आइटम स्कैन किए गए। आपके चुनाव तक कोई फ़ोटो नहीं आती।
 
-journal.window.sources.photos.devices.multi = { $devices } · दोहराई गई फ़ोटो अपने आप छोड़ दी जाती हैं
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = वह काम पूरा नहीं हुआ। फिर कोशिश करें।
 
@@ -5521,7 +5521,7 @@ journal.window.sources.photos.paused.backfill =
 
 journal.window.sources.photos.paused.heading = फ़ोटो का सिंक रुका हुआ है
 
-journal.window.sources.photos.paused.steady = यह रुका है, इसलिए कोई फ़ोटो नहीं आ रही है। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
+journal.window.sources.photos.paused.steady = रुके रहने के दौरान आपकी लाइब्रेरी से कोई फ़ोटो नहीं आती। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
 journal.window.sources.photos.picker.bar.clear = चुनाव हटाएँ
 
@@ -5569,9 +5569,9 @@ journal.window.sources.photos.reason.screenshots = स्क्रीनशॉ�
 
 journal.window.sources.photos.reason.videos = वीडियो
 
-journal.window.sources.photos.row.attention.access = { $device } पर फ़ोटो की पहुँच सीमित या बंद है। नया कुछ नहीं आ रहा है।
+journal.window.sources.photos.row.attention.access = डिवाइस ({ $device }) पर फ़ोटो तक पहुँच सीमित या बंद है। वहाँ से नया कुछ नहीं आ रहा।
 
-journal.window.sources.photos.row.attention.access.nodevice = आपके iphone या ipad पर फ़ोटो की पहुँच सीमित या बंद है। नया कुछ नहीं आ रहा है।
+journal.window.sources.photos.row.attention.access.nodevice = आपके किसी डिवाइस पर फ़ोटो की पहुँच सीमित या बंद है। वहाँ से नया कुछ नहीं आ रहा।
 
 journal.window.sources.photos.row.attention.album = आपका जर्नल पुष्टि नहीं कर सका कि कौन-सी फ़ोटो आपने लीं, इसलिए फ़ोटो का सिंक रुक गया। solstone अपडेट की जाँच करें।
 
@@ -5615,7 +5615,7 @@ journal.window.sources.photos.row.paused.backfill =
        *[other] { $total } में से { $done } फ़ोटो की जाँच पर रुका। अब और फ़ोटो नहीं आ रही हैं।
     }
 
-journal.window.sources.photos.row.paused.steady = रुका है। कोई फ़ोटो नहीं आ रही है।
+journal.window.sources.photos.row.paused.steady = रुका है। आपकी लाइब्रेरी से कोई फ़ोटो नहीं आ रही।
 
 journal.window.sources.photos.row.ready = लाइब्रेरी स्कैन करने के लिए किसी iphone, ipad या mac पर solstone ऐप में फ़ोटो चालू करें।
 
@@ -5631,11 +5631,11 @@ journal.window.sources.photos.row.scan.done.generic = स्कैन पूर�
 
 journal.window.sources.photos.row.scan.paused = स्कैन { $total } में से { $checked } आइटम पर रुका। लाइब्रेरी फिर स्कैन करने के लिए { $device } पर solstone ऐप फिर खोलें।
 
-journal.window.sources.photos.row.scan.paused.nodevice = स्कैन { $total } में से { $checked } आइटम पर रुका। लाइब्रेरी फिर स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप फिर खोलें।
+journal.window.sources.photos.row.scan.paused.nodevice = स्कैन रुका है। { $total } में से { $checked } आइटम जाँचे गए। अपनी लाइब्रेरी फिर स्कैन करने के लिए solstone ऐप दोबारा खोलें।
 
-journal.window.sources.photos.row.scanning = आपकी लाइब्रेरी स्कैन हो रही है: { $total } में से { $checked } आइटम जाँचे गए। अभी कोई फ़ोटो नहीं लाई गई है।
+journal.window.sources.photos.row.scanning = आपकी लाइब्रेरी स्कैन हो रही है। { $total } में से { $checked } आइटम जाँचे गए। आपकी लाइब्रेरी से अभी तक कोई फ़ोटो नहीं लाई गई है।
 
-journal.window.sources.photos.row.scanning.empty = आपकी लाइब्रेरी स्कैन हो रही है। अभी कोई फ़ोटो नहीं लाई गई है।
+journal.window.sources.photos.row.scanning.empty = आपकी लाइब्रेरी स्कैन हो रही है। आपकी लाइब्रेरी से अभी तक कोई फ़ोटो नहीं लाई गई है।
 
 journal.window.sources.photos.row.scanning.rescan = आपकी लाइब्रेरी स्कैन हो रही है: { $total } में से { $checked } आइटम जाँचे गए।
 
@@ -5643,7 +5643,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = आपकी लाइ
 
 journal.window.sources.photos.scan.heading = आपकी फ़ोटो लाइब्रेरी स्कैन हो रही है
 
-journal.window.sources.photos.scan.note = छिपी फ़ोटो कभी पढ़ी नहीं जातीं। स्कैन चलते समय यह पेज छोड़ सकते हैं। जब तक आप लौटकर चुनाव नहीं करते, कोई फ़ोटो नहीं आती।
+journal.window.sources.photos.scan.note = छिपी फ़ोटो कभी नहीं पढ़ी जातीं। स्कैन चलते समय यह पेज छोड़ सकते हैं। जब तक आप लौटकर चुनाव नहीं करते, आपकी लाइब्रेरी से कोई फ़ोटो नहीं आती।
 
 journal.window.sources.photos.scan.note.rescan = छिपी फ़ोटो कभी पढ़ी नहीं जातीं। स्कैन चलते समय यह पेज छोड़ सकते हैं।
 
@@ -5651,9 +5651,9 @@ journal.window.sources.photos.scan.paused = स्कैन { $total } में
 
 journal.window.sources.photos.scan.paused.empty = स्कैन रुका। लाइब्रेरी फिर स्कैन करने के लिए { $device } पर solstone ऐप फिर खोलें।
 
-journal.window.sources.photos.scan.paused.empty.nodevice = स्कैन रुका। लाइब्रेरी फिर स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप फिर खोलें।
+journal.window.sources.photos.scan.paused.empty.nodevice = स्कैन रुका है। अपनी लाइब्रेरी फिर स्कैन करने के लिए solstone ऐप दोबारा खोलें।
 
-journal.window.sources.photos.scan.paused.nodevice = स्कैन { $total } में से { $checked } आइटम पर रुका। लाइब्रेरी फिर स्कैन करने के लिए अपने iphone या ipad पर solstone ऐप फिर खोलें।
+journal.window.sources.photos.scan.paused.nodevice = स्कैन रुका है। { $total } में से { $checked } आइटम जाँचे गए। अपनी लाइब्रेरी फिर स्कैन करने के लिए solstone ऐप दोबारा खोलें।
 
 journal.window.sources.photos.scan.progress = { $device } पर { $total } में से { $checked } आइटम जाँचे गए
 

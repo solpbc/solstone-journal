@@ -628,7 +628,7 @@ journal.window.agents.pair.again.replaces.current = 它会保留自己的记忆�
 
 journal.window.agents.pair.chatgpt.add.server = 在 chatgpt.com 打开{ $plugins_start }插件{ $plugins_end }，选择{ $add_start }添加{ $add_end } › { $custom_server_start }添加自定义 MCP 服务器{ $custom_server_end }，粘贴地址，选择 { $authorization_start }OAuth{ $authorization_end }，然后{ $create_plugin_start }创建为插件{ $create_plugin_end }。
 
-journal.window.agents.pair.chatgpt.availability = 之后就能在聊天中使用它。如果你使用 dot，也能在 dot 中使用。在 ChatGPT 桌面应用的设置中添加的 MCP 服务器只能在 Codex 中使用。
+journal.window.agents.pair.chatgpt.availability = 在 ChatGPT 桌面应用的设置中添加的 MCP 服务器只能在 Codex 中使用。
 
 journal.window.agents.pair.claude.code.configure = 运行 { $command } { $copy_button }，然后在 Claude Code 里输入 { $menu_command }，选择 { $server } 并验证身份。
 
@@ -1038,7 +1038,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = 在这�
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = 八个随机字符，其中没有属于你的内容。因为该地址会得到真实证书，它会被写入公开的证书日志。这条记录是永久的：即使你关闭 solstone.me，它也会留下，而且它表明曾经有一个地址，并不表明是谁的。
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = 每个已连接的智能体都能保存并找回自己的智能体记忆。这些选择控制的是对 journal 的其他读取。
+journal.window.agents.visible.text.every.connected.agent.can.save.and = 每个已连接的智能体都能保存并找回自己的笔记。这些选项决定智能体还能读取 journal 里的哪些内容。
 
 journal.window.agents.visible.text.facets = 分面
 
@@ -1222,7 +1222,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = 已经有了
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = 在智能体索取 MCP 服务器地址的地方加上这个地址，然后让它连接。如果它已经有这个地址，就让它再连接一次。
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = 像网页版 Claude 这样的智能体，无论在哪里，都可以通过 { $slot1 } 为你运营的中继，在专属地址连上你的 journal。
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = 无论在哪里，ChatGPT、Claude 等智能体都能通过 { $slot1 } 为你运营的中继，使用你的 journal 的地址连上它。
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = 无论身在何处，智能体都可以通过你自有域名下的地址连上你的 journal。
 
@@ -2102,9 +2102,9 @@ journal.window.oauth.cancel.before.code = 这不是你发起的，或你没预�
 
 journal.window.oauth.cancel.reconnect = 改主意了？关闭这个标签页。不会有任何改变，而且这个码不能再用。
 
-journal.window.oauth.closed.heading = 这里没有待连接的请求。
+journal.window.oauth.closed.heading = 先生成配对码。
 
-journal.window.oauth.closed.instructions = 要连接智能体，打开你的 journal，进入智能体 › 连接智能体，先生成配对码。然后从你的智能体再次连接。
+journal.window.oauth.closed.instructions = 只有在一次性配对码有效期间，你的 journal 才允许智能体连接。
 
 journal.window.oauth.code.explanation = 能在你的 journal 上看到配对码，就能证明是你。无需密码，也无需登录。
 
@@ -2118,7 +2118,7 @@ journal.window.oauth.connect.heading = { $client_name } 想连接到你的 journ
 
 journal.window.oauth.connect.return = 完成后，它会回到 { $return_host }。
 
-journal.window.oauth.connect.return.and.scope = 完成后，页面将返回 { $return_host }。智能体可以保存并找回自己的智能体记忆。对 journal 的其他读取仍在你选择的范围内。
+journal.window.oauth.connect.return.and.scope = 完成后将返回 { $return_host }。智能体可以保存并找回自己的笔记。它只能在你选择的范围内读取 journal 里的其他内容。
 
 journal.window.oauth.error.agent.code = 这个码已不能用于当初为它生成的智能体。在智能体应用里生成新的，然后从你的智能体再次连接。
 
@@ -2162,9 +2162,9 @@ journal.window.oauth.reconnect.scope = 选择 { $agent_name } 可以看见的内
 
 journal.window.oauth.reconnect.scope.live = 这是 { $agent_name } 现在可以看见的内容。在这里更改，或稍后在智能体应用里更改它可以看见的内容。
 
-journal.window.oauth.scope.choose.detail = 配对码匹配。{ $client_name } 可以保存并找回自己的智能体记忆。对 journal 的其他读取仍在你选择的范围内。
+journal.window.oauth.scope.choose.detail = { $client_name } 可以保存自己的笔记。除此之外，它的权限仅限于你选择的范围。
 
-journal.window.oauth.scope.choose.heading = 选择 { $client_name } 可以看见的内容。
+journal.window.oauth.scope.choose.heading = 连接 { $client_name }？
 
 journal.window.oauth.scope.facets = 只有你选择的分面
 
@@ -2176,7 +2176,7 @@ journal.window.oauth.scope.heading = { $client_name } 可以看见的内容
 
 journal.window.oauth.scope.kinds = 哪些种类的内容
 
-journal.window.oauth.scope.required.after.code = 选择整个 journal 或至少一个分面，并且至少选择一种内容。
+journal.window.oauth.scope.required.after.code = 保持你的 journal 的所有分面处于勾选状态，或至少勾选一个分面。无论哪种情况，都要选择至少一种内容。
 
 journal.window.oauth.scope.required.before.code = 选择整个 journal 或仅选你指定的分面，并且至少选择一种内容。配对码尚未使用，在下方重新输入。
 

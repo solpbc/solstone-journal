@@ -5866,17 +5866,17 @@ journal.window.sources.photos.action.turn.off = ఫోటోలను ఆఫ్ 
 
 journal.window.sources.photos.action.widen = కాలపరిధిని పెంచండి
 
-journal.window.sources.photos.attention.access = { $device }లో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. దాంతో కొత్త ఫోటోలు రావు. { $device }లో సెట్టింగ్‌లకు వెళ్ళి పూర్తి యాక్సెస్ ఇవ్వండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+journal.window.sources.photos.attention.access = { $device } పరికరంలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. { $device } సెట్టింగ్‌లలో పూర్తి ఫోటో యాక్సెస్‌ను అనుమతించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-journal.window.sources.photos.attention.access.nodevice = మీ iPhone లేదా iPadలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. దాంతో కొత్త ఫోటోలు రావు. మీ iPhone లేదా iPadలో సెట్టింగ్‌లకు వెళ్ళి పూర్తి యాక్సెస్ ఇవ్వండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+journal.window.sources.photos.attention.access.nodevice = మీ పరికరాలలో ఒకదానిలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. ఆ పరికరం సెట్టింగ్‌లలో solstone యాప్‌కు ఫోటో యాక్సెస్‌ను అనుమతించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
 journal.window.sources.photos.attention.album = { $device }లో మీరు తీసిన ఫోటోలు ఏవో మీ జర్నల్ నిర్ధారించలేకపోయింది. మీ ఫోటోలు తప్పిపోకుండా ఫోటో సింక్ ఆగింది. solstone అప్‌డేట్ ఉందో చూడండి.
 
 journal.window.sources.photos.attention.album.nodevice = మీరు తీసిన ఫోటోలు ఏవో మీ జర్నల్ నిర్ధారించలేకపోయింది. మీ ఫోటోలు తప్పిపోకుండా ఫోటో సింక్ ఆగింది. solstone అప్‌డేట్ ఉందో చూడండి.
 
-journal.window.sources.photos.attention.restricted = పరికర పరిమితి వల్ల { $device }లో ఫోటో యాక్సెస్ ఆఫ్ అయింది. దాంతో కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+journal.window.sources.photos.attention.restricted = పరికర పరిమితి వల్ల { $device } పరికరంలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-journal.window.sources.photos.attention.restricted.nodevice = పరికర పరిమితి వల్ల మీ iPhone లేదా iPadలో ఫోటో యాక్సెస్ ఆఫ్ అయింది. దాంతో కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+journal.window.sources.photos.attention.restricted.nodevice = పరికర పరిమితి వల్ల మీ పరికరాలలో ఒకదానిలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
 journal.window.sources.photos.boundary.stays = మీరు Photos నుంచి ఒక ఫోటోను తొలగించినా, ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఆ ఫోటో అలాగే ఉంటుంది.
 
@@ -5910,7 +5910,7 @@ journal.window.sources.photos.bringing.offline.nodevice =
 
 journal.window.sources.photos.bringing.pause.caption = పాజ్ చేస్తే, మీరు కొనసాగించే వరకు { $device } నుంచి ఫోటోలను అడగడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = పాజ్ చేస్తే, మీరు కొనసాగించే వరకు మీ iPhone లేదా iPad నుంచి ఫోటోలను అడగడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+journal.window.sources.photos.bringing.pause.caption.nodevice = పాజ్ చేస్తే మీరు కొనసాగించే వరకు ఫోటోల కోసం మీ పరికరాలకు అభ్యర్థనలు పంపడం ఆగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
 journal.window.sources.photos.bringing.progress =
     { $quantity ->
@@ -5928,11 +5928,11 @@ journal.window.sources.photos.bringing.status.active = ఇటీవలి రో
 
 journal.window.sources.photos.bringing.status.active.link = స్థితిలో పాత చరిత్ర పురోగతిని చూడండి లేదా పాజ్ చేయండి
 
-journal.window.sources.photos.bringing.status.paused = స్థితిలో పాత చరిత్ర ప్రాసెసింగ్ పాజ్ అయింది. { $device } నుంచి ఫోటోలు చేరినప్పుడు వాటి వివరణలు తయారవుతాయి. పాత రోజులు మాత్రం ప్రాసెసింగ్ కోసం వేచి ఉంటాయి.
+journal.window.sources.photos.bringing.status.paused = స్థితి పేజీలో పాత రోజుల ప్రాసెసింగ్ పాజ్ అయి ఉంది. { $device } పరికరంలో ఈ రోజు తీసిన ఫోటోలకు మాత్రం వివరణలు తయారవుతూనే ఉంటాయి. ప్రాసెసింగ్ మళ్ళీ మొదలయ్యే వరకు పాత ఫోటోలు వేచి ఉంటాయి.
 
 journal.window.sources.photos.bringing.status.paused.link = స్థితిని తెరవండి
 
-journal.window.sources.photos.bringing.status.paused.nodevice = స్థితిలో పాత చరిత్ర ప్రాసెసింగ్ పాజ్ అయింది. ఫోటోలు చేరినప్పుడు వాటి వివరణలు తయారవుతాయి. పాత రోజులు మాత్రం ప్రాసెసింగ్ కోసం వేచి ఉంటాయి.
+journal.window.sources.photos.bringing.status.paused.nodevice = స్థితి పేజీలో పాత రోజుల ప్రాసెసింగ్ పాజ్ అయి ఉంది. ఈ రోజు తీసిన ఫోటోలకు మాత్రం వివరణలు తయారవుతూనే ఉంటాయి. ప్రాసెసింగ్ మళ్ళీ మొదలయ్యే వరకు పాత ఫోటోలు వేచి ఉంటాయి.
 
 journal.window.sources.photos.choose.confirm =
     { $quantity ->
@@ -5962,7 +5962,7 @@ journal.window.sources.photos.choose.summary.nodevice = { $earliest } వరక�
 
 journal.window.sources.photos.choose.summary.noearliest = { $device }లో { $total } ఐటమ్‌లను స్కాన్ చేసింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-journal.window.sources.photos.devices.multi = { $devices } · ఒకేలా ఉన్న ఫోటోలు ఆటోమేటిక్‌గా వదిలివేయబడతాయి
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = ఆ చర్య పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
@@ -6074,7 +6074,7 @@ journal.window.sources.photos.paused.backfill =
 
 journal.window.sources.photos.paused.heading = ఫోటో సింక్ పాజ్ అయింది
 
-journal.window.sources.photos.paused.steady = పాజ్‌లో ఉన్నంతసేపూ ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
+journal.window.sources.photos.paused.steady = పాజ్‌లో ఉన్నంతసేపూ మీ లైబ్రరీ నుండి ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
 journal.window.sources.photos.picker.bar.clear = ఎంపికను తీసివేయండి
 
@@ -6122,9 +6122,9 @@ journal.window.sources.photos.reason.screenshots = స్క్రీన్‌�
 
 journal.window.sources.photos.reason.videos = వీడియోలు
 
-journal.window.sources.photos.row.attention.access = { $device }లో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. కొత్త ఫోటోలు రావడం లేదు.
+journal.window.sources.photos.row.attention.access = { $device } పరికరంలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. అక్కడి నుండి కొత్తవేవీ రావడం లేదు.
 
-journal.window.sources.photos.row.attention.access.nodevice = మీ iPhone లేదా iPadలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. కొత్త ఫోటోలు రావడం లేదు.
+journal.window.sources.photos.row.attention.access.nodevice = మీ పరికరాలలో ఒకదానిలో ఫోటో యాక్సెస్ పరిమితంగా ఉంది లేదా ఆఫ్‌లో ఉంది. అక్కడి నుండి కొత్తవేవీ రావడం లేదు.
 
 journal.window.sources.photos.row.attention.album = మీరు తీసిన ఫోటోలు ఏవో మీ జర్నల్ నిర్ధారించలేకపోయింది. ఫోటో సింక్ ఆగింది. solstone అప్‌డేట్ ఉందో చూడండి.
 
@@ -6168,7 +6168,7 @@ journal.window.sources.photos.row.paused.backfill =
        *[other] మొత్తం { $total } ఫోటోలలో { $done } తనిఖీ అయ్యాక ఆగింది. ఇక ఫోటోలు రావు.
     }
 
-journal.window.sources.photos.row.paused.steady = పాజ్ అయింది. ఫోటోలు రావడం లేదు.
+journal.window.sources.photos.row.paused.steady = పాజ్ అయి ఉంది. మీ లైబ్రరీ నుండి ఫోటోలు రావడం లేదు.
 
 journal.window.sources.photos.row.ready = మీ లైబ్రరీని స్కాన్ చేయడానికి iphone, ipad లేదా macలోని solstone యాప్‌లో ఫోటోలను ఆన్ చేయండి.
 
@@ -6184,11 +6184,11 @@ journal.window.sources.photos.row.scan.done.generic = స్కాన్ పూ�
 
 journal.window.sources.photos.row.scan.paused = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.row.scan.paused.nodevice = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి మీ iPhone లేదా iPadలో solstone యాప్‌ను మళ్ళీ తెరవండి.
+journal.window.sources.photos.row.scan.paused.nodevice = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.row.scanning = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి. ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
+journal.window.sources.photos.row.scanning = యాప్ మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total } అంశాల్లో { $checked } సరిచూసింది. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
 
-journal.window.sources.photos.row.scanning.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది. ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
+journal.window.sources.photos.row.scanning.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
 
 journal.window.sources.photos.row.scanning.rescan = మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి.
 
@@ -6196,7 +6196,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = మీ లైబ్ర
 
 journal.window.sources.photos.scan.heading = మీ ఫోటో లైబ్రరీని స్కాన్ చేస్తోంది
 
-journal.window.sources.photos.scan.note = దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. స్కాన్ జరుగుతున్నప్పుడు ఈ పేజీ నుంచి వెళ్ళవచ్చు. మీరు తిరిగి వచ్చి ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+journal.window.sources.photos.scan.note = దాచిన ఫోటోలను యాప్ ఎప్పుడూ చదవదు. స్కాన్ జరుగుతున్నప్పుడు ఈ పేజీ నుండి వెళ్ళవచ్చు. మీరు తిరిగి వచ్చి ఎంచుకునే వరకు మీ లైబ్రరీ నుండి ఫోటోలేవీ రావు.
 
 journal.window.sources.photos.scan.note.rescan = దాచిన ఫోటోలు ఎప్పుడూ చదవబడవు. స్కాన్ జరుగుతున్నప్పుడు ఈ పేజీ నుంచి వెళ్ళవచ్చు.
 
@@ -6204,9 +6204,9 @@ journal.window.sources.photos.scan.paused = మొత్తం { $total } ఐట
 
 journal.window.sources.photos.scan.paused.empty = స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి { $device }లో solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.scan.paused.empty.nodevice = స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి మీ iPhone లేదా iPadలో solstone యాప్‌ను మళ్ళీ తెరవండి.
+journal.window.sources.photos.scan.paused.empty.nodevice = స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.scan.paused.nodevice = మొత్తం { $total } ఐటమ్‌లలో { $checked } వద్ద స్కాన్ ఆగింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి మీ iPhone లేదా iPadలో solstone యాప్‌ను మళ్ళీ తెరవండి.
+journal.window.sources.photos.scan.paused.nodevice = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
 journal.window.sources.photos.scan.progress = { $device }లో మొత్తం { $total }లో { $checked } ఐటమ్‌లు తనిఖీ అయ్యాయి
 

@@ -4018,7 +4018,7 @@ journal.window.tiles.err.registrycorrupt = journal ของคุณอ่า�
 
 journal.window.tiles.err.reservedpath = ไทล์นี้ใช้พาธไฟล์ที่สงวนไว้ จึงไม่ได้เพิ่มเข้ามา
 
-journal.window.tiles.err.sessionlimit = ตอนนี้เปิดไทล์อยู่มากเกินไป ปิดไทล์ใดไทล์หนึ่งแล้วลองอีกครั้ง
+journal.window.tiles.err.sessionlimit = เปิดไทล์ไว้ใน journal ของคุณมากเกินไป ปิดไทล์ที่ไม่ได้ใช้ หรือลองอีกครั้งภายหลัง
 
 journal.window.tiles.err.sessionnotfound = มุมมองไทล์นี้สิ้นสุดลงแล้ว เปิดไทล์อีกครั้งเพื่อดำเนินการต่อ
 

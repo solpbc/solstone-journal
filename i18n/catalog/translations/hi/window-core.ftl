@@ -4622,7 +4622,7 @@ journal.window.tiles.err.registrycorrupt = आपका जर्नल अप�
 
 journal.window.tiles.err.reservedpath = यह टाइल आरक्षित फ़ाइल पाथ का इस्तेमाल करती है, इसलिए यह जोड़ी नहीं गई।
 
-journal.window.tiles.err.sessionlimit = अभी बहुत ज़्यादा टाइलें खुली हैं। एक बंद करें और फिर कोशिश करें।
+journal.window.tiles.err.sessionlimit = आपके जर्नल में बहुत ज़्यादा टाइलें खुली हैं। जो टाइल इस्तेमाल में नहीं है, उसे बंद करें या बाद में फिर कोशिश करें।
 
 journal.window.tiles.err.sessionnotfound = यह टाइल व्यू समाप्त हो गया है। जारी रखने के लिए टाइल फिर से खोलें।
 

@@ -4369,7 +4369,7 @@ journal.window.tiles.err.registrycorrupt = ton journal n’a pas pu lire sa list
 
 journal.window.tiles.err.reservedpath = cette tuile utilise un chemin de fichier réservé et n’a pas été ajoutée.
 
-journal.window.tiles.err.sessionlimit = trop de tuiles sont ouvertes pour le moment. ferme une tuile et réessaie.
+journal.window.tiles.err.sessionlimit = trop de tuiles sont ouvertes dans ton journal. ferme une tuile inutilisée ou réessaie plus tard.
 
 journal.window.tiles.err.sessionnotfound = cette vue de tuile est terminée. rouvre la tuile pour continuer.
 

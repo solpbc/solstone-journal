@@ -4306,7 +4306,7 @@ journal.window.tiles.err.registrycorrupt = dein Journal konnte seine Kachelliste
 
 journal.window.tiles.err.reservedpath = diese Kachel verwendet einen reservierten Dateipfad, daher wurde sie nicht hinzugefügt.
 
-journal.window.tiles.err.sessionlimit = gerade sind zu viele Kacheln geöffnet. schließe eine und versuch es noch einmal.
+journal.window.tiles.err.sessionlimit = in deinem Journal sind zu viele Kacheln geöffnet. schließe eine ungenutzte oder versuch es später erneut.
 
 journal.window.tiles.err.sessionnotfound = diese Kachelansicht wurde beendet. öffne die Kachel erneut, um fortzufahren.
 

@@ -5120,17 +5120,17 @@ journal.window.sources.photos.action.turn.off = 关闭照片
 
 journal.window.sources.photos.action.widen = 扩大范围
 
-journal.window.sources.photos.attention.access = { $device } 上的照片权限受限或已关闭，因此无法导入新照片。在 { $device } 的“设置”中允许完全访问。已在你的 journal 中的照片会保留。
+journal.window.sources.photos.attention.access = { $device } 上的照片权限受限或已关闭，因此不会有新照片从该设备进来。在 { $device } 的“设置”中允许完全访问照片。已经在你的 journal 里的照片会保留。
 
-journal.window.sources.photos.attention.access.nodevice = 你的 iphone 或 ipad 上的照片权限受限或已关闭，因此无法导入新照片。在你的 iphone 或 ipad 的“设置”中允许完全访问。已在你的 journal 中的照片会保留。
+journal.window.sources.photos.attention.access.nodevice = 你的某台设备上的照片权限受限或已关闭，因此不会有新照片从该设备进来。在该设备的“设置”中，允许 solstone 应用访问照片。已经在你的 journal 里的照片会保留。
 
 journal.window.sources.photos.attention.album = 你的 journal 无法确认哪些照片是你在 { $device } 上拍摄的，因此已停止照片同步以免遗漏你的照片。检查是否有 solstone 更新。
 
 journal.window.sources.photos.attention.album.nodevice = 你的 journal 无法确认哪些照片是你拍的，因此照片同步已停止，以免漏掉你的照片。检查是否有 solstone 更新。
 
-journal.window.sources.photos.attention.restricted = { $device } 上的照片权限已被设备限制关闭，因此无法导入新照片。已在你的 journal 中的照片会保留。
+journal.window.sources.photos.attention.restricted = { $device } 上的照片权限因设备限制而关闭，因此不会有新照片从该设备进来。已经在你的 journal 里的照片会保留。
 
-journal.window.sources.photos.attention.restricted.nodevice = 你的 iphone 或 ipad 上的照片权限已被设备限制关闭，因此无法导入新照片。已在你的 journal 中的照片会保留。
+journal.window.sources.photos.attention.restricted.nodevice = 你的某台设备上的照片权限因设备限制而关闭，因此不会有新照片从该设备进来。已经在你的 journal 里的照片会保留。
 
 journal.window.sources.photos.boundary.stays = 如果你在“照片”中删除了某张照片，已在你的 journal 中的该照片仍会保留。
 
@@ -5160,7 +5160,7 @@ journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.pause.caption = 暂停后会停止向 { $device } 请求照片，直到你继续。已在你的 journal 中的照片会保留。
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = 暂停后会停止向你的 iphone 或 ipad 请求照片，直到你继续。已在你的 journal 中的照片会保留。
+journal.window.sources.photos.bringing.pause.caption.nodevice = 暂停后会停止向你的设备请求照片，直到你继续。已经在你的 journal 里的照片会保留。
 
 journal.window.sources.photos.bringing.progress = { $quantity ->
     *[other] 已检查来自 { $device } 的 { $done } / { $total } 张照片。
@@ -5176,11 +5176,11 @@ journal.window.sources.photos.bringing.status.active = 较早日期的处理会�
 
 journal.window.sources.photos.bringing.status.active.link = 在状态中查看或暂停较早历史
 
-journal.window.sources.photos.bringing.status.paused = 较早日期的内容处理已在“状态”中暂停。来自 { $device } 的照片进入 journal 后仍会生成描述；较早日期的内容会等待处理。
+journal.window.sources.photos.bringing.status.paused = 较早的历史内容已在“状态”中暂停处理。来自 { $device } 的照片中，今天拍摄的仍会生成描述，较早的要等这项处理继续。
 
 journal.window.sources.photos.bringing.status.paused.link = 打开状态
 
-journal.window.sources.photos.bringing.status.paused.nodevice = 较早日期的内容处理已在“状态”中暂停。新进入 journal 的照片仍会生成描述；较早日期的内容会等待处理。
+journal.window.sources.photos.bringing.status.paused.nodevice = 较早的历史内容已在“状态”中暂停处理。今天拍摄的照片仍会生成描述，较早的照片要等这项处理继续。
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
     *[other] 导入 { $count } 张照片
@@ -5208,7 +5208,7 @@ journal.window.sources.photos.choose.summary.nodevice = 已扫描追溯至 { $ea
 
 journal.window.sources.photos.choose.summary.noearliest = 已在 { $device } 上扫描了 { $total } 项内容。在你选择之前不会导入任何照片。
 
-journal.window.sources.photos.devices.multi = { $devices } · 自动跳过重复项
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = 没有成功。重试。
 
@@ -5312,7 +5312,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.paused.heading = 照片同步已暂停
 
-journal.window.sources.photos.paused.steady = 暂停期间不会导入新照片。已在你的 journal 中的照片会保留。
+journal.window.sources.photos.paused.steady = 暂停期间，不会有照片从你的图库进来。已经在你的 journal 里的照片会保留。
 
 journal.window.sources.photos.picker.bar.clear = 清除
 
@@ -5359,9 +5359,9 @@ journal.window.sources.photos.reason.screenshots = 截图
 
 journal.window.sources.photos.reason.videos = 视频
 
-journal.window.sources.photos.row.attention.access = { $device } 上的照片权限受限或已关闭。目前没有新照片进来。
+journal.window.sources.photos.row.attention.access = { $device } 上的照片权限受限或已关闭。不会有新照片从该设备进来。
 
-journal.window.sources.photos.row.attention.access.nodevice = 你的 iphone 或 ipad 上的照片权限受限或已关闭。目前没有新照片进来。
+journal.window.sources.photos.row.attention.access.nodevice = 你的某台设备上的照片权限受限或已关闭。不会有新照片从该设备进来。
 
 journal.window.sources.photos.row.attention.album = 你的 journal 无法确认哪些照片是你拍摄的，因此照片同步已停止。检查是否有 solstone 更新。
 
@@ -5401,7 +5401,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
 
 }
 
-journal.window.sources.photos.row.paused.steady = 已暂停，不会导入新照片。
+journal.window.sources.photos.row.paused.steady = 已暂停。不会有照片从你的图库进来。
 
 journal.window.sources.photos.row.ready = 在 iphone、ipad 或 mac 的 solstone 应用中打开照片以扫描你的图库。
 
@@ -5416,11 +5416,11 @@ journal.window.sources.photos.row.scan.done.generic = 扫描完成。选择要�
 
 journal.window.sources.photos.row.scan.paused = 扫描已在 { $checked } / { $total } 项处暂停。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
 
-journal.window.sources.photos.row.scan.paused.nodevice = 扫描已在 { $checked } / { $total } 项处暂停。重新打开你的 iphone 或 ipad 上的 solstone 应用以再次扫描你的图库。
+journal.window.sources.photos.row.scan.paused.nodevice = 扫描已暂停。已检查 { $checked } 项，共 { $total } 项。重新打开 solstone 应用，再次扫描你的图库。
 
-journal.window.sources.photos.row.scanning = 正在扫描你的图库：已检查 { $checked } / { $total } 项。尚未导入任何照片。
+journal.window.sources.photos.row.scanning = 正在扫描你的图库：已检查 { $checked } / { $total } 项。还没有照片从你的图库进来。
 
-journal.window.sources.photos.row.scanning.empty = 正在扫描你的图库。尚未导入任何照片。
+journal.window.sources.photos.row.scanning.empty = 正在扫描你的图库。还没有照片从你的图库进来。
 
 journal.window.sources.photos.row.scanning.rescan = 正在扫描你的图库：已检查 { $checked } / { $total } 项。
 
@@ -5428,7 +5428,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = 正在扫描你的图�
 
 journal.window.sources.photos.scan.heading = 正在扫描你的照片图库
 
-journal.window.sources.photos.scan.note = 已隐藏的照片绝不会被读取。扫描运行时你可以离开此页面。在你回来并做出选择之前，不会导入任何照片。
+journal.window.sources.photos.scan.note = 隐藏的照片绝不会被读取。扫描运行时你可以离开此页面。在你回来并选择之前，不会有照片从你的图库进来。
 
 journal.window.sources.photos.scan.note.rescan = 已隐藏的照片绝不会被读取。扫描运行时你可以离开此页面。
 
@@ -5436,9 +5436,9 @@ journal.window.sources.photos.scan.paused = 扫描已在 { $checked } / { $total
 
 journal.window.sources.photos.scan.paused.empty = 扫描已暂停。重新打开 { $device } 上的 solstone 应用以再次扫描你的图库。
 
-journal.window.sources.photos.scan.paused.empty.nodevice = 扫描已暂停。重新打开你的 iphone 或 ipad 上的 solstone 应用以再次扫描你的图库。
+journal.window.sources.photos.scan.paused.empty.nodevice = 扫描已暂停。重新打开 solstone 应用，再次扫描你的图库。
 
-journal.window.sources.photos.scan.paused.nodevice = 扫描已在 { $checked } / { $total } 项处暂停。重新打开你的 iphone 或 ipad 上的 solstone 应用以再次扫描你的图库。
+journal.window.sources.photos.scan.paused.nodevice = 扫描已暂停。已检查 { $checked } 项，共 { $total } 项。重新打开 solstone 应用，再次扫描你的图库。
 
 journal.window.sources.photos.scan.progress = 已在 { $device } 上检查 { $checked } / { $total } 项
 

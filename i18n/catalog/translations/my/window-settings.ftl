@@ -4982,17 +4982,17 @@ journal.window.sources.photos.action.turn.off = ဓာတ်ပုံမျာ�
 
 journal.window.sources.photos.action.widen = ရက်အပိုင်းအခြား ချဲ့
 
-journal.window.sources.photos.attention.access = { $device } တွင် ဓာတ်ပုံ သုံးခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ { $device } ရှိ Settings တွင် အပြည့်အဝ သုံးခွင့်ပေးပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+journal.window.sources.photos.attention.access = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ { $device } ရှိ Settings တွင် အပြည့်အဝ ဝင်ရောက်အသုံးပြုခွင့် ပေးပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-journal.window.sources.photos.attention.access.nodevice = iphone သို့မဟုတ် ipad တွင် ဓာတ်ပုံ သုံးခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ iphone သို့မဟုတ် ipad ရှိ Settings တွင် အပြည့်အဝ သုံးခွင့်ပေးပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+journal.window.sources.photos.attention.access.nodevice = သင့်စက်များအနက် တစ်လုံးတွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ ထိုစက်၏ Settings တွင် solstone အက်ပ်အတွက် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပေးပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
 journal.window.sources.photos.attention.album = { $device } တွင် မိမိရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်ပါ။ ဓာတ်ပုံများ လွတ်မကျန်စေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
 journal.window.sources.photos.attention.album.nodevice = သင့်ဂျာနယ်က မည်သည့်ပုံများကို ကိုယ်တိုင် ရိုက်ခဲ့ကြောင်း အတည်ပြုမရပါ။ ဓာတ်ပုံများ လွတ်မသွားစေရန် ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
-journal.window.sources.photos.attention.restricted = { $device } ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+journal.window.sources.photos.attention.restricted = { $device } တွင် စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-journal.window.sources.photos.attention.restricted.nodevice = iphone သို့မဟုတ် ipad ၏ စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ သုံးခွင့် ပိတ်ထားသဖြင့် ဓာတ်ပုံအသစ် မဝင်နိုင်ပါ။ ဂျာနယ်ထဲရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+journal.window.sources.photos.attention.restricted.nodevice = သင့်စက်များအနက် တစ်လုံးတွင် စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
 journal.window.sources.photos.boundary.stays = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို Photos မှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
@@ -5018,7 +5018,7 @@ journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.pause.caption = ခဏရပ်လျှင် ပြန်မဆက်မချင်း { $device } ထံမှ ဓာတ်ပုံများ မတောင်းတော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = ခဏရပ်လျှင် ပြန်မဆက်မချင်း iphone သို့မဟုတ် ipad ထံမှ ဓာတ်ပုံများ မတောင်းတော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+journal.window.sources.photos.bringing.pause.caption.nodevice = ခဏရပ်လျှင် ပြန်မဆက်လုပ်မချင်း သင့်စက်များထံမှ ဓာတ်ပုံများ မတောင်းတော့ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
 journal.window.sources.photos.bringing.progress = { $quantity ->
        *[other] { $device } မှ ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး။
@@ -5032,11 +5032,11 @@ journal.window.sources.photos.bringing.status.active = မကြာမီက ရ
 
 journal.window.sources.photos.bringing.status.active.link = ယခင်မှတ်တမ်း တိုးတက်မှုကို အခြေအနေတွင် ကြည့်ပါ သို့မဟုတ် ခဏရပ်ပါ
 
-journal.window.sources.photos.bringing.status.paused = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေတွင် ခဏရပ်ထားသည်။ { $device } မှ ဓာတ်ပုံများ ရောက်လာလျှင် ဆက်ဖော်ပြပေးမည်။ ယခင်ရက်များက စီမံလုပ်ဆောင်ရန် စောင့်နေသည်။
+journal.window.sources.photos.bringing.status.paused = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေ စာမျက်နှာတွင် ခဏရပ်ထားသည်။ { $device } မှ ယနေ့ ရိုက်ထားသည့် ဓာတ်ပုံများကို ဆက်ဖော်ပြပေးသည်။ ပြန်ဆက်လုပ်သည့်အထိ ဓာတ်ပုံအဟောင်းများကို ဖော်ပြရန် ဆိုင်းထားသည်။
 
 journal.window.sources.photos.bringing.status.paused.link = အခြေအနေ ဖွင့်
 
-journal.window.sources.photos.bringing.status.paused.nodevice = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေတွင် ခဏရပ်ထားသည်။ ဓာတ်ပုံများ ရောက်လာလျှင် ဆက်ဖော်ပြပေးမည်။ ယခင်ရက်များက စီမံလုပ်ဆောင်ရန် စောင့်နေသည်။
+journal.window.sources.photos.bringing.status.paused.nodevice = ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို အခြေအနေ စာမျက်နှာတွင် ခဏရပ်ထားသည်။ ယနေ့ ရိုက်ထားသည့် ဓာတ်ပုံများကို ဆက်ဖော်ပြပေးသည်။ ပြန်ဆက်လုပ်သည့်အထိ ဓာတ်ပုံအဟောင်းများကို ဖော်ပြရန် ဆိုင်းထားသည်။
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
        *[other] ဓာတ်ပုံ { $count } ပုံ ထည့်သွင်း
@@ -5062,7 +5062,7 @@ journal.window.sources.photos.choose.summary.nodevice = { $earliest } အထိ 
 
 journal.window.sources.photos.choose.summary.noearliest = { $device } တွင် အရာ { $total } ခု စကင်ဖတ်ပြီး။ မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
 
-journal.window.sources.photos.devices.multi = { $devices } · ထပ်နေသည်များကို အလိုအလျောက် ကျော်သည်
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = မအောင်မြင်ပါ။ ထပ်စမ်းပါ။
 
@@ -5158,7 +5158,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
 
 journal.window.sources.photos.paused.heading = ဓာတ်ပုံ ထပ်တူညှိမှု ခဏရပ်ထားသည်
 
-journal.window.sources.photos.paused.steady = ခဏရပ်ထားစဉ် ဓာတ်ပုံ မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
+journal.window.sources.photos.paused.steady = ခဏရပ်ထားစဉ် သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
 journal.window.sources.photos.picker.bar.clear = ရှင်း
 
@@ -5204,9 +5204,9 @@ journal.window.sources.photos.reason.screenshots = မျက်နှာပြ�
 
 journal.window.sources.photos.reason.videos = ဗီဒီယိုများ
 
-journal.window.sources.photos.row.attention.access = { $device } တွင် ဓာတ်ပုံ သုံးခွင့်ကို ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ဓာတ်ပုံအသစ် မဝင်ပါ။
+journal.window.sources.photos.row.attention.access = { $device } တွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ၎င်းမှ အသစ် မဝင်ပါ။
 
-journal.window.sources.photos.row.attention.access.nodevice = iphone သို့မဟုတ် ipad တွင် ဓာတ်ပုံ သုံးခွင့်ကို ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ဓာတ်ပုံအသစ် မဝင်ပါ။
+journal.window.sources.photos.row.attention.access.nodevice = သင့်စက်များအနက် တစ်လုံးတွင် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ကန့်သတ်ထားသည် သို့မဟုတ် ပိတ်ထားသည်။ ၎င်းမှ အသစ် မဝင်ပါ။
 
 journal.window.sources.photos.row.attention.album = မိမိရိုက်ခဲ့သည့် ဓာတ်ပုံများကို ဂျာနယ် အတည်မပြုနိုင်သဖြင့် ဓာတ်ပုံ ထပ်တူညှိမှု ရပ်သွားသည်။ solstone အပ်ဒိတ် ရှိမရှိ စစ်ဆေးပါ။
 
@@ -5242,7 +5242,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] ဓာတ်ပုံ { $total } ပုံအနက် { $done } ပုံ စစ်ပြီး ခဏရပ်ထားသည်။ ဓာတ်ပုံ ထပ်မဝင်ပါ။
     }
 
-journal.window.sources.photos.row.paused.steady = ခဏရပ်ထားသည်။ ဓာတ်ပုံများ ဝင်မလာပါ။
+journal.window.sources.photos.row.paused.steady = ခဏရပ်ထားသည်။ သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မဝင်ပါ။
 
 journal.window.sources.photos.row.ready = ဓာတ်ပုံစုကို စကင်ဖတ်ရန် iphone၊ ipad သို့မဟုတ် mac ရှိ solstone အက်ပ်တွင် ဓာတ်ပုံများကို ဖွင့်ပါ။
 
@@ -5256,11 +5256,11 @@ journal.window.sources.photos.row.scan.done.generic = စကင်ဖတ်ပ�
 
 journal.window.sources.photos.row.scan.paused = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
 
-journal.window.sources.photos.row.scan.paused.nodevice = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+journal.window.sources.photos.row.scan.paused.nodevice = အရာ { $total } ခုအနက် { $checked } ခု စစ်ဆေးပြီးချိန်တွင် စကင်ဖတ်မှု ခဏရပ်ထားသည်။ သင့်ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
 
-journal.window.sources.photos.row.scanning = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး။ ဓာတ်ပုံ မထည့်သွင်းရသေးပါ။
+journal.window.sources.photos.row.scanning = သင့်ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ အရာ { $total } ခုအနက် { $checked } ခု စစ်ဆေးပြီး။ သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မထည့်သွင်းရသေးပါ။
 
-journal.window.sources.photos.row.scanning.empty = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ ဓာတ်ပုံ မထည့်သွင်းရသေးပါ။
+journal.window.sources.photos.row.scanning.empty = သင့်ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မထည့်သွင်းရသေးပါ။
 
 journal.window.sources.photos.row.scanning.rescan = ဓာတ်ပုံစု စကင်ဖတ်နေသည်။ အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး။
 
@@ -5268,7 +5268,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = ဓာတ်ပုံ�
 
 journal.window.sources.photos.scan.heading = ဓာတ်ပုံစု စကင်ဖတ်နေသည်
 
-journal.window.sources.photos.scan.note = ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဤစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း ဓာတ်ပုံ မဝင်ပါ။
+journal.window.sources.photos.scan.note = ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဤစာမျက်နှာမှ ထွက်သွားနိုင်သည်။ ပြန်လာပြီး မရွေးမချင်း သင့်ဓာတ်ပုံစုမှ ဓာတ်ပုံ မဝင်ပါ။
 
 journal.window.sources.photos.scan.note.rescan = ဖျောက်ထားသည့် ဓာတ်ပုံများကို မည်သည့်အခါမျှ မဖတ်ပါ။ စကင်ဖတ်နေစဉ် ဤစာမျက်နှာမှ ထွက်သွားနိုင်သည်။
 
@@ -5276,9 +5276,9 @@ journal.window.sources.photos.scan.paused = အရာ { $total } ခုအနက
 
 journal.window.sources.photos.scan.paused.empty = စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် { $device } ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
 
-journal.window.sources.photos.scan.paused.empty.nodevice = စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+journal.window.sources.photos.scan.paused.empty.nodevice = စကင်ဖတ်မှု ခဏရပ်ထားသည်။ သင့်ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
 
-journal.window.sources.photos.scan.paused.nodevice = အရာ { $total } ခုအနက် { $checked } ခုတွင် စကင်ဖတ်မှု ခဏရပ်ခဲ့သည်။ ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် iphone သို့မဟုတ် ipad ရှိ solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
+journal.window.sources.photos.scan.paused.nodevice = အရာ { $total } ခုအနက် { $checked } ခု စစ်ဆေးပြီးချိန်တွင် စကင်ဖတ်မှု ခဏရပ်ထားသည်။ သင့်ဓာတ်ပုံစုကို ပြန်စကင်ဖတ်ရန် solstone အက်ပ်ကို ပြန်ဖွင့်ပါ။
 
 journal.window.sources.photos.scan.progress = { $device } ရှိ အရာ { $total } ခုအနက် { $checked } ခု စစ်ပြီး
 

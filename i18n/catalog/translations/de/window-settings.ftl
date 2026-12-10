@@ -5875,17 +5875,17 @@ journal.window.sources.photos.action.turn.off = Fotos ausschalten
 
 journal.window.sources.photos.action.widen = Zeitraum erweitern
 
-journal.window.sources.photos.attention.access = der Fotozugriff auf { $device } ist eingeschränkt oder ausgeschaltet. deshalb können keine neuen Fotos übernommen werden. erlaube in den Einstellungen auf { $device } den Vollzugriff. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.attention.access = der Fotozugriff auf { $device } ist eingeschränkt oder ausgeschaltet, daher kommen von dort keine neuen Fotos herein. erlaube in den Einstellungen auf { $device } den Vollzugriff. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.photos.attention.access.nodevice = der Fotozugriff auf deinem iPhone oder iPad ist eingeschränkt oder ausgeschaltet. deshalb können keine neuen Fotos übernommen werden. erlaube in den Einstellungen auf deinem iPhone oder iPad den Vollzugriff. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.attention.access.nodevice = der Fotozugriff ist auf einem deiner Geräte eingeschränkt oder ausgeschaltet, daher kommen von dort keine neuen Fotos herein. erlaube den Fotozugriff für die solstone-App in den Einstellungen dieses Geräts. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.photos.attention.album = dein Journal konnte nicht feststellen, welche Fotos du auf { $device } aufgenommen hast. der Abgleich wurde beendet, damit keine Fotos übergangen werden. prüfe, ob es ein solstone-Update gibt.
 
 journal.window.sources.photos.attention.album.nodevice = dein Journal konnte nicht feststellen, welche Fotos du aufgenommen hast. der Abgleich wurde beendet, damit keine Fotos übergangen werden. prüfe, ob es ein solstone-Update gibt.
 
-journal.window.sources.photos.attention.restricted = eine Geräteeinschränkung hat den Fotozugriff auf { $device } ausgeschaltet. deshalb können keine neuen Fotos übernommen werden. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.attention.restricted = der Fotozugriff auf { $device } ist durch eine Geräteeinschränkung ausgeschaltet, daher kommen von dort keine neuen Fotos herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.photos.attention.restricted.nodevice = eine Geräteeinschränkung hat den Fotozugriff auf deinem iPhone oder iPad ausgeschaltet. deshalb können keine neuen Fotos übernommen werden. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.attention.restricted.nodevice = der Fotozugriff auf einem deiner Geräte ist durch eine Geräteeinschränkung ausgeschaltet, daher kommen von dort keine neuen Fotos herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.photos.boundary.stays = ein Foto in deinem Journal bleibt erhalten, wenn du es in der Fotos-App löschst.
 
@@ -5919,7 +5919,7 @@ journal.window.sources.photos.bringing.offline.nodevice =
 
 journal.window.sources.photos.bringing.pause.caption = während der Pause werden von { $device } keine Fotos angefordert. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.photos.bringing.pause.caption.nodevice = während der Pause werden von deinem iPhone oder iPad keine Fotos angefordert. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.bringing.pause.caption.nodevice = durch Pausieren fordert dein Journal keine Fotos mehr von deinen Geräten an, bis du fortsetzt. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.photos.bringing.progress =
     { $quantity ->
@@ -5937,11 +5937,11 @@ journal.window.sources.photos.bringing.status.active = ältere Tage werden nach 
 
 journal.window.sources.photos.bringing.status.active.link = Verarbeitung älterer Tage unter "Status" verfolgen oder pausieren
 
-journal.window.sources.photos.bringing.status.paused = die Verarbeitung älterer Tage ist unter "Status" pausiert. Fotos von { $device } werden weiterhin beschrieben, sobald sie ankommen. ältere Tage warten auf die Verarbeitung.
+journal.window.sources.photos.bringing.status.paused = die Verarbeitung des älteren Verlaufs ist unter Status pausiert. heute aufgenommene Fotos von { $device } werden weiterhin beschrieben; ältere Fotos warten, bis es weitergeht.
 
 journal.window.sources.photos.bringing.status.paused.link = Status öffnen
 
-journal.window.sources.photos.bringing.status.paused.nodevice = die Verarbeitung älterer Tage ist unter "Status" pausiert. neu ankommende Fotos werden weiterhin beschrieben. ältere Tage warten auf die Verarbeitung.
+journal.window.sources.photos.bringing.status.paused.nodevice = die Verarbeitung des älteren Verlaufs ist unter Status pausiert. heute aufgenommene Fotos werden weiterhin beschrieben; ältere Fotos warten, bis es weitergeht.
 
 journal.window.sources.photos.choose.confirm =
     { $quantity ->
@@ -5971,7 +5971,7 @@ journal.window.sources.photos.choose.summary.nodevice = { $total } Objekte bis z
 
 journal.window.sources.photos.choose.summary.noearliest = { $total } Objekte auf { $device } geprüft. erst nach deiner Auswahl werden Fotos übernommen.
 
-journal.window.sources.photos.devices.multi = { $devices } · Duplikate werden automatisch ausgelassen
+journal.window.sources.photos.devices.multi = { $devices }
 
 journal.window.sources.photos.error.action = das hat nicht geklappt. versuche es erneut.
 
@@ -6083,7 +6083,7 @@ journal.window.sources.photos.paused.backfill =
 
 journal.window.sources.photos.paused.heading = Fotoabgleich pausiert
 
-journal.window.sources.photos.paused.steady = während der Pause werden keine Fotos übernommen. Fotos, die schon in deinem Journal sind, bleiben erhalten.
+journal.window.sources.photos.paused.steady = während der Pause kommen keine Fotos aus deiner Mediathek herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
 journal.window.sources.photos.picker.bar.clear = Auswahl aufheben
 
@@ -6131,9 +6131,9 @@ journal.window.sources.photos.reason.screenshots = Bildschirmfotos
 
 journal.window.sources.photos.reason.videos = Videos
 
-journal.window.sources.photos.row.attention.access = der Fotozugriff auf { $device } ist eingeschränkt oder deaktiviert. es werden keine neuen Fotos übernommen.
+journal.window.sources.photos.row.attention.access = der Fotozugriff auf { $device } ist eingeschränkt oder aus. von dort kommt nichts Neues herein.
 
-journal.window.sources.photos.row.attention.access.nodevice = der Fotozugriff auf deinem iPhone oder iPad ist eingeschränkt oder deaktiviert. es werden keine neuen Fotos übernommen.
+journal.window.sources.photos.row.attention.access.nodevice = der Fotozugriff ist auf einem deiner Geräte eingeschränkt oder aus. von dort kommt nichts Neues herein.
 
 journal.window.sources.photos.row.attention.album = dein Journal konnte nicht feststellen, welche Fotos du aufgenommen hast. der Abgleich wurde beendet. prüfe, ob es ein solstone-Update gibt.
 
@@ -6177,7 +6177,7 @@ journal.window.sources.photos.row.paused.backfill =
        *[other] pausiert bei { $done } von { $total } Fotos geprüft. es werden keine weiteren Fotos übernommen.
     }
 
-journal.window.sources.photos.row.paused.steady = pausiert. es werden keine Fotos übernommen.
+journal.window.sources.photos.row.paused.steady = pausiert. es kommen keine Fotos aus deiner Mediathek herein.
 
 journal.window.sources.photos.row.ready = schalte Fotos in der solstone-App auf einem iPhone, iPad oder Mac ein, um deine Fotomediathek zu prüfen.
 
@@ -6193,11 +6193,11 @@ journal.window.sources.photos.row.scan.done.generic = Prüfung abgeschlossen. w�
 
 journal.window.sources.photos.row.scan.paused = Prüfung bei { $checked } von { $total } Objekten pausiert. öffne die solstone-App auf { $device } erneut, um deine Fotomediathek zu prüfen.
 
-journal.window.sources.photos.row.scan.paused.nodevice = Prüfung bei { $checked } von { $total } Objekten pausiert. öffne die solstone-App auf deinem iPhone oder iPad erneut, um deine Fotomediathek zu prüfen.
+journal.window.sources.photos.row.scan.paused.nodevice = Prüfung bei { $checked } von { $total } Elementen pausiert. öffne die solstone-App erneut, um deine Mediathek noch einmal zu prüfen.
 
-journal.window.sources.photos.row.scanning = Fotomediathek wird geprüft: { $checked } von { $total } Objekten geprüft. bisher wurden keine Fotos übernommen.
+journal.window.sources.photos.row.scanning = Mediathek wird geprüft: { $checked } von { $total } Elementen geprüft. es wurden noch keine Fotos aus deiner Mediathek übernommen.
 
-journal.window.sources.photos.row.scanning.empty = Fotomediathek wird geprüft. bisher wurden keine Fotos übernommen.
+journal.window.sources.photos.row.scanning.empty = Mediathek wird geprüft. es wurden noch keine Fotos aus deiner Mediathek übernommen.
 
 journal.window.sources.photos.row.scanning.rescan = Fotomediathek wird geprüft: { $checked } von { $total } Objekten geprüft.
 
@@ -6205,7 +6205,7 @@ journal.window.sources.photos.row.scanning.rescan.empty = Fotomediathek wird gep
 
 journal.window.sources.photos.scan.heading = deine Fotomediathek wird geprüft
 
-journal.window.sources.photos.scan.note = ausgeblendete Fotos werden nie gelesen. du kannst diese Seite während der Prüfung verlassen. erst wenn du zurückkommst und deine Auswahl triffst, werden Fotos übernommen.
+journal.window.sources.photos.scan.note = ausgeblendete Fotos werden nie gelesen. du kannst diese Seite während der Prüfung verlassen. Fotos aus deiner Mediathek kommen erst herein, wenn du zurückkommst und wählst.
 
 journal.window.sources.photos.scan.note.rescan = ausgeblendete Fotos werden nie gelesen. du kannst diese Seite während der Prüfung verlassen.
 
@@ -6213,9 +6213,9 @@ journal.window.sources.photos.scan.paused = Prüfung bei { $checked } von { $tot
 
 journal.window.sources.photos.scan.paused.empty = Prüfung pausiert. öffne die solstone-App auf { $device } erneut, um deine Fotomediathek zu prüfen.
 
-journal.window.sources.photos.scan.paused.empty.nodevice = Prüfung pausiert. öffne die solstone-App auf deinem iPhone oder iPad erneut, um deine Fotomediathek zu prüfen.
+journal.window.sources.photos.scan.paused.empty.nodevice = Prüfung pausiert. öffne die solstone-App erneut, um deine Mediathek noch einmal zu prüfen.
 
-journal.window.sources.photos.scan.paused.nodevice = Prüfung bei { $checked } von { $total } Objekten pausiert. öffne die solstone-App auf deinem iPhone oder iPad erneut, um deine Fotomediathek zu prüfen.
+journal.window.sources.photos.scan.paused.nodevice = Prüfung bei { $checked } von { $total } Elementen pausiert. öffne die solstone-App erneut, um deine Mediathek noch einmal zu prüfen.
 
 journal.window.sources.photos.scan.progress = { $checked } von { $total } Objekten auf { $device } geprüft
 

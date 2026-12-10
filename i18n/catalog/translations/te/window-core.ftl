@@ -4655,7 +4655,7 @@ journal.window.tiles.err.registrycorrupt = మీ జర్నల్ తన ట�
 
 journal.window.tiles.err.reservedpath = ఈ టైల్ రిజర్వ్ చేసిన ఫైల్ పాత్‌ను వాడుతోంది, కాబట్టి దీన్ని చేర్చలేదు.
 
-journal.window.tiles.err.sessionlimit = ఇప్పుడు చాలా టైల్‌లు తెరిచి ఉన్నాయి. ఒకదాన్ని మూసివేసి మళ్ళీ ప్రయత్నించండి.
+journal.window.tiles.err.sessionlimit = మీ జర్నల్‌లో తెరిచిన టైల్‌ల సంఖ్య పరిమితికి చేరింది. వాడని ఒకదాన్ని మూసివేయండి లేదా తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.tiles.err.sessionnotfound = ఈ టైల్ వ్యూ ముగిసింది. కొనసాగడానికి టైల్‌ను మళ్ళీ తెరవండి.
 

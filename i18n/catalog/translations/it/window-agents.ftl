@@ -616,7 +616,7 @@ journal.window.agents.pair.again.replaces.current = conserva i suoi ricordi e ci
 
 journal.window.agents.pair.chatgpt.add.server = su chatgpt.com, apri { $plugins_start }Plugins{ $plugins_end }, scegli { $add_start }Add{ $add_end } › { $custom_server_start }Add custom MCP server{ $custom_server_end }, incolla l'indirizzo, scegli { $authorization_start }OAuth{ $authorization_end }, poi { $create_plugin_start }Create as a plugin{ $create_plugin_end }.
 
-journal.window.agents.pair.chatgpt.availability = poi funziona nelle tue chat, e in un dot se ne usi uno. un server MCP aggiunto nelle impostazioni dell'app desktop di ChatGPT funziona solo in Codex.
+journal.window.agents.pair.chatgpt.availability = un server MCP aggiunto nelle impostazioni dell'app desktop di ChatGPT funziona solo in Codex.
 
 journal.window.agents.pair.claude.code.configure = esegui { $command } { $copy_button } poi, in Claude Code, digita { $menu_command }, scegli { $server } e autenticati.
 
@@ -1012,7 +1012,7 @@ journal.window.agents.visible.text.download.your.journal.s.public.lan = scarica 
 
 journal.window.agents.visible.text.eight.random.characters.with.nothing.of = otto caratteri casuali senza niente di tuo al loro interno. perché l'indirizzo ottiene un certificato reale, viene scritto nei registri pubblici dei certificati. quel registro è permanente: resta anche se disattivi solstone.me, e mostra che un indirizzo è esistito, non di chi.
 
-journal.window.agents.visible.text.every.connected.agent.can.save.and = ogni agente connesso può salvare e richiamare i propri ricordi di agente. queste scelte controllano le altre letture del diario.
+journal.window.agents.visible.text.every.connected.agent.can.save.and = ogni agente connesso può salvare e richiamare le proprie note. queste scelte stabiliscono cos'altro può leggere nel diario.
 
 journal.window.agents.visible.text.facets = faccette
 
@@ -1196,7 +1196,7 @@ journal.window.agents.window.explanation.a.newer.code.was.made.so = è stato cre
 
 journal.window.agents.window.explanation.add.the.address.where.your.agent = aggiungi l'indirizzo dove il tuo agente chiede un server MCP, poi chiedigli di connettersi. se ha già l'indirizzo, chiedigli di connettersi di nuovo.
 
-journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = gli agenti ovunque, come Claude sul web, si connettono al tuo diario al suo indirizzo, tramite un relay che { $slot1 } gestisce per te.
+journal.window.agents.window.explanation.agents.anywhere.like.claude.on.the = da qualsiasi luogo, agenti come ChatGPT e Claude si connettono al tuo diario al suo indirizzo via un relay che { $slot1 } gestisce per te.
 
 journal.window.agents.window.explanation.agents.anywhere.reach.your.journal.at = gli agenti ovunque si connettono al tuo diario a un indirizzo su un dominio che possiedi.
 
@@ -1422,9 +1422,9 @@ journal.window.oauth.cancel.before.code = non sei tu, o non te lo aspettavi? chi
 
 journal.window.oauth.cancel.reconnect = hai cambiato idea? chiudi questa scheda. non cambia niente, e questo codice non funzionerà di nuovo.
 
-journal.window.oauth.closed.heading = qui non c'è niente in attesa di connettersi.
+journal.window.oauth.closed.heading = crea prima un codice di abbinamento.
 
-journal.window.oauth.closed.instructions = per connettere un agente, apri il tuo diario, vai ad agenti › connetti un agente e crea prima un codice di abbinamento. poi connetti di nuovo dal tuo agente.
+journal.window.oauth.closed.instructions = il tuo diario consente a un agente di connettersi solo finché è attivo un codice di abbinamento monouso.
 
 journal.window.oauth.code.explanation = puoi dimostrare che sei tu leggendo il codice nel tuo diario. senza password e senza accedere.
 
@@ -1438,7 +1438,7 @@ journal.window.oauth.connect.heading = { $client_name } vuole connettersi al tuo
 
 journal.window.oauth.connect.return = quando hai finito, si torna a { $return_host }.
 
-journal.window.oauth.connect.return.and.scope = quando hai finito, si torna a { $return_host }. può salvare e richiamare i propri ricordi di agente. le altre letture del diario restano entro ciò che scegli.
+journal.window.oauth.connect.return.and.scope = quando hai finito, si torna a { $return_host }. l'agente può salvare e richiamare le proprie note. può leggere il resto del diario solo nei limiti che scegli.
 
 journal.window.oauth.error.agent.code = questo codice non funziona più per l'agente per cui è stato creato. creane uno nuovo nell'app degli agenti, poi connetti di nuovo dal tuo agente.
 
@@ -1486,9 +1486,9 @@ journal.window.oauth.reconnect.scope = scegli cosa può vedere { $agent_name }.
 
 journal.window.oauth.reconnect.scope.live = ecco cosa può vedere { $agent_name } ora. cambia cosa può vedere qui o più tardi nell'app degli agenti.
 
-journal.window.oauth.scope.choose.detail = il tuo codice corrisponde. { $client_name } può salvare e richiamare i propri ricordi di agente. le altre letture del diario restano entro ciò che scegli.
+journal.window.oauth.scope.choose.detail = { $client_name } può salvare le proprie note. tutto il resto resta nei limiti che scegli.
 
-journal.window.oauth.scope.choose.heading = scegli cosa può vedere { $client_name }.
+journal.window.oauth.scope.choose.heading = connettere { $client_name }?
 
 journal.window.oauth.scope.facets = solo le faccette che scegli
 
@@ -1500,7 +1500,7 @@ journal.window.oauth.scope.heading = cosa può vedere { $client_name }
 
 journal.window.oauth.scope.kinds = quali tipi di materiale
 
-journal.window.oauth.scope.required.after.code = scegli tutto il tuo diario o almeno una faccetta, e almeno un tipo di materiale.
+journal.window.oauth.scope.required.after.code = lascia selezionate tutte le faccette del tuo diario o scegline almeno una, e scegli almeno un tipo di materiale.
 
 journal.window.oauth.scope.required.before.code = scegli tutto il tuo diario o solo le faccette che scegli, e almeno un tipo di materiale. il tuo codice non è stato usato, quindi inseriscilo di nuovo qui sotto.
 
