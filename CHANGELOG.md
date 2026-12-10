@@ -12,6 +12,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- connected agents now receive shorter descriptions for your journal's tools, cutting the tool overhead they load on every turn by roughly half without changing what those tools can read or do.
 - when you correct who spoke in a recording, who you spoke with on the today page and the entities page now updates once your journal next catches up in the background, rather than on the next page load.
 - the year view shows its days sooner. places and names now load when you open threads, and while the year loads the page says so instead of staying blank.
 - the day pages, entities and the agents app now say a day the same way: today, yesterday, a weekday within the last week, then a date. request times in the agents app read the same way.

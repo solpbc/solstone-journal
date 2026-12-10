@@ -32,8 +32,6 @@ pub(crate) const MAX_FACET_BYTES: usize = 256;
 
 /// The day forms an agent may send, as written in every day argument's schema.
 pub(crate) const DAY_PATTERN: &str = r"^([0-9]{8}|[0-9]{4}-[0-9]{2}-[0-9]{2})$";
-pub(crate) const DAY_DESCRIPTION: &str =
-    "a day in the owner's time zone, as YYYYMMDD or YYYY-MM-DD";
 
 /// Bring an agent's day argument to the journal's `YYYYMMDD` day key.
 ///

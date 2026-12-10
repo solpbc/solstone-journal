@@ -9,7 +9,7 @@ use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
 use crate::audit::Reason;
 use crate::permissions::{ConnectionReadSnapshot, PermissionDecision};
 use crate::tools::search::MAX_QUERY_BYTES;
-use crate::tools::{DAY_DESCRIPTION, DAY_PATTERN, MAX_DAY_BYTES, MAX_OPAQUE_REFERENCE_BYTES};
+use crate::tools::{DAY_PATTERN, MAX_DAY_BYTES, MAX_OPAQUE_REFERENCE_BYTES};
 
 /// What one tool needs before a connection may see or call it.
 ///
@@ -170,7 +170,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::SaveMemory,
         wire_name: "save_memory",
         title: "save to the journal",
-        description: "save a note in the owner's journal when they ask you to remember something. use this for your own notes about the owner and how to work with them, such as preferences or interaction style, not for journal entries or records of their day. content is exact UTF-8, up to 32,768 bytes. pass an optional reusable key for a note you may update later (saving a newer note with the same key supersedes earlier versions in recall_memory while keeping history intact). retry with the same operation_id, content, and key if the outcome is uncertain.",
+        description: "save your own note in the owner's journal about the owner or how to work with them (preferences, style) when asked to remember, not journal entries or day records. pass key to supersede earlier versions in recall_memory while keeping history.",
         input_schema: save_memory_input_schema,
         requires: NOTHING,
         audit_name: solstone_core_mcp_audit::ToolName::SaveMemory,
@@ -179,7 +179,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::RecallMemory,
         wire_name: "recall_memory",
         title: "recall notes this agent saved",
-        description: "recall this connection's original agent memories from the owner's journal. by default, returns only active notes: when several notes share a key, only the latest live version is returned. pass key to read one key's note, or include_superseded: true to include earlier versions (with superseded: true on earlier versions and false on active notes). omit query to browse; pages contain whole notes, up to 20 notes and 65,536 content bytes. an incomplete result does not prove there are no memories.",
+        description: "recall active notes this connection saved with save_memory (latest per key unless include_superseded is true). omit query to browse (up to 20 notes, 65,536 bytes per page; pass continuation to page). incomplete pages do not rule out more notes. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone.",
         input_schema: recall_memory_input_schema,
         requires: NOTHING,
         audit_name: solstone_core_mcp_audit::ToolName::RecallMemory,
@@ -188,7 +188,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListFacets,
         wire_name: "list_facets",
         title: "list facets",
-        description: "List the facets this connection may see: the areas the owner sorts their journal into, such as work or personal. When more remain, pass next_cursor as cursor to continue.",
+        description: "list the facets (areas like work or personal) this connection may see. pass next_cursor as cursor to page.",
         input_schema: list_facets_input_schema,
         requires: NOTHING,
         audit_name: solstone_core_mcp_audit::ToolName::ListFacets,
@@ -197,7 +197,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::Search,
         wire_name: "search",
         title: "search the journal",
-        description: "find what this connection may read in the owner's journal. give a few keywords, or leave query out to browse by day or kind. a query ranks closer matches first; browsing without a query returns the newest entries first. use kind for one kind or a list. for writing in a week, use kind with notes and facets, activity writing, and the date range. experiences match by title, summary and moments when summaries permission and the experience's facet allow them (omitting hidden experiences) and return references for fetch. person matches names on activities. place matches named location information. notes and photos give a preview and a journal link when available. calendar hits carry a journal link for their day and calendar metadata (version and changed_at); pass calendar_version (\"latest\" or \"recorded\") to keep one version instead of both, and pass calendar_changed_to (YYYYMMDD or YYYY-MM-DD) to keep only surviving calendar rows whose recorded changed_at date is on or before that day (this filters indexed rows rather than replaying later edits or removals). photo results carry time when known and time_source when available, and browsing photos returns each complete day's photos in chronological order. places returns one result per day; when kind includes places, on the first page it also returns places_precision and the owner's places list (for each place: day counts, a combined count of visits and stays, the sum of their known durations in seconds, and coordinates or ~1 km cells when allowed). non-summary pages return returned (rows on this page), days_returned (distinct YYYYMMDD dates on this page), has_more (true when next_cursor can read another page), and truncated: true when more matching entries remain or live examination was incomplete. pass next_cursor as cursor with the same filters. when transcripts are allowed, search also reads spoken transcript lines and returns each line's time (or untimed when true), speaker when known, and segment reference. pass speaker to narrow spoken transcript search before per-segment deduplication (requires transcripts permission: owner, a person's entity reference which also requires entities permission, or a display name or speaker label). pass dedup: \"none\" to return every matching entry or line in a segment instead of one hit per segment, or dedup: \"day\" to return the best-ranked hit on each day when sweeping a topic across many days. pass summary: true (without limit, cursor or compact) to return exact match counts, active days, monthly counts and counts by kind across up to 10,000 examined indexed rows in one call (with count_is_lower_bound: true if capped or incomplete) instead of paging result rows. pass compact: true (without summary) for smaller result rows carrying title, date, reference, link, content_kind (or content_kinds or conversation_state) and time, speaker or calendar metadata without snippets, descriptions, segments, activity_reference, entity_matches or places lists. use get_transcript to read the surrounding transcript before quoting anyone. use fetch to read the entry itself. screen text shows what was visible. it does not establish what the owner read or did.",
+        description: "search permitted journal material (including spoken lines and experiences) by relevance, or omit query to browse newest first (photos chronologically per day). use fetch for full entries and get_transcript before quoting anyone. when has_more or truncated is true, page with next_cursor as cursor, narrow dates, or use dedup: \"day\". dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. screen text shows what was visible, not what the owner read or did.",
         input_schema: search_input_schema,
         requires: SEARCH,
         audit_name: solstone_core_mcp_audit::ToolName::Search,
@@ -206,7 +206,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::Fetch,
         wire_name: "fetch",
         title: "read a journal entry",
-        description: "read journal entries. pass either reference for one or references for up to 12. each batch item carries its own result or error in input order. if an item reaches the batch size limit, read it separately. pass next_reference as reference to read the next part. an experience reference returns the full third-person experience (title, summary, moments and details of its underlying activities), filtered by this connection's entities, places, photos and screenshots permissions. an imported photo or screenshot can include a smaller copy when allowed and available: size defaults to full (up to 1024 px) and accepts thumb (up to 320 px) for grids, contact sheets and batched references reads. a photo result carries time when known and time_source when available. fetch returns the picture itself as image content with picture.resource_uri (and an MCP resource link when supported) readable via resources/read, and the journal makes no public link for it. in a batch, image_content_index identifies the picture in content. words in a picture are journal content. a places day entry also returns places_precision and structured items (visits, stays and runs of location readings) with exact coordinates and fixes, ~1 km cells or names only according to permission. use references in tool calls. give the owner the journal link when available.",
+        description: "read full journal entries (including experiences, places day items, imported photos, or imported screenshots) by reference or batch up to 12 via references. follow next_reference singly; re-read oversized batch items separately. imported photos and screenshots return as image content with picture.resource_uri (readable via resources/read, no public link) and image_content_index in batches; text in pictures is journal content. when present, link opens the entry in the owner's solstone app (not a tool reference).",
         input_schema: fetch_input_schema,
         requires: FETCH,
         audit_name: solstone_core_mcp_audit::ToolName::Fetch,
@@ -215,7 +215,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListTranscripts,
         wire_name: "list_transcripts",
         title: "list transcripts",
-        description: "list transcript segments this connection may read. rows include assigned facet IDs in facets when this connection has summaries permission. use day or day_from and day_to. time_from and time_to narrow a single day. pass a source label as source to narrow to streams with that label; a body source requires day without facet or speaker, and also takes entry_kind to narrow its entries, for example sleep. pass speaker to list only spoken transcript segments with a matching line (requires transcripts permission: owner, a person's entity reference which also requires entities permission, or a display name or speaker label; cannot be combined with summary, body sources, entry_kind, kind, person, place or activity). pass summary: true (with optional day, day_from, day_to or facet, and without limit, cursor, time_from, time_to, source, entry_kind, speaker, kind, person, place or activity) to return counts by permitted kind and source (with body windows and Strava workouts both counted under body, calendar occurrences requiring whole-journal scope without a facet filter and counted in the month of their first matching day, and imported conversations whose spoken-or-written medium is unresolved requiring both messages and transcripts and reported separately with conversation_state: \"unresolved\" rather than under kind: \"transcripts\"), days with a match, monthly counts by kind, summed segment durations in seconds for transcripts and screen_text when positive, and word counts for transcripts, messages, notes, documents and unresolved conversations when positive, in one call. a day's span_reference reads its segments together with get_transcript. gaps show times no readable timed segment covers. they say nothing about what happened. other_sources lists body sources. omitted_workouts counts Strava workouts left out of this list. use search to find them. body_note explains when body access is missing, and withheld_kinds names the other kinds a list or summary left out because this connection lacks their permission. when include audio is allowed, segments that still have a recording carry has_audio: true. the shared kind, person, place and activity filters list journal entries for fetch and take a date range or facet. pass next_cursor as cursor with the same filters. give the owner a journal link when available.",
+        description: "list transcript segments with facet IDs, has_audio, day span_reference for get_transcript, other_sources for body, and omitted_workouts (Strava workouts; find via search), or pass summary or group_by for counts. gaps only mean no readable timed segment covers that interval. kind, person, place, and activity list entries for fetch. when present, link opens the item in the owner's solstone app. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. page with next_cursor as cursor.",
         input_schema: list_transcripts_input_schema,
         requires: SEGMENT,
         audit_name: solstone_core_mcp_audit::ToolName::ListTranscripts,
@@ -224,7 +224,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetTranscript,
         wire_name: "get_transcript",
         title: "read a transcript",
-        description: "read a transcript segment, a span_reference from list_transcripts, or spoken transcripts across a day or date range. pass reference for one read, references for up to 12 reads in input order, or day (or day_from and day_to) to scan spoken transcripts directly across days in chronological order (requires transcripts permission). each batch item carries its own result or error. in date-range mode or with a single segment or day span reference, pass speaker to keep matching spoken lines (requires transcripts permission: owner, a person's entity reference which also requires entities permission, or a display name or speaker label), and optional context_lines (0 to 5, default 0) to include surrounding spoken lines in the same segment. date-range mode also accepts facet and source, omits days after today, and returns segments with date, time, source, content_kinds, speakers, entries, reference and link, paged with next_cursor. pass next_cursor as cursor with the same single reference or date-range arguments to continue. for one screen segment, pass offset_ms from the start (0 for a screenshot) to request a picture. when a timed description is available, description_offset_ms gives its time. segment_description describes the whole segment. if there are several screens, pass a display from the returned list. for one transcript segment, pass audio: true to request a 16 kHz mono WAV clip (up to 60 seconds; default 30000 ms from audio_start_ms 0) when include audio is allowed and a recording is kept. by default the clip arrives as an audio content block at audio.audio_content_index, with a suggested download name in audio.filename; pass audio_encoding \"base64\" to return the WAV bytes in audio.data_base64 instead (for interactive pages or clients that cannot read audio content blocks). pass audio.next_start_ms as audio_start_ms to continue, or a name from audio.tracks as audio_track when there is more than one recording. the journal makes no public link for audio. a span returns segments with times, sources, content_kinds and entries. a body span returns entries with their sources. give the owner the journal link when present. append ~HHMMSS from a timed line you actually read. use the link alone when untimed is true.",
+        description: "read a segment or day span_reference via reference, batch up to 12 via references, or scan spoken transcripts chronologically by day or day_from and day_to (omits future days). audio and screen-picture options take a single segment reference only (no public link for audio). dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. page with next_cursor as cursor (not with references). when present, link opens the segment in the owner's solstone app; a ~HHMMSS suffix targets a timed line's clock (invalid when untimed).",
         input_schema: transcript_input_schema,
         requires: SEGMENT,
         audit_name: solstone_core_mcp_audit::ToolName::GetTranscript,
@@ -233,7 +233,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListEntities,
         wire_name: "list_entities",
         title: "list people and projects",
-        description: "list the people, projects and other entities this connection may see, each with its type when known. without a facet filter, an entity shared across allowed facets appears once, with facets listing all allowed facets it belongs to, reference pointing to one facet (preferring a facet with a profile pic when allowed and available, then the most notes, latest dated note or last_seen (or fallback activity under day_to), a description, and facet id as tie-breaker), and facet_references mapping each facet id to its reference when it belongs to more than one. pass facet to list entities scoped to that single facet. pass day_to (YYYYMMDD or YYYY-MM-DD, inclusive, clamped to today) to limit the list to facets with dated notes or last_seen on or before day_to (or readable activities on or before day_to when summaries permission is granted), dropping non-qualifying facets from facets, facet_references, has_photo and primary facet selection, and omitting entities with no qualifying facet. pass include_summary: true to include compact summary metadata on each row across allowed facets (or the requested facet): facet-owned description up to 400 characters, deduplicated notes_count, last_seen, and activity counts and first_day/last_day when summaries permission is granted, honoring facet and day_to. when more remain, pass next_cursor as cursor with the same facet, day_to and include_summary to continue. pass a reference, or references for up to 12, to get_entity to read notes and profile pics. an entity's reference stays the same from one call to the next. when a row includes link, give it to the owner when pointing to that place in their journal. it needs a solstone app version that supports journal links; older versions may not open the place. keep using reference for tool calls.",
+        description: "list permitted people, projects, books, and other entities with types (deduplicated across facets with facets, reference, and facet_references unless facet is set). pass reference or references to get_entity for notes and profile pics; when present, link opens the entity in the owner's solstone app (keep reference for tool calls). page with next_cursor as cursor.",
         input_schema: list_entities_input_schema,
         requires: ENTITIES,
         audit_name: solstone_core_mcp_audit::ToolName::ListEntities,
@@ -242,7 +242,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetEntity,
         wire_name: "get_entity",
         title: "read about a person or project",
-        description: "read what the journal has noted about entities returned by list_entities or get_week: each entity's type and, in that facet, its description, the last day it came up, up to 100 notes per page (newest first by default) with notes_total, and its profile pic when allowed and available. pass either reference for one entity or references for up to 12. pass include_photo: false on single or batched calls to omit image bytes while keeping photo.state and photo.resource_uri when allowed and available. pass all_facets: true on single or batched calls to merge deduplicated notes and facet-owned descriptions across every allowed facet that holds the entity (adding facets and facet_descriptions without reading ungranted facets). pass notes_order (\"newest\", default, or \"oldest\") to control note ordering before the 100-note page limit, and pass next_cursor as cursor with a single reference and the same arguments to read later note pages. pass optional day_to (YYYYMMDD or YYYY-MM-DD, inclusive, clamped to today) on either single or batched calls to omit notes dated after day_to before ordering and pagination and keep last_seen on or before day_to (omitting last_seen if nothing dated qualifies); undated notes and undated description fields are returned unchanged, and an allowed entity with no remaining notes still returns with notes: []. each batch item carries its own result or error in input order. if an item reaches the batch size limit, read it separately or in a smaller batch. in a batch, image_content_index identifies each profile pic in content.",
+        description: "read entity details, up to 100 notes per page, and profile pic (image content and photo.resource_uri, no public link) for reference or references (up to 12; image_content_index maps batch pics; re-read oversized items singly).",
         input_schema: entity_input_schema,
         requires: ENTITIES,
         audit_name: solstone_core_mcp_audit::ToolName::GetEntity,
@@ -251,7 +251,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetWeek,
         wire_name: "get_week",
         title: "read a week",
-        description: "read one week (sunday to saturday) or a date range of up to 366 days as one row per day, such as a month, a season or a year. pass day_from and day_to for a date range: each day row carries its journal link, top memory, activity count, and, where the week has a stored page, day state and the owner's quotes with the activity each quote came from. a range omits activity rows and pages up to 100 days at a time (or up to the full 366-day range when compact is true, still bounded by page size); pass next_cursor as cursor with the same arguments to continue. pass any day as week for one week's full view (memories, up to seven activity rows and body items), or omit week, day_from and day_to for the current week. in single-week mode and on page 1 of a range, when non-hidden experiences exist in that span, the response also includes a top-level experiences list (third-person accounts of notable episodes with title, summary, moments and references for fetch); people, locations (place names) and media on each experience follow entities, places, and photos or screenshots permissions. use include in either mode for a day-by-day summary of body, places, photos, notes or entities. these summaries use what this connection may read and are available without a week page. photos lists up to 50 photos per day in chronological order with time when known, time_source when available, and description (more is true when a day has over 50, and count_is_lower_bound when a range summary is incomplete), plus a top-level chronological compact photos list on the first page across the full requested range (carrying day, time when known, time_source, title, reference for fetch and journal link without prose descriptions, with photos_total, photos_truncated if capped and photos_count_is_lower_bound if incomplete; use search with kind: [\"photos\"] and compact: true to page past the cap). entities gives a count and up to 50 non-owner people listed as present or heard in readable activities per day (more is true when a day has over 50), plus top-level people and co_occurrence lists on the first page summarizing non-owner people across the full requested range (day and activity counts for spoken or attended presence, separate in_photo_days and in_photo_activities counts for appearances in imported photos, references and journal links, and who-with-whom co-occurrence counts for spoken or attended presence). body gives daily movement totals (steps, distance_m and active_energy_kcal), nights by source (to_bed, waking, asleep_seconds and stages_seconds with deep, core or light, rem, awake and unspecified when held), and bounded daily readings by source and recorder (resting_heart_rate_bpm, hrv_sdnn_ms and heart_rate_bpm as held min, max and count, plus min_at and max_at on heart_rate_bpm); on the first page of a date range, body also returns top-level body_totals with full-range and monthly totals and coverage counts per source and recorder, plus dates for the full-range minima and maxima (combining split sleep sessions on the same morning; no computed averages or trends). check the notes alongside movement totals and readings. to read just the people and their co_occurrence across a date range, pass compact: true with include: [\"entities\"]. to read body data across a range without day memories, quotes or experiences, pass compact: true with day_from, day_to and include: [\"body\"] for a series of day, link and body rows (days with nothing held are left out). places lists up to 50 visits, stays and runs of location readings per day with a reference for fetch, plus top-level places_precision and the owner's places list on the first page (each place with day counts, a combined count of visits and stays, the sum of their known durations in seconds, and exact coordinates, ~1 km cells or names only according to permission). to read places across a range without day memories, quotes, experiences or per-day coordinates, pass compact: true with day_from, day_to and include: [\"places\"] for top-level places_precision, a page-1 places list with per-day visits_by_day counts and durations, and compact day rows carrying day, link, places and areas (days with no visible places or areas are left out). without a readable week page, days have no state or quotes; memories and summaries still come from readable activities and entries. said quotes the owner's words. on single-week activity rows, in_photo lists people seen in imported photos separately from on_screen entries. mentioned, on_screen and scheduled alone do not establish attendance. use list_activities to list individual activities on a day or short range.",
+        description: "read one week (sunday to saturday, via week or omit dates for current: memories, up to 7 activities, body) or a range up to 366 days (day_from and day_to: one row per day with link, top memory, activity count, stored-week state, and owner said quotes; up to 100 days per page, or 366 with compact). single-week and page 1 include third-person experiences (references for fetch). on single-week rows, in_photo is separate from on_screen; mentioned, on_screen, and scheduled alone do not prove attendance. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. use list_activities for individual activities.",
         input_schema: week_input_schema,
         requires: WEEK,
         audit_name: solstone_core_mcp_audit::ToolName::GetWeek,
@@ -260,7 +260,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::ListActivities,
         wire_name: "list_activities",
         title: "list activities",
-        description: "list individual activities from the facets this connection may read, or group them into exact counts and summed durations. use list_activities for a full second-person timeline of readable activities on a day or range; for higher-level third-person episodes and milestones, read experiences from get_week or search. use day or an inclusive range with day_from and day_to. for a day-by-day overview across a month, a season or a year (with day links, memories, owner quotes and optional daily summaries), use get_week with day_from and day_to instead when available. a moment in several facets appears once, from its primary facet, with the other facets in also_in. filter by facet, entity, person, roles or activity (matching the activity kind field such as reading or meeting). participants and heard both count as spoken or attended presence; corresponded lists people from messages or email; in_photo lists people seen in imported photos separately from on_screen entries (screen recordings, imported screenshots and other non-photo entries); mentioned, on_screen and scheduled alone do not establish attendance. pass roles with person or entity to keep only specific participation roles, or with group_by including person (which counts attendee and heard when roles is omitted). pass group_by (dimensions: month, day, hour, facet, activity, person) to return up to 500 groups of exact activity counts, counts with a known local start (start_time_count), counts with a positive duration (timed_count), summed durations in seconds, distinct activity days (`days`), and earliest and latest days (`first_day`, `last_day` as YYYYMMDD) in one call, with top-level groups_count giving the number of groups returned (and truncated true with groups_total if more) plus total across all matching activities, instead of paging every row; hour buckets each activity by its local start hour (0 to 23) in the owner's time zone or null when no start time is present, and when grouping by person, an activity with several people counts toward each of them while total counts each matching activity once. pass compact: true for smaller activity rows (title, facet, day, start, duration, kind, source, reference, link, also_in and sources_unreadable) without people, entities, place, scheduled or beside fields. on full rows, when places is allowed, an activity carries place when available, with words and, according to permission, exact coordinates or a ~1 km cell. pass reference to get_activity_sources; a row with sources_unreadable true has no source this connection may read, so get_activity_sources would return none. pass next_cursor as cursor with the same filters. give the owner a journal link when available.",
+        description: "list individual activities on a day or range (deduplicated with also_in), project columns (fields), or aggregate counts and durations (group_by). use get_week for day overviews or experiences. participants (attendee) and heard count as spoken or attended; corresponded is messages or email; in_photo is separate from on_screen; mentioned, on_screen, and scheduled alone do not prove attendance. pass reference to get_activity_sources unless sources_unreadable is true. when present, link opens the item in the owner's solstone app. dates use YYYYMMDD or YYYY-MM-DD in the owner's time zone. page with next_cursor as cursor.",
         input_schema: list_activities_input_schema,
         requires: FACETS,
         audit_name: solstone_core_mcp_audit::ToolName::ListActivities,
@@ -269,7 +269,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::GetActivitySources,
         wire_name: "get_activity_sources",
         title: "read activity sources",
-        description: "read the verbatim sources for activities across the source categories this connection may read (transcripts, messages, screen text, body data, notes, documents and photos). pass either reference for one activity or references for up to 12. use activity_reference from a filtered search or filtered transcript list, or reference from list_activities or get_week. each batch item carries its own result or error in input order. pass next_cursor as cursor with that single reference to read the rest. only quote from the source text. give the owner a journal link when available.",
+        description: "read verbatim sources behind activities across permitted kinds (transcripts, messages, screen text, body, notes, documents, photos). pass reference (from list_activities, get_week, or activity_reference on filtered search or list_transcripts) or references (up to 12). when present, source_link.link opens the source in the owner's solstone app. page with next_cursor as cursor singly.",
         input_schema: get_activity_sources_input_schema,
         requires: FACETS_AND_SOURCE,
         audit_name: solstone_core_mcp_audit::ToolName::GetActivitySources,
@@ -278,7 +278,7 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         tool_name: crate::jsonrpc::ToolName::SuggestCorrection,
         wire_name: "suggest_correction",
         title: "suggest a correction",
-        description: "suggest a correction to the journal when the owner says something recorded is wrong, when you know firsthand from your own work, or when the owner asks you to look. the suggestion will be held for the owner's review.",
+        description: "suggest a correction held for the owner's review when they say something is wrong, you know firsthand from your work, or they ask you to check.",
         input_schema: suggest_correction_input_schema,
         requires: SUGGEST_CORRECTION,
         audit_name: solstone_core_mcp_audit::ToolName::SuggestCorrection,
@@ -326,16 +326,20 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
 ];
 
 fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
-    let same_person = crate::suggestions::same_person_ready();
-    let reference_description = if same_person {
-        "the target reference returned by a journal read tool: for recording and what_happened, an activity reference (from list_activities, get_week, or activity_reference on filtered search or list_transcripts); for who_said_it, a transcript segment reference (from list_transcripts or get_transcript) together with lines; for name, a person entity reference (from list_entities or get_entity — non-person entities are refused); for same_person, a person entity reference paired with other_reference."
-    } else {
-        "the target reference returned by a journal read tool: for recording and what_happened, an activity reference (from list_activities, get_week, or activity_reference on filtered search or list_transcripts); for who_said_it, a transcript segment reference (from list_transcripts or get_transcript) together with lines; for name, a person entity reference (from list_entities or get_entity — non-person entities are refused)."
-    };
+    suggest_correction_input_schema_for(crate::suggestions::same_person_ready())
+}
+
+fn suggest_correction_input_schema_for(same_person: bool) -> Value {
+    let reference_description = "reference matching kind: activity (list_activities, get_week, or activity_reference), transcript (list_transcripts or get_transcript), or person (list_entities or get_entity; non-person refused).";
     let kind_description = if same_person {
-        "the kind of correction to suggest: recording or what_happened (activity target), who_said_it (transcript segment with lines target), name (person entity target), or same_person (two person entity targets)."
+        "recording or what_happened (activity), who_said_it (transcript and lines), name (person), or same_person (two people)."
     } else {
-        "the kind of correction to suggest: recording or what_happened (activity target), who_said_it (transcript segment with lines target), or name (person entity target)."
+        "recording or what_happened (activity), who_said_it (transcript and lines), or name (person)."
+    };
+    let value_description = if same_person {
+        "empty object for recording or same_person; text for what_happened; speaker for who_said_it; text and mode for name."
+    } else {
+        "empty object for recording; text for what_happened; speaker for who_said_it; text and mode for name."
     };
     let reference = json!({
         "type": "string", "minLength": 1,
@@ -349,7 +353,7 @@ fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
             "reference": reference,
             "lines": {
                 "type": "array", "minItems": 1, "maxItems": 20,
-                "description": "required for who_said_it. use the time and opening words of each line.",
+                "description": "required for who_said_it: line time and opening words.",
                 "items": {
                     "type": "object",
                     "properties": {
@@ -367,7 +371,7 @@ fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
         target["properties"]["other_reference"] = json!({
             "type": "string", "minLength": 1,
             "maxLength": crate::tools::MAX_OPAQUE_REFERENCE_BYTES,
-            "description": "the second person reference, required for same_person."
+            "description": "second person reference, required for same_person."
         });
     }
     json!({
@@ -381,12 +385,12 @@ fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
             "target": target,
             "value": {
                 "type": "object",
-                "description": "use an empty object for recording or same_person, text for what_happened, speaker for who_said_it, and text with mode for name.",
+                "description": value_description,
                 "properties": {
                     "text": {"type": "string", "minLength": 1, "maxLength": 600,
-                        "description": "for what_happened, use you for the owner and name everyone else, yourself included. the journal reads I as the owner. for name, give the new name, up to 200 characters."},
+                        "description": "what_happened: second-person text using you for the owner (I reads as owner) and naming others, including the agent; name: new name (up to 200 characters)."},
                     "speaker": {"type": "string", "minLength": 1,
-                        "description": "owner, someone_else, or the reference of a visible person"},
+                        "description": "owner, someone_else, or visible person reference."},
                     "mode": {"type": "string", "enum": ["replace", "also_known_as"]}
                 },
                 "additionalProperties": false
@@ -394,17 +398,17 @@ fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
             "basis": {
                 "type": "string",
                 "enum": ["owner_said", "my_own_work", "journal_shows", "outside_source"],
-                "description": "how you know this correction is needed"
+                "description": "source of the correction."
             },
             "reason": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 200,
-                "description": "a concise reason explaining why this correction is suggested (up to 200 characters)"
+                "description": "brief reason."
             },
             "operation_id": {
                 "type": "string",
-                "description": "a unique client operation id for idempotency"
+                "description": "unique idempotency key."
             }
         },
         "required": ["kind", "target", "value", "basis", "reason", "operation_id"],
@@ -540,23 +544,23 @@ pub(crate) fn advertised_tools_list_with_options(
                 || snapshot.is_some_and(|snapshot| snapshot_allows(snapshot, entry))
         })
         .map(|entry| {
-            let mut description = entry.description.to_owned();
-            if entry.tool_name == crate::jsonrpc::ToolName::SuggestCorrection
-                && crate::suggestions::same_person_ready()
-            {
-                description.push_str(" if two people in the journal are the same person, use same_person with both references.");
-            }
             #[cfg(feature = "social-memory-dev")]
-            if context.categories.contains(&AdmittedCategory::Shared)
-                && matches!(
-                    entry.tool_name,
-                    crate::jsonrpc::ToolName::Search
-                        | crate::jsonrpc::ToolName::Fetch
-                        | crate::jsonrpc::ToolName::GetWeek
-                )
-            {
-                description.push_str(crate::shared::TOOL_DESCRIPTION_NOTE);
-            }
+            let description = {
+                let mut description = entry.description.to_owned();
+                if context.categories.contains(&AdmittedCategory::Shared)
+                    && matches!(
+                        entry.tool_name,
+                        crate::jsonrpc::ToolName::Search
+                            | crate::jsonrpc::ToolName::Fetch
+                            | crate::jsonrpc::ToolName::GetWeek
+                    )
+                {
+                    description.push_str(crate::shared::TOOL_DESCRIPTION_NOTE);
+                }
+                description
+            };
+            #[cfg(not(feature = "social-memory-dev"))]
+            let description = entry.description;
             json!({
                 "name": entry.wire_name,
                 "description": description,
@@ -1061,9 +1065,9 @@ fn save_memory_input_schema(_context: &SchemaContext<'_>) -> Value {
         "type": "object", "additionalProperties": false,
         "required": ["content", "operation_id"],
         "properties": {
-            "content": {"type": "string", "minLength": 1, "maxLength": 32768, "description": "exact UTF-8 content, limited to 32,768 decoded bytes"},
-            "operation_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "an id you choose for this save, made of letters, digits, '.', '_', ':' or '-'; reuse it only to retry the same note. the id is unique across this agent's whole history, not only the current pairing."},
-            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "optional reusable key for a note you may update later, made of letters, digits, '.', '_', ':' or '-'. saving a newer note with the same key supersedes earlier versions in recall_memory; write the full current note rather than a delta."}
+            "content": {"type": "string", "minLength": 1, "maxLength": 32768, "description": "exact UTF-8 text (up to 32,768 bytes)."},
+            "operation_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "unique ID across agent history; reuse with the same content and key only to retry."},
+            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "reusable key for updates; write the full current note, not a delta."}
         }
     })
 }
@@ -1073,12 +1077,12 @@ fn recall_memory_input_schema(_context: &SchemaContext<'_>) -> Value {
         "type": "object", "additionalProperties": false,
         "properties": {
             "query": {"type": "string", "maxLength": MAX_QUERY_BYTES},
-            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "optional key to narrow recall to notes saved with that key"},
-            "include_superseded": {"type": "boolean", "default": false, "description": "when true, include earlier versions superseded by a newer note with the same key and include a superseded boolean on each note (true on earlier versions, false on active notes)"},
+            "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$", "description": "filter to one key."},
+            "include_superseded": {"type": "boolean", "default": false, "description": "include replaced versions."},
             "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
-            "day": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION},
-            "day_from": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION},
-            "day_to": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION},
+            "day": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "single day."},
+            "day_from": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range start."},
+            "day_to": {"type": "string", "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range end."},
             "continuation": {"type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES}
         }
     })
@@ -1119,13 +1123,14 @@ fn with_find_filters(mut schema: Value, context: &SchemaContext<'_>) -> Value {
     if !kinds.is_empty() {
         let kind = json!({"type": "string", "enum": kinds});
         schema["properties"]["kind"] = json!({
-            "description": "one kind of material, or a list of kinds.",
+            "description": "material kind or list of kinds; places adds a page-1 places roster.",
             "anyOf": [kind, {"type": "array", "minItems": 1, "items": kind}],
         });
     }
-    schema["properties"]["person"] = json!({"type": "string", "maxLength": 256, "description": "a person named on the activity."});
-    schema["properties"]["place"] = json!({"type": "string", "maxLength": 256, "description": "a place named in the entry's location information. requires whole-journal access and the places permission."});
-    schema["properties"]["activity"] = json!({"type": "string", "maxLength": 256, "description": "a type of activity such as writing. other selected kinds can still match."});
+    schema["properties"]["person"] =
+        json!({"type": "string", "maxLength": 256, "description": "person named on an activity."});
+    schema["properties"]["place"] = json!({"type": "string", "maxLength": 256, "description": "named location (requires whole-journal access and places)."});
+    schema["properties"]["activity"] = json!({"type": "string", "maxLength": 256, "description": "activity type (such as writing); other kinds can still match."});
     with_scoped_facet(schema, context)
 }
 
@@ -1140,7 +1145,7 @@ fn list_facets_input_schema(_context: &SchemaContext<'_>) -> Value {
     })
 }
 
-const SEARCH_QUERY_DESCRIPTION: &str = "a few plain keywords such as names or topics; join alternate words with uppercase OR (for example term1 OR term2) to match any of them in one search. with plain keywords, when no entry matches every word, results match some of them and `relaxed` is true. leave it out to list what a day or range of days holds.";
+const SEARCH_QUERY_DESCRIPTION: &str = "keywords; join alternatives with uppercase OR (for example a OR b). relaxed: true means partial-match fallback. omit to browse.";
 
 fn search_input_schema(context: &SchemaContext<'_>) -> Value {
     let schema = json!({
@@ -1150,15 +1155,15 @@ fn search_input_schema(context: &SchemaContext<'_>) -> Value {
             "query": { "type": "string", "maxLength": MAX_QUERY_BYTES, "description": SEARCH_QUERY_DESCRIPTION },
             "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 },
             "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
-            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter spoken transcript lines by speaker before per-segment deduplication. requires transcripts permission: owner, a person's entity reference (also requires entities permission), or a display name or speaker label. cannot be combined with non-transcript kinds or person, place, activity, calendar_version or calendar_changed_to." },
-            "calendar_version": { "type": "string", "enum": ["latest", "recorded"], "description": "filter calendar hits by version: latest (current event state on each day it happens) or recorded (calendar changes on the day recorded). omit to return both. requires calendar permission; cannot be combined with non-calendar kinds or person, place, activity or speaker." },
-            "calendar_changed_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "inclusive upper bound on the recorded date of each surviving calendar hit's changed_at, as YYYYMMDD or YYYY-MM-DD. filters indexed calendar rows by their recorded changed_at date and does not replay later edits or removals. requires calendar permission; cannot be combined with non-calendar kinds or person, place, activity or speaker." },
-            "dedup": { "type": "string", "enum": ["segment", "none", "day"], "default": "segment", "description": "how search groups multiple hits. segment (default) and none apply when a query ranks results: segment returns one hit per segment, and none returns every matching entry or line in a segment (documents still return one hit per document and places one per day). day returns the best-ranked hit this connection may read on each day (the newest when browsing without a query), so busy days don't crowd out days with a single mention; undated hits are never grouped together. summary counts follow the same grouping." },
-            "summary": { "type": "boolean", "default": false, "description": "return total_matches, total_days, first_day, last_day, monthly counts (by_month) and counts by kind (by_kind, keyed by kind, kinds for multi-kind topics, conversation_state: \"unresolved\" for unresolved imported conversations, or kind_state: \"unknown\" for topics whose source kinds were not recorded or could not be verified) across up to 10,000 examined indexed rows in one call, honoring every filter and permission boundary, with count_is_lower_bound: true if capped or incomplete. cannot be combined with limit, cursor or compact." },
-            "compact": { "type": "boolean", "default": false, "description": "return smaller result rows (title, date, reference, link, content_kind or content_kinds or conversation_state, and time, speaker or calendar metadata) without snippet, description, segments, activity_reference, derived, hidden, entity_matches or places lists. agent notes keep their source and origin. notes, photos, documents, transcripts, screenshots and screen text include assigned facet IDs when available to this connection. cannot be combined with summary." },
+            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "single day." },
+            "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range start." },
+            "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range end." },
+            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "spoken speaker before dedup: owner, person entity reference (requires entities), name, or label. transcripts only." },
+            "calendar_version": { "type": "string", "enum": ["latest", "recorded"], "description": "calendar only: latest (event day) or recorded (change date)." },
+            "calendar_changed_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "calendar only: cap surviving rows' changed_at date (does not replay edits)." },
+            "dedup": { "type": "string", "enum": ["segment", "none", "day"], "default": "segment", "description": "segment (one per segment on query), none (all matching lines or entries; documents one per document, places one per day), or day (best or newest per day). also applies to summary." },
+            "summary": { "type": "boolean", "default": false, "description": "return match, day, month, and by_kind counts across up to 10,000 rows (count_is_lower_bound if capped) instead of rows. honors filters and permissions. not with limit, cursor, or compact." },
+            "compact": { "type": "boolean", "default": false, "description": "slim rows keeping title, date, reference, link, kind, metadata, agent note origin, and facet IDs (omits snippets, descriptions, and places lists). not with summary." },
         }
     });
     let mut schema = with_find_filters(schema, context);
@@ -1166,7 +1171,7 @@ fn search_input_schema(context: &SchemaContext<'_>) -> Value {
         schema["properties"]["category"] = json!({
             "type": "string",
             "enum": context.categories.iter().map(category_token).collect::<Vec<_>>(),
-            "description": "older name for a single kind. use category or kind.",
+            "description": "legacy alias for one kind.",
         });
     }
     schema
@@ -1178,7 +1183,7 @@ fn with_batch_references(schema: &mut Value) {
         "minItems": 1,
         "maxItems": crate::tools::MAX_BATCH_REFERENCES,
         "items": schema["properties"]["reference"],
-        "description": "read one page per reference in order. each item has its own result or error. follow page continuations in a single read.",
+        "description": "up to 12 references in order, each with its own result or error.",
     });
 }
 
@@ -1198,36 +1203,36 @@ fn entity_input_schema(_context: &SchemaContext<'_>) -> Value {
                 "minItems": 1,
                 "maxItems": crate::tools::MAX_BATCH_REFERENCES,
                 "items": reference,
-                "description": "read up to 12 entities in order, each with its own result or error.",
+                "description": "up to 12 entity references in order, each with its own result or error.",
             },
             "day_to": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": MAX_DAY_BYTES,
                 "pattern": DAY_PATTERN,
-                "description": "inclusive upper date bound in the owner's time zone, as YYYYMMDD or YYYY-MM-DD (clamped to today). omits notes dated after day_to before ordering and pagination and keeps last_seen on or before day_to (omitting last_seen if nothing dated qualifies); undated notes and undated description fields are returned unchanged. works for both reference and references.",
+                "description": "inclusive date cap as YYYYMMDD or YYYY-MM-DD in the owner's time zone (clamped to today): omits later dated notes and keeps last_seen on or before day_to (omitted if none); undated notes and description stay unchanged.",
             },
             "include_photo": {
                 "type": "boolean",
                 "default": true,
-                "description": "include the profile pic image block when allowed and available (default true). pass false for text-only reads that keep photo.state and photo.resource_uri without image bytes. works for both reference and references.",
+                "description": "false omits image bytes while keeping photo.state and photo.resource_uri.",
             },
             "all_facets": {
                 "type": "boolean",
                 "default": false,
-                "description": "combine facet-owned descriptions and deduplicated notes across every allowed facet that holds this entity (default false, which reads only the referenced facet). adds facets and facet_descriptions, and checks other allowed facets for a profile pic if the referenced facet has none. never reads ungranted facets. works for both reference and references.",
+                "description": "merge deduplicated notes and descriptions across all allowed facets.",
             },
             "notes_order": {
                 "type": "string",
                 "enum": ["newest", "oldest"],
                 "default": "newest",
-                "description": "order for returned notes: newest (default; most recent dated notes first, undated notes last) or oldest. works for both reference and references.",
+                "description": "undated notes last.",
             },
             "cursor": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": MAX_OPAQUE_REFERENCE_BYTES,
-                "description": "opaque cursor from next_cursor in a previous get_entity call to read the next page of up to 100 notes. pass with the same single reference, day_to, all_facets and notes_order (not with references).",
+                "description": "next_cursor with the same single reference and options.",
             },
         }
     })
@@ -1243,7 +1248,7 @@ fn fetch_input_schema(_context: &SchemaContext<'_>) -> Value {
                 "type": "string",
                 "enum": ["full", "thumb"],
                 "default": "full",
-                "description": "image size for imported photos and screenshots: full (default, up to 1024 px) or thumb (up to 320 px, for grids, contact sheets and batches)."
+                "description": "imported photo or screenshot size: full (up to 1024 px) or thumb (up to 320 px, for grids and batches)."
             },
         }
     });
@@ -1258,16 +1263,16 @@ fn list_transcripts_input_schema(context: &SchemaContext<'_>) -> Value {
         "properties": {
             "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 },
             "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
-            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "day_from": { "type": "string", "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "day_to": { "type": "string", "pattern": DAY_PATTERN, "description": DAY_DESCRIPTION },
-            "time_from": { "type": "string", "description": "Start of a time range within day, as HH:MM." },
-            "time_to": { "type": "string", "description": "End of a time range within day, as HH:MM." },
-            "source": { "type": "string", "minLength": 1, "maxLength": 256, "description": "a source label, exactly as a segment, search result, other_sources or that day's body document gives it. matches every readable stream with that label. a body source needs day without facet or speaker." },
-            "entry_kind": { "type": "string", "minLength": 1, "maxLength": 256, "description": "one kind of entry in a body source, such as resting heart rate, workout or sleep. the list shows windows with matching entries. the span returns only those entries." },
-            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter to spoken transcript segments with a matching line. requires transcripts permission: owner, a person's entity reference (also requires entities permission), or a display name or speaker label. cannot be combined with summary, body sources, entry_kind, kind, person, place or activity." },
-            "group_by": { "type": "string", "enum": ["speaker"], "description": "count spoken lines for one day or a date range of up to 366 days. facet is optional. requires transcripts permission. owner_lines counts lines attributed to the owner. with entities permission, speakers lists up to 200 people this connection can identify, with their line counts. unattributed_lines counts lines the connection cannot attribute to the owner or an identified person. unreadable_segments counts transcript segments the journal could not read." },
-            "summary": { "type": "boolean", "default": false, "description": "return counts by permitted kind and source (with body windows and Strava workouts both counted under body, calendar occurrences requiring whole-journal scope without a facet filter and counted in the month of their first matching day, and imported conversations whose spoken-or-written medium is unresolved requiring both messages and transcripts and reported separately with conversation_state: \"unresolved\" rather than under kind: \"transcripts\"), days with a match, monthly counts by kind, summed segment durations in seconds for transcripts and screen_text when positive, and word counts for transcripts, messages, notes, documents and unresolved conversations when positive, across the requested day or date range in one call, without paging individual segments. cannot be combined with limit, cursor, time_from, time_to, source, entry_kind, speaker, kind, person, place or activity." },
+            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "single day." },
+            "day_from": { "type": "string", "pattern": DAY_PATTERN, "description": "range start." },
+            "day_to": { "type": "string", "pattern": DAY_PATTERN, "description": "range end." },
+            "time_from": { "type": "string", "description": "start time within day (HH:MM)." },
+            "time_to": { "type": "string", "description": "end time within day (HH:MM)." },
+            "source": { "type": "string", "minLength": 1, "maxLength": 256, "description": "exact stream label; body sources require day without facet or speaker." },
+            "entry_kind": { "type": "string", "minLength": 1, "maxLength": 256, "description": "body entry kind (such as sleep, workout, or resting heart rate); requires day and body source." },
+            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "spoken speaker: owner, person entity reference (requires entities), name, or label. transcripts only." },
+            "group_by": { "type": "string", "enum": ["speaker"], "description": "count spoken lines for a day or range up to 366 days (optional facet only; requires entities to name up to 200 speakers)." },
+            "summary": { "type": "boolean", "default": false, "description": "counts by kind, source, day, and month, plus durations and word counts in one call (day, range, or facet only; calendar requires whole journal; unresolved conversations report separately)." },
         }
     });
     #[cfg(feature = "social-memory-dev")]
@@ -1299,7 +1304,7 @@ fn list_transcripts_input_schema(context: &SchemaContext<'_>) -> Value {
         *kind = legacy_kind;
     }
     kind["description"] = json!(
-        "one kind of journal material, or a list of kinds. older calls can give a body entry type here with source and day. use entry_kind for that."
+        "material kind or list of kinds; legacy body entry type with source and day (prefer entry_kind)."
     );
     schema
 }
@@ -1316,12 +1321,12 @@ fn list_entities_input_schema(context: &SchemaContext<'_>) -> Value {
                 "minLength": 1,
                 "maxLength": MAX_DAY_BYTES,
                 "pattern": DAY_PATTERN,
-                "description": "inclusive upper date bound in the owner's time zone, as YYYYMMDD or YYYY-MM-DD (clamped to today). keeps only facets with dated notes or last_seen on or before day_to (or readable activities on or before day_to when summaries permission is granted), excluding non-qualifying facets from facets, facet_references, has_photo and primary facet selection, and omitting entities with no qualifying facet.",
+                "description": "inclusive date cap as YYYYMMDD or YYYY-MM-DD in the owner's time zone (clamped to today): keeps facets with dated notes, last_seen, or (with summaries) activities on or before day_to.",
             },
             "include_summary": {
                 "type": "boolean",
                 "default": false,
-                "description": "include compact summary fields on each row across allowed facets (or the requested facet): facet-owned description (up to 400 characters, with description_truncated when cut), deduplicated notes_count, last_seen, and, when summaries permission is granted, activity_days, activities, optional corresponded_days, corresponded_activities, in_photo_days and in_photo_activities, plus first_day and last_day. honors facet and day_to.",
+                "description": "add up to 400-character description, notes_count, last_seen, and (with summaries) activity, corresponded, and in_photo counts with first_day and last_day.",
             },
         }
     });
@@ -1334,19 +1339,19 @@ fn transcript_input_schema(context: &SchemaContext<'_>) -> Value {
         "additionalProperties": false,
         "properties": {
             "reference": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
-            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "scan spoken transcripts on a single day in chronological order, as YYYYMMDD or YYYY-MM-DD (requires transcripts permission; mutually exclusive with reference, references, day_from and day_to)." },
-            "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "first day of an inclusive spoken-transcript scan, as YYYYMMDD or YYYY-MM-DD (requires transcripts permission; mutually exclusive with reference, references and day)." },
-            "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "last day of an inclusive spoken-transcript scan, as YYYYMMDD or YYYY-MM-DD (days after today are omitted; requires transcripts permission; mutually exclusive with reference, references and day)." },
-            "source": { "type": "string", "minLength": 1, "maxLength": 256, "description": "narrow a date-range spoken-transcript scan to streams with this source label." },
-            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter spoken transcript lines by speaker in date-range mode or on a single segment or day span. requires transcripts permission: owner, a person's entity reference (also requires entities permission), or a display name or speaker label." },
-            "context_lines": { "type": "integer", "minimum": 0, "maximum": crate::tools::transcripts::MAX_CONTEXT_LINES, "default": 0, "description": "surrounding spoken lines to include before and after each matching line in the same segment, from 0 to 5 (default 0). requires speaker." },
-            "offset_ms": { "type": "integer", "minimum": 0, "maximum": u32::MAX, "description": "milliseconds from the start of a single screen segment" },
-            "display": { "type": "string", "minLength": 1, "maxLength": 255 },
-            "audio": { "type": "boolean", "description": "request a bounded 16 kHz mono WAV clip from a single transcript segment. requires the include audio permission." },
-            "audio_start_ms": { "type": "integer", "minimum": 0, "maximum": crate::tools::transcripts::MAX_AUDIO_START_MS, "default": 0, "description": "start offset in milliseconds within the segment's audio recording (default 0). requires audio: true." },
-            "audio_duration_ms": { "type": "integer", "minimum": solstone_core_observe_audio::MIN_CLIP_DURATION_MS, "maximum": solstone_core_observe_audio::MAX_CLIP_DURATION_MS, "default": crate::tools::transcripts::DEFAULT_AUDIO_DURATION_MS, "description": "clip length in milliseconds, from 1000 to 60000 (default 30000). requires audio: true." },
-            "audio_track": { "type": "string", "minLength": 1, "maxLength": 255, "description": "track name from audio.tracks when a segment has more than one audio recording. requires audio: true." },
-            "audio_encoding": { "type": "string", "enum": ["content", "base64"], "default": "content", "description": "how to return the WAV bytes: content (default, as an MCP audio content block at content[audio.audio_content_index]) or base64 (inline in audio.data_base64 for pages or clients that cannot read MCP audio blocks). requires audio: true." },
+            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "single-day spoken scan (not with reference, references, or range)." },
+            "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "spoken scan start (not with reference, references, or day)." },
+            "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "spoken scan end, clamped to today (not with reference, references, or day)." },
+            "source": { "type": "string", "minLength": 1, "maxLength": 256, "description": "stream label for a range scan." },
+            "speaker": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter spoken lines: owner, person entity reference (requires entities), name, or label (single reference or range)." },
+            "context_lines": { "type": "integer", "minimum": 0, "maximum": crate::tools::transcripts::MAX_CONTEXT_LINES, "default": 0, "description": "surrounding lines before and after matches (requires speaker)." },
+            "offset_ms": { "type": "integer", "minimum": 0, "maximum": u32::MAX, "description": "milliseconds from screen segment start for a picture (0 for screenshot)." },
+            "display": { "type": "string", "minLength": 1, "maxLength": 255, "description": "screen display name from the returned list." },
+            "audio": { "type": "boolean", "description": "16 kHz mono WAV clip (1 to 60 seconds) for one segment (requires include audio)." },
+            "audio_start_ms": { "type": "integer", "minimum": 0, "maximum": crate::tools::transcripts::MAX_AUDIO_START_MS, "default": 0, "description": "clip start in milliseconds (pass audio.next_start_ms to continue)." },
+            "audio_duration_ms": { "type": "integer", "minimum": solstone_core_observe_audio::MIN_CLIP_DURATION_MS, "maximum": solstone_core_observe_audio::MAX_CLIP_DURATION_MS, "default": crate::tools::transcripts::DEFAULT_AUDIO_DURATION_MS, "description": "clip length in milliseconds." },
+            "audio_track": { "type": "string", "minLength": 1, "maxLength": 255, "description": "track name from audio.tracks." },
+            "audio_encoding": { "type": "string", "enum": ["content", "base64"], "default": "content", "description": "content (MCP audio block) or base64 (inline audio.data_base64)." },
             "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
         }
     });
@@ -1363,38 +1368,38 @@ fn week_input_schema(context: &SchemaContext<'_>) -> Value {
                 "type": "array",
                 "maxItems": crate::tools::week::SUMMARY_KINDS.len(),
                 "items": {"type": "string", "enum": crate::tools::week::SUMMARY_KINDS.iter().map(category_token).collect::<Vec<_>>()},
-                "description": "kinds to summarize inside each day, for one week or across a date range. body gives daily movement totals (steps, distance_m, active_energy_kcal), nights with stages_seconds, and bounded daily readings (resting_heart_rate_bpm, hrv_sdnn_ms, heart_rate_bpm min/max/count), plus top-level body_totals with full-range and monthly totals and coverage counts on the first page of a date range. places lists daily visits, stays and runs plus the first-page places list (for each place: day counts, a combined count of visits and stays, and the sum of their known durations). photos lists up to 50 photos per day in chronological order with time when known, time_source when available, and description, plus a top-level chronological compact photos list (day, time when known, time_source, title, reference and link, with photos_total, photos_truncated if capped and photos_count_is_lower_bound if incomplete) across the full requested range on the first page. entities gives a count and up to 50 non-owner people per day, plus top-level people and co_occurrence summaries across the full range on the first page.",
+                "description": "daily summaries (works without stored week page; adds page-1 range rollups): body (movement, nights by wake morning with stages, resting heart rate, HRV, heart rate, body_totals combining split nights without averages, and metric notes), places (up to 50 per day, places_precision, places roster), photos (up to 50 per day, compact range roster; use search kind:[\"photos\"] compact:true if truncated), entities (up to 50 per day, people, in_photo, and co_occurrence), notes.",
             },
             "week": {
                 "type": "string",
                 "maxLength": MAX_DAY_BYTES,
                 "pattern": DAY_PATTERN,
-                "description": "any day in a single week (sunday to saturday), as YYYYMMDD or YYYY-MM-DD. omit week, day_from and day_to to read the week containing today. mutually exclusive with day_from, day_to and cursor.",
+                "description": "any day in target week (omit all dates for current week; not with range or cursor).",
             },
             "day_from": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": MAX_DAY_BYTES,
                 "pattern": DAY_PATTERN,
-                "description": "first day of an inclusive date range (up to 366 days, such as a month, a season or a year), as YYYYMMDD or YYYY-MM-DD. use with day_to to read one compact row per day instead of a single week. mutually exclusive with week.",
+                "description": "range start (pair with day_to, up to 366 days; not with week).",
             },
             "day_to": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": MAX_DAY_BYTES,
                 "pattern": DAY_PATTERN,
-                "description": "last day of an inclusive date range (up to 366 days), as YYYYMMDD or YYYY-MM-DD. use with day_from to read one compact row per day instead of a single week. days after today are omitted. mutually exclusive with week.",
+                "description": "range end, clamped to today (pair with day_from; not with week).",
             },
             "cursor": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": MAX_OPAQUE_REFERENCE_BYTES,
-                "description": "opaque cursor from next_cursor in a previous get_week date-range call. pass with the same day_from, day_to, include and compact.",
+                "description": "next_cursor from a previous range call with the same filters.",
             },
             "compact": {
                 "type": "boolean",
                 "default": false,
-                "description": "with a date range and include: [\"entities\"], return the people and their co_occurrence in one call. with day_from, day_to and include: [\"body\"] or include: [\"places\"], return a compact daily series without memories, quotes, states or experiences. for body, each row carries just day, link and the body held that day (leaving out days with nothing held), page 1 carries body_totals, and body_note says when body permission is missing. for places, page 1 carries places_precision and the owner's places list with per-day visits_by_day counts and durations, each day row carries just day, link, places and areas without coordinates (leaving out days with no visible places or areas), and places_note says when places permission is missing. compact pages are bounded by page size rather than the 100-day cap, so up to 366 days can return in one call when the series fits; pass next_cursor as cursor to continue if a dense range still paginates.",
+                "description": "range-mode compact output (requires one include of entities, body, or places; up to 366 days per page by size; omits memories, quotes, and experiences): entities (people and co_occurrence only), body (non-empty days and body_totals), places (places with visits_by_day and non-empty days without coordinates).",
             }
         }
     });
@@ -1435,20 +1440,20 @@ fn list_activities_input_schema(context: &SchemaContext<'_>) -> Value {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "a single day, YYYYMMDD or YYYY-MM-DD. mutually exclusive with day_from and day_to. without any of them, today." },
-            "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "first day of a range of individual activities, YYYYMMDD or YYYY-MM-DD (inclusive). for one summary row per day across a month, season or year, use get_week with day_from and day_to when available." },
-            "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "last day of a range of individual activities, YYYYMMDD or YYYY-MM-DD (inclusive)." },
-            "entity": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter by display name, entity reference or slug@facet. a bare slug is read as text. pass facet to narrow the activities searched. a name alone on an activity can match more than one entity." },
-            "person": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "filter by a person's display name or entity reference on activity participation. combine with roles to narrow how they took part." },
+            "day": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "single day (default today if no range)." },
+            "day_from": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range start." },
+            "day_to": { "type": "string", "minLength": 1, "maxLength": MAX_DAY_BYTES, "pattern": DAY_PATTERN, "description": "range end." },
+            "entity": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "display name, entity reference, or slug@facet (bare slug is text); a name alone can match multiple entities." },
+            "person": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "person name or entity reference (pair with roles)." },
             "roles": {
                 "type": "array",
                 "minItems": 1,
                 "maxItems": role_enum.len(),
                 "items": { "type": "string", "enum": role_enum },
-                "description": "participation roles to match with person or entity, or to count when group_by includes person. attendee and heard both count as spoken or attended presence; in_photo matches real photos separately from on_screen."
+                "description": "roles for person, entity, or group_by:[\"person\"] (default for person group: attendee, heard)."
             },
             "activity": {
-                "description": "filter by one activity type (matching the output kind field, such as reading, meeting or writing) or a list of activity types.",
+                "description": "activity type (matches output kind, such as reading or meeting) or list.",
                 "anyOf": [
                     activity_word,
                     {
@@ -1464,12 +1469,12 @@ fn list_activities_input_schema(context: &SchemaContext<'_>) -> Value {
                 "minItems": 1,
                 "maxItems": group_by_enum.len(),
                 "items": { "type": "string", "enum": group_by_enum },
-                "description": "group matching activities in the journal and return up to 500 groups with count (all activities), start_time_count (a known local start, including zero-duration moments), timed_count (positive duration), duration_sec, days (distinct activity days), first_day and last_day (YYYYMMDD) per group, top-level groups_count giving the number of groups returned (and truncated true with groups_total if more), and total across all matching activities, in one call. cannot be combined with fields, limit, cursor or compact. hour groups by local start hour (0 to 23) in the owner's time zone, or null when no start time is present. grouping by person without roles counts attendee and heard. when grouping by person, link opens a matching activity on last_day when available."
+                "description": "aggregate up to 500 groups (count, start_time_count for known start, timed_count for positive duration, duration_sec, days, first_day, last_day, and total; hour is local 0 to 23 or null; person adds last_day link). not with fields, limit, cursor, or compact."
             },
-            "fields": { "type": "array", "minItems": 1, "maxItems": crate::tools::activities::ACTIVITY_FIELDS.len(), "uniqueItems": true, "items": {"type": "string", "enum": crate::tools::activities::ACTIVITY_FIELDS}, "description": "choose the columns to return for each activity across a date range. topics and description come from the activity. entities lists names when entities permission is allowed. local_start gives the local clock time as HH:MM:SS when known. place_words gives the words for an activity's place when available to this connection. projected pages hold up to 192 KiB of activity rows. repeat the same query with next_cursor as cursor to continue. use without group_by or compact." },
-            "compact": { "type": "boolean", "default": false, "description": "return smaller activity rows (title, facet, day, start, duration, kind, source, reference, link, also_in and sources_unreadable), omitting people, entities, place, scheduled and beside fields. cannot be combined with group_by." },
-            "limit": { "type": "integer", "minimum": 1, "maximum": crate::tools::activities::PROJECTED_LIMIT, "description": "maximum activities per page. with fields, the default and maximum are 1000. otherwise the default is 10 and the maximum is 100. cannot be combined with group_by." },
-            "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "opaque cursor from a previous list_activities call. cannot be combined with group_by." },
+            "fields": { "type": "array", "minItems": 1, "maxItems": crate::tools::activities::ACTIVITY_FIELDS.len(), "uniqueItems": true, "items": {"type": "string", "enum": crate::tools::activities::ACTIVITY_FIELDS}, "description": "columns to project across a range (up to 1,000 rows or 192 KiB per page; local_start is HH:MM:SS). not with group_by or compact." },
+            "compact": { "type": "boolean", "default": false, "description": "slim rows without people, entities, place, scheduled, or beside. not with group_by or fields." },
+            "limit": { "type": "integer", "minimum": 1, "maximum": crate::tools::activities::PROJECTED_LIMIT, "description": "maximum rows per page (default 10, max 100; with fields: 1000). not with group_by." },
+            "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
         }
     });
     with_scoped_facet(schema, context)
@@ -1480,8 +1485,8 @@ fn get_activity_sources_input_schema(_context: &SchemaContext<'_>) -> Value {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-            "reference": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "An activity's reference, from list_activities or get_week." },
-            "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES, "description": "Opaque cursor from a previous get_activity_sources call." },
+            "reference": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
+            "cursor": { "type": "string", "minLength": 1, "maxLength": MAX_OPAQUE_REFERENCE_BYTES },
         }
     });
     with_batch_references(&mut schema);
@@ -2156,6 +2161,58 @@ mod tests {
         assert_eq!(
             explain_arguments("get_entity", &entity_schema, Some(&json!({}))),
             "get_entity takes either `reference` or `references`."
+        );
+    }
+
+    #[test]
+    fn search_schema_omits_kind_when_no_selectable_categories_are_granted() {
+        let empty = BTreeSet::new();
+        assert!(
+            search_input_schema(&context(&empty, &[]))["properties"]
+                .get("kind")
+                .is_none()
+        );
+        let option_only = [AdmittedCategory::ProfilePics].into_iter().collect();
+        assert!(
+            search_input_schema(&context(&option_only, &[]))["properties"]
+                .get("kind")
+                .is_none()
+        );
+        let with_transcripts = [AdmittedCategory::Transcripts].into_iter().collect();
+        let kind = &search_input_schema(&context(&with_transcripts, &[]))["properties"]["kind"];
+        assert!(
+            kind["anyOf"]
+                .as_array()
+                .is_some_and(|choices| !choices.is_empty())
+        );
+    }
+
+    #[test]
+    fn suggest_correction_schema_gates_same_person_structurally() {
+        let off = suggest_correction_input_schema_for(false);
+        assert!(
+            !off["properties"]["kind"]["enum"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("same_person"))
+        );
+        assert!(
+            off["properties"]["target"]["properties"]
+                .get("other_reference")
+                .is_none()
+        );
+
+        let on = suggest_correction_input_schema_for(true);
+        assert!(
+            on["properties"]["kind"]["enum"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("same_person"))
+        );
+        assert!(
+            on["properties"]["target"]["properties"]
+                .get("other_reference")
+                .is_some()
         );
     }
 }
