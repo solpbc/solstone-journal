@@ -290,6 +290,28 @@ impl UreqHttpTransport {
         }
     }
 
+    /// Test seam exercising environment-driven target selection with a supplied
+    /// lookup function and no reads from the host process environment.
+    #[cfg(all(
+        feature = "store-test-hooks",
+        any(target_os = "linux", target_os = "macos", windows)
+    ))]
+    #[must_use]
+    pub fn for_environment_with_lookup(
+        port: i64,
+        explicit_port: bool,
+        lookup: impl Fn(&str) -> Option<std::ffi::OsString>,
+    ) -> Self {
+        use solstone_core_local_endpoint as endpoint;
+        Self::for_environment_with(
+            port,
+            explicit_port,
+            &lookup,
+            || endpoint::socket_path_from(lookup(endpoint::SOCKET_ENV)),
+            |journal| endpoint::socket_for_journal_from(journal, lookup(endpoint::SOCKET_ENV)),
+        )
+    }
+
     #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     fn for_environment_with(
         port: i64,

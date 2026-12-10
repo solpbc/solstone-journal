@@ -2487,7 +2487,7 @@ mod tests {
         assert!(
             fs::read_to_string(&c.alias)
                 .unwrap()
-                .contains("# managed-version: 8")
+                .contains(solstone_core_setup::wrapper::WRAPPER_MARKER)
         );
     }
 
@@ -2545,7 +2545,7 @@ mod tests {
         assert!(
             parse_wrapper(
                 WrapperCommand::Solstone,
-                "# managed-version: 9\nSOL_BIN='/bin/solstone'\n"
+                "# managed-version: 10\nSOL_BIN='/bin/solstone'\n"
             )
             .is_none()
         );

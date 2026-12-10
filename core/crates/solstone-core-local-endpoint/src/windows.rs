@@ -181,8 +181,8 @@ fn owner_only_descriptor(sid: &str) -> String {
 }
 
 /// The pipe this account's journal listens on, or none when turned off by env.
-pub fn socket_path() -> io::Result<Option<PathBuf>> {
-    match std::env::var_os(SOCKET_ENV) {
+pub fn socket_path_from(value: Option<std::ffi::OsString>) -> io::Result<Option<PathBuf>> {
+    match value {
         Some(value) if value.is_empty() => Ok(None),
         Some(value) => {
             let path = PathBuf::from(value);
@@ -196,10 +196,24 @@ pub fn socket_path() -> io::Result<Option<PathBuf>> {
     }
 }
 
+/// The pipe this account's journal listens on, or none when turned off by env.
+pub fn socket_path() -> io::Result<Option<PathBuf>> {
+    socket_path_from(std::env::var_os(SOCKET_ENV))
+}
+
 /// The pipe for any journal this account runs. One journal runs on a computer at
 /// a time, and the first to bind the name holds it.
-pub fn socket_for_journal(_journal: &Path) -> io::Result<Option<PathBuf>> {
-    socket_path()
+pub fn socket_for_journal_from(
+    _journal: &Path,
+    value: Option<std::ffi::OsString>,
+) -> io::Result<Option<PathBuf>> {
+    socket_path_from(value)
+}
+
+/// The pipe for any journal this account runs. One journal runs on a computer at
+/// a time, and the first to bind the name holds it.
+pub fn socket_for_journal(journal: &Path) -> io::Result<Option<PathBuf>> {
+    socket_for_journal_from(journal, std::env::var_os(SOCKET_ENV))
 }
 
 /// Whether `path` exists as a named pipe without consuming a server accept slot.

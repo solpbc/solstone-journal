@@ -1249,10 +1249,13 @@ fn solstone_commands_reach_a_private_serve_through_its_endpoint() {
     use solstone_core_sol_client::transport::{
         ApiRequest, HttpMethod, TimeoutPolicy, UreqHttpTransport,
     };
-    #[cfg(windows)]
-    let transport = UreqHttpTransport::with_named_pipe(std::path::Path::new(&endpoint));
-    #[cfg(not(windows))]
-    let transport = UreqHttpTransport::with_unix_socket(std::path::Path::new(&endpoint));
+    let transport = UreqHttpTransport::for_environment_with_lookup(5015, false, |name| {
+        if name == "SOLSTONE_JOURNAL_SOCKET" {
+            Some(std::ffi::OsString::from(&endpoint))
+        } else {
+            None
+        }
+    });
     let response = solstone_core_sol_client::seam::HttpTransport::request(
         &transport,
         ApiRequest {
@@ -1266,6 +1269,73 @@ fn solstone_commands_reach_a_private_serve_through_its_endpoint() {
     )
     .expect("status over the endpoint");
     assert_eq!(response.status, 200);
+
+    resident.stop();
+}
+
+// A private serve endpoint does not expose `/_solstone/local-runtime`, so when
+// `SOLSTONE_JOURNAL` is also selected the client must fail closed rather than
+// accepting an unverified target.
+#[test]
+fn private_serve_fails_closed_when_solstone_journal_root_is_selected() {
+    let request = resident_serve_request_with(
+        LinkServeAccess::Private,
+        0,
+        LinkServeCarrierPolicy::Direct,
+        None,
+        unused_loopback_port(),
+    );
+    let bundle_dir = request.bundle_dir.clone();
+    let session = SplLinkServeRunner
+        .start(request)
+        .expect("private serve starts");
+    let resident = ResidentServe::start(session);
+    let (_, record) = read_record(&bundle_dir);
+    let endpoint = record.endpoint.expect("record names the endpoint");
+
+    use solstone_core_sol_client::error::ClientError;
+    use solstone_core_sol_client::transport::{
+        ApiRequest, HttpMethod, TimeoutPolicy, UreqHttpTransport,
+    };
+    let status_request = || ApiRequest {
+        method: HttpMethod::Get,
+        path: STATUS_PATH.to_owned(),
+        params: Vec::new(),
+        json: None,
+        headers: Vec::new(),
+        policy: TimeoutPolicy::Api,
+    };
+
+    // Positive control on the exact same live endpoint without a journal root.
+    let without_root = UreqHttpTransport::for_environment_with_lookup(5015, false, |name| {
+        if name == "SOLSTONE_JOURNAL_SOCKET" {
+            Some(std::ffi::OsString::from(&endpoint))
+        } else {
+            None
+        }
+    });
+    let ok =
+        solstone_core_sol_client::seam::HttpTransport::request(&without_root, status_request())
+            .expect("status succeeds when no journal root is selected");
+    assert_eq!(ok.status, 200);
+
+    // With an existing journal directory selected, root verification probes
+    // `/_solstone/local-runtime`, gets 404 from the private serve, and fails closed.
+    let journal_dir = bundle_dir.join("selected-journal");
+    std::fs::create_dir_all(&journal_dir).expect("create selected journal directory");
+    assert!(journal_dir.is_dir());
+    let with_root =
+        UreqHttpTransport::for_environment_with_lookup(5015, false, |name| match name {
+            "SOLSTONE_JOURNAL_SOCKET" => Some(std::ffi::OsString::from(&endpoint)),
+            "SOLSTONE_JOURNAL" => Some(journal_dir.clone().into_os_string()),
+            _ => None,
+        });
+    let err = solstone_core_sol_client::seam::HttpTransport::request(&with_root, status_request())
+        .expect_err("private serve must fail closed when SOLSTONE_JOURNAL is set");
+    assert!(
+        matches!(err, ClientError::LocalTargetUnavailable),
+        "expected LocalTargetUnavailable, got {err:?}"
+    );
 
     resident.stop();
 }

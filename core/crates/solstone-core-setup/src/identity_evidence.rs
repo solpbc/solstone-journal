@@ -919,22 +919,13 @@ mod tests {
         fs::create_dir_all(&bin).unwrap();
         let guard = fields();
         for command in [WrapperCommand::Solstone, WrapperCommand::LegacyJournal] {
-            let rendered = if command == WrapperCommand::LegacyJournal {
-                crate::wrapper::render_wrapper_version(
-                    command,
-                    &absolute_test_path("journal"),
-                    &prior.join(command.as_str()),
-                    Some(&guard),
-                    8,
-                )
-            } else {
-                crate::wrapper::render_wrapper(
-                    command,
-                    &absolute_test_path("journal"),
-                    &prior.join(command.as_str()),
-                    &guard,
-                )
-            }
+            let rendered = crate::wrapper::render_wrapper_version(
+                command,
+                &absolute_test_path("journal"),
+                &prior.join(command.as_str()),
+                Some(&guard),
+                8,
+            )
             .unwrap();
             let published = rendered.replacen(
                 "managed by 'solstone journal config'.",

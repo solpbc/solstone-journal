@@ -254,7 +254,7 @@ case "$phase" in
             /proc/net/tcp /proc/net/tcp6 || fail "v1 listener inode survived crossover"
         [ ! -e "$HOME/.local/bin/journal" ] || fail "setup published a journal wrapper"
         [ ! -L "$HOME/.local/bin/journal" ] || fail "setup published a journal wrapper"
-        grep -Fq '# managed-version: 8' "$HOME/.local/bin/solstone"
+        grep -Fq '# managed-version: 9' "$HOME/.local/bin/solstone"
         [ ! -e "$HOME/.local/bin/sol" ] || fail "v1 sol authority survived crossover"
         assert_candidate_version solstone
         grep -Fq "ExecStart=$HOME/.local/bin/solstone journal start 5015" \

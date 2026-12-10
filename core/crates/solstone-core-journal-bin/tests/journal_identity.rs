@@ -1558,3 +1558,198 @@ fn hosted_local_journal_entry_acknowledges_once_and_rejects_identity_reuse() {
     assert!(second.stdout.is_empty());
     assert_eq!(fs::read(ack_path).unwrap(), before);
 }
+
+#[test]
+fn managed_wrapper_reaches_explicit_socket_without_root_and_fails_closed_with_root() {
+    use solstone_core_installation_identity::{
+        Generation, GuardFields, InstallationId, NamespaceName, journal_token_from_path,
+    };
+    use solstone_core_setup::wrapper::{WrapperCommand, render_wrapper, render_wrapper_version};
+    use std::os::unix::fs::symlink;
+    use std::sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
+    };
+
+    // Keep the temp path short under /var/tmp so macOS stays below the 104-byte sun_path cap.
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("time")
+        .as_nanos();
+    let short_root =
+        PathBuf::from("/var/tmp").join(format!("sol-w9-{}-{stamp}", std::process::id()));
+    fs::create_dir_all(&short_root).expect("create short root");
+    struct Cleanup(PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+    let _cleanup = Cleanup(short_root.clone());
+    let root = fs::canonicalize(&short_root).expect("canonicalize short root");
+    let journal = root.join("journal");
+    let bin_dir = root.join("bin");
+    fs::create_dir_all(&journal).expect("create journal dir");
+    fs::create_dir_all(&bin_dir).expect("create bin dir");
+
+    let sol_target = bin_dir.join("solstone");
+    symlink(bin(), &sol_target).expect("symlink solstone binary");
+
+    let guard = GuardFields {
+        namespace: NamespaceName::parse(
+            "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        )
+        .unwrap(),
+        id: InstallationId::parse("00112233445566778899aabbccddeeff").unwrap(),
+        generation: Generation::new(1).unwrap(),
+        journal_token: journal_token_from_path(&journal).unwrap(),
+    };
+    let v9_wrapper = root.join("solstone-v9");
+    let v8_wrapper = root.join("solstone-v8");
+    fs::write(
+        &v9_wrapper,
+        render_wrapper(WrapperCommand::Solstone, &journal, &sol_target, &guard).unwrap(),
+    )
+    .unwrap();
+    fs::set_permissions(&v9_wrapper, fs::Permissions::from_mode(0o755)).unwrap();
+    fs::write(
+        &v8_wrapper,
+        render_wrapper_version(
+            WrapperCommand::Solstone,
+            &journal,
+            &sol_target,
+            Some(&guard),
+            8,
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    fs::set_permissions(&v8_wrapper, fs::Permissions::from_mode(0o755)).unwrap();
+
+    let socket = root.join("link.sock");
+    let listener = UnixListener::bind(&socket).expect("bind link socket");
+    listener.set_nonblocking(true).expect("set nonblocking");
+    let stop = Arc::new(AtomicBool::new(false));
+    let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+    let stop_server = Arc::clone(&stop);
+    let seen_server = Arc::clone(&seen);
+    let about_body = r#"{"protocol_version":1,"version":"2.0.105","os":"linux","os_version":"test","arch":"x86_64","about":"journal 2.0.105 · linux test · x86_64"}"#;
+    let server = thread::spawn(move || {
+        while !stop_server.load(Ordering::SeqCst) {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                    let mut buffer = [0u8; 4096];
+                    let len = stream.read(&mut buffer).unwrap_or(0);
+                    let request = String::from_utf8_lossy(&buffer[..len]);
+                    let first_line = request.lines().next().unwrap_or("").to_owned();
+                    seen_server.lock().unwrap().push(first_line.clone());
+                    if first_line.starts_with("GET /api/system/about ") {
+                        let response = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                            about_body.len(),
+                            about_body
+                        );
+                        let _ = stream.write_all(response.as_bytes());
+                    } else {
+                        let _ = stream.write_all(
+                            b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                        );
+                    }
+                }
+                Err(error) if error.kind() == ErrorKind::WouldBlock => {
+                    sleep(Duration::from_millis(10));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+
+    let invoke = |wrapper: &Path, explicit_root: Option<&Path>| -> (Output, Vec<String>) {
+        seen.lock().unwrap().clear();
+        let mut command = Command::new(wrapper);
+        command
+            .arg("about")
+            .env_remove("SOLSTONE_JOURNAL")
+            .env_remove("SOLSTONE_CONVEY_PORT")
+            .env_remove("SOLSTONE_LOCAL_JOURNAL_ROOT")
+            .env_remove("SOLSTONE_LOCAL_CONVEY_PORT")
+            .env_remove("SOLSTONE_LOCALE")
+            .env_remove("LC_ALL")
+            .env_remove("LC_MESSAGES")
+            .env_remove("LANG")
+            .env("SOLSTONE_JOURNAL_SOCKET", &socket);
+        if let Some(selected) = explicit_root {
+            command.env("SOLSTONE_JOURNAL", selected);
+        }
+        let output = command.output().expect("run managed wrapper");
+        let routes = seen.lock().unwrap().clone();
+        (output, routes)
+    };
+
+    // 1. v9 wrapper with explicit socket and no journal root reaches `/api/system/about`.
+    let (v9_ok, v9_ok_routes) = invoke(&v9_wrapper, None);
+    assert!(
+        v9_ok.status.success(),
+        "v9 wrapper should reach explicit socket: stderr={} routes={v9_ok_routes:?}",
+        String::from_utf8_lossy(&v9_ok.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&v9_ok.stdout).contains("journal 2.0.105 · linux test · x86_64"),
+        "unexpected stdout: {}",
+        String::from_utf8_lossy(&v9_ok.stdout)
+    );
+    assert!(
+        v9_ok_routes
+            .iter()
+            .any(|line| line.starts_with("GET /api/system/about ")),
+        "expected /api/system/about, saw {v9_ok_routes:?}"
+    );
+    assert!(
+        !v9_ok_routes
+            .iter()
+            .any(|line| line.starts_with("GET /_solstone/local-runtime ")),
+        "unexpected local-runtime probe: {v9_ok_routes:?}"
+    );
+
+    // 2. v9 wrapper with explicit socket AND explicit journal root fails closed on local-runtime.
+    let (v9_with_root, v9_root_routes) = invoke(&v9_wrapper, Some(&journal));
+    assert!(
+        !v9_with_root.status.success(),
+        "v9 wrapper with explicit root must fail closed on a 404 local-runtime socket"
+    );
+    assert!(
+        v9_root_routes
+            .iter()
+            .any(|line| line.starts_with("GET /_solstone/local-runtime ")),
+        "expected local-runtime probe, saw {v9_root_routes:?}"
+    );
+    assert!(
+        !v9_root_routes
+            .iter()
+            .any(|line| line.starts_with("GET /api/system/about ")),
+        "must not reach /api/system/about after local-runtime refusal: {v9_root_routes:?}"
+    );
+
+    // 3. Falsification control: v8 wrapper injects SOLSTONE_JOURNAL even without explicit root.
+    let (v8_fail, v8_routes) = invoke(&v8_wrapper, None);
+    assert!(
+        !v8_fail.status.success(),
+        "v8 control wrapper should fail closed by injecting SOLSTONE_JOURNAL"
+    );
+    assert!(
+        v8_routes
+            .iter()
+            .any(|line| line.starts_with("GET /_solstone/local-runtime ")),
+        "v8 control should have probed local-runtime, saw {v8_routes:?}"
+    );
+    assert!(
+        !v8_routes
+            .iter()
+            .any(|line| line.starts_with("GET /api/system/about ")),
+        "v8 control must not reach /api/system/about: {v8_routes:?}"
+    );
+
+    stop.store(true, Ordering::SeqCst);
+    server.join().expect("join mock socket server");
+}

@@ -61,18 +61,26 @@ pub fn runtime_directory() -> io::Result<PathBuf> {
 }
 
 /// An empty override explicitly selects TCP-only for supervised children.
-pub fn socket_path() -> io::Result<Option<PathBuf>> {
-    match std::env::var_os(SOCKET_ENV) {
+pub fn socket_path_from(value: Option<std::ffi::OsString>) -> io::Result<Option<PathBuf>> {
+    match value {
         Some(value) if value.is_empty() => Ok(None),
         Some(value) => Ok(Some(PathBuf::from(value))),
         None => Ok(Some(runtime_directory()?.join("journal.sock"))),
     }
 }
 
+/// An empty override explicitly selects TCP-only for supervised children.
+pub fn socket_path() -> io::Result<Option<PathBuf>> {
+    socket_path_from(std::env::var_os(SOCKET_ENV))
+}
+
 /// Only the configured journal may claim the account's default namespace.
-pub fn socket_for_journal(journal: &Path) -> io::Result<Option<PathBuf>> {
-    if std::env::var_os(SOCKET_ENV).is_some() {
-        return socket_path();
+pub fn socket_for_journal_from(
+    journal: &Path,
+    value: Option<std::ffi::OsString>,
+) -> io::Result<Option<PathBuf>> {
+    if value.is_some() {
+        return socket_path_from(value);
     }
     let home = owner_home()?;
     let configured = match fs::read_to_string(home.join(".config/solstone/config.toml")) {
@@ -89,10 +97,15 @@ pub fn socket_for_journal(journal: &Path) -> io::Result<Option<PathBuf>> {
         Err(e) => return Err(e),
     };
     if fs::canonicalize(journal)? == fs::canonicalize(configured).unwrap_or_default() {
-        socket_path()
+        socket_path_from(None)
     } else {
         Ok(None)
     }
+}
+
+/// Only the configured journal may claim the account's default namespace.
+pub fn socket_for_journal(journal: &Path) -> io::Result<Option<PathBuf>> {
+    socket_for_journal_from(journal, std::env::var_os(SOCKET_ENV))
 }
 
 pub fn validate_socket_path(path: &Path) -> io::Result<()> {
