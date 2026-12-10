@@ -58,7 +58,10 @@ const NAMES_THE_TRASH: &[(&str, &str)] = &[
 ];
 
 /// Files that list the journal root and already skip the trash, and how.
-const ROOT_WALKS: &[(&str, &str)] = &[];
+const ROOT_WALKS: &[(&str, &str)] = &[(
+    "core/crates/solstone-core-journal-archive/src/eligibility.rs",
+    "estimate_live_export lists the journal root to size a portable export and skips entries matching solstone_core_journal::is_trash_root_name before inspecting them (also enforced by crate::deny::deny_top_level and deny_member)",
+)];
 
 /// Calls that list a directory.
 const LISTINGS: &[&str] = &[

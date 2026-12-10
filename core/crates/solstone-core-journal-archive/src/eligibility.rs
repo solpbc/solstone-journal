@@ -504,10 +504,14 @@ pub fn estimate_live_export(
 
     let mut top_names: Vec<(String, std::path::PathBuf, fs::FileType)> = Vec::new();
     for entry in top_entries.flatten() {
+        let raw_name = entry.file_name();
+        if solstone_core_journal::is_trash_root_name(raw_name.as_os_str()) {
+            continue;
+        }
         let Ok(ft) = entry.file_type() else {
             continue;
         };
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+        let Some(name) = raw_name.to_str().map(str::to_owned) else {
             continue;
         };
         top_names.push((name, entry.path(), ft));
