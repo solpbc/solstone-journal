@@ -3561,7 +3561,7 @@ journal.window.shared.console.snapshot.message.count = { $quantity ->
    *[other] instantané de { $count } messages système
 }
 
-journal.window.shared.date.format.day.time = { $day }{ $slot1 }{ $time }
+journal.window.shared.date.format.day.time = { $day }{ $slot1 }à { $time }
 
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
     [one] { $hours } h { $minutes_quantity ->

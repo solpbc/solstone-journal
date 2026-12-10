@@ -3556,7 +3556,7 @@ journal.window.shared.console.snapshot.message.count = { $quantity ->
     *[other] { $count } సిస్టమ్ సందేశాల స్నాప్‌షాట్
 }
 
-journal.window.shared.date.format.day.time = { $day }{ $slot1 }{ $time }
+journal.window.shared.date.format.day.time = { $day },{ $slot1 }{ $time }
 
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
     [one] { $hours } గం { $minutes_quantity ->
