@@ -4626,3 +4626,119 @@ journal.window.entities.voice.recording.removed = นำไฟล์ที่บ
 journal.window.entities.voice.audio.unavailable = ไม่สามารถเล่นตัวอย่างเสียงได้
 
 journal.window.entities.voice.removed.done = นำตัวอย่างเสียงออกแล้ว
+
+journal.window.entities.curation.notes.edit.helper.multi = อัปเดตโน้ตนี้ใน { $facets } การอัปเดตรายวันจะไม่เขียนทับโน้ตที่คุณแก้ไข และการอ่านข้อมูลวันเก่าอีกครั้งจะไม่นำข้อความเดิมกลับมา
+
+journal.window.entities.curation.notes.hide.toast.multi = ซ่อนโน้ตจาก { $facets } แล้ว
+
+journal.window.entities.curation.notes.keep.effect = เก็บโน้ตนี้ไว้ใน { $keep_facet } และซ่อนจาก { $other_facets }
+
+journal.window.entities.curation.notes.keep.heading = เก็บโน้ตนี้ไว้ใน facet เดียว
+
+journal.window.entities.curation.notes.keep.submit = เก็บไว้ใน { $keep_facet }
+
+journal.window.entities.curation.notes.keep.toast = เก็บไว้ใน { $keep_facet } และซ่อนจาก { $other_facets } แล้ว
+
+journal.window.entities.curation.notes.menu.keep = เก็บไว้ใน facet เดียว…
+
+journal.window.facets.activities.media.action.move = ย้ายไปที่…
+
+journal.window.facets.activities.media.action.move.label.photo = ย้ายไปที่กิจกรรมอื่น: รูปภาพ { $time }
+
+journal.window.facets.activities.media.action.move.label.screenshot = ย้ายไปที่กิจกรรมอื่น: ภาพหน้าจอ { $time }
+
+journal.window.facets.activities.media.action.remove = นำออก
+
+journal.window.facets.activities.media.action.remove.label.photo = นำออก: รูปภาพ { $time } จากกิจกรรมนี้
+
+journal.window.facets.activities.media.action.remove.label.screenshot = นำออก: ภาพหน้าจอ { $time } จากกิจกรรมนี้
+
+journal.window.facets.activities.media.action.restore = กู้คืน
+
+journal.window.facets.activities.media.action.restore.label.photo = กู้คืนรูปภาพ { $time } กลับเข้ากิจกรรมนี้
+
+journal.window.facets.activities.media.action.restore.label.screenshot = กู้คืนภาพหน้าจอ { $time } กลับเข้ากิจกรรมนี้
+
+journal.window.facets.activities.media.action.undo = เลิกทำ
+
+journal.window.facets.activities.media.heading = รูปภาพ
+
+journal.window.facets.activities.media.kind.photo = รูปภาพ
+
+journal.window.facets.activities.media.kind.screenshot = ภาพหน้าจอ
+
+journal.window.facets.activities.media.load.failed = โหลดภาพไม่ได้
+
+journal.window.facets.activities.media.move.cancel = เก็บไว้ที่นี่
+
+journal.window.facets.activities.media.move.current = ปัจจุบัน
+
+journal.window.facets.activities.media.move.empty = ไม่มีกิจกรรมอื่นในช่วงเวลาใกล้เคียงให้ย้ายไป
+
+journal.window.facets.activities.media.move.error = ย้ายภาพนั้นไม่ได้ ลองอีกครั้ง
+
+journal.window.facets.activities.media.move.filter.empty = ไม่มีกิจกรรมที่ตรงกับการค้นหานั้น
+
+journal.window.facets.activities.media.move.filter.label = กรองกิจกรรม
+
+journal.window.facets.activities.media.move.filter.placeholder = ค้นหาตามชื่อกิจกรรม ตาม facet หรือตามเวลา
+
+journal.window.facets.activities.media.move.group.nearby = ช่วงเวลาใกล้เคียง
+
+journal.window.facets.activities.media.move.group.other = กิจกรรมอื่น
+
+journal.window.facets.activities.media.move.heading.photo = ย้ายรูปภาพ ({ $time }) ไปยังกิจกรรมอื่น
+
+journal.window.facets.activities.media.move.heading.screenshot = ย้ายภาพหน้าจอ ({ $time }) ไปยังกิจกรรมอื่น
+
+journal.window.facets.activities.media.move.receipt = ย้ายไปที่ "{ $activity_title }" แล้ว
+
+journal.window.facets.activities.media.open.image = เปิดภาพขนาดเต็ม
+
+journal.window.facets.activities.media.open.label.photo = เปิดรูปภาพ { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = เปิดรูปภาพ { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot = เปิดภาพหน้าจอ { $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = เปิดภาพหน้าจอ { $time }: { $description }
+
+journal.window.facets.activities.media.relation.earlier = จากช่วงเวลาก่อนหน้า
+
+journal.window.facets.activities.media.relation.justafter = หลังจากนั้นเล็กน้อย
+
+journal.window.facets.activities.media.relation.justbefore = ก่อนหน้านั้นเล็กน้อย
+
+journal.window.facets.activities.media.relation.nearby = ช่วงเวลาใกล้เคียง
+
+journal.window.facets.activities.media.relation.ownerpinned = คุณเพิ่มไว้
+
+journal.window.facets.activities.media.remove.error = นำภาพนั้นออกไม่ได้ ลองอีกครั้ง
+
+journal.window.facets.activities.media.remove.receipt.photo = นำออกจากกิจกรรมนี้แล้ว รูปภาพยังอยู่ใน journal ของคุณ
+
+journal.window.facets.activities.media.remove.receipt.screenshot = นำออกจากกิจกรรมนี้แล้ว ภาพหน้าจอยังอยู่ใน journal ของคุณ
+
+journal.window.facets.activities.media.removed.moved.to = ย้ายไปที่ "{ $activity_title }" แล้ว
+
+journal.window.facets.activities.media.removed.note = ภาพที่นำออกจะยังอยู่ใน journal ของคุณและจะไม่กลับมาเชื่อมโยงที่นี่อีก เว้นแต่คุณจะกู้คืน
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+   *[other] นำออกแล้ว { $count } ภาพ
+    }
+
+journal.window.facets.activities.media.restore.error = กู้คืนภาพนั้นไม่ได้ ลองอีกครั้ง
+
+journal.window.facets.activities.media.restore.receipt = กู้คืนกลับเข้ากิจกรรมนี้แล้ว
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+   *[other] แสดงทั้งหมด { $count } ภาพ
+    }
+
+journal.window.facets.activities.media.show.fewer = แสดงน้อยลง
+
+journal.window.facets.activities.media.time.unknown = ไม่มีวันที่
+
+journal.window.facets.activities.media.viewer.label.photo = ตัวดูรูปภาพ
+
+journal.window.facets.activities.media.viewer.label.screenshot = ตัวดูภาพหน้าจอ

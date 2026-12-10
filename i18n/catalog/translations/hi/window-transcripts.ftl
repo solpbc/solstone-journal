@@ -4824,3 +4824,26 @@ journal.window.speakers.known.samples.loading = आवाज़ के नमू
 journal.window.speakers.known.samples.empty = कोई सहेजा गया आवाज़ का नमूना नहीं मिला।
 
 journal.window.speakers.known.samples.error = आवाज़ के नमूने लोड नहीं हो सके।
+
+journal.window.health.work.retry.wait = विश्लेषण कई बार विफल हुआ। फिर कोशिश करने से पहले आपका जर्नल कुछ मिनट इंतज़ार कर रहा है।
+
+journal.window.transcripts.moment.nav.label = इस समय के आइटम
+
+journal.window.transcripts.moment.nav.position = { $total } में से { $current }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+    [one] { $count } आइटम
+   *[other] { $count } आइटम
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+    [one] { $count } फ़ोटो
+   *[other] { $count } फ़ोटो
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+    [one] { $count } स्क्रीनशॉट
+   *[other] { $count } स्क्रीनशॉट
+    }

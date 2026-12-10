@@ -4233,3 +4233,149 @@ journal.window.thinking.confidential.off.body.dynamic.local = การคิด
 
 journal.window.thinking.confidential.off.body.dynamic.pause = การคิดใหม่จะพักจนกว่าจะเลือกวิธีคิดแบบอื่น { $speech_clause } ข้อมูลเดิมใน journal จะคงเดิม การปิดที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = การถอดเสียงจะกลับมาทำบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ และภาษา{ $language }จะใช้ไฟล์เสียงพูดที่มีอยู่แล้วที่นั่น โดยไม่ต้องดาวน์โหลดเพิ่มเติม
+
+journal.window.agents.connection.journals.computer = คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
+
+journal.window.agents.error.local.network.closed = journal ของคุณไม่เปิดรับการเชื่อมต่อจากอุปกรณ์บนเครือข่ายเดียวกัน เปิดการเข้าถึงผ่านเครือข่ายภายในบนคอมพิวเตอร์ที่ journal ทำงานอยู่ก่อนเปิด "เอเจนต์บนเครือข่ายของคุณ"
+
+journal.window.agents.label.full.url = URL แบบเต็ม
+
+journal.window.agents.label.short.address = ที่อยู่ solstone.me
+
+journal.window.agents.lan.invalid.paired.closed = ไฟล์การตั้งค่าของ journal มีค่าที่อ่านความหมายไม่ได้ จึงปิดตัวเลือกนี้ไว้ เปิดการเข้าถึงผ่านเครือข่ายภายในบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่แล้วค่อยเปิดตัวเลือกนี้ หรือเปิดตัวเลือกนี้บนเครื่องนั้น เพื่อแทนที่ค่านั้น
+
+journal.window.agents.lan.off.paired.closed = หากต้องการให้เอเจนต์บนอุปกรณ์อื่นที่ใช้ Wi-Fi หรือ VPN ของคุณเชื่อมต่อกับ journal ของคุณได้ ให้เปิดการเข้าถึงผ่านเครือข่ายภายในบนคอมพิวเตอร์ที่ journal ทำงานอยู่ก่อน
+
+journal.window.agents.me.pairing.cue = การเชื่อมต่อเอเจนต์ใหม่ต้องใช้รหัสจับคู่แบบใช้ครั้งเดียวจาก "เชื่อมต่อเอเจนต์" ก่อน
+
+journal.window.agents.own.minimized.note = เอเจนต์บนเครื่องเชื่อมต่อได้โดยตรงเมื่ออยู่บนคอมพิวเตอร์เครื่องเดียวกัน
+
+journal.window.agents.pair.browser.check.prefix = เบราว์เซอร์จะเปิดหน้าของ journal ของคุณ ตรวจสอบว่าที่อยู่ขึ้นต้นด้วย { $address } ก่อนดำเนินการต่อ
+
+journal.window.agents.pair.chatgpt.plugin = ใน ChatGPT ให้เปิด { $plugins_start }Plugins{ $plugins_end } ค้นหา { $solstone_start }solstone{ $solstone_end } วางที่อยู่ solstone.me ของคุณลงในช่อง URL ของ journal แล้วเชื่อมต่อ
+
+journal.window.agents.pair.chatgpt.short.address.label = ที่อยู่ solstone.me ของคุณ (สำหรับปลั๊กอิน solstone ใน ChatGPT)
+
+journal.window.agents.pair.code.copy.label = คัดลอกรหัสจับคู่
+
+journal.window.agents.pair.code.expiry.expired = รหัสนี้หมดอายุแล้ว
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+   *[other] ใช้ได้ครั้งเดียว · หมดอายุใน { $count } นาที
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = ใช้ได้ครั้งเดียว · หมดอายุในไม่ถึง 1 นาที
+
+journal.window.agents.pair.code.making = กำลังสร้างรหัสจับคู่…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) เชื่อมต่อบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เปิด "เอเจนต์บนอุปกรณ์เดียวกับ journal ของคุณ" ก่อน
+
+journal.window.agents.pair.needs.relay = { $agent_name } เชื่อมต่อจากเว็บ ให้เปิด solstone.me (หรือโดเมนของคุณเอง) ก่อน
+
+journal.window.agents.pair.pick.agent.first = เลือกเอเจนต์ด้านบนเพื่อรับรหัสจับคู่และขั้นตอนการตั้งค่า
+
+journal.window.agents.pair.relay.turning.on = solstone.me กำลังเปิดใช้งานอยู่ กลับมาที่นี่เมื่อพร้อมแล้ว
+
+journal.window.agents.pair.route.label = ช่องทางเชื่อมต่อ
+
+journal.window.agents.pair.which.agent = คุณจะเชื่อมต่อเอเจนต์ใด?
+
+journal.window.agents.permission.facets.choose = เลือก facet ที่เอเจนต์นี้เข้าถึงได้
+
+journal.window.agents.permission.presets.label = ชุดตั้งค่าด่วน
+
+journal.window.agents.status.remote.lan.port = มีอย่างอื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ กำลังใช้ที่อยู่เครือข่ายหนึ่งของ journal
+
+journal.window.agents.status.remote.local.and.me = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ และจากที่ไหนก็ได้ผ่าน solstone.me เชื่อมต่อกับ journal ได้
+
+journal.window.agents.status.remote.local.down = ตอนนี้เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ไม่ได้
+
+journal.window.agents.status.remote.local.me.offline = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ได้ แต่ตอนนี้ solstone.me ติดต่อ journal นี้ไม่ได้
+
+journal.window.agents.status.remote.local.me.stopped = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ได้ แต่ solstone.me ใช้กับ journal นี้ไม่ได้
+
+journal.window.agents.status.remote.local.only = เอเจนต์บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เชื่อมต่อกับ journal ได้
+
+journal.window.agents.status.remote.local.port = มีอย่างอื่นบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ กำลังใช้ที่อยู่สำหรับเอเจนต์ของ journal
+
+journal.window.oauth.closed.continue = ดำเนินการต่อด้วยรหัสของฉัน
+
+journal.window.oauth.closed.open.app = เปิดแอป solstone
+
+journal.window.oauth.closed.step.one = เปิด journal ของคุณแล้วไปที่ "เอเจนต์" › "เชื่อมต่อเอเจนต์"
+
+journal.window.oauth.closed.step.three = กลับมาที่แท็บนี้แล้วเลือก "ดำเนินการต่อด้วยรหัสของฉัน"
+
+journal.window.oauth.closed.step.two = เลือกเอเจนต์ของคุณเพื่อรับรหัสจับคู่
+
+journal.window.oauth.code.matched = รหัสตรงกันแล้ว
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = เชื่อมต่อ { $client_name } ด้วยสิทธิ์เข้าถึงทั่วไป
+
+journal.window.oauth.connect.with.everything = เชื่อมต่อ { $client_name } ด้วยชุดสิทธิ์ "ทั้งหมด"
+
+journal.window.oauth.error.locked.heading = รหัสจับคู่นี้ถูกล็อกอยู่
+
+journal.window.oauth.facets.all.detail = ครอบคลุม journal ทั้งหมดของคุณ รวมถึงรายการที่ไม่ได้จัดเข้า facet และ facet ใดก็ตามที่คุณเพิ่มภายหลัง ยกเลิกการเลือกเพื่อจำกัดเอเจนต์นี้ไว้เฉพาะ facet ที่กำหนด
+
+journal.window.oauth.facets.choose.for = เลือก facet ที่ { $client_name } เข้าถึงได้
+
+journal.window.oauth.facets.empty.hint = journal ของคุณยังไม่มี facet คงการเลือก "facet ทั้งหมดใน journal ของคุณ" ไว้จนกว่าคุณจะสร้าง facet
+
+journal.window.oauth.preset.custom = กำหนดเอง
+
+journal.window.oauth.preset.everyday = ทั่วไป
+
+journal.window.oauth.preset.everything = ทั้งหมด
+
+journal.window.oauth.preset.label = ระดับการเข้าถึง
+
+journal.window.oauth.receipt.band.everyday = บริบททั่วไป
+
+journal.window.oauth.receipt.band.extras = ตัวเลือกเพิ่มเติม
+
+journal.window.oauth.receipt.band.sensitive = ข้อมูลส่วนตัวและละเอียดอ่อน
+
+journal.window.oauth.receipt.can.save = บันทึกได้
+
+journal.window.oauth.receipt.extra.audio = คลิปเสียง
+
+journal.window.oauth.receipt.extra.cycle = รอบเดือนและการตั้งครรภ์
+
+journal.window.oauth.receipt.extra.screenshots = ภาพหน้าจอ
+
+journal.window.oauth.receipt.facets.all = facet ทั้งหมดใน journal ของคุณ
+
+journal.window.oauth.receipt.facets.note = ครอบคลุม journal ทั้งหมดของคุณ รวมถึงรายการที่ไม่ได้จัดเข้า facet และ facet ใดก็ตามที่คุณเพิ่มภายหลัง
+
+journal.window.oauth.receipt.kinds = ชนิดของข้อมูล
+
+journal.window.oauth.receipt.kinds.count.all = รวมครบทั้ง { $total } ชนิด
+
+journal.window.oauth.receipt.kinds.count.partial = รวม { $included } จาก { $total } ชนิด · เว้นไว้ { $excluded } ชนิด
+
+journal.window.oauth.receipt.own.notes = โน้ตของตัวเอง
+
+journal.window.oauth.receipt.sr.included = รวมไว้:
+
+journal.window.oauth.receipt.sr.not.included = ไม่รวม:
+
+journal.window.oauth.receipt.status.included = รวมไว้แล้ว
+
+journal.window.oauth.receipt.status.left.out = เว้นไว้แล้ว
+
+journal.window.oauth.receipt.status.partial = รวม { $included } จาก { $total } ชนิด
+
+journal.window.oauth.reconnect.current.access = สิทธิ์เข้าถึงปัจจุบัน
+
+journal.window.oauth.reconnect.edit.action = แก้ไขสิทธิ์เข้าถึง
+
+journal.window.oauth.reconnect.edit.heading = เปลี่ยนข้อมูลที่ { $agent_name } เข้าถึงได้
+
+journal.window.oauth.step.one = ขั้นตอนที่ 1 จาก 2
+
+journal.window.oauth.step.two = ขั้นตอนที่ 2 จาก 2
+
+journal.window.oauth.step.two.reconnect = ขั้นตอนที่ 2 จาก 2 · เชื่อมต่อใหม่

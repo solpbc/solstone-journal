@@ -5277,3 +5277,29 @@ journal.window.speakers.known.samples.loading = cargando muestras de voz…
 journal.window.speakers.known.samples.empty = no se encontraron muestras de voz guardadas.
 
 journal.window.speakers.known.samples.error = no se pudieron cargar las muestras de voz.
+
+journal.window.health.work.retry.wait = el razonamiento falló varias veces. tu diario está esperando unos minutos antes de volver a intentarlo.
+
+journal.window.transcripts.moment.nav.label = elementos del mismo momento
+
+journal.window.transcripts.moment.nav.position = { $current } de { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+    [one] { $count } elemento
+    [many] { $count } de elementos
+   *[other] { $count } elementos
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+    [one] { $count } foto
+    [many] { $count } de fotos
+   *[other] { $count } fotos
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+    [one] { $count } captura de pantalla
+    [many] { $count } de capturas de pantalla
+   *[other] { $count } capturas de pantalla
+    }

@@ -4973,3 +4973,121 @@ journal.window.entities.voice.recording.removed = रिकॉर्डिंग
 journal.window.entities.voice.audio.unavailable = ऑडियो नमूना उपलब्ध नहीं है
 
 journal.window.entities.voice.removed.done = आवाज़ का नमूना हटा दिया गया।
+
+journal.window.entities.curation.notes.edit.helper.multi = यह नोट { $facets } में अपडेट होगा। रोज़ के अपडेट आपके बदले हुए नोट पर नहीं लिखेंगे। पुराने दिन फिर पढ़ने से भी पहले की भाषा वापस नहीं आएगी।
+
+journal.window.entities.curation.notes.hide.toast.multi = नोट { $facets } से छिपाया गया।
+
+journal.window.entities.curation.notes.keep.effect = यह नोट { $keep_facet } में रहेगा और { $other_facets } से छिपा दिया जाएगा।
+
+journal.window.entities.curation.notes.keep.heading = इस नोट को एक पहलू में रखें
+
+journal.window.entities.curation.notes.keep.submit = { $keep_facet } में रखें
+
+journal.window.entities.curation.notes.keep.toast = { $keep_facet } में रखा गया; { $other_facets } से छिपाया गया।
+
+journal.window.entities.curation.notes.menu.keep = एक पहलू में रखें…
+
+journal.window.facets.activities.media.action.move = ले जाएँ…
+
+journal.window.facets.activities.media.action.move.label.photo = ले जाएँ: दूसरी गतिविधि में, फ़ोटो, { $time }
+
+journal.window.facets.activities.media.action.move.label.screenshot = ले जाएँ: दूसरी गतिविधि में, स्क्रीनशॉट, { $time }
+
+journal.window.facets.activities.media.action.remove = हटाएँ
+
+journal.window.facets.activities.media.action.remove.label.photo = हटाएँ: इस गतिविधि से फ़ोटो, { $time }
+
+journal.window.facets.activities.media.action.remove.label.screenshot = हटाएँ: इस गतिविधि से स्क्रीनशॉट, { $time }
+
+journal.window.facets.activities.media.action.restore = वापस लाएँ
+
+journal.window.facets.activities.media.action.restore.label.photo = वापस लाएँ: इस गतिविधि में फ़ोटो, { $time }
+
+journal.window.facets.activities.media.action.restore.label.screenshot = वापस लाएँ: इस गतिविधि में स्क्रीनशॉट, { $time }
+
+journal.window.facets.activities.media.action.undo = पहले जैसा करें
+
+journal.window.facets.activities.media.heading = तस्वीरें
+
+journal.window.facets.activities.media.kind.photo = फ़ोटो
+
+journal.window.facets.activities.media.kind.screenshot = स्क्रीनशॉट
+
+journal.window.facets.activities.media.load.failed = तस्वीर लोड नहीं हो सकी
+
+journal.window.facets.activities.media.move.cancel = यहीं रखें
+
+journal.window.facets.activities.media.move.current = मौजूदा
+
+journal.window.facets.activities.media.move.empty = इसे ले जाने के लिए आस-पास के समय की कोई और गतिविधि नहीं है।
+
+journal.window.facets.activities.media.move.error = वह तस्वीर दूसरी जगह नहीं जा सकी। फिर कोशिश करें।
+
+journal.window.facets.activities.media.move.filter.empty = उस खोज से कोई गतिविधि मेल नहीं खाती।
+
+journal.window.facets.activities.media.move.filter.label = गतिविधियाँ फ़िल्टर करें
+
+journal.window.facets.activities.media.move.filter.placeholder = शीर्षक, पहलू या समय से खोजें
+
+journal.window.facets.activities.media.move.group.nearby = आस-पास के समय की गतिविधियाँ
+
+journal.window.facets.activities.media.move.group.other = दूसरी गतिविधियाँ
+
+journal.window.facets.activities.media.move.heading.photo = फ़ोटो ({ $time }) को दूसरी गतिविधि में ले जाएँ
+
+journal.window.facets.activities.media.move.heading.screenshot = स्क्रीनशॉट ({ $time }) को दूसरी गतिविधि में ले जाएँ
+
+journal.window.facets.activities.media.move.receipt = तस्वीर "{ $activity_title }" में ले जाई गई।
+
+journal.window.facets.activities.media.open.image = पूरी तस्वीर खोलें
+
+journal.window.facets.activities.media.open.label.photo = फ़ोटो खोलें, { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = फ़ोटो खोलें, { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot = स्क्रीनशॉट खोलें, { $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = स्क्रीनशॉट खोलें, { $time }: { $description }
+
+journal.window.facets.activities.media.relation.earlier = इस गतिविधि से पहले की तस्वीर
+
+journal.window.facets.activities.media.relation.justafter = ठीक बाद
+
+journal.window.facets.activities.media.relation.justbefore = ठीक पहले
+
+journal.window.facets.activities.media.relation.nearby = आस-पास का समय
+
+journal.window.facets.activities.media.relation.ownerpinned = इसे आपने जोड़ा
+
+journal.window.facets.activities.media.remove.error = वह तस्वीर हटाई नहीं जा सकी। फिर कोशिश करें।
+
+journal.window.facets.activities.media.remove.receipt.photo = इस गतिविधि से हटाई गई। फ़ोटो आपके जर्नल में रहेगी।
+
+journal.window.facets.activities.media.remove.receipt.screenshot = इस गतिविधि से हटाया गया। स्क्रीनशॉट आपके जर्नल में रहेगा।
+
+journal.window.facets.activities.media.removed.moved.to = तस्वीर "{ $activity_title }" में ले जाई गई
+
+journal.window.facets.activities.media.removed.note = हटाई गई तस्वीरें आपके जर्नल में रहती हैं और जब तक आप उन्हें वापस न लाएँ, वे यहाँ फिर नहीं जुड़ेंगी।
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+    [one] { $count } तस्वीर हटाई गई
+   *[other] { $count } तस्वीरें हटाई गईं
+    }
+
+journal.window.facets.activities.media.restore.error = वह तस्वीर वापस नहीं लाई जा सकी। फिर कोशिश करें।
+
+journal.window.facets.activities.media.restore.receipt = तस्वीर इस गतिविधि में वापस लाई गई।
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+    [one] { $count } तस्वीर दिखाएँ
+   *[other] सभी { $count } तस्वीरें दिखाएँ
+    }
+
+journal.window.facets.activities.media.show.fewer = कम दिखाएँ
+
+journal.window.facets.activities.media.time.unknown = कोई तारीख नहीं
+
+journal.window.facets.activities.media.viewer.label.photo = फ़ोटो व्यूअर
+
+journal.window.facets.activities.media.viewer.label.screenshot = स्क्रीनशॉट व्यूअर

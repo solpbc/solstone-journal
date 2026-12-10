@@ -5139,3 +5139,29 @@ journal.window.speakers.known.samples.loading = caricamento dei campioni di voce
 journal.window.speakers.known.samples.empty = nessun campione di voce salvato trovato.
 
 journal.window.speakers.known.samples.error = impossibile caricare i campioni di voce.
+
+journal.window.health.work.retry.wait = il ragionamento non è riuscito più volte. il tuo diario aspetta qualche minuto prima di riprovare.
+
+journal.window.transcripts.moment.nav.label = elementi dello stesso momento
+
+journal.window.transcripts.moment.nav.position = { $current } di { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+    [one] { $count } elemento
+    [many] { $count } di elementi
+   *[other] { $count } elementi
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+    [one] { $count } foto
+    [many] { $count } di foto
+   *[other] { $count } foto
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+    [one] { $count } screenshot
+    [many] { $count } di screenshot
+   *[other] { $count } screenshot
+    }

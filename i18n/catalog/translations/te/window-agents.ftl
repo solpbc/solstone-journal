@@ -3653,3 +3653,150 @@ journal.window.thinking.confidential.off.body.dynamic.local = కొత్త �
 
 journal.window.thinking.confidential.off.body.dynamic.pause = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది, అదనపు డౌన్‌లోడ్ లేకుండా { $language } అక్కడ ఇప్పటికే ఉన్న మాటల ఫైళ్లను ఉపయోగిస్తుంది.
+
+journal.window.agents.connection.journals.computer = మీ జర్నల్ కంప్యూటర్
+
+journal.window.agents.error.local.network.closed = ప్రస్తుతం మీ నెట్‌వర్క్ ద్వారా పరికరాలు మీ జర్నల్‌తో కనెక్ట్ కాలేవు. మీ నెట్‌వర్క్‌లోని ఏజెంట్‌లను ఆన్ చేసే ముందు మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లో లోకల్ నెట్‌వర్క్ యాక్సెస్‌ను తెరవండి.
+
+journal.window.agents.label.full.url = పూర్తి URL
+
+journal.window.agents.label.short.address = solstone.me చిరునామా
+
+journal.window.agents.lan.invalid.paired.closed = మీ జర్నల్ సెట్టింగ్‌ల ఫైల్‌లో దీనికి అర్థం కాని విలువ ఉంది, కాబట్టి దీన్ని ఆఫ్‌లోనే ఉంచుతుంది. ఆ విలువను భర్తీ చేయడానికి, మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లో లోకల్ నెట్‌వర్క్ యాక్సెస్‌ను తెరిచి దీన్ని ఆన్ చేయండి, లేదా అక్కడే దీన్ని ఆన్ చేయండి.
+
+journal.window.agents.lan.off.paired.closed = మీ వై-ఫై లేదా VPNలోని ఇతర పరికరాల ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ కావాలంటే, ముందు మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లో లోకల్ నెట్‌వర్క్ యాక్సెస్‌ను తెరవండి.
+
+journal.window.agents.me.pairing.cue = కొత్త ఏజెంట్‌ను కనెక్ట్ చేయడానికి, ముందు "ఏజెంట్‌ను కనెక్ట్ చేయండి" నుండి ఒకసారి వాడే పెయిరింగ్ కోడ్ కావాలి.
+
+journal.window.agents.own.minimized.note = అదే కంప్యూటర్‌లో ఉన్నప్పుడు లోకల్ ఏజెంట్‌లు నేరుగా కనెక్ట్ అవ్వగలవు.
+
+journal.window.agents.pair.browser.check.prefix = మీ బ్రౌజర్ మీ జర్నల్ పేజీని తెరుస్తుంది. కొనసాగే ముందు చిరునామా మొదట్లో { $address } ఉందో సరిచూడండి.
+
+journal.window.agents.pair.chatgpt.plugin = ChatGPTలో { $plugins_start }Plugins{ $plugins_end } తెరవండి, { $solstone_start }solstone{ $solstone_end } కనుగొనండి, జర్నల్ URLలో మీ solstone.me చిరునామాను పేస్ట్ చేసి కనెక్ట్ చేయండి.
+
+journal.window.agents.pair.chatgpt.short.address.label = మీ solstone.me చిరునామా (ChatGPTలోని solstone ప్లగిన్ కోసం)
+
+journal.window.agents.pair.code.copy.label = పెయిరింగ్ కోడ్‌ను కాపీ చేయండి
+
+journal.window.agents.pair.code.expiry.expired = ఈ కోడ్ గడువు అయింది.
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+    [one] ఒకసారి పని చేస్తుంది · గడువు ముగియడానికి { $count } ని మిగిలి ఉంది.
+   *[other] ఒకసారి పని చేస్తుంది · గడువు ముగియడానికి { $count } ని మిగిలి ఉన్నాయి.
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = ఒకసారి పని చేస్తుంది · ఒక నిమిషం లోపే గడువు ముగుస్తుంది.
+
+journal.window.agents.pair.code.making = పెయిరింగ్ కోడ్ తయారు చేస్తోంది…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) మీ జర్నల్ నడుస్తున్న కంప్యూటర్‌లో కనెక్ట్ అవుతుంది. ముందు మీ జర్నల్ ఉన్న అదే పరికరంలోని ఏజెంట్‌లను ఆన్ చేయండి.
+
+journal.window.agents.pair.needs.relay = { $agent_name } వెబ్ నుండి కనెక్ట్ అవుతుంది, కాబట్టి ముందు solstone.me (లేదా మీ సొంత డొమైన్) ఆన్ చేయండి.
+
+journal.window.agents.pair.pick.agent.first = దాని పెయిరింగ్ కోడ్, సెటప్ దశలు పొందడానికి పైన ఏజెంట్‌ను ఎంచుకోండి.
+
+journal.window.agents.pair.relay.turning.on = solstone.me ఇంకా ఆన్ అవుతోంది. అది సిద్ధమయ్యాక మళ్ళీ ఇక్కడికి రండి.
+
+journal.window.agents.pair.route.label = కనెక్షన్ మార్గం
+
+journal.window.agents.pair.which.agent = మీరు ఏ ఏజెంట్‌ను కనెక్ట్ చేస్తున్నారు?
+
+journal.window.agents.permission.facets.choose = ఈ ఏజెంట్ ఏ ఫాసెట్‌లను చూడవచ్చో ఎంచుకోండి
+
+journal.window.agents.permission.presets.label = త్వరిత ప్రిసెట్‌లు
+
+journal.window.agents.status.remote.lan.port = మీ జర్నల్ కంప్యూటర్‌లో మరేదో దాని నెట్‌వర్క్ చిరునామాల్లో ఒకదాన్ని వాడుతోంది.
+
+journal.window.agents.status.remote.local.and.me = ఏజెంట్‌లు మీ జర్నల్ కంప్యూటర్‌లోనూ, solstone.me ద్వారా ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు.
+
+journal.window.agents.status.remote.local.down = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కాలేవు.
+
+journal.window.agents.status.remote.local.me.offline = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు. solstone.me ఇప్పుడు మీ జర్నల్‌తో కనెక్ట్ కావడం లేదు.
+
+journal.window.agents.status.remote.local.me.stopped = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు. solstone.me ఆ కంప్యూటర్‌లో పని చేయడం లేదు.
+
+journal.window.agents.status.remote.local.only = మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌తో కనెక్ట్ అవ్వగలవు.
+
+journal.window.agents.status.remote.local.port = మీ జర్నల్ కంప్యూటర్‌లో మరేదో దాని ఏజెంట్ చిరునామాను వాడుతోంది.
+
+journal.window.oauth.closed.continue = నా కోడ్‌తో కొనసాగించండి
+
+journal.window.oauth.closed.open.app = solstone యాప్‌ను తెరవండి
+
+journal.window.oauth.closed.step.one = మీ జర్నల్ తెరిచి ఏజెంట్‌లు › ఏజెంట్‌ను కనెక్ట్ చేయండి వద్దకు వెళ్ళండి.
+
+journal.window.oauth.closed.step.three = ఈ ట్యాబ్‌కు తిరిగి వచ్చి "నా కోడ్‌తో కొనసాగించండి" ఎంచుకోండి.
+
+journal.window.oauth.closed.step.two = పెయిరింగ్ కోడ్ పొందడానికి మీ ఏజెంట్‌ను ఎంచుకోండి.
+
+journal.window.oauth.code.matched = కోడ్ సరిపోయింది
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = రోజువారీ యాక్సెస్‌తో { $client_name } కనెక్ట్ చేయండి
+
+journal.window.oauth.connect.with.everything = అన్నింటితో { $client_name } కనెక్ట్ చేయండి
+
+journal.window.oauth.error.locked.heading = ఈ పెయిరింగ్ కోడ్ లాక్ అయి ఉంది.
+
+journal.window.oauth.facets.all.detail = మీ జర్నల్ మొత్తానికి వర్తిస్తుంది; ఫాసెట్ లేని ఎంట్రీలు, మీరు తర్వాత చేర్చే ఏ ఫాసెట్‌లైనా ఇందులో చేరతాయి. ఈ ఏజెంట్‌ను నిర్దిష్ట ఫాసెట్‌లకు పరిమితం చేయడానికి ఎంపిక తీసివేయండి.
+
+journal.window.oauth.facets.choose.for = { $client_name } ఏ ఫాసెట్‌లను చూడవచ్చో ఎంచుకోండి
+
+journal.window.oauth.facets.empty.hint = మీ జర్నల్‌లో ఇంకా ఫాసెట్‌లు లేవు. మీరు కొన్ని సృష్టించే వరకు "మీ జర్నల్‌లోని అన్ని ఫాసెట్‌లు" ఎంచుకున్నట్టే ఉంచండి.
+
+journal.window.oauth.preset.custom = కస్టమ్
+
+journal.window.oauth.preset.everyday = రోజువారీ
+
+journal.window.oauth.preset.everything = అన్నీ
+
+journal.window.oauth.preset.label = యాక్సెస్ స్థాయి
+
+journal.window.oauth.receipt.band.everyday = రోజువారీ సందర్భం
+
+journal.window.oauth.receipt.band.extras = అదనపు ఆప్షన్‌లు
+
+journal.window.oauth.receipt.band.sensitive = వ్యక్తిగతమైనవి, సున్నితమైనవి
+
+journal.window.oauth.receipt.can.save = సేవ్ చేయగలదు
+
+journal.window.oauth.receipt.extra.audio = ఆడియో క్లిప్‌లు
+
+journal.window.oauth.receipt.extra.cycle = చక్రం, గర్భధారణ
+
+journal.window.oauth.receipt.extra.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.oauth.receipt.facets.all = మీ జర్నల్‌లోని అన్ని ఫాసెట్‌లు
+
+journal.window.oauth.receipt.facets.note = మీ జర్నల్ మొత్తానికి వర్తిస్తుంది; ఫాసెట్ లేని ఎంట్రీలు, మీరు తర్వాత చేర్చే ఏ ఫాసెట్‌లైనా ఇందులో చేరతాయి
+
+journal.window.oauth.receipt.kinds = రకాలు
+
+journal.window.oauth.receipt.kinds.count.all = { $total } రకాలన్నీ ఇందులో ఉన్నాయి
+
+journal.window.oauth.receipt.kinds.count.partial = మొత్తం { $total } రకాల్లో చేర్చినవి: { $included } · మినహాయించినవి: { $excluded }
+
+journal.window.oauth.receipt.own.notes = తన సొంత నోట్‌లు
+
+journal.window.oauth.receipt.sr.included = చేర్చబడింది:
+
+journal.window.oauth.receipt.sr.not.included = చేర్చబడలేదు:
+
+journal.window.oauth.receipt.status.included = ఈ రకాలు ఇందులో ఉన్నాయి
+
+journal.window.oauth.receipt.status.left.out = మినహాయించబడ్డాయి
+
+journal.window.oauth.receipt.status.partial = మొత్తం { $total } రకాల్లో చేర్చినవి: { $included }
+
+journal.window.oauth.reconnect.current.access = ప్రస్తుత యాక్సెస్
+
+journal.window.oauth.reconnect.edit.action = అనుమతులు సవరించండి
+
+journal.window.oauth.reconnect.edit.heading = { $agent_name } ఏమి చూడవచ్చో మార్చండి
+
+journal.window.oauth.step.one = దశ 1 / 2
+
+journal.window.oauth.step.two = దశ 2 / 2
+
+journal.window.oauth.step.two.reconnect = దశ 2 / 2 · మళ్ళీ కనెక్ట్

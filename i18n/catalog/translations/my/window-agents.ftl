@@ -4233,3 +4233,149 @@ journal.window.thinking.confidential.off.body.dynamic.local = စဉ်းစာ
 
 journal.window.thinking.confidential.off.body.dynamic.pause = အခြား စဉ်းစားနည်း မရွေးမချင်း စဉ်းစားမှုအသစ်များ ရပ်မည်။ { $speech_clause } ဂျာနယ်ထဲတွင် ရှိပြီးသမျှ မပြောင်းပါ။ ဤနေရာတွင် ပိတ်လိုက်လျှင် ဝန်ဆောင်မှုစာမျက်နှာတွင် ဘာမှ မပြောင်းပါ။
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = အသံကို စာသားပြောင်းခြင်းသည် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာတွင် ပြန်လုပ်မည်ဖြစ်ပြီး { $language } သည် ထိုနေရာတွင် ရှိပြီးသား စကားသံဖိုင်များကို ထပ်မံဒေါင်းလုဒ်မလုပ်ဘဲ အသုံးပြုမည်။
+
+journal.window.agents.connection.journals.computer = သင့်ဂျာနယ်၏ ကွန်ပျူတာ
+
+journal.window.agents.error.local.network.closed = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ်ကို ပိတ်ထားသည်။ ထိုကွန်ရက်ပေါ်ရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်မှုကို မဖွင့်မီ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် စက်တွင်းကွန်ရက်မှ ဝင်ရောက်အသုံးပြုခွင့်ကို ဖွင့်ပါ။
+
+journal.window.agents.label.full.url = URL အပြည့်အစုံ
+
+journal.window.agents.label.short.address = solstone.me လိပ်စာ
+
+journal.window.agents.lan.invalid.paired.closed = ဂျာနယ် ဆက်တင်ဖိုင်ထဲတွင် ဂျာနယ် နားမလည်သည့် တန်ဖိုးတစ်ခု ရှိသဖြင့် ဤဆက်တင်ကို ပိတ်ထားသည်။ ထိုတန်ဖိုးကို အစားထိုးရန် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် စက်တွင်းကွန်ရက်မှ ဝင်ရောက်အသုံးပြုခွင့်ကို ဖွင့်ပြီးမှ ဤဆက်တင်ကို ဤနေရာတွင် ဖွင့်ပါ။ သို့မဟုတ် ဤဆက်တင်ကို ထိုကွန်ပျူတာတွင် ဖွင့်ပါ။
+
+journal.window.agents.lan.off.paired.closed = သင့် Wi-Fi သို့မဟုတ် VPN ပေါ်ရှိ အခြားစက်များမှ အေးဂျင့်များက ဂျာနယ်ကို ချိတ်ဆက်နိုင်ရန် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် စက်တွင်းကွန်ရက်မှ ဝင်ရောက်အသုံးပြုခွင့်ကို ဦးစွာ ဖွင့်ပါ။
+
+journal.window.agents.me.pairing.cue = အေးဂျင့်အသစ် ချိတ်ဆက်ရန် "အေးဂျင့် ချိတ်ဆက်" မှ တစ်ကြိမ်သုံး တွဲချိတ်ကုဒ်ကို ဦးစွာ ရယူရန် လိုသည်။
+
+journal.window.agents.own.minimized.note = စက်တွင်း အေးဂျင့်များသည် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာပေါ်တွင် ရှိပါက တိုက်ရိုက် ချိတ်ဆက်နိုင်သည်။
+
+journal.window.agents.pair.browser.check.prefix = ဘရောက်ဇာက ဂျာနယ်စာမျက်နှာကို ဖွင့်မည်။ ဆက်မလုပ်မီ လိပ်စာသည် { $address } ဖြင့် စတင်ကြောင်း စစ်ဆေးပါ။
+
+journal.window.agents.pair.chatgpt.plugin = ChatGPT တွင် { $plugins_start }Plugins{ $plugins_end } ကို ဖွင့်ပါ။ { $solstone_start }solstone{ $solstone_end } ကို ရှာပါ။ journal URL အကွက်တွင် သင့် solstone.me လိပ်စာကို ကူးထည့်ပြီး ချိတ်ဆက်ပါ။
+
+journal.window.agents.pair.chatgpt.short.address.label = သင့် solstone.me လိပ်စာ (ChatGPT ရှိ solstone ပလပ်အင်အတွက်)
+
+journal.window.agents.pair.code.copy.label = တွဲချိတ်ကုဒ် ကူးယူ
+
+journal.window.agents.pair.code.expiry.expired = ဤကုဒ် သက်တမ်းကုန်ပါပြီ။
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+   *[other] တစ်ကြိမ်သာ သုံးနိုင်သည် · { $count } မိနစ်အကြာတွင် သက်တမ်းကုန်မည်။
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = တစ်ကြိမ်သာ သုံးနိုင်သည် · တစ်မိနစ် မပြည့်မီ သက်တမ်းကုန်မည်။
+
+journal.window.agents.pair.code.making = တွဲချိတ်ကုဒ် ဖန်တီးနေသည်…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) သည် ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာပေါ်တွင် ချိတ်ဆက်သည်။ ထိုစက်ပေါ်ရှိ အေးဂျင့်များအတွက် ချိတ်ဆက်ရာလမ်းကြောင်းကို ဦးစွာ ဖွင့်ပါ။
+
+journal.window.agents.pair.needs.relay = { $agent_name } သည် ဝဘ်မှ ချိတ်ဆက်သဖြင့် solstone.me (သို့မဟုတ် ကိုယ်ပိုင် ဒိုမိန်း) ကို ဦးစွာ ဖွင့်ပါ။
+
+journal.window.agents.pair.pick.agent.first = တွဲချိတ်ကုဒ်နှင့် စီစဉ်သတ်မှတ်မှု အဆင့်များ ရယူရန် အထက်တွင် အေးဂျင့်တစ်ခု ရွေးပါ။
+
+journal.window.agents.pair.relay.turning.on = solstone.me ကို ဖွင့်နေဆဲ ဖြစ်သည်။ အဆင်သင့်ဖြစ်သည့်အခါ ဤနေရာသို့ ပြန်လာပါ။
+
+journal.window.agents.pair.route.label = ချိတ်ဆက်ရာလမ်းကြောင်း
+
+journal.window.agents.pair.which.agent = မည်သည့် အေးဂျင့်ကို ချိတ်ဆက်မည်နည်း။
+
+journal.window.agents.permission.facets.choose = ဤအေးဂျင့် ကြည့်နိုင်သည့် ကဏ္ဍများကို ရွေးပါ
+
+journal.window.agents.permission.presets.label = အမြန်ရွေးရန် ကြိုတင်သတ်မှတ်ချက်
+
+journal.window.agents.status.remote.lan.port = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအရာတစ်ခုက ဂျာနယ်၏ ကွန်ရက်လိပ်စာများထဲမှ တစ်ခုကို သုံးနေသည်။
+
+journal.window.agents.status.remote.local.and.me = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များက ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ အေးဂျင့်များသည် solstone.me မှတစ်ဆင့်လည်း မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
+
+journal.window.agents.status.remote.local.down = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ယခု မချိတ်ဆက်နိုင်ပါ။
+
+journal.window.agents.status.remote.local.me.offline = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ solstone.me က ၎င်းကို ယခု မချိတ်ဆက်နိုင်ပါ။
+
+journal.window.agents.status.remote.local.me.stopped = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ solstone.me ဤဂျာနယ်တွင် အလုပ်မလုပ်ပါ။
+
+journal.window.agents.status.remote.local.only = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အေးဂျင့်များ ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။
+
+journal.window.agents.status.remote.local.port = သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ အခြားအရာတစ်ခုက အေးဂျင့်များအတွက် ဂျာနယ်လိပ်စာကို သုံးနေသည်။
+
+journal.window.oauth.closed.continue = ကုဒ်ဖြင့် ဆက်လုပ်
+
+journal.window.oauth.closed.open.app = solstone အက်ပ် ဖွင့်
+
+journal.window.oauth.closed.step.one = သင့်ဂျာနယ်ကို ဖွင့်ပြီး "အေးဂျင့်များ › အေးဂျင့် ချိတ်ဆက်" သို့ သွားပါ။
+
+journal.window.oauth.closed.step.three = ဤတဘ်သို့ ပြန်လာပြီး "ကုဒ်ဖြင့် ဆက်လုပ်" ကို ရွေးပါ။
+
+journal.window.oauth.closed.step.two = တွဲချိတ်ကုဒ် ရယူရန် သင့်အေးဂျင့်ကို ရွေးပါ။
+
+journal.window.oauth.code.matched = ကုဒ် ကိုက်ညီသည်
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = { $client_name } ကို နေ့စဉ်သုံး ဝင်ရောက်အသုံးပြုခွင့်ဖြင့် ချိတ်ဆက်
+
+journal.window.oauth.connect.with.everything = { $client_name } ကို "အားလုံး" ဝင်ရောက်အသုံးပြုခွင့်အဆင့်ဖြင့် ချိတ်ဆက်
+
+journal.window.oauth.error.locked.heading = ဤတွဲချိတ်ကုဒ်ကို သော့ခတ်ထားသည်။
+
+journal.window.oauth.facets.all.detail = ကဏ္ဍမခွဲထားသည့် ထည့်သွင်းချက်များနှင့် နောက်မှ ထည့်မည့် ကဏ္ဍတိုင်း အပါအဝင် သင့်ဂျာနယ် တစ်ခုလုံး အကျုံးဝင်သည်။ ဤအေးဂျင့်ကို သတ်မှတ်ကဏ္ဍများအတွင်းသာ ကန့်သတ်ရန် အမှန်ခြစ်ဖြုတ်ပါ။
+
+journal.window.oauth.facets.choose.for = { $client_name } ကြည့်နိုင်သည့် ကဏ္ဍများကို ရွေးပါ
+
+journal.window.oauth.facets.empty.hint = သင့်ဂျာနယ်တွင် ကဏ္ဍများ မရှိသေးပါ။ ကဏ္ဍအချို့ မဖန်တီးမီအထိ "သင့်ဂျာနယ်၏ ကဏ္ဍအားလုံး" ကို ဆက်ရွေးထားပါ။
+
+journal.window.oauth.preset.custom = ကိုယ်တိုင်သတ်မှတ်
+
+journal.window.oauth.preset.everyday = နေ့စဉ်သုံး
+
+journal.window.oauth.preset.everything = အားလုံး
+
+journal.window.oauth.preset.label = ဝင်ရောက်အသုံးပြုခွင့် အဆင့်
+
+journal.window.oauth.receipt.band.everyday = နေ့စဉ်သုံး ဆက်စပ်အကြောင်းအရာ
+
+journal.window.oauth.receipt.band.extras = အပို ရွေးစရာများ
+
+journal.window.oauth.receipt.band.sensitive = ကိုယ်ရေးကိုယ်တာနှင့် အကဲဆတ်သည့် အချက်အလက်
+
+journal.window.oauth.receipt.can.save = သိမ်းနိုင်သည့်အရာ
+
+journal.window.oauth.receipt.extra.audio = အသံအပိုင်းများ
+
+journal.window.oauth.receipt.extra.cycle = ရာသီစက်ဝန်းနှင့် ကိုယ်ဝန်
+
+journal.window.oauth.receipt.extra.screenshots = မျက်နှာပြင်ပုံများ
+
+journal.window.oauth.receipt.facets.all = သင့်ဂျာနယ်၏ ကဏ္ဍအားလုံး
+
+journal.window.oauth.receipt.facets.note = ကဏ္ဍမခွဲထားသည့် ထည့်သွင်းချက်များနှင့် နောက်မှ ထည့်မည့် ကဏ္ဍတိုင်း အပါအဝင် သင့်ဂျာနယ် တစ်ခုလုံး အကျုံးဝင်သည်
+
+journal.window.oauth.receipt.kinds = အမျိုးအစားများ
+
+journal.window.oauth.receipt.kinds.count.all = { $total } မျိုးလုံး ပါဝင်သည်
+
+journal.window.oauth.receipt.kinds.count.partial = { $total } မျိုးအနက် { $included } မျိုး ပါဝင်သည် · { $excluded } မျိုး ချန်ထားသည်
+
+journal.window.oauth.receipt.own.notes = ၎င်း၏ ကိုယ်ပိုင်မှတ်စုများ
+
+journal.window.oauth.receipt.sr.included = ပါဝင်သည်:
+
+journal.window.oauth.receipt.sr.not.included = မပါဝင်ပါ:
+
+journal.window.oauth.receipt.status.included = ပါဝင်သည်
+
+journal.window.oauth.receipt.status.left.out = ချန်ထားသည်
+
+journal.window.oauth.receipt.status.partial = { $total } မျိုးအနက် { $included } မျိုး ပါဝင်သည်
+
+journal.window.oauth.reconnect.current.access = လက်ရှိ ဝင်ရောက်အသုံးပြုခွင့်
+
+journal.window.oauth.reconnect.edit.action = ခွင့်ပြုချက်များ ပြင်
+
+journal.window.oauth.reconnect.edit.heading = { $agent_name } ကြည့်နိုင်သည့်အရာကို ပြောင်း
+
+journal.window.oauth.step.one = အဆင့် 2 ဆင့်အနက် 1
+
+journal.window.oauth.step.two = အဆင့် 2 ဆင့်အနက် 2
+
+journal.window.oauth.step.two.reconnect = အဆင့် 2 ဆင့်အနက် 2 · ပြန်ချိတ်ဆက်

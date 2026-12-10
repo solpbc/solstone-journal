@@ -5554,3 +5554,123 @@ journal.window.entities.voice.recording.removed = grabación eliminada de tu dia
 journal.window.entities.voice.audio.unavailable = muestra de audio no disponible
 
 journal.window.entities.voice.removed.done = muestra de voz quitada.
+
+journal.window.entities.curation.notes.edit.helper.multi = actualiza esta nota en { $facets }. las actualizaciones diarias no sobrescriben una nota que editaste. si el diario vuelve a leer días anteriores, no recuperará la redacción anterior.
+
+journal.window.entities.curation.notes.hide.toast.multi = la nota se ocultó de { $facets }.
+
+journal.window.entities.curation.notes.keep.effect = conserva esta nota en { $keep_facet } y la oculta de { $other_facets }.
+
+journal.window.entities.curation.notes.keep.heading = conservar esta nota en una faceta
+
+journal.window.entities.curation.notes.keep.submit = conservar en { $keep_facet }
+
+journal.window.entities.curation.notes.keep.toast = se conservó en { $keep_facet }; se ocultó de { $other_facets }.
+
+journal.window.entities.curation.notes.menu.keep = conservar en una faceta…
+
+journal.window.facets.activities.media.action.move = mover a…
+
+journal.window.facets.activities.media.action.move.label.photo = mover a otra actividad: foto, { $time }
+
+journal.window.facets.activities.media.action.move.label.screenshot = mover a otra actividad: captura de pantalla, { $time }
+
+journal.window.facets.activities.media.action.remove = quitar
+
+journal.window.facets.activities.media.action.remove.label.photo = quitar foto, { $time }, de esta actividad
+
+journal.window.facets.activities.media.action.remove.label.screenshot = quitar captura de pantalla, { $time }, de esta actividad
+
+journal.window.facets.activities.media.action.restore = restaurar
+
+journal.window.facets.activities.media.action.restore.label.photo = restaurar foto, { $time }, en esta actividad
+
+journal.window.facets.activities.media.action.restore.label.screenshot = restaurar captura de pantalla, { $time }, en esta actividad
+
+journal.window.facets.activities.media.action.undo = deshacer
+
+journal.window.facets.activities.media.heading = imágenes
+
+journal.window.facets.activities.media.kind.photo = foto
+
+journal.window.facets.activities.media.kind.screenshot = captura de pantalla
+
+journal.window.facets.activities.media.load.failed = no se pudo cargar la imagen
+
+journal.window.facets.activities.media.move.cancel = dejar aquí
+
+journal.window.facets.activities.media.move.current = actual
+
+journal.window.facets.activities.media.move.empty = no hay otras actividades cerca de esa hora a las que puedas mover esta imagen.
+
+journal.window.facets.activities.media.move.error = no se pudo mover esa imagen. vuelve a intentarlo.
+
+journal.window.facets.activities.media.move.filter.empty = ninguna actividad coincide con esa búsqueda.
+
+journal.window.facets.activities.media.move.filter.label = filtrar actividades
+
+journal.window.facets.activities.media.move.filter.placeholder = buscar por título, faceta u hora
+
+journal.window.facets.activities.media.move.group.nearby = cercanas en el tiempo
+
+journal.window.facets.activities.media.move.group.other = otras actividades
+
+journal.window.facets.activities.media.move.heading.photo = mover foto ({ $time }) a otra actividad
+
+journal.window.facets.activities.media.move.heading.screenshot = mover captura de pantalla ({ $time }) a otra actividad
+
+journal.window.facets.activities.media.move.receipt = se movió a "{ $activity_title }".
+
+journal.window.facets.activities.media.open.image = abrir imagen completa
+
+journal.window.facets.activities.media.open.label.photo = abrir foto, { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = abrir foto, { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot = abrir captura de pantalla, { $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = abrir captura de pantalla, { $time }: { $description }
+
+journal.window.facets.activities.media.relation.earlier = de antes
+
+journal.window.facets.activities.media.relation.justafter = justo después
+
+journal.window.facets.activities.media.relation.justbefore = justo antes
+
+journal.window.facets.activities.media.relation.nearby = cerca de la hora de la actividad
+
+journal.window.facets.activities.media.relation.ownerpinned = agregada por ti
+
+journal.window.facets.activities.media.remove.error = no se pudo quitar esa imagen. vuelve a intentarlo.
+
+journal.window.facets.activities.media.remove.receipt.photo = se quitó de esta actividad. la foto sigue en tu diario.
+
+journal.window.facets.activities.media.remove.receipt.screenshot = se quitó de esta actividad. la captura de pantalla sigue en tu diario.
+
+journal.window.facets.activities.media.removed.moved.to = movida a "{ $activity_title }"
+
+journal.window.facets.activities.media.removed.note = las imágenes quitadas siguen en tu diario y no volverán a asociarse aquí a menos que las restaures.
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+    [one] 1 quitada
+    [many] { $count } de imágenes quitadas
+   *[other] { $count } quitadas
+    }
+
+journal.window.facets.activities.media.restore.error = no se pudo restaurar esa imagen. vuelve a intentarlo.
+
+journal.window.facets.activities.media.restore.receipt = se restauró en esta actividad.
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+    [one] mostrar { $count } imagen
+    [many] mostrar todas las imágenes ({ $count })
+   *[other] mostrar todas las { $count } imágenes
+    }
+
+journal.window.facets.activities.media.show.fewer = mostrar menos
+
+journal.window.facets.activities.media.time.unknown = sin fecha
+
+journal.window.facets.activities.media.viewer.label.photo = visor de fotos
+
+journal.window.facets.activities.media.viewer.label.screenshot = visor de capturas de pantalla

@@ -5030,3 +5030,121 @@ journal.window.entities.voice.recording.removed = రికార్డింగ
 journal.window.entities.voice.audio.unavailable = ఆడియో నమూనా అందుబాటులో లేదు
 
 journal.window.entities.voice.removed.done = గొంతు నమూనా తీసివేయబడింది.
+
+journal.window.entities.curation.notes.edit.helper.multi = { $facets } ఫాసెట్‌లలో ఈ నోట్‌ను అప్‌డేట్ చేస్తుంది. మీరు ఎడిట్ చేసిన నోట్‌ను రోజువారీ అప్‌డేట్‌లు మార్చవు. పాత రోజులను మళ్ళీ చదివినా పాత మాటలు తిరిగి రావు.
+
+journal.window.entities.curation.notes.hide.toast.multi = { $facets } ఫాసెట్‌ల నుండి నోట్ దాచబడింది.
+
+journal.window.entities.curation.notes.keep.effect = ఈ నోట్‌ను { $keep_facet } ఫాసెట్‌లో ఉంచి, { $other_facets } నుండి దాస్తుంది.
+
+journal.window.entities.curation.notes.keep.heading = ఈ నోట్‌ను ఒకే ఫాసెట్‌లో ఉంచండి
+
+journal.window.entities.curation.notes.keep.submit = { $keep_facet } ఫాసెట్‌లో ఉంచండి
+
+journal.window.entities.curation.notes.keep.toast = నోట్ { $keep_facet } ఫాసెట్‌లో అలాగే ఉంది; { $other_facets } నుండి దాచబడింది.
+
+journal.window.entities.curation.notes.menu.keep = ఒకే ఫాసెట్‌లో ఉంచండి…
+
+journal.window.facets.activities.media.action.move = తరలించండి…
+
+journal.window.facets.activities.media.action.move.label.photo = తరలించండి: ఫోటో ({ $time }), మరో కార్యకలాపానికి
+
+journal.window.facets.activities.media.action.move.label.screenshot = తరలించండి: స్క్రీన్‌షాట్ ({ $time }), మరో కార్యకలాపానికి
+
+journal.window.facets.activities.media.action.remove = తీసివేయండి
+
+journal.window.facets.activities.media.action.remove.label.photo = తీసివేయండి: ఫోటో ({ $time }), ఈ కార్యకలాపం నుండి
+
+journal.window.facets.activities.media.action.remove.label.screenshot = తీసివేయండి: స్క్రీన్‌షాట్ ({ $time }), ఈ కార్యకలాపం నుండి
+
+journal.window.facets.activities.media.action.restore = రీస్టోర్ చేయండి
+
+journal.window.facets.activities.media.action.restore.label.photo = రీస్టోర్ చేయండి: ఫోటో ({ $time }), ఈ కార్యకలాపానికి
+
+journal.window.facets.activities.media.action.restore.label.screenshot = రీస్టోర్ చేయండి: స్క్రీన్‌షాట్ ({ $time }), ఈ కార్యకలాపానికి
+
+journal.window.facets.activities.media.action.undo = అన్‌డూ చేయండి
+
+journal.window.facets.activities.media.heading = చిత్రాలు
+
+journal.window.facets.activities.media.kind.photo = ఫోటో
+
+journal.window.facets.activities.media.kind.screenshot = స్క్రీన్‌షాట్
+
+journal.window.facets.activities.media.load.failed = చిత్రాన్ని లోడ్ చేయలేకపోయింది
+
+journal.window.facets.activities.media.move.cancel = ఇక్కడే ఉంచండి
+
+journal.window.facets.activities.media.move.current = ప్రస్తుత కార్యకలాపం
+
+journal.window.facets.activities.media.move.empty = దీన్ని తరలించడానికి ఆ సమయం చుట్టూ మరే కార్యకలాపమూ లేదు.
+
+journal.window.facets.activities.media.move.error = ఆ చిత్రాన్ని తరలించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.activities.media.move.filter.empty = ఆ వెతుకులాటకు సరిపోలే కార్యకలాపాలు లేవు.
+
+journal.window.facets.activities.media.move.filter.label = కార్యకలాపాలను ఫిల్టర్ చేయండి
+
+journal.window.facets.activities.media.move.filter.placeholder = శీర్షిక, ఫాసెట్ లేదా సమయం ద్వారా వెతకండి
+
+journal.window.facets.activities.media.move.group.nearby = చిత్రం సమయానికి దగ్గరగా
+
+journal.window.facets.activities.media.move.group.other = ఇతర కార్యకలాపాలు
+
+journal.window.facets.activities.media.move.heading.photo = ఫోటోను ({ $time }) మరో కార్యకలాపానికి తరలించండి
+
+journal.window.facets.activities.media.move.heading.screenshot = స్క్రీన్‌షాట్‌ను ({ $time }) మరో కార్యకలాపానికి తరలించండి
+
+journal.window.facets.activities.media.move.receipt = "{ $activity_title }" కార్యకలాపానికి తరలింది.
+
+journal.window.facets.activities.media.open.image = పూర్తి చిత్రాన్ని తెరవండి
+
+journal.window.facets.activities.media.open.label.photo = ఫోటోను తెరవండి, { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = ఫోటోను తెరవండి, { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot = స్క్రీన్‌షాట్‌ను తెరవండి, { $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = స్క్రీన్‌షాట్‌ను తెరవండి, { $time }: { $description }
+
+journal.window.facets.activities.media.relation.earlier = అంతకుముందు నాటిది
+
+journal.window.facets.activities.media.relation.justafter = కొద్దిసేపటి తర్వాత
+
+journal.window.facets.activities.media.relation.justbefore = కొద్దిసేపటి ముందు
+
+journal.window.facets.activities.media.relation.nearby = ఆ సమయానికి దగ్గరగా
+
+journal.window.facets.activities.media.relation.ownerpinned = మీరు చేర్చారు
+
+journal.window.facets.activities.media.remove.error = ఆ చిత్రాన్ని తీసివేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.activities.media.remove.receipt.photo = ఈ కార్యకలాపం నుండి తీసివేయబడింది. ఫోటో మీ జర్నల్‌లో ఉంటుంది.
+
+journal.window.facets.activities.media.remove.receipt.screenshot = ఈ కార్యకలాపం నుండి తీసివేయబడింది. స్క్రీన్‌షాట్ మీ జర్నల్‌లో ఉంటుంది.
+
+journal.window.facets.activities.media.removed.moved.to = "{ $activity_title }" కార్యకలాపానికి తరలింది
+
+journal.window.facets.activities.media.removed.note = తీసివేసిన చిత్రాలు మీ జర్నల్‌లో ఉంటాయి. మీరు వాటిని రీస్టోర్ చేస్తే తప్ప ఇక్కడ మళ్ళీ లింక్ కావు.
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+    [one] తీసివేసిన 1 చిత్రం
+   *[other] తీసివేసిన { $count } చిత్రాలు
+    }
+
+journal.window.facets.activities.media.restore.error = ఆ చిత్రాన్ని రీస్టోర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.activities.media.restore.receipt = ఈ కార్యకలాపానికి రీస్టోర్ అయింది.
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+    [one] { $count } చిత్రాన్ని చూపండి
+   *[other] { $count } చిత్రాలన్నీ చూపండి
+    }
+
+journal.window.facets.activities.media.show.fewer = తక్కువ చూపండి
+
+journal.window.facets.activities.media.time.unknown = తేదీ లేదు
+
+journal.window.facets.activities.media.viewer.label.photo = ఫోటో వ్యూయర్
+
+journal.window.facets.activities.media.viewer.label.screenshot = స్క్రీన్‌షాట్ వ్యూయర్

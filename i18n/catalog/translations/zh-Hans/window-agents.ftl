@@ -4233,3 +4233,149 @@ journal.window.thinking.confidential.off.body.dynamic.local = 新的思考任务
 
 journal.window.thinking.confidential.off.body.dynamic.pause = 新的思考会暂停，直到你选择另一种思考方式。{ $speech_clause }你的 journal 里已有的一切保持原样。在这里关闭不会改变服务门户里的任何内容。
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = 音频转写将回到你的 journal 所在的电脑，{ $language }会使用那里已有的语音文件，无需额外下载。
+
+journal.window.agents.connection.journals.computer = 你的 journal 所在电脑
+
+journal.window.agents.error.local.network.closed = 你的 journal 不对你网络上的设备开放。先在运行你的 journal 的电脑上打开本地网络访问，再打开“你的网络上的智能体”。
+
+journal.window.agents.label.full.url = 完整 URL
+
+journal.window.agents.label.short.address = solstone.me 地址
+
+journal.window.agents.lan.invalid.paired.closed = 你的 journal 无法识别设置文件中这一项的值，因此这项设置保持关闭。要替换这个值，可以先在运行你的 journal 的电脑上打开本地网络访问，然后在这里打开这项设置；也可以直接在那台电脑上打开这项设置。
+
+journal.window.agents.lan.off.paired.closed = 要让其他设备上的智能体通过你的无线局域网或 VPN 连上你的 journal，先在运行你的 journal 的电脑上打开本地网络访问。
+
+journal.window.agents.me.pairing.cue = 连接新智能体前，需要先从“连接智能体”获取一次性配对码。
+
+journal.window.agents.own.minimized.note = 在同一台电脑上时，本机智能体可以直接连接。
+
+journal.window.agents.pair.browser.check.prefix = 你的浏览器会打开你的 journal 页面。继续前，检查地址是否以 { $address } 开头。
+
+journal.window.agents.pair.chatgpt.plugin = 在 ChatGPT 中打开{ $plugins_start }插件{ $plugins_end }，找到 { $solstone_start }solstone{ $solstone_end }，将你的 solstone.me 地址粘贴到 journal URL 中，然后连接。
+
+journal.window.agents.pair.chatgpt.short.address.label = 你的 solstone.me 地址（用于 ChatGPT 中的 solstone 插件）
+
+journal.window.agents.pair.code.copy.label = 复制配对码
+
+journal.window.agents.pair.code.expiry.expired = 此配对码已过期。
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+   *[other] 只能使用一次 · { $count } 分钟后过期。
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = 只能使用一次 · 不到 1 分钟后过期。
+
+journal.window.agents.pair.code.making = 正在生成配对码…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) 在运行你的 journal 的电脑上连接。先打开“与你的 journal 在同一台设备上的智能体”。
+
+journal.window.agents.pair.needs.relay = { $agent_name } 从互联网上发起连接，所以要先打开 solstone.me（或你自己的域名）。
+
+journal.window.agents.pair.pick.agent.first = 在上方选择智能体，即可获取配对码和设置步骤。
+
+journal.window.agents.pair.relay.turning.on = solstone.me 仍在开启中。就绪后再回到这里。
+
+journal.window.agents.pair.route.label = 连接途径
+
+journal.window.agents.pair.which.agent = 你要连接哪个智能体？
+
+journal.window.agents.permission.facets.choose = 选择此智能体能看到哪些分面
+
+journal.window.agents.permission.presets.label = 快速预设
+
+journal.window.agents.status.remote.lan.port = 你的 journal 所在电脑上的其他程序正在占用它的一个网络地址。
+
+journal.window.agents.status.remote.local.and.me = 你的 journal 所在电脑上的智能体能连上你的 journal。智能体也能从任何地方通过 solstone.me 连上它。
+
+journal.window.agents.status.remote.local.down = 你的 journal 所在电脑上的智能体现在连不上你的 journal。
+
+journal.window.agents.status.remote.local.me.offline = 你的 journal 所在电脑上的智能体能连上你的 journal。solstone.me 现在连不上它。
+
+journal.window.agents.status.remote.local.me.stopped = 你的 journal 所在电脑上的智能体能连上你的 journal。这个 journal 的 solstone.me 连接当前不可用。
+
+journal.window.agents.status.remote.local.only = 你的 journal 所在电脑上的智能体能连上你的 journal。
+
+journal.window.agents.status.remote.local.port = 你的 journal 所在电脑上的其他程序正在占用它的智能体地址。
+
+journal.window.oauth.closed.continue = 用我的配对码继续
+
+journal.window.oauth.closed.open.app = 打开 solstone 应用
+
+journal.window.oauth.closed.step.one = 打开你的 journal，前往“智能体 › 连接智能体”。
+
+journal.window.oauth.closed.step.three = 回到这个标签页，选择“用我的配对码继续”。
+
+journal.window.oauth.closed.step.two = 选择你的智能体，获取配对码。
+
+journal.window.oauth.code.matched = 配对码已匹配
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = 连接 { $client_name }（日常访问权限）
+
+journal.window.oauth.connect.with.everything = 连接 { $client_name }（使用“全部”预设）
+
+journal.window.oauth.error.locked.heading = 此配对码已锁定。
+
+journal.window.oauth.facets.all.detail = 涵盖你的整个 journal，包括未归入分面的条目以及你之后添加的任何分面。取消勾选即可将此智能体限制在特定分面内。
+
+journal.window.oauth.facets.choose.for = 选择 { $client_name } 能看到哪些分面
+
+journal.window.oauth.facets.empty.hint = 你的 journal 还没有分面。在创建分面之前，保持勾选“你的 journal 的所有分面”。
+
+journal.window.oauth.preset.custom = 自定义
+
+journal.window.oauth.preset.everyday = 日常
+
+journal.window.oauth.preset.everything = 全部
+
+journal.window.oauth.preset.label = 访问级别
+
+journal.window.oauth.receipt.band.everyday = 日常上下文
+
+journal.window.oauth.receipt.band.extras = 额外选项
+
+journal.window.oauth.receipt.band.sensitive = 个人与敏感内容
+
+journal.window.oauth.receipt.can.save = 可保存
+
+journal.window.oauth.receipt.extra.audio = 音频片段
+
+journal.window.oauth.receipt.extra.cycle = 经期与怀孕
+
+journal.window.oauth.receipt.extra.screenshots = 截图
+
+journal.window.oauth.receipt.facets.all = 你的 journal 的所有分面
+
+journal.window.oauth.receipt.facets.note = 涵盖你的整个 journal，包括未归入分面的条目以及你之后添加的任何分面
+
+journal.window.oauth.receipt.kinds = 种类
+
+journal.window.oauth.receipt.kinds.count.all = 已包含全部 { $total } 种
+
+journal.window.oauth.receipt.kinds.count.partial = 已包含 { $included } / { $total } 种 · 已排除 { $excluded } 种
+
+journal.window.oauth.receipt.own.notes = 它自己的笔记
+
+journal.window.oauth.receipt.sr.included = 已包含：
+
+journal.window.oauth.receipt.sr.not.included = 未包含：
+
+journal.window.oauth.receipt.status.included = 已包含
+
+journal.window.oauth.receipt.status.left.out = 已排除
+
+journal.window.oauth.receipt.status.partial = 已包含 { $included } / { $total } 项
+
+journal.window.oauth.reconnect.current.access = 当前访问权限
+
+journal.window.oauth.reconnect.edit.action = 编辑权限
+
+journal.window.oauth.reconnect.edit.heading = 更改 { $agent_name } 能看到的内容
+
+journal.window.oauth.step.one = 第 1 步，共 2 步
+
+journal.window.oauth.step.two = 第 2 步，共 2 步
+
+journal.window.oauth.step.two.reconnect = 第 2 步，共 2 步 · 重新连接

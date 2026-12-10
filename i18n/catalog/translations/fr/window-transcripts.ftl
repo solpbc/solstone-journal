@@ -5136,3 +5136,29 @@ journal.window.speakers.known.samples.loading = chargement des échantillons de 
 journal.window.speakers.known.samples.empty = aucun échantillon de voix enregistré.
 
 journal.window.speakers.known.samples.error = impossible de charger les échantillons de voix.
+
+journal.window.health.work.retry.wait = la réflexion a échoué plusieurs fois. ton journal attend quelques minutes avant de réessayer.
+
+journal.window.transcripts.moment.nav.label = éléments du même moment
+
+journal.window.transcripts.moment.nav.position = { $current } sur { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+    [one] { $count } élément
+    [many] { $count } d’éléments
+   *[other] { $count } éléments
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+    [one] { $count } photo
+    [many] { $count } de photos
+   *[other] { $count } photos
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+    [one] { $count } capture d’écran
+    [many] { $count } de captures d’écran
+   *[other] { $count } captures d’écran
+    }

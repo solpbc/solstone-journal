@@ -4325,3 +4325,150 @@ journal.window.thinking.confidential.off.body.dynamic.local = नया वि�
 
 journal.window.thinking.confidential.off.body.dynamic.pause = जब तक आप विश्लेषण का कोई दूसरा तरीका न चुनें, तब तक नया विश्लेषण रुकेगा। { $speech_clause } जर्नल में पहले से मौजूद हर चीज़ वैसी ही रहेगी। इसे यहाँ बंद करने से सेवा पोर्टल में कुछ नहीं बदलता।
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = ऑडियो को टेक्स्ट में बदलने का काम फिर आपके जर्नल के कंप्यूटर पर होगा, और { $language } वहाँ पहले से मौजूद बोली फ़ाइलों का इस्तेमाल करेगी, बिना किसी अतिरिक्त डाउनलोड के।
+
+journal.window.agents.connection.journals.computer = आपके जर्नल का कंप्यूटर
+
+journal.window.agents.error.local.network.closed = आपके नेटवर्क के डिवाइसों के लिए आपका जर्नल बंद है। "आपके नेटवर्क पर एजेंट" चालू करने से पहले उस कंप्यूटर पर स्थानीय नेटवर्क की पहुँच खोलें जिस पर आपका जर्नल चल रहा है।
+
+journal.window.agents.label.full.url = पूरा URL
+
+journal.window.agents.label.short.address = solstone.me पता
+
+journal.window.agents.lan.invalid.paired.closed = आपके जर्नल की सेटिंग्स फ़ाइल में इसके लिए ऐसा मान है जिसे जर्नल समझ नहीं पाता। इसलिए यह इसे बंद रखता है। वह मान बदलने के लिए जर्नल वाले कंप्यूटर पर स्थानीय नेटवर्क की पहुँच खोलें और फिर यहाँ यह सेटिंग चालू करें, या यह सेटिंग सीधे उसी कंप्यूटर पर चालू करें।
+
+journal.window.agents.lan.off.paired.closed = पहले उस कंप्यूटर पर स्थानीय नेटवर्क की पहुँच खोलें जिस पर आपका जर्नल चल रहा है, ताकि आपके Wi-Fi या VPN से जुड़े दूसरे डिवाइसों पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकें।
+
+journal.window.agents.me.pairing.cue = नया एजेंट कनेक्ट करने के लिए पहले "एजेंट कनेक्ट करें" से एक बार इस्तेमाल होने वाला जोड़ी बनाने का कोड चाहिए।
+
+journal.window.agents.own.minimized.note = स्थानीय एजेंट उसी कंप्यूटर पर होने पर सीधे कनेक्ट हो सकते हैं।
+
+journal.window.agents.pair.browser.check.prefix = आपका ब्राउज़र आपके जर्नल का पेज खोलता है। आगे बढ़ने से पहले जाँचें कि पता { $address } से शुरू होता है।
+
+journal.window.agents.pair.chatgpt.plugin = ChatGPT में { $plugins_start }Plugins{ $plugins_end } खोलें, { $solstone_start }solstone{ $solstone_end } ढूँढें, जर्नल URL में अपना solstone.me पता पेस्ट करें और कनेक्ट करें।
+
+journal.window.agents.pair.chatgpt.short.address.label = आपका solstone.me पता (ChatGPT में solstone प्लगइन के लिए)
+
+journal.window.agents.pair.code.copy.label = जोड़ी बनाने का कोड कॉपी करें
+
+journal.window.agents.pair.code.expiry.expired = इस कोड की समय सीमा खत्म हो गई है।
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+    [one] एक बार काम करता है · इसकी समय सीमा { $count } मिनट में खत्म हो जाएगी।
+   *[other] एक बार काम करता है · इसकी समय सीमा { $count } मिनट में खत्म हो जाएगी।
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = एक बार काम करता है · इसकी समय सीमा एक मिनट से भी कम में खत्म हो जाएगी।
+
+journal.window.agents.pair.code.making = जोड़ी बनाने का कोड बनाया जा रहा है…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) उस कंप्यूटर पर कनेक्ट होता है जिस पर आपका जर्नल चल रहा है। पहले "आपके जर्नल वाले डिवाइस पर एजेंट" चालू करें।
+
+journal.window.agents.pair.needs.relay = { $agent_name } वेब से कनेक्ट होता है, इसलिए पहले solstone.me (या अपना खुद का डोमेन) चालू करें।
+
+journal.window.agents.pair.pick.agent.first = ऊपर कोई एजेंट चुनें। फिर आपको उसके लिए जोड़ी बनाने का कोड और सेटअप के चरण मिलेंगे।
+
+journal.window.agents.pair.relay.turning.on = solstone.me अभी चालू हो रहा है। इसके तैयार होने पर यहाँ वापस आएँ।
+
+journal.window.agents.pair.route.label = कनेक्शन का रास्ता
+
+journal.window.agents.pair.which.agent = कौन-सा एजेंट कनेक्ट करना है?
+
+journal.window.agents.permission.facets.choose = चुनें कि यह एजेंट कौन-से पहलू देख सकता है
+
+journal.window.agents.permission.presets.label = त्वरित प्रीसेट
+
+journal.window.agents.status.remote.lan.port = आपके जर्नल वाले कंप्यूटर पर कोई दूसरा प्रोग्राम जर्नल के नेटवर्क पतों में से एक का इस्तेमाल कर रहा है।
+
+journal.window.agents.status.remote.local.and.me = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं। solstone.me के ज़रिए एजेंट कहीं से भी कनेक्ट हो सकते हैं।
+
+journal.window.agents.status.remote.local.down = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट अभी आपके जर्नल से कनेक्ट नहीं हो सकते।
+
+journal.window.agents.status.remote.local.me.offline = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं। solstone.me अभी आपके जर्नल से कनेक्ट नहीं हो पा रहा है।
+
+journal.window.agents.status.remote.local.me.stopped = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं। इस जर्नल पर solstone.me काम नहीं कर रहा।
+
+journal.window.agents.status.remote.local.only = आपके जर्नल वाले कंप्यूटर पर मौजूद एजेंट आपके जर्नल से कनेक्ट हो सकते हैं।
+
+journal.window.agents.status.remote.local.port = आपके जर्नल वाले कंप्यूटर पर कोई दूसरा प्रोग्राम जर्नल का वह पता इस्तेमाल कर रहा है जो एजेंटों के लिए है।
+
+journal.window.oauth.closed.continue = मेरे कोड के साथ जारी रखें
+
+journal.window.oauth.closed.open.app = solstone ऐप खोलें
+
+journal.window.oauth.closed.step.one = अपना जर्नल खोलें और "एजेंट" › "एजेंट कनेक्ट करें" पर जाएँ।
+
+journal.window.oauth.closed.step.three = इस टैब पर वापस आएँ और "मेरे कोड के साथ जारी रखें" चुनें।
+
+journal.window.oauth.closed.step.two = जोड़ी बनाने का कोड पाने के लिए अपना एजेंट चुनें।
+
+journal.window.oauth.code.matched = कोड मेल खा गया
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = रोज़मर्रा की पहुँच के साथ { $client_name } कनेक्ट करें
+
+journal.window.oauth.connect.with.everything = { $client_name } को "सब कुछ" प्रीसेट के साथ कनेक्ट करें
+
+journal.window.oauth.error.locked.heading = जोड़ी बनाने का यह कोड लॉक है।
+
+journal.window.oauth.facets.all.detail = यह विकल्प आपके पूरे जर्नल पर लागू होता है। इसमें बिना पहलू की प्रविष्टियाँ और वे सभी पहलू शामिल हैं जिन्हें आप बाद में जोड़ें। इस एजेंट की पहुँच चुनिंदा पहलुओं तक सीमित करने के लिए इस विकल्प से निशान हटाएँ।
+
+journal.window.oauth.facets.choose.for = चुनें कि { $client_name } कौन-से पहलू देख सकता है
+
+journal.window.oauth.facets.empty.hint = आपके जर्नल में अभी कोई पहलू नहीं है। जब तक आप कुछ पहलू न बना लें, तब तक "आपके जर्नल के सभी पहलू" को चुना रहने दें।
+
+journal.window.oauth.preset.custom = कस्टम
+
+journal.window.oauth.preset.everyday = रोज़मर्रा
+
+journal.window.oauth.preset.everything = सब कुछ
+
+journal.window.oauth.preset.label = पहुँच का स्तर
+
+journal.window.oauth.receipt.band.everyday = रोज़मर्रा का संदर्भ
+
+journal.window.oauth.receipt.band.extras = अतिरिक्त विकल्प
+
+journal.window.oauth.receipt.band.sensitive = व्यक्तिगत और संवेदनशील
+
+journal.window.oauth.receipt.can.save = सहेज सकता है
+
+journal.window.oauth.receipt.extra.audio = ऑडियो क्लिप
+
+journal.window.oauth.receipt.extra.cycle = मासिक चक्र और गर्भावस्था
+
+journal.window.oauth.receipt.extra.screenshots = स्क्रीनशॉट
+
+journal.window.oauth.receipt.facets.all = आपके जर्नल के सभी पहलू
+
+journal.window.oauth.receipt.facets.note = आपके पूरे जर्नल पर लागू, जिसमें बिना पहलू की प्रविष्टियाँ और वे सभी पहलू शामिल हैं जिन्हें आप बाद में जोड़ें
+
+journal.window.oauth.receipt.kinds = प्रकार
+
+journal.window.oauth.receipt.kinds.count.all = सभी { $total } शामिल
+
+journal.window.oauth.receipt.kinds.count.partial = { $total } में से { $included } शामिल · { $excluded } शामिल नहीं
+
+journal.window.oauth.receipt.own.notes = इसके अपने नोट
+
+journal.window.oauth.receipt.sr.included = शामिल:
+
+journal.window.oauth.receipt.sr.not.included = शामिल नहीं:
+
+journal.window.oauth.receipt.status.included = शामिल
+
+journal.window.oauth.receipt.status.left.out = शामिल नहीं
+
+journal.window.oauth.receipt.status.partial = { $total } में से { $included } शामिल
+
+journal.window.oauth.reconnect.current.access = मौजूदा पहुँच
+
+journal.window.oauth.reconnect.edit.action = अनुमतियाँ बदलें
+
+journal.window.oauth.reconnect.edit.heading = { $agent_name } को क्या देखने की अनुमति है, यह बदलें
+
+journal.window.oauth.step.one = 2 में से चरण 1
+
+journal.window.oauth.step.two = 2 में से चरण 2
+
+journal.window.oauth.step.two.reconnect = 2 में से चरण 2 · फिर कनेक्ट करें

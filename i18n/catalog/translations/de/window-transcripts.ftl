@@ -4696,3 +4696,26 @@ journal.window.speakers.known.samples.loading = Stimmproben werden geladen…
 journal.window.speakers.known.samples.empty = keine gespeicherten Stimmproben gefunden.
 
 journal.window.speakers.known.samples.error = Stimmproben konnten nicht geladen werden.
+
+journal.window.health.work.retry.wait = das Denken ist mehrmals fehlgeschlagen. dein Journal wartet ein paar Minuten bis zum nächsten Versuch.
+
+journal.window.transcripts.moment.nav.label = Elemente zu dieser Zeit
+
+journal.window.transcripts.moment.nav.position = { $current } von { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+    [one] { $count } Element
+   *[other] { $count } Elemente
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+    [one] { $count } Foto
+   *[other] { $count } Fotos
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+    [one] { $count } Bildschirmfoto
+   *[other] { $count } Bildschirmfotos
+    }

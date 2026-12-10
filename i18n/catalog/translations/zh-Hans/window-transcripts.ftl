@@ -4241,3 +4241,23 @@ journal.window.speakers.known.samples.loading = 正在加载声音样本…
 journal.window.speakers.known.samples.empty = 未找到已保存的声音样本。
 
 journal.window.speakers.known.samples.error = 无法加载声音样本。
+
+journal.window.health.work.retry.wait = 思考已多次失败。你的 journal 正在等待，几分钟后会重试。
+
+journal.window.transcripts.moment.nav.label = 这一时刻的各项内容
+
+journal.window.transcripts.moment.nav.position = { $current } / { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }，{ $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+   *[other] { $count } 项
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+   *[other] { $count } 张照片
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+   *[other] { $count } 张截图
+    }

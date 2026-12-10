@@ -4626,3 +4626,119 @@ journal.window.entities.voice.recording.removed = အသံဖိုင်ကိ
 journal.window.entities.voice.audio.unavailable = အသံနမူနာ မရရှိနိုင်ပါ
 
 journal.window.entities.voice.removed.done = အသံနမူနာကို ဖယ်ရှားပြီးပါပြီ။
+
+journal.window.entities.curation.notes.edit.helper.multi = { $facets } ရှိ ဤမှတ်စုကို အပ်ဒိတ်လုပ်မည်။ နေ့စဉ် အပ်ဒိတ်များက ပြင်ဆင်ထားသည့် မှတ်စုကို ထပ်မရေးပါ။ ယခင်ရက်များကို ပြန်ဖတ်လျှင်လည်း ယခင်စကားလုံးများ ပြန်ပေါ်မလာပါ။
+
+journal.window.entities.curation.notes.hide.toast.multi = { $facets } မှ မှတ်စုကို ဖျောက်ထားသည်။
+
+journal.window.entities.curation.notes.keep.effect = ဤမှတ်စုကို { $keep_facet } တွင် ဆက်ထားပြီး { $other_facets } မှ ဖျောက်ထားမည်။
+
+journal.window.entities.curation.notes.keep.heading = ဤမှတ်စုကို ကဏ္ဍတစ်ခုတည်းတွင် ဆက်ထား
+
+journal.window.entities.curation.notes.keep.submit = { $keep_facet } တွင် ဆက်ထား
+
+journal.window.entities.curation.notes.keep.toast = { $keep_facet } တွင် ဆက်ထားပြီး { $other_facets } မှ ဖျောက်ထားသည်။
+
+journal.window.entities.curation.notes.menu.keep = ကဏ္ဍတစ်ခုတည်းတွင် ဆက်ထား…
+
+journal.window.facets.activities.media.action.move = ရွှေ့…
+
+journal.window.facets.activities.media.action.move.label.photo = ရွှေ့… အခြားလုပ်ဆောင်ချက်သို့ ရွှေ့မည့် ဓာတ်ပုံ၊ { $time }
+
+journal.window.facets.activities.media.action.move.label.screenshot = ရွှေ့… အခြားလုပ်ဆောင်ချက်သို့ ရွှေ့မည့် မျက်နှာပြင်ပုံ၊ { $time }
+
+journal.window.facets.activities.media.action.remove = ဖယ်ရှား
+
+journal.window.facets.activities.media.action.remove.label.photo = ဖယ်ရှား — ဤလုပ်ဆောင်ချက်မှ ဖယ်ရှားမည့် ဓာတ်ပုံ၊ { $time }
+
+journal.window.facets.activities.media.action.remove.label.screenshot = ဖယ်ရှား — ဤလုပ်ဆောင်ချက်မှ ဖယ်ရှားမည့် မျက်နှာပြင်ပုံ၊ { $time }
+
+journal.window.facets.activities.media.action.restore = ပြန်ယူ
+
+journal.window.facets.activities.media.action.restore.label.photo = ပြန်ယူ — ဤလုပ်ဆောင်ချက်သို့ ပြန်တွဲထည့်မည့် ဓာတ်ပုံ၊ { $time }
+
+journal.window.facets.activities.media.action.restore.label.screenshot = ပြန်ယူ — ဤလုပ်ဆောင်ချက်သို့ ပြန်တွဲထည့်မည့် မျက်နှာပြင်ပုံ၊ { $time }
+
+journal.window.facets.activities.media.action.undo = ပြန်ရုပ်သိမ်း
+
+journal.window.facets.activities.media.heading = ပုံများ
+
+journal.window.facets.activities.media.kind.photo = ဓာတ်ပုံ
+
+journal.window.facets.activities.media.kind.screenshot = မျက်နှာပြင်ပုံ
+
+journal.window.facets.activities.media.load.failed = ပုံကို ဖွင့်မရပါ
+
+journal.window.facets.activities.media.move.cancel = ဤနေရာတွင် ဆက်ထား
+
+journal.window.facets.activities.media.move.current = လက်ရှိ
+
+journal.window.facets.activities.media.move.empty = ဤပုံကို ရွှေ့ရန် အချိန်နီးသည့် အခြားလုပ်ဆောင်ချက် မရှိပါ။
+
+journal.window.facets.activities.media.move.error = ထိုပုံကို ရွှေ့မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.facets.activities.media.move.filter.empty = ထိုရှာဖွေမှုနှင့် ကိုက်ညီသည့် လုပ်ဆောင်ချက် မရှိပါ။
+
+journal.window.facets.activities.media.move.filter.label = လုပ်ဆောင်ချက်များ စစ်ထုတ်
+
+journal.window.facets.activities.media.move.filter.placeholder = ခေါင်းစဉ်၊ ကဏ္ဍ သို့မဟုတ် အချိန်ဖြင့် ရှာဖွေ
+
+journal.window.facets.activities.media.move.group.nearby = အချိန်နီးသည့် လုပ်ဆောင်ချက်များ
+
+journal.window.facets.activities.media.move.group.other = အခြားလုပ်ဆောင်ချက်များ
+
+journal.window.facets.activities.media.move.heading.photo = ဓာတ်ပုံ ({ $time }) ကို အခြားလုပ်ဆောင်ချက်သို့ ရွှေ့
+
+journal.window.facets.activities.media.move.heading.screenshot = မျက်နှာပြင်ပုံ ({ $time }) ကို အခြားလုပ်ဆောင်ချက်သို့ ရွှေ့
+
+journal.window.facets.activities.media.move.receipt = "{ $activity_title }" သို့ ရွှေ့ပြီး။
+
+journal.window.facets.activities.media.open.image = ပုံအပြည့် ဖွင့်
+
+journal.window.facets.activities.media.open.label.photo = ဓာတ်ပုံ ဖွင့်၊ { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = ဓာတ်ပုံ ဖွင့်၊ { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot = မျက်နှာပြင်ပုံ ဖွင့်၊ { $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = မျက်နှာပြင်ပုံ ဖွင့်၊ { $time }: { $description }
+
+journal.window.facets.activities.media.relation.earlier = အစောပိုင်းမှ
+
+journal.window.facets.activities.media.relation.justafter = လုပ်ဆောင်ချက်အပြီး မကြာမီ
+
+journal.window.facets.activities.media.relation.justbefore = လုပ်ဆောင်ချက် မစမီ ခဏအလို
+
+journal.window.facets.activities.media.relation.nearby = အချိန်နီး
+
+journal.window.facets.activities.media.relation.ownerpinned = ကိုယ်တိုင် ထည့်ထားသည်
+
+journal.window.facets.activities.media.remove.error = ထိုပုံကို ဖယ်ရှားမရပါ။ ထပ်စမ်းပါ။
+
+journal.window.facets.activities.media.remove.receipt.photo = ဤလုပ်ဆောင်ချက်မှ ဖယ်ရှားပြီး။ ဓာတ်ပုံသည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
+
+journal.window.facets.activities.media.remove.receipt.screenshot = ဤလုပ်ဆောင်ချက်မှ ဖယ်ရှားပြီး။ မျက်နှာပြင်ပုံသည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
+
+journal.window.facets.activities.media.removed.moved.to = "{ $activity_title }" သို့ ရွှေ့ထားသည်
+
+journal.window.facets.activities.media.removed.note = ဖယ်ရှားထားသည့် ပုံများသည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိမည်ဖြစ်ပြီး သင် ပြန်မယူမချင်း ဤနေရာနှင့် ပြန်ဆက်စပ်မည် မဟုတ်ပါ။
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+   *[other] { $count } ပုံ ဖယ်ရှားထားသည်
+    }
+
+journal.window.facets.activities.media.restore.error = ထိုပုံကို ပြန်ယူမရပါ။ ထပ်စမ်းပါ။
+
+journal.window.facets.activities.media.restore.receipt = ဤလုပ်ဆောင်ချက်သို့ ပြန်ယူပြီး။
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+   *[other] ပုံ { $count } ပုံလုံး ပြ
+    }
+
+journal.window.facets.activities.media.show.fewer = အနည်းငယ်သာ ပြ
+
+journal.window.facets.activities.media.time.unknown = ရက်စွဲ မပါ
+
+journal.window.facets.activities.media.viewer.label.photo = ဓာတ်ပုံ ကြည့်ရန်
+
+journal.window.facets.activities.media.viewer.label.screenshot = မျက်နှာပြင်ပုံ ကြည့်ရန်

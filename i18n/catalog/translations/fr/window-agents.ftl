@@ -4451,3 +4451,151 @@ journal.window.thinking.confidential.off.body.dynamic.local = les prochaines ré
 
 journal.window.thinking.confidential.off.body.dynamic.pause = les prochaines réflexions sont suspendues jusqu’à ce que tu choisisses un autre mode de réflexion. { $speech_clause } tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = la transcription audio reprend sur l’ordinateur de ton journal, et { $language } utilisera des fichiers vocaux déjà présents sur place, sans téléchargement supplémentaire.
+
+journal.window.agents.connection.journals.computer = l’ordinateur de ton journal
+
+journal.window.agents.error.local.network.closed = ton journal est fermé aux appareils sur ton réseau. ouvre l’accès au réseau local sur l’ordinateur où tourne ton journal avant d’activer les agents sur ton réseau.
+
+journal.window.agents.label.full.url = URL complète
+
+journal.window.agents.label.short.address = adresse solstone.me
+
+journal.window.agents.lan.invalid.paired.closed = la valeur dans le fichier de paramètres de ton journal n’est pas reconnue. l’option reste donc désactivée. ouvre l’accès au réseau local sur l’ordinateur où tourne ton journal puis active cette option, ou active-la directement sur l’ordinateur de ton journal pour remplacer cette valeur.
+
+journal.window.agents.lan.off.paired.closed = pour permettre aux agents sur d’autres appareils de ton Wi-Fi ou VPN de joindre ton journal, ouvre d’abord l’accès au réseau local sur l’ordinateur où tourne ton journal.
+
+journal.window.agents.me.pairing.cue = avant de connecter un nouvel agent, choisis "connecter un agent" pour obtenir un code d’association à usage unique.
+
+journal.window.agents.own.minimized.note = les agents locaux peuvent se connecter directement s’ils sont sur le même ordinateur que ton journal.
+
+journal.window.agents.pair.browser.check.prefix = ton navigateur ouvre la page de ton journal. vérifie que l’adresse commence par { $address } avant de continuer.
+
+journal.window.agents.pair.chatgpt.plugin = dans ChatGPT, ouvre { $plugins_start }Plugins{ $plugins_end }, trouve { $solstone_start }solstone{ $solstone_end }, colle ton adresse solstone.me dans le champ prévu pour l’URL du journal, puis connecte l’agent.
+
+journal.window.agents.pair.chatgpt.short.address.label = ton adresse solstone.me (pour le plugin solstone dans ChatGPT)
+
+journal.window.agents.pair.code.copy.label = copier le code d’association
+
+journal.window.agents.pair.code.expiry.expired = ce code a expiré.
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+    [one] fonctionne une seule fois · expire dans { $count } min.
+    [many] fonctionne une seule fois · expire dans { $count } min.
+   *[other] fonctionne une seule fois · expire dans { $count } min.
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = fonctionne une seule fois · expire dans moins d’une minute.
+
+journal.window.agents.pair.code.making = génération d’un code d’association en cours…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) se connecte sur l’ordinateur où tourne ton journal. active d’abord les agents sur le même appareil que ton journal.
+
+journal.window.agents.pair.needs.relay = { $agent_name } se connecte depuis le web, donc active d’abord solstone.me (ou ton propre domaine).
+
+journal.window.agents.pair.pick.agent.first = choisis un agent ci-dessus pour obtenir son code d’association et les étapes de configuration.
+
+journal.window.agents.pair.relay.turning.on = solstone.me est encore en cours d’activation. reviens ici une fois qu’il sera prêt.
+
+journal.window.agents.pair.route.label = mode de connexion
+
+journal.window.agents.pair.which.agent = quel agent connectes-tu ?
+
+journal.window.agents.permission.facets.choose = choisis les facettes auxquelles cet agent peut accéder
+
+journal.window.agents.permission.presets.label = préréglages rapides
+
+journal.window.agents.status.remote.lan.port = sur l’ordinateur de ton journal, un autre programme utilise l’une des adresses réseau du journal.
+
+journal.window.agents.status.remote.local.and.me = les agents peuvent joindre ton journal depuis l’ordinateur où il tourne, mais aussi depuis n’importe où via solstone.me.
+
+journal.window.agents.status.remote.local.down = les agents sur l’ordinateur de ton journal ne peuvent pas joindre ton journal pour le moment.
+
+journal.window.agents.status.remote.local.me.offline = les agents sur l’ordinateur de ton journal peuvent joindre ton journal. solstone.me ne peut pas le joindre pour le moment.
+
+journal.window.agents.status.remote.local.me.stopped = les agents sur l’ordinateur de ton journal peuvent joindre ton journal. solstone.me ne fonctionne pas sur ce journal.
+
+journal.window.agents.status.remote.local.only = les agents sur l’ordinateur de ton journal peuvent joindre ton journal.
+
+journal.window.agents.status.remote.local.port = sur l’ordinateur de ton journal, un autre programme utilise l’adresse du journal destinée aux agents.
+
+journal.window.oauth.closed.continue = continuer avec mon code
+
+journal.window.oauth.closed.open.app = ouvrir l’app solstone
+
+journal.window.oauth.closed.step.one = ouvre ton journal et va dans agents › connecter un agent.
+
+journal.window.oauth.closed.step.three = reviens sur cet onglet et choisis "continuer avec mon code".
+
+journal.window.oauth.closed.step.two = choisis ton agent pour obtenir un code d’association.
+
+journal.window.oauth.code.matched = le code correspond
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = connecter { $client_name } avec le niveau d’accès "quotidien"
+
+journal.window.oauth.connect.with.everything = connecter { $client_name } avec le niveau d’accès "tout"
+
+journal.window.oauth.error.locked.heading = ce code d’association est verrouillé.
+
+journal.window.oauth.facets.all.detail = cette option couvre tout ton journal, y compris les entrées non classées et les facettes que tu ajouteras plus tard. décoche cette case pour limiter cet agent à des facettes précises.
+
+journal.window.oauth.facets.choose.for = choisis les facettes auxquelles { $client_name } peut accéder
+
+journal.window.oauth.facets.empty.hint = ton journal n’a pas encore de facettes. laisse la case "toutes les facettes de ton journal" cochée jusqu’à ce que tu en crées.
+
+journal.window.oauth.preset.custom = personnalisé
+
+journal.window.oauth.preset.everyday = quotidien
+
+journal.window.oauth.preset.everything = tout
+
+journal.window.oauth.preset.label = niveau d’accès
+
+journal.window.oauth.receipt.band.everyday = contexte du quotidien
+
+journal.window.oauth.receipt.band.extras = options supplémentaires
+
+journal.window.oauth.receipt.band.sensitive = personnel et sensible
+
+journal.window.oauth.receipt.can.save = peut enregistrer
+
+journal.window.oauth.receipt.extra.audio = extraits audio
+
+journal.window.oauth.receipt.extra.cycle = cycle et grossesse
+
+journal.window.oauth.receipt.extra.screenshots = captures d’écran
+
+journal.window.oauth.receipt.facets.all = toutes les facettes de ton journal
+
+journal.window.oauth.receipt.facets.note = cette option couvre tout ton journal, y compris les entrées non classées et les facettes que tu ajouteras plus tard
+
+journal.window.oauth.receipt.kinds = types
+
+journal.window.oauth.receipt.kinds.count.all = tous les { $total } inclus
+
+journal.window.oauth.receipt.kinds.count.partial = types inclus : { $included } sur { $total } · types exclus : { $excluded }
+
+journal.window.oauth.receipt.own.notes = ses propres notes
+
+journal.window.oauth.receipt.sr.included = inclus :
+
+journal.window.oauth.receipt.sr.not.included = non inclus :
+
+journal.window.oauth.receipt.status.included = groupe inclus
+
+journal.window.oauth.receipt.status.left.out = groupe exclu
+
+journal.window.oauth.receipt.status.partial = { $included } sur { $total } inclus
+
+journal.window.oauth.reconnect.current.access = accès actuel
+
+journal.window.oauth.reconnect.edit.action = modifier les autorisations
+
+journal.window.oauth.reconnect.edit.heading = modifier ce à quoi { $agent_name } peut accéder
+
+journal.window.oauth.step.one = étape 1 sur 2
+
+journal.window.oauth.step.two = étape 2 sur 2
+
+journal.window.oauth.step.two.reconnect = étape 2 sur 2 · reconnexion

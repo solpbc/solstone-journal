@@ -5027,3 +5027,121 @@ journal.window.entities.voice.recording.removed = Aufnahme aus deinem Journal en
 journal.window.entities.voice.audio.unavailable = Audioprobe nicht verfügbar
 
 journal.window.entities.voice.removed.done = Stimmprobe entfernt.
+
+journal.window.entities.curation.notes.edit.helper.multi = aktualisiert diese Notiz in { $facets }. tägliche Aktualisierungen überschreiben keine Notiz, die du bearbeitet hast. auch wenn ältere Tage erneut gelesen werden, kommt der frühere Wortlaut nicht zurück.
+
+journal.window.entities.curation.notes.hide.toast.multi = Notiz in { $facets } ausgeblendet.
+
+journal.window.entities.curation.notes.keep.effect = behält diese Notiz in { $keep_facet } und blendet sie in { $other_facets } aus.
+
+journal.window.entities.curation.notes.keep.heading = diese Notiz in einer Facette behalten
+
+journal.window.entities.curation.notes.keep.submit = in { $keep_facet } behalten
+
+journal.window.entities.curation.notes.keep.toast = in { $keep_facet } behalten; in { $other_facets } ausgeblendet.
+
+journal.window.entities.curation.notes.menu.keep = in einer Facette behalten…
+
+journal.window.facets.activities.media.action.move = verschieben…
+
+journal.window.facets.activities.media.action.move.label.photo = verschieben: Foto, { $time }, zu einer anderen Aktivität
+
+journal.window.facets.activities.media.action.move.label.screenshot = verschieben: Bildschirmfoto, { $time }, zu einer anderen Aktivität
+
+journal.window.facets.activities.media.action.remove = entfernen
+
+journal.window.facets.activities.media.action.remove.label.photo = entfernen: Foto, { $time }, aus dieser Aktivität
+
+journal.window.facets.activities.media.action.remove.label.screenshot = entfernen: Bildschirmfoto, { $time }, aus dieser Aktivität
+
+journal.window.facets.activities.media.action.restore = wiederherstellen
+
+journal.window.facets.activities.media.action.restore.label.photo = wiederherstellen: Verknüpfung des Fotos ({ $time }) mit dieser Aktivität
+
+journal.window.facets.activities.media.action.restore.label.screenshot = wiederherstellen: Verknüpfung des Bildschirmfotos ({ $time }) mit dieser Aktivität
+
+journal.window.facets.activities.media.action.undo = rückgängig machen
+
+journal.window.facets.activities.media.heading = Bilder
+
+journal.window.facets.activities.media.kind.photo = Foto
+
+journal.window.facets.activities.media.kind.screenshot = Bildschirmfoto
+
+journal.window.facets.activities.media.load.failed = Bild konnte nicht geladen werden
+
+journal.window.facets.activities.media.move.cancel = hier behalten
+
+journal.window.facets.activities.media.move.current = aktuell
+
+journal.window.facets.activities.media.move.empty = keine anderen zeitlich nahen Aktivitäten, zu denen du es verschieben kannst.
+
+journal.window.facets.activities.media.move.error = dieses Bild konnte nicht verschoben werden. versuch es noch einmal.
+
+journal.window.facets.activities.media.move.filter.empty = keine Aktivitäten passen zu dieser Suche.
+
+journal.window.facets.activities.media.move.filter.label = Aktivitäten filtern
+
+journal.window.facets.activities.media.move.filter.placeholder = nach Titel, Facette oder Zeit suchen
+
+journal.window.facets.activities.media.move.group.nearby = zeitlich nah
+
+journal.window.facets.activities.media.move.group.other = andere Aktivitäten
+
+journal.window.facets.activities.media.move.heading.photo = Foto ({ $time }) zu einer anderen Aktivität verschieben
+
+journal.window.facets.activities.media.move.heading.screenshot = Bildschirmfoto ({ $time }) zu einer anderen Aktivität verschieben
+
+journal.window.facets.activities.media.move.receipt = zu "{ $activity_title }" verschoben.
+
+journal.window.facets.activities.media.open.image = vollständiges Bild öffnen
+
+journal.window.facets.activities.media.open.label.photo = Foto öffnen, { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = Foto öffnen, { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot = Bildschirmfoto öffnen, { $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = Bildschirmfoto öffnen, { $time }: { $description }
+
+journal.window.facets.activities.media.relation.earlier = von früher
+
+journal.window.facets.activities.media.relation.justafter = kurz danach
+
+journal.window.facets.activities.media.relation.justbefore = kurz davor
+
+journal.window.facets.activities.media.relation.nearby = zeitlich nah
+
+journal.window.facets.activities.media.relation.ownerpinned = von dir hinzugefügt
+
+journal.window.facets.activities.media.remove.error = dieses Bild konnte nicht entfernt werden. versuch es noch einmal.
+
+journal.window.facets.activities.media.remove.receipt.photo = aus dieser Aktivität entfernt. das Foto bleibt in deinem Journal.
+
+journal.window.facets.activities.media.remove.receipt.screenshot = aus dieser Aktivität entfernt. das Bildschirmfoto bleibt in deinem Journal.
+
+journal.window.facets.activities.media.removed.moved.to = zu "{ $activity_title }" verschoben
+
+journal.window.facets.activities.media.removed.note = entfernte Bilder bleiben in deinem Journal und werden hier nicht wieder verknüpft, außer du stellst sie wieder her.
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+    [one] 1 entfernt
+   *[other] { $count } entfernt
+    }
+
+journal.window.facets.activities.media.restore.error = dieses Bild konnte nicht wiederhergestellt werden. versuch es noch einmal.
+
+journal.window.facets.activities.media.restore.receipt = Verknüpfung mit dieser Aktivität wiederhergestellt.
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+    [one] { $count } Bild anzeigen
+   *[other] alle { $count } Bilder anzeigen
+    }
+
+journal.window.facets.activities.media.show.fewer = weniger anzeigen
+
+journal.window.facets.activities.media.time.unknown = kein Datum
+
+journal.window.facets.activities.media.viewer.label.photo = Fotobetrachter
+
+journal.window.facets.activities.media.viewer.label.screenshot = Bildschirmfoto-Betrachter

@@ -4626,3 +4626,119 @@ journal.window.entities.voice.recording.removed = 录音已从你的日志中移
 journal.window.entities.voice.audio.unavailable = 音频样本不可用
 
 journal.window.entities.voice.removed.done = 已移除声音样本。
+
+journal.window.entities.curation.notes.edit.helper.multi = 会在 { $facets } 中更新这条笔记。每日更新不会覆盖你编辑过的笔记，重新读取较早日期的内容也不会恢复原来的措辞。
+
+journal.window.entities.curation.notes.hide.toast.multi = 这条笔记已从 { $facets } 中隐藏。
+
+journal.window.entities.curation.notes.keep.effect = 把这条笔记保留在 { $keep_facet } 中，并从 { $other_facets } 中隐藏。
+
+journal.window.entities.curation.notes.keep.heading = 把这条笔记只保留在单个分面中
+
+journal.window.entities.curation.notes.keep.submit = 保留在 { $keep_facet }
+
+journal.window.entities.curation.notes.keep.toast = 已保留在 { $keep_facet } 中；已从 { $other_facets } 中隐藏。
+
+journal.window.entities.curation.notes.menu.keep = 只保留在单个分面…
+
+journal.window.facets.activities.media.action.move = 移动到…
+
+journal.window.facets.activities.media.action.move.label.photo = 移动到另一项活动：照片，{ $time }
+
+journal.window.facets.activities.media.action.move.label.screenshot = 移动到另一项活动：截图，{ $time }
+
+journal.window.facets.activities.media.action.remove = 移除
+
+journal.window.facets.activities.media.action.remove.label.photo = 移除这项活动中的照片，{ $time }
+
+journal.window.facets.activities.media.action.remove.label.screenshot = 移除这项活动中的截图，{ $time }
+
+journal.window.facets.activities.media.action.restore = 恢复
+
+journal.window.facets.activities.media.action.restore.label.photo = 恢复照片到这项活动，{ $time }
+
+journal.window.facets.activities.media.action.restore.label.screenshot = 恢复截图到这项活动，{ $time }
+
+journal.window.facets.activities.media.action.undo = 撤销
+
+journal.window.facets.activities.media.heading = 图片
+
+journal.window.facets.activities.media.kind.photo = 照片
+
+journal.window.facets.activities.media.kind.screenshot = 截图
+
+journal.window.facets.activities.media.load.failed = 无法加载图片
+
+journal.window.facets.activities.media.move.cancel = 留在这里
+
+journal.window.facets.activities.media.move.current = 当前
+
+journal.window.facets.activities.media.move.empty = 没有其他时间相近的活动可选，无法移动这张图片。
+
+journal.window.facets.activities.media.move.error = 无法移动那张图片。重试。
+
+journal.window.facets.activities.media.move.filter.empty = 没有与搜索条件匹配的活动。
+
+journal.window.facets.activities.media.move.filter.label = 过滤活动
+
+journal.window.facets.activities.media.move.filter.placeholder = 按标题、分面或时间搜索
+
+journal.window.facets.activities.media.move.group.nearby = 时间相近
+
+journal.window.facets.activities.media.move.group.other = 其他活动
+
+journal.window.facets.activities.media.move.heading.photo = 将照片（{ $time }）移动到另一项活动
+
+journal.window.facets.activities.media.move.heading.screenshot = 将截图（{ $time }）移动到另一项活动
+
+journal.window.facets.activities.media.move.receipt = 已移动到“{ $activity_title }”。
+
+journal.window.facets.activities.media.open.image = 打开完整图像
+
+journal.window.facets.activities.media.open.label.photo = 打开照片，{ $time }
+
+journal.window.facets.activities.media.open.label.photo.described = 打开照片，{ $time }：{ $description }
+
+journal.window.facets.activities.media.open.label.screenshot = 打开截图，{ $time }
+
+journal.window.facets.activities.media.open.label.screenshot.described = 打开截图，{ $time }：{ $description }
+
+journal.window.facets.activities.media.relation.earlier = 更早之前
+
+journal.window.facets.activities.media.relation.justafter = 活动结束后不久
+
+journal.window.facets.activities.media.relation.justbefore = 活动开始前不久
+
+journal.window.facets.activities.media.relation.nearby = 时间相近
+
+journal.window.facets.activities.media.relation.ownerpinned = 由你添加
+
+journal.window.facets.activities.media.remove.error = 无法移除那张图片。重试。
+
+journal.window.facets.activities.media.remove.receipt.photo = 已从这项活动中移除。照片仍留在你的 journal 里。
+
+journal.window.facets.activities.media.remove.receipt.screenshot = 已从这项活动中移除。截图仍留在你的 journal 里。
+
+journal.window.facets.activities.media.removed.moved.to = 已移动到“{ $activity_title }”
+
+journal.window.facets.activities.media.removed.note = 已移除的图片仍留在你的 journal 里；除非你恢复，否则不会再次关联到这里。
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+   *[other] 已移除 { $count } 张
+    }
+
+journal.window.facets.activities.media.restore.error = 无法恢复那张图片。重试。
+
+journal.window.facets.activities.media.restore.receipt = 已恢复到这项活动。
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+   *[other] 显示所有 { $count } 张图片
+    }
+
+journal.window.facets.activities.media.show.fewer = 显示更少
+
+journal.window.facets.activities.media.time.unknown = 无日期
+
+journal.window.facets.activities.media.viewer.label.photo = 照片查看器
+
+journal.window.facets.activities.media.viewer.label.screenshot = 截图查看器

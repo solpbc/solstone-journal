@@ -3773,3 +3773,151 @@ journal.window.thinking.confidential.off.body.dynamic.local = il nuovo ragioname
 
 journal.window.thinking.confidential.off.body.dynamic.pause = il nuovo ragionamento si mette in pausa finché non scegli un altro modo per ragionare. { $speech_clause } quello che è già nel tuo diario resta com'è. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = la trascrizione audio torna sul computer del tuo diario, e { $language } userà i file del parlato già presenti lì, senza alcun download aggiuntivo.
+
+journal.window.agents.connection.journals.computer = il computer del tuo diario
+
+journal.window.agents.error.local.network.closed = il tuo diario è chiuso ai dispositivi sulla tua rete. apri l'accesso alla rete locale sul computer che esegue il tuo diario prima di attivare gli agenti sulla tua rete.
+
+journal.window.agents.label.full.url = URL completo
+
+journal.window.agents.label.short.address = indirizzo solstone.me
+
+journal.window.agents.lan.invalid.paired.closed = il tuo diario non riconosce il valore di questa opzione nel file delle impostazioni, quindi la tiene disattiva. per sostituire quel valore, apri l'accesso alla rete locale sul computer che esegue il tuo diario e poi attiva qui l'opzione, oppure attivala direttamente su quel computer.
+
+journal.window.agents.lan.off.paired.closed = per consentire agli agenti su altri dispositivi della tua rete wifi o VPN di connettersi al tuo diario, apri prima l'accesso alla rete locale sul computer che esegue il tuo diario.
+
+journal.window.agents.me.pairing.cue = per connettere un nuovo agente serve prima un codice di abbinamento monouso da "connetti un agente".
+
+journal.window.agents.own.minimized.note = gli agenti locali possono connettersi direttamente quando sono sullo stesso computer.
+
+journal.window.agents.pair.browser.check.prefix = il tuo browser apre la pagina del tuo diario. controlla che l'indirizzo inizi con { $address } prima di continuare.
+
+journal.window.agents.pair.chatgpt.plugin = in ChatGPT, apri { $plugins_start }Plugins{ $plugins_end }, trova { $solstone_start }solstone{ $solstone_end }, incolla il tuo indirizzo solstone.me nell'URL del diario e connetti.
+
+journal.window.agents.pair.chatgpt.short.address.label = il tuo indirizzo solstone.me (per il plugin di solstone in ChatGPT)
+
+journal.window.agents.pair.code.copy.label = copia il codice di abbinamento
+
+journal.window.agents.pair.code.expiry.expired = questo codice è scaduto.
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+    [one] funziona una volta · scade tra { $count } min.
+    [many] funziona una volta · scade tra { $count } min.
+   *[other] funziona una volta · scade tra { $count } min.
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = funziona una volta · scade tra meno di un minuto.
+
+journal.window.agents.pair.code.making = creazione di un codice di abbinamento in corso…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) si connette sul computer che esegue il tuo diario. attiva prima gli agenti sullo stesso dispositivo del tuo diario.
+
+journal.window.agents.pair.needs.relay = { $agent_name } si connette dal web, quindi attiva prima solstone.me (o il tuo dominio).
+
+journal.window.agents.pair.pick.agent.first = scegli un agente qui sopra per ottenere il suo codice di abbinamento e i passaggi di configurazione.
+
+journal.window.agents.pair.relay.turning.on = l'attivazione di solstone.me è ancora in corso. torna qui appena il servizio sarà pronto.
+
+journal.window.agents.pair.route.label = percorso di connessione
+
+journal.window.agents.pair.which.agent = quale agente vuoi connettere?
+
+journal.window.agents.permission.facets.choose = scegli quali faccette può vedere questo agente
+
+journal.window.agents.permission.presets.label = preimpostazioni rapide
+
+journal.window.agents.status.remote.lan.port = qualcos'altro sul computer del tuo diario sta usando uno dei suoi indirizzi di rete.
+
+journal.window.agents.status.remote.local.and.me = gli agenti sul computer del tuo diario, e ovunque tramite solstone.me, possono connettersi al tuo diario.
+
+journal.window.agents.status.remote.local.down = gli agenti sul computer del tuo diario non possono connettersi al tuo diario ora.
+
+journal.window.agents.status.remote.local.me.offline = gli agenti sul computer del tuo diario possono connettersi al tuo diario. al momento solstone.me non riesce a connettersi.
+
+journal.window.agents.status.remote.local.me.stopped = gli agenti sul computer del tuo diario possono connettersi al tuo diario. solstone.me non funziona su quel computer.
+
+journal.window.agents.status.remote.local.only = gli agenti sul computer del tuo diario possono connettersi al tuo diario.
+
+journal.window.agents.status.remote.local.port = qualcos'altro sul computer del tuo diario sta usando il suo indirizzo per gli agenti.
+
+journal.window.oauth.closed.continue = continua con il mio codice
+
+journal.window.oauth.closed.open.app = apri l'app di solstone
+
+journal.window.oauth.closed.step.one = apri il tuo diario e vai su agenti › connetti un agente.
+
+journal.window.oauth.closed.step.three = torna a questa scheda e scegli "continua con il mio codice".
+
+journal.window.oauth.closed.step.two = scegli il tuo agente per ottenere un codice di abbinamento.
+
+journal.window.oauth.code.matched = il codice corrisponde
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = connetti { $client_name } con accesso per uso quotidiano
+
+journal.window.oauth.connect.with.everything = connetti { $client_name } con accesso a tutto
+
+journal.window.oauth.error.locked.heading = questo codice di abbinamento è bloccato.
+
+journal.window.oauth.facets.all.detail = copre tutto il tuo diario, inclusi gli elementi senza faccetta e tutte le faccette che aggiungi dopo. deseleziona per limitare questo agente a faccette specifiche.
+
+journal.window.oauth.facets.choose.for = scegli quali faccette può vedere { $client_name }
+
+journal.window.oauth.facets.empty.hint = il tuo diario non ha ancora faccette. lascia selezionata la casella "tutte le faccette del tuo diario" finché non ne crei qualcuna.
+
+journal.window.oauth.preset.custom = personalizzato
+
+journal.window.oauth.preset.everyday = uso quotidiano
+
+journal.window.oauth.preset.everything = tutto
+
+journal.window.oauth.preset.label = livello di accesso
+
+journal.window.oauth.receipt.band.everyday = contesto quotidiano
+
+journal.window.oauth.receipt.band.extras = opzioni extra
+
+journal.window.oauth.receipt.band.sensitive = personali e sensibili
+
+journal.window.oauth.receipt.can.save = può salvare
+
+journal.window.oauth.receipt.extra.audio = clip audio
+
+journal.window.oauth.receipt.extra.cycle = ciclo e gravidanza
+
+journal.window.oauth.receipt.extra.screenshots = screenshot
+
+journal.window.oauth.receipt.facets.all = tutte le faccette del tuo diario
+
+journal.window.oauth.receipt.facets.note = copre tutto il tuo diario, inclusi gli elementi senza faccetta e tutte le faccette che aggiungi dopo
+
+journal.window.oauth.receipt.kinds = tipi
+
+journal.window.oauth.receipt.kinds.count.all = tutti e { $total } inclusi
+
+journal.window.oauth.receipt.kinds.count.partial = inclusi: { $included } su { $total } · esclusi: { $excluded }
+
+journal.window.oauth.receipt.own.notes = le proprie note
+
+journal.window.oauth.receipt.sr.included = tipo incluso:
+
+journal.window.oauth.receipt.sr.not.included = tipo non incluso:
+
+journal.window.oauth.receipt.status.included = gruppo incluso
+
+journal.window.oauth.receipt.status.left.out = gruppo escluso
+
+journal.window.oauth.receipt.status.partial = tipi inclusi: { $included } su { $total }
+
+journal.window.oauth.reconnect.current.access = accesso attuale
+
+journal.window.oauth.reconnect.edit.action = modifica i permessi
+
+journal.window.oauth.reconnect.edit.heading = cambia cosa può vedere { $agent_name }
+
+journal.window.oauth.step.one = passaggio 1 di 2
+
+journal.window.oauth.step.two = passaggio 2 di 2
+
+journal.window.oauth.step.two.reconnect = passaggio 2 di 2 · riconnessione

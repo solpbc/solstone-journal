@@ -3751,3 +3751,151 @@ journal.window.thinking.confidential.off.body.dynamic.local = el razonamiento nu
 
 journal.window.thinking.confidential.off.body.dynamic.pause = el razonamiento nuevo se pausa hasta que elijas otra forma de razonar. { $speech_clause } todo lo que ya está en tu diario se queda como está. desactivar esta opción aquí no cambia nada en el portal de servicios.
 journal.window.thinking.confidential.off.speech.clause.will.use.installed = la transcripción de audio vuelve a la computadora de tu diario, y { $language } usará archivos de habla que ya están ahí, sin descarga adicional.
+
+journal.window.agents.connection.journals.computer = la computadora de tu diario
+
+journal.window.agents.error.local.network.closed = tu diario está cerrado a los dispositivos de tu red. abre el acceso a la red local en la computadora donde funciona tu diario antes de activar agentes en tu red.
+
+journal.window.agents.label.full.url = URL completa
+
+journal.window.agents.label.short.address = dirección de solstone.me
+
+journal.window.agents.lan.invalid.paired.closed = el archivo de configuración de tu diario tiene un valor para esta opción que tu diario no entiende, así que la mantiene desactivada. abre el acceso a la red local en la computadora donde funciona tu diario y luego activa esta opción, o actívala ahí, para reemplazar ese valor.
+
+journal.window.agents.lan.off.paired.closed = para permitir que los agentes en otros dispositivos de tu wifi o VPN se conecten con tu diario, abre primero el acceso a la red local en la computadora donde funciona tu diario.
+
+journal.window.agents.me.pairing.cue = para conectar un agente nuevo, primero debes obtener un código de vinculación de un solo uso en "conectar un agente".
+
+journal.window.agents.own.minimized.note = los agentes locales pueden conectarse directamente si están en la computadora donde funciona tu diario.
+
+journal.window.agents.pair.browser.check.prefix = tu navegador abre la página de tu diario. revisa que la dirección empiece con { $address } antes de continuar.
+
+journal.window.agents.pair.chatgpt.plugin = en ChatGPT, abre { $plugins_start }Plugins{ $plugins_end }, busca { $solstone_start }solstone{ $solstone_end }, pega tu dirección de solstone.me en la URL del diario y conecta.
+
+journal.window.agents.pair.chatgpt.short.address.label = tu dirección de solstone.me (para el plugin de solstone en ChatGPT)
+
+journal.window.agents.pair.code.copy.label = copiar código de vinculación
+
+journal.window.agents.pair.code.expiry.expired = este código venció.
+
+journal.window.agents.pair.code.expiry.minutes = { $quantity ->
+    [one] funciona una vez · vence en { $count } min.
+    [many] funciona una vez · vence en { $count } min.
+   *[other] funciona una vez · vence en { $count } min.
+    }
+
+journal.window.agents.pair.code.expiry.under.minute = funciona una vez · vence en menos de un minuto.
+
+journal.window.agents.pair.code.making = creando un código de vinculación…
+
+journal.window.agents.pair.needs.local = Tiles (tiles.run) se conecta en la computadora donde funciona tu diario. activa primero agentes en el mismo dispositivo que tu diario.
+
+journal.window.agents.pair.needs.relay = { $agent_name } se conecta desde la web, así que activa primero solstone.me (o tu propio dominio).
+
+journal.window.agents.pair.pick.agent.first = elige un agente arriba para obtener su código de vinculación y los pasos de configuración.
+
+journal.window.agents.pair.relay.turning.on = solstone.me todavía se está activando. vuelve aquí cuando esté listo.
+
+journal.window.agents.pair.route.label = ruta de conexión
+
+journal.window.agents.pair.which.agent = ¿qué agente vas a conectar?
+
+journal.window.agents.permission.facets.choose = elige qué facetas puede ver este agente
+
+journal.window.agents.permission.presets.label = preajustes rápidos
+
+journal.window.agents.status.remote.lan.port = otra cosa en la computadora de tu diario está usando una de las direcciones de red del diario.
+
+journal.window.agents.status.remote.local.and.me = los agentes en la computadora de tu diario, y en cualquier lugar a través de solstone.me, pueden conectar con tu diario.
+
+journal.window.agents.status.remote.local.down = los agentes en la computadora de tu diario no pueden conectar con tu diario ahora mismo.
+
+journal.window.agents.status.remote.local.me.offline = los agentes en la computadora de tu diario pueden conectar con tu diario. solstone.me no conecta con tu diario ahora mismo.
+
+journal.window.agents.status.remote.local.me.stopped = los agentes en la computadora de tu diario pueden conectar con tu diario. solstone.me no funciona en esa computadora.
+
+journal.window.agents.status.remote.local.only = los agentes en la computadora de tu diario pueden conectar con tu diario.
+
+journal.window.agents.status.remote.local.port = otra cosa en la computadora de tu diario está usando la dirección del diario para agentes.
+
+journal.window.oauth.closed.continue = continuar con mi código
+
+journal.window.oauth.closed.open.app = abrir la app de solstone
+
+journal.window.oauth.closed.step.one = abre tu diario y ve a agentes › conectar un agente.
+
+journal.window.oauth.closed.step.three = vuelve a esta pestaña y elige "continuar con mi código".
+
+journal.window.oauth.closed.step.two = elige tu agente para obtener un código de vinculación.
+
+journal.window.oauth.code.matched = el código coincidió
+
+journal.window.oauth.code.placeholder = XXXX XXXX
+
+journal.window.oauth.connect.with.everyday = conectar { $client_name } con acceso cotidiano
+
+journal.window.oauth.connect.with.everything = conectar { $client_name } con acceso a todo
+
+journal.window.oauth.error.locked.heading = este código de vinculación está bloqueado.
+
+journal.window.oauth.facets.all.detail = abarca tu diario completo, incluidas las entradas sin faceta y cualquier faceta que agregues después. desmarca esta opción para limitar este agente a facetas específicas.
+
+journal.window.oauth.facets.choose.for = elige qué facetas puede ver { $client_name }
+
+journal.window.oauth.facets.empty.hint = tu diario todavía no tiene facetas. mantén marcada la casilla "todas las facetas de tu diario" hasta que crees algunas.
+
+journal.window.oauth.preset.custom = personalizado
+
+journal.window.oauth.preset.everyday = cotidiano
+
+journal.window.oauth.preset.everything = todo
+
+journal.window.oauth.preset.label = nivel de acceso
+
+journal.window.oauth.receipt.band.everyday = contexto cotidiano
+
+journal.window.oauth.receipt.band.extras = opciones adicionales
+
+journal.window.oauth.receipt.band.sensitive = personal y sensible
+
+journal.window.oauth.receipt.can.save = puede guardar
+
+journal.window.oauth.receipt.extra.audio = fragmentos de audio
+
+journal.window.oauth.receipt.extra.cycle = ciclo y embarazo
+
+journal.window.oauth.receipt.extra.screenshots = capturas de pantalla
+
+journal.window.oauth.receipt.facets.all = todas las facetas de tu diario
+
+journal.window.oauth.receipt.facets.note = abarca tu diario completo, incluidas las entradas sin faceta y cualquier faceta que agregues después
+
+journal.window.oauth.receipt.kinds = tipos
+
+journal.window.oauth.receipt.kinds.count.all = todos los { $total } incluidos
+
+journal.window.oauth.receipt.kinds.count.partial = { $included } de { $total } incluidos · { $excluded } sin incluir
+
+journal.window.oauth.receipt.own.notes = sus propias notas
+
+journal.window.oauth.receipt.sr.included = tipo incluido:
+
+journal.window.oauth.receipt.sr.not.included = tipo no incluido:
+
+journal.window.oauth.receipt.status.included = grupo incluido
+
+journal.window.oauth.receipt.status.left.out = sin incluir
+
+journal.window.oauth.receipt.status.partial = el acceso incluye { $included } de { $total }
+
+journal.window.oauth.reconnect.current.access = acceso actual
+
+journal.window.oauth.reconnect.edit.action = editar permisos
+
+journal.window.oauth.reconnect.edit.heading = cambiar lo que { $agent_name } puede ver
+
+journal.window.oauth.step.one = paso 1 de 2
+
+journal.window.oauth.step.two = paso 2 de 2
+
+journal.window.oauth.step.two.reconnect = paso 2 de 2 · reconectar

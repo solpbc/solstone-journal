@@ -4246,3 +4246,23 @@ journal.window.speakers.known.samples.loading = အသံနမူနာမျ�
 journal.window.speakers.known.samples.empty = သိမ်းထားသော အသံနမူနာများ မတွေ့ပါ။
 
 journal.window.speakers.known.samples.error = အသံနမူနာများကို ဖွင့်၍မရပါ။
+
+journal.window.health.work.retry.wait = စဉ်းစားမှု အကြိမ်အနည်းငယ် မအောင်မြင်ခဲ့ပါ။ ထပ်မစမ်းမီ သင့်ဂျာနယ်က မိနစ်အနည်းငယ် စောင့်နေသည်။
+
+journal.window.transcripts.moment.nav.label = ဤအချိန်ရှိ အရာများ
+
+journal.window.transcripts.moment.nav.position = { $total } အနက် { $current }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }၊ { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+   *[other] အရာ { $count } ခု
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+   *[other] ဓာတ်ပုံ { $count } ပုံ
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+   *[other] မျက်နှာပြင်ပုံ { $count } ပုံ
+    }

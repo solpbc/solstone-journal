@@ -4241,3 +4241,23 @@ journal.window.speakers.known.samples.loading = กำลังโหลดต�
 journal.window.speakers.known.samples.empty = ไม่พบตัวอย่างเสียงที่บันทึกไว้
 
 journal.window.speakers.known.samples.error = ไม่สามารถโหลดตัวอย่างเสียงได้
+
+journal.window.health.work.retry.wait = การคิดไม่สำเร็จหลายครั้ง journal ของคุณกำลังรอสักสองสามนาทีก่อนลองอีกครั้ง
+
+journal.window.transcripts.moment.nav.label = รายการในช่วงเวลานี้
+
+journal.window.transcripts.moment.nav.position = { $current } จาก { $total }
+
+journal.window.transcripts.moment.stack.accessible = { $summary } { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+   *[other] { $count } รายการ
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+   *[other] รูปภาพ { $count } รูป
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+   *[other] ภาพหน้าจอ { $count } ภาพ
+    }

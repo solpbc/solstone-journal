@@ -4694,3 +4694,26 @@ journal.window.speakers.known.samples.loading = గొంతు నమూనా�
 journal.window.speakers.known.samples.empty = సేవ్ చేసిన గొంతు నమూనాలు ఏవీ కనబడలేదు.
 
 journal.window.speakers.known.samples.error = గొంతు నమూనాలను లోడ్ చేయలేకపోయాము.
+
+journal.window.health.work.retry.wait = ఆలోచన పలుమార్లు విఫలమైంది. మళ్ళీ ప్రయత్నించే ముందు మీ జర్నల్ కొన్ని నిమిషాలు వేచి ఉంది.
+
+journal.window.transcripts.moment.nav.label = ఈ సమయంలోని అంశాలు
+
+journal.window.transcripts.moment.nav.position = { $total } లో { $current }
+
+journal.window.transcripts.moment.stack.accessible = { $summary }, { $details }
+
+journal.window.transcripts.moment.stack.items = { $count_quantity ->
+    [one] { $count } అంశం
+   *[other] { $count } అంశాలు
+    }
+
+journal.window.transcripts.moment.stack.photos = { $count_quantity ->
+    [one] { $count } ఫోటో
+   *[other] { $count } ఫోటోలు
+    }
+
+journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
+    [one] { $count } స్క్రీన్‌షాట్
+   *[other] { $count } స్క్రీన్‌షాట్‌లు
+    }
