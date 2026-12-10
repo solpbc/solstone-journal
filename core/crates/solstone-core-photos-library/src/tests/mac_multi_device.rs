@@ -719,6 +719,35 @@ fn d6_scan_changes_removed_id_on_mac_preserves_iphone_copy_and_pending_received(
     let decisions = load_decisions(journal).unwrap();
     assert_eq!(decisions.len(), 1);
     assert_eq!(decisions[0].id, "p-shared");
+
+    // The Mac never saw the reply and sends the same request again. The cloud-merged
+    // `m-shared` no longer resolves through the Mac's aliases, and a replay must not
+    // mint a `Gone` of its own for it or touch the iPhone's pending copy.
+    let wanted_path = holding_root(journal).join("wanted/state.json");
+    let aliases_path = holding_root(journal).join("selection/aliases.json");
+    let wanted_before = fs::read(&wanted_path).unwrap();
+    let aliases_before = fs::read(&aliases_path).unwrap();
+    scan_changes_with_client(
+        journal,
+        cid_mac,
+        Vec::new(),
+        vec!["m-shared".to_owned(), "m-only".to_owned()],
+        Some(std_catalog()),
+        Some("authorized"),
+        Some(0),
+        Some(27),
+        Some("macos"),
+    )
+    .unwrap();
+    assert!(raw_file.is_file());
+    assert_eq!(fs::read(&wanted_path).unwrap(), wanted_before);
+    assert_eq!(fs::read(&aliases_path).unwrap(), aliases_before);
+    assert!(
+        !load_wanted_state(journal)
+            .unwrap()
+            .assets
+            .contains_key("m-shared")
+    );
 }
 
 #[test]

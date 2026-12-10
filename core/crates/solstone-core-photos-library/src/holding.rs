@@ -440,6 +440,15 @@ fn device_old_dir(journal: &Path, cid: &str) -> PathBuf {
         .join(format!("{}.old", device_scan_key(cid)))
 }
 
+/// A device's next committed generation while a delta writes it. Only that writer and
+/// unpair remove it; every reader skips it by name, so an unfinished generation is never
+/// read, promoted or merged.
+fn device_next_dir(journal: &Path, cid: &str) -> PathBuf {
+    holding_root(journal)
+        .join("scan/devices")
+        .join(format!("{}.next", device_scan_key(cid)))
+}
+
 fn ensure_holding_dirs(journal: &Path) -> Result<PathBuf, String> {
     let config_dir = journal.join("config");
     create_directory_with_mode(&config_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
@@ -456,6 +465,13 @@ thread_local! {
     /// How long this thread waits for the holding lock.
     pub(crate) static HOLDING_LOCK_TIMEOUT: std::cell::Cell<Duration> =
         const { std::cell::Cell::new(Duration::from_secs(15)) };
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Fails a delta's generation write after this many batch files, as a crash would.
+    pub(crate) static FAIL_GENERATION_AFTER_BATCHES: std::cell::Cell<Option<usize>> =
+        const { std::cell::Cell::new(None) };
 }
 
 pub(crate) fn lock_holding(journal: &Path) -> Result<FileLock, String> {
@@ -2223,23 +2239,54 @@ fn legacy_flat_completed_owner_cid(state: &HoldingState, devices: &DevicesFile) 
     LEGACY_FLAT_OWNER_CID.to_owned()
 }
 
-fn write_canonical_batches(dir: &Path, rows: &[ScanAssetRow]) -> Result<(), String> {
-    create_directory_with_mode(dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    if let Ok(entries) = fs::read_dir(dir) {
+/// Commits a device's whole new inventory generation, crash-safely: the batches, the
+/// meta and every other file are written into `<key>.next/`, which then replaces the
+/// committed dir through the same backup-and-rename swap a full scan's promote uses.
+/// A crash or error before the swap leaves the committed inventory untouched; one during
+/// the swap is undone by `recover_interrupted_swap_dirs`.
+fn commit_device_generation(
+    journal: &Path,
+    cid: &str,
+    rows: &[ScanAssetRow],
+    meta: &DeviceScanMeta,
+    new_catalog: Option<&[SmartAlbumCatalogEntry]>,
+) -> Result<(), String> {
+    let committed = device_scan_dir(journal, cid);
+    let next = device_next_dir(journal, cid);
+    if next.exists() {
+        fs::remove_dir_all(&next).map_err(|e| e.to_string())?;
+    }
+    create_directory_with_mode(&next, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    // Carry every non-batch file, so nothing the committed dir holds is dropped by the swap.
+    if let Ok(entries) = fs::read_dir(&committed) {
         for entry in entries.filter_map(Result::ok) {
-            if entry
-                .file_name()
+            let name = entry.file_name();
+            let is_batch = name
                 .to_str()
-                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"))
-            {
-                let _ = fs::remove_file(entry.path());
+                .is_some_and(|n| n.starts_with("batch-") && n.ends_with(".json"));
+            if is_batch || !entry.file_type().is_ok_and(|t| t.is_file()) {
+                continue;
             }
+            let bytes = fs::read(entry.path()).map_err(|e| e.to_string())?;
+            atomic_replace(next.join(&name), &bytes, PRIVATE_FILE).map_err(|e| e.to_string())?;
         }
     }
+    if let Some(catalog) = new_catalog {
+        write_json_private(&next.join("smart_albums.json"), &catalog)?;
+    }
+    write_json_private(&next.join("meta.json"), meta)?;
+    write_batches_into(&next, rows)?;
+    promote_dir_to_committed(journal, cid, &next)
+}
+
+fn write_batches_into(dir: &Path, rows: &[ScanAssetRow]) -> Result<(), String> {
     for (idx, chunk) in rows.chunks(1_000).enumerate() {
-        let batch_path = dir.join(format!("batch-{idx:06}.json"));
+        #[cfg(test)]
+        if FAIL_GENERATION_AFTER_BATCHES.with(std::cell::Cell::get) == Some(idx) {
+            return Err("injected failure while writing a device generation".to_owned());
+        }
         write_json_compact_private(
-            &batch_path,
+            &dir.join(format!("batch-{idx:06}.json")),
             &ScanBatchFile {
                 batch_index: idx as u32,
                 rows: chunk.to_vec(),
@@ -2436,7 +2483,10 @@ fn cleanup_orphaned_staging_dirs(journal: &Path, keep_cid: Option<&str>) {
 }
 
 fn promote_staging_to_committed(journal: &Path, cid: &str) -> Result<(), String> {
-    let staging = device_staging_dir(journal, cid);
+    promote_dir_to_committed(journal, cid, &device_staging_dir(journal, cid))
+}
+
+fn promote_dir_to_committed(journal: &Path, cid: &str, source: &Path) -> Result<(), String> {
     let committed = device_scan_dir(journal, cid);
     let backup = device_old_dir(journal, cid);
     if backup.exists() {
@@ -2446,7 +2496,7 @@ fn promote_staging_to_committed(journal: &Path, cid: &str) -> Result<(), String>
     if had_committed {
         fs::rename(&committed, &backup).map_err(|e| e.to_string())?;
     }
-    if let Err(err) = fs::rename(&staging, &committed) {
+    if let Err(err) = fs::rename(source, &committed) {
         if had_committed && !committed.exists() && backup.exists() {
             let _ = fs::rename(&backup, &committed);
         }
@@ -2461,6 +2511,7 @@ fn promote_staging_to_committed(journal: &Path, cid: &str) -> Result<(), String>
 fn is_committed_device_dir_name(name: &str) -> bool {
     !name.ends_with(".staging")
         && !name.ends_with(".old")
+        && !name.ends_with(".next")
         && !name.starts_with('.')
         && !name.is_empty()
 }
@@ -3449,6 +3500,10 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
     if old_dir.exists() {
         let _ = fs::remove_dir_all(&old_dir);
     }
+    let next_dir = device_next_dir(journal, cid);
+    if next_dir.exists() {
+        let _ = fs::remove_dir_all(&next_dir);
+    }
 
     let mut wanted = load_wanted_state(journal)?;
     if wanted.prune_device(cid) {
@@ -4161,6 +4216,9 @@ pub fn scan_changes_with_client(
     client_platform: Option<&str>,
 ) -> Result<SelectionSummary, String> {
     let lock = lock_enabled_holding(journal)?;
+    // A delta interrupted mid-swap left only `<key>.old`; restore it before deciding
+    // whether this device has a committed scan.
+    recover_interrupted_swap_dirs(journal);
     let mut state = load_holding_state(journal)?;
     state.require_finished_scan_batches()?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
@@ -4341,7 +4399,14 @@ pub fn scan_changes_with_client(
     };
 
     let effective_catalog = smart_albums.as_deref().or(existing_catalog.as_deref());
-    let (rows_changed, own_total_rows, own_rows_opt, resolved_mode) = if incoming_rows.is_empty()
+    let (
+        rows_changed,
+        own_total_rows,
+        own_rows_opt,
+        resolved_mode,
+        removals_held,
+        removals_present,
+    ) = if incoming_rows.is_empty()
         && removed_ids.is_empty()
         && !catalog_changed
         && !had_contract_error
@@ -4360,16 +4425,18 @@ pub fn scan_changes_with_client(
             .as_ref()
             .map(|m| m.items_total)
             .unwrap_or(state.scan_items_total);
-        (false, count, None, mode)
+        (false, count, None, mode, BTreeSet::new(), BTreeSet::new())
     } else {
         let mut by_id: BTreeMap<String, ScanAssetRow> = read_own_rows()?
             .into_iter()
             .map(|r| (r.id.clone(), r))
             .collect();
         let mut changed = false;
+        let mut removals_held: BTreeSet<String> = BTreeSet::new();
         for rid in &removed_ids {
             if by_id.remove(rid).is_some() {
                 changed = true;
+                removals_held.insert(rid.clone());
             }
         }
         for row in incoming_rows {
@@ -4378,6 +4445,11 @@ pub fn scan_changes_with_client(
                 changed = true;
             }
         }
+        let removals_present: BTreeSet<String> = removed_ids
+            .iter()
+            .filter(|rid| by_id.contains_key(rid.as_str()))
+            .cloned()
+            .collect();
         let merged: Vec<ScanAssetRow> = by_id.into_values().collect();
         let mode = match resolve_smart_album_mode(&merged, effective_catalog, &device_opts) {
             Ok(m) => m,
@@ -4390,13 +4462,29 @@ pub fn scan_changes_with_client(
             } else {
                 None
             };
-        (changed, total, rows_opt, mode)
+        (
+            changed,
+            total,
+            rows_opt,
+            mode,
+            removals_held,
+            removals_present,
+        )
     };
 
     // Snapshot canonical IDs & cloud_ids of removed local IDs before mutating this device's scan.
     let prev_aliases = load_aliases(journal)?.unwrap_or_default();
+    // Only an id this device actually stopped holding is a removal: one in its inventory
+    // before this request (or still in its aliases, when a crash cut the last request off
+    // before the selection rebuild) and absent after it. A replayed request, an id this
+    // device never held, or an id removed and re-added in one request marks nothing gone.
     let prev_removed: Vec<(String, String, Option<String>)> = removed_ids
         .iter()
+        .filter(|rid| {
+            !removals_present.contains(rid.as_str())
+                && (removals_held.contains(rid.as_str())
+                    || prev_aliases.canonical_for_device_local(cid, rid).is_some())
+        })
         .map(|rid| {
             let canonical = prev_aliases
                 .canonical_for_device_local(cid, rid)
@@ -4413,12 +4501,6 @@ pub fn scan_changes_with_client(
     let _root = ensure_holding_dirs(journal)?;
     migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
     create_directory_with_mode(&device_dir, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    if catalog_changed && let Some(catalog) = smart_albums.as_ref() {
-        write_json_private(&device_dir.join("smart_albums.json"), catalog)?;
-    }
-    if rows_changed && let Some(rows) = own_rows_opt.as_deref() {
-        write_canonical_batches(&device_dir, rows)?;
-    }
     let mut updated_meta = cid_meta.unwrap_or(DeviceScanMeta {
         schema: 1,
         cid: cid.to_owned(),
@@ -4442,12 +4524,16 @@ pub fn scan_changes_with_client(
         }
     }
     updated_meta.last_scan_at = Some(now.clone());
-    if rows_changed
-        || catalog_changed
-        || had_contract_error
-        || !device_dir.join("meta.json").is_file()
-    {
-        write_json_private(&device_dir.join("meta.json"), &updated_meta)?;
+    if rows_changed && let Some(rows) = own_rows_opt.as_deref() {
+        let new_catalog = smart_albums.as_deref().filter(|_| catalog_changed);
+        commit_device_generation(journal, cid, rows, &updated_meta, new_catalog)?;
+    } else {
+        if catalog_changed && let Some(catalog) = smart_albums.as_ref() {
+            write_json_private(&device_dir.join("smart_albums.json"), catalog)?;
+        }
+        if catalog_changed || had_contract_error || !device_dir.join("meta.json").is_file() {
+            write_json_private(&device_dir.join("meta.json"), &updated_meta)?;
+        }
     }
 
     let multi_device = committed_device_cids(journal, &state, &devices).len() >= 2;

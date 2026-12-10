@@ -115,6 +115,7 @@ mod tests {
 
     #[cfg(feature = "full-tests")]
     mod contention;
+    mod delta_generation;
     mod mac_multi_device;
     mod photo_collections;
     mod receipt;
