@@ -160,9 +160,36 @@ struct DurableComponentIntent {
     cancelled: bool,
     completed: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    manifest_sha256: Option<String>,
+    #[serde(default)]
+    wake_pending: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     terminal_state: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     terminal_reason: Option<String>,
+}
+
+fn intent_matches_active_pin(
+    ent: &DurableComponentIntent,
+    runtime_probe: Option<&NativeSpeechRuntimeProbe>,
+) -> bool {
+    match (
+        ent.manifest_sha256.as_deref(),
+        runtime_probe.and_then(NativeSpeechRuntimeProbe::pin),
+    ) {
+        (Some(intent_sha), Some(pin)) => intent_sha == pin.manifest_sha256(),
+        _ => true,
+    }
+}
+
+fn is_descriptor_sealed_locally(
+    manager: &sp::HostSpeechPackManager,
+    desc: &sp::FamilyDescriptor,
+) -> bool {
+    desc.to_artifact_generation().ok().is_some_and(|inv| {
+        let gen_dir = inv.directory(&manager.paths().generations_root());
+        sp::disk::generation_structurally_complete_for_inventory(&inv, &gen_dir)
+    })
 }
 
 fn scope_intent_key(scope: &sp::JournalScope) -> String {
@@ -448,6 +475,7 @@ struct SpeechPackWakeBridge {
     scope: sp::JournalScope,
     catalog: ReleaseCatalog,
     hosted_caps: HostedSpeechCapabilities,
+    disk_provider: Arc<dyn sp::DiskSpaceProvider>,
     runtime_probe: Option<Arc<NativeSpeechRuntimeProbe>>,
     wake_coordinator: Arc<SpeechWakeCoordinator>,
     wake_sink: Arc<dyn SpeechWakeSink>,
@@ -523,6 +551,7 @@ impl sp::WakeSink for SpeechPackWakeBridge {
             scope: self.scope.clone(),
             policy,
             corrupt_config: false,
+            disk_provider: Arc::clone(&self.disk_provider),
             runtime_probe: self.runtime_probe.clone(),
             component_jobs: None,
         };
@@ -552,6 +581,7 @@ struct ReadOnlyManagerReadiness {
     scope: sp::JournalScope,
     policy: JournalSpeechPackPolicy,
     corrupt_config: bool,
+    disk_provider: Arc<dyn sp::DiskSpaceProvider>,
     runtime_probe: Option<Arc<NativeSpeechRuntimeProbe>>,
     component_jobs: Option<Arc<ComponentJobCoordinator>>,
 }
@@ -569,6 +599,7 @@ impl HostSpeechReadiness for ReadOnlyManagerReadiness {
         finalize_host_snapshot(
             &self.manager,
             &self.scope,
+            Some(self.disk_provider.as_ref()),
             self.runtime_probe.as_deref(),
             self.component_jobs.as_deref(),
             demand,
@@ -761,6 +792,7 @@ impl LiveHostSpeechPackService {
             scope: scope.clone(),
             catalog: catalog.clone(),
             hosted_caps: hosted_caps.clone(),
+            disk_provider: Arc::clone(&disk_provider),
             runtime_probe: runtime_probe.clone(),
             wake_coordinator: Arc::clone(&wake_coordinator),
             wake_sink: Arc::clone(&wake_sink),
@@ -937,18 +969,38 @@ impl LiveHostSpeechPackService {
         }
         let has_component_intent = {
             let store = read_component_intent_store_read_only(&self.manager.paths().state_root);
+            let cache_root = &self.manager.paths().cache_root;
             store
                 .journals
                 .get(&scope_intent_key(&self.scope))
                 .is_some_and(|j| {
                     !j.pending_cold_cancels.is_empty()
                         || j.families.values().any(|f| {
-                            !f.cancelled
-                                && !f.completed
+                            if f.cancelled {
+                                return false;
+                            }
+                            let current_verified = self.runtime_probe.as_deref().is_some_and(|p| {
+                                self.manager
+                                    .catalog()
+                                    .family(&f.family_id)
+                                    .is_some_and(|desc| {
+                                        matches!(
+                                            p.inspect_component_status(desc, Some(cache_root)),
+                                            SpeechComponentStatus::Verified(_)
+                                        )
+                                    })
+                            });
+                            if f.wake_pending {
+                                return intent_matches_active_pin(f, self.runtime_probe.as_deref())
+                                    || current_verified;
+                            }
+                            !f.completed
                                 && matches!(
                                     f.terminal_state.as_deref(),
                                     None | Some("offline_retrying")
                                 )
+                                && intent_matches_active_pin(f, self.runtime_probe.as_deref())
+                                && !current_verified
                         })
                 })
         };
@@ -1184,6 +1236,7 @@ impl LiveHostSpeechPackService {
         // Durably commit journal-bound operation_id + claim_epoch BEFORE spawning helper I/O.
         let scope_key = scope_intent_key(&self.scope);
         let journal_id = self.scope.journal_id.clone();
+        let pin_manifest_sha256 = pin.manifest_sha256().to_owned();
         let intent_record = mutate_component_intent_store(&self.manager.paths().state_root, |st| {
             st.next_epoch = st.next_epoch.saturating_add(1).max(1);
             let epoch = st.next_epoch;
@@ -1200,6 +1253,8 @@ impl LiveHostSpeechPackService {
                 repair_corrupt,
                 cancelled: false,
                 completed: false,
+                manifest_sha256: Some(pin_manifest_sha256.clone()),
+                wake_pending: false,
                 terminal_state: None,
                 terminal_reason: None,
             };
@@ -1263,6 +1318,14 @@ impl LiveHostSpeechPackService {
         let bg_claim_epoch = intent_record.claim_epoch;
         let bg_progress = Arc::clone(&progress);
         let bg_cancel = Arc::clone(&cancel);
+        let bg_wake_coordinator = Arc::clone(&self.wake_coordinator);
+        let bg_wake_sink = Arc::clone(&self.wake_sink);
+        let bg_wake_retry_notify = Arc::clone(&self.wake_retry_notify);
+        let bg_catalog = self.catalog.clone();
+        let bg_hosted_caps = self.hosted_caps.clone();
+        let bg_disk_provider = Arc::clone(&self.disk_provider);
+        let bg_os = self.os;
+        let bg_arch = self.arch;
         let bg_claimant = claimant_id.unwrap_or_else(|| {
             format!(
                 "component:{}:{}",
@@ -1371,7 +1434,18 @@ impl LiveHostSpeechPackService {
                             });
                             return;
                         }
+                        let demand_2a = to_2a_demand(&bg_demand);
+                        let intent_2a = sp::JournalSpeechIntent {
+                            auto_download: policy.auto_download,
+                            opted_out: false,
+                        };
+                        let was_already_ready = !cur.explicit_install
+                            && bg_manager.probe(&demand_2a, intent_2a).state
+                                == sp::HostPackReadinessState::Ready;
                         // Mark component phase completed atomically ONLY if still current.
+                        // If the model generation was already active in 2A before this automatic
+                        // helper upgrade, mark `wake_pending = true` so transient wake faults
+                        // remain retryable across coordinator backoff ticks.
                         let still_owned = mutate_component_intent_store(&bg_state_root, |st| {
                             if let Some(ent) = st.journals.get_mut(&bg_scope_key).and_then(|j| {
                                 j.get_mut_for(&bg_demand.family_id, &bg_demand.language_tag)
@@ -1380,6 +1454,9 @@ impl LiveHostSpeechPackService {
                                 && !ent.cancelled
                             {
                                 ent.completed = true;
+                                if was_already_ready {
+                                    ent.wake_pending = true;
+                                }
                                 true
                             } else {
                                 false
@@ -1391,7 +1468,6 @@ impl LiveHostSpeechPackService {
                         if !still_owned || bg_cancel.load(Ordering::Acquire) {
                             return;
                         }
-                        let demand_2a = to_2a_demand(&bg_demand);
                         if cur.explicit_install {
                             let metered = if cur.allow_metered {
                                 sp::MeteredOverride::AllowOnce
@@ -1400,11 +1476,51 @@ impl LiveHostSpeechPackService {
                             };
                             let _ = bg_manager.start_install(&demand_2a, metered);
                         } else {
-                            let intent_2a = sp::JournalSpeechIntent {
-                                auto_download: policy.auto_download,
-                                opted_out: false,
-                            };
-                            let _ = bg_manager.ensure_demand(&demand_2a, intent_2a, &bg_claimant);
+                            let after =
+                                bg_manager.ensure_demand(&demand_2a, intent_2a, &bg_claimant);
+                            if was_already_ready {
+                                let outcome = if after.state == sp::HostPackReadinessState::Ready {
+                                    deliver_post_component_wake(
+                                        &bg_manager,
+                                        &bg_journal_root,
+                                        &bg_scope,
+                                        &bg_catalog,
+                                        &bg_hosted_caps,
+                                        &bg_disk_provider,
+                                        &bg_probe,
+                                        &bg_wake_coordinator,
+                                        bg_wake_sink.as_ref(),
+                                        bg_os,
+                                        bg_arch,
+                                    )
+                                } else {
+                                    PostComponentWakeOutcome::PermanentStop
+                                };
+                                match outcome {
+                                    PostComponentWakeOutcome::Delivered
+                                    | PostComponentWakeOutcome::PermanentStop => {
+                                        let _ =
+                                            mutate_component_intent_store(&bg_state_root, |st| {
+                                                if let Some(ent) = st
+                                                    .journals
+                                                    .get_mut(&bg_scope_key)
+                                                    .and_then(|j| {
+                                                        j.get_mut_for(
+                                                            &bg_demand.family_id,
+                                                            &bg_demand.language_tag,
+                                                        )
+                                                    })
+                                                    && ent.operation_id == bg_op_id
+                                                {
+                                                    ent.wake_pending = false;
+                                                }
+                                            });
+                                    }
+                                    PostComponentWakeOutcome::TransientRetry => {
+                                        bg_wake_retry_notify.notify_one();
+                                    }
+                                }
+                            }
                         }
                     }
                     ComponentInstallOutcome::Cancelled => {
@@ -1490,14 +1606,27 @@ impl LiveHostSpeechPackService {
         snap.operation_epoch = job.operation_epoch;
         snap.claim_epoch = Some(job.claim_epoch);
         snap.reason_code = None;
+        let model_already_sealed = is_descriptor_sealed_locally(&self.manager, descriptor);
         if let Some(a) = arch {
-            let model_rem = model_total.saturating_sub(snap.transfer.resumable_bytes);
-            let helper_rem = a.saturating_sub(prog.bytes_downloaded.max(resumable_bytes));
-            snap.transfer.runtime_bytes = Some(a);
-            snap.transfer.bytes_received = Some(prog.bytes_downloaded);
-            snap.transfer.bytes_total = Some(model_total.saturating_add(a));
-            snap.transfer.incremental_bytes = Some(model_rem.saturating_add(helper_rem));
-            snap.transfer.total_bytes_complete = true;
+            if model_already_sealed {
+                let helper_resumed = resumable_bytes.min(a);
+                let helper_rem = a.saturating_sub(prog.bytes_downloaded.max(helper_resumed));
+                snap.transfer.runtime_bytes = Some(a);
+                snap.transfer.resumable_bytes = helper_resumed;
+                snap.transfer.bytes_received = Some(prog.bytes_downloaded);
+                snap.transfer.bytes_total = Some(a);
+                snap.transfer.incremental_bytes = Some(helper_rem);
+                snap.transfer.total_bytes_complete = true;
+            } else {
+                let model_rem = model_total.saturating_sub(snap.transfer.resumable_bytes);
+                let helper_rem = a.saturating_sub(prog.bytes_downloaded.max(resumable_bytes));
+                snap.transfer.runtime_bytes = Some(a);
+                snap.transfer.bytes_received = Some(prog.bytes_downloaded);
+                snap.transfer.bytes_total = Some(model_total.saturating_add(a));
+                snap.transfer.incremental_bytes = Some(model_rem.saturating_add(helper_rem));
+                snap.transfer.total_bytes_complete = true;
+            }
+            snap.transfer = snap.transfer.clone().normalized();
         }
         snap
     }
@@ -1629,6 +1758,7 @@ impl LiveHostSpeechPackService {
         Ok(finalize_host_snapshot(
             &self.manager,
             &self.scope,
+            Some(self.disk_provider.as_ref()),
             self.runtime_probe.as_deref(),
             Some(&self.component_jobs),
             demand,
@@ -1798,6 +1928,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
         finalize_host_snapshot(
             &self.manager,
             &self.scope,
+            Some(self.disk_provider.as_ref()),
             self.runtime_probe.as_deref(),
             Some(&self.component_jobs),
             demand,
@@ -1855,15 +1986,19 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
         let demand_2a = to_2a_demand(demand);
 
         // Pre-mutation native runtime check for admitted/mintable uninstalled auto-download packs
+        // AND for already-sealed model packs whose newly pinned helper generation is EligibleMissing
         // (clean/dark/unmintable/manual/suppressed paths perform zero component mutations!).
         if policy.auto_download && !policy.is_suppressed(&demand.language_tag) {
             let ro_2a = self.manager.probe(&demand_2a, intent);
-            if ro_2a.usable_generation.is_none()
+            let eligible_for_component_gate = (ro_2a.usable_generation.is_none()
                 && matches!(
                     ro_2a.state,
                     sp::HostPackReadinessState::NotInstalledAuto
                         | sp::HostPackReadinessState::OfflineRetrying
-                )
+                ))
+                || (ro_2a.usable_generation.is_some()
+                    && ro_2a.state == sp::HostPackReadinessState::Ready);
+            if eligible_for_component_gate
                 && let Ok(family) = self.preflight_catalog_and_mint(&demand_2a)
                 && let Some(probe) = self.runtime_probe.as_ref()
             {
@@ -1875,7 +2010,16 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                         resumable_bytes,
                         disk_required_bytes,
                     } => {
-                        if self.worker_mode {
+                        if probe.installer().is_none() {
+                            let out = failed_runtime_snapshot(
+                                convert_snapshot(ro_2a, None),
+                                "speech_runtime_missing",
+                            );
+                            drop(policy_lock);
+                            drop(target_use);
+                            return out;
+                        }
+                        if self.worker_mode && ro_2a.usable_generation.is_none() {
                             // Short-lived transcribe workers NEVER download or extract the helper!
                             // Fall through to 2A's pre-shutdown `ensure_demand` to commit durable
                             // pending demand and emit `speech.pack_demand` to the host coordinator.
@@ -1885,6 +2029,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                                 let mut out = finalize_host_snapshot(
                                     &self.manager,
                                     &self.scope,
+                                    Some(self.disk_provider.as_ref()),
                                     self.runtime_probe.as_deref(),
                                     Some(&self.component_jobs),
                                     demand,
@@ -1919,9 +2064,22 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                                 disk_required_bytes,
                             ) {
                                 Ok(model_req) => {
-                                    // Drop L2 and L1 BEFORE launching helper thread (zero L1-L5 during transfer!).
+                                    // Drop L2 and L1 BEFORE emitting bus demand or launching helper thread.
                                     drop(policy_lock);
                                     drop(target_use);
+                                    if self.worker_mode {
+                                        let _ = emit_speech_pack_demand(&self.journal_root, demand);
+                                        return finalize_host_snapshot(
+                                            &self.manager,
+                                            &self.scope,
+                                            Some(self.disk_provider.as_ref()),
+                                            self.runtime_probe.as_deref(),
+                                            Some(&self.component_jobs),
+                                            demand,
+                                            &policy,
+                                            convert_snapshot(ro_2a, None),
+                                        );
+                                    }
                                     return match self.launch_component_then_model_job(
                                         demand,
                                         &family,
@@ -1951,6 +2109,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                                     let mut out = finalize_host_snapshot(
                                         &self.manager,
                                         &self.scope,
+                                        Some(self.disk_provider.as_ref()),
                                         self.runtime_probe.as_deref(),
                                         Some(&self.component_jobs),
                                         demand,
@@ -1980,6 +2139,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                         let mut out = finalize_host_snapshot(
                             &self.manager,
                             &self.scope,
+                            Some(self.disk_provider.as_ref()),
                             self.runtime_probe.as_deref(),
                             Some(&self.component_jobs),
                             demand,
@@ -2018,6 +2178,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
         finalize_host_snapshot(
             &self.manager,
             &self.scope,
+            Some(self.disk_provider.as_ref()),
             self.runtime_probe.as_deref(),
             Some(&self.component_jobs),
             demand,
@@ -2103,7 +2264,11 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                         let base = self.probe(demand);
                         return match err {
                             SpeechRuntimeVerifyError::RuntimeInvalid(code) => {
-                                Err(failed_runtime_snapshot(base, code))
+                                if code == "speech_runtime_missing" && probe.installer().is_some() {
+                                    Err(base)
+                                } else {
+                                    Err(failed_runtime_snapshot(base, code))
+                                }
                             }
                             SpeechRuntimeVerifyError::GenerationMissingOrInvalid(code) => {
                                 Err(failed_integrity_snapshot(base, code))
@@ -2116,6 +2281,7 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
             Err(snap) => Err(finalize_host_snapshot(
                 &self.manager,
                 &self.scope,
+                Some(self.disk_provider.as_ref()),
                 self.runtime_probe.as_deref(),
                 Some(&self.component_jobs),
                 demand,
@@ -2199,6 +2365,7 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
             let snapshot = finalize_host_snapshot(
                 &self.manager,
                 &self.scope,
+                Some(self.disk_provider.as_ref()),
                 self.runtime_probe.as_deref(),
                 Some(&self.component_jobs),
                 demand,
@@ -2246,6 +2413,7 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
         let snapshot = finalize_host_snapshot(
             &self.manager,
             &self.scope,
+            Some(self.disk_provider.as_ref()),
             self.runtime_probe.as_deref(),
             Some(&self.component_jobs),
             demand,
@@ -2389,6 +2557,7 @@ impl HostSpeechPackControl for LiveHostSpeechPackService {
         Ok(finalize_host_snapshot(
             &self.manager,
             &self.scope,
+            Some(self.disk_provider.as_ref()),
             self.runtime_probe.as_deref(),
             Some(&self.component_jobs),
             demand,
@@ -2972,6 +3141,10 @@ pub fn reconcile_journal_speech_state(
                                     )
                                     && !policy.is_suppressed(&f.language_tag)
                                     && (f.explicit_install || policy.auto_download)
+                                    && intent_matches_active_pin(
+                                        f,
+                                        service.runtime_probe.as_deref(),
+                                    )
                             })
                             .cloned()
                             .collect()
@@ -3261,6 +3434,7 @@ pub fn reconcile_journal_speech_state(
                     scope: service.scope.clone(),
                     policy: policy.clone(),
                     corrupt_config: false,
+                    disk_provider: Arc::clone(&service.disk_provider),
                     runtime_probe: service.runtime_probe.clone(),
                     component_jobs: Some(Arc::clone(&service.component_jobs)),
                 };
@@ -3421,9 +3595,33 @@ pub fn reconcile_journal_speech_state(
         scope: service.scope.clone(),
         policy: final_policy,
         corrupt_config: false,
+        disk_provider: Arc::clone(&service.disk_provider),
         runtime_probe: service.runtime_probe.clone(),
         component_jobs: Some(Arc::clone(&service.component_jobs)),
     };
+    let pre_wake_pending_ops: Vec<(String, String, String)> =
+        if component_intents_path(&service.manager.paths().state_root).exists() {
+            let scope_key = scope_intent_key(&service.scope);
+            read_component_intent_store_read_only(&service.manager.paths().state_root)
+                .journals
+                .get(&scope_key)
+                .map(|j| {
+                    j.families
+                        .values()
+                        .filter(|f| f.wake_pending)
+                        .map(|f| {
+                            (
+                                f.family_id.clone(),
+                                f.language_tag.clone(),
+                                f.operation_id.clone(),
+                            )
+                        })
+                        .collect()
+                })
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
     report.wake_report = service.wake_coordinator.wake_runnable(
         &service.journal_root,
         final_read.config.as_ref(),
@@ -3435,6 +3633,20 @@ pub fn reconcile_journal_speech_state(
         service.arch,
     );
     drop(guard);
+    if report.wake_report.errors.is_empty() && !pre_wake_pending_ops.is_empty() {
+        let scope_key = scope_intent_key(&service.scope);
+        let _ = mutate_component_intent_store(&service.manager.paths().state_root, |st| {
+            if let Some(j) = st.journals.get_mut(&scope_key) {
+                for (family_id, language_tag, op_id) in &pre_wake_pending_ops {
+                    if let Some(ent) = j.get_mut_for(family_id, language_tag)
+                        && ent.operation_id == *op_id
+                    {
+                        ent.wake_pending = false;
+                    }
+                }
+            }
+        });
+    }
     Ok(report)
 }
 
@@ -3530,11 +3742,82 @@ fn failed_integrity_snapshot(mut snap: HostPackSnapshot, reason: &str) -> HostPa
     snap
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PostComponentWakeOutcome {
+    Delivered,
+    PermanentStop,
+    TransientRetry,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn deliver_post_component_wake(
+    manager: &Arc<sp::HostSpeechPackManager>,
+    journal_root: &Path,
+    scope: &sp::JournalScope,
+    catalog: &ReleaseCatalog,
+    hosted_caps: &HostedSpeechCapabilities,
+    disk_provider: &Arc<dyn sp::DiskSpaceProvider>,
+    runtime_probe: &Arc<NativeSpeechRuntimeProbe>,
+    wake_coordinator: &Arc<SpeechWakeCoordinator>,
+    wake_sink: &dyn SpeechWakeSink,
+    os: &'static str,
+    arch: &'static str,
+) -> PostComponentWakeOutcome {
+    if whole_journal_restore_blocks(journal_root) {
+        return PostComponentWakeOutcome::TransientRetry;
+    }
+    let Ok(target_use) = begin_target_use(journal_root) else {
+        return PostComponentWakeOutcome::TransientRetry;
+    };
+    let root = target_use.root();
+    if root.revalidate_canonical_binding().is_err()
+        || journal_binding_id_for(journal_root) != scope.journal_id
+    {
+        return PostComponentWakeOutcome::PermanentStop;
+    }
+    let Ok(config_read) = read_journal_config_bound(root.as_ref()) else {
+        return PostComponentWakeOutcome::PermanentStop;
+    };
+    let policy = match config_read.config.as_ref() {
+        Some(map) => match read_journal_speech_pack_policy_strict(map) {
+            Ok(policy) => policy,
+            Err(_) => return PostComponentWakeOutcome::PermanentStop,
+        },
+        None => JournalSpeechPackPolicy::default(),
+    };
+    let ro_readiness = ReadOnlyManagerReadiness {
+        manager: Arc::clone(manager),
+        scope: scope.clone(),
+        policy,
+        corrupt_config: false,
+        disk_provider: Arc::clone(disk_provider),
+        runtime_probe: Some(Arc::clone(runtime_probe)),
+        component_jobs: None,
+    };
+    let report = wake_coordinator.wake_runnable(
+        journal_root,
+        config_read.config.as_ref(),
+        catalog,
+        &ro_readiness,
+        hosted_caps,
+        wake_sink,
+        os,
+        arch,
+    );
+    drop(target_use);
+    if report.errors.is_empty() {
+        PostComponentWakeOutcome::Delivered
+    } else {
+        PostComponentWakeOutcome::TransientRetry
+    }
+}
+
 /// Apply distinct compressed-transfer vs unpacked-disk accounting from `status` onto `transfer`.
 fn apply_component_transfer_and_disk(
     transfer: &mut PackTransferEstimate,
     descriptor: &sp::FamilyDescriptor,
     status: &SpeechComponentStatus,
+    model_already_sealed: bool,
 ) {
     let model_and_notice = descriptor.total_member_bytes();
     let model_resumable = transfer.resumable_bytes.min(model_and_notice);
@@ -3561,16 +3844,26 @@ fn apply_component_transfer_and_disk(
             let helper_resumed = (*resumable_bytes).min(*arch);
             let helper_remaining = arch.saturating_sub(helper_resumed);
             transfer.runtime_bytes = Some(*arch);
-            transfer.resumable_bytes = model_resumable.saturating_add(helper_resumed);
-            transfer.incremental_bytes = Some(model_remaining.saturating_add(helper_remaining));
-            transfer.bytes_total = Some(model_and_notice.saturating_add(*arch));
-            transfer.total_bytes_complete = true;
-            transfer.required_space_bytes = Some(
-                transfer
-                    .required_space_bytes
-                    .unwrap_or(0)
-                    .saturating_add(*disk_required_bytes),
-            );
+            if model_already_sealed {
+                // Model generation is already sealed locally: report helper-only transfer and
+                // keep `resumable_bytes <= bytes_total` truthful for Settings progress/resume UI.
+                transfer.resumable_bytes = helper_resumed;
+                transfer.incremental_bytes = Some(helper_remaining);
+                transfer.bytes_total = Some(*arch);
+                transfer.total_bytes_complete = true;
+                transfer.required_space_bytes = Some(*disk_required_bytes);
+            } else {
+                transfer.resumable_bytes = model_resumable.saturating_add(helper_resumed);
+                transfer.incremental_bytes = Some(model_remaining.saturating_add(helper_remaining));
+                transfer.bytes_total = Some(model_and_notice.saturating_add(*arch));
+                transfer.total_bytes_complete = true;
+                transfer.required_space_bytes = Some(
+                    transfer
+                        .required_space_bytes
+                        .unwrap_or(0)
+                        .saturating_add(*disk_required_bytes),
+                );
+            }
         }
         SpeechComponentStatus::EligibleMissing {
             archive_bytes: None,
@@ -3588,9 +3881,11 @@ fn apply_component_transfer_and_disk(
 
 /// Unified post-install runtime gate + distinct transfer/disk sizing + active/terminal component
 /// job projection applied on all snapshot exits.
+#[allow(clippy::too_many_arguments)]
 fn finalize_host_snapshot(
     manager: &sp::HostSpeechPackManager,
     scope: &sp::JournalScope,
+    disk_provider: Option<&dyn sp::DiskSpaceProvider>,
     runtime_probe: Option<&NativeSpeechRuntimeProbe>,
     component_jobs: Option<&ComponentJobCoordinator>,
     demand: &PackDemand,
@@ -3598,6 +3893,8 @@ fn finalize_host_snapshot(
     mut snap: HostPackSnapshot,
 ) -> HostPackSnapshot {
     let descriptor = manager.catalog().family(&demand.family_id);
+    let model_already_sealed =
+        descriptor.is_some_and(|desc| is_descriptor_sealed_locally(manager, desc));
 
     // 1. Project active in-process helper download progress BEFORE model download starts,
     //    strictly scoped to `(family_id, language_tag)` and never overriding per-language suppression.
@@ -3624,14 +3921,25 @@ fn finalize_host_snapshot(
         snap.claim_epoch = Some(job.claim_epoch);
         snap.reason_code = None;
         if let (Some(desc), Some(arch)) = (descriptor, prog.archive_bytes) {
-            let model_total = desc.total_member_bytes();
-            let model_rem = model_total.saturating_sub(snap.transfer.resumable_bytes);
-            let helper_rem = arch.saturating_sub(prog.bytes_downloaded);
-            snap.transfer.runtime_bytes = Some(arch);
-            snap.transfer.bytes_received = Some(prog.bytes_downloaded);
-            snap.transfer.bytes_total = Some(model_total.saturating_add(arch));
-            snap.transfer.incremental_bytes = Some(model_rem.saturating_add(helper_rem));
-            snap.transfer.total_bytes_complete = true;
+            if model_already_sealed {
+                let helper_resumed = prog.resumed_bytes.min(arch);
+                let helper_rem = arch.saturating_sub(prog.bytes_downloaded.max(helper_resumed));
+                snap.transfer.runtime_bytes = Some(arch);
+                snap.transfer.resumable_bytes = helper_resumed;
+                snap.transfer.bytes_received = Some(prog.bytes_downloaded);
+                snap.transfer.bytes_total = Some(arch);
+                snap.transfer.incremental_bytes = Some(helper_rem);
+                snap.transfer.total_bytes_complete = true;
+            } else {
+                let model_total = desc.total_member_bytes();
+                let model_rem = model_total.saturating_sub(snap.transfer.resumable_bytes);
+                let helper_rem = arch.saturating_sub(prog.bytes_downloaded);
+                snap.transfer.runtime_bytes = Some(arch);
+                snap.transfer.bytes_received = Some(prog.bytes_downloaded);
+                snap.transfer.bytes_total = Some(model_total.saturating_add(arch));
+                snap.transfer.incremental_bytes = Some(model_rem.saturating_add(helper_rem));
+                snap.transfer.total_bytes_complete = true;
+            }
             snap.transfer = snap.transfer.clone().normalized();
         }
         return snap;
@@ -3640,36 +3948,140 @@ fn finalize_host_snapshot(
     // 2. Apply read-only distinct transfer vs disk sizing when runtime_probe is present.
     if let (Some(probe), Some(desc)) = (runtime_probe, descriptor) {
         let cache_root = &manager.paths().cache_root;
+        let resolve_helper_free = |fallback: Option<u64>| -> Option<u64> {
+            probe
+                .data_root()
+                .and_then(|d| disk_provider.and_then(|dp| dp.available_bytes(d).ok()))
+                .or(fallback)
+        };
         // Post-install runtime gate runs ONLY when `usable_generation.is_some()` (zero component
         // verification failures on clean uninstalled journals!).
         if let Some(gen_ref) = snap.usable_generation.as_ref() {
             let gen_dir = gen_ref.host_bundle_path.as_deref();
             match gen_dir {
-                Some(dir) => match probe.verify_runtime_for_family(desc, dir) {
-                    Ok(verified) => {
-                        apply_component_transfer_and_disk(
-                            &mut snap.transfer,
-                            desc,
-                            &SpeechComponentStatus::Verified(Box::new(verified)),
-                        );
+                Some(dir) => {
+                    let status = probe.inspect_component_status(desc, Some(cache_root));
+                    match status {
+                        SpeechComponentStatus::Verified(_) => {
+                            match probe.verify_runtime_for_family(desc, dir) {
+                                Ok(verified) => {
+                                    apply_component_transfer_and_disk(
+                                        &mut snap.transfer,
+                                        desc,
+                                        &SpeechComponentStatus::Verified(Box::new(verified)),
+                                        true,
+                                    );
+                                }
+                                Err(SpeechRuntimeVerifyError::RuntimeInvalid(code)) => {
+                                    snap = failed_runtime_snapshot(snap, code);
+                                }
+                                Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(code)) => {
+                                    snap = failed_integrity_snapshot(snap, code);
+                                }
+                            }
+                            return snap;
+                        }
+                        SpeechComponentStatus::EligibleMissing {
+                            archive_bytes,
+                            resumable_bytes,
+                            disk_required_bytes,
+                        } if probe.installer().is_some() => {
+                            if let Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(code)) =
+                                NativeSpeechRuntimeProbe::verify_generation_dir_only(dir)
+                            {
+                                return failed_integrity_snapshot(snap, code);
+                            }
+                            snap.usable_generation = None;
+                            snap.predecessor_usable = false;
+                            snap.rollback_available = false;
+                            snap.update_status = PackUpdateStatus::None;
+                            snap.upgrade_error_code = None;
+                            snap.reason_code = None;
+                            apply_component_transfer_and_disk(
+                                &mut snap.transfer,
+                                desc,
+                                &status,
+                                model_already_sealed,
+                            );
+                            let helper_free = resolve_helper_free(snap.transfer.free_space_bytes);
+                            snap.transfer.free_space_bytes = helper_free;
+                            let required_disk = snap
+                                .transfer
+                                .required_space_bytes
+                                .unwrap_or(disk_required_bytes);
+                            if !policy.auto_download {
+                                snap.state = HostPackReadinessState::NotInstalledManual;
+                            } else if required_disk > 0
+                                && helper_free.is_some_and(|free| free < required_disk)
+                            {
+                                snap.state = HostPackReadinessState::LowDisk;
+                                snap.reason_code = Some("insufficient_disk_space".to_owned());
+                            } else if snap.metered_connection == MeteredConnectionState::Metered
+                                && archive_bytes.is_none_or(|arch| resumable_bytes < arch)
+                            {
+                                snap.state = HostPackReadinessState::MeteredHold;
+                                snap.reason_code = Some("metered_connection".to_owned());
+                            } else {
+                                snap.state = HostPackReadinessState::NotInstalledAuto;
+                            }
+                            // Fall through to Step 3 so terminal component intents (e.g. offline
+                            // retry or failed download for this pin) project truthfully.
+                        }
+                        SpeechComponentStatus::EligibleMissing { .. } => {
+                            return failed_runtime_snapshot(snap, "speech_runtime_missing");
+                        }
+                        SpeechComponentStatus::IntegrityFailed { code, .. }
+                        | SpeechComponentStatus::Unpinned(code) => {
+                            return failed_runtime_snapshot(snap, code);
+                        }
                     }
-                    Err(SpeechRuntimeVerifyError::RuntimeInvalid(code)) => {
-                        snap = failed_runtime_snapshot(snap, code);
-                    }
-                    Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(code)) => {
-                        snap = failed_integrity_snapshot(snap, code);
-                    }
-                },
+                }
                 None => {
-                    snap = failed_integrity_snapshot(snap, "generation_dir_missing");
+                    return failed_integrity_snapshot(snap, "generation_dir_missing");
                 }
             }
-            return snap;
+        } else {
+            // Uninstalled pack: project transfer vs disk truthfully without failing clean journals.
+            let status = probe.inspect_component_status(desc, Some(cache_root));
+            apply_component_transfer_and_disk(
+                &mut snap.transfer,
+                desc,
+                &status,
+                model_already_sealed,
+            );
+            if let SpeechComponentStatus::EligibleMissing {
+                archive_bytes,
+                resumable_bytes,
+                disk_required_bytes,
+            } = status
+                && probe.installer().is_some()
+                && snap.state == HostPackReadinessState::NotInstalledAuto
+            {
+                if model_already_sealed {
+                    let helper_free = resolve_helper_free(snap.transfer.free_space_bytes);
+                    snap.transfer.free_space_bytes = helper_free;
+                    if disk_required_bytes > 0
+                        && helper_free.is_some_and(|free| free < disk_required_bytes)
+                    {
+                        snap.state = HostPackReadinessState::LowDisk;
+                        snap.reason_code = Some("insufficient_disk_space".to_owned());
+                    } else if snap.metered_connection == MeteredConnectionState::Metered
+                        && archive_bytes.is_none_or(|arch| resumable_bytes < arch)
+                    {
+                        snap.state = HostPackReadinessState::MeteredHold;
+                        snap.reason_code = Some("metered_connection".to_owned());
+                    }
+                } else if let (Some(free), Some(req)) = (
+                    snap.transfer.free_space_bytes,
+                    snap.transfer.required_space_bytes,
+                ) && req > 0
+                    && free < req
+                {
+                    snap.state = HostPackReadinessState::LowDisk;
+                    snap.reason_code = Some("insufficient_disk_space".to_owned());
+                }
+            }
         }
-
-        // Uninstalled pack: project transfer vs disk truthfully without failing clean journals.
-        let status = probe.inspect_component_status(desc, Some(cache_root));
-        apply_component_transfer_and_disk(&mut snap.transfer, desc, &status);
     }
 
     // 3. Project terminal component outcome (e.g. Offline / Busy / Failed / LowDisk / Metered)
@@ -3681,6 +4093,8 @@ fn finalize_host_snapshot(
             HostPackReadinessState::Downloading
                 | HostPackReadinessState::Verifying
                 | HostPackReadinessState::Suppressed
+                | HostPackReadinessState::LowDisk
+                | HostPackReadinessState::MeteredHold
         )
     {
         let store = read_component_intent_store_read_only(&manager.paths().state_root);
@@ -3690,15 +4104,27 @@ fn finalize_host_snapshot(
             .and_then(|j| j.get_for(&demand.family_id, &demand.language_tag))
             && !ent.cancelled
             && !ent.completed
+            && intent_matches_active_pin(ent, runtime_probe)
             && let Some(t_state) = ent.terminal_state.as_deref()
         {
-            snap.state = match t_state {
-                "metered_hold" => HostPackReadinessState::MeteredHold,
-                "low_disk" => HostPackReadinessState::LowDisk,
-                "offline_retrying" => HostPackReadinessState::OfflineRetrying,
-                _ => HostPackReadinessState::FailedRuntime,
+            let still_applies = match t_state {
+                "metered_hold" => snap.metered_connection == MeteredConnectionState::Metered,
+                "low_disk" => snap
+                    .transfer
+                    .free_space_bytes
+                    .zip(snap.transfer.required_space_bytes)
+                    .is_some_and(|(free, req)| free < req),
+                _ => true,
             };
-            snap.reason_code = ent.terminal_reason.clone();
+            if still_applies {
+                snap.state = match t_state {
+                    "metered_hold" => HostPackReadinessState::MeteredHold,
+                    "low_disk" => HostPackReadinessState::LowDisk,
+                    "offline_retrying" => HostPackReadinessState::OfflineRetrying,
+                    _ => HostPackReadinessState::FailedRuntime,
+                };
+                snap.reason_code = ent.terminal_reason.clone();
+            }
         }
     }
 
@@ -5505,6 +5931,7 @@ sha256 = "{}"
                         resumable_bytes: 0,
                         disk_required_bytes: disk_req,
                     },
+                    false,
                 );
                 assert!(tr.total_bytes_complete);
                 assert_eq!(tr.runtime_bytes, Some(helper_bytes));
@@ -5530,6 +5957,7 @@ sha256 = "{}"
                         resumable_bytes: 2_000_000,
                         disk_required_bytes: disk_req - 2_000_000,
                     },
+                    false,
                 );
                 assert_eq!(tr_partial.resumable_bytes, 2_000_000);
                 assert_eq!(
@@ -6223,6 +6651,8 @@ sha256 = "{}"
                         repair_corrupt: false,
                         cancelled: false,
                         completed: false,
+                        manifest_sha256: None,
+                        wake_pending: false,
                         terminal_state: None,
                         terminal_reason: None,
                     },
@@ -7642,6 +8072,8 @@ sha256 = "{}"
                             repair_corrupt: false,
                             cancelled: false,
                             completed: false,
+                            manifest_sha256: None,
+                            wake_pending: false,
                             terminal_state: Some("offline_retrying".to_owned()),
                             terminal_reason: Some("network_unreachable".to_owned()),
                         });
@@ -7675,6 +8107,8 @@ sha256 = "{}"
                             repair_corrupt: false,
                             cancelled: false,
                             completed: false,
+                            manifest_sha256: None,
+                            wake_pending: false,
                             terminal_state: Some("failed_runtime".to_owned()),
                             terminal_reason: Some("archive_invalid".to_owned()),
                         },
@@ -7710,6 +8144,8 @@ sha256 = "{}"
                             repair_corrupt: false,
                             cancelled: true,
                             completed: false,
+                            manifest_sha256: None,
+                            wake_pending: false,
                             terminal_state: None,
                             terminal_reason: None,
                         });
@@ -7828,6 +8264,1561 @@ sha256 = "{}"
                 assert!(svc.probe(&hi).usable_generation.is_none());
                 assert!(svc.shutdown_and_join_bounded(Duration::from_secs(5)));
             }
+        }
+
+        fn build_versioned_component_archive_and_pin(
+            version_tag: &str,
+            adapters: Vec<wire::AdapterKind>,
+        ) -> (
+            crate::speech_routing::native_runtime::SpeechComponentPin,
+            String,
+            Vec<u8>,
+            Vec<u8>,
+            Vec<u8>,
+            Vec<u8>,
+        ) {
+            let target = crate::speech_routing::native_runtime::host_speech_component_target()
+                .expect("desktop target");
+            let ext = crate::speech_routing::native_runtime::expected_archive_extension_for_target(
+                target,
+            )
+            .expect("archive ext");
+            let worker_name = if cfg!(windows) {
+                "solstone-speech-worker.exe"
+            } else {
+                "solstone-speech-worker"
+            };
+            let ort_name = if cfg!(windows) {
+                "onnxruntime.dll"
+            } else if cfg!(target_os = "macos") {
+                "libonnxruntime.1.31.0.dylib"
+            } else {
+                "libonnxruntime.so.1.31.0"
+            };
+            let worker_bytes =
+                format!("#!/bin/sh\n# mock worker binary {version_tag}\n").into_bytes();
+            let ort_bytes = format!("mock-onnxruntime-library-bytes-{version_tag}").into_bytes();
+            let license_bytes = b"AGPL-3.0-only\n".to_vec();
+            let notice_bytes = b"Third-party notices\n".to_vec();
+            let source_bytes = b"Source directions\n".to_vec();
+            let manifest = wire::SpeechComponentManifest {
+                schema: wire::COMPONENT_MANIFEST_SCHEMA.to_owned(),
+                component_id: format!("speech-worker-{version_tag}"),
+                target: target.to_owned(),
+                helper_protocol: wire::HelperProtocol::SpeechWorkerV1,
+                protocol_version: wire::PROTOCOL_VERSION,
+                adapters,
+                worker_version: format!("0.2.{version_tag}"),
+                sherpa_onnx_version: "2.0.3".to_owned(),
+                onnxruntime_version: "1.31.0".to_owned(),
+                min_os: "test".to_owned(),
+                compiler: "test".to_owned(),
+                provider: "cpu".to_owned(),
+                enabled_ops: "ctc".to_owned(),
+                compressed_bytes: None,
+                files: vec![
+                    wire::ComponentMember {
+                        role: wire::ComponentMemberRole::WorkerExecutable,
+                        path: worker_name.to_owned(),
+                        bytes: worker_bytes.len() as u64,
+                        sha256: wire::sha256_hex(&worker_bytes),
+                        executable: true,
+                    },
+                    wire::ComponentMember {
+                        role: wire::ComponentMemberRole::OnnxRuntimeLibrary,
+                        path: ort_name.to_owned(),
+                        bytes: ort_bytes.len() as u64,
+                        sha256: wire::sha256_hex(&ort_bytes),
+                        executable: cfg!(windows),
+                    },
+                    wire::ComponentMember {
+                        role: wire::ComponentMemberRole::License,
+                        path: "notices/LICENSE.txt".to_owned(),
+                        bytes: license_bytes.len() as u64,
+                        sha256: wire::sha256_hex(&license_bytes),
+                        executable: false,
+                    },
+                    wire::ComponentMember {
+                        role: wire::ComponentMemberRole::ThirdPartyNotices,
+                        path: "notices/THIRD-PARTY-NOTICES.txt".to_owned(),
+                        bytes: notice_bytes.len() as u64,
+                        sha256: wire::sha256_hex(&notice_bytes),
+                        executable: false,
+                    },
+                    wire::ComponentMember {
+                        role: wire::ComponentMemberRole::SourceDirections,
+                        path: "notices/SOURCE-DIRECTIONS.txt".to_owned(),
+                        bytes: source_bytes.len() as u64,
+                        sha256: wire::sha256_hex(&source_bytes),
+                        executable: false,
+                    },
+                ],
+            };
+            let manifest_bytes = serde_json::to_vec_pretty(&manifest).expect("encode manifest");
+            let archive_bytes = build_real_host_component_archive(
+                &manifest_bytes,
+                worker_name,
+                &worker_bytes,
+                ort_name,
+                &ort_bytes,
+            );
+            let archive_sha = wire::sha256_hex(&archive_bytes);
+            let archive_len = archive_bytes.len() as u64;
+            let comp_key = format!(
+                "assets/speech-worker-{version_tag}/{target}/speech-worker-{version_tag}-{target}{ext}"
+            );
+            let handle = solstone_core_assets::runtime_fetch_handle_fixture(
+                Box::leak(format!("speech-worker-{version_tag}").into_boxed_str()),
+                Box::leak(comp_key.clone().into_boxed_str()),
+                Box::leak(archive_sha.into_boxed_str()),
+                archive_len,
+            );
+            let pin =
+                crate::speech_routing::native_runtime::SpeechComponentPin::from_manifest_json(
+                    &manifest_bytes,
+                )
+                .expect("pin")
+                .with_fetch_handle(handle)
+                .expect("attach handle");
+            (
+                pin,
+                comp_key,
+                archive_bytes,
+                manifest_bytes,
+                worker_bytes,
+                ort_bytes,
+            )
+        }
+
+        fn probe_with_loopback(
+            data_root: &Path,
+            pin: crate::speech_routing::native_runtime::SpeechComponentPin,
+            base_url: &str,
+        ) -> Arc<crate::speech_routing::native_runtime::NativeSpeechRuntimeProbe> {
+            let loopback = solstone_core_artifact_download::RuntimeFetchLoopback {
+                base_url: base_url.to_owned(),
+                allowed_hosts: vec!["127.0.0.1".to_owned()],
+                allow_http: true,
+            };
+            let inst = Arc::new(
+                crate::speech_routing::native_runtime::SpeechComponentInstallerAdapter::with_loopback(
+                    loopback,
+                ),
+            );
+            Arc::new(
+                crate::speech_routing::native_runtime::NativeSpeechRuntimeProbe::with_pin(
+                    data_root.to_path_buf(),
+                    pin,
+                )
+                .with_installer(
+                    inst as Arc<
+                        dyn crate::speech_routing::native_runtime::HostSpeechComponentInstaller,
+                    >,
+                ),
+            )
+        }
+
+        #[test]
+        fn ac1_sealed_model_component_upgrade_helper_only_progress_and_sibling_wake() {
+            let tmp = TempDir::new().expect("tempdir ac1");
+            let data_root = tmp.path().join("data");
+            let state_root = data_root.join("speech-packs");
+            let cache_root = tmp.path().join("cache");
+            let j = tmp.path().join("j-upgrade-ac1");
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+
+            // Use 24 MiB weights so model_bytes (~24 MiB) exceeds free_space (20 MiB), while
+            // free_space (20 MiB) exceeds v2 helper disk requirement (~16 MiB).
+            let (toml, mut origin_files, model_total_bytes) =
+                make_dual_indic_onnx_test_recipe("r1", &vec![0x33u8; 24 * 1024 * 1024]);
+            let (pin_v1, key_v1, arch_v1, _, _, _) = build_versioned_component_archive_and_pin(
+                "v1",
+                vec![wire::AdapterKind::SherpaNemoCtcV1],
+            );
+            let (pin_v2, key_v2, arch_v2, _, _, _) = build_versioned_component_archive_and_pin(
+                "v2",
+                vec![
+                    wire::AdapterKind::SherpaNemoCtcV1,
+                    wire::AdapterKind::SherpaZipformerTransducerV1,
+                ],
+            );
+            let v2_arch_len = arch_v2.len() as u64;
+            let v2_disk_req = pin_v2.estimated_disk_required_bytes(0);
+            assert!(
+                v2_disk_req < 20 * 1024 * 1024 && 20 * 1024 * 1024 < model_total_bytes,
+                "disk budget must sit strictly between helper disk req ({v2_disk_req}) and model size ({model_total_bytes})"
+            );
+
+            origin_files.insert(key_v1.clone(), arch_v1);
+            origin_files.insert(key_v2.clone(), arch_v2);
+
+            let te = PackDemand {
+                language_tag: "te".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+            };
+            let hi = PackDemand {
+                language_tag: "hi".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
+            };
+            let catalog = dual_pilot_catalog();
+
+            // 1. Install v1 helper + sealed model on te and bind sibling hi.
+            let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
+            let probe_v1 = probe_with_loopback(&data_root, pin_v1.clone(), &srv_v1.base_url);
+            let svc_v1 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac1",
+                catalog.clone(),
+                &toml,
+                &srv_v1.base_url,
+                true,
+                false,
+                Some(probe_v1),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let binding = svc_v1.journal_binding_id().to_owned();
+            let _ = svc_v1.install(&binding, &te, false).expect("install v1 te");
+            wait_for_ready(&svc_v1, &te);
+            let _ = svc_v1.install(&binding, &hi, false).expect("bind hi");
+            wait_for_ready(&svc_v1, &hi);
+            assert!(svc_v1.shutdown_and_join_bounded(Duration::from_secs(5)));
+            let v1_dir = pin_v1.component_dir(&data_root);
+            assert!(v1_dir.is_dir());
+
+            // 2. Seed waiting intents for BOTH te and sibling hi, then upgrade binary to v2 pin
+            //    with free_space = 20 MiB (< model_total_bytes, > v2_disk_req) and gated v2 origin.
+            seed_waiting_intent(&j, "clip_te_upgrade.wav", "te");
+            seed_waiting_intent(&j, "clip_hi_upgrade.wav", "hi");
+            let srv_v2 = GatedOriginServer::start(origin_files, key_v2, false);
+            let probe_v2 = probe_with_loopback(&data_root, pin_v2.clone(), &srv_v2.base_url);
+            let sink = Arc::new(RecordingWakeSink::new(false));
+            let svc_v2 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root,
+                state_root,
+                "inst-ac1",
+                catalog,
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(probe_v2),
+                Some(20 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::clone(&sink) as Arc<dyn SpeechWakeSink>,
+            );
+
+            // Pre-download probe on BOTH te and hi: helper-only sizing, resumable_bytes == 0, 0 HTTP!
+            for demand in [&te, &hi] {
+                let pre = svc_v2.probe(demand);
+                assert_eq!(pre.state, HostPackReadinessState::NotInstalledAuto);
+                assert!(pre.usable_generation.is_none());
+                assert_eq!(pre.transfer.runtime_bytes, Some(v2_arch_len));
+                assert_eq!(pre.transfer.incremental_bytes, Some(v2_arch_len));
+                assert_eq!(pre.transfer.bytes_total, Some(v2_arch_len));
+                assert_eq!(pre.transfer.resumable_bytes, 0);
+                assert_eq!(pre.transfer.required_space_bytes, Some(v2_disk_req));
+                assert!(pre.transfer.total_bytes_complete);
+            }
+            assert_eq!(srv_v2.total_hits(), 0);
+
+            // 3. Trigger automatic ensure_demand(&te) while v2 archive download is gated:
+            //    BOTH immediate snapshot (build_active_component_snapshot) AND concurrent probe
+            //    (finalize_host_snapshot Step 1) must report helper-only denominator and resumable <= total.
+            let immediate = svc_v2.ensure_demand(&te, "claimant-ac1-te");
+            assert_eq!(immediate.state, HostPackReadinessState::Downloading);
+            assert!(
+                immediate
+                    .operation_id
+                    .as_deref()
+                    .is_some_and(|op| op.starts_with("comp:"))
+            );
+            assert_eq!(immediate.transfer.bytes_total, Some(v2_arch_len));
+            assert!(immediate.transfer.bytes_received.unwrap_or(0) <= v2_arch_len);
+            assert!(immediate.transfer.resumable_bytes <= v2_arch_len);
+
+            srv_v2.wait_for_gated_hit(1);
+            let in_flight = svc_v2.probe(&te);
+            assert_eq!(in_flight.state, HostPackReadinessState::Downloading);
+            assert_eq!(in_flight.transfer.bytes_total, Some(v2_arch_len));
+            assert!(in_flight.transfer.bytes_received.unwrap_or(0) <= v2_arch_len);
+            assert!(in_flight.transfer.resumable_bytes <= v2_arch_len);
+
+            // 4. Open gate: finishes with EXACTLY 1 HTTP request (0 model fetches!), preserves v1
+            //    dir intact, automatically wakes BOTH te and hi intents, and makes both Ready!
+            srv_v2.open_gate();
+            wait_for_ready(&svc_v2, &te);
+            svc_v2.join_component_workers();
+            svc_v2.manager().join_background_workers();
+
+            assert_eq!(srv_v2.gated_hits(), 1);
+            assert_eq!(
+                srv_v2.total_hits(),
+                1,
+                "upgrade must fetch ONLY v2 helper archive (0 model HTTP requests)"
+            );
+            assert!(
+                v1_dir.is_dir(),
+                "v1 component directory must remain preserved"
+            );
+            assert!(pin_v2.component_dir(&data_root).is_dir());
+            assert_eq!(svc_v2.probe(&te).state, HostPackReadinessState::Ready);
+            assert_eq!(svc_v2.probe(&hi).state, HostPackReadinessState::Ready);
+            assert!(svc_v2.acquire_generation_lease(&te).is_ok());
+            assert!(svc_v2.acquire_generation_lease(&hi).is_ok());
+
+            let woke_files: Vec<String> = sink
+                .envelopes
+                .lock()
+                .expect("lock envelopes")
+                .iter()
+                .flat_map(|e| e.files.clone())
+                .collect();
+            assert!(
+                woke_files.iter().any(|f| f == "clip_te_upgrade.wav")
+                    && woke_files.iter().any(|f| f == "clip_hi_upgrade.wav"),
+                "automatic helper upgrade must wake BOTH te and sibling hi intents (got {woke_files:?})"
+            );
+            assert!(!svc_v2.has_pending_retry_or_wake());
+            assert!(svc_v2.shutdown_and_join_bounded(Duration::from_secs(5)));
+        }
+
+        #[test]
+        fn ac2_sealed_model_upgrade_metered_low_disk_manual_offline_wake_retry_and_pin_isolation() {
+            let tmp = TempDir::new().expect("tempdir ac2");
+            let data_root = tmp.path().join("data");
+            let state_root = data_root.join("speech-packs");
+            let cache_root = tmp.path().join("cache");
+            let j = tmp.path().join("j-upgrade-ac2");
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+
+            let (toml, mut origin_files, _) =
+                make_dual_indic_onnx_test_recipe("r1", &vec![0x44u8; 4096]);
+            let (pin_v1, key_v1, arch_v1, _, _, _) = build_versioned_component_archive_and_pin(
+                "v1",
+                vec![wire::AdapterKind::SherpaNemoCtcV1],
+            );
+            let (pin_v2, key_v2, arch_v2, _, _, _) = build_versioned_component_archive_and_pin(
+                "v2",
+                vec![
+                    wire::AdapterKind::SherpaNemoCtcV1,
+                    wire::AdapterKind::SherpaZipformerTransducerV1,
+                ],
+            );
+            let (pin_v3, key_v3, arch_v3, _, _, _) = build_versioned_component_archive_and_pin(
+                "v3",
+                vec![
+                    wire::AdapterKind::SherpaNemoCtcV1,
+                    wire::AdapterKind::SherpaZipformerTransducerV1,
+                ],
+            );
+            let v2_disk_req = pin_v2.estimated_disk_required_bytes(0);
+            origin_files.insert(key_v1.clone(), arch_v1);
+            origin_files.insert(key_v2.clone(), arch_v2);
+            origin_files.insert(key_v3.clone(), arch_v3);
+
+            let te = PackDemand {
+                language_tag: "te".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+            };
+            let hi = PackDemand {
+                language_tag: "hi".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
+            };
+            let catalog = dual_pilot_catalog();
+
+            // Install v1 + sealed model for te and hi.
+            let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
+            let svc_v1 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                &srv_v1.base_url,
+                true,
+                false,
+                Some(probe_with_loopback(
+                    &data_root,
+                    pin_v1.clone(),
+                    &srv_v1.base_url,
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let binding = svc_v1.journal_binding_id().to_owned();
+            let _ = svc_v1.install(&binding, &te, false).expect("install v1 te");
+            wait_for_ready(&svc_v1, &te);
+            let _ = svc_v1.install(&binding, &hi, false).expect("bind hi");
+            wait_for_ready(&svc_v1, &hi);
+            assert!(svc_v1.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            // 1. Metered probe + ensure_demand honesty & clearing on unmetered.
+            let srv_v2 = GatedOriginServer::start(origin_files.clone(), key_v2.clone(), true);
+            let probe_v2 = probe_with_loopback(&data_root, pin_v2.clone(), &srv_v2.base_url);
+            let svc_metered = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Metered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let pm = svc_metered.probe(&te);
+            assert_eq!(pm.state, HostPackReadinessState::MeteredHold);
+            assert_eq!(pm.reason_code.as_deref(), Some("metered_connection"));
+            assert_eq!(
+                svc_metered.ensure_demand(&te, "m1").state,
+                HostPackReadinessState::MeteredHold
+            );
+            assert_eq!(srv_v2.total_hits(), 0);
+
+            // 2. Low-disk probe + ensure_demand honesty & clearing when disk frees up.
+            let svc_low = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(v2_disk_req.saturating_sub(1)),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let pl = svc_low.probe(&te);
+            assert_eq!(pl.state, HostPackReadinessState::LowDisk);
+            assert_eq!(pl.reason_code.as_deref(), Some("insufficient_disk_space"));
+            assert_eq!(pl.transfer.required_space_bytes, Some(v2_disk_req));
+            assert_eq!(
+                svc_low.ensure_demand(&te, "l1").state,
+                HostPackReadinessState::LowDisk
+            );
+            assert_eq!(srv_v2.total_hits(), 0);
+
+            // Seed a stale low_disk entry for v2; when disk is restored, probe must clear it!
+            let sk = scope_intent_key(svc_low.scope());
+            mutate_component_intent_store(&state_root, |st| {
+                st.next_epoch = 20;
+                st.journals
+                    .entry(sk.clone())
+                    .or_default()
+                    .insert_for(DurableComponentIntent {
+                        language_tag: "te".to_owned(),
+                        family_id: te.family_id.clone(),
+                        profile_id: te.profile_id.clone(),
+                        operation_id: format_component_operation_id(
+                            &svc_low.scope().journal_id,
+                            20,
+                        ),
+                        operation_epoch: 20,
+                        claim_epoch: 20,
+                        explicit_install: false,
+                        allow_metered: false,
+                        repair_corrupt: false,
+                        cancelled: false,
+                        completed: false,
+                        manifest_sha256: Some(pin_v2.manifest_sha256().to_owned()),
+                        wake_pending: false,
+                        terminal_state: Some("low_disk".to_owned()),
+                        terminal_reason: Some("insufficient_disk_space".to_owned()),
+                    });
+            })
+            .expect("seed stale low_disk");
+            let svc_ok_disk = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                svc_ok_disk.probe(&te).state,
+                HostPackReadinessState::NotInstalledAuto,
+                "stale low_disk intent must clear when free disk space is restored"
+            );
+
+            // 3. Offline retry + cross-generation isolation (v2 failure does not poison v3 or v1 rollback).
+            let dead_probe_v2 =
+                probe_with_loopback(&data_root, pin_v2.clone(), "http://127.0.0.1:1");
+            let svc_dead_v2 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                "http://127.0.0.1:1",
+                true,
+                false,
+                Some(dead_probe_v2),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let _ = svc_dead_v2.ensure_demand(&te, "offline-v2");
+            svc_dead_v2.join_component_workers();
+            assert_eq!(
+                svc_dead_v2.probe(&te).state,
+                HostPackReadinessState::OfflineRetrying
+            );
+            assert!(svc_dead_v2.has_pending_retry_or_wake());
+
+            // Rolling back offline to intact v1 while v2 left offline_retrying -> Ready & NO pending retry!
+            let svc_v1_rb = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                "http://127.0.0.1:1",
+                true,
+                false,
+                Some(probe_with_loopback(
+                    &data_root,
+                    pin_v1.clone(),
+                    "http://127.0.0.1:1",
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(svc_v1_rb.probe(&te).state, HostPackReadinessState::Ready);
+            assert!(
+                !svc_v1_rb.has_pending_retry_or_wake(),
+                "rolling back offline to intact v1 must clear pending v2 retry flag"
+            );
+
+            // v2 failed_runtime entry must NOT poison a newer v3 pin!
+            mutate_component_intent_store(&state_root, |st| {
+                if let Some(ent) = st
+                    .journals
+                    .get_mut(&sk)
+                    .and_then(|je| je.get_mut_for(&te.family_id, "te"))
+                {
+                    ent.terminal_state = Some("failed_runtime".to_owned());
+                    ent.terminal_reason = Some("archive_invalid".to_owned());
+                }
+            })
+            .expect("seed v2 failed_runtime");
+            let srv_v3 = GatedOriginServer::start(origin_files.clone(), key_v3, true);
+            let svc_v3 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac2",
+                catalog.clone(),
+                &toml,
+                &srv_v3.base_url,
+                true,
+                false,
+                Some(probe_with_loopback(
+                    &data_root,
+                    pin_v3.clone(),
+                    &srv_v3.base_url,
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                svc_v3.probe(&te).state,
+                HostPackReadinessState::NotInstalledAuto,
+                "v2 failed_runtime must not poison v3 pin"
+            );
+
+            // Restore v2 offline_retrying and verify reconcile Step 3a resumes v2 -> Ready (1 HTTP).
+            mutate_component_intent_store(&state_root, |st| {
+                if let Some(ent) = st
+                    .journals
+                    .get_mut(&sk)
+                    .and_then(|je| je.get_mut_for(&te.family_id, "te"))
+                {
+                    ent.terminal_state = Some("offline_retrying".to_owned());
+                    ent.terminal_reason = Some("network_unreachable".to_owned());
+                }
+            })
+            .expect("restore v2 offline_retrying");
+            let rep_resumed =
+                reconcile_journal_speech_state(&svc_ok_disk, None, LockOptions::default())
+                    .expect("reconcile resume v2");
+            assert_eq!(rep_resumed.resumed_pending_transfers, 1);
+            wait_for_ready(&svc_ok_disk, &te);
+            svc_ok_disk.join_component_workers();
+            assert_eq!(srv_v2.total_hits(), 1);
+            assert!(svc_ok_disk.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            // 4. Manual mode on v3: probe -> NotInstalledManual, ensure_demand -> 0 HTTP, explicit install -> Ready (1 HTTP).
+            setup_journal(
+                &j,
+                Some(
+                    r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                ),
+            );
+            assert_eq!(
+                svc_v3.probe(&te).state,
+                HostPackReadinessState::NotInstalledManual
+            );
+            assert_eq!(
+                svc_v3.ensure_demand(&te, "manual-v3").state,
+                HostPackReadinessState::NotInstalledManual
+            );
+            assert_eq!(srv_v3.total_hits(), 0);
+            let _ = svc_v3
+                .install(&binding, &te, false)
+                .expect("explicit manual v3 install");
+            wait_for_ready(&svc_v3, &te);
+            svc_v3.join_component_workers();
+            assert_eq!(srv_v3.total_hits(), 1);
+            assert!(svc_v3.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            // 5. Transient post-component wake failure durability on fresh v4 upgrade:
+            //    wake_sink returns Err when helper finishes -> has_pending_retry_or_wake stays true
+            //    and wake_retry_notify fires; after sink recovers + reconcile, BOTH te and hi wake
+            //    and has_pending_retry_or_wake turns false!
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+            seed_waiting_intent(&j, "clip_retry_te.wav", "te");
+            seed_waiting_intent(&j, "clip_retry_hi.wav", "hi");
+            let (pin_v4, key_v4, arch_v4, _, _, _) = build_versioned_component_archive_and_pin(
+                "v4",
+                vec![wire::AdapterKind::SherpaNemoCtcV1],
+            );
+            origin_files.insert(key_v4.clone(), arch_v4);
+            let srv_v4 = GatedOriginServer::start(origin_files, key_v4, true);
+            let flaky_sink = Arc::new(RecordingWakeSink::new(true));
+            let svc_v4 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root,
+                state_root,
+                "inst-ac2",
+                catalog,
+                &toml,
+                &srv_v4.base_url,
+                true,
+                false,
+                Some(probe_with_loopback(&data_root, pin_v4, &srv_v4.base_url)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::clone(&flaky_sink) as Arc<dyn SpeechWakeSink>,
+            );
+            let notify = svc_v4.wake_retry_notify();
+            let _ = svc_v4.ensure_demand(&te, "wake-retry-te");
+            wait_for_ready(&svc_v4, &te);
+            svc_v4.join_component_workers();
+
+            assert!(
+                svc_v4.has_pending_retry_or_wake(),
+                "transient wake failure must keep wake_pending true for coordinator backoff"
+            );
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_time()
+                .build()
+                .unwrap();
+            let notified = rt.block_on(async {
+                tokio::time::timeout(Duration::from_millis(200), notify.notified())
+                    .await
+                    .is_ok()
+            });
+            assert!(
+                notified,
+                "transient post-component wake failure must arm wake_retry_notify"
+            );
+
+            // Recover sink and reconcile -> wakes BOTH te and hi and clears wake_pending!
+            flaky_sink.set_fail(false);
+            let rep_wake = reconcile_journal_speech_state(&svc_v4, None, LockOptions::default())
+                .expect("reconcile post-wake recovery");
+            assert!(rep_wake.wake_report.errors.is_empty());
+            let woke_retry_files: Vec<String> = flaky_sink
+                .envelopes
+                .lock()
+                .expect("lock envelopes")
+                .iter()
+                .flat_map(|e| e.files.clone())
+                .collect();
+            assert!(
+                woke_retry_files.iter().any(|f| f == "clip_retry_te.wav")
+                    && woke_retry_files.iter().any(|f| f == "clip_retry_hi.wav"),
+                "reconcile recovery must wake waiting te and hi intents (got {woke_retry_files:?})"
+            );
+            assert!(
+                !svc_v4.has_pending_retry_or_wake(),
+                "wake_pending must clear once reconcile Step D succeeds"
+            );
+            assert!(svc_v4.shutdown_and_join_bounded(Duration::from_secs(5)));
+        }
+
+        #[test]
+        fn ac3_worker_mode_component_upgrade_callosum_handoff_and_negative_twins() {
+            let tmp = TempDir::new().expect("tempdir ac3");
+            let data_root = tmp.path().join("data");
+            let state_root = data_root.join("speech-packs");
+            let cache_root = tmp.path().join("cache");
+            let j = tmp.path().join("j-upgrade-ac3");
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+            fs::create_dir_all(j.join("health")).expect("health dir");
+
+            let (toml, mut origin_files, _) =
+                make_dual_indic_onnx_test_recipe("r1", &vec![0x55u8; 4096]);
+            let (pin_v1, key_v1, arch_v1, _, _, _) = build_versioned_component_archive_and_pin(
+                "v1",
+                vec![wire::AdapterKind::SherpaNemoCtcV1],
+            );
+            let (pin_v2, key_v2, arch_v2, v2_manifest, v2_worker, v2_ort) =
+                build_versioned_component_archive_and_pin(
+                    "v2",
+                    vec![wire::AdapterKind::SherpaNemoCtcV1],
+                );
+            let v2_disk_req = pin_v2.estimated_disk_required_bytes(0);
+            origin_files.insert(key_v1.clone(), arch_v1);
+            origin_files.insert(key_v2.clone(), arch_v2);
+
+            let te = PackDemand {
+                language_tag: "te".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+            };
+            let catalog = dual_pilot_catalog();
+
+            // Install v1 + sealed model.
+            let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
+            let svc_v1 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac3",
+                catalog.clone(),
+                &toml,
+                &srv_v1.base_url,
+                true,
+                false,
+                Some(probe_with_loopback(&data_root, pin_v1, &srv_v1.base_url)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let _ = svc_v1
+                .install(svc_v1.journal_binding_id(), &te, false)
+                .expect("install v1");
+            wait_for_ready(&svc_v1, &te);
+            assert!(svc_v1.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            seed_waiting_intent(&j, "clip_worker_te.wav", "te");
+
+            // Bind cross-platform CallosumSocketServer + subscriber on a dedicated background
+            // current_thread runtime so synchronous CallosumOneShotSender never blocks the reactor.
+            let sock_path = j.join("health").join("callosum.sock");
+            #[cfg(windows)]
+            let _pipe_ns = {
+                fs::create_dir_all(j.join("health")).expect("create health dir");
+                solstone_core_callosum::private_pipe::test_pipe_namespace(&sock_path)
+            };
+            let (ready_tx, ready_rx) = mpsc::sync_channel::<()>(1);
+            let (msg_tx, msg_rx) = mpsc::channel::<CallosumEnvelope>();
+            let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
+            let bus_thread = thread::spawn(move || {
+                let rt = tokio::runtime::Builder::new_current_thread()
+                    .enable_all()
+                    .build()
+                    .expect("tokio rt");
+                rt.block_on(async move {
+                    let server = solstone_core_callosum::CallosumSocketServer::bind(&sock_path)
+                        .await
+                        .expect("bind callosum server");
+                    let mut sub = solstone_core_callosum::CallosumSocketConnection::new(
+                        &sock_path,
+                        serde_json::Map::new(),
+                    );
+                    sub.start();
+                    tokio::time::timeout(Duration::from_secs(5), async {
+                        while server.client_count() != 1 {
+                            tokio::task::yield_now().await;
+                        }
+                    })
+                    .await
+                    .expect("subscriber connected");
+                    let _ = ready_tx.send(());
+                    loop {
+                        tokio::select! {
+                            _ = &mut stop_rx => break,
+                            msg = sub.next_message() => {
+                                match msg {
+                                    Some(line) => {
+                                        let _ = msg_tx.send(line);
+                                    }
+                                    None => break,
+                                }
+                            }
+                        }
+                    }
+                    sub.stop().await;
+                    drop(server);
+                });
+            });
+            ready_rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("callosum server ready");
+
+            let srv_v2 = GatedOriginServer::start(origin_files, key_v2, true);
+            let probe_v2 = probe_with_loopback(&data_root, pin_v2.clone(), &srv_v2.base_url);
+
+            let expect_no_demand = |rx: &mpsc::Receiver<CallosumEnvelope>| {
+                let got = rx.recv_timeout(Duration::from_millis(120));
+                assert!(
+                    got.is_err(),
+                    "negative twin must emit ZERO speech.pack_demand envelopes, got {got:?}"
+                );
+            };
+
+            // Negative twins: worker_mode emits 0 envelopes & 0 HTTP for manual, suppressed,
+            // metered, low-disk, and unpinned.
+            setup_journal(
+                &j,
+                Some(
+                    r#"{"transcribe":{"language":"te","pilots":["te"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                ),
+            );
+            let w_manual = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac3",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                true,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                w_manual.ensure_demand(&te, "w-manual").state,
+                HostPackReadinessState::NotInstalledManual
+            );
+            expect_no_demand(&msg_rx);
+
+            setup_journal(
+                &j,
+                Some(
+                    r#"{"transcribe":{"language":"te","pilots":["te"],"speech_packs":{"auto_download":true,"suppressed_languages":["te"]}}}"#,
+                ),
+            );
+            assert_eq!(
+                w_manual.ensure_demand(&te, "w-supp").state,
+                HostPackReadinessState::Suppressed
+            );
+            expect_no_demand(&msg_rx);
+
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+            let w_metered = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac3",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Metered,
+                true,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                w_metered.ensure_demand(&te, "w-metered").state,
+                HostPackReadinessState::MeteredHold
+            );
+            expect_no_demand(&msg_rx);
+
+            let w_low = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac3",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(v2_disk_req.saturating_sub(1)),
+                MeteredConnectionState::Unmetered,
+                true,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                w_low.ensure_demand(&te, "w-low").state,
+                HostPackReadinessState::LowDisk
+            );
+            expect_no_demand(&msg_rx);
+
+            let w_unpinned = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac3",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::new(
+                    crate::speech_routing::native_runtime::NativeSpeechRuntimeProbe::unpinned(
+                        Some(data_root.clone()),
+                    ),
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                true,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                w_unpinned.ensure_demand(&te, "w-unpinned").state,
+                HostPackReadinessState::FailedRuntime
+            );
+            expect_no_demand(&msg_rx);
+            assert_eq!(srv_v2.total_hits(), 0);
+            assert!(!pin_v2.component_dir(&data_root).exists());
+
+            // Negative twin: tampered v2 on disk -> FailedRuntime, 0 envelopes, 0 HTTP!
+            let tampered_dir =
+                write_valid_component_dir(&data_root, &pin_v2, &v2_manifest, &v2_worker, &v2_ort);
+            let worker_name = if cfg!(windows) {
+                "solstone-speech-worker.exe"
+            } else {
+                "solstone-speech-worker"
+            };
+            let mut bad_w = v2_worker.clone();
+            bad_w[0] ^= 0xff;
+            fs::write(tampered_dir.join(worker_name), &bad_w).expect("tamper v2");
+            let w_ok = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac3",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                true,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(
+                w_ok.ensure_demand(&te, "w-tampered").state,
+                HostPackReadinessState::FailedRuntime
+            );
+            expect_no_demand(&msg_rx);
+            fs::remove_dir_all(&tampered_dir).expect("clear tampered v2");
+
+            // Positive worker_mode handoff: 0 HTTP, 0 v2 dirs, NotInstalledAuto, emits speech.pack_demand!
+            let snap = w_ok.ensure_demand(&te, "w-pos");
+            assert_eq!(snap.state, HostPackReadinessState::NotInstalledAuto);
+            assert_eq!(srv_v2.total_hits(), 0);
+            assert!(!pin_v2.component_dir(&data_root).exists());
+            let received = msg_rx
+                .recv_timeout(Duration::from_secs(2))
+                .expect("received callosum message");
+            assert_eq!(received.tract, SPEECH_PACK_DEMAND_TRACT);
+            assert_eq!(received.event, SPEECH_PACK_DEMAND_EVENT);
+
+            // Host-side reconcile Step 3c picks up the waiting intent, downloads ONLY v2 (1 HTTP),
+            // wakes the intent, and reaches Ready!
+            let host_sink = Arc::new(RecordingWakeSink::new(false));
+            let host_v2 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root,
+                state_root,
+                "inst-ac3",
+                catalog,
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(probe_v2),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::clone(&host_sink) as Arc<dyn SpeechWakeSink>,
+            );
+            let rep = reconcile_journal_speech_state(&host_v2, None, LockOptions::default())
+                .expect("host reconcile Step 3c");
+            assert_eq!(rep.started_waiting_intents, 1);
+            wait_for_ready(&host_v2, &te);
+            host_v2.join_component_workers();
+            assert_eq!(srv_v2.total_hits(), 1);
+            assert!(host_sink.count() >= 1);
+            assert!(host_v2.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            let _ = stop_tx.send(());
+            bus_thread.join().expect("join callosum bus thread");
+        }
+
+        #[test]
+        fn ac4_lease_eligible_missing_pin_only_toctou_integrity_tamper_and_offline_v1_rollback() {
+            let tmp = TempDir::new().expect("tempdir ac4");
+            let data_root = tmp.path().join("data");
+            let state_root = data_root.join("speech-packs");
+            let cache_root = tmp.path().join("cache");
+            let j = tmp.path().join("j-upgrade-ac4");
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+
+            let (toml, mut origin_files, _) =
+                make_dual_indic_onnx_test_recipe("r1", &vec![0x66u8; 4096]);
+            let (pin_v1, key_v1, arch_v1, _, _, _) = build_versioned_component_archive_and_pin(
+                "v1",
+                vec![wire::AdapterKind::SherpaNemoCtcV1],
+            );
+            let (pin_v2, key_v2, arch_v2, _, v2_worker, _) =
+                build_versioned_component_archive_and_pin(
+                    "v2",
+                    vec![
+                        wire::AdapterKind::SherpaNemoCtcV1,
+                        wire::AdapterKind::SherpaOmnilingualCtcV1,
+                    ],
+                );
+            origin_files.insert(key_v1.clone(), arch_v1);
+            origin_files.insert(key_v2.clone(), arch_v2);
+
+            let te = PackDemand {
+                language_tag: "te".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID.to_owned(),
+            };
+            let hi = PackDemand {
+                language_tag: "hi".to_owned(),
+                family_id: sp::INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID.to_owned(),
+            };
+            let catalog = dual_pilot_catalog();
+
+            // Install v1 + sealed model for te and hi.
+            let srv_v1 = GatedOriginServer::start(origin_files.clone(), key_v1, true);
+            let svc_v1 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac4",
+                catalog.clone(),
+                &toml,
+                &srv_v1.base_url,
+                true,
+                false,
+                Some(probe_with_loopback(
+                    &data_root,
+                    pin_v1.clone(),
+                    &srv_v1.base_url,
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let binding = svc_v1.journal_binding_id().to_owned();
+            let _ = svc_v1.install(&binding, &te, false).expect("install v1 te");
+            wait_for_ready(&svc_v1, &te);
+            let _ = svc_v1.install(&binding, &hi, false).expect("bind hi");
+            wait_for_ready(&svc_v1, &hi);
+            let sealed_gen_dir = svc_v1
+                .acquire_generation_lease(&te)
+                .expect("v1 lease")
+                .generation
+                .host_bundle_path
+                .clone()
+                .expect("gen path");
+            assert!(svc_v1.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            // 1. Pin-only probe (installer == None) on EligibleMissing -> FailedRuntime("speech_runtime_missing").
+            let pin_only_probe = Arc::new(
+                crate::speech_routing::native_runtime::NativeSpeechRuntimeProbe::with_pin(
+                    data_root.clone(),
+                    pin_v2.clone(),
+                ),
+            );
+            let svc_pin_only = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac4",
+                catalog.clone(),
+                &toml,
+                "http://127.0.0.1:1",
+                true,
+                false,
+                Some(pin_only_probe),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let po_probe = svc_pin_only.probe(&te);
+            assert_eq!(po_probe.state, HostPackReadinessState::FailedRuntime);
+            assert_eq!(
+                po_probe.reason_code.as_deref(),
+                Some("speech_runtime_missing")
+            );
+            let po_lease = svc_pin_only
+                .acquire_generation_lease(&te)
+                .expect_err("pin-only lease fails");
+            assert_eq!(po_lease.state, HostPackReadinessState::FailedRuntime);
+            assert_eq!(
+                po_lease.reason_code.as_deref(),
+                Some("speech_runtime_missing")
+            );
+
+            // 2. Installer-wired v2 probe: acquire_generation_lease returns truthful NotInstalledAuto,
+            //    NotInstalledManual, and Downloading (never FailedRuntime("speech_runtime_missing"))!
+            let srv_v2 = GatedOriginServer::start(origin_files.clone(), key_v2, false);
+            let probe_v2 = probe_with_loopback(&data_root, pin_v2.clone(), &srv_v2.base_url);
+            let svc_v2 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac4",
+                catalog.clone(),
+                &toml,
+                &srv_v2.base_url,
+                true,
+                false,
+                Some(Arc::clone(&probe_v2)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let lease_auto = svc_v2
+                .acquire_generation_lease(&te)
+                .expect_err("auto eligible missing");
+            assert_eq!(lease_auto.state, HostPackReadinessState::NotInstalledAuto);
+
+            setup_journal(
+                &j,
+                Some(
+                    r#"{"transcribe":{"language":"te","pilots":["te","hi"],"speech_packs":{"auto_download":false,"suppressed_languages":[]}}}"#,
+                ),
+            );
+            let lease_manual = svc_v2
+                .acquire_generation_lease(&te)
+                .expect_err("manual eligible missing");
+            assert_eq!(
+                lease_manual.state,
+                HostPackReadinessState::NotInstalledManual
+            );
+
+            // 3. Direct Step-2 TOCTOU check on deleted/symlinked gen_dir while v2 is EligibleMissing!
+            let mut missing_snap = unknown_snapshot_with_reason("seed");
+            missing_snap.state = HostPackReadinessState::Ready;
+            missing_snap.usable_generation = Some(InstalledPackGeneration {
+                generation_id: "gen-toctou".to_owned(),
+                family_id: te.family_id.clone(),
+                profile_id: te.profile_id.clone(),
+                host_bundle_path: Some(tmp.path().join("nonexistent-gen-dir")),
+                revision: Some("r1".to_owned()),
+                verified_members: Vec::new(),
+            });
+            let toctou_missing = finalize_host_snapshot(
+                svc_v2.manager(),
+                svc_v2.scope(),
+                None,
+                Some(probe_v2.as_ref()),
+                None,
+                &te,
+                &JournalSpeechPackPolicy::default(),
+                missing_snap,
+            );
+            assert_eq!(
+                toctou_missing.state,
+                HostPackReadinessState::FailedIntegrity
+            );
+            assert_eq!(
+                toctou_missing.reason_code.as_deref(),
+                Some("generation_dir_missing")
+            );
+            #[cfg(unix)]
+            {
+                let sym_gen = tmp.path().join("sym-gen-dir");
+                std::os::unix::fs::symlink(&sealed_gen_dir, &sym_gen).expect("symlink gen");
+                let mut sym_snap = unknown_snapshot_with_reason("seed");
+                sym_snap.state = HostPackReadinessState::Ready;
+                sym_snap.usable_generation = Some(InstalledPackGeneration {
+                    generation_id: "gen-sym".to_owned(),
+                    family_id: te.family_id.clone(),
+                    profile_id: te.profile_id.clone(),
+                    host_bundle_path: Some(sym_gen),
+                    revision: Some("r1".to_owned()),
+                    verified_members: Vec::new(),
+                });
+                let toctou_sym = finalize_host_snapshot(
+                    svc_v2.manager(),
+                    svc_v2.scope(),
+                    None,
+                    Some(probe_v2.as_ref()),
+                    None,
+                    &te,
+                    &JournalSpeechPackPolicy::default(),
+                    sym_snap,
+                );
+                assert_eq!(toctou_sym.state, HostPackReadinessState::FailedIntegrity);
+                assert_eq!(
+                    toctou_sym.reason_code.as_deref(),
+                    Some("generation_dir_invalid")
+                );
+            }
+
+            // Truncated member inside sealed model dir while v2 is EligibleMissing -> FailedIntegrity!
+            let weights_path = sealed_gen_dir.join("indic-conformer-600m.int8.weights");
+            let saved_weights = fs::read(&weights_path).expect("read weights");
+            fs::write(&weights_path, &saved_weights[..16]).expect("truncate weights");
+            assert_eq!(
+                svc_v2.probe(&te).state,
+                HostPackReadinessState::FailedIntegrity
+            );
+            fs::write(&weights_path, &saved_weights).expect("restore weights");
+
+            // Restore auto_download: true, start gated v2 upgrade, check Downloading lease, complete!
+            setup_journal(
+                &j,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te","hi"]}}"#),
+            );
+            let _ = svc_v2.ensure_demand(&te, "ac4-dl");
+            srv_v2.wait_for_gated_hit(1);
+            let lease_dl = svc_v2
+                .acquire_generation_lease(&te)
+                .expect_err("downloading lease");
+            assert_eq!(lease_dl.state, HostPackReadinessState::Downloading);
+            srv_v2.open_gate();
+            wait_for_ready(&svc_v2, &te);
+            svc_v2.join_component_workers();
+            assert_eq!(srv_v2.total_hits(), 1);
+
+            // 4. Tamper 1 byte of installed v2 worker -> FailedRuntime across probe/ensure_demand/lease!
+            let v2_dir = pin_v2.component_dir(&data_root);
+            let worker_name = if cfg!(windows) {
+                "solstone-speech-worker.exe"
+            } else {
+                "solstone-speech-worker"
+            };
+            let mut bad_v2 = v2_worker.clone();
+            bad_v2[0] ^= 0xff;
+            fs::write(v2_dir.join(worker_name), &bad_v2).expect("tamper v2");
+            assert_eq!(
+                svc_v2.probe(&te).state,
+                HostPackReadinessState::FailedRuntime
+            );
+            assert_eq!(
+                svc_v2.ensure_demand(&te, "ac4-tamper").state,
+                HostPackReadinessState::FailedRuntime
+            );
+            assert_eq!(
+                svc_v2
+                    .acquire_generation_lease(&te)
+                    .expect_err("tampered lease")
+                    .state,
+                HostPackReadinessState::FailedRuntime
+            );
+            assert_eq!(srv_v2.total_hits(), 1);
+            fs::write(v2_dir.join(worker_name), &v2_worker).expect("restore v2");
+            assert!(svc_v2.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            // 5. Offline v2 -> v1 rollback with dead origin: te & hi Ready (0 HTTP), lease succeeds,
+            //    and a v2-only family (zipformer-transducer absent from v1 manifest) fails closed
+            //    with FailedRuntime("speech_runtime_adapter_unsupported") and 0 HTTP!
+            let svc_v1_rb = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac4",
+                catalog,
+                &toml,
+                "http://127.0.0.1:1",
+                true,
+                false,
+                Some(probe_with_loopback(
+                    &data_root,
+                    pin_v1.clone(),
+                    "http://127.0.0.1:1",
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            assert_eq!(svc_v1_rb.probe(&te).state, HostPackReadinessState::Ready);
+            assert_eq!(svc_v1_rb.probe(&hi).state, HostPackReadinessState::Ready);
+            assert!(svc_v1_rb.acquire_generation_lease(&te).is_ok());
+
+            // v2-only family (omnilingual CTC) on v1 pin fails closed with speech_runtime_adapter_unsupported.
+            let my_notice = b"Burmese notice\n".to_vec();
+            let my_tokens = b"0 <blk>\n".to_vec();
+            let my_weights = vec![0x77u8; 64];
+            let my_graph = crate::speech_routing::native_runtime::tests::build_omnilingual_onnx(
+                "",
+                Some(("my.weights", 0, my_weights.len() as u64)),
+                &[Some(1), None, Some(16)],
+                &[],
+            );
+            let my_toml = format!(
+                r#"
+schema = 1
+unit = "speech-pack-nara-sar-ext2"
+family_id = "nara-sar-ext2"
+revision = "r1"
+upstream_repo = "example/my"
+upstream_revision = "rev-r1"
+adapter = "sherpa-omnilingual-ctc-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 160000
+
+[[profiles]]
+profile_id = "nara-sar-ext2-r1-my"
+language_tag = "my"
+graph_member = "model.int8.onnx"
+
+[[members]]
+filename = "my.weights"
+role = "weights"
+origin_key = "assets/speech-pack-nara-sar-ext2/r1/my.weights"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "model.int8.onnx"
+role = "model_graph"
+origin_key = "assets/speech-pack-nara-sar-ext2/r1/model.int8.onnx"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-pack-nara-sar-ext2/r1/tokens.txt"
+size_bytes = {}
+sha256 = "{}"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-pack-nara-sar-ext2/r1/NOTICE.txt"
+size_bytes = {}
+sha256 = "{}"
+"#,
+                my_weights.len(),
+                sha256_hex(&my_weights),
+                my_graph.len(),
+                sha256_hex(&my_graph),
+                my_tokens.len(),
+                sha256_hex(&my_tokens),
+                my_notice.len(),
+                sha256_hex(&my_notice),
+            );
+            let mut my_origin_files = origin_files;
+            my_origin_files.insert(
+                "assets/speech-pack-nara-sar-ext2/r1/my.weights".to_owned(),
+                my_weights,
+            );
+            my_origin_files.insert(
+                "assets/speech-pack-nara-sar-ext2/r1/model.int8.onnx".to_owned(),
+                my_graph,
+            );
+            my_origin_files.insert(
+                "assets/speech-pack-nara-sar-ext2/r1/tokens.txt".to_owned(),
+                my_tokens,
+            );
+            my_origin_files.insert(
+                "assets/speech-pack-nara-sar-ext2/r1/NOTICE.txt".to_owned(),
+                my_notice,
+            );
+            let my_demand = PackDemand {
+                language_tag: "my".to_owned(),
+                family_id: "nara-sar-ext2".to_owned(),
+                profile_id: "nara-sar-ext2-r1-my".to_owned(),
+            };
+            let my_catalog = ReleaseCatalog::dark().with_language_release_state(
+                "my",
+                solstone_core_journal_config::speech_language::ReleaseOfferState::LocalPilot,
+            );
+            let j_my = tmp.path().join("j-my-rb");
+            setup_journal(
+                &j_my,
+                Some(r#"{"transcribe":{"language":"my","pilots":["my"]}}"#),
+            );
+            // Install & seal my generation genuinely under v2 first, then roll back to v1 pin!
+            let v2_my_srv = GatedOriginServer::start(my_origin_files, "unused".to_owned(), true);
+            let svc_my_v2 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j_my.clone(),
+                cache_root.clone(),
+                state_root.clone(),
+                "inst-ac4-my",
+                my_catalog.clone(),
+                &my_toml,
+                &v2_my_srv.base_url,
+                true,
+                false,
+                Some(probe_with_loopback(&data_root, pin_v2, &v2_my_srv.base_url)),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let _ = svc_my_v2
+                .install(svc_my_v2.journal_binding_id(), &my_demand, false)
+                .expect("bind sealed my on v2");
+            wait_for_ready(&svc_my_v2, &my_demand);
+            assert!(svc_my_v2.shutdown_and_join_bounded(Duration::from_secs(5)));
+
+            let svc_my_v1 = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
+                j_my,
+                cache_root,
+                state_root,
+                "inst-ac4-my",
+                my_catalog,
+                &my_toml,
+                "http://127.0.0.1:1",
+                true,
+                false,
+                Some(probe_with_loopback(
+                    &data_root,
+                    pin_v1,
+                    "http://127.0.0.1:1",
+                )),
+                Some(2 * 1024 * 1024 * 1024),
+                MeteredConnectionState::Unmetered,
+                false,
+                false,
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+            );
+            let my_p = svc_my_v1.probe(&my_demand);
+            assert_eq!(my_p.state, HostPackReadinessState::FailedRuntime);
+            assert_eq!(
+                my_p.reason_code.as_deref(),
+                Some("speech_runtime_adapter_unsupported")
+            );
+            let my_d = svc_my_v1.ensure_demand(&my_demand, "rb-my");
+            assert_eq!(my_d.state, HostPackReadinessState::FailedRuntime);
+            assert_eq!(
+                my_d.reason_code.as_deref(),
+                Some("speech_runtime_adapter_unsupported")
+            );
+            let my_l = svc_my_v1
+                .acquire_generation_lease(&my_demand)
+                .expect_err("v1 must refuse v2-only family lease");
+            assert_eq!(my_l.state, HostPackReadinessState::FailedRuntime);
+            assert_eq!(
+                my_l.reason_code.as_deref(),
+                Some("speech_runtime_adapter_unsupported")
+            );
         }
     }
 }

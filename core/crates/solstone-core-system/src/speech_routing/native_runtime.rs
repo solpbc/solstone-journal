@@ -988,6 +988,22 @@ impl NativeSpeechRuntimeProbe {
         }
     }
 
+    /// Verify only that `generation_dir` exists as a plain non-symlink directory without
+    /// requiring the native component binary to be installed.
+    pub fn verify_generation_dir_only(
+        generation_dir: &Path,
+    ) -> Result<(), SpeechRuntimeVerifyError> {
+        let gen_meta = fs::symlink_metadata(generation_dir).map_err(|_| {
+            SpeechRuntimeVerifyError::GenerationMissingOrInvalid("generation_dir_missing")
+        })?;
+        if !gen_meta.file_type().is_dir() || is_reparse_or_symlink(&gen_meta) {
+            return Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
+                "generation_dir_invalid",
+            ));
+        }
+        Ok(())
+    }
+
     /// Verify the installed component FIRST, then verify `generation_dir` exists as a plain
     /// non-symlink directory disjoint from the executable component root.
     pub fn verify_runtime_for_family(
@@ -998,14 +1014,7 @@ impl NativeSpeechRuntimeProbe {
         let verified = self
             .verify_component_for_descriptor(descriptor, None)
             .map_err(SpeechRuntimeVerifyError::RuntimeInvalid)?;
-        let gen_meta = fs::symlink_metadata(generation_dir).map_err(|_| {
-            SpeechRuntimeVerifyError::GenerationMissingOrInvalid("generation_dir_missing")
-        })?;
-        if !gen_meta.file_type().is_dir() || is_reparse_or_symlink(&gen_meta) {
-            return Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
-                "generation_dir_invalid",
-            ));
-        }
+        Self::verify_generation_dir_only(generation_dir)?;
         wire::verify_disjoint_roots(&verified.root, generation_dir).map_err(|_| {
             SpeechRuntimeVerifyError::RuntimeInvalid("speech_runtime_roots_overlap")
         })?;
@@ -1132,7 +1141,7 @@ impl sp::PackReadinessProbe for NativeSpeechRuntimeProbe {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use sp::PackReadinessProbe;
     use tempfile::TempDir;
@@ -1966,7 +1975,7 @@ sha256 = "{}"
         fs::write(staged_ok.join("encoder.int8.weights"), &weights).unwrap();
     }
 
-    fn build_omnilingual_onnx(
+    pub(crate) fn build_omnilingual_onnx(
         domain: &str,
         ext_ref: Option<(&str, u64, u64)>,
         output_dims: &[Option<u64>],

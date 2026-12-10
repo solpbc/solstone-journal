@@ -80,6 +80,7 @@ ruzstd.workspace = true
 tar.workspace = true
 
 [target.'cfg(windows)'.dev-dependencies]
+solstone-core-callosum = { workspace = true, features = ["test-fixtures"] }
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
