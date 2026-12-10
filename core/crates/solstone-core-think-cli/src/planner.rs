@@ -3,7 +3,7 @@
 
 //! One coalescing discovery worker. It reconstructs work; TaskQueue executes it.
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{
     Arc,
@@ -809,6 +809,7 @@ fn retry_task(
 fn raw_retries(
     journal: &Path,
     day: &str,
+    today: jiff::civil::Date,
     segment: &solstone_core_system_health::DaySegment,
     intent: Option<&OwnerIntent>,
     imports: &[ImportThinking],
@@ -828,9 +829,6 @@ fn raw_retries(
             .join(&segment.stream)
             .join(&segment.key),
     };
-    let today = jiff::Timestamp::now()
-        .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
-        .date();
     let mut tasks = Vec::new();
     if segment.stream != solstone_core_format::content::strava_body::STRAVA_STREAM {
         for talent in solstone_core_system_health::SEGMENT_FLOOR_TALENTS {
@@ -1443,11 +1441,15 @@ fn inspect_day_with_capabilities(
     let age_days = solstone_core_time::parse_day(day)
         .map(|date| today.duration_since(date).as_hours() / 24)
         .unwrap_or(0);
-    let is_note_stream = |stream: &str| {
-        (age_days > 7 && solstone_core_segment::is_obsidian_stream(journal, stream))
-            || (age_days > 0
-                && !solstone_core_segment::is_obsidian_stream(journal, stream)
-                && solstone_core_segment::is_syncing_source_stream(journal, stream))
+    // Each stream's record is read once per day, not once per segment.
+    let mut note_streams: HashMap<String, bool> = HashMap::new();
+    let mut is_note_stream = |stream: &str| {
+        *note_streams.entry(stream.to_owned()).or_insert_with(|| {
+            (age_days > 7 && solstone_core_segment::is_obsidian_stream(journal, stream))
+                || (age_days > 0
+                    && !solstone_core_segment::is_obsidian_stream(journal, stream)
+                    && solstone_core_segment::is_syncing_source_stream(journal, stream))
+        })
     };
     let mut day_holds_note_history = false;
     let mut unpublished_library_stills = 0;
@@ -1474,6 +1476,7 @@ fn inspect_day_with_capabilities(
         work.candidates.extend(raw_retries(
             journal,
             day,
+            today,
             segment,
             intent,
             sources.imports,
@@ -3753,6 +3756,12 @@ mod owner_ask_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn owner_today(journal: &Path) -> jiff::civil::Date {
+        jiff::Timestamp::now()
+            .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+            .date()
+    }
     use solstone_core_system::queue::{ProcessState, ProcessStateProbe, TaskQueueOptions};
 
     struct NoProcesses;
@@ -4798,6 +4807,7 @@ mod tests {
             let tasks = raw_retries(
                 root.path(),
                 day,
+                owner_today(root.path()),
                 &segments[0],
                 None,
                 &[],
@@ -4817,6 +4827,7 @@ mod tests {
                     raw_retries(
                         root.path(),
                         day,
+                        owner_today(root.path()),
                         &segments[0],
                         None,
                         &[],
@@ -4834,6 +4845,7 @@ mod tests {
                 let tasks = raw_retries(
                     root.path(),
                     day,
+                    owner_today(root.path()),
                     &segments[0],
                     None,
                     &[],
@@ -4851,6 +4863,7 @@ mod tests {
                 let tasks = raw_retries(
                     root.path(),
                     day,
+                    owner_today(root.path()),
                     &segments[0],
                     Some(&intent),
                     &[],

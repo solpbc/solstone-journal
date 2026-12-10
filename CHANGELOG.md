@@ -21,6 +21,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal does less reading in the background while it checks which days still need thinking. on every pass over your days it reread its own settings once for every recording, to work out today's date, and reread each source's details once per recording rather than once per day.
 - the stats page's day picker opens faster once you've opened it, on journals with a long history of thinking. it reread every day's usage log each time to find the days that had any; a past day's total is now kept while your journal runs, until its log changes.
 - the search page no longer keeps your journal busy while the index rebuilds. it checked the index's progress every few seconds by rereading a month of indexing records each time, which took up to several seconds per check on a large journal; it now reuses the status page's latest check, refreshed about once a minute.
 - opening a place on the map, or saving an edit to one, is faster: it no longer works out every place in your journal first. on one journal with about 400 places, each place took about 8 seconds to open.
