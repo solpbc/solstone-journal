@@ -541,25 +541,30 @@
       font-size: 0.75rem;
     }
 
-    /* The lede says "the one with the dot": the active lane's tag is that dot,
-       beside its title. Its word stays for screen readers. */
+    /* The lede says "the one with the dot": the active lane's title carries
+       that dot, inline so it wraps with the title at any width. The tag's
+       word stays for screen readers. */
     .thinking-workspace .lanehead .activetag {
-      flex: none;
-      width: 10px;
-      height: 10px;
-      min-height: 0;
+      position: absolute;
+      width: 1px;
+      height: 1px;
       padding: 0;
-      margin-right: -4px;
-      border: 0;
-      border-radius: 50%;
-      background: var(--orange);
-      color: transparent;
-      font-size: 0;
+      margin: -1px;
       overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
-    .thinking-workspace .lanehead .activetag + h2 {
-      margin-right: auto;
+    .thinking-workspace .lanehead:has(.activetag:not([hidden])) h2::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      vertical-align: middle;
     }
 
     .thinking-workspace .btn,
