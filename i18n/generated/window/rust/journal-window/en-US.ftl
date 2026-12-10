@@ -9920,7 +9920,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e736572766963652e6e616d65732e7468696
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6661696c6564 = open transcription settings to retry.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = waiting audio stays in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = waiting audio stays in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = waiting audio stays in your journal and isn't sent out.
 
@@ -11109,21 +11109,21 @@ m6a6f75726e616c2e77696e646f772e686f6d652e696e746567726974792e756e617661696c61626
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e616374696f6e = open thinking
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = we care about { $language }, and we're working on bringing it to confidential processing too. until then, audio set to { $language } waits in your journal and isn't sent out. a local { $language } pilot is ready to try on your journal's computer if you switch audio transcription to your journal's computer in thinking.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e626f6479 = a local { $language } pilot is available on your journal's computer. audio set to { $language } waits in your journal and isn't sent out. switch audio transcription to your journal's computer in thinking to try the local pilot.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = { $language } speech isn't on confidential processing yet
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e68656164696e67 = { $language } speech isn't on confidential processing
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e686f737465642e756e617661696c61626c652e74656c6c = we'd like to hear what works for you and what doesn't. tell us any time with "make a report" in support.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e616374696f6e = open transcription settings
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $model_size } of speech model files plus the local speech helper for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6d6f64656c2e6f6e6c79 = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $model_size } of speech model files plus the local speech helper for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = you can now try { $language } speech transcription as a local pilot on your journal's computer. check transcription settings to see whether your journal's computer needs to download speech files. confidential processing doesn't transcribe { $language } yet.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e6e6f2e657374696d617465 = you can now try { $language } speech transcription as a local pilot on your journal's computer. check transcription settings to see whether your journal's computer needs to download speech files. confidential processing doesn't transcribe { $language }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $total_size } of speech files for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language } yet.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e746f74616c = you can now try { $language } speech transcription as a local pilot on your journal's computer. if it isn't installed yet and automatic downloads are allowed, your journal's computer downloads about { $total_size } of speech files for waiting or new recordings set to { $language }. confidential processing doesn't transcribe { $language }.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = you can now try { $language } speech transcription as a local pilot on your journal's computer. { $language } uses speech files already there, with no extra download. confidential processing doesn't transcribe { $language } yet.
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e626f64792e7a65726f2e6578747261 = you can now try { $language } speech transcription as a local pilot on your journal's computer. { $language } uses speech files already there, with no extra download. confidential processing doesn't transcribe { $language }.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e70696c6f742e6c6f63616c2e68656164696e67 = { $language } speech is ready to try on your journal's computer
 
@@ -20969,7 +20969,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e68696e64692e7363726970742e6e6f7465 = English words in { $language } speech appear in Devanagari as they sound.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language } yet. recordings set to { $language } will wait in your journal and won't be sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e686f737465642e756e617661696c61626c652e6e6f2e6c6f63616c = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out.
 
@@ -21185,13 +21185,18 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7468 = Thai
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = Chinese
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = Mandarin (Simplified Chinese)
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, transcripts of speech in other languages won't be readable.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing yet). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as a local pilot on supported computers (not on confidential processing yet). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, transcripts of speech in unsupported languages won't be readable.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
+    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, transcripts of speech in unsupported languages won't be readable.
+   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, transcripts of speech in unsupported languages won't be readable.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian.
@@ -30609,7 +30614,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6661696c65642e68656164696e67 = couldn't prepare { $language } speech files
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = confidential processing can't transcribe { $language } yet, so this recording stays in your journal and hasn't been sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot, or wait until confidential processing supports it.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e63616e2e6c6f63616c = confidential processing doesn't transcribe { $language }, so this recording stays in your journal and hasn't been sent out. switch audio transcription to your journal's computer in thinking to try the local { $language } pilot.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e686f737465642e756e617661696c61626c652e626f64792e6e6f2e6c6f63616c = confidential processing can't transcribe { $language }, so this recording stays in your journal and hasn't been sent out.
 

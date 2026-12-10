@@ -165059,6 +165059,38 @@
       }
     },
     {
+      "id": "journal.window.settings.transcribe.languages.body.with.local.pilot.more",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265",
+      "namespace": "journal.window.settings.transcribe.languages.body.with.local.pilot",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "pilot_count",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "pilot_languages",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "pilot_count",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.settings.transcribe.languages.detail.list",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374",
       "namespace": "journal.window.settings.transcribe.languages.detail",

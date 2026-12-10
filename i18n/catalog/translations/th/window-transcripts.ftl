@@ -4139,7 +4139,7 @@ journal.window.transcripts.speech.wait.failed.body = มีบางอย่า
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง หรือรอจนกว่า confidential processing จะรองรับ
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงนี้จึงยังคงอยู่ใน journal ของคุณและไม่ได้ถูกส่งออกไป
 

@@ -4254,5 +4254,155 @@ module.exports = async function settingsContractCases(crateDir) {
       'missing family object must not render pack route note',
     );
   });
+
+  await test('Mandarin, Thai, Burmese, and all-five pilots: Note C .more key, generic local pack route note, family isolation, and hosted_unavailable', async () => {
+    const BINDING = 'journal-binding-all-five';
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+    const baseAnswers = journal();
+
+    // 1. All-five enrolled (still_working_on_tags: []) switches Note C to .with.local.pilot.more
+    //    and isolates non-Indic families (zh-Hans, th, my) from shared-Indic (te, hi) removal text.
+    const makeAllFivePayload = ({ effectiveTag = 'zh-Hans', effectiveAutonym = '中文（简体）', familyId = 'x-asr-zh-en-ext2', activeLane = 'local', readinessState = 'ready', modelBytes = 175024009 } = {}) => ({
+      backends: [{ name: 'parakeet', label: 'Parakeet (local processing)', description: 'on-device Parakeet', env_key: null, settings: [] }],
+      config: { backend: 'parakeet' },
+      speech_language: {
+        schema_version: 1,
+        configured_mode: 'explicit',
+        configured_tag: effectiveTag,
+        effective_tag: effectiveTag,
+        effective_autonym: effectiveAutonym,
+        journal_language_tag: 'en-US',
+        journal_language_autonym: 'English',
+        active_lane: activeLane,
+        target_eligible: true,
+        offer_state: 'pilot_enrolled',
+        route_tier: 'local_pilot',
+        route_eligibility: { local: 'pilot_enrolled', confidential: 'not_offered' },
+        options: [
+          { value: 'follow', tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', selectable: true },
+          { value: 'en-US', tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', selectable: true },
+          { value: 'zh-Hans', tag: 'zh-Hans', autonym: '中文（简体）', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
+          { value: 'hi', tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
+          { value: 'th', tag: 'th', autonym: 'ไทย', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
+          { value: 'te', tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
+          { value: 'my', tag: 'my', autonym: 'မြန်မာ', tier: 'local_pilot', offer_state: 'pilot_enrolled', selectable: true },
+        ],
+        availability_summary: {
+          baseline_count: 25,
+          local_enabled_tags: ['zh-Hans', 'hi', 'th', 'te', 'my'],
+          local_pilot_tags: ['zh-Hans', 'hi', 'th', 'te', 'my'],
+          still_working_on_tags: [],
+        },
+        readiness: {
+          state: readinessState,
+          usable_now: readinessState === 'ready',
+          update_status: 'none',
+          waiting_count: 0,
+          next_action: readinessState === 'hosted_unavailable' ? 'open_thinking' : 'none',
+          family: familyId ? { id: familyId, label: familyId, model_bytes: modelBytes } : null,
+          transfer: { model_bytes: modelBytes, incremental_bytes: modelBytes, total_bytes_complete: false },
+        },
+      },
+      speech_packs: {
+        schema_version: 1,
+        journal_binding_id: BINDING,
+        auto_download: true,
+        suppressed_languages: [],
+        metered_connection: 'unmetered',
+        metered_detection_supported: true,
+        total_disk_used_bytes: 1895305238,
+        packs: [
+          { tag: 'zh-Hans', autonym: '中文（简体）', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'x-asr-zh-en-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 175024009, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 175024009, reclaimable_bytes: 175024009, peak_install_bytes: 360000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'hi', autonym: 'हिन्दी', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'indic-600m-ext2', shared_with_offered_tags: ['te'], shared_with_other_languages: true, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 660678093, reclaimable_bytes: 0, peak_install_bytes: 1400000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'th', autonym: 'ไทย', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'pathumma-0.6b-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 693581411, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 693581411, reclaimable_bytes: 693581411, peak_install_bytes: 1450000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'te', autonym: 'తెలుగు', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'indic-600m-ext2', shared_with_offered_tags: ['hi'], shared_with_other_languages: true, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 660678093, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 660678093, reclaimable_bytes: 0, peak_install_bytes: 1400000000, rollback_available: false, notices_available: true, operation_id: null },
+          { tag: 'my', autonym: 'မြန်မာ', tier: 'local_pilot', offer_state: 'pilot_enrolled', family_id: 'nara-sar-ext2', shared_with_offered_tags: [], shared_with_other_languages: false, shared_with_other_journals: false, state: 'ready', usable_now: true, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0, model_bytes: 366021725, incremental_bytes: 0, total_bytes_complete: true, resumable_bytes: 0, disk_used_bytes: 366021725, reclaimable_bytes: 366021725, peak_install_bytes: 760000000, rollback_available: false, notices_available: true, operation_id: null },
+        ],
+      },
+    });
+
+    for (const pilot of [
+      { tag: 'zh-Hans', autonym: '中文（简体）', familyId: 'x-asr-zh-en-ext2', modelBytes: 175024009, sizeStr: '175 MB' },
+      { tag: 'th', autonym: 'ไทย', familyId: 'pathumma-0.6b-ext2', modelBytes: 693581411, sizeStr: '694 MB' },
+      { tag: 'my', autonym: 'မြန်မာ', familyId: 'nara-sar-ext2', modelBytes: 366021725, sizeStr: '366 MB' },
+    ]) {
+      const payload = makeAllFivePayload({ effectiveTag: pilot.tag, effectiveAutonym: pilot.autonym, familyId: pilot.familyId, modelBytes: pilot.modelBytes });
+      const p = await boot(env, '/app/settings/#transcription', {
+        answers: (url, opts) => {
+          const u = new URL(url, ORIGIN);
+          if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') return dup(payload);
+          return baseAnswers(url, opts);
+        },
+      });
+      const t = (id, args) => p.window.JournalI18n.render(id, args);
+
+      // Note C renders .more key when still_working_on_tags is empty (no dangling working_on list)
+      const expectedPilotList = new Intl.ListFormat(p.window.JournalI18n.formatLocale || 'en-US', { style: 'long', type: 'conjunction' }).format([
+        t('journal.window.settings.transcribe.language.name.zh.hans'),
+        t('journal.window.settings.transcribe.language.name.hi'),
+        t('journal.window.settings.transcribe.language.name.th'),
+        t('journal.window.settings.transcribe.language.name.te'),
+        t('journal.window.settings.transcribe.language.name.my'),
+      ]);
+      assert.strictEqual(
+        p.byId('transcribeLanguagesBody').textContent,
+        t('journal.window.settings.transcribe.languages.body.with.local.pilot.more', [
+          ['pilot_count', p.window.JournalI18n.cardinalQuantity(5)],
+          ['pilot_languages', expectedPilotList],
+        ]),
+        `all-five Note C uses .with.local.pilot.more for ${pilot.tag}`,
+      );
+      assert.strictEqual(
+        p.byId('transcribeLanguagesPilotDetail').textContent,
+        t('journal.window.settings.transcribe.languages.detail.pilot', [['pilot_languages', expectedPilotList]]),
+      );
+
+      // Readiness route note uses generic local pack key (not Indic) and never leaks Hindi script note
+      assert.strictEqual(
+        p.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]').textContent,
+        t('journal.window.settings.spoken.readiness.route.local.pack', [['language', pilot.autonym]]),
+        `${pilot.tag} uses generic local pack route note`,
+      );
+      assert.strictEqual(
+        p.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'),
+        null,
+        `${pilot.tag} must never show Hindi Devanagari script note`,
+      );
+
+      // Non-Indic pack row has no shared-language subline and remove confirm reclaims its own bytes
+      assert.strictEqual(p.q(`.speech-pack-row[data-pack-tag="${pilot.tag}"] [data-role="pack-shared-languages"]`), null);
+      p.doc.dispatch(p.q(`.speech-pack-row[data-pack-tag="${pilot.tag}"] [data-pack-action="open-remove"]`), { type: 'click' });
+      await settle();
+      assert.strictEqual(
+        p.q(`.speech-pack-row[data-pack-tag="${pilot.tag}"] [data-role="remove-confirm-space"]`).textContent,
+        t('journal.window.settings.speech.packs.remove.confirm.frees', [['language', pilot.autonym], ['reclaimable', pilot.sizeStr]]),
+        `${pilot.tag} removal frees its own model bytes independently of Indic`,
+      );
+    }
+
+    // 2. Burmese hosted_unavailable readiness uses hosted.unavailable.can.local without route/script notes
+    const hostedMy = makeAllFivePayload({
+      effectiveTag: 'my',
+      effectiveAutonym: 'မြန်မာ',
+      familyId: 'nara-sar-ext2',
+      activeLane: 'confidential',
+      readinessState: 'hosted_unavailable',
+      modelBytes: 366021725,
+    });
+    const pHosted = await boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') return dup(hostedMy);
+        return baseAnswers(url, opts);
+      },
+    });
+    const th = (id, args) => pHosted.window.JournalI18n.render(id, args);
+    assert.strictEqual(
+      pHosted.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
+      th('journal.window.settings.spoken.readiness.hosted.unavailable.can.local', [['language', 'မြန်မာ']]),
+    );
+    assert.strictEqual(pHosted.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]'), null);
+    assert.strictEqual(pHosted.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'), null);
+  });
   return cases;
 };

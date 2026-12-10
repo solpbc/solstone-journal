@@ -4144,7 +4144,7 @@ journal.window.transcripts.speech.wait.failed.body = ဂျာနယ် ဖွ�
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်ပါ
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သေးသဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။ သို့မဟုတ် လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက ပံ့ပိုးသည်အထိ စောင့်ပါ။
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။ စက်တွင်း { $language } စမ်းသပ်အသုံးပြုမှုကို စမ်းသုံးရန် စဉ်းစားမှုတွင် အသံကို စာသားပြောင်းခြင်းအား ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသို့ ပြောင်းပါ။
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုက { $language } ကို စာသား မပြောင်းနိုင်သဖြင့် ဤအသံဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေပြီး အပြင်သို့ မပို့ထားပါ။
 

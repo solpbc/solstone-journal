@@ -5173,7 +5173,7 @@ journal.window.transcripts.speech.wait.failed.body = algo detuvo la configuraci�
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = el procesamiento confidencial no transcribe { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = el procesamiento confidencial todavía no puede transcribir { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }, o espera hasta que el procesamiento confidencial sea compatible.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = el procesamiento confidencial no transcribe { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = el procesamiento confidencial no puede transcribir { $language }, así que esta grabación se queda en tu diario y no se ha enviado fuera.
 

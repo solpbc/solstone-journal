@@ -4675,19 +4675,19 @@ journal.window.chrome.portal.english.notice = die Nutzungsbedingungen und die Ve
 
 journal.window.home.languages.pilot.local.heading = Sprachtranskription für { $language } ist auf dem Computer deines Journals zum Ausprobieren bereit
 
-journal.window.home.languages.pilot.local.body.model.only = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Sprachmodelldateien sowie das lokale Sprach-Hilfsprogramm für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
+journal.window.home.languages.pilot.local.body.model.only = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $model_size } an Sprachmodelldateien sowie das lokale Sprach-Hilfsprogramm für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } nicht.
 
-journal.window.home.languages.pilot.local.body.total = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
-journal.window.home.languages.pilot.local.body.zero.extra = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. { $language } nutzt Sprachdateien, die dort bereits vorhanden sind, ohne zusätzlichen Download. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
-journal.window.home.languages.pilot.local.body.no.estimate = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. schau in den Transkriptionseinstellungen nach, ob der Computer deines Journals Sprachdateien herunterladen muss. die vertrauliche Verarbeitung transkribiert { $language } noch nicht.
+journal.window.home.languages.pilot.local.body.total = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. wenn sie noch nicht installiert ist und automatische Downloads erlaubt sind, lädt der Computer deines Journals etwa { $total_size } an Sprachdateien für wartende oder neue Aufnahmen herunter, die auf { $language } eingestellt sind. die vertrauliche Verarbeitung transkribiert { $language } nicht.
+journal.window.home.languages.pilot.local.body.zero.extra = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. { $language } nutzt Sprachdateien, die dort bereits vorhanden sind, ohne zusätzlichen Download. die vertrauliche Verarbeitung transkribiert { $language } nicht.
+journal.window.home.languages.pilot.local.body.no.estimate = du kannst die Sprachtranskription für { $language } jetzt als lokale Pilotversion auf dem Computer deines Journals ausprobieren. schau in den Transkriptionseinstellungen nach, ob der Computer deines Journals Sprachdateien herunterladen muss. die vertrauliche Verarbeitung transkribiert { $language } nicht.
 
 journal.window.home.languages.pilot.local.action = Transkriptionseinstellungen öffnen
 
 journal.window.home.languages.pilot.local.tell = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = Sprachtranskription für { $language } läuft noch nicht über die vertrauliche Verarbeitung
+journal.window.home.languages.pilot.hosted.unavailable.heading = Sprachtranskription für { $language } läuft nicht über die vertrauliche Verarbeitung
 
-journal.window.home.languages.pilot.hosted.unavailable.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es auch in die vertrauliche Verarbeitung zu bringen. bis dahin wartet Audio, das auf { $language } eingestellt ist, in deinem Journal und wird nicht nach außen gesendet. auf dem Computer deines Journals steht eine lokale Pilotversion für { $language } zum Ausprobieren bereit, wenn du die Audio-Transkription in Denken auf den Computer deines Journals umstellst.
+journal.window.home.languages.pilot.hosted.unavailable.body = eine lokale Pilotversion für { $language } ist auf dem Computer deines Journals verfügbar. Audio, das auf { $language } eingestellt ist, wartet in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion auszuprobieren.
 
 journal.window.home.languages.pilot.hosted.unavailable.action = Denken öffnen
 
@@ -4745,7 +4745,7 @@ journal.window.health.speech.packs.explanation.update.failed = die installierten
 
 journal.window.health.speech.packs.explanation.update.metered = die installierten Sprachdateien für { $language } transkribieren wie gewohnt weiter. öffne die Transkriptionseinstellungen, um die Aktualisierung über die getaktete Verbindung herunterzuladen, oder warte auf ein nicht getaktetes Netzwerk.
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren.
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = wartendes Audio bleibt in deinem Journal und wird nicht nach außen gesendet.
 

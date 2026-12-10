@@ -2512,6 +2512,22 @@ module.exports = async function thinkingContractCases(crateDir) {
     );
   });
 
+  await test('Note D lane language notes hide for English-only generated output (e.g. Burmese) and show for non-English generated output (zh-Hans, th)', async () => {
+    const nullOut = clone(env.answers('confidential').get('/app/thinking/api/state'));
+    nullOut.output_language = null;
+    const pNull = await boot(env, '/app/thinking/', { phase: 'confidential', overrides: { 'GET /app/thinking/api/state': nullOut } });
+    assert.strictEqual(pNull.byId('localLaneLanguages').hidden, true, 'local Note D stays hidden when output_language is null');
+    assert.strictEqual(pNull.byId('confidentialLaneLanguages').hidden, true, 'confidential Note D stays hidden when output_language is null');
+
+    for (const outLang of ['zh-Hans', 'th']) {
+      const nonEn = clone(env.answers('confidential').get('/app/thinking/api/state'));
+      nonEn.output_language = outLang;
+      const pNonEn = await boot(env, '/app/thinking/', { phase: 'confidential', overrides: { 'GET /app/thinking/api/state': nonEn } });
+      assert.strictEqual(pNonEn.byId('localLaneLanguages').hidden, false, `local Note D shows for output_language=${outLang}`);
+      assert.strictEqual(pNonEn.byId('confidentialLaneLanguages').hidden, false, `confidential Note D shows for output_language=${outLang}`);
+    }
+  });
+
   await test('selector engine preserves nth-child, last-of-type, direct-child, comma order, attributes, and empty-part guards', async () => {
     const ownerDoc = {
       location: { href: ORIGIN + '/' },

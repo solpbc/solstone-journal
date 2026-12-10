@@ -5663,14 +5663,18 @@ journal.window.system.health.unfinished.template.one = ประมวลผล�
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนเครื่องและบน confidential processing ภาษา{ $pilot_languages }พร้อมให้ลองแบบนำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ (ยังไม่รองรับบน confidential processing) เรากำลังพัฒนาให้รองรับภาษาอื่นอย่างเต็มที่ รวมถึงภาษา{ $working_on_languages } ระหว่างนี้ ข้อความถอดเสียงพูดในภาษาที่ยังไม่รองรับจะยังอ่านไม่ได้
+   *[other] การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนเครื่องและบน confidential processing ภาษา{ $pilot_languages }พร้อมให้ลองแบบนำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ (ไม่รองรับบน confidential processing) เรากำลังพัฒนาให้รองรับภาษาอื่นอย่างเต็มที่ รวมถึงภาษา{ $working_on_languages } ระหว่างนี้ ข้อความถอดเสียงพูดในภาษาที่ยังไม่รองรับจะยังอ่านไม่ได้
+}
+
+journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
+   *[other] การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา ทั้งบนเครื่องและบน confidential processing ภาษา{ $pilot_languages }พร้อมให้ลองแบบนำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ (ไม่รองรับบน confidential processing) เรากำลังพัฒนาให้รองรับภาษาอื่นเพิ่มเติมอย่างเต็มที่ ระหว่างนี้ ข้อความถอดเสียงพูดในภาษาที่ยังไม่รองรับจะยังอ่านไม่ได้
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = นำร่องบนเครื่องสำหรับคอมพิวเตอร์ที่รองรับ: { $pilot_languages }
 
 journal.window.settings.transcribe.language.name.te = เตลูกู
 
-journal.window.settings.transcribe.language.name.zh.hans = จีน
+journal.window.settings.transcribe.language.name.zh.hans = จีนกลาง (จีนตัวย่อ)
 
 journal.window.settings.transcribe.language.name.hi = ฮินดี
 
@@ -5734,7 +5738,7 @@ journal.window.settings.spoken.readiness.low.disk = คอมพิวเตอ�
 
 journal.window.settings.spoken.readiness.failed = เตรียมไฟล์เสียงพูดภาษา{ $language }บนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ไม่สำเร็จ ลองอีกครั้งในส่วนแพ็กเสียงพูดด้านล่าง
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง หรือรอจนกว่า confidential processing จะรองรับ
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing ไม่รองรับการถอดเสียงภาษา{ $language } ไฟล์บันทึกเสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป
 

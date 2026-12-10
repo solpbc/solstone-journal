@@ -6838,16 +6838,22 @@ journal.window.sources.waiting.upload.sending = caricamento di { $name }
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non ancora sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
-    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come pilota locale sui computer supportati (non ancora sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
-   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come pilota locale sui computer supportati (non ancora sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue, tra cui { $working_on_languages }. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+}
+
+journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
+    [one] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } è disponibile come pilota locale sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+    [many] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
+   *[other] la trascrizione funziona in inglese e in altre 24 lingue europee, in locale e sull'elaborazione confidenziale. { $pilot_languages } sono disponibili come piloti locali sui computer supportati (non sull'elaborazione confidenziale). stiamo lavorando al supporto completo per altre lingue. fino ad allora, le trascrizioni del parlato in lingue non supportate non saranno leggibili.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = pilota locale sui computer supportati: { $pilot_languages }.
 
 journal.window.settings.transcribe.language.name.te = telugu
 
-journal.window.settings.transcribe.language.name.zh.hans = cinese
+journal.window.settings.transcribe.language.name.zh.hans = mandarino (cinese semplificato)
 
 journal.window.settings.transcribe.language.name.hi = hindi
 
@@ -6911,7 +6917,7 @@ journal.window.settings.spoken.readiness.low.disk = il computer del tuo diario h
 
 journal.window.settings.spoken.readiness.failed = non è stato possibile preparare i file del parlato per { $language } sul computer del tuo diario. riprova sotto pacchetti del parlato qui sotto.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = l'elaborazione confidenziale non trascrive ancora in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }, oppure attendi che l'elaborazione confidenziale lo supporti.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = l'elaborazione confidenziale non trascrive in { $language }. le registrazioni impostate su { $language } resteranno in attesa nel tuo diario e non verranno inviate fuori.
 

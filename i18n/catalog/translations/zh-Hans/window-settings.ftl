@@ -5868,14 +5868,18 @@ journal.window.system.health.unfinished.template.one = { $slot1 } 有一项活�
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（尚未在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音转写内容还无法阅读。
+   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持，包括{ $working_on_languages }。在此之前，不受支持语言的语音转写内容还无法阅读。
+}
+
+journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
+   *[other] 转写适用于英语和其他 24 种欧洲语言，本机和 confidential processing 均支持。{ $pilot_languages }已作为本机试点在受支持的电脑上提供（不在 confidential processing 上提供）。我们正在努力为更多语言提供完整支持。在此之前，不受支持语言的语音转写内容还无法阅读。
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = 受支持电脑上的本机试点：{ $pilot_languages }。
 
 journal.window.settings.transcribe.language.name.te = 泰卢固语
 
-journal.window.settings.transcribe.language.name.zh.hans = 中文
+journal.window.settings.transcribe.language.name.zh.hans = 普通话（简体中文）
 
 journal.window.settings.transcribe.language.name.hi = 印地语
 
@@ -5939,7 +5943,7 @@ journal.window.settings.spoken.readiness.low.disk = 你的 journal 所在的电�
 
 journal.window.settings.spoken.readiness.failed = 无法在你的 journal 所在的电脑上准备{ $language }语音文件。在下方语音包中重试。
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing 尚未支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点，或等待 confidential processing 支持该语言。
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confidential processing 不支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点。
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing 不支持转写{ $language }。设定为{ $language }的录音会留在你的 journal 里等待，不会被发送出去。
 

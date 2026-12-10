@@ -5991,6 +5991,112 @@ test('hindi warm zero-byte retarget note and indic-only provenance script note h
   assert.strictEqual(legacyProv.querySelector('[data-role="provenance-script-note"]'), null, 'Parakeet recording must never show Devanagari script note');
 });
 
+test('Mandarin, Thai, and Burmese provenance folds preserve script lang, seek, hosted_unavailable, and zero Hindi script note leakage', async () => {
+  const env = await createEnvironment('https://journal.example/app/transcripts/20200115', 'analyzed', false);
+  const pills = getZoomPills(env.doc);
+  const pilots = [
+    { idx: 0, tag: 'zh-Hans', autonym: '中文（简体）', profileId: 'x-asr-zh-en-ext2-r1-zh-hans', file: 'zh.wav', text: '我们八点四十在 API review 会议见', seekMs: 14200, seekSec: 14.2 },
+    { idx: 1, tag: 'th', autonym: 'ไทย', profileId: 'pathumma-0.6b-ext2-r1-th', file: 'th.wav', text: 'พรุ่งนี้เรานัดประชุมเรื่องนี้ที่ห้องแอร์ตอนเก้าโมง', seekMs: 21500, seekSec: 21.5 },
+    { idx: 2, tag: 'my', autonym: 'မြန်မာ', profileId: 'nara-sar-ext2-r1-my', file: 'my.wav', text: 'မန္တလေးတက္ကသိုလ်မှာ တွေ့ကြမယ်လို့ ပြောထားတယ်', seekMs: 18400, seekSec: 18.4 },
+  ];
+
+  for (const p of pilots) {
+    const audioUrl = `/app/transcripts/api/serve_file/20200115/field/${p.file}`;
+    pills[p.idx].dispatchEvent({ type: 'click' });
+    env.segmentGetRequests.at(-1).resolve('analyzed', {
+      chunks: [
+        { type: 'audio', time: '12:00:00', timestamp: 0, audio_url: audioUrl, audio_origin: 0, text: p.text },
+        { type: 'audio', time: '12:00:18', timestamp: p.seekMs, audio_url: audioUrl, audio_origin: 0, text: p.text },
+      ],
+      data_state: { audio: 'analyzed' },
+      audio_file: audioUrl,
+      audio_speech: {
+        schema_version: 1,
+        primary_source_id: p.file,
+        sources: [{
+          source_id: p.file,
+          unit_id: `u-${p.tag}`,
+          audio_file: audioUrl,
+          original_available: true,
+          in_trash: false,
+          state: 'analyzed',
+          cas_revision: `v1:u-${p.tag}:0:eeee`,
+          bound_language: { tag: p.tag, autonym: p.autonym, origin: 'explicit_setting', correction_revision: 0 },
+          wait: null,
+          retarget_allowed: false,
+          published_provenance: {
+            spoken_tag: p.tag,
+            spoken_autonym: p.autonym,
+            timing_precision: 'token_starts',
+            profile_id: p.profileId,
+          },
+        }],
+        retarget_options: [],
+      },
+    });
+    await new Promise((r) => setTimeout(r, 15));
+
+    const pane = env.doc.querySelector('#tr-tabpanel-transcript');
+    const prov = pane.querySelector('details[data-role="speech-provenance"]');
+    assert.ok(prov && !prov.hasAttribute('open'), `${p.tag} provenance starts collapsed`);
+    assert.ok(prov.querySelector(`span[lang="${p.tag}"]`), `${p.tag} provenance wraps autonym with lang="${p.tag}"`);
+    assert.strictEqual(
+      prov.querySelector('[data-role="provenance-timing"]').textContent,
+      env.window.JournalI18n.render('journal.window.transcripts.speech.provenance.timing.token.starts'),
+    );
+    assert.strictEqual(
+      prov.querySelector('[data-role="provenance-script-note"]'),
+      null,
+      `${p.tag} must never leak Hindi Devanagari script note`,
+    );
+    const audio = pane.querySelector('audio[data-role="segment-audio"]');
+    const entries = pane.querySelectorAll('.tr-entry-audio');
+    entries[1].dispatchEvent({ type: 'click' });
+    assert.strictEqual(audio.currentTime, p.seekSec);
+  }
+
+  // Burmese hosted_unavailable waiting card uses hosted.unavailable.body.can.local
+  const envWait = await createEnvironment('https://journal.example/app/transcripts/20200115', 'pending', false);
+  const waitPills = getZoomPills(envWait.doc);
+  const myWaitUrl = '/app/transcripts/api/serve_file/20200115/field/my_wait.wav';
+  waitPills[0].dispatchEvent({ type: 'click' });
+  envWait.segmentGetRequests.at(-1).resolve('pending', {
+    chunks: [],
+    data_state: { audio: 'pending' },
+    audio_file: myWaitUrl,
+    audio_speech: {
+      schema_version: 1,
+      primary_source_id: 'my_wait.wav',
+      active_lane: 'confidential',
+      journal_default_language: { tag: 'my', autonym: 'မြန်မာ' },
+      sources: [{
+        source_id: 'my_wait.wav',
+        unit_id: 'u-my-wait',
+        audio_file: myWaitUrl,
+        original_available: true,
+        in_trash: false,
+        state: 'waiting',
+        cas_revision: 'v1:u-my-wait:0:ffff',
+        bound_language: { tag: 'my', autonym: 'မြန်မာ', origin: 'explicit_setting', correction_revision: 0 },
+        wait: {
+          state: 'hosted_unavailable',
+          reason: 'hosted_language_unavailable',
+          next_action: 'open_thinking',
+        },
+        retarget_allowed: true,
+        published_provenance: null,
+      }],
+      retarget_options: [],
+    },
+  });
+  await new Promise((r) => setTimeout(r, 15));
+  const waitPane = envWait.doc.querySelector('#tr-tabpanel-transcript');
+  assert.strictEqual(
+    waitPane.querySelector('[data-role="wait-body"]').textContent,
+    envWait.window.JournalI18n.render('journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local', [['language', 'မြန်မာ']]),
+  );
+});
+
 function photoMomentSeg(key, start = '08:30', extra = {}) {
   return {
     key,

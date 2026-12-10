@@ -4139,7 +4139,7 @@ journal.window.transcripts.speech.wait.failed.body = 你的 journal 所在的电
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = confidential processing 不支持转写{ $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing 尚未支持转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点，或等待 confidential processing 支持该语言。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = confidential processing 不支持转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点。
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confidential processing 无法转写{ $language }，因此这段录音会留在你的 journal 里，没有被发送出去。
 

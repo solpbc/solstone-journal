@@ -1,0 +1,30 @@
+{
+  "description": "Settings view. transcribe languages body with local pilot when all cataloged working-on languages are enrolled.",
+  "context": "Journal window, settings view. transcribe languages body with local pilot when still_working_on_tags is empty.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pilot_count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "pilot_languages",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "3f8ef18819d04d2093bae01e55ab0cbbd1c61b28af171f1dc7f797cdb3916720",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "pilot_count",
+    "type": "cardinal"
+  }
+}

@@ -263,6 +263,49 @@ assert.strictEqual(host.getAttribute('data-language-note-kind'), 'hosted_unavail
 assert.strictEqual(host.children[0].textContent, t('journal.window.home.languages.pilot.hosted.unavailable.heading', [['language', 'हिन्दी']]));
 assert.strictEqual(host.querySelectorAll((n) => n.tagName === 'A')[0].getAttribute('href'), '/app/thinking/');
 
+// 5c. Mandarin (zh-Hans), Thai (th), and Burmese (my) local pilots + hosted_unavailable transitions
+for (const pilot of [
+  { tag: 'zh-Hans', name: '中文（简体）', modelBytes: 175024009, expectedSize: '175 MB' },
+  { tag: 'th', name: 'ไทย', modelBytes: 693581411, expectedSize: '694 MB' },
+  { tag: 'my', name: 'မြန်မာ', modelBytes: 366021725, expectedSize: '366 MB' },
+]) {
+  renderLanguageNote({
+    language_note: {
+      tag: pilot.tag,
+      name: pilot.name,
+      kind: 'local_pilot',
+      model_bytes: pilot.modelBytes,
+      incremental_bytes: null,
+      total_bytes_complete: false,
+      settings_href: '/app/settings/#transcription',
+    },
+  });
+  assert.strictEqual(host.hidden, false);
+  assert.strictEqual(host.getAttribute('data-language-note-kind'), 'local_pilot');
+  assert.strictEqual(host.children[0].textContent, t('journal.window.home.languages.pilot.local.heading', [['language', pilot.name]]));
+  assert.strictEqual(
+    host.children[1].textContent,
+    t('journal.window.home.languages.pilot.local.body.model.only', [['language', pilot.name], ['model_size', pilot.expectedSize]]),
+  );
+  assert.ok(
+    host.querySelectorAll((n) => n.tagName === 'SPAN' && n.getAttribute('lang') === pilot.tag).length >= 1,
+    `${pilot.tag} autonym carries lang="${pilot.tag}"`,
+  );
+
+  renderLanguageNote({
+    language_note: {
+      tag: pilot.tag,
+      name: pilot.name,
+      kind: 'hosted_unavailable_local_pilot',
+      model_bytes: pilot.modelBytes,
+    },
+  });
+  assert.strictEqual(host.getAttribute('data-language-note-kind'), 'hosted_unavailable_local_pilot');
+  assert.strictEqual(host.children[0].textContent, t('journal.window.home.languages.pilot.hosted.unavailable.heading', [['language', pilot.name]]));
+  assert.strictEqual(host.children[1].textContent, t('journal.window.home.languages.pilot.hosted.unavailable.body', [['language', pilot.name]]));
+  assert.strictEqual(host.querySelectorAll((n) => n.tagName === 'A')[0].getAttribute('href'), '/app/thinking/');
+}
+
 // 6. One-time dismissal hides the note and persists PUT /app/home/api/language-note
 dismissLanguageNote();
 assert.strictEqual(host.hidden, true);

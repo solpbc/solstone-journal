@@ -5032,7 +5032,7 @@ journal.window.transcripts.speech.wait.failed.body = quelque chose a interrompu 
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = le traitement confidentiel ne transcrit pas en { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = le traitement confidentiel ne peut pas encore transcrire en { $language } ; cet enregistrement reste donc dans ton journal et n’a pas été envoyé à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }, ou attends que le traitement confidentiel le prenne en charge.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = le traitement confidentiel ne transcrit pas en { $language } ; cet enregistrement reste donc dans ton journal et n’a pas été envoyé à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = le traitement confidentiel ne peut pas transcrire en { $language } ; cet enregistrement reste donc dans ton journal et n’a pas été envoyé à l’extérieur.
 

@@ -4721,7 +4721,7 @@ journal.window.transcripts.speech.wait.failed.body = किसी कारण �
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = गोपनीय प्रोसेसिंग अभी { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें, या गोपनीय प्रोसेसिंग पर इसके सपोर्ट का इंतज़ार करें।
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदलती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है। { $language } का स्थानीय पायलट आज़माने के लिए "विश्लेषण" में ऑडियो को टेक्स्ट में बदलने का काम अपने जर्नल के कंप्यूटर पर बदलें।
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = गोपनीय प्रोसेसिंग { $language } को टेक्स्ट में नहीं बदल सकती, इसलिए यह रिकॉर्डिंग आपके जर्नल में रहती है और बाहर नहीं भेजी गई है।
 

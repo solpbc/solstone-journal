@@ -4593,7 +4593,7 @@ journal.window.transcripts.speech.wait.failed.body = etwas hat die Einrichtung f
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = vertrauliche Verarbeitung transkribiert { $language } nicht
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = die vertrauliche Verarbeitung kann { $language } noch nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = die vertrauliche Verarbeitung transkribiert { $language } nicht, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = die vertrauliche Verarbeitung kann { $language } nicht transkribieren, daher bleibt diese Aufnahme in deinem Journal und wurde nicht nach außen gesendet.
 

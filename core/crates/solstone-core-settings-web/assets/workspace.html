@@ -2967,6 +2967,14 @@ button:focus:not(:focus-visible) {
   font-size: 0.92em;
 }
 
+.speech-readiness-card--attention .speech-inline-link {
+  color: var(--danger);
+}
+
+.speech-readiness-card--unavailable .speech-inline-link {
+  color: var(--warn-ink);
+}
+
 .speech-inline-link:focus-visible,
 .speech-pack-btn:focus-visible,
 .speech-pack-btn-primary:focus-visible,
@@ -8797,12 +8805,19 @@ function renderTranscribeLanguagesNote(speechLanguage) {
   const workingTags = Array.isArray(summary?.still_working_on_tags) ? summary.still_working_on_tags : [];
   if (pilotTags.length > 0) {
     const pilotNames = formatLocalizedLanguageList(pilotTags);
-    const workingNames = formatLocalizedLanguageList(workingTags);
-    bodyEl.textContent = window.JournalI18n.render('journal.window.settings.transcribe.languages.body.with.local.pilot', [
-      ['pilot_count', window.JournalI18n.cardinalQuantity(pilotTags.length)],
-      ['pilot_languages', pilotNames],
-      ['working_on_languages', workingNames],
-    ]);
+    if (workingTags.length > 0) {
+      const workingNames = formatLocalizedLanguageList(workingTags);
+      bodyEl.textContent = window.JournalI18n.render('journal.window.settings.transcribe.languages.body.with.local.pilot', [
+        ['pilot_count', window.JournalI18n.cardinalQuantity(pilotTags.length)],
+        ['pilot_languages', pilotNames],
+        ['working_on_languages', workingNames],
+      ]);
+    } else {
+      bodyEl.textContent = window.JournalI18n.render('journal.window.settings.transcribe.languages.body.with.local.pilot.more', [
+        ['pilot_count', window.JournalI18n.cardinalQuantity(pilotTags.length)],
+        ['pilot_languages', pilotNames],
+      ]);
+    }
     if (pilotDetailEl) {
       pilotDetailEl.textContent = window.JournalI18n.render('journal.window.settings.transcribe.languages.detail.pilot', [
         ['pilot_languages', pilotNames],

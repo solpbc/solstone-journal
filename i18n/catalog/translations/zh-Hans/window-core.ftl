@@ -4560,19 +4560,19 @@ journal.window.chrome.portal.english.notice = 服务门户中的条款和合同�
 
 journal.window.home.languages.pilot.local.heading = { $language }语音已准备好在你的 journal 所在的电脑上试用
 
-journal.window.home.languages.pilot.local.body.model.only = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $model_size } 的语音模型文件以及本机语音辅助程序。confidential processing 尚未支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.model.only = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $model_size } 的语音模型文件以及本机语音辅助程序。confidential processing 不支持转写{ $language }。
 
-journal.window.home.languages.pilot.local.body.total = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的语音文件。confidential processing 尚未支持转写{ $language }。
-journal.window.home.languages.pilot.local.body.zero.extra = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。{ $language }会使用那里已有的语音文件，无需额外下载。confidential processing 尚未支持转写{ $language }。
-journal.window.home.languages.pilot.local.body.no.estimate = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。请前往转写设置查看你的 journal 所在的电脑是否需要下载语音文件。confidential processing 尚未支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.total = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。如果尚未安装且允许自动下载，你的 journal 所在的电脑会为设定为{ $language }的等待中或新录音下载约 { $total_size } 的语音文件。confidential processing 不支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.zero.extra = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。{ $language }会使用那里已有的语音文件，无需额外下载。confidential processing 不支持转写{ $language }。
+journal.window.home.languages.pilot.local.body.no.estimate = 你现在可以在你的 journal 所在的电脑上以本机试点方式试用{ $language }语音转写。请前往转写设置查看你的 journal 所在的电脑是否需要下载语音文件。confidential processing 不支持转写{ $language }。
 
 journal.window.home.languages.pilot.local.action = 打开转写设置
 
 journal.window.home.languages.pilot.local.tell = 我们想知道哪些对你有用，哪些还不行。随时可以在支持页面用“创建报告”告诉我们。
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = confidential processing 尚未支持{ $language }语音
+journal.window.home.languages.pilot.hosted.unavailable.heading = confidential processing 不支持{ $language }语音
 
-journal.window.home.languages.pilot.hosted.unavailable.body = 我们很重视{ $language }，也在努力将它带到 confidential processing。在此之前，设定为{ $language }的音频会留在你的 journal 里等待，不会被发送出去。如果你在思考页将音频转写切换到你的 journal 所在的电脑，就可以在你的 journal 所在的电脑上试用{ $language }本机试点。
+journal.window.home.languages.pilot.hosted.unavailable.body = 你的 journal 所在的电脑上已提供{ $language }本机试点。设定为{ $language }的音频会留在你的 journal 里等待，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用该本机试点。
 
 journal.window.home.languages.pilot.hosted.unavailable.action = 打开思考
 
@@ -4630,7 +4630,7 @@ journal.window.health.speech.packs.explanation.update.failed = 已安装的{ $la
 
 journal.window.health.speech.packs.explanation.update.metered = 已安装的{ $language }语音文件仍正常转写。打开转写设置以在按流量计费的连接上下载更新，或等待不按流量计费的网络。
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 等待中的音频会留在你的 journal 里，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点，或等待 confidential processing 支持该语言。
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 等待中的音频会留在你的 journal 里，不会被发送出去。在思考页将音频转写切换到你的 journal 所在的电脑，即可试用{ $language }本机试点。
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 等待中的音频会留在你的 journal 里，不会被发送出去。
 

@@ -6843,16 +6843,22 @@ journal.window.sources.oura.disconnect = ¿desconectar Oura? tu diario olvidará
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (todavía no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como piloto local en computadoras compatibles (todavía no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
-   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como piloto local en computadoras compatibles (todavía no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas, como { $working_on_languages }. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+}
+
+journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
+    [one] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } está disponible como piloto local en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+    [many] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
+   *[other] la transcripción funciona en inglés y otros 24 idiomas europeos, de forma local y en el procesamiento confidencial. { $pilot_languages } están disponibles como pilotos locales en computadoras compatibles (no en el procesamiento confidencial). estamos trabajando para dar soporte completo a más idiomas. mientras tanto, las transcripciones del habla en idiomas no compatibles no se van a poder leer.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = piloto local en computadoras compatibles: { $pilot_languages }.
 
 journal.window.settings.transcribe.language.name.te = telugu
 
-journal.window.settings.transcribe.language.name.zh.hans = chino
+journal.window.settings.transcribe.language.name.zh.hans = mandarín (chino simplificado)
 
 journal.window.settings.transcribe.language.name.hi = hindi
 
@@ -6916,7 +6922,7 @@ journal.window.settings.spoken.readiness.low.disk = la computadora de tu diario 
 
 journal.window.settings.spoken.readiness.failed = no se pudieron preparar los archivos de habla en { $language } en la computadora de tu diario. vuelve a intentarlo más abajo en paquetes de habla.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = el procesamiento confidencial todavía no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }, o espera hasta que el procesamiento confidencial sea compatible.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera. cambia la transcripción de audio a la computadora de tu diario en razonamiento para probar el piloto local de { $language }.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = el procesamiento confidencial no transcribe { $language }. las grabaciones configuradas en { $language } esperarán en tu diario y no se enviarán fuera.
 

@@ -3468,3 +3468,38 @@ test('dual-enrolled speech packs filters calm ready/unneeded siblings and never 
   await vm.runInContext('loadSpeechPacks()', env.context);
   assert.strictEqual(host.hidden, true, 'all-calm items hide #speechPacksStatus cleanly');
 });
+
+test('all-five speech packs filters calm Mandarin/Thai/Indic siblings and renders Burmese hosted_unavailable with lang="my"', async () => {
+  const env = createSpeechEnvironment();
+  env.context.getJson = async () => ({
+    schema_version: 1,
+    applicable: true,
+    visible: true,
+    overall_tone: 'attention',
+    items: [
+      { tag: 'zh-Hans', autonym: '中文（简体）', state: 'ready', usable_now: true, update_status: 'none', tone: 'ok', waiting_count: 0, next_action: 'none' },
+      { tag: 'th', autonym: 'ไทย', state: 'ready', usable_now: true, update_status: 'none', tone: 'ok', waiting_count: 0, next_action: 'none' },
+      { tag: 'te', autonym: 'తెలుగు', state: 'ready', usable_now: true, update_status: 'none', tone: 'ok', waiting_count: 0, next_action: 'none' },
+      { tag: 'hi', autonym: 'हिन्दी', state: 'ready', usable_now: true, update_status: 'none', tone: 'ok', waiting_count: 0, next_action: 'none' },
+      { tag: 'my', autonym: 'မြန်မာ', state: 'hosted_unavailable', usable_now: false, update_status: 'none', tone: 'attention', waiting_count: 2, next_action: 'open_thinking' },
+    ],
+  });
+
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  const host = env.doc.getElementById('speechPacksStatus');
+  assert.strictEqual(host.hidden, false);
+  const rows = host.querySelectorAll('.speech-packs-item');
+  assert.strictEqual(rows.length, 1, 'calm Mandarin/Thai/Telugu/Hindi siblings are filtered out');
+  assert.strictEqual(rows[0].getAttribute('data-pack-tag'), 'my');
+  assert.ok(rows[0].querySelector('span[lang="my"]'), 'Burmese row carries lang="my"');
+  assert.strictEqual(
+    rows[0].querySelector('[data-role="pack-state"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.state.hosted.unavailable', [['language', 'မြန်မာ']]),
+  );
+  assert.strictEqual(
+    rows[0].querySelector('[data-role="pack-explanation"]').textContent,
+    env.context.window.JournalI18n.render('journal.window.health.speech.packs.explanation.hosted.unavailable.can.local', [['language', 'မြန်မာ']]),
+  );
+  const links = rows[0].querySelectorAll('a');
+  assert.ok(links.some((a) => a.getAttribute('href') === '/app/thinking/'), 'Burmese hosted_unavailable links to /app/thinking/');
+});

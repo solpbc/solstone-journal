@@ -5035,7 +5035,7 @@ journal.window.transcripts.speech.wait.failed.body = qualcosa ha interrotto la c
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = l'elaborazione confidenziale non trascrive in { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = l'elaborazione confidenziale non può ancora trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }, oppure attendi che l'elaborazione confidenziale lo supporti.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = l'elaborazione confidenziale non trascrive in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori. sposta la trascrizione audio sul computer del tuo diario in ragionamento per provare il pilota locale per { $language }.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = l'elaborazione confidenziale non può trascrivere in { $language }, quindi questa registrazione resta nel tuo diario e non è stata inviata fuori.
 

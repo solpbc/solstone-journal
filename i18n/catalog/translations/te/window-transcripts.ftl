@@ -4591,7 +4591,7 @@ journal.window.transcripts.speech.wait.failed.body = మీ జర్నల్ �
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఇంకా { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయలేదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి, లేదా కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ దీనికి మద్దతు ఇచ్చే వరకు వేచి ఉండండి.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. { $language } లోకల్ పైలట్‌ను ప్రయత్నించడానికి ఆలోచనలో ఆడియో ట్రాన్స్క్రిప్షన్‌ను మీ జర్నల్ కంప్యూటర్‌కు మార్చండి.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయలేదు, కాబట్టి ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు.
 

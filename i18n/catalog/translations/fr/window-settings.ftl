@@ -6331,16 +6331,22 @@ journal.window.system.health.unfinished.template.one = le traitement d’une act
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas encore sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
-    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilote local sur les ordinateurs pris en charge (pas encore sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
-   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilote local sur les ordinateurs pris en charge (pas encore sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues, notamment : { $working_on_languages }. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+}
+
+journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
+    [one] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } est disponible en pilote local sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+    [many] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
+   *[other] la transcription fonctionne en anglais et dans 24 autres langues européennes, en local et via le traitement confidentiel. { $pilot_languages } sont disponibles en pilotes locaux sur les ordinateurs pris en charge (pas sur le traitement confidentiel). nous travaillons à la prise en charge complète d’autres langues. d’ici là, les transcriptions de la parole dans les langues non prises en charge ne seront pas lisibles.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = pilote local sur les ordinateurs pris en charge : { $pilot_languages }.
 
 journal.window.settings.transcribe.language.name.te = télougou
 
-journal.window.settings.transcribe.language.name.zh.hans = chinois
+journal.window.settings.transcribe.language.name.zh.hans = mandarin (chinois simplifié)
 
 journal.window.settings.transcribe.language.name.hi = hindi
 
@@ -6404,7 +6410,7 @@ journal.window.settings.spoken.readiness.low.disk = l’ordinateur de ton journa
 
 journal.window.settings.spoken.readiness.failed = impossible de préparer les fichiers vocaux en { $language } sur l’ordinateur de ton journal. réessaie dans les packs vocaux ci-dessous.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = le traitement confidentiel ne transcrit pas encore en { $language }. les enregistrements réglés sur { $language } resteront en attente dans ton journal et ne seront pas envoyés à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }, ou attends que le traitement confidentiel le prenne en charge.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = le traitement confidentiel ne transcrit pas en { $language }. les enregistrements réglés sur { $language } resteront en attente dans ton journal et ne seront pas envoyés à l’extérieur. passe la transcription audio sur l’ordinateur de ton journal dans la réflexion pour essayer le pilote local en { $language }.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = le traitement confidentiel ne transcrit pas en { $language }. les enregistrements réglés sur { $language } resteront en attente dans ton journal et ne seront pas envoyés à l’extérieur.
 

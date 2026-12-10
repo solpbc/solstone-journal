@@ -6663,15 +6663,20 @@ journal.window.system.health.unfinished.template.one = eine Aktivität von { $sl
 
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (noch nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
-   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversion verfügbar (noch nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere, darunter { $working_on_languages }. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+}
+
+journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
+    [one] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } ist auf unterstützten Computern als lokale Pilotversion verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
+   *[other] die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen, lokal und über die vertrauliche Verarbeitung. { $pilot_languages } sind auf unterstützten Computern als lokale Pilotversionen verfügbar (nicht über die vertrauliche Verarbeitung). wir arbeiten an vollständiger Unterstützung für weitere Sprachen. bis dahin sind Transkripte von Gesprochenem in nicht unterstützten Sprachen nicht lesbar.
 }
 
 journal.window.settings.transcribe.languages.detail.pilot = lokale Pilotversion auf unterstützten Computern: { $pilot_languages }.
 
 journal.window.settings.transcribe.language.name.te = Telugu
 
-journal.window.settings.transcribe.language.name.zh.hans = Chinesisch
+journal.window.settings.transcribe.language.name.zh.hans = Mandarin (vereinfachtes Chinesisch)
 
 journal.window.settings.transcribe.language.name.hi = Hindi
 
@@ -6735,7 +6740,7 @@ journal.window.settings.spoken.readiness.low.disk = der Computer deines Journals
 
 journal.window.settings.spoken.readiness.failed = die Sprachdateien für { $language } konnten auf dem Computer deines Journals nicht vorbereitet werden. versuch es unten unter Sprachpakete erneut.
 
-journal.window.settings.spoken.readiness.hosted.unavailable.can.local = die vertrauliche Verarbeitung transkribiert { $language } noch nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren, oder warte, bis die vertrauliche Verarbeitung es unterstützt.
+journal.window.settings.spoken.readiness.hosted.unavailable.can.local = die vertrauliche Verarbeitung transkribiert { $language } nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet. wechsle in Denken für die Audio-Transkription zum Computer deines Journals, um die lokale Pilotversion für { $language } auszuprobieren.
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = die vertrauliche Verarbeitung transkribiert { $language } nicht. Aufnahmen, die auf { $language } eingestellt sind, warten in deinem Journal und werden nicht nach außen gesendet.
 

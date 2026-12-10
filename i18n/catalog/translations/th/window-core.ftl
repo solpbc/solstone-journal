@@ -4374,19 +4374,19 @@ journal.window.chrome.portal.english.notice = ข้อกำหนดและ�
 
 journal.window.home.languages.pilot.local.heading = การถอดเสียงภาษา{ $language }พร้อมให้ลองบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่
 
-journal.window.home.languages.pilot.local.body.model.only = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์โมเดลเสียงพูดประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่องสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
+journal.window.home.languages.pilot.local.body.model.only = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์โมเดลเสียงพูดประมาณ { $model_size } รวมกับโปรแกรมช่วยเสียงพูดบนเครื่องสำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
 
-journal.window.home.languages.pilot.local.body.total = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดประมาณ { $total_size } สำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
-journal.window.home.languages.pilot.local.body.zero.extra = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว ภาษา{ $language }ใช้ไฟล์เสียงพูดที่มีอยู่แล้วที่นั่นโดยไม่ต้องดาวน์โหลดเพิ่ม ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
-journal.window.home.languages.pilot.local.body.no.estimate = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว ตรวจสอบในการตั้งค่าการถอดเสียงเพื่อดูว่าคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ต้องดาวน์โหลดไฟล์เสียงพูดหรือไม่ ขณะนี้ confidential processing ยังไม่รองรับการถอดเสียงภาษา{ $language }
+journal.window.home.languages.pilot.local.body.total = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว หากยังไม่ได้ติดตั้งและเปิดการดาวน์โหลดอัตโนมัติไว้ คอมพิวเตอร์ที่ journal ของคุณทำงานอยู่จะดาวน์โหลดไฟล์เสียงพูดประมาณ { $total_size } สำหรับไฟล์บันทึกเสียงที่รออยู่หรือไฟล์ใหม่ที่ตั้งเป็นภาษา{ $language } confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
+journal.window.home.languages.pilot.local.body.zero.extra = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว ภาษา{ $language }ใช้ไฟล์เสียงพูดที่มีอยู่แล้วที่นั่นโดยไม่ต้องดาวน์โหลดเพิ่ม confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
+journal.window.home.languages.pilot.local.body.no.estimate = ตอนนี้คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้แล้ว ตรวจสอบในการตั้งค่าการถอดเสียงเพื่อดูว่าคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ต้องดาวน์โหลดไฟล์เสียงพูดหรือไม่ confidential processing ไม่รองรับการถอดเสียงภาษา{ $language }
 
 journal.window.home.languages.pilot.local.action = เปิดการตั้งค่าการถอดเสียง
 
 journal.window.home.languages.pilot.local.tell = เราอยากรู้ว่าอะไรใช้ได้ดีสำหรับคุณและอะไรยังไม่ดี บอกเราได้ทุกเมื่อด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
 
-journal.window.home.languages.pilot.hosted.unavailable.heading = การถอดเสียงภาษา{ $language }ยังใช้บน confidential processing ไม่ได้
+journal.window.home.languages.pilot.hosted.unavailable.heading = การถอดเสียงภาษา{ $language }ใช้บน confidential processing ไม่ได้
 
-journal.window.home.languages.pilot.hosted.unavailable.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้ใช้งานบน confidential processing ได้ด้วย ระหว่างนี้ เสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป คุณลองใช้การถอดเสียงภาษา{ $language }แบบนำร่องบนเครื่องบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ได้ หากสลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิด
+journal.window.home.languages.pilot.hosted.unavailable.body = ภาษา{ $language }แบบนำร่องบนเครื่องพร้อมใช้งานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ เสียงที่ตั้งเป็นภาษา{ $language }จะรออยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้แบบนำร่องบนเครื่อง
 
 journal.window.home.languages.pilot.hosted.unavailable.action = เปิดหน้าการคิด
 
@@ -4444,7 +4444,7 @@ journal.window.health.speech.packs.explanation.update.failed = ไฟล์เ�
 
 journal.window.health.speech.packs.explanation.update.metered = ไฟล์เสียงพูดภาษา{ $language }ที่ติดตั้งไว้ยังคงถอดเสียงได้ตามปกติ เปิดการตั้งค่าการถอดเสียงเพื่อดาวน์โหลดอัปเดตบนการเชื่อมต่อที่คิดค่าบริการตามปริมาณข้อมูล หรือรอเครือข่ายที่ไม่คิดค่าบริการตามปริมาณข้อมูล
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง หรือรอจนกว่า confidential processing จะรองรับ
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป สลับการถอดเสียงไปทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่ในหน้าการคิดเพื่อลองใช้ภาษา{ $language }แบบนำร่องบนเครื่อง
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = เสียงที่รออยู่ยังคงอยู่ใน journal ของคุณโดยไม่ถูกส่งออกไป
 
