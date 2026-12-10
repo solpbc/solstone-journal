@@ -472,8 +472,8 @@ function makePage(options = {}) {
       return doc.dispatch(target, { type: 'keydown', key, bubbles: true });
     },
     back() { doc.dispatch(win, { type: 'popstate' }); },
-    async openReport() {
-      win.convey.reportError({ source: 'support-page' });
+    async openReport(context = { source: 'support-page', heading: 'couldn\'t load this section' }) {
+      win.convey.reportError(context);
       await settle();
       return doc.querySelector('.report-error-modal');
     },
@@ -666,6 +666,18 @@ async function main() {
       focusIs(p, 'make-report', 'after the next frame');
     });
   }
+
+  await test('a review with no recent lines says so, and focus goes to its send link', async () => {
+    const p = makePage();
+    p.el('make-report').focus();
+    const modal = await p.openReport({ source: 'support-page' });
+    p.frame();
+    assert.ok(!modal.querySelector('#report-error-recent'), 'no empty box');
+    assert.ok(modal.querySelector('.report-error-none'), 'it says there are none');
+    assert.ok(p.doc.activeElement === modal.querySelector('.report-error-actions a'), 'focus is on send');
+    p.key('Escape');
+    focusIs(p, 'make-report', 'closed');
+  });
 
   await test('the review closed when what opened it is gone puts focus on <main>', async () => {
     const p = makePage();

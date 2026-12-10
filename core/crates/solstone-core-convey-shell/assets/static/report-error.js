@@ -153,7 +153,13 @@
     recent.className = 'report-error-detail';
     recent.maxLength = RECENT_CHARACTER_LIMIT;
     recent.value = recentErrorLines(context);
-    content.append(recentLabel, recent);
+    // With nothing to show, say so rather than open an empty box.
+    const noRecent = document.createElement('p');
+    noRecent.className = 'report-error-none';
+    noRecent.textContent = window.JournalI18n.render('journal.window.health.visible.text.no.recent.errors.variant2');
+    const hasRecent = Boolean(recent.value.trim());
+    if (hasRecent) content.append(recentLabel, recent);
+    else content.appendChild(noRecent);
 
     const actions = document.createElement('div');
     actions.className = 'report-error-actions';
@@ -188,7 +194,8 @@
     document.addEventListener('keydown', keydownHandler, true);
     document.body.appendChild(modal);
     currentModal = modal;
-    recent.focus();
+    if (hasRecent) recent.focus();
+    else send.focus();
   }
 
   window.convey.reportError = function(context) {
