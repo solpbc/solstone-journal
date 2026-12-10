@@ -752,6 +752,23 @@ impl WantedStateFile {
         changed
     }
 
+    pub(crate) fn clear_gone(&mut self, asset: &str) -> bool {
+        if matches!(self.assets.get(asset), Some(WantedAssetStatus::Gone { .. })) {
+            self.remove(asset);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn has_gone_or_not_present_for(&self, cid: &str) -> bool {
+        self.not_present_on.values().any(|set| set.contains(cid))
+            || self
+                .assets
+                .values()
+                .any(|st| matches!(st, WantedAssetStatus::Gone { .. }))
+    }
+
     pub(crate) fn set(&mut self, asset: String, status: WantedAssetStatus) {
         self.remove(&asset);
         if matches!(
@@ -935,6 +952,91 @@ impl AssetAliasesFile {
         }
         out
     }
+
+    fn all_device_locals_present(&self, cid: &str, local_ids: &BTreeSet<String>) -> bool {
+        let mut unresolved: HashSet<&str> = HashSet::new();
+        for id in local_ids {
+            let fast_hit = self
+                .assets
+                .get(id.as_str())
+                .is_some_and(|entry| entry.device_local_ids.get(cid).is_some_and(|lid| lid == id));
+            if !fast_hit {
+                unresolved.insert(id.as_str());
+            }
+        }
+        if unresolved.is_empty() {
+            return true;
+        }
+        for entry in self.assets.values() {
+            if let Some(lid) = entry.device_local_ids.get(cid) {
+                unresolved.remove(lid.as_str());
+                if unresolved.is_empty() {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+}
+
+/// Which assets a device just freshly confirmed visible in this operation.
+/// Untouched rows merely carried over in a device's committed inventory are not
+/// freshly observed, so a device-reported `Gone` or `not_present_on` stays set
+/// across unrelated deltas until the asset itself is re-observed or full-scanned.
+enum FreshObserved<'a> {
+    None,
+    FullScan(&'a str),
+    Delta {
+        cid: &'a str,
+        local_ids: &'a BTreeSet<String>,
+    },
+}
+
+fn clear_gone_for_observed_assets(
+    wanted: &mut WantedStateFile,
+    aliases: &AssetAliasesFile,
+    observed: FreshObserved<'_>,
+) -> bool {
+    let (cid, fresh_local_ids) = match observed {
+        FreshObserved::None => return false,
+        FreshObserved::FullScan(cid) => (cid, None),
+        FreshObserved::Delta { cid, local_ids } => {
+            if local_ids.is_empty() {
+                return false;
+            }
+            (cid, Some(local_ids))
+        }
+    };
+    if !wanted.has_gone_or_not_present_for(cid) {
+        return false;
+    }
+    let mut dirty = false;
+    for (canonical_id, entry) in &aliases.assets {
+        let Some(local_id) = entry.device_local_ids.get(cid) else {
+            continue;
+        };
+        if fresh_local_ids.is_some_and(|ids| !ids.contains(local_id.as_str())) {
+            continue;
+        }
+        if wanted.clear_not_present_for_device(canonical_id, cid) {
+            dirty = true;
+        }
+        if wanted.clear_gone(canonical_id) {
+            dirty = true;
+        }
+        if local_id != canonical_id
+            && !canonical_id.starts_with("dev:")
+            && !aliases.assets.contains_key(local_id.as_str())
+        {
+            if wanted.clear_not_present_for_device(local_id, cid) {
+                dirty = true;
+            }
+            if wanted.clear_gone(local_id) {
+                dirty = true;
+            }
+        }
+    }
+    dirty
 }
 
 fn load_aliases(journal: &Path) -> Result<Option<AssetAliasesFile>, String> {
@@ -3204,7 +3306,14 @@ pub fn rebuild_from_plain_json(journal: &Path) -> Result<SelectionOutput, String
     let _lock = lock_enabled_holding(journal)?;
     let state = load_holding_state(journal)?;
     state.require_finished_scan_batches()?;
-    rebuild_locked_multi(journal, &SelectionConfig::v2(), None, None).map(|(out, _)| out)
+    rebuild_locked_multi(
+        journal,
+        &SelectionConfig::v2(),
+        None,
+        None,
+        FreshObserved::None,
+    )
+    .map(|(out, _)| out)
 }
 
 fn select_preferred_valid_scanner(
@@ -3244,6 +3353,7 @@ fn rebuild_locked_multi(
     config: &SelectionConfig,
     trigger_cid: Option<&str>,
     trigger_opts: Option<&SmartAlbumContractOptions>,
+    fresh_observed: FreshObserved<'_>,
 ) -> Result<(SelectionOutput, AppleSmartAlbumMode), String> {
     let mut state = load_holding_state(journal)?;
     let mut devices = load_devices(journal)?;
@@ -3367,18 +3477,8 @@ fn rebuild_locked_multi(
                 Some(&alias_file),
             )?;
             let mut wanted = load_wanted_state(journal)?;
-            // If trigger_cid re-scanned an asset it previously reported `"gone"`, clear its marker.
-            let mut cleared_not_present = false;
-            if let Some(tc) = trigger_cid {
-                for (canonical_id, entry) in &alias_file.assets {
-                    if entry.device_local_ids.contains_key(tc)
-                        && wanted.clear_not_present_for_device(canonical_id, tc)
-                    {
-                        cleared_not_present = true;
-                    }
-                }
-            }
-            if cleared_not_present {
+            // Clear `Gone` and `not_present_on` for assets freshly confirmed visible.
+            if clear_gone_for_observed_assets(&mut wanted, &alias_file, fresh_observed) {
                 save_wanted_state(journal, &wanted)?;
             }
             reconcile_selection(journal, &mut wanted)?;
@@ -3543,7 +3643,13 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
     let remaining_scans = load_committed_device_scans(journal, &state, &devices, None, None)?;
     if !remaining_scans.is_empty() {
         if !state.scan_active {
-            let _ = rebuild_locked_multi(journal, &SelectionConfig::v2(), None, None)?;
+            let _ = rebuild_locked_multi(
+                journal,
+                &SelectionConfig::v2(),
+                None,
+                None,
+                FreshObserved::None,
+            )?;
         }
     } else {
         // Last committed scanner unpaired: clear stale selection rows and un-uploaded
@@ -4166,6 +4272,7 @@ pub fn scan_finish_for_attempt(
         &SelectionConfig::v2(),
         Some(cid),
         Some(&finish_opts),
+        FreshObserved::FullScan(cid),
     )?;
     Ok(out.summary)
 }
@@ -4255,6 +4362,7 @@ pub fn scan_changes_with_client(
         client_platform,
     )?;
     let incoming_rows = filter_non_hidden(added_or_updated);
+    let incoming_local_ids: BTreeSet<String> = incoming_rows.iter().map(|r| r.id.clone()).collect();
 
     let handle_contract_err = |detail: String,
                                mut devices: DevicesFile,
@@ -4473,7 +4581,7 @@ pub fn scan_changes_with_client(
     };
 
     // Snapshot canonical IDs & cloud_ids of removed local IDs before mutating this device's scan.
-    let prev_aliases = load_aliases(journal)?.unwrap_or_default();
+    let prev_aliases_opt = load_aliases(journal)?;
     // Only an id this device actually stopped holding is a removal: one in its inventory
     // before this request (or still in its aliases, when a crash cut the last request off
     // before the selection rebuild) and absent after it. A replayed request, an id this
@@ -4483,16 +4591,20 @@ pub fn scan_changes_with_client(
         .filter(|rid| {
             !removals_present.contains(rid.as_str())
                 && (removals_held.contains(rid.as_str())
-                    || prev_aliases.canonical_for_device_local(cid, rid).is_some())
+                    || prev_aliases_opt
+                        .as_ref()
+                        .and_then(|a| a.canonical_for_device_local(cid, rid))
+                        .is_some())
         })
         .map(|rid| {
-            let canonical = prev_aliases
-                .canonical_for_device_local(cid, rid)
+            let canonical = prev_aliases_opt
+                .as_ref()
+                .and_then(|a| a.canonical_for_device_local(cid, rid))
                 .map(str::to_owned)
                 .unwrap_or_else(|| rid.clone());
-            let cloud = prev_aliases
-                .assets
-                .get(&canonical)
+            let cloud = prev_aliases_opt
+                .as_ref()
+                .and_then(|a| a.assets.get(&canonical))
                 .and_then(|e| e.cloud_id.clone());
             (rid.clone(), canonical, cloud)
         })
@@ -4581,14 +4693,34 @@ pub fn scan_changes_with_client(
     state.updated_at = Some(now.clone());
     save_holding_state(journal, &state)?;
 
+    let incoming_missing_from_aliases = !incoming_local_ids.is_empty()
+        && prev_aliases_opt
+            .as_ref()
+            .is_none_or(|aliases| !aliases.all_device_locals_present(cid, &incoming_local_ids));
     let summary = if !rows_changed
         && !catalog_changed
         && !had_contract_error
+        && !incoming_missing_from_aliases
         && holding_root(journal)
             .join("selection/decisions.json")
             .is_file()
         && let Some(existing_summary) = load_summary(journal)?
     {
+        if !incoming_local_ids.is_empty()
+            && let Some(aliases) = prev_aliases_opt.as_ref()
+        {
+            let mut wanted = load_wanted_state(journal)?;
+            if clear_gone_for_observed_assets(
+                &mut wanted,
+                aliases,
+                FreshObserved::Delta {
+                    cid,
+                    local_ids: &incoming_local_ids,
+                },
+            ) {
+                save_wanted_state(journal, &wanted)?;
+            }
+        }
         existing_summary
     } else {
         let (out, _) = rebuild_locked_multi(
@@ -4596,6 +4728,10 @@ pub fn scan_changes_with_client(
             &SelectionConfig::v2(),
             Some(cid),
             Some(&device_opts),
+            FreshObserved::Delta {
+                cid,
+                local_ids: &incoming_local_ids,
+            },
         )?;
         out.summary
     };
@@ -4647,7 +4783,10 @@ pub fn scan_changes_with_client(
             }
             let target = if wanted.assets.contains_key(&canonical) {
                 canonical
-            } else if wanted.assets.contains_key(&rid) {
+            } else if !canonical.starts_with("dev:")
+                && !post_aliases.assets.contains_key(&rid)
+                && wanted.assets.contains_key(&rid)
+            {
                 rid
             } else {
                 canonical
@@ -4657,7 +4796,12 @@ pub fn scan_changes_with_client(
             }
             if !matches!(
                 wanted.assets.get(&target),
-                Some(WantedAssetStatus::Landed { .. } | WantedAssetStatus::Gone { .. })
+                Some(
+                    WantedAssetStatus::Landed { .. }
+                        | WantedAssetStatus::NoiseDropped { .. }
+                        | WantedAssetStatus::OthersNoFaceMatch { .. }
+                        | WantedAssetStatus::Gone { .. }
+                )
             ) {
                 wanted.set(target, WantedAssetStatus::Gone { at: now.clone() });
                 wanted_dirty = true;

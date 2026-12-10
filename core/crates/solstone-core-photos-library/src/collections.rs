@@ -873,6 +873,19 @@ enum CollectionWantedEntry {
     },
 }
 
+impl CollectionWantedEntry {
+    fn is_gone(&self) -> bool {
+        matches!(
+            self,
+            Self::Gone { .. }
+                | Self::NonCopy {
+                    status: WantedNonCopyStatus::Gone,
+                    ..
+                }
+        )
+    }
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 struct CollectionWantedStateFile {
     schema: u32,
@@ -884,6 +897,21 @@ struct CollectionWantedStateFile {
 }
 
 impl CollectionWantedStateFile {
+    fn clear_gone_for_ids<'a>(&mut self, ids: impl IntoIterator<Item = &'a str>) -> bool {
+        let mut dirty = false;
+        for id in ids {
+            if self
+                .items
+                .get(id)
+                .is_some_and(CollectionWantedEntry::is_gone)
+            {
+                self.items.remove(id);
+                dirty = true;
+            }
+        }
+        dirty
+    }
+
     fn delivered_revision(&self, candidate_id: &str) -> Option<&str> {
         if let Some(rev) = self.delivered_revisions.get(candidate_id) {
             return Some(rev.as_str());
@@ -1880,6 +1908,10 @@ pub fn folder_scan_finish(
 
     let _out = rebuild_folder_selection_locked(journal, &collection, &candidates, &mut state)?;
     save_collection_state(journal, &collection, &state)?;
+    let mut wanted = load_collection_wanted(journal, &collection)?;
+    if wanted.clear_gone_for_ids(surviving_ids.iter().map(String::as_str)) {
+        save_collection_wanted(journal, &collection, &wanted)?;
+    }
 
     let mut devices = load_collection_devices(journal, &collection)?;
     if let Some(dev) = devices.devices.get_mut(cid) {
@@ -1979,7 +2011,12 @@ pub fn folder_scan_changes(
         }
         if !matches!(
             wanted.items.get(rid),
-            Some(CollectionWantedEntry::Landed { .. } | CollectionWantedEntry::Gone { .. })
+            Some(
+                CollectionWantedEntry::Landed { .. }
+                    | CollectionWantedEntry::NoiseDropped { .. }
+                    | CollectionWantedEntry::OthersNoFaceMatch { .. }
+                    | CollectionWantedEntry::Gone { .. }
+            )
         ) {
             wanted.items.insert(
                 rid.clone(),
@@ -2044,16 +2081,14 @@ pub fn folder_scan_changes(
                 }
             }
         }
-        if revision_changed
-            && matches!(
-                wanted.items.get(&cand.candidate_id),
-                Some(
-                    CollectionWantedEntry::Leased { .. }
-                        | CollectionWantedEntry::NonCopy { .. }
-                        | CollectionWantedEntry::Gone { .. }
-                )
-            )
-        {
+        let clear_entry = match wanted.items.get(&cand.candidate_id) {
+            Some(entry) if entry.is_gone() => true,
+            Some(CollectionWantedEntry::Leased { .. } | CollectionWantedEntry::NonCopy { .. }) => {
+                revision_changed
+            }
+            _ => false,
+        };
+        if clear_entry {
             wanted.items.remove(&cand.candidate_id);
             wanted_dirty = true;
         }
@@ -2737,10 +2772,10 @@ pub fn lease_folder_wanted_at(
         }
 
         let retry_at = match wanted_state.items.get(&d.id) {
+            Some(entry) if entry.is_gone() => continue,
             Some(
                 CollectionWantedEntry::NoiseDropped { .. }
-                | CollectionWantedEntry::OthersNoFaceMatch { .. }
-                | CollectionWantedEntry::Gone { .. },
+                | CollectionWantedEntry::OthersNoFaceMatch { .. },
             ) => continue,
             Some(CollectionWantedEntry::Received {
                 candidate_revision, ..
@@ -2765,9 +2800,6 @@ pub fn lease_folder_wanted_at(
                 at,
                 ..
             }) => {
-                if matches!(status, WantedNonCopyStatus::Gone) {
-                    continue;
-                }
                 let attempted = at.parse::<Timestamp>().unwrap_or(Timestamp::MIN);
                 if waiting_cid == cid
                     && !matches!(status, WantedNonCopyStatus::RevisionChanged)
@@ -4240,7 +4272,7 @@ pub fn folder_collection_dashboard_snapshot_at(
         }
 
         let is_received = receipt_live || receipt_suppressed || pending_analysis;
-        let is_gone = matches!(w_entry, Some(CollectionWantedEntry::Gone { .. }));
+        let is_gone = w_entry.is_some_and(CollectionWantedEntry::is_gone);
         if !is_received && !noise_dropped && !is_gone {
             match w_entry {
                 Some(CollectionWantedEntry::NonCopy { status, .. }) => match status.canonical() {
@@ -4947,6 +4979,10 @@ pub fn library_collection_scan_finish(
     )
     .map_err(|e| e.0)?;
     write_library_selection_outputs(journal, collection, &out)?;
+    let mut wanted = load_collection_wanted(journal, collection)?;
+    if wanted.clear_gone_for_ids(rows.iter().map(|r| r.id.as_str())) {
+        save_collection_wanted(journal, collection, &wanted)?;
+    }
 
     state.scan_owner = None;
     state.scan_active = false;
@@ -5025,6 +5061,7 @@ pub fn library_collection_scan_changes(
         .into_iter()
         .filter(|r| !is_hidden_asset(r))
         .collect();
+    let incoming_ids: Vec<String> = incoming_rows.iter().map(|r| r.id.clone()).collect();
     let opts = SmartAlbumContractOptions {
         os_major: client_os_major.or(state.scan_os_major),
         client_platform: client_platform
@@ -5114,6 +5151,12 @@ pub fn library_collection_scan_changes(
         )?;
     }
     write_library_selection_outputs(journal, collection, &out)?;
+    if !incoming_ids.is_empty() {
+        let mut wanted = load_collection_wanted(journal, collection)?;
+        if wanted.clear_gone_for_ids(incoming_ids.iter().map(String::as_str)) {
+            save_collection_wanted(journal, collection, &wanted)?;
+        }
+    }
 
     let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
     state.scan_items_checked = merged.len();
@@ -5333,12 +5376,12 @@ pub fn lease_library_collection_wanted(
             continue;
         }
         match wanted.items.get(&d.id) {
+            Some(entry) if entry.is_gone() => continue,
             Some(
                 CollectionWantedEntry::Received { .. }
                 | CollectionWantedEntry::Landed { .. }
                 | CollectionWantedEntry::NoiseDropped { .. }
-                | CollectionWantedEntry::OthersNoFaceMatch { .. }
-                | CollectionWantedEntry::Gone { .. },
+                | CollectionWantedEntry::OthersNoFaceMatch { .. },
             ) => continue,
             Some(CollectionWantedEntry::Leased { expires_at, .. })
                 if expires_at.parse::<Timestamp>().is_ok_and(|e| e > now) =>
