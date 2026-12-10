@@ -104,6 +104,30 @@ pub fn compute_pack_plan(
     disk: &dyn DiskSpaceProvider,
     bytes_received_override: Option<u64>,
 ) -> PackPlan {
+    compute_pack_plan_with_member_resumable(
+        paths,
+        descriptor,
+        runtime_bytes,
+        headroom_bytes,
+        hard_links_supported,
+        disk,
+        bytes_received_override,
+        true,
+    )
+    .0
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn compute_pack_plan_with_member_resumable(
+    paths: &SpeechPackPaths,
+    descriptor: &FamilyDescriptor,
+    runtime_bytes: Option<u64>,
+    headroom_bytes: u64,
+    hard_links_supported: bool,
+    disk: &dyn DiskSpaceProvider,
+    bytes_received_override: Option<u64>,
+    allow_already_sealed_fast: bool,
+) -> (PackPlan, Vec<u64>) {
     let model_bytes = descriptor.model_bytes();
     let notices_bytes = descriptor.notices_bytes();
     let data_total = descriptor.total_member_bytes();
@@ -123,13 +147,16 @@ pub fn compute_pack_plan(
     let mut retained_partial_bytes = 0_u64;
     let mut copy_bytes_for_reused = 0_u64;
     let mut move_copy_bytes_for_fetch = 0_u64;
+    let mut member_resumable_bytes = Vec::with_capacity(descriptor.members.len());
 
-    let already_sealed_fast = generation_dir
-        .as_deref()
-        .is_some_and(|dir| generation_structurally_complete(descriptor, dir));
+    let already_sealed_fast = allow_already_sealed_fast
+        && generation_dir
+            .as_deref()
+            .is_some_and(|dir| generation_structurally_complete(descriptor, dir));
 
     if already_sealed_fast {
         reusable_sealed_bytes = data_total;
+        member_resumable_bytes.extend(descriptor.members.iter().map(|m| m.size_bytes));
     } else {
         for member in &descriptor.members {
             let gen_member = Member {
@@ -139,6 +166,7 @@ pub fn compute_pack_plan(
             };
             if reusable_member(&generations_root, &gen_member).is_some() {
                 reusable_sealed_bytes = reusable_sealed_bytes.saturating_add(member.size_bytes);
+                member_resumable_bytes.push(member.size_bytes);
                 if !staging_same_volume || !hard_links_supported {
                     copy_bytes_for_reused = copy_bytes_for_reused.saturating_add(member.size_bytes);
                 }
@@ -148,6 +176,7 @@ pub fn compute_pack_plan(
             let retained = retained_prefix_bytes(&fetch_dest, &member.sha256, member.size_bytes)
                 .min(member.size_bytes);
             retained_partial_bytes = retained_partial_bytes.saturating_add(retained);
+            member_resumable_bytes.push(retained);
             if !staging_same_volume {
                 // Cross-volume promotion from `.fetch/` into `generations/` copies the full member.
                 move_copy_bytes_for_fetch =
@@ -195,7 +224,7 @@ pub fn compute_pack_plan(
         required_space_bytes: Some(required_space_bytes),
     };
 
-    PackPlan {
+    let plan = PackPlan {
         family_id: descriptor.family_id.clone(),
         revision: descriptor.revision.clone(),
         descriptor_digest: descriptor.descriptor_digest(),
@@ -210,7 +239,8 @@ pub fn compute_pack_plan(
         required_space_bytes,
         free_space_bytes,
         transfer,
-    }
+    };
+    (plan, member_resumable_bytes)
 }
 
 /// Fast O(members) read-only structural check for `probe()` / `plan()`.

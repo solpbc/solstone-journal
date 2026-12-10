@@ -9,10 +9,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use solstone_core_artifact_download::generation::{
     Generation, Member, collect_with_cancel, hold_use, hold_write, reusable_member_with_cancel,
@@ -32,7 +32,7 @@ use thiserror::Error;
 use crate::catalog::{FamilyDescriptor, MemberRole, PackMember, SpeechPackCatalog};
 use crate::disk::{
     DEFAULT_HEADROOM_BYTES, DiskSpaceProvider, OsDiskSpaceProvider, PackPlan, compute_pack_plan,
-    generation_structurally_complete_for_inventory,
+    compute_pack_plan_with_member_resumable, generation_structurally_complete_for_inventory,
 };
 use crate::paths::SpeechPackPaths;
 use crate::policy::{
@@ -499,23 +499,133 @@ impl HostSpeechPackConfig {
     }
 }
 
-struct ActiveJob {
+/// Cadence for advisory `<cache_root>/job.json` persistence during active transfers.
+/// In-process observers read live memory progress on every chunk, while disk checkpoints
+/// flush at job start, member boundaries, genuine prefix resets, phase transitions, and
+/// at most once per second mid-member.
+pub(crate) const JOB_PROGRESS_PERSIST_INTERVAL: Duration = Duration::from_secs(1);
+
+#[derive(Debug)]
+pub(crate) struct JobProgressTracker {
+    interval: Duration,
+    last_attempt_at: Instant,
+    last_persisted_bytes: Option<u64>,
+    last_write_failed: bool,
+}
+
+impl JobProgressTracker {
+    pub(crate) fn new(
+        interval: Duration,
+        now: Instant,
+        initial_bytes: u64,
+        initial_write_ok: bool,
+    ) -> Self {
+        Self {
+            interval,
+            last_attempt_at: now,
+            last_persisted_bytes: initial_write_ok.then_some(initial_bytes),
+            last_write_failed: !initial_write_ok,
+        }
+    }
+
+    #[must_use]
+    pub(crate) fn should_persist(
+        &self,
+        now: Instant,
+        current_bytes: u64,
+        member_complete: bool,
+    ) -> bool {
+        let elapsed = now.saturating_duration_since(self.last_attempt_at);
+        if self.last_write_failed {
+            // Back off after an advisory write failure (including at job start or on a
+            // prefix-drop reset) so transient filesystem contention cannot trigger a
+            // per-chunk retry storm, then retry once `interval` elapses or on member completion.
+            return member_complete || elapsed >= self.interval;
+        }
+        let Some(last_bytes) = self.last_persisted_bytes else {
+            return member_complete || elapsed >= self.interval;
+        };
+        if current_bytes == last_bytes {
+            return false;
+        }
+        if current_bytes < last_bytes {
+            // Genuine prefix loss (for example, an HTTP 200 OK fallback after Range):
+            // persist immediately once so cross-process observers do not stay pinned at
+            // a stale higher byte count.
+            return true;
+        }
+        member_complete || elapsed >= self.interval
+    }
+
+    pub(crate) fn record_attempt(&mut self, now: Instant, current_bytes: u64, write_ok: bool) {
+        self.last_attempt_at = now;
+        if write_ok {
+            self.last_persisted_bytes = Some(current_bytes);
+            self.last_write_failed = false;
+        } else {
+            self.last_write_failed = true;
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ActiveJobPhase {
+    Downloading,
+    Verifying,
+}
+
+impl ActiveJobPhase {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Downloading => "downloading",
+            Self::Verifying => "verifying",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ActiveJobProgress {
+    pub(crate) phase: ActiveJobPhase,
+    pub(crate) bytes_received: Option<u64>,
+}
+
+pub(crate) struct ActiveJob {
     origin: Mutex<JobOrigin>,
     cancel: AtomicBool,
-    bytes_received: AtomicU64,
+    progress: Mutex<ActiveJobProgress>,
     result: Mutex<Option<Result<HostPackSnapshot, SpeechPackError>>>,
     done_cv: Condvar,
 }
 
 impl ActiveJob {
-    fn new(origin: JobOrigin) -> Self {
+    pub(crate) fn new(origin: JobOrigin) -> Self {
         Self {
             origin: Mutex::new(origin),
             cancel: AtomicBool::new(false),
-            bytes_received: AtomicU64::new(0),
+            progress: Mutex::new(ActiveJobProgress {
+                phase: ActiveJobPhase::Downloading,
+                bytes_received: None,
+            }),
             result: Mutex::new(None),
             done_cv: Condvar::new(),
         }
+    }
+
+    pub(crate) fn set_downloading(&self, bytes_received: u64) {
+        let mut guard = self.progress.lock().expect("lock job progress");
+        guard.phase = ActiveJobPhase::Downloading;
+        guard.bytes_received = Some(bytes_received);
+    }
+
+    pub(crate) fn set_verifying(&self, bytes_received: u64) {
+        let mut guard = self.progress.lock().expect("lock job progress");
+        guard.phase = ActiveJobPhase::Verifying;
+        guard.bytes_received = Some(bytes_received);
+    }
+
+    #[must_use]
+    pub(crate) fn snapshot_progress(&self) -> ActiveJobProgress {
+        *self.progress.lock().expect("lock job progress")
     }
 
     fn upgrade_origin(&self, origin: JobOrigin) {
@@ -610,6 +720,9 @@ fn clone_error(err: &SpeechPackError) -> SpeechPackError {
 
 type ClaimantMap = BTreeMap<JournalScope, BTreeMap<String, BTreeMap<String, BTreeSet<String>>>>;
 
+#[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+pub(crate) type JobWriteObserver = Arc<dyn Fn(&JobRecord) -> Option<io::Error> + Send + Sync>;
+
 struct ManagerShared {
     paths: SpeechPackPaths,
     catalog: SpeechPackCatalog,
@@ -629,6 +742,8 @@ struct ManagerShared {
     shutting_down: AtomicBool,
     #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
     after_spawn_hook: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
+    #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+    job_write_observer: Mutex<Option<JobWriteObserver>>,
 }
 
 /// Host speech pack lifecycle manager (`Send + Sync` on Unix and Windows).
@@ -672,6 +787,8 @@ impl HostSpeechPackManager {
                 shutting_down: AtomicBool::new(false),
                 #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
                 after_spawn_hook: Mutex::new(None),
+                #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+                job_write_observer: Mutex::new(None),
             }),
             scope: config.scope,
         }
@@ -3242,11 +3359,37 @@ impl HostSpeechPackManager {
         }
     }
 
-    fn snapshot_in_process_jobs(&self) -> HashMap<(String, String), u64> {
+    #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+    pub(crate) fn set_job_write_observer(&self, observer: Option<JobWriteObserver>) {
+        *self
+            .shared
+            .job_write_observer
+            .lock()
+            .expect("lock job_write_observer") = observer;
+    }
+
+    fn persist_job_record(shared: &ManagerShared, record: &JobRecord) -> io::Result<()> {
+        #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+        {
+            let observer = shared
+                .job_write_observer
+                .lock()
+                .expect("lock job_write_observer")
+                .clone();
+            if let Some(observer) = observer
+                && let Some(injected_err) = observer(record)
+            {
+                return Err(injected_err);
+            }
+        }
+        write_job(&shared.paths, record)
+    }
+
+    fn snapshot_in_process_jobs(&self) -> HashMap<(String, String), ActiveJobProgress> {
         let guard = self.shared.active_jobs.lock().expect("lock active_jobs");
         guard
             .iter()
-            .map(|(k, job)| (k.clone(), job.bytes_received.load(Ordering::Acquire)))
+            .map(|(k, job)| (k.clone(), job.snapshot_progress()))
             .collect()
     }
 
@@ -3255,7 +3398,7 @@ impl HostSpeechPackManager {
         demand: &PackDemand,
         intent: JournalSpeechIntent,
         state: &RegistryState,
-        in_process_jobs: &HashMap<(String, String), u64>,
+        in_process_jobs: &HashMap<(String, String), ActiveJobProgress>,
         metered: MeteredConnectionState,
         metered_supported: bool,
     ) -> HostPackSnapshot {
@@ -3304,7 +3447,7 @@ impl HostSpeechPackManager {
             None
         };
 
-        let plan = compute_pack_plan(
+        let mut plan = compute_pack_plan(
             &self.shared.paths,
             descriptor,
             self.shared.runtime_bytes,
@@ -3313,6 +3456,9 @@ impl HostSpeechPackManager {
             self.shared.disk_provider.as_ref(),
             active_job_info.as_ref().and_then(|j| j.bytes_received),
         );
+        if active_job_info.is_some() && plan.transfer.bytes_received.is_none() {
+            plan.transfer.bytes_received = Some(plan.transfer.resumable_bytes);
+        }
         let accounting = self.compute_storage_accounting(demand, descriptor, state, &plan);
 
         let make_snap = |readiness_state: HostPackReadinessState,
@@ -3585,20 +3731,15 @@ impl HostSpeechPackManager {
         &self,
         family_id: &str,
         expected_digest: &str,
-        in_process_jobs: &HashMap<(String, String), u64>,
+        in_process_jobs: &HashMap<(String, String), ActiveJobProgress>,
     ) -> Option<ObservedJob> {
-        if let Some(&bytes_received) =
+        if let Some(&progress) =
             in_process_jobs.get(&(family_id.to_owned(), expected_digest.to_owned()))
         {
-            let phase = read_job_read_only(&self.shared.paths)
-                .filter(|rec| {
-                    rec.family_id == family_id && rec.descriptor_digest == expected_digest
-                })
-                .map_or_else(|| "downloading".to_owned(), |rec| rec.phase);
             return Some(ObservedJob {
                 descriptor_digest: expected_digest.to_owned(),
-                phase,
-                bytes_received: Some(bytes_received),
+                phase: progress.phase.as_str().to_owned(),
+                bytes_received: progress.bytes_received,
             });
         }
         let rec = read_job_read_only(&self.shared.paths)?;
@@ -3863,7 +4004,7 @@ impl HostSpeechPackManager {
                 .is_ok();
 
         if !already_sealed {
-            let plan = compute_pack_plan(
+            let (plan, mut member_bytes) = compute_pack_plan_with_member_resumable(
                 &shared.paths,
                 descriptor,
                 shared.runtime_bytes,
@@ -3871,6 +4012,7 @@ impl HostSpeechPackManager {
                 shared.stage_ops.hard_links_proved(),
                 shared.disk_provider.as_ref(),
                 None,
+                false,
             );
             if !plan.has_enough_disk_space() {
                 return Err(SpeechPackError::LowDisk {
@@ -3882,16 +4024,24 @@ impl HostSpeechPackManager {
             let total_known = shared
                 .runtime_bytes
                 .map(|rt| descriptor.total_member_bytes().saturating_add(rt));
-            let _ = write_job(
-                &shared.paths,
-                &JobRecord {
-                    family_id: descriptor.family_id.clone(),
-                    descriptor_digest: digest.to_owned(),
-                    phase: "downloading".to_owned(),
-                    bytes_received: Some(plan.transfer.resumable_bytes),
-                    bytes_total: total_known,
-                    pid: std::process::id(),
-                },
+            let initial_bytes = plan.transfer.resumable_bytes;
+            job.set_downloading(initial_bytes);
+            let make_job_record = |phase: &str, bytes_received: u64| JobRecord {
+                family_id: descriptor.family_id.clone(),
+                descriptor_digest: digest.to_owned(),
+                phase: phase.to_owned(),
+                bytes_received: Some(bytes_received),
+                bytes_total: total_known,
+                pid: std::process::id(),
+            };
+            let start_write_ok =
+                Self::persist_job_record(shared, &make_job_record("downloading", initial_bytes))
+                    .is_ok();
+            let mut progress_tracker = JobProgressTracker::new(
+                JOB_PROGRESS_PERSIST_INTERVAL,
+                Instant::now(),
+                initial_bytes,
+                start_write_ok,
             );
 
             enum MemberSource {
@@ -3900,13 +4050,21 @@ impl HostSpeechPackManager {
             }
             let mut staged_sources: Vec<(&PackMember, MemberSource)> =
                 Vec::with_capacity(descriptor.members.len());
-            let mut completed_bytes = 0_u64;
+            let total_members = descriptor.members.len();
 
-            for (member, handle) in descriptor.members.iter().zip(handles.iter()) {
+            for (idx, (member, handle)) in descriptor.members.iter().zip(handles.iter()).enumerate()
+            {
                 // Re-check cancellation AND mid-transfer Unmetered -> Metered switch before EVERY member!
                 if is_cancelled() {
                     return Err(aborted_error());
                 }
+                let other_members_bytes = member_bytes
+                    .iter()
+                    .enumerate()
+                    .filter(|&(j, _)| j != idx)
+                    .fold(0_u64, |acc, (_, &b)| acc.saturating_add(b));
+                let has_following_member = idx + 1 < total_members;
+
                 let gen_member = Member {
                     file: member.filename.clone(),
                     sha256: member.sha256.clone(),
@@ -3916,8 +4074,20 @@ impl HostSpeechPackManager {
                     reusable_member_with_cancel(&generations_root, &gen_member, Some(is_cancelled))
                         .map_err(|err| map_archive_error(&member.filename, err, abort_reason))?
                 {
-                    completed_bytes = completed_bytes.saturating_add(member.size_bytes);
-                    job.bytes_received.store(completed_bytes, Ordering::Release);
+                    member_bytes[idx] = member.size_bytes;
+                    let completed_total = other_members_bytes.saturating_add(member.size_bytes);
+                    job.set_downloading(completed_total);
+                    if has_following_member {
+                        let now = Instant::now();
+                        if progress_tracker.should_persist(now, completed_total, true) {
+                            let ok = Self::persist_job_record(
+                                shared,
+                                &make_job_record("downloading", completed_total),
+                            )
+                            .is_ok();
+                            progress_tracker.record_attempt(Instant::now(), completed_total, ok);
+                        }
+                    }
                     staged_sources.push((member, MemberSource::ReuseSealed(reused)));
                     continue;
                 }
@@ -3929,21 +4099,20 @@ impl HostSpeechPackManager {
                     fs::create_dir_all(parent)?;
                 }
 
-                let base_bytes = completed_bytes;
                 let mut progress_cb = |received: u64, _total: Option<u64>| {
-                    let current_total = base_bytes.saturating_add(received);
-                    job.bytes_received.store(current_total, Ordering::Release);
-                    let _ = write_job(
-                        &shared.paths,
-                        &JobRecord {
-                            family_id: descriptor.family_id.clone(),
-                            descriptor_digest: digest.to_owned(),
-                            phase: "downloading".to_owned(),
-                            bytes_received: Some(current_total),
-                            bytes_total: total_known,
-                            pid: std::process::id(),
-                        },
-                    );
+                    let clamped = received.min(member.size_bytes);
+                    let current_total = other_members_bytes.saturating_add(clamped);
+                    job.set_downloading(current_total);
+                    let member_complete = clamped >= member.size_bytes;
+                    let now = Instant::now();
+                    if progress_tracker.should_persist(now, current_total, member_complete) {
+                        let ok = Self::persist_job_record(
+                            shared,
+                            &make_job_record("downloading", current_total),
+                        )
+                        .is_ok();
+                        progress_tracker.record_attempt(Instant::now(), current_total, ok);
+                    }
                 };
 
                 shared
@@ -3959,8 +4128,20 @@ impl HostSpeechPackManager {
                         member.filename
                     )));
                 }
-                completed_bytes = completed_bytes.saturating_add(member.size_bytes);
-                job.bytes_received.store(completed_bytes, Ordering::Release);
+                member_bytes[idx] = member.size_bytes;
+                let completed_total = other_members_bytes.saturating_add(member.size_bytes);
+                job.set_downloading(completed_total);
+                if has_following_member {
+                    let now = Instant::now();
+                    if progress_tracker.should_persist(now, completed_total, true) {
+                        let ok = Self::persist_job_record(
+                            shared,
+                            &make_job_record("downloading", completed_total),
+                        )
+                        .is_ok();
+                        progress_tracker.record_attempt(Instant::now(), completed_total, ok);
+                    }
+                }
                 staged_sources.push((member, MemberSource::Fetched(fetch_dest)));
             }
 
@@ -3968,17 +4149,13 @@ impl HostSpeechPackManager {
                 return Err(aborted_error());
             }
 
-            let _ = write_job(
-                &shared.paths,
-                &JobRecord {
-                    family_id: descriptor.family_id.clone(),
-                    descriptor_digest: digest.to_owned(),
-                    phase: "verifying".to_owned(),
-                    bytes_received: Some(completed_bytes),
-                    bytes_total: total_known,
-                    pid: std::process::id(),
-                },
-            );
+            let completed_bytes = member_bytes
+                .iter()
+                .copied()
+                .fold(0_u64, u64::saturating_add);
+            job.set_verifying(completed_bytes);
+            let _ =
+                Self::persist_job_record(shared, &make_job_record("verifying", completed_bytes));
 
             fs::create_dir_all(&generations_root)?;
             let _gen_write_lock = hold_write(&gen_dir)

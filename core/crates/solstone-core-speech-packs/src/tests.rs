@@ -18,8 +18,9 @@ use crate::catalog::{
 };
 use crate::disk::{DiskSpaceProvider, compute_pack_plan};
 use crate::installer::{
-    FetchAuthority, HostSpeechPackConfig, HostSpeechPackManager, ProductionFetchAuthority,
-    SpeechPackError, StaticMeteredProvider,
+    ActiveJob, ActiveJobPhase, ActiveJobProgress, FetchAuthority, HostSpeechPackConfig,
+    HostSpeechPackManager, JOB_PROGRESS_PERSIST_INTERVAL, JobOrigin, JobProgressTracker,
+    ProductionFetchAuthority, SpeechPackError, StaticMeteredProvider,
 };
 use crate::paths::SpeechPackPaths;
 use crate::policy::{StoreError, parse_state_bytes};
@@ -742,6 +743,139 @@ fn metered_and_manual_clean_host_import_states_refuse_without_writes() {
     }
 }
 
+#[test]
+fn job_progress_tracker_enforces_cadence_reset_completion_and_backoff() {
+    use std::time::{Duration, Instant};
+
+    let t0 = Instant::now();
+    let interval = JOB_PROGRESS_PERSIST_INTERVAL;
+    assert_eq!(interval, Duration::from_secs(1));
+
+    // Successful job-start write at 256 KiB.
+    let mut tracker = JobProgressTracker::new(interval, t0, 256 * 1024, true);
+
+    // Suppresses repeated increasing chunks within < 1 s (both small and large deltas).
+    assert!(!tracker.should_persist(t0 + Duration::from_millis(10), 320 * 1024, false));
+    assert!(!tracker.should_persist(t0 + Duration::from_millis(999), 8 * 1024 * 1024, false));
+
+    // Suppresses duplicate bytes even after >= 1 s or on member completion.
+    assert!(!tracker.should_persist(t0 + Duration::from_secs(2), 256 * 1024, false));
+    assert!(!tracker.should_persist(t0 + Duration::from_millis(50), 256 * 1024, true));
+
+    // Permits once >= 1 s has elapsed and bytes advanced.
+    let t1 = t0 + Duration::from_secs(1);
+    assert!(tracker.should_persist(t1, 512 * 1024, false));
+    tracker.record_attempt(t1, 512 * 1024, true);
+    assert!(!tracker.should_persist(t1 + Duration::from_millis(100), 576 * 1024, false));
+
+    // Permits member completion immediately (< 1 s) when bytes changed, then suppresses duplicate.
+    let t2 = t1 + Duration::from_millis(200);
+    assert!(tracker.should_persist(t2, 1024 * 1024, true));
+    tracker.record_attempt(t2, 1024 * 1024, true);
+    assert!(!tracker.should_persist(t2 + Duration::from_millis(1), 1024 * 1024, true));
+
+    // Genuine prefix drop (e.g. HTTP 200 OK fallback) persists immediately once, then resumes
+    // 1 s throttling on subsequent increasing chunks (including while still below prior peak).
+    let t3 = t2 + Duration::from_millis(5);
+    assert!(tracker.should_persist(t3, 64 * 1024, false));
+    tracker.record_attempt(t3, 64 * 1024, true);
+    assert!(!tracker.should_persist(t3 + Duration::from_millis(10), 128 * 1024, false));
+    assert!(!tracker.should_persist(t3 + Duration::from_millis(500), 512 * 1024, false));
+
+    // Failed prefix-drop reset write backs off for < 1 s on subsequent still-lower chunks,
+    // then retries once >= 1 s elapses or on member completion.
+    let t4 = t3 + Duration::from_secs(1);
+    assert!(tracker.should_persist(t4, 512 * 1024, false));
+    tracker.record_attempt(t4, 512 * 1024, true);
+    let t5 = t4 + Duration::from_millis(5);
+    assert!(tracker.should_persist(t5, 64 * 1024, false));
+    tracker.record_attempt(t5, 64 * 1024, false);
+    assert!(!tracker.should_persist(t5 + Duration::from_millis(50), 128 * 1024, false));
+    assert!(!tracker.should_persist(t5 + Duration::from_millis(999), 192 * 1024, false));
+    assert!(tracker.should_persist(t5 + Duration::from_secs(1), 192 * 1024, false));
+    assert!(tracker.should_persist(t5 + Duration::from_millis(10), 256 * 1024, true));
+
+    // Mid-transfer write failure keeps prior persisted bytes dirty, suppresses per-chunk retries
+    // for < 1 s, and retries at >= 1 s or member completion (even with unchanged byte count).
+    let t6 = t5 + Duration::from_secs(2);
+    tracker.record_attempt(t6, 512 * 1024, true);
+    let t7 = t6 + Duration::from_secs(1);
+    assert!(tracker.should_persist(t7, 640 * 1024, false));
+    tracker.record_attempt(t7, 640 * 1024, false);
+    assert!(!tracker.should_persist(t7 + Duration::from_millis(50), 704 * 1024, false));
+    assert!(tracker.should_persist(t7 + Duration::from_secs(1), 640 * 1024, false));
+    assert!(tracker.should_persist(t7 + Duration::from_millis(10), 512 * 1024, true));
+
+    // Job-start write failure leaves persisted bytes unset, suppresses immediate retries for
+    // < 1 s, and retries at >= 1 s or member completion even if bytes equal the initial offset.
+    let mut start_failed = JobProgressTracker::new(interval, t0, 256 * 1024, false);
+    assert!(!start_failed.should_persist(t0 + Duration::from_millis(50), 256 * 1024, false));
+    assert!(!start_failed.should_persist(t0 + Duration::from_millis(50), 320 * 1024, false));
+    assert!(start_failed.should_persist(t0 + Duration::from_secs(1), 256 * 1024, false));
+    assert!(start_failed.should_persist(t0 + Duration::from_millis(10), 256 * 1024, true));
+    start_failed.record_attempt(t0 + Duration::from_secs(1), 256 * 1024, true);
+    assert!(!start_failed.should_persist(t0 + Duration::from_secs(2), 256 * 1024, false));
+}
+
+#[test]
+fn active_job_progress_starts_unset_and_transitions_atomically() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread;
+
+    let job = Arc::new(ActiveJob::new(JobOrigin::ExplicitInstall));
+    assert_eq!(
+        job.snapshot_progress(),
+        ActiveJobProgress {
+            phase: ActiveJobPhase::Downloading,
+            bytes_received: None,
+        }
+    );
+
+    job.set_downloading(128 * 1024);
+    assert_eq!(
+        job.snapshot_progress(),
+        ActiveJobProgress {
+            phase: ActiveJobPhase::Downloading,
+            bytes_received: Some(128 * 1024),
+        }
+    );
+
+    let done = Arc::new(AtomicBool::new(false));
+    let writer_job = Arc::clone(&job);
+    let writer_done = Arc::clone(&done);
+    let writer = thread::spawn(move || {
+        for _ in 0..10_000 {
+            writer_job.set_downloading(64 * 1024);
+            writer_job.set_verifying(1024 * 1024);
+        }
+        writer_done.store(true, Ordering::Release);
+    });
+
+    while !done.load(Ordering::Acquire) {
+        let snap = job.snapshot_progress();
+        match snap.phase {
+            ActiveJobPhase::Downloading => {
+                assert!(matches!(snap.bytes_received, Some(65536 | 131072)));
+            }
+            ActiveJobPhase::Verifying => {
+                assert_eq!(
+                    snap.bytes_received,
+                    Some(1024 * 1024),
+                    "in-process job progress must never tear phase against bytes_received"
+                );
+            }
+        }
+    }
+    writer.join().expect("join writer");
+    assert_eq!(
+        job.snapshot_progress(),
+        ActiveJobProgress {
+            phase: ActiveJobPhase::Verifying,
+            bytes_received: Some(1024 * 1024),
+        }
+    );
+}
+
 // -----------------------------------------------------------------------------
 // Full-tests + runtime-fetch-test suite: loopback HTTP, resume, corruption,
 // per-journal fencing on one installation, multi-release isolation, stale-op
@@ -769,7 +903,7 @@ mod full_suite {
         FileStageOps, FixtureFetchAuthority, LoopbackFetchTransport, NetworkMeteredProvider,
         PackReadinessProbe, WakeEvent, WakeSink, read_family_record,
     };
-    use crate::policy::{JobRecord, read_state_read_only, write_job};
+    use crate::policy::{JobRecord, read_job_read_only, read_state_read_only, write_job};
     use crate::types::{CancelOutcome, OperationKind, PackUpdateStatus};
 
     struct AtomicMeteredProvider {
@@ -830,6 +964,29 @@ mod full_suite {
         /// Switch a live `AtomicMeteredProvider` to `Metered` right after serving this key!
         FlipMeteredAfterServe {
             provider: Arc<AtomicMeteredProvider>,
+        },
+        /// Serve `200 OK` (ignoring `Range`), send `first_chunk`, signal `entered`, wait for
+        /// `release`, and then stream the remainder at full speed.
+        Barrier200IgnoreRange {
+            first_chunk: usize,
+            entered: Arc<Barrier>,
+            release: Arc<Barrier>,
+        },
+        /// Honor `Range` (`206`) or `200`, send `prefix_bytes`, signal `entered`, wait for
+        /// `release`, and then stream the remainder at full speed.
+        BarrierAfterPrefix {
+            prefix_bytes: usize,
+            entered: Arc<Barrier>,
+            release: Arc<Barrier>,
+        },
+        /// Send `chunk_before_sleep`, sleep `sleep_duration` to cross a periodic persistence tick,
+        /// send `chunk_after_sleep`, signal `entered`, wait for `release`, then finish the body.
+        PeriodicTickAndPause {
+            chunk_before_sleep: usize,
+            sleep_duration: Duration,
+            chunk_after_sleep: usize,
+            entered: Arc<Barrier>,
+            release: Arc<Barrier>,
         },
     }
 
@@ -1114,6 +1271,78 @@ mod full_suite {
                 let _ = stream.write_all(&body);
                 let _ = stream.flush();
                 provider.set(MeteredConnectionState::Metered);
+            }
+            KeyFault::Barrier200IgnoreRange {
+                first_chunk,
+                entered,
+                release,
+            } => {
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let first = first_chunk.min(body.len());
+                let _ = stream.write_all(&body[..first]);
+                let _ = stream.flush();
+                entered.wait();
+                release.wait();
+                let _ = stream.write_all(&body[first..]);
+            }
+            KeyFault::BarrierAfterPrefix {
+                prefix_bytes,
+                entered,
+                release,
+            } => {
+                let slice = if let Some(start) = range_start
+                    && start < body.len()
+                {
+                    let s = &body[start..];
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {start}-{}/{}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len() - 1,
+                        body.len(),
+                        s.len()
+                    );
+                    s
+                } else {
+                    let _ = write!(
+                        stream,
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len()
+                    );
+                    &body[..]
+                };
+                let first = prefix_bytes.min(slice.len());
+                let _ = stream.write_all(&slice[..first]);
+                let _ = stream.flush();
+                entered.wait();
+                release.wait();
+                let _ = stream.write_all(&slice[first..]);
+            }
+            KeyFault::PeriodicTickAndPause {
+                chunk_before_sleep,
+                sleep_duration,
+                chunk_after_sleep,
+                entered,
+                release,
+            } => {
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let first_end = chunk_before_sleep.min(body.len());
+                let _ = stream.write_all(&body[..first_end]);
+                let _ = stream.flush();
+                thread::sleep(sleep_duration);
+                let second_end = first_end.saturating_add(chunk_after_sleep).min(body.len());
+                let _ = stream.write_all(&body[first_end..second_end]);
+                let _ = stream.flush();
+                entered.wait();
+                release.wait();
+                let _ = stream.write_all(&body[second_end..]);
             }
             KeyFault::Normal | KeyFault::TruncateFirst { .. } | KeyFault::InvalidContentRange => {
                 if let Some(start) = range_start
@@ -4883,6 +5112,962 @@ mod full_suite {
                     "legacy warm-bound hi on r1 must not block reverting uncommitted r2 to r1"
                 );
             }
+        }
+    }
+
+    type RecordedJobWrites = Arc<Mutex<Vec<(String, Option<u64>)>>>;
+    type RecordedJobWriteOutcomes = Arc<Mutex<Vec<(String, Option<u64>, bool)>>>;
+
+    struct BarrierReadinessProbe {
+        entered: Arc<Barrier>,
+        release: Arc<Barrier>,
+    }
+
+    impl PackReadinessProbe for BarrierReadinessProbe {
+        fn verify_staged(
+            &self,
+            _descriptor: &FamilyDescriptor,
+            _staged_dir: &Path,
+        ) -> Result<(), String> {
+            self.entered.wait();
+            self.release.wait();
+            Ok(())
+        }
+    }
+
+    fn wait_until(timeout: Duration, mut pred: impl FnMut() -> bool) -> bool {
+        let deadline = Instant::now() + timeout;
+        while Instant::now() < deadline {
+            if pred() {
+                return true;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        pred()
+    }
+
+    fn deterministic_bytes(len: usize, seed: u8) -> Vec<u8> {
+        (0..len)
+            .map(|i| seed.wrapping_add((i % 251) as u8))
+            .collect()
+    }
+
+    #[test]
+    fn multi_chunk_resume_bounds_job_writes_and_keeps_phase_and_cross_process_truth() {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let pack = build_fixture_pack(
+            "r1",
+            deterministic_bytes(2 * 1024 * 1024, 0x31),
+            deterministic_bytes(128 * 1024, 0x41),
+            deterministic_bytes(128 * 1024, 0x51),
+            b"tok0\ntok1\ntok2\n".to_vec(),
+        );
+        let total_bytes = pack.descriptor.total_member_bytes();
+        let member_count = pack.descriptor.members.len();
+        let prefix_bytes = 320 * 1024_usize;
+
+        let server = LoopbackOriginServer::start(pack.blobs.clone());
+        server.set_fault(
+            &pack.weights_key,
+            KeyFault::TruncateFirst {
+                limit: prefix_bytes,
+            },
+        );
+        let disk = Arc::new(FixedDisk {
+            available: 8 * 1024 * 1024 * 1024,
+            same_vol: true,
+        });
+        let sc = scope("inst-progress-resume", "journal-a");
+
+        // Phase 1: interrupt after 320 KiB (5 x 64 KiB chunks).
+        let mgr_p1 = make_manager(
+            paths.clone(),
+            sc.clone(),
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let p1_writes: RecordedJobWrites = Arc::new(Mutex::new(Vec::new()));
+        let p1_writes_obs = Arc::clone(&p1_writes);
+        mgr_p1.set_job_write_observer(Some(Arc::new(move |rec| {
+            p1_writes_obs
+                .lock()
+                .expect("p1 writes")
+                .push((rec.phase.clone(), rec.bytes_received));
+            None
+        })));
+
+        let p1_start = Instant::now();
+        let p1_err = mgr_p1
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect_err("truncated weights must fail phase 1");
+        let p1_elapsed = p1_start.elapsed();
+        assert!(matches!(p1_err, SpeechPackError::Download { .. }));
+        assert!(!paths.job_file().exists(), "job.json removed on failure");
+
+        let idle_snap = mgr_p1.probe(&te_demand(), auto_intent());
+        assert_eq!(idle_snap.state, HostPackReadinessState::OfflineRetrying);
+        assert_eq!(idle_snap.transfer.resumable_bytes, prefix_bytes as u64);
+        assert_eq!(
+            idle_snap.transfer.bytes_received, None,
+            "idle OfflineRetrying snapshot must not synthesize active bytes_received"
+        );
+        let p1_count = p1_writes.lock().expect("p1 writes").len();
+        assert!(
+            p1_count <= 1 + p1_elapsed.as_secs() as usize,
+            "phase 1 job writes should be bounded (got {p1_count} over {p1_elapsed:?})"
+        );
+
+        // Phase 2: hold install.lock across start_install to test pre-worker startup accuracy,
+        // then resume via HTTP 206, pause inside verify_staged to verify cross-process truth
+        // and in-process disk independence, and verify bounded emitter write count.
+        server.clear_fault(&pack.weights_key);
+        let verify_entered = Arc::new(Barrier::new(2));
+        let verify_release = Arc::new(Barrier::new(2));
+        let probe = Arc::new(BarrierReadinessProbe {
+            entered: Arc::clone(&verify_entered),
+            release: Arc::clone(&verify_release),
+        });
+        let mgr_p2 = make_manager(
+            paths.clone(),
+            sc.clone(),
+            pack.descriptor.clone(),
+            &server.base_url,
+            probe,
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let cross_proc_mgr = make_manager(
+            paths.clone(),
+            sc,
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk,
+        );
+        let p2_writes: RecordedJobWrites = Arc::new(Mutex::new(Vec::new()));
+        let p2_writes_obs = Arc::clone(&p2_writes);
+        mgr_p2.set_job_write_observer(Some(Arc::new(move |rec| {
+            p2_writes_obs
+                .lock()
+                .expect("p2 writes")
+                .push((rec.phase.clone(), rec.bytes_received));
+            None
+        })));
+
+        fs::create_dir_all(&paths.cache_root).expect("create cache root");
+        let held_lock = hold_lock(
+            paths.install_lock_target(),
+            LockOptions {
+                timeout: Duration::from_secs(5),
+                ..LockOptions::default()
+            },
+        )
+        .expect("hold install.lock");
+
+        let start_snap = mgr_p2
+            .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("start phase 2 install");
+        assert_eq!(start_snap.state, HostPackReadinessState::Downloading);
+        assert_eq!(
+            start_snap.transfer.bytes_received,
+            Some(prefix_bytes as u64),
+            "pre-worker start_install probe must report resumable_bytes instead of 0"
+        );
+        let p2_start = Instant::now();
+        drop(held_lock);
+
+        verify_entered.wait();
+        let p2_transfer_elapsed = p2_start.elapsed();
+
+        let cross_verifying = cross_proc_mgr.probe(&te_demand(), auto_intent());
+        assert_eq!(cross_verifying.state, HostPackReadinessState::Verifying);
+        assert_eq!(cross_verifying.transfer.bytes_received, Some(total_bytes));
+
+        let in_proc_verifying = mgr_p2.probe(&te_demand(), auto_intent());
+        assert_eq!(in_proc_verifying.state, HostPackReadinessState::Verifying);
+        assert_eq!(in_proc_verifying.transfer.bytes_received, Some(total_bytes));
+
+        // Delete job.json and then write stale downloading state: in-process probe must not
+        // depend on job.json for phase or bytes_received.
+        let _ = fs::remove_file(paths.job_file());
+        let after_delete = mgr_p2.probe(&te_demand(), auto_intent());
+        assert_eq!(after_delete.state, HostPackReadinessState::Verifying);
+        assert_eq!(after_delete.transfer.bytes_received, Some(total_bytes));
+
+        write_job(
+            &paths,
+            &JobRecord {
+                family_id: pack.descriptor.family_id.clone(),
+                descriptor_digest: pack.descriptor.descriptor_digest(),
+                phase: "downloading".to_owned(),
+                bytes_received: Some(1234),
+                bytes_total: None,
+                pid: std::process::id(),
+            },
+        )
+        .expect("write stale job");
+        let after_stale = mgr_p2.probe(&te_demand(), auto_intent());
+        assert_eq!(after_stale.state, HostPackReadinessState::Verifying);
+        assert_eq!(after_stale.transfer.bytes_received, Some(total_bytes));
+
+        verify_release.wait();
+        mgr_p2.join_background_workers();
+
+        assert!(!paths.job_file().exists(), "job.json removed on completion");
+        for snap in [
+            mgr_p2.probe(&te_demand(), auto_intent()),
+            cross_proc_mgr.probe(&te_demand(), auto_intent()),
+        ] {
+            assert_eq!(snap.state, HostPackReadinessState::Ready);
+            assert_eq!(snap.disk_used_bytes, total_bytes);
+            assert_eq!(snap.transfer.bytes_received, None);
+        }
+        assert_eq!(
+            server.range_headers_for(&pack.weights_key),
+            vec![format!("bytes={prefix_bytes}-")]
+        );
+
+        let recorded = p2_writes.lock().expect("p2 writes");
+        assert_eq!(
+            recorded.first(),
+            Some(&("downloading".to_owned(), Some(prefix_bytes as u64)))
+        );
+        assert_eq!(
+            recorded.last(),
+            Some(&("verifying".to_owned(), Some(total_bytes)))
+        );
+        let max_expected_writes = 1 + member_count + 1 + p2_transfer_elapsed.as_secs() as usize;
+        let resumed_chunks = (2 * 1024 * 1024 - prefix_bytes).div_ceil(64 * 1024);
+        assert!(
+            recorded.len() <= max_expected_writes && recorded.len() < resumed_chunks / 2,
+            "expected bounded job.json writes (<= {max_expected_writes} and < {}), got {} over {:?}: {:?}",
+            resumed_chunks / 2,
+            recorded.len(),
+            p2_transfer_elapsed,
+            *recorded
+        );
+    }
+
+    #[test]
+    fn mid_member_periodic_persistence_flushes_after_one_second_for_cross_process_observer() {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let weights_len = 512 * 1024_usize;
+        let pack = build_fixture_pack(
+            "r1",
+            deterministic_bytes(weights_len, 0x22),
+            vec![0x11; 8 * 1024],
+            vec![0x33; 8 * 1024],
+            b"tok0\ntok1\n".to_vec(),
+        );
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+
+        let server = LoopbackOriginServer::start(pack.blobs.clone());
+        server.set_fault(
+            &pack.weights_key,
+            KeyFault::PeriodicTickAndPause {
+                chunk_before_sleep: 64 * 1024,
+                sleep_duration: Duration::from_millis(1150),
+                chunk_after_sleep: 64 * 1024,
+                entered: Arc::clone(&entered),
+                release: Arc::clone(&release),
+            },
+        );
+        let disk = Arc::new(FixedDisk {
+            available: 8 * 1024 * 1024 * 1024,
+            same_vol: true,
+        });
+        let sc = scope("inst-periodic-flush", "journal-a");
+        let mgr = make_manager(
+            paths.clone(),
+            sc.clone(),
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let cross_proc_mgr = make_manager(
+            paths.clone(),
+            sc,
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk,
+        );
+        let writes: RecordedJobWrites = Arc::new(Mutex::new(Vec::new()));
+        let writes_obs = Arc::clone(&writes);
+        mgr.set_job_write_observer(Some(Arc::new(move |rec| {
+            writes_obs
+                .lock()
+                .expect("writes")
+                .push((rec.phase.clone(), rec.bytes_received));
+            None
+        })));
+
+        let _ = mgr
+            .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("start install");
+        entered.wait();
+
+        let saw_mid_member_write = wait_until(Duration::from_secs(3), || {
+            writes.lock().expect("writes").iter().any(|(phase, bytes)| {
+                phase == "downloading"
+                    && matches!(*bytes, Some(b) if b > 0 && b < weights_len as u64)
+            })
+        });
+        assert!(
+            saw_mid_member_write,
+            "expected at least one mid-member periodic job.json write after >= 1 s; saw {:?}",
+            *writes.lock().expect("writes")
+        );
+
+        let saw_cross_mid = wait_until(Duration::from_secs(3), || {
+            let snap = cross_proc_mgr.probe(&te_demand(), auto_intent());
+            snap.state == HostPackReadinessState::Downloading
+                && matches!(
+                    snap.transfer.bytes_received,
+                    Some(b) if b > 0 && b < weights_len as u64
+                )
+        });
+        let cross_mid = cross_proc_mgr.probe(&te_demand(), auto_intent());
+        assert!(
+            saw_cross_mid,
+            "cross-process observer must see updated mid-member progress on disk, got state={:?} bytes={:?}",
+            cross_mid.state, cross_mid.transfer.bytes_received
+        );
+        assert_eq!(cross_mid.state, HostPackReadinessState::Downloading);
+        let mid_bytes = cross_mid
+            .transfer
+            .bytes_received
+            .expect("cross-process mid-member bytes");
+        assert!(
+            mid_bytes > 0 && mid_bytes < weights_len as u64,
+            "cross-process observer must see updated mid-member progress, got {mid_bytes}"
+        );
+
+        release.wait();
+        mgr.join_background_workers();
+
+        assert_eq!(
+            mgr.probe(&te_demand(), auto_intent()).state,
+            HostPackReadinessState::Ready
+        );
+        assert!(!paths.job_file().exists());
+    }
+
+    #[test]
+    fn multi_member_upgrade_and_same_size_tampered_repair_advance_monotonically() {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let shared_hi = deterministic_bytes(192 * 1024, 0x61);
+        let shared_te = deterministic_bytes(192 * 1024, 0x71);
+        let shared_tokens = b"tok0\ntok1\ntok2\n".to_vec();
+
+        let r1 = build_fixture_pack(
+            "r1",
+            deterministic_bytes(256 * 1024, 0x11),
+            shared_hi.clone(),
+            shared_te.clone(),
+            shared_tokens.clone(),
+        );
+        let r2 = build_fixture_pack(
+            "r2",
+            deterministic_bytes(256 * 1024, 0x99),
+            shared_hi.clone(),
+            shared_te.clone(),
+            shared_tokens.clone(),
+        );
+        let r2_reusable_bytes = (shared_hi.len()
+            + shared_te.len()
+            + shared_tokens.len()
+            + INDIC_600M_EXT2_R1_NOTICE_BYTES.len()) as u64;
+        let r2_total_bytes = r2.descriptor.total_member_bytes();
+        assert!(r2_reusable_bytes > 64 * 1024);
+
+        let mut all_blobs = r1.blobs.clone();
+        all_blobs.extend(r2.blobs.clone());
+        let server = LoopbackOriginServer::start(all_blobs);
+        let disk = Arc::new(FixedDisk {
+            available: 8 * 1024 * 1024 * 1024,
+            same_vol: true,
+        });
+        let sc = scope("inst-monotonic-upgrade", "journal-a");
+
+        let mgr_r1 = make_manager(
+            paths.clone(),
+            sc.clone(),
+            r1.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let _ = mgr_r1
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("install r1");
+
+        // Part A: upgrade r1 -> r2 where Member 0 changes and Members 1..4 are reused.
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+        server.set_fault(
+            &r2.weights_key,
+            KeyFault::BarrierAfterPrefix {
+                prefix_bytes: 64 * 1024,
+                entered: Arc::clone(&entered),
+                release: Arc::clone(&release),
+            },
+        );
+        let mgr_r2 = make_manager(
+            paths.clone(),
+            sc,
+            r2.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let upgrade_writes: RecordedJobWrites = Arc::new(Mutex::new(Vec::new()));
+        let upgrade_obs = Arc::clone(&upgrade_writes);
+        mgr_r2.set_job_write_observer(Some(Arc::new(move |rec| {
+            upgrade_obs
+                .lock()
+                .expect("upgrade writes")
+                .push((rec.phase.clone(), rec.bytes_received));
+            None
+        })));
+
+        let _ = mgr_r2
+            .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("start r2 upgrade");
+        entered.wait();
+
+        let expected_mid = r2_reusable_bytes + 64 * 1024;
+        let saw_monotonic_in_proc = wait_until(Duration::from_secs(3), || {
+            mgr_r2
+                .probe(&te_demand(), auto_intent())
+                .transfer
+                .bytes_received
+                == Some(expected_mid)
+        });
+        assert!(
+            saw_monotonic_in_proc,
+            "in-process probe must credit reused later members during Member 0 download (expected {expected_mid}, saw {:?})",
+            mgr_r2
+                .probe(&te_demand(), auto_intent())
+                .transfer
+                .bytes_received
+        );
+
+        release.wait();
+        mgr_r2.join_background_workers();
+
+        let snap_r2 = mgr_r2.probe(&te_demand(), auto_intent());
+        assert_eq!(snap_r2.state, HostPackReadinessState::Ready);
+        assert_eq!(
+            snap_r2
+                .usable_generation
+                .as_ref()
+                .map(|g| g.generation_id.as_str()),
+            Some(r2.descriptor.descriptor_digest().as_str())
+        );
+        let recorded_upgrade = upgrade_writes.lock().expect("upgrade writes");
+        assert_eq!(
+            recorded_upgrade.first(),
+            Some(&("downloading".to_owned(), Some(r2_reusable_bytes)))
+        );
+        assert_eq!(
+            recorded_upgrade.last(),
+            Some(&("verifying".to_owned(), Some(r2_total_bytes)))
+        );
+        let mut prev = 0_u64;
+        for (_, bytes) in recorded_upgrade.iter() {
+            let value = bytes.expect("bytes_received present");
+            assert!(
+                value >= prev,
+                "upgrade job.json writes must be monotonically non-decreasing: {:?}",
+                *recorded_upgrade
+            );
+            prev = value;
+        }
+        drop(recorded_upgrade);
+
+        // Part B: same-size-tampered generation directory (`already_sealed == false`) must
+        // bypass `already_sealed_fast` and credit only cryptographically verified members.
+        server.clear_fault(&r2.weights_key);
+        let r2_gen_dir = r2
+            .descriptor
+            .to_artifact_generation()
+            .expect("r2 generation")
+            .directory(&paths.generations_root());
+        let tampered_weights = r2_gen_dir.join("indic-conformer-600m.int8.weights");
+        let mut tampered = fs::read(&tampered_weights).expect("read r2 weights");
+        tampered[0] ^= 0xFF;
+        fs::write(&tampered_weights, &tampered).expect("tamper r2 weights same size");
+        let _ = fs::remove_dir_all(paths.fetch_root());
+
+        let repair_scope = scope("inst-monotonic-upgrade", "journal-b-repair");
+        let mgr_repair = make_manager(
+            paths,
+            repair_scope,
+            r2.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk,
+        );
+        let repair_writes: RecordedJobWrites = Arc::new(Mutex::new(Vec::new()));
+        let repair_obs = Arc::clone(&repair_writes);
+        mgr_repair.set_job_write_observer(Some(Arc::new(move |rec| {
+            repair_obs
+                .lock()
+                .expect("repair writes")
+                .push((rec.phase.clone(), rec.bytes_received));
+            None
+        })));
+
+        let repair_snap = mgr_repair
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("repair tampered r2");
+        assert_eq!(repair_snap.state, HostPackReadinessState::Ready);
+
+        let recorded_repair = repair_writes.lock().expect("repair writes");
+        assert_eq!(
+            recorded_repair.first(),
+            Some(&("downloading".to_owned(), Some(r2_reusable_bytes))),
+            "same-size-tampered generation must not credit tampered weights at job start"
+        );
+        assert_eq!(
+            recorded_repair.last(),
+            Some(&("verifying".to_owned(), Some(r2_total_bytes)))
+        );
+        let mut prev = 0_u64;
+        for (_, bytes) in recorded_repair.iter() {
+            let value = bytes.expect("bytes_received present");
+            assert!(
+                value >= prev,
+                "tampered repair job.json writes must be monotonically non-decreasing: {:?}",
+                *recorded_repair
+            );
+            prev = value;
+        }
+    }
+
+    #[test]
+    fn http_200_fallback_resets_persisted_progress_without_retry_storm() {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let weights_len = 128 * 1024_usize;
+        let hi_len = 512 * 1024_usize;
+        let retained_hi_prefix = 256 * 1024_usize;
+        let first_chunk = 64 * 1024_usize;
+        let pack = build_fixture_pack(
+            "r1",
+            deterministic_bytes(weights_len, 0x15),
+            deterministic_bytes(hi_len, 0x25),
+            deterministic_bytes(64 * 1024, 0x35),
+            b"tok0\ntok1\n".to_vec(),
+        );
+        let total_bytes = pack.descriptor.total_member_bytes();
+        let initial_resumable = (weights_len + retained_hi_prefix) as u64;
+
+        let server = LoopbackOriginServer::start(pack.blobs.clone());
+        server.set_fault(
+            &pack.hi_key,
+            KeyFault::TruncateFirst {
+                limit: retained_hi_prefix,
+            },
+        );
+        let disk = Arc::new(FixedDisk {
+            available: 8 * 1024 * 1024 * 1024,
+            same_vol: true,
+        });
+        let sc = scope("inst-200-fallback", "journal-a");
+
+        let mgr_p1 = make_manager(
+            paths.clone(),
+            sc.clone(),
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let err = mgr_p1
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect_err("truncated hi must fail phase 1");
+        assert!(matches!(err, SpeechPackError::Download { .. }));
+        assert_eq!(
+            mgr_p1
+                .probe(&te_demand(), auto_intent())
+                .transfer
+                .resumable_bytes,
+            initial_resumable
+        );
+
+        // Phase 2: origin ignores Range, sends 200 OK, pauses after first 64 KiB chunk.
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+        server.set_fault(
+            &pack.hi_key,
+            KeyFault::Barrier200IgnoreRange {
+                first_chunk,
+                entered: Arc::clone(&entered),
+                release: Arc::clone(&release),
+            },
+        );
+        let mgr_p2 = make_manager(
+            paths.clone(),
+            sc.clone(),
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk.clone(),
+        );
+        let cross_proc_mgr = make_manager(
+            paths.clone(),
+            sc,
+            pack.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            disk,
+        );
+        let writes: RecordedJobWrites = Arc::new(Mutex::new(Vec::new()));
+        let writes_obs = Arc::clone(&writes);
+        mgr_p2.set_job_write_observer(Some(Arc::new(move |rec| {
+            writes_obs
+                .lock()
+                .expect("200 writes")
+                .push((rec.phase.clone(), rec.bytes_received));
+            None
+        })));
+
+        let _ = mgr_p2
+            .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("start phase 2");
+        entered.wait();
+
+        let reset_max = (weights_len + first_chunk) as u64;
+        let saw_reset = wait_until(Duration::from_secs(3), || {
+            writes.lock().expect("200 writes").iter().any(|(phase, bytes)| {
+                phase == "downloading"
+                    && matches!(*bytes, Some(v) if v > weights_len as u64 && v <= reset_max && v < initial_resumable)
+            })
+        });
+        assert!(
+            saw_reset,
+            "expected immediate 200 OK drop-back write in ({}..={reset_max}]; saw {:?}",
+            weights_len,
+            *writes.lock().expect("200 writes")
+        );
+        let reset_written = writes
+            .lock()
+            .expect("200 writes")
+            .iter()
+            .find_map(|(phase, bytes)| {
+                (phase == "downloading")
+                    .then_some(*bytes)
+                    .flatten()
+                    .filter(|&v| v > weights_len as u64 && v <= reset_max && v < initial_resumable)
+            })
+            .expect("persisted reset byte count");
+
+        let saw_in_proc_chunk = wait_until(Duration::from_secs(3), || {
+            mgr_p2
+                .probe(&te_demand(), auto_intent())
+                .transfer
+                .bytes_received
+                == Some(reset_max)
+        });
+        assert!(
+            saw_in_proc_chunk,
+            "expected in-process probe to reach {reset_max} while paused; saw {:?}",
+            mgr_p2
+                .probe(&te_demand(), auto_intent())
+                .transfer
+                .bytes_received
+        );
+
+        let saw_cross_reset = wait_until(Duration::from_secs(3), || {
+            let snap = cross_proc_mgr.probe(&te_demand(), auto_intent());
+            snap.state == HostPackReadinessState::Downloading
+                && snap.transfer.bytes_received == Some(reset_written)
+        });
+        let in_proc_mid = mgr_p2.probe(&te_demand(), auto_intent());
+        let cross_mid = cross_proc_mgr.probe(&te_demand(), auto_intent());
+        assert!(
+            saw_cross_reset,
+            "expected cross-process probe to observe persisted reset {reset_written} on disk; saw state={:?} bytes={:?}",
+            cross_mid.state, cross_mid.transfer.bytes_received
+        );
+        assert_eq!(in_proc_mid.state, HostPackReadinessState::Downloading);
+        assert_eq!(in_proc_mid.transfer.bytes_received, Some(reset_max));
+        assert!(in_proc_mid.transfer.bytes_received.unwrap() < initial_resumable);
+        assert_eq!(cross_mid.state, HostPackReadinessState::Downloading);
+        assert_eq!(cross_mid.transfer.bytes_received, Some(reset_written));
+        assert!(
+            (weights_len as u64) < reset_written && reset_written < initial_resumable,
+            "expected cross-process drop-back strictly between {weights_len} and {initial_resumable}, got {reset_written}"
+        );
+
+        let climb_start = Instant::now();
+        release.wait();
+        mgr_p2.join_background_workers();
+        let climb_elapsed = climb_start.elapsed();
+
+        let final_snap = mgr_p2.probe(&te_demand(), auto_intent());
+        assert_eq!(final_snap.state, HostPackReadinessState::Ready);
+        assert_eq!(final_snap.disk_used_bytes, total_bytes);
+        assert!(!paths.job_file().exists());
+
+        // Verify zero reset storm while climbing back past `initial_resumable` over 7 chunks.
+        let recorded = writes.lock().expect("200 writes");
+        assert_eq!(
+            recorded.first(),
+            Some(&("downloading".to_owned(), Some(initial_resumable)))
+        );
+        assert_eq!(
+            recorded.last(),
+            Some(&("verifying".to_owned(), Some(total_bytes)))
+        );
+        let reset_idx = recorded
+            .iter()
+            .position(|(p, b)| p == "downloading" && *b == Some(reset_written))
+            .expect("reset write present");
+        let post_reset_hi_writes = recorded[reset_idx + 1..]
+            .iter()
+            .filter(|(p, b)| {
+                p == "downloading" && matches!(*b, Some(v) if v < (weights_len + hi_len) as u64)
+            })
+            .count();
+        assert!(
+            post_reset_hi_writes <= climb_elapsed.as_secs() as usize,
+            "climbing back past original offset must not emit extra reset writes (got {post_reset_hi_writes} over {climb_elapsed:?}): {:?}",
+            *recorded
+        );
+    }
+
+    #[test]
+    fn live_job_write_errors_back_off_and_preserve_in_process_verifying() {
+        let disk = Arc::new(FixedDisk {
+            available: 8 * 1024 * 1024 * 1024,
+            same_vol: true,
+        });
+
+        // Subcase A: job-start write_job returns io::Error -> no per-chunk retry storm and
+        // recovers on member completion.
+        {
+            let tmp = TempDir::new().expect("tempdir a");
+            let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+            let pack = build_fixture_pack(
+                "r1",
+                deterministic_bytes(1536 * 1024, 0x42),
+                vec![0x11; 8 * 1024],
+                vec![0x22; 8 * 1024],
+                b"tok0\n".to_vec(),
+            );
+            let server = LoopbackOriginServer::start(pack.blobs.clone());
+            let mgr = make_manager(
+                paths.clone(),
+                scope("inst-write-err", "journal-a"),
+                pack.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let calls = Arc::new(AtomicUsize::new(0));
+            let log: RecordedJobWriteOutcomes = Arc::new(Mutex::new(Vec::new()));
+            let calls_obs = Arc::clone(&calls);
+            let log_obs = Arc::clone(&log);
+            mgr.set_job_write_observer(Some(Arc::new(move |rec| {
+                let n = calls_obs.fetch_add(1, Ordering::AcqRel) + 1;
+                let fail = n == 1;
+                log_obs
+                    .lock()
+                    .expect("log a")
+                    .push((rec.phase.clone(), rec.bytes_received, !fail));
+                fail.then(|| io::Error::new(io::ErrorKind::PermissionDenied, "injected start"))
+            })));
+
+            let start = Instant::now();
+            let snap = mgr
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("subcase a install");
+            let elapsed = start.elapsed();
+            assert_eq!(snap.state, HostPackReadinessState::Ready);
+            assert!(!paths.job_file().exists());
+            let entries = log.lock().expect("log a");
+            assert_eq!(entries.first().map(|e| e.2), Some(false));
+            assert_eq!(
+                entries.last(),
+                Some(&(
+                    "verifying".to_owned(),
+                    Some(pack.descriptor.total_member_bytes()),
+                    true
+                ))
+            );
+            let max_calls = 1 + pack.descriptor.members.len() + 1 + elapsed.as_secs() as usize;
+            assert!(
+                entries.len() <= max_calls && entries.len() < 12,
+                "job-start write error must not trigger per-chunk retry storm (got {} over {:?}): {:?}",
+                entries.len(),
+                elapsed,
+                *entries
+            );
+        }
+
+        // Subcase B: mid-member periodic write_job returns io::Error -> prior job.json remains
+        // intact on disk, immediate retries are suppressed, and member completion retries cleanly.
+        {
+            let tmp = TempDir::new().expect("tempdir b");
+            let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+            let weights_len = 512 * 1024_usize;
+            let pack = build_fixture_pack(
+                "r1",
+                deterministic_bytes(weights_len, 0x52),
+                vec![0x11; 8 * 1024],
+                vec![0x22; 8 * 1024],
+                b"tok0\n".to_vec(),
+            );
+            let entered = Arc::new(Barrier::new(2));
+            let release = Arc::new(Barrier::new(2));
+            let server = LoopbackOriginServer::start(pack.blobs.clone());
+            server.set_fault(
+                &pack.weights_key,
+                KeyFault::PeriodicTickAndPause {
+                    chunk_before_sleep: 64 * 1024,
+                    sleep_duration: Duration::from_millis(1150),
+                    chunk_after_sleep: 64 * 1024,
+                    entered: Arc::clone(&entered),
+                    release: Arc::clone(&release),
+                },
+            );
+            let mgr = make_manager(
+                paths.clone(),
+                scope("inst-write-err", "journal-b"),
+                pack.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                Arc::new(RecordingWakeSink::new()),
+                disk.clone(),
+            );
+            let calls = Arc::new(AtomicUsize::new(0));
+            let log: RecordedJobWriteOutcomes = Arc::new(Mutex::new(Vec::new()));
+            let calls_obs = Arc::clone(&calls);
+            let log_obs = Arc::clone(&log);
+            mgr.set_job_write_observer(Some(Arc::new(move |rec| {
+                let n = calls_obs.fetch_add(1, Ordering::AcqRel) + 1;
+                let fail = n == 2;
+                log_obs
+                    .lock()
+                    .expect("log b")
+                    .push((rec.phase.clone(), rec.bytes_received, !fail));
+                fail.then(|| io::Error::new(io::ErrorKind::PermissionDenied, "injected tick"))
+            })));
+
+            let _ = mgr
+                .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("subcase b start");
+            entered.wait();
+
+            let saw_failed_tick = wait_until(Duration::from_secs(3), || {
+                calls.load(Ordering::Acquire) >= 2
+            });
+            assert!(
+                saw_failed_tick,
+                "expected mid-member periodic write attempt"
+            );
+
+            // Prior job.json from call #1 must remain intact on disk.
+            let on_disk = read_job_read_only(&paths).expect("prior job.json intact");
+            assert_eq!(on_disk.phase, "downloading");
+            assert_eq!(on_disk.bytes_received, Some(0));
+
+            let post_pause_start = Instant::now();
+            release.wait();
+            mgr.join_background_workers();
+            let post_pause_elapsed = post_pause_start.elapsed();
+
+            assert_eq!(
+                mgr.probe(&te_demand(), auto_intent()).state,
+                HostPackReadinessState::Ready
+            );
+            let entries = log.lock().expect("log b");
+            assert_eq!(entries.get(1).map(|e| e.2), Some(false));
+            assert!(
+                entries.iter().skip(2).any(|(p, b, ok)| {
+                    p == "downloading" && *b == Some(weights_len as u64) && *ok
+                }),
+                "member completion must retry and persist weights progress after mid-transfer error: {:?}",
+                *entries
+            );
+            let max_calls =
+                1 + 1 + pack.descriptor.members.len() + 1 + post_pause_elapsed.as_secs() as usize;
+            assert!(
+                entries.len() <= max_calls,
+                "mid-transfer write error must back off rather than storm-retrying (got {} > {}): {:?}",
+                entries.len(),
+                max_calls,
+                *entries
+            );
+        }
+
+        // Subcase C: "verifying" write_job returns io::Error -> in-process probe still reports
+        // Verifying with exact total bytes and completes cleanly to Ready.
+        {
+            let tmp = TempDir::new().expect("tempdir c");
+            let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+            let pack = standard_r1();
+            let total_bytes = pack.descriptor.total_member_bytes();
+            let server = LoopbackOriginServer::start(pack.blobs.clone());
+            let verify_entered = Arc::new(Barrier::new(2));
+            let verify_release = Arc::new(Barrier::new(2));
+            let probe = Arc::new(BarrierReadinessProbe {
+                entered: Arc::clone(&verify_entered),
+                release: Arc::clone(&verify_release),
+            });
+            let mgr = make_manager(
+                paths.clone(),
+                scope("inst-write-err", "journal-c"),
+                pack.descriptor.clone(),
+                &server.base_url,
+                probe,
+                Arc::new(RecordingWakeSink::new()),
+                disk,
+            );
+            mgr.set_job_write_observer(Some(Arc::new(move |rec| {
+                (rec.phase == "verifying").then(|| {
+                    io::Error::new(io::ErrorKind::PermissionDenied, "injected verifying err")
+                })
+            })));
+
+            let _ = mgr
+                .start_install(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("subcase c start");
+            verify_entered.wait();
+
+            let in_proc = mgr.probe(&te_demand(), auto_intent());
+            assert_eq!(in_proc.state, HostPackReadinessState::Verifying);
+            assert_eq!(in_proc.transfer.bytes_received, Some(total_bytes));
+
+            verify_release.wait();
+            mgr.join_background_workers();
+
+            assert_eq!(
+                mgr.probe(&te_demand(), auto_intent()).state,
+                HostPackReadinessState::Ready
+            );
+            assert!(!paths.job_file().exists());
         }
     }
 }
