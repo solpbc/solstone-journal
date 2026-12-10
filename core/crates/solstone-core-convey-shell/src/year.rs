@@ -76,12 +76,24 @@ async fn view_route(
         )
         .into_response();
     }
+    // `part=days` is the days view's read: its counts and years, without the
+    // places and names that only the threads view draws. Those read every
+    // entity and every detection the journal holds, so the default view no
+    // longer waits on them.
+    let threads = query.get("part").map(String::as_str) != Some("days");
     spawn_blocking_response(OwnerReadRole::YearView, move || {
         let root = &state.journal_root;
         let zone = solstone_core_journal_config::owner_zone(root);
         let now = state.fixed_now.unwrap_or_else(jiff::Timestamp::now);
         let today = solstone_core_time::day_key(now.to_zoned_datetime(zone).date());
-        Json(year_view_in(root, &today, year.as_deref(), locale)).into_response()
+        Json(year_view_part(
+            root,
+            &today,
+            year.as_deref(),
+            locale,
+            threads,
+        ))
+        .into_response()
     })
     .await
 }
@@ -108,6 +120,19 @@ pub(crate) fn year_view(root: &Path, today: &str, year: Option<&str>) -> Value {
 }
 
 pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale: &str) -> Value {
+    year_view_part(root, today, year, locale, true)
+}
+
+/// The view, with or without its threads (places and names). Without them,
+/// `places` and `names` are empty, `threads` is false, and the years are the
+/// ones the layers hold.
+pub(crate) fn year_view_part(
+    root: &Path,
+    today: &str,
+    year: Option<&str>,
+    locale: &str,
+    threads: bool,
+) -> Value {
     // Places: what the map shows, less anything the owner hid from it. A
     // hidden place's own name stays out of the names too.
     let store = solstone_core_location::places::PlaceStore::read(root);
@@ -119,16 +144,16 @@ pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale:
         .collect();
 
     // Names: when any hide can't be read, none are listed.
-    let (names, names_unavailable) = match solstone_core_facets::detected_name_days(
-        root,
-        "00000000",
-        today,
-        &hidden_place_names,
-    ) {
-        Ok(names) => (names, false),
-        Err(error) => {
-            log::warn!("year: names not listed: {error}");
-            (Vec::new(), true)
+    let (names, names_unavailable) = if !threads {
+        (Vec::new(), false)
+    } else {
+        match solstone_core_facets::detected_name_days(root, "00000000", today, &hidden_place_names)
+        {
+            Ok(names) => (names, false),
+            Err(error) => {
+                log::warn!("year: names not listed: {error}");
+                (Vec::new(), true)
+            }
         }
     };
 
@@ -172,7 +197,9 @@ pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale:
             .into_iter()
             .collect();
 
-    let (places, places_unavailable) =
+    let (places, places_unavailable) = if !threads {
+        (Vec::new(), false)
+    } else {
         match solstone_core_location::read_place_days_between_in(root, &from, &to, locale) {
             Ok(places) => {
                 let places = places
@@ -190,7 +217,8 @@ pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale:
                 log::warn!("year: places not listed: {error}");
                 (Vec::new(), true)
             }
-        };
+        }
+    };
 
     // Rows run in the order they first appear in the year, then by label.
     let mut place_rows: Vec<(String, String, Vec<String>)> = places
@@ -227,6 +255,7 @@ pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale:
             .collect::<Vec<_>>(),
         "places_unavailable": places_unavailable,
         "names_unavailable": names_unavailable,
+        "threads": threads,
     })
 }
 
@@ -418,6 +447,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             "places_unavailable": places_unavailable,
             "names_unavailable": names_unavailable,
+            "threads": true,
         })
     }
 
@@ -490,6 +520,20 @@ mod tests {
                 whole_journal_view(root, "20261117", year).to_string(),
                 "{year:?}"
             );
+            // The days view's read carries the same counts, without threads.
+            let full = year_view(root, "20261117", year);
+            let days = super::year_view_part(
+                root,
+                "20261117",
+                year,
+                solstone_core_convey_http::window_catalog::ENGLISH,
+                false,
+            );
+            assert_eq!(days["layers"], full["layers"], "{year:?}");
+            assert_eq!(days["year"], full["year"], "{year:?}");
+            assert_eq!(days["threads"], false);
+            assert_eq!(days["places"], json!([]));
+            assert_eq!(days["names"], json!([]));
         }
     }
 

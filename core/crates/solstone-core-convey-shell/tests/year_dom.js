@@ -212,8 +212,10 @@ test('the address query is the state, and defaults stay out of it', () => {
   assert.deepStrictEqual(year.stateFromSearch('?year=24&view=weeks&layer=steps'), { year: null, view: 'days', layer: 'activities' });
   assert.strictEqual(year.urlFor({ year: null, view: 'days', layer: 'activities' }), '/app/year/');
   assert.strictEqual(year.urlFor({ year: '2024', view: 'threads', layer: 'location' }), '/app/year/?year=2024&view=threads&layer=location');
-  assert.strictEqual(year.readUrl(null), '/app/year/api/view');
-  assert.strictEqual(year.readUrl('2024'), '/app/year/api/view?year=2024');
+  assert.strictEqual(year.readUrl(null), '/app/year/api/view?part=days');
+  assert.strictEqual(year.readUrl('2024'), '/app/year/api/view?year=2024&part=days');
+  assert.strictEqual(year.readUrl('2024', 'threads'), '/app/year/api/view?year=2024');
+  assert.strictEqual(year.readUrl(null, 'threads'), '/app/year/api/view');
 });
 
 test('days mounts the grid for one year, on the chosen count and its app', () => {
@@ -394,16 +396,16 @@ test('a failed read is asked again on retry, and draws when it answers', async (
   const first = await year.load({ fetch }, '2025');
   assert.strictEqual(first.status, 503);
   const second = await year.load({ fetch }, '2025');
-  assert.deepStrictEqual(asked, ['/app/year/api/view?year=2025', '/app/year/api/view?year=2025']);
+  assert.deepStrictEqual(asked, ['/app/year/api/view?year=2025&part=days', '/app/year/api/view?year=2025&part=days']);
   assert.strictEqual(draw(second, '').readiness, 'content');
   const thrown = await year.load({ fetch: async () => { throw new Error('offline'); } }, null);
-  assert.deepStrictEqual(thrown, { status: 0, body: null });
+  assert.deepStrictEqual(thrown, { status: 0, body: null, error: 'offline' });
 });
 
 test('a mounted view reads once, moves by its own links, and keeps focus on them', async () => {
   const page = mounted('', [{ status: 200, body: PAYLOAD }]);
   await page.settle();
-  assert.deepStrictEqual(page.asked, ['/app/year/api/view']);
+  assert.deepStrictEqual(page.asked, ['/app/year/api/view?part=days']);
   assert.deepStrictEqual(page.ready, ['content']);
 
   // The same view again takes the entry's place and reads nothing.
@@ -427,6 +429,24 @@ test('a mounted view reads once, moves by its own links, and keeps focus on them
   page.listeners.popstate();
   assert.ok(page.root.querySelector('.year-days'));
   assert.strictEqual(page.root.querySelector('.year-threads'), null);
+});
+
+test('the days view reads only its counts, and threads reads the rest when shown', async () => {
+  const page = mounted('', [
+    { status: 200, body: Object.assign({}, PAYLOAD, { places: [], names: [], threads: false }) },
+    { status: 200, body: PAYLOAD },
+  ]);
+  await page.settle();
+  assert.deepStrictEqual(page.asked, ['/app/year/api/view?part=days']);
+  page.root.querySelector('[data-view="threads"]').click();
+  await page.settle();
+  assert.deepStrictEqual(page.asked, ['/app/year/api/view?part=days', '/app/year/api/view?year=2025']);
+  assert.ok(page.root.querySelector('.year-threads'));
+  // Back to days draws from the full read it now has.
+  globalThis.location.search = '?year=2025';
+  page.listeners.popstate();
+  assert.strictEqual(page.asked.length, 2);
+  assert.ok(page.root.querySelector('.year-days'));
 });
 
 test('a mounted view ends its grid when it draws again and when it goes', async () => {
@@ -455,7 +475,7 @@ test('another year reads again, and only the latest ask draws', async () => {
   page.listeners.popstate();
   release();
   await page.settle();
-  assert.deepStrictEqual(page.asked, ['/app/year/api/view?year=2024', '/app/year/api/view?year=2025']);
+  assert.deepStrictEqual(page.asked, ['/app/year/api/view?year=2024&part=days', '/app/year/api/view?year=2025&part=days']);
   assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025');
   assert.deepStrictEqual(page.ready, ['content']);
 });

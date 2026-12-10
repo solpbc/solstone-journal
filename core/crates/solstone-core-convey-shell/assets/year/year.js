@@ -143,8 +143,13 @@
     return query ? `${PATH}?${query}` : PATH;
   }
 
-  function readUrl(year) {
-    return year ? `${READ}?year=${year}` : READ;
+  // The days view reads only its counts: the places and names behind the
+  // threads view take far longer, so they are read when that view is shown.
+  function readUrl(year, view) {
+    const params = [];
+    if (year) params.push(`year=${year}`);
+    if (view !== 'threads') params.push('part=days');
+    return params.length ? `${READ}?${params.join('&')}` : READ;
   }
 
   function thread(kind, id, label, days, year) {
@@ -214,7 +219,27 @@
     return node;
   }
 
-  function drawFailure(doc, root, opts) {
+  function drawFailure(doc, root, opts, read) {
+    // The shared error state carries the reason and the report affordance.
+    const shared = global.SurfaceState;
+    if (shared && typeof shared.error === 'function') {
+      const holder = el(doc, 'div', 'year-state year-error');
+      const status = read && read.status;
+      holder.innerHTML = shared.error({
+        retry: true,
+        detail: {
+          status: status || '',
+          statusText: status ? 'error' : '',
+          url: READ,
+          rawDetail: (read && read.error) || '',
+          timestamp: new Date().toISOString(),
+        },
+      });
+      const again = holder.querySelector('.surface-state-retry');
+      if (again) again.addEventListener('click', () => opts.reload());
+      root.appendChild(holder);
+      return;
+    }
     const box = el(doc, 'div', 'year-state year-error');
     box.setAttribute('role', 'alert');
     box.appendChild(el(doc, 'p', null, COPY.error));
@@ -474,7 +499,7 @@
     root.textContent = '';
     if (!read || read.status !== 200 || !read.body || typeof read.body !== 'object' || !isYear(read.body.year)) {
       root.appendChild(el(doc, 'h1', 'year-title', COPY.title));
-      drawFailure(doc, root, opts);
+      drawFailure(doc, root, opts, read);
       return 'error';
     }
     const payload = read.body;
@@ -501,18 +526,20 @@
     return 'content';
   }
 
-  async function load(opts, year) {
+  async function load(opts, year, view) {
     let status = 0;
     let body = null;
+    let error = '';
     try {
-      const response = await opts.fetch(readUrl(year), { method: 'GET' });
+      const response = await opts.fetch(readUrl(year, view), { method: 'GET' });
       status = response.status;
       body = await response.json();
-    } catch (error) {
+    } catch (err) {
       status = 0;
       body = null;
+      error = (err && err.message) ? String(err.message) : '';
     }
-    return { status, body };
+    return { status, body, error };
   }
 
   function sameState(a, b, heldYear) {
@@ -573,14 +600,19 @@
 
     function show() {
       const state = stateFromSearch(global.location.search);
-      if (read && (readYear === state.year || heldYear() === state.year)) {
+      const hasThreads = !(read && read.body && read.body.threads === false);
+      if (read && (readYear === state.year || heldYear() === state.year) && (state.view !== 'threads' || hasThreads)) {
         draw(state);
         return;
       }
-      // Only the latest ask draws.
+      // Only the latest ask draws. The read can take a while on a busy
+      // journal, so the page says what it is waiting for meanwhile.
       asks += 1;
       const ask = asks;
-      load(opts, state.year).then((answer) => {
+      if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
+        root.innerHTML = global.SurfaceState.loading({ text: global.JournalI18n.render('journal.window.loading.year'), busy: false });
+      }
+      load(opts, state.year, state.view).then((answer) => {
         if (ctx.disposed || ask !== asks) return;
         read = answer;
         readYear = state.year;
