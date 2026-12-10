@@ -228,9 +228,9 @@ pub fn load_centroid_of_admitted_owner_in(
     journal_root: &Path,
     owner_entity_dir: &str,
 ) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
-    let identity = solstone_core_entity::entity_identity_path(journal_root, owner_entity_dir)
-        .map_err(|error| OwnerCentroidError::EntityPath(error.into()))?;
-    load_centroid_at(identity.with_file_name("owner_centroid.npz"))
+    let path = owner_centroid_file_in(journal_root, owner_entity_dir)
+        .map_err(OwnerCentroidError::EntityPath)?;
+    load_centroid_at(path)
 }
 
 fn load_centroid_at(path: PathBuf) -> Result<Option<OwnerCentroid>, OwnerCentroidError> {
@@ -491,6 +491,19 @@ pub fn owner_centroid_file(
     principal_entity_id: &str,
 ) -> Result<PathBuf, solstone_core_entity::EntityLifecycleError> {
     owner_centroid_at(journal_root, principal_entity_id, false)
+}
+
+/// [`owner_centroid_file`] for a caller whose read of the journal's entities
+/// gave the folder that holds the owner, present or not.
+pub fn owner_centroid_file_in(
+    journal_root: &Path,
+    owner_entity_dir: &str,
+) -> Result<PathBuf, solstone_core_entity::EntityLifecycleError> {
+    Ok(
+        solstone_core_entity::entity_identity_path(journal_root, owner_entity_dir)
+            .map_err(solstone_core_entity::EntityLifecycleError::from)?
+            .with_file_name("owner_centroid.npz"),
+    )
 }
 
 fn owner_centroid_at(

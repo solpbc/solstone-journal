@@ -541,8 +541,8 @@ fn owner_voice_absent(journal_root: &Path) -> bool {
     };
     live.iter()
         .find(|(_, entity)| entity.id == id)
-        .and_then(|(dir, _)| solstone_core_entity::entity_identity_path(journal_root, dir).ok())
-        .is_some_and(|identity| !identity.with_file_name("owner_centroid.npz").exists())
+        .and_then(|(dir, _)| crate::owner_centroid::owner_centroid_file_in(journal_root, dir).ok())
+        .is_some_and(|centroid| !centroid.exists())
 }
 
 pub fn write_resolved_backfill_labels(

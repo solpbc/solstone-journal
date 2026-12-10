@@ -243,9 +243,8 @@ fn evaluate_confirmed_tier(
     journal_root: &Path,
     owner_dir: &str,
 ) -> Result<ConfirmedGate, OwnerProvisionalError> {
-    let centroid = solstone_core_entity::entity_identity_path(journal_root, owner_dir)
-        .map_err(|error| OwnerProvisionalError::EntityPath(error.into()))?
-        .with_file_name("owner_centroid.npz");
+    let centroid = crate::owner_centroid::owner_centroid_file_in(journal_root, owner_dir)
+        .map_err(OwnerProvisionalError::EntityPath)?;
     if !centroid.exists() {
         return Ok(ConfirmedGate::Absent);
     }
