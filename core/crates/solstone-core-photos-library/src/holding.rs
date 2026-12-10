@@ -5964,8 +5964,9 @@ pub fn dashboard_state_at(
     let (thinking_ready, band4_paused) = read_thinking_and_band4(journal);
     let (apple_receipts, mut received) =
         crate::collections::scan_received_apple_classification(journal);
-    let live_in_journal =
-        crate::collections::count_apple_live_photos_in_journal(journal, &apple_receipts);
+    let (live_in_journal, live_photo_coords) =
+        crate::collections::count_apple_live_photos_with_coords(journal, &apple_receipts);
+    received.seed_live_photos(&live_photo_coords);
     let capable_kinds = capable_device_kinds(journal);
 
     if !root.is_dir() {

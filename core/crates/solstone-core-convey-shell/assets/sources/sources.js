@@ -54,7 +54,15 @@
     syncPaused: t('journal.window.sources.syncs.state.paused'),
     syncUnavailable: t('journal.window.sources.syncs.unavailable'),
     garminExpiring: t('journal.window.sources.syncs.garmin.expiring'),
+    loading: t('journal.window.loading.sources'),
+    rowLoading: t('journal.window.shell.loading'),
   };
+
+  const PENDING = Object.freeze({ pending: true });
+
+  function isPending(entry) {
+    return Boolean(entry && entry.pending === true);
+  }
 
   const SOURCES_HREF = '/app/sources/';
   const EMAIL_HREF = '/app/sources/email';
@@ -545,7 +553,7 @@
     const f = frame || global.SolSelectiveSync;
 
     // 1. Sync repairs / attention
-    if (!emailFailed(unpacked.email)) {
+    if (!isPending(unpacked.email) && !emailFailed(unpacked.email)) {
       const ed = unpacked.email.body;
       if (ed.state === 'needs_attention' || ed.phase === 'needs_attention') {
         items.push({
@@ -558,7 +566,7 @@
         });
       }
     }
-    if (!photosDisabled(unpacked.photos) && !photosFailed(unpacked.photos)) {
+    if (!isPending(unpacked.photos) && !photosDisabled(unpacked.photos) && !photosFailed(unpacked.photos)) {
       const pd = unpacked.photos.body;
       if (pd.state === 'needs_attention') {
         items.push({
@@ -571,7 +579,7 @@
         });
       }
     }
-    if (!syncFailed(unpacked.granola)) {
+    if (!isPending(unpacked.granola) && !syncFailed(unpacked.granola)) {
       const gd = unpacked.granola.body;
       const attn = syncAttention('granola', gd);
       if (attn) {
@@ -587,7 +595,7 @@
         });
       }
     }
-    if (!syncFailed(unpacked.plaud)) {
+    if (!isPending(unpacked.plaud) && !syncFailed(unpacked.plaud)) {
       const pld = unpacked.plaud.body;
       const attn = syncAttention('plaud', pld);
       if (attn) {
@@ -603,7 +611,7 @@
         });
       }
     }
-    if (!garminHidden(unpacked.garmin) && !syncFailed(unpacked.garmin)) {
+    if (!isPending(unpacked.garmin) && !garminHidden(unpacked.garmin) && !syncFailed(unpacked.garmin)) {
       const gmd = unpacked.garmin.body;
       const attn = syncAttention('garmin', gmd);
       if (attn) {
@@ -645,7 +653,8 @@
     });
 
     // 2. Waiting staged bulk imports (`imports[].needs_review`)
-    const importsOk = !importsFailed(unpacked.imports);
+    const importsPending = isPending(unpacked.imports);
+    const importsOk = !importsPending && !importsFailed(unpacked.imports);
     if (importsOk) {
       const rows = Array.isArray(unpacked.imports.body.imports) ? unpacked.imports.body.imports : [];
       rows.forEach((row) => {
@@ -728,7 +737,7 @@
       });
     }
 
-    return { items, importsErrored: !importsOk };
+    return { items, importsErrored: !importsPending && !importsOk };
   }
 
   function paintWaiting(doc, root, unpacked, opts) {
@@ -874,6 +883,13 @@
     head.appendChild(text(doc, 'p', 'sources-section-lede', COPY.devicesLede));
     band.appendChild(head);
 
+    if (isPending(clientsEntry)) {
+      const loading = text(doc, 'p', 'sources-loading', COPY.loading);
+      loading.setAttribute('role', 'status');
+      loading.setAttribute('aria-live', 'polite');
+      band.appendChild(loading);
+      return band;
+    }
     const status = clientsEntry ? clientsEntry.status : 0;
     const body = clientsEntry && clientsEntry.body;
     if (failed(status, body)) {
@@ -900,7 +916,30 @@
     return band;
   }
 
+  function paintLoadingSyncRow(doc, id, name, actionLabel, actionHref) {
+    const row = el(doc, 'li', 'sources-sync-row sources-sync-loading');
+    row.setAttribute('data-sync', id);
+    row.setAttribute('data-loading', 'true');
+    const top = el(doc, 'div', 'ss-sync-top');
+    const idBox = el(doc, 'div', 'ss-sync-id');
+    idBox.appendChild(text(doc, 'strong', 'sources-sync-name', name));
+    top.appendChild(idBox);
+    row.appendChild(top);
+    const meta = el(doc, 'div', 'ss-sync-meta');
+    meta.appendChild(text(doc, 'span', 'sources-sync-status', COPY.rowLoading));
+    row.appendChild(meta);
+    if (actionLabel && actionHref) {
+      const actions = el(doc, 'div', 'ss-sync-actions');
+      actions.appendChild(link(doc, 'ss-action-link sources-sync-action-' + id, actionLabel, actionHref));
+      row.appendChild(actions);
+    }
+    return row;
+  }
+
   function paintEmailRow(doc, emailEntry, opts) {
+    if (isPending(emailEntry)) {
+      return paintLoadingSyncRow(doc, 'email', COPY.email, t('journal.window.sources.email.row.open'), EMAIL_HREF);
+    }
     const f = frame || global.SolSelectiveSync;
     if (emailFailed(emailEntry)) {
       return f.renderSyncRow(doc, {
@@ -1090,6 +1129,9 @@
   }
 
   function paintPhotosRow(doc, photosEntry, opts) {
+    if (isPending(photosEntry)) {
+      return paintLoadingSyncRow(doc, 'photos', COPY.photos, t('journal.window.sources.photos.row.open'), PHOTOS_HREF);
+    }
     const f = frame || global.SolSelectiveSync;
     if (photosDisabled(photosEntry)) {
       return f.renderSyncRow(doc, {
@@ -1334,6 +1376,9 @@
   }
 
   function paintGranolaRow(doc, granolaEntry, opts) {
+    if (isPending(granolaEntry)) {
+      return paintLoadingSyncRow(doc, 'granola', COPY.granola, t('journal.window.sources.syncs.action.open', [['source', COPY.granola]]), GRANOLA_HREF);
+    }
     const f = frame || global.SolSelectiveSync;
     if (syncFailed(granolaEntry)) {
       return f.renderSyncRow(doc, {
@@ -1413,6 +1458,9 @@
   }
 
   function paintPlaudRow(doc, plaudEntry, opts) {
+    if (isPending(plaudEntry)) {
+      return paintLoadingSyncRow(doc, 'plaud', COPY.plaud, t('journal.window.sources.syncs.action.open', [['source', COPY.plaud]]), PLAUD_HREF);
+    }
     const f = frame || global.SolSelectiveSync;
     if (syncFailed(plaudEntry)) {
       return f.renderSyncRow(doc, {
@@ -1500,7 +1548,7 @@
   }
 
   function paintGarminRow(doc, garminEntry, opts) {
-    if (garminHidden(garminEntry)) return null;
+    if (isPending(garminEntry) || garminHidden(garminEntry)) return null;
     const f = frame || global.SolSelectiveSync;
     if (syncFailed(garminEntry)) {
       return f.renderSyncRow(doc, {
@@ -2196,7 +2244,7 @@
   }
 
   function paintDiscovery(doc, root, catalogEntry, opts) {
-    if (!catalogEntry) return null;
+    if (!catalogEntry || isPending(catalogEntry)) return null;
     const section = el(doc, 'section', 'sources-discovery');
     section.setAttribute('id', 'add');
     section.setAttribute('aria-labelledby', 'sources-discovery-title');
@@ -2385,7 +2433,7 @@
     root.textContent = '';
     const unpacked = unpackPayload(payload);
     const clientsEntry = unpacked.clients;
-    const clientsOk = !failed(clientsEntry ? clientsEntry.status : 0, clientsEntry && clientsEntry.body);
+    const clientsOk = !isPending(clientsEntry) && !failed(clientsEntry ? clientsEntry.status : 0, clientsEntry && clientsEntry.body);
     const hasPairedDevices = clientsOk && clientsEntry.body.clients.length > 0;
     root.appendChild(paintSwitcher(doc, hasPairedDevices));
     const waitingStrip = paintWaiting(doc, root, unpacked, opts);
@@ -2431,17 +2479,61 @@
     const needFolders = !prev || !prev.folders || (prev.folders.status !== 200 && prev.folders.status !== 404);
     const needImports = !prev || !prev.imports || importsFailed(prev.imports);
     const needCatalog = !prev || !prev.catalog || (!catalogHidden(prev.catalog) && catalogFailed(prev.catalog));
+
+    const live = {
+      clients: needClients ? PENDING : prev.clients,
+      plaud: needPlaud ? PENDING : prev.plaud,
+      granola: needGranola ? PENDING : prev.granola,
+      garmin: needGarmin ? PENDING : prev.garmin,
+      email: needEmail ? PENDING : prev.email,
+      photos: needPhotos ? PENDING : prev.photos,
+      folders: needFolders ? PENDING : prev.folders,
+      imports: needImports ? PENDING : prev.imports,
+      catalog: needCatalog ? PENDING : prev.catalog,
+    };
+
+    if (!isRetry && !ended()) {
+      render(doc, root, live, opts);
+    }
+
+    let settledAll = false;
+    let renderScheduled = false;
+    const scheduleProgressRender = () => {
+      if (settledAll || renderScheduled || ended()) return;
+      renderScheduled = true;
+      Promise.resolve().then(() => {
+        renderScheduled = false;
+        if (settledAll || ended()) return;
+        render(doc, root, live, opts);
+      });
+    };
+
+    const fetchSlot = (key, needed, url, fallback) => {
+      if (!needed) return Promise.resolve(fallback);
+      return fetchEndpoint(opts.fetch, url, ended).then((res) => {
+        if (!res || ended()) return res;
+        live[key] = res;
+        if (key === 'clients' && typeof opts.ready === 'function' && !opts.reported) {
+          opts.reported = true;
+          opts.ready(readiness(res));
+        }
+        scheduleProgressRender();
+        return res;
+      });
+    };
+
     const results = await Promise.all([
-      needClients ? fetchEndpoint(opts.fetch, CLIENTS, ended) : Promise.resolve(prev.clients),
-      needPlaud ? fetchEndpoint(opts.fetch, PLAUD, ended) : Promise.resolve(prev.plaud),
-      needGranola ? fetchEndpoint(opts.fetch, GRANOLA, ended) : Promise.resolve(prev.granola),
-      needGarmin ? fetchEndpoint(opts.fetch, GARMIN, ended) : Promise.resolve(prev.garmin),
-      needEmail ? fetchEndpoint(opts.fetch, EMAIL, ended) : Promise.resolve(prev.email),
-      needPhotos ? fetchEndpoint(opts.fetch, PHOTOS, ended) : Promise.resolve(prev.photos),
-      needFolders ? fetchEndpoint(opts.fetch, FOLDERS, ended) : Promise.resolve(prev.folders),
-      needImports ? fetchEndpoint(opts.fetch, IMPORTS_WAITING, ended) : Promise.resolve(prev.imports),
-      needCatalog ? fetchEndpoint(opts.fetch, CATALOG, ended) : Promise.resolve(prev.catalog),
+      fetchSlot('clients', needClients, CLIENTS, prev && prev.clients),
+      fetchSlot('plaud', needPlaud, PLAUD, prev && prev.plaud),
+      fetchSlot('granola', needGranola, GRANOLA, prev && prev.granola),
+      fetchSlot('garmin', needGarmin, GARMIN, prev && prev.garmin),
+      fetchSlot('email', needEmail, EMAIL, prev && prev.email),
+      fetchSlot('photos', needPhotos, PHOTOS, prev && prev.photos),
+      fetchSlot('folders', needFolders, FOLDERS, prev && prev.folders),
+      fetchSlot('imports', needImports, IMPORTS_WAITING, prev && prev.imports),
+      fetchSlot('catalog', needCatalog, CATALOG, prev && prev.catalog),
     ]);
+    settledAll = true;
     if (ended() || results.some((r) => !r)) return null;
     const payload = {
       status: results[0].status,

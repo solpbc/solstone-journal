@@ -244,11 +244,7 @@ pub fn to_review_count(root: &Path) -> usize {
         speaker_store::load_candidates(root).unwrap_or_default(),
     )
     .count();
-    let pair_count = pair_store::load_candidates(root)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|row| row.get("status").and_then(Value::as_str) == Some("open"))
-        .count();
+    let pair_count = pair_store::count_open_candidates(root).unwrap_or(0);
 
     facet_groups.len() + ambiguity_groups.len() + speaker_count + pair_count
 }

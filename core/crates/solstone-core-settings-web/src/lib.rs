@@ -679,7 +679,8 @@ pub(crate) fn routes_with_services(
                     config_lock_options,
                     body,
                 )
-            }),
+            })
+            .layer(solstone_core_convey_http::coalesce::layer()),
         )
         .route(
             "/app/settings/api/storage/list",

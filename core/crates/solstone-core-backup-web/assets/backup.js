@@ -1712,6 +1712,8 @@
     const showControls = supported && ready && !unavailable && !loading;
     const showUsage = ready && !unavailable && !loading;
     const showProof = ready && !unavailable && !loading && (enabled || hasBackupOnlyMedia);
+    const loadingElement = root.querySelector('[data-offload-loading]');
+    if (loadingElement) loadingElement.hidden = !loading;
     const unavailableElement = root.querySelector('[data-offload-unavailable]');
     if (unavailableElement) unavailableElement.hidden = !unavailable;
     const unsupportedElement = root.querySelector('[data-offload-unsupported]');

@@ -63,6 +63,33 @@ pub fn load_candidates(
         .collect())
 }
 
+#[derive(serde::Deserialize)]
+struct CandidatePairStatusRow {
+    #[serde(default)]
+    status: Option<String>,
+}
+
+/// Count candidate-pair review rows with `"status": "open"` without allocating
+/// full JSON trees for every evidence sample.
+pub fn count_open_candidates(
+    journal_root: &Path,
+) -> Result<usize, SpeakerCandidatePairReviewCandidateError> {
+    let path = review_candidates_path(journal_root);
+    let result = read_jsonl_durable::<CandidatePairStatusRow>(
+        ArtifactId::SpeakerPairReviewCandidates,
+        &path,
+    )
+    .map_err(|e| ReadError::Io {
+        path: path.clone(),
+        source: e,
+    })?;
+    Ok(result
+        .records
+        .into_iter()
+        .filter(|row| row.status.as_deref() == Some("open"))
+        .count())
+}
+
 /// Record a pair while preserving prior decisions, including after pool merges.
 pub fn record_candidate_pair(
     journal_root: &Path,

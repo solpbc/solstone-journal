@@ -349,6 +349,7 @@ function fixture(document) {
   const retention = add(management, 'form', { 'data-retention-form': '' });
   const saveRetention = add(retention, 'button', { type: 'submit' });
   const offload = add(management, 'section', { 'data-offload-section': '' });
+  add(offload, 'p', { 'data-offload-loading': '', role: 'status', 'data-copy': 'phase_labels.loading' });
   const summary = add(offload, 'div', { 'data-offload-summary': '' });
   for (const name of ['raw', 'backup-only', 'proposed', 'eligible', 'projected']) {
     add(summary, 'p', { ['data-offload-' + name + '-bytes']: '' });
@@ -929,6 +930,8 @@ asyncCase('backup settings become usable while storage measurement is pending', 
   await settle();
   assert.ok(harness.root.querySelector('[data-backup-loading]').hidden);
   assert.ok(!harness.root.querySelector('[data-backup-panel="intro"]').hidden);
+  const offloadLoading = harness.root.querySelector('[data-offload-loading]');
+  assert.ok(offloadLoading && !offloadLoading.hidden, 'offload section shows loading status while pending');
 });
 
 asyncCase('an initial status failure never reveals assumed settings', async () => {

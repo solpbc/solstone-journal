@@ -194,6 +194,22 @@ impl StorageSummary {
     pub fn derived_human(self) -> String {
         human_bytes(self.derived_bytes)
     }
+
+    fn merge(&mut self, other: Self) {
+        self.raw_media_bytes = self.raw_media_bytes.saturating_add(other.raw_media_bytes);
+        self.derived_bytes = self.derived_bytes.saturating_add(other.derived_bytes);
+        self.total_segments = self.total_segments.saturating_add(other.total_segments);
+        self.segments_with_raw = self
+            .segments_with_raw
+            .saturating_add(other.segments_with_raw);
+        self.segments_purged = self.segments_purged.saturating_add(other.segments_purged);
+        self.segments_missing_unrecorded = self
+            .segments_missing_unrecorded
+            .saturating_add(other.segments_missing_unrecorded);
+        self.segments_damaged_zero_byte = self
+            .segments_damaged_zero_byte
+            .saturating_add(other.segments_damaged_zero_byte);
+    }
 }
 
 pub fn compute_storage_summary(journal_root: &Path) -> io::Result<StorageSummary> {
@@ -205,9 +221,7 @@ pub fn compute_storage_summary(journal_root: &Path) -> io::Result<StorageSummary
         }
         Err(error) => return Err(error),
     };
-    let import_no_media = import_segments_without_originals(journal_root);
-    let trashed_segments = original_trash::segments_with_originals_in_trash(journal_root);
-    let mut summary = StorageSummary::default();
+    let mut day_dirs = Vec::new();
     for day in days {
         let day = day?;
         if !day.file_type()?.is_dir() {
@@ -216,58 +230,154 @@ pub fn compute_storage_summary(journal_root: &Path) -> io::Result<StorageSummary
         let Some(day_name) = day.file_name().to_str().map(str::to_owned) else {
             continue;
         };
-        let segments = iter_segments(journal_root, PathOrDay::Directory(&day.path()))
-            .map_err(io::Error::other)?;
-        for segment in segments {
-            summary.total_segments = summary.total_segments.saturating_add(1);
-            let facts = segment_facts(segment.path(), true)?;
-            summary.raw_media_bytes = summary.raw_media_bytes.saturating_add(facts.raw_bytes);
-            summary.derived_bytes = summary.derived_bytes.saturating_add(facts.derived_bytes);
-            if facts.has_zero_byte_raw {
-                summary.segments_damaged_zero_byte =
-                    summary.segments_damaged_zero_byte.saturating_add(1);
-            }
-            if facts.has_non_zero_raw {
-                summary.segments_with_raw = summary.segments_with_raw.saturating_add(1);
-                continue;
-            }
-            if facts.has_zero_byte_raw {
-                // Only 0-byte raw files exist: accounted under damaged_zero_byte, never purged or with_raw.
-                continue;
-            }
-            let recorded = original_deletion::recorded_original_deletions(segment.path());
-            let expected_manifests = manifest_expected_raw_names(segment.path());
-            let expects_raw =
-                facts.has_media_sidecar || !expected_manifests.is_empty() || !recorded.is_empty();
-            if !expects_raw {
-                continue;
-            }
-            let stream_name = segment
-                .record_identity()
-                .ok()
-                .map(|identity| identity.stream.to_owned())
-                .unwrap_or_default();
-            let seg_name = segment
-                .name()
-                .to_str()
-                .map(str::to_owned)
-                .unwrap_or_default();
-            let seg_rel = crate::layout::segment_rel(&day_name, &stream_name, &seg_name);
-            let import_without_media =
-                is_non_media_import_stream(&stream_name) || import_no_media.contains(&seg_rel);
-            if !recorded.is_empty() || import_without_media {
-                summary.segments_purged = summary.segments_purged.saturating_add(1);
-            } else if trashed_segments.contains(&seg_rel) {
-                // Recoverable in Trash: neither purged nor missing-unrecorded.
-            } else {
-                // Unrecorded missing original (including owner-acknowledged ones,
-                // which silence integrity alerts without turning loss into purged).
-                summary.segments_missing_unrecorded =
-                    summary.segments_missing_unrecorded.saturating_add(1);
-            }
+        day_dirs.push((day_name, day.path()));
+    }
+    let import_no_media = import_segments_without_originals(journal_root);
+    let trashed_segments = original_trash::segments_with_originals_in_trash(journal_root);
+
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 8)
+        .min(day_dirs.len().max(1));
+
+    if workers <= 1 || day_dirs.len() < 8 {
+        let mut summary = StorageSummary::default();
+        for (day_name, day_path) in &day_dirs {
+            summary.merge(summarize_day(
+                journal_root,
+                day_name,
+                day_path,
+                &import_no_media,
+                &trashed_segments,
+            )?);
+        }
+        return Ok(summary);
+    }
+
+    let chunk_size = day_dirs.len().div_ceil(workers);
+    let results: Vec<io::Result<StorageSummary>> = std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for chunk in day_dirs.chunks(chunk_size) {
+            let import_ref = &import_no_media;
+            let trash_ref = &trashed_segments;
+            handles.push(scope.spawn(move || -> io::Result<StorageSummary> {
+                let mut local = StorageSummary::default();
+                for (day_name, day_path) in chunk {
+                    local.merge(summarize_day(
+                        journal_root,
+                        day_name,
+                        day_path,
+                        import_ref,
+                        trash_ref,
+                    )?);
+                }
+                Ok(local)
+            }));
+        }
+        handles
+            .into_iter()
+            .map(|h| {
+                h.join()
+                    .unwrap_or_else(|_| Err(io::Error::other("storage summary worker panicked")))
+            })
+            .collect()
+    });
+    let mut summary = StorageSummary::default();
+    for part in results {
+        summary.merge(part?);
+    }
+    Ok(summary)
+}
+
+fn summarize_day(
+    journal_root: &Path,
+    day_name: &str,
+    day_path: &Path,
+    import_no_media: &BTreeSet<String>,
+    trashed_segments: &BTreeSet<String>,
+) -> io::Result<StorageSummary> {
+    let mut summary = StorageSummary::default();
+    let segments =
+        iter_segments(journal_root, PathOrDay::Directory(day_path)).map_err(io::Error::other)?;
+    for segment in segments {
+        summary.total_segments = summary.total_segments.saturating_add(1);
+        let facts = segment_facts(segment.path(), true)?;
+        summary.raw_media_bytes = summary.raw_media_bytes.saturating_add(facts.raw_bytes);
+        summary.derived_bytes = summary.derived_bytes.saturating_add(facts.derived_bytes);
+        if facts.has_zero_byte_raw {
+            summary.segments_damaged_zero_byte =
+                summary.segments_damaged_zero_byte.saturating_add(1);
+        }
+        if facts.has_non_zero_raw {
+            summary.segments_with_raw = summary.segments_with_raw.saturating_add(1);
+            continue;
+        }
+        if facts.has_zero_byte_raw {
+            // Only 0-byte raw files exist: accounted under damaged_zero_byte, never purged or with_raw.
+            continue;
+        }
+        let recorded = if facts.has_events_file {
+            original_deletion::recorded_original_deletions(segment.path())
+        } else {
+            Default::default()
+        };
+        let expected_manifests = if facts.has_placement_file || facts.has_ingest_file {
+            manifest_expected_raw_names(segment.path())
+        } else {
+            BTreeSet::new()
+        };
+        let expects_raw = !recorded.is_empty()
+            || !expected_manifests.is_empty()
+            || has_media_sidecar_in(segment.path(), &facts.jsonl_candidates);
+        if !expects_raw {
+            continue;
+        }
+        let stream_name = segment
+            .record_identity()
+            .ok()
+            .map(|identity| identity.stream.to_owned())
+            .unwrap_or_default();
+        let seg_name = segment
+            .name()
+            .to_str()
+            .map(str::to_owned)
+            .unwrap_or_default();
+        let seg_rel = crate::layout::segment_rel(day_name, &stream_name, &seg_name);
+        let import_without_media =
+            is_non_media_import_stream(&stream_name) || import_no_media.contains(&seg_rel);
+        if !recorded.is_empty() || import_without_media {
+            summary.segments_purged = summary.segments_purged.saturating_add(1);
+        } else if trashed_segments.contains(&seg_rel) {
+            // Recoverable in Trash: neither purged nor missing-unrecorded.
+        } else {
+            // Unrecorded missing original (including owner-acknowledged ones,
+            // which silence integrity alerts without turning loss into purged).
+            summary.segments_missing_unrecorded =
+                summary.segments_missing_unrecorded.saturating_add(1);
         }
     }
     Ok(summary)
+}
+
+fn has_media_sidecar_in(segment_path: &Path, jsonl_candidates: &[String]) -> bool {
+    for name_str in jsonl_candidates {
+        if name_str == "screen.jsonl"
+            || name_str.ends_with("_screen.jsonl")
+            || is_audio_archive_transcript_name(name_str)
+        {
+            return true;
+        }
+    }
+    for name_str in jsonl_candidates {
+        let path = segment_path.join(name_str);
+        if (name_str == "audio.jsonl" && !is_granola_only_jsonl(&path))
+            || solstone_core_processing_record::is_transcribe_output(&path)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 #[derive(Default)]
@@ -276,7 +386,10 @@ struct SegmentFacts {
     derived_bytes: u64,
     has_non_zero_raw: bool,
     has_zero_byte_raw: bool,
-    has_media_sidecar: bool,
+    has_events_file: bool,
+    has_placement_file: bool,
+    has_ingest_file: bool,
+    jsonl_candidates: Vec<String>,
 }
 
 // A single traversal counts both categories and propagates its read errors.
@@ -310,13 +423,16 @@ fn segment_facts(path: &Path, immediate: bool) -> io::Result<SegmentFacts> {
             }
             if immediate {
                 let name_str = name.as_str();
-                let is_media_jsonl = (name_str == "audio.jsonl"
-                    && !is_granola_only_jsonl(&entry.path()))
-                    || name_str == "screen.jsonl"
-                    || name_str.ends_with("_screen.jsonl")
-                    || is_audio_archive_transcript_name(name_str)
-                    || solstone_core_processing_record::is_transcribe_output(&entry.path());
-                facts.has_media_sidecar |= is_media_jsonl;
+                if name_str == "events.jsonl" {
+                    facts.has_events_file = true;
+                } else if name_str == AUDIO_ARCHIVE_PLACEMENT_FILENAME {
+                    facts.has_placement_file = true;
+                } else if name_str == "ingest.json" {
+                    facts.has_ingest_file = true;
+                }
+                if name_str.ends_with(".jsonl") {
+                    facts.jsonl_candidates.push(name_str.to_owned());
+                }
             }
         }
     }

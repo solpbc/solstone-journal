@@ -526,6 +526,7 @@ pub struct ReceivedLedgerSnapshot {
     present_hashes: HashSet<String>,
     parsed: HashMap<String, PhotoReceiptRecord>,
     live_cache: HashMap<(String, String, String), bool>,
+    suppress_cache: HashMap<(PhotoSegmentCoordinate, Option<String>), bool>,
     segment_namespaces: Option<Result<HashMap<PhotoSegmentCoordinate, HashSet<String>>, String>>,
 }
 
@@ -543,8 +544,54 @@ impl ReceivedLedgerSnapshot {
             present_hashes,
             parsed: HashMap::new(),
             live_cache: HashMap::new(),
+            suppress_cache: HashMap::new(),
             segment_namespaces: None,
         }
+    }
+
+    /// Construct a snapshot pre-seeded from a single-pass receipt scan so
+    /// dashboard lookups never re-read or re-parse shards already scanned.
+    pub(crate) fn from_preloaded(
+        journal: &Path,
+        present_hashes: HashSet<String>,
+        parsed: HashMap<String, PhotoReceiptRecord>,
+        segment_namespaces: Result<HashMap<PhotoSegmentCoordinate, HashSet<String>>, String>,
+    ) -> Self {
+        Self {
+            journal: journal.to_path_buf(),
+            present_hashes,
+            parsed,
+            live_cache: HashMap::new(),
+            suppress_cache: HashMap::new(),
+            segment_namespaces: Some(segment_namespaces),
+        }
+    }
+
+    /// Pre-seed `live_cache` for all live `photos` segments discovered during
+    /// chronicle counting so dashboard `is_live` checks stay in memory.
+    pub(crate) fn seed_live_photos(&mut self, live_coords: &HashSet<(String, String)>) {
+        for rec in self.parsed.values() {
+            if rec.stream == solstone_core_segment::PHOTOS_SOURCE {
+                let is_live = live_coords.contains(&(rec.day.clone(), rec.segment.clone()));
+                self.live_cache.insert(
+                    (rec.day.clone(), rec.stream.clone(), rec.segment.clone()),
+                    is_live,
+                );
+            }
+        }
+    }
+
+    fn ledger_suppresses_cached(&mut self, rec: &PhotoReceiptRecord) -> bool {
+        if rec.owner_suppressed {
+            return true;
+        }
+        let key = (rec.coordinate(), rec.receipt_id.clone());
+        if let Some(&suppressed) = self.suppress_cache.get(&key) {
+            return suppressed;
+        }
+        let suppressed = crate::raw::ledger_suppresses_record(&self.journal, rec);
+        self.suppress_cache.insert(key, suppressed);
+        suppressed
     }
 
     #[must_use]
@@ -554,6 +601,7 @@ impl ReceivedLedgerSnapshot {
             present_hashes: HashSet::new(),
             parsed: HashMap::new(),
             live_cache: HashMap::new(),
+            suppress_cache: HashMap::new(),
             segment_namespaces: None,
         }
     }
@@ -853,7 +901,7 @@ impl ReceivedLedgerSnapshot {
                 if rec.owner_suppressed {
                     return Ok(Some(PhotoReceipt::from(rec)));
                 }
-                if live.is_none() && crate::raw::ledger_suppresses_record(&this.journal, &rec) {
+                if live.is_none() && this.ledger_suppresses_cached(&rec) {
                     *live = Some(rec);
                 }
             }
@@ -893,7 +941,7 @@ impl ReceivedLedgerSnapshot {
         let asset_hash = id_hash("asset", canonical_id);
         if self.present_hashes.contains(&asset_hash) {
             let rec = self.read_cached_hash(&asset_hash)?;
-            if crate::raw::ledger_suppresses_record(&self.journal, &rec) {
+            if self.ledger_suppresses_cached(&rec) {
                 let belongs = if canonical_id.starts_with("dev:") {
                     true
                 } else {
@@ -937,7 +985,7 @@ impl ReceivedLedgerSnapshot {
             if receipt.owner_suppressed {
                 return Ok(Some(PhotoReceipt::from(receipt)));
             }
-            if crate::raw::ledger_suppresses_record(&self.journal, &receipt) {
+            if self.ledger_suppresses_cached(&receipt) {
                 live_match = Some(receipt);
             }
         }
@@ -948,9 +996,7 @@ impl ReceivedLedgerSnapshot {
                 if receipt.owner_suppressed {
                     return Ok(Some(PhotoReceipt::from(receipt)));
                 }
-                if live_match.is_none()
-                    && crate::raw::ledger_suppresses_record(&self.journal, &receipt)
-                {
+                if live_match.is_none() && self.ledger_suppresses_cached(&receipt) {
                     live_match = Some(receipt);
                 }
             }

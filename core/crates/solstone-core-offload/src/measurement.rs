@@ -266,6 +266,41 @@ fn scan_segment(
     }
 }
 
+fn scan_day_dir(day_name: &str, day_path: &Path, population: &mut RawMediaPopulation) {
+    for child in children(day_path, population) {
+        let name = child.file_name();
+        let Some(name) = name.to_str() else {
+            population.unknown_paths.push(child.path());
+            continue;
+        };
+        // Owned stages are siblings of live segments, including names containing a segment key.
+        if name.starts_with(".tmp-offload-") || !plain_directory(&child, population) {
+            continue;
+        }
+        if segment_key(name).is_some() {
+            scan_segment(
+                &child,
+                day_name,
+                "_default",
+                SegmentLayout::Direct,
+                population,
+            );
+        } else {
+            for segment in children(&child.path(), population) {
+                if segment
+                    .file_name()
+                    .to_str()
+                    .is_some_and(|name| name.starts_with(".tmp-offload-"))
+                    || !plain_directory(&segment, population)
+                {
+                    continue;
+                }
+                scan_segment(&segment, day_name, name, SegmentLayout::Named, population);
+            }
+        }
+    }
+}
+
 /// Enumerate plain owner media without hashes or following symlink entries.
 pub fn measure_local_media(journal: &Path) -> RawMediaPopulation {
     let mut population = RawMediaPopulation::default();
@@ -278,6 +313,7 @@ pub fn measure_local_media(journal: &Path) -> RawMediaPopulation {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return population,
         _ => {}
     }
+    let mut day_dirs = Vec::new();
     for day in children(&chronicle, &mut population) {
         let name = day.file_name();
         let Some(day_name) = name.to_str() else {
@@ -287,45 +323,40 @@ pub fn measure_local_media(journal: &Path) -> RawMediaPopulation {
         if !is_date_key(day_name) || !plain_directory(&day, &mut population) {
             continue;
         }
-        for child in children(&day.path(), &mut population) {
-            let name = child.file_name();
-            let Some(name) = name.to_str() else {
-                population.unknown_paths.push(child.path());
-                continue;
-            };
-            // Owned stages are siblings of live segments, including names containing a segment key.
-            if name.starts_with(".tmp-offload-") || !plain_directory(&child, &mut population) {
-                continue;
-            }
-            if segment_key(name).is_some() {
-                scan_segment(
-                    &child,
-                    day_name,
-                    "_default",
-                    SegmentLayout::Direct,
-                    &mut population,
-                );
-            } else {
-                for segment in children(&child.path(), &mut population) {
-                    if segment
-                        .file_name()
-                        .to_str()
-                        .is_some_and(|name| name.starts_with(".tmp-offload-"))
-                        || !plain_directory(&segment, &mut population)
-                    {
-                        continue;
+        day_dirs.push((day_name.to_owned(), day.path()));
+    }
+
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 8)
+        .min(day_dirs.len().max(1));
+
+    if workers <= 1 || day_dirs.len() < 8 {
+        for (day_name, day_path) in &day_dirs {
+            scan_day_dir(day_name, day_path, &mut population);
+        }
+    } else {
+        let chunk_size = day_dirs.len().div_ceil(workers);
+        let parts: Vec<RawMediaPopulation> = std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for chunk in day_dirs.chunks(chunk_size) {
+                handles.push(scope.spawn(move || {
+                    let mut local = RawMediaPopulation::default();
+                    for (day_name, day_path) in chunk {
+                        scan_day_dir(day_name, day_path, &mut local);
                     }
-                    scan_segment(
-                        &segment,
-                        day_name,
-                        name,
-                        SegmentLayout::Named,
-                        &mut population,
-                    );
-                }
+                    local
+                }));
             }
+            handles.into_iter().filter_map(|h| h.join().ok()).collect()
+        });
+        for part in parts {
+            population.files.extend(part.files);
+            population.unknown_paths.extend(part.unknown_paths);
         }
     }
+
     population.files.sort_by(|a, b| a.key.cmp(&b.key));
     population.unknown_paths.sort();
     population.unknown_paths.dedup();

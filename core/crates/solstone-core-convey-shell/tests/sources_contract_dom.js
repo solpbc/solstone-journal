@@ -568,12 +568,14 @@ module.exports = async function sourcesContractCases(manifestDir) {
     const root = p.root();
     p.leave();
     await settle();
+    const before = root.textContent;
     assert.ok(allCalls.every((c) => c.aborted), 'every read is aborted');
     allCalls.forEach((c) => { c.settled = false; });
     p.reads()[0].answer(200, { clients: [device('studio', 5)] });
     p.answerSyncs();
     await settle();
-    assert.strictEqual(root.childNodes.length, 0, 'the old root draws nothing');
+    assert.strictEqual(root.textContent, before, 'the old root draws nothing after leave');
+    assert.strictEqual(root.querySelectorAll('article.sources-device').length, 0, 'late answers draw no device cards');
     assert.ok(p.doc.getElementById('home') !== null, 'the page stays the next view');
     assert.deepStrictEqual(p.ready, [], 'no readiness');
     assert.strictEqual(p.errors.length, 0, 'no error');
@@ -588,9 +590,11 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     p.leave();
     await settle();
+    const before = root.textContent;
     call.body({ clients: [device('studio', 5)] });
     await settle();
-    assert.strictEqual(root.childNodes.length, 0, 'the old root draws nothing');
+    assert.strictEqual(root.textContent, before, 'the old root draws nothing after leave');
+    assert.strictEqual(root.querySelectorAll('article.sources-device').length, 0, 'late body draws no device cards');
     assert.deepStrictEqual(p.ready, [], 'no readiness');
   });
 

@@ -322,7 +322,8 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
         )
         .route(
             "/app/backup/offload/status",
-            get(move || get_offload(offload.clone())),
+            get(move || get_offload(offload.clone()))
+                .layer(solstone_core_convey_http::coalesce::layer()),
         )
         .route(
             "/app/backup/offload/config",

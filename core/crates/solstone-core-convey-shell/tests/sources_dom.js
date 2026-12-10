@@ -1876,6 +1876,64 @@ test('folder photos sub-blocks, scan-only state pills, multi-device sha256 focus
   assert.strictEqual(doc.activeElement.getAttribute('data-focus-key'), 'folder-photos|sha256:2222bbbb|f-shared');
 });
 
+test('progressive load paints loading state immediately and renders devices while photos is still pending', async () => {
+  const { doc, root } = documentFor();
+  let releasePhotos;
+  const photosGate = new Promise((resolve) => { releasePhotos = resolve; });
+  const readyCalls = [];
+  const opts = {
+    now: NOW,
+    timeZone: ZONE,
+    layout: 'wide',
+    ready: (state) => readyCalls.push(state),
+    fetch: async (url) => {
+      if (url === '/app/sources/photos/api/state') {
+        await photosGate;
+        return { status: 404, json: async () => ({ reason_code: 'photos_library_disabled' }) };
+      }
+      if (url === '/app/network/api/clients') {
+        return { status: 200, json: async () => ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]).body };
+      }
+      if (url === '/app/settings/api/plaud' || url === '/app/settings/api/granola') {
+        return { status: 200, json: async () => ({ connected: false, syncing: false }) };
+      }
+      if (url === '/app/settings/api/garmin') {
+        return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
+      }
+      if (url === '/app/sources/api/email') {
+        return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
+      }
+      if (url === '/app/sources/api/folders') {
+        return { status: 200, json: async () => ({ folders: [] }) };
+      }
+      if (url.startsWith('/app/import/api/list')) {
+        return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
+      }
+      return { status: 404, json: async () => ({}) };
+    },
+  };
+
+  const pendingLoad = sources.load(doc, root, opts);
+  // Immediately upon starting load, the switcher and loading status are already mounted (never blank).
+  assert.notStrictEqual(root.querySelector('.sources-loading'), null);
+  assert.strictEqual(root.querySelector('[data-sync="photos"]').getAttribute('data-loading'), 'true');
+
+  // Let all non-photos endpoints settle while photos stays pending.
+  for (let i = 0; i < 6; i += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.strictEqual(root.querySelector('.sources-loading'), null, 'devices finished loading');
+  assert.notStrictEqual(deviceBox(root, 'studio'), null, 'paired device rendered before photos settled');
+  assert.strictEqual(root.querySelector('[data-sync="photos"]').getAttribute('data-loading'), 'true', 'photos row stays calmly loading');
+  assert.strictEqual(root.querySelector('.sources-sync-unavailable'), null, 'pending photos does not flash unavailable');
+  assert.deepStrictEqual(readyCalls, ['content'], 'ready fires once clients settles');
+
+  releasePhotos();
+  await pendingLoad;
+  assert.strictEqual(root.querySelector('[data-sync="photos"]').getAttribute('data-loading'), null);
+  assert.deepStrictEqual(readyCalls, ['content'], 'ready is still reported only once');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

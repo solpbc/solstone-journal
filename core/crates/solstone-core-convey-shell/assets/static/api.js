@@ -351,7 +351,9 @@
     '/app/health/api/state',
     '/app/health/api/media-backlog',
     '/app/search/api/search',
-    '/app/transcripts/api/index'
+    '/app/transcripts/api/index',
+    '/app/settings/api/storage',
+    '/app/backup/offload/status'
   ]);
   const COALESCED_PREFIXES = ['/app/transcripts/api/stats/'];
 

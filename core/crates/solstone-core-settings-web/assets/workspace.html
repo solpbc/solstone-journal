@@ -5014,6 +5014,9 @@ function switchSection(sectionId, updateHash = true, loadSection = true, replace
   else leaveDashboardPin();
   if (loadSection && sectionId === 'about') loadAbout();
   if (loadSection && sectionId === 'trash') loadTrash();
+  if (loadSection && sectionId === 'storage' && storageLoadedOnce && storageMeasurementFailed) {
+    void measureStorage();
+  }
   if (loadSection && sectionId === 'facets') {
     loadFacetsList();
   }
@@ -11682,6 +11685,7 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
 let storageData = null;
 let storageMeasurement = null;
 let storageMeasurementRefresh = false;
+let storageMeasurementFailed = false;
 
 const emptyAudio = {
   known: false,
@@ -11847,6 +11851,7 @@ async function measureStorage() {
   storageMeasurement = (async () => {
     do {
       storageMeasurementRefresh = false;
+      storageMeasurementFailed = false;
       document.getElementById('storageMeasurementState').textContent = window.JournalI18n.render('journal.window.settings.visible.text.measuring.storage.use.you.can.edit');
       card.setAttribute('aria-busy', 'true');
       try {
@@ -11856,16 +11861,21 @@ async function measureStorage() {
         document.getElementById('storageMeasurementState').textContent = '';
       } catch (err) {
         if (!currentView()) return;
+        storageMeasurementFailed = true;
         for (const id of ['storageSummaryRaw', 'storageSummaryDerived', 'storageSummarySegments']) document.getElementById(id).textContent = '—';
         document.getElementById('storageSummaryDetail').replaceChildren();
         const zeroNote = document.getElementById('storageSummaryZeroByteNote');
         if (zeroNote) { zeroNote.replaceChildren(); zeroNote.hidden = true; }
         document.getElementById('storageWarnings').innerHTML = '';
         const state = document.getElementById('storageMeasurementState');
-        state.textContent = window.JournalI18n.render('journal.window.settings.visible.text.storage.use.couldn.t.be.measured');
+        state.textContent = '';
+        const msg = document.createElement('span');
+        msg.textContent = window.JournalI18n.render('journal.window.settings.visible.text.storage.use.couldn.t.be.measured');
+        state.appendChild(msg);
         const retry = document.createElement('button');
         retry.type = 'button';
-        retry.className = 'settings-btn secondary';
+        retry.className = 'btn-secondary';
+        retry.style.marginLeft = '0.5rem';
         retry.textContent = window.JournalI18n.render('journal.window.settings.visible.text.try.again');
         retry.addEventListener('click', () => { void measureStorage(); });
         state.appendChild(retry);

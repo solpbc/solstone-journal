@@ -1493,6 +1493,126 @@ impl JournalPhotoReceiptStore {
         })
     }
 
+    /// Enumerate and parse every present receipt shard in one pass, returning
+    /// `(hash, Option<PhotoReceiptRecord>)` pairs plus any partial shard error
+    /// so callers keep readable source evidence even when a sibling shard is
+    /// damaged and never re-read the shard tree to populate lookup caches.
+    pub fn load_present_receipts(
+        &self,
+    ) -> Result<
+        (
+            Vec<(String, Option<PhotoReceiptRecord>)>,
+            Option<PhotoReceiptError>,
+        ),
+        PhotoReceiptError,
+    > {
+        let Some(_lock) = self.lock_for_read_if_present()? else {
+            return Ok((Vec::new(), None));
+        };
+        let received_dir = self.received_dir();
+        let mut shard_dirs = Vec::new();
+        let mut partial_error: Option<PhotoReceiptError> = None;
+        let mut note_error = |err: &std::io::Error| {
+            partial_error = Some(PhotoReceiptError::LedgerUnavailable(err.to_string()));
+        };
+        for shard_entry in std::fs::read_dir(&received_dir)
+            .map_err(|e| PhotoReceiptError::LedgerUnavailable(e.to_string()))?
+        {
+            let Ok(shard_entry) = shard_entry.inspect_err(&mut note_error) else {
+                continue;
+            };
+            let shard_name = shard_entry.file_name();
+            let Some(shard_str) = shard_name.to_str() else {
+                continue;
+            };
+            if shard_str.len() != 2 || !shard_str.bytes().all(|b| b.is_ascii_hexdigit()) {
+                continue;
+            }
+            let Ok(shard_type) = shard_entry.file_type().inspect_err(&mut note_error) else {
+                continue;
+            };
+            if !shard_type.is_dir() {
+                note_error(&std::io::Error::other(
+                    "photos received shard is not a directory",
+                ));
+                continue;
+            }
+            shard_dirs.push(shard_entry.path());
+        }
+
+        let scan_shard =
+            |dir: &Path| -> (Vec<(String, Option<PhotoReceiptRecord>)>, Option<String>) {
+                let mut out = Vec::new();
+                let mut err = None;
+                let entries = match std::fs::read_dir(dir) {
+                    Ok(entries) => entries,
+                    Err(e) => return (out, Some(e.to_string())),
+                };
+                for item in entries {
+                    let Ok(item_entry) = item else {
+                        if let Err(e) = item {
+                            err = Some(e.to_string());
+                        }
+                        continue;
+                    };
+                    let item_name = item_entry.file_name();
+                    if let Some(stem) = item_name.to_str().and_then(|s| s.strip_suffix(".json")) {
+                        let record = std::fs::read(item_entry.path()).ok().and_then(|bytes| {
+                            serde_json::from_slice::<PhotoReceiptRecord>(&bytes).ok()
+                        });
+                        out.push((stem.to_owned(), record));
+                    }
+                }
+                (out, err)
+            };
+
+        let workers = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1)
+            .clamp(1, 8)
+            .min(shard_dirs.len().max(1));
+
+        let mut all = Vec::new();
+        if workers <= 1 || shard_dirs.len() < 4 {
+            for dir in &shard_dirs {
+                let (items, err) = scan_shard(dir);
+                all.extend(items);
+                if let Some(msg) = err {
+                    partial_error = Some(PhotoReceiptError::LedgerUnavailable(msg));
+                }
+            }
+        } else {
+            let chunk_size = shard_dirs.len().div_ceil(workers);
+            let results: Vec<(Vec<(String, Option<PhotoReceiptRecord>)>, Option<String>)> =
+                std::thread::scope(|scope| {
+                    let mut handles = Vec::new();
+                    for chunk in shard_dirs.chunks(chunk_size) {
+                        handles.push(scope.spawn(move || {
+                            let mut local = Vec::new();
+                            let mut local_err = None;
+                            for dir in chunk {
+                                let (items, err) = scan_shard(dir);
+                                local.extend(items);
+                                if err.is_some() {
+                                    local_err = err;
+                                }
+                            }
+                            (local, local_err)
+                        }));
+                    }
+                    handles.into_iter().filter_map(|h| h.join().ok()).collect()
+                });
+            for (items, err) in results {
+                all.extend(items);
+                if let Some(msg) = err {
+                    partial_error = Some(PhotoReceiptError::LedgerUnavailable(msg));
+                }
+            }
+        }
+
+        Ok((all, partial_error))
+    }
+
     fn read_present_shard_hashes_with(
         &self,
         mut visit: impl FnMut(&std::fs::DirEntry),

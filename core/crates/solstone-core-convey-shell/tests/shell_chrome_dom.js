@@ -2662,6 +2662,111 @@ asyncCase('status_pane publishes sol:shell-badges and honors uncertain Home live
   assert.strictEqual(badgeEvents.length, beforeCount + 1, 'sol:refresh-shell-badges triggers immediate badge refresh');
 });
 
+asyncCase('status_pane keeps /api/shell/badges single-flight and coalesces SSE bursts', async () => {
+  let badgeFetches = 0;
+  let releaseFirst = null;
+  const scheduledTimers = [];
+  const harness = createHarness({
+    fetchResponses: {
+      '/api/system/status': {
+        status: 200,
+        body: JSON.stringify({ capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, ok: true }),
+      },
+    },
+  });
+  const baseFetch = harness.window.fetch;
+  harness.window.fetch = (url, opts) => {
+    if (String(url) === '/api/shell/badges') {
+      badgeFetches += 1;
+      if (badgeFetches === 1) {
+        return new Promise((resolve) => {
+          releaseFirst = () => resolve({
+            ok: true,
+            status: 200,
+            json: async () => ({ home: { issues: 1, severity: 'amber' }, curation: 0, import: 0 }),
+          });
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ home: { issues: 2, severity: 'amber' }, curation: 0, import: 0 }),
+      });
+    }
+    return baseFetch(url, opts);
+  };
+  harness.context.fetch = harness.window.fetch;
+  harness.window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  let sseInstance = null;
+  harness.window.EventSource = class EventSource {
+    constructor() {
+      sseInstance = this;
+      this.listeners = {};
+      setImmediate(() => {
+        if (this.onopen) this.onopen();
+        for (const listener of this.listeners.continuity || []) {
+          listener({ data: JSON.stringify({ state: 'connected' }) });
+        }
+      });
+    }
+    addEventListener(type, listener) {
+      (this.listeners[type] ||= []).push(listener);
+    }
+    close() {}
+  };
+  harness.context.EventSource = harness.window.EventSource;
+  harness.window.setInterval = () => 0;
+  const realSetTimeout = harness.window.setTimeout;
+  harness.window.setTimeout = (fn, ms) => {
+    if (ms >= 1500 && ms <= 10000) {
+      const id = scheduledTimers.length + 1;
+      scheduledTimers.push({ id, fn, ms, cleared: false });
+      return id;
+    }
+    return realSetTimeout(fn, ms);
+  };
+  harness.window.clearTimeout = (id) => {
+    const entry = scheduledTimers.find((t) => t.id === id);
+    if (entry) entry.cleared = true;
+  };
+  harness.context.setTimeout = harness.window.setTimeout;
+  harness.context.clearTimeout = harness.window.clearTimeout;
+
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/websocket.js'), 'utf8'),
+    harness.context,
+    { filename: 'websocket.js' },
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'),
+    harness.context,
+    { filename: 'status_pane.js' },
+  );
+
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(badgeFetches, 1, 'initial fetch started');
+
+  // Overlapping explicit refreshes and SSE bursts do not start a second concurrent request.
+  sseInstance.onmessage({ data: JSON.stringify({ tract: 'observe' }) });
+  sseInstance.onmessage({ data: JSON.stringify({ tract: 'change' }) });
+  harness.window.dispatchEvent(new harness.window.CustomEvent('sol:refresh-shell-badges'));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(badgeFetches, 1, 'overlapping calls wait for in-flight request');
+
+  // Completing the first fetch triggers the queued immediate follow-up once.
+  releaseFirst();
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(badgeFetches, 2, 'single trailing immediate refresh ran');
+
+  // Immediately after completion, SSE bursts respect the 6s cooldown rather than firing at 1.5s.
+  scheduledTimers.length = 0;
+  sseInstance.onmessage({ data: JSON.stringify({ tract: 'observe' }) });
+  sseInstance.onmessage({ data: JSON.stringify({ tract: 'observe' }) });
+  assert.strictEqual(scheduledTimers.length, 1, 'burst schedules one timer');
+  assert.ok(scheduledTimers[0].ms >= 5000, 'SSE refresh respects cooldown after completion');
+});
+
 asyncCase('home rail badge ignores SSE-only disconnect and quietNotifs, while keeping real health uncertainty', async () => {
   const fetchResponses = {
     '/api/system/status': {

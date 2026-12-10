@@ -34,6 +34,12 @@ window.whenShellReady(() => {
   let latestServerBadges = null;
   let badgesFetchFailed = false;
   let badgesRefreshTimer = null;
+  let badgesInFlight = false;
+  let badgesPendingImmediate = false;
+  let badgesPendingScheduled = false;
+  let lastBadgesCompletedAt = 0;
+  const BADGES_SSE_DEBOUNCE_MS = 1500;
+  const BADGES_SSE_COOLDOWN_MS = 6000;
 
   function syncHomeBadge() {
     if (!window.solShellChrome?.setBadge) return;
@@ -64,10 +70,21 @@ window.whenShellReady(() => {
 
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('sol:home-badge-delta', syncHomeBadge);
-    window.addEventListener('sol:refresh-shell-badges', fetchShellBadges);
+    window.addEventListener('sol:refresh-shell-badges', () => fetchShellBadges({ immediate: true }));
   }
 
-  function fetchShellBadges() {
+  function fetchShellBadges(options) {
+    const immediate = Boolean(options && options.immediate === true);
+    if (badgesInFlight) {
+      if (immediate) badgesPendingImmediate = true;
+      else badgesPendingScheduled = true;
+      return;
+    }
+    if (badgesRefreshTimer !== null) {
+      window.clearTimeout(badgesRefreshTimer);
+      badgesRefreshTimer = null;
+    }
+    badgesInFlight = true;
     const reqOpts = window.solWindowRequest
       ? window.solWindowRequest('/api/shell/badges', { credentials: 'same-origin', cache: 'no-store' })
       : { credentials: 'same-origin', cache: 'no-store' };
@@ -99,15 +116,33 @@ window.whenShellReady(() => {
           badgesFetchFailed = true;
           syncHomeBadge();
         }
+      })
+      .then(() => {
+        badgesInFlight = false;
+        lastBadgesCompletedAt = Date.now();
+        if (badgesPendingImmediate) {
+          badgesPendingImmediate = false;
+          badgesPendingScheduled = false;
+          fetchShellBadges({ immediate: true });
+        } else if (badgesPendingScheduled) {
+          badgesPendingScheduled = false;
+          scheduleBadgesRefresh();
+        }
       });
   }
 
   function scheduleBadgesRefresh() {
     if (badgesRefreshTimer !== null) return;
+    if (badgesInFlight) {
+      badgesPendingScheduled = true;
+      return;
+    }
+    const elapsed = lastBadgesCompletedAt ? Math.max(0, Date.now() - lastBadgesCompletedAt) : BADGES_SSE_COOLDOWN_MS;
+    const delay = Math.max(BADGES_SSE_DEBOUNCE_MS, BADGES_SSE_COOLDOWN_MS - elapsed);
     badgesRefreshTimer = window.setTimeout(() => {
       badgesRefreshTimer = null;
       fetchShellBadges();
-    }, 1500);
+    }, delay);
   }
 
   // Shared label updater — called from here and from websocket.js
@@ -894,9 +929,9 @@ window.whenShellReady(() => {
   fetchSystemStatus();
   // Defer the first badge fetch until after the current frame paints.
   if (typeof window.requestAnimationFrame === 'function') {
-    window.requestAnimationFrame(() => window.setTimeout(fetchShellBadges, 0));
+    window.requestAnimationFrame(() => window.setTimeout(() => fetchShellBadges(), 0));
   } else {
-    window.setTimeout(fetchShellBadges, 0);
+    window.setTimeout(() => fetchShellBadges(), 0);
   }
   // The capture rollup, the quiet-device count and the version come from this
   // read only. It waits while the page is hidden and reads again on return.
@@ -904,7 +939,7 @@ window.whenShellReady(() => {
     ? (fn, ms) => window.AppServices.visibleInterval(fn, ms)
     : (fn, ms) => window.setInterval(fn, ms);
   every(fetchSystemStatus, 60000);
-  every(fetchShellBadges, 60000);
+  every(() => fetchShellBadges(), 60000);
   if (window.appEvents?.listen) {
     for (const tract of ['change', 'importer', 'supervisor', 'owner_notice', 'observe', 'cortex']) {
       window.appEvents.listen(tract, scheduleBadgesRefresh);

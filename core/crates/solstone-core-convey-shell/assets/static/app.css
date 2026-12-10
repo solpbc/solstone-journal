@@ -287,12 +287,17 @@ body.has-managed-dialog .workspace {
   overflow: hidden;
   max-height: 0;
   opacity: 0;
-  transition: max-height 0.25s ease, opacity 0.25s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: max-height 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 
 #diagnostic-console.visible {
   max-height: calc(100vh - var(--status-instrument-inset) - 16px);
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: max-height 0.25s ease, opacity 0.25s ease, visibility 0s linear 0s;
 }
 
 .diagnostic-console-content {

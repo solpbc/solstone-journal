@@ -285,21 +285,54 @@ pub(crate) fn scan_received_apple_classification(
         apple_by_coord: HashMap::new(),
     };
     let apple_hash = collection_ref_hash(&PhotoCollectionRef::default_apple_library());
-    let hashes = JournalPhotoReceiptStore::new_read_only(journal)
-        .inspect_present_receipts(|record| {
-            let Some(rec) = record else {
-                scan.has_apple_receipt = true;
-                return;
+    let loaded = JournalPhotoReceiptStore::new_read_only(journal).load_present_receipts();
+    match loaded {
+        Ok((entries, partial_error)) => {
+            let mut hashes = HashSet::with_capacity(entries.len());
+            let mut parsed = HashMap::with_capacity(entries.len());
+            let mut by_segment: HashMap<PhotoSegmentCoordinate, HashSet<String>> = HashMap::new();
+            let mut unreadable = false;
+            for (hash, record) in entries {
+                hashes.insert(hash.clone());
+                match record {
+                    Some(rec) => {
+                        let apple = record_has_apple_history(&rec, &apple_hash);
+                        scan.has_apple_receipt |= apple;
+                        let coord = rec.coordinate();
+                        *scan.apple_by_coord.entry(coord.clone()).or_default() |= apple;
+                        by_segment
+                            .entry(coord)
+                            .or_default()
+                            .extend(rec.source_refs.iter().map(|r| r.alias_namespace.clone()));
+                        parsed.insert(hash, rec);
+                    }
+                    None => {
+                        scan.has_apple_receipt = true;
+                        unreadable = true;
+                    }
+                }
+            }
+            if partial_error.is_some() {
+                return (
+                    scan,
+                    crate::ReceivedLedgerSnapshot::from_hashes(journal, HashSet::new()),
+                );
+            }
+            let namespaces = if unreadable {
+                Err("photos received ledger holds an unreadable receipt".to_owned())
+            } else {
+                Ok(by_segment)
             };
-            let apple = record_has_apple_history(rec, &apple_hash);
-            scan.has_apple_receipt |= apple;
-            *scan.apple_by_coord.entry(rec.coordinate()).or_default() |= apple;
-        })
-        .unwrap_or_default();
-    (
-        scan,
-        crate::ReceivedLedgerSnapshot::from_hashes(journal, hashes),
-    )
+            (
+                scan,
+                crate::ReceivedLedgerSnapshot::from_preloaded(journal, hashes, parsed, namespaces),
+            )
+        }
+        Err(_) => (
+            scan,
+            crate::ReceivedLedgerSnapshot::from_hashes(journal, HashSet::new()),
+        ),
+    }
 }
 
 /// Whether `config/photos/received/` holds any legacy v1 or Apple PhotoKit
@@ -333,22 +366,32 @@ fn image_meta_is_non_apple_collection(seg_dir: &Path) -> bool {
 
 /// Count live landed `chronicle/*/photos/` segments belonging to the primary
 /// Apple Photos Library (excluding segments owned exclusively by watched folders
-/// or non-primary collections).
+/// or non-primary collections), and return the set of all live `(day, segment)`
+/// coordinates in `chronicle/*/photos/` so downstream lookups avoid re-stating.
 #[must_use]
-pub(crate) fn count_apple_live_photos_in_journal(journal: &Path, scan: &AppleReceiptScan) -> usize {
+pub(crate) fn count_apple_live_photos_with_coords(
+    journal: &Path,
+    scan: &AppleReceiptScan,
+) -> (usize, HashSet<(String, String)>) {
     let chronicle = journal.join("chronicle");
     let Ok(days) = fs::read_dir(&chronicle) else {
-        return 0;
+        return (0, HashSet::new());
     };
-    let mut count = 0usize;
-    for day_entry in days.filter_map(Result::ok) {
-        let Some(day) = day_entry.file_name().to_str().map(str::to_owned) else {
-            continue;
+    let day_dirs: Vec<(String, PathBuf)> = days
+        .filter_map(Result::ok)
+        .filter_map(|day_entry| {
+            let day = day_entry.file_name().to_str()?.to_owned();
+            let photos_dir = day_entry.path().join("photos");
+            Some((day, photos_dir))
+        })
+        .collect();
+
+    let scan_day = |(day, photos_dir): &(String, PathBuf)| -> (usize, Vec<(String, String)>) {
+        let Ok(segs) = fs::read_dir(photos_dir) else {
+            return (0, Vec::new());
         };
-        let photos_dir = day_entry.path().join("photos");
-        let Ok(segs) = fs::read_dir(&photos_dir) else {
-            continue;
-        };
+        let mut count = 0usize;
+        let mut live = Vec::new();
         for seg_entry in segs.filter_map(Result::ok) {
             let seg_path = seg_entry.path();
             if !seg_entry.file_type().is_ok_and(|t| t.is_dir())
@@ -359,6 +402,7 @@ pub(crate) fn count_apple_live_photos_in_journal(journal: &Path, scan: &AppleRec
             let Some(seg_name) = seg_entry.file_name().to_str().map(str::to_owned) else {
                 continue;
             };
+            live.push((day.clone(), seg_name.clone()));
             let coord = PhotoSegmentCoordinate {
                 day: day.clone(),
                 stream: PHOTOS_SOURCE.to_owned(),
@@ -373,8 +417,53 @@ pub(crate) fn count_apple_live_photos_in_journal(journal: &Path, scan: &AppleRec
                 count += 1;
             }
         }
+        (count, live)
+    };
+
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 8)
+        .min(day_dirs.len().max(1));
+
+    let mut total_count = 0usize;
+    let mut live_coords = HashSet::new();
+    if workers <= 1 || day_dirs.len() < 16 {
+        for item in &day_dirs {
+            let (c, coords) = scan_day(item);
+            total_count += c;
+            live_coords.extend(coords);
+        }
+    } else {
+        let chunk_size = day_dirs.len().div_ceil(workers);
+        let results: Vec<(usize, Vec<(String, String)>)> = std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for chunk in day_dirs.chunks(chunk_size) {
+                handles.push(scope.spawn(move || {
+                    let mut c_sum = 0usize;
+                    let mut coords = Vec::new();
+                    for item in chunk {
+                        let (c, local) = scan_day(item);
+                        c_sum += c;
+                        coords.extend(local);
+                    }
+                    (c_sum, coords)
+                }));
+            }
+            handles.into_iter().filter_map(|h| h.join().ok()).collect()
+        });
+        for (c, coords) in results {
+            total_count += c;
+            live_coords.extend(coords);
+        }
     }
-    count
+    (total_count, live_coords)
+}
+
+#[allow(dead_code)]
+#[must_use]
+pub(crate) fn count_apple_live_photos_in_journal(journal: &Path, scan: &AppleReceiptScan) -> usize {
+    count_apple_live_photos_with_coords(journal, scan).0
 }
 
 // ---------------------------------------------------------------------------
