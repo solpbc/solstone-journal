@@ -387,6 +387,12 @@ async function issueReadCases() {
   });
   window.__vitals.syncHomeLiveBadge({
     ...diagnosed,
+    yesterday_processing: {
+      mode: 'degraded',
+      summary_line: 'some overnight processing did not finish.',
+      gap_links: [{ text: 'failed run', href: '/app/thinking/#runs/20261023/doc/u1' }],
+      status_reasons: ['pipeline_warning'],
+    },
     needs_you_items: [
       { source_id: 'owner_voice:damaged', text: 'damaged', kind: 'route', payload: { href: '/app/speakers/' } },
       { source_id: 'owner_voice:not_established', text: 'teach', kind: 'route', payload: { href: '/app/speakers/' } },
@@ -394,6 +400,14 @@ async function issueReadCases() {
   });
   assert.deepStrictEqual({ ...lastDelta }, { issues: 2, severity: 'amber', uncertain: false });
   receiveSupervisorStatus({ event: 'status', queues: {}, held: [], crashed: [] });
+
+  // Unconfirmed security note renders below the counted waiting list, never as a counted ring item.
+  window.__vitals.renderSecurity({ security: { state: 'unconfirmed', flags: [] } });
+  const securityAndFaultHtml = renderVitalsHtml(diagnosed);
+  const waitingEnd = securityAndFaultHtml.indexOf('</ul>');
+  const notesStart = securityAndFaultHtml.indexOf('class="pulse-vitals-notes"');
+  assert(waitingEnd > 0 && notesStart > waitingEnd, 'status notes sit below the counted fault list');
+  window.__vitals.renderSecurity({ security: { state: 'ok', flags: [] } });
 
   // Integrity slot rendering: calm not_checked_yet, warn incomplete/unavailable, hidden when quiet.
   // Today's status link stays text-only (no status sun mark) across all health and shell states.

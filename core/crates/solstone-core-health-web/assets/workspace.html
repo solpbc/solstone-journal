@@ -1896,7 +1896,8 @@ h2.card-title {
   color: var(--ink-soft);
   line-height: 1.45;
 }
-.integrity-older-details summary {
+.integrity-older-details summary,
+.integrity-maintenance-more summary {
   cursor: pointer;
   color: var(--orange-text-aa);
   font-size: 0.85rem;
@@ -1904,6 +1905,12 @@ h2.card-title {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+.integrity-maintenance-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
 }
 .integrity-older-controls {
   margin: 0.55rem 0 0.65rem;

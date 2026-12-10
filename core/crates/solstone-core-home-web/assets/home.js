@@ -391,9 +391,6 @@
         heldWorkIssues().forEach(function (issue) { liveIssues.push(issue); });
       }
       if (!pulseReadFailed) {
-        nightRows(pulse).forEach(function (row) {
-          liveIssues.push({ text: row.text, severity: 'amber', href: row.href });
-        });
         damagedVoiceIssues(pulse).forEach(function (issue) { liveIssues.push(issue); });
       }
       const workGrace = !queuedWorkAuthoritySeen && Date.now() - pageLoadedAt < 15000;
@@ -972,11 +969,6 @@
       if (hasCaptureHealth) {
         html += renderDeviceStripHtml(pulse);
       }
-      notes.forEach(note => {
-        html += '<a class="pulse-vitals-note" href="' + esc(note.href) + '">'
-          + '<span class="pulse-vitals-ring" aria-hidden="true"></span>'
-          + '<span>' + esc(note.text) + ' →</span></a>';
-      });
       // Not yet, and that's fine: a calm row on any verdict, never a chip and
       // never in the count (the day-0 rule).
       const note = isPlainObject(g.note) ? g.note : null;
@@ -991,6 +983,15 @@
       if (faultRows.length) {
         html += '<ul class="pulse-waiting" aria-labelledby="pulse-status-headline">'
           + faultRows.map(waitingRowHtml).join('') + '</ul>';
+      }
+      if (notes.length) {
+        html += '<div class="pulse-vitals-notes">';
+        notes.forEach(statusNote => {
+          html += '<a class="pulse-vitals-note pulse-vitals-note--footnote" href="' + esc(statusNote.href) + '">'
+            + '<span class="pulse-vitals-note-mark" aria-hidden="true">i</span>'
+            + '<span>' + esc(statusNote.text) + ' →</span></a>';
+        });
+        html += '</div>';
       }
       html += '</div>';
       return html;

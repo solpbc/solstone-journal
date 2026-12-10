@@ -2705,6 +2705,7 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
   render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: [{ tier: 2, kind: 'undeclared_facet', facet: 'garden', path: 'facets/garden' }], older_missing_originals: [] });
   assert.strictEqual(env.section.dataset.verdict, 'maintenance');
   assert.strictEqual(env.badge.dataset.tone, 'warn');
+  assert.strictEqual(env.findings.querySelector('.integrity-finding-context')?.textContent, 'facets/garden');
 });
 
 test('integrity findings wire recovery actions, confirm dialogs, non-chronicle import safety, backup gating, and older_missing_originals', async () => {

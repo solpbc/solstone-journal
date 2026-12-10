@@ -2,17 +2,32 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::{Value, json};
-use solstone_core_system::work_inventory::WorkInventory;
+use solstone_core_system::work_inventory::{WorkHold, WorkInventory};
 use std::collections::BTreeMap;
+
+/// Whether a work hold carries an individual retry action that needs its
+/// detailed retry record on `/app/health/api/state`. Unretryable holds
+/// (`corrupt_input`, `no_audio_stream`) and owner-paused backfill holds are
+/// either grouped by day/reason or hidden by the Status surface.
+pub(crate) fn needs_retry_record(hold: &WorkHold) -> bool {
+    hold.retry_unit.is_some()
+        && !matches!(
+            hold.reason.as_str(),
+            "corrupt_input" | "no_audio_stream" | "backfill_paused"
+        )
+}
 
 /// Non-retryable holds share a day-level action. Send one counted row per
 /// day/reason instead of repeating that action for every recording. Explicit
-/// retry units stay separate, with their exact identities and evidence.
+/// retryable units stay separate, with their exact identities and evidence.
 pub(crate) fn summarize(mut inventory: WorkInventory) -> Value {
     let mut groups: BTreeMap<(String, String), usize> = BTreeMap::new();
     let mut holds = Vec::new();
     for hold in std::mem::take(&mut inventory.holds) {
-        if hold.retry_unit.is_some() {
+        if hold.reason == "backfill_paused" {
+            continue;
+        }
+        if needs_retry_record(&hold) {
             holds.push(serde_json::to_value(hold).expect("serializable work hold"));
         } else {
             *groups.entry((hold.day, hold.reason)).or_default() += 1;
@@ -127,5 +142,38 @@ mod tests {
         assert_eq!(holds[0]["retry_unit"], "one");
         assert_eq!(holds[1]["retry_unit"], "two");
         assert_eq!(holds[2]["count"], 1000);
+    }
+
+    #[test]
+    fn collapses_unretryable_holds_and_drops_backfill_paused() {
+        let mut corrupt: WorkHold = serde_json::from_value(json!({
+            "day":"20261001", "band":"now", "reason":"corrupt_input"
+        }))
+        .unwrap();
+        corrupt.retry_unit = Some("u-1".into());
+        let mut corrupt2 = corrupt.clone();
+        corrupt2.retry_unit = Some("u-2".into());
+        let paused: WorkHold = serde_json::from_value(json!({
+            "day":"20261001", "band":"import", "reason":"backfill_paused"
+        }))
+        .unwrap();
+        let mut retryable: WorkHold = serde_json::from_value(json!({
+            "day":"20261001", "band":"now", "reason":"analysis_failed"
+        }))
+        .unwrap();
+        retryable.retry_unit = Some("u-retry".into());
+        assert!(!needs_retry_record(&corrupt));
+        assert!(!needs_retry_record(&paused));
+        assert!(needs_retry_record(&retryable));
+        let inventory = WorkInventory {
+            holds: vec![corrupt, corrupt2, paused, retryable],
+            ..WorkInventory::default()
+        };
+        let view = summarize(inventory);
+        let holds = view["holds"].as_array().unwrap();
+        assert_eq!(holds.len(), 2);
+        assert_eq!(holds[0]["retry_unit"], "u-retry");
+        assert_eq!(holds[1]["reason"], "corrupt_input");
+        assert_eq!(holds[1]["count"], 2);
     }
 }

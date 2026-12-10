@@ -283,6 +283,14 @@ pub(crate) fn badges_payload_at_with_speech(
     let mut severity = summary.severity;
     let mut uncertain = summary.uncertain;
 
+    let yesterday_issues = solstone_core_home::pulse::yesterday_processing_issue_count(&context);
+    if yesterday_issues > 0 {
+        issues += yesterday_issues;
+        if severity != Some("red") {
+            severity = Some("amber");
+        }
+    }
+
     #[cfg(feature = "host")]
     {
         let security = crate::security_advisory::status();

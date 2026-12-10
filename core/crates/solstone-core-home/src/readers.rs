@@ -767,21 +767,12 @@ pub fn load_awareness(context: &HomeContext) -> Value {
 }
 
 pub(crate) enum Attention {
-    AgentErrors { count: usize, context: String },
     RecentImport { context: String },
 }
 
 impl Attention {
     pub(crate) fn project(&self, locale: &str) -> Value {
         let (label, context) = match self {
-            Self::AgentErrors { count, context } => (
-                crate::formatting::render_count(
-                    locale,
-                    "journal.window.home.attention.agent.errors.count",
-                    *count as i64,
-                ),
-                context,
-            ),
             Self::RecentImport { context } => (
                 text(locale, "journal.window.home.attention.import.complete"),
                 context,
@@ -791,35 +782,12 @@ impl Attention {
     }
 }
 
-/// Scan daily health logs for unresolved agent failures and return the highest-priority
-/// reference-compatible generic attention item.
+/// Return the highest-priority generic attention item (recent import completion).
 pub fn resolve_attention(context: &HomeContext, awareness: &Value) -> Option<Value> {
     read_attention(context, awareness).map(|notice| notice.project(context.locale()))
 }
 
 pub(crate) fn read_attention(context: &HomeContext, awareness: &Value) -> Option<Attention> {
-    let day = context.today();
-    let failures = think_oplogs(context, &day)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|(run, _)| run == "daily")
-        .flat_map(|(_, rows)| rows)
-        .filter(|row| row.get("event").and_then(Value::as_str) == Some("talent.fail"))
-        .collect::<Vec<_>>();
-    if !failures.is_empty() {
-        let names = failures
-            .iter()
-            .filter_map(|row| row.get("name").and_then(Value::as_str))
-            .collect::<std::collections::BTreeSet<_>>();
-        let count = failures.len();
-        return Some(Attention::AgentErrors {
-            count,
-            context: format!(
-                "System health: {count} unresolved agent error(s) today: {}. If user asks what needs attention, summarize which agents failed.",
-                names.into_iter().take(3).collect::<Vec<_>>().join(", ")
-            ),
-        });
-    }
     let imports = awareness.get("imports")?.as_object()?;
     let (Some(completed), Some(summary)) = (
         imports.get("last_completed").and_then(Value::as_str),
@@ -1042,7 +1010,7 @@ pub(crate) fn capture_health_json_with(
             "clients": [],
             "unassessed": rows
                 .iter()
-                .map(|row| unassessed_client_row(row, declarations))
+                .map(|row| unassessed_client_row(row, descriptions, declarations))
                 .collect::<Vec<_>>(),
             "registry": registry,
         });
@@ -1053,7 +1021,7 @@ pub(crate) fn capture_health_json_with(
             row.capture_state == ClientCaptureState::NoCapture
                 && !is_cli_no_capture_client(row, descriptions)
         })
-        .map(|row| unassessed_client_row(row, declarations))
+        .map(|row| unassessed_client_row(row, descriptions, declarations))
         .collect::<Vec<_>>();
     let Some(status) = rollup_client_capture_states(rows) else {
         let effective_registry = if !rows.is_empty() && unassessed.is_empty() {
@@ -1071,7 +1039,7 @@ pub(crate) fn capture_health_json_with(
     let clients: Vec<Value> = rows
         .iter()
         .filter(|row| is_assessed_capture(row))
-        .map(home_client_row)
+        .map(|row| home_client_row(row, descriptions))
         .collect();
     json!({
         "status": capture_state_name(status),
@@ -1122,9 +1090,14 @@ fn has_declared_quiet_sources(
         })
 }
 
-fn home_client_row(row: &ClientAssessment) -> Value {
+fn home_client_row(
+    row: &ClientAssessment,
+    descriptions: Option<
+        &std::collections::BTreeMap<String, solstone_core_sol_link::StoredClientDescription>,
+    >,
+) -> Value {
     let mut summary = json!({
-        "name": client_name(row),
+        "name": client_name(row, descriptions),
         "cid": row.cid,
         // One rule for "this device is failing", shared with health's client
         // rows (convey-shell clients.rs): the capture state, and nothing else.
@@ -1172,6 +1145,9 @@ fn source_delivery_name(state: SourceDelivery) -> &'static str {
 
 fn unassessed_client_row(
     row: &ClientAssessment,
+    descriptions: Option<
+        &std::collections::BTreeMap<String, solstone_core_sol_link::StoredClientDescription>,
+    >,
     declarations: Option<
         &std::collections::BTreeMap<
             String,
@@ -1180,7 +1156,7 @@ fn unassessed_client_row(
     >,
 ) -> Value {
     json!({
-        "name": client_name(row),
+        "name": client_name(row, descriptions),
         "cid": row.cid,
         "reason": match row.capture_state {
             ClientCaptureState::NoCapture => {
@@ -1210,8 +1186,16 @@ fn is_assessed_capture(row: &ClientAssessment) -> bool {
     )
 }
 
-fn client_name(row: &ClientAssessment) -> String {
-    let label = row.client_entry.display_label();
+fn client_name(
+    row: &ClientAssessment,
+    descriptions: Option<
+        &std::collections::BTreeMap<String, solstone_core_sol_link::StoredClientDescription>,
+    >,
+) -> String {
+    let label = solstone_core_sol_link::current_display_label(
+        &row.client_entry,
+        descriptions.and_then(|map| map.get(&row.cid)),
+    );
     if label.is_empty() {
         row.cid.clone()
     } else {
@@ -2201,16 +2185,33 @@ mod tests {
             "daily",
             "bad\n{\"event\":\"talent.fail\",\"name\":\"writer\"}\n",
         );
-        assert!(
-            resolve_attention(&context, &json!({})).unwrap()["placeholder_text"]
-                .as_str()
-                .unwrap()
-                .contains("1 agent error")
-        );
+        assert_eq!(resolve_attention(&context, &json!({})), None);
         let summary = summarize_pipeline_day(&context, "20260602");
         assert_eq!(summary["talents"]["failed"], 1);
         let missing = summarize_pipeline_day(&context, "20260601");
         assert_eq!(missing["status"], "stale");
+    }
+
+    #[test]
+    fn capture_health_uses_current_display_label_from_descriptions() {
+        let mut row = assessment(
+            "cid-1",
+            ClientCaptureState::Active,
+            Some(1_000),
+            ClientReach::Active,
+        );
+        row.client_entry.device_label = "Old Phone".to_owned();
+        let mut description = solstone_core_sol_link::StoredClientDescription::initial();
+        description.owner_label = Some("Pocket Phone".to_owned());
+        description.updated_at = Some("2026-06-02T12:00:00Z".to_owned());
+        let mut descriptions = std::collections::BTreeMap::new();
+        descriptions.insert("cid-1".to_owned(), description);
+        let inspection = ClientInspection::Ready {
+            clients: vec![row],
+            activity: ClientActivityState::Present,
+        };
+        let payload = capture_health_json_with(&inspection, Some(&descriptions), None);
+        assert_eq!(payload["clients"][0]["name"], "Pocket Phone");
     }
 
     #[test]

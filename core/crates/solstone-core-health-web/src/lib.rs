@@ -255,7 +255,8 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         });
         let work_error = work.as_ref().err().cloned();
         // The page shows a held record only beside the inventory hold that
-        // names it, so it reads those records, not every one in the journal.
+        // names it, so it reads retryable records only, skipping unretryable
+        // and paused holds that render as day-level rows or stay hidden.
         let (retry_records, retry_errors) = solstone_core_system::work_retry::list_named(
             &root,
             work.as_ref()
@@ -263,6 +264,7 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
                 .and_then(Option::as_ref)
                 .into_iter()
                 .flat_map(|inventory| &inventory.holds)
+                .filter(|hold| work_view::needs_retry_record(hold))
                 .filter_map(|hold| hold.retry_unit.as_deref()),
         );
         let (history_confirmed, confirmation_available, backfill_paused, thinking_available) =
@@ -353,7 +355,6 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
                 "index_activity_at_ms": search_index.index_activity_at_ms,
                 "index": search_index.index,
                 "classification": search_index.classification,
-                "diagnostics": search_index.diagnostics,
             },
             "agent_errors": {
                 "items": items,

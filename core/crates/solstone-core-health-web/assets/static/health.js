@@ -1953,6 +1953,9 @@
     if (dayLabel) contextParts.push(dayLabel);
     if (finding.file) contextParts.push(finding.file);
     else if (Array.isArray(finding.files) && finding.files.length > 0) contextParts.push(finding.files.join(', '));
+    else if (finding.kind === 'undeclared_facet' && (finding.path || finding.facet)) {
+      contextParts.push(finding.path || `facets/${finding.facet}`);
+    }
     if (contextParts.length > 0) {
       const ctxEl = document.createElement('span');
       ctxEl.className = 'integrity-finding-context';

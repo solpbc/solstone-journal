@@ -694,7 +694,8 @@ a.pulse-device-chip--failing {
 
 /* Not yet, and that's fine: a full-width calm row, a hollow ring (shape, not
    only colour), never a chip and never counted (the day-0 rule). */
-.pulse-vitals > a.pulse-vitals-note {
+.pulse-vitals > a.pulse-vitals-note,
+.pulse-vitals-notes > a.pulse-vitals-note {
   flex-basis: 100%;
   display: flex;
   align-items: baseline;
@@ -704,6 +705,27 @@ a.pulse-device-chip--failing {
   font-size: 0.8rem;
   color: var(--ink-soft);
   text-decoration: none;
+}
+.pulse-vitals-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+.pulse-vitals-note-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-2);
+  color: var(--ink-faint);
+  font-size: 0.68rem;
+  font-style: italic;
+  font-family: Georgia, serif;
+  line-height: 1;
+  flex-shrink: 0;
 }
 .pulse-vitals-ring {
   width: 8px;

@@ -852,6 +852,68 @@ fn summarize_yesterday_processing(context: &HomeContext, journal_age_days: i64) 
     }))
 }
 
+/// Count degraded overnight rows for the persistent Today navigation badge so
+/// `/api/shell/badges` matches the Today view's attention list across every page.
+pub fn yesterday_processing_issue_count(context: &HomeContext) -> usize {
+    let journal_age_days = count_journal_age_days(context);
+    let Some(night) = summarize_yesterday_processing(context, journal_age_days) else {
+        return 0;
+    };
+    if night.get("mode").and_then(Value::as_str) != Some("degraded") {
+        return 0;
+    }
+    let yesterday = context.yesterday();
+    let runs_prefix = format!("/app/thinking/#runs/{yesterday}");
+    let account_run = format!("{runs_prefix}/morning_briefing");
+    let is_account =
+        |href: &str| href == account_run || href.starts_with(&format!("{account_run}/"));
+    let links = night
+        .get("gap_links")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    let has_account = links
+        .iter()
+        .filter_map(|item| item.get("href").and_then(Value::as_str))
+        .any(is_account);
+    let rest_count = links
+        .iter()
+        .filter_map(|item| item.get("href").and_then(Value::as_str))
+        .filter(|href| !is_account(href))
+        .count();
+    let unknown = night
+        .get("status_reasons")
+        .and_then(Value::as_array)
+        .is_some_and(|reasons| {
+            reasons
+                .iter()
+                .any(|reason| reason.as_str() == Some("pipeline_unavailable"))
+        });
+
+    let mut count = 0usize;
+    if has_account {
+        // Mirror home.js nightRows: the missing-account row shows whenever Today
+        // opens on the today side (or in welcome), not when it opens on yesterday.
+        let today = context.today();
+        let today_has_material = read_home_day(context, &today)
+            .and_then(|obs| obs.stats.transcript_segments)
+            .unwrap_or(0)
+            > 0
+            || load_pulse_narrative_at(context, &today, None)
+                .content
+                .is_some()
+            || load_flow_md(context, &today, None).content.is_some()
+            || !collect_activities(context, &today, None).is_empty();
+        if today_has_material {
+            count += 1;
+        }
+    }
+    if unknown || rest_count > 0 {
+        count += 1;
+    }
+    count
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
