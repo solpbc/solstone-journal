@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 
+//! MCP tool registry, input schemas, and argument-error explanations.
+//! Read the description authoring rules on `TOOLS` before editing any tool or
+//! parameter description.
+
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -165,6 +169,40 @@ const SUGGEST_CORRECTION: ToolRequirement = ToolRequirement {
 };
 
 /// The single registry used for advertisement, dispatch, validation, and auditing.
+///
+/// # Authoring rules for tool and parameter descriptions
+///
+/// Every client loads `tools/list` on every turn, and some clients ignore
+/// `initialize.instructions`, so keep descriptions compact, self-contained, and
+/// model-portable:
+///
+/// 1. **Zero duplication:** put purpose, sibling boundaries, cross-parameter
+///    rules, reference provenance across this server's tools, and date/time-zone
+///    format (once per multi-date tool) in the tool `description`. Put only
+///    non-obvious formats, units, bounds, mutual exclusions, and enum semantics
+///    in parameter `description` strings. Never restate parameter prose inside
+///    the tool description or narrate self-evident output fields; let
+///    `explain_arguments` cover invalid edge-case combinations at runtime.
+/// 2. **Descriptive only (directory policy):** tool and parameter descriptions
+///    may describe only this server's tool usage, outputs, output limits, and
+///    cross-references between this server's own tools. Never add instructions
+///    about general assistant behavior, other tools outside this server, or
+///    external instruction sources; those stay in `SERVER_INSTRUCTIONS` only.
+/// 3. **Exact handler truth:** check the handler before compressing a claim.
+///    Keep conditional fields conditional (`"when present, link..."`,
+///    `"source_link.link"`, `"(with summaries)"`), distinguish `"imported photos
+///    or imported screenshots"` from screen recordings (`get_transcript`), and
+///    state required parameter combinations (such as `get_week` `compact`
+///    requiring one `include` of `entities`, `body`, or `places`).
+/// 4. **Plain lowercase voice & memory scope:** lowercase sentence starts,
+///    plain English (no em-dashes, no telegraphic symbols like `<=`, `+`, `/`,
+///    `refs`, `coords`, or `chars`), and keep `save_memory` / `recall_memory`
+///    scoped strictly to the agent's own notes about the owner and how to work
+///    with them when asked (never journal entries, reflections, or trackers).
+/// 5. **Portable schemas:** keep every root `inputSchema` a flat `type: "object"`
+///    (no root `oneOf`/`anyOf`/`allOf`), keep validation keywords intact for
+///    `explain_arguments`, and preserve dynamic feature/capability gating (such
+///    as `same_person_ready()`).
 pub(crate) const TOOLS: &[ToolEntry] = &[
     ToolEntry {
         tool_name: crate::jsonrpc::ToolName::SaveMemory,
