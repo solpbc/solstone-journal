@@ -602,6 +602,20 @@ impl ScanContext {
         badge
     }
 
+    /// The facet badge for a list row; `RowDetail::Keys` rows carry none.
+    fn row_facet(
+        &mut self,
+        root: &Path,
+        seg_dir: &Path,
+        owner_facet: Option<&str>,
+        detail: RowDetail,
+    ) -> Option<FacetBadge> {
+        match detail {
+            RowDetail::Full => self.segment_facet(root, seg_dir, owner_facet),
+            RowDetail::Keys => None,
+        }
+    }
+
     fn segment_facet(
         &mut self,
         root: &Path,
@@ -1024,6 +1038,72 @@ fn segment_is_live(seg_dir: &Path) -> bool {
     matches!(owner_deletion_state(seg_dir), Ok(OwnerDeletionState::Live))
 }
 
+/// How much of each row a segment scan builds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RowDetail {
+    /// Every field the list response serializes.
+    Full,
+    /// The same rows in the same order, but only the fields that decide
+    /// counts, scope membership and order: `id`, `kind`, `sub`, `sort_key`,
+    /// `source_kind`, `source_id`, `source_label`, `day`, `stream`, `segment`.
+    Keys,
+}
+
+/// A live segment that yielded at least one row during a list scan.
+struct ScannedSegment {
+    day: String,
+    stream: String,
+    key: String,
+    dir: PathBuf,
+}
+
+/// A row from a list scan, with where it came from so it can be rebuilt.
+struct ScannedRow {
+    row: ItemRow,
+    seg_index: usize,
+    position: usize,
+}
+
+/// Rebuild the rows of one page in full. Each page segment is scanned again
+/// with `RowDetail::Full`, which yields the same rows in the same order, so a
+/// row is found again by its position. A row whose segment changed between
+/// the two scans is dropped rather than shown with an empty title.
+fn hydrate_page(
+    root: &Path,
+    ctx: &mut ScanContext,
+    segments: &[ScannedSegment],
+    page: Vec<ScannedRow>,
+    locale: &str,
+) -> Vec<ItemRow> {
+    let mut full_rows: HashMap<usize, Vec<Option<ItemRow>>> = HashMap::new();
+    let mut out = Vec::with_capacity(page.len());
+    for scanned in page {
+        let rows = full_rows.entry(scanned.seg_index).or_insert_with(|| {
+            let seg = &segments[scanned.seg_index];
+            extract_segment_items(
+                root,
+                ctx,
+                &seg.day,
+                &seg.stream,
+                &seg.key,
+                &seg.dir,
+                locale,
+                RowDetail::Full,
+            )
+            .into_iter()
+            .map(Some)
+            .collect()
+        });
+        if let Some(slot) = rows.get_mut(scanned.position)
+            && slot.as_ref().is_some_and(|row| row.id == scanned.row.id)
+            && let Some(row) = slot.take()
+        {
+            out.push(row);
+        }
+    }
+    out
+}
+
 #[allow(clippy::too_many_arguments)]
 fn build_list_response(
     root: &Path,
@@ -1035,6 +1115,35 @@ fn build_list_response(
     limit: usize,
     offset: usize,
     locale: &str,
+) -> Value {
+    build_list_response_scanning(
+        root,
+        today,
+        scope,
+        requested_kind,
+        requested_sub,
+        query_text,
+        limit,
+        offset,
+        locale,
+        RowDetail::Keys,
+    )
+}
+
+/// `scan_detail` is how rows are scanned when there is no search. Both
+/// details give the same response; `RowDetail::Keys` only does less work.
+#[allow(clippy::too_many_arguments)]
+fn build_list_response_scanning(
+    root: &Path,
+    today: &str,
+    scope: &ScopeQuery,
+    requested_kind: Option<&'static str>,
+    requested_sub: Option<&str>,
+    query_text: Option<&str>,
+    limit: usize,
+    offset: usize,
+    locale: &str,
+    scan_detail: RowDetail,
 ) -> Value {
     let count_only = limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none();
     let mut ctx = ScanContext::load(root, !count_only);
@@ -1085,7 +1194,16 @@ fn build_list_response(
         });
     }
 
-    let mut all_items: Vec<ItemRow> = Vec::new();
+    // A search matches on titles and snippets, so it needs every row in full.
+    // Otherwise rows carry only what decides counts, scopes and order, and the
+    // returned page is rebuilt in full from its own segments.
+    let detail = if query_text.is_some() {
+        RowDetail::Full
+    } else {
+        scan_detail
+    };
+    let mut scanned_segments: Vec<ScannedSegment> = Vec::new();
+    let mut all_items: Vec<ScannedRow> = Vec::new();
     let mut folder_item_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut import_item_counts: BTreeMap<String, usize> = BTreeMap::new();
 
@@ -1100,9 +1218,27 @@ fn build_list_response(
             if !segment_is_live(seg.path()) {
                 continue;
             }
-            let extracted =
-                extract_segment_items(root, &mut ctx, day, &stream, seg.key(), seg.path(), locale);
-            for item in extracted {
+            let extracted = extract_segment_items(
+                root,
+                &mut ctx,
+                day,
+                &stream,
+                seg.key(),
+                seg.path(),
+                locale,
+                detail,
+            );
+            if extracted.is_empty() {
+                continue;
+            }
+            let seg_index = scanned_segments.len();
+            scanned_segments.push(ScannedSegment {
+                day: day.clone(),
+                stream,
+                key: seg.key().to_owned(),
+                dir: seg.path().to_path_buf(),
+            });
+            for (position, item) in extracted.into_iter().enumerate() {
                 if item.source_kind == "folder"
                     && let Some(fid) = &item.source_id
                 {
@@ -1112,13 +1248,17 @@ fn build_list_response(
                 {
                     *import_item_counts.entry(iid.clone()).or_insert(0) += 1;
                 }
-                all_items.push(item);
+                all_items.push(ScannedRow {
+                    row: item,
+                    seg_index,
+                    position,
+                });
             }
         }
     }
 
     // Build scope metadata & filter by scope.
-    let (scope_meta, scoped_items): (Value, Vec<ItemRow>) = match scope {
+    let (scope_meta, scoped_items): (Value, Vec<ScannedRow>) = match scope {
         ScopeQuery::All => (
             json!({
                 "kind": "all",
@@ -1134,8 +1274,8 @@ fn build_list_response(
                 let filtered = all_items
                     .into_iter()
                     .filter(|item| {
-                        item.source_kind == "folder"
-                            && item.source_id.as_deref() == Some(folder_id.as_str())
+                        item.row.source_kind == "folder"
+                            && item.row.source_id.as_deref() == Some(folder_id.as_str())
                     })
                     .collect();
                 (
@@ -1150,17 +1290,17 @@ fn build_list_response(
                 )
             } else {
                 // Folder might still exist in historical segments even if config/folders entry was removed.
-                let filtered: Vec<ItemRow> = all_items
+                let filtered: Vec<ScannedRow> = all_items
                     .into_iter()
                     .filter(|item| {
-                        item.source_kind == "folder"
-                            && item.source_id.as_deref() == Some(folder_id.as_str())
+                        item.row.source_kind == "folder"
+                            && item.row.source_id.as_deref() == Some(folder_id.as_str())
                     })
                     .collect();
                 let missing = filtered.is_empty();
                 let label = filtered
                     .first()
-                    .map(|i| i.source_label.clone())
+                    .map(|i| i.row.source_label.clone())
                     .unwrap_or_else(|| folder_id.clone());
                 (
                     json!({
@@ -1179,8 +1319,8 @@ fn build_list_response(
                 let filtered = all_items
                     .into_iter()
                     .filter(|item| {
-                        item.source_kind == "import"
-                            && item.source_id.as_deref() == Some(import_id.as_str())
+                        item.row.source_kind == "import"
+                            && item.row.source_id.as_deref() == Some(import_id.as_str())
                     })
                     .collect();
                 (
@@ -1210,11 +1350,11 @@ fn build_list_response(
 
     // Apply search query across scoped items so kind counts reflect live search.
     let q_lower = query_text.map(|s| s.to_lowercase());
-    let matched_scope: Vec<ItemRow> = match q_lower.as_deref() {
+    let matched_scope: Vec<ScannedRow> = match q_lower.as_deref() {
         None => scoped_items,
         Some(needle) => scoped_items
             .into_iter()
-            .filter(|item| matches_query(item, needle))
+            .filter(|item| matches_query(&item.row, needle))
             .collect(),
     };
 
@@ -1226,7 +1366,7 @@ fn build_list_response(
         ("screenshots", 0usize),
     ]);
     for item in &matched_scope {
-        *counts.entry(item.kind).or_insert(0) += 1;
+        *counts.entry(item.row.kind).or_insert(0) += 1;
     }
     let total_all: usize = counts.values().sum();
 
@@ -1243,23 +1383,32 @@ fn build_list_response(
         .iter()
         .map(|k| (*k, 0usize))
         .collect();
-    let mut kind_items: Vec<ItemRow> = Vec::new();
+    let mut kind_items: Vec<ScannedRow> = Vec::new();
     for item in matched_scope {
-        if item.kind != active_kind {
+        if item.row.kind != active_kind {
             continue;
         }
         *sub_counts.entry("all").or_insert(0) += 1;
-        *sub_counts.entry(item.sub).or_insert(0) += 1;
-        if active_sub == "all" || item.sub == active_sub {
+        *sub_counts.entry(item.row.sub).or_insert(0) += 1;
+        if active_sub == "all" || item.row.sub == active_sub {
             kind_items.push(item);
         }
     }
 
     // Newest first, deterministic tie-breaking by id.
-    kind_items.sort_by(|a, b| b.sort_key.cmp(&a.sort_key).then_with(|| a.id.cmp(&b.id)));
+    kind_items.sort_by(|a, b| {
+        b.row
+            .sort_key
+            .cmp(&a.row.sort_key)
+            .then_with(|| a.row.id.cmp(&b.row.id))
+    });
     let total_matching = kind_items.len();
-    let page_items: Vec<ItemRow> = kind_items.into_iter().skip(offset).take(limit).collect();
-    let has_more = offset.saturating_add(page_items.len()) < total_matching;
+    let page: Vec<ScannedRow> = kind_items.into_iter().skip(offset).take(limit).collect();
+    let has_more = offset.saturating_add(page.len()) < total_matching;
+    let page_items: Vec<ItemRow> = match detail {
+        RowDetail::Full => page.into_iter().map(|item| item.row).collect(),
+        RowDetail::Keys => hydrate_page(root, &mut ctx, &scanned_segments, page, locale),
+    };
 
     let mut folder_scopes: Vec<Value> = ctx
         .folders_by_id
@@ -2008,30 +2157,83 @@ fn parse_jsonl_turns(
     }
 }
 
-fn jsonl_has_spoken_lines(path: &Path) -> bool {
-    let Ok((raw, _)) = read_bounded_string(path, 64 * 1024) else {
+/// Whether `parse_jsonl_turns(path, max_bytes)` would find at least one turn,
+/// without building the turns.
+fn jsonl_has_spoken_lines(path: &Path, max_bytes: usize) -> bool {
+    let Ok((raw, _)) = read_bounded_string(path, max_bytes) else {
         return false;
     };
-    for (idx, line) in raw.lines().enumerate() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
+    raw.lines().any(is_spoken_jsonl_line)
+}
+
+/// A JSONL line `parse_jsonl_turns` turns into a turn: an object whose `text`
+/// is a non-blank string. A header line never has one.
+fn is_spoken_jsonl_line(line: &str) -> bool {
+    let trimmed = line.trim();
+    !trimmed.is_empty()
+        && serde_json::from_str::<Value>(trimmed).is_ok_and(|val| {
+            val.get("text")
+                .and_then(Value::as_str)
+                .is_some_and(|t| !t.trim().is_empty())
+        })
+}
+
+/// Same answer as `jsonl_has_spoken_lines(path, max_bytes)`, but it stops
+/// reading at the first spoken line, which is usually the second line of a
+/// long transcript. Each newline-terminated, valid UTF-8 line inside the first
+/// `max_bytes` that follows only such lines is read exactly as the bounded
+/// read would see it. Anything else, or no spoken line among those, defers to
+/// the bounded read.
+fn jsonl_has_spoken_lines_early(path: &Path, max_bytes: usize) -> bool {
+    use std::io::BufRead;
+    if !is_regular_file(path) {
+        return false;
+    }
+    let Ok(file) = File::open(path) else {
+        return false;
+    };
+    let mut reader = std::io::BufReader::new(file.take(max_bytes as u64));
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        match reader.read_until(b'\n', &mut line) {
+            Ok(0) | Err(_) => break,
+            Ok(_) => {}
         }
-        let Ok(val) = serde_json::from_str::<Value>(trimmed) else {
-            continue;
+        if line.last() != Some(&b'\n') {
+            break;
+        }
+        let Ok(text) = std::str::from_utf8(&line) else {
+            break;
         };
-        if idx == 0 && val.get("text").is_none() {
-            continue;
-        }
-        if val
-            .get("text")
-            .and_then(Value::as_str)
-            .is_some_and(|t| !t.trim().is_empty())
-        {
+        if is_spoken_jsonl_line(text) {
             return true;
         }
     }
-    false
+    jsonl_has_spoken_lines(path, max_bytes)
+}
+
+/// The transcript turns a list row is built from. `RowDetail::Keys` only
+/// needs to know whether there is a turn, so it stops at the first one and
+/// returns no turns.
+fn list_transcript_turns(path: &Path, detail: RowDetail) -> Option<(Option<String>, Vec<TurnRow>)> {
+    const MAX_LIST_TRANSCRIPT_BYTES: usize = 256 * 1024;
+    match detail {
+        RowDetail::Full => parse_jsonl_turns(path, MAX_LIST_TRANSCRIPT_BYTES)
+            .map(|(topic, turns, _)| (topic, turns)),
+        RowDetail::Keys => jsonl_has_spoken_lines_early(path, MAX_LIST_TRANSCRIPT_BYTES)
+            .then(|| (None, Vec::new())),
+    }
+}
+
+/// On-disk size of a segment file, for full rows only.
+fn list_file_size(seg_dir: &Path, name: &str, detail: RowDetail) -> Option<u64> {
+    match detail {
+        RowDetail::Full => fs::symlink_metadata(seg_dir.join(name))
+            .ok()
+            .map(|m| m.len()),
+        RowDetail::Keys => None,
+    }
 }
 
 fn read_folder_activity(seg_dir: &Path, degraded: &mut bool) -> Option<StoredFolderActivity> {
@@ -2122,7 +2324,7 @@ fn count_segment_items(
             *counts.entry("notes").or_insert(0) += count_split_notes_fast(&note_path);
         }
         let tr_path = seg_dir.join(FOLDER_TRANSCRIPT_FILE);
-        if is_regular_file(&tr_path) && jsonl_has_spoken_lines(&tr_path) {
+        if is_regular_file(&tr_path) && jsonl_has_spoken_lines(&tr_path, 64 * 1024) {
             *counts.entry("transcripts").or_insert(0) += 1;
         }
         for name in list_segment_images(seg_dir) {
@@ -2191,7 +2393,7 @@ fn count_segment_items(
 
     // Live audio / generic segment with spoken transcript or standalone screenshots.
     if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
-        && jsonl_has_spoken_lines(&tr_path)
+        && jsonl_has_spoken_lines(&tr_path, 64 * 1024)
     {
         *counts.entry("transcripts").or_insert(0) += 1;
     }
@@ -2303,6 +2505,7 @@ fn extract_segment_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     if seg_key.starts_with(".library-photo-") || excluded_import_stream(stream) {
         return Vec::new();
@@ -2324,30 +2527,39 @@ fn extract_segment_items(
             seg_dir,
             bound_folder_id.as_deref(),
             activity.as_ref(),
+            detail,
         );
     }
 
     if stream == "import.email" {
-        return extract_email_segment_items(root, ctx, day, seg_key, seg_dir, locale);
+        return extract_email_segment_items(root, ctx, day, seg_key, seg_dir, locale, detail);
     }
 
     if stream.starts_with("import.") {
-        return extract_import_segment_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+        return extract_import_segment_items(
+            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+        );
     }
 
     if ctx.is_obsidian_stream(stream) {
-        return extract_obsidian_segment_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+        return extract_obsidian_segment_items(
+            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+        );
     }
 
     if ctx.is_photos_stream(stream) {
-        return extract_device_photo_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+        return extract_device_photo_items(
+            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+        );
     }
 
     if ctx.is_screenshots_stream(stream) {
-        return extract_device_screenshot_items(root, ctx, day, stream, seg_key, seg_dir, locale);
+        return extract_device_screenshot_items(
+            root, ctx, day, stream, seg_key, seg_dir, locale, detail,
+        );
     }
 
-    extract_live_generic_items(root, ctx, day, stream, seg_key, seg_dir, locale)
+    extract_live_generic_items(root, ctx, day, stream, seg_key, seg_dir, locale, detail)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2360,6 +2572,7 @@ fn extract_folder_segment_items(
     seg_dir: &Path,
     bound_folder_id: Option<&str>,
     activity: Option<&StoredFolderActivity>,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let mut items = Vec::new();
     let folder_id = activity
@@ -2378,7 +2591,7 @@ fn extract_folder_segment_items(
             .and_then(|id| ctx.folders_by_id.get(id))
             .and_then(|f| f.facet.clone())
     });
-    let facet = ctx.segment_facet(root, seg_dir, owner_facet.as_deref());
+    let facet = ctx.row_facet(root, seg_dir, owner_facet.as_deref(), detail);
     let events: &[StoredFolderEvent] = activity.map(|a| a.events.as_slice()).unwrap_or(&[]);
     let time = segment_time_hm(seg_key);
 
@@ -2478,7 +2691,7 @@ fn extract_folder_segment_items(
     // 3. Text transcripts (`folder_transcript.jsonl`)
     let tr_path = seg_dir.join(FOLDER_TRANSCRIPT_FILE);
     if is_regular_file(&tr_path)
-        && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
+        && let Some((topic, turns)) = list_transcript_turns(&tr_path, detail)
     {
         let matched_ev = events.iter().find(|ev| {
             ev.kind.as_deref() == Some("transcripts") && ev.event != FolderEventKind::Removed
@@ -2572,11 +2785,9 @@ fn extract_folder_segment_items(
             facet: facet.clone(),
             format_label: img_name.rsplit('.').next().map(str::to_uppercase),
             pages: None,
-            size_bytes: matched_ev.and_then(|e| e.size).or_else(|| {
-                fs::symlink_metadata(seg_dir.join(&img_name))
-                    .ok()
-                    .map(|m| m.len())
-            }),
+            size_bytes: matched_ev
+                .and_then(|e| e.size)
+                .or_else(|| list_file_size(seg_dir, &img_name, detail)),
             snippet: String::new(),
             media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
             audio_url: None,
@@ -2594,6 +2805,7 @@ fn extract_email_segment_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let Ok(paths) = segment_items::list(seg_dir) else {
         return Vec::new();
@@ -2601,7 +2813,7 @@ fn extract_email_segment_items(
     if paths.is_empty() {
         return Vec::new();
     }
-    let facet = ctx.segment_facet(root, seg_dir, None);
+    let facet = ctx.row_facet(root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.email");
     let import_id = ctx
@@ -2641,12 +2853,14 @@ fn extract_email_segment_items(
             ("imported", None)
         };
         let preview_path = item_dir.join("preview.jpg");
-        let media_url =
-            if matches!(kind, "photos" | "screenshots") && is_regular_file(&preview_path) {
-                Some(email_item_preview_url(day, seg_key, email_id))
-            } else {
-                None
-            };
+        let media_url = if matches!(kind, "photos" | "screenshots")
+            && detail == RowDetail::Full
+            && is_regular_file(&preview_path)
+        {
+            Some(email_item_preview_url(day, seg_key, email_id))
+        } else {
+            None
+        };
         let id = ItemId {
             day: day.to_owned(),
             stream: "import.email".to_owned(),
@@ -2685,6 +2899,7 @@ fn extract_email_segment_items(
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 fn extract_import_segment_items(
     root: &Path,
     ctx: &mut ScanContext,
@@ -2693,6 +2908,7 @@ fn extract_import_segment_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let Some(kind) = classify_import_segment_kind(stream, seg_dir) else {
         return Vec::new();
@@ -2704,7 +2920,7 @@ fn extract_import_segment_items(
         .and_then(|id| ctx.imports_by_id.get(id))
         .map(|info| info.label.clone())
         .unwrap_or_else(|| friendly_import_stream_label(stream, locale));
-    let facet = ctx.segment_facet(root, seg_dir, None);
+    let facet = ctx.row_facet(root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
 
     match kind {
@@ -2846,9 +3062,12 @@ fn extract_import_segment_items(
             } else {
                 "image_transcript.md"
             };
-            let caption_raw = read_bounded_string(&seg_dir.join(md_file), 128 * 1024)
-                .ok()
-                .map(|(s, _)| s);
+            let caption_raw = match detail {
+                RowDetail::Full => read_bounded_string(&seg_dir.join(md_file), 128 * 1024)
+                    .ok()
+                    .map(|(s, _)| s),
+                RowDetail::Keys => None,
+            };
             let title = caption_raw
                 .as_deref()
                 .and_then(first_heading_or_line)
@@ -2893,7 +3112,7 @@ fn extract_import_segment_items(
                 pages: None,
                 size_bytes: preferred_image
                     .as_deref()
-                    .and_then(|n| fs::symlink_metadata(seg_dir.join(n)).ok().map(|m| m.len())),
+                    .and_then(|n| list_file_size(seg_dir, n, detail)),
                 snippet: caption_raw
                     .as_deref()
                     .map(extract_snippet)
@@ -2906,17 +3125,25 @@ fn extract_import_segment_items(
             }]
         }
         "transcripts" => {
-            let audio_url = find_audio_file(seg_dir, day, stream, seg_key);
-            let is_audio_stream = matches!(
+            let audio_import_stream = matches!(
                 stream,
                 "import.audio"
                     | "import.recording"
                     | "import.plaud"
                     | "import.limitless"
                     | "import.archive"
-            ) || audio_url.is_some();
+            );
+            // The audio file decides `sub` unless the stream already does.
+            let audio_url = if detail == RowDetail::Full || !audio_import_stream {
+                find_audio_file(seg_dir, day, stream, seg_key)
+            } else {
+                None
+            };
+            let is_audio_stream = audio_import_stream || audio_url.is_some();
             let sub = if is_audio_stream { "audio" } else { "text" };
-            let (title, snippet) = if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
+            let (title, snippet) = if detail == RowDetail::Keys {
+                (String::new(), String::new())
+            } else if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
                 && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
             {
                 let snippet: String = turns
@@ -3004,6 +3231,7 @@ fn friendly_import_stream_label(stream: &str, locale: &str) -> String {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn extract_obsidian_segment_items(
     root: &Path,
     ctx: &mut ScanContext,
@@ -3012,6 +3240,7 @@ fn extract_obsidian_segment_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
     if !is_regular_file(&note_path) {
@@ -3020,7 +3249,7 @@ fn extract_obsidian_segment_items(
     let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES) else {
         return Vec::new();
     };
-    let facet = ctx.segment_facet(root, seg_dir, None);
+    let facet = ctx.row_facet(root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.obsidian");
     split_note_markdown(&raw)
@@ -3061,6 +3290,7 @@ fn extract_obsidian_segment_items(
         .collect()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn extract_device_photo_items(
     root: &Path,
     ctx: &mut ScanContext,
@@ -3069,18 +3299,25 @@ fn extract_device_photo_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let images = list_segment_images(seg_dir);
-    let caption_raw = read_bounded_string(&seg_dir.join("image_transcript.md"), 128 * 1024)
-        .ok()
-        .map(|(s, _)| s);
-    let facet = ctx.segment_facet(root, seg_dir, None);
+    // With images the caption only feeds titles and snippets; without, it is the row.
+    let caption_raw = if detail == RowDetail::Full || images.is_empty() {
+        read_bounded_string(&seg_dir.join("image_transcript.md"), 128 * 1024)
+            .ok()
+            .map(|(s, _)| s)
+    } else {
+        None
+    };
+    let facet = ctx.row_facet(root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.photos");
     // Standalone photo segments hide tabs in /app/transcripts/{day}.
-    let standalone = find_audio_file(seg_dir, day, stream, seg_key).is_none()
-        && !is_regular_file(&seg_dir.join("screen.jsonl"))
-        && !is_regular_file(&seg_dir.join("talents/screen_text.md"));
+    let standalone = detail == RowDetail::Keys
+        || (find_audio_file(seg_dir, day, stream, seg_key).is_none()
+            && !is_regular_file(&seg_dir.join("screen.jsonl"))
+            && !is_regular_file(&seg_dir.join("talents/screen_text.md")));
     let tab = if standalone { None } else { Some("image") };
 
     if images.is_empty() {
@@ -3152,9 +3389,7 @@ fn extract_device_photo_items(
                 facet: facet.clone(),
                 format_label: img_name.rsplit('.').next().map(str::to_uppercase),
                 pages: None,
-                size_bytes: fs::symlink_metadata(seg_dir.join(&img_name))
-                    .ok()
-                    .map(|m| m.len()),
+                size_bytes: list_file_size(seg_dir, &img_name, detail),
                 snippet: caption_raw
                     .as_deref()
                     .map(extract_snippet)
@@ -3167,6 +3402,7 @@ fn extract_device_photo_items(
         .collect()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn extract_device_screenshot_items(
     root: &Path,
     ctx: &mut ScanContext,
@@ -3175,13 +3411,21 @@ fn extract_device_screenshot_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let images = list_segment_images(seg_dir);
-    let caption_raw = read_bounded_string(&seg_dir.join("screenshot_transcript.md"), 128 * 1024)
-        .ok()
-        .or_else(|| read_bounded_string(&seg_dir.join("talents/screen_text.md"), 128 * 1024).ok())
-        .map(|(s, _)| s);
-    let facet = ctx.segment_facet(root, seg_dir, None);
+    // With images the caption only feeds titles and snippets; without, it is the row.
+    let caption_raw = if detail == RowDetail::Full || images.is_empty() {
+        read_bounded_string(&seg_dir.join("screenshot_transcript.md"), 128 * 1024)
+            .ok()
+            .or_else(|| {
+                read_bounded_string(&seg_dir.join("talents/screen_text.md"), 128 * 1024).ok()
+            })
+            .map(|(s, _)| s)
+    } else {
+        None
+    };
+    let facet = ctx.row_facet(root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label =
         crate::window_catalog::text(locale, "journal.window.items.source.screenshots");
@@ -3255,9 +3499,7 @@ fn extract_device_screenshot_items(
                 facet: facet.clone(),
                 format_label: img_name.rsplit('.').next().map(str::to_uppercase),
                 pages: None,
-                size_bytes: fs::symlink_metadata(seg_dir.join(&img_name))
-                    .ok()
-                    .map(|m| m.len()),
+                size_bytes: list_file_size(seg_dir, &img_name, detail),
                 snippet: caption_raw
                     .as_deref()
                     .map(extract_snippet)
@@ -3270,6 +3512,7 @@ fn extract_device_screenshot_items(
         .collect()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn extract_live_generic_items(
     root: &Path,
     ctx: &mut ScanContext,
@@ -3278,15 +3521,19 @@ fn extract_live_generic_items(
     seg_key: &str,
     seg_dir: &Path,
     locale: &str,
+    detail: RowDetail,
 ) -> Vec<ItemRow> {
     let mut out = Vec::new();
-    let facet = ctx.segment_facet(root, seg_dir, None);
+    let facet = ctx.row_facet(root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
 
     if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
-        && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024)
+        && let Some((topic, turns)) = list_transcript_turns(&tr_path, detail)
     {
-        let audio_url = find_audio_file(seg_dir, day, stream, seg_key);
+        let audio_url = match detail {
+            RowDetail::Full => find_audio_file(seg_dir, day, stream, seg_key),
+            RowDetail::Keys => None,
+        };
         let source_label =
             crate::window_catalog::text(locale, "journal.window.items.source.recording");
         let title = topic.unwrap_or_else(|| {
@@ -3366,9 +3613,7 @@ fn extract_live_generic_items(
             facet: facet.clone(),
             format_label: img_name.rsplit('.').next().map(str::to_uppercase),
             pages: None,
-            size_bytes: fs::symlink_metadata(seg_dir.join(&img_name))
-                .ok()
-                .map(|m| m.len()),
+            size_bytes: list_file_size(seg_dir, &img_name, detail),
             snippet: String::new(),
             media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
             audio_url: None,
@@ -3424,6 +3669,7 @@ fn read_item_detail(
         &item_id.segment,
         &seg_dir,
         locale,
+        RowDetail::Full,
     );
     let wanted_id = item_id.encode();
     let row = rows.into_iter().find(|r| r.id == wanted_id)?;
@@ -4397,5 +4643,336 @@ mod tests {
             item["source_kind"], "import",
             "photos segment must not be attributed to an attached direct import"
         );
+    }
+
+    /// A small journal with every row source: a watched folder, live audio
+    /// with screenshots and facets, device photos, imports, email and a
+    /// transcript with no spoken lines.
+    fn seed_mixed_journal(root: &Path) {
+        solstone_core_facets::create_facet(root, "work", "Work", "", "#2E6F9E", "", None).unwrap();
+
+        seed_folder_config(
+            root,
+            "cedar-1",
+            "Cedar Creek",
+            &["documents", "notes"],
+            None,
+        );
+        solstone_core_segment::bind_named_stream(
+            root,
+            "20261201",
+            "140000_300",
+            "laptop_dl",
+            "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            &folder_stream_source("cedar-1"),
+            &Default::default(),
+        )
+        .unwrap();
+        let folder_seg = root.join("chronicle/20261201/laptop_dl/140000_300");
+        fs::create_dir_all(folder_seg.join("talents")).unwrap();
+        fs::write(
+            folder_seg.join(DOCUMENT_TRANSCRIPT_FILE),
+            "# Trail Map\n\n**Type:** Document\n**Pages:** 2\n**Source:** maps/trail.pdf\n\n---\n\nNorth loop.\n\n---\n\n# Notes\n\n**Type:** Document\n**Source:** misc/notes.txt\n\n---\n\nPlain words.\n",
+        )
+        .unwrap();
+        fs::write(
+            folder_seg.join(FOLDER_TRANSCRIPT_FILE),
+            "{\"title\":\"Standup\"}\n{\"speaker\":\"Ana\",\"text\":\"Folder call.\"}\n",
+        )
+        .unwrap();
+        fs::write(
+            folder_seg.join("photo_aabbccddeeff.jpg"),
+            b"\xff\xd8\xff\xe0a",
+        )
+        .unwrap();
+        fs::write(folder_seg.join("screenshot_1.png"), b"\x89PNGshot").unwrap();
+        fs::write(
+            folder_seg.join("talents").join(FOLDER_ACTIVITY_FILE),
+            serde_json::json!({
+                "v": 1,
+                "folder_id": "cedar-1",
+                "folder_name": "Cedar Creek",
+                "owner_facet": "work",
+                "events": [
+                    {"key":"e1","event":"added","path":"maps/trail.pdf","at":"2026-12-01T14:01:00Z","at_ms":1,"offset_ms":60000,"size":2048,"kind":"documents"},
+                    {"key":"e2","event":"added","path":"pics/bridge.jpg","at":"2026-12-01T14:04:20Z","at_ms":2,"offset_ms":260000,"size":900,"kind":"photos","landed_file":"photo_aabbccddeeff.jpg"}
+                ]
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        // Live audio on two streams with the same segment keys, so sort keys tie.
+        for stream_dir in ["", "mic/"] {
+            for n in 0..9u32 {
+                let seg = root.join(format!(
+                    "chronicle/20261201/{stream_dir}{:02}0000_300",
+                    n + 8
+                ));
+                fs::create_dir_all(seg.join("talents")).unwrap();
+                let transcript = if n == 4 {
+                    "{\"title\":\"Silence\"}\n{\"speaker\":\"\",\"text\":\"  \"}\n".to_owned()
+                } else {
+                    format!(
+                        "{{\"title\":\"Talk {n}\"}}\n{{\"speaker\":\"You\",\"start\":{n},\"text\":\"Line {n} here.\"}}\n"
+                    )
+                };
+                fs::write(seg.join("audio.jsonl"), transcript).unwrap();
+                if n % 2 == 0 {
+                    fs::write(seg.join("audio.m4a"), b"fake-audio").unwrap();
+                }
+                if n % 3 == 0 {
+                    fs::write(seg.join(format!("screenshot_{n}.png")), b"\x89PNGshot").unwrap();
+                }
+                if n % 4 == 1 {
+                    fs::write(seg.join("talents/facets.json"), r#"[{"facet":"work"}]"#).unwrap();
+                }
+            }
+        }
+
+        // Device photos: one with an image and caption, one caption-only.
+        let photos = solstone_core_segment::bind_named_stream(
+            root,
+            "20261201",
+            "160000_300",
+            "phone_photos",
+            "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            PHOTOS_SOURCE,
+            &Default::default(),
+        )
+        .unwrap();
+        let with_image = root
+            .join("chronicle/20261201")
+            .join(&photos.stream)
+            .join("160000_300");
+        fs::create_dir_all(&with_image).unwrap();
+        fs::write(with_image.join("kept.jpg"), b"\xff\xd8\xff\xe0kept").unwrap();
+        fs::write(
+            with_image.join("image_transcript.md"),
+            "# Porch\n\nWarm light.\n",
+        )
+        .unwrap();
+        let caption_only = root
+            .join("chronicle/20261201")
+            .join(&photos.stream)
+            .join("161000_300");
+        fs::create_dir_all(&caption_only).unwrap();
+        fs::write(
+            caption_only.join("image_transcript.md"),
+            "# Lake\n\nStill water.\n",
+        )
+        .unwrap();
+
+        // Imports: a document, an audio recording and a chat transcript.
+        let imp_dir = root.join("imports/20261201_120000");
+        fs::create_dir_all(&imp_dir).unwrap();
+        fs::write(
+            imp_dir.join("import.json"),
+            r#"{"source_type":"document","original_filename":"Papers.zip"}"#,
+        )
+        .unwrap();
+        fs::write(
+            imp_dir.join("content_manifest.jsonl"),
+            concat!(
+                "{\"segments\":[{\"day\":\"20261201\",\"stream\":\"import.document\",\"key\":\"120000_300\"}]}\n",
+                "{\"segments\":[{\"day\":\"20261201\",\"stream\":\"import.audio\",\"key\":\"120000_300\"}]}\n"
+            ),
+        )
+        .unwrap();
+        let imp_doc = root.join("chronicle/20261201/import.document/120000_300");
+        fs::create_dir_all(&imp_doc).unwrap();
+        fs::write(
+            imp_doc.join(DOCUMENT_TRANSCRIPT_FILE),
+            "# Lease\n\n**Type:** Document\n**Pages:** 3\n**Source:** lease.pdf\n\n---\n\nTerms.\n",
+        )
+        .unwrap();
+        let imp_audio = root.join("chronicle/20261201/import.audio/120000_300");
+        fs::create_dir_all(&imp_audio).unwrap();
+        fs::write(
+            imp_audio.join("audio.jsonl"),
+            "{\"title\":\"Voice memo\"}\n{\"text\":\"Remember the milk.\"}\n",
+        )
+        .unwrap();
+        let chat = root.join("chronicle/20261201/import.chatgpt/121000_300");
+        fs::create_dir_all(&chat).unwrap();
+        fs::write(
+            chat.join("conversation_transcript.jsonl"),
+            "{\"title\":\"Recipe chat\"}\n{\"speaker\":\"You\",\"text\":\"Soup ideas?\"}\n",
+        )
+        .unwrap();
+        // Its audio file, not its stream, makes this transcript an audio one.
+        fs::write(chat.join("audio.m4a"), b"fake-audio").unwrap();
+
+        // Email with a document and an image attachment.
+        let email_seg = root.join("chronicle/20261201/import.email/130000_300");
+        for (id, file, body) in [
+            ("a", "image_transcript.md", "# Receipt\n\nCoffee.\n"),
+            (
+                "b",
+                DOCUMENT_TRANSCRIPT_FILE,
+                "# Invoice\n\n**Type:** Document\n**Source:** invoice.pdf\n\n---\n\nTotal due.\n",
+            ),
+        ] {
+            let dir = email_seg.join("items").join(id.repeat(64));
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(file), body).unwrap();
+            fs::write(dir.join("preview.jpg"), b"\xff\xd8\xff\xe0prev").unwrap();
+        }
+    }
+
+    #[test]
+    fn key_scan_with_page_rebuild_matches_full_scan_byte_for_byte() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        seed_mixed_journal(root);
+        let today = "20261202";
+
+        // Every scanned row keeps its place and key fields; the costly fields wait for the page.
+        let mut ctx = ScanContext::load(root, true);
+        let mut key_rows = 0;
+        for day in list_live_days(root, today, &mut ctx.degraded) {
+            for seg in
+                iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(&day)).unwrap()
+            {
+                let stream = stream_name_of(seg.stream());
+                let args = (&day, stream.as_str(), seg.key(), seg.path());
+                let full = extract_segment_items(
+                    root,
+                    &mut ctx,
+                    args.0,
+                    args.1,
+                    args.2,
+                    args.3,
+                    "en",
+                    RowDetail::Full,
+                );
+                let keys = extract_segment_items(
+                    root,
+                    &mut ctx,
+                    args.0,
+                    args.1,
+                    args.2,
+                    args.3,
+                    "en",
+                    RowDetail::Keys,
+                );
+                assert_eq!(full.len(), keys.len(), "{stream}/{}", seg.key());
+                for (f, k) in full.iter().zip(&keys) {
+                    assert_eq!(
+                        (
+                            &f.id,
+                            f.kind,
+                            f.sub,
+                            &f.sort_key,
+                            f.source_kind,
+                            &f.source_id
+                        ),
+                        (
+                            &k.id,
+                            k.kind,
+                            k.sub,
+                            &k.sort_key,
+                            k.source_kind,
+                            &k.source_id
+                        )
+                    );
+                    assert_eq!(f.source_label, k.source_label);
+                    assert!(k.facet.is_none(), "keys rows read no facet files");
+                    assert!(k.snippet.is_empty() || k.snippet == f.snippet);
+                    key_rows += 1;
+                }
+            }
+        }
+        assert!(
+            key_rows >= 30,
+            "fixture should exercise many rows, got {key_rows}"
+        );
+
+        // (scope, kind, sub, q, limit, offset)
+        type Call<'a> = (
+            ScopeQuery,
+            Option<&'static str>,
+            Option<&'a str>,
+            Option<&'a str>,
+            usize,
+            usize,
+        );
+        let mut calls: Vec<Call> = vec![
+            (ScopeQuery::All, None, None, None, 200, 0),
+            (ScopeQuery::All, None, None, Some("talk"), 200, 0),
+            (
+                ScopeQuery::Folder("cedar-1".to_owned()),
+                None,
+                None,
+                None,
+                200,
+                0,
+            ),
+            (
+                ScopeQuery::Folder("gone-folder".to_owned()),
+                None,
+                None,
+                None,
+                200,
+                0,
+            ),
+            (
+                ScopeQuery::Import("20261201_120000".to_owned()),
+                Some("transcripts"),
+                None,
+                None,
+                200,
+                0,
+            ),
+            (
+                ScopeQuery::Import("20260101_000000".to_owned()),
+                None,
+                None,
+                None,
+                200,
+                0,
+            ),
+        ];
+        for kind in KINDS {
+            for sub in sub_keys_for(kind) {
+                for offset in [0, 3, 7, 40] {
+                    calls.push((ScopeQuery::All, Some(kind), Some(sub), None, 3, offset));
+                }
+            }
+        }
+        for (scope, kind, sub, q, limit, offset) in calls {
+            let build = |detail| {
+                serde_json::to_vec(&build_list_response_scanning(
+                    root, today, &scope, kind, sub, q, limit, offset, "en", detail,
+                ))
+                .unwrap()
+            };
+            let full = build(RowDetail::Full);
+            let keys = build(RowDetail::Keys);
+            assert!(
+                full == keys,
+                "scope={scope:?} kind={kind:?} sub={sub:?} q={q:?} offset={offset}\nfull={}\nkeys={}",
+                String::from_utf8_lossy(&full),
+                String::from_utf8_lossy(&keys)
+            );
+        }
+
+        // The page itself is rebuilt in full.
+        let body = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+        );
+        let rows = body["items"].as_array().unwrap();
+        let talk = rows.iter().find(|r| r["title"] == "Talk 1").unwrap();
+        assert_eq!(talk["snippet"], "Line 1 here.");
+        assert_eq!(talk["facet"]["name"], "work");
+        assert!(rows.iter().all(|r| r["title"] != "Silence"));
     }
 }
