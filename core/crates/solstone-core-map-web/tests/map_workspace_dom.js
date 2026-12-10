@@ -515,7 +515,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, responses, withLeaflet = false, withGrid = true, clock = null }) {
+async function run({ pathname, responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -531,6 +531,7 @@ async function run({ pathname, responses, withLeaflet = false, withGrid = true, 
   const windowListeners = listenBag();
   const documentListeners = listenBag();
   const window = { createViewReady: () => () => {},
+    ...(journalClock ? { JournalClock: journalClock } : {}),
     AppServices: { escapeHtml },
     SurfaceState: {
       loading: ({ text }) => `<loading>${escapeHtml(text)}</loading>`,
@@ -725,6 +726,34 @@ test('a visit with no known ends shows neither end', async () => {
   const markup = elements['map-view-root'].innerHTML;
   assert.ok(markup.includes('…–​…'), 'both ends unknown');
   assert.ok(markup.includes('Oct 1 18:14'), 'an arrival on the day before carries its day');
+});
+
+test('a time read on another clock carries its offset, once per range', async () => {
+  // The journal keeps UTC-5; one device still reads UTC-7.
+  const journalClock = {
+    zone: () => 'Etc/GMT+5',
+    parts: (instant) => {
+      const shifted = new Date(new Date(instant).getTime() - 5 * 3600 * 1000);
+      return { hour: String(shifted.getUTCHours()).padStart(2, '0'), minute: String(shifted.getUTCMinutes()).padStart(2, '0') };
+    },
+  };
+  const at = (utc, clock) => ({ utc, clock, day: '20261002' });
+  const zoned = {
+    ...day,
+    entries: [
+      { kind: 'readings', device: 0, area: { label: 'near Denver, Colorado' }, precision: 'precise',
+        first: at('2026-10-02T15:01:00Z', '10:01'), last: at('2026-10-02T15:17:00Z', '10:17'), count: 2,
+        points: [[39.75, -105.22, 10], [39.76, -105.22, 10]], segments: [] },
+      { kind: 'readings', device: 0, area: { label: 'near Denver, Colorado' }, precision: 'precise',
+        first: at('2026-10-02T15:13:00Z', '08:13'), last: at('2026-10-02T15:20:00Z', '08:20'), count: 2,
+        points: [[39.75, -105.22, 10], [39.76, -105.22, 10]], segments: [] },
+    ],
+  };
+  const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': zoned }, journalClock });
+  const markup = elements['map-view-root'].innerHTML;
+  assert.ok(markup.includes('10:01–\u200b10:17'), 'the journal\'s own clock carries no offset');
+  assert.ok(markup.includes('08:13–\u200b08:20\u00a0UTC\u22127'), 'another clock names its offset once, at the end');
+  assert.ok(!markup.includes('UTC\u22125'), 'the journal clock is never named');
 });
 
 test('names are escaped, never markup', async () => {

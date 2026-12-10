@@ -748,9 +748,36 @@ button.map-month-row:hover { background: var(--cream); }
 
   // A time on the day being shown reads as its clock; one on another day
   // carries that day, so a visit begun the evening before says so.
-  function moment(time, day) {
+  function moment(time, day, withZone = true) {
     if (!time) return "";
-    return time.day === day ? time.clock : window.JournalI18n.render('journal.window.map.date.time', [['day', String(shortDay(time.day))], ['clock', String(time.clock)]]);
+    const shown = time.day === day ? time.clock : window.JournalI18n.render('journal.window.map.date.time', [['day', String(shortDay(time.day))], ['clock', String(time.clock)]]);
+    const zone = withZone ? otherClock(time) : "";
+    return zone ? `${shown}\u00a0${zone}` : shown;
+  }
+
+  // A range on one other clock names it once, at its end.
+  function range(first, last, day) {
+    const sameZone = first && last && otherClock(first) && otherClock(first) === otherClock(last);
+    return `${first ? moment(first, day, !sameZone) : "…"}–\u200b${last ? moment(last, day) : "…"}`;
+  }
+
+  // A device keeps its own clock. When a time was read on a clock other than
+  // the journal's, it carries that clock's offset, so a row that seems to go
+  // back in time says why.
+  function otherClock(time) {
+    const clock = window.JournalClock;
+    if (!time || !time.utc || !time.clock || !clock || typeof clock.zone !== 'function' || !clock.zone()) return "";
+    const instant = new Date(time.utc);
+    const match = /^(\d{2}):(\d{2})$/.exec(String(time.clock));
+    if (!match || Number.isNaN(instant.getTime())) return "";
+    const journal = clock.parts(instant);
+    if (`${journal.hour}:${journal.minute}` === time.clock) return "";
+    let offset = (Number(match[1]) * 60 + Number(match[2])) - (instant.getUTCHours() * 60 + instant.getUTCMinutes());
+    offset = ((offset % 1440) + 1440) % 1440;
+    if (offset > 720) offset -= 1440;
+    const size = Math.abs(offset);
+    const minutes = size % 60 ? `:${String(size % 60).padStart(2, "0")}` : "";
+    return `UTC${offset < 0 ? "\u2212" : "+"}${Math.floor(size / 60)}${minutes}`;
   }
 
   function pieceTime(segment) {
@@ -1000,16 +1027,16 @@ button.map-month-row:hover { background: var(--cream); }
     if (entry.kind === "readings") {
       return entry.count === 1
         ? moment(entry.first, day)
-        : `${moment(entry.first, day)}–\u200b${moment(entry.last, day)}`;
+        : range(entry.first, entry.last, day);
     }
     if (entry.kind === "visit") {
       if (entry.arrival && entry.departure && entry.arrival.utc === entry.departure.utc) {
         return moment(entry.arrival, day);
       }
-      return `${entry.arrival ? moment(entry.arrival, day) : "…"}–\u200b${entry.departure ? moment(entry.departure, day) : "…"}`;
+      return range(entry.arrival, entry.departure, day);
     }
     if (entry.kind === "stay") {
-      return `${moment(entry.first, day)}–\u200b${moment(entry.last, day)}`;
+      return range(entry.first, entry.last, day);
     }
     return entry.at ? moment(entry.at, day) : "";
   }
