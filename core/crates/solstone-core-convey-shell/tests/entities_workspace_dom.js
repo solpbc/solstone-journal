@@ -1947,6 +1947,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
       resetEntitiesLoading: noop, readJournalListState: noop, writeJournalListState: noop,
       journalListStateKey: () => 'key', hideJournalListError: noop, entityErrorMessage: () => '',
       reportEntitiesReady: noop, loadEntityTypes: noop, loadEntities: noop, loadTidyGroups: noop,
+      startEarlyJournalEntityRead: () => null,
     };
     runWithJournalCatalog(`
       var ENT_COPY = {}, ATTENDANCE_KINDS = new Set(), journalSummary = null, journalSummaryKey = '',

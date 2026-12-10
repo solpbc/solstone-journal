@@ -745,7 +745,7 @@
   font-weight: 600;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--facet-color, var(--orange)) 22%, var(--paper));
 }
 
@@ -754,8 +754,9 @@
 }
 
 .btn-primary:disabled {
-  background: var(--ink-faint);
-  box-shadow: none;
+  background: var(--paper);
+  color: var(--ink-faint);
+  box-shadow: inset 0 0 0 1px var(--hairline-2);
   cursor: not-allowed;
 }
 
@@ -2548,7 +2549,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 }
 .voice-sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
 .voice-sample-row > div { flex: 1 1 240px; overflow-wrap: anywhere; }
-.voice-sample-row a { text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
+.voice-sample-row a { color: var(--orange-text-aa); text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
 .voice-sample-row button { min-height: 46px; }
 .voice-sample-row .error-message { flex-basis: 100%; }
 .voice-sample-confirm { flex-basis: 100%; padding: 12px 14px; border: 1px solid var(--hairline-2, var(--hairline)); border-radius: 8px; background: var(--paper-2, var(--paper)); }
@@ -3449,6 +3450,8 @@ function parseYYYYMMDD(dateStr) {
 // Matches Python convey/utils.py format_date_short()
 function formatDateShort(dateStr) {
   if (!dateStr) return null;
+  // One rule for a day across the journal: the shared formatter's.
+  if (window.JournalFormat?.day && /^\d{8}$/.test(dateStr)) return window.JournalFormat.day(dateStr);
 
   // Handle YYYYMMDD format
   if (!/^\d{8}$/.test(dateStr)) {
@@ -5992,6 +5995,11 @@ function setJournalEditLoading(note, typeLabel) {
     button.onclick = null;
     button.title = '';
   });
+  // a merge starts from a record too
+  const mergeTarget = document.getElementById('journal-detail-merge-target');
+  if (mergeTarget) mergeTarget.disabled = true;
+  const mergeButton = document.getElementById('journal-detail-merge-btn');
+  if (mergeButton) mergeButton.disabled = true;
   const nameField = document.getElementById('journal-detail-edit-name');
   if (nameField) nameField.value = '';
   const akaField = document.getElementById('journal-detail-edit-akas');
@@ -6011,6 +6019,27 @@ function setJournalEditReady() {
   if (fields) fields.disabled = false;
   const noteEl = document.getElementById('journal-detail-edit-note');
   if (noteEl) noteEl.hidden = true;
+}
+
+// An address that opens on one entity starts its read beside the list's,
+// instead of after it: the detail no longer waits for the whole list first.
+let earlyJournalEntityRead = null;
+
+function startEarlyJournalEntityRead() {
+  const entityId = location.hash.slice(1);
+  if (currentFacet || !entityId) return null;
+  earlyJournalEntityRead = {
+    id: entityId,
+    promise: fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`).then(response => response.json()),
+  };
+  return earlyJournalEntityRead.promise;
+}
+
+function readJournalEntity(entityId) {
+  const early = earlyJournalEntityRead;
+  earlyJournalEntityRead = null;
+  if (early && early.id === entityId) return early.promise;
+  return fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`).then(response => response.json());
 }
 
 function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
@@ -6052,8 +6081,7 @@ function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
   voiceSamplesRequest += 1;
 
   // Fetch journal entity details
-  fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`)
-    .then(response => response.json())
+  readJournalEntity(entityId)
     .then(data => {
       if (!detailObservationTokenCurrent(openToken)) return;
       if (data.error) {
@@ -7231,12 +7259,43 @@ function blockJournalEntity() {
     // Navigate back to list and reload
     navigateToList();
     refreshEntitiesAfterMutation();
+    showHiddenReceipt(entityId);
   })
   .catch(error => {
     console.error('Error hiding entity:', error);
     showInlineError('block-action-error', window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.hide.entity'));
     btn.disabled = false;
     btn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.hide');
+  });
+}
+
+// A hide from the entity's page leaves it, so the receipt carries the way back.
+function showHiddenReceipt(entityId) {
+  window.AppServices?.notifications?.show({
+    app: 'entities',
+    icon: 'eye-off',
+    title: window.JournalI18n.render('journal.window.entities.hide.done.count', [...entityCountArgs('hidden', 1)]),
+    dismissible: true,
+    autoDismiss: 8000,
+    buttons: [{
+      label: window.JournalI18n.render('journal.window.entities.visible.text.unhide'),
+      dismiss: true,
+      onClick: () => fetch(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/unblock`, { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) throw new Error(data.detail || data.error);
+          refreshEntitiesAfterMutation();
+        })
+        .catch(error => {
+          window.logError?.(error, { context: 'entities: unhide from receipt failed' });
+          window.AppServices?.notifications?.show({
+            app: 'entities',
+            icon: 'eye-off',
+            title: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.unhide.entity'),
+            dismissible: true,
+          });
+        }),
+    }],
   });
 }
 
@@ -8954,6 +9013,8 @@ async function loadEntityScopeMetadata(stateLoaded = null) {
 
 function refreshEntitiesAfterMutation() {
   scopeMetadataDirty = true;
+  // the tidy-up groups count what a hide or delete just changed
+  loadTidyGroups();
   return loadEntities();
 }
 
@@ -8968,8 +9029,12 @@ async function initEntities() {
     return;
   }
   loadEntityTypes();  // Load entity types first for UI elements
+  const earlyEntity = startEarlyJournalEntityRead();
   entitiesFirstDraw = loadEntities();
-  loadTidyGroups();
+  // The tidy card belongs to the list; on an address that opens one entity
+  // it waits for that entity, rather than compete with it.
+  if (earlyEntity) earlyEntity.catch(() => {}).then(() => loadTidyGroups());
+  else loadTidyGroups();
 
   // Entity search
   const entitySearchInput = document.getElementById('entity-search');
