@@ -48,7 +48,7 @@ use crate::backend::confidential_v2::{
     open_hosted_v2_session_for_input, recognize_retained_audio_with_reopen,
 };
 use crate::backend::parakeet_cpp::{WordContractError, parse_verbose_json};
-use crate::speech::{ModelInfo, Recognition};
+use crate::speech::{ModelInfo, Recognition, needs_seam_space, seam_spacing_for_hosted_language};
 
 /// The confidential ASR shim bounds a request by BYTES, not by duration.
 ///
@@ -424,6 +424,7 @@ pub(crate) struct HostedV2Runner<'a> {
     session: Option<ActiveHostedV2Session>,
     pinned_tuple: Option<HostedSpeechCapability>,
     recording_requires_exact_f32: bool,
+    last_emitted_char: Option<char>,
 }
 
 impl<'a> HostedV2Runner<'a> {
@@ -454,6 +455,7 @@ impl<'a> HostedV2Runner<'a> {
             session: None,
             pinned_tuple: None,
             recording_requires_exact_f32: false,
+            last_emitted_char: None,
         }
     }
 
@@ -486,7 +488,7 @@ impl<'a> HostedV2Runner<'a> {
         let observation = self.observation;
         let nvattest_dir = platform_nvattest_dir(config, journal_path);
 
-        recognize_retained_audio_with_reopen(
+        let (mut recognition, info) = recognize_retained_audio_with_reopen(
             &mut self.session,
             &mut self.pinned_tuple,
             pcm_16k_mono,
@@ -511,7 +513,28 @@ impl<'a> HostedV2Runner<'a> {
             },
             checkpoint,
             service_io,
-        )
+        )?;
+
+        if !recognition.spans.is_empty() {
+            if let Some(prev_ch) = self.last_emitted_char {
+                let mut left_buf = [0u8; 4];
+                let left_str = prev_ch.encode_utf8(&mut left_buf);
+                let spacing = seam_spacing_for_hosted_language(self.language_tag);
+                if needs_seam_space(spacing, left_str, &recognition.spans[0].text) {
+                    recognition.spans[0].text.insert(0, ' ');
+                }
+            }
+            if let Some(ch) = recognition
+                .spans
+                .iter()
+                .rev()
+                .find_map(|s| s.text.chars().next_back())
+            {
+                self.last_emitted_char = Some(ch);
+            }
+        }
+
+        Ok((recognition, info))
     }
 }
 
@@ -2998,5 +3021,428 @@ mod tests {
             .expect("baseline v1 transcription route");
         assert!(probe_pos < v1_pos);
         assert!(!wire.contains("/v2/audio/transcriptions"));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn hosted_v2_runner_inter_interval_spacing_and_partial_failure_semantics() {
+        use std::collections::VecDeque;
+        use std::io::{self, Read, Write};
+        use std::sync::Arc;
+        use std::sync::atomic::AtomicBool;
+
+        use solstone_core_observe_audio::{SpeechInterval, VadResult};
+        use solstone_core_spp_ratls::{SystemAdmissionClock, Trailing};
+        use solstone_core_system::speech_routing::{
+            HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
+            HostedSpeechCapability, HostedV2Precision, HostedV2SampleInput,
+        };
+
+        use super::{
+            ConfidentialIoPhase, HostedV2Runner, HostedV2TestTransport,
+            install_hosted_v2_test_transport,
+        };
+
+        type V2Handler = Arc<dyn Fn(usize, &Value) -> (u16, Vec<u8>) + Send + Sync>;
+
+        struct ScriptedV2HttpStream {
+            handler: V2Handler,
+            req_idx: usize,
+            write_buf: Vec<u8>,
+            read_buf: VecDeque<u8>,
+        }
+
+        impl ScriptedV2HttpStream {
+            fn new(handler: V2Handler) -> Self {
+                Self {
+                    handler,
+                    req_idx: 0,
+                    write_buf: Vec::new(),
+                    read_buf: VecDeque::new(),
+                }
+            }
+
+            fn maybe_enqueue_response(&mut self) {
+                if !self.read_buf.is_empty() {
+                    return;
+                }
+                let Some(hdr_end) = self.write_buf.windows(4).position(|w| w == b"\r\n\r\n") else {
+                    return;
+                };
+                let hdr = std::str::from_utf8(&self.write_buf[..hdr_end]).unwrap();
+                let body_start = hdr_end + 4;
+                if hdr.starts_with("GET /solstone-admission ") {
+                    self.write_buf.drain(..body_start);
+                    self.read_buf
+                        .extend(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
+                    return;
+                }
+                let cl: usize = hdr
+                    .lines()
+                    .find_map(|ln| {
+                        let (k, v) = ln.split_once(':')?;
+                        k.eq_ignore_ascii_case("content-length")
+                            .then(|| v.trim().parse().ok())
+                            .flatten()
+                    })
+                    .unwrap_or(0);
+                if self.write_buf.len() < body_start + cl {
+                    return;
+                }
+                let body = self.write_buf[body_start..body_start + cl].to_vec();
+                self.write_buf.drain(..body_start + cl);
+                let marker = b"name=\"meta\"\r\nContent-Type: application/json\r\n\r\n";
+                let m_start = body
+                    .windows(marker.len())
+                    .position(|w| w == marker)
+                    .expect("meta part")
+                    + marker.len();
+                let m_end = body[m_start..]
+                    .windows(2)
+                    .position(|w| w == b"\r\n")
+                    .expect("meta end")
+                    + m_start;
+                let meta: Value = serde_json::from_slice(&body[m_start..m_end]).unwrap();
+                let idx = self.req_idx;
+                self.req_idx += 1;
+                let (status, resp_body) = (self.handler)(idx, &meta);
+                let reason = if status == 200 { "OK" } else { "Error" };
+                let resp = format!(
+                    "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+                    resp_body.len()
+                );
+                self.read_buf.extend(resp.as_bytes());
+                self.read_buf.extend(resp_body);
+            }
+        }
+
+        impl Read for ScriptedV2HttpStream {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                self.maybe_enqueue_response();
+                let mut n = 0;
+                while n < buf.len() {
+                    let Some(b) = self.read_buf.pop_front() else {
+                        break;
+                    };
+                    buf[n] = b;
+                    n += 1;
+                }
+                Ok(n)
+            }
+        }
+
+        impl Write for ScriptedV2HttpStream {
+            fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+                self.write_buf.extend_from_slice(buf);
+                Ok(buf.len())
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+
+        impl AttestedIo for ScriptedV2HttpStream {
+            fn set_io_timeout(&mut self, _timeout: Option<Duration>) -> io::Result<()> {
+                Ok(())
+            }
+
+            fn set_io_deadline(&mut self, _deadline: Option<std::time::Instant>) -> io::Result<()> {
+                Ok(())
+            }
+
+            fn trailing_after_body(&mut self) -> io::Result<Trailing> {
+                Ok(Trailing::None)
+            }
+        }
+
+        let make_v2_json = |meta: &Value, frags: Value| -> (u16, Vec<u8>) {
+            let text: String = frags
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|f| f["join"].as_str().unwrap())
+                .collect::<String>()
+                .trim()
+                .to_owned();
+            (
+                200,
+                serde_json::to_vec(&json!({
+                    "protocol_version": 2,
+                    "request_id": meta["request_id"],
+                    "profile_id": meta["profile_id"],
+                    "sample_rate": meta["sample_rate"],
+                    "samples_len": meta["samples_len"],
+                    "audio_sha256": meta["audio_sha256"],
+                    "precision": "token_onset",
+                    "text": text,
+                    "fragments": frags,
+                }))
+                .unwrap(),
+            )
+        };
+
+        fn test_pcr() -> String {
+            "a".repeat(64)
+        }
+        fn test_verdict() -> CompositeVerdict {
+            let mut v = verdict();
+            v.cpu.pcr_sha256 = test_pcr();
+            v
+        }
+
+        let make_vad = |speech_segments: Vec<SpeechInterval>, audio_len: usize| VadResult {
+            duration_s: audio_len as f64 / 16_000.0,
+            speech_duration_s: speech_segments.iter().map(|(s, e)| e - s).sum(),
+            has_speech: true,
+            speech_segments,
+            noisy_rms: None,
+            noisy_s: 0.0,
+            loud_windows: 0,
+            speech_loud_windows: 0,
+        };
+
+        let run_intervals = |lang: &str,
+                             profile_id: &str,
+                             vad_segments: Vec<SpeechInterval>,
+                             audio_len: usize,
+                             interval_frags: Vec<Value>| {
+            let caps = HostedSpeechCapabilities::with_capability(HostedSpeechCapability {
+                image_pcr_sha256: test_pcr(),
+                language_tag: lang.to_owned(),
+                profile_id: profile_id.to_owned(),
+                protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+                sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+                max_window_samples: 240_000,
+                overlap_samples: 24_000,
+                precision: HostedV2Precision::TokenOnset,
+                sample_input: HostedV2SampleInput::Pcm16OrF32Le,
+            });
+            let frags_arc = Arc::new(interval_frags);
+            let _guard = install_hosted_v2_test_transport(HostedV2TestTransport {
+                readiness: Box::new(|_| NvattestEnsureStatus::AlreadyInstalled),
+                establish: Box::new(move |_, _, _| {
+                    let frags_cb = frags_arc.clone();
+                    let stream = ScriptedV2HttpStream::new(Arc::new(move |idx, meta| {
+                        make_v2_json(meta, frags_cb[idx].clone())
+                    }));
+                    Ok((test_verdict(), Box::new(stream)))
+                }),
+                make_clock: Box::new(|| Box::new(SystemAdmissionClock)),
+            });
+            let active = active_config();
+            let store = AttestationStateStore::new();
+            let mut runner = HostedV2Runner::new(
+                lang,
+                profile_id,
+                "en-US",
+                Path::new("/unused"),
+                &active,
+                &store,
+                &caps,
+                &|| Ok(()),
+                &|_| {},
+                None,
+            );
+            let vad = make_vad(vad_segments, audio_len);
+            let audio = vec![0.0625_f32; audio_len];
+            let (rec, _) =
+                crate::stage::transcribe_retained_intervals(&audio, None, &vad, |samples| {
+                    runner.recognize_interval(samples)
+                })
+                .expect("transcribe_retained_intervals must succeed");
+            let stmts = crate::stage::statements_from_spans(&rec.spans, None);
+            (rec, stmts)
+        };
+
+        // 1. Telugu (AlwaysSpace):
+        //    - Interval 0 [0.0..1.25s]: "ఇది" @ 0.90 s
+        //    - Interval 1 [1.25..2.75s]: "మంచి" @ local 0.15 s -> global 1.40 s (gap 0.50 s < 0.8 s -> stays in stmt 0!)
+        //    - Interval 2 [2.75..4.00s]: empty (0 spans) -> preserves last_emitted_char='ి'
+        //    - Interval 3 [4.00..6.25s]: "వచ్చింది" @ local 0.50 s -> global 4.50 s (gap 3.10 s >= 0.8 s -> new stmt 1!)
+        //    - Interval 4 [6.25..8.00s]: " ఇక్కడ" (already leading space) -> must NOT double-space
+        let (te_rec, te_stmts) = run_intervals(
+            "te",
+            "indic-600m-ext2-r1-te",
+            vec![(0.0, 1.0), (1.5, 2.5), (3.0, 3.5), (4.5, 5.5), (7.0, 8.0)],
+            128_000,
+            vec![
+                json!([{"join": "ఇది", "start_sample": 14_400, "end_sample": 14_400, "confidence": null}]),
+                json!([{"join": "మంచి", "start_sample": 2_400, "end_sample": 2_400, "confidence": null}]),
+                json!([]),
+                json!([{"join": "వచ్చింది", "start_sample": 8_000, "end_sample": 8_000, "confidence": null}]),
+                json!([{"join": " ఇక్కడ", "start_sample": 12_000, "end_sample": 12_000, "confidence": null}]),
+            ],
+        );
+        assert_eq!(te_rec.text, "ఇది మంచి వచ్చింది ఇక్కడ");
+        assert_eq!(te_rec.spans[1].text, " మంచి");
+        assert_eq!(te_rec.spans[2].text, " వచ్చింది");
+        assert_eq!(te_rec.spans[3].text, " ఇక్కడ");
+        assert_eq!(te_stmts.len(), 3);
+        assert_eq!(te_stmts[0]["text"], "ఇది మంచి");
+        assert_eq!(te_stmts[1]["text"], "వచ్చింది");
+        assert_eq!(te_stmts[1]["tokens"][0]["token"], " వచ్చింది");
+        assert_eq!(te_stmts[2]["tokens"][0]["token"], " ఇక్కడ");
+
+        // 2. Thai (MixedLatinWordBoundary):
+        //    "gbp" -> "จานนึง" inserts single space (" จานนึง"); "จานนึง" -> "ครับ" stays unspaced!
+        let (th_rec, _) = run_intervals(
+            "th",
+            "pathumma-0.6b-ext2-r1-th",
+            vec![(0.0, 1.0), (1.4, 2.4), (2.8, 3.8)],
+            64_000,
+            vec![
+                json!([{"join": "gbp", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+                json!([{"join": "จานนึง", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+                json!([{"join": "ครับ", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+            ],
+        );
+        assert_eq!(th_rec.spans[1].text, " จานนึง");
+        assert_eq!(th_rec.spans[2].text, "ครับ");
+        assert_eq!(th_rec.text, "gbp จานนึงครับ");
+
+        // 3. Mandarin (MixedLatinWordBoundary):
+        //    "中文" -> "测试" stays unspaced; "测试" -> "Bay" inserts single space!
+        let (zh_rec, _) = run_intervals(
+            "zh-Hans",
+            "x-asr-zh-en-ext2-r1-zh-hans",
+            vec![(0.0, 1.0), (1.4, 2.4), (2.8, 3.8)],
+            64_000,
+            vec![
+                json!([{"join": "中文", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+                json!([{"join": "测试", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+                json!([{"join": "Bay", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+            ],
+        );
+        assert_eq!(zh_rec.spans[1].text, "测试");
+        assert_eq!(zh_rec.spans[2].text, " Bay");
+        assert_eq!(zh_rec.text, "中文测试 Bay");
+
+        // 4. Partial failure on interval 1 (HTTP 504): leaves last_emitted_char unchanged,
+        //    poisons session (0 reopens on follow-up call), and aborts transcribe_retained_intervals.
+        let opens = Arc::new(AtomicUsize::new(0));
+        let opens_cb = opens.clone();
+        let caps = HostedSpeechCapabilities::with_capability(HostedSpeechCapability {
+            image_pcr_sha256: test_pcr(),
+            language_tag: "te".to_owned(),
+            profile_id: "indic-600m-ext2-r1-te".to_owned(),
+            protocol_version: HOSTED_SPEECH_V2_PROTOCOL,
+            sample_rate: HOSTED_SPEECH_V2_SAMPLE_RATE,
+            max_window_samples: 240_000,
+            overlap_samples: 24_000,
+            precision: HostedV2Precision::TokenOnset,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
+        });
+        let _guard = install_hosted_v2_test_transport(HostedV2TestTransport {
+            readiness: Box::new(|_| NvattestEnsureStatus::AlreadyInstalled),
+            establish: Box::new(move |_, _, _| {
+                opens_cb.fetch_add(1, Ordering::SeqCst);
+                let stream = ScriptedV2HttpStream::new(Arc::new(move |idx, meta| {
+                    if idx == 0 {
+                        make_v2_json(
+                            meta,
+                            json!([{"join": "ఇది", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+                        )
+                    } else {
+                        (
+                            504,
+                            b"{\"protocol_version\":2,\"reason\":\"request_timeout\",\"error\":\"timeout\"}"
+                                .to_vec(),
+                        )
+                    }
+                }));
+                Ok((test_verdict(), Box::new(stream)))
+            }),
+            make_clock: Box::new(|| Box::new(SystemAdmissionClock)),
+        });
+        let active = active_config();
+        let store = AttestationStateStore::new();
+        let mut runner = HostedV2Runner::new(
+            "te",
+            "indic-600m-ext2-r1-te",
+            "en-US",
+            Path::new("/unused"),
+            &active,
+            &store,
+            &caps,
+            &|| Ok(()),
+            &|_| {},
+            None,
+        );
+        let vad_two = make_vad(vec![(0.0, 1.0), (1.5, 2.5)], 40_000);
+        let err = crate::stage::transcribe_retained_intervals(
+            &vec![0.0625_f32; 40_000],
+            None,
+            &vad_two,
+            |samples| runner.recognize_interval(samples),
+        )
+        .unwrap_err();
+        assert_deferred_reason(err, "hosted_transcribe_backpressure");
+        assert_eq!(runner.last_emitted_char, Some('ి'));
+        assert!(runner.session.as_ref().unwrap().is_poisoned());
+        let follow_up_err = runner
+            .recognize_interval(&[0.0625_f32; 16_000])
+            .unwrap_err();
+        assert_deferred_reason(follow_up_err, "hosted_transcribe_unreachable");
+        assert_eq!(
+            opens.load(Ordering::SeqCst),
+            1,
+            "poisoned runner must never reopen"
+        );
+
+        // 5. Cancellation on interval 1: returns Cancelled, leaves last_emitted_char unchanged,
+        //    and aborts transcribe_retained_intervals with zero partial output.
+        let cancel_after_first = AtomicBool::new(false);
+        let reqs_cancel = Arc::new(AtomicUsize::new(0));
+        let reqs_cancel_cb = reqs_cancel.clone();
+        let _guard_cancel = install_hosted_v2_test_transport(HostedV2TestTransport {
+            readiness: Box::new(|_| NvattestEnsureStatus::AlreadyInstalled),
+            establish: Box::new(move |_, _, _| {
+                let rc = reqs_cancel_cb.clone();
+                let stream = ScriptedV2HttpStream::new(Arc::new(move |_, meta| {
+                    rc.fetch_add(1, Ordering::SeqCst);
+                    make_v2_json(
+                        meta,
+                        json!([{"join": "ఇది", "start_sample": 1_600, "end_sample": 1_600, "confidence": null}]),
+                    )
+                }));
+                Ok((test_verdict(), Box::new(stream)))
+            }),
+            make_clock: Box::new(|| Box::new(SystemAdmissionClock)),
+        });
+        let cancel_checkpoint = || {
+            if cancel_after_first.load(Ordering::SeqCst) {
+                Err(TranscribeError::Cancelled)
+            } else {
+                Ok(())
+            }
+        };
+        let cancel_service_io = |phase| {
+            if phase == ConfidentialIoPhase::ResponseFinished {
+                cancel_after_first.store(true, Ordering::SeqCst);
+            }
+        };
+        let mut cancel_runner = HostedV2Runner::new(
+            "te",
+            "indic-600m-ext2-r1-te",
+            "en-US",
+            Path::new("/unused"),
+            &active,
+            &store,
+            &caps,
+            &cancel_checkpoint,
+            &cancel_service_io,
+            None,
+        );
+        let cancel_err = crate::stage::transcribe_retained_intervals(
+            &vec![0.0625_f32; 40_000],
+            None,
+            &vad_two,
+            |samples| cancel_runner.recognize_interval(samples),
+        )
+        .unwrap_err();
+        assert!(matches!(cancel_err, TranscribeError::Cancelled));
+        assert_eq!(cancel_runner.last_emitted_char, Some('ి'));
+        assert_eq!(reqs_cancel.load(Ordering::SeqCst), 1);
     }
 }

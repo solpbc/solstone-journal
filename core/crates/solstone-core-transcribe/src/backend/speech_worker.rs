@@ -497,7 +497,7 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
     }
 }
 
-fn seam_spacing_for_adapter(adapter: wire::AdapterKind) -> SeamSpacing {
+pub(crate) fn seam_spacing_for_adapter(adapter: wire::AdapterKind) -> SeamSpacing {
     match adapter {
         wire::AdapterKind::SherpaNemoCtcV1 => SeamSpacing::AlwaysSpace,
         wire::AdapterKind::SherpaNemoTransducerV1

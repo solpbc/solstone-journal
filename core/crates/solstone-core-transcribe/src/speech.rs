@@ -171,16 +171,16 @@ impl StreamingNfc {
     }
 }
 
-/// Policy governing synthetic ASCII space insertion across window seams where
-/// token 0 of the following window lost its leading SentencePiece separator.
-#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
+/// Policy governing synthetic ASCII space insertion across window and
+/// inter-interval seams where token 0 of the following window lost its leading
+/// SentencePiece separator.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SeamSpacing {
     /// Never insert synthetic spaces across window seams (Parakeet baseline).
     #[cfg(any(test, target_os = "linux", windows))]
     None,
-    /// Always insert a space across non-overlapping/fallback seams unless
-    /// whitespace is already present (space-delimited Indic CTC adapters).
+    /// Always insert a space across non-overlapping/fallback/inter-interval seams
+    /// unless whitespace is already present (space-delimited scripts).
     AlwaysSpace,
     /// Preserve unspaced Thai/Myanmar/Han joins across seams while inserting a
     /// single space when Latin/ASCII word boundaries (or unspaced-script <->
@@ -189,7 +189,23 @@ pub(crate) enum SeamSpacing {
     MixedLatinWordBoundary,
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
+/// Resolve the shared seam-spacing policy for a hosted speech v2 language tag.
+///
+/// Only scripts classified as unspaced by [`is_unspaced_script`] (Thai,
+/// Myanmar, and Han) map to [`SeamSpacing::MixedLatinWordBoundary`]; all other
+/// languages use [`SeamSpacing::AlwaysSpace`].
+pub(crate) fn seam_spacing_for_hosted_language(language_tag: &str) -> SeamSpacing {
+    let primary = language_tag.split(['-', '_']).next().unwrap_or("");
+    if primary.eq_ignore_ascii_case("th")
+        || primary.eq_ignore_ascii_case("my")
+        || primary.eq_ignore_ascii_case("zh")
+    {
+        SeamSpacing::MixedLatinWordBoundary
+    } else {
+        SeamSpacing::AlwaysSpace
+    }
+}
+
 fn is_unspaced_script(ch: char) -> bool {
     matches!(
         ch as u32,
@@ -205,12 +221,10 @@ fn is_unspaced_script(ch: char) -> bool {
     )
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
 fn is_spaced_word_char(ch: char) -> bool {
     ch.is_alphanumeric() && !is_unspaced_script(ch)
 }
 
-#[cfg(any(test, target_os = "linux", target_os = "macos", windows))]
 pub(crate) fn needs_seam_space(spacing: SeamSpacing, left: &str, right: &str) -> bool {
     if left.is_empty()
         || right.is_empty()
@@ -240,6 +254,89 @@ pub(crate) fn needs_seam_space(spacing: SeamSpacing, left: &str, right: &str) ->
     }
 }
 
+/// One bounded PCM window slice with its nominal disjoint committed range on
+/// the caller's retained-interval timeline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct BoundedWindow {
+    pub(crate) slice_start: usize,
+    pub(crate) slice_end: usize,
+    pub(crate) committed_start: usize,
+    pub(crate) committed_end: usize,
+    pub(crate) is_last: bool,
+}
+
+impl BoundedWindow {
+    /// Whether this window owns a span whose start falls at `start_sample`
+    /// under fallback midpoint splitting.
+    pub(crate) fn owns(&self, start_sample: usize) -> bool {
+        start_sample >= self.committed_start
+            && (start_sample < self.committed_end
+                || (self.is_last && start_sample == self.committed_end))
+    }
+}
+
+/// Plan bounded windows of at most `max_window` samples with `overlap` samples
+/// between adjacent windows and midpoint committed boundaries.
+///
+/// Returns `None` if `max_window == 0` or `overlap >= max_window`.
+pub(crate) fn plan_bounded_windows(
+    total_samples: usize,
+    max_window: usize,
+    overlap: usize,
+) -> Option<Vec<BoundedWindow>> {
+    if max_window == 0 || overlap >= max_window {
+        return None;
+    }
+    if total_samples == 0 {
+        return Some(Vec::new());
+    }
+    if total_samples <= max_window {
+        return Some(vec![BoundedWindow {
+            slice_start: 0,
+            slice_end: total_samples,
+            committed_start: 0,
+            committed_end: total_samples,
+            is_last: true,
+        }]);
+    }
+    let step = max_window - overlap;
+    let mut slices = Vec::new();
+    let mut start = 0;
+    while start < total_samples {
+        let end = total_samples.min(start.saturating_add(max_window));
+        slices.push((start, end));
+        if end == total_samples {
+            break;
+        }
+        start += step;
+    }
+
+    let count = slices.len();
+    let mut windows = Vec::with_capacity(count);
+    for (idx, &(slice_start, slice_end)) in slices.iter().enumerate() {
+        let committed_start = if idx == 0 {
+            0
+        } else {
+            let prev_end = slices[idx - 1].1;
+            slice_start + (prev_end - slice_start) / 2
+        };
+        let committed_end = if idx + 1 == count {
+            total_samples
+        } else {
+            let next_start = slices[idx + 1].0;
+            next_start + (slice_end - next_start) / 2
+        };
+        windows.push(BoundedWindow {
+            slice_start,
+            slice_end,
+            committed_start,
+            committed_end,
+            is_last: idx + 1 == count,
+        });
+    }
+    Some(windows)
+}
+
 /// Decode one retained interval. A failed window discards the entire interval.
 #[cfg(any(test, target_os = "linux", windows))]
 pub(crate) fn recognize_windows<E>(
@@ -260,7 +357,36 @@ pub(crate) fn recognize_windows_with_spacing<E>(
     seam_spacing: SeamSpacing,
     mut decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
 ) -> Result<Recognition, E> {
-    let windows = policy.plan(pcm.len());
+    let windows: Vec<BoundedWindow> = policy
+        .plan(pcm.len())
+        .into_iter()
+        .map(|chunk| BoundedWindow {
+            slice_start: chunk.slice_start,
+            slice_end: chunk.slice_end,
+            committed_start: chunk.committed_start,
+            committed_end: chunk.committed_end,
+            is_last: chunk.is_last,
+        })
+        .collect();
+    recognize_planned_windows_with_spacing(
+        pcm,
+        &windows,
+        solstone_core_parakeet_wire::SAMPLE_RATE,
+        seam_spacing,
+        |_idx, _window, slice| decode(slice),
+    )
+}
+
+/// Decode one retained interval across pre-planned [`BoundedWindow`] slices
+/// using shared grapheme-aware overlap reconciliation, [`SeamSpacing`],
+/// monotonic timestamp clamping, and Unicode NFC normalization.
+pub(crate) fn recognize_planned_windows_with_spacing<E>(
+    pcm: &[f32],
+    windows: &[BoundedWindow],
+    sample_rate: u32,
+    seam_spacing: SeamSpacing,
+    mut decode: impl FnMut(usize, BoundedWindow, &[f32]) -> Result<Recognition, E>,
+) -> Result<Recognition, E> {
     if windows.is_empty() {
         return Ok(Recognition {
             spans: Vec::new(),
@@ -268,13 +394,19 @@ pub(crate) fn recognize_windows_with_spacing<E>(
         });
     }
     if windows.len() == 1 {
-        return Ok(normalize_recognition_nfc(decode(pcm)?));
+        let win = windows[0];
+        return Ok(normalize_recognition_nfc(decode(
+            0,
+            win,
+            &pcm[win.slice_start..win.slice_end],
+        )?));
     }
-    let rate = f64::from(solstone_core_parakeet_wire::SAMPLE_RATE);
+    let rate = f64::from(sample_rate);
     let duration = pcm.len() as f64 / rate;
-    let mut window_units = Vec::with_capacity(windows.len());
-    for window in &windows {
-        let recognition = decode(&pcm[window.slice_start..window.slice_end])?;
+    let mut acc: Vec<AtomicUnit> = Vec::new();
+    let mut min_left_idx = 0usize;
+    for (idx, &window) in windows.iter().enumerate() {
+        let recognition = decode(idx, window, &pcm[window.slice_start..window.slice_end])?;
         let origin = window.slice_start as f64 / rate;
         let placed = recognition
             .spans
@@ -285,31 +417,29 @@ pub(crate) fn recognize_windows_with_spacing<E>(
                 span
             })
             .collect();
-        window_units.push(group_atomic_units(placed));
-    }
-
-    let mut iter = window_units.into_iter();
-    let mut acc = iter.next().unwrap_or_default();
-    let mut min_left_idx = 0usize;
-    for (idx, mut next_units) in iter.enumerate() {
-        let prev_win = windows[idx];
-        let cur_win = windows[idx + 1];
-        if prev_win.slice_end <= cur_win.slice_start {
-            // Non-overlapping windows share no PCM; never deduplicate across them.
-            if !acc.is_empty() {
-                prepend_space_if_needed(seam_spacing, acc.last(), &mut next_units);
-            }
-            min_left_idx = acc.len();
-            acc.extend(next_units);
+        let mut next_units = group_atomic_units(placed);
+        if idx == 0 {
+            acc = next_units;
         } else {
-            min_left_idx = reconcile_overlap_pair(
-                &mut acc,
-                next_units,
-                prev_win,
-                cur_win,
-                min_left_idx,
-                seam_spacing,
-            );
+            let prev_win = windows[idx - 1];
+            if prev_win.slice_end <= window.slice_start {
+                // Non-overlapping windows share no PCM; never deduplicate across them.
+                if !acc.is_empty() {
+                    prepend_space_if_needed(seam_spacing, acc.last(), &mut next_units);
+                }
+                min_left_idx = acc.len();
+                acc.extend(next_units);
+            } else {
+                min_left_idx = reconcile_overlap_pair(
+                    &mut acc,
+                    next_units,
+                    prev_win,
+                    window,
+                    rate,
+                    min_left_idx,
+                    seam_spacing,
+                );
+            }
         }
     }
 
@@ -332,7 +462,6 @@ pub(crate) fn recognize_windows_with_spacing<E>(
     Ok(normalize_recognition_nfc(Recognition { spans, text }))
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn prepend_space_if_needed(
     seam_spacing: SeamSpacing,
     prev_last: Option<&AtomicUnit>,
@@ -353,7 +482,6 @@ fn prepend_space_if_needed(
     first.text.insert(0, ' ');
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[derive(Clone, Debug)]
 struct AtomicUnit {
     spans: Vec<SpeechSpan>,
@@ -363,7 +491,6 @@ struct AtomicUnit {
     end: f64,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn has_grapheme_boundary(left: &str, right: &str) -> bool {
     if left.is_empty() || right.is_empty() {
         return true;
@@ -395,7 +522,6 @@ fn crosses_nfc_boundary(left: &str, right: &str) -> bool {
     !is_nfc(&joined)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
     let mut units: Vec<AtomicUnit> = Vec::with_capacity(spans.len());
     for span in spans {
@@ -440,7 +566,6 @@ fn group_atomic_units(spans: Vec<SpeechSpan>) -> Vec<AtomicUnit> {
     units
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 struct GraphemeEntry {
     cluster: String,
     unit_idx: usize,
@@ -451,18 +576,29 @@ struct GraphemeEntry {
     end_s: f64,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
-fn flatten_graphemes(units: &[AtomicUnit], idx_offset: usize) -> Vec<GraphemeEntry> {
+const MAX_OVERLAP_GRAPHEMES: usize = 512;
+const MAX_OVERLAP_DP_CELLS: usize = (MAX_OVERLAP_GRAPHEMES + 1) * (MAX_OVERLAP_GRAPHEMES + 1);
+
+fn flatten_graphemes_bounded(
+    units: &[AtomicUnit],
+    idx_offset: usize,
+    max_graphemes: usize,
+) -> Option<Vec<GraphemeEntry>> {
     let mut entries = Vec::new();
     for (local_idx, unit) in units.iter().enumerate() {
         if unit.key.is_empty() {
             continue;
         }
+        let remaining = max_graphemes.saturating_sub(entries.len());
         let clusters: Vec<&str> = unit
             .key
             .graphemes(true)
             .filter(|g| !g.chars().all(char::is_whitespace))
+            .take(remaining.saturating_add(1))
             .collect();
+        if clusters.len() > remaining {
+            return None;
+        }
         let total = clusters.len();
         for (ci, cluster) in clusters.into_iter().enumerate() {
             entries.push(GraphemeEntry {
@@ -476,10 +612,23 @@ fn flatten_graphemes(units: &[AtomicUnit], idx_offset: usize) -> Vec<GraphemeEnt
             });
         }
     }
-    entries
+    Some(entries)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn checked_overlap_dp_cells(
+    left_len: usize,
+    right_len: usize,
+    max_cells: usize,
+) -> Option<(usize, usize)> {
+    if left_len == 0 || right_len == 0 {
+        return None;
+    }
+    let rows = left_len.checked_add(1)?;
+    let cols = right_len.checked_add(1)?;
+    let cells = rows.checked_mul(cols)?;
+    (cells <= max_cells).then_some((cols, cells))
+}
+
 fn trim_leading_non_ws_graphemes(unit: &mut AtomicUnit, mut to_drop: usize) -> bool {
     if to_drop == 0 {
         return !unit.spans.is_empty();
@@ -523,12 +672,12 @@ fn trim_leading_non_ws_graphemes(unit: &mut AtomicUnit, mut to_drop: usize) -> b
     true
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn reconcile_overlap_pair(
     acc: &mut Vec<AtomicUnit>,
     mut next_units: Vec<AtomicUnit>,
-    prev_win: solstone_core_parakeet_wire::chunk::PcmChunk,
-    cur_win: solstone_core_parakeet_wire::chunk::PcmChunk,
+    prev_win: BoundedWindow,
+    cur_win: BoundedWindow,
+    rate: f64,
     min_left_idx: usize,
     seam_spacing: SeamSpacing,
 ) -> usize {
@@ -540,7 +689,6 @@ fn reconcile_overlap_pair(
     const SINGLE_ANCHOR_MAX_DT: f64 = 0.35;
     const SINGLE_ANCHOR_MAX_CUT_DIST: f64 = 0.50;
 
-    let rate = f64::from(solstone_core_parakeet_wire::SAMPLE_RATE);
     let overlap_start_s = cur_win.slice_start as f64 / rate;
     let overlap_end_s = prev_win.slice_end as f64 / rate;
     let overlap_dur = (overlap_end_s - overlap_start_s).max(0.0);
@@ -568,15 +716,16 @@ fn reconcile_overlap_pair(
     }
     let r_end = r_end.min(MAX_CANDIDATE_UNITS);
 
-    let lg = flatten_graphemes(&acc[l_start..], l_start);
-    let rg = flatten_graphemes(&next_units[..r_end], 0);
-    let n = lg.len();
-    let m = rg.len();
-
-    if n > 0 && m > 0 {
-        let cols = m + 1;
-        let mut dp = vec![0_i32; (n + 1) * cols];
-        let mut bt = vec![0_u8; (n + 1) * cols]; // 1=diag, 2=up, 3=left
+    if let (Some(lg), Some(rg)) = (
+        flatten_graphemes_bounded(&acc[l_start..], l_start, MAX_OVERLAP_GRAPHEMES),
+        flatten_graphemes_bounded(&next_units[..r_end], 0, MAX_OVERLAP_GRAPHEMES),
+    ) && let Some((cols, cells)) =
+        checked_overlap_dp_cells(lg.len(), rg.len(), MAX_OVERLAP_DP_CELLS)
+    {
+        let n = lg.len();
+        let m = rg.len();
+        let mut dp = vec![0_i32; cells];
+        let mut bt = vec![0_u8; cells]; // 1=diag, 2=up, 3=left
         let mut best_score = 0_i32;
         let mut best_pos: Option<(usize, usize)> = None;
         let mut best_dist = f64::INFINITY;
@@ -1870,5 +2019,280 @@ mod tests {
                 "next syllable after U+104B must start the next statement"
             );
         }
+    }
+
+    #[cfg(any(target_os = "linux", windows))]
+    #[test]
+    fn parakeet_preserves_290s_direct_window_ceiling() {
+        let sr = solstone_core_parakeet_wire::SAMPLE_RATE as usize;
+        let audio_260s = vec![0.0_f32; 260 * sr];
+        let mut calls = 0usize;
+        let rec = recognize_windows(
+            &audio_260s,
+            solstone_core_parakeet_wire::chunk::AcousticWindows::PARAKEET,
+            |slice| {
+                calls += 1;
+                assert_eq!(slice.len(), audio_260s.len());
+                Ok::<_, ()>(Recognition {
+                    text: "direct".to_owned(),
+                    spans: vec![SpeechSpan {
+                        text: "direct".to_owned(),
+                        start: 1.0,
+                        end: 1.5,
+                        probability: Some(0.95),
+                        precision: Precision::Word,
+                    }],
+                })
+            },
+        )
+        .unwrap();
+        assert_eq!(calls, 1);
+        assert_eq!(rec.text, "direct");
+    }
+
+    #[test]
+    fn fallback_cut_at_skip_right_gt_zero_preserves_mid_word_bpe_continuation() {
+        // 4 s windows with 1.5 s overlap: win0 [0..4s], win1 [2.5..6.0s], cut at 3.25 s.
+        // Zero reliable lexical overlap between windows forces fallback cut. Window 1
+        // has a pre-cut token at 2.7 s (< 3.25 s) followed by a mid-word continuation
+        // fragment "er" at 3.4 s (skip_right == 1 > 0); reconciliation must NOT insert
+        // a synthetic space before "er".
+        let plan = plan_bounded_windows(96_000, 64_000, 24_000).unwrap();
+        assert_eq!(plan.len(), 2);
+        let pcm = vec![0.0_f32; 96_000];
+        let rec = recognize_planned_windows_with_spacing(
+            &pcm,
+            &plan,
+            16_000,
+            SeamSpacing::MixedLatinWordBoundary,
+            |idx, _, _| {
+                if idx == 0 {
+                    Ok::<_, ()>(Recognition {
+                        text: "pow".to_owned(),
+                        spans: vec![fragment("pow", 3.1)],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: "pre er".to_owned(),
+                        spans: vec![
+                            fragment("pre", 0.2), // global 2.7 s < cut 3.25 s (dropped -> skip_right = 1)
+                            fragment("er", 0.9), // global 3.4 s >= cut 3.25 s (mid-word BPE continuation)
+                        ],
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec.text, "power");
+    }
+
+    #[test]
+    fn hosted_seam_spacing_normalization_and_bounded_window_guards() {
+        for tag in [
+            "th", "TH", "th-TH", "my", "MY", "my-MM", "zh", "zh-Hans", "zh-hans", "ZH-CN", "zh_CN",
+        ] {
+            assert_eq!(
+                seam_spacing_for_hosted_language(tag),
+                SeamSpacing::MixedLatinWordBoundary,
+                "tag {tag:?} must use MixedLatinWordBoundary"
+            );
+        }
+        for tag in ["te", "TE", "te-IN", "hi", "hi-IN", "en-US"] {
+            assert_eq!(
+                seam_spacing_for_hosted_language(tag),
+                SeamSpacing::AlwaysSpace,
+                "tag {tag:?} must use AlwaysSpace"
+            );
+        }
+        // Every script mapped to MixedLatinWordBoundary must preserve adjacent native joins.
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "สวัสดี",
+            "ครับ"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "မြန်မာ",
+            "ဘာသာ"
+        ));
+        assert!(!needs_seam_space(
+            SeamSpacing::MixedLatinWordBoundary,
+            "中文",
+            "测试"
+        ));
+
+        // Burmese 10 s bounded windows (160_000 / 24_000) preserve starter-bounded multi-mark
+        // NFC, TokenOnset start == end semantics, and unspaced Myanmar seam joins across cuts.
+        let my_plan = plan_bounded_windows(240_000, 160_000, 24_000).unwrap();
+        assert_eq!(my_plan.len(), 2);
+        assert_eq!(my_plan[0].slice_end, 160_000);
+        assert_eq!(my_plan[1].slice_start, 136_000);
+        let my_pcm = vec![0.0_f32; 240_000];
+        let my_rec = recognize_planned_windows_with_spacing(
+            &my_pcm,
+            &my_plan,
+            16_000,
+            seam_spacing_for_hosted_language("my"),
+            |idx, _, _| {
+                if idx == 0 {
+                    Ok::<_, ()>(Recognition {
+                        text: String::new(),
+                        spans: vec![
+                            onset("မြန်", 8.80),
+                            onset("က", 9.10),
+                            onset("\u{103A}", 9.12),
+                            onset("\u{1037}", 9.14),
+                            onset("မာ", 9.40),
+                        ],
+                    })
+                } else {
+                    // Window 1 starts at 8.50 s (136_000 / 16_000).
+                    Ok(Recognition {
+                        text: String::new(),
+                        spans: vec![
+                            onset("မြန်", 0.32),
+                            onset("က", 0.62),
+                            onset("\u{103A}", 0.64),
+                            onset("\u{1037}", 0.66),
+                            onset("မာ", 0.92),
+                            onset("ဘာသာ", 1.80),
+                        ],
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert!(is_nfc(&my_rec.text));
+        assert_eq!(my_rec.text, "မြန်က\u{1037}\u{103A}မာဘာသာ");
+        let my_joined: String = my_rec.spans.iter().map(|s| s.text.as_str()).collect();
+        assert!(is_nfc(&my_joined));
+        assert_eq!(my_joined, my_rec.text);
+        for span in &my_rec.spans {
+            assert_eq!(
+                span.start, span.end,
+                "TokenOnset must preserve start == end"
+            );
+        }
+
+        // Invalid window bounds fail closed with None rather than panicking or looping.
+        assert_eq!(plan_bounded_windows(16_000, 0, 0), None);
+        assert_eq!(plan_bounded_windows(16_000, 16_000, 16_000), None);
+        assert_eq!(plan_bounded_windows(16_000, 16_000, 24_000), None);
+        assert_eq!(plan_bounded_windows(0, 16_000, 4_000), Some(Vec::new()));
+    }
+
+    #[test]
+    fn overlap_reconciliation_enforces_grapheme_and_dp_cell_bounds_and_folds_streaming() {
+        // 1. Checked DP cell budget rejects zero, over-budget, and overflowing dimensions.
+        assert_eq!(checked_overlap_dp_cells(0, 10, MAX_OVERLAP_DP_CELLS), None);
+        assert_eq!(checked_overlap_dp_cells(10, 0, MAX_OVERLAP_DP_CELLS), None);
+        assert_eq!(
+            checked_overlap_dp_cells(
+                MAX_OVERLAP_GRAPHEMES,
+                MAX_OVERLAP_GRAPHEMES,
+                MAX_OVERLAP_DP_CELLS
+            ),
+            Some((MAX_OVERLAP_GRAPHEMES + 1, MAX_OVERLAP_DP_CELLS))
+        );
+        assert_eq!(
+            checked_overlap_dp_cells(
+                MAX_OVERLAP_GRAPHEMES + 1,
+                MAX_OVERLAP_GRAPHEMES,
+                MAX_OVERLAP_DP_CELLS
+            ),
+            None
+        );
+        assert_eq!(
+            checked_overlap_dp_cells(usize::MAX, 2, MAX_OVERLAP_DP_CELLS),
+            None
+        );
+        assert_eq!(
+            checked_overlap_dp_cells(usize::MAX / 2, usize::MAX / 2, MAX_OVERLAP_DP_CELLS),
+            None
+        );
+
+        // 2. Bounded grapheme flattener stops cleanly at the budget without expanding huge spans.
+        let huge_span = SpeechSpan {
+            text: "a".repeat(MAX_OVERLAP_GRAPHEMES + 10_000),
+            start: 1.0,
+            end: 2.0,
+            probability: None,
+            precision: Precision::Word,
+        };
+        let huge_units = group_atomic_units(vec![huge_span]);
+        assert!(flatten_graphemes_bounded(&huge_units, 0, MAX_OVERLAP_GRAPHEMES).is_none());
+
+        let exact_span = SpeechSpan {
+            text: "a".repeat(MAX_OVERLAP_GRAPHEMES),
+            start: 1.0,
+            end: 2.0,
+            probability: None,
+            precision: Precision::Word,
+        };
+        let exact_units = group_atomic_units(vec![exact_span]);
+        assert_eq!(
+            flatten_graphemes_bounded(&exact_units, 0, MAX_OVERLAP_GRAPHEMES)
+                .unwrap()
+                .len(),
+            MAX_OVERLAP_GRAPHEMES
+        );
+
+        // 3. Over-budget overlap seam (single oversized span on each side > MAX_OVERLAP_GRAPHEMES)
+        //    falls back cleanly to midpoint ownership instead of allocating an unbounded DP matrix.
+        //    4 s windows, 1.5 s overlap -> win0 [0..4s], win1 [2.5..6s], cut @ 3.25 s.
+        let plan = plan_bounded_windows(96_000, 64_000, 24_000).unwrap();
+        let pcm = vec![0.0_f32; 96_000];
+        let oversized_a = "x".repeat(MAX_OVERLAP_GRAPHEMES + 200);
+        let oversized_b = "y".repeat(MAX_OVERLAP_GRAPHEMES + 200);
+        let rec = recognize_planned_windows_with_spacing(
+            &pcm,
+            &plan,
+            16_000,
+            SeamSpacing::AlwaysSpace,
+            |idx, _, _| {
+                if idx == 0 {
+                    Ok::<_, ()>(Recognition {
+                        text: oversized_a.clone(),
+                        spans: vec![fragment(&oversized_a, 2.8)],
+                    })
+                } else {
+                    Ok(Recognition {
+                        text: oversized_b.clone(),
+                        spans: vec![fragment(&oversized_b, 1.1)], // global 3.6 s >= 3.25 s (skip_right == 0)
+                    })
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(rec.spans.len(), 2);
+        assert_eq!(rec.spans[0].text, oversized_a);
+        assert_eq!(rec.spans[1].text, format!(" {oversized_b}"));
+        assert!(rec.spans[0].start <= rec.spans[1].start);
+
+        // 4. Streaming window fold aborts immediately on window 1 error without decoding window 2.
+        let plan3 = plan_bounded_windows(160_000, 64_000, 24_000).unwrap();
+        assert_eq!(plan3.len(), 4);
+        let pcm3 = vec![0.0_f32; 160_000];
+        let mut decoded_windows = Vec::new();
+        let err = recognize_planned_windows_with_spacing(
+            &pcm3,
+            &plan3,
+            16_000,
+            SeamSpacing::AlwaysSpace,
+            |idx, _, _| {
+                decoded_windows.push(idx);
+                if idx == 1 {
+                    Err("window_1_failed")
+                } else {
+                    Ok(Recognition {
+                        text: "ok".to_owned(),
+                        spans: vec![fragment("ok", 1.0)],
+                    })
+                }
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err, "window_1_failed");
+        assert_eq!(decoded_windows, vec![0, 1]);
     }
 }

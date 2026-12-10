@@ -12,6 +12,12 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
+use crate::TranscribeError;
+use crate::backend::confidential::{ConfidentialIoPhase, refuse_confidential_egress};
+use crate::speech::{
+    BoundedWindow, ModelInfo, Precision, Recognition, SpeechSpan, normalize_recognition_nfc,
+    plan_bounded_windows, recognize_planned_windows_with_spacing, seam_spacing_for_hosted_language,
+};
 use getrandom::fill as fill_random;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
@@ -38,11 +44,6 @@ pub(crate) use solstone_core_system::speech_routing::{
     HostedSpeechCapabilities, HostedSpeechCapability, HostedSpeechCapabilityTuple,
     HostedV2Precision, is_lowercase_hex, is_valid_hosted_capability_tuple,
 };
-use unicode_segmentation::UnicodeSegmentation;
-
-use crate::TranscribeError;
-use crate::backend::confidential::{ConfidentialIoPhase, refuse_confidential_egress};
-use crate::speech::{ModelInfo, Precision, Recognition, SpeechSpan};
 
 pub(crate) const PROTOCOL_VERSION: u16 = HOSTED_SPEECH_V2_PROTOCOL;
 pub(crate) const V2_TRANSCRIPTIONS_PATH: &str = "/v2/audio/transcriptions";
@@ -827,7 +828,10 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
         service_io: &dyn Fn(ConfidentialIoPhase),
     ) -> Result<Recognition, TranscribeError> {
         let decoded = self.recognize_window_raw(pcm_16k_mono, checkpoint, service_io)?;
-        Ok(window_to_recognition(decoded, self.tuple.sample_rate))
+        Ok(normalize_recognition_nfc(window_to_recognition(
+            decoded,
+            self.tuple.sample_rate,
+        )))
     }
 
     fn recognize_window_raw(
@@ -957,8 +961,8 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
         result
     }
 
-    /// Decode an arbitrarily long retained interval across overlapping windows
-    /// in exact integer sample coordinates with grapheme-safe seam splicing.
+    /// Decode an arbitrarily long retained interval across bounded windows using
+    /// the shared grapheme-aware overlap reconciler and seam-spacing policy.
     pub(crate) fn recognize_retained_audio(
         &mut self,
         pcm_16k_mono: &[f32],
@@ -982,43 +986,16 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
                 "the active attested engine image does not support exact float32 audio input for this speech profile",
             ));
         }
-        let plan = plan_integer_windows(
-            pcm_16k_mono.len(),
-            self.tuple.max_window_samples as usize,
-            self.tuple.overlap_samples as usize,
-        );
-        if plan.len() == 1 {
-            return self.recognize_window(pcm_16k_mono, checkpoint, service_io);
-        }
-
-        let mut merged_fragments: Vec<(String, usize, usize, Option<f64>)> = Vec::new();
-        for (idx, window) in plan.into_iter().enumerate() {
-            let decoded = self.recognize_window_raw(
-                &pcm_16k_mono[window.slice_start..window.slice_end],
-                checkpoint,
-                service_io,
-            )?;
-            append_owned_window_clusters(&mut merged_fragments, idx, window, &decoded.fragments);
-        }
-
-        let sample_rate = f64::from(self.tuple.sample_rate);
-        let precision = precision_to_speech_precision(self.tuple.precision);
-        let mut text = String::new();
-        let mut spans = Vec::with_capacity(merged_fragments.len());
-        for (join, start_abs, end_abs, confidence) in merged_fragments {
-            text.push_str(&join);
-            spans.push(SpeechSpan {
-                text: join,
-                start: start_abs as f64 / sample_rate,
-                end: end_abs as f64 / sample_rate,
-                probability: confidence,
-                precision,
-            });
-        }
-        Ok(Recognition {
-            text: text.trim().to_owned(),
-            spans,
-        })
+        let tuple = self.tuple.clone();
+        let plan = plan_hosted_v2_windows(pcm_16k_mono.len(), &tuple)?;
+        let seam_spacing = seam_spacing_for_hosted_language(&tuple.language_tag);
+        recognize_planned_windows_with_spacing(
+            pcm_16k_mono,
+            &plan,
+            tuple.sample_rate,
+            seam_spacing,
+            |_idx, _window, slice| self.recognize_window(slice, checkpoint, service_io),
+        )
     }
 }
 
@@ -1055,180 +1032,44 @@ fn window_to_recognition(decoded: DecodedV2Window, sample_rate: u32) -> Recognit
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct IntegerWindow {
-    slice_start: usize,
-    slice_end: usize,
-    keep_start: usize,
-    keep_end: usize,
-    is_last: bool,
-}
-
-fn plan_integer_windows(
+fn plan_hosted_v2_windows(
     total_samples: usize,
-    max_window: usize,
-    overlap: usize,
-) -> Vec<IntegerWindow> {
-    if total_samples <= max_window {
-        return vec![IntegerWindow {
-            slice_start: 0,
-            slice_end: total_samples,
-            keep_start: 0,
-            keep_end: total_samples,
-            is_last: true,
-        }];
+    tuple: &HostedSpeechCapability,
+) -> Result<Vec<BoundedWindow>, TranscribeError> {
+    if tuple.sample_rate == 0 {
+        return Err(deferred(
+            "hosted_v2_contract_failed",
+            "speech v2 capability sample rate must be positive",
+        ));
     }
-    let stride = max_window - overlap;
-    let mut slices = Vec::new();
-    let mut start = 0;
-    while start < total_samples {
-        let end = (start + max_window).min(total_samples);
-        slices.push((start, end));
-        if end == total_samples {
-            break;
-        }
-        start += stride;
+    let max_window = tuple.max_window_samples as usize;
+    let raw_overlap = tuple.overlap_samples as usize;
+    if max_window == 0 || raw_overlap >= max_window {
+        return Err(deferred(
+            "hosted_v2_contract_failed",
+            "speech v2 capability window bounds are invalid",
+        ));
     }
-
-    let mut windows = Vec::with_capacity(slices.len());
-    for (idx, &(slice_start, slice_end)) in slices.iter().enumerate() {
-        let keep_start = if idx == 0 {
-            0
-        } else {
-            let prev_end = slices[idx - 1].1;
-            slice_start + (prev_end - slice_start) / 2
-        };
-        let is_last = idx + 1 == slices.len();
-        let keep_end = if is_last {
-            total_samples
-        } else {
-            let next_start = slices[idx + 1].0;
-            next_start + (slice_end - next_start) / 2
-        };
-        windows.push(IntegerWindow {
-            slice_start,
-            slice_end,
-            keep_start,
-            keep_end,
-            is_last,
-        });
-    }
-    windows
-}
-
-struct AtomicGraphemeCluster {
-    base_start: usize,
-    fragments: Vec<(String, usize, usize, Option<f64>)>,
-}
-
-fn is_unspaced_thai_or_han_v2(ch: char) -> bool {
-    matches!(
-        ch as u32,
-        0x0E00..=0x0E7F
-            | 0x3005..=0x3007
-            | 0x3400..=0x4DBF
-            | 0x4E00..=0x9FFF
-            | 0xF900..=0xFAFF
-            | 0x20000..=0x323AF
-    )
-}
-
-fn is_spaced_word_char_v2(ch: char) -> bool {
-    ch.is_alphanumeric() && !is_unspaced_thai_or_han_v2(ch)
-}
-
-fn needs_v2_token0_seam_space(left: &str, right: &str) -> bool {
-    if left.is_empty()
-        || right.is_empty()
-        || left.ends_with(char::is_whitespace)
-        || right.starts_with(char::is_whitespace)
-    {
-        return false;
-    }
-    let (Some(l), Some(r)) = (left.chars().next_back(), right.chars().next()) else {
-        return false;
+    let effective_overlap = if tuple.precision == HostedV2Precision::WindowOnly {
+        0
+    } else {
+        raw_overlap
     };
-    let l_ascii_punct = matches!(l, ',' | '.' | '!' | '?' | ':' | ';' | ')' | ']' | '%');
-    (is_spaced_word_char_v2(l) && is_spaced_word_char_v2(r))
-        || (is_unspaced_thai_or_han_v2(l) && is_spaced_word_char_v2(r))
-        || (is_spaced_word_char_v2(l) && is_unspaced_thai_or_han_v2(r))
-        || (l_ascii_punct && (r.is_alphabetic() || is_unspaced_thai_or_han_v2(r)))
+    plan_bounded_windows(total_samples, max_window, effective_overlap).ok_or_else(|| {
+        deferred(
+            "hosted_v2_contract_failed",
+            "speech v2 capability window bounds are invalid",
+        )
+    })
 }
 
-fn append_owned_window_clusters(
-    merged_fragments: &mut Vec<(String, usize, usize, Option<f64>)>,
-    window_idx: usize,
-    window: IntegerWindow,
-    fragments: &[DecodedV2Fragment],
-) {
-    let clusters = group_atomic_grapheme_clusters(fragments, window.slice_start);
-    let mut is_first_kept_of_window = true;
-    for (cluster_idx, cluster) in clusters.into_iter().enumerate() {
-        let owns = if window.is_last {
-            cluster.base_start >= window.keep_start && cluster.base_start <= window.keep_end
-        } else {
-            cluster.base_start >= window.keep_start && cluster.base_start < window.keep_end
-        };
-        if !owns {
-            continue;
-        }
-        let mut frags = cluster.fragments;
-        if window_idx > 0
-            && is_first_kept_of_window
-            && cluster_idx == 0
-            && let (Some(prev), Some(first)) = (merged_fragments.last(), frags.first_mut())
-            && needs_v2_token0_seam_space(&prev.0, &first.0)
-        {
-            first.0.insert(0, ' ');
-        }
-        is_first_kept_of_window = false;
-        merged_fragments.extend(frags);
-    }
-}
-
-/// Group consecutive fragments whose concatenation forms an extended grapheme
-/// cluster (for example Telugu consonant + vowel/virama combining marks) so
-/// seam ownership never splits a cluster across adjacent windows.
-fn group_atomic_grapheme_clusters(
-    fragments: &[DecodedV2Fragment],
-    slice_start: usize,
-) -> Vec<AtomicGraphemeCluster> {
-    if fragments.is_empty() {
-        return Vec::new();
-    }
-    let mut full = String::new();
-    let mut byte_ranges: Vec<(usize, usize)> = Vec::with_capacity(fragments.len());
-    for frag in fragments {
-        let start = full.len();
-        full.push_str(&frag.join);
-        byte_ranges.push((start, full.len()));
-    }
-    let boundaries: BTreeSet<usize> = full.grapheme_indices(true).map(|(idx, _)| idx).collect();
-
-    let mut groups: Vec<AtomicGraphemeCluster> = Vec::new();
-    for (idx, frag) in fragments.iter().enumerate() {
-        let (byte_start, _) = byte_ranges[idx];
-        let abs_start = slice_start + frag.start_sample as usize;
-        let abs_end = slice_start + frag.end_sample as usize;
-        let starts_new_cluster = idx == 0 || boundaries.contains(&byte_start);
-        if starts_new_cluster {
-            groups.push(AtomicGraphemeCluster {
-                base_start: abs_start,
-                fragments: vec![(frag.join.clone(), abs_start, abs_end, frag.confidence)],
-            });
-        } else if let Some(last) = groups.last_mut() {
-            last.fragments
-                .push((frag.join.clone(), abs_start, abs_end, frag.confidence));
-        }
-    }
-    groups
-}
-
-/// Decode an arbitrarily long retained interval across overlapping integer-sample windows,
-/// reusing an open keep-alive session when valid and establishing ONE fresh attested session
-/// (repeating pre-channel check, RA-TLS attestation, `admit_verdict`, pre-probe expected-tuple
-/// verification, `ChannelAdmission`, and `send_admission_probe`) when no session is open or the
-/// prior session closed cleanly / reached cadence expiry.
+/// Decode an arbitrarily long retained interval across bounded windows using
+/// the shared grapheme-aware overlap reconciler, reusing an open keep-alive
+/// session when valid and establishing ONE fresh attested session (repeating
+/// pre-channel check, RA-TLS attestation, `admit_verdict`, pre-probe
+/// expected-tuple verification, `ChannelAdmission`, and `send_admission_probe`)
+/// when no session is open or the prior session closed cleanly / reached
+/// cadence expiry.
 ///
 /// Never reopens after a poisoned error and never retries a failed window.
 pub(crate) fn recognize_retained_audio_with_reopen<S, C, F>(
@@ -1260,52 +1101,23 @@ where
         HostedV2SampleFormat::PcmF32Le
     );
     let tuple = ensure_ready_session(session, pinned_tuple, require_exact_f32, &mut open_fresh)?;
-    let plan = plan_integer_windows(
-        pcm_16k_mono.len(),
-        tuple.max_window_samples as usize,
-        tuple.overlap_samples as usize,
-    );
-    if plan.len() == 1 {
-        let active = session.as_mut().expect("session ensured");
-        let rec = active.recognize_window(pcm_16k_mono, checkpoint, service_io)?;
-        return Ok((rec, active.model_info()));
-    }
-
-    let mut merged_fragments: Vec<(String, usize, usize, Option<f64>)> = Vec::new();
-    for (idx, window) in plan.into_iter().enumerate() {
-        if idx > 0 {
-            ensure_ready_session(session, pinned_tuple, require_exact_f32, &mut open_fresh)?;
-        }
-        let active = session.as_mut().expect("session ensured");
-        let decoded = active.recognize_window_raw(
-            &pcm_16k_mono[window.slice_start..window.slice_end],
-            checkpoint,
-            service_io,
-        )?;
-        append_owned_window_clusters(&mut merged_fragments, idx, window, &decoded.fragments);
-    }
-
-    let sample_rate = f64::from(tuple.sample_rate);
-    let precision = precision_to_speech_precision(tuple.precision);
-    let mut text = String::new();
-    let mut spans = Vec::with_capacity(merged_fragments.len());
-    for (join, start_abs, end_abs, confidence) in merged_fragments {
-        text.push_str(&join);
-        spans.push(SpeechSpan {
-            text: join,
-            start: start_abs as f64 / sample_rate,
-            end: end_abs as f64 / sample_rate,
-            probability: confidence,
-            precision,
-        });
-    }
-    Ok((
-        Recognition {
-            text: text.trim().to_owned(),
-            spans,
+    let plan = plan_hosted_v2_windows(pcm_16k_mono.len(), &tuple)?;
+    let seam_spacing = seam_spacing_for_hosted_language(&tuple.language_tag);
+    let recognition = recognize_planned_windows_with_spacing(
+        pcm_16k_mono,
+        &plan,
+        tuple.sample_rate,
+        seam_spacing,
+        |idx, _window, slice| {
+            if idx > 0 {
+                checkpoint()?;
+                ensure_ready_session(session, pinned_tuple, require_exact_f32, &mut open_fresh)?;
+            }
+            let active = session.as_mut().expect("session ensured");
+            active.recognize_window(slice, checkpoint, service_io)
         },
-        hosted_v2_model_info(),
-    ))
+    )?;
+    Ok((recognition, hosted_v2_model_info()))
 }
 
 fn ensure_ready_session<S, C, F>(
@@ -2774,21 +2586,9 @@ mod tests {
         assert!(prepare_v2_window_request(&vec![0.0; 240_001], &tuple).is_err());
 
         // Multi-window token-0 seam guard prevents word gluing without inserting spaces
-        // between Han characters or after CJK punctuation.
-        let win0 = IntegerWindow {
-            slice_start: 0,
-            slice_end: 480_000,
-            keep_start: 0,
-            keep_end: 480_000,
-            is_last: false,
-        };
-        let win1 = IntegerWindow {
-            slice_start: 480_000,
-            slice_end: 640_000,
-            keep_start: 480_000,
-            keep_end: 640_000,
-            is_last: true,
-        };
+        // between Han characters or after CJK punctuation (using the shared reconciler).
+        let plan_non_overlapping = plan_bounded_windows(640_000, 480_000, 0).unwrap();
+        let pcm_40s = vec![0.0_f32; 640_000];
         for (left, right, expected) in [
             ("East", "Bay", "East Bay"),
             ("中文", "测试", "中文测试"),
@@ -2798,30 +2598,39 @@ mod tests {
             ("3.", "5", "3.5"),
             ("好的，", "Bay", "好的，Bay"),
         ] {
-            let mut merged = Vec::new();
-            append_owned_window_clusters(
-                &mut merged,
-                0,
-                win0,
-                &[DecodedV2Fragment {
-                    join: left.to_owned(),
-                    start_sample: 400_000,
-                    end_sample: 400_000,
-                    confidence: None,
-                }],
-            );
-            append_owned_window_clusters(
-                &mut merged,
-                1,
-                win1,
-                &[DecodedV2Fragment {
-                    join: right.to_owned(),
-                    start_sample: 16_000,
-                    end_sample: 16_000,
-                    confidence: None,
-                }],
-            );
-            let joined: String = merged.into_iter().map(|f| f.0).collect();
+            let rec = recognize_planned_windows_with_spacing(
+                &pcm_40s,
+                &plan_non_overlapping,
+                16_000,
+                seam_spacing_for_hosted_language(&zh_tuple.language_tag),
+                |idx, _, _| {
+                    if idx == 0 {
+                        Ok::<_, TranscribeError>(Recognition {
+                            text: left.to_owned(),
+                            spans: vec![SpeechSpan {
+                                text: left.to_owned(),
+                                start: 25.0,
+                                end: 25.0,
+                                probability: None,
+                                precision: Precision::Token,
+                            }],
+                        })
+                    } else {
+                        Ok(Recognition {
+                            text: right.to_owned(),
+                            spans: vec![SpeechSpan {
+                                text: right.to_owned(),
+                                start: 1.0,
+                                end: 1.0,
+                                probability: None,
+                                precision: Precision::Token,
+                            }],
+                        })
+                    }
+                },
+            )
+            .unwrap();
+            let joined: String = rec.spans.into_iter().map(|s| s.text).collect();
             assert_eq!(joined, expected, "seam ({left:?}, {right:?})");
         }
         assert!(prepare_v2_window_request(&[0.0, f32::NAN, 0.0], &tuple).is_err());
@@ -5887,5 +5696,630 @@ mod tests {
         )
         .unwrap_err();
         assert_deferred_and_sanitized(&err_after_poison, "hosted_transcribe_unreachable", &[]);
+    }
+
+    #[test]
+    fn shared_overlap_reconciliation_fixes_shifted_seams_and_preserves_repeated_phrases() {
+        // Exercise both HostedV2Session::recognize_retained_audio and
+        // recognize_retained_audio_with_reopen across 15 s Indic CTC (te/hi) and
+        // 30 s transducer (zh-Hans/th) windows with onset drift across the midpoint cut,
+        // plus a genuine repeated-phrase negative twin.
+        let cases: &[(
+            &'static str,
+            &'static str,
+            u32,
+            usize,
+            Value,
+            Value,
+            &'static str,
+        )] = &[
+            // 1. Telugu 15 s window (cut @ 14.25 s = 228_000; win1 starts @ 216_000):
+            //    "నం" shifts from 14.24 s (win0) to 14.32 s (win1) -> must NOT duplicate into "మనంనం".
+            (
+                "te",
+                TE_PROFILE,
+                240_000,
+                320_000,
+                json!([
+                    {"join": " మ", "start_sample": 224_000, "end_sample": 224_000, "confidence": null},
+                    {"join": "నం", "start_sample": 227_840, "end_sample": 227_840, "confidence": null},
+                    {"join": " ఇ", "start_sample": 230_400, "end_sample": 230_400, "confidence": null},
+                    {"join": "క్కడ", "start_sample": 232_960, "end_sample": 232_960, "confidence": null}
+                ]),
+                json!([
+                    {"join": "మ", "start_sample": 8_320, "end_sample": 8_320, "confidence": null},
+                    {"join": "నం", "start_sample": 13_120, "end_sample": 13_120, "confidence": null},
+                    {"join": " ఇ", "start_sample": 14_720, "end_sample": 14_720, "confidence": null},
+                    {"join": "క్కడ", "start_sample": 17_280, "end_sample": 17_280, "confidence": null},
+                    {"join": " ఉన్నాం", "start_sample": 32_000, "end_sample": 32_000, "confidence": null}
+                ]),
+                "మనం ఇక్కడ ఉన్నాం",
+            ),
+            // 2. Hindi 15 s window (cut @ 14.25 s): loanword "इनबॉक्स" straddles cut with shift.
+            (
+                "hi",
+                HI_PROFILE,
+                240_000,
+                320_000,
+                json!([
+                    {"join": " इन", "start_sample": 225_280, "end_sample": 225_280, "confidence": null},
+                    {"join": "बॉक्स", "start_sample": 227_840, "end_sample": 227_840, "confidence": null},
+                    {"join": " में", "start_sample": 232_960, "end_sample": 232_960, "confidence": null}
+                ]),
+                json!([
+                    {"join": "इन", "start_sample": 9_600, "end_sample": 9_600, "confidence": null},
+                    {"join": "बॉक्स", "start_sample": 12_800, "end_sample": 12_800, "confidence": null},
+                    {"join": " में", "start_sample": 17_280, "end_sample": 17_280, "confidence": null},
+                    {"join": " है", "start_sample": 28_800, "end_sample": 28_800, "confidence": null}
+                ]),
+                "इनबॉक्स में है",
+            ),
+            // 3. Mandarin 30 s window (cut @ 29.25 s = 468_000; win1 starts @ 456_000):
+            //    Han char "语" shifts past 29.25 s in win1 -> must NOT duplicate into "也是英语语方向为主".
+            (
+                "zh-Hans",
+                "x-asr-zh-en-ext2-r1-zh-hans",
+                480_000,
+                512_000,
+                json!([
+                    {"join": "也", "start_sample": 462_400, "end_sample": 462_400, "confidence": null},
+                    {"join": "是", "start_sample": 464_000, "end_sample": 464_000, "confidence": null},
+                    {"join": "英", "start_sample": 465_600, "end_sample": 465_600, "confidence": null},
+                    {"join": "语", "start_sample": 467_520, "end_sample": 467_520, "confidence": null},
+                    {"join": "方", "start_sample": 470_400, "end_sample": 470_400, "confidence": null}
+                ]),
+                json!([
+                    {"join": "英", "start_sample": 10_240, "end_sample": 10_240, "confidence": null},
+                    {"join": "语", "start_sample": 13_440, "end_sample": 13_440, "confidence": null},
+                    {"join": "方", "start_sample": 15_360, "end_sample": 15_360, "confidence": null},
+                    {"join": "向", "start_sample": 19_200, "end_sample": 19_200, "confidence": null},
+                    {"join": "为", "start_sample": 22_400, "end_sample": 22_400, "confidence": null},
+                    {"join": "主", "start_sample": 25_600, "end_sample": 25_600, "confidence": null}
+                ]),
+                "也是英语方向为主",
+            ),
+            // 4. Negative twin: genuine repeated phrase "చాలా చాలా" at distinct timestamps around
+            //    the 14.25 s cut must be preserved twice rather than collapsed.
+            (
+                "te",
+                TE_PROFILE,
+                240_000,
+                320_000,
+                json!([
+                    {"join": " చాలా", "start_sample": 220_800, "end_sample": 220_800, "confidence": null},
+                    {"join": " చాలా", "start_sample": 227_200, "end_sample": 227_200, "confidence": null},
+                    {"join": " బాగుంది", "start_sample": 233_600, "end_sample": 233_600, "confidence": null}
+                ]),
+                json!([
+                    {"join": "చాలా", "start_sample": 4_800, "end_sample": 4_800, "confidence": null},
+                    {"join": " చాలా", "start_sample": 11_200, "end_sample": 11_200, "confidence": null},
+                    {"join": " బాగుంది", "start_sample": 17_600, "end_sample": 17_600, "confidence": null},
+                    {"join": " ఇక్కడ", "start_sample": 32_000, "end_sample": 32_000, "confidence": null}
+                ]),
+                "చాలా చాలా బాగుంది ఇక్కడ",
+            ),
+        ];
+
+        for &(lang, profile_id, max_win, total_samples, ref f0, ref f1, expected_text) in cases {
+            let cap = HostedSpeechCapability {
+                image_pcr_sha256: TEST_IMAGE_8_PCR.to_owned(),
+                language_tag: lang.to_owned(),
+                profile_id: profile_id.to_owned(),
+                protocol_version: 2,
+                sample_rate: 16_000,
+                max_window_samples: max_win,
+                overlap_samples: 24_000,
+                precision: HostedV2Precision::TokenOnset,
+                sample_input: HostedV2SampleInput::Pcm16OrF32Le,
+            };
+            let caps = HostedSpeechCapabilities::with_capability(cap.clone());
+            let pcm = vec![0.0625_f32; total_samples];
+
+            let build_body = |profile_id: &str, frags: &Value, meta: &Value| {
+                let text: String = frags
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|f| f["join"].as_str().unwrap())
+                    .collect::<String>()
+                    .trim()
+                    .to_owned();
+                http_resp(
+                    200,
+                    &serde_json::to_vec(&json!({
+                        "protocol_version": 2,
+                        "request_id": meta["request_id"],
+                        "profile_id": profile_id,
+                        "sample_rate": 16_000,
+                        "samples_len": meta["samples_len"],
+                        "audio_sha256": meta["audio_sha256"],
+                        "precision": "token_onset",
+                        "text": text,
+                        "fragments": frags,
+                    }))
+                    .unwrap(),
+                    &[],
+                )
+            };
+
+            // Path A: HostedV2Session::recognize_retained_audio
+            let f0_a = f0.clone();
+            let f1_a = f1.clone();
+            let mut session = open_hosted_v2_session_with(
+                lang,
+                profile_id,
+                Path::new("/unused"),
+                Path::new("/unused"),
+                &active_config(),
+                &AttestationStateStore::new(),
+                &caps,
+                FakeClock::new(),
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    let f0_s = f0_a.clone();
+                    let f1_s = f1_a.clone();
+                    admit_mock(
+                        make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+                        EchoingV2Stream::new(
+                            Arc::new(Mutex::new(Vec::new())),
+                            Arc::new(Mutex::new(Vec::new())),
+                            move |idx, meta| ScriptedResponse {
+                                raw_bytes: build_body(
+                                    profile_id,
+                                    if idx == 0 { &f0_s } else { &f1_s },
+                                    meta,
+                                ),
+                                trailing: Trailing::None,
+                            },
+                        ),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .unwrap();
+            let rec_direct = session
+                .recognize_retained_audio(&pcm, &|| Ok(()), &|_| {})
+                .unwrap();
+
+            // Path B: recognize_retained_audio_with_reopen (production HostedV2Runner path)
+            let mut slot = None;
+            let mut pinned = None;
+            let f0_b = f0.clone();
+            let f1_b = f1.clone();
+            let (rec_reopen, _) = recognize_retained_audio_with_reopen(
+                &mut slot,
+                &mut pinned,
+                &pcm,
+                |expected| {
+                    let f0_s = f0_b.clone();
+                    let f1_s = f1_b.clone();
+                    open_hosted_v2_session_matching(
+                        lang,
+                        profile_id,
+                        Path::new("/unused"),
+                        Path::new("/unused"),
+                        &active_config(),
+                        &AttestationStateStore::new(),
+                        &caps,
+                        expected,
+                        FakeClock::new(),
+                        |_| NvattestEnsureStatus::AlreadyInstalled,
+                        move |_, _, _, establish_clock| {
+                            admit_mock(
+                                make_verdict(
+                                    TEST_IMAGE_8_PCR,
+                                    true,
+                                    GpuStatusAuthorization::OnlineNonce,
+                                ),
+                                EchoingV2Stream::new(
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    move |idx, meta| ScriptedResponse {
+                                        raw_bytes: build_body(
+                                            profile_id,
+                                            if idx == 0 { &f0_s } else { &f1_s },
+                                            meta,
+                                        ),
+                                        trailing: Trailing::None,
+                                    },
+                                ),
+                                establish_clock,
+                            )
+                        },
+                        HostedV2Control {
+                            locale: "en-US",
+                            observation: None,
+                            checkpoint: &|| Ok(()),
+                            service_io: &|_| {},
+                        },
+                    )
+                },
+                &|| Ok(()),
+                &|_| {},
+            )
+            .unwrap();
+
+            assert_eq!(
+                rec_direct, rec_reopen,
+                "both hosted paths must match for {lang}"
+            );
+            assert_eq!(rec_direct.text, expected_text, "reconciled text for {lang}");
+            let duration = total_samples as f64 / 16_000.0;
+            let mut prev_start = 0.0_f64;
+            for span in &rec_direct.spans {
+                assert!(
+                    span.start >= prev_start && span.start <= span.end && span.end <= duration,
+                    "non-monotonic or out-of-bounds span for {lang}: {span:?}"
+                );
+                prev_start = span.start;
+            }
+
+            // Desktop parity check: compare directly against recognize_windows_with_spacing.
+            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            {
+                let policy = solstone_core_parakeet_wire::chunk::AcousticWindows::bounded(
+                    max_win as usize,
+                    24_000,
+                )
+                .unwrap();
+                let mut widx = 0usize;
+                let local_rec = crate::speech::recognize_windows_with_spacing(
+                    &pcm,
+                    policy,
+                    seam_spacing_for_hosted_language(lang),
+                    |_| {
+                        let frags = if widx == 0 { f0 } else { f1 };
+                        widx += 1;
+                        let spans: Vec<SpeechSpan> = frags
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|f| SpeechSpan {
+                                text: f["join"].as_str().unwrap().to_owned(),
+                                start: f["start_sample"].as_u64().unwrap() as f64 / 16_000.0,
+                                end: f["end_sample"].as_u64().unwrap() as f64 / 16_000.0,
+                                probability: None,
+                                precision: Precision::Token,
+                            })
+                            .collect();
+                        let text: String = spans
+                            .iter()
+                            .map(|s| s.text.as_str())
+                            .collect::<String>()
+                            .trim()
+                            .to_owned();
+                        Ok::<_, ()>(Recognition { spans, text })
+                    },
+                )
+                .unwrap();
+                assert_eq!(
+                    rec_direct, local_rec,
+                    "hosted v2 must match local desktop reconciler identically for {lang}"
+                );
+            }
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[test]
+    fn hosted_seam_spacing_matches_local_adapter_for_all_compiled_speech_packs() {
+        let catalog = solstone_core_speech_packs::SpeechPackCatalog::compiled()
+            .expect("compiled speech pack catalog");
+        let mut checked_profiles = 0usize;
+        for family in catalog.families() {
+            let local_spacing = crate::backend::speech_worker::seam_spacing_for_adapter(
+                solstone_core_system::speech_routing::map_adapter_kind(family.adapter),
+            );
+            for profile in &family.profiles {
+                assert_eq!(
+                    seam_spacing_for_hosted_language(&profile.language_tag),
+                    local_spacing,
+                    "hosted vs local SeamSpacing mismatch for profile {}",
+                    profile.profile_id
+                );
+                checked_profiles += 1;
+            }
+        }
+        assert!(checked_profiles >= 4);
+    }
+
+    #[test]
+    fn window_only_forces_zero_overlap_and_invalid_bounds_fail_closed() {
+        // WindowOnly capability with non-zero overlap_samples (24_000) MUST send strictly
+        // disjoint windows (240_000 + 160_000 == 400_000) and preserve identical segment text
+        // emitted in consecutive windows without deduplicating it.
+        let win_only_cap = HostedSpeechCapability {
+            image_pcr_sha256: TEST_IMAGE_8_PCR.to_owned(),
+            language_tag: "te".to_owned(),
+            profile_id: TE_PROFILE.to_owned(),
+            protocol_version: 2,
+            sample_rate: 16_000,
+            max_window_samples: 240_000,
+            overlap_samples: 24_000,
+            precision: HostedV2Precision::WindowOnly,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
+        };
+        let caps = HostedSpeechCapabilities::with_capability(win_only_cap.clone());
+        let captured = Arc::new(Mutex::new(Vec::new()));
+        let captured_ref = captured.clone();
+        let mut slot = None;
+        let mut pinned = None;
+        let audio_25s = vec![0.0625_f32; 400_000];
+        let (rec, _) = recognize_retained_audio_with_reopen(
+            &mut slot,
+            &mut pinned,
+            &audio_25s,
+            |expected| {
+                let cap_cb = captured_ref.clone();
+                open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &AttestationStateStore::new(),
+                    &caps,
+                    expected,
+                    FakeClock::new(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, establish_clock| {
+                        admit_mock(
+                            make_verdict(
+                                TEST_IMAGE_8_PCR,
+                                true,
+                                GpuStatusAuthorization::OnlineNonce,
+                            ),
+                            EchoingV2Stream::new(
+                                Arc::new(Mutex::new(Vec::new())),
+                                cap_cb,
+                                |_, meta| {
+                                    let samples_len = meta["samples_len"].as_u64().unwrap();
+                                    ScriptedResponse {
+                                        raw_bytes: http_resp(
+                                            200,
+                                            &serde_json::to_vec(&json!({
+                                                "protocol_version": 2,
+                                                "request_id": meta["request_id"],
+                                                "profile_id": TE_PROFILE,
+                                                "sample_rate": 16_000,
+                                                "samples_len": samples_len,
+                                                "audio_sha256": meta["audio_sha256"],
+                                                "precision": "window_only",
+                                                "text": "హోమాలు",
+                                                "fragments": [{
+                                                    "join": "హోమాలు",
+                                                    "start_sample": 0,
+                                                    "end_sample": samples_len,
+                                                    "confidence": null
+                                                }]
+                                            }))
+                                            .unwrap(),
+                                            &[],
+                                        ),
+                                        trailing: Trailing::None,
+                                    }
+                                },
+                            ),
+                            establish_clock,
+                        )
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+            },
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap();
+
+        let metas = captured.lock().unwrap();
+        assert_eq!(metas.len(), 2);
+        let s0 = metas[0]["samples_len"].as_u64().unwrap();
+        let s1 = metas[1]["samples_len"].as_u64().unwrap();
+        assert_eq!(s0, 240_000);
+        assert_eq!(s1, 160_000);
+        assert_eq!(s0 + s1, 400_000);
+        assert_eq!(rec.text, "హోమాలు హోమాలు");
+        assert_eq!(rec.spans.len(), 2);
+
+        // Direct invalid-bounds guard checks on plan_hosted_v2_windows (not masked by admit_verdict).
+        for bad in [
+            HostedSpeechCapability {
+                sample_rate: 0,
+                ..win_only_cap.clone()
+            },
+            HostedSpeechCapability {
+                max_window_samples: 0,
+                overlap_samples: 0,
+                ..win_only_cap.clone()
+            },
+            HostedSpeechCapability {
+                max_window_samples: 24_000,
+                overlap_samples: 24_000,
+                ..win_only_cap.clone()
+            },
+            HostedSpeechCapability {
+                max_window_samples: 24_000,
+                overlap_samples: 32_000,
+                precision: HostedV2Precision::TokenOnset,
+                ..win_only_cap
+            },
+        ] {
+            let err = plan_hosted_v2_windows(400_000, &bad).unwrap_err();
+            assert_deferred_and_sanitized(&err, "hosted_v2_contract_failed", &[TE_PROFILE]);
+        }
+    }
+
+    #[test]
+    fn direct_recognize_window_normalizes_cross_span_nfc_and_cancel_skips_reopen() {
+        // 1. Direct HostedV2Session::recognize_window normalizes cross-span non-NFC combining
+        //    sequences (merging them into NFC spans and NFC text).
+        let caps = test_caps();
+        let mut session = open_hosted_v2_session_with(
+            "te",
+            TE_PROFILE,
+            Path::new("/unused"),
+            Path::new("/unused"),
+            &active_config(),
+            &AttestationStateStore::new(),
+            &caps,
+            FakeClock::new(),
+            |_| NvattestEnsureStatus::AlreadyInstalled,
+            move |_, _, _, establish_clock| {
+                admit_mock(
+                    make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+                    EchoingV2Stream::new(
+                        Arc::new(Mutex::new(Vec::new())),
+                        Arc::new(Mutex::new(Vec::new())),
+                        |_, meta| ScriptedResponse {
+                            raw_bytes: http_resp(
+                                200,
+                                &serde_json::to_vec(&json!({
+                                    "protocol_version": 2,
+                                    "request_id": meta["request_id"],
+                                    "profile_id": TE_PROFILE,
+                                    "sample_rate": 16_000,
+                                    "samples_len": meta["samples_len"],
+                                    "audio_sha256": meta["audio_sha256"],
+                                    "precision": "token_onset",
+                                    "text": "cafe\u{0301} သ\u{100a}\u{103a}\u{1037}",
+                                    "fragments": [
+                                        {"join": "cafe", "start_sample": 0, "end_sample": 0, "confidence": null},
+                                        {"join": "\u{0301}", "start_sample": 1_600, "end_sample": 1_600, "confidence": null},
+                                        {"join": " သ\u{100a}\u{103a}", "start_sample": 3_200, "end_sample": 3_200, "confidence": null},
+                                        {"join": "\u{1037}", "start_sample": 4_800, "end_sample": 4_800, "confidence": null}
+                                    ]
+                                }))
+                                .unwrap(),
+                                &[],
+                            ),
+                            trailing: Trailing::None,
+                        },
+                    ),
+                    establish_clock,
+                )
+            },
+            HostedV2Control {
+                locale: "en-US",
+                observation: None,
+                checkpoint: &|| Ok(()),
+                service_io: &|_| {},
+            },
+        )
+        .unwrap();
+
+        let rec = session
+            .recognize_window(&[0.0625_f32; 16_000], &|| Ok(()), &|_| {})
+            .unwrap();
+        assert!(unicode_normalization::is_nfc(&rec.text));
+        assert_eq!(rec.text, "caf\u{00e9} သ\u{100a}\u{1037}\u{103a}");
+        let joined: String = rec.spans.iter().map(|s| s.text.as_str()).collect();
+        assert!(unicode_normalization::is_nfc(&joined));
+        assert_eq!(rec.spans.len(), 2);
+        assert_eq!(rec.spans[0].text, "caf\u{00e9}");
+        assert_eq!(rec.spans[1].text, " သ\u{100a}\u{1037}\u{103a}");
+
+        // 2. Cancellation between window 0 and window 1 after window 0 triggers a clean close
+        //    must return Err(Cancelled) with open_fresh invoked strictly ONCE (zero reopen).
+        let open_count = Arc::new(AtomicUsize::new(0));
+        let open_count_cb = open_count.clone();
+        let captured = Arc::new(Mutex::new(Vec::new()));
+        let captured_cb = captured.clone();
+        let cancel_now = AtomicBool::new(false);
+        let mut slot = None;
+        let mut pinned = None;
+        let audio_25s = vec![0.0625_f32; 400_000];
+
+        let err = recognize_retained_audio_with_reopen(
+            &mut slot,
+            &mut pinned,
+            &audio_25s,
+            |expected| {
+                open_count_cb.fetch_add(1, Ordering::SeqCst);
+                let cap_inner = captured_cb.clone();
+                open_hosted_v2_session_matching(
+                    "te",
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &AttestationStateStore::new(),
+                    &caps,
+                    expected,
+                    FakeClock::new(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, establish_clock| {
+                        admit_mock(
+                            make_verdict(
+                                TEST_IMAGE_8_PCR,
+                                true,
+                                GpuStatusAuthorization::OnlineNonce,
+                            ),
+                            EchoingV2Stream::new(
+                                Arc::new(Mutex::new(Vec::new())),
+                                cap_inner,
+                                |_, meta| ScriptedResponse {
+                                    raw_bytes: http_resp(
+                                        200,
+                                        &serde_json::to_vec(&json!({
+                                            "protocol_version": 2,
+                                            "request_id": meta["request_id"],
+                                            "profile_id": TE_PROFILE,
+                                            "sample_rate": 16_000,
+                                            "samples_len": meta["samples_len"],
+                                            "audio_sha256": meta["audio_sha256"],
+                                            "precision": "token_onset",
+                                            "text": "ఈ",
+                                            "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                        }))
+                                        .unwrap(),
+                                        &[("Connection", "close")],
+                                    ),
+                                    trailing: Trailing::None,
+                                },
+                            ),
+                            establish_clock,
+                        )
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+            },
+            &|| {
+                if cancel_now.load(Ordering::SeqCst) {
+                    Err(TranscribeError::Cancelled)
+                } else {
+                    Ok(())
+                }
+            },
+            &|phase| {
+                if phase == ConfidentialIoPhase::ResponseFinished {
+                    cancel_now.store(true, Ordering::SeqCst);
+                }
+            },
+        )
+        .unwrap_err();
+
+        assert!(matches!(err, TranscribeError::Cancelled));
+        assert_eq!(
+            open_count.load(Ordering::SeqCst),
+            1,
+            "cancelled recording must not invoke open_fresh for window 1"
+        );
+        assert_eq!(captured.lock().unwrap().len(), 1);
     }
 }
