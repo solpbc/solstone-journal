@@ -2657,6 +2657,18 @@ asyncCase('a restored hosted journal can open a signed setup from management', a
     await settle();
     assert.strictEqual(consentRequests, 1);
   }
+  // Once bound and completing backups, the setup button stays hidden.
+  const healthy = createHarness({
+    statusQueue: [{
+      ...status(null, { bound: true }),
+      enabled: true,
+      mode: 'operated',
+      recovery_key_confirmed: true,
+      last_backup: { status: 'ok', time: 1775000000 },
+    }],
+  });
+  await ready(healthy);
+  assert.strictEqual(healthy.management.querySelector('[data-hosted-reconnect]').hidden, true);
 });
 
 asyncCase('recovery key rotation asks before rotating and hosted key confirm returns to management', async () => {

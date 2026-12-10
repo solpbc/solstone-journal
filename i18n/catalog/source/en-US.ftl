@@ -10802,9 +10802,9 @@ journal.window.health.talent.names.screen.screen.descriptions = screen descripti
 
 journal.window.health.text.checking.backup.status = checking backup status…
 
-journal.window.health.visible.text.active.imports = Active imports
+journal.window.health.visible.text.active.imports = active imports
 
-journal.window.health.visible.text.active.runs = Active runs
+journal.window.health.visible.text.active.runs = active runs
 
 journal.window.health.visible.text.all.services.running = all services running
 
@@ -18008,9 +18008,9 @@ journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enab
 
 journal.window.settings.sync.detail.plaud.must.be.an.object = plaud must be an object
 
-journal.window.settings.tooltip.double.click.to.edit = double-click to edit
+journal.window.settings.tooltip.double.click.to.edit = select to edit
 
-journal.window.settings.tooltip.double.click.to.edit.instructions = double-click to edit instructions
+journal.window.settings.tooltip.double.click.to.edit.instructions = select to edit instructions
 
 journal.window.settings.tooltip.remove = remove
 
@@ -18234,7 +18234,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = from now
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = how long things wait in the trash before they're erased. what's already in the trash keeps its date.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = how much each kind of screen matters, and the instructions the model follows when it reads one. double-click an instruction to edit it.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = how much each kind of screen matters, and the instructions the model follows when it reads one. select an instruction to edit it.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } timezone identifier
 
@@ -18242,7 +18242,7 @@ journal.window.settings.visible.text.identity = identity
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = installed { $slot1 } model version for local transcription
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instructions the model follows when describing your screens. these rules do not apply to screen text. screen text masks some passwords and other secrets, but can miss them. double-click a rule to edit it.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instructions the model follows when describing your screens. these rules do not apply to screen text. screen text masks some passwords and other secrets, but can miss them. select a rule to edit it.
 
 journal.window.settings.visible.text.it.matches.a.face.to.a = it matches a face to a person only when the face sits beside their name or alone in their video tile. a picture is theirs only once you choose it.
 
@@ -24147,6 +24147,11 @@ journal.window.health.integrity.headline.needs.attention.unreadable = { $quantit
 journal.window.health.integrity.headline.maintenance = { $quantity ->
         [one] 1 maintenance item to review.
        *[other] { $count } maintenance items to review.
+    }
+
+journal.window.health.integrity.maintenance.show.more = { $quantity ->
+        [one] show 1 more maintenance item
+       *[other] show { $count } more maintenance items
     }
 
 journal.window.health.integrity.meta.checked.days = { $quantity ->

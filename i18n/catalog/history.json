@@ -77237,6 +77237,38 @@
       "selector": null
     },
     {
+      "id": "journal.window.health.integrity.maintenance.show.more",
+      "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6d61696e74656e616e63652e73686f772e6d6f7265",
+      "namespace": "journal.window.health.integrity.maintenance.show",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.health.integrity.meta.checked.days",
       "resource": "m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6d6574612e636865636b65642e64617973",
       "namespace": "journal.window.health.integrity.meta.checked",

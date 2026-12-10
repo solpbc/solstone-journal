@@ -156,7 +156,12 @@
   background: var(--paper);
 }
 
+[data-hosted-reconnect] {
+  margin-top: 0.75rem;
+}
+
 .backup-panel[hidden],
+[data-hosted-reconnect][hidden],
 .backup-modes[hidden],
 .backup-location[hidden],
 .backup-paused[hidden],

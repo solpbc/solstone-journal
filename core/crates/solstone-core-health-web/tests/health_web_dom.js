@@ -1544,8 +1544,9 @@ test('backup producer facts survive failed refresh and recover without a mislead
   assert.strictEqual(env.state.backupView.tone, 'attention');
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_BACKUP');
   const rows = env.facts.querySelectorAll('dd');
-  assert.ok(rows[2].textContent.includes(new Date(failed.time * 1000).toLocaleString()));
-  assert.ok(rows[3].textContent.includes(new Date(successfulBackup.time * 1000).toLocaleString()));
+  const fmtBackupDate = (t) => env.context.window.JournalFormat.relativeTimestamp(t * 1000);
+  assert.ok(rows[2].textContent.includes(fmtBackupDate(failed.time)));
+  assert.ok(rows[3].textContent.includes(fmtBackupDate(successfulBackup.time)));
   assert.ok(rows[4].textContent.includes('1 of 52 parts'));
   assert.ok(!rows[4].textContent.includes('1/52'), 'the raw part selector never reaches the owner');
   assert.strictEqual(env.facts.querySelector('details').hasAttribute('open'), false);
@@ -1606,8 +1607,9 @@ test('backup off, unknown, incomplete, active and changed-destination history st
   assert.strictEqual(env.state.backupView.tone, 'attention');
   assert.strictEqual(env.state.backupView.snapshot.operation.phase, 'restoring');
   assert.strictEqual(env.state.backupView.snapshot.last_backup.last_success.error_reason, 'incomplete');
+  const fmtBackupDate = (t) => env.context.window.JournalFormat.relativeTimestamp(t * 1000);
   await env.read(backupSnapshot({ ...successfulBackup, last_success: null }));
-  assert.ok(!env.facts.querySelectorAll('dd')[3].textContent.includes(new Date(successfulBackup.time * 1000).toLocaleString()));
+  assert.ok(!env.facts.querySelectorAll('dd')[3].textContent.includes(fmtBackupDate(successfulBackup.time)));
   await env.read({ ...backupSnapshot(successfulBackup), enabled: 'false' });
   assert.strictEqual(env.state.backupView.tone, 'unavailable');
   await env.read({ ...backupSnapshot(successfulBackup), operation: { kind: 'restore', phase: 'future-phase' } });
@@ -1617,7 +1619,7 @@ test('backup off, unknown, incomplete, active and changed-destination history st
   await env.read({ ...backupSnapshot(successfulBackup), operation: { kind: 'restore', phase: 'error', reason_code: 'cancelled' } });
   assert.strictEqual(env.state.backupView.tone, 'neutral');
   await env.read(backupSnapshot({ ...successfulBackup, last_success: { ...successfulBackup, time: 'yesterday' } }));
-  assert.ok(!env.facts.querySelectorAll('dd')[3].textContent.includes(new Date(successfulBackup.time * 1000).toLocaleString()));
+  assert.ok(!env.facts.querySelectorAll('dd')[3].textContent.includes(fmtBackupDate(successfulBackup.time)));
   await env.read(backupSnapshot({ status: 'toString', time: 1770000000 }));
   assert.strictEqual(env.state.backupView.tone, 'unavailable');
 });
@@ -1694,7 +1696,7 @@ if (process.env.BACKUP_STATUS_FIXTURES) {
       await env.read(fixture.payload);
       assert.strictEqual(env.state.backupView.tone, fixture.tone);
       if (fixture.success_time) {
-        assert.ok(env.facts.querySelectorAll('dd')[3].textContent.includes(new Date(fixture.success_time * 1000).toLocaleString()));
+        assert.ok(env.facts.querySelectorAll('dd')[3].textContent.includes(env.context.window.JournalFormat.relativeTimestamp(fixture.success_time * 1000)));
       }
     }
   });
@@ -2706,6 +2708,24 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
   assert.strictEqual(env.section.dataset.verdict, 'maintenance');
   assert.strictEqual(env.badge.dataset.tone, 'warn');
   assert.strictEqual(env.findings.querySelector('.integrity-finding-context')?.textContent, 'facets/garden');
+  assert.strictEqual(env.findings.querySelector('.integrity-maintenance-more'), null);
+
+  // 8. >3 Tier 2 maintenance items collapse extras behind details and preserve open state across refreshes
+  const manyMaintenance = Array.from({ length: 5 }, (_, i) => ({
+    tier: 2,
+    kind: 'undeclared_facet',
+    facet: `folder${i + 1}`,
+    path: `facets/folder${i + 1}`,
+  }));
+  render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: manyMaintenance, older_missing_originals: [] });
+  const more = env.findings.querySelector('.integrity-maintenance-more');
+  assert.ok(more, 'extra maintenance findings collapse into details');
+  assert.strictEqual(more.open, false);
+  assert.strictEqual(more.querySelectorAll('.integrity-finding').length, 2);
+  assert.strictEqual(env.findings.querySelectorAll('.integrity-finding').length, 5);
+  more.open = true;
+  render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: manyMaintenance, older_missing_originals: [] });
+  assert.strictEqual(env.findings.querySelector('.integrity-maintenance-more')?.open, true);
 });
 
 test('integrity findings wire recovery actions, confirm dialogs, non-chronicle import safety, backup gating, and older_missing_originals', async () => {

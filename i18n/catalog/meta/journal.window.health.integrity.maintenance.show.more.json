@@ -1,0 +1,30 @@
+{
+  "description": "Status view. integrity maintenance show more toggle.",
+  "context": "Journal window. Status view. integrity maintenance show more toggle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "fee82b4447257f42cc3f3808a3303f54716b73f0949b0e3399707331b8f444e7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

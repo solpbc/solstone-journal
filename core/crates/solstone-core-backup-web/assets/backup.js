@@ -1119,11 +1119,15 @@
   }
 
   function renderHostedLocation() {
-    // An adopted backup can still have its former account's binding on disk.
-    setElementHidden('[data-hosted-reconnect]', state.mode !== 'operated');
+    // An adopted backup can still have its former account's binding on disk,
+    // so hide the setup button only once operated backup is bound and working.
+    const hosted = state.hosted || {};
+    const operatedHealthy = state.mode === 'operated'
+      && Boolean(hosted.bound)
+      && state.last_backup?.status === 'ok';
+    setElementHidden('[data-hosted-reconnect]', state.mode !== 'operated' || operatedHealthy);
     const section = root.querySelector('[data-hosted-location-section]');
     if (!section) return;
-    const hosted = state.hosted || {};
     const operated = state.mode === 'operated' && hosted.bound;
     section.hidden = !operated;
     const detail = root.querySelector('[data-hosted-location-detail]');
@@ -1214,6 +1218,9 @@
       return statusLabels.not_yet || '';
     }
     try {
+      if (window.JournalFormat?.relativeTimestamp) {
+        return window.JournalFormat.relativeTimestamp(value * 1000);
+      }
       if (window.JournalClock?.formatInstant) {
         return window.JournalClock.formatInstant(value * 1000);
       }

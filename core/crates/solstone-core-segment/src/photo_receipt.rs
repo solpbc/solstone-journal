@@ -63,6 +63,12 @@ pub const PHOTO_RECEIPT_SCHEMA_V1: u32 = 1;
 /// Extended collection-aware receipt schema version (additive over v1).
 pub const PHOTO_RECEIPT_SCHEMA_V2: u32 = 2;
 
+/// One `(hash_stem, parsed_record)` item loaded from a photo receipt shard.
+pub type LoadedReceiptEntry = (String, Option<PhotoReceiptRecord>);
+
+/// Result payload of scanning all present photo receipt shards plus any partial error.
+pub type PresentReceiptsBatch = (Vec<LoadedReceiptEntry>, Option<PhotoReceiptError>);
+
 const fn default_v1_schema() -> u32 {
     PHOTO_RECEIPT_SCHEMA_V1
 }
@@ -1497,15 +1503,7 @@ impl JournalPhotoReceiptStore {
     /// `(hash, Option<PhotoReceiptRecord>)` pairs plus any partial shard error
     /// so callers keep readable source evidence even when a sibling shard is
     /// damaged and never re-read the shard tree to populate lookup caches.
-    pub fn load_present_receipts(
-        &self,
-    ) -> Result<
-        (
-            Vec<(String, Option<PhotoReceiptRecord>)>,
-            Option<PhotoReceiptError>,
-        ),
-        PhotoReceiptError,
-    > {
+    pub fn load_present_receipts(&self) -> Result<PresentReceiptsBatch, PhotoReceiptError> {
         let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok((Vec::new(), None));
         };
@@ -1540,31 +1538,30 @@ impl JournalPhotoReceiptStore {
             shard_dirs.push(shard_entry.path());
         }
 
-        let scan_shard =
-            |dir: &Path| -> (Vec<(String, Option<PhotoReceiptRecord>)>, Option<String>) {
-                let mut out = Vec::new();
-                let mut err = None;
-                let entries = match std::fs::read_dir(dir) {
-                    Ok(entries) => entries,
-                    Err(e) => return (out, Some(e.to_string())),
-                };
-                for item in entries {
-                    let Ok(item_entry) = item else {
-                        if let Err(e) = item {
-                            err = Some(e.to_string());
-                        }
-                        continue;
-                    };
-                    let item_name = item_entry.file_name();
-                    if let Some(stem) = item_name.to_str().and_then(|s| s.strip_suffix(".json")) {
-                        let record = std::fs::read(item_entry.path()).ok().and_then(|bytes| {
-                            serde_json::from_slice::<PhotoReceiptRecord>(&bytes).ok()
-                        });
-                        out.push((stem.to_owned(), record));
-                    }
-                }
-                (out, err)
+        let scan_shard = |dir: &Path| -> (Vec<LoadedReceiptEntry>, Option<String>) {
+            let mut out = Vec::new();
+            let mut err = None;
+            let entries = match std::fs::read_dir(dir) {
+                Ok(entries) => entries,
+                Err(e) => return (out, Some(e.to_string())),
             };
+            for item in entries {
+                let Ok(item_entry) = item else {
+                    if let Err(e) = item {
+                        err = Some(e.to_string());
+                    }
+                    continue;
+                };
+                let item_name = item_entry.file_name();
+                if let Some(stem) = item_name.to_str().and_then(|s| s.strip_suffix(".json")) {
+                    let record = std::fs::read(item_entry.path()).ok().and_then(|bytes| {
+                        serde_json::from_slice::<PhotoReceiptRecord>(&bytes).ok()
+                    });
+                    out.push((stem.to_owned(), record));
+                }
+            }
+            (out, err)
+        };
 
         let workers = std::thread::available_parallelism()
             .map(|n| n.get())
@@ -1583,7 +1580,7 @@ impl JournalPhotoReceiptStore {
             }
         } else {
             let chunk_size = shard_dirs.len().div_ceil(workers);
-            let results: Vec<(Vec<(String, Option<PhotoReceiptRecord>)>, Option<String>)> =
+            let results: Vec<(Vec<LoadedReceiptEntry>, Option<String>)> =
                 std::thread::scope(|scope| {
                     let mut handles = Vec::new();
                     for chunk in shard_dirs.chunks(chunk_size) {

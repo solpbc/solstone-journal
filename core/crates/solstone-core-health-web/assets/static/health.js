@@ -627,7 +627,8 @@
       host.replaceChildren();
       for (const item of data.items) {
         const row = document.createElement('p');
-        row.textContent = window.JournalI18n.render('journal.window.health.local.program.requests', [['program', item.program], ['count', String(item.count)], ['last_seen', new Date(item.last_seen * 1000).toLocaleString()], ['quantity', window.JournalI18n.cardinalQuantity(item.count)]]);
+        const seenAt = window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(item.last_seen * 1000) : new Date(item.last_seen * 1000).toLocaleString();
+        row.textContent = window.JournalI18n.render('journal.window.health.local.program.requests', [['program', item.program], ['count', String(item.count)], ['last_seen', seenAt], ['quantity', window.JournalI18n.cardinalQuantity(item.count)]]);
         host.appendChild(row);
       }
       if (!data.items.length) host.textContent = window.JournalI18n.render('journal.window.health.visible.text.none.since.this.journal.started');
@@ -1363,12 +1364,22 @@
     if (!inventory) {
       reach.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.journal.has.not.finished.checking');
     } else {
-      const range = inventory.oldest_day ? inventory.oldest_day + '–' + inventory.newest_day : window.JournalI18n.render('journal.window.health.status.no.recorded.days');
+      const fmtDay = (day) => (typeof day === 'string' && /^\d{8}$/.test(day) && typeof window.JournalFormat?.day === 'function')
+        ? window.JournalFormat.day(day).toLowerCase()
+        : day;
+      const range = inventory.oldest_day
+        ? `${fmtDay(inventory.oldest_day)}–${fmtDay(inventory.newest_day)}`
+        : window.JournalI18n.render('journal.window.health.status.no.recorded.days');
       const args = [['checked', String(inventory.days_inspected)], ['total', String(inventory.days_total)],
         ['range', range], ['quantity', window.JournalI18n.cardinalQuantity(inventory.days_total)],
         ['checked_quantity', window.JournalI18n.cardinalQuantity(inventory.days_inspected)]];
       const freshness = !fresh ? 'stale' : inventory.complete ? 'complete' : 'incomplete';
-      if (!fresh) args.push(['checked_at', new Date(inventory.as_of_ms).toLocaleString()]);
+      if (!fresh) {
+        const checkedAt = window.JournalFormat?.relativeTimestamp
+          ? window.JournalFormat.relativeTimestamp(inventory.as_of_ms)
+          : new Date(inventory.as_of_ms).toLocaleString();
+        args.push(['checked_at', checkedAt]);
+      }
       reach.textContent = window.JournalI18n.render(`journal.window.health.work.inspection.${freshness}`, args);
       const names = [window.JournalI18n.render('journal.window.health.status.today'), window.JournalI18n.render('journal.window.health.window.explanation.your.requests.and.yesterday'), window.JournalI18n.render('journal.window.health.status.recent.days'), window.JournalI18n.render('journal.window.health.status.imports'), window.JournalI18n.render('journal.window.health.status.finishing.older.days'), window.JournalI18n.render('journal.window.health.status.updating.older.days')];
       inventory.bands.forEach((band, i) => {
@@ -1756,6 +1767,9 @@
     if (!Number.isFinite(ms)) return '';
     const date = new Date(ms);
     if (Number.isNaN(date.getTime())) return '';
+    if (window.JournalFormat && typeof window.JournalFormat.relativeTimestamp === 'function') {
+      return window.JournalFormat.relativeTimestamp(ms);
+    }
     if (window.JournalFormat && typeof window.JournalFormat.timestamp === 'function') {
       return window.JournalFormat.timestamp(date.toISOString());
     }
@@ -2723,9 +2737,39 @@
     }
 
     if (findingsHost) {
+      const prevMoreOpen = Boolean(findingsHost.querySelector('.integrity-maintenance-more')?.open);
       findingsHost.replaceChildren();
+      const urgentFindings = [];
+      const maintenanceFindings = [];
       for (const finding of norm.findings) {
+        if (finding.tier === 2) maintenanceFindings.push(finding);
+        else urgentFindings.push(finding);
+      }
+      for (const finding of urgentFindings) {
         findingsHost.appendChild(renderIntegrityFindingRow(finding));
+      }
+      const MAINTENANCE_VISIBLE = 3;
+      const shownMaintenance = maintenanceFindings.slice(0, MAINTENANCE_VISIBLE);
+      const hiddenMaintenance = maintenanceFindings.slice(MAINTENANCE_VISIBLE);
+      for (const finding of shownMaintenance) {
+        findingsHost.appendChild(renderIntegrityFindingRow(finding));
+      }
+      if (hiddenMaintenance.length > 0) {
+        const more = document.createElement('details');
+        more.className = 'integrity-maintenance-more';
+        more.open = prevMoreOpen;
+        const summary = document.createElement('summary');
+        summary.textContent = renderCount(
+          'journal.window.health.integrity.maintenance.show.more',
+          hiddenMaintenance.length,
+        );
+        const list = document.createElement('div');
+        list.className = 'integrity-maintenance-more-list';
+        for (const finding of hiddenMaintenance) {
+          list.appendChild(renderIntegrityFindingRow(finding));
+        }
+        more.append(summary, list);
+        findingsHost.appendChild(more);
       }
       findingsHost.hidden = norm.findings.length === 0;
     }
@@ -3165,8 +3209,9 @@
     section.hidden = current && holds.length === 0;
     section.dataset.current = String(current);
     const notice = section.querySelector('[data-held-work-notice]');
-    notice.textContent = workStale ? window.JournalI18n.render('journal.window.health.work.hold.stale', [['checked_at', new Date(inventory.as_of_ms).toLocaleString()]]) : current ? '' : state.heldWorkSnapshot
-      ? window.JournalI18n.render('journal.window.health.work.hold.unavailable', [['checked_at', new Date(state.heldWorkSnapshot.observedAt).toLocaleString()]])
+    const fmtTs = (ms) => window.JournalFormat?.relativeTimestamp ? window.JournalFormat.relativeTimestamp(ms) : new Date(ms).toLocaleString();
+    notice.textContent = workStale ? window.JournalI18n.render('journal.window.health.work.hold.stale', [['checked_at', fmtTs(inventory.as_of_ms)]]) : current ? '' : state.heldWorkSnapshot
+      ? window.JournalI18n.render('journal.window.health.work.hold.unavailable', [['checked_at', fmtTs(state.heldWorkSnapshot.observedAt)]])
       : window.JournalI18n.render('journal.window.health.visible.text.queued.work.status.is.unavailable');
     notice.hidden = current;
     const rows = section.querySelector('[data-held-work-rows]');
@@ -4985,7 +5030,10 @@
       const args = [];
       if (state.registeredClientsObservedAt !== null) {
         id += '.checked';
-        args.push(['checked_at', new Date(state.registeredClientsObservedAt).toLocaleString()]);
+        const checkedAt = window.JournalFormat?.relativeTimestamp
+          ? window.JournalFormat.relativeTimestamp(state.registeredClientsObservedAt)
+          : new Date(state.registeredClientsObservedAt).toLocaleString();
+        args.push(['checked_at', checkedAt]);
       }
       if (attentionClients.length) id += '.rows';
       notice.textContent = window.JournalI18n.render(id, args);
@@ -5322,9 +5370,14 @@
     const d = state.think;
 
     // Info fields
+    const thinkDay = d.day
+      ? ((typeof d.day === 'string' && /^\d{8}$/.test(d.day) && typeof window.JournalFormat?.day === 'function')
+          ? window.JournalFormat.day(d.day).toLowerCase()
+          : d.day)
+      : null;
     renderInfoItems(elements.thinkInfo, [
       { label: window.JournalI18n.render('journal.window.health.status.mode'), value: d.mode || null },
-      { label: window.JournalI18n.render('journal.window.health.status.day'), value: d.day || null },
+      { label: window.JournalI18n.render('journal.window.health.status.day'), value: thinkDay },
       { label: window.JournalI18n.render('journal.window.health.status.facet'), value: d.facet || null },
       { label: window.JournalI18n.render('journal.window.health.status.segment'), value: d.segment || null },
     ]);

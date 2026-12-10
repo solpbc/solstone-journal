@@ -495,8 +495,7 @@ body.has-managed-dialog .workspace {
   margin: 0 0 12px 0;
   font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   color: var(--ink-faint);
 }
 

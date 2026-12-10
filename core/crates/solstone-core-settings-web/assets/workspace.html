@@ -44,11 +44,10 @@
 }
 
 .settings-nav-label {
-  font-size: 0.75em;
-  font-weight: 500;
+  font-size: 0.78em;
+  font-weight: 600;
   color: var(--ink-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   padding: 0 0.75rem 0.125rem 0.75rem;
   margin-bottom: 0.25rem;
 }
@@ -2972,7 +2971,13 @@ button:focus:not(:focus-visible) {
 .removal-what { color: var(--ink); font-weight: 500; }
 .removal-qual { color: var(--ink-faint); font-weight: 400; }
 .removal-time { white-space: nowrap; }
-.removal-qual::before { content: "\00b7"; margin: 0 0.4em; }
+.removal-what:not(:last-child)::after,
+.removal-qual:not(:last-child)::after {
+  content: "\00a0\00b7";
+  margin-right: 0.4em;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
 .removal-how { color: var(--ink-faint); font-size: 0.9em; margin-top: 0.1em; }
 .removal-group > summary { cursor: pointer; list-style-position: outside; }
 .removal-group > summary::marker { color: var(--ink-faint); }
@@ -13830,7 +13835,7 @@ function trashRowBody(item, stoppedState) {
   }
   const size = item.kind === 'segment' || item.kind === 'originals' || item.kind === 'quarantined_ingest' || isImport || item.kind === 'speakers' ? trashSize(item.bytes) : '';
   if (size) extra.push(size);
-  if (extra.length) when.append(document.createTextNode(` · ${extra.join(' · ')}`));
+  if (extra.length) when.append(document.createTextNode(`\u00a0· ${extra.join('\u00a0· ')}`));
   body.append(when);
   trashRowLines(item).forEach(text => body.append(removalEl('span', 'trash-returned', text)));
   const note = trashNotes.get(item.id);

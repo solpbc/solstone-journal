@@ -13,6 +13,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- export now shows live sizing progress while measuring your journal, and you can start preparing an export without waiting for the size estimate to finish.
+- sources shows paired devices and other syncs right away while photos finishes loading.
+- storage and media offload measure faster. media offload shows when it's loading, and storage retries cleanly if a measurement fails.
+- the today badge in the sidebar now counts overnight processing issues on every page instead of changing as you move between pages. status notices on the today page are set apart from attention items, and paired devices on the today page show their current name, matching status, sources, and network.
+- on the status page, extra integrity maintenance items tuck behind a "show more" button, unlisted facet folder cards show their folder path, and set-aside items that can't be tried again group by day and reason instead of listing every recording.
+- the route options on the agents page now appear as tabs instead of radio buttons. settings buttons and sidebar tabs are easier to tap, and vision guidance, redaction rules, and activity descriptions or instructions in settings now open for editing on a single tap or click instead of requiring a double-click.
+- backup hides its "set up backup" button while encrypted backup operated by sol pbc is working, and backup and status now use the journal's date style for dates and times.
 - connections on the today page and entities page no longer get crowded out by everyday words or short names matched inside contractions. your journal no longer counts transcript word matches as connections and clears older ones when it catches up. messages sent as "Me" now point to you instead of a separate person, self-references like "Me" or "I" are no longer added as people, and other pronouns or relationship words without a name are less likely to be added.
 - your journal no longer keeps skipping a photo after you unhide it, restore it from Recently Deleted in your Photos library, or put it back in a folder you've added. once your device reports the photo again, or includes it in a full rescan, it can go into your journal.
 - your journal no longer loses part of its list of the photos on your iphone, ipad or mac if it stops while saving a change. photos still on your device are no longer skipped when the device sends a change again after a dropped connection.
