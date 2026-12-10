@@ -39,9 +39,9 @@
 
   function run() {
     // Relative labels near "today" are untouched by the year rule.
-    check('20260906', 'Today');
-    check('20260905', 'Yesterday');
-    check('20260907', 'Tomorrow');
+    check('20260906', 'today');
+    check('20260905', 'yesterday');
+    check('20260907', 'tomorrow');
 
     // The last 6 past days collapse to a bare weekday, still no year.
     check('20260831', 'Monday');

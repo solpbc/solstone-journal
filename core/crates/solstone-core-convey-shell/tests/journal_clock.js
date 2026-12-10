@@ -372,8 +372,8 @@ if (!isReverse) {
   assert.ok(segDisplay && segDisplay.readable.includes(keyTime), `segmentDisplay must contain ${keyTime}: ${segDisplay?.readable}`);
 
   // A day key passed as "now" is today's key, not an instant to re-zone.
-  assert.strictEqual(DateNav.headingLabel('20261020', '20261020'), 'Today');
-  assert.strictEqual(DateNav.headingLabel('20261019', '20261020'), 'Yesterday');
+  assert.strictEqual(DateNav.headingLabel('20261020', '20261020'), 'today');
+  assert.strictEqual(DateNav.headingLabel('20261019', '20261020'), 'yesterday');
 
   // The current month comes from the journal's today.
   assert.strictEqual(DateNav.openingMonth({}), '202610');

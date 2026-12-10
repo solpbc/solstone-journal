@@ -1412,6 +1412,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = ต้องตรวจสอบ
 
+journal.window.briefing.section.yesterday = เมื่อวาน
+
 journal.window.briefing.section.empty = ไม่มีรายการให้รายงาน
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = ใช้บัญชี ChatGPT นี้สำหรับการคิดไม่ได้ เลือกผู้ให้บริการอื่นในหน้าการคิด

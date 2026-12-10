@@ -442,12 +442,12 @@
     assert('different cell mid-peek re-peeks', observed?.defaultPrevented === true);
     // The peek names the day in prose from the shared human ladder — never an ISO
     // string — and the ladder is anchored to the mount's own today, so the day the
-    // peek calls "Today" is the day wearing the today ring. Here today is Jan 1, so
-    // the Jan 2 cell honestly reads "Tomorrow".
-    equal('different cell peek text', root.querySelector('.daygrid-peek').textContent.includes('Tomorrow'), true);
+    // peek calls "today" is the day wearing the today ring. Here today is Jan 1, so
+    // the Jan 2 cell honestly reads "tomorrow".
+    equal('different cell peek text', root.querySelector('.daygrid-peek').textContent.includes('tomorrow'), true);
     equal('peek day is prose not iso', /\d{4}-\d{2}-\d{2}/.test(root.querySelector('.daygrid-peek').textContent), false);
     tapObserved(mounted.host, cell);
-    equal('peek anchors its ladder to the mount today', root.querySelector('.daygrid-peek').textContent.includes('Today'), true);
+    equal('peek anchors its ladder to the mount today', root.querySelector('.daygrid-peek').textContent.includes('today'), true);
     equal('today ring is on the day the peek calls today', root.querySelectorAll('.daygrid-cell--today').length, 1);
     equal('today ring cell matches mount today', root.querySelector('.daygrid-cell--today').getAttribute('data-daygrid-date'), '20260101');
     const openLink = root.querySelector('.daygrid-peek-open');

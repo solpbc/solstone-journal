@@ -1442,6 +1442,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = Braucht Aufmerksamkeit
 
+journal.window.briefing.section.yesterday = Gestern
+
 journal.window.briefing.section.empty = Nichts zu berichten.
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = dieses ChatGPT-Konto kann nicht fürs Denken verwendet werden. wähl auf der Seite Denken einen anderen Anbieter

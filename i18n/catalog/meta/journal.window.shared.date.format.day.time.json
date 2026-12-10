@@ -1,0 +1,32 @@
+{
+  "description": "A moment in the journal: its day, said as the journal says days, then its time.",
+  "context": "Journal window, shared date format. A day label such as \"today\", \"yesterday\", a weekday or a short date, then a time of day such as \"9:47 am\". Example: \"today 9:47 am\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    },
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8b6751c05ae65b982d94e9ffae47ef26c906bff33535fada5bb2d99981524ebc",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "whitespace",
+      "value": " "
+    }
+  ]
+}

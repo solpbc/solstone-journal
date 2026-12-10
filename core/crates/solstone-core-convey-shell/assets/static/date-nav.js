@@ -236,7 +236,8 @@
     if (delta === 0) return window.JournalI18n.render('journal.window.date.today');
     if (delta === -1) return window.JournalI18n.render('journal.window.date.yesterday');
     if (delta === 1) return window.JournalI18n.render('journal.window.date.tomorrow');
-    if (delta >= -6 && delta <= -2) return window.JournalI18n.render('journal.window.transcripts.date.last.weekday', [['weekday', WEEKDAYS[target.getDay()]]]);
+    // Within the week a day is its bare weekday, as every view says it.
+    if (delta >= -6 && delta <= -2) return WEEKDAYS[target.getDay()];
 
     let label = `${WEEKDAYS[target.getDay()]}, ${MONTHS[target.getMonth()]} ${target.getDate()}`;
     if (target.getFullYear() !== nowYear(activeNow)) {

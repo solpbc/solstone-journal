@@ -3458,6 +3458,8 @@ journal.window.shared.console.snapshot.message.count = { $quantity ->
        *[other] { $count } 条系统消息的快照
     }
 
+journal.window.shared.date.format.day.time = { $day }{ $slot1 }{ $time }
+
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
        *[other] { $hours } 小时 { $minutes_quantity ->
            *[other] { $minutes } 分钟

@@ -7,7 +7,7 @@ use solstone_core_window_catalog::{ENGLISH, text};
 use super::{JsonObject, ProducedChunks, clean_value, recorded_chunk_for_locale};
 
 const SECTION_KEYS: [(&str, &str); 2] = [
-    ("yesterday", "journal.window.date.yesterday"),
+    ("yesterday", "journal.window.briefing.section.yesterday"),
     (
         "needs_attention",
         "journal.window.briefing.section.attention",

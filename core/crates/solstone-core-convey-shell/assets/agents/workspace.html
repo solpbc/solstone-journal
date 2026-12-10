@@ -434,6 +434,7 @@
     }
     function formatAgentTimestamp(ts) {
       if (!ts) return '';
+      if (window.JournalFormat?.relativeTimestamp) return window.JournalFormat.relativeTimestamp(ts);
       if (window.JournalClock?.formatInstant) {
         return window.JournalClock.formatInstant(ts);
       }
@@ -1414,6 +1415,7 @@
     const MEMORY_TIME = {hour: 'numeric', minute: '2-digit'};
     const MEMORY_STAMP = {month: 'short', day: 'numeric', year: 'numeric', ...MEMORY_TIME};
     function formatMemoryDay(day) {
+      if (window.JournalFormat?.day) return window.JournalFormat.day(day);
       const date = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8))));
       const sameYear = day.slice(0, 4) === String(new Date().getFullYear());
       return date.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC', ...(sameYear ? {} : { year: 'numeric' }) });

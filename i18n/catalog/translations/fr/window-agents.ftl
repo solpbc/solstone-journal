@@ -1472,6 +1472,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = Points d’attention
 
+journal.window.briefing.section.yesterday = Hier
+
 journal.window.briefing.section.empty = Rien à signaler.
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = ce compte ChatGPT ne peut pas servir à la réflexion. choisis un autre fournisseur sur la page de réflexion

@@ -1442,6 +1442,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = దృష్టి పెట్టాల్సినవి
 
+journal.window.briefing.section.yesterday = నిన్న
+
 journal.window.briefing.section.empty = నివేదించడానికి ఏమీ లేదు.
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = ఈ ChatGPT ఖాతా ఆలోచనకు వాడబడదు. ఆలోచన పేజీలో మరో ప్రొవైడర్ ఎంచుకోండి

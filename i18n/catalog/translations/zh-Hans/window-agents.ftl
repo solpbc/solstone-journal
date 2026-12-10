@@ -1412,6 +1412,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = 需要处理
 
+journal.window.briefing.section.yesterday = 昨天
+
 journal.window.briefing.section.empty = 没有可报告的内容。
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = 这个 ChatGPT 账户不能用于思考。在思考页另选一个提供商。

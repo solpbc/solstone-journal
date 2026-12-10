@@ -6160,6 +6160,8 @@ journal.window.shared.console.snapshot.message.count = { $quantity ->
        *[other] snapshot of { $count } system messages
     }
 
+journal.window.shared.date.format.day.time = { $day }{ $slot1 }{ $time }
+
 journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity ->
         [one] { $hours } hr { $minutes_quantity ->
         [one] { $minutes } min
@@ -8547,9 +8549,9 @@ journal.window.date.months.short.oct = Oct
 
 journal.window.date.months.short.sep = Sep
 
-journal.window.date.today = Today
+journal.window.date.today = today
 
-journal.window.date.tomorrow = Tomorrow
+journal.window.date.tomorrow = tomorrow
 
 journal.window.date.weekdays.friday = Friday
 
@@ -8579,7 +8581,7 @@ journal.window.date.weekdays.tuesday = Tuesday
 
 journal.window.date.weekdays.wednesday = Wednesday
 
-journal.window.date.yesterday = Yesterday
+journal.window.date.yesterday = yesterday
 
 journal.window.entities.accessible.label.dismiss = dismiss
 
@@ -21265,6 +21267,8 @@ journal.window.briefing.gap.stories = { $count ->
 }
 
 journal.window.briefing.section.attention = Needs Attention
+
+journal.window.briefing.section.yesterday = Yesterday
 
 journal.window.briefing.section.empty = Nothing to report.
 

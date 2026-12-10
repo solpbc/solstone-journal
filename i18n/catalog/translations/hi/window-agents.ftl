@@ -1442,6 +1442,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = ध्यान देने की ज़रूरत
 
+journal.window.briefing.section.yesterday = बीता कल
+
 journal.window.briefing.section.empty = बताने के लिए कुछ नहीं है।
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = इस ChatGPT खाते से विश्लेषण नहीं हो सकता। विश्लेषण पेज पर कोई दूसरा प्रदाता चुनें।

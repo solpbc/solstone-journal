@@ -1,0 +1,16 @@
+{
+  "description": "Heading for what happened yesterday in a briefing.",
+  "context": "Morning briefing. Heading for the section about the day before.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "38cca1e780f7780b49656a50c9252d131c66e3fd344197e330f6b512439f0d73",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

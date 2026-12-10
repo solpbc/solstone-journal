@@ -3412,6 +3412,8 @@ journal.window.briefing.gap.stories = { $count ->
 
 journal.window.briefing.section.attention = Necesita atención
 
+journal.window.briefing.section.yesterday = ayer
+
 journal.window.briefing.section.empty = Nada que informar.
 
 journal.window.talent.pulse.body.unavailable = no se pudo resumir tu actividad reciente.
