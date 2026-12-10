@@ -1,5 +1,5 @@
 {
-  "cargo_lock_sha256": "52f15cde0bf5ce082ed42fa7fe5cf371d52e1d6b6432885233f68fd04aa4e31b",
+  "cargo_lock_sha256": "df3490908835af9434d50aff03dddf96f4a45cf37fca7da73cd48a1a9aa75373",
   "filter_platform": "aarch64-unknown-linux-gnu",
   "notice_texts": [
     {
@@ -5208,27 +5208,27 @@
       ]
     },
     {
-      "identity": "ecdsa@0.17.0 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "ecdsa@0.17.1 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0 OR MIT",
       "notice_references": [
         {
           "bytes": 10846,
           "sha256": "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4",
           "source": {
-            "archive_sha256": "c0681a4fc24c767085329728d8dfba959af91228aa4610cca4f8ce317ba46ae0",
+            "archive_sha256": "b31635845eb6b8be1cc614f7362b617641f5cac177e88da15cc759461c832d53",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/ecdsa/ecdsa-0.17.0.crate"
+            "source_url": "https://static.crates.io/crates/ecdsa/ecdsa-0.17.1.crate"
           }
         },
         {
           "bytes": 1070,
           "sha256": "9aa4f92bfcde293ebeca9e2379fa18d1d61f000977da144c7b74c2986c9b6466",
           "source": {
-            "archive_sha256": "c0681a4fc24c767085329728d8dfba959af91228aa4610cca4f8ce317ba46ae0",
+            "archive_sha256": "b31635845eb6b8be1cc614f7362b617641f5cac177e88da15cc759461c832d53",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/ecdsa/ecdsa-0.17.0.crate"
+            "source_url": "https://static.crates.io/crates/ecdsa/ecdsa-0.17.1.crate"
           }
         }
       ]
@@ -5302,27 +5302,27 @@
       ]
     },
     {
-      "identity": "elliptic-curve@0.14.1 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "elliptic-curve@0.14.3 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0 OR MIT",
       "notice_references": [
         {
           "bytes": 10849,
           "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
           "source": {
-            "archive_sha256": "9d65aa39b3a5c1c9c1b745c9a019234bb7a21b77abcb4f4d266d706e2d577d65",
+            "archive_sha256": "900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/elliptic-curve/elliptic-curve-0.14.1.crate"
+            "source_url": "https://static.crates.io/crates/elliptic-curve/elliptic-curve-0.14.3.crate"
           }
         },
         {
           "bytes": 1070,
           "sha256": "d8c4ab431f20da8452c9a217084163822e5fd9d134e1343903c929f2859fc8fd",
           "source": {
-            "archive_sha256": "9d65aa39b3a5c1c9c1b745c9a019234bb7a21b77abcb4f4d266d706e2d577d65",
+            "archive_sha256": "900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/elliptic-curve/elliptic-curve-0.14.1.crate"
+            "source_url": "https://static.crates.io/crates/elliptic-curve/elliptic-curve-0.14.3.crate"
           }
         }
       ]
@@ -11286,27 +11286,27 @@
       ]
     },
     {
-      "identity": "p521@0.14.0 (registry+https://github.com/rust-lang/crates.io-index)",
+      "identity": "p521@0.14.1 (registry+https://github.com/rust-lang/crates.io-index)",
       "license_expression": "Apache-2.0 OR MIT",
       "notice_references": [
         {
           "bytes": 10849,
           "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
           "source": {
-            "archive_sha256": "4ad64cc32c2dc466317c12ee5853e61f159f9eab1fe7efade0395dc2e7b43449",
+            "archive_sha256": "8e6634cd83c1e13e476d1ffefb06c9c070ec60c3f556cd6f5191fe495759dc08",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-APACHE",
-            "source_url": "https://static.crates.io/crates/p521/p521-0.14.0.crate"
+            "source_url": "https://static.crates.io/crates/p521/p521-0.14.1.crate"
           }
         },
         {
           "bytes": 1070,
           "sha256": "d8c4ab431f20da8452c9a217084163822e5fd9d134e1343903c929f2859fc8fd",
           "source": {
-            "archive_sha256": "4ad64cc32c2dc466317c12ee5853e61f159f9eab1fe7efade0395dc2e7b43449",
+            "archive_sha256": "8e6634cd83c1e13e476d1ffefb06c9c070ec60c3f556cd6f5191fe495759dc08",
             "kind": "cargo-registry-archive",
             "member": "LICENSE-MIT",
-            "source_url": "https://static.crates.io/crates/p521/p521-0.14.0.crate"
+            "source_url": "https://static.crates.io/crates/p521/p521-0.14.1.crate"
           }
         }
       ]

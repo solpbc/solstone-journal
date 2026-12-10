@@ -6,13 +6,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.106] - 2026-12-10
+
 ### Added
 
-- Thunderbolt on the web (app.thunderbolt.io) can now connect to your journal over solstone.me, including directly from your browser.
+- you can now give Thunderbolt on the web (app.thunderbolt.io) access to your journal over solstone.me, including directly from your browser.
 
 ### Changed
 
-- connected agents now receive shorter descriptions for your journal's tools, cutting the tool overhead they load on every turn by roughly half without changing what those tools can read or do.
+- connected agents now receive shorter descriptions for your journal's tools, cutting what those descriptions add to an agent's requests by roughly half without changing what those tools can read or do.
 - when you correct who spoke in a recording, who you spoke with on the today page and the entities page now updates once your journal next catches up in the background, rather than on the next page load.
 - the year view shows its days sooner. places and names now load when you open threads, and while the year loads the page says so instead of staying blank.
 - the day pages, entities and the agents app now say a day the same way: today, yesterday, a weekday within the last week, then a date. request times in the agents app read the same way.
@@ -20,13 +22,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- opening photos in sources, or syncing your photos library from an iphone, ipad or mac, could keep your journal busy for minutes on journals that received many photos from older versions of the solstone app: your journal re-read its list of every photo it had received, once for each older photo. it now reads that list once. on one journal holding about 27,000 received photos, an answer went from almost 3 minutes to about 2 seconds.
-- the today page and its daily briefing load several times faster on journals with a long history: on one journal with two years of recordings, the today page went from 6 to 15 seconds to about 2 or 3.
+- opening photos in sources, or syncing your Photos library from an iphone, ipad or mac, could keep your journal busy for minutes on journals that received many photos from older versions of the solstone app: your journal re-read its list of every photo it had received, once for each older photo. it now reads that list once. on one journal holding about 27,000 received photos, opening photos in sources went from about 100 seconds to about 2 seconds.
+- the today page and its daily briefing load several times faster on journals with a long history: on one journal with two years of recordings, the today page went from 6 to 15 seconds down to about 2 or 3.
 - on linux, running `solstone` against a private `solstone link serve` endpoint with `SOLSTONE_JOURNAL_SOCKET` (or against an explicit `SOLSTONE_CONVEY_PORT`) no longer fails with `"couldn't reach the selected journal."` when `SOLSTONE_JOURNAL` isn't set. previously, the `solstone` launcher installed in `~/.local/bin/solstone` always set your default journal folder even when a socket or port was given. existing launchers pick up the fix the next time `solstone journal setup` runs.
-- when an agent tried to connect before you made a pairing code, some agents showed a JSON parse error instead of the message asking you to make a code first. your journal now returns those connection errors in the format they expect, so they show that message instead.
-- linking photos and screenshots to activities no longer stops on days that also have a facet folder that isn't listed in settings, and days that had already stopped retrying try again automatically after you update. your journal also now catches up on older photos and screenshots in the background, without re-running days it has already finished or already-checked days whose remaining photos and screenshots are still waiting to be described.
+- when an agent tried to connect before you made a pairing code, some agents showed a JSON parse error instead of the message asking you to make a code first. your journal now returns those connection errors in the standard format agents expect, so they can show that message.
+- linking photos and screenshots to activities no longer stops on days that also have a facet folder that isn't listed in settings, and days that had already stopped retrying try again automatically after you update. your journal also now catches up on older photos and screenshots in the background, without re-running days it has already finished or checked.
 - while catching up on imported history, your journal could add a duplicate person when someone already in another facet appeared under an alias or email address, when two people shared an alias, or when one of your own aliases or email addresses from profile settings appeared. your journal now links the person it already holds when the match is clear, leaves ambiguous names and same-name entries of a different kind (like a person and a company) alone, and keeps your own aliases and email addresses from being added as separate people.
-- when your journal is briefly busy with people, things, or trash, finding who and what came up in a segment no longer stops on the first overlap or gets set aside for manual retry. your journal now checks first before asking a model and tries again on its own once the other work clears, while still setting it aside on status if it stays blocked for more than two hours.
+- when your journal is briefly busy with people, things, or trash, finding who and what came up in a segment no longer stops on the first overlap or gets set aside for manual retry. your journal now checks first before asking a model and tries again on its own once the other work clears, while still setting it aside on the status page if it stays blocked for more than two hours.
 - deleting several people or things at once is faster on journals with many facet links. before, your journal read every facet link four times for each person or thing in a bulk delete; it now reads them once when starting the delete and once as each one moves to trash. if a facet link can't be read during the move, the entities page now keeps that person or thing marked as not moved instead of saying it's no longer listed, and `solstone call entities delete` reports the unreadable link.
 - the today page, the status page and `solstone journal doctor` no longer keep reporting that your journal couldn't accept uploads from a source on a paired device after you turn that source off. if you turn the source back on without a successful upload, or if a newer upload is turned away, the warning appears again.
 - your journal no longer leaves a retry note or extra lock files in `health/work-retry/` each time it looks for a document to read or finishes routine background work. nothing ever acted on those old notes or listed them, and daily housekeeping now clears the old notes and lock files that built up there. thanks @dvanduzer for the report (#436).
