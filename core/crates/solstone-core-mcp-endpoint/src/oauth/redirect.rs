@@ -19,6 +19,7 @@ pub(crate) enum RedirectHost {
     ChatGpt,
     Gemini,
     Grok,
+    Thunderbolt,
 }
 
 /// A redirect URI that passed the closed allowlist parser.
@@ -88,6 +89,15 @@ pub(crate) fn parse_redirect_uri(raw: &str) -> Result<ParsedRedirectUri, Redirec
                 return Err(RedirectError);
             }
         }
+        RedirectHost::Thunderbolt => {
+            if scheme != RedirectScheme::Https
+                || port.is_some()
+                || path != "/oauth/callback"
+                || query.is_some()
+            {
+                return Err(RedirectError);
+            }
+        }
         RedirectHost::Localhost | RedirectHost::V4Loopback => {}
     }
     Ok(ParsedRedirectUri {
@@ -123,7 +133,8 @@ fn redirect_uris_match(presented: &ParsedRedirectUri, registered: &ParsedRedirec
         RedirectHost::Claude
         | RedirectHost::ChatGpt
         | RedirectHost::Gemini
-        | RedirectHost::Grok => presented.port == registered.port,
+        | RedirectHost::Grok
+        | RedirectHost::Thunderbolt => presented.port == registered.port,
     }
 }
 
@@ -182,6 +193,8 @@ fn parse_host(host: &str) -> Option<RedirectHost> {
         Some(RedirectHost::Gemini)
     } else if host == "grok.com" {
         Some(RedirectHost::Grok)
+    } else if host == "app.thunderbolt.io" {
+        Some(RedirectHost::Thunderbolt)
     } else {
         None
     }
@@ -360,6 +373,48 @@ mod tests {
             "https://user@grok.com/connectors-oauth-exchange-code/",
             "https://grok.com/../connectors-oauth-exchange-code/",
             "https://grok.com\\evil/connectors-oauth-exchange-code/",
+        ] {
+            assert!(
+                parse_redirect_uri(raw).is_err(),
+                "expected reject for {raw:?}"
+            );
+            assert!(!redirect_uri_is_allowed(raw, &registered));
+        }
+    }
+
+    #[test]
+    fn thunderbolt_stable_callback_is_exact() {
+        let callback = "https://app.thunderbolt.io/oauth/callback";
+        let registered = [callback.to_owned()];
+        let parsed = parse_redirect_uri(callback).unwrap();
+        assert_eq!(parsed.scheme, RedirectScheme::Https);
+        assert_eq!(parsed.host, RedirectHost::Thunderbolt);
+        assert_eq!(parsed.port, None);
+        assert_eq!(parsed.path, "/oauth/callback");
+        assert_eq!(parsed.query, None);
+        assert!(redirect_uri_is_allowed(callback, &registered));
+        assert!(!redirect_uri_is_allowed(callback, &[]));
+        assert!(!redirect_uri_is_allowed(
+            callback,
+            &["https://claude.ai/api/mcp/auth_callback".to_owned()]
+        ));
+        for raw in [
+            "http://app.thunderbolt.io/oauth/callback",
+            "https://app.thunderbolt.io:443/oauth/callback",
+            "https://app.thunderbolt.io/oauth/callback/",
+            "https://app.thunderbolt.io/oauth/callback/extra",
+            "https://app.thunderbolt.io/oauth/callback?x=1",
+            "https://app.thunderbolt.io/oauth/callback?",
+            "https://app.thunderbolt.io/oauth/callback#fragment",
+            "https://app.thunderbolt.io/%6fauth/callback",
+            "https://app.thunderbolt.io/other",
+            "https://thunderbolt.io/oauth/callback",
+            "https://www.app.thunderbolt.io/oauth/callback",
+            "https://app.thunderbolt.io.evil/oauth/callback",
+            "https://evil-app.thunderbolt.io/oauth/callback",
+            "https://user@app.thunderbolt.io/oauth/callback",
+            "https://app.thunderbolt.io/../oauth/callback",
+            "https://app.thunderbolt.io\\evil/oauth/callback",
         ] {
             assert!(
                 parse_redirect_uri(raw).is_err(),

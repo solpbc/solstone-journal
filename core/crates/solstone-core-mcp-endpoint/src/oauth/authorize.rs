@@ -1036,6 +1036,7 @@ fn redirect_host_label(parsed: &super::redirect::ParsedRedirectUri) -> String {
         RedirectHost::ChatGpt => "chatgpt.com",
         RedirectHost::Gemini => "oauth-redirect.googleusercontent.com",
         RedirectHost::Grok => "grok.com",
+        RedirectHost::Thunderbolt => "app.thunderbolt.io",
     };
     match parsed.port {
         Some(port) => format!("{host}:{port}"),
@@ -1574,6 +1575,19 @@ mod tests {
         assert_eq!(gemini_csp.matches("form-action").count(), 1);
         assert!(!gemini_csp.contains("https://chatgpt.com"));
         assert!(!gemini_csp.contains("https://claude.ai"));
+        assert!(!gemini_csp.contains("https://app.thunderbolt.io"));
+        let thunderbolt_origin = origin("https://app.thunderbolt.io/oauth/callback");
+        assert_eq!(thunderbolt_origin, "https://app.thunderbolt.io");
+        let thunderbolt_csp = consent_csp(Some(&thunderbolt_origin));
+        assert!(
+            thunderbolt_csp.contains("form-action 'self' https://app.thunderbolt.io;"),
+            "{thunderbolt_csp}"
+        );
+        assert_eq!(thunderbolt_csp.matches("form-action").count(), 1);
+        assert!(!thunderbolt_csp.contains("https://chatgpt.com"));
+        assert!(!thunderbolt_csp.contains("https://claude.ai"));
+        assert!(!thunderbolt_csp.contains("https://grok.com"));
+        assert!(!thunderbolt_csp.contains("https://oauth-redirect.googleusercontent.com"));
         assert_eq!(consent_csp(None), AUTHORIZE_CSP);
         let error = local_error(
             solstone_core_window_catalog::ENGLISH,

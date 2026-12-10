@@ -135,11 +135,19 @@ pub(crate) async fn register_with_io<IO: CimdAttemptIo>(
 }
 
 fn parse_registration(request: &HttpRequest) -> Result<ParsedRegistration, HttpResponse> {
-    reject_non_identity_encoding(request)?;
+    reject_non_identity_encoding(request).map_err(|_| {
+        dcr_error(
+            400,
+            "Bad Request",
+            "invalid_client_metadata",
+            "request content encoding is unsupported",
+        )
+    })?;
     if request.body.len() > DCR_MAX_BODY_BYTES {
-        return Err(HttpResponse::error(
+        return Err(dcr_error(
             413,
             "Payload Too Large",
+            "invalid_client_metadata",
             "registration request exceeds its size limit",
         ));
     }
@@ -482,15 +490,35 @@ struct RegistrationBody<'a> {
     client_id_issued_at: i64,
 }
 
+fn dcr_error(
+    status: u16,
+    reason: &'static str,
+    error: &'static str,
+    description: &'static str,
+) -> HttpResponse {
+    HttpResponse::json(
+        status,
+        reason,
+        serde_json::to_vec(&serde_json::json!({
+            "error": error,
+            "error_description": description,
+        }))
+        .expect("registration error JSON serializes"),
+    )
+    .with_header("Cache-Control", "no-store".to_owned())
+    .with_header("Pragma", "no-cache".to_owned())
+}
+
 /// Registration answers only while the owner has a pairing code open for
 /// this door. Outside that window the body is not parsed, no client metadata is
 /// fetched and nothing is stored.
 fn require_pairing_window(oauth: &OAuthRuntime) -> Result<(), HttpResponse> {
     match oauth.store.pairing_window_open(&oauth.binding()) {
         Ok(true) => Ok(()),
-        Ok(false) => Err(HttpResponse::error(
+        Ok(false) => Err(dcr_error(
             403,
             "Forbidden",
+            "access_denied",
             "no pairing code is open; make one in your journal's agents app, then connect again",
         )),
         Err(_) => Err(registration_unavailable()),
@@ -498,26 +526,38 @@ fn require_pairing_window(oauth: &OAuthRuntime) -> Result<(), HttpResponse> {
 }
 
 fn invalid_metadata() -> HttpResponse {
-    HttpResponse::error(400, "Bad Request", "registration metadata is invalid")
+    dcr_error(
+        400,
+        "Bad Request",
+        "invalid_client_metadata",
+        "registration metadata is invalid",
+    )
 }
 
 fn cimd_unavailable() -> HttpResponse {
-    HttpResponse::error(400, "Bad Request", "client metadata could not be retrieved")
+    dcr_error(
+        400,
+        "Bad Request",
+        "invalid_client_metadata",
+        "client metadata could not be retrieved",
+    )
 }
 
 fn registration_unavailable() -> HttpResponse {
-    HttpResponse::error(
+    dcr_error(
         503,
         "Service Unavailable",
+        "temporarily_unavailable",
         "OAuth registration is unavailable",
     )
 }
 
 fn store_error(error: OAuthStoreError) -> HttpResponse {
     match error {
-        OAuthStoreError::Quota => HttpResponse::error(
+        OAuthStoreError::Quota => dcr_error(
             429,
             "Too Many Requests",
+            "temporarily_unavailable",
             "OAuth registration is unavailable",
         ),
         _ => registration_unavailable(),
@@ -1215,6 +1255,215 @@ mod tests {
             ));
         }
     }
+
+    fn response_header<'a>(response: &'a HttpResponse, name: &str) -> Option<&'a str> {
+        response
+            .extra_headers
+            .iter()
+            .find(|(candidate, _)| candidate.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value.as_str())
+    }
+
+    fn assert_rfc7591_error(response: &HttpResponse, expected_status: u16, expected_error: &str) {
+        assert_eq!(response.status, expected_status);
+        assert_eq!(response.content_type, Some("application/json"));
+        assert_eq!(response_header(response, "Cache-Control"), Some("no-store"));
+        assert_eq!(response_header(response, "Pragma"), Some("no-cache"));
+        let body: serde_json::Value =
+            serde_json::from_slice(&response.body).expect("RFC 7591 error body must be JSON");
+        assert_eq!(body["error"], expected_error);
+        assert!(
+            body["error_description"]
+                .as_str()
+                .is_some_and(|desc| !desc.is_empty()),
+            "expected non-empty error_description in {body}"
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn registration_errors_are_rfc7591_json_and_closed_window_takes_precedence() {
+        let journal = journal_root();
+        let closed = closed_runtime(&journal);
+        let (_tx, mut shutdown) = watch::channel(false);
+
+        // Closed pairing window takes precedence over malformed JSON, non-identity encoding,
+        // oversized body, and CIMD fetch, returning 403 access_denied JSON without writing oauth.json.
+        let malformed_closed = register_classic(&closed, "not-json").await;
+        assert_rfc7591_error(&malformed_closed, 403, "access_denied");
+
+        let gzip_closed = register_with_io(
+            &request_with_headers(
+                vec![("Content-Encoding".to_owned(), "gzip".to_owned())],
+                b"{}".to_vec(),
+            ),
+            SOURCE,
+            &closed,
+            &mut shutdown,
+            UnusedIo,
+            &SystemRandomSource,
+        )
+        .await;
+        assert_rfc7591_error(&gzip_closed, 403, "access_denied");
+
+        let mut oversize = br#"{"redirect_uris":["http://127.0.0.1/callback"],"pad":""#.to_vec();
+        oversize.resize(DCR_MAX_BODY_BYTES + 1, b'x');
+        let oversize_closed = register_with_io(
+            &request_with_headers(Vec::new(), oversize.clone()),
+            SOURCE,
+            &closed,
+            &mut shutdown,
+            UnusedIo,
+            &SystemRandomSource,
+        )
+        .await;
+        assert_rfc7591_error(&oversize_closed, 403, "access_denied");
+
+        let cimd_closed = register_with_io(
+            &json_request(&format!(r#"{{"client_id":"{CIMD_URL}"}}"#)),
+            SOURCE,
+            &closed,
+            &mut shutdown,
+            UnusedIo,
+            &SystemRandomSource,
+        )
+        .await;
+        assert_rfc7591_error(&cimd_closed, 403, "access_denied");
+        assert!(!oauth_path(journal.path()).exists());
+
+        // Wrong door pairing code also answers 403 access_denied JSON.
+        closed
+            .store
+            .generate_pairing_code_with_door("local")
+            .unwrap();
+        let wrong_door = register_classic(
+            &closed,
+            r#"{"redirect_uris":["http://127.0.0.1/callback"]}"#,
+        )
+        .await;
+        assert_rfc7591_error(&wrong_door, 403, "access_denied");
+
+        // Open pairing window: verify 400, 413, 503, and 429 JSON errors.
+        let open = runtime(&journal);
+        let bad_metadata = register_classic(&open, "{}").await;
+        assert_rfc7591_error(&bad_metadata, 400, "invalid_client_metadata");
+
+        let bad_redirect = register_classic(
+            &open,
+            r#"{"redirect_uris":["https://evil.example/oauth/callback"]}"#,
+        )
+        .await;
+        assert_rfc7591_error(&bad_redirect, 400, "invalid_client_metadata");
+
+        let bad_encoding = register_with_io(
+            &request_with_headers(
+                vec![("Content-Encoding".to_owned(), "gzip".to_owned())],
+                br#"{"redirect_uris":["http://127.0.0.1/callback"]}"#.to_vec(),
+            ),
+            SOURCE,
+            &open,
+            &mut shutdown,
+            UnusedIo,
+            &SystemRandomSource,
+        )
+        .await;
+        assert_rfc7591_error(&bad_encoding, 400, "invalid_client_metadata");
+
+        let cimd_fetch_err = register_with_io(
+            &json_request(&format!(r#"{{"client_id":"{CIMD_URL}"}}"#)),
+            SOURCE,
+            &open,
+            &mut shutdown,
+            UnusedIo,
+            &SystemRandomSource,
+        )
+        .await;
+        assert_rfc7591_error(&cimd_fetch_err, 400, "invalid_client_metadata");
+
+        let oversize_open = register_with_io(
+            &request_with_headers(Vec::new(), oversize),
+            SOURCE,
+            &open,
+            &mut shutdown,
+            UnusedIo,
+            &SystemRandomSource,
+        )
+        .await;
+        assert_rfc7591_error(&oversize_open, 413, "invalid_client_metadata");
+
+        let unavailable = register_with_io(
+            &json_request(r#"{"redirect_uris":["http://127.0.0.1/callback"]}"#),
+            SOURCE,
+            &open,
+            &mut shutdown,
+            UnusedIo,
+            &ShortRandom,
+        )
+        .await;
+        assert_rfc7591_error(&unavailable, 503, "temporarily_unavailable");
+
+        // Fill all 16 per-source client slots with active grants so none are idle/evictable,
+        // then confirm the 17th registration returns 429 temporarily_unavailable JSON.
+        let quota_journal = journal_root();
+        let quota_oauth = closed_runtime(&quota_journal);
+        let verifier = "fixture_quota_verifier_00000000000000000000000";
+        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        let cohort = quota_oauth.source_cohort(SOURCE);
+        let binding = quota_oauth.binding();
+        for index in 0..16 {
+            let pairing = quota_oauth
+                .store
+                .generate_pairing_code_with_door("relay")
+                .unwrap();
+            let redirect = format!("http://127.0.0.1/cb/{index}");
+            let stored = quota_oauth
+                .store
+                .register_client(
+                    &format!("oauth:dcr:quota-fixture-{index}"),
+                    vec![redirect.clone()],
+                    None,
+                    &cohort,
+                )
+                .unwrap();
+            let tx = quota_oauth
+                .store
+                .create_transaction(
+                    &stored.id,
+                    &redirect,
+                    &format!("{ORIGIN}/mcp"),
+                    ORIGIN,
+                    &challenge,
+                    "S256",
+                    None,
+                    &cohort,
+                )
+                .unwrap();
+            let auth = quota_oauth
+                .store
+                .complete_pairing(&tx, &pairing.code, &binding)
+                .unwrap();
+            quota_oauth
+                .store
+                .redeem_authorization_code(
+                    &auth.code,
+                    &stored.client_id,
+                    &redirect,
+                    &format!("{ORIGIN}/mcp"),
+                    verifier,
+                    &binding,
+                )
+                .unwrap();
+        }
+        quota_oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .unwrap();
+        let quota_hit = register_classic(
+            &quota_oauth,
+            r#"{"redirect_uris":["http://127.0.0.1/cb/overflow"]}"#,
+        )
+        .await;
+        assert_rfc7591_error(&quota_hit, 429, "temporarily_unavailable");
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]
@@ -1334,6 +1583,16 @@ mod hosted_callback_tests {
         .await;
     }
 
+    #[tokio::test(start_paused = true)]
+    async fn thunderbolt_registration_pairing_consent_and_redemption_keep_exact_callback_binding() {
+        assert_hosted_callback_flow(
+            "https://app.thunderbolt.io/oauth/callback",
+            "https://claude.ai/api/mcp/auth_callback",
+            "https://app.thunderbolt.io",
+        )
+        .await;
+    }
+
     async fn assert_hosted_callback_flow(
         callback: &str,
         other_callback: &str,
@@ -1415,6 +1674,7 @@ mod hosted_callback_tests {
                         "https://chatgpt.com",
                         "https://claude.ai",
                         "https://grok.com",
+                        "https://app.thunderbolt.io",
                     ] {
                         if other_origin != callback_origin {
                             assert!(!csp.contains(other_origin));

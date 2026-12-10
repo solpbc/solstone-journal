@@ -326,10 +326,21 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
 ];
 
 fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
+    let same_person = crate::suggestions::same_person_ready();
+    let reference_description = if same_person {
+        "the target reference returned by a journal read tool: for recording and what_happened, an activity reference (from list_activities, get_week, or activity_reference on filtered search or list_transcripts); for who_said_it, a transcript segment reference (from list_transcripts or get_transcript) together with lines; for name, a person entity reference (from list_entities or get_entity — non-person entities are refused); for same_person, a person entity reference paired with other_reference."
+    } else {
+        "the target reference returned by a journal read tool: for recording and what_happened, an activity reference (from list_activities, get_week, or activity_reference on filtered search or list_transcripts); for who_said_it, a transcript segment reference (from list_transcripts or get_transcript) together with lines; for name, a person entity reference (from list_entities or get_entity — non-person entities are refused)."
+    };
+    let kind_description = if same_person {
+        "the kind of correction to suggest: recording or what_happened (activity target), who_said_it (transcript segment with lines target), name (person entity target), or same_person (two person entity targets)."
+    } else {
+        "the kind of correction to suggest: recording or what_happened (activity target), who_said_it (transcript segment with lines target), or name (person entity target)."
+    };
     let reference = json!({
         "type": "string", "minLength": 1,
         "maxLength": crate::tools::MAX_OPAQUE_REFERENCE_BYTES,
-        "description": "the reference returned by a journal read tool"
+        "description": reference_description
     });
     let mut kind_names = vec!["recording", "what_happened", "who_said_it", "name"];
     let mut target = json!({
@@ -351,11 +362,13 @@ fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
         },
         "required": ["reference"], "additionalProperties": false
     });
-    if crate::suggestions::same_person_ready() {
+    if same_person {
         kind_names.push("same_person");
-        target["properties"]["other_reference"] = reference;
-        target["properties"]["other_reference"]["description"] =
-            json!("the second person reference, required for same_person.");
+        target["properties"]["other_reference"] = json!({
+            "type": "string", "minLength": 1,
+            "maxLength": crate::tools::MAX_OPAQUE_REFERENCE_BYTES,
+            "description": "the second person reference, required for same_person."
+        });
     }
     json!({
         "type": "object",
@@ -363,7 +376,7 @@ fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
             "kind": {
                 "type": "string",
                 "enum": kind_names,
-                "description": "the kind of correction to suggest"
+                "description": kind_description
             },
             "target": target,
             "value": {

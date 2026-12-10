@@ -323,6 +323,7 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
                     HttpMethod::Get => axum::http::Method::GET,
                     HttpMethod::Post => axum::http::Method::POST,
                     HttpMethod::Delete => axum::http::Method::DELETE,
+                    HttpMethod::Options => axum::http::Method::OPTIONS,
                 };
                 let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
                     let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
@@ -376,6 +377,7 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
                     HttpMethod::Get => axum::http::Method::GET,
                     HttpMethod::Post => axum::http::Method::POST,
                     HttpMethod::Delete => axum::http::Method::DELETE,
+                    HttpMethod::Options => axum::http::Method::OPTIONS,
                 };
                 let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
                     let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
@@ -432,6 +434,7 @@ pub(crate) async fn serve_stream<S: AsyncRead + AsyncWrite + Unpin>(
                     HttpMethod::Get => axum::http::Method::GET,
                     HttpMethod::Post => axum::http::Method::POST,
                     HttpMethod::Delete => axum::http::Method::DELETE,
+                    HttpMethod::Options => axum::http::Method::OPTIONS,
                 };
                 let Ok(uri) = request.target.parse::<axum::http::Uri>() else {
                     let response = HttpResponse::text(403, "Forbidden", "host_not_allowed");
@@ -512,6 +515,58 @@ pub(crate) enum ConnectionError {
     HttpWrite,
 }
 
+const THUNDERBOLT_WEB_ORIGIN: &str = "https://app.thunderbolt.io";
+const CORS_ALLOW_HEADERS: &str =
+    "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version";
+const CORS_EXPOSE_HEADERS: &str = "Mcp-Session-Id, WWW-Authenticate";
+
+#[derive(Clone, Copy)]
+enum CorsRoute {
+    OAuthMetadata,
+    OAuthPost,
+    Mcp,
+}
+
+impl CorsRoute {
+    fn allow_methods_header(self) -> &'static str {
+        match self {
+            Self::OAuthMetadata => "GET",
+            Self::OAuthPost => "POST",
+            Self::Mcp => "GET, POST, DELETE",
+        }
+    }
+
+    fn admits_request_method(self, method: &str) -> bool {
+        match self {
+            Self::OAuthMetadata => method == "GET",
+            Self::OAuthPost => method == "POST",
+            Self::Mcp => matches!(method, "GET" | "POST" | "DELETE"),
+        }
+    }
+}
+
+fn cors_route_for_request(
+    request: &HttpRequest,
+    path: &str,
+    request_guard: &RequestGuard,
+) -> Option<(CorsRoute, &'static str)> {
+    if !matches!(request_guard, RequestGuard::None) {
+        return None;
+    }
+    let route = match path {
+        "/.well-known/oauth-protected-resource" | "/.well-known/oauth-authorization-server" => {
+            CorsRoute::OAuthMetadata
+        }
+        "/register" | "/token" => CorsRoute::OAuthPost,
+        "/mcp" if request.target == "/mcp" => CorsRoute::Mcp,
+        _ => return None,
+    };
+    match request.header("origin") {
+        Ok(Some(THUNDERBOLT_WEB_ORIGIN)) => Some((route, THUNDERBOLT_WEB_ORIGIN)),
+        _ => None,
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn process_request(
     request: &HttpRequest,
@@ -524,7 +579,46 @@ async fn process_request(
     request_guard: RequestGuard,
 ) -> HttpResponse {
     let path = request_path(&request.target);
-    match (request.method, path) {
+    let cors = cors_route_for_request(request, path, &request_guard);
+    if request.method == HttpMethod::Options {
+        if let Some((route, origin)) = cors
+            && matches!(
+                request.header("access-control-request-method"),
+                Ok(Some(requested)) if route.admits_request_method(requested)
+            )
+        {
+            return HttpResponse::empty(204, "No Content")
+                .with_header("Access-Control-Allow-Origin", origin.to_owned())
+                .with_header(
+                    "Access-Control-Allow-Methods",
+                    route.allow_methods_header().to_owned(),
+                )
+                .with_header(
+                    "Access-Control-Allow-Headers",
+                    CORS_ALLOW_HEADERS.to_owned(),
+                )
+                .with_header(
+                    "Access-Control-Expose-Headers",
+                    CORS_EXPOSE_HEADERS.to_owned(),
+                )
+                .with_header("Access-Control-Max-Age", "600".to_owned())
+                .with_header(
+                    "Vary",
+                    "Origin, Access-Control-Request-Method, Access-Control-Request-Headers"
+                        .to_owned(),
+                );
+        }
+        return match path {
+            "/.well-known/oauth-protected-resource" | "/.well-known/oauth-authorization-server" => {
+                method_not_allowed_with_allow("GET")
+            }
+            "/register" | "/token" => method_not_allowed_with_allow("POST"),
+            "/authorize" => method_not_allowed_with_allow("GET, POST"),
+            "/mcp" if request.target == "/mcp" => method_not_allowed_with_allow("POST, DELETE"),
+            _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
+        };
+    }
+    let mut response = match (request.method, path) {
         (HttpMethod::Get, "/.well-known/oauth-protected-resource") => {
             let origin = match oauth.published_origin(request) {
                 Ok(origin) => origin,
@@ -569,7 +663,17 @@ async fn process_request(
             method_not_allowed_with_allow("POST")
         }
         _ => HttpResponse::error(404, "Not Found", "MCP endpoint was not found"),
+    };
+    if let Some((_, origin)) = cors {
+        response = response
+            .with_header("Access-Control-Allow-Origin", origin.to_owned())
+            .with_header(
+                "Access-Control-Expose-Headers",
+                CORS_EXPOSE_HEADERS.to_owned(),
+            )
+            .with_header("Vary", "Origin".to_owned());
     }
+    response
 }
 
 fn handle_mcp(
@@ -601,7 +705,7 @@ fn handle_mcp(
     match request.method {
         HttpMethod::Delete => delete_session(request, sessions, &verified),
         HttpMethod::Post => post_json_rpc(request, sessions, &verified, journal_root),
-        HttpMethod::Get => method_not_allowed_with_allow("POST, DELETE"),
+        HttpMethod::Get | HttpMethod::Options => method_not_allowed_with_allow("POST, DELETE"),
     }
 }
 
@@ -1391,9 +1495,11 @@ fn http_error_response(error: Http1Error) -> HttpResponse {
         Http1Error::BodyTooLarge => {
             HttpResponse::error(413, "Payload Too Large", "HTTP request body exceeds 64 KiB")
         }
-        Http1Error::UnsupportedRequest => {
-            HttpResponse::error(405, "Method Not Allowed", "HTTP/1.1 GET, POST, or DELETE")
-        }
+        Http1Error::UnsupportedRequest => HttpResponse::error(
+            405,
+            "Method Not Allowed",
+            "HTTP/1.1 GET, POST, DELETE, or OPTIONS",
+        ),
         _ => HttpResponse::error(400, "Bad Request", "HTTP/1.1 request framing is invalid"),
     }
 }
@@ -7095,5 +7201,451 @@ mod in_process_duplex_tests {
                 .unwrap(),
             0
         );
+    }
+}
+
+#[cfg(test)]
+mod cors_tests {
+    use std::net::{IpAddr, Ipv4Addr};
+    use std::sync::Arc;
+
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::sync::watch;
+
+    use super::{RequestGuard, serve_stream};
+    use crate::oauth::OAuthRuntime;
+    use crate::session::SessionTable;
+    use crate::tokens::TokenStore;
+
+    const TB_ORIGIN: &str = "https://app.thunderbolt.io";
+    const SOURCE: IpAddr = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10));
+
+    struct RawResponse {
+        status: u16,
+        headers: Vec<(String, String)>,
+        body: Vec<u8>,
+    }
+
+    impl RawResponse {
+        fn header(&self, name: &str) -> Option<&str> {
+            self.headers
+                .iter()
+                .find(|(k, _)| k.eq_ignore_ascii_case(name))
+                .map(|(_, v)| v.as_str())
+        }
+
+        fn has_any_cors_header(&self) -> bool {
+            self.headers
+                .iter()
+                .any(|(k, _)| k.to_ascii_lowercase().starts_with("access-control-"))
+        }
+    }
+
+    async fn exchange(
+        journal_root: &std::path::Path,
+        oauth: Arc<OAuthRuntime>,
+        guard: RequestGuard,
+        raw_request: &str,
+    ) -> RawResponse {
+        let (mut client, server) = tokio::io::duplex(16 * 1024);
+        let root = Arc::new(journal_root.to_path_buf());
+        let sessions = Arc::new(SessionTable::new());
+        let (_tx, shutdown) = watch::channel(false);
+        let server_task = tokio::spawn(serve_stream(
+            server, root, oauth, sessions, SOURCE, shutdown, guard,
+        ));
+        client.write_all(raw_request.as_bytes()).await.unwrap();
+        client.shutdown().await.unwrap();
+        let mut raw = Vec::new();
+        client.read_to_end(&mut raw).await.unwrap();
+        let _ = server_task.await.unwrap();
+
+        let split = raw
+            .windows(4)
+            .position(|w| w == b"\r\n\r\n")
+            .expect("HTTP response terminator");
+        let head = std::str::from_utf8(&raw[..split]).unwrap();
+        let body = raw[split + 4..].to_vec();
+        let mut lines = head.split("\r\n");
+        let status_line = lines.next().unwrap();
+        let status: u16 = status_line
+            .split_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        let headers = lines
+            .filter_map(|line| line.split_once(':'))
+            .map(|(k, v)| (k.trim().to_owned(), v.trim().to_owned()))
+            .collect();
+        RawResponse {
+            status,
+            headers,
+            body,
+        }
+    }
+
+    #[tokio::test]
+    async fn thunderbolt_preflight_and_actual_responses_on_solstone_me_route() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-cors-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let oauth = Arc::new(OAuthRuntime::new(
+            journal.path(),
+            "https://test1234.solstone.me".to_owned(),
+        ));
+        let token = TokenStore::open(journal.path())
+            .create("cors-test")
+            .unwrap();
+
+        // All 5 admitted routes answer 204 on valid preflight with route-specific methods and no ACAC.
+        for (path, req_method, expected_allow_methods) in [
+            ("/.well-known/oauth-protected-resource", "GET", "GET"),
+            ("/.well-known/oauth-authorization-server", "GET", "GET"),
+            ("/register", "POST", "POST"),
+            ("/token", "POST", "POST"),
+            ("/mcp", "POST", "GET, POST, DELETE"),
+            ("/mcp", "DELETE", "GET, POST, DELETE"),
+            ("/mcp", "GET", "GET, POST, DELETE"),
+        ] {
+            let req = format!(
+                "OPTIONS {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nAccess-Control-Request-Method: {req_method}\r\nConnection: close\r\n\r\n"
+            );
+            let resp = exchange(journal.path(), Arc::clone(&oauth), RequestGuard::None, &req).await;
+            assert_eq!(resp.status, 204, "{path} {req_method}");
+            assert_eq!(resp.header("access-control-allow-origin"), Some(TB_ORIGIN));
+            assert_eq!(
+                resp.header("access-control-allow-methods"),
+                Some(expected_allow_methods)
+            );
+            assert!(resp.header("access-control-allow-headers").is_some());
+            assert_eq!(
+                resp.header("access-control-expose-headers"),
+                Some("Mcp-Session-Id, WWW-Authenticate")
+            );
+            assert_eq!(resp.header("access-control-max-age"), Some("600"));
+            assert_eq!(
+                resp.header("vary"),
+                Some("Origin, Access-Control-Request-Method, Access-Control-Request-Headers")
+            );
+            assert!(resp.header("access-control-allow-credentials").is_none());
+        }
+        // Closed-window OPTIONS /register must not create oauth.json.
+        assert!(!journal.path().join("mcp-endpoint/oauth.json").exists());
+
+        // Actual POST /register while closed returns 403 RFC 7591 JSON with CORS headers.
+        let body = r#"{"redirect_uris":["https://app.thunderbolt.io/oauth/callback"]}"#;
+        let reg_req = format!(
+            "POST /register HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        let reg_resp = exchange(
+            journal.path(),
+            Arc::clone(&oauth),
+            RequestGuard::None,
+            &reg_req,
+        )
+        .await;
+        assert_eq!(reg_resp.status, 403);
+        assert_eq!(reg_resp.header("content-type"), Some("application/json"));
+        assert_eq!(
+            reg_resp.header("access-control-allow-origin"),
+            Some(TB_ORIGIN)
+        );
+        assert_eq!(
+            reg_resp.header("access-control-expose-headers"),
+            Some("Mcp-Session-Id, WWW-Authenticate")
+        );
+        assert_eq!(reg_resp.header("vary"), Some("Origin"));
+        assert!(
+            reg_resp
+                .header("access-control-allow-credentials")
+                .is_none()
+        );
+        let reg_json: serde_json::Value = serde_json::from_slice(&reg_resp.body).unwrap();
+        assert_eq!(reg_json["error"], "access_denied");
+        assert!(!journal.path().join("mcp-endpoint/oauth.json").exists());
+
+        // Unauthenticated POST /mcp returns 401 with WWW-Authenticate + CORS headers.
+        let unauth_mcp = format!(
+            "POST /mcp HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
+        );
+        let unauth_resp = exchange(
+            journal.path(),
+            Arc::clone(&oauth),
+            RequestGuard::None,
+            &unauth_mcp,
+        )
+        .await;
+        assert_eq!(unauth_resp.status, 401);
+        assert!(unauth_resp.header("www-authenticate").is_some());
+        assert_eq!(
+            unauth_resp.header("access-control-allow-origin"),
+            Some(TB_ORIGIN)
+        );
+        assert_eq!(
+            unauth_resp.header("access-control-expose-headers"),
+            Some("Mcp-Session-Id, WWW-Authenticate")
+        );
+        assert_eq!(unauth_resp.header("vary"), Some("Origin"));
+        assert!(
+            unauth_resp
+                .header("access-control-allow-credentials")
+                .is_none()
+        );
+
+        // Authenticated GET /mcp returns 405 Allow: POST, DELETE with CORS headers.
+        let get_mcp = format!(
+            "GET /mcp HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nAuthorization: Bearer {}\r\nConnection: close\r\n\r\n",
+            token.token
+        );
+        let get_mcp_resp = exchange(
+            journal.path(),
+            Arc::clone(&oauth),
+            RequestGuard::None,
+            &get_mcp,
+        )
+        .await;
+        assert_eq!(get_mcp_resp.status, 405);
+        assert_eq!(get_mcp_resp.header("allow"), Some("POST, DELETE"));
+        assert_eq!(
+            get_mcp_resp.header("access-control-allow-origin"),
+            Some(TB_ORIGIN)
+        );
+        assert_eq!(
+            get_mcp_resp.header("access-control-expose-headers"),
+            Some("Mcp-Session-Id, WWW-Authenticate")
+        );
+        assert_eq!(get_mcp_resp.header("vary"), Some("Origin"));
+        assert!(
+            get_mcp_resp
+                .header("access-control-allow-credentials")
+                .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn disallowed_origins_methods_and_routes_emit_no_cors_headers() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-cors-deny-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let oauth = Arc::new(OAuthRuntime::new(
+            journal.path(),
+            "https://test1234.solstone.me".to_owned(),
+        ));
+        let token = TokenStore::open(journal.path())
+            .create("cors-deny")
+            .unwrap();
+
+        // Disallowed, malformed, or duplicate Origin headers get 405 (before auth on /mcp) and no CORS headers.
+        for origin_headers in [
+            "Origin: https://evil.example\r\n",
+            "Origin: https://app.thunderbolt.io.evil\r\n",
+            "Origin: http://app.thunderbolt.io\r\n",
+            "Origin: https://app.thunderbolt.io:443\r\n",
+            "Origin: https://app.thunderbolt.io/\r\n",
+            "Origin: https://app.thunderbolt.io\r\nOrigin: https://app.thunderbolt.io\r\n",
+            "",
+        ] {
+            let opt_mcp = format!(
+                "OPTIONS /mcp HTTP/1.1\r\nHost: test1234.solstone.me\r\n{origin_headers}Access-Control-Request-Method: POST\r\nConnection: close\r\n\r\n"
+            );
+            let resp = exchange(
+                journal.path(),
+                Arc::clone(&oauth),
+                RequestGuard::None,
+                &opt_mcp,
+            )
+            .await;
+            assert_eq!(resp.status, 405, "{origin_headers:?}");
+            assert_eq!(resp.header("allow"), Some("POST, DELETE"));
+            assert!(!resp.has_any_cors_header(), "{origin_headers:?}");
+
+            let get_meta = format!(
+                "GET /.well-known/oauth-protected-resource HTTP/1.1\r\nHost: test1234.solstone.me\r\n{origin_headers}Connection: close\r\n\r\n"
+            );
+            let meta_resp = exchange(
+                journal.path(),
+                Arc::clone(&oauth),
+                RequestGuard::None,
+                &get_meta,
+            )
+            .await;
+            assert_eq!(meta_resp.status, 200);
+            assert!(!meta_resp.has_any_cors_header(), "{origin_headers:?}");
+        }
+
+        // Disallowed, lowercase, missing, or duplicate Access-Control-Request-Method fails preflight closed.
+        for (path, acrm_headers, expected_allow) in [
+            (
+                "/.well-known/oauth-protected-resource",
+                "Access-Control-Request-Method: POST\r\n",
+                "GET",
+            ),
+            (
+                "/register",
+                "Access-Control-Request-Method: GET\r\n",
+                "POST",
+            ),
+            (
+                "/mcp",
+                "Access-Control-Request-Method: PUT\r\n",
+                "POST, DELETE",
+            ),
+            (
+                "/mcp",
+                "Access-Control-Request-Method: post\r\n",
+                "POST, DELETE",
+            ),
+            ("/mcp", "", "POST, DELETE"),
+            (
+                "/mcp",
+                "Access-Control-Request-Method: POST\r\nAccess-Control-Request-Method: POST\r\n",
+                "POST, DELETE",
+            ),
+        ] {
+            let req = format!(
+                "OPTIONS {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\n{acrm_headers}Connection: close\r\n\r\n"
+            );
+            let resp = exchange(journal.path(), Arc::clone(&oauth), RequestGuard::None, &req).await;
+            assert_eq!(resp.status, 405, "{path} {acrm_headers:?}");
+            assert_eq!(resp.header("allow"), Some(expected_allow));
+            assert!(!resp.has_any_cors_header(), "{path} {acrm_headers:?}");
+        }
+
+        // Exact-target /mcp invariant: /mcp?x=1 never gets CORS on OPTIONS or authenticated POST.
+        let opt_query = format!(
+            "OPTIONS /mcp?x=1 HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nAccess-Control-Request-Method: POST\r\nConnection: close\r\n\r\n"
+        );
+        let opt_query_resp = exchange(
+            journal.path(),
+            Arc::clone(&oauth),
+            RequestGuard::None,
+            &opt_query,
+        )
+        .await;
+        assert_eq!(opt_query_resp.status, 404);
+        assert!(!opt_query_resp.has_any_cors_header());
+
+        let post_query = format!(
+            "POST /mcp?x=1 HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nAuthorization: Bearer {}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}",
+            token.token
+        );
+        let post_query_resp = exchange(
+            journal.path(),
+            Arc::clone(&oauth),
+            RequestGuard::None,
+            &post_query,
+        )
+        .await;
+        assert_eq!(post_query_resp.status, 404);
+        assert!(!post_query_resp.has_any_cors_header());
+
+        // /authorize and /authorize/assets/* never receive CORS headers on any method.
+        for (method, path, expected_status, expected_allow) in [
+            ("GET", "/authorize", 403, None),
+            ("POST", "/authorize", 400, None),
+            ("OPTIONS", "/authorize", 405, Some("GET, POST")),
+            ("GET", "/authorize/assets/design.css", 200, None),
+            ("OPTIONS", "/authorize/assets/design.css", 404, None),
+            ("OPTIONS", "/unknown", 404, None),
+        ] {
+            let req = format!(
+                "{method} {path} HTTP/1.1\r\nHost: test1234.solstone.me\r\nOrigin: {TB_ORIGIN}\r\nAccess-Control-Request-Method: GET\r\nConnection: close\r\n\r\n"
+            );
+            let resp = exchange(journal.path(), Arc::clone(&oauth), RequestGuard::None, &req).await;
+            assert_eq!(resp.status, expected_status, "{method} {path}");
+            if let Some(allow) = expected_allow {
+                assert_eq!(resp.header("allow"), Some(allow));
+            }
+            assert!(!resp.has_any_cors_header(), "{method} {path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn non_solstone_me_doors_never_emit_cors_headers_on_options_get_or_post() {
+        let journal = tempfile::Builder::new()
+            .prefix("solstone-cors-doors-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let local_oauth = Arc::new(OAuthRuntime::new_bound(
+            journal.path(),
+            "http://127.0.0.1:7659".to_owned(),
+        ));
+        let lan_oauth = Arc::new(OAuthRuntime::new_lan_door(journal.path()));
+        let byo_oauth = Arc::new(OAuthRuntime::new_byo(journal.path(), "mcp.example.com", 1));
+
+        // Loopback and IpLiteral: OPTIONS returns 405 (no CORS), GET returns normal status with NO CORS,
+        // POST returns 403 cross_origin_blocked with NO CORS.
+        for (guard, oauth, host) in [
+            (RequestGuard::Loopback, local_oauth, "127.0.0.1:7659"),
+            (
+                RequestGuard::IpLiteral { port: 7660 },
+                lan_oauth,
+                "192.168.1.10:7660",
+            ),
+        ] {
+            let opt_mcp = format!(
+                "OPTIONS /mcp HTTP/1.1\r\nHost: {host}\r\nOrigin: {TB_ORIGIN}\r\nAccess-Control-Request-Method: POST\r\nConnection: close\r\n\r\n"
+            );
+            let opt_resp =
+                exchange(journal.path(), Arc::clone(&oauth), guard.clone(), &opt_mcp).await;
+            assert_eq!(opt_resp.status, 405, "{host} OPTIONS /mcp");
+            assert_eq!(opt_resp.header("allow"), Some("POST, DELETE"));
+            assert!(!opt_resp.has_any_cors_header(), "{host} OPTIONS /mcp");
+
+            let get_meta = format!(
+                "GET /.well-known/oauth-protected-resource HTTP/1.1\r\nHost: {host}\r\nOrigin: {TB_ORIGIN}\r\nConnection: close\r\n\r\n"
+            );
+            let get_meta_resp =
+                exchange(journal.path(), Arc::clone(&oauth), guard.clone(), &get_meta).await;
+            assert_eq!(get_meta_resp.status, 200, "{host} GET well-known");
+            assert!(
+                !get_meta_resp.has_any_cors_header(),
+                "{host} GET well-known"
+            );
+
+            let get_mcp = format!(
+                "GET /mcp HTTP/1.1\r\nHost: {host}\r\nOrigin: {TB_ORIGIN}\r\nConnection: close\r\n\r\n"
+            );
+            let get_mcp_resp =
+                exchange(journal.path(), Arc::clone(&oauth), guard.clone(), &get_mcp).await;
+            assert_eq!(get_mcp_resp.status, 401, "{host} GET /mcp");
+            assert!(!get_mcp_resp.has_any_cors_header(), "{host} GET /mcp");
+
+            let post_mcp = format!(
+                "POST /mcp HTTP/1.1\r\nHost: {host}\r\nOrigin: {TB_ORIGIN}\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
+            );
+            let post_resp = exchange(journal.path(), oauth, guard, &post_mcp).await;
+            assert_eq!(post_resp.status, 403, "{host} POST /mcp");
+            assert_eq!(post_resp.body, b"cross_origin_blocked");
+            assert!(!post_resp.has_any_cors_header(), "{host} POST /mcp");
+        }
+
+        // ByoHostname: cross-origin OPTIONS, GET, and POST are all blocked with 403 cross_origin_blocked and no CORS.
+        let byo_guard = RequestGuard::ByoHostname {
+            canonical_hostname: Arc::from("mcp.example.com"),
+        };
+        for (method, path) in [
+            ("OPTIONS", "/mcp"),
+            ("GET", "/.well-known/oauth-protected-resource"),
+            ("POST", "/mcp"),
+        ] {
+            let req = format!(
+                "{method} {path} HTTP/1.1\r\nHost: mcp.example.com\r\nOrigin: {TB_ORIGIN}\r\nAccess-Control-Request-Method: POST\r\nConnection: close\r\n\r\n"
+            );
+            let resp = exchange(
+                journal.path(),
+                Arc::clone(&byo_oauth),
+                byo_guard.clone(),
+                &req,
+            )
+            .await;
+            assert_eq!(resp.status, 403, "BYO {method} {path}");
+            assert_eq!(resp.body, b"cross_origin_blocked");
+            assert!(!resp.has_any_cors_header(), "BYO {method} {path}");
+        }
     }
 }

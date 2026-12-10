@@ -224,6 +224,7 @@ Only these callback shapes are admitted:
 - `https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-<id>`
   for the observed Gemini custom-app callback shape. `<id>` is one nonempty
   segment of at most 160 ASCII letters, digits, underscores or hyphens.
+- exactly `https://app.thunderbolt.io/oauth/callback`
 
 Nothing else is accepted.
 
@@ -242,7 +243,10 @@ issuing route even when that parameter is omitted on refresh.
 ## DCR and CIMD
 
 Classic DCR is a metadata-only `POST /register` with no `client_id`. The
-server mints a non-guessable `oauth:dcr:...` identifier.
+server mints a non-guessable `oauth:dcr:...` identifier. Registration errors
+return RFC 7591 JSON (`{"error", "error_description"}`) with `Cache-Control:
+no-store`, including HTTP 403 (`access_denied`) when no pairing code is open
+for the route.
 
 A CIMD client presents its own `https://` document URL as `client_id`.
 The endpoint fetches and validates that document: HTTPS only, no
@@ -251,6 +255,20 @@ private/loopback/link-local addresses, no redirects, 5 KB decoded-body cap,
 chunk framing and trailers have a separate 8 KB budget. Conflicting
 Content-Length / Transfer-Encoding headers and unsupported transfer or
 content encodings are refused.
+
+## Browser CORS
+
+On the `solstone.me` route only, the endpoint answers CORS `OPTIONS`
+preflights and attaches exact-origin CORS headers
+(`Access-Control-Allow-Origin: https://app.thunderbolt.io`,
+`Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate`, and `Vary`,
+never `Access-Control-Allow-Credentials`) for the exact `Origin`
+`https://app.thunderbolt.io` across `/.well-known/oauth-protected-resource`,
+`/.well-known/oauth-authorization-server`, `/register`, `/token`, and exact
+target `/mcp`. `/authorize`, `/authorize/assets/*`, and the `local`, `lan`,
+and `hostname` routes emit no CORS headers. `OPTIONS /register` answers 204
+for that exact origin even while no pairing code is open, storing nothing, so
+browser clients reach `POST /register` and receive its 403 JSON error.
 
 ## State corruption
 

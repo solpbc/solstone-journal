@@ -71,6 +71,7 @@ pub(crate) enum HttpMethod {
     Get,
     Post,
     Delete,
+    Options,
 }
 
 /// A framed response ready to serialize on an HTTP/1.1 connection.
@@ -440,6 +441,7 @@ fn parse_headers(bytes: &[u8]) -> Result<ParsedHeaders, Http1Error> {
         (Some("GET"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Get, target),
         (Some("POST"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Post, target),
         (Some("DELETE"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Delete, target),
+        (Some("OPTIONS"), Some(target), Some("HTTP/1.1"), None) => (HttpMethod::Options, target),
         _ => return Err(Http1Error::UnsupportedRequest),
     };
     let mut headers = Vec::new();
@@ -484,7 +486,7 @@ fn parse_headers(bytes: &[u8]) -> Result<ParsedHeaders, Http1Error> {
             .split(',')
             .any(|item| item.trim().eq_ignore_ascii_case("close"))
     });
-    if method.0 == HttpMethod::Get
+    if matches!(method.0, HttpMethod::Get | HttpMethod::Options)
         && !matches!(framing, BodyFraming::Empty | BodyFraming::ContentLength(0))
     {
         return Err(Http1Error::BadRequest);
@@ -760,6 +762,59 @@ mod tests {
         let (mut writer, reader) = tokio::io::duplex(128);
         writer
             .write_all(&get_request("Transfer-Encoding: chunked\r\n", b"0\r\n\r\n"))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        assert_eq!(
+            connection.read_request(false).await,
+            Err(Http1Error::BadRequest)
+        );
+    }
+
+    fn options_request(headers: &str, body: &[u8]) -> Vec<u8> {
+        let mut bytes =
+            format!("OPTIONS /mcp HTTP/1.1\r\nHost: mcp.test\r\n{headers}\r\n").into_bytes();
+        bytes.extend_from_slice(body);
+        bytes
+    }
+
+    #[tokio::test]
+    async fn options_parses_without_a_body_and_rejects_a_body() {
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer.write_all(&options_request("", b"")).await.unwrap();
+        let mut connection = Http1Connection::new(reader);
+        let parsed = connection.read_request(false).await.unwrap().unwrap();
+        assert_eq!(parsed.method, HttpMethod::Options);
+        assert_eq!(parsed.target, "/mcp");
+        assert!(parsed.body.is_empty());
+
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&options_request("Content-Length: 0\r\n", b""))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        let parsed = connection.read_request(false).await.unwrap().unwrap();
+        assert_eq!(parsed.method, HttpMethod::Options);
+        assert!(parsed.body.is_empty());
+
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&options_request("Content-Length: 1\r\n", b"x"))
+            .await
+            .unwrap();
+        let mut connection = Http1Connection::new(reader);
+        assert_eq!(
+            connection.read_request(false).await,
+            Err(Http1Error::BadRequest)
+        );
+
+        let (mut writer, reader) = tokio::io::duplex(128);
+        writer
+            .write_all(&options_request(
+                "Transfer-Encoding: chunked\r\n",
+                b"0\r\n\r\n",
+            ))
             .await
             .unwrap();
         let mut connection = Http1Connection::new(reader);

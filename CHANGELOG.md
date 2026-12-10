@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Thunderbolt on the web (app.thunderbolt.io) can now connect to your journal over solstone.me, including directly from your browser.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
 - the journal on iphone opens its dashboard when ready and has a dim screen you can tap to wake.
@@ -22,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when an agent tried to connect before you made a pairing code, some agents showed a JSON parse error instead of the message asking you to make a code first. your journal now returns those connection errors in the format they expect, so they show that message instead.
 - linking photos and screenshots to activities no longer stops on days that also have a facet folder that isn't listed in settings, and days that had already stopped retrying try again automatically after you update. your journal also now catches up on older photos and screenshots in the background, without re-running days it has already finished or already-checked days whose remaining photos and screenshots are still waiting to be described.
 - while catching up on imported history, your journal could add a duplicate person when someone already in another facet appeared under an alias or email address, when two people shared an alias, or when one of your own aliases or email addresses from profile settings appeared. your journal now links the person it already holds when the match is clear, leaves ambiguous names and same-name entries of a different kind (like a person and a company) alone, and keeps your own aliases and email addresses from being added as separate people.
 - when your journal is briefly busy with people, things, or trash, finding who and what came up in a segment no longer stops on the first overlap or gets set aside for manual retry. your journal now checks first before asking a model and tries again on its own once the other work clears, while still setting it aside on status if it stays blocked for more than two hours.
