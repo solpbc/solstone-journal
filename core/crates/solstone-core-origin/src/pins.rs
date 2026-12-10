@@ -118,6 +118,7 @@ const SNAPSHOTS: &[(&str, &str)] = &[
     ("2.0.103", include_str!("../pins/v2.0.103.json")),
     ("2.0.104", include_str!("../pins/v2.0.104.json")),
     ("2.0.105", include_str!("../pins/v2.0.105.json")),
+    ("2.0.106", include_str!("../pins/v2.0.106.json")),
 ];
 
 const AUTHORITY_PATH: &str = "core/fixtures/nvattest_authority_v1.json";
