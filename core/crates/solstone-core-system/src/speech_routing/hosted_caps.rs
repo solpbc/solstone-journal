@@ -66,6 +66,22 @@ impl HostedV2Precision {
     }
 }
 
+/// Wire sample input encodings accepted by an attested hosted speech v2 image.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum HostedV2SampleInput {
+    /// Legacy v2 image accepting canonical 16 kHz mono PCM16 WAV only.
+    Pcm16WavOnly,
+    /// v2 image accepting canonical 16 kHz mono PCM16 WAV and opt-in finite little-endian
+    /// float32 (`pcm_f32le`) for lossless resampled inputs.
+    Pcm16OrF32Le,
+}
+
+impl HostedV2SampleInput {
+    pub const fn supports_f32le(self) -> bool {
+        matches!(self, Self::Pcm16OrF32Le)
+    }
+}
+
 /// One compiled, measured hosted speech capability binding an attested engine
 /// PCR fingerprint to the exact v2 profile contract it was qualified to serve.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,6 +94,7 @@ pub struct HostedSpeechCapabilityTuple {
     pub max_window_samples: u32,
     pub overlap_samples: u32,
     pub precision: HostedV2Precision,
+    pub sample_input: HostedV2SampleInput,
 }
 
 /// Owned hosted speech capability entry evaluated across routing and connection admission.
@@ -91,6 +108,7 @@ pub struct HostedSpeechCapability {
     pub max_window_samples: u32,
     pub overlap_samples: u32,
     pub precision: HostedV2Precision,
+    pub sample_input: HostedV2SampleInput,
 }
 
 impl From<HostedSpeechCapabilityTuple> for HostedSpeechCapability {
@@ -104,6 +122,7 @@ impl From<HostedSpeechCapabilityTuple> for HostedSpeechCapability {
             max_window_samples: tuple.max_window_samples,
             overlap_samples: tuple.overlap_samples,
             precision: tuple.precision,
+            sample_input: tuple.sample_input,
         }
     }
 }
@@ -341,6 +360,26 @@ impl HostedSpeechCapabilities {
         })
     }
 
+    /// Whether ANY admitted v2 capability entry matches exact `(canonical_tag, profile_id, protocol_version)`
+    /// and accepts lossless finite float32 (`pcm_f32le`) input.
+    pub fn has_any_admitted_v2_exact_f32_profile(
+        &self,
+        canonical_tag: &str,
+        profile_id: &str,
+        protocol_version: u16,
+    ) -> bool {
+        if !self.additional_queries_permitted() {
+            return false;
+        }
+        self.entries.iter().any(|entry| {
+            entry.is_valid()
+                && entry.language_tag == canonical_tag
+                && entry.profile_id == profile_id
+                && entry.protocol_version == protocol_version
+                && entry.sample_input.supports_f32le()
+        })
+    }
+
     /// Look up the exact admitted v2 capability entry for a verified attested image PCR.
     ///
     /// Caller must have already verified `pcr_sha256` through composite RA-TLS attestation
@@ -403,6 +442,7 @@ mod tests {
             max_window_samples: HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES,
             overlap_samples: 24_000,
             precision: HostedV2Precision::TokenOnset,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
         }
     }
 
@@ -561,6 +601,7 @@ mod tests {
             max_window_samples: HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             overlap_samples: 24_000,
             precision: HostedV2Precision::TokenOnset,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
         };
         let th_30s = HostedSpeechCapabilityTuple {
             image_pcr_sha256: PIN_A,
@@ -571,6 +612,7 @@ mod tests {
             max_window_samples: 480_000,
             overlap_samples: 24_000,
             precision: HostedV2Precision::TokenOnset,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
         };
         let th_over = HostedSpeechCapabilityTuple {
             max_window_samples: 480_001,
@@ -579,5 +621,50 @@ mod tests {
         assert!(is_valid_hosted_capability_tuple(&te_15s));
         assert!(is_valid_hosted_capability_tuple(&th_30s));
         assert!(!is_valid_hosted_capability_tuple(&th_over));
+    }
+
+    #[test]
+    fn exact_f32_capability_queries_distinguish_legacy_and_lossless_images() {
+        let legacy = HostedSpeechCapabilityTuple {
+            sample_input: HostedV2SampleInput::Pcm16WavOnly,
+            ..valid_tuple(PIN_A, "te", TE_PROFILE)
+        };
+        let lossless = HostedSpeechCapabilityTuple {
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
+            ..valid_tuple(PIN_B, "te", TE_PROFILE)
+        };
+        assert!(!HostedV2SampleInput::Pcm16WavOnly.supports_f32le());
+        assert!(HostedV2SampleInput::Pcm16OrF32Le.supports_f32le());
+
+        let prod = HostedSpeechCapabilities::production_default();
+        assert!(!prod.has_any_admitted_v2_exact_f32_profile("te", TE_PROFILE, 2));
+
+        let legacy_caps = HostedSpeechCapabilities::from_compiled_tuples(&[legacy], false);
+        assert!(legacy_caps.has_any_admitted_v2_profile("te", TE_PROFILE, 2));
+        assert!(!legacy_caps.has_any_admitted_v2_exact_f32_profile("te", TE_PROFILE, 2));
+
+        let unverified = HostedSpeechCapabilities::from_compiled_tuples(&[legacy, lossless], true);
+        assert!(!unverified.has_any_admitted_v2_exact_f32_profile("te", TE_PROFILE, 2));
+
+        let legacy_only_pinned = unverified.enforcing_production_pins(&[PIN_A]);
+        assert!(legacy_only_pinned.has_any_admitted_v2_profile("te", TE_PROFILE, 2));
+        assert!(!legacy_only_pinned.has_any_admitted_v2_exact_f32_profile("te", TE_PROFILE, 2));
+
+        let both_pinned = unverified.enforcing_production_pins(&[PIN_A, PIN_B]);
+        assert!(both_pinned.has_any_admitted_v2_exact_f32_profile("te", TE_PROFILE, 2));
+        assert_eq!(
+            both_pinned
+                .lookup_attested_capability(PIN_A, "te", TE_PROFILE, 2)
+                .unwrap()
+                .sample_input,
+            HostedV2SampleInput::Pcm16WavOnly
+        );
+        assert_eq!(
+            both_pinned
+                .lookup_attested_capability(PIN_B, "te", TE_PROFILE, 2)
+                .unwrap()
+                .sample_input,
+            HostedV2SampleInput::Pcm16OrF32Le
+        );
     }
 }

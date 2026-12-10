@@ -6411,7 +6411,7 @@ mod tests {
         use solstone_core_system::speech_routing::{
             DarkHostSpeechReadiness, HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilities,
-            HostedSpeechCapability, HostedV2Precision, intent_dir_exists,
+            HostedSpeechCapability, HostedV2Precision, HostedV2SampleInput, intent_dir_exists,
         };
 
         let _hooks = ClearEmbeddedHooks::arm();
@@ -6466,6 +6466,7 @@ mod tests {
             max_window_samples: HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
             overlap_samples: 24_000,
             precision: HostedV2Precision::TokenOnset,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
         });
         let enabled_runtime = crate::additional_recognizer::SpeechRuntime {
             catalog: &pilot,

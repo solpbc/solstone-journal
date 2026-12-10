@@ -30,7 +30,9 @@ use solstone_core_spp_ratls::{
     send_admission_probe,
 };
 #[cfg(test)]
-pub(crate) use solstone_core_system::speech_routing::COMPILED_HOSTED_SPEECH_CAPABILITIES;
+pub(crate) use solstone_core_system::speech_routing::{
+    COMPILED_HOSTED_SPEECH_CAPABILITIES, HostedV2SampleInput,
+};
 pub(crate) use solstone_core_system::speech_routing::{
     HOSTED_SPEECH_V2_MAX_WINDOW_SAMPLES, HOSTED_SPEECH_V2_PROTOCOL, HOSTED_SPEECH_V2_SAMPLE_RATE,
     HostedSpeechCapabilities, HostedSpeechCapability, HostedSpeechCapabilityTuple,
@@ -79,6 +81,15 @@ pub(crate) fn supports_any_image(
 ) -> bool {
     let enforced = caps.enforcing_production_pins(PRODUCTION_PCR_SHA256_PINS);
     enforced.has_any_admitted_v2_profile(language_tag, profile_id, PROTOCOL_VERSION)
+}
+
+pub(crate) fn supports_any_exact_f32_image(
+    caps: &HostedSpeechCapabilities,
+    language_tag: &str,
+    profile_id: &str,
+) -> bool {
+    let enforced = caps.enforcing_production_pins(PRODUCTION_PCR_SHA256_PINS);
+    enforced.has_any_admitted_v2_exact_f32_profile(language_tag, profile_id, PROTOCOL_VERSION)
 }
 
 pub(crate) fn admit_verdict(
@@ -183,6 +194,64 @@ pub(crate) struct DecodedV2Window {
     pub(crate) fragments: Vec<DecodedV2Fragment>,
 }
 
+/// Sample payload wire format selected for one hosted speech v2 window request.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum HostedV2SampleFormat {
+    Pcm16Wav,
+    PcmF32Le,
+}
+
+impl HostedV2SampleFormat {
+    pub(crate) const fn as_wire_str(self) -> &'static str {
+        match self {
+            Self::Pcm16Wav => "pcm16_wav",
+            Self::PcmF32Le => "pcm_f32le",
+        }
+    }
+}
+
+/// Whether `sample` round-trips bit-for-bit through canonical PCM16 WAV encoding
+/// (`audio_to_wav_bytes` -> `i16` -> `f32 / 32768.0`).
+///
+/// `-0.0_f32` is preserved bit-for-bit (returns `false`) and `+1.0_f32` returns `false`
+/// because `i16::MAX / 32768.0 == 32767.0 / 32768.0`.
+pub(crate) fn is_exact_pcm16_sample(sample: f32) -> bool {
+    if !(-1.0_f32..1.0_f32).contains(&sample) {
+        return false;
+    }
+    let quantized = (sample * 32_768.0_f32)
+        .floor()
+        .clamp(-32_768.0_f32, 32_767.0_f32) as i16;
+    let reconstructed = f32::from(quantized) * (1.0_f32 / 32_768.0_f32);
+    reconstructed.to_bits() == sample.to_bits()
+}
+
+/// Classify `pcm_16k_mono` into the smallest lossless hosted speech v2 sample format.
+///
+/// Non-finite samples are rejected first (`hosted_transcribe_rejected`) so invalid audio
+/// is never misclassified as missing exact-sample peer support.
+pub(crate) fn classify_v2_samples(
+    pcm_16k_mono: &[f32],
+) -> Result<HostedV2SampleFormat, TranscribeError> {
+    let mut needs_f32le = false;
+    for &sample in pcm_16k_mono {
+        if !sample.is_finite() {
+            return Err(deferred(
+                "hosted_transcribe_rejected",
+                "speech v2 window contains non-finite PCM samples",
+            ));
+        }
+        if !needs_f32le && !is_exact_pcm16_sample(sample) {
+            needs_f32le = true;
+        }
+    }
+    Ok(if needs_f32le {
+        HostedV2SampleFormat::PcmF32Le
+    } else {
+        HostedV2SampleFormat::Pcm16Wav
+    })
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct PreparedV2Request {
     pub(crate) request_id: String,
@@ -190,6 +259,7 @@ pub(crate) struct PreparedV2Request {
     pub(crate) sample_rate: u32,
     pub(crate) samples_len: u32,
     pub(crate) expected_precision: HostedV2Precision,
+    pub(crate) sample_format: HostedV2SampleFormat,
     pub(crate) audio_sha256: String,
     pub(crate) boundary: String,
     pub(crate) body: Vec<u8>,
@@ -237,39 +307,52 @@ pub(crate) fn prepare_v2_window_request_with_ids(
             "speech v2 window exceeds profile sample bound",
         ));
     }
-    if pcm_16k_mono.iter().any(|sample| !sample.is_finite()) {
-        return Err(deferred(
-            "hosted_transcribe_rejected",
-            "speech v2 window contains non-finite PCM samples",
-        ));
-    }
+    let sample_format = classify_v2_samples(pcm_16k_mono)?;
     if !is_lowercase_hex(&request_id, 32) || !header_safe_nonempty(&boundary) {
         return Err(deferred(
             "hosted_transcribe_rejected",
             "speech v2 request identifier or boundary is invalid",
         ));
     }
-
-    let wav = audio_to_wav_bytes(pcm_16k_mono, tuple.sample_rate).map_err(|_| {
-        deferred(
-            "confidential_audio_encode_failed",
-            "failed to encode canonical WAV audio",
-        )
-    })?;
-    if wav.len() < 44 {
-        return Err(deferred(
-            "confidential_audio_encode_failed",
-            "encoded WAV header is truncated",
+    if sample_format == HostedV2SampleFormat::PcmF32Le && !tuple.sample_input.supports_f32le() {
+        return Err(prerequisite_deferred(
+            "hosted_exact_samples_unsupported",
+            "the attested engine image does not support exact float32 audio input for this speech profile",
         ));
     }
-    let pcm16le = &wav[44..];
-    let audio_sha256 = hex_encode_lower(&Sha256::digest(pcm16le));
+
     let samples_len = u32::try_from(pcm_16k_mono.len()).map_err(|_| {
         deferred(
             "hosted_transcribe_rejected",
             "speech v2 sample length overflow",
         )
     })?;
+
+    let (audio_sha256, encoded_wav) = match sample_format {
+        HostedV2SampleFormat::Pcm16Wav => {
+            let wav = audio_to_wav_bytes(pcm_16k_mono, tuple.sample_rate).map_err(|_| {
+                deferred(
+                    "confidential_audio_encode_failed",
+                    "failed to encode canonical WAV audio",
+                )
+            })?;
+            if wav.len() < 44 {
+                return Err(deferred(
+                    "confidential_audio_encode_failed",
+                    "encoded WAV header is truncated",
+                ));
+            }
+            let sha = hex_encode_lower(&Sha256::digest(&wav[44..]));
+            (sha, Some(wav))
+        }
+        HostedV2SampleFormat::PcmF32Le => {
+            let mut hasher = Sha256::new();
+            for &sample in pcm_16k_mono {
+                hasher.update(sample.to_le_bytes());
+            }
+            (hex_encode_lower(&hasher.finalize()), None)
+        }
+    };
 
     let mut meta_map = Map::new();
     meta_map.insert(
@@ -291,6 +374,12 @@ pub(crate) fn prepare_v2_window_request_with_ids(
         "audio_sha256".to_owned(),
         Value::from(audio_sha256.as_str()),
     );
+    if sample_format == HostedV2SampleFormat::PcmF32Le {
+        meta_map.insert(
+            "sample_format".to_owned(),
+            Value::from(sample_format.as_wire_str()),
+        );
+    }
 
     let meta_bytes = serde_json::to_vec(&Value::Object(meta_map)).map_err(|_| {
         deferred(
@@ -305,29 +394,60 @@ pub(crate) fn prepare_v2_window_request_with_ids(
         ));
     }
 
-    let mut body = Vec::with_capacity(meta_bytes.len() + wav.len() + 256);
-    body.extend_from_slice(b"--");
-    body.extend_from_slice(boundary.as_bytes());
-    body.extend_from_slice(
-        b"\r\nContent-Disposition: form-data; name=\"meta\"\r\nContent-Type: application/json\r\n\r\n",
-    );
-    body.extend_from_slice(&meta_bytes);
-    body.extend_from_slice(b"\r\n--");
-    body.extend_from_slice(boundary.as_bytes());
-    body.extend_from_slice(
-        b"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n",
-    );
-    body.extend_from_slice(&wav);
-    body.extend_from_slice(b"\r\n--");
-    body.extend_from_slice(boundary.as_bytes());
-    body.extend_from_slice(b"--\r\n");
+    let file_part_header: &[u8] = match sample_format {
+        HostedV2SampleFormat::Pcm16Wav => {
+            b"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n"
+        }
+        HostedV2SampleFormat::PcmF32Le => {
+            b"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.f32le\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+        }
+    };
+    const META_PART_HEADER: &[u8] =
+        b"\r\nContent-Disposition: form-data; name=\"meta\"\r\nContent-Type: application/json\r\n\r\n";
 
-    if body.len() > MAX_V2_REQUEST_BODY_BYTES {
+    let payload_len = match encoded_wav.as_ref() {
+        Some(wav) => wav.len(),
+        None => pcm_16k_mono.len().saturating_mul(4),
+    };
+    let exact_body_len = 2usize
+        .saturating_add(boundary.len())
+        .saturating_add(META_PART_HEADER.len())
+        .saturating_add(meta_bytes.len())
+        .saturating_add(4)
+        .saturating_add(boundary.len())
+        .saturating_add(file_part_header.len())
+        .saturating_add(payload_len)
+        .saturating_add(4)
+        .saturating_add(boundary.len())
+        .saturating_add(4);
+    if exact_body_len > MAX_V2_REQUEST_BODY_BYTES {
         return Err(deferred(
             "hosted_transcribe_rejected",
             "speech v2 multipart request exceeds size bound",
         ));
     }
+
+    let mut body = Vec::with_capacity(exact_body_len);
+    body.extend_from_slice(b"--");
+    body.extend_from_slice(boundary.as_bytes());
+    body.extend_from_slice(META_PART_HEADER);
+    body.extend_from_slice(&meta_bytes);
+    body.extend_from_slice(b"\r\n--");
+    body.extend_from_slice(boundary.as_bytes());
+    body.extend_from_slice(file_part_header);
+    match encoded_wav {
+        Some(wav) => body.extend_from_slice(&wav),
+        None => {
+            for &sample in pcm_16k_mono {
+                body.extend_from_slice(&sample.to_le_bytes());
+            }
+        }
+    }
+    body.extend_from_slice(b"\r\n--");
+    body.extend_from_slice(boundary.as_bytes());
+    body.extend_from_slice(b"--\r\n");
+
+    debug_assert_eq!(body.len(), exact_body_len);
 
     Ok(PreparedV2Request {
         request_id,
@@ -335,6 +455,7 @@ pub(crate) fn prepare_v2_window_request_with_ids(
         sample_rate: tuple.sample_rate,
         samples_len,
         expected_precision: tuple.precision,
+        sample_format,
         audio_sha256,
         boundary,
         body,
@@ -439,12 +560,13 @@ fn classify_v2_400(body: &[u8]) -> TranscribeError {
                 "hosted_profile_unsupported",
                 "requested speech profile is not supported by this engine",
             ),
-            "protocol_version_unsupported" | "precision_mismatch" | "sample_rate_mismatch" => {
-                deferred(
-                    "hosted_v2_contract_failed",
-                    "hosted speech v2 rejected protocol or profile parameters",
-                )
-            }
+            "protocol_version_unsupported"
+            | "precision_mismatch"
+            | "sample_rate_mismatch"
+            | "sample_format_unsupported" => deferred(
+                "hosted_v2_contract_failed",
+                "hosted speech v2 rejected protocol or profile parameters",
+            ),
             _ => deferred(
                 "hosted_transcribe_rejected",
                 "hosted speech v2 rejected the audio request",
@@ -472,8 +594,21 @@ fn parse_v2_ok_body(
     else {
         return Err(contract_err());
     };
-    if root.len() != 9 {
+    let expected_key_count = match expected.sample_format {
+        HostedV2SampleFormat::Pcm16Wav => 9,
+        HostedV2SampleFormat::PcmF32Le => 10,
+    };
+    if root.len() != expected_key_count {
         return Err(contract_err());
+    }
+    if expected.sample_format == HostedV2SampleFormat::PcmF32Le {
+        let resp_format = root
+            .get("sample_format")
+            .and_then(Value::as_str)
+            .ok_or_else(contract_err)?;
+        if resp_format != expected.sample_format.as_wire_str() {
+            return Err(contract_err());
+        }
     }
     let proto = root
         .get("protocol_version")
@@ -837,6 +972,16 @@ impl<S: AttestedIo, C: AdmissionClock> HostedV2Session<S, C> {
                 spans: Vec::new(),
             });
         }
+        if matches!(
+            classify_v2_samples(pcm_16k_mono)?,
+            HostedV2SampleFormat::PcmF32Le
+        ) && !self.tuple.sample_input.supports_f32le()
+        {
+            return Err(prerequisite_deferred(
+                "hosted_exact_samples_unsupported",
+                "the active attested engine image does not support exact float32 audio input for this speech profile",
+            ));
+        }
         let plan = plan_integer_windows(
             pcm_16k_mono.len(),
             self.tuple.max_window_samples as usize,
@@ -1110,7 +1255,11 @@ where
         ));
     }
 
-    let tuple = ensure_ready_session(session, pinned_tuple, &mut open_fresh)?;
+    let require_exact_f32 = matches!(
+        classify_v2_samples(pcm_16k_mono)?,
+        HostedV2SampleFormat::PcmF32Le
+    );
+    let tuple = ensure_ready_session(session, pinned_tuple, require_exact_f32, &mut open_fresh)?;
     let plan = plan_integer_windows(
         pcm_16k_mono.len(),
         tuple.max_window_samples as usize,
@@ -1125,7 +1274,7 @@ where
     let mut merged_fragments: Vec<(String, usize, usize, Option<f64>)> = Vec::new();
     for (idx, window) in plan.into_iter().enumerate() {
         if idx > 0 {
-            ensure_ready_session(session, pinned_tuple, &mut open_fresh)?;
+            ensure_ready_session(session, pinned_tuple, require_exact_f32, &mut open_fresh)?;
         }
         let active = session.as_mut().expect("session ensured");
         let decoded = active.recognize_window_raw(
@@ -1162,6 +1311,7 @@ where
 fn ensure_ready_session<S, C, F>(
     session: &mut Option<HostedV2Session<S, C>>,
     pinned_tuple: &mut Option<HostedSpeechCapability>,
+    require_exact_f32: bool,
     open_fresh: &mut F,
 ) -> Result<HostedSpeechCapability, TranscribeError>
 where
@@ -1177,6 +1327,12 @@ where
             ));
         }
         if active.can_accept_next_window() {
+            if require_exact_f32 && !active.tuple().sample_input.supports_f32le() {
+                return Err(prerequisite_deferred(
+                    "hosted_exact_samples_unsupported",
+                    "the active attested engine image does not support exact float32 audio input for this speech profile",
+                ));
+            }
             return Ok(active.tuple().clone());
         }
         *session = None;
@@ -1184,6 +1340,12 @@ where
 
     let fresh = open_fresh(pinned_tuple.as_ref())?;
     let fresh_tuple = fresh.tuple().clone();
+    if require_exact_f32 && !fresh_tuple.sample_input.supports_f32le() {
+        return Err(prerequisite_deferred(
+            "hosted_exact_samples_unsupported",
+            "the attested engine image does not support exact float32 audio input for this speech profile",
+        ));
+    }
     if let Some(expected) = pinned_tuple.as_ref() {
         if !capabilities_match_recording_contract(expected, &fresh_tuple) {
             return Err(prerequisite_deferred(
@@ -1282,11 +1444,61 @@ where
         &dyn AdmissionClock,
     ) -> Result<(CompositeVerdict, ChannelAdmission, S), &'static str>,
 {
+    open_hosted_v2_session_for_input(
+        language_tag,
+        profile_id,
+        journal_path,
+        nvattest_dir,
+        config,
+        state,
+        hosted_caps,
+        expected_tuple,
+        false,
+        clock,
+        readiness,
+        establish,
+        control,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn open_hosted_v2_session_for_input<R, E, S, C>(
+    language_tag: &str,
+    profile_id: &str,
+    journal_path: &Path,
+    nvattest_dir: &Path,
+    config: &JournalConfigRead,
+    state: &AttestationStateStore,
+    hosted_caps: &HostedSpeechCapabilities,
+    expected_tuple: Option<&HostedSpeechCapability>,
+    require_exact_f32: bool,
+    clock: C,
+    readiness: R,
+    establish: E,
+    control: HostedV2Control<'_>,
+) -> Result<HostedV2Session<S, C>, TranscribeError>
+where
+    R: FnOnce(&Path) -> NvattestEnsureStatus,
+    S: AttestedIo,
+    C: AdmissionClock,
+    E: FnOnce(
+        &RatlsEndpoint,
+        &Path,
+        Duration,
+        &dyn AdmissionClock,
+    ) -> Result<(CompositeVerdict, ChannelAdmission, S), &'static str>,
+{
     (control.checkpoint)()?;
     if !supports_any_image(hosted_caps, language_tag, profile_id) {
         return Err(prerequisite_deferred(
             "hosted_language_unavailable",
             "no admitted confidential engine image supports this speech profile",
+        ));
+    }
+    if require_exact_f32 && !supports_any_exact_f32_image(hosted_caps, language_tag, profile_id) {
+        return Err(prerequisite_deferred(
+            "hosted_exact_samples_unsupported",
+            "no admitted confidential engine image supports exact float32 audio input for this speech profile",
         ));
     }
     refuse_confidential_egress(
@@ -1341,6 +1553,7 @@ where
         state,
         hosted_caps,
         expected_tuple,
+        require_exact_f32,
         clock,
         control,
     )
@@ -1374,6 +1587,7 @@ fn finalize_hosted_v2_session<S, C>(
     state: &AttestationStateStore,
     hosted_caps: &HostedSpeechCapabilities,
     expected_tuple: Option<&HostedSpeechCapability>,
+    require_exact_f32: bool,
     clock: C,
     control: HostedV2Control<'_>,
 ) -> Result<HostedV2Session<S, C>, TranscribeError>
@@ -1390,6 +1604,12 @@ where
         language_tag,
         profile_id,
     )?;
+    if require_exact_f32 && !tuple.sample_input.supports_f32le() {
+        return Err(prerequisite_deferred(
+            "hosted_exact_samples_unsupported",
+            "the attested engine image does not support exact float32 audio input for this speech profile",
+        ));
+    }
     if let Some(expected) = expected_tuple
         && !capabilities_match_recording_contract(expected, &tuple)
     {
@@ -1489,6 +1709,7 @@ mod tests {
         max_window_samples: 240_000,
         overlap_samples: 24_000,
         precision: HostedV2Precision::TokenOnset,
+        sample_input: HostedV2SampleInput::Pcm16OrF32Le,
     }];
 
     const FIXED_BASE_UNIX_SECS: u64 = 1_700_000_000;
@@ -2971,8 +3192,8 @@ mod tests {
         assert!(empty.text.is_empty() && empty.spans.is_empty());
         assert!(captured.lock().unwrap().is_empty());
 
-        // 25 s audio (different values in w1 vs w2 so audio_sha256 differs)
-        let mut audio_25s = vec![0.05f32; 400_000];
+        // 25 s audio (different values in w1 vs w2 so audio_sha256 differs; exact PCM16)
+        let mut audio_25s = vec![0.0625f32; 400_000];
         audio_25s[300_000] = 0.25;
         let rec = session
             .recognize_retained_audio(&audio_25s, &|| Ok(()), &|phase| {
@@ -3178,7 +3399,7 @@ mod tests {
         let err_1 = recognize_retained_audio_with_reopen(
             &mut session_1,
             &mut pinned_1,
-            &[0.05f32; 16_000],
+            &[0.0625f32; 16_000],
             |expected| {
                 opens_1.fetch_add(1, Ordering::SeqCst);
                 open_hosted_v2_session_matching(
@@ -3232,7 +3453,7 @@ mod tests {
         let opens_2 = AtomicUsize::new(0);
         let mut session_2: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
         let mut pinned_2 = None;
-        let audio_25s = vec![0.05f32; 400_000];
+        let audio_25s = vec![0.0625f32; 400_000];
         let err_2 = recognize_retained_audio_with_reopen(
             &mut session_2,
             &mut pinned_2,
@@ -3288,7 +3509,7 @@ mod tests {
         let err_3 = recognize_retained_audio_with_reopen(
             &mut session_2,
             &mut pinned_2,
-            &[0.05f32; 16_000],
+            &[0.0625f32; 16_000],
             |_| {
                 opens_2.fetch_add(1, Ordering::SeqCst);
                 panic!("poisoned session must never reopen")
@@ -3305,7 +3526,7 @@ mod tests {
     fn reopen_on_clean_close_and_cadence_expiry_repeats_checks_and_rejects_divergent_tuple_pre_probe()
      {
         let caps = test_caps();
-        let audio_25s = vec![0.05f32; 400_000];
+        let audio_25s = vec![0.0625f32; 400_000];
         let ok_for_window = |idx: usize, meta: &Value| {
             let (text, fragments) = if idx == 0 {
                 (
@@ -4021,6 +4242,7 @@ mod tests {
                     &state,
                     &caps,
                     None,
+                    false,
                     clock.clone(),
                     HostedV2Control {
                         locale: "en-US",
@@ -4090,6 +4312,7 @@ mod tests {
                     &state,
                     &caps,
                     None,
+                    false,
                     clock,
                     HostedV2Control {
                         locale: "en-US",
@@ -4774,7 +4997,7 @@ mod tests {
             DuringPostProbeCheckpointTpm,
         }
 
-        let audio_25s = vec![0.05f32; 400_000];
+        let audio_25s = vec![0.0625f32; 400_000];
         for mode in [
             Conn2Expiry::PreProbeExpired,
             Conn2Expiry::DuringAdmissionProbeOffline,
@@ -4991,5 +5214,678 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn exact_pcm16_predicate_matches_every_i16_and_flags_non_roundtrip_and_non_finite_priority() {
+        // Every single i16 grid value round-trips bit-exact through the real
+        // audio_to_wav_bytes encoder and back via i16 / 32768.0.
+        let all_grid: Vec<f32> = (i16::MIN..=i16::MAX)
+            .map(|q| f32::from(q) * (1.0_f32 / 32_768.0_f32))
+            .collect();
+        let wav = audio_to_wav_bytes(&all_grid, 16_000).expect("encode all 65,536 i16 values");
+        let pcm_bytes = &wav[44..];
+        assert_eq!(pcm_bytes.len(), all_grid.len() * 2);
+        for ((&sample, chunk), q) in all_grid
+            .iter()
+            .zip(pcm_bytes.chunks_exact(2))
+            .zip(i16::MIN..=i16::MAX)
+        {
+            let encoded_i16 = i16::from_le_bytes([chunk[0], chunk[1]]);
+            let reconstructed = f32::from(encoded_i16) * (1.0_f32 / 32_768.0_f32);
+            assert_eq!(
+                reconstructed.to_bits(),
+                sample.to_bits(),
+                "real audio_to_wav_bytes must round-trip i16={q} bit-identically"
+            );
+            assert!(
+                is_exact_pcm16_sample(sample),
+                "i16={q} sample={sample:?} must be exact PCM16"
+            );
+        }
+        assert_eq!(
+            classify_v2_samples(&golden_tone_f32()).unwrap(),
+            HostedV2SampleFormat::Pcm16Wav
+        );
+        assert_eq!(
+            classify_v2_samples(&[]).unwrap(),
+            HostedV2SampleFormat::Pcm16Wav
+        );
+
+        // Non-round-trip finite samples and 1-ULP off-grid neighbors require pcm_f32le.
+        let mut non_pcm16_cases = vec![
+            -0.0_f32,
+            1.0_f32,
+            1.001_04_f32,
+            -1.001_04_f32,
+            0.05_f32,
+            0.123_456_79_f32,
+            f32::from_bits(0x0000_0001),
+            f32::from_bits(0x8000_0001),
+            f32::MAX,
+            f32::MIN,
+        ];
+        for anchor in [
+            0.0_f32,
+            1.0_f32 / 32_768.0_f32,
+            -1.0_f32 / 32_768.0_f32,
+            -1.0_f32,
+            32_767.0_f32 / 32_768.0_f32,
+        ] {
+            let bits = anchor.to_bits();
+            if anchor != 0.0_f32 {
+                non_pcm16_cases.push(f32::from_bits(bits - 1));
+            }
+            non_pcm16_cases.push(f32::from_bits(bits + 1));
+        }
+        for non_pcm16 in non_pcm16_cases {
+            assert!(
+                !is_exact_pcm16_sample(non_pcm16),
+                "sample {non_pcm16:?} (bits={:#010x}) must require pcm_f32le",
+                non_pcm16.to_bits()
+            );
+            assert_eq!(
+                classify_v2_samples(&[0.0_f32, non_pcm16, 0.25_f32]).unwrap(),
+                HostedV2SampleFormat::PcmF32Le
+            );
+        }
+
+        // Non-finite samples ALWAYS fail with hosted_transcribe_rejected, even after a non-PCM16 sample.
+        for bad in [
+            vec![f32::NAN],
+            vec![0.123_456_79_f32, f32::NAN],
+            vec![0.123_456_79_f32, f32::INFINITY],
+            vec![0.123_456_79_f32, f32::NEG_INFINITY],
+        ] {
+            let err = classify_v2_samples(&bad).unwrap_err();
+            assert_deferred_and_sanitized(&err, "hosted_transcribe_rejected", &[]);
+        }
+    }
+
+    #[test]
+    fn adaptive_request_encoding_response_contract_and_30s_f32le_budget() {
+        let legacy_tuple = HostedSpeechCapability {
+            sample_input: HostedV2SampleInput::Pcm16WavOnly,
+            ..HostedSpeechCapability::from(TEST_TUPLES[0])
+        };
+        let lossless_tuple = HostedSpeechCapability::from(TEST_TUPLES[0]);
+
+        // 1. Exact PCM16 input emits compact legacy 7-key request even on Pcm16OrF32Le peer.
+        let tone = golden_tone_f32();
+        let req_legacy = prepare_v2_window_request(&tone, &legacy_tuple).unwrap();
+        let req_lossless_pcm = prepare_v2_window_request(&tone, &lossless_tuple).unwrap();
+        assert_eq!(req_legacy.sample_format, HostedV2SampleFormat::Pcm16Wav);
+        assert_eq!(
+            req_lossless_pcm.sample_format,
+            HostedV2SampleFormat::Pcm16Wav
+        );
+        assert_eq!(req_legacy.audio_sha256, GOLDEN_TONE_SHA256);
+        assert_eq!(req_lossless_pcm.audio_sha256, GOLDEN_TONE_SHA256);
+        let pcm_meta = extract_meta_json(&req_lossless_pcm.body);
+        assert_eq!(pcm_meta.as_object().unwrap().len(), 7);
+        assert!(pcm_meta.get("sample_format").is_none());
+
+        // Legacy 9-key 200 OK passes; unexpected sample_format on legacy response is rejected.
+        let legacy_ok = json!({
+            "protocol_version": 2,
+            "request_id": req_lossless_pcm.request_id,
+            "profile_id": TE_PROFILE,
+            "sample_rate": 16_000,
+            "samples_len": 16_000,
+            "audio_sha256": GOLDEN_TONE_SHA256,
+            "precision": "token_onset",
+            "text": "",
+            "fragments": []
+        });
+        assert!(
+            parse_v2_response(
+                200,
+                &serde_json::to_vec(&legacy_ok).unwrap(),
+                &req_lossless_pcm
+            )
+            .is_ok()
+        );
+        let mut legacy_extra_fmt = legacy_ok.clone();
+        legacy_extra_fmt["sample_format"] = json!("pcm16_wav");
+        let err_extra = parse_v2_response(
+            200,
+            &serde_json::to_vec(&legacy_extra_fmt).unwrap(),
+            &req_lossless_pcm,
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_extra, "hosted_v2_contract_failed", &[]);
+
+        // 2. Resampled / overshoot input fails closed on Pcm16WavOnly and uses pcm_f32le on Pcm16OrF32Le.
+        let resampled = vec![0.123_456_79_f32, -1.001_04_f32, 1.001_04_f32, -0.0_f32];
+        let err_legacy = prepare_v2_window_request(&resampled, &legacy_tuple).unwrap_err();
+        assert_prerequisite_deferred_and_sanitized(
+            &err_legacy,
+            "hosted_exact_samples_unsupported",
+            &[TE_PROFILE],
+        );
+
+        let req_f32 = prepare_v2_window_request(&resampled, &lossless_tuple).unwrap();
+        assert_eq!(req_f32.sample_format, HostedV2SampleFormat::PcmF32Le);
+        let expected_f32_bytes: Vec<u8> = resampled.iter().flat_map(|s| s.to_le_bytes()).collect();
+        let expected_sha = hex_encode_lower(&Sha256::digest(&expected_f32_bytes));
+        assert_eq!(req_f32.audio_sha256, expected_sha);
+        let f32_meta = extract_meta_json(&req_f32.body);
+        assert_eq!(f32_meta.as_object().unwrap().len(), 8);
+        assert_eq!(f32_meta["sample_format"], "pcm_f32le");
+        assert_eq!(f32_meta["audio_sha256"], expected_sha);
+        let body_text = String::from_utf8_lossy(&req_f32.body);
+        assert!(body_text.contains("filename=\"audio.f32le\""));
+        assert!(body_text.contains("Content-Type: application/octet-stream"));
+        assert!(
+            req_f32
+                .body
+                .windows(expected_f32_bytes.len())
+                .any(|w| w == expected_f32_bytes.as_slice()),
+            "exact f32le bytes must appear verbatim in multipart body"
+        );
+
+        // 10-key response with matching sample_format succeeds; missing or wrong sample_format fails closed.
+        let f32_ok = json!({
+            "protocol_version": 2,
+            "request_id": req_f32.request_id,
+            "profile_id": TE_PROFILE,
+            "sample_rate": 16_000,
+            "samples_len": resampled.len(),
+            "audio_sha256": expected_sha,
+            "sample_format": "pcm_f32le",
+            "precision": "token_onset",
+            "text": "",
+            "fragments": []
+        });
+        assert!(parse_v2_response(200, &serde_json::to_vec(&f32_ok).unwrap(), &req_f32).is_ok());
+
+        let mut f32_missing_fmt = f32_ok.clone();
+        f32_missing_fmt
+            .as_object_mut()
+            .unwrap()
+            .remove("sample_format");
+        let err_missing = parse_v2_response(
+            200,
+            &serde_json::to_vec(&f32_missing_fmt).unwrap(),
+            &req_f32,
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_missing, "hosted_v2_contract_failed", &[]);
+
+        let mut f32_wrong_fmt = f32_ok;
+        f32_wrong_fmt["sample_format"] = json!("pcm16_wav");
+        let err_wrong =
+            parse_v2_response(200, &serde_json::to_vec(&f32_wrong_fmt).unwrap(), &req_f32)
+                .unwrap_err();
+        assert_deferred_and_sanitized(&err_wrong, "hosted_v2_contract_failed", &[]);
+
+        // 400 sample_format_unsupported maps to hosted_v2_contract_failed.
+        let err_400 = parse_v2_response(
+            400,
+            br#"{"error":"bad","reason":"sample_format_unsupported"}"#,
+            &req_f32,
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_400, "hosted_v2_contract_failed", &[]);
+
+        // 3. Full 15 s Indic and 30 s Transducer requests fit within existing 2 MiB wire limit
+        //    and allocate exact Vec capacity (zero Vec growth / doubling on either format).
+        let req_15s_pcm = prepare_v2_window_request(&vec![0.0_f32; 240_000], &lossless_tuple)
+            .expect("15s pcm16_wav must succeed");
+        assert_eq!(req_15s_pcm.sample_format, HostedV2SampleFormat::Pcm16Wav);
+        assert_eq!(req_15s_pcm.body.capacity(), req_15s_pcm.body.len());
+
+        let req_15s_f32 =
+            prepare_v2_window_request(&vec![0.123_456_79_f32; 240_000], &lossless_tuple)
+                .expect("15s pcm_f32le must succeed");
+        assert_eq!(req_15s_f32.sample_format, HostedV2SampleFormat::PcmF32Le);
+        assert_eq!(req_15s_f32.body.capacity(), req_15s_f32.body.len());
+
+        let tuple_30s = HostedSpeechCapability {
+            language_tag: "th".to_owned(),
+            profile_id: "pathumma-0.6b-ext2-r1-th".to_owned(),
+            max_window_samples: 480_000,
+            overlap_samples: 24_000,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
+            ..lossless_tuple
+        };
+        let req_30s_pcm = prepare_v2_window_request(&vec![0.0_f32; 480_000], &tuple_30s)
+            .expect("30s pcm16_wav must fit existing 2 MiB wire bound");
+        assert_eq!(req_30s_pcm.sample_format, HostedV2SampleFormat::Pcm16Wav);
+        assert!(req_30s_pcm.body.len() <= MAX_V2_REQUEST_BODY_BYTES);
+        assert_eq!(req_30s_pcm.body.capacity(), req_30s_pcm.body.len());
+
+        let req_30s = prepare_v2_window_request(&vec![0.123_456_79_f32; 480_000], &tuple_30s)
+            .expect("30s pcm_f32le must fit existing 2 MiB wire bound");
+        assert_eq!(req_30s.sample_format, HostedV2SampleFormat::PcmF32Le);
+        assert!(req_30s.body.len() <= MAX_V2_REQUEST_BODY_BYTES);
+        assert_eq!(req_30s.body.capacity(), req_30s.body.len());
+
+        // 4. Pre-allocation 2 MiB cap rejects oversized pcm_f32le bodies before body allocation.
+        let oversized_tuple = HostedSpeechCapability {
+            max_window_samples: 600_000,
+            ..tuple_30s
+        };
+        let err_oversized =
+            prepare_v2_window_request(&vec![0.123_456_79_f32; 525_000], &oversized_tuple)
+                .unwrap_err();
+        assert_deferred_and_sanitized(&err_oversized, "hosted_transcribe_rejected", &[]);
+    }
+
+    #[test]
+    fn exact_sample_peer_gating_pre_channel_post_attestation_and_reconnect_anti_downgrade() {
+        let pcr_legacy = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+        let legacy_tuple = HostedSpeechCapabilityTuple {
+            image_pcr_sha256: pcr_legacy,
+            sample_input: HostedV2SampleInput::Pcm16WavOnly,
+            ..TEST_TUPLES[0]
+        };
+        let lossless_tuple = TEST_TUPLES[0];
+
+        // 1. Pre-channel deferral when only a Pcm16WavOnly image is admitted: 0 establish attempts.
+        let legacy_only_caps =
+            HostedSpeechCapabilities::from_compiled_tuples(&[legacy_tuple], false);
+        let establishes = AtomicUsize::new(0);
+        let err_pre = open_hosted_v2_session_for_input(
+            "te",
+            TE_PROFILE,
+            Path::new("/unused"),
+            Path::new("/unused"),
+            &active_config(),
+            &AttestationStateStore::new(),
+            &legacy_only_caps,
+            None,
+            true,
+            FakeClock::new(),
+            |_| NvattestEnsureStatus::AlreadyInstalled,
+            |_, _, _, _| -> Result<(CompositeVerdict, ChannelAdmission, MockV2Stream), &'static str> {
+                establishes.fetch_add(1, Ordering::SeqCst);
+                unreachable!("must defer before channel open");
+            },
+            HostedV2Control {
+                locale: "en-US",
+                observation: None,
+                checkpoint: &|| Ok(()),
+                service_io: &|_| {},
+            },
+        )
+        .err()
+        .expect("legacy-only capability table must defer pre-channel for exact f32");
+        assert_prerequisite_deferred_and_sanitized(
+            &err_pre,
+            "hosted_exact_samples_unsupported",
+            &[TE_PROFILE],
+        );
+        assert_eq!(establishes.load(Ordering::SeqCst), 0);
+
+        // 2. Post-attestation pre-probe deferral during mixed fleet: table admits both legacy
+        //    and lossless PCRs, peer attests legacy PCR -> 0 probe/audio bytes written.
+        let mixed_caps =
+            HostedSpeechCapabilities::from_compiled_tuples(&[legacy_tuple, lossless_tuple], false);
+        let written = Arc::new(Mutex::new(Vec::new()));
+        let written_cb = written.clone();
+        let err_post = open_hosted_v2_session_for_input(
+            "te",
+            TE_PROFILE,
+            Path::new("/unused"),
+            Path::new("/unused"),
+            &active_config(),
+            &AttestationStateStore::new(),
+            &mixed_caps,
+            None,
+            true,
+            FakeClock::new(),
+            |_| NvattestEnsureStatus::AlreadyInstalled,
+            move |_, _, _, establish_clock| {
+                admit_mock(
+                    make_verdict(pcr_legacy, true, GpuStatusAuthorization::OnlineNonce),
+                    MockV2Stream::new(Vec::new(), written_cb, Arc::new(Mutex::new(Vec::new()))),
+                    establish_clock,
+                )
+            },
+            HostedV2Control {
+                locale: "en-US",
+                observation: None,
+                checkpoint: &|| Ok(()),
+                service_io: &|_| {},
+            },
+        )
+        .err()
+        .expect("mixed table attesting legacy peer must defer pre-probe for exact f32");
+        assert_prerequisite_deferred_and_sanitized(
+            &err_post,
+            "hosted_exact_samples_unsupported",
+            &[TE_PROFILE],
+        );
+        assert!(
+            written.lock().unwrap().is_empty(),
+            "zero probe or audio bytes may be written on legacy peer"
+        );
+
+        // 3. Reconnect mid-recording for resampled 25s audio: Connection 1 attests lossless peer
+        //    and returns Connection: close; Connection 2 attests legacy peer -> aborts pre-probe
+        //    with hosted_exact_samples_unsupported and 0 bytes written on Connection 2.
+        let resampled_25s = vec![0.123_456_79_f32; 400_000];
+        let conn_idx = Arc::new(AtomicUsize::new(0));
+        let conn2_written = Arc::new(Mutex::new(Vec::new()));
+        let mut session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+        let mut pinned = None;
+        let conn_idx_cb = conn_idx.clone();
+        let conn2_written_cb = conn2_written.clone();
+
+        let err_reconnect = recognize_retained_audio_with_reopen(
+            &mut session,
+            &mut pinned,
+            &resampled_25s,
+            |expected| {
+                let idx = conn_idx_cb.fetch_add(1, Ordering::SeqCst);
+                let wbuf = if idx == 0 {
+                    Arc::new(Mutex::new(Vec::new()))
+                } else {
+                    conn2_written_cb.clone()
+                };
+                open_hosted_v2_session_for_input(
+                    "te",
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &AttestationStateStore::new(),
+                    &mixed_caps,
+                    expected,
+                    true,
+                    FakeClock::new(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, establish_clock| {
+                        let pcr = if idx == 0 {
+                            TEST_IMAGE_8_PCR
+                        } else {
+                            pcr_legacy
+                        };
+                        admit_mock(
+                            make_verdict(pcr, true, GpuStatusAuthorization::OnlineNonce),
+                            EchoingV2Stream::new(wbuf, Arc::new(Mutex::new(Vec::new())), |_, meta| {
+                                ScriptedResponse {
+                                    raw_bytes: http_resp(
+                                        200,
+                                        &serde_json::to_vec(&json!({
+                                            "protocol_version": 2,
+                                            "request_id": meta["request_id"],
+                                            "profile_id": TE_PROFILE,
+                                            "sample_rate": 16_000,
+                                            "samples_len": meta["samples_len"],
+                                            "audio_sha256": meta["audio_sha256"],
+                                            "sample_format": meta["sample_format"],
+                                            "precision": "token_onset",
+                                            "text": "ఈ",
+                                            "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                        }))
+                                        .unwrap(),
+                                        &[("Connection", "close")],
+                                    ),
+                                    trailing: Trailing::None,
+                                }
+                            }),
+                            establish_clock,
+                        )
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+            },
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_eq!(conn_idx.load(Ordering::SeqCst), 2);
+        assert_prerequisite_deferred_and_sanitized(
+            &err_reconnect,
+            "hosted_exact_samples_unsupported",
+            &[TE_PROFILE],
+        );
+        assert!(
+            conn2_written.lock().unwrap().is_empty(),
+            "zero bytes may be written on downgraded reconnect peer"
+        );
+
+        // 4. Reusing an already-open Pcm16WavOnly session for a later resampled interval fails
+        //    closed with hosted_exact_samples_unsupported and 0 wire bytes written.
+        let legacy_written = Arc::new(Mutex::new(Vec::new()));
+        let legacy_written_cb = legacy_written.clone();
+        let mut legacy_session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = Some(
+            open_hosted_v2_session_for_input(
+                "te",
+                TE_PROFILE,
+                Path::new("/unused"),
+                Path::new("/unused"),
+                &active_config(),
+                &AttestationStateStore::new(),
+                &legacy_only_caps,
+                None,
+                false,
+                FakeClock::new(),
+                |_| NvattestEnsureStatus::AlreadyInstalled,
+                move |_, _, _, establish_clock| {
+                    admit_mock(
+                        make_verdict(pcr_legacy, true, GpuStatusAuthorization::OnlineNonce),
+                        EchoingV2Stream::new(
+                            legacy_written_cb,
+                            Arc::new(Mutex::new(Vec::new())),
+                            |_, _| panic!("legacy session must never receive resampled window"),
+                        ),
+                        establish_clock,
+                    )
+                },
+                HostedV2Control {
+                    locale: "en-US",
+                    observation: None,
+                    checkpoint: &|| Ok(()),
+                    service_io: &|_| {},
+                },
+            )
+            .unwrap(),
+        );
+        let bytes_after_probe = legacy_written.lock().unwrap().len();
+        let mut legacy_pinned = Some(HostedSpeechCapability::from(legacy_tuple));
+        let err_reuse = recognize_retained_audio_with_reopen(
+            &mut legacy_session,
+            &mut legacy_pinned,
+            &[0.123_456_79_f32; 160],
+            |_| panic!("must not reopen when active legacy session fails exact-sample check"),
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_prerequisite_deferred_and_sanitized(
+            &err_reuse,
+            "hosted_exact_samples_unsupported",
+            &[TE_PROFILE],
+        );
+        assert_eq!(legacy_written.lock().unwrap().len(), bytes_after_probe);
+
+        // 5. Direct HostedV2Session::recognize_retained_audio on an open Pcm16WavOnly session
+        //    rejects a multi-window slice [exact PCM16 w0 | resampled f32 w1] BEFORE transmitting w0.
+        let mut mixed_windows = vec![0.0_f32; 240_000];
+        mixed_windows.extend(std::iter::repeat_n(0.123_456_79_f32, 16_000));
+        let err_direct = legacy_session
+            .as_mut()
+            .unwrap()
+            .recognize_retained_audio(&mixed_windows, &|| Ok(()), &|_| {})
+            .unwrap_err();
+        assert_prerequisite_deferred_and_sanitized(
+            &err_direct,
+            "hosted_exact_samples_unsupported",
+            &[TE_PROFILE],
+        );
+        assert_eq!(legacy_written.lock().unwrap().len(), bytes_after_probe);
+
+        // 6. Native 16 kHz exact-PCM16 multi-window audio reconnects seamlessly across a mixed
+        //    rolling-upgrade fleet in BOTH directions (Pcm16OrF32Le -> Pcm16WavOnly and
+        //    Pcm16WavOnly -> Pcm16OrF32Le) using the legacy 7-key/9-key PCM16 wire contract.
+        let native_25s = vec![0.0_f32; 400_000];
+        for (first_pcr, second_pcr) in [
+            (TEST_IMAGE_8_PCR, pcr_legacy),
+            (pcr_legacy, TEST_IMAGE_8_PCR),
+        ] {
+            let dir_idx = Arc::new(AtomicUsize::new(0));
+            let dir_metas = Arc::new(Mutex::new(Vec::new()));
+            let mut dir_session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+            let mut dir_pinned = None;
+            let dir_idx_cb = dir_idx.clone();
+            let dir_metas_cb = dir_metas.clone();
+
+            let (rec, _) = recognize_retained_audio_with_reopen(
+                &mut dir_session,
+                &mut dir_pinned,
+                &native_25s,
+                |expected| {
+                    let idx = dir_idx_cb.fetch_add(1, Ordering::SeqCst);
+                    let pcr = if idx == 0 { first_pcr } else { second_pcr };
+                    let metas_inner = dir_metas_cb.clone();
+                    open_hosted_v2_session_for_input(
+                        "te",
+                        TE_PROFILE,
+                        Path::new("/unused"),
+                        Path::new("/unused"),
+                        &active_config(),
+                        &AttestationStateStore::new(),
+                        &mixed_caps,
+                        expected,
+                        false,
+                        FakeClock::new(),
+                        |_| NvattestEnsureStatus::AlreadyInstalled,
+                        move |_, _, _, establish_clock| {
+                            admit_mock(
+                                make_verdict(pcr, true, GpuStatusAuthorization::OnlineNonce),
+                                EchoingV2Stream::new(
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    metas_inner,
+                                    |_, meta| {
+                                        assert!(meta.get("sample_format").is_none());
+                                        ScriptedResponse {
+                                            raw_bytes: http_resp(
+                                                200,
+                                                &serde_json::to_vec(&json!({
+                                                    "protocol_version": 2,
+                                                    "request_id": meta["request_id"],
+                                                    "profile_id": TE_PROFILE,
+                                                    "sample_rate": 16_000,
+                                                    "samples_len": meta["samples_len"],
+                                                    "audio_sha256": meta["audio_sha256"],
+                                                    "precision": "token_onset",
+                                                    "text": "ఈ",
+                                                    "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                                }))
+                                                .unwrap(),
+                                                &[("Connection", "close")],
+                                            ),
+                                            trailing: Trailing::None,
+                                        }
+                                    },
+                                ),
+                                establish_clock,
+                            )
+                        },
+                        HostedV2Control {
+                            locale: "en-US",
+                            observation: None,
+                            checkpoint: &|| Ok(()),
+                            service_io: &|_| {},
+                        },
+                    )
+                },
+                &|| Ok(()),
+                &|_| {},
+            )
+            .expect("native 16 kHz exact-PCM16 must reconnect cleanly across mixed fleet");
+            assert_eq!(dir_idx.load(Ordering::SeqCst), 2);
+            assert_eq!(dir_metas.lock().unwrap().len(), 2);
+            assert_eq!(rec.text, "ఈ");
+        }
+
+        // 7. Live HTTP 400 sample_format_unsupported poisons the active HostedV2Session inside
+        //    recognize_retained_audio_with_reopen with zero reconnects and zero PCM16 fallback.
+        let poison_idx = Arc::new(AtomicUsize::new(0));
+        let poison_metas = Arc::new(Mutex::new(Vec::new()));
+        let mut poison_session: Option<HostedV2Session<EchoingV2Stream, FakeClock>> = None;
+        let mut poison_pinned = None;
+        let poison_idx_cb = poison_idx.clone();
+        let poison_metas_cb = poison_metas.clone();
+        let err_400 = recognize_retained_audio_with_reopen(
+            &mut poison_session,
+            &mut poison_pinned,
+            &[0.123_456_79_f32; 160],
+            |expected| {
+                poison_idx_cb.fetch_add(1, Ordering::SeqCst);
+                let metas_inner = poison_metas_cb.clone();
+                open_hosted_v2_session_for_input(
+                    "te",
+                    TE_PROFILE,
+                    Path::new("/unused"),
+                    Path::new("/unused"),
+                    &active_config(),
+                    &AttestationStateStore::new(),
+                    &mixed_caps,
+                    expected,
+                    true,
+                    FakeClock::new(),
+                    |_| NvattestEnsureStatus::AlreadyInstalled,
+                    move |_, _, _, establish_clock| {
+                        admit_mock(
+                            make_verdict(TEST_IMAGE_8_PCR, true, GpuStatusAuthorization::OnlineNonce),
+                            EchoingV2Stream::new(
+                                Arc::new(Mutex::new(Vec::new())),
+                                metas_inner,
+                                |_, meta| {
+                                    assert_eq!(meta["sample_format"], "pcm_f32le");
+                                    ScriptedResponse {
+                                        raw_bytes: http_resp(
+                                            400,
+                                            br#"{"protocol_version":2,"reason":"sample_format_unsupported","error":"unsupported sample_format"}"#,
+                                            &[],
+                                        ),
+                                        trailing: Trailing::None,
+                                    }
+                                },
+                            ),
+                            establish_clock,
+                        )
+                    },
+                    HostedV2Control {
+                        locale: "en-US",
+                        observation: None,
+                        checkpoint: &|| Ok(()),
+                        service_io: &|_| {},
+                    },
+                )
+            },
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_400, "hosted_v2_contract_failed", &[]);
+        assert_eq!(poison_idx.load(Ordering::SeqCst), 1);
+        assert_eq!(poison_metas.lock().unwrap().len(), 1);
+        assert!(
+            poison_session
+                .as_ref()
+                .expect("poisoned session retained")
+                .is_poisoned()
+        );
+        // Subsequent call on the poisoned session refuses reopen without any fallback send.
+        let err_after_poison = recognize_retained_audio_with_reopen(
+            &mut poison_session,
+            &mut poison_pinned,
+            &[0.0_f32; 160],
+            |_| panic!("must never reopen after 400 sample_format_unsupported poisoned session"),
+            &|| Ok(()),
+            &|_| {},
+        )
+        .unwrap_err();
+        assert_deferred_and_sanitized(&err_after_poison, "hosted_transcribe_unreachable", &[]);
     }
 }

@@ -44,8 +44,8 @@ use solstone_core_system::speech_routing::{HostedSpeechCapabilities, HostedSpeec
 
 use crate::TranscribeError;
 use crate::backend::confidential_v2::{
-    HostedV2Control, HostedV2Session, open_hosted_v2_session_matching,
-    recognize_retained_audio_with_reopen,
+    HostedV2Control, HostedV2SampleFormat, HostedV2Session, classify_v2_samples,
+    open_hosted_v2_session_for_input, recognize_retained_audio_with_reopen,
 };
 use crate::backend::parakeet_cpp::{WordContractError, parse_verbose_json};
 use crate::speech::{ModelInfo, Recognition};
@@ -423,6 +423,7 @@ pub(crate) struct HostedV2Runner<'a> {
     observation: Option<&'a solstone_core_brain::BrainObservationSink>,
     session: Option<ActiveHostedV2Session>,
     pinned_tuple: Option<HostedSpeechCapability>,
+    recording_requires_exact_f32: bool,
 }
 
 impl<'a> HostedV2Runner<'a> {
@@ -452,7 +453,12 @@ impl<'a> HostedV2Runner<'a> {
             observation,
             session: None,
             pinned_tuple: None,
+            recording_requires_exact_f32: false,
         }
+    }
+
+    pub(crate) fn set_recording_requires_exact_f32(&mut self, required: bool) {
+        self.recording_requires_exact_f32 = required;
     }
 
     pub(crate) fn admitted_tuple(&self) -> Option<&HostedSpeechCapability> {
@@ -463,6 +469,11 @@ impl<'a> HostedV2Runner<'a> {
         &mut self,
         pcm_16k_mono: &[f32],
     ) -> Result<(Recognition, ModelInfo), TranscribeError> {
+        let interval_requires_exact_f32 = matches!(
+            classify_v2_samples(pcm_16k_mono)?,
+            HostedV2SampleFormat::PcmF32Le
+        );
+        let require_exact_f32 = self.recording_requires_exact_f32 || interval_requires_exact_f32;
         let language_tag = self.language_tag;
         let profile_id = self.profile_id;
         let locale = self.locale;
@@ -489,6 +500,7 @@ impl<'a> HostedV2Runner<'a> {
                     state,
                     hosted_caps,
                     expected_tuple,
+                    require_exact_f32,
                     HostedV2Control {
                         locale,
                         observation,
@@ -514,9 +526,10 @@ fn open_hosted_v2_runner_session(
     state: &AttestationStateStore,
     hosted_caps: &HostedSpeechCapabilities,
     expected_tuple: Option<&HostedSpeechCapability>,
+    require_exact_f32: bool,
     control: HostedV2Control<'_>,
 ) -> Result<ActiveHostedV2Session, TranscribeError> {
-    open_hosted_v2_session_matching(
+    open_hosted_v2_session_for_input(
         language_tag,
         profile_id,
         journal_path,
@@ -525,6 +538,7 @@ fn open_hosted_v2_runner_session(
         state,
         hosted_caps,
         expected_tuple,
+        require_exact_f32,
         SystemAdmissionClock,
         platform_nvattest_readiness,
         establish_fresh_production_channel_with_clock,
@@ -641,6 +655,7 @@ fn open_hosted_v2_runner_session(
     state: &AttestationStateStore,
     hosted_caps: &HostedSpeechCapabilities,
     expected_tuple: Option<&HostedSpeechCapability>,
+    require_exact_f32: bool,
     control: HostedV2Control<'_>,
 ) -> Result<ActiveHostedV2Session, TranscribeError> {
     let has_test_transport = HOSTED_V2_TEST_TRANSPORT.with(|cell| cell.borrow().is_some());
@@ -650,7 +665,7 @@ fn open_hosted_v2_runner_session(
             let transport = slot.as_mut().expect("checked above");
             BoxedAdmissionClock((transport.make_clock)())
         });
-        return open_hosted_v2_session_matching(
+        return open_hosted_v2_session_for_input(
             language_tag,
             profile_id,
             journal_path,
@@ -659,6 +674,7 @@ fn open_hosted_v2_runner_session(
             state,
             hosted_caps,
             expected_tuple,
+            require_exact_f32,
             clock,
             |dir| {
                 HOSTED_V2_TEST_TRANSPORT.with(|cell| {
@@ -684,7 +700,7 @@ fn open_hosted_v2_runner_session(
             control,
         );
     }
-    open_hosted_v2_session_matching(
+    open_hosted_v2_session_for_input(
         language_tag,
         profile_id,
         journal_path,
@@ -693,6 +709,7 @@ fn open_hosted_v2_runner_session(
         state,
         hosted_caps,
         expected_tuple,
+        require_exact_f32,
         BoxedAdmissionClock(Box::new(SystemAdmissionClock)),
         platform_nvattest_readiness,
         |endpoint, dir, timeout, establish_clock| {

@@ -41,8 +41,9 @@ mod desktop {
     };
     use solstone_core_system::speech_routing::{
         COMPILED_HOSTED_SPEECH_CAPABILITIES, GenerationLease, HostedSpeechCapability,
-        HostedV2Precision, InstalledPackGeneration, NativeSpeechRuntimeProbe, SpeechComponentPin,
-        SpeechComponentStatus, VerifiedPackMember, host_speech_component_target,
+        HostedV2Precision, HostedV2SampleInput, InstalledPackGeneration, NativeSpeechRuntimeProbe,
+        SpeechComponentPin, SpeechComponentStatus, VerifiedPackMember,
+        host_speech_component_target,
     };
     use solstone_core_transcribe::test_hooks::{
         SpeechAdapterErrorDto, SpeechAdapterRecognizer, statements_from_span_dtos,
@@ -862,6 +863,7 @@ mod desktop {
             overlap_samples: 24_000,
             sample_rate: SAMPLE_RATE,
             precision: HostedV2Precision::TokenOnset,
+            sample_input: HostedV2SampleInput::Pcm16OrF32Le,
             protocol_version: 2,
         };
         assert!(valid_zh_cap.is_valid());

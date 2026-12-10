@@ -1384,6 +1384,11 @@ pub(crate) fn process_one_with_speech_runtime(
                 None,
             );
             let result = dispatch_after_egress_gate(config, "confidential", || {
+                let requires_exact_f32 = matches!(
+                    crate::backend::confidential_v2::classify_v2_samples(statement_audio)?,
+                    crate::backend::confidential_v2::HostedV2SampleFormat::PcmF32Le
+                );
+                runner.set_recording_requires_exact_f32(requires_exact_f32);
                 transcribe_retained_intervals(
                     statement_audio,
                     reduction.as_ref(),
@@ -7743,6 +7748,8 @@ mod tests {
                     solstone_core_system::speech_routing::HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
                 overlap_samples: 24_000,
                 precision: solstone_core_system::speech_routing::HostedV2Precision::TokenOnset,
+                sample_input:
+                    solstone_core_system::speech_routing::HostedV2SampleInput::Pcm16OrF32Le,
             }
         }
 
@@ -7773,6 +7780,7 @@ mod tests {
             part_names: Vec<String>,
             meta: Value,
             wav_bytes: usize,
+            file_part_bytes: Vec<u8>,
             raw_body_len: usize,
         }
 
@@ -7822,6 +7830,7 @@ mod tests {
             let mut part_names = Vec::new();
             let mut meta = Value::Null;
             let mut wav_bytes = 0;
+            let mut file_part_bytes = Vec::new();
             for part in parts {
                 let split = part
                     .windows(4)
@@ -7839,6 +7848,7 @@ mod tests {
                     meta = serde_json::from_slice(part_body).expect("valid meta json");
                 } else if name == "file" {
                     wav_bytes = part_body.len();
+                    file_part_bytes = part_body.to_vec();
                 }
                 part_names.push(name);
             }
@@ -7847,6 +7857,7 @@ mod tests {
                 part_names,
                 meta,
                 wav_bytes,
+                file_part_bytes,
                 raw_body_len: body.len(),
             }
         }
@@ -8156,6 +8167,8 @@ mod tests {
                         solstone_core_system::speech_routing::HOSTED_SPEECH_V2_INDIC_MAX_WINDOW_SAMPLES,
                     overlap_samples: 24_000,
                     precision: solstone_core_system::speech_routing::HostedV2Precision::TokenOnset,
+                    sample_input:
+                        solstone_core_system::speech_routing::HostedV2SampleInput::Pcm16OrF32Le,
                 }],
                 true,
             );
@@ -9299,6 +9312,415 @@ mod tests {
             assert_eq!(establishes.load(Ordering::SeqCst), 1);
             let en_header = &read_jsonl_lines(&short_en_wav.with_extension("jsonl"))[0];
             assert!(en_header.get("speech_provenance").is_none());
+        }
+
+        #[test]
+        fn stage_hosted_v2_native_pcm16_compat_resampled_f32le_and_legacy_peer_deferral() {
+            let _v1_reset = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            fn write_48k_stereo_wav(path: &Path, seconds: usize) {
+                let sample_rate = 48_000u32;
+                let channels = 2u16;
+                let frames = sample_rate as usize * seconds;
+                let data_bytes = frames * usize::from(channels) * 2;
+                let mut out = Vec::with_capacity(44 + data_bytes);
+                out.extend_from_slice(b"RIFF");
+                out.extend_from_slice(&(36 + data_bytes as u32).to_le_bytes());
+                out.extend_from_slice(b"WAVEfmt ");
+                out.extend_from_slice(&16u32.to_le_bytes());
+                out.extend_from_slice(&1u16.to_le_bytes());
+                out.extend_from_slice(&channels.to_le_bytes());
+                out.extend_from_slice(&sample_rate.to_le_bytes());
+                out.extend_from_slice(&(sample_rate * u32::from(channels) * 2).to_le_bytes());
+                out.extend_from_slice(&(channels * 2).to_le_bytes());
+                out.extend_from_slice(&16u16.to_le_bytes());
+                out.extend_from_slice(b"data");
+                out.extend_from_slice(&(data_bytes as u32).to_le_bytes());
+                for i in 0..frames {
+                    let t = i as f32 / sample_rate as f32;
+                    let left = ((t * 440.0 * std::f32::consts::TAU).sin() * 12_000.0) as i16;
+                    let right = ((t * 660.0 * std::f32::consts::TAU).cos() * 10_000.0) as i16;
+                    out.extend_from_slice(&left.to_le_bytes());
+                    out.extend_from_slice(&right.to_le_bytes());
+                }
+                fs::write(path, out).unwrap();
+            }
+
+            fn write_16k_f32_multi_interval_wav(path: &Path) {
+                // 3-second 16 kHz mono IEEE-float32 WAV (fmt tag 3):
+                // - Interval 0 [0.0..1.0 s]: exact PCM16 value 0.25_f32
+                // - Silence [1.0..2.0 s]: 0.0_f32
+                // - Interval 1 [2.0..3.0 s]: non-PCM16 continuous value 0.12345679_f32
+                let sample_rate = 16_000u32;
+                let total_samples = sample_rate as usize * 3;
+                let data_bytes = total_samples * 4;
+                let mut out = Vec::with_capacity(44 + data_bytes);
+                out.extend_from_slice(b"RIFF");
+                out.extend_from_slice(&(36 + data_bytes as u32).to_le_bytes());
+                out.extend_from_slice(b"WAVEfmt ");
+                out.extend_from_slice(&16u32.to_le_bytes());
+                out.extend_from_slice(&3u16.to_le_bytes()); // WAVE_FORMAT_IEEE_FLOAT
+                out.extend_from_slice(&1u16.to_le_bytes());
+                out.extend_from_slice(&sample_rate.to_le_bytes());
+                out.extend_from_slice(&(sample_rate * 4).to_le_bytes());
+                out.extend_from_slice(&4u16.to_le_bytes());
+                out.extend_from_slice(&32u16.to_le_bytes());
+                out.extend_from_slice(b"data");
+                out.extend_from_slice(&(data_bytes as u32).to_le_bytes());
+                for i in 0..total_samples {
+                    let s: f32 = if i < 16_000 {
+                        0.25_f32
+                    } else if i < 32_000 {
+                        0.0_f32
+                    } else {
+                        0.123_456_79_f32
+                    };
+                    out.extend_from_slice(&s.to_le_bytes());
+                }
+                fs::write(path, out).unwrap();
+            }
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let seg = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("174500_60");
+            fs::create_dir_all(&seg).unwrap();
+
+            let native_wav = seg.join("native_16k.wav");
+            write_wav(&native_wav, 1);
+            let resampled_wav = seg.join("resampled_48k.wav");
+            write_48k_stereo_wav(&resampled_wav, 1);
+            let local_resampled_f32 =
+                solstone_core_observe_audio::decode_f32_mono(&resampled_wav).unwrap();
+            let expected_resampled_bytes: Vec<u8> = local_resampled_f32
+                .iter()
+                .flat_map(|s| s.to_le_bytes())
+                .collect();
+
+            let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let cfg_te = hosted_v2_config(Some("te"));
+            let vad_1s = || VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.8,
+                speech_segments: vec![(0.0, 0.8)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            };
+
+            // 1. Legacy Pcm16WavOnly peer: native 16k WAV succeeds with legacy 7-key req / 9-key resp.
+            let legacy_cap = solstone_core_system::speech_routing::HostedSpeechCapability {
+                sample_input:
+                    solstone_core_system::speech_routing::HostedV2SampleInput::Pcm16WavOnly,
+                ..te_capability_for(V2_TEST_PCR)
+            };
+            let legacy_caps = HostedSpeechCapabilities::with_capability(legacy_cap);
+            let legacy_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &legacy_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let establishes_1 = Arc::new(AtomicUsize::new(0));
+            let captured_1 = Arc::new(Mutex::new(Vec::new()));
+            let establishes_1_cb = establishes_1.clone();
+            let captured_1_cb = captured_1.clone();
+            {
+                let _guard = crate::backend::confidential::install_hosted_v2_test_transport(
+                    crate::backend::confidential::HostedV2TestTransport {
+                        readiness: Box::new(|_| {
+                            solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                        }),
+                        establish: Box::new(move |_, _, _| {
+                            establishes_1_cb.fetch_add(1, Ordering::SeqCst);
+                            Ok((
+                                hosted_v2_verdict(V2_TEST_PCR),
+                                Box::new(StageMockV2Stream::new(
+                                    404,
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    captured_1_cb.clone(),
+                                    |_, req| {
+                                        assert!(req.meta.get("sample_format").is_none());
+                                        v2_http_response(
+                                            200,
+                                            &serde_json::to_vec(&json!({
+                                                "protocol_version": 2,
+                                                "request_id": req.meta["request_id"],
+                                                "profile_id": V2_TE_PROFILE,
+                                                "sample_rate": 16_000,
+                                                "samples_len": req.meta["samples_len"],
+                                                "audio_sha256": req.meta["audio_sha256"],
+                                                "precision": "token_onset",
+                                                "text": "ఈ",
+                                                "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                            }))
+                                            .unwrap(),
+                                            &[],
+                                        )
+                                    },
+                                )),
+                            ))
+                        }),
+                        make_clock: Box::new(|| {
+                            Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                        }),
+                    },
+                );
+                install_vad(vad_1s());
+                install_passthrough_speakers(|| {});
+                let out_native = run_stage(
+                    &native_wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    None,
+                    &legacy_runtime,
+                )
+                .expect("native 16k PCM16 must succeed against legacy Pcm16WavOnly peer");
+                assert_eq!(out_native, ProcessOutcome::Transcribed);
+                assert_eq!(establishes_1.load(Ordering::SeqCst), 1);
+                assert_eq!(captured_1.lock().unwrap().len(), 1);
+                assert!(
+                    captured_1.lock().unwrap()[0]
+                        .meta
+                        .get("sample_format")
+                        .is_none()
+                );
+
+                // 2. Same legacy Pcm16WavOnly peer with resampled 48k WAV:
+                //    defers pre-channel with hosted_exact_samples_unsupported, 0 new channels,
+                //    0 published .jsonl/.txt/.npz, and uncommitted work_retry preserved cleanly!
+                let resampled_jsonl = resampled_wav.with_extension("jsonl");
+                let resampled_txt = resampled_wav.with_extension("txt");
+                let resampled_npz = resampled_wav.with_extension("npz");
+                let wav_size = fs::metadata(&resampled_wav).unwrap().len();
+                let prior_failed = format!(
+                    "{}\n",
+                    json!({
+                        "raw": "resampled_48k.wav",
+                        "_solstone_processing": {
+                            "schema": vocab::SCHEMA,
+                            "handler": vocab::HANDLER_TRANSCRIBE,
+                            "state": vocab::STATE_FAILED,
+                            "reason_code": "hosted_transcribe_unreachable",
+                            "attempts": 3,
+                            "input_size": wav_size,
+                            "attempted_at": "2026-08-12T17:45:05Z"
+                        }
+                    })
+                );
+                fs::write(&resampled_jsonl, &prior_failed).unwrap();
+                let evidence = work_retry::raw::inspect_output(root, &resampled_jsonl)
+                    .unwrap()
+                    .expect("exhausted evidence");
+                work_retry::raw::observe(root, &evidence).unwrap();
+                let _ = work_retry::request(root, &evidence.unit).unwrap();
+                let retry_ctx = work_retry::raw::context_for_output(
+                    root,
+                    &resampled_jsonl,
+                    vocab::HANDLER_TRANSCRIBE,
+                )
+                .unwrap()
+                .expect("retry context");
+
+                install_vad(vad_1s());
+                let err_resampled_legacy = run_stage(
+                    &resampled_wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    Some(&retry_ctx),
+                    &legacy_runtime,
+                )
+                .unwrap_err();
+                assert_eq!(err_resampled_legacy.exit_code(), 69);
+                assert!(matches!(
+                    err_resampled_legacy,
+                    TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                        if reason == "hosted_exact_samples_unsupported"
+                ));
+                assert_eq!(establishes_1.load(Ordering::SeqCst), 1);
+                assert_eq!(fs::read_to_string(&resampled_jsonl).unwrap(), prior_failed);
+                assert!(!resampled_txt.exists());
+                assert!(!resampled_npz.exists());
+                let rec_after = work_retry::read(root, &retry_ctx.unit_id)
+                    .unwrap()
+                    .expect("retry preserved");
+                assert!(rec_after.held);
+                assert_eq!(rec_after.attempt, None);
+                assert!(rec_after.permission(&evidence.input, &[]).is_some());
+                fs::remove_file(&resampled_jsonl).unwrap();
+
+                // 2b. Multi-interval recording where Interval 0 is exact PCM16 (0.25) and Interval 1
+                //     is continuous non-PCM16 f32 (0.12345679): upfront statement_audio classification
+                //     in stage.rs MUST defer pre-channel BEFORE opening or sending Interval 0!
+                let mixed_intervals_wav = seg.join("mixed_intervals_16k_f32.wav");
+                write_16k_f32_multi_interval_wav(&mixed_intervals_wav);
+                let mixed_jsonl = mixed_intervals_wav.with_extension("jsonl");
+                let mixed_txt = mixed_intervals_wav.with_extension("txt");
+                let mixed_npz = mixed_intervals_wav.with_extension("npz");
+                let mixed_size = fs::metadata(&mixed_intervals_wav).unwrap().len();
+                let mixed_prior_failed = format!(
+                    "{}\n",
+                    json!({
+                        "raw": "mixed_intervals_16k_f32.wav",
+                        "_solstone_processing": {
+                            "schema": vocab::SCHEMA,
+                            "handler": vocab::HANDLER_TRANSCRIBE,
+                            "state": vocab::STATE_FAILED,
+                            "reason_code": "hosted_transcribe_unreachable",
+                            "attempts": 3,
+                            "input_size": mixed_size,
+                            "attempted_at": "2026-08-12T17:45:05Z"
+                        }
+                    })
+                );
+                fs::write(&mixed_jsonl, &mixed_prior_failed).unwrap();
+                let mixed_ev = work_retry::raw::inspect_output(root, &mixed_jsonl)
+                    .unwrap()
+                    .expect("mixed exhausted evidence");
+                work_retry::raw::observe(root, &mixed_ev).unwrap();
+                let _ = work_retry::request(root, &mixed_ev.unit).unwrap();
+                let mixed_retry_ctx = work_retry::raw::context_for_output(
+                    root,
+                    &mixed_jsonl,
+                    vocab::HANDLER_TRANSCRIBE,
+                )
+                .unwrap()
+                .expect("mixed retry context");
+
+                install_vad(VadResult {
+                    duration_s: 3.0,
+                    speech_duration_s: 1.6,
+                    speech_segments: vec![(0.0, 0.8), (2.0, 2.8)],
+                    has_speech: true,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                let err_mixed_legacy = run_stage(
+                    &mixed_intervals_wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    Some(&mixed_retry_ctx),
+                    &legacy_runtime,
+                )
+                .unwrap_err();
+                assert_eq!(err_mixed_legacy.exit_code(), 69);
+                assert!(matches!(
+                    err_mixed_legacy,
+                    TranscribeError::SpeechPrerequisiteDeferred { ref reason, .. }
+                        if reason == "hosted_exact_samples_unsupported"
+                ));
+                assert_eq!(
+                    establishes_1.load(Ordering::SeqCst),
+                    1,
+                    "upfront recording scan must defer before opening channel for Interval 0"
+                );
+                assert_eq!(
+                    captured_1.lock().unwrap().len(),
+                    1,
+                    "zero wire requests may be sent for Interval 0"
+                );
+                assert_eq!(
+                    fs::read_to_string(&mixed_jsonl).unwrap(),
+                    mixed_prior_failed
+                );
+                assert!(!mixed_txt.exists());
+                assert!(!mixed_npz.exists());
+                let mixed_after = work_retry::read(root, &mixed_retry_ctx.unit_id)
+                    .unwrap()
+                    .expect("mixed retry preserved");
+                assert!(mixed_after.held);
+                assert_eq!(mixed_after.attempt, None);
+                assert!(mixed_after.permission(&mixed_ev.input, &[]).is_some());
+                fs::remove_file(&mixed_jsonl).unwrap();
+            }
+
+            // 3. Upgraded Pcm16OrF32Le peer: same resampled 48k WAV succeeds over pcm_f32le with
+            //    byte-for-byte identical f32le samples matching local decode_f32_mono!
+            let lossless_caps =
+                HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
+            let lossless_runtime = SpeechRuntime {
+                catalog: &pilot,
+                readiness: &readiness,
+                hosted_caps: &lossless_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let captured_2 = Arc::new(Mutex::new(Vec::new()));
+            let captured_2_cb = captured_2.clone();
+            {
+                let _guard = crate::backend::confidential::install_hosted_v2_test_transport(
+                    crate::backend::confidential::HostedV2TestTransport {
+                        readiness: Box::new(|_| {
+                            solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                        }),
+                        establish: Box::new(move |_, _, _| {
+                            Ok((
+                                hosted_v2_verdict(V2_TEST_PCR),
+                                Box::new(StageMockV2Stream::new(
+                                    404,
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    captured_2_cb.clone(),
+                                    |_, req| {
+                                        assert_eq!(req.meta["sample_format"], "pcm_f32le");
+                                        v2_http_response(
+                                            200,
+                                            &serde_json::to_vec(&json!({
+                                                "protocol_version": 2,
+                                                "request_id": req.meta["request_id"],
+                                                "profile_id": V2_TE_PROFILE,
+                                                "sample_rate": 16_000,
+                                                "samples_len": req.meta["samples_len"],
+                                                "audio_sha256": req.meta["audio_sha256"],
+                                                "sample_format": "pcm_f32le",
+                                                "precision": "token_onset",
+                                                "text": "ఈ",
+                                                "fragments": [{"join": " ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                            }))
+                                            .unwrap(),
+                                            &[],
+                                        )
+                                    },
+                                )),
+                            ))
+                        }),
+                        make_clock: Box::new(|| {
+                            Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                        }),
+                    },
+                );
+                install_vad(vad_1s());
+                install_passthrough_speakers(|| {});
+                let out_lossless = run_stage(
+                    &resampled_wav,
+                    root,
+                    Some("confidential"),
+                    &cfg_te,
+                    None,
+                    &lossless_runtime,
+                )
+                .expect("resampled 48k WAV must succeed over pcm_f32le on upgraded peer");
+                assert_eq!(out_lossless, ProcessOutcome::Transcribed);
+                let reqs = captured_2.lock().unwrap();
+                assert_eq!(reqs.len(), 1);
+                assert_eq!(reqs[0].meta["sample_format"], "pcm_f32le");
+                assert_eq!(reqs[0].file_part_bytes, expected_resampled_bytes);
+            }
         }
     }
 }

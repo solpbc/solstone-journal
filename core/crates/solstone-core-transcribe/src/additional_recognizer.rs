@@ -161,6 +161,7 @@ mod tests {
     use solstone_core_system::speech_routing::{
         COMPILED_HOSTED_SPEECH_CAPABILITIES, HOSTED_SPEECH_V2_PROTOCOL,
         HOSTED_SPEECH_V2_SAMPLE_RATE, HostedSpeechCapabilityTuple, HostedV2Precision,
+        HostedV2SampleInput,
     };
 
     use super::*;
@@ -188,6 +189,7 @@ mod tests {
                 max_window_samples: 240_000,
                 overlap_samples: 24_000,
                 precision: HostedV2Precision::TokenOnset,
+                sample_input: HostedV2SampleInput::Pcm16OrF32Le,
             },
             HostedSpeechCapabilityTuple {
                 image_pcr_sha256: pinned,
@@ -198,6 +200,7 @@ mod tests {
                 max_window_samples: 240_000,
                 overlap_samples: 24_000,
                 precision: HostedV2Precision::TokenOnset,
+                sample_input: HostedV2SampleInput::Pcm16OrF32Le,
             },
         ];
         let unverified = HostedSpeechCapabilities::from_compiled_tuples(&tuples, true);
