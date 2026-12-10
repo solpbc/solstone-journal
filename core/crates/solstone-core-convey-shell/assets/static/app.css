@@ -173,6 +173,8 @@ body.has-managed-dialog .workspace {
 }
 
 .workspace-content-wide {
+  max-width: 1440px;
+  margin: 0 auto;
   padding: 1.5rem 2rem 2rem;
 }
 
