@@ -30,12 +30,20 @@
 # there without a second, independently-typed description of it to drift out
 # of sync with the tree.
 #
-# Usage: publish-origin-upload.sh --stage <dir> [--changelog <file>] [--dry-run]
+# Usage: publish-origin-upload.sh --stage <dir> [--changelog <file>] [--defer-latest | --only-latest] [--dry-run]
 #
 # --changelog is optional and orthogonal to --stage: pass it only when this
 # upload is publishing a real, HEAD-bound release lane cut and you want the
 # origin's copy of CHANGELOG.md to move — the script does not infer this from
 # lane names because a stage tree can legitimately mix lanes.
+#
+# --defer-latest uploads versioned objects, the Linux compatibility bootstrap,
+# and optional --changelog, while leaving every lane's `latest` pointer
+# untouched (so downstream post-quantum offers can be published first).
+# --only-latest verifies every staged non-latest object is already present on
+# origin with byte-identical content, skips uploading payloads/bootstrap, and
+# advances ONLY the lane `latest` pointers. The two flags are mutually
+# exclusive, and --only-latest cannot be combined with --changelog.
 #
 # Files over 300 MiB use the AWS CLI S3 API instead of Wrangler. Set
 # SOLSTONE_R2_ENDPOINT, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY for those
@@ -59,13 +67,15 @@ die() {
 }
 
 usage() {
-    echo "usage: publish-origin-upload.sh --stage <dir> [--changelog <file>] [--dry-run]" >&2
+    echo "usage: publish-origin-upload.sh --stage <dir> [--changelog <file>] [--defer-latest | --only-latest] [--dry-run]" >&2
     exit 2
 }
 
 stage=""
 changelog_file=""
 dry_run=false
+defer_latest=false
+only_latest=false
 while (($# > 0)); do
     case "$1" in
         --stage)
@@ -78,6 +88,14 @@ while (($# > 0)); do
             changelog_file="$2"
             shift 2
             ;;
+        --defer-latest)
+            defer_latest=true
+            shift
+            ;;
+        --only-latest)
+            only_latest=true
+            shift
+            ;;
         --dry-run)
             dry_run=true
             shift
@@ -88,6 +106,14 @@ while (($# > 0)); do
     esac
 done
 [[ -n "$stage" ]] || usage
+if $defer_latest && $only_latest; then
+    echo "release origin uploader: --defer-latest and --only-latest are mutually exclusive" >&2
+    usage
+fi
+if $only_latest && [[ -n "$changelog_file" ]]; then
+    echo "release origin uploader: --only-latest cannot be combined with --changelog" >&2
+    usage
+fi
 
 required_tools=(find realpath rm sort)
 $dry_run || required_tools+=(wrangler)
@@ -232,6 +258,13 @@ done < <(find "$product_root" -type f -print0 | sort -z)
 ((${#non_latest_keys[@]} > 0 || ${#latest_keys[@]} > 0)) ||
     die "stage-empty: $product_root contains no files"
 
+if $only_latest; then
+    ((${#latest_keys[@]} > 0)) ||
+        die "only-latest-empty: no lane latest pointers found under $product_root"
+    ((${#non_latest_keys[@]} > 0)) ||
+        die "only-latest-no-objects: no non-latest objects found under $product_root to verify"
+fi
+
 for lane in "${!lane_seen[@]}"; do
     case "$lane" in
         release | staging | dev) ;;
@@ -244,6 +277,24 @@ for relative in "${non_latest_keys[@]}"; do
     local_file="$stage/$relative"
     lane="$(cut -d/ -f2 <<<"$relative")"
     name="${relative##*/}"
+    if $only_latest; then
+        if $dry_run; then
+            printf '  would verify %s/%s\n' "$ORIGIN_URL" "$relative"
+            continue
+        fi
+        remote_file="$stage_scratch/remote-object"
+        if ! remote_get "$relative" "$remote_file"; then
+            die "object-missing: $relative is not present on origin"
+        fi
+        if ! cmp -s "$remote_file" "$local_file"; then
+            rm -f "$remote_file"
+            die "object-mismatch: $relative on origin differs from staged bytes"
+        fi
+        printf '  verified %s\n' "$relative"
+        rm -f "$remote_file"
+        checkpoint "object:$name"
+        continue
+    fi
     if $dry_run; then
         printf '  would publish %s/%s\n' "$ORIGIN_URL" "$relative"
         continue
@@ -277,20 +328,22 @@ checkpoint "objects"
 # refuse every install. This copy deliberately comes from the same checkout
 # as the release uploader. Its own platform gate makes direct macOS use fail
 # closed and points to the native-app installer at solstone.app/install.sh.
-if $dry_run; then
-    printf '  would publish %s/%s\n' "$ORIGIN_URL" "$BOOTSTRAP_KEY"
-else
-    bootstrap_remote="$stage_scratch/remote-bootstrap"
-    if remote_get "$BOOTSTRAP_KEY" "$bootstrap_remote" &&
-        cmp -s "$bootstrap_remote" "$BOOTSTRAP_SOURCE"; then
-        printf '  present  %s\n' "$BOOTSTRAP_KEY"
+if ! $only_latest; then
+    if $dry_run; then
+        printf '  would publish %s/%s\n' "$ORIGIN_URL" "$BOOTSTRAP_KEY"
     else
-        remote_put "$BOOTSTRAP_KEY" "$BOOTSTRAP_SOURCE" "text/plain; charset=utf-8" "no-cache"
-        printf '  put      %s\n' "$BOOTSTRAP_KEY"
+        bootstrap_remote="$stage_scratch/remote-bootstrap"
+        if remote_get "$BOOTSTRAP_KEY" "$bootstrap_remote" &&
+            cmp -s "$bootstrap_remote" "$BOOTSTRAP_SOURCE"; then
+            printf '  present  %s\n' "$BOOTSTRAP_KEY"
+        else
+            remote_put "$BOOTSTRAP_KEY" "$BOOTSTRAP_SOURCE" "text/plain; charset=utf-8" "no-cache"
+            printf '  put      %s\n' "$BOOTSTRAP_KEY"
+        fi
+        rm -f "$bootstrap_remote"
     fi
-    rm -f "$bootstrap_remote"
+    checkpoint "bootstrap"
 fi
-checkpoint "bootstrap"
 
 # CHANGELOG.md mirror — lane-independent (there is one changelog, not one per
 # lane), uploaded only when the caller passes --changelog. This lets
@@ -316,7 +369,11 @@ fi
 
 if $dry_run; then
     for relative in "${latest_keys[@]}"; do
-        printf '  would advance %s/%s\n' "$ORIGIN_URL" "$relative"
+        if $defer_latest; then
+            printf '  would defer %s/%s\n' "$ORIGIN_URL" "$relative"
+        else
+            printf '  would advance %s/%s\n' "$ORIGIN_URL" "$relative"
+        fi
     done
     exit 0
 fi
@@ -327,6 +384,11 @@ for relative in "${latest_keys[@]}"; do
     [[ "$local_body" =~ ^version=[^[:space:]/]+$ ]] ||
         die "latest-invalid: staged $relative is not a single version= line"
     incoming_version="${local_body#version=}"
+
+    if $defer_latest; then
+        printf '  deferred  %s (version=%s)\n' "$relative" "$incoming_version"
+        continue
+    fi
 
     latest_remote="$stage_scratch/remote-latest"
     advance=true

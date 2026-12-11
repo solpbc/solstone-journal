@@ -3576,6 +3576,211 @@ asyncCase('protected boot-before failure aborts shell.js, moves focus off hidden
   assert.strictEqual(h.requests.length, fetchesBefore);
 });
 
+asyncCase('status_pane recovers /api/system/status and /api/shell/badges immediately on reconnect without boot double-fetch or stale regression', async () => {
+  const statusRequests = [];
+  let badgeFetches = 0;
+  let statusMode = 'ok';
+  let holdStatus = false;
+  let releaseHeldStatus = null;
+  const connHandlers = [];
+
+  const harness = createHarness();
+  harness.window.fetch = (url) => {
+    const key = String(url);
+    if (key === '/api/system/status') {
+      const idx = statusRequests.length + 1;
+      statusRequests.push(idx);
+      if (holdStatus) {
+        holdStatus = false;
+        return new Promise((resolve) => {
+          releaseHeldStatus = () => resolve({ ok: false, status: 503, json: async () => null });
+        });
+      }
+      if (statusMode === 'fail') {
+        return Promise.resolve({ ok: false, status: 503, json: async () => null });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, ok: true }),
+      });
+    }
+    if (key === '/api/shell/badges') {
+      badgeFetches += 1;
+      if (statusMode === 'fail') {
+        return Promise.resolve({ ok: false, status: 503, json: async () => null });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ home: { issues: 0, severity: null }, curation: 0, import: 0 }),
+      });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  harness.context.fetch = harness.window.fetch;
+  harness.window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  harness.window.appEvents = {
+    statusLabel: 'connected',
+    statusLabelMessage: '',
+    listen() {},
+    setCaptureStatus() {},
+    onConnectionState(fn) {
+      connHandlers.push(fn);
+      return () => {};
+    },
+  };
+  harness.context.appEvents = harness.window.appEvents;
+  harness.window.setInterval = () => 0;
+  const scheduledTimers = [];
+  const realSetTimeout = harness.window.setTimeout;
+  harness.window.setTimeout = (fn, ms) => {
+    if (ms >= 1500 && ms <= 10000) {
+      const id = scheduledTimers.length + 1;
+      scheduledTimers.push({ id, fn, ms, cleared: false });
+      return id;
+    }
+    return realSetTimeout(fn, ms);
+  };
+  harness.window.clearTimeout = (id) => {
+    const entry = scheduledTimers.find((t) => t.id === id);
+    if (entry) entry.cleared = true;
+  };
+  harness.context.setTimeout = harness.window.setTimeout;
+  harness.context.clearTimeout = harness.window.clearTimeout;
+
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'),
+    harness.context,
+    { filename: 'status_pane.js' },
+  );
+
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(connHandlers.length, 1);
+  const emitConn = connHandlers[0];
+
+  // Healthy initial boot connecting -> connected must NOT double-fetch status or badges or arm deferred timers.
+  assert.strictEqual(statusRequests.length, 1);
+  assert.strictEqual(badgeFetches, 1);
+  assert.strictEqual(scheduledTimers.length, 0);
+  emitConn({ connected: false, state: 'connecting' });
+  emitConn({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(statusRequests.length, 1, 'healthy first connect does not re-fetch /api/system/status');
+  assert.strictEqual(badgeFetches, 1, 'healthy first connect does not re-fetch /api/shell/badges');
+  assert.strictEqual(scheduledTimers.length, 0, 'healthy first connect arms no deferred badge refresh timer');
+  assert.strictEqual(harness.chrome.getBadge('home'), null);
+
+  // Disconnect must NOT fire doomed fetches or arm badge cooldown timers.
+  emitConn({ connected: false, state: 'disconnected' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(statusRequests.length, 1, 'disconnect does not fetch /api/system/status');
+  assert.strictEqual(badgeFetches, 1, 'disconnect does not fetch /api/shell/badges');
+  assert.strictEqual(scheduledTimers.length, 0, 'disconnect arms no deferred badge refresh timer');
+
+  // Simulate an outage poll pinning the uncertain '!' badge on home, then reconnect.
+  statusMode = 'fail';
+  emitConn({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(statusRequests.length, 2);
+  assert.strictEqual(badgeFetches, 2);
+  assert.strictEqual(harness.chrome.getBadge('home')?.marker, '!');
+
+  // Reconnect with healthy server immediately clears the '!' badge without waiting 60s.
+  emitConn({ connected: false, state: 'disconnected' });
+  statusMode = 'ok';
+  emitConn({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(statusRequests.length, 3);
+  assert.strictEqual(badgeFetches, 3);
+  assert.strictEqual(harness.chrome.getBadge('home'), null, 'reconnect clears uncertain home badge immediately');
+
+  // Out-of-order stale /api/system/status failure must not overwrite a newer reconnect success.
+  emitConn({ connected: false, state: 'disconnected' });
+  holdStatus = true;
+  emitConn({ connected: true, state: 'connected' });
+  assert.strictEqual(typeof releaseHeldStatus, 'function');
+  emitConn({ connected: false, state: 'disconnected' });
+  emitConn({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(harness.chrome.getBadge('home'), null);
+  releaseHeldStatus();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.strictEqual(harness.chrome.getBadge('home'), null, 'stale failure must not re-pin uncertain home badge');
+});
+
+asyncCase('status_pane recovers on first connect when initial boot status or badge fetch failed', async () => {
+  let statusFetches = 0;
+  let badgeFetches = 0;
+  let mode = 'fail';
+  const connHandlers = [];
+
+  const harness = createHarness();
+  harness.window.fetch = (url) => {
+    const key = String(url);
+    if (key === '/api/system/status') {
+      statusFetches += 1;
+      if (mode === 'fail') {
+        return Promise.resolve({ ok: false, status: 503, json: async () => null });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ capture: { status: 'active', clients: [] }, version: { current: '2.0.0' }, ok: true }),
+      });
+    }
+    if (key === '/api/shell/badges') {
+      badgeFetches += 1;
+      if (mode === 'fail') {
+        return Promise.resolve({ ok: false, status: 503, json: async () => null });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ home: { issues: 0, severity: null }, curation: 0, import: 0 }),
+      });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+  };
+  harness.context.fetch = harness.window.fetch;
+  harness.window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  harness.window.appEvents = {
+    statusLabel: 'connecting',
+    statusLabelMessage: '',
+    listen() {},
+    setCaptureStatus() {},
+    onConnectionState(fn) {
+      connHandlers.push(fn);
+      return () => {};
+    },
+  };
+  harness.context.appEvents = harness.window.appEvents;
+  harness.window.setInterval = () => 0;
+
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'),
+    harness.context,
+    { filename: 'status_pane.js' },
+  );
+
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(connHandlers.length, 1);
+  assert.strictEqual(statusFetches, 1);
+  assert.strictEqual(badgeFetches, 1);
+  assert.strictEqual(harness.chrome.getBadge('home')?.marker, '!', 'boot outage pins uncertain home badge');
+
+  // First connect after boot outage must immediately recover both status and badges and clear '!'.
+  mode = 'ok';
+  connHandlers[0]({ connected: false, state: 'connecting' });
+  connHandlers[0]({ connected: true, state: 'connected' });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(statusFetches, 2, 'first connect after boot outage re-fetches /api/system/status');
+  assert.strictEqual(badgeFetches, 2, 'first connect after boot outage re-fetches /api/shell/badges');
+  assert.strictEqual(harness.chrome.getBadge('home'), null, 'first connect after boot outage clears uncertain home badge');
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) {
     await runCase();

@@ -9,6 +9,7 @@ window.whenShellReady(() => {
   const liveRegion = document.getElementById('status-live-region');
   let statusPaneOpen = false;
   let lastCaptureStatusForPane = null;
+  let systemStatusSeq = 0;
   let _lastHistoryLen = -1;
 
   // G3-204: the status map's silent-device row is a fixed singular label, and
@@ -348,15 +349,18 @@ window.whenShellReady(() => {
   }
 
   function fetchSystemStatus() {
+    const seq = ++systemStatusSeq;
     fetch('/api/system/status')
       .then(r => r.ok ? r.json() : null)
       .catch(() => null)
       .then(data => {
+        if (seq !== systemStatusSeq) return;
         if (data) {
           lastCaptureStatusForPane = data.capture?.status ?? 'unknown';
           silentDeviceCount = countSilentDevices(data.capture);
           window.updateStatusLabel?.();
           window.appEvents?.setCaptureStatus?.(data.capture?.status ?? 'unknown');
+          syncHomeBadge();
           if (statusPaneOpen) {
             renderCaptureSection(data.capture);
             renderVersionSection(data.version);
@@ -945,9 +949,24 @@ window.whenShellReady(() => {
       window.appEvents.listen(tract, scheduleBadgesRefresh);
     }
   }
-  window.appEvents?.onConnectionState?.(() => {
+  let statusEverConnected = false;
+  let statusConnectionLost = false;
+  window.appEvents?.onConnectionState?.((state) => {
+    const connected = Boolean(state && state.connected);
     syncHomeBadge();
-    scheduleBadgesRefresh();
+    if (!connected) {
+      if (statusEverConnected) statusConnectionLost = true;
+      return;
+    }
+    const first = !statusEverConnected;
+    statusEverConnected = true;
+    const needsRecovery = statusConnectionLost
+      || (first && (lastCaptureStatusForPane === 'unknown' || badgesFetchFailed));
+    if (needsRecovery) {
+      statusConnectionLost = false;
+      fetchSystemStatus();
+      fetchShellBadges({ immediate: true });
+    }
   });
   // The pane's clock ticks only while the pane is on the page and in view;
   // the mark redraws itself on every change in connection or capture.

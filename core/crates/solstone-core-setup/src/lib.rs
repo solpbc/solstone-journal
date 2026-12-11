@@ -4526,4 +4526,157 @@ mod tests {
             b"journal = \"/tmp/journal-a\"\ncustom = true\n"
         );
     }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    #[test]
+    fn setup_upgrades_older_wrapper_without_force_and_honors_skip_wrapper() {
+        for skip_wrapper in [false, true] {
+            let label = if skip_wrapper {
+                "wrapper-version-skip"
+            } else {
+                "wrapper-version-upgrade"
+            };
+            let root = root(label);
+            let home = root.join("home");
+            let executable_dir = root.join("usr/bin");
+            let journal = root.join("journal");
+            fs::create_dir_all(&executable_dir).unwrap();
+            let wrapper_path = home.join(".local/bin/solstone");
+
+            let make_seams = || {
+                let doctor = CommandOutput {
+                    exit_code: 0,
+                    stdout: "{}".into(),
+                    stderr: String::new(),
+                    timed_out: false,
+                };
+                Seams {
+                    runner: Box::new(Runner(vec![doctor].into())),
+                    service_ops: Box::new(HealthyService),
+                    check_report_builder: Box::new(Check),
+                    already_keeps_journal_probe: no_probe,
+                    prompt: Box::new(Prompt),
+                    confirm_clean_uninstall: Box::new(|| true),
+                }
+            };
+
+            let run_with = |extra: &[&str]| {
+                let mut argv = vec![
+                    "--yes".to_owned(),
+                    "--journal".to_owned(),
+                    journal.display().to_string(),
+                    "--skip-models".to_owned(),
+                    "--skip-skills".to_owned(),
+                    "--skip-brain".to_owned(),
+                ];
+                argv.extend(extra.iter().map(|s| (*s).to_owned()));
+                let args = parsed(&argv, &root);
+                let mut stdout = Vec::new();
+                let mut stderr = Vec::new();
+                let exit = run_owner_setup_with_io(
+                    args,
+                    home.clone(),
+                    executable_dir.clone(),
+                    root.to_path_buf(),
+                    false,
+                    false,
+                    make_seams(),
+                    &mut stdout,
+                    &mut stderr,
+                );
+                (
+                    exit,
+                    String::from_utf8_lossy(&stdout).into_owned(),
+                    String::from_utf8_lossy(&stderr).into_owned(),
+                )
+            };
+
+            // 1. Initial setup installs wrapper (current version) and records service ok.
+            let (exit, _, stderr) = run_with(&[]);
+            assert_eq!(exit, ExitCode::SUCCESS, "{label}: {stderr}");
+            let installed_wrapper = fs::read_to_string(&wrapper_path).unwrap();
+            let parsed_v9 = crate::wrapper::parse_wrapper(
+                crate::wrapper::WrapperCommand::Solstone,
+                &installed_wrapper,
+            )
+            .expect("v9 wrapper");
+            assert_eq!(parsed_v9.version, crate::wrapper::WRAPPER_VERSION);
+            let guard = parsed_v9.guard.expect("wrapper guard");
+
+            // Write the guarded service artifact on disk (matching what real `service install`
+            // writes so `can_skip` sees the recorded service unit path and identity evidence
+            // sees a matching guarded service unit).
+            let service_path = steps::service_artifact_path(&home)
+                .expect("resolve service artifact")
+                .expect("supported test platform");
+            fs::create_dir_all(service_path.parent().unwrap()).unwrap();
+            let unit_body = solstone_core_installation_identity::service_guard_environment(&guard)
+                .into_iter()
+                .map(|(k, v)| format!("Environment={k}={v}"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            fs::write(&service_path, &unit_body).unwrap();
+
+            // 2. Replace with a real published v8 wrapper targeting the SAME executable_dir
+            //    (the .deb/.rpm in-place upgrade shape where /usr/bin and guard fields do not change).
+            let published_v8 = crate::wrapper::render_wrapper_version(
+                crate::wrapper::WrapperCommand::Solstone,
+                &journal,
+                &executable_dir.join("solstone"),
+                Some(&guard),
+                8,
+            )
+            .unwrap()
+            .replacen(
+                "managed by 'solstone journal config'.",
+                "managed by 'journal config'.",
+                1,
+            );
+            fs::write(&wrapper_path, &published_v8).unwrap();
+
+            // 3. Re-run WITHOUT --force (with or without --skip-wrapper).
+            let extra: &[&str] = if skip_wrapper {
+                &["--skip-wrapper"]
+            } else {
+                &[]
+            };
+            let (exit, _, stderr) = run_with(extra);
+            assert_eq!(exit, ExitCode::SUCCESS, "{label}: {stderr}");
+
+            let manifest =
+                manifest::read_manifest(&manifest::manifest_path(&journal)).expect("manifest");
+            let wrapper_step = manifest
+                .steps
+                .iter()
+                .find(|s| s["name"] == "wrapper")
+                .unwrap();
+            let service_step = manifest
+                .steps
+                .iter()
+                .find(|s| s["name"] == "service")
+                .unwrap();
+
+            assert_eq!(
+                service_step["status"], "skipped",
+                "{label}: service must not be reinstalled on wrapper version bump"
+            );
+            assert_eq!(service_step["reason"], "prior_run_ok", "{label}");
+
+            if skip_wrapper {
+                assert_eq!(fs::read_to_string(&wrapper_path).unwrap(), published_v8);
+                assert_eq!(wrapper_step["status"], "skipped");
+                assert_eq!(wrapper_step["reason"], "--skip-wrapper");
+            } else {
+                let upgraded = fs::read_to_string(&wrapper_path).unwrap();
+                let parsed_upgraded = crate::wrapper::parse_wrapper(
+                    crate::wrapper::WrapperCommand::Solstone,
+                    &upgraded,
+                )
+                .expect("upgraded wrapper");
+                assert_eq!(parsed_upgraded.version, crate::wrapper::WRAPPER_VERSION);
+                assert_eq!(parsed_upgraded.guard, Some(guard));
+                assert_eq!(wrapper_step["status"], "ok");
+            }
+        }
+    }
 }

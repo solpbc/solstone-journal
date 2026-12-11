@@ -65,6 +65,8 @@
     let shellBadges = isPlainObject(window.solShellBadges) ? window.solShellBadges : null;
     let shellBadgesFallbackRequested = false;
     let securityState = null;
+    let securityReadFailed = false;
+    let securityReadVersion = 0;
     let securityRestartInFlight = false;
     let securityRestartError = '';
     let lastSecurityPayload = null;
@@ -2859,7 +2861,10 @@
       const recover = connectionRecovery(function () {
         refreshChangedPulse();
         refreshBriefing();
-      }, function () { return lastReadFailed; });
+        readSecurity({ fresh: true });
+      }, function () {
+        return lastReadFailed || securityReadFailed || securityState === 'unconfirmed';
+      });
       ctx.onConnectionState(function (state) {
         if (!state?.connected) {
           // The first HTTP read still needs to settle the page while the
@@ -3055,7 +3060,7 @@
     }
 
     function renderSecurity(status) {
-      if (!isPlainObject(status)) return;
+      if (!isPlainObject(status)) return false;
       lastSecurityPayload = status;
       const nextState = typeof status.security?.state === 'string' ? status.security.state : null;
       const stateChanged = nextState !== securityState;
@@ -3069,11 +3074,29 @@
       if (stateChanged && lastPulse) {
         renderVitals(lastPulse);
       }
+      return true;
     }
 
-    function readSecurity() {
-      if (typeof ctx.read !== 'function') return;
-      ctx.read('/api/system/status', { noAuthRedirect: true }).then(renderSecurity, function () {});
+    function readSecurity(opts) {
+      if (typeof ctx.read !== 'function') return Promise.resolve();
+      const version = ++securityReadVersion;
+      const reqOpts = opts && opts.fresh === true
+        ? { noAuthRedirect: true, fresh: true }
+        : { noAuthRedirect: true };
+      return ctx.read('/api/system/status', reqOpts).then(
+        function (status) {
+          if (version !== securityReadVersion) return;
+          if (renderSecurity(status)) {
+            securityReadFailed = false;
+          } else {
+            securityReadFailed = true;
+          }
+        },
+        function () {
+          if (version !== securityReadVersion) return;
+          securityReadFailed = true;
+        },
+      );
     }
 
     function applyShellBadges(data) {

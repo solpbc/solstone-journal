@@ -481,33 +481,25 @@ const fn source(stage: &'static str) -> BodyIngestError {
 
 #[cfg(test)]
 mod tests {
-    use std::env;
     use std::fs;
     use std::path::PathBuf;
-    use std::time::{SystemTime, UNIX_EPOCH};
 
     use sha2::{Digest, Sha256};
     use solstone_core_auth_flow::{BrowserInvocation, BrowserStdio, base64_url_no_pad};
 
     use super::*;
 
-    struct TempDir(PathBuf);
+    struct TempDir(PathBuf, #[allow(dead_code)] tempfile::TempDir);
 
     impl TempDir {
         fn new() -> Self {
-            let stamp = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .expect("clock")
-                .as_nanos();
-            let path = env::temp_dir().join(format!("solstone-oura-connect-{stamp}"));
+            let dir = tempfile::Builder::new()
+                .prefix("solstone-oura-connect-")
+                .tempdir()
+                .expect("tempdir");
+            let path = dir.path().to_path_buf();
             fs::create_dir_all(path.join("config")).expect("config directory");
-            Self(path)
-        }
-    }
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
+            Self(path, dir)
         }
     }
 

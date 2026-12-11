@@ -18,7 +18,7 @@ use solstone_core_installation_identity::parse_service_guard_environment;
 use crate::events::StepName;
 use crate::legacy_launcher;
 use crate::steps::service_artifact_path;
-use crate::wrapper::{WrapperCommand, parse_wrapper, wrapper_paths};
+use crate::wrapper::{WRAPPER_VERSION, WrapperCommand, parse_wrapper, wrapper_paths};
 
 #[cfg(any(not(windows), test))]
 const SERVICE_GUARD_KEYS: [&str; 4] = [
@@ -54,6 +54,7 @@ pub struct WrapperSlotEvidence {
     evidence: ArtifactSlotEvidence,
     guard: Option<GuardFields>,
     target: Option<PathBuf>,
+    version: Option<u8>,
     exact_v1: bool,
     setup_rejected: bool,
 }
@@ -72,6 +73,11 @@ impl WrapperSlotEvidence {
     #[must_use]
     pub fn target(&self) -> Option<&Path> {
         self.target.as_deref()
+    }
+
+    #[must_use]
+    pub const fn version(&self) -> Option<u8> {
+        self.version
     }
 
     #[must_use]
@@ -102,6 +108,7 @@ impl ServiceSlotEvidence {
 struct ReadWrapper {
     artifact: PresentArtifact,
     target: Option<PathBuf>,
+    version: Option<u8>,
     setup_rejected: bool,
 }
 
@@ -142,14 +149,20 @@ impl SetupArtifactEvidence {
         let mut steps = Vec::new();
         // The retired journal slot cannot schedule a wrapper repair. An exact
         // V1 launcher still sets `legacy_transition`, which repairs the service.
+        // An older managed wrapper version for the same installation also needs
+        // rewriting (e.g. `.deb`/`.rpm` upgrades where `/usr/bin` and guard
+        // fields stay unchanged), without forcing a service reinstall.
         if matches!(
             self.solstone_wrapper.evidence,
             ArtifactSlotEvidence::LegacyUnguarded
-        ) || self
-            .solstone_wrapper
-            .guard()
-            .is_some_and(|guard| guard.same_identity(&expected) && guard != &expected)
-        {
+        ) || self.solstone_wrapper.guard().is_some_and(|guard| {
+            guard.same_identity(&expected)
+                && (guard != &expected
+                    || self
+                        .solstone_wrapper
+                        .version
+                        .is_some_and(|version| version < WRAPPER_VERSION))
+        }) {
             steps.push(StepName::Wrapper);
         }
         if self.legacy_transition
@@ -296,6 +309,7 @@ fn journal_admission_read(
                 return Ok(Some(ReadWrapper {
                     artifact: PresentArtifact::LegacyLauncher,
                     target: None,
+                    version: None,
                     setup_rejected: false,
                 }));
             }
@@ -330,6 +344,7 @@ pub fn route_journal_wrapper_slot(path: &Path) -> WrapperSlotEvidence {
             evidence: ArtifactSlotEvidence::Foreign,
             guard: None,
             target: None,
+            version: None,
             exact_v1: false,
             setup_rejected: false,
         },
@@ -352,6 +367,7 @@ fn read_setup_wrapper(
             return Ok(Some(ReadWrapper {
                 artifact: PresentArtifact::LegacyLauncher,
                 target: None,
+                version: None,
                 setup_rejected: false,
             }));
         }
@@ -387,6 +403,7 @@ fn read_wrapper(path: &Path, command: WrapperCommand) -> Result<Option<ReadWrapp
             .guard
             .map_or(PresentArtifact::Unguarded, PresentArtifact::Guarded),
         target: Some(wrapper.sol_bin),
+        version: Some(wrapper.version),
         setup_rejected: false,
     }))
 }
@@ -423,6 +440,7 @@ fn wrapper_slot(value: Result<Option<ReadWrapper>, ()>) -> WrapperSlotEvidence {
             evidence: ArtifactSlotEvidence::Malformed,
             guard: None,
             target: None,
+            version: None,
             exact_v1: false,
             setup_rejected: false,
         },
@@ -430,39 +448,46 @@ fn wrapper_slot(value: Result<Option<ReadWrapper>, ()>) -> WrapperSlotEvidence {
             evidence: ArtifactSlotEvidence::Fresh,
             guard: None,
             target: None,
+            version: None,
             exact_v1: false,
             setup_rejected: false,
         },
         Ok(Some(ReadWrapper {
             artifact: PresentArtifact::Unguarded,
             target,
+            version,
             setup_rejected,
         })) => WrapperSlotEvidence {
             evidence: ArtifactSlotEvidence::LegacyUnguarded,
             guard: None,
             target,
+            version,
             exact_v1: false,
             setup_rejected,
         },
         Ok(Some(ReadWrapper {
             artifact: PresentArtifact::LegacyLauncher,
             target,
+            version,
             setup_rejected,
         })) => WrapperSlotEvidence {
             evidence: ArtifactSlotEvidence::LegacyUnguarded,
             guard: None,
             target,
+            version,
             exact_v1: true,
             setup_rejected,
         },
         Ok(Some(ReadWrapper {
             artifact: PresentArtifact::Guarded(guard),
             target,
+            version,
             setup_rejected,
         })) => WrapperSlotEvidence {
             evidence: ArtifactSlotEvidence::Guarded(guard.clone()),
             guard: Some(guard),
             target,
+            version,
             exact_v1: false,
             setup_rejected,
         },
@@ -678,6 +703,7 @@ mod tests {
             evidence: ArtifactSlotEvidence::Guarded(original.clone()),
             guard: Some(original.clone()),
             target: None,
+            version: Some(WRAPPER_VERSION),
             exact_v1: false,
             setup_rejected: false,
         };
@@ -685,6 +711,7 @@ mod tests {
             evidence: ArtifactSlotEvidence::Guarded(changed.clone()),
             guard: Some(changed),
             target: None,
+            version: Some(WRAPPER_VERSION),
             exact_v1: false,
             setup_rejected: false,
         };
@@ -1107,5 +1134,116 @@ mod tests {
         ));
 
         let _ = fs::remove_dir_all(root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn repair_steps_upgrades_older_wrapper_version_only() {
+        use solstone_core_installation_identity::{
+            InstallationBinding, PlatformTag, root_token_from_path,
+        };
+
+        let root = tempfile::tempdir().unwrap();
+        let home = root.path().join("home");
+        let bin = home.join(".local/bin");
+        let runtime = root.path().join("usr/bin");
+        let journal = root.path().join("journal");
+        fs::create_dir_all(&bin).unwrap();
+        fs::create_dir_all(&runtime).unwrap();
+        fs::create_dir_all(&journal).unwrap();
+
+        let binding = InstallationBinding {
+            namespace: NamespaceName::parse(
+                "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            )
+            .unwrap(),
+            id: InstallationId::parse("00112233445566778899aabbccddeeff").unwrap(),
+            generation: Generation::new(1).unwrap(),
+            platform: PlatformTag::current(),
+            root_token: root_token_from_path(&runtime).unwrap(),
+            journal_token: solstone_core_installation_identity::journal_token_from_path(&journal)
+                .unwrap(),
+        };
+        let guard = GuardFields::from_binding(&binding);
+
+        // Matching service unit installed alongside an older v8 wrapper (real published header).
+        let service_path = service_artifact_path(&home)
+            .expect("resolve service artifact")
+            .expect("supported test platform");
+        fs::create_dir_all(service_path.parent().unwrap()).unwrap();
+        let service = solstone_core_installation_identity::service_guard_environment(&guard)
+            .into_iter()
+            .map(|(key, value)| format!("Environment={key}={value}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        fs::write(&service_path, &service).unwrap();
+
+        let rendered_v8 = crate::wrapper::render_wrapper_version(
+            WrapperCommand::Solstone,
+            &journal,
+            &runtime.join("solstone"),
+            Some(&guard),
+            8,
+        )
+        .unwrap()
+        .replacen(
+            "managed by 'solstone journal config'.",
+            "managed by 'journal config'.",
+            1,
+        );
+        fs::write(bin.join("solstone"), &rendered_v8).unwrap();
+
+        // Older v8 same-identity wrapper schedules ONLY StepName::Wrapper (not Service).
+        let v8_ev = gather_setup_artifact_evidence(&home, &guard.namespace, true);
+        assert_eq!(v8_ev.solstone_wrapper().version(), Some(8));
+        assert!(!wrapper_targets_drifted(&home, &runtime));
+        assert_eq!(v8_ev.repair_steps(&binding), vec![StepName::Wrapper]);
+
+        // Current WRAPPER_VERSION schedules nothing.
+        let rendered_cur = crate::wrapper::render_wrapper(
+            WrapperCommand::Solstone,
+            &journal,
+            &runtime.join("solstone"),
+            &guard,
+        )
+        .unwrap();
+        fs::write(bin.join("solstone"), &rendered_cur).unwrap();
+        let cur_ev = gather_setup_artifact_evidence(&home, &guard.namespace, true);
+        assert_eq!(cur_ev.solstone_wrapper().version(), Some(WRAPPER_VERSION));
+        assert!(cur_ev.repair_steps(&binding).is_empty());
+
+        // Newer version (> WRAPPER_VERSION) never downgrades.
+        let future_ev = SetupArtifactEvidence {
+            artifacts: cur_ev.artifacts.clone(),
+            solstone_wrapper: WrapperSlotEvidence {
+                version: Some(WRAPPER_VERSION + 1),
+                ..cur_ev.solstone_wrapper.clone()
+            },
+            journal_wrapper: cur_ev.journal_wrapper.clone(),
+            service: cur_ev.service.clone(),
+            legacy_transition: false,
+        };
+        assert!(future_ev.repair_steps(&binding).is_empty());
+
+        // Different installation identity never schedules Wrapper even when version < WRAPPER_VERSION.
+        let other_guard = GuardFields {
+            id: InstallationId::parse("ffeeddccbbaa99887766554433221100").unwrap(),
+            ..guard.clone()
+        };
+        let other_ev = SetupArtifactEvidence {
+            artifacts: ArtifactBindingEvidence::Guarded(other_guard.clone()),
+            solstone_wrapper: WrapperSlotEvidence {
+                evidence: ArtifactSlotEvidence::Guarded(other_guard.clone()),
+                guard: Some(other_guard),
+                target: Some(runtime.join("solstone")),
+                version: Some(8),
+                exact_v1: false,
+                setup_rejected: false,
+            },
+            journal_wrapper: wrapper_slot(Ok(None)),
+            service: service_slot(Ok(None)),
+            legacy_transition: false,
+        };
+        assert!(other_ev.repair_steps(&binding).is_empty());
     }
 }

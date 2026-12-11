@@ -7,12 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.0.106 (build 158)] - 2026-12-10
-
-### Changed
-
-- updated the bundled journal to [2.0.106](https://solstone.app/releases#v2.0.106) →
-
 ### Fixed
 
 - a freshly downloaded copy of the journal app now opens on your mac. before, your mac would not open a new download, saying Apple could not verify it was free of malware. updating from inside the app was not affected.

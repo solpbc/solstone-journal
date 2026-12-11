@@ -56,7 +56,7 @@ else:
         print("Wrangler upload limit exceeded", file=sys.stderr)
         sys.exit(1)
     with path.open("rb") as f:
-        head = f.read(100000)
+        head = f.read(1024 * 1024)
     state[key] = {"head": head.hex(), "size": size}
     state_path.write_text(json.dumps(state))
 """.replace("CAP", str(CAP))
@@ -99,17 +99,18 @@ class Upload(unittest.TestCase):
             f.write(head)
             f.truncate(size)
 
-    def run_upload(self, *args):
+    def run_upload(self, *args, with_changelog=True):
+        cmd = [
+            "bash",
+            str(ROOT / "scripts/publish-origin-upload.sh"),
+            "--stage",
+            str(self.stage),
+        ]
+        if with_changelog:
+            cmd.extend(["--changelog", str(self.changelog)])
+        cmd.extend(args)
         return subprocess.run(
-            [
-                "bash",
-                str(ROOT / "scripts/publish-origin-upload.sh"),
-                "--stage",
-                str(self.stage),
-                "--changelog",
-                str(self.changelog),
-                *args,
-            ],
+            cmd,
             cwd=self.root,
             env=self.env,
             capture_output=True,
@@ -230,6 +231,148 @@ class Upload(unittest.TestCase):
                 for c in s3
             )
         )
+
+    def test_defer_latest_uploads_payload_bootstrap_changelog_without_advancing_latest(self):
+        self.resize(128)
+        prior_latest = "version=9.9.8\n"
+        self.state.write_text(
+            json.dumps(
+                {
+                    "solstone-journal/release/latest": {
+                        "head": prior_latest.encode().hex(),
+                        "size": len(prior_latest),
+                    }
+                }
+            )
+        )
+        r = self.run_upload("--defer-latest")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("deferred  solstone-journal/release/latest (version=9.9.9)", r.stdout)
+        puts = [c["key"] for c in self.calls() if c["action"] == "put"]
+        self.assertIn("solstone-journal/release/9.9.9/payload.tar.gz", puts)
+        self.assertIn("solstone-journal/install.sh", puts)
+        self.assertIn("solstone-journal/CHANGELOG.md", puts)
+        self.assertNotIn("solstone-journal/release/latest", puts)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(
+            bytes.fromhex(state["solstone-journal/release/latest"]["head"]).decode(),
+            prior_latest,
+        )
+
+    def test_defer_latest_dry_run_reports_would_defer(self):
+        self.resize(128)
+        r = self.run_upload("--defer-latest", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("would defer https://updates.solstone.app/solstone-journal/release/latest", r.stdout)
+        self.assertNotIn("would advance", r.stdout)
+        self.assertEqual(self.calls(), [])
+
+    def test_only_latest_verifies_origin_objects_and_advances_latest_only(self):
+        self.resize(128)
+        prior_latest = "version=9.9.8\n"
+        self.state.write_text(
+            json.dumps(
+                {
+                    "solstone-journal/release/latest": {
+                        "head": prior_latest.encode().hex(),
+                        "size": len(prior_latest),
+                    }
+                }
+            )
+        )
+        r1 = self.run_upload("--defer-latest")
+        self.assertEqual(r1.returncode, 0, r1.stderr)
+        (self.root / "calls.jsonl").unlink(missing_ok=True)
+
+        # Dry run needs no wrangler calls and reports would verify + would advance.
+        r_dry = self.run_upload("--only-latest", "--dry-run", with_changelog=False)
+        self.assertEqual(r_dry.returncode, 0, r_dry.stderr)
+        self.assertIn("would verify https://updates.solstone.app/solstone-journal/release/9.9.9/payload.tar.gz", r_dry.stdout)
+        self.assertIn("would advance https://updates.solstone.app/solstone-journal/release/latest", r_dry.stdout)
+        self.assertNotIn("install.sh", r_dry.stdout)
+        self.assertEqual(self.calls(), [])
+
+        # Real --only-latest verifies payload, skips install.sh/changelog, advances ONLY latest.
+        r2 = self.run_upload("--only-latest", with_changelog=False)
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        puts = [c["key"] for c in self.calls() if c["action"] == "put"]
+        self.assertEqual(puts, ["solstone-journal/release/latest"])
+        gets = [c["key"] for c in self.calls() if c["action"] == "get"]
+        self.assertIn("solstone-journal/release/9.9.9/payload.tar.gz", gets)
+        self.assertNotIn("solstone-journal/install.sh", gets)
+        state = json.loads(self.state.read_text())
+        self.assertEqual(
+            bytes.fromhex(state["solstone-journal/release/latest"]["head"]).decode(),
+            "version=9.9.9\n",
+        )
+
+    def test_only_latest_refuses_missing_or_mismatched_objects_including_dev(self):
+        for lane_name in ("release", "dev"):
+            with self.subTest(lane=lane_name):
+                self.setUp()
+                if lane_name == "dev":
+                    dev = self.stage / "solstone-journal/dev"
+                    self.lane.rename(dev)
+                    self.lane = dev
+                    self.object = dev / "9.9.9/payload.tar.gz"
+                self.resize(128, b"expected-bytes")
+                # Missing object on origin -> refuse with zero puts.
+                r_miss = self.run_upload("--only-latest", with_changelog=False)
+                self.assertNotEqual(r_miss.returncode, 0)
+                self.assertIn("object-missing", r_miss.stderr)
+                self.assertFalse(any(c["action"] == "put" for c in self.calls()))
+                # Differing bytes on origin -> refuse unconditionally even for dev!
+                (self.root / "calls.jsonl").unlink(missing_ok=True)
+                self.state.write_text(
+                    json.dumps(
+                        {
+                            f"solstone-journal/{lane_name}/9.9.9/payload.tar.gz": {
+                                "head": b"other-bytes".hex(),
+                                "size": 128,
+                            }
+                        }
+                    )
+                )
+                r_diff = self.run_upload("--only-latest", with_changelog=False)
+                self.assertNotEqual(r_diff.returncode, 0)
+                self.assertIn("object-mismatch", r_diff.stderr)
+                self.assertFalse(any(c["action"] == "put" for c in self.calls()))
+
+    def test_flag_conflicts_and_vacuous_only_latest_refuse(self):
+        self.resize(128)
+        # Mutual exclusion -> exit 2
+        r_both = self.run_upload("--defer-latest", "--only-latest", with_changelog=False)
+        self.assertEqual(r_both.returncode, 2)
+        # --only-latest + --changelog -> exit 2
+        r_chg = self.run_upload("--only-latest", with_changelog=True)
+        self.assertEqual(r_chg.returncode, 2)
+        # --only-latest with no non-latest objects -> refuse
+        self.object.unlink()
+        r_no_obj = self.run_upload("--only-latest", with_changelog=False)
+        self.assertNotEqual(r_no_obj.returncode, 0)
+        self.assertIn("only-latest-no-objects", r_no_obj.stderr)
+        # --only-latest with no latest files -> refuse
+        self.resize(128)
+        (self.lane / "latest").unlink()
+        r_no_lat = self.run_upload("--only-latest", with_changelog=False)
+        self.assertNotEqual(r_no_lat.returncode, 0)
+        self.assertIn("only-latest-empty", r_no_lat.stderr)
+
+    def test_only_latest_respects_monotonicity(self):
+        self.resize(128)
+        self.assertEqual(self.run_upload("--defer-latest").returncode, 0)
+        state = json.loads(self.state.read_text())
+        newer = "version=10.0.0\n"
+        state["solstone-journal/release/latest"] = {
+            "head": newer.encode().hex(),
+            "size": len(newer),
+        }
+        self.state.write_text(json.dumps(state))
+        (self.root / "calls.jsonl").unlink(missing_ok=True)
+        r = self.run_upload("--only-latest", with_changelog=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("held     solstone-journal/release/latest (already at version=10.0.0)", r.stdout)
+        self.assertFalse(any(c["action"] == "put" for c in self.calls()))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ if (!manifestDir) throw new Error('manifest directory required');
 let source = fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8');
 source = source.replace(
   EXPORT_ANCHOR,
-  `  window.__home = { connectionRecovery, wireRealtime, readPulse };
+  `  window.__home = { connectionRecovery, wireRealtime, readPulse, readSecurity, securityStatus: () => ({ state: securityState, failed: securityReadFailed }) };
 ${EXPORT_ANCHOR}`,
 );
 
@@ -99,11 +99,11 @@ async function main() {
   notify({ connected: true, state: 'connected' });
   assert.deepStrictEqual(
     requests.slice().sort(),
-    ['/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
-    'open window reconnect re-reads briefing, pulse, and first-minutes (which carries setup)',
+    ['/api/system/status', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
+    'open window reconnect re-reads briefing, pulse, security status, and first-minutes (which carries setup)',
   );
   notify({ connected: true, state: 'connected' });
-  assert.strictEqual(requests.length, 3, 'a repeated connected state does not reconcile again');
+  assert.strictEqual(requests.length, 4, 'a repeated connected state does not reconcile again');
 
   // Let first reconnect settle
   await new Promise((resolve) => setImmediate(resolve));
@@ -115,23 +115,23 @@ async function main() {
   notify({ connected: true, state: 'connected' });
   assert.deepStrictEqual(
     requests.slice().sort(),
-    ['/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
+    ['/api/system/status', '/app/home/api/briefing', '/app/home/api/first-minutes', '/app/home/api/pulse'],
   );
   // Allow promise to resolve and latch firstMinutesClosed
   await new Promise((resolve) => setImmediate(resolve));
 
-  // Subsequent reconnect requests only briefing and pulse
+  // Subsequent reconnect requests only briefing, pulse, and security status
   requests.length = 0;
   notify({ connected: false, state: 'disconnected' });
   assert.deepStrictEqual(requests, [], 'a disconnect requests nothing');
   notify({ connected: true, state: 'connected' });
   assert.deepStrictEqual(
     requests.slice().sort(),
-    ['/app/home/api/briefing', '/app/home/api/pulse'],
-    'after window closed, reconnect requests only briefing and pulse',
+    ['/api/system/status', '/app/home/api/briefing', '/app/home/api/pulse'],
+    'after window closed, reconnect requests briefing, pulse, and security status',
   );
   notify({ connected: true, state: 'connected' });
-  assert.strictEqual(requests.length, 2, 'a repeated connected state does not reconcile again');
+  assert.strictEqual(requests.length, 3, 'a repeated connected state does not reconcile again');
 
   // A home that opened into an outage: its first pulse read failed, so the
   // stream's first connect reads pulse and the briefing again, once.
@@ -162,10 +162,130 @@ async function main() {
     await new Promise((resolve) => setImmediate(resolve));
     assert.ok(failing.includes('/app/home/api/pulse'), 'the first connect reads pulse again after a failed first read');
     assert.ok(failing.includes('/app/home/api/briefing'), 'and the briefing');
+    assert.ok(failing.includes('/api/system/status'), 'and security status');
     const reads = failing.length;
     outageHandlers[0]({ connected: true, state: 'connected' });
     await new Promise((resolve) => setImmediate(resolve));
     assert.strictEqual(failing.length, reads, 'once');
+  }
+
+  // Real store.js in-flight dedup + stale-rejection check:
+  // Hold pre-reconnect readSecurity() pending across disconnect + reconnect;
+  // recovery must pass { fresh: true } so store.js issues a second /api/system/status
+  // immediately while the first is still in flight, and an out-of-order stale
+  // settlement (unconfirmed payload OR rejection) must never overwrite the newer 'ok'.
+  for (const staleOutcome of ['unconfirmed', 'reject']) {
+    const statusResolvers = [];
+    const statusRejecters = [];
+    const handlers = [];
+    const observed = [];
+    const race = {
+      createViewReady: () => () => {},
+      location: { href: 'http://127.0.0.1/' },
+      document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } },
+      addEventListener() {},
+      apiJson(url) {
+        observed.push(url);
+        if (url === '/api/system/status') {
+          return new Promise((resolve, reject) => {
+            statusResolvers.push(resolve);
+            statusRejecters.push(reject);
+          });
+        }
+        return Promise.resolve({});
+      },
+      appEvents: {
+        listen() {},
+        onConnectionState(handler) {
+          handlers.push(handler);
+          return () => {};
+        },
+      },
+    };
+    race.window = race;
+    race.document.defaultView = race;
+    vm.runInNewContext(withViewRuntime(source), { window: race, document: race.document, console }, { filename: 'home.js' });
+    race.__home.wireRealtime();
+    handlers[0]({ connected: true, state: 'connected' });
+
+    // Start first readSecurity() and leave it in flight.
+    const firstRead = race.__home.readSecurity();
+    assert.strictEqual(statusResolvers.length, 1, 'initial /api/system/status in flight');
+
+    // Disconnect then reconnect while firstRead is STILL pending -> { fresh: true } bypasses store.js dedup.
+    handlers[0]({ connected: false, state: 'disconnected' });
+    handlers[0]({ connected: true, state: 'connected' });
+    assert.strictEqual(statusResolvers.length, 2, 'reconnect issues fresh /api/system/status despite in-flight request');
+
+    // Newer reconnect read resolves 'ok' first.
+    statusResolvers[1]({ security: { state: 'ok', flags: [] } });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.strictEqual(race.__home.securityStatus().state, 'ok');
+    assert.strictEqual(race.__home.securityStatus().failed, false);
+
+    // Stale pre-reconnect read settles later with unconfirmed/rejection -> ignored!
+    if (staleOutcome === 'unconfirmed') {
+      statusResolvers[0]({ security: { state: 'unconfirmed', flags: [] } });
+    } else {
+      statusRejecters[0](new TypeError('stale failure'));
+    }
+    await firstRead;
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.strictEqual(
+      race.__home.securityStatus().state,
+      'ok',
+      `stale ${staleOutcome} must not revert newer ok security state`,
+    );
+    assert.strictEqual(
+      race.__home.securityStatus().failed,
+      false,
+      `stale ${staleOutcome} must not mark securityReadFailed`,
+    );
+  }
+
+  // First read failing ONLY on /api/system/status (or malformed non-object status) triggers recovery on first connect.
+  for (const initialMode of ['reject', 'null', 'unconfirmed']) {
+    const seen = [];
+    const handlers = [];
+    let attempt = 0;
+    const bootSec = {
+      createViewReady: () => () => {},
+      location: { href: 'http://127.0.0.1/' },
+      document: { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, getElementById() { return null; } },
+      addEventListener() {},
+      apiJson(url) {
+        seen.push(url);
+        if (url === '/api/system/status') {
+          attempt += 1;
+          if (attempt === 1) {
+            if (initialMode === 'reject') return Promise.reject(new TypeError('down'));
+            if (initialMode === 'null') return Promise.resolve(null);
+            return Promise.resolve({ security: { state: 'unconfirmed', flags: [] } });
+          }
+          return Promise.resolve({ security: { state: 'ok', flags: [] } });
+        }
+        return Promise.resolve({});
+      },
+      appEvents: {
+        listen() {},
+        onConnectionState(handler) {
+          handlers.push(handler);
+          return () => {};
+        },
+      },
+    };
+    bootSec.window = bootSec;
+    bootSec.document.defaultView = bootSec;
+    vm.runInNewContext(withViewRuntime(source), { window: bootSec, document: bootSec.document, console }, { filename: 'home.js' });
+    bootSec.__home.wireRealtime();
+    await bootSec.__home.readSecurity();
+    seen.length = 0;
+    handlers[0]({ connected: false, state: 'connecting' });
+    handlers[0]({ connected: true, state: 'connected' });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.ok(seen.includes('/api/system/status'), `first connect recovers security after ${initialMode}`);
+    assert.strictEqual(bootSec.__home.securityStatus().state, 'ok');
+    assert.strictEqual(bootSec.__home.securityStatus().failed, false);
   }
 
   // A shell without the connection-state API keeps Home's event wiring working.
