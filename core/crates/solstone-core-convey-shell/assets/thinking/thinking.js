@@ -85,6 +85,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     byoMode: 'pick',
     byoSelectedModel: '',
     byoModelResolutionTargets: [],
+    byoModelStatus: {},
+    byoModelVerified: {},
+    byoKeyOverride: {},
     pendingSwitchTarget: '',
     // The last refusal a local-setup action met. The card re-renders on every
     // poll tick, so the refusal lives here rather than only in the DOM.
@@ -1181,7 +1184,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       method: 'PUT',
       body: JSON.stringify({env_var: envVar, value}),
     });
-    applyKeys(result);
+    await applyKeys(result);
     const validation = result?.key_validation?.[provider] || result?.validation || {};
     if (validation.valid !== true) {
       resetDraft();
@@ -1205,28 +1208,24 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   async function runByoModelSaveFlow({
     apiFn,
     applyProviders,
+    onChecking,
+    onProbeFailed,
+    onRestored,
+    onSaveFailed,
     provider,
-    providerName,
     model,
     googleModelResolutionTargets = [],
-    setMode,
     renderFn,
-    showStatus,
   }) {
-    showStatus(window.JournalI18n.render('journal.window.thinking.keys.model.checking', [['model_name', String(model)]]), '');
+    const checkingMessage = window.JournalI18n.render('journal.window.thinking.keys.model.checking', [['model_name', String(model)]]);
+    onChecking(checkingMessage);
     const probe = await apiFn('api/validate-model', {
       method: 'POST',
       body: JSON.stringify({provider, model}),
     });
     if (probe?.valid !== true) {
-      if (probe?.reason_code === 'key_missing') {
-        setMode('paste');
-        renderFn();
-        showStatus(byoFailureCopy(probe.reason_code, providerName), 'error');
-        return {status: 'key_missing', probe};
-      }
-      const message = byoFailureCopy(probe?.reason_code, providerName, model);
-      showStatus(message, 'error');
+      const handled = onProbeFailed(probe);
+      if (handled === 'key_rejected') return {status: 'key_rejected', probe};
       return {status: 'probe_failed', probe};
     }
     try {
@@ -1239,18 +1238,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         body: JSON.stringify(body),
       });
       applyProviders(providers);
-      renderFn();
       if (providers?.active_lane?.lane === 'confidential') {
-        showStatus(
-          window.JournalI18n.render('journal.window.thinking.keys.model.restored', [['model_name', String(model)]]),
-          'ok',
-        );
+        const restoredMessage = window.JournalI18n.render('journal.window.thinking.keys.model.restored', [['model_name', String(model)]]);
+        onRestored(restoredMessage);
         return {status: 'restored', providers};
       }
+      renderFn();
       return {status: 'saved', providers};
     } catch (err) {
-      renderFn();
-      showStatus(err?.message || '', 'error');
+      onSaveFailed(err);
       return {status: 'save_failed', error: err};
     }
   }
@@ -1316,8 +1312,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     ctx.setTimeout(async () => {
       try {
         const payload = await ctx.read('/app/thinking/api/state');
-        state.providers = payload.providers || {};
         state.keys = payload.keys || {};
+        applyProvidersState(payload.providers || {});
         state.access = payload.access || null;
         state.savedLane = payload.saved_lane ?? null;
         state.localCapability = payload.local_capability || null;
@@ -1334,8 +1330,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     renderInitialLoading();
     try {
       const payload = await ctx.read('/app/thinking/api/state');
-      state.providers = payload.providers || {};
       state.keys = payload.keys || {};
+      applyProvidersState(payload.providers || {});
       state.access = payload.access || null;
       state.savedLane = payload.saved_lane ?? null;
       state.localCapability = payload.local_capability || null;
@@ -3710,7 +3706,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const modelInput = $('byoModelInput');
     if (modelInput) modelInput.value = '';
     const selected = selectedByoProvider();
-    const validation = state.keys.key_validation?.[selected];
+    const validation = effectiveKeyValidation(selected);
     const mode = byoEntryMode(selected, validation);
     if (mode === 'model') state.byoSelectedModel = preselectByoModel(selected, state.providers);
     if (selected === 'chatgpt') {
@@ -3725,11 +3721,99 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     renderMainLanes();
   }
 
+  function syncKeyValidationFromProviders(providers) {
+    const incoming = providers?.key_validation;
+    if (!incoming || typeof incoming !== 'object') return;
+    if (!state.keys || typeof state.keys !== 'object') state.keys = {};
+    const current = state.keys.key_validation && typeof state.keys.key_validation === 'object'
+      ? {...state.keys.key_validation}
+      : {};
+    for (const [provider, nextEntry] of Object.entries(incoming)) {
+      if (!nextEntry || typeof nextEntry !== 'object') continue;
+      const curEntry = current[provider];
+      const nextTs = Date.parse(nextEntry.timestamp || '');
+      const curTs = Date.parse(curEntry?.timestamp || '');
+      if (!curEntry || (Number.isFinite(nextTs) && (!Number.isFinite(curTs) || nextTs >= curTs))) {
+        current[provider] = nextEntry;
+        const override = state.byoKeyOverride?.[provider];
+        if (override && (nextEntry.timestamp ?? null) !== override.serverValidationTimestamp) {
+          delete state.byoKeyOverride[provider];
+        }
+      }
+    }
+    state.keys.key_validation = current;
+  }
+
+  function applyProvidersState(providers) {
+    state.providers = providers || {};
+    syncKeyValidationFromProviders(state.providers);
+  }
+
+  function effectiveKeyValidation(provider) {
+    const stored = state.keys.key_validation?.[provider];
+    const override = state.byoKeyOverride?.[provider];
+    if (override && override.serverValidationTimestamp === (stored?.timestamp ?? null)) {
+      return {valid: false, reason_code: override.reasonCode};
+    }
+    return stored;
+  }
+
+  function byoKeyQuotaExhausted(provider, validation) {
+    if (!provider || !providerEnv[provider]) return false;
+    const currentModel = String(state.byoSelectedModel || preselectByoModel(provider, state.providers) || '').trim();
+    const verified = state.byoModelVerified?.[provider];
+    const brain = state.providers?.brain;
+    const activeProvider = state.providers?.active?.provider || '';
+    const brainObserved = brain?.evidence?.observed_at ?? null;
+    if (validation?.probe_reason_code === 'provider_quota_exceeded') {
+      const validationTs = Date.parse(validation.timestamp || '');
+      const brainTs = Date.parse(brainObserved || '');
+      const readyBrainSupersedes = activeProvider === provider
+        && brain?.state === 'ready'
+        && Number.isFinite(brainTs)
+        && Number.isFinite(validationTs)
+        && brainTs > validationTs;
+      const verifiedModelSupersedes = Boolean(
+        verified
+        && currentModel
+        && verified.model === currentModel
+        && verified.validationTimestamp === (validation.timestamp ?? null),
+      );
+      if (!readyBrainSupersedes && !verifiedModelSupersedes) return true;
+    }
+    const status = state.byoModelStatus?.[provider];
+    if (
+      status?.kind === 'reason'
+      && status.reasonCode === 'provider_quota_exceeded'
+      && (!currentModel || status.model === currentModel)
+    ) {
+      return true;
+    }
+    if (
+      activeProvider === provider
+      && brain?.state === 'unhealthy'
+      && brain?.reason_code === 'provider_quota_exceeded'
+    ) {
+      const verifiedSameBrain = Boolean(
+        verified
+        && verified.brainObservedAt !== null
+        && verified.brainObservedAt === brainObserved
+        && currentModel
+        && verified.model === currentModel,
+      );
+      if (!verifiedSameBrain) return true;
+    }
+    return false;
+  }
+
   function renderByoModelPanel(provider, validation, byoText) {
     const providerName = providerLabel(provider);
     const checked = relativeTime(validation?.timestamp) || relativeTime(new Date().toISOString());
 
-    setText('byoKeyCheckstripText', window.JournalI18n.render('journal.window.thinking.keys.verified.provider', [['provider_name', String(providerName)], ['checked_at', String(checked)]]));
+    const checkstripText = byoKeyQuotaExhausted(provider, validation)
+      ? window.JournalI18n.render('journal.window.thinking.keys.reason.quota', [['provider_name', String(providerName)]])
+      : window.JournalI18n.render('journal.window.thinking.keys.verified.provider', [['provider_name', String(providerName)], ['checked_at', String(checked)]]);
+    setText('byoKeyCheckstripText', checkstripText);
     setButtonText('byoCheckAgain', byoText.check_again || '');
     setText('byoModelHeading', byoText.model_heading || '');
     setText('byoModelSub', window.JournalI18n.render('journal.window.thinking.keys.model.provider.instructions', [['provider_name', String(providerName)]]));
@@ -3884,7 +3968,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const byoText = copy.byo_setup || {};
     const chatgptText = byoText.chatgpt || {};
     const provider = selectedByoProvider();
-    const validation = state.keys.key_validation?.[provider];
+    const validation = effectiveKeyValidation(provider);
     const configured = !!state.keys.api_keys?.[provider];
     let mode = state.byoMode;
     if (mode === 'model' && !byoModelStepAllowed(provider, validation)) {
@@ -3989,15 +4073,37 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         'error',
       );
     } else if (pasteMode && validation && validation.valid === true) {
-      setMessage(
-        'byoKeyStatus',
-        window.JournalI18n.render('journal.window.thinking.keys.verified.provider', [['provider_name', String(providerLabel(provider))], ['checked_at', String(relativeTime(validation.timestamp) || relativeTime(new Date().toISOString()))]]),
-        'ok',
-      );
+      if (byoKeyQuotaExhausted(provider, validation)) {
+        setMessage(
+          'byoKeyStatus',
+          window.JournalI18n.render('journal.window.thinking.keys.reason.quota', [['provider_name', String(providerLabel(provider))]]),
+          'error',
+        );
+      } else {
+        setMessage(
+          'byoKeyStatus',
+          window.JournalI18n.render('journal.window.thinking.keys.verified.provider', [['provider_name', String(providerLabel(provider))], ['checked_at', String(relativeTime(validation.timestamp) || relativeTime(new Date().toISOString()))]]),
+          'ok',
+        );
+      }
     } else {
       setMessage('byoKeyStatus', pasteMode ? byoText.key_hint || '' : '', '');
     }
-    setMessage('byoModelStatus', '', '');
+    const modelStatus = modelMode ? state.byoModelStatus?.[provider] : null;
+    const currentModel = String(state.byoSelectedModel || '').trim();
+    if (modelStatus && (!modelStatus.model || modelStatus.model === currentModel)) {
+      if (modelStatus.kind === 'checking') {
+        setMessage('byoModelStatus', modelStatus.message || '', '');
+      } else if (modelStatus.kind === 'reason') {
+        setMessage('byoModelStatus', byoFailureCopy(modelStatus.reasonCode, providerLabel(provider), modelStatus.model), 'error');
+      } else if (modelStatus.kind === 'ok') {
+        setMessage('byoModelStatus', modelStatus.message || '', 'ok');
+      } else {
+        setMessage('byoModelStatus', modelStatus.message || '', 'error');
+      }
+    } else {
+      setMessage('byoModelStatus', '', '');
+    }
     if (modelMode) {
       renderByoModelPanel(provider, validation, byoText);
     }
@@ -4077,7 +4183,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     resetByoDraft();
     setByoModelResolutionTargets(guidance?.[googleModelResolutionTargetsField] || []);
     setSelectedByoProvider('google');
-    const validation = state.keys.key_validation?.google;
+    const validation = effectiveKeyValidation('google');
     if (byoModelStepAllowed('google', validation)) {
       state.byoMode = 'model';
       state.byoSelectedModel = preselectByoModel('google', state.providers);
@@ -4707,7 +4813,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const sequence = canApply ? ++confidentialAudio.readSequence : confidentialAudio.readSequence;
     const providers = await refreshProvidersPayload();
     if (!canApply || epoch !== confidentialAudio.epoch || sequence !== confidentialAudio.readSequence) return false;
-    state.providers = providers;
+    applyProvidersState(providers);
     confidentialAudio.known = true;
     renderAll();
     return true;
@@ -4813,7 +4919,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   function applyConfidentialProviders(payload, generation) {
     if (generation !== undefined && generation !== state.confidentialPollGeneration) return false;
-    state.providers = payload || state.providers;
+    if (payload) applyProvidersState(payload);
     renderAll();
     return true;
   }
@@ -5014,10 +5120,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (lane === 'byo') {
       payload.provider = laneProvider('byo');
     }
-    state.providers = await api('api/providers', {
+    const nextProviders = await api('api/providers', {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
+    applyProvidersState(nextProviders);
     renderAll();
     followBrainCheck();
   }
@@ -5324,13 +5431,73 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
   }
 
+  function refreshActiveBrainFromByo(provider, model) {
+    requestBrainCheck().catch((err) => {
+      if (!state.byoModelStatus[provider]) {
+        state.byoModelStatus[provider] = {model, kind: 'error', message: err?.message || ''};
+        if (selectedByoProvider() === provider && state.byoMode === 'model') renderByo();
+      }
+    });
+  }
+
+  function matchesActiveByoModel(provider, model) {
+    return state.providers?.active?.provider === provider
+      && Boolean(model)
+      && String(state.providers?.active?.model || '').trim() === model;
+  }
+
+  function applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch}) {
+    delete state.byoModelVerified[provider];
+    const reasonCode = probe?.reason_code || '';
+    if (reasonCode === 'provider_key_invalid' || reasonCode === 'key_missing') {
+      delete state.byoModelStatus[provider];
+      state.byoKeyOverride[provider] = {
+        reasonCode,
+        serverValidationTimestamp: state.keys?.key_validation?.[provider]?.timestamp ?? null,
+      };
+      if (reasonCode === 'key_missing' && state.keys?.api_keys) {
+        state.keys.api_keys[provider] = false;
+      }
+      if (allowModeSwitch) {
+        resetByoDraft();
+        state.byoMode = 'paste';
+        renderByo();
+      }
+      return 'key_rejected';
+    }
+    state.byoModelStatus[provider] = {model, kind: 'reason', reasonCode};
+    if (allowModeSwitch) {
+      state.byoMode = 'model';
+      renderByo();
+    }
+    if (reasonCode === 'provider_quota_exceeded' && matchesActiveByoModel(provider, model)) {
+      refreshActiveBrainFromByo(provider, model);
+    }
+    return 'model_failed';
+  }
+
   async function saveByoKey() {
     const provider = laneProvider('byo');
     const value = $('byoKeyInput')?.value || '';
     const result = await runByoKeyCheckFlow({
       apiFn: api,
-      applyKeys: (keys) => {
+      applyKeys: async (keys) => {
         state.keys = keys;
+        delete state.byoModelStatus[provider];
+        delete state.byoModelVerified[provider];
+        delete state.byoKeyOverride[provider];
+        if (state.providers?.active?.provider === provider) {
+          try {
+            const providers = await refreshProvidersPayload();
+            applyProvidersState(providers);
+          } catch (err) {
+            state.byoModelStatus[provider] = {
+              model: preselectByoModel(provider, state.providers),
+              kind: 'error',
+              message: err?.message || '',
+            };
+          }
+        }
       },
       provider,
       providerName: providerLabel(provider),
@@ -5348,6 +5515,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       renderFn: renderByo,
       showStatus: (message, tone) => setMessage('byoKeyStatus', message, tone),
     });
+    if (result.status === 'invalid' && state.byoKeyOverride?.[provider]) {
+      state.byoKeyOverride[provider].reasonCode = result.validation?.reason_code || state.byoKeyOverride[provider].reasonCode;
+    }
     if (result.status !== 'empty' && $('byoKeyInput')) $('byoKeyInput').value = '';
   }
 
@@ -5358,6 +5528,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       body: JSON.stringify({env_var: providerEnv[provider], value: ''}),
     });
     state.keys = result;
+    delete state.byoModelStatus[provider];
+    delete state.byoModelVerified[provider];
+    delete state.byoKeyOverride[provider];
     if (state.providers.byo_models) delete state.providers.byo_models[provider];
     resetByoDraft();
     state.byoMode = 'paste';
@@ -5368,22 +5541,75 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   async function recheckByoKey() {
     const provider = laneProvider('byo');
-    const byoText = copy.byo_setup || {};
-    setMessage('byoModelStatus', window.JournalI18n.render('journal.window.thinking.keys.checking.provider', [['provider_name', String(providerLabel(provider))]]), '');
-    const result = await api('api/validate-keys', {method: 'POST'});
-    state.keys.key_validation = result.key_validation || {};
-    const validation = state.keys.key_validation?.[provider] || {};
-    if (byoModelStepAllowed(provider, validation)) {
-      if (!state.byoSelectedModel) state.byoSelectedModel = preselectByoModel(provider, state.providers);
-      state.byoMode = 'model';
-      renderByo();
-      return;
-    }
-    resetByoDraft();
-    state.byoMode = 'paste';
-    renderByo();
-    if (validation.valid === false) {
-      setMessage('byoKeyStatus', byoFailureCopy(validation.reason_code, providerLabel(provider)), 'error');
+    const providerName = providerLabel(provider);
+    let probedModel = '';
+    const stillViewingModel = () => selectedByoProvider() === provider && state.byoMode === 'model';
+    state.byoModelStatus[provider] = {
+      model: '',
+      kind: 'checking',
+      message: window.JournalI18n.render('journal.window.thinking.keys.checking.provider', [['provider_name', String(providerName)]]),
+    };
+    if (stillViewingModel()) renderByo();
+    try {
+      const result = await api('api/validate-keys', {method: 'POST'});
+      state.keys.key_validation = result.key_validation || {};
+      delete state.byoKeyOverride[provider];
+      const validation = state.keys.key_validation?.[provider] || {};
+      if (!byoModelStepAllowed(provider, validation)) {
+        delete state.byoModelStatus[provider];
+        delete state.byoModelVerified[provider];
+        if (stillViewingModel()) {
+          resetByoDraft();
+          state.byoMode = 'paste';
+          renderByo();
+        }
+        return;
+      }
+      const model = String((selectedByoProvider() === provider ? state.byoSelectedModel : '') || preselectByoModel(provider, state.providers) || '').trim();
+      if (stillViewingModel() && !state.byoSelectedModel) state.byoSelectedModel = model;
+      if (validation.probe_reason_code === 'provider_quota_exceeded') {
+        delete state.byoModelVerified[provider];
+        delete state.byoModelStatus[provider];
+        if (stillViewingModel()) renderByo();
+        if (matchesActiveByoModel(provider, model)) {
+          refreshActiveBrainFromByo(provider, model);
+        }
+        return;
+      }
+      if (model) {
+        probedModel = model;
+        state.byoModelStatus[provider] = {
+          model,
+          kind: 'checking',
+          message: window.JournalI18n.render('journal.window.thinking.keys.model.checking', [['model_name', model]]),
+        };
+        if (stillViewingModel()) renderByo();
+        const probe = await api('api/validate-model', {
+          method: 'POST',
+          body: JSON.stringify({provider, model}),
+        });
+        if (probe?.valid !== true) {
+          applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch: stillViewingModel()});
+          return;
+        }
+        delete state.byoModelStatus[provider];
+        delete state.byoKeyOverride[provider];
+        state.byoModelVerified[provider] = {
+          model,
+          validationTimestamp: validation.timestamp ?? null,
+          brainObservedAt: state.providers?.brain?.evidence?.observed_at ?? null,
+        };
+        if (stillViewingModel()) renderByo();
+        if (matchesActiveByoModel(provider, model) && state.providers?.brain?.state !== 'ready') {
+          refreshActiveBrainFromByo(provider, model);
+        }
+        return;
+      }
+      delete state.byoModelStatus[provider];
+      if (stillViewingModel()) renderByo();
+    } catch (err) {
+      state.byoModelStatus[provider] = {model: probedModel, kind: 'error', message: err?.message || ''};
+      if (stillViewingModel()) renderByo();
     }
   }
 
@@ -5392,22 +5618,44 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const model = String(state.byoSelectedModel || '').trim();
     if (!model) return;
     const googleModelResolutionTargets = state.byoModelResolutionTargets.slice();
-    const result = await runByoModelSaveFlow({
-      apiFn: api,
-      applyProviders: (providers) => {
-        state.providers = providers;
-      },
-      provider,
-      providerName: providerLabel(provider),
-      model,
-      googleModelResolutionTargets,
-      text: copy.byo_setup || {},
-      setMode: (mode) => {
-        state.byoMode = mode;
-      },
-      renderFn: renderByo,
-      showStatus: (message, tone) => setMessage(state.byoMode === 'paste' ? 'byoKeyStatus' : 'byoModelStatus', message, tone),
-    });
+    const stillViewingModel = () => selectedByoProvider() === provider && state.byoMode === 'model';
+    let result;
+    try {
+      result = await runByoModelSaveFlow({
+        apiFn: api,
+        applyProviders: (providers) => {
+          delete state.byoModelStatus[provider];
+          delete state.byoKeyOverride[provider];
+          applyProvidersState(providers);
+          state.byoModelVerified[provider] = {
+            model,
+            validationTimestamp: state.keys?.key_validation?.[provider]?.timestamp ?? null,
+            brainObservedAt: providers?.brain?.evidence?.observed_at ?? null,
+          };
+        },
+        onChecking: (message) => {
+          state.byoModelStatus[provider] = {model, kind: 'checking', message};
+          if (stillViewingModel()) renderByo();
+        },
+        onProbeFailed: (probe) => applyByoModelProbeFailure(provider, model, probe, {allowModeSwitch: stillViewingModel()}),
+        onRestored: (message) => {
+          state.byoModelStatus[provider] = {model, kind: 'ok', message};
+          if (stillViewingModel()) renderByo();
+        },
+        onSaveFailed: (err) => {
+          state.byoModelStatus[provider] = {model, kind: 'error', message: err?.message || ''};
+          if (stillViewingModel()) renderByo();
+        },
+        provider,
+        model,
+        googleModelResolutionTargets,
+        renderFn: renderByo,
+      });
+    } catch (err) {
+      state.byoModelStatus[provider] = {model, kind: 'error', message: err?.message || ''};
+      if (stillViewingModel()) renderByo();
+      return;
+    }
     if (result.status === 'saved') {
       clearByoModelResolutionTargets();
       showView('main');
@@ -5665,7 +5913,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (generation !== state.chatgpt.refreshGeneration) return;
 
     if (providersResult.status === 'fulfilled') {
-      state.providers = providersResult.value;
+      applyProvidersState(providersResult.value);
     }
 
     if (statusResult.status === 'rejected') {
@@ -6236,7 +6484,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         method: 'PUT',
         body: JSON.stringify({ lane: 'byo', provider: 'chatgpt', model }),
       });
-      state.providers = providers;
+      applyProvidersState(providers);
       await refreshChatGpt();
       renderAll();
       followBrainCheck();
@@ -6324,7 +6572,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       const provider = defaultByoProvider();
       setSelectedByoProvider(provider);
       resetByoDraft();
-      const validation = state.keys.key_validation?.[provider];
+      const validation = effectiveKeyValidation(provider);
       const mode = byoEntryMode(provider, validation);
       if (mode === 'model') state.byoSelectedModel = preselectByoModel(provider, state.providers);
       if (provider === 'chatgpt') {
@@ -6459,12 +6707,13 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     $('byoClearKeyConfirmBtn')?.addEventListener('click', () => {
       pressed('byoClearKeyConfirmBtn', () => [$('byoKeyInput')], clearByoKey, {hideOnSuccess: 'byoClearKeyConfirm'}).catch((err) => setMessage('byoKeyStatus', err.message, 'error'));
     });
-    $('byoCheckAgain')?.addEventListener('click', () => pressed('byoCheckAgain', null, recheckByoKey).catch((err) => setMessage('byoModelStatus', err.message, 'error')));
+    $('byoCheckAgain')?.addEventListener('click', () => pressed('byoCheckAgain', () => [$('byoKeyInput')], recheckByoKey));
     $('byoModelInput')?.addEventListener('input', (event) => {
       state.byoSelectedModel = String(event.target.value || '').trim();
+      delete state.byoModelStatus[selectedByoProvider()];
       renderByo();
     });
-    $('byoModelSave')?.addEventListener('click', () => pressed('byoModelSave', () => [laneControl('byo')], saveByoModel).catch((err) => setMessage('byoModelStatus', err.message, 'error')));
+    $('byoModelSave')?.addEventListener('click', () => pressed('byoModelSave', () => [laneControl('byo'), $('byoKeyInput')], saveByoModel).catch((err) => setMessage('byoModelStatus', err.message, 'error')));
     $('byoDifferentKey')?.addEventListener('click', () => {
       resetByoDraft();
       state.byoMode = 'paste';
