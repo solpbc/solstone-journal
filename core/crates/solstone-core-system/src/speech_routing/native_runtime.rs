@@ -281,20 +281,20 @@ pub struct SpeechComponentPin {
     fetch_handle: Option<RuntimeFetchHandle>,
 }
 
-/// Cleared `component-manifest.json` bytes for all five freshly qualified desktop targets.
+/// Cleared `speech-worker-v2` `component-manifest.json` bytes for all five qualified desktop targets.
 const LINUX_X86_64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
-    "../../../../distribution/speech-worker/v1/linux-x86_64/component-manifest.json"
+    "../../../../distribution/speech-worker/v2/linux-x86_64/component-manifest.json"
 );
 const LINUX_AARCH64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
-    "../../../../distribution/speech-worker/v1/linux-aarch64/component-manifest.json"
+    "../../../../distribution/speech-worker/v2/linux-aarch64/component-manifest.json"
 );
 const MACOS_ARM64_COMPONENT_MANIFEST: &[u8] =
-    include_bytes!("../../../../distribution/speech-worker/v1/macos-arm64/component-manifest.json");
+    include_bytes!("../../../../distribution/speech-worker/v2/macos-arm64/component-manifest.json");
 const WINDOWS_X86_64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
-    "../../../../distribution/speech-worker/v1/windows-x86_64/component-manifest.json"
+    "../../../../distribution/speech-worker/v2/windows-x86_64/component-manifest.json"
 );
 const WINDOWS_AARCH64_COMPONENT_MANIFEST: &[u8] = include_bytes!(
-    "../../../../distribution/speech-worker/v1/windows-aarch64/component-manifest.json"
+    "../../../../distribution/speech-worker/v2/windows-aarch64/component-manifest.json"
 );
 
 fn qualified_component_manifest_bytes(target: &str) -> Option<&'static [u8]> {
@@ -1409,19 +1409,101 @@ sha256 = "{}"
         let onnx = build_minimal_onnx("", "weights.bin", 0, 512, 5633, 8);
         let desc = build_staged_pack(&staged_dir, &onnx, &weights);
 
+        let expected_v2_adapters = vec![
+            solstone_core_speech_wire::AdapterKind::SherpaNemoCtcV1,
+            solstone_core_speech_wire::AdapterKind::SherpaNemoTransducerV1,
+            solstone_core_speech_wire::AdapterKind::SherpaZipformerTransducerV1,
+            solstone_core_speech_wire::AdapterKind::SherpaOmnilingualCtcV1,
+        ];
+        let v2_pins = [
+            (
+                "linux-x86_64",
+                "613d762f6b5f9fc08146c50efd9b661db9b23f3854f7b65bf60ab95ea74094e7",
+                "38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76",
+                10_863_882_u64,
+            ),
+            (
+                "linux-aarch64",
+                "db23c2ed93d443016a5edbbbbb34e1d9bc18dbb85a93ecf4fd6f768bf71c548c",
+                "703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf",
+                9_856_919_u64,
+            ),
+            (
+                "macos-arm64",
+                "34280acb1996fd77508cbea1c5fbc78fd149a2557516ea3fd95c1a8da893fd89",
+                "adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709",
+                7_338_619_u64,
+            ),
+            (
+                "windows-x86_64",
+                "b0a99feb8e1b3db7f1da98f61e8f71e7b8793ba0295dada5958192ee866ebe93",
+                "a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4",
+                4_980_168_u64,
+            ),
+            (
+                "windows-aarch64",
+                "c3c4d76c7e21d00c7209da18599fb5fe87ac10e2eb366a4b0d89ce5293a62635",
+                "b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580",
+                4_938_674_u64,
+            ),
+        ];
+
+        // Default-feature check: every embedded manifest pins speech-worker-v2 with all 4 adapters,
+        // and the preserved on-disk v1 manifests remain parseable for rollback.
+        let repo_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        for (target, exp_manifest, _exp_archive, _exp_size) in v2_pins {
+            let raw = qualified_component_manifest_bytes(target)
+                .expect("qualified target embedded manifest");
+            let parsed = SpeechComponentPin::from_manifest_json(raw)
+                .expect("embedded v2 manifest must parse");
+            assert_eq!(parsed.manifest_sha256(), exp_manifest, "{target}");
+            assert_eq!(
+                parsed.manifest().component_id,
+                format!("speech-worker-v2-{target}"),
+                "{target}"
+            );
+            assert_eq!(
+                parsed.manifest().adapters,
+                expected_v2_adapters,
+                "{target} must declare all 4 v2 adapters"
+            );
+
+            let v1_path = repo_root.join(format!(
+                "core/distribution/speech-worker/v1/{target}/component-manifest.json"
+            ));
+            let v1_bytes = std::fs::read(&v1_path).expect("preserved v1 manifest readable");
+            let v1_parsed = SpeechComponentPin::from_manifest_json(&v1_bytes)
+                .expect("preserved v1 manifest remains valid");
+            assert_eq!(
+                v1_parsed.manifest().component_id,
+                format!("speech-worker-v1-{target}"),
+                "{target} v1 component_id"
+            );
+        }
+
         let probe = NativeSpeechRuntimeProbe::production(Some(data_root.clone()));
         match host_speech_component_target() {
             Some(
-                "linux-x86_64" | "linux-aarch64" | "macos-arm64" | "windows-x86_64"
-                | "windows-aarch64",
+                host @ ("linux-x86_64" | "linux-aarch64" | "macos-arm64" | "windows-x86_64"
+                | "windows-aarch64"),
             ) => {
                 let pin = SpeechComponentPin::production_default()
                     .expect("qualified host must have compiled production pin");
+                assert_eq!(
+                    pin.manifest().component_id,
+                    format!("speech-worker-v2-{host}")
+                );
+                assert_eq!(pin.manifest().adapters, expected_v2_adapters);
                 let handle = pin
                     .fetch_handle()
                     .expect("qualified production pin must carry minted fetch handle");
                 assert_eq!(handle.unit(), "speech-worker");
                 assert!(handle.origin_key().starts_with("assets/speech-worker/"));
+                assert!(
+                    handle
+                        .origin_key()
+                        .contains(&format!("speech-worker-v2-{host}"))
+                );
                 assert!(matches!(
                     probe.inspect_component_status(&desc, None),
                     SpeechComponentStatus::EligibleMissing {
@@ -1454,48 +1536,18 @@ sha256 = "{}"
 
         #[cfg(feature = "runtime-fetch-test")]
         {
-            for (target, exp_manifest, exp_archive, exp_size) in [
-                (
-                    "linux-x86_64",
-                    "a58c74c2009ada73867a76d9174072768ecf243d29d893c14d70672ea816b8e1",
-                    "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
-                    10_852_023_u64,
-                ),
-                (
-                    "linux-aarch64",
-                    "adf0bd3b835a7b6ef72ad580d49e99a1a8685d8ed70a6f4842241dcabcebb66e",
-                    "90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26",
-                    9_845_790_u64,
-                ),
-                (
-                    "macos-arm64",
-                    "dd370a267d7ad4879ea4487a64743f65b47557433000e2266950a9b2d875f04c",
-                    "b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e",
-                    7_420_897_u64,
-                ),
-                (
-                    "windows-x86_64",
-                    "4e87ee77a00faeaef2862c2c818c9754cbc7b9116808ff7fe68b8098515be874",
-                    "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
-                    4_850_649_u64,
-                ),
-                (
-                    "windows-aarch64",
-                    "dfab270834a7efc452cbb700512df0230f2787fbf77403da4d9198b2607b8c30",
-                    "ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b",
-                    4_813_172_u64,
-                ),
-            ] {
+            for (target, exp_manifest, exp_archive, exp_size) in v2_pins {
                 let pin = SpeechComponentPin::production_for_target(target)
                     .expect("qualified target pin");
                 assert_eq!(pin.manifest_sha256(), exp_manifest, "{target}");
+                assert_eq!(pin.manifest().adapters, expected_v2_adapters, "{target}");
                 let handle = pin.fetch_handle().expect("minted handle");
                 assert_eq!(handle.sha256(), exp_archive, "{target}");
                 assert_eq!(handle.size_bytes(), exp_size, "{target}");
                 assert!(
-                    handle
-                        .origin_key()
-                        .starts_with(&format!("assets/speech-worker/{exp_archive}/")),
+                    handle.origin_key().starts_with(&format!(
+                        "assets/speech-worker/{exp_archive}/speech-worker-v2-{target}"
+                    )),
                     "{target}: {}",
                     handle.origin_key()
                 );

@@ -998,14 +998,25 @@ mod desktop {
         assert_eq!(rec.text, "నష్టం");
         drop(indic_session);
 
-        // 2. Compiled production_default() stays pinned on v1 (CTC-only) and refuses Thai without spawn.
+        // 2. Compiled production_default() is promoted to speech-worker-v2 (all 4 adapters):
+        //    an empty data_root fails closed on missing runtime (not unsupported adapter) with zero spawn.
         if let Some(prod_pin) = SpeechComponentPin::production_default() {
             assert_eq!(
                 prod_pin.manifest().adapters,
-                vec![AdapterKind::SherpaNemoCtcV1],
-                "production_default must remain pinned to v1 CTC-only while Thai is dark"
+                vec![
+                    AdapterKind::SherpaNemoCtcV1,
+                    AdapterKind::SherpaNemoTransducerV1,
+                    AdapterKind::SherpaZipformerTransducerV1,
+                    AdapterKind::SherpaOmnilingualCtcV1,
+                ],
+                "production_default must pin unified speech-worker-v2 with all 4 adapters"
             );
             let empty_data = tempdir().unwrap();
+            assert_eq!(
+                prod_pin.verify_manifest_bytes_only(empty_data.path()),
+                Err("speech_runtime_missing")
+            );
+            let events_before = fs::read_to_string(&fx.events_log).unwrap_or_default();
             let prod_rec = SpeechAdapterRecognizer::with_component_pin(
                 empty_data.path().to_path_buf(),
                 prod_pin,
@@ -1015,16 +1026,25 @@ mod desktop {
             let err =
                 match prod_rec.open_session("th", PATHUMMA_0_6B_EXT2_R1_TH_PROFILE_ID, &thai_lease)
                 {
-                    Ok(_) => panic!("production_default v1 pin must refuse Thai transducer"),
+                    Ok(_) => panic!("missing v2 runtime in empty data_root must fail closed"),
                     Err(e) => e,
                 };
             assert!(matches!(
                 err,
                 SpeechAdapterErrorDto::PrerequisiteUnavailable {
-                    reason: "speech_pack_unsupported_adapter",
+                    reason: "speech_pack_failed_runtime",
                     ..
                 }
             ));
+            assert_eq!(
+                fs::read_to_string(&fx.events_log).unwrap_or_default(),
+                events_before,
+                "missing v2 runtime must not spawn any worker"
+            );
+            assert!(
+                fs::read_dir(empty_data.path()).unwrap().next().is_none(),
+                "missing v2 runtime check must leave empty data_root untouched"
+            );
         }
     }
 

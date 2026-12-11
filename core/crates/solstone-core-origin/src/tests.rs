@@ -431,7 +431,16 @@ fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_u
         .into_iter()
         .map(|target| target.origin_key)
         .collect::<std::collections::BTreeSet<_>>();
-    for unit in ["llama-server-cuda", "restic-erase", "parakeet-lib"] {
+    for unit in [
+        "llama-server-cuda",
+        "restic-erase",
+        "parakeet-lib",
+        "speech-indic-600m-ext2",
+        "speech-x-asr-zh-en-ext2",
+        "speech-pathumma-0.6b-ext2",
+        "speech-nara-sar-ext2",
+        "speech-worker",
+    ] {
         let rows: Vec<_> = solstone_core_assets::catalog()
             .iter()
             .filter(|artifact| artifact.unit == unit)
@@ -464,6 +473,25 @@ fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_u
             "ordinary upstream row {} must remain in current_mirror_targets",
             artifact.origin_key
         );
+    }
+
+    // Previous speech-worker-v1 objects remain protected by release 2.0.106 pins for rollback.
+    for v1_key in [
+        "assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
+        "assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
+        "assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
+        "assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
+        "assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
+    ] {
+        match assess_prune_with_current_support(v1_key).unwrap() {
+            PruneAssessment::PinnedBy { owners } => {
+                assert!(
+                    owners.contains(&PinOwner::Release("2.0.106".to_owned())),
+                    "{v1_key} must remain pinned by release 2.0.106: {owners:?}"
+                );
+            }
+            other => panic!("{v1_key} must remain protected for rollback, got {other:?}"),
+        }
     }
 }
 

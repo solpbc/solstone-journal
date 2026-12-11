@@ -25,6 +25,9 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "restic-erase",
     "parakeet-lib",
     "speech-indic-600m-ext2",
+    "speech-x-asr-zh-en-ext2",
+    "speech-pathumma-0.6b-ext2",
+    "speech-nara-sar-ext2",
     "speech-worker",
 ];
 const UPSTREAM_ALLOWED_HOSTS: &[&str] = &[

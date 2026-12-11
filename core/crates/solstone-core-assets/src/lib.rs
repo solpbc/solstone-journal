@@ -1439,18 +1439,238 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
-    // Optional native `solstone-speech-worker` runtime archives (`speech-worker-v1`).
+    // Optional Mandarin Chinese/English X-ASR-zh-en Zipformer-2 INT8 speech model pack (`r1`).
+    // Flat content-addressed generation members built from
+    // `core/distribution/speech-packs/x-asr-zh-en-ext2-r1/recipe.toml`, admitted
+    // strictly for qualified desktop targets.
+    Artifact {
+        unit: "speech-x-asr-zh-en-ext2",
+        version: "r1",
+        filename: "encoder.int8.weights",
+        sha256: "c95b686fb701cd67de679888b0ba81bd43008f558f7918c0e62e8b55fbe13097",
+        size_bytes: 157161472,
+        upstream_url: "https://updates.solstone.app/assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        origin_key: "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-x-asr-zh-en-ext2",
+        version: "r1",
+        filename: "encoder.int8.onnx",
+        sha256: "42eac892d4d8381b7339354555c2be849f3382c303ff3879d02e2c10d6c0a2b9",
+        size_bytes: 3913225,
+        upstream_url: "https://updates.solstone.app/assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        origin_key: "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-x-asr-zh-en-ext2",
+        version: "r1",
+        filename: "decoder.onnx",
+        sha256: "72f47405d3c1033bebccbef82f90071e7b4ba3e71b9c986f2b74244b25723aed",
+        size_bytes: 11309084,
+        upstream_url: "https://updates.solstone.app/assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        origin_key: "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-x-asr-zh-en-ext2",
+        version: "r1",
+        filename: "joiner.int8.onnx",
+        sha256: "aedb7fa697b2ab43f20499826fff7c997eea7d67db77be97769aeeeb726e63b3",
+        size_bytes: 2581422,
+        upstream_url: "https://updates.solstone.app/assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        origin_key: "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-x-asr-zh-en-ext2",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "b818a60878b9aae978cbb8ad594acbd403d76d1af2e31ef4197c84e2dbdba27c",
+        size_bytes: 58806,
+        upstream_url: "https://updates.solstone.app/assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
+        origin_key: "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-x-asr-zh-en-ext2",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "5a8ca6a0f1e541d7aa5a74d0a5f1fba4956044d8e7371f5729ea6eeba792c640",
+        size_bytes: 12849,
+        upstream_url: "https://updates.solstone.app/assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        origin_key: "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    // Optional Thai Pathumma ASR RNNT 0.6B INT8 external-weights speech model pack (`r1`).
+    // Flat content-addressed generation members built from
+    // `core/distribution/speech-packs/pathumma-0.6b-ext2-r1/recipe.toml`, admitted
+    // strictly for qualified desktop targets.
+    Artifact {
+        unit: "speech-pathumma-0.6b-ext2",
+        version: "r1",
+        filename: "encoder.int8.weights",
+        sha256: "280265377cf9314cd54d7cab7421fdfd65846e4256f937d10977ac72f135ba7e",
+        size_bytes: 650874624,
+        upstream_url: "https://updates.solstone.app/assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        origin_key: "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-pathumma-0.6b-ext2",
+        version: "r1",
+        filename: "encoder.int8.onnx",
+        sha256: "a970970a4d9b82b74907965bed4e903f01fc87ae43a5d74c785910b739b90c17",
+        size_bytes: 1649504,
+        upstream_url: "https://updates.solstone.app/assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        origin_key: "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-pathumma-0.6b-ext2",
+        version: "r1",
+        filename: "decoder.onnx",
+        sha256: "a22183778ff2507af77dbd2ef5eace6d0fb97e88551ae6b376ebc1fc2a3d9891",
+        size_bytes: 31505103,
+        upstream_url: "https://updates.solstone.app/assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        origin_key: "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-pathumma-0.6b-ext2",
+        version: "r1",
+        filename: "joiner.onnx",
+        sha256: "14f334a81b37a67ae8043f5597c85b5a80c4e840b1788a8ea7f05f078fb3baac",
+        size_bytes: 9520292,
+        upstream_url: "https://updates.solstone.app/assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        origin_key: "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-pathumma-0.6b-ext2",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "4db0575d9abb9b053b4c1c4211865968e90c694fa4dfd9c21f0626d55b1dc94d",
+        size_bytes: 31888,
+        upstream_url: "https://updates.solstone.app/assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        origin_key: "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-pathumma-0.6b-ext2",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "f41a34a4005ccda6d8a682cfbbc0455632892c3d64fdff125b3990ada2c49d6f",
+        size_bytes: 2193,
+        upstream_url: "https://updates.solstone.app/assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        origin_key: "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    // Optional Burmese Nara SAR INT8 external-weights speech model pack (`r1`).
+    // Flat content-addressed generation members built from
+    // `core/distribution/speech-packs/nara-sar-ext2-r1/recipe.toml`, admitted
+    // strictly for qualified desktop targets.
+    Artifact {
+        unit: "speech-nara-sar-ext2",
+        version: "r1",
+        filename: "acoustic.int8.weights",
+        sha256: "77f05e00ef85ce75cc096ef6117fd2bbfeba06cba00b75694d1d43e889826b68",
+        size_bytes: 364348964,
+        upstream_url: "https://updates.solstone.app/assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        origin_key: "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-nara-sar-ext2",
+        version: "r1",
+        filename: "acoustic.int8.onnx",
+        sha256: "42b4ad99dbab5265766fcf5755b65a7845d41818d48933d0268a3ea3aef795d6",
+        size_bytes: 1585941,
+        upstream_url: "https://updates.solstone.app/assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        origin_key: "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-nara-sar-ext2",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "a245e53cf3f019600f8fbf22b682b8af53b8a82b143cf63bee8cf80eafdab223",
+        size_bytes: 86820,
+        upstream_url: "https://updates.solstone.app/assets/speech-nara-sar-ext2/r1/tokens.txt",
+        origin_key: "assets/speech-nara-sar-ext2/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-nara-sar-ext2",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "3124cacd0de7722b905f056cf40cfa00aabff92f8b342bc616dc3213e42eec6c",
+        size_bytes: 16999,
+        upstream_url: "https://updates.solstone.app/assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        origin_key: "assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    // Optional native `solstone-speech-worker` runtime archives (`speech-worker-v2`).
     // Keyed by immutable archive SHA-256 so later signed rebuilds keep SPCH v1 and
-    // coexist with older pins. All five freshly qualified desktop targets are admitted;
-    // mobile targets remain excluded.
+    // coexist with older pins (`speech-worker-v1` remains intact on origin for rollback).
+    // All five qualified desktop targets are admitted; mobile targets remain excluded.
     Artifact {
         unit: "speech-worker",
-        version: "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
-        filename: "speech-worker-v1-linux-x86_64.tar.zst",
-        sha256: "d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962",
-        size_bytes: 10852023,
-        upstream_url: "https://updates.solstone.app/assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
-        origin_key: "assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
+        version: "38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76",
+        filename: "speech-worker-v2-linux-x86_64.tar.zst",
+        sha256: "38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76",
+        size_bytes: 10863882,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76/speech-worker-v2-linux-x86_64.tar.zst",
+        origin_key: "assets/speech-worker/38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76/speech-worker-v2-linux-x86_64.tar.zst",
         artifact_key: Some("linux-x86_64"),
         platform: Some(Platform::LinuxX64),
         backend: None,
@@ -1458,12 +1678,12 @@ static ARTIFACTS: &[Artifact] = &[
     },
     Artifact {
         unit: "speech-worker",
-        version: "90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26",
-        filename: "speech-worker-v1-linux-aarch64.tar.zst",
-        sha256: "90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26",
-        size_bytes: 9845790,
-        upstream_url: "https://updates.solstone.app/assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
-        origin_key: "assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
+        version: "703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf",
+        filename: "speech-worker-v2-linux-aarch64.tar.zst",
+        sha256: "703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf",
+        size_bytes: 9856919,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf/speech-worker-v2-linux-aarch64.tar.zst",
+        origin_key: "assets/speech-worker/703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf/speech-worker-v2-linux-aarch64.tar.zst",
         artifact_key: Some("linux-aarch64"),
         platform: Some(Platform::LinuxArm64),
         backend: None,
@@ -1471,12 +1691,12 @@ static ARTIFACTS: &[Artifact] = &[
     },
     Artifact {
         unit: "speech-worker",
-        version: "b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e",
-        filename: "speech-worker-v1-macos-arm64.tar.zst",
-        sha256: "b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e",
-        size_bytes: 7420897,
-        upstream_url: "https://updates.solstone.app/assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
-        origin_key: "assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
+        version: "adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709",
+        filename: "speech-worker-v2-macos-arm64.tar.zst",
+        sha256: "adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709",
+        size_bytes: 7338619,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709/speech-worker-v2-macos-arm64.tar.zst",
+        origin_key: "assets/speech-worker/adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709/speech-worker-v2-macos-arm64.tar.zst",
         artifact_key: Some("macos-arm64"),
         platform: Some(Platform::MacosArm64),
         backend: None,
@@ -1484,12 +1704,12 @@ static ARTIFACTS: &[Artifact] = &[
     },
     Artifact {
         unit: "speech-worker",
-        version: "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
-        filename: "speech-worker-v1-windows-x86_64.zip",
-        sha256: "79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb",
-        size_bytes: 4850649,
-        upstream_url: "https://updates.solstone.app/assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
-        origin_key: "assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
+        version: "a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4",
+        filename: "speech-worker-v2-windows-x86_64.zip",
+        sha256: "a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4",
+        size_bytes: 4980168,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4/speech-worker-v2-windows-x86_64.zip",
+        origin_key: "assets/speech-worker/a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4/speech-worker-v2-windows-x86_64.zip",
         artifact_key: Some("windows-x86_64"),
         platform: None,
         backend: None,
@@ -1497,12 +1717,12 @@ static ARTIFACTS: &[Artifact] = &[
     },
     Artifact {
         unit: "speech-worker",
-        version: "ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b",
-        filename: "speech-worker-v1-windows-aarch64.zip",
-        sha256: "ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b",
-        size_bytes: 4813172,
-        upstream_url: "https://updates.solstone.app/assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
-        origin_key: "assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
+        version: "b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580",
+        filename: "speech-worker-v2-windows-aarch64.zip",
+        sha256: "b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580",
+        size_bytes: 4938674,
+        upstream_url: "https://updates.solstone.app/assets/speech-worker/b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580/speech-worker-v2-windows-aarch64.zip",
+        origin_key: "assets/speech-worker/b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580/speech-worker-v2-windows-aarch64.zip",
         artifact_key: Some("windows-aarch64"),
         platform: None,
         backend: None,
@@ -1634,29 +1854,106 @@ mod tests {
         }
     }
 
-    /// Optional speech pack and speech-worker catalog rows stay pinned to the
-    /// committed Indic recipe and to archive-digest immutable helper keys for
-    /// freshly qualified targets only.
-    #[test]
-    fn speech_pilot_rows_match_recipe_and_exclude_unqualified_targets() {
-        let recipe =
-            include_str!("../../../distribution/speech-packs/indic-600m-ext2-r1/recipe.toml");
-        let pack_rows: Vec<_> = catalog()
-            .iter()
-            .filter(|a| a.unit == "speech-indic-600m-ext2")
-            .collect();
-        assert_eq!(pack_rows.len(), 5);
-        for row in &pack_rows {
-            assert_eq!(row.version, "r1");
-            assert!(
-                recipe.contains(row.sha256),
-                "recipe missing sha256 for {}",
-                row.filename
+    /// Parse bound `(filename, origin_key, size_bytes, sha256)` tuples from a
+    /// committed speech-pack `recipe.toml` without adding test-only crate deps.
+    fn parse_recipe_members(recipe: &str) -> BTreeSet<(String, String, u64, String)> {
+        let mut members = BTreeSet::new();
+        for block in recipe.split("[[members]]").skip(1) {
+            let mut filename = None;
+            let mut origin_key = None;
+            let mut size_bytes = None;
+            let mut sha256 = None;
+            for raw_line in block.lines() {
+                let line = raw_line.trim();
+                if line.starts_with("[[") || line.starts_with('[') {
+                    break;
+                }
+                if let Some(rest) = line.strip_prefix("filename = \"") {
+                    filename = rest.strip_suffix('"').map(str::to_owned);
+                } else if let Some(rest) = line.strip_prefix("origin_key = \"") {
+                    origin_key = rest.strip_suffix('"').map(str::to_owned);
+                } else if let Some(rest) = line.strip_prefix("size_bytes = ") {
+                    size_bytes = rest.trim().parse::<u64>().ok();
+                } else if let Some(rest) = line.strip_prefix("sha256 = \"") {
+                    sha256 = rest.strip_suffix('"').map(str::to_owned);
+                }
+            }
+            let tuple = (
+                filename.expect("member filename"),
+                origin_key.expect("member origin_key"),
+                size_bytes.expect("member size_bytes"),
+                sha256.expect("member sha256"),
             );
             assert!(
-                recipe.contains(row.origin_key),
-                "recipe missing origin_key for {}",
-                row.filename
+                members.insert(tuple),
+                "duplicate [[members]] entry in recipe.toml"
+            );
+        }
+        members
+    }
+
+    /// Optional speech pack and speech-worker catalog rows stay pinned to all
+    /// four committed pack recipes (bound per-member tuples) and to archive-digest
+    /// immutable `speech-worker-v2` helper keys for qualified desktop targets only.
+    #[test]
+    fn speech_pilot_rows_match_recipe_and_exclude_unqualified_targets() {
+        let packs: [(&str, usize, &str); 4] = [
+            (
+                "speech-indic-600m-ext2",
+                5,
+                include_str!("../../../distribution/speech-packs/indic-600m-ext2-r1/recipe.toml"),
+            ),
+            (
+                "speech-x-asr-zh-en-ext2",
+                6,
+                include_str!("../../../distribution/speech-packs/x-asr-zh-en-ext2-r1/recipe.toml"),
+            ),
+            (
+                "speech-pathumma-0.6b-ext2",
+                6,
+                include_str!(
+                    "../../../distribution/speech-packs/pathumma-0.6b-ext2-r1/recipe.toml"
+                ),
+            ),
+            (
+                "speech-nara-sar-ext2",
+                4,
+                include_str!("../../../distribution/speech-packs/nara-sar-ext2-r1/recipe.toml"),
+            ),
+        ];
+        for (unit, expected_len, recipe) in packs {
+            let recipe_members = parse_recipe_members(recipe);
+            assert_eq!(
+                recipe_members.len(),
+                expected_len,
+                "{unit} recipe member count"
+            );
+            let pack_rows: Vec<_> = catalog().iter().filter(|a| a.unit == unit).collect();
+            assert_eq!(pack_rows.len(), expected_len, "{unit} catalog row count");
+            let mut catalog_members = BTreeSet::new();
+            for row in &pack_rows {
+                assert_eq!(row.version, "r1", "{unit}/{}", row.filename);
+                assert_eq!(
+                    row.upstream_url,
+                    format!("https://updates.solstone.app/{}", row.origin_key),
+                    "{unit}/{}",
+                    row.filename
+                );
+                assert_eq!(row.artifact_key, None, "{unit}/{}", row.filename);
+                assert_eq!(row.platform, None, "{unit}/{}", row.filename);
+                assert!(
+                    catalog_members.insert((
+                        row.filename.to_owned(),
+                        row.origin_key.to_owned(),
+                        row.size_bytes,
+                        row.sha256.to_owned(),
+                    )),
+                    "duplicate catalog row in {unit}"
+                );
+            }
+            assert_eq!(
+                catalog_members, recipe_members,
+                "{unit} catalog rows must match bound recipe [[members]] tuples verbatim"
             );
         }
 
@@ -1677,11 +1974,37 @@ mod tests {
             "all five qualified desktop helpers must be pinned and mobile targets excluded"
         );
         for row in &worker_rows {
+            let key = row.artifact_key.expect("speech-worker artifact_key");
             assert_eq!(
                 row.version, row.sha256,
                 "speech-worker version must be immutable archive digest for {}",
                 row.filename
             );
+            assert!(
+                row.filename.starts_with("speech-worker-v2-"),
+                "speech-worker catalog row must pin v2 archive: {}",
+                row.filename
+            );
+            assert_eq!(
+                row.origin_key,
+                format!("assets/speech-worker/{}/{}", row.sha256, row.filename),
+                "{}",
+                row.filename
+            );
+            assert_eq!(
+                row.upstream_url,
+                format!("https://updates.solstone.app/{}", row.origin_key),
+                "{}",
+                row.filename
+            );
+            let expected_platform = match key {
+                "linux-x86_64" => Some(Platform::LinuxX64),
+                "linux-aarch64" => Some(Platform::LinuxArm64),
+                "macos-arm64" => Some(Platform::MacosArm64),
+                "windows-x86_64" | "windows-aarch64" => None,
+                other => panic!("unexpected speech-worker artifact_key {other}"),
+            };
+            assert_eq!(row.platform, expected_platform, "{key}");
         }
     }
 

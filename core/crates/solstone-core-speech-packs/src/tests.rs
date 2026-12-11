@@ -13,8 +13,9 @@ use tempfile::TempDir;
 use crate::catalog::{
     AdapterKind, CatalogError, FamilyDescriptor, HelperProtocol, INDIC_600M_EXT2_FAMILY_ID,
     INDIC_600M_EXT2_R1_HI_PROFILE_ID, INDIC_600M_EXT2_R1_NOTICE_BYTES,
-    INDIC_600M_EXT2_R1_RECIPE_TOML, INDIC_600M_EXT2_R1_TE_PROFILE_ID, MemberRole, PackMember,
-    ProfileDescriptor, SpeechPackCatalog,
+    INDIC_600M_EXT2_R1_RECIPE_TOML, INDIC_600M_EXT2_R1_TE_PROFILE_ID, MemberRole,
+    NARA_SAR_EXT2_FAMILY_ID, PATHUMMA_0_6B_EXT2_FAMILY_ID, PackMember, ProfileDescriptor,
+    SpeechPackCatalog, X_ASR_ZH_EN_EXT2_FAMILY_ID,
 };
 use crate::disk::{DiskSpaceProvider, compute_pack_plan};
 use crate::installer::{
@@ -415,25 +416,37 @@ fn current_host_is_speech_pilot_qualified() -> bool {
 fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_and_pin_mismatches()
 {
     let catalog = SpeechPackCatalog::compiled().expect("compiled");
-    let indic = catalog.family(INDIC_600M_EXT2_FAMILY_ID).expect("indic");
     let auth = ProductionFetchAuthority;
-    for member in &indic.members {
-        if current_host_is_speech_pilot_qualified() {
-            let handle = auth
-                .mint_member(&indic.unit, member)
-                .expect("qualified host must mint pinned Indic member");
-            assert_eq!(handle.unit(), indic.unit);
-            assert_eq!(handle.origin_key(), member.origin_key);
-            assert_eq!(handle.sha256(), member.sha256);
-            assert_eq!(handle.size_bytes(), member.size_bytes);
-        } else {
-            let err = auth
-                .mint_member(&indic.unit, member)
-                .expect_err("unqualified host must fail closed");
-            assert!(matches!(
-                err,
-                SpeechPackError::MintRefused(solstone_core_assets::FetchMintError::NotFetched)
-            ));
+    for family_id in [
+        INDIC_600M_EXT2_FAMILY_ID,
+        X_ASR_ZH_EN_EXT2_FAMILY_ID,
+        PATHUMMA_0_6B_EXT2_FAMILY_ID,
+        NARA_SAR_EXT2_FAMILY_ID,
+    ] {
+        let family = catalog
+            .family(family_id)
+            .unwrap_or_else(|| panic!("missing compiled family {family_id}"));
+        for member in &family.members {
+            if current_host_is_speech_pilot_qualified() {
+                let handle = auth.mint_member(&family.unit, member).unwrap_or_else(|e| {
+                    panic!(
+                        "qualified host must mint pinned {family_id} member {}: {e}",
+                        member.filename
+                    )
+                });
+                assert_eq!(handle.unit(), family.unit);
+                assert_eq!(handle.origin_key(), member.origin_key);
+                assert_eq!(handle.sha256(), member.sha256);
+                assert_eq!(handle.size_bytes(), member.size_bytes);
+            } else {
+                let err = auth
+                    .mint_member(&family.unit, member)
+                    .expect_err("unqualified host must fail closed");
+                assert!(matches!(
+                    err,
+                    SpeechPackError::MintRefused(solstone_core_assets::FetchMintError::NotFetched)
+                ));
+            }
         }
     }
 

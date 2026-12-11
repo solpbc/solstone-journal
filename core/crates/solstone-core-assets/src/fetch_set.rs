@@ -75,6 +75,9 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "rclone"
         | "nvattest"
         | "speech-indic-600m-ext2"
+        | "speech-x-asr-zh-en-ext2"
+        | "speech-pathumma-0.6b-ext2"
+        | "speech-nara-sar-ext2"
         | "speech-worker" => Some(match unit {
             "local-model" => "local-model",
             "local-model-mlx" => "local-model-mlx",
@@ -91,6 +94,9 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "rclone" => "rclone",
             "nvattest" => "nvattest",
             "speech-indic-600m-ext2" => "speech-indic-600m-ext2",
+            "speech-x-asr-zh-en-ext2" => "speech-x-asr-zh-en-ext2",
+            "speech-pathumma-0.6b-ext2" => "speech-pathumma-0.6b-ext2",
+            "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
             "speech-worker" => "speech-worker",
             _ => unreachable!(),
         }),
@@ -210,6 +216,34 @@ fn effective_bundled_ids(target: &str) -> &'static [&'static str] {
 #[must_use]
 pub fn cmp_utf16_code_units(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
+}
+
+const SPEECH_PACK_UNITS: &[&str] = &[
+    "speech-indic-600m-ext2",
+    "speech-x-asr-zh-en-ext2",
+    "speech-pathumma-0.6b-ext2",
+    "speech-nara-sar-ext2",
+];
+
+fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
+    for a in catalog()
+        .iter()
+        .filter(|row| SPEECH_PACK_UNITS.contains(&row.unit))
+    {
+        rows.push(RuntimeFetch {
+            unit: a.unit,
+            origin_key: a.origin_key,
+            sha256: a.sha256,
+            size_bytes: a.size_bytes,
+        });
+    }
+    let a = find_runtime_catalog_row("speech-worker", target);
+    rows.push(RuntimeFetch {
+        unit: a.unit,
+        origin_key: a.origin_key,
+        sha256: a.sha256,
+        size_bytes: a.size_bytes,
+    });
 }
 
 fn find_runtime_catalog_row(unit: &str, artifact_key: &str) -> &'static Artifact {
@@ -380,25 +414,8 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 size_bytes: a.size_bytes,
             });
 
-            // Optional speech pack + verified native speech-worker (qualified target).
-            for a in catalog()
-                .iter()
-                .filter(|row| row.unit == "speech-indic-600m-ext2")
-            {
-                rows.push(RuntimeFetch {
-                    unit: a.unit,
-                    origin_key: a.origin_key,
-                    sha256: a.sha256,
-                    size_bytes: a.size_bytes,
-                });
-            }
-            let a = find_runtime_catalog_row("speech-worker", "linux-x86_64");
-            rows.push(RuntimeFetch {
-                unit: a.unit,
-                origin_key: a.origin_key,
-                sha256: a.sha256,
-                size_bytes: a.size_bytes,
-            });
+            // Optional speech packs + verified native speech-worker (qualified target).
+            push_desktop_speech_candidates(&mut rows, "linux-x86_64");
         }
         "linux-aarch64" => {
             // ced-engine linux-cpu-arm64
@@ -495,25 +512,8 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 size_bytes: a.size_bytes,
             });
 
-            // Optional speech pack + verified native speech-worker (qualified target).
-            for a in catalog()
-                .iter()
-                .filter(|row| row.unit == "speech-indic-600m-ext2")
-            {
-                rows.push(RuntimeFetch {
-                    unit: a.unit,
-                    origin_key: a.origin_key,
-                    sha256: a.sha256,
-                    size_bytes: a.size_bytes,
-                });
-            }
-            let a = find_runtime_catalog_row("speech-worker", "linux-aarch64");
-            rows.push(RuntimeFetch {
-                unit: a.unit,
-                origin_key: a.origin_key,
-                sha256: a.sha256,
-                size_bytes: a.size_bytes,
-            });
+            // Optional speech packs + verified native speech-worker (qualified target).
+            push_desktop_speech_candidates(&mut rows, "linux-aarch64");
         }
         "macos-arm64" => {
             // ced-engine macos-metal-arm64
@@ -587,25 +587,8 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
             // nvattest macos-arm64
             rows.push(nvattest_row("macos-arm64"));
 
-            // Optional speech pack + verified native speech-worker (qualified target).
-            for a in catalog()
-                .iter()
-                .filter(|row| row.unit == "speech-indic-600m-ext2")
-            {
-                rows.push(RuntimeFetch {
-                    unit: a.unit,
-                    origin_key: a.origin_key,
-                    sha256: a.sha256,
-                    size_bytes: a.size_bytes,
-                });
-            }
-            let a = find_runtime_catalog_row("speech-worker", "macos-arm64");
-            rows.push(RuntimeFetch {
-                unit: a.unit,
-                origin_key: a.origin_key,
-                sha256: a.sha256,
-                size_bytes: a.size_bytes,
-            });
+            // Optional speech packs + verified native speech-worker (qualified target).
+            push_desktop_speech_candidates(&mut rows, "macos-arm64");
         }
         "windows-x86_64" | "windows-aarch64" => {
             // ced-model
@@ -643,25 +626,8 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 size_bytes: a2.size_bytes,
             });
 
-            // Optional speech pack + verified native speech-worker (qualified Windows targets).
-            for a in catalog()
-                .iter()
-                .filter(|row| row.unit == "speech-indic-600m-ext2")
-            {
-                rows.push(RuntimeFetch {
-                    unit: a.unit,
-                    origin_key: a.origin_key,
-                    sha256: a.sha256,
-                    size_bytes: a.size_bytes,
-                });
-            }
-            let a = find_runtime_catalog_row("speech-worker", target);
-            rows.push(RuntimeFetch {
-                unit: a.unit,
-                origin_key: a.origin_key,
-                sha256: a.sha256,
-                size_bytes: a.size_bytes,
-            });
+            // Optional speech packs + verified native speech-worker (qualified Windows targets).
+            push_desktop_speech_candidates(&mut rows, target);
         }
         _ => return Err(FetchSetError::UnknownTarget(target.to_owned())),
     }
@@ -717,7 +683,23 @@ mod tests {
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
         "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/tokens.txt",
-        "assets/speech-worker/d936094cdb2271d20abe28a7ea5eb665ba93d34b4843320da68b7db2c00dc962/speech-worker-v1-linux-x86_64.tar.zst",
+        "assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        "assets/speech-nara-sar-ext2/r1/tokens.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker/38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76/speech-worker-v2-linux-x86_64.tar.zst",
+        "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
     ];
 
     const ORACLE_LINUX_AARCH64: &[&str] = &[
@@ -731,7 +713,23 @@ mod tests {
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
         "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/tokens.txt",
-        "assets/speech-worker/90456adeb08ebdd082b94ebd765526e053535d8fd92f29685d8647631299ca26/speech-worker-v1-linux-aarch64.tar.zst",
+        "assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        "assets/speech-nara-sar-ext2/r1/tokens.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker/703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf/speech-worker-v2-linux-aarch64.tar.zst",
+        "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
     ];
 
     const ORACLE_MACOS_ARM64: &[&str] = &[
@@ -765,7 +763,23 @@ mod tests {
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
         "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/tokens.txt",
-        "assets/speech-worker/b638e5549df7b2e388d5e54983fb04a0d97f7ace11f00bfa017c29bf28bf876e/speech-worker-v1-macos-arm64.tar.zst",
+        "assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        "assets/speech-nara-sar-ext2/r1/tokens.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker/adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709/speech-worker-v2-macos-arm64.tar.zst",
+        "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
     ];
 
     const ORACLE_WINDOWS_X86_64: &[&str] = &[
@@ -778,7 +792,23 @@ mod tests {
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
         "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/tokens.txt",
-        "assets/speech-worker/79c11e5ac5a4746b10ef9ed9fc0198823140ef8b09c9b97853ee5bab93e4c7fb/speech-worker-v1-windows-x86_64.zip",
+        "assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        "assets/speech-nara-sar-ext2/r1/tokens.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker/a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4/speech-worker-v2-windows-x86_64.zip",
+        "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
     ];
 
     const ORACLE_WINDOWS_AARCH64: &[&str] = &[
@@ -791,7 +821,23 @@ mod tests {
         "assets/speech-indic-600m-ext2/r1/indic-conformer-600m.int8.weights",
         "assets/speech-indic-600m-ext2/r1/te.int8.onnx",
         "assets/speech-indic-600m-ext2/r1/tokens.txt",
-        "assets/speech-worker/ceef0d86d0916fde46eef08bcc079d684d37f13d36a36fc0ac4df56557df842b/speech-worker-v1-windows-aarch64.zip",
+        "assets/speech-nara-sar-ext2/r1/NOTICE.txt",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.onnx",
+        "assets/speech-nara-sar-ext2/r1/acoustic.int8.weights",
+        "assets/speech-nara-sar-ext2/r1/tokens.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-pathumma-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
+        "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker/b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580/speech-worker-v2-windows-aarch64.zip",
+        "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
+        "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/encoder.int8.weights",
+        "assets/speech-x-asr-zh-en-ext2/r1/joiner.int8.onnx",
+        "assets/speech-x-asr-zh-en-ext2/r1/tokens.txt",
     ];
 
     #[test]
@@ -914,7 +960,13 @@ mod tests {
         let backup_units = ["restic", "rclone"];
         let nvattest_units = ["nvattest"];
         let location_units = ["location-accuracy"];
-        let speech_units = ["speech-indic-600m-ext2", "speech-worker"];
+        let speech_units = [
+            "speech-indic-600m-ext2",
+            "speech-x-asr-zh-en-ext2",
+            "speech-pathumma-0.6b-ext2",
+            "speech-nara-sar-ext2",
+            "speech-worker",
+        ];
 
         let set1: BTreeSet<_> = local_units.into_iter().collect();
         let set2: BTreeSet<_> = backup_units.into_iter().collect();
@@ -957,6 +1009,12 @@ mod tests {
 
     #[test]
     fn speech_pilot_fetch_set_allows_qualified_desktop_targets_and_denies_mobile() {
+        let expected_packs = [
+            ("speech-indic-600m-ext2", 5usize),
+            ("speech-x-asr-zh-en-ext2", 6usize),
+            ("speech-pathumma-0.6b-ext2", 6usize),
+            ("speech-nara-sar-ext2", 4usize),
+        ];
         for qualified in [
             "linux-x86_64",
             "linux-aarch64",
@@ -965,29 +1023,35 @@ mod tests {
             "windows-aarch64",
         ] {
             let set = runtime_fetch_set(qualified).expect("qualified fetch set");
-            let pack_count = set
-                .iter()
-                .filter(|f| f.unit() == "speech-indic-600m-ext2")
-                .count();
+            for (unit, expected_count) in expected_packs {
+                let pack_count = set.iter().filter(|f| f.unit() == unit).count();
+                assert_eq!(
+                    pack_count, expected_count,
+                    "{qualified} must admit all {expected_count} {unit} members"
+                );
+            }
             let workers: Vec<_> = set.iter().filter(|f| f.unit() == "speech-worker").collect();
-            assert_eq!(pack_count, 5, "{qualified} must admit all 5 Indic members");
             assert_eq!(
                 workers.len(),
                 1,
                 "{qualified} must admit exactly its own speech-worker archive"
             );
             assert!(
-                workers[0].origin_key().contains(qualified),
+                workers[0]
+                    .origin_key()
+                    .contains(&format!("speech-worker-v2-{qualified}")),
                 "{qualified} admitted wrong speech-worker key {}",
                 workers[0].origin_key()
             );
         }
         for denied in ["android-aarch64", "ios-aarch64"] {
             let set = runtime_fetch_set(denied).expect("denied fetch set");
-            assert!(
-                !set.iter().any(|f| f.unit() == "speech-indic-600m-ext2"),
-                "{denied} must deny speech-indic-600m-ext2"
-            );
+            for (unit, _) in expected_packs {
+                assert!(
+                    !set.iter().any(|f| f.unit() == unit),
+                    "{denied} must deny {unit}"
+                );
+            }
             assert!(
                 !set.iter().any(|f| f.unit() == "speech-worker"),
                 "{denied} must deny speech-worker"

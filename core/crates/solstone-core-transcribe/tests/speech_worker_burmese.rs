@@ -22,7 +22,7 @@ mod desktop {
     use std::time::Instant;
 
     use solstone_core_journal_config::speech_language::{
-        ActiveSpeechLane, OfferState, ReleaseCatalog, RouteTier,
+        ActiveSpeechLane, OfferState, ReleaseCatalog, RouteTier, catalog_with_journal_pilots,
     };
     use solstone_core_speech_packs::{
         AdapterKind as PackAdapterKind, FamilyDescriptor, HelperProtocol as PackHelperProtocol,
@@ -1205,14 +1205,25 @@ mod desktop {
         assert_eq!(rec.text, "నష్టం");
         drop(indic_session);
 
-        // Compiled production_default() stays pinned to v1 (CTC-only) and refuses Burmese without spawn.
+        // Compiled production_default() is promoted to speech-worker-v2 (all 4 adapters):
+        // an empty data_root fails closed on missing runtime (not unsupported adapter) with zero spawn.
         if let Some(prod_pin) = SpeechComponentPin::production_default() {
             assert_eq!(
                 prod_pin.manifest().adapters,
-                vec![AdapterKind::SherpaNemoCtcV1],
-                "production_default must remain pinned to v1 CTC-only while Burmese is dark"
+                vec![
+                    AdapterKind::SherpaNemoCtcV1,
+                    AdapterKind::SherpaNemoTransducerV1,
+                    AdapterKind::SherpaZipformerTransducerV1,
+                    AdapterKind::SherpaOmnilingualCtcV1,
+                ],
+                "production_default must pin unified speech-worker-v2 with all 4 adapters"
             );
             let empty_data = tempdir().unwrap();
+            assert_eq!(
+                prod_pin.verify_manifest_bytes_only(empty_data.path()),
+                Err("speech_runtime_missing")
+            );
+            let events_before = fs::read_to_string(&fx.events_log).unwrap_or_default();
             let prod_rec = SpeechAdapterRecognizer::with_component_pin(
                 empty_data.path().to_path_buf(),
                 prod_pin,
@@ -1221,16 +1232,25 @@ mod desktop {
             );
             let err =
                 match prod_rec.open_session("my", NARA_SAR_EXT2_R1_MY_PROFILE_ID, &burmese_lease) {
-                    Ok(_) => panic!("production_default v1 pin must refuse Burmese"),
+                    Ok(_) => panic!("missing v2 runtime in empty data_root must fail closed"),
                     Err(e) => e,
                 };
             assert!(matches!(
                 err,
                 SpeechAdapterErrorDto::PrerequisiteUnavailable {
-                    reason: "speech_pack_unsupported_adapter",
+                    reason: "speech_pack_failed_runtime",
                     ..
                 }
             ));
+            assert_eq!(
+                fs::read_to_string(&fx.events_log).unwrap_or_default(),
+                events_before,
+                "missing v2 runtime must not spawn any worker"
+            );
+            assert!(
+                fs::read_dir(empty_data.path()).unwrap().next().is_none(),
+                "missing v2 runtime check must leave empty data_root untouched"
+            );
         }
     }
 
@@ -1239,13 +1259,36 @@ mod desktop {
             COMPILED_HOSTED_SPEECH_CAPABILITIES.is_empty(),
             "hosted capabilities must remain empty"
         );
+        // Unenrolled production default stays strictly PilotDark.
         let prod = ReleaseCatalog::default();
+        assert!(!prod.has_any_additional_offer());
         let my_eval = prod
             .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
             .expect("my cataloged");
-        assert_eq!(my_eval.offer_state, OfferState::NotOffered);
-        assert_eq!(my_eval.route_tier, RouteTier::UnsupportedRelease);
+        assert_eq!(my_eval.offer_state, OfferState::PilotDark);
+        assert_eq!(my_eval.route_tier, RouteTier::PilotDark);
         assert!(!my_eval.is_selectable());
+
+        // Dark catalog refuses Burmese even when named in transcribe.pilots.
+        let cfg: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_value(serde_json::json!({"transcribe": {"pilots": ["my"]}})).unwrap();
+        let dark_enrolled = catalog_with_journal_pilots(&ReleaseCatalog::dark(), &cfg);
+        assert!(!dark_enrolled.has_any_additional_offer());
+        let dark_eval = dark_enrolled
+            .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .expect("my cataloged");
+        assert_eq!(dark_eval.offer_state, OfferState::NotOffered);
+        assert_eq!(dark_eval.route_tier, RouteTier::UnsupportedRelease);
+
+        // Explicit per-journal enrollment admits Burmese as LocalPilot on qualified desktop targets.
+        let prod_enrolled = catalog_with_journal_pilots(&prod, &cfg);
+        assert!(prod_enrolled.has_any_additional_offer());
+        let enrolled_eval = prod_enrolled
+            .evaluate("my", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .expect("my cataloged");
+        assert_eq!(enrolled_eval.offer_state, OfferState::PilotEnrolled);
+        assert_eq!(enrolled_eval.route_tier, RouteTier::LocalPilot);
+        assert!(enrolled_eval.is_selectable());
 
         // Offline pre-install notice reader serves compiled NOTICE.txt with zero FS writes.
         let tmp = tempdir().unwrap();

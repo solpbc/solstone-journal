@@ -379,6 +379,20 @@ fn parakeet_lib_source(checkout: &Path) -> Result<String, EvidenceError> {
     Ok(parts.join("+"))
 }
 
+fn speech_pack_dir_for_unit(unit: &str) -> Option<&'static str> {
+    match unit {
+        "speech-indic-600m-ext2" => Some("core/distribution/speech-packs/indic-600m-ext2-r1"),
+        "speech-x-asr-zh-en-ext2" => Some("core/distribution/speech-packs/x-asr-zh-en-ext2-r1"),
+        "speech-pathumma-0.6b-ext2" => Some("core/distribution/speech-packs/pathumma-0.6b-ext2-r1"),
+        "speech-nara-sar-ext2" => Some("core/distribution/speech-packs/nara-sar-ext2-r1"),
+        _ => None,
+    }
+}
+
+fn is_valid_lowercase_hex_revision(rev: &str) -> bool {
+    (8..=40).contains(&rev.len()) && rev.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 /// Controlled local speech packs are split from a pinned upstream Hugging Face
 /// export with an in-repo recipe and notice file; the owner origin only serves
 /// the resulting flat generation members.
@@ -387,12 +401,8 @@ fn speech_pack_source(
     unit: &str,
     expected_revision: &str,
 ) -> Result<String, EvidenceError> {
-    if unit != "speech-indic-600m-ext2" {
-        return Err(EvidenceError::new(format!(
-            "unknown speech pack unit: {unit}"
-        )));
-    }
-    let dir_rel = "core/distribution/speech-packs/indic-600m-ext2-r1";
+    let dir_rel = speech_pack_dir_for_unit(unit)
+        .ok_or_else(|| EvidenceError::new(format!("unknown speech pack unit: {unit}")))?;
     let recipe_rel = format!("{dir_rel}/recipe.toml");
     let notice_rel = format!("{dir_rel}/NOTICE.txt");
     let recipe_bytes = std::fs::read(checkout.join(&recipe_rel))
@@ -422,7 +432,9 @@ fn speech_pack_source(
     }
     let upstream_repo = read_str("upstream_repo")?;
     let upstream_revision = read_str("upstream_revision")?;
-    if !upstream_repo.starts_with("https://huggingface.co/") || upstream_revision.len() != 40 {
+    if !upstream_repo.starts_with("https://huggingface.co/")
+        || !is_valid_lowercase_hex_revision(upstream_revision)
+    {
         return Err(EvidenceError::new(format!(
             "invalid upstream pin in {recipe_rel}"
         )));
@@ -452,11 +464,12 @@ fn speech_pack_source(
     ))
 }
 
-/// Optional native `solstone-speech-worker` helper archives are built by sol pbc
-/// from `core/speech-worker-helper/` with pinned upstream ONNX Runtime and
-/// sherpa-onnx inputs recorded in `core/speech-worker-helper/recipe.toml`.
+/// Optional native `solstone-speech-worker` helper archives (`speech-worker-v2`)
+/// are built by sol pbc from `core/speech-worker-helper/` with pinned upstream
+/// ONNX Runtime and sherpa-onnx inputs recorded in `core/speech-worker-helper/recipe-v2.toml`
+/// and bound to the five committed `v2` component manifests.
 fn speech_worker_source(checkout: &Path) -> Result<String, EvidenceError> {
-    let recipe_rel = "core/speech-worker-helper/recipe.toml";
+    let recipe_rel = "core/speech-worker-helper/recipe-v2.toml";
     let notice_rel = "core/speech-worker-helper/NOTICE";
     let lock_rel = "core/speech-worker-helper/Cargo.lock";
     let recipe_bytes = std::fs::read(checkout.join(recipe_rel))
@@ -476,13 +489,44 @@ fn speech_worker_source(checkout: &Path) -> Result<String, EvidenceError> {
                 "missing source.sherpa_onnx.version in {recipe_rel}"
             ))
         })?;
+    let recipe_sha = crate::digest::sha256_hex(&recipe_bytes);
+    for target in [
+        "linux-x86_64",
+        "linux-aarch64",
+        "macos-arm64",
+        "windows-x86_64",
+        "windows-aarch64",
+    ] {
+        let manifest_rel =
+            format!("core/distribution/speech-worker/v2/{target}/component-manifest.json");
+        let manifest_bytes = std::fs::read(checkout.join(&manifest_rel))
+            .map_err(|e| EvidenceError::new(format!("read {manifest_rel}: {e}")))?;
+        let manifest_json: serde_json::Value = serde_json::from_slice(&manifest_bytes)
+            .map_err(|e| EvidenceError::new(format!("parse {manifest_rel}: {e}")))?;
+        let pinned_recipe_sha = manifest_json
+            .get("files")
+            .and_then(serde_json::Value::as_array)
+            .and_then(|files| {
+                files.iter().find(|entry| {
+                    entry.get("path").and_then(serde_json::Value::as_str) == Some("recipe.toml")
+                })
+            })
+            .and_then(|entry| entry.get("sha256").and_then(serde_json::Value::as_str))
+            .ok_or_else(|| {
+                EvidenceError::new(format!("missing recipe.toml pin in {manifest_rel}"))
+            })?;
+        if pinned_recipe_sha != recipe_sha {
+            return Err(EvidenceError::new(format!(
+                "{recipe_rel} sha256 {recipe_sha} disagrees with {manifest_rel} recipe.toml pin {pinned_recipe_sha}"
+            )));
+        }
+    }
     let notice_bytes = std::fs::read(checkout.join(notice_rel))
         .map_err(|e| EvidenceError::new(format!("read {notice_rel}: {e}")))?;
     let lock_bytes = std::fs::read(checkout.join(lock_rel))
         .map_err(|e| EvidenceError::new(format!("read {lock_rel}: {e}")))?;
     Ok(format!(
-        "https://github.com/k2-fsa/sherpa-onnx@v{sherpa_ver}+{recipe_rel}@sha256:{}+{lock_rel}@sha256:{}+{notice_rel}@sha256:{}",
-        crate::digest::sha256_hex(&recipe_bytes),
+        "https://github.com/k2-fsa/sherpa-onnx@v{sherpa_ver}+{recipe_rel}@sha256:{recipe_sha}+{lock_rel}@sha256:{}+{notice_rel}@sha256:{}",
         crate::digest::sha256_hex(&lock_bytes),
         crate::digest::sha256_hex(&notice_bytes),
     ))
@@ -530,7 +574,7 @@ fn catalog_source(
         if id == "parakeet-lib" {
             return parakeet_lib_source(checkout);
         }
-        if id == "speech-indic-600m-ext2" {
+        if speech_pack_dir_for_unit(id).is_some() {
             return speech_pack_source(checkout, id, artifact.version);
         }
         if id == "speech-worker" {
@@ -5225,6 +5269,61 @@ mod tests {
             .ancestors()
             .nth(3)
             .expect("repo root");
+
+        // All four admitted speech pack units resolve clean upstream + recipe + notice provenance.
+        for (unit, dir_rel, expected_rev) in [
+            (
+                "speech-indic-600m-ext2",
+                "core/distribution/speech-packs/indic-600m-ext2-r1",
+                "9fa6d9a76a863c4449935086f56155d3bc3994c1",
+            ),
+            (
+                "speech-x-asr-zh-en-ext2",
+                "core/distribution/speech-packs/x-asr-zh-en-ext2-r1",
+                "689ff18c",
+            ),
+            (
+                "speech-pathumma-0.6b-ext2",
+                "core/distribution/speech-packs/pathumma-0.6b-ext2-r1",
+                "09950c860c624fbc4a8a94ac7675a85e4c0b4818",
+            ),
+            (
+                "speech-nara-sar-ext2",
+                "core/distribution/speech-packs/nara-sar-ext2-r1",
+                "d3c838894d9be4f4e8195a7abccaf00ebeb407ef",
+            ),
+        ] {
+            let art = solstone_core_assets::catalog()
+                .iter()
+                .find(|a| a.unit == unit)
+                .unwrap_or_else(|| panic!("missing catalog row for {unit}"));
+            let source = catalog_source(art, unit, checkout).expect("speech pack source");
+            assert!(
+                !source.contains("updates.solstone.app"),
+                "owner origin host must not appear in component source for {unit}: {source}"
+            );
+            assert!(source.contains(expected_rev), "{unit}: {source}");
+            assert!(
+                source.contains(&format!("{dir_rel}/recipe.toml@sha256:")),
+                "{unit}: {source}"
+            );
+            assert!(
+                source.contains(&format!("{dir_rel}/NOTICE.txt@sha256:")),
+                "{unit}: {source}"
+            );
+        }
+
+        // speech-worker resolves against recipe-v2.toml bound to all 5 v2 manifests.
+        let worker_art = solstone_core_assets::catalog()
+            .iter()
+            .find(|a| a.unit == "speech-worker")
+            .expect("speech-worker row");
+        let worker_source =
+            catalog_source(worker_art, "speech-worker", checkout).expect("speech-worker source");
+        assert!(!worker_source.contains("updates.solstone.app"));
+        assert!(worker_source.contains("https://github.com/k2-fsa/sherpa-onnx@v2.0.3+"));
+        assert!(worker_source.contains("core/speech-worker-helper/recipe-v2.toml@sha256:"));
+
         let synthetic = solstone_core_assets::Artifact {
             unit: "speech-indic-600m-ext2",
             version: "r1",
@@ -5238,21 +5337,6 @@ mod tests {
             backend: None,
             extracted_binary_sha256: None,
         };
-
-        let source = catalog_source(&synthetic, "speech-indic-600m-ext2", checkout)
-            .expect("speech-indic-600m-ext2 source");
-        assert!(
-            !source.contains("updates.solstone.app"),
-            "owner origin host must not appear in component source: {source}"
-        );
-        assert!(source.contains("9fa6d9a76a863c4449935086f56155d3bc3994c1"));
-        assert!(
-            source
-                .contains("core/distribution/speech-packs/indic-600m-ext2-r1/recipe.toml@sha256:")
-        );
-        assert!(
-            source.contains("core/distribution/speech-packs/indic-600m-ext2-r1/NOTICE.txt@sha256:")
-        );
 
         // Revision mismatch (r2 against committed r1 recipe) must fail closed.
         let wrong_rev = solstone_core_assets::Artifact {
@@ -5286,5 +5370,126 @@ mod tests {
         let tamper_err = catalog_source(&synthetic, "speech-indic-600m-ext2", scratch.path())
             .expect_err("tampered NOTICE.txt must fail");
         assert!(tamper_err.to_string().contains("disagrees"), "{tamper_err}");
+
+        // Invalid upstream_revision forms (7-char, 41-char, non-hex, uppercase hex) fail closed.
+        let x_asr_art = solstone_core_assets::catalog()
+            .iter()
+            .find(|a| a.unit == "speech-x-asr-zh-en-ext2")
+            .expect("x-asr row");
+        let x_asr_dir = scratch
+            .path()
+            .join("core/distribution/speech-packs/x-asr-zh-en-ext2-r1");
+        std::fs::create_dir_all(&x_asr_dir).expect("mkdir x-asr");
+        std::fs::copy(
+            checkout.join("core/distribution/speech-packs/x-asr-zh-en-ext2-r1/NOTICE.txt"),
+            x_asr_dir.join("NOTICE.txt"),
+        )
+        .expect("copy notice");
+        let orig_x_asr_recipe = std::fs::read_to_string(
+            checkout.join("core/distribution/speech-packs/x-asr-zh-en-ext2-r1/recipe.toml"),
+        )
+        .expect("read x-asr recipe");
+        for bad_rev in [
+            "689ff18",
+            "0123456789abcdef0123456789abcdef012345678",
+            "689ff18z",
+            "689FF18C",
+        ] {
+            let bad_recipe = orig_x_asr_recipe.replace(
+                "upstream_revision = \"689ff18c\"",
+                &format!("upstream_revision = \"{bad_rev}\""),
+            );
+            std::fs::write(x_asr_dir.join("recipe.toml"), bad_recipe).expect("write bad recipe");
+            let rev_err = catalog_source(x_asr_art, "speech-x-asr-zh-en-ext2", scratch.path())
+                .expect_err("invalid upstream_revision must fail closed");
+            assert!(
+                rev_err.to_string().contains("invalid upstream pin"),
+                "bad_rev={bad_rev}: {rev_err}"
+            );
+        }
+
+        // Tampered recipe-v2.toml diverging from committed v2 manifests must fail closed.
+        let helper_dir = scratch.path().join("core/speech-worker-helper");
+        std::fs::create_dir_all(&helper_dir).expect("mkdir helper");
+        for name in ["recipe-v2.toml", "NOTICE", "Cargo.lock"] {
+            std::fs::copy(
+                checkout.join("core/speech-worker-helper").join(name),
+                helper_dir.join(name),
+            )
+            .expect("copy helper file");
+        }
+        for target in [
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-arm64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ] {
+            let mdir = scratch
+                .path()
+                .join(format!("core/distribution/speech-worker/v2/{target}"));
+            std::fs::create_dir_all(&mdir).expect("mkdir manifest");
+            std::fs::copy(
+                checkout.join(format!(
+                    "core/distribution/speech-worker/v2/{target}/component-manifest.json"
+                )),
+                mdir.join("component-manifest.json"),
+            )
+            .expect("copy manifest");
+        }
+        let mut drifted =
+            std::fs::read_to_string(helper_dir.join("recipe-v2.toml")).expect("read recipe-v2");
+        drifted.push_str("\n# drifted comment\n");
+        std::fs::write(helper_dir.join("recipe-v2.toml"), drifted).expect("write drifted");
+        let drift_err = catalog_source(worker_art, "speech-worker", scratch.path())
+            .expect_err("drifted recipe-v2.toml must fail closed against v2 manifests");
+        assert!(drift_err.to_string().contains("disagrees"), "{drift_err}");
+    }
+
+    #[test]
+    fn render_runtime_rows_resolves_all_speech_units_across_all_five_desktop_targets() {
+        let expected_speech_ids = [
+            "speech-indic-600m-ext2",
+            "speech-x-asr-zh-en-ext2",
+            "speech-pathumma-0.6b-ext2",
+            "speech-nara-sar-ext2",
+            "speech-worker",
+        ];
+        for target in [
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-arm64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ] {
+            let rows = render_runtime_rows(target, &[]).expect("render_runtime_rows");
+            for id in expected_speech_ids {
+                let row = rows
+                    .iter()
+                    .find(|r| r.id == id)
+                    .unwrap_or_else(|| panic!("{target} missing component row {id}"));
+                assert!(
+                    !row.source.contains("updates.solstone.app"),
+                    "{target}/{id} leaked owner origin host: {}",
+                    row.source
+                );
+                if id == "speech-worker" {
+                    assert!(
+                        row.source
+                            .contains("core/speech-worker-helper/recipe-v2.toml@sha256:"),
+                        "{target}/speech-worker source missing recipe-v2.toml: {}",
+                        row.source
+                    );
+                    assert_eq!(row.inputs.len(), 1, "{target}/speech-worker inputs");
+                    assert!(
+                        row.inputs[0]
+                            .name
+                            .starts_with(&format!("speech-worker-v2-{target}")),
+                        "{target}/speech-worker wrong archive: {}",
+                        row.inputs[0].name
+                    );
+                }
+            }
+        }
     }
 }

@@ -834,25 +834,76 @@ mod desktop {
             "v1 rejection must happen before any worker spawn"
         );
 
-        // 2. Production default helper pin remains strictly v1 CTC-only.
+        // 2. Production default helper pin is promoted to speech-worker-v2 (all 4 adapters),
+        //    failing closed on missing runtime (not unsupported adapter) in an empty data_root.
         if let Some(prod_pin) = SpeechComponentPin::production_default() {
             assert_eq!(
                 prod_pin.manifest().adapters,
-                vec![AdapterKind::SherpaNemoCtcV1]
+                vec![
+                    AdapterKind::SherpaNemoCtcV1,
+                    AdapterKind::SherpaNemoTransducerV1,
+                    AdapterKind::SherpaZipformerTransducerV1,
+                    AdapterKind::SherpaOmnilingualCtcV1,
+                ]
+            );
+            let empty_data = tempdir().unwrap();
+            assert_eq!(
+                prod_pin.verify_manifest_bytes_only(empty_data.path()),
+                Err("speech_runtime_missing")
+            );
+            let prod_rec = SpeechAdapterRecognizer::with_component_pin(
+                empty_data.path().to_path_buf(),
+                prod_pin,
+                fx_v1.catalog.clone(),
+                ReleaseCatalog::default(),
+            );
+            let err = prod_rec
+                .open_session("zh-Hans", X_ASR_ZH_EN_EXT2_R1_ZH_HANS_PROFILE_ID, &lease)
+                .err()
+                .expect("missing v2 runtime in empty data_root must fail closed");
+            match err {
+                SpeechAdapterErrorDto::PrerequisiteUnavailable { reason, .. } => {
+                    assert_eq!(reason, "speech_pack_failed_runtime");
+                }
+                other => panic!("expected speech_pack_failed_runtime, got {other:?}"),
+            }
+            assert!(
+                !fx_v1.events_log.exists(),
+                "missing v2 runtime must not spawn any worker"
+            );
+            assert!(
+                fs::read_dir(empty_data.path()).unwrap().next().is_none(),
+                "missing v2 runtime check must leave empty data_root untouched"
             );
         }
 
-        // 3. Dark catalog & dormant hosted-v2 invariants.
+        // 3. Empty-default LocalPilot, dark catalog, and dormant hosted-v2 invariants.
+        let unenrolled = ReleaseCatalog::default();
+        assert!(!unenrolled.has_any_additional_offer());
+        let unenrolled_eval = unenrolled
+            .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(unenrolled_eval.offer_state, OfferState::PilotDark);
+        assert_eq!(unenrolled_eval.route_tier, RouteTier::PilotDark);
+
         let cfg: serde_json::Map<String, serde_json::Value> =
             serde_json::from_value(serde_json::json!({"transcribe": {"pilots": ["zh-Hans"]}}))
                 .unwrap();
+        let dark = catalog_with_journal_pilots(&ReleaseCatalog::dark(), &cfg);
+        assert!(!dark.has_any_additional_offer());
+        let dark_eval = dark
+            .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
+            .unwrap();
+        assert_eq!(dark_eval.offer_state, OfferState::NotOffered);
+        assert_eq!(dark_eval.route_tier, RouteTier::UnsupportedRelease);
+
         let prod = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
-        assert!(!prod.has_any_additional_offer());
+        assert!(prod.has_any_additional_offer());
         let eval = prod
             .evaluate("zh-Hans", "linux", "x86_64", ActiveSpeechLane::Local, false)
             .unwrap();
-        assert_eq!(eval.offer_state, OfferState::NotOffered);
-        assert_eq!(eval.route_tier, RouteTier::UnsupportedRelease);
+        assert_eq!(eval.offer_state, OfferState::PilotEnrolled);
+        assert_eq!(eval.route_tier, RouteTier::LocalPilot);
 
         assert!(COMPILED_HOSTED_SPEECH_CAPABILITIES.is_empty());
         let valid_zh_cap = HostedSpeechCapability {

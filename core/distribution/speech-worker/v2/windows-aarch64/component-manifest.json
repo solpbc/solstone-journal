@@ -1,0 +1,127 @@
+{
+  "schema": "solstone.speech-component.v1",
+  "component_id": "speech-worker-v2-windows-aarch64",
+  "target": "windows-aarch64",
+  "helper_protocol": "speech-worker-v1",
+  "protocol_version": 1,
+  "adapters": [
+    "sherpa-nemo-ctc-v1",
+    "sherpa-nemo-transducer-v1",
+    "sherpa-zipformer-transducer-v1",
+    "sherpa-omnilingual-ctc-v1"
+  ],
+  "worker_version": "0.1.0",
+  "sherpa_onnx_version": "2.0.3",
+  "onnxruntime_version": "1.25.0",
+  "min_os": "windows-11",
+  "compiler": "msvc-14.44-arm64-kleidiai",
+  "provider": "cpu",
+  "enabled_ops": "ort-1.25.0-cpu-speech-55ops",
+  "files": [
+    {
+      "role": "license",
+      "path": "KLEIDIAI-LICENSE.txt",
+      "bytes": 10280,
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "executable": false
+    },
+    {
+      "role": "license",
+      "path": "LICENSE",
+      "bytes": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "MSVC-NOTICE.md",
+      "bytes": 1483,
+      "sha256": "235fba736ac9c07dcc7ee4bf0eaa0a8efa68138a622df60e328ae401fdfe6cd9",
+      "executable": false
+    },
+    {
+      "role": "license",
+      "path": "ORT-LICENSE",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "ORT-ThirdPartyNotices.txt",
+      "bytes": 325054,
+      "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "RUST-NOTICES.txt",
+      "bytes": 231815,
+      "sha256": "530bbf5fbaf184500527777698a36a1d8d5eed173fa329564840982cab5877b8",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "RUST-STD-NOTICES.txt",
+      "bytes": 292632,
+      "sha256": "7e64391b9b5e8cc6eb30a3bfddf665d22551feece8dbea894f5efaf5e61be96e",
+      "executable": false
+    },
+    {
+      "role": "source_directions",
+      "path": "SOURCE-DIRECTIONS.md",
+      "bytes": 8538,
+      "sha256": "468ac00bdd390341134df6ec8491fc83c206b8f85d43c6c563006693245ed091",
+      "executable": false
+    },
+    {
+      "role": "third_party_notices",
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "bytes": 130038,
+      "sha256": "b2b022720973cc072ddfaa4f856cddf060b4aeb01fd37c59fdaef340a0359156",
+      "executable": false
+    },
+    {
+      "role": "crt_runtime_library",
+      "path": "msvcp140.dll",
+      "bytes": 1372216,
+      "sha256": "045faeab0b5710816ae160ea20dae8495ffc11bb51feca15d22aaf7ff3752cb3",
+      "executable": false
+    },
+    {
+      "role": "crt_runtime_library",
+      "path": "msvcp140_1.dll",
+      "bytes": 50744,
+      "sha256": "af9dd287c5e5d47186fec391099e140bf9e758245d39c78e94f8cb4ffaada1e5",
+      "executable": false
+    },
+    {
+      "role": "onnx_runtime_library",
+      "path": "onnxruntime.dll",
+      "bytes": 8896168,
+      "sha256": "0897cbe7335d41d30c896dced9a1089c0f1a19bb40ff5c4e61230e12e7b0fa4a",
+      "executable": false
+    },
+    {
+      "role": "source_directions",
+      "path": "recipe.toml",
+      "bytes": 9901,
+      "sha256": "bc21c10f48855b3a997938c73a58130723471ebe7d02765073f404a1424fa3f5",
+      "executable": false
+    },
+    {
+      "role": "worker_executable",
+      "path": "solstone-speech-worker.exe",
+      "bytes": 3032744,
+      "sha256": "e1ac05383933a03a208a002181d1cbed78ab1c2bb4b673af551fbced42a575d5",
+      "executable": true
+    },
+    {
+      "role": "crt_runtime_library",
+      "path": "vcruntime140.dll",
+      "bytes": 199200,
+      "sha256": "d8a8513921544569837e400d37cc71302819967ae6defa932266a7ecb41dbaf9",
+      "executable": false
+    }
+  ]
+}
