@@ -911,7 +911,9 @@ mod tests {
             .iter()
             .map(|path| path.join("\u{0}"))
             .collect::<BTreeSet<_>>();
-        assert_eq!(JOURNAL_COMMAND_COUNT, 62);
+        let hosted = cfg!(all(feature = "journal-pds", not(target_os = "ios")));
+        assert_eq!(JOURNAL_COMMAND_COUNT, 61 + usize::from(hosted));
+        assert_eq!(unique.contains("pds"), hosted);
         assert_eq!(paths.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(unique.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(JOURNAL_HOST_COMMAND_COUNT, 41);

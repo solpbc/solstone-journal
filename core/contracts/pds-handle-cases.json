@@ -513,5 +513,109 @@
   {
     "input": "売店",
     "expect": "eligible"
+  },
+  {
+    "input": "so1stone",
+    "expect": "unavailable"
+  },
+  {
+    "input": "so1stone-support",
+    "expect": "unavailable"
+  },
+  {
+    "input": "bi11ing",
+    "expect": "unavailable"
+  },
+  {
+    "input": "muerte-a-los-judios",
+    "expect": "unavailable"
+  },
+  {
+    "input": "Tod-den-Juden",
+    "expect": "unavailable"
+  },
+  {
+    "input": "सभीयहूदियोंकोमारडालो",
+    "expect": "unavailable"
+  },
+  {
+    "input": "యూదులందరినీచంపు",
+    "expect": "unavailable"
+  },
+  {
+    "input": "ဂျူးအားလုံးကိုသတ်",
+    "expect": "unavailable"
+  },
+  {
+    "input": "ฆ่าชาวยิวทุกคน",
+    "expect": "unavailable"
+  },
+  {
+    "input": "杀光犹太人",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-oficial",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-officiel",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-offiziell",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-ufficiale",
+    "expect": "unavailable"
+  },
+  {
+    "input": "ki11alljews",
+    "expect": "review"
+  },
+  {
+    "input": "oficial",
+    "expect": "eligible"
+  },
+  {
+    "input": "officiel",
+    "expect": "eligible"
+  },
+  {
+    "input": "offiziell",
+    "expect": "eligible"
+  },
+  {
+    "input": "ufficiale",
+    "expect": "eligible"
+  },
+  {
+    "input": "judíos",
+    "expect": "eligible"
+  },
+  {
+    "input": "judios",
+    "expect": "eligible"
+  },
+  {
+    "input": "Juden",
+    "expect": "eligible"
+  },
+  {
+    "input": "लक्ष्मी",
+    "expect": "eligible"
+  },
+  {
+    "input": "မောင်မောင်",
+    "expect": "eligible"
+  },
+  {
+    "input": "น้ำฝน",
+    "expect": "eligible"
+  },
+  {
+    "input": "王小明",
+    "expect": "eligible"
   }
 ]

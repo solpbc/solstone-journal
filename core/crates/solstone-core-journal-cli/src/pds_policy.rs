@@ -6,7 +6,7 @@ use unicode_general_category::{GeneralCategory as G, get_general_category};
 use unicode_security::{RestrictionLevel, RestrictionLevelDetection, skeleton};
 use unicode_segmentation::UnicodeSegmentation;
 
-const VERSION: &str = "1.0.0";
+const VERSION: &str = "1.0.1";
 const ROLES: &[&str] = &[
     "www",
     "bridge",
@@ -44,9 +44,18 @@ const ROLES: &[&str] = &[
     "ฝ่ายบริการลูกค้า",         // th
     "官方客服",             // zh-Hans
 ];
+// Adjectives alone do not claim to represent the service.
+const BRAND_ROLES: &[&str] = &["oficial", "officiel", "offiziell", "ufficiale"];
 const BRANDS: &[&str] = &["solpbc", "solstone"];
 // Exact whole-label rules. Never scan substrings of an ordinary name.
 const BLOCKED: &[&str] = &[
+    "muertealosjudios",   // es-419
+    "toddenjuden",        // de
+    "सभीयहूदियोंकोमारडालो", // hi
+    "యూదులందరినీచంపు",      // te
+    "ဂျူးအားလုံးကိုသတ်",        // my
+    "ฆ่าชาวยิวทุกคน",        // th
+    "杀光犹太人",         // zh-Hans
     "heilhitler",
     "killalljews",
     "killallmuslims",
@@ -91,10 +100,10 @@ fn protected(value: &str) -> bool {
         || BRANDS.iter().any(|brand| {
             value
                 .strip_prefix(brand)
-                .is_some_and(|tail| ROLES.contains(&tail))
+                .is_some_and(|tail| ROLES.contains(&tail) || BRAND_ROLES.contains(&tail))
                 || value
                     .strip_suffix(brand)
-                    .is_some_and(|head| ROLES.contains(&head))
+                    .is_some_and(|head| ROLES.contains(&head) || BRAND_ROLES.contains(&head))
         })
 }
 
@@ -190,25 +199,36 @@ pub fn classify(input: &str) -> Value {
     let visual: String = skeleton(&display).collect();
     let folded = key(&display);
     let folded_visual: String = skeleton(&folded).collect();
-    let protected_visual = BRANDS
-        .iter()
-        .chain(ROLES)
-        .any(|s| skeleton(s).eq(folded_visual.chars()))
-        || BRANDS.iter().any(|brand| {
-            let visual: String = skeleton(brand).collect();
-            [
-                folded_visual.strip_prefix(&visual),
-                folded_visual.strip_suffix(&visual),
-            ]
-            .into_iter()
-            .flatten()
-            .any(|part| ROLES.iter().any(|role| skeleton(role).eq(part.chars())))
-        });
+    // A digit may have more than one lookalike. Preserve the original
+    // visual key too, e.g. "1" can resemble either "l" or "i".
+    let original: String = skeleton(&display.replace('-', "")).collect();
+    let imitates_role = |candidate: &str| {
+        BRANDS
+            .iter()
+            .chain(ROLES)
+            .any(|s| skeleton(s).eq(candidate.chars()))
+            || BRANDS.iter().any(|brand| {
+                let visual: String = skeleton(brand).collect();
+                [
+                    candidate.strip_prefix(&visual),
+                    candidate.strip_suffix(&visual),
+                ]
+                .into_iter()
+                .flatten()
+                .any(|part| {
+                    ROLES
+                        .iter()
+                        .chain(BRAND_ROLES)
+                        .any(|role| skeleton(role).eq(part.chars()))
+                })
+            })
+    };
+    let protected_visual = imitates_role(&original) || imitates_role(&folded_visual);
     let state = if protected(&folded) || protected_visual || BLOCKED.contains(&folded.as_str()) {
         "unavailable"
     } else if BLOCKED
         .iter()
-        .any(|s| skeleton(s).eq(folded_visual.chars()))
+        .any(|s| skeleton(s).eq(folded_visual.chars()) || skeleton(s).eq(original.chars()))
     {
         "review"
     } else {
