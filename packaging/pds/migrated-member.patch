@@ -74,10 +74,10 @@ index d84deab8..9cf9c657 100644
      /// even when the caller pre-allocated none.
      ///
 diff --git a/crates/atproto-pds/src/bin/pds.rs b/crates/atproto-pds/src/bin/pds.rs
-index 96d55674..60d53f5f 100644
+index 96d55674..1d8a5bf8 100644
 --- a/crates/atproto-pds/src/bin/pds.rs
 +++ b/crates/atproto-pds/src/bin/pds.rs
-@@ -1512,6 +1512,36 @@ async fn main() -> anyhow::Result<()> {
+@@ -1512,6 +1512,24 @@ async fn main() -> anyhow::Result<()> {
          info!("PlcService disabled (PDS_DID_PLC_URL unset)");
          None
      };
@@ -88,26 +88,14 @@ index 96d55674..60d53f5f 100644
 +        let plc = plc_service
 +            .as_ref()
 +            .ok_or_else(|| anyhow::anyhow!("PLC directory required"))?;
-+        let writers =
-+            sqlx::query_scalar::<_, String>("SELECT did FROM account WHERE state='active'")
-+                .fetch_all(account_manager.pool())
-+                .await?;
-+        for did in writers {
-+            let key = account_manager.signing_key(&did).await?;
-+            let public = atproto_identity::key::to_public(&key)?.to_string();
-+            let log = atproto_identity::plc::fetch_audit_log(
-+                plc.http_client(),
-+                plc.directory_hostname(),
-+                &did,
-+            )
++        let accounts = sqlx::query_as::<_, (String, String)>("SELECT did,state FROM account")
++            .fetch_all(account_manager.pool())
 +            .await?;
-+            let current = log.iter().rfind(|entry| !entry.nullified);
-+            if !matches!(current.map(|e|&e.operation),
-+                Some(atproto_identity::plc::Operation::PlcOperation {verification_methods,services,..})
-+                if verification_methods.get("atproto")==Some(&public)
-+                    && services.get("atproto_pds").is_some_and(|s|s.service_type=="AtprotoPersonalDataServer" && s.endpoint==plc.service_endpoint()))
-+            {
-+                anyhow::bail!("repository moved or signing authority changed");
++        for (did, state) in accounts {
++            let state = atproto_pds::account::AccountState::parse(&state)
++                .ok_or_else(|| anyhow::anyhow!("unknown repository state"))?;
++            if state.allows_writes() {
++                plc.require_owner_authority(&account_manager, &did).await?;
 +            }
 +        }
 +    }
@@ -158,6 +146,36 @@ index e314e249..322fab9f 100644
      let resolved = match dns {
          Some(dns) => resolve_handle(http, dns, handle).await,
          None => resolve_handle_http(http, handle).await,
+diff --git a/crates/atproto-pds/src/host/account.rs b/crates/atproto-pds/src/host/account.rs
+index 3cbe4612..53ab376c 100644
+--- a/crates/atproto-pds/src/host/account.rs
++++ b/crates/atproto-pds/src/host/account.rs
+@@ -925,5 +925,25 @@ pub async fn require_writable(
+             ));
+         }
+     }
++    if std::env::var_os("PDS_OWNER_ORIGIN").is_some()
++        && !account
++            .as_ref()
++            .is_some_and(|a| allow_deactivated && a.state == AccountState::Deactivated)
++    {
++        let unavailable = || {
++            XrpcError::new(
++                StatusCode::SERVICE_UNAVAILABLE,
++                "InvalidDidDoc",
++                "cannot confirm this repository's signing authority",
++            )
++        };
++        let manager = ctx.account_manager.as_ref().ok_or_else(unavailable)?;
++        ctx.plc_service
++            .as_ref()
++            .ok_or_else(unavailable)?
++            .require_owner_authority(manager, did)
++            .await
++            .map_err(|_| unavailable())?;
++    }
+     Ok(account)
+ }
 diff --git a/crates/atproto-pds/src/host/space_sync.rs b/crates/atproto-pds/src/host/space_sync.rs
 index 37f056c4..e68beeb1 100644
 --- a/crates/atproto-pds/src/host/space_sync.rs
@@ -236,10 +254,10 @@ index 37f056c4..e68beeb1 100644
      // Enforce single-use of the delegation token via its `jti` (the spec's
      // "Delegation token" section). Consumed before minting, so a replayed
 diff --git a/crates/atproto-pds/src/http/auth_handlers.rs b/crates/atproto-pds/src/http/auth_handlers.rs
-index 5316063a..62fd0637 100644
+index 5316063a..bdc3f125 100644
 --- a/crates/atproto-pds/src/http/auth_handlers.rs
 +++ b/crates/atproto-pds/src/http/auth_handlers.rs
-@@ -421,6 +421,59 @@ async fn create_account_inner(
+@@ -421,6 +421,70 @@ async fn create_account_inner(
      enforce_rate_limit(&state, &format!("createAccount:{}", input.handle)).await?;
      let manager = account_manager(&state)?;
  
@@ -256,6 +274,17 @@ index 5316063a..62fd0637 100644
 +                StatusCode::BAD_REQUEST,
 +                "InvalidRequest",
 +                "assigned address and recovery key required",
++            ));
++        }
++        if input
++            .did
++            .as_ref()
++            .is_some_and(|d| !d.starts_with("did:plc:"))
++        {
++            return Err(XrpcError::new(
++                StatusCode::BAD_REQUEST,
++                "InvalidDid",
++                "did:plc required",
 +            ));
 +        }
 +        let lock = SIGNUP.lock().await;
@@ -299,7 +328,7 @@ index 5316063a..62fd0637 100644
      // Handle syntax, before anything else looks at the string.
      //
      // `updateHandle` has always validated this and `createAccount` never did,
-@@ -795,6 +848,26 @@ async fn create_account_inner(
+@@ -795,6 +859,26 @@ async fn create_account_inner(
              Some(raw) => Some(parse_key(raw, "the supplied recovery key")?),
              None => None,
          };
@@ -326,7 +355,7 @@ index 5316063a..62fd0637 100644
          // Signed, and nothing anybody else can see has happened yet: the
          // keys are in memory, the DID is derived from an operation no
          // directory has been shown. Dropping this leaves no trace, which
-@@ -942,10 +1015,24 @@ async fn finish_create_account(
+@@ -942,10 +1026,24 @@ async fn finish_create_account(
                      "PLC genesis is not configured on this PDS; supply `did` directly",
                  )
              })?;
@@ -355,6 +384,29 @@ index 5316063a..62fd0637 100644
              (
                  outcome.did,
                  Some(outcome.rotation_key_ref),
+@@ -2387,6 +2485,22 @@ pub(crate) async fn do_activate_account(state: &HttpState, did: &str) -> Result<
+         }
+     }
+ 
++    if std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++        let unavailable = || {
++            XrpcError::new(
++                axum::http::StatusCode::BAD_REQUEST,
++                "InvalidDidDoc",
++                "cannot confirm this repository's signing authority",
++            )
++        };
++        state
++            .plc_service
++            .as_ref()
++            .ok_or_else(unavailable)?
++            .require_owner_authority(manager, did)
++            .await
++            .map_err(|_| unavailable())?;
++    }
+     manager
+         .set_state(did, AccountState::Active)
+         .await
 diff --git a/crates/atproto-pds/src/http/identity_handlers.rs b/crates/atproto-pds/src/http/identity_handlers.rs
 index 903c90d3..d1e2c01a 100644
 --- a/crates/atproto-pds/src/http/identity_handlers.rs
@@ -403,6 +455,61 @@ index 903c90d3..d1e2c01a 100644
  
          // `set_handle` dispatches per backend.
          manager.set_handle(did, new_handle).await.map_err(|e| {
+diff --git a/crates/atproto-pds/src/http/portal_migrate.rs b/crates/atproto-pds/src/http/portal_migrate.rs
+index fb665afc..4188d408 100644
+--- a/crates/atproto-pds/src/http/portal_migrate.rs
++++ b/crates/atproto-pds/src/http/portal_migrate.rs
+@@ -1463,7 +1463,9 @@ pub async fn identify_post(
+     // Behind an entryway only a `did:plc` can arrive: the entryway moves an
+     // identity through the PLC directory and refuses any other method at
+     // step 4, after the holder has spent a token on it.
+-    if entryway(&state).is_some() && !source.did.starts_with("did:plc:") {
++    if (entryway(&state).is_some() || std::env::var_os("PDS_OWNER_ORIGIN").is_some())
++        && !source.did.starts_with("did:plc:")
++    {
+         return Ok(again("err-plc-only", &source.did));
+     }
+ 
+@@ -2972,7 +2974,12 @@ host, your old account is live, and nothing has changed for anyone reading your
+         .first()
+         .map(|d| d.trim_start_matches('.').to_string())
+         .unwrap_or_default();
+-    let handle_hint = if domain.is_empty() {
++    let handle_hint = if std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++        format!(
++            r#"<p class="muted">enter <code>{}</code> for your temporary handle or enter a domain you control.</p>"#,
++            esc(&domain)
++        )
++    } else if domain.is_empty() {
+         r#"<p class="muted">Enter your full handle, such as <code>alice.example.com</code>. It
+ has to be a domain you control.</p>"#
+             .to_string()
+@@ -3208,6 +3215,25 @@ pub async fn create_post(
+         }
+     };
+ 
++    if let Ok(origin) = std::env::var("PDS_OWNER_ORIGIN") {
++        if !did.starts_with("did:plc:") {
++            return Ok(refuse(here, "err-plc-only", &did));
++        }
++        if handle != origin
++            && (handle == "solstone.me"
++                || handle.ends_with(".solstone.me")
++                || crate::http::identity_handlers::prove_handle_ownership(&state, &did, &handle)
++                    .await
++                    .is_err())
++        {
++            return Ok(refuse(
++                here,
++                "err-create-refused",
++                "use the assigned address or verify your domain first",
++            ));
++        }
++    }
++
+     // Behind an entryway, what the entryway will refuse is checked before
+     // the token is spent: the arrival code is required, and the recovery key
+     // must be a key. Only its public half goes on.
 diff --git a/crates/atproto-pds/src/http/space_auth.rs b/crates/atproto-pds/src/http/space_auth.rs
 index 88efe74a..6403ed3e 100644
 --- a/crates/atproto-pds/src/http/space_auth.rs
@@ -452,13 +559,45 @@ index 88efe74a..6403ed3e 100644
          grant_jwt,
          expected_authority_did,
 diff --git a/crates/atproto-pds/src/plc.rs b/crates/atproto-pds/src/plc.rs
-index f9986f29..3ebf4eae 100644
+index f9986f29..11f7d008 100644
 --- a/crates/atproto-pds/src/plc.rs
 +++ b/crates/atproto-pds/src/plc.rs
-@@ -625,6 +625,70 @@ impl PlcService {
+@@ -625,6 +625,102 @@ impl PlcService {
          Ok((did.to_string(), signed_op))
      }
  
++    /// Verify the current canonical service and repository key before
++    /// enabling a restored writer and at each authenticated write boundary.
++    pub async fn require_owner_authority(
++        &self,
++        manager: &crate::account::AccountManager,
++        did: &str,
++    ) -> PdsResult<()> {
++        let stale = || PdsError::Storage {
++            reason: "repository moved or signing authority changed".into(),
++        };
++        if !did.starts_with("did:plc:") {
++            return Err(stale());
++        }
++        let key = manager.signing_key(did).await?;
++        let public = atproto_identity::key::to_public(&key)
++            .map_err(|_| stale())?
++            .to_string();
++        let log = plc::fetch_audit_log(self.http_client(), self.directory_hostname(), did)
++            .await
++            .map_err(|_| stale())?;
++        let current = log.iter().rfind(|entry| !entry.nullified);
++        if matches!(current.map(|e|&e.operation),
++            Some(Operation::PlcOperation {verification_methods,services,..})
++            if verification_methods.get("atproto")==Some(&public)
++                && services.get("atproto_pds").is_some_and(|s|s.service_type=="AtprotoPersonalDataServer" && s.endpoint==self.service_endpoint()))
++        {
++            Ok(())
++        } else {
++            Err(stale())
++        }
++    }
++
 +    /// Persist a single-owner intent before the first public write. The
 +    /// SQLite row holds opaque keystore references and public data only.
 +    /// Retry the same operation or reconcile an ambiguous directory reply.

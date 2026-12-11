@@ -107,6 +107,7 @@ def test(binary):
             code = rpc("createInviteCode", {"useCount":1}, "Basic " + base64.b64encode(("admin:"+admin).encode()).decode())
             assert "code" in code, code
             info = dict(handle=host, email="test@example.org", inviteCode=code["code"], password=secrets.token_urlsafe(30))
+            assert rpc("createAccount",dict(info,did="did:web:example.org")).get("error")=="InvalidDid"
             assert "error" in rpc("createAccount", info) and not Directory.writes
             assert "error" in rpc("createAccount",dict(info,recoveryKey=recovery(True))) and not Directory.writes
             info["recoveryKey"] = recovery()
@@ -131,6 +132,10 @@ def test(binary):
             claims = json.loads(base64.urlsafe_b64decode(proof["token"].split(".")[1]+"=="))
             assert claims["iss"]==result["did"] and claims["aud"]==aud and claims["lxm"]=="app.solstone.pds.claim"
             assert claims["exp"]-claims["iat"]<=120
+            record={"$type":"app.bsky.feed.post","text":"synthetic","createdAt":"2026-12-11T00:00:00.000Z"}
+            for Directory.mode in ["moved","rotated"]:
+                refused=rpc("com.atproto.repo.createRecord",dict(repo=result["did"],collection="app.bsky.feed.post",record=record),bearer)
+                assert refused.get("error")=="InvalidDidDoc", refused.get("error")
             stop(server)
             for Directory.mode in ["moved","rotated"]:
                 try:
@@ -141,7 +146,6 @@ def test(binary):
                     raise AssertionError("stale writer started")
             Directory.mode="active"
             server=start()
-            record={"$type":"app.bsky.feed.post","text":"synthetic","createdAt":"2026-12-11T00:00:00.000Z"}
             write=rpc("com.atproto.repo.createRecord",dict(repo=result["did"],collection="app.bsky.feed.post",record=record),bearer)
             assert "uri" in write,write.get("message")
             print("stale and moved restores fenced, valid restart accepted a write")
