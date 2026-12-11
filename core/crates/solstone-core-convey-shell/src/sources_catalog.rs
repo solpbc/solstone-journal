@@ -862,7 +862,12 @@ mod tests {
         assert_eq!(bluesky_row["status"], "available");
         assert_eq!(bluesky_row["icon"], "message-circle");
         assert_eq!(bluesky_row["href"], "/app/sources/bluesky");
-        assert!(!bluesky_row["status_label"].as_str().unwrap_or("").is_empty());
+        assert!(
+            !bluesky_row["status_label"]
+                .as_str()
+                .unwrap_or("")
+                .is_empty()
+        );
         assert!(!bluesky_row["name"].as_str().unwrap_or("").is_empty());
         assert!(!bluesky_row["description"].as_str().unwrap_or("").is_empty());
         let bsky_syns: Vec<&str> = bluesky_row["synonyms"]

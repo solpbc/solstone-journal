@@ -315,7 +315,8 @@ pub(crate) fn badges_payload_at_with_speech(
     }
 
     let email_attention = usize::from(solstone_core_settings_web::email_needs_attention(root));
-    let bluesky_attention = usize::from(solstone_core_settings_web::bluesky_catalog_summary(root).2);
+    let bluesky_attention =
+        usize::from(solstone_core_settings_web::bluesky_catalog_summary(root).2);
     let photos_attention = usize::from(solstone_core_photos_library::photos_needs_attention(root));
     let folder_photos_attention = solstone_core_photos_library::folder_photos_needs_attention(root);
     let granola_attention = usize::from(solstone_core_settings_web::granola_needs_attention(root));
