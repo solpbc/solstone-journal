@@ -14,7 +14,7 @@ mod linux {
     use axum::http::{Request, StatusCode};
     use jiff::{SignedDuration, Timestamp};
     use serde_json::{Value, json};
-    use solstone_core_brain::{begin_refresh, brain_reason_text_in, finish_refresh};
+    use solstone_core_brain::{begin_refresh, finish_refresh};
     use solstone_core_convey_shell::router;
     use solstone_core_local::install::{manifest, pins, status};
     use tokio::sync::Mutex;
@@ -189,7 +189,11 @@ mod linux {
     }
 
     async fn request_json(journal: &Path, path: &str) -> Value {
-        let response = router(journal.to_path_buf())
+        request_router_json(router(journal.to_path_buf()), path).await
+    }
+
+    async fn request_router_json(app: axum::Router, path: &str) -> Value {
+        let response = app
             .oneshot(
                 Request::get(path)
                     .body(Body::empty())
@@ -206,17 +210,33 @@ mod linux {
         .expect("response is JSON")
     }
 
-    async fn request_json_with_watchdog(journal: &Path, path: &str) -> Value {
-        let journal = journal.to_path_buf();
+    // The deadline times the provider-status request only. Router construction
+    // runs first, outside it: it is synchronous and, on a first execution from
+    // a cold disk, can spend seconds paging code in.
+    async fn request_json_within(
+        journal: &Path,
+        path: &str,
+        receipt: &Path,
+        deadline: Duration,
+    ) -> Value {
+        let app = router(journal.to_path_buf());
         let path = path.to_owned();
         let task_path = path.clone();
-        let mut task = tokio::spawn(async move { request_json(&journal, &task_path).await });
-        match tokio::time::timeout(Duration::from_secs(2), &mut task).await {
+        let mut task = tokio::spawn(async move { request_router_json(app, &task_path).await });
+        match tokio::time::timeout(deadline, &mut task).await {
             Ok(Ok(value)) => value,
             Ok(Err(error)) => panic!("{path} request task failed: {error}"),
             Err(_) => {
+                // Let the request finish (the fake nvidia-smi exits after 10 s)
+                // before the caller's temporary journal is dropped, so a slow read
+                // is not reported as a redirect from a journal that no longer
+                // exists.
+                let _ = tokio::time::timeout(Duration::from_secs(15), &mut task).await;
                 task.abort();
-                panic!("{path} blocked for more than two seconds")
+                panic!(
+                    "{path} blocked for more than {deadline:?}; nvidia-smi reached: {}",
+                    receipt.exists()
+                )
             }
         }
     }
@@ -269,17 +289,13 @@ mod linux {
         .expect("blocking fake nvidia-smi writes");
         fs::set_permissions(&shim, fs::Permissions::from_mode(0o755))
             .expect("blocking fake nvidia-smi is executable");
-        // Warm only the static en-US window catalog OnceLock before mutating PATH
-        // so first-request Fluent bundle parsing in debug builds cannot trip the
-        // 2 s watchdog before any provider-status code runs.
-        let _ = brain_reason_text_in(Some("gpu_unavailable"), "en-US");
         let mut paths = vec![bin];
         if let Some(current) = env::var_os("PATH") {
             paths.extend(env::split_paths(&current));
         }
         let path = env::join_paths(paths).expect("PATH joins");
         // temp-env owns the RAII restoration guard for this outer scope. The
-        // watchdog below wraps only individual requests, so PATH is restored
+        // deadlines below wrap only individual requests, so PATH is restored
         // on normal completion or unwinding from a timeout assertion.
         temp_env::with_vars(
             [
@@ -291,25 +307,59 @@ mod linux {
                     tokio::runtime::Handle::current().block_on(async {
                         let bundled = temporary_journal("probe-free", "local");
                         seed_ready_brain(bundled.path());
+                        let cloud = temporary_journal("cloud-skips-local", "openai");
+                        assert!(!receipt.exists(), "receipt must begin absent");
+                        // A first pass under a generous hang bound, so the 2 s
+                        // deadlines below catch a read that blocks every time rather
+                        // than first-execution page-in. The receipt catches a probe
+                        // here, cached or not.
+                        for journal in [bundled.path(), cloud.path()] {
+                            for path in [
+                                "/app/thinking/api/providers",
+                                "/app/thinking/api/providers/local/status",
+                            ] {
+                                let _ = request_json_within(
+                                    journal,
+                                    path,
+                                    &receipt,
+                                    Duration::from_secs(30),
+                                )
+                                .await;
+                                assert!(
+                                    !receipt.exists(),
+                                    "{path} reached nvidia-smi through a provider-status read"
+                                );
+                            }
+                        }
                         for path in [
                             "/app/thinking/api/providers",
                             "/app/thinking/api/providers/local/status",
                         ] {
-                            assert!(!receipt.exists(), "receipt must begin absent for {path}");
-                            let _ = request_json_with_watchdog(bundled.path(), path).await;
+                            let _ = request_json_within(
+                                bundled.path(),
+                                path,
+                                &receipt,
+                                Duration::from_secs(2),
+                            )
+                            .await;
                             assert!(
                                 !receipt.exists(),
                                 "{path} reached nvidia-smi through a provider-status read"
                             );
                         }
 
-                        let cloud = temporary_journal("cloud-skips-local", "openai");
                         for path in [
                             "/app/thinking/api/providers",
                             "/app/thinking/api/providers/local/status",
                         ] {
                             let local = local_status(
-                                request_json_with_watchdog(cloud.path(), path).await,
+                                request_json_within(
+                                    cloud.path(),
+                                    path,
+                                    &receipt,
+                                    Duration::from_secs(2),
+                                )
+                                .await,
                                 path,
                             );
                             assert_eq!(
