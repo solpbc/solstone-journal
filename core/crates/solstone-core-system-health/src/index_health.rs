@@ -178,8 +178,18 @@ pub fn evaluate_index_health_with_in(
 /// A measurement that takes longer than this is kept for the surfaces that are
 /// read often: the health page and the navigation badge.
 const EXPENSIVE_MEASUREMENT: Duration = Duration::from_millis(250);
+/// Minimum discovered or indexed entries before a slow measurement is kept.
+/// Empty or small journals that cross `EXPENSIVE_MEASUREMENT` due to cold
+/// paging or transient host contention keep measuring fresh.
+const MIN_KEPT_MEASUREMENT_ENTRIES: usize = 64;
 /// How long a kept measurement serves before one refresh starts.
 const REUSE_FOR: Duration = Duration::from_secs(60);
+
+fn status_is_keepable(status: &IndexStatus) -> bool {
+    !matches!(status.database, IndexDatabase::Unreadable(_))
+        && (status.discovered >= MIN_KEPT_MEASUREMENT_ENTRIES
+            || status.indexed >= MIN_KEPT_MEASUREMENT_ENTRIES)
+}
 
 struct Measured {
     status: Arc<IndexStatus>,
@@ -231,9 +241,7 @@ fn measure(
     if superseded {
         return Ok(status);
     }
-    if started.elapsed() >= EXPENSIVE_MEASUREMENT
-        && !matches!(status.database, IndexDatabase::Unreadable(_))
-    {
+    if started.elapsed() >= EXPENSIVE_MEASUREMENT && status_is_keepable(&status) {
         cache.insert(
             journal.to_path_buf(),
             Measured {
@@ -1355,7 +1363,7 @@ mod tests {
             // A test that never releases the walk fails on its own assertion,
             // not by hanging.
             let _ = released.recv_timeout(Duration::from_secs(20));
-            std::thread::sleep(EXPENSIVE_MEASUREMENT);
+            std::thread::sleep(EXPENSIVE_MEASUREMENT + Duration::from_millis(50));
             let mut status = inspect_index(journal)?;
             status.discovered = discovered;
             Ok(status)
@@ -1388,59 +1396,60 @@ mod tests {
     fn a_recent_reading_is_served_without_a_walk() {
         let journal = tempfile::tempdir().unwrap();
         let ran_on = Arc::new(Mutex::new(Vec::new()));
-        keep(journal.path(), 7, Duration::ZERO);
+        keep(journal.path(), 70, Duration::ZERO);
         for reader in [Reader::Page, Reader::Worker] {
             let (_unused, never) = std::sync::mpsc::channel();
             let served =
-                recent_status(journal.path(), reader, walk(8, Arc::clone(&ran_on), never)).unwrap();
-            assert_eq!(served.discovered, 7);
+                recent_status(journal.path(), reader, walk(80, Arc::clone(&ran_on), never))
+                    .unwrap();
+            assert_eq!(served.discovered, 70);
         }
         std::thread::sleep(Duration::from_millis(100));
         assert!(ran_on.lock().unwrap().is_empty(), "a walk started");
-        assert_eq!(kept(journal.path()), Some((7, false)));
+        assert_eq!(kept(journal.path()), Some((70, false)));
     }
 
     #[test]
     fn a_page_gets_the_kept_measurement_while_one_walk_refreshes_it() {
         let journal = tempfile::tempdir().unwrap();
         let ran_on = Arc::new(Mutex::new(Vec::new()));
-        keep(journal.path(), 7, REUSE_FOR * 4);
+        keep(journal.path(), 70, REUSE_FOR * 4);
 
         let (release, released) = std::sync::mpsc::channel();
         let first = recent_status(
             journal.path(),
             Reader::Page,
-            walk(8, Arc::clone(&ran_on), released),
+            walk(80, Arc::clone(&ran_on), released),
         )
         .unwrap();
-        assert_eq!(first.discovered, 7, "the page waited for the walk");
+        assert_eq!(first.discovered, 70, "the page waited for the walk");
         until("the refresh starts", || ran_on.lock().unwrap().len() == 1);
         assert_ne!(ran_on.lock().unwrap()[0], std::thread::current().id());
-        assert_eq!(kept(journal.path()), Some((7, true)));
+        assert_eq!(kept(journal.path()), Some((70, true)));
 
         // A second load during the walk starts no second walk.
         let (_unused, never) = std::sync::mpsc::channel();
         let second = recent_status(
             journal.path(),
             Reader::Page,
-            walk(9, Arc::clone(&ran_on), never),
+            walk(90, Arc::clone(&ran_on), never),
         )
         .unwrap();
-        assert_eq!(second.discovered, 7);
+        assert_eq!(second.discovered, 70);
         assert_eq!(ran_on.lock().unwrap().len(), 1);
 
         release.send(()).unwrap();
         until("the refresh lands", || {
-            kept(journal.path()) == Some((8, false))
+            kept(journal.path()) == Some((80, false))
         });
         let (_unused, never) = std::sync::mpsc::channel();
         let third = recent_status(
             journal.path(),
             Reader::Page,
-            walk(9, Arc::clone(&ran_on), never),
+            walk(90, Arc::clone(&ran_on), never),
         )
         .unwrap();
-        assert_eq!(third.discovered, 8);
+        assert_eq!(third.discovered, 80);
         assert_eq!(
             ran_on.lock().unwrap().len(),
             1,
@@ -1454,51 +1463,51 @@ mod tests {
     fn a_workers_walk_is_the_measurement_the_page_reads() {
         let journal = tempfile::tempdir().unwrap();
         let ran_on = Arc::new(Mutex::new(Vec::new()));
-        keep(journal.path(), 7, REUSE_FOR * 4);
+        keep(journal.path(), 70, REUSE_FOR * 4);
 
         let (release, released) = std::sync::mpsc::channel();
         release.send(()).unwrap();
         let measured = recent_status(
             journal.path(),
             Reader::Worker,
-            walk(8, Arc::clone(&ran_on), released),
+            walk(80, Arc::clone(&ran_on), released),
         )
         .unwrap();
-        assert_eq!(measured.discovered, 8, "a worker waits for its own walk");
+        assert_eq!(measured.discovered, 80, "a worker waits for its own walk");
         assert_eq!(*ran_on.lock().unwrap(), [std::thread::current().id()]);
-        assert_eq!(kept(journal.path()), Some((8, false)));
+        assert_eq!(kept(journal.path()), Some((80, false)));
 
         let (_unused, never) = std::sync::mpsc::channel();
         let page = recent_status(
             journal.path(),
             Reader::Page,
-            walk(9, Arc::clone(&ran_on), never),
+            walk(90, Arc::clone(&ran_on), never),
         )
         .unwrap();
-        assert_eq!(page.discovered, 8);
+        assert_eq!(page.discovered, 80);
         assert_eq!(ran_on.lock().unwrap().len(), 1);
 
         // While a page's refresh walks, a worker reads what is kept: one walk
         // at a time.
-        keep(journal.path(), 8, REUSE_FOR * 4);
+        keep(journal.path(), 80, REUSE_FOR * 4);
         let (release, released) = std::sync::mpsc::channel();
         recent_status(
             journal.path(),
             Reader::Page,
-            walk(10, Arc::clone(&ran_on), released),
+            walk(100, Arc::clone(&ran_on), released),
         )
         .unwrap();
         let (_unused, never) = std::sync::mpsc::channel();
         let worker = recent_status(
             journal.path(),
             Reader::Worker,
-            walk(11, Arc::clone(&ran_on), never),
+            walk(110, Arc::clone(&ran_on), never),
         )
         .unwrap();
-        assert_eq!(worker.discovered, 8);
+        assert_eq!(worker.discovered, 80);
         release.send(()).unwrap();
         until("the refresh lands", || {
-            kept(journal.path()) == Some((10, false))
+            kept(journal.path()) == Some((100, false))
         });
         assert_eq!(ran_on.lock().unwrap().len(), 2);
     }
@@ -1507,15 +1516,15 @@ mod tests {
     #[test]
     fn a_refresh_that_never_reports_is_tried_again() {
         let journal = tempfile::tempdir().unwrap();
-        keep(journal.path(), 7, REUSE_FOR * 4);
+        keep(journal.path(), 70, REUSE_FOR * 4);
 
         let served = recent_status(journal.path(), Reader::Page, |_: &Path| {
             panic!("a walk that dies")
         })
         .unwrap();
-        assert_eq!(served.discovered, 7);
+        assert_eq!(served.discovered, 70);
         until("the dead refresh is cleared", || {
-            kept(journal.path()) == Some((7, false))
+            kept(journal.path()) == Some((70, false))
         });
 
         let ran_on = Arc::new(Mutex::new(Vec::new()));
@@ -1524,11 +1533,11 @@ mod tests {
         recent_status(
             journal.path(),
             Reader::Page,
-            walk(8, Arc::clone(&ran_on), released),
+            walk(80, Arc::clone(&ran_on), released),
         )
         .unwrap();
         until("the next refresh lands", || {
-            kept(journal.path()) == Some((8, false))
+            kept(journal.path()) == Some((80, false))
         });
     }
 
@@ -1539,7 +1548,7 @@ mod tests {
         let journal = tempfile::tempdir().unwrap();
         let cheap = |journal: &Path| {
             let mut status = inspect_index(journal)?;
-            status.discovered = 3;
+            status.discovered = 70;
             Ok(status)
         };
         for reader in [Reader::Page, Reader::Worker] {
@@ -1547,7 +1556,7 @@ mod tests {
                 recent_status(journal.path(), reader, cheap)
                     .unwrap()
                     .discovered,
-                3
+                70
             );
             assert_eq!(kept(journal.path()), None);
         }
@@ -1558,12 +1567,12 @@ mod tests {
         let first = recent_status(
             journal.path(),
             Reader::Page,
-            walk(8, Arc::clone(&ran_on), released),
+            walk(80, Arc::clone(&ran_on), released),
         )
         .unwrap();
-        assert_eq!(first.discovered, 8);
+        assert_eq!(first.discovered, 80);
         assert_eq!(*ran_on.lock().unwrap(), [std::thread::current().id()]);
-        assert_eq!(kept(journal.path()), Some((8, false)));
+        assert_eq!(kept(journal.path()), Some((80, false)));
     }
 
     /// One walk at a time, however long it runs. A walk that never returns (a
@@ -1573,13 +1582,14 @@ mod tests {
     fn a_running_refresh_is_never_doubled_however_long_it_runs() {
         let journal = tempfile::tempdir().unwrap();
         let ran_on = Arc::new(Mutex::new(Vec::new()));
-        keep(journal.path(), 7, REUSE_FOR * 4);
+        keep(journal.path(), 70, REUSE_FOR * 4);
         mark(journal.path(), true, 0);
         for reader in [Reader::Page, Reader::Worker] {
             let (_unused, never) = std::sync::mpsc::channel();
             let served =
-                recent_status(journal.path(), reader, walk(8, Arc::clone(&ran_on), never)).unwrap();
-            assert_eq!(served.discovered, 7);
+                recent_status(journal.path(), reader, walk(80, Arc::clone(&ran_on), never))
+                    .unwrap();
+            assert_eq!(served.discovered, 70);
         }
         assert!(
             ran_on.lock().unwrap().is_empty(),
@@ -1595,12 +1605,12 @@ mod tests {
     fn a_measurement_beside_a_running_walk_starts_no_second_walk() {
         let journal = tempfile::tempdir().unwrap();
         let ran_on = Arc::new(Mutex::new(Vec::new()));
-        keep(journal.path(), 7, REUSE_FOR * 4);
+        keep(journal.path(), 70, REUSE_FOR * 4);
         let (release_first, first) = std::sync::mpsc::channel();
         recent_status(
             journal.path(),
             Reader::Page,
-            walk(8, Arc::clone(&ran_on), first),
+            walk(80, Arc::clone(&ran_on), first),
         )
         .unwrap();
         until("the refresh walks", || ran_on.lock().unwrap().len() == 1);
@@ -1619,10 +1629,10 @@ mod tests {
         recent_status(
             journal.path(),
             Reader::Page,
-            walk(9, Arc::clone(&ran_on), released),
+            walk(90, Arc::clone(&ran_on), released),
         )
         .unwrap();
-        assert_eq!(kept(journal.path()), Some((9, true)));
+        assert_eq!(kept(journal.path()), Some((90, true)));
         // Stale again: still the first walk's turn, for a page and a worker.
         {
             let mut cache = measurements().lock().unwrap();
@@ -1631,10 +1641,13 @@ mod tests {
         }
         for reader in [Reader::Page, Reader::Worker] {
             let (_unused, never) = std::sync::mpsc::channel();
-            let served =
-                recent_status(journal.path(), reader, walk(10, Arc::clone(&ran_on), never))
-                    .unwrap();
-            assert_eq!(served.discovered, 9);
+            let served = recent_status(
+                journal.path(),
+                reader,
+                walk(100, Arc::clone(&ran_on), never),
+            )
+            .unwrap();
+            assert_eq!(served.discovered, 90);
         }
         std::thread::sleep(Duration::from_millis(300));
         assert_eq!(ran_on.lock().unwrap().len(), 2, "a second walk started");
@@ -1647,7 +1660,7 @@ mod tests {
             .at = Instant::now();
         release_first.send(()).unwrap();
         until("the first walk ends", || {
-            kept(journal.path()) == Some((9, false))
+            kept(journal.path()) == Some((90, false))
         });
     }
 
@@ -1658,19 +1671,129 @@ mod tests {
         let journal = tempfile::tempdir().unwrap();
         for reader in [Reader::Page, Reader::Worker] {
             let ran_on = Arc::new(Mutex::new(Vec::new()));
-            keep(journal.path(), 7, Duration::ZERO);
+            keep(journal.path(), 70, Duration::ZERO);
             mark(journal.path(), false, 1);
             let (release, released) = std::sync::mpsc::channel();
             release.send(()).unwrap();
             let measured = recent_status(
                 journal.path(),
                 reader,
-                walk(8, Arc::clone(&ran_on), released),
+                walk(80, Arc::clone(&ran_on), released),
             )
             .unwrap();
-            assert_eq!(measured.discovered, 8);
+            assert_eq!(measured.discovered, 80);
             assert_eq!(*ran_on.lock().unwrap(), [std::thread::current().id()]);
-            assert_eq!(kept(journal.path()), Some((8, false)));
+            assert_eq!(kept(journal.path()), Some((80, false)));
         }
+    }
+
+    #[test]
+    fn status_is_keepable_requires_entries_and_readable_database() {
+        let journal = tempfile::tempdir().unwrap();
+        let base = inspect_index(journal.path()).unwrap();
+
+        assert!(!status_is_keepable(&base));
+
+        let mut below = base.clone();
+        below.discovered = 63;
+        below.indexed = 63;
+        assert!(!status_is_keepable(&below));
+
+        let mut discovered_floor = base.clone();
+        discovered_floor.discovered = 64;
+        assert!(status_is_keepable(&discovered_floor));
+
+        let mut indexed_floor = base.clone();
+        indexed_floor.indexed = 64;
+        assert!(status_is_keepable(&indexed_floor));
+
+        let mut unreadable = discovered_floor;
+        unreadable.database = IndexDatabase::Unreadable("corrupt".to_owned());
+        assert!(!status_is_keepable(&unreadable));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_slow_small_journal_measurement_is_never_kept_while_a_large_one_is() {
+        let slow_sleep = EXPENSIVE_MEASUREMENT + Duration::from_millis(50);
+
+        // Negative: a slow measurement on an empty journal is never kept, so a
+        // corrupt database written into the same directory surfaces Failing
+        // immediately through the cached public entry point.
+        let empty = tempfile::tempdir().unwrap();
+        let started = Instant::now();
+        let _ = recent_status(empty.path(), Reader::Page, move |journal| {
+            std::thread::sleep(slow_sleep);
+            inspect_index(journal)
+        })
+        .unwrap();
+        assert!(
+            started.elapsed() >= EXPENSIVE_MEASUREMENT,
+            "negative test must actually cross EXPENSIVE_MEASUREMENT"
+        );
+        assert_eq!(kept(empty.path()), None);
+
+        std::fs::create_dir_all(empty.path().join("indexer")).unwrap();
+        std::fs::write(empty.path().join("indexer/journal.sqlite"), b"corrupt").unwrap();
+        let empty_obs = IndexingObservations {
+            outcomes: Vec::new(),
+            diagnostics: crate::indexing_observation::IndexingDiagnostics {
+                think_days: Vec::new(),
+                window_start_ms: 0,
+                window_end_ms: 0,
+                partial: false,
+                lines: Vec::new(),
+            },
+        };
+        let health = evaluate_index_health_recent(empty.path(), &empty_obs);
+        assert_eq!(health.state, IndexHealthState::Failing);
+        assert_eq!(kept(empty.path()), None);
+
+        // Positive real-reader twin (64 indexable files): slow measurement IS kept.
+        let large = tempfile::tempdir().unwrap();
+        let talents_dir = large.path().join("chronicle/20261005/talents");
+        std::fs::create_dir_all(&talents_dir).unwrap();
+        for idx in 0..64 {
+            std::fs::write(talents_dir.join(format!("note_{idx:02}.md")), "# Note\n").unwrap();
+        }
+        let started = Instant::now();
+        let measured = recent_status(large.path(), Reader::Page, move |journal| {
+            std::thread::sleep(slow_sleep);
+            inspect_index(journal)
+        })
+        .unwrap();
+        assert!(started.elapsed() >= EXPENSIVE_MEASUREMENT);
+        assert!(
+            measured.discovered >= 64,
+            "fixture must exercise the real entry floor, got {}",
+            measured.discovered
+        );
+        assert!(kept(large.path()).is_some());
+
+        // Drop on shrink: a slow tiny refresh clears a previously kept measurement.
+        let shrunk = tempfile::tempdir().unwrap();
+        keep(shrunk.path(), 70, REUSE_FOR * 4);
+        let crossed_threshold = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let crossed_in_refresh = Arc::clone(&crossed_threshold);
+        let served = recent_status(shrunk.path(), Reader::Page, move |journal| {
+            let t0 = Instant::now();
+            std::thread::sleep(slow_sleep);
+            crossed_in_refresh.store(
+                t0.elapsed() >= EXPENSIVE_MEASUREMENT,
+                std::sync::atomic::Ordering::Release,
+            );
+            let mut status = inspect_index(journal)?;
+            status.discovered = 1;
+            Ok(status)
+        })
+        .unwrap();
+        assert_eq!(served.discovered, 70);
+        until("the slow tiny refresh drops the kept measurement", || {
+            kept(shrunk.path()).is_none()
+        });
+        assert!(
+            crossed_threshold.load(std::sync::atomic::Ordering::Acquire),
+            "refresh must have crossed EXPENSIVE_MEASUREMENT"
+        );
     }
 }
