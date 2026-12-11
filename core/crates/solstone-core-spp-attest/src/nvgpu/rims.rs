@@ -147,12 +147,19 @@ impl GpuProfile {
 // Each admitted production pin and its complete profile. This mapping is
 // separate from CPU admission: a profile here never adds its fingerprint to
 // pins.rs, and the integrity test refuses an admitted pin without a profile.
-// The admitted build uses authenticated, image-carried status proofs.
-const PRODUCTION_PROFILES: &[(&str, ManifestSet, StatusMode)] = &[(
-    "8391a8217575b2c33f063565a2c60fae9c7b5a7d54c852e4bc4223eac3a6dfb9",
-    ManifestSet::QUALIFIED_595_91_07,
-    StatusMode::OfflineSignedAge,
-)];
+// Both admitted builds use authenticated, image-carried status proofs.
+const PRODUCTION_PROFILES: &[(&str, ManifestSet, StatusMode)] = &[
+    (
+        crate::pins::IMAGE_6_PCR,
+        ManifestSet::QUALIFIED_595_91_07,
+        StatusMode::OfflineSignedAge,
+    ),
+    (
+        crate::pins::IMAGE_7_PCR,
+        ManifestSet::QUALIFIED_595_91_07,
+        StatusMode::OfflineSignedAge,
+    ),
+];
 
 /// Every reference manifest a production profile uses, once each, in profile
 /// order. Packaged clients ship and check exactly this set.
