@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- agents now receive shorter instructions from your journal when they connect, cutting what those instructions add to an agent's requests by roughly two-thirds without changing what your journal's tools can read or do.
 - when a connected agent lists your activities, each page now says how many activities and how many days it returned, whether more are available, and when the page is cut short.
 - in the whole-journal view on entities, each person or thing's page now leads with a profile header and tabs for moments, connections, facets, and manage, plus voice for people, putting notes first while loading other tabs when you open them. opening a whole-journal link to someone or something goes straight to their page without loading the full list first.
 - saved voice samples now play with their spoken line on both a person's voice tab in entities and each known voice card on speakers, where you can listen and remove a mismatched sample inline.
