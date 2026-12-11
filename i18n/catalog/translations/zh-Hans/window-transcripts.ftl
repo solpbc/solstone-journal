@@ -4261,3 +4261,89 @@ journal.window.transcripts.moment.stack.photos = { $count_quantity ->
 journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
    *[other] { $count } 张截图
     }
+
+journal.window.transcripts.social.kind.post = Bluesky 帖子
+
+journal.window.transcripts.social.kind.reply = Bluesky 回复
+
+journal.window.transcripts.social.kind.quote = Bluesky 引用
+
+journal.window.transcripts.social.kind.repost = 已转发
+
+journal.window.transcripts.social.kind.like = 已点赞
+
+journal.window.transcripts.social.kind.article = Standard.site 文章
+
+journal.window.transcripts.social.reposted.by = 由 { $account } 转发
+
+journal.window.transcripts.social.liked.by = 由 { $account } 点赞
+
+journal.window.transcripts.social.originally.by = 原作者：{ $author }
+
+journal.window.transcripts.social.author.unavailable = 原作者信息不可用
+
+journal.window.transcripts.social.published.by = 由 { $account } 发布
+
+journal.window.transcripts.social.written.by = 作者：{ $byline }
+
+journal.window.transcripts.social.open.bluesky = 在 Bluesky 上打开
+
+journal.window.transcripts.social.open.original = 打开原帖
+
+journal.window.transcripts.social.open.current = 打开当前帖子
+
+journal.window.transcripts.social.open.article = 打开原文章
+
+journal.window.transcripts.social.open.parent = 在 Bluesky 上打开上一条帖子
+
+journal.window.transcripts.social.open.local = 在你的 journal 中查看
+
+journal.window.transcripts.social.thread.heading = 对话串（你的 journal 里有 { $count } 条帖子）
+
+journal.window.transcripts.social.parent.missing = 回复的帖子不在你的 journal 中
+
+journal.window.transcripts.social.target.newer = 你的 journal 中保存着这条帖子的较新版本；此处引用的原始版本不可用。
+
+journal.window.transcripts.social.target.unavailable = 被引用的帖子不在你的 journal 中。
+
+journal.window.transcripts.social.target.redacted = 此视图未包含被引用的帖子。
+
+journal.window.transcripts.social.cw.note = 内容提示：{ $labels }
+
+journal.window.transcripts.social.cw.show = 显示
+
+journal.window.transcripts.social.cw.hide = 隐藏
+
+journal.window.transcripts.social.alt.prefix = 替代文字：{ $alt }
+
+journal.window.transcripts.social.alt.none = 未提供替代文字
+
+journal.window.transcripts.social.no.text = 帖子无正文
+
+journal.window.transcripts.social.att.pending = 附件仍在到达
+
+journal.window.transcripts.social.att.missing = 无法从托管账户的服务器获取附件
+
+journal.window.transcripts.social.att.unsupported = 不支持的附件类型
+
+journal.window.transcripts.social.article.meta.only = 公开记录中只包含文章的标题和详细信息，未提供文章全文。
+
+journal.window.transcripts.social.article.rich.unsupported = 这篇文章的正文使用了你的 journal 暂时无法读取的格式；目前只导入了它的标题和详细信息。
+
+journal.window.transcripts.social.edited = 已更新：{ $when }
+
+journal.window.transcripts.social.removed.upstream = 原内容后来已从你的账户中移除；你的 journal 保留了这份副本。
+
+journal.window.transcripts.social.unliked.upstream = 后来在 Bluesky 上取消了点赞；你的 journal 保留了这项内容。
+
+journal.window.transcripts.social.unreposted.upstream = 转发后来已在 Bluesky 上移除；你的 journal 保留了这项内容。
+
+journal.window.transcripts.social.filter.label = Bluesky 和 Atmosphere
+
+journal.window.transcripts.social.filter.all = 全部
+
+journal.window.transcripts.social.filter.writing = 仅发文
+
+journal.window.transcripts.social.filter.reactions = 互动
+
+journal.window.transcripts.social.trash.note = Bluesky 或你的账户不会有任何更改。已移除的内容不会在之后的同步中重新出现，即使被抹掉之后也不会。

@@ -1,4 +1,4 @@
-<!-- first-read: /app/sources/ -> /app/network/api/clients /app/settings/api/plaud /app/settings/api/granola /app/settings/api/garmin /app/sources/api/email /app/sources/photos/api/state /app/sources/api/folders /app/import/api/list?needs_review=1&per_page=100 /app/sources/api/catalog -->
+<!-- first-read: /app/sources/ -> /app/network/api/clients /app/settings/api/plaud /app/settings/api/granola /app/settings/api/garmin /app/settings/api/bluesky /app/sources/api/email /app/sources/photos/api/state /app/sources/api/folders /app/import/api/list?needs_review=1&per_page=100 /app/sources/api/catalog -->
 <!-- first-read: /app/sources/email -> /app/sources/api/email -->
 <!-- first-read: /app/sources/email/ -> /app/sources/api/email -->
 <!-- first-read: /app/sources/photos -> /app/sources/photos/api/state -->
@@ -11,6 +11,8 @@
 <!-- first-read: /app/sources/oura/ -> /app/settings/api/oura -->
 <!-- first-read: /app/sources/garmin -> /app/settings/api/garmin -->
 <!-- first-read: /app/sources/garmin/ -> /app/settings/api/garmin -->
+<!-- first-read: /app/sources/bluesky -> /app/settings/api/bluesky -->
+<!-- first-read: /app/sources/bluesky/ -> /app/settings/api/bluesky -->
 <!-- view-contract -->
 <style>
   .sources-page {
@@ -2139,6 +2141,105 @@
 .oura-return-row .ss-btn {
   flex: none;
 }
+
+/* Bluesky and Atmosphere detail view (/app/sources/bluesky) */
+.bsky-trust-box {
+  margin: 14px 0 16px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--orange-ink);
+  border-radius: 10px;
+}
+.bsky-trust-surface {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.52;
+}
+.bsky-trust-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.bsky-panel {
+  margin-top: 14px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.bsky-panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  word-break: break-word;
+}
+.bsky-panel h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.bsky-confirm-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bsky-confirm-block {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bsky-kind-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bsky-group-head {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+.bsky-widen-panel {
+  margin-top: 10px;
+  padding: 14px 16px;
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bsky-boundary-foot {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+@media (max-width: 768px) {
+  .bsky-panel { padding: 14px; }
+  .bsky-widen-panel { padding: 12px; }
+}
 </style>
 <main id="sources-root" class="sources-page" tabindex="-1"></main>
 <script src="/app/sources/static/selective_sync_frame.js"></script>
@@ -2149,4 +2250,5 @@
 <script src="/app/sources/static/plaud_source.js" data-route-prefix="/app/sources/plaud"></script>
 <script src="/app/sources/static/oura_source.js" data-route-prefix="/app/sources/oura"></script>
 <script src="/app/sources/static/garmin_source.js" data-route-prefix="/app/sources/garmin"></script>
+<script src="/app/sources/static/bluesky_source.js" data-route-prefix="/app/sources/bluesky"></script>
 <script src="/app/sources/static/sources.js"></script>

@@ -7669,3 +7669,293 @@ journal.window.network.free.disable.confirm.closed = vuoi disattivare la rete pr
 journal.window.network.free.pair.local.closed.body = il tuo diario è chiuso ai dispositivi sulla tua rete. aprilo per abbinare i dispositivi sulla stessa rete wifi o VPN, oppure attiva la rete privata per abbinarli da qualsiasi luogo.
 
 journal.window.network.free.pair.network.expiry = il dispositivo deve essere sulla tua rete (o sulla tua VPN) per abbinarsi. scade tra { $remaining_time }.
+
+journal.window.sources.bluesky.activity.like = { $account } ha messo mi piace a un post di { $subject }.
+
+journal.window.sources.bluesky.activity.repost = { $account } ha ripubblicato un post di { $subject }.
+
+journal.window.sources.bluesky.activity.article = { $account } ha pubblicato "{ $title }".
+
+journal.window.sources.bluesky.activity.credited.article = { $account } ha pubblicato "{ $title }", attribuito a { $writer }.
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = post pubblici, risposte, reazioni e articoli Standard.site dai tuoi account Bluesky e Atmosphere
+
+journal.window.sources.bluesky.row.ready = collega un account Bluesky o Atmosphere per importare i tuoi post pubblici, articoli e reazioni.
+
+journal.window.sources.bluesky.row.syncing.known = { $account }: importazione di { $done } elementi su { $total }.
+
+journal.window.sources.bluesky.row.syncing.open = { $account }: importazione in corso ({ $done } elementi finora).
+
+journal.window.sources.bluesky.row.syncing.link = segui la cronologia meno recente in stato
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 elementi · ultimo controllo { $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · { $count } elementi nel tuo diario · ultimo controllo { $when }
+
+journal.window.sources.bluesky.row.steady.many = { $accounts } account · { $count } elementi nel tuo diario · ultimo controllo { $when }
+
+journal.window.sources.bluesky.row.paused = { $account } è in pausa. gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.row.retrying = { $account } è in attesa dell'host dell'account e riproverà automaticamente.
+
+journal.window.sources.bluesky.row.attention.one = { $account } richiede attenzione. non arriva nulla di nuovo; gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.row.attention.many = { $attention } account su { $total } richiedono attenzione.
+
+journal.window.sources.bluesky.row.off = scollegato. gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.row.action.connect = collega Bluesky
+
+journal.window.sources.bluesky.row.action.manage = gestisci Bluesky
+
+journal.window.sources.bluesky.row.action.open = apri Bluesky
+
+journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
+
+journal.window.sources.bluesky.waiting.meta = { $reason } gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.page.title = Bluesky e Atmosphere
+
+journal.window.sources.bluesky.page.lede = importa nel tuo diario post pubblici, risposte, citazioni, reazioni e articoli Standard.site dagli account che controlli.
+
+journal.window.sources.bluesky.trust.surface = l'accesso dimostra solo che controlli questo account. il tuo diario legge post pubblici, articoli e azioni direttamente dall'host dell'account e non pubblica, non mette mi piace e non modifica mai nulla sul tuo account. sol pbc non entra nell'accesso né nella sincronizzazione.
+
+journal.window.sources.bluesky.trust.summary = come funziona
+
+journal.window.sources.bluesky.trust.b1 = il tuo diario richiede solo un accesso di verifica dell'identità per confermare che controlli l'account; il token di accesso non viene conservato per la sincronizzazione.
+
+journal.window.sources.bluesky.trust.b2 = non viene richiesto alcun permesso per pubblicare, caricare contenuti, inviare messaggi diretti o condividere esperienze. la condivisione delle esperienze resta separata e scollegare l'una lascia funzionare l'altra.
+
+journal.window.sources.bluesky.trust.b3 = una volta verificato, il tuo diario legge i record pubblici direttamente dall'host dell'account usando l'ID permanente dell'account, così la tua cronologia resta unita anche se cambi handle o sposti host.
+
+journal.window.sources.bluesky.trust.b4 = l'host dell'account vede le richieste pubbliche che il tuo diario gli invia. tutto ciò che viene importato vive nel tuo diario e il tuo diario lo riassume con il modello che hai scelto.
+
+journal.window.sources.bluesky.connect.heading.first = collega un account
+
+journal.window.sources.bluesky.connect.heading.another = collega un altro account
+
+journal.window.sources.bluesky.connect.another.note = ogni account collegato mantiene la propria scelta sulla cronologia, lo stato della sincronizzazione e i controlli di pausa.
+
+journal.window.sources.bluesky.connect.field.label = handle o ID permanente
+
+journal.window.sources.bluesky.connect.field.placeholder = tu.bsky.social o il tuo dominio
+
+journal.window.sources.bluesky.connect.field.hint = funziona con handle Bluesky, domini personalizzati e account Atmosphere self-hosted (oppure un ID did:plc / did:web).
+
+journal.window.sources.bluesky.connect.action = verifica l'account nel browser
+
+journal.window.sources.bluesky.waiting.heading = in attesa dell'accesso
+
+journal.window.sources.bluesky.waiting.body = completa l'accesso per { $handle } nel browser, poi torna qui. non viene salvato nulla finché non confermi le tue scelte.
+
+journal.window.sources.bluesky.waiting.open = riapri la pagina di accesso
+
+journal.window.sources.bluesky.waiting.cancel = annulla l'accesso
+
+journal.window.sources.bluesky.waiting.fallback.summary = l'accesso non è tornato qui automaticamente?
+
+journal.window.sources.bluesky.waiting.fallback.body = incolla l'indirizzo web completo a cui il browser ti ha reindirizzato dopo l'accesso.
+
+journal.window.sources.bluesky.waiting.fallback.label = indirizzo web di reindirizzamento
+
+journal.window.sources.bluesky.waiting.fallback.submit = completa la verifica
+
+journal.window.sources.bluesky.err.canceled = l'accesso è stato annullato. non è stato aggiunto nulla al tuo diario.
+
+journal.window.sources.bluesky.err.scope = l'accesso non ha restituito un permesso di sola verifica dell'identità, quindi non è stato aggiunto nulla al tuo diario. riprova.
+
+journal.window.sources.bluesky.err.identity = l'account con cui hai effettuato l'accesso non corrisponde a { $handle }. non è stato aggiunto nulla al tuo diario.
+
+journal.window.sources.bluesky.err.notfound = non è stato possibile trovare un account Atmosphere per { $handle }. controlla che sia scritto correttamente o prova con il tuo dominio completo.
+
+journal.window.sources.bluesky.err.unsupported = quell'host dell'account non supporta l'accesso Atmosphere standard.
+
+journal.window.sources.bluesky.err.expired = il tentativo di accesso è scaduto. ricomincia per verificare l'account.
+
+journal.window.sources.bluesky.err.network = al momento non è stato possibile raggiungere l'host dell'account. controlla la connessione e riprova.
+
+journal.window.sources.bluesky.err.already = { $account } è già collegato al tuo diario.
+
+journal.window.sources.bluesky.err.busy = è già in corso un altro accesso Bluesky. completalo o annullalo prima.
+
+journal.window.sources.bluesky.err.callback = quell'indirizzo web non corrisponde a questo tentativo di accesso. incolla l'indirizzo di reindirizzamento completo o ricomincia.
+
+journal.window.sources.bluesky.err.load = al momento non è stato possibile caricare gli account Bluesky. riprova.
+
+journal.window.sources.bluesky.confirm.verified.heading = account verificato
+
+journal.window.sources.bluesky.confirm.verified.note = non è ancora stato aggiunto nulla al tuo diario. scegli qui sotto cosa importare.
+
+journal.window.sources.bluesky.confirm.fact.account = account
+
+journal.window.sources.bluesky.confirm.fact.host = host dell'account
+
+journal.window.sources.bluesky.confirm.fact.did = ID permanente
+
+journal.window.sources.bluesky.confirm.fact.signin = accesso
+
+journal.window.sources.bluesky.confirm.fact.signin.val = prova di identità verificata
+
+journal.window.sources.bluesky.confirm.kinds.heading = cosa importare
+
+journal.window.sources.bluesky.confirm.group.writing = ciò che scrivi
+
+journal.window.sources.bluesky.confirm.group.reactions = le tue reazioni
+
+journal.window.sources.bluesky.kind.post = post, risposte e citazioni
+
+journal.window.sources.bluesky.kind.article = articoli Standard.site
+
+journal.window.sources.bluesky.kind.repost = repost
+
+journal.window.sources.bluesky.kind.like = mi piace
+
+journal.window.sources.bluesky.kind.reaction.note = conservati come tua azione, separati dall'autore originale.
+
+journal.window.sources.bluesky.confirm.count.found = { $count } trovati
+
+journal.window.sources.bluesky.confirm.count.unknown = conteggio disponibile dopo la prima lettura
+
+journal.window.sources.bluesky.confirm.zero.note = un tipo selezionato che ora ha 0 elementi resta attivo per l'attività futura.
+
+journal.window.sources.bluesky.confirm.kinds.err = scegli almeno un tipo da importare.
+
+journal.window.sources.bluesky.confirm.unsupported.summary = altre { $count } raccolte di questo account non vengono importate
+
+journal.window.sources.bluesky.confirm.unsupported.body = il tuo diario ignora queste raccolte senza salvarle:
+
+journal.window.sources.bluesky.confirm.range.heading = prima di oggi
+
+journal.window.sources.bluesky.confirm.range.all.sub = ogni elemento ancora presente nei tipi che hai scelto
+
+journal.window.sources.bluesky.confirm.range.future = solo da ora in poi
+
+journal.window.sources.bluesky.confirm.range.future.sub = parte dal momento in cui confermi; gli elementi più vecchi e retrodatati restano fuori
+
+journal.window.sources.bluesky.confirm.host.limit = l'host dell'account conserva solo ciò che esiste ora. i post eliminati prima della prima lettura, i mi piace rimossi e le modifiche avvenute tra un controllo e l'altro non possono essere recuperati.
+
+journal.window.sources.bluesky.confirm.est.heading = cosa verrà elaborato con questa scelta
+
+journal.window.sources.bluesky.confirm.est.segments = { $count } segmenti
+
+journal.window.sources.bluesky.confirm.est.days = { $count } giorni
+
+journal.window.sources.bluesky.confirm.est.thoughts = { $count } ragionamenti
+
+journal.window.sources.bluesky.confirm.est.gloss.before = la cronologia meno recente viene elaborata dalla più recente e lascia la precedenza al lavoro di oggi del diario. puoi metterla in pausa in 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = la stima non è ancora disponibile
+
+journal.window.sources.bluesky.confirm.est.unknown.before = il tuo diario conterà segmenti, giorni e ragionamenti man mano che legge la cronologia dell'account. la cronologia meno recente lascia la precedenza al lavoro di oggi e può essere messa in pausa in 
+
+journal.window.sources.bluesky.confirm.action.history = aggiungi l'account e importa la cronologia
+
+journal.window.sources.bluesky.confirm.action.count = aggiungi l'account e importa { $count } elementi
+
+journal.window.sources.bluesky.confirm.action.future = aggiungi l'account e inizia da ora
+
+journal.window.sources.bluesky.confirm.action.cancel = annulla senza aggiungere
+
+journal.window.sources.bluesky.acct.details.summary = dettagli dell'account
+
+journal.window.sources.bluesky.acct.details.with.unsupported = dettagli dell'account · { $count } raccolte non importate
+
+journal.window.sources.bluesky.acct.did.note = segue questo ID permanente anche se cambi handle o sposti host.
+
+journal.window.sources.bluesky.prog.known = importazione di { $fetched } elementi su { $target }
+
+journal.window.sources.bluesky.prog.open = importazione degli elementi ({ $fetched } finora)
+
+journal.window.sources.bluesky.prog.col.post = lettura dei post
+
+journal.window.sources.bluesky.prog.col.article = lettura degli articoli Standard.site
+
+journal.window.sources.bluesky.prog.col.repost = lettura dei repost
+
+journal.window.sources.bluesky.prog.col.like = lettura dei mi piace
+
+journal.window.sources.bluesky.prog.sep.before = il recupero avviene qui; l'elaborazione della cronologia meno recente procede separatamente e può essere messa in pausa in 
+
+journal.window.sources.bluesky.prog.sep.after = . i nuovi elementi di oggi continuano ad arrivare mentre l'elaborazione della cronologia meno recente è in pausa.
+
+journal.window.sources.bluesky.state.empty = collegato e aggiornato. finora questo account ha 0 elementi corrispondenti.
+
+journal.window.sources.bluesky.state.partial = una parte della cronologia non ha ancora finito di arrivare. gli elementi già nel tuo diario sono pronti da leggere.
+
+journal.window.sources.bluesky.state.media.pending = { $count } allegati multimediali stanno ancora arrivando o sono in elaborazione.
+
+journal.window.sources.bluesky.state.media.missing = non è stato possibile recuperare { $count } allegati multimediali dall'host dell'account. i relativi post restano nel tuo diario.
+
+journal.window.sources.bluesky.state.unreadable = non è stato possibile leggere { $count } record, che sono stati saltati.
+
+journal.window.sources.bluesky.state.ratelimit = l'host dell'account ha chiesto al tuo diario di rallentare. riprenderà automaticamente dopo { $when }.
+
+journal.window.sources.bluesky.state.ratelimit.plain = l'host dell'account ha chiesto al tuo diario di rallentare. riprenderà automaticamente.
+
+journal.window.sources.bluesky.state.offline = non è stato possibile raggiungere { $pds } all'ultimo controllo. il tuo diario riproverà appena sarà raggiungibile.
+
+journal.window.sources.bluesky.state.paused = questo account è in pausa. non arriva nulla di nuovo; gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.state.attn.host = non è stato possibile raggiungere { $pds } negli ultimi controlli. non arriva nulla di nuovo; gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.state.attn.host.short = non è stato possibile raggiungere { $pds } negli ultimi controlli.
+
+journal.window.sources.bluesky.state.attn.account = non è stato possibile leggere i record pubblici di { $account } dal suo host. controlla che l'account sia attivo e raggiungibile sul suo host attuale, oppure verificalo di nuovo. gli elementi già nel tuo diario restano.
+
+journal.window.sources.bluesky.state.attn.account.short = non è stato possibile leggere i record pubblici di { $account } dal suo host.
+
+journal.window.sources.bluesky.fact.in.journal = nel tuo diario
+
+journal.window.sources.bluesky.fact.counts = { $posts } post · { $articles } articoli · { $reposts } repost · { $likes } mi piace
+
+journal.window.sources.bluesky.fact.bringing = cosa importa
+
+journal.window.sources.bluesky.fact.last.check = ultimo controllo riuscito
+
+journal.window.sources.bluesky.fact.last.check.none = non ancora completato
+
+journal.window.sources.bluesky.fact.removed = eliminati da te
+
+journal.window.sources.bluesky.fact.removed.val = { $count } elementi (non tornano con una sincronizzazione successiva)
+
+journal.window.sources.bluesky.fact.since = da { $date }
+
+journal.window.sources.bluesky.action.check = controlla ora
+
+journal.window.sources.bluesky.action.change = cambia cosa importare
+
+journal.window.sources.bluesky.action.pause = metti in pausa
+
+journal.window.sources.bluesky.action.resume = riprendi
+
+journal.window.sources.bluesky.action.verify = verifica di nuovo l'account
+
+journal.window.sources.bluesky.action.reconnect = collega di nuovo
+
+journal.window.sources.bluesky.widen.intro = ampliare l'intervallo o attivare un tipo importa ciò che manca. restringere l'intervallo o disattivare un tipo si applica solo alle nuove attività e conserva tutto ciò che è già nel tuo diario.
+
+journal.window.sources.bluesky.widen.save = salva le modifiche
+
+journal.window.sources.bluesky.widen.cancel = mantieni la scelta attuale
+
+journal.window.sources.bluesky.footer.edits = le modifiche a un post o a un articolo già nel tuo diario lo aggiornano anche qui. una volta importati, gli elementi eliminati o annullati su Bluesky o sull'host dell'account restano nel tuo diario.
+
+journal.window.sources.bluesky.footer.trash = per eliminare un post, un articolo o un'azione dal tuo diario, aprilo nel suo giorno nelle trascrizioni e spostalo nel cestino. gli elementi eliminati non tornano con una sincronizzazione successiva.
+
+journal.window.sources.bluesky.disc.title = scollegare { $account }?
+
+journal.window.sources.bluesky.disc.safe.one = tutto ciò che è già stato importato da { $account } resta nel tuo diario.
+
+journal.window.sources.bluesky.disc.safe.many = tutto ciò che è già stato importato da { $account } resta nel tuo diario e gli altri account collegati non subiscono modifiche.
+
+journal.window.sources.bluesky.disc.changes = il tuo diario smetterà di controllare { $account } per nuovi post, articoli e reazioni. la condivisione delle esperienze resta separata e invariata.
+
+journal.window.sources.bluesky.disc.reopen = puoi ricollegare questo account in qualsiasi momento.
+
+journal.window.sources.bluesky.disc.confirm = scollega { $account }
+
+journal.window.sources.bluesky.disc.cancel = mantieni collegato
+
+journal.window.sources.bluesky.disc.receipt = { $account } scollegato. gli elementi già nel tuo diario restano.

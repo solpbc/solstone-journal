@@ -6372,3 +6372,293 @@ journal.window.sources.folders.photos.review.empty = ไม่มีรูปภ
 journal.window.sources.folders.photos.review.loading = กำลังโหลดรูปภาพสำหรับตรวจทาน…
 
 journal.window.sources.folders.photos.review.show.more = แสดงเพิ่ม (เหลือ { $remaining } รูป)
+
+journal.window.sources.bluesky.activity.like = { $account } ถูกใจโพสต์ของ { $subject }
+
+journal.window.sources.bluesky.activity.repost = { $account } รีโพสต์โพสต์ของ { $subject }
+
+journal.window.sources.bluesky.activity.article = { $account } เผยแพร่ "{ $title }"
+
+journal.window.sources.bluesky.activity.credited.article = { $account } เผยแพร่ "{ $title }" โดยระบุชื่อผู้เขียนเป็น { $writer }
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = โพสต์สาธารณะ การตอบกลับ การโต้ตอบ และบทความ Standard.site จากบัญชี Bluesky และ Atmosphere ของคุณ
+
+journal.window.sources.bluesky.row.ready = เชื่อมต่อบัญชี Bluesky หรือ Atmosphere เพื่อนำเข้าโพสต์สาธารณะ บทความ และการโต้ตอบของคุณ
+
+journal.window.sources.bluesky.row.syncing.known = { $account }: กำลังนำเข้า { $done } จาก { $total } รายการ
+
+journal.window.sources.bluesky.row.syncing.open = { $account }: กำลังนำเข้า (ได้แล้ว { $done } รายการ)
+
+journal.window.sources.bluesky.row.syncing.link = ติดตามประวัติย้อนหลังในหน้าสถานะ
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 รายการ · ตรวจสอบล่าสุด { $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · { $count } รายการใน journal ของคุณ · ตรวจสอบล่าสุด { $when }
+
+journal.window.sources.bluesky.row.steady.many = { $accounts } บัญชี · { $count } รายการใน journal ของคุณ · ตรวจสอบล่าสุด { $when }
+
+journal.window.sources.bluesky.row.paused = { $account } พักอยู่ รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.row.retrying = { $account } กำลังรอโฮสต์บัญชีและจะลองอีกครั้งโดยอัตโนมัติ
+
+journal.window.sources.bluesky.row.attention.one = { $account } ต้องตรวจสอบ ยังไม่มีรายการใหม่เข้ามา รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.row.attention.many = { $attention } จาก { $total } บัญชีต้องตรวจสอบ
+
+journal.window.sources.bluesky.row.off = ยกเลิกการเชื่อมต่อแล้ว รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.row.action.connect = เชื่อมต่อ Bluesky
+
+journal.window.sources.bluesky.row.action.manage = จัดการ Bluesky
+
+journal.window.sources.bluesky.row.action.open = เปิด Bluesky
+
+journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
+
+journal.window.sources.bluesky.waiting.meta = { $reason } รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.page.title = Bluesky และ Atmosphere
+
+journal.window.sources.bluesky.page.lede = นำเข้าโพสต์สาธารณะ การตอบกลับ โพสต์อ้างอิง การโต้ตอบ และบทความ Standard.site จากบัญชีที่คุณควบคุมเข้า journal ของคุณ
+
+journal.window.sources.bluesky.trust.surface = การลงชื่อเข้าใช้มีไว้เพื่อยืนยันว่าคุณควบคุมบัญชีนี้เท่านั้น journal ของคุณอ่านโพสต์สาธารณะ บทความ และการกระทำต่าง ๆ จากโฮสต์บัญชีของคุณโดยตรง และจะไม่โพสต์ กดถูกใจ หรือเปลี่ยนแปลงอะไรในบัญชีของคุณ sol pbc ไม่มีส่วนเกี่ยวข้องกับการลงชื่อเข้าใช้และการซิงก์
+
+journal.window.sources.bluesky.trust.summary = วิธีการทำงาน
+
+journal.window.sources.bluesky.trust.b1 = journal ของคุณขอเพียงการลงชื่อเข้าใช้เพื่อยืนยันตัวตนว่าคุณควบคุมบัญชีนี้ และจะไม่เก็บโทเค็นการลงชื่อเข้าใช้ไว้สำหรับการซิงก์
+
+journal.window.sources.bluesky.trust.b2 = ไม่มีการขอสิทธิ์ในการโพสต์ อัปโหลด ส่งข้อความส่วนตัว หรือแชร์ประสบการณ์ การแชร์ประสบการณ์แยกส่วนกัน และการยกเลิกการเชื่อมต่ออย่างใดอย่างหนึ่งจะไม่กระทบการทำงานของอีกอย่าง
+
+journal.window.sources.bluesky.trust.b3 = เมื่อยืนยันแล้ว journal ของคุณจะอ่านรายการข้อมูลสาธารณะจากโฮสต์บัญชีของคุณโดยตรงโดยใช้รหัสถาวรของบัญชี ดังนั้นหากคุณเปลี่ยนแฮนเดิลหรือย้ายโฮสต์ ประวัติของคุณก็จะยังเชื่อมต่อกันครบ
+
+journal.window.sources.bluesky.trust.b4 = โฮสต์บัญชีของคุณจะเห็นคำขอข้อมูลสาธารณะที่ journal ของคุณส่งไป ทุกอย่างที่นำเข้าจะอยู่ใน journal ของคุณ และ journal ของคุณจะสรุปข้อมูลด้วยโมเดลที่คุณเลือก
+
+journal.window.sources.bluesky.connect.heading.first = เชื่อมต่อบัญชี
+
+journal.window.sources.bluesky.connect.heading.another = เชื่อมต่ออีกบัญชี
+
+journal.window.sources.bluesky.connect.another.note = บัญชีที่เชื่อมต่อแต่ละบัญชีจะเก็บตัวเลือกประวัติย้อนหลัง สถานะการซิงก์ และการควบคุมการพักแยกจากกัน
+
+journal.window.sources.bluesky.connect.field.label = แฮนเดิลหรือรหัสถาวร
+
+journal.window.sources.bluesky.connect.field.placeholder = you.bsky.social หรือโดเมนของคุณเอง
+
+journal.window.sources.bluesky.connect.field.hint = ใช้ได้กับแฮนเดิล Bluesky โดเมนที่กำหนดเอง และบัญชี Atmosphere ที่โฮสต์เอง (หรือรหัส did:plc / did:web)
+
+journal.window.sources.bluesky.connect.action = ยืนยันบัญชีในเบราว์เซอร์
+
+journal.window.sources.bluesky.waiting.heading = กำลังรอการลงชื่อเข้าใช้
+
+journal.window.sources.bluesky.waiting.body = ลงชื่อเข้าใช้สำหรับ { $handle } ให้เสร็จในเบราว์เซอร์ แล้วกลับมาที่นี่ ระบบจะยังไม่บันทึกอะไรจนกว่าคุณจะยืนยันตัวเลือกของคุณ
+
+journal.window.sources.bluesky.waiting.open = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
+
+journal.window.sources.bluesky.waiting.cancel = ยกเลิกการลงชื่อเข้าใช้
+
+journal.window.sources.bluesky.waiting.fallback.summary = ลงชื่อเข้าใช้แล้วไม่กลับมาโดยอัตโนมัติใช่ไหม?
+
+journal.window.sources.bluesky.waiting.fallback.body = วางที่อยู่เว็บแบบเต็มที่เบราว์เซอร์เปลี่ยนเส้นทางไปหลังลงชื่อเข้าใช้
+
+journal.window.sources.bluesky.waiting.fallback.label = ที่อยู่เว็บที่เปลี่ยนเส้นทางไป
+
+journal.window.sources.bluesky.waiting.fallback.submit = ยืนยันให้เสร็จ
+
+journal.window.sources.bluesky.err.canceled = ยกเลิกการลงชื่อเข้าใช้แล้ว ไม่มีอะไรถูกเพิ่มลงใน journal ของคุณ
+
+journal.window.sources.bluesky.err.scope = การลงชื่อเข้าใช้ไม่ได้ส่งคืนสิทธิ์ยืนยันตัวตนเท่านั้น จึงไม่มีอะไรถูกเพิ่มลงใน journal ของคุณ ลองอีกครั้ง
+
+journal.window.sources.bluesky.err.identity = บัญชีที่ลงชื่อเข้าใช้ไม่ตรงกับ { $handle } ไม่มีอะไรถูกเพิ่มลงใน journal ของคุณ
+
+journal.window.sources.bluesky.err.notfound = ไม่พบบัญชี Atmosphere สำหรับ { $handle } ตรวจสอบการสะกดหรือลองใช้โดเมนเต็มของคุณ
+
+journal.window.sources.bluesky.err.unsupported = โฮสต์บัญชีนั้นไม่รองรับการลงชื่อเข้าใช้ Atmosphere แบบมาตรฐาน
+
+journal.window.sources.bluesky.err.expired = การลงชื่อเข้าใช้ครั้งนั้นหมดอายุแล้ว เริ่มใหม่อีกครั้งเพื่อยืนยันบัญชี
+
+journal.window.sources.bluesky.err.network = ตอนนี้เชื่อมต่อกับโฮสต์บัญชีไม่ได้ ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง
+
+journal.window.sources.bluesky.err.already = { $account } เชื่อมต่อกับ journal ของคุณอยู่แล้ว
+
+journal.window.sources.bluesky.err.busy = กำลังมีการลงชื่อเข้าใช้ Bluesky อีกรายการอยู่ ทำให้เสร็จหรือยกเลิกก่อน
+
+journal.window.sources.bluesky.err.callback = ที่อยู่เว็บนั้นไม่ตรงกับการลงชื่อเข้าใช้ครั้งนี้ วางที่อยู่เว็บที่เปลี่ยนเส้นทางไปแบบเต็มหรือเริ่มใหม่อีกครั้ง
+
+journal.window.sources.bluesky.err.load = ตอนนี้โหลดบัญชี Bluesky ไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.bluesky.confirm.verified.heading = ยืนยันบัญชีแล้ว
+
+journal.window.sources.bluesky.confirm.verified.note = ยังไม่มีอะไรถูกเพิ่มลงใน journal ของคุณ เลือกสิ่งที่จะนำเข้าด้านล่าง
+
+journal.window.sources.bluesky.confirm.fact.account = บัญชี
+
+journal.window.sources.bluesky.confirm.fact.host = โฮสต์บัญชี
+
+journal.window.sources.bluesky.confirm.fact.did = รหัสถาวร
+
+journal.window.sources.bluesky.confirm.fact.signin = การลงชื่อเข้าใช้
+
+journal.window.sources.bluesky.confirm.fact.signin.val = ยืนยันหลักฐานตัวตนแล้ว
+
+journal.window.sources.bluesky.confirm.kinds.heading = สิ่งที่จะนำเข้า
+
+journal.window.sources.bluesky.confirm.group.writing = งานเขียนของคุณ
+
+journal.window.sources.bluesky.confirm.group.reactions = การโต้ตอบของคุณ
+
+journal.window.sources.bluesky.kind.post = โพสต์ การตอบกลับ และโพสต์อ้างอิง
+
+journal.window.sources.bluesky.kind.article = บทความ Standard.site
+
+journal.window.sources.bluesky.kind.repost = รีโพสต์
+
+journal.window.sources.bluesky.kind.like = การถูกใจ
+
+journal.window.sources.bluesky.kind.reaction.note = เก็บไว้เป็นการกระทำของคุณ แยกต่างหากจากผู้เขียนต้นฉบับ
+
+journal.window.sources.bluesky.confirm.count.found = พบ { $count } รายการ
+
+journal.window.sources.bluesky.confirm.count.unknown = จะแสดงจำนวนหลังอ่านครั้งแรก
+
+journal.window.sources.bluesky.confirm.zero.note = ประเภทที่เลือกไว้แม้ตอนนี้มี 0 รายการจะยังเปิดไว้สำหรับกิจกรรมในอนาคต
+
+journal.window.sources.bluesky.confirm.kinds.err = เลือกอย่างน้อยหนึ่งประเภทที่จะนำเข้า
+
+journal.window.sources.bluesky.confirm.unsupported.summary = อีก { $count } คอลเลกชันในบัญชีนี้จะไม่ได้นำเข้า
+
+journal.window.sources.bluesky.confirm.unsupported.body = journal ของคุณจะข้ามคอลเลกชันเหล่านี้โดยไม่บันทึกไว้:
+
+journal.window.sources.bluesky.confirm.range.heading = ก่อนวันนี้
+
+journal.window.sources.bluesky.confirm.range.all.sub = ทุกรายการที่ยังมีอยู่ในประเภทที่คุณเลือก
+
+journal.window.sources.bluesky.confirm.range.future = นับจากนี้เท่านั้น
+
+journal.window.sources.bluesky.confirm.range.future.sub = เริ่มนับจากเวลาที่คุณยืนยัน รายการเก่าและรายการที่ลงวันที่ย้อนหลังจะไม่นำเข้า
+
+journal.window.sources.bluesky.confirm.host.limit = โฮสต์บัญชีของคุณเก็บเฉพาะสิ่งที่มีอยู่ตอนนี้ โพสต์ที่ลบก่อนการอ่านครั้งแรก รายการที่เลิกถูกใจ และการเปลี่ยนแปลงก่อนหน้าระหว่างรอบตรวจสอบจะกู้คืนไม่ได้
+
+journal.window.sources.bluesky.confirm.est.heading = สิ่งที่จะประมวลผลตามตัวเลือกนี้
+
+journal.window.sources.bluesky.confirm.est.segments = { $count } ช่วง
+
+journal.window.sources.bluesky.confirm.est.days = { $count } วัน
+
+journal.window.sources.bluesky.confirm.est.thoughts = งานคิด { $count } งาน
+
+journal.window.sources.bluesky.confirm.est.gloss.before = ประวัติย้อนหลังจะประมวลผลจากใหม่ไปเก่าและหลีกทางให้งานของวันนี้ใน journal คุณพักไว้ได้ในหน้า 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = ยังไม่ทราบจำนวนโดยประมาณ
+
+journal.window.sources.bluesky.confirm.est.unknown.before = journal ของคุณจะนับช่วง วัน และงานคิดขณะอ่านประวัติของบัญชี ประวัติย้อนหลังจะหลีกทางให้งานของวันนี้และพักไว้ได้ในหน้า 
+
+journal.window.sources.bluesky.confirm.action.history = เพิ่มบัญชีและนำเข้าประวัติย้อนหลัง
+
+journal.window.sources.bluesky.confirm.action.count = เพิ่มบัญชีและนำเข้า { $count } รายการ
+
+journal.window.sources.bluesky.confirm.action.future = เพิ่มบัญชีและเริ่มนับจากนี้
+
+journal.window.sources.bluesky.confirm.action.cancel = ยกเลิกโดยไม่เพิ่ม
+
+journal.window.sources.bluesky.acct.details.summary = รายละเอียดบัญชี
+
+journal.window.sources.bluesky.acct.details.with.unsupported = รายละเอียดบัญชี · ไม่ได้นำเข้า { $count } คอลเลกชัน
+
+journal.window.sources.bluesky.acct.did.note = ติดตามรหัสถาวรนี้ต่อไปแม้คุณจะเปลี่ยนแฮนเดิลหรือย้ายโฮสต์
+
+journal.window.sources.bluesky.prog.known = กำลังนำเข้า { $fetched } จาก { $target } รายการ
+
+journal.window.sources.bluesky.prog.open = กำลังนำเข้ารายการ (ได้แล้ว { $fetched } รายการ)
+
+journal.window.sources.bluesky.prog.col.post = กำลังอ่านโพสต์
+
+journal.window.sources.bluesky.prog.col.article = กำลังอ่านบทความ Standard.site
+
+journal.window.sources.bluesky.prog.col.repost = กำลังอ่านรีโพสต์
+
+journal.window.sources.bluesky.prog.col.like = กำลังอ่านการถูกใจ
+
+journal.window.sources.bluesky.prog.sep.before = การดึงข้อมูลทำงานที่นี่ ส่วนการประมวลผลประวัติย้อนหลังทำงานแยกกันและพักไว้ได้ในหน้า 
+
+journal.window.sources.bluesky.prog.sep.after =  โดยรายการใหม่จากวันนี้จะยังเข้ามาขณะที่พักการประมวลผลข้อมูลเก่าไว้
+
+journal.window.sources.bluesky.state.empty = เชื่อมต่อและเป็นปัจจุบันแล้ว บัญชีนี้มีรายการที่ตรงเงื่อนไข 0 รายการจนถึงตอนนี้
+
+journal.window.sources.bluesky.state.partial = ประวัติย้อนหลังบางส่วนยังนำเข้าไม่เสร็จ รายการที่อยู่ใน journal ของคุณแล้วพร้อมให้อ่าน
+
+journal.window.sources.bluesky.state.media.pending = ไฟล์แนบสื่อ { $count } รายการกำลังนำเข้าหรือประมวลผลอยู่
+
+journal.window.sources.bluesky.state.media.missing = ดึงไฟล์แนบสื่อ { $count } รายการจากโฮสต์บัญชีไม่ได้ โพสต์ของรายการเหล่านั้นยังคงอยู่ใน journal ของคุณ
+
+journal.window.sources.bluesky.state.unreadable = อ่านรายการข้อมูล { $count } รายการไม่ได้จึงข้ามไป
+
+journal.window.sources.bluesky.state.ratelimit = โฮสต์บัญชีของคุณขอให้ journal ของคุณชะลอคำขอลง ระบบจะทำต่อโดยอัตโนมัติหลัง { $when }
+
+journal.window.sources.bluesky.state.ratelimit.plain = โฮสต์บัญชีของคุณขอให้ journal ของคุณชะลอคำขอลง ระบบจะทำต่อโดยอัตโนมัติ
+
+journal.window.sources.bluesky.state.offline = เชื่อมต่อกับ { $pds } ไม่ได้ในการตรวจสอบครั้งล่าสุด journal ของคุณจะลองอีกครั้งเมื่อเชื่อมต่อได้
+
+journal.window.sources.bluesky.state.paused = บัญชีนี้พักอยู่ ยังไม่มีรายการใหม่เข้ามา รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.state.attn.host = เชื่อมต่อกับ { $pds } ไม่ได้ในการตรวจสอบช่วงล่าสุด ยังไม่มีรายการใหม่เข้ามา รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.state.attn.host.short = เชื่อมต่อกับ { $pds } ไม่ได้ในการตรวจสอบช่วงล่าสุด
+
+journal.window.sources.bluesky.state.attn.account = อ่านรายการข้อมูลสาธารณะของ { $account } จากโฮสต์ของบัญชีไม่ได้ ตรวจสอบว่าบัญชียังใช้งานได้และเข้าถึงได้บนโฮสต์ปัจจุบัน หรือยืนยันบัญชีอีกครั้ง รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่
+
+journal.window.sources.bluesky.state.attn.account.short = อ่านรายการข้อมูลสาธารณะของ { $account } จากโฮสต์ของบัญชีไม่ได้
+
+journal.window.sources.bluesky.fact.in.journal = ใน journal ของคุณ
+
+journal.window.sources.bluesky.fact.counts = โพสต์ { $posts } · บทความ { $articles } · รีโพสต์ { $reposts } · ถูกใจ { $likes }
+
+journal.window.sources.bluesky.fact.bringing = กำลังนำเข้า
+
+journal.window.sources.bluesky.fact.last.check = ตรวจสอบสำเร็จล่าสุด
+
+journal.window.sources.bluesky.fact.last.check.none = ยังไม่เสร็จ
+
+journal.window.sources.bluesky.fact.removed = ที่คุณลบออก
+
+journal.window.sources.bluesky.fact.removed.val = { $count } รายการ (จะไม่กลับมาเมื่อซิงก์ครั้งถัดไป)
+
+journal.window.sources.bluesky.fact.since = ตั้งแต่ { $date }
+
+journal.window.sources.bluesky.action.check = ตรวจสอบตอนนี้
+
+journal.window.sources.bluesky.action.change = เปลี่ยนสิ่งที่จะนำเข้า
+
+journal.window.sources.bluesky.action.pause = พัก
+
+journal.window.sources.bluesky.action.resume = ทำต่อ
+
+journal.window.sources.bluesky.action.verify = ยืนยันบัญชีอีกครั้ง
+
+journal.window.sources.bluesky.action.reconnect = เชื่อมต่ออีกครั้ง
+
+journal.window.sources.bluesky.widen.intro = การขยายช่วงเวลาหรือเปิดประเภทเพิ่มเติมจะนำเข้าส่วนที่ยังขาดอยู่ การลดช่วงเวลาหรือปิดประเภทจะมีผลเฉพาะกิจกรรมใหม่และเก็บทุกอย่างที่อยู่ใน journal ของคุณแล้วไว้เหมือนเดิม
+
+journal.window.sources.bluesky.widen.save = บันทึกการเปลี่ยนแปลง
+
+journal.window.sources.bluesky.widen.cancel = ใช้ตัวเลือกเดิม
+
+journal.window.sources.bluesky.footer.edits = การแก้ไขโพสต์หรือบทความที่อยู่ใน journal ของคุณแล้วจะอัปเดตที่นี่ด้วย ส่วนรายการที่ลบหรือยกเลิกบน Bluesky หรือโฮสต์บัญชีของคุณจะยังคงอยู่ใน journal ของคุณเมื่อนำเข้าแล้ว
+
+journal.window.sources.bluesky.footer.trash = หากต้องการลบโพสต์ บทความ หรือการกระทำออกจาก journal ของคุณ ให้เปิดดูในวันนั้นที่หน้าข้อความถอดเสียงแล้วย้ายไปถังขยะ รายการที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+
+journal.window.sources.bluesky.disc.title = ยกเลิกการเชื่อมต่อ { $account } ไหม?
+
+journal.window.sources.bluesky.disc.safe.one = ทุกอย่างที่นำเข้าจาก { $account } แล้วจะยังคงอยู่ใน journal ของคุณ
+
+journal.window.sources.bluesky.disc.safe.many = ทุกอย่างที่นำเข้าจาก { $account } แล้วจะยังคงอยู่ใน journal ของคุณ และบัญชีอื่นที่คุณเชื่อมต่อไว้จะไม่ได้รับผลกระทบ
+
+journal.window.sources.bluesky.disc.changes = journal ของคุณจะหยุดตรวจสอบโพสต์ บทความ และการโต้ตอบใหม่จาก { $account } การแชร์ประสบการณ์แยกส่วนกันและไม่ได้รับผลกระทบ
+
+journal.window.sources.bluesky.disc.reopen = คุณเชื่อมต่อบัญชีนี้อีกครั้งได้ทุกเมื่อในภายหลัง
+
+journal.window.sources.bluesky.disc.confirm = ยกเลิกการเชื่อมต่อ { $account }
+
+journal.window.sources.bluesky.disc.cancel = เชื่อมต่อไว้ต่อ
+
+journal.window.sources.bluesky.disc.receipt = ยกเลิกการเชื่อมต่อ { $account } แล้ว รายการที่อยู่ใน journal ของคุณแล้วจะยังคงอยู่

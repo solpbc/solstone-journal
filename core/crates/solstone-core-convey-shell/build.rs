@@ -140,6 +140,7 @@ fn main() {
     let sources_static = manifest.join("assets/sources/sources.js");
     let sources_frame_static = manifest.join("assets/sources/selective_sync_frame.js");
     let sources_email_static = manifest.join("assets/sources/email_source.js");
+    let sources_bluesky_static = manifest.join("assets/sources/bluesky_source.js");
     let sources_photos_static = manifest.join("assets/sources/photos_source.js");
     let sources_folder_photos_static = manifest.join("assets/sources/folder_photos_source.js");
     let sources_granola_static = manifest.join("assets/sources/granola_source.js");
@@ -179,6 +180,7 @@ fn main() {
         &sources_static,
         &sources_frame_static,
         &sources_email_static,
+        &sources_bluesky_static,
         &sources_photos_static,
         &sources_folder_photos_static,
         &sources_granola_static,
@@ -252,6 +254,10 @@ fn main() {
     assets.push((
         "/app/sources/static/email_source.js".to_owned(),
         sources_email_static,
+    ));
+    assets.push((
+        "/app/sources/static/bluesky_source.js".to_owned(),
+        sources_bluesky_static,
     ));
     assets.push((
         "/app/sources/static/photos_source.js".to_owned(),

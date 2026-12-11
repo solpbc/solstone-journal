@@ -4439,3 +4439,9 @@ journal.window.network.free.disable.confirm.closed = သီးသန့်ကွ
 journal.window.network.free.pair.local.closed.body = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်။ wifi သို့မဟုတ် VPN တူပေါ်ရှိ စက်များကို တွဲချိတ်ရန် ဖွင့်ပါ၊ သို့မဟုတ် မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
 
 journal.window.network.free.pair.network.expiry = တွဲချိတ်ရန် ထိုစက်က သင့်ကွန်ရက် (သို့မဟုတ် VPN) ပေါ်တွင် ရှိရမည်။ { $remaining_time } အကြာတွင် သက်တမ်းကုန်မည်။
+
+journal.window.agents.permission.kind.social.label = လူမှုမီဒီယာ
+
+journal.window.agents.permission.kind.social.description = ချိတ်ဆက်ထားသည့် Bluesky နှင့် Atmosphere အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ ကိုးကားပို့စ်များ၊ ပြန်မျှဝေမှုများ၊ နှစ်သက်မှုများနှင့် Standard.site ဆောင်းပါးများအပြင် ၎င်းတို့၏ ပူးတွဲဖိုင်များ။
+
+journal.window.agents.activity.reason.read.social = ဤချိတ်ဆက်မှုတွင် လူမှုမီဒီယာ ဖတ်ခွင့် မရှိပါ

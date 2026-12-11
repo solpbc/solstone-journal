@@ -7476,3 +7476,293 @@ journal.window.network.free.disable.confirm.closed = ప్రైవేట్ �
 journal.window.network.free.pair.local.closed.body = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది. అదే wifi లేదా VPN లోని పరికరాలను పెయిరింగ్ చేయడానికి దీన్ని తెరవండి, లేదా ఎక్కడి నుంచైనా పెయిరింగ్ చేయడానికి ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
 
 journal.window.network.free.pair.network.expiry = పెయిరింగ్ చేయడానికి ఆ పరికరం మీ నెట్‌వర్క్‌లో (లేదా మీ VPN లో) ఉండాలి. { $remaining_time } లో గడువు ముగుస్తుంది.
+
+journal.window.sources.bluesky.activity.like = { $subject } పోస్ట్‌ను { $account } లైక్ చేశారు.
+
+journal.window.sources.bluesky.activity.repost = { $subject } పోస్ట్‌ను { $account } రీపోస్ట్ చేశారు.
+
+journal.window.sources.bluesky.activity.article = { $account } "{ $title }" ప్రచురించారు.
+
+journal.window.sources.bluesky.activity.credited.article = { $account } "{ $title }" ప్రచురించారు, రచయితగా { $writer } పేర్కొనబడ్డారు.
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = మీ Bluesky, Atmosphere ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, ప్రతిస్పందనలు, Standard.site వ్యాసాలు
+
+journal.window.sources.bluesky.row.ready = మీ పబ్లిక్ పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనలను తీసుకురావడానికి Bluesky లేదా Atmosphere ఖాతాను కనెక్ట్ చేయండి.
+
+journal.window.sources.bluesky.row.syncing.known = { $account }: మొత్తం { $total }లో { $done } అంశాలను తీసుకొస్తోంది.
+
+journal.window.sources.bluesky.row.syncing.open = { $account }: ఇప్పటివరకు { $done } అంశాలను తీసుకొస్తోంది.
+
+journal.window.sources.bluesky.row.syncing.link = పాత చరిత్ర పురోగతిని స్థితిలో చూడండి
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 అంశాలు · చివరిసారి సరిచూసింది { $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి సరిచూసింది { $when }
+
+journal.window.sources.bluesky.row.steady.many = { $accounts } ఖాతాలు · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి సరిచూసింది { $when }
+
+journal.window.sources.bluesky.row.paused = { $account } పాజ్ అయి ఉంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.row.retrying = { $account } దాని ఖాతా హోస్ట్ కోసం వేచి ఉంది, ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.sources.bluesky.row.attention.one = { $account } ను సరిచూడాలి. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.row.attention.many = మొత్తం { $total } ఖాతాలలో { $attention } ఖాతాలను సరిచూడాలి.
+
+journal.window.sources.bluesky.row.off = డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.row.action.connect = Bluesky కనెక్ట్ చేయండి
+
+journal.window.sources.bluesky.row.action.manage = Bluesky నిర్వహించండి
+
+journal.window.sources.bluesky.row.action.open = Bluesky తెరవండి
+
+journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
+
+journal.window.sources.bluesky.waiting.meta = { $reason } ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.page.title = Bluesky, Atmosphere
+
+journal.window.sources.bluesky.page.lede = మీ నియంత్రణలో ఉన్న ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, కోట్‌లు, ప్రతిస్పందనలు, Standard.site వ్యాసాలను మీ జర్నల్‌లోకి తీసుకురండి.
+
+journal.window.sources.bluesky.trust.surface = సైన్ ఇన్ చేయడం వల్ల ఈ ఖాతా మీ నియంత్రణలో ఉందని మాత్రమే నిరూపితమవుతుంది. మీ జర్నల్ నేరుగా మీ ఖాతా హోస్ట్ నుండి పబ్లిక్ పోస్ట్‌లు, వ్యాసాలు, చర్యలను చదువుతుంది; మీ ఖాతాలో ఎప్పుడూ పోస్ట్ చేయదు, లైక్ చేయదు, ఏదీ మార్చదు. సైన్-ఇన్, సింక్‌లో sol pbc ఉండదు.
+
+journal.window.sources.bluesky.trust.summary = ఇది ఎలా పనిచేస్తుంది
+
+journal.window.sources.bluesky.trust.b1 = ఖాతా మీ నియంత్రణలో ఉందని ధృవీకరించడానికి మీ జర్నల్ గుర్తింపు సైన్-ఇన్ మాత్రమే అడుగుతుంది; సింక్ కోసం సైన్-ఇన్ టోకెన్‌ను ఉంచుకోదు.
+
+journal.window.sources.bluesky.trust.b2 = పోస్ట్ చేయడానికి, అప్‌లోడ్ చేయడానికి, డైరెక్ట్ మెసేజ్‌లు పంపడానికి లేదా అనుభవాలను పంచుకోవడానికి ఎటువంటి అనుమతి అడగదు. అనుభవాలను పంచుకోవడం వేరుగా ఉంటుంది; వీటిలో ఒకదాన్ని డిస్‌కనెక్ట్ చేసినా మరొకటి అలాగే పనిచేస్తుంది.
+
+journal.window.sources.bluesky.trust.b3 = ధృవీకరణ పూర్తయ్యాక, ఖాతా యొక్క శాశ్వత IDని ఉపయోగించి మీ జర్నల్ నేరుగా మీ ఖాతా హోస్ట్ నుండి పబ్లిక్ రికార్డ్‌లను చదువుతుంది. కాబట్టి మీరు హ్యాండిల్ మార్చినా లేదా హోస్ట్ మారినా మీ చరిత్ర అంతా ఒకేచోట ఉంటుంది.
+
+journal.window.sources.bluesky.trust.b4 = మీ జర్నల్ పంపే పబ్లిక్ అభ్యర్థనలను మీ ఖాతా హోస్ట్ చూస్తుంది. తీసుకొచ్చినదంతా మీ జర్నల్‌లోనే ఉంటుంది, మీరు ఎంచుకున్న మోడల్‌ను ఉపయోగించి మీ జర్నల్ దాన్ని సారాంశం చేస్తుంది.
+
+journal.window.sources.bluesky.connect.heading.first = ఖాతాను కనెక్ట్ చేయండి
+
+journal.window.sources.bluesky.connect.heading.another = మరో ఖాతాను కనెక్ట్ చేయండి
+
+journal.window.sources.bluesky.connect.another.note = కనెక్ట్ చేసిన ప్రతి ఖాతాకు దాని సొంత చరిత్ర ఎంపిక, సింక్ స్థితి, పాజ్ నియంత్రణలు ఉంటాయి.
+
+journal.window.sources.bluesky.connect.field.label = హ్యాండిల్ లేదా శాశ్వత ID
+
+journal.window.sources.bluesky.connect.field.placeholder = you.bsky.social లేదా మీ సొంత డొమైన్
+
+journal.window.sources.bluesky.connect.field.hint = Bluesky హ్యాండిల్‌లు, కస్టమ్ డొమైన్‌లు, సెల్ఫ్-హోస్టెడ్ Atmosphere ఖాతాలతో (లేదా did:plc / did:web IDతో) పనిచేస్తుంది.
+
+journal.window.sources.bluesky.connect.action = బ్రౌజర్‌లో ఖాతాను ధృవీకరించండి
+
+journal.window.sources.bluesky.waiting.heading = సైన్-ఇన్ కోసం వేచి ఉంది
+
+journal.window.sources.bluesky.waiting.body = మీ బ్రౌజర్‌లో { $handle } కోసం సైన్ ఇన్ పూర్తి చేసి, ఇక్కడికి తిరిగి రండి. మీరు మీ ఎంపికలను నిర్ధారించే వరకు ఏదీ సేవ్ చేయబడదు.
+
+journal.window.sources.bluesky.waiting.open = సైన్-ఇన్ పేజీని మళ్ళీ తెరవండి
+
+journal.window.sources.bluesky.waiting.cancel = సైన్-ఇన్ రద్దు చేయండి
+
+journal.window.sources.bluesky.waiting.fallback.summary = సైన్-ఇన్ ఆటోమేటిక్‌గా తిరిగి రాలేదా?
+
+journal.window.sources.bluesky.waiting.fallback.body = సైన్ ఇన్ చేసిన తర్వాత మీ బ్రౌజర్ రీడైరెక్ట్ అయిన పూర్తి వెబ్ చిరునామాను పేస్ట్ చేయండి.
+
+journal.window.sources.bluesky.waiting.fallback.label = రీడైరెక్ట్ వెబ్ చిరునామా
+
+journal.window.sources.bluesky.waiting.fallback.submit = ధృవీకరణ పూర్తి చేయండి
+
+journal.window.sources.bluesky.err.canceled = సైన్-ఇన్ రద్దు చేయబడింది. మీ జర్నల్‌లో ఏదీ చేర్చబడలేదు.
+
+journal.window.sources.bluesky.err.scope = సైన్-ఇన్ గుర్తింపుకు మాత్రమే ఉన్న అనుమతిని ఇవ్వలేదు, కాబట్టి మీ జర్నల్‌లో ఏదీ చేర్చబడలేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.bluesky.err.identity = సైన్ ఇన్ చేసిన ఖాతా { $handle } తో సరిపోలలేదు. మీ జర్నల్‌లో ఏదీ చేర్చబడలేదు.
+
+journal.window.sources.bluesky.err.notfound = { $handle } కోసం Atmosphere ఖాతా కనుగొనబడలేదు. స్పెల్లింగ్ సరిచూడండి లేదా మీ పూర్తి డొమైన్‌తో ప్రయత్నించండి.
+
+journal.window.sources.bluesky.err.unsupported = ఆ ఖాతా హోస్ట్ ప్రామాణిక Atmosphere సైన్-ఇన్‌కు మద్దతు ఇవ్వదు.
+
+journal.window.sources.bluesky.err.expired = ఆ సైన్-ఇన్ ప్రయత్నం గడువు ముగిసింది. ఖాతాను ధృవీకరించడానికి మళ్ళీ ప్రారంభించండి.
+
+journal.window.sources.bluesky.err.network = ప్రస్తుతం ఖాతా హోస్ట్‌ను చేరలేకపోయింది. మీ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.bluesky.err.already = { $account } ఇప్పటికే మీ జర్నల్‌తో కనెక్ట్ అయి ఉంది.
+
+journal.window.sources.bluesky.err.busy = మరో Bluesky సైన్-ఇన్ ఇప్పటికే కొనసాగుతోంది. ముందుగా దాన్ని పూర్తి చేయండి లేదా రద్దు చేయండి.
+
+journal.window.sources.bluesky.err.callback = ఆ వెబ్ చిరునామా ఈ సైన్-ఇన్ ప్రయత్నంతో సరిపోలలేదు. పూర్తి రీడైరెక్ట్ చిరునామాను పేస్ట్ చేయండి లేదా మళ్ళీ ప్రారంభించండి.
+
+journal.window.sources.bluesky.err.load = ప్రస్తుతం Bluesky ఖాతాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.sources.bluesky.confirm.verified.heading = ఖాతా ధృవీకరించబడింది
+
+journal.window.sources.bluesky.confirm.verified.note = మీ జర్నల్‌లో ఇంకా ఏదీ చేర్చబడలేదు. ఏవి తీసుకురావాలో కింద ఎంచుకోండి.
+
+journal.window.sources.bluesky.confirm.fact.account = ఖాతా
+
+journal.window.sources.bluesky.confirm.fact.host = ఖాతా హోస్ట్
+
+journal.window.sources.bluesky.confirm.fact.did = శాశ్వత ID
+
+journal.window.sources.bluesky.confirm.fact.signin = సైన్-ఇన్
+
+journal.window.sources.bluesky.confirm.fact.signin.val = గుర్తింపు రుజువు ధృవీకరించబడింది
+
+journal.window.sources.bluesky.confirm.kinds.heading = ఏవి తీసుకురావాలి
+
+journal.window.sources.bluesky.confirm.group.writing = మీ రచనలు
+
+journal.window.sources.bluesky.confirm.group.reactions = మీ ప్రతిస్పందనలు
+
+journal.window.sources.bluesky.kind.post = పోస్ట్‌లు, రిప్లైలు, కోట్‌లు
+
+journal.window.sources.bluesky.kind.article = Standard.site వ్యాసాలు
+
+journal.window.sources.bluesky.kind.repost = రీపోస్ట్‌లు
+
+journal.window.sources.bluesky.kind.like = లైక్‌లు
+
+journal.window.sources.bluesky.kind.reaction.note = అసలు రచయిత నుండి వేరుగా, మీ చర్యగా ఉంచబడుతుంది.
+
+journal.window.sources.bluesky.confirm.count.found = { $count } కనుగొనబడ్డాయి
+
+journal.window.sources.bluesky.confirm.count.unknown = మొదటిసారి చదివిన తర్వాత సంఖ్య అందుబాటులో ఉంటుంది
+
+journal.window.sources.bluesky.confirm.zero.note = ప్రస్తుతం 0 అంశాలు ఉన్న ఎంచుకున్న రకం భవిష్యత్ కార్యకలాపాల కోసం ఆన్‌లో ఉంటుంది.
+
+journal.window.sources.bluesky.confirm.kinds.err = తీసుకురావడానికి కనీసం ఒక రకాన్ని ఎంచుకోండి.
+
+journal.window.sources.bluesky.confirm.unsupported.summary = ఈ ఖాతాలోని మరో { $count } కలెక్షన్‌లు తీసుకురాబడవు
+
+journal.window.sources.bluesky.confirm.unsupported.body = మీ జర్నల్ ఈ కలెక్షన్‌లను సేవ్ చేయకుండా వదిలివేస్తుంది:
+
+journal.window.sources.bluesky.confirm.range.heading = ఈ రోజుకు ముందువి
+
+journal.window.sources.bluesky.confirm.range.all.sub = మీరు ఎంచుకున్న రకాలలో మిగిలి ఉన్న ప్రతి అంశం
+
+journal.window.sources.bluesky.confirm.range.future = ఇకపై నుండి మాత్రమే
+
+journal.window.sources.bluesky.confirm.range.future.sub = మీరు నిర్ధారించిన క్షణం నుండి ప్రారంభమవుతుంది; పాతవి, వెనుక తేదీ ఉన్న అంశాలు మినహాయించబడతాయి
+
+journal.window.sources.bluesky.confirm.host.limit = మీ ఖాతా హోస్ట్ ప్రస్తుతం ఉన్నవాటిని మాత్రమే ఉంచుతుంది. మొదటిసారి చదవడానికి ముందే తొలగించిన పోస్ట్‌లు, లైక్ తీసివేసిన అంశాలు, సరిచూపుల మధ్య జరిగిన మునుపటి మార్పులను తిరిగి పొందలేము.
+
+journal.window.sources.bluesky.confirm.est.heading = ఈ ఎంపికతో ప్రాసెస్ అయ్యేవి
+
+journal.window.sources.bluesky.confirm.est.segments = { $count } సెగ్మెంట్‌లు
+
+journal.window.sources.bluesky.confirm.est.days = { $count } రోజులు
+
+journal.window.sources.bluesky.confirm.est.thoughts = { $count } ఆలోచనలు
+
+journal.window.sources.bluesky.confirm.est.gloss.before = పాత చరిత్ర కొత్త వాటితో మొదలవుతుంది, ఈ రోజు జర్నల్ పనికి ప్రాధాన్యత ఇస్తుంది. మీరు దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = అంచనా ఇంకా తెలియదు
+
+journal.window.sources.bluesky.confirm.est.unknown.before = ఖాతా చరిత్రను చదువుతున్నప్పుడు మీ జర్నల్ సెగ్మెంట్‌లు, రోజులు, ఆలోచనలను లెక్కిస్తుంది. పాత చరిత్ర ఈ రోజు పనికి ప్రాధాన్యత ఇస్తుంది, దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: 
+
+journal.window.sources.bluesky.confirm.action.history = ఖాతాను చేర్చి చరిత్రను తీసుకురండి
+
+journal.window.sources.bluesky.confirm.action.count = ఖాతాను చేర్చి { $count } అంశాలను తీసుకురండి
+
+journal.window.sources.bluesky.confirm.action.future = ఖాతాను చేర్చి ఇప్పటి నుండి ప్రారంభించండి
+
+journal.window.sources.bluesky.confirm.action.cancel = చేర్చకుండా రద్దు చేయండి
+
+journal.window.sources.bluesky.acct.details.summary = ఖాతా వివరాలు
+
+journal.window.sources.bluesky.acct.details.with.unsupported = ఖాతా వివరాలు · { $count } కలెక్షన్‌లు తీసుకురాబడవు
+
+journal.window.sources.bluesky.acct.did.note = మీరు హ్యాండిల్ పేరు మార్చినా లేదా హోస్ట్ మారినా ఈ శాశ్వత IDని అనుసరిస్తుంది.
+
+journal.window.sources.bluesky.prog.known = మొత్తం { $target }లో { $fetched } అంశాలను తీసుకొస్తోంది
+
+journal.window.sources.bluesky.prog.open = అంశాలను తీసుకొస్తోంది (ఇప్పటివరకు { $fetched })
+
+journal.window.sources.bluesky.prog.col.post = పోస్ట్‌లను చదువుతోంది
+
+journal.window.sources.bluesky.prog.col.article = Standard.site వ్యాసాలను చదువుతోంది
+
+journal.window.sources.bluesky.prog.col.repost = రీపోస్ట్‌లను చదువుతోంది
+
+journal.window.sources.bluesky.prog.col.like = లైక్‌లను చదువుతోంది
+
+journal.window.sources.bluesky.prog.sep.before = తీసుకురావడం ఇక్కడ జరుగుతుంది; పాత చరిత్ర ప్రాసెసింగ్ వేరుగా నడుస్తుంది, దీన్ని ఇక్కడ పాజ్ చేయవచ్చు: 
+
+journal.window.sources.bluesky.prog.sep.after = . పాత ప్రాసెసింగ్ పాజ్ అయి ఉన్నప్పటికీ ఈ రోజు కొత్త అంశాలు వస్తూనే ఉంటాయి.
+
+journal.window.sources.bluesky.state.empty = కనెక్ట్ అయి తాజాగా ఉంది. ఈ ఖాతాలో ఇప్పటివరకు సరిపోలే అంశాలు 0 ఉన్నాయి.
+
+journal.window.sources.bluesky.state.partial = కొంత చరిత్ర రావడం ఇంకా పూర్తి కాలేదు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు చదవడానికి సిద్ధంగా ఉన్నాయి.
+
+journal.window.sources.bluesky.state.media.pending = { $count } మీడియా జోడింపులు ఇంకా వస్తున్నాయి లేదా ప్రాసెస్ అవుతున్నాయి.
+
+journal.window.sources.bluesky.state.media.missing = ఖాతా హోస్ట్ నుండి { $count } మీడియా జోడింపులను పొందలేకపోయింది. వాటి పోస్ట్‌లు మీ జర్నల్‌లో అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.state.unreadable = { $count } రికార్డ్‌లను చదవలేకపోయింది, వాటిని దాటవేసింది.
+
+journal.window.sources.bluesky.state.ratelimit = మీ ఖాతా హోస్ట్ మీ జర్నల్‌ను వేగం తగ్గించమని కోరింది. { $when } తర్వాత అది ఆటోమేటిక్‌గా కొనసాగుతుంది.
+
+journal.window.sources.bluesky.state.ratelimit.plain = మీ ఖాతా హోస్ట్ మీ జర్నల్‌ను వేగం తగ్గించమని కోరింది. అది ఆటోమేటిక్‌గా కొనసాగుతుంది.
+
+journal.window.sources.bluesky.state.offline = చివరిసారి సరిచూసినప్పుడు { $pds } ను చేరలేకపోయింది. అది అందుబాటులోకి వచ్చినప్పుడు మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.sources.bluesky.state.paused = ఈ ఖాతా పాజ్ అయి ఉంది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.state.attn.host = ఇటీవలి సరిచూపుల్లో { $pds } ను చేరలేకపోయింది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.state.attn.host.short = ఇటీవలి సరిచూపుల్లో { $pds } ను చేరలేకపోయింది.
+
+journal.window.sources.bluesky.state.attn.account = { $account } కోసం పబ్లిక్ రికార్డ్‌లను దాని హోస్ట్ నుండి చదవలేకపోయింది. ఆ ఖాతా ప్రస్తుత హోస్ట్‌లో యాక్టివ్‌గా, అందుబాటులో ఉందో సరిచూడండి లేదా ఖాతాను మళ్ళీ ధృవీకరించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.state.attn.account.short = { $account } కోసం పబ్లిక్ రికార్డ్‌లను దాని హోస్ట్ నుండి చదవలేకపోయింది.
+
+journal.window.sources.bluesky.fact.in.journal = మీ జర్నల్‌లో
+
+journal.window.sources.bluesky.fact.counts = { $posts } పోస్ట్‌లు · { $articles } వ్యాసాలు · { $reposts } రీపోస్ట్‌లు · { $likes } లైక్‌లు
+
+journal.window.sources.bluesky.fact.bringing = తీసుకొస్తున్నవి
+
+journal.window.sources.bluesky.fact.last.check = చివరి విజయవంతమైన సరిచూపు
+
+journal.window.sources.bluesky.fact.last.check.none = ఇంకా పూర్తి కాలేదు
+
+journal.window.sources.bluesky.fact.removed = మీరు తొలగించినవి
+
+journal.window.sources.bluesky.fact.removed.val = { $count } అంశాలు (తర్వాతి సింక్‌లో తిరిగి రావు)
+
+journal.window.sources.bluesky.fact.since = { $date } నుండి
+
+journal.window.sources.bluesky.action.check = ఇప్పుడు సరిచూడండి
+
+journal.window.sources.bluesky.action.change = స్వీకరించేవి మార్చండి
+
+journal.window.sources.bluesky.action.pause = పాజ్ చేయండి
+
+journal.window.sources.bluesky.action.resume = కొనసాగించండి
+
+journal.window.sources.bluesky.action.verify = ఖాతాను మళ్ళీ ధృవీకరించండి
+
+journal.window.sources.bluesky.action.reconnect = మళ్ళీ కనెక్ట్ చేయండి
+
+journal.window.sources.bluesky.widen.intro = కాలపరిధిని పెంచడం లేదా ఒక రకాన్ని ఆన్ చేయడం వల్ల లేనివి తీసుకురాబడతాయి. కాలపరిధిని తగ్గించడం లేదా ఒక రకాన్ని ఆఫ్ చేయడం కొత్త కార్యకలాపాలకు మాత్రమే వర్తిస్తుంది; ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
+
+journal.window.sources.bluesky.widen.save = మార్పులు సేవ్ చేయండి
+
+journal.window.sources.bluesky.widen.cancel = ప్రస్తుత ఎంపికనే ఉంచండి
+
+journal.window.sources.bluesky.footer.edits = ఇప్పటికే మీ జర్నల్‌లో ఉన్న పోస్ట్ లేదా వ్యాసంలో చేసిన మార్పులు ఇక్కడ అప్‌డేట్ అవుతాయి. ఒకసారి తీసుకొచ్చాక, Bluesky లేదా మీ ఖాతా హోస్ట్‌లో తొలగించిన లేదా వెనక్కి తీసుకున్న అంశాలు మీ జర్నల్‌లో అలాగే ఉంటాయి.
+
+journal.window.sources.bluesky.footer.trash = మీ జర్నల్ నుండి పోస్ట్, వ్యాసం లేదా చర్యను తొలగించడానికి, ట్రాన్స్క్రిప్ట్‌లలో ఆ రోజున దాన్ని తెరిచి ట్రాష్‌కు తరలించండి. తొలగించిన అంశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
+
+journal.window.sources.bluesky.disc.title = { $account } డిస్‌కనెక్ట్ చేయాలా?
+
+journal.window.sources.bluesky.disc.safe.one = { $account } నుండి ఇప్పటికే తీసుకొచ్చినదంతా మీ జర్నల్‌లో అలాగే ఉంటుంది.
+
+journal.window.sources.bluesky.disc.safe.many = { $account } నుండి ఇప్పటికే తీసుకొచ్చినదంతా మీ జర్నల్‌లో అలాగే ఉంటుంది, మీ ఇతర కనెక్ట్ చేసిన ఖాతాలపై ఎలాంటి ప్రభావం ఉండదు.
+
+journal.window.sources.bluesky.disc.changes = కొత్త పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనల కోసం { $account } ను సరిచూడడం మీ జర్నల్ ఆపివేస్తుంది. అనుభవాలను పంచుకోవడం వేరుగా ఉంటుంది, దానిపై ఎలాంటి ప్రభావం ఉండదు.
+
+journal.window.sources.bluesky.disc.reopen = ఈ ఖాతాను మీరు తర్వాత ఎప్పుడైనా మళ్ళీ కనెక్ట్ చేయవచ్చు.
+
+journal.window.sources.bluesky.disc.confirm = { $account } డిస్‌కనెక్ట్ చేయండి
+
+journal.window.sources.bluesky.disc.cancel = కనెక్ట్ చేసి ఉంచండి
+
+journal.window.sources.bluesky.disc.receipt = { $account } డిస్‌కనెక్ట్ అయింది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.

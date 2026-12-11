@@ -486,6 +486,9 @@ test('try again replaces the error with the device it gets back', async () => {
       if (url === '/app/settings/api/garmin') {
         return { status: 200, json: async () => ({ available: true, connected: false, syncing: false }) };
       }
+      if (url === '/app/settings/api/bluesky') {
+        return { status: 200, json: async () => ({ accounts: [] }) };
+      }
       if (url === '/app/sources/api/email') {
         return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       }
@@ -516,6 +519,7 @@ test('try again replaces the error with the device it gets back', async () => {
     '/app/settings/api/plaud',
     '/app/settings/api/granola',
     '/app/settings/api/garmin',
+    '/app/settings/api/bluesky',
     '/app/sources/api/email',
     '/app/sources/photos/api/state',
     '/app/sources/api/folders',
@@ -582,12 +586,13 @@ test('unified journal syncs band lists Photos, Email, Granola, Plaud, and Garmin
     assert.strictEqual(syncs.querySelector('.sources-syncs-title').textContent, heading);
     assert.strictEqual(root.querySelectorAll('a').some((a) => String(a.getAttribute('href') || '').includes('#sync')), false, 'zero links to /app/settings/#sync');
     const rows = syncs.querySelectorAll('.sources-sync-row');
-    assert.deepStrictEqual(rows.map((r) => r.getAttribute('data-sync')), ['photos', 'email', 'granola', 'plaud', 'garmin']);
+    assert.deepStrictEqual(rows.map((r) => r.getAttribute('data-sync')), ['photos', 'email', 'granola', 'plaud', 'garmin', 'bluesky']);
     assert.strictEqual(rows[0].querySelector('.sources-sync-action-photos').getAttribute('href'), '/app/sources/photos');
     assert.strictEqual(rows[1].querySelector('.sources-sync-action-email').getAttribute('href'), '/app/sources/email');
     assert.strictEqual(rows[2].querySelector('.sources-sync-action-granola').getAttribute('href'), '/app/sources/granola');
     assert.strictEqual(rows[3].querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
     assert.strictEqual(rows[4].querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
+    assert.strictEqual(rows[5].querySelector('.sources-sync-action-bluesky').getAttribute('href'), '/app/sources/bluesky');
     rows.forEach((r) => {
       assert.strictEqual(r.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
     });
@@ -740,6 +745,9 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
       if (url === '/app/settings/api/garmin') {
         return { status: 200, json: async () => ({ available: true, connected: false, syncing: false }) };
       }
+      if (url === '/app/settings/api/bluesky') {
+        return { status: 200, json: async () => ({ accounts: [] }) };
+      }
       if (url === '/app/sources/api/email') {
         return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       }
@@ -783,6 +791,7 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
     '/app/settings/api/plaud',
     '/app/settings/api/granola',
     '/app/settings/api/garmin',
+    '/app/settings/api/bluesky',
     '/app/sources/api/email',
     '/app/sources/photos/api/state',
     '/app/sources/api/folders',
@@ -1358,6 +1367,7 @@ test('photos sync row stays visible across empty, folder/import, legacy, disable
         }
         if (url === '/app/sources/api/email') return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
         if (url === '/app/settings/api/garmin') return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
+        if (url === '/app/settings/api/bluesky') return { status: 200, json: async () => ({ accounts: [] }) };
         if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
         if (url.startsWith('/app/import/api/list')) return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
         if (url === '/app/sources/api/catalog') return { status: 200, json: async () => ({ version: 1, waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 }, syncs: [], categories: [], importers: [], devices: [], devices_unavailable: false, device_sources: [] }) };
@@ -1626,6 +1636,7 @@ test('concept 1A catalog 404 degrades silently without error/retry; 500 shows re
       if (url === '/app/network/api/clients') return { status: 200, json: async () => ({ clients: [] }) };
       if (url === '/app/settings/api/plaud' || url === '/app/settings/api/granola') return { status: 200, json: async () => ({ connected: false, syncing: false }) };
       if (url === '/app/settings/api/garmin') return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
+      if (url === '/app/settings/api/bluesky') return { status: 200, json: async () => ({ accounts: [] }) };
       if (url === '/app/sources/api/email') return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ reason_code: 'photos_library_disabled' }) };
       if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
@@ -1900,6 +1911,9 @@ test('progressive load paints loading state immediately and renders devices whil
       if (url === '/app/settings/api/garmin') {
         return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
       }
+      if (url === '/app/settings/api/bluesky') {
+        return { status: 200, json: async () => ({ accounts: [] }) };
+      }
       if (url === '/app/sources/api/email') {
         return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       }
@@ -1934,6 +1948,47 @@ test('progressive load paints loading state immediately and renders devices whil
   assert.deepStrictEqual(readyCalls, ['content'], 'ready is still reported only once');
 });
 
+test('Bluesky sync row covers steady, multi-account, syncing, paused, off, unavailable, and waiting-on-you attention', () => {
+  const t = (key, args) => globalThis.JournalI18n.render(key, args || []);
+  const ready = render({
+    clients: ok([]),
+    bluesky: { status: 200, body: { accounts: [] } },
+  });
+  assert.strictEqual(ready.querySelector('[data-sync="bluesky"]').querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
+
+  const steadyMany = render({
+    clients: ok([]),
+    bluesky: {
+      status: 200,
+      body: {
+        accounts: [
+          { did: 'did:plc:1', handle: 'a.bsky.social', connected: true, paused: false, state: 'on', phase: 'steady', counts: { post: 4, article: 1, repost: 0, like: 5 }, last_success: iso(NOW - 10 * MIN) },
+          { did: 'did:plc:2', handle: 'b.example', connected: true, paused: false, state: 'on', phase: 'steady', counts: { post: 2, article: 0, repost: 1, like: 0 }, last_success: iso(NOW - 5 * MIN) },
+        ],
+      },
+    },
+  });
+  const manyRow = steadyMany.querySelector('[data-sync="bluesky"]');
+  assert.strictEqual(manyRow.querySelector('.ss-pill').getAttribute('data-state'), 'on');
+  assert.ok(manyRow.textContent.includes(t('journal.window.sources.bluesky.row.steady.many', [['accounts', '2'], ['count', '13'], ['when', '5 min ago']])));
+
+  const attn = render({
+    clients: ok([]),
+    bluesky: {
+      status: 200,
+      body: {
+        accounts: [
+          { did: 'did:plc:1', handle: 'a.bsky.social', pds: 'https://bsky.social', connected: true, paused: false, state: 'needs_attention', phase: 'needs_attention', error: { code: 'pds_unreachable' }, counts: { post: 4 } },
+        ],
+      },
+    },
+  });
+  assert.strictEqual(attn.querySelector('[data-sync="bluesky"]').querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  const waitRow = attn.querySelector('[data-waiting-id="waiting-bluesky|did:plc:1"]');
+  assert.notStrictEqual(waitRow, null, 'Bluesky attention surfaces in waiting-on-you strip');
+  assert.strictEqual(waitRow.querySelector('a').getAttribute('href'), '/app/sources/bluesky');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {
@@ -1947,6 +2002,7 @@ test('progressive load paints loading state immediately and renders devices whil
   passed += await require(path.join(__dirname, 'granola_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'plaud_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'garmin_source_dom.js'))(path.join(__dirname, '..'));
+  passed += await require(path.join(__dirname, 'bluesky_source_dom.js'))(path.join(__dirname, '..'));
   console.log('DOM CASES: ' + passed + ' passed');
 })().catch((error) => {
   console.error(error);

@@ -6851,3 +6851,293 @@ journal.window.sources.folders.photos.review.empty = इस टैब में 
 journal.window.sources.folders.photos.review.loading = समीक्षा के लिए फ़ोटो लोड हो रही हैं…
 
 journal.window.sources.folders.photos.review.show.more = और दिखाएँ ({ $remaining } बाकी)
+
+journal.window.sources.bluesky.activity.like = { $account } ने { $subject } की एक पोस्ट लाइक की।
+
+journal.window.sources.bluesky.activity.repost = { $account } ने { $subject } की एक पोस्ट रीपोस्ट की।
+
+journal.window.sources.bluesky.activity.article = { $account } ने "{ $title }" प्रकाशित किया।
+
+journal.window.sources.bluesky.activity.credited.article = { $account } ने "{ $title }" प्रकाशित किया, जिसका श्रेय { $writer } को दिया गया।
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = आपके Bluesky और Atmosphere खातों से सार्वजनिक पोस्ट, जवाब, प्रतिक्रियाएँ और Standard.site लेख
+
+journal.window.sources.bluesky.row.ready = अपनी सार्वजनिक पोस्ट, लेख और प्रतिक्रियाएँ लाने के लिए Bluesky या Atmosphere खाता कनेक्ट करें।
+
+journal.window.sources.bluesky.row.syncing.known = { $account }: { $total } में से { $done } आइटम लाए जा रहे हैं।
+
+journal.window.sources.bluesky.row.syncing.open = { $account }: आइटम लाए जा रहे हैं (अब तक { $done })।
+
+journal.window.sources.bluesky.row.syncing.link = स्थिति में पुराने इतिहास की प्रगति देखें
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 आइटम · आखिरी जाँच { $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · आपके जर्नल में { $count } आइटम · आखिरी जाँच { $when }
+
+journal.window.sources.bluesky.row.steady.many = { $accounts } खाते · आपके जर्नल में { $count } आइटम · आखिरी जाँच { $when }
+
+journal.window.sources.bluesky.row.paused = { $account } रुका है। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.row.retrying = { $account } खाते के होस्ट की प्रतीक्षा कर रहा है और अपने आप फिर कोशिश करेगा।
+
+journal.window.sources.bluesky.row.attention.one = { $account } पर ध्यान देने की ज़रूरत है। कुछ नया नहीं आ रहा; आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.row.attention.many = { $total } में से { $attention } खातों पर ध्यान देने की ज़रूरत है।
+
+journal.window.sources.bluesky.row.off = कनेक्शन टूटा है। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.row.action.connect = Bluesky कनेक्ट करें
+
+journal.window.sources.bluesky.row.action.manage = Bluesky प्रबंधित करें
+
+journal.window.sources.bluesky.row.action.open = Bluesky खोलें
+
+journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
+
+journal.window.sources.bluesky.waiting.meta = { $reason } आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.page.title = Bluesky और Atmosphere
+
+journal.window.sources.bluesky.page.lede = आपके नियंत्रण वाले खातों से सार्वजनिक पोस्ट, जवाब, कोट, प्रतिक्रियाएँ और Standard.site लेख अपने जर्नल में लाएँ।
+
+journal.window.sources.bluesky.trust.surface = साइन इन करना सिर्फ़ यह साबित करता है कि यह खाता आपके नियंत्रण में है। आपका जर्नल सीधे आपके खाते के होस्ट से सार्वजनिक पोस्ट, लेख और क्रियाएँ पढ़ता है और आपके खाते पर कभी कुछ पोस्ट, लाइक या बदलाव नहीं करता। sol pbc साइन-इन और सिंक में शामिल नहीं है।
+
+journal.window.sources.bluesky.trust.summary = यह कैसे काम करता है
+
+journal.window.sources.bluesky.trust.b1 = आपका जर्नल सिर्फ़ यह सत्यापित करने के लिए पहचान साइन-इन माँगता है कि खाता आपके नियंत्रण में है; साइन-इन टोकन सिंक के लिए नहीं रखा जाता।
+
+journal.window.sources.bluesky.trust.b2 = पोस्ट करने, अपलोड करने, सीधे संदेश भेजने या अनुभव साझा करने की कोई अनुमति नहीं माँगी जाती। अनुभव साझा करने की सुविधा अलग रहती है, और किसी एक का कनेक्शन तोड़ने पर भी दूसरा काम करता रहता है।
+
+journal.window.sources.bluesky.trust.b3 = सत्यापन के बाद आपका जर्नल खाते की स्थायी ID का उपयोग करके सीधे आपके खाते के होस्ट से सार्वजनिक रिकॉर्ड पढ़ता है, इसलिए हैंडल या होस्ट बदलने पर भी आपका इतिहास एक साथ रहता है।
+
+journal.window.sources.bluesky.trust.b4 = आपका जर्नल आपके खाते के होस्ट को जो सार्वजनिक अनुरोध भेजता है, वे उसे दिखते हैं। लाया गया हर आइटम आपके जर्नल में रहता है, और आपका जर्नल आपके चुने मॉडल से इसका सार तैयार करता है।
+
+journal.window.sources.bluesky.connect.heading.first = खाता कनेक्ट करें
+
+journal.window.sources.bluesky.connect.heading.another = एक और खाता कनेक्ट करें
+
+journal.window.sources.bluesky.connect.another.note = हर कनेक्ट किए गए खाते का अपना इतिहास विकल्प, सिंक स्थिति और रोकने का नियंत्रण अलग होता है।
+
+journal.window.sources.bluesky.connect.field.label = हैंडल या स्थायी ID
+
+journal.window.sources.bluesky.connect.field.placeholder = you.bsky.social या आपका अपना डोमेन
+
+journal.window.sources.bluesky.connect.field.hint = Bluesky हैंडल, कस्टम डोमेन और सेल्फ़-होस्टेड Atmosphere खातों (या did:plc / did:web ID) के साथ काम करता है।
+
+journal.window.sources.bluesky.connect.action = ब्राउज़र में खाता सत्यापित करें
+
+journal.window.sources.bluesky.waiting.heading = साइन-इन की प्रतीक्षा है
+
+journal.window.sources.bluesky.waiting.body = अपने ब्राउज़र में { $handle } के लिए साइन इन पूरा करें, फिर यहाँ लौटें। आपके विकल्पों की पुष्टि करने तक कुछ भी सहेजा नहीं जाता।
+
+journal.window.sources.bluesky.waiting.open = साइन-इन पेज फिर खोलें
+
+journal.window.sources.bluesky.waiting.cancel = साइन-इन रद्द करें
+
+journal.window.sources.bluesky.waiting.fallback.summary = साइन-इन अपने आप वापस नहीं लौटा?
+
+journal.window.sources.bluesky.waiting.fallback.body = साइन इन के बाद आपका ब्राउज़र जिस वेब पते पर गया, वह पूरा पता यहाँ पेस्ट करें।
+
+journal.window.sources.bluesky.waiting.fallback.label = रीडायरेक्ट वेब पता
+
+journal.window.sources.bluesky.waiting.fallback.submit = सत्यापन पूरा करें
+
+journal.window.sources.bluesky.err.canceled = साइन-इन रद्द कर दिया गया। आपके जर्नल में कुछ भी नहीं जोड़ा गया।
+
+journal.window.sources.bluesky.err.scope = साइन-इन से सिर्फ़ पहचान की अनुमति नहीं मिली, इसलिए आपके जर्नल में कुछ भी नहीं जोड़ा गया। फिर कोशिश करें।
+
+journal.window.sources.bluesky.err.identity = जिस खाते से साइन इन हुआ वह { $handle } से मेल नहीं खाता। आपके जर्नल में कुछ भी नहीं जोड़ा गया।
+
+journal.window.sources.bluesky.err.notfound = { $handle } के लिए कोई Atmosphere खाता नहीं मिला। वर्तनी जाँचें या अपना पूरा डोमेन आज़माएँ।
+
+journal.window.sources.bluesky.err.unsupported = उस खाते का होस्ट मानक Atmosphere साइन-इन का समर्थन नहीं करता।
+
+journal.window.sources.bluesky.err.expired = साइन-इन की उस कोशिश की अवधि खत्म हो गई। खाता सत्यापित करने के लिए फिर से शुरू करें।
+
+journal.window.sources.bluesky.err.network = अभी खाते के होस्ट से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।
+
+journal.window.sources.bluesky.err.already = { $account } पहले से आपके जर्नल से कनेक्ट है।
+
+journal.window.sources.bluesky.err.busy = एक और Bluesky साइन-इन पहले से जारी है। पहले उसे पूरा या रद्द करें।
+
+journal.window.sources.bluesky.err.callback = यह वेब पता साइन-इन की इस कोशिश से मेल नहीं खाता। पूरा रीडायरेक्ट पता पेस्ट करें या फिर से शुरू करें।
+
+journal.window.sources.bluesky.err.load = अभी Bluesky खाते लोड नहीं हो सके। फिर कोशिश करें।
+
+journal.window.sources.bluesky.confirm.verified.heading = खाता सत्यापित हुआ
+
+journal.window.sources.bluesky.confirm.verified.note = अभी आपके जर्नल में कुछ भी नहीं जोड़ा गया है। नीचे चुनें कि क्या लाना है।
+
+journal.window.sources.bluesky.confirm.fact.account = खाता
+
+journal.window.sources.bluesky.confirm.fact.host = खाते का होस्ट
+
+journal.window.sources.bluesky.confirm.fact.did = स्थायी ID
+
+journal.window.sources.bluesky.confirm.fact.signin = साइन-इन
+
+journal.window.sources.bluesky.confirm.fact.signin.val = पहचान का प्रमाण सत्यापित
+
+journal.window.sources.bluesky.confirm.kinds.heading = क्या लाना है
+
+journal.window.sources.bluesky.confirm.group.writing = आपका लेखन
+
+journal.window.sources.bluesky.confirm.group.reactions = आपकी प्रतिक्रियाएँ
+
+journal.window.sources.bluesky.kind.post = पोस्ट, जवाब और कोट
+
+journal.window.sources.bluesky.kind.article = Standard.site लेख
+
+journal.window.sources.bluesky.kind.repost = रीपोस्ट
+
+journal.window.sources.bluesky.kind.like = लाइक
+
+journal.window.sources.bluesky.kind.reaction.note = मूल लेखक से अलग, आपकी क्रिया के रूप में रखा जाता है।
+
+journal.window.sources.bluesky.confirm.count.found = { $count } मिले
+
+journal.window.sources.bluesky.confirm.count.unknown = पहली बार पढ़ने के बाद गिनती दिखेगी
+
+journal.window.sources.bluesky.confirm.zero.note = अभी 0 आइटम वाला चुना गया प्रकार भविष्य की गतिविधि के लिए चालू रहता है।
+
+journal.window.sources.bluesky.confirm.kinds.err = लाने के लिए कम से कम एक प्रकार चुनें।
+
+journal.window.sources.bluesky.confirm.unsupported.summary = इस खाते के { $count } अन्य संग्रह नहीं लाए जाते
+
+journal.window.sources.bluesky.confirm.unsupported.body = आपका जर्नल इन संग्रहों को सहेजे बिना अनदेखा कर देता है:
+
+journal.window.sources.bluesky.confirm.range.heading = आज से पहले का
+
+journal.window.sources.bluesky.confirm.range.all.sub = आपके चुने प्रकारों में अभी मौजूद हर आइटम
+
+journal.window.sources.bluesky.confirm.range.future = सिर्फ़ अब से आगे का
+
+journal.window.sources.bluesky.confirm.range.future.sub = आपकी पुष्टि के पल से शुरू होता है; पुराने और पिछली तारीख वाले आइटम बाहर रहते हैं
+
+journal.window.sources.bluesky.confirm.host.limit = आपके खाते के होस्ट पर सिर्फ़ वही रहता है जो अभी मौजूद है। पहली बार पढ़ने से पहले मिटाई गई पोस्ट, हटाए गए लाइक और जाँचों के बीच हुए पिछले बदलाव वापस नहीं लाए जा सकते।
+
+journal.window.sources.bluesky.confirm.est.heading = इस विकल्प से किसकी प्रोसेसिंग होगी
+
+journal.window.sources.bluesky.confirm.est.segments = { $count } खंड
+
+journal.window.sources.bluesky.confirm.est.days = { $count } दिन
+
+journal.window.sources.bluesky.confirm.est.thoughts = { $count } विचार
+
+journal.window.sources.bluesky.confirm.est.gloss.before = पुराने इतिहास की प्रोसेसिंग सबसे नए से शुरू होती है और आज के जर्नल के काम को प्राथमिकता देती है। इसे रोकने के लिए देखें: 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = अनुमान अभी ज्ञात नहीं है
+
+journal.window.sources.bluesky.confirm.est.unknown.before = खाते का इतिहास पढ़ते समय आपका जर्नल खंड, दिन और विचार गिनेगा। पुराना इतिहास आज के काम को प्राथमिकता देता है। इसे रोकने के लिए देखें: 
+
+journal.window.sources.bluesky.confirm.action.history = खाता जोड़ें और इतिहास लाएँ
+
+journal.window.sources.bluesky.confirm.action.count = खाता जोड़ें और { $count } आइटम लाएँ
+
+journal.window.sources.bluesky.confirm.action.future = खाता जोड़ें और अभी से शुरू करें
+
+journal.window.sources.bluesky.confirm.action.cancel = जोड़े बिना रद्द करें
+
+journal.window.sources.bluesky.acct.details.summary = खाते का विवरण
+
+journal.window.sources.bluesky.acct.details.with.unsupported = खाते का विवरण · { $count } संग्रह नहीं लाए गए
+
+journal.window.sources.bluesky.acct.did.note = हैंडल या होस्ट बदलने पर भी यह इसी स्थायी ID से जुड़ा रहता है।
+
+journal.window.sources.bluesky.prog.known = { $target } में से { $fetched } आइटम लाए जा रहे हैं
+
+journal.window.sources.bluesky.prog.open = आइटम लाए जा रहे हैं (अब तक { $fetched })
+
+journal.window.sources.bluesky.prog.col.post = पोस्ट पढ़ी जा रही हैं
+
+journal.window.sources.bluesky.prog.col.article = Standard.site लेख पढ़े जा रहे हैं
+
+journal.window.sources.bluesky.prog.col.repost = रीपोस्ट पढ़े जा रहे हैं
+
+journal.window.sources.bluesky.prog.col.like = लाइक पढ़े जा रहे हैं
+
+journal.window.sources.bluesky.prog.sep.before = आइटम यहाँ लाए जाते हैं; पुराने इतिहास की प्रोसेसिंग अलग से चलती है। इसे रोकने के लिए देखें: 
+
+journal.window.sources.bluesky.prog.sep.after = । पुराने इतिहास की प्रोसेसिंग रुकी रहने पर भी आज के नए आइटम आते रहते हैं।
+
+journal.window.sources.bluesky.state.empty = कनेक्ट है और पूरी तरह अपडेट है। इस खाते में अब तक 0 मेल खाने वाले आइटम हैं।
+
+journal.window.sources.bluesky.state.partial = कुछ इतिहास अभी पूरी तरह नहीं आया है। आपके जर्नल में पहले से मौजूद आइटम पढ़ने के लिए तैयार हैं।
+
+journal.window.sources.bluesky.state.media.pending = { $count } मीडिया अटैचमेंट अभी आ रहे हैं या प्रोसेस हो रहे हैं।
+
+journal.window.sources.bluesky.state.media.missing = खाते के होस्ट से { $count } मीडिया अटैचमेंट नहीं लाए जा सके। उनकी पोस्ट आपके जर्नल में बनी रहती हैं।
+
+journal.window.sources.bluesky.state.unreadable = { $count } रिकॉर्ड पढ़े नहीं जा सके और छोड़ दिए गए।
+
+journal.window.sources.bluesky.state.ratelimit = आपके खाते के होस्ट ने आपके जर्नल से रफ़्तार कम करने को कहा। यह { $when } के बाद अपने आप आगे बढ़ेगा।
+
+journal.window.sources.bluesky.state.ratelimit.plain = आपके खाते के होस्ट ने आपके जर्नल से रफ़्तार कम करने को कहा। यह अपने आप आगे बढ़ेगा।
+
+journal.window.sources.bluesky.state.offline = पिछली जाँच में { $pds } से संपर्क नहीं हो सका। उपलब्ध होने पर आपका जर्नल फिर कोशिश करेगा।
+
+journal.window.sources.bluesky.state.paused = यह खाता रुका है। कुछ नया नहीं आ रहा; आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.state.attn.host = हाल की जाँचों में { $pds } से संपर्क नहीं हो सका। कुछ नया नहीं आ रहा; आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.state.attn.host.short = हाल की जाँचों में { $pds } से संपर्क नहीं हो सका।
+
+journal.window.sources.bluesky.state.attn.account = { $account } के होस्ट से उसके सार्वजनिक रिकॉर्ड नहीं पढ़े जा सके। जाँचें कि खाता अपने मौजूदा होस्ट पर सक्रिय और उपलब्ध है, या खाता फिर सत्यापित करें। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।
+
+journal.window.sources.bluesky.state.attn.account.short = { $account } के होस्ट से उसके सार्वजनिक रिकॉर्ड नहीं पढ़े जा सके।
+
+journal.window.sources.bluesky.fact.in.journal = आपके जर्नल में
+
+journal.window.sources.bluesky.fact.counts = { $posts } पोस्ट · { $articles } लेख · { $reposts } रीपोस्ट · { $likes } लाइक
+
+journal.window.sources.bluesky.fact.bringing = लाया जा रहा है
+
+journal.window.sources.bluesky.fact.last.check = आखिरी सफल जाँच
+
+journal.window.sources.bluesky.fact.last.check.none = अभी पूरा नहीं हुआ
+
+journal.window.sources.bluesky.fact.removed = आपने मिटाए
+
+journal.window.sources.bluesky.fact.removed.val = { $count } आइटम (बाद के सिंक में वापस नहीं आएँगे)
+
+journal.window.sources.bluesky.fact.since = { $date } से
+
+journal.window.sources.bluesky.action.check = अभी जाँचें
+
+journal.window.sources.bluesky.action.change = बदलें कि क्या आए
+
+journal.window.sources.bluesky.action.pause = रोकें
+
+journal.window.sources.bluesky.action.resume = फिर शुरू करें
+
+journal.window.sources.bluesky.action.verify = खाता फिर सत्यापित करें
+
+journal.window.sources.bluesky.action.reconnect = फिर कनेक्ट करें
+
+journal.window.sources.bluesky.widen.intro = अवधि बढ़ाने या कोई प्रकार चालू करने से छूटे हुए आइटम आ जाते हैं। अवधि घटाने या कोई प्रकार बंद करने का असर सिर्फ़ नई गतिविधि पर होता है और आपके जर्नल में पहले से मौजूद सब कुछ बना रहता है।
+
+journal.window.sources.bluesky.widen.save = बदलाव सहेजें
+
+journal.window.sources.bluesky.widen.cancel = मौजूदा विकल्प रखें
+
+journal.window.sources.bluesky.footer.edits = आपके जर्नल में पहले से मौजूद किसी पोस्ट या लेख में किए गए बदलाव यहाँ अपडेट हो जाते हैं। Bluesky या आपके खाते के होस्ट पर मिटाए या हटाए गए आइटम एक बार आने के बाद आपके जर्नल में बने रहते हैं।
+
+journal.window.sources.bluesky.footer.trash = अपने जर्नल से कोई पोस्ट, लेख या क्रिया मिटाने के लिए, उसे बातचीत के टेक्स्ट वाले पेज में उसके दिन पर खोलें और ट्रैश में भेजें। मिटाए गए आइटम बाद के सिंक में वापस नहीं आएँगे।
+
+journal.window.sources.bluesky.disc.title = क्या { $account } का कनेक्शन तोड़ें?
+
+journal.window.sources.bluesky.disc.safe.one = { $account } से पहले ही लाया गया सब कुछ आपके जर्नल में बना रहता है।
+
+journal.window.sources.bluesky.disc.safe.many = { $account } से पहले ही लाया गया सब कुछ आपके जर्नल में बना रहता है, और आपके दूसरे कनेक्ट किए गए खातों पर कोई असर नहीं पड़ता।
+
+journal.window.sources.bluesky.disc.changes = आपका जर्नल नई पोस्ट, लेखों और प्रतिक्रियाओं के लिए { $account } की जाँच करना बंद कर देगा। अनुभव साझा करने की सुविधा अलग रहती है और उस पर कोई असर नहीं पड़ता।
+
+journal.window.sources.bluesky.disc.reopen = आप इस खाते को बाद में कभी भी फिर कनेक्ट कर सकते हैं।
+
+journal.window.sources.bluesky.disc.confirm = { $account } का कनेक्शन तोड़ें
+
+journal.window.sources.bluesky.disc.cancel = कनेक्ट ही रखें
+
+journal.window.sources.bluesky.disc.receipt = { $account } का कनेक्शन टूट गया। आपके जर्नल में पहले से मौजूद आइटम बने रहते हैं।

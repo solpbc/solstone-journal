@@ -144,6 +144,7 @@ function createSearchEnvironment() {
     window: windowObj,
     document: doc,
     DOMParser,
+    URL,
     URLSearchParams,
     Intl,
     location,
@@ -426,6 +427,61 @@ test('a selected email hit shows singular message · email, recipients with subj
   assert.strictEqual(href.searchParams.get('stream'), 'import.email');
   assert.strictEqual(href.searchParams.get('turn'), turn);
   assert.strictEqual(href.searchParams.get('at'), '27');
+});
+
+test('Bluesky and Atmosphere social hits show attribution, open transcripts directly, and block non-https external links', () => {
+  const env = seededSearch();
+  const i18n = env.window.JournalI18n;
+  const articleCard = env.window.renderHit({
+    day: '20261209',
+    stream: 'import.bluesky.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    path: '20261209/import.bluesky.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/140000_0/social_transcript.md',
+    idx: 0,
+    entry_id: 1,
+    text: 'notes on <strong>local</strong> memory',
+    social_item: {
+      item_kind: 'article',
+      account_handle: 'pub.example',
+      author_label: 'Ada Writer',
+      title: 'Local-first journals',
+      source_url: 'https://pub.example/local-first',
+      published_at: '2026-12-09T14:00:00Z',
+      uri: 'at://did:plc:pub/site.standard.document/abc',
+    },
+  }, '/app/transcripts/20261209');
+  assert.strictEqual(articleCard.getAttribute('data-social-kind'), 'article');
+  assert.strictEqual(articleCard.querySelector('.search-social-badge').textContent, i18n.render('journal.window.transcripts.social.kind.article'));
+  assert.strictEqual(articleCard.querySelector('.search-social-title').textContent, 'Local-first journals');
+  const articleLinks = articleCard.querySelectorAll('a');
+  assert.strictEqual(articleLinks.length, 2);
+  assert.strictEqual(
+    articleLinks[0].href,
+    '/app/transcripts/20261209?stream=import.bluesky.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#140000_0/transcript',
+  );
+  assert.strictEqual(articleLinks[1].href, 'https://pub.example/local-first');
+  assert.strictEqual(articleLinks[1].getAttribute('rel'), 'noopener noreferrer');
+
+  // Unsafe javascript: URL is rejected and reaction attribution separates actor vs original author.
+  const repostCard = env.window.renderHit({
+    day: '20261210',
+    stream: 'import.bluesky.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    path: '20261210/import.bluesky.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/150000_0/social_transcript.md',
+    idx: 0,
+    entry_id: 2,
+    text: 'reposted <strong>note</strong>',
+    social_item: {
+      item_kind: 'repost',
+      account_handle: 'alice.bsky.social',
+      author_label: 'did:plc:orig',
+      source_url: 'javascript:alert(1)',
+      published_at: '2026-12-10T15:00:00Z',
+      uri: 'at://did:plc:alice/app.bsky.feed.repost/xyz',
+    },
+  }, '/app/transcripts/20261210');
+  const repostMeta = repostCard.querySelector('.search-meta').textContent;
+  assert.ok(repostMeta.includes(i18n.render('journal.window.transcripts.social.reposted.by', [['account', '@alice.bsky.social']])));
+  assert.ok(repostMeta.includes(i18n.render('journal.window.transcripts.social.originally.by', [['author', 'did:plc:orig']])));
+  assert.strictEqual(repostCard.querySelectorAll('.search-social-external').length, 0, 'javascript: URL must not render as external link');
 });
 
 require('./search_contract_dom.js')({ manifestDir, searchHtml, dateFormatSource, test: asyncTest })

@@ -4266,3 +4266,89 @@ journal.window.transcripts.moment.stack.photos = { $count_quantity ->
 journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
    *[other] မျက်နှာပြင်ပုံ { $count } ပုံ
     }
+
+journal.window.transcripts.social.kind.post = Bluesky ပို့စ်
+
+journal.window.transcripts.social.kind.reply = Bluesky ပြန်ကြားချက်
+
+journal.window.transcripts.social.kind.quote = Bluesky ကိုးကားပို့စ်
+
+journal.window.transcripts.social.kind.repost = ပြန်မျှဝေထားသည်
+
+journal.window.transcripts.social.kind.like = နှစ်သက်ခဲ့သည်
+
+journal.window.transcripts.social.kind.article = Standard.site ဆောင်းပါး
+
+journal.window.transcripts.social.reposted.by = { $account } က ပြန်မျှဝေထားသည်
+
+journal.window.transcripts.social.liked.by = { $account } က နှစ်သက်ခဲ့သည်
+
+journal.window.transcripts.social.originally.by = မူရင်းရေးသူ { $author }
+
+journal.window.transcripts.social.author.unavailable = မူရင်းရေးသူ အချက်အလက် မရနိုင်ပါ
+
+journal.window.transcripts.social.published.by = { $account } က ထုတ်ဝေသည်
+
+journal.window.transcripts.social.written.by = { $byline } ရေးသားသည်
+
+journal.window.transcripts.social.open.bluesky = Bluesky တွင် ဖွင့်
+
+journal.window.transcripts.social.open.original = မူရင်း ဖွင့်
+
+journal.window.transcripts.social.open.current = လက်ရှိ ပို့စ် ဖွင့်
+
+journal.window.transcripts.social.open.article = မူရင်း ဆောင်းပါး ဖွင့်
+
+journal.window.transcripts.social.open.parent = မူလပို့စ်ကို Bluesky တွင် ဖွင့်
+
+journal.window.transcripts.social.open.local = ဂျာနယ်ထဲတွင် ကြည့်
+
+journal.window.transcripts.social.thread.heading = ပို့စ်တွဲ (ဂျာနယ်ထဲတွင် ပို့စ် { $count } ခု)
+
+journal.window.transcripts.social.parent.missing = ဂျာနယ်ထဲတွင် မရှိသည့် ပို့စ်တစ်ခုကို ပြန်ကြားထားသည်
+
+journal.window.transcripts.social.target.newer = ဤပို့စ်၏ ပိုသစ်သည့် ဗားရှင်း ဂျာနယ်ထဲတွင် ရှိသည်။ ဤနေရာတွင် ကိုးကားထားသည့် မူရင်းဗားရှင်းကို မရနိုင်ပါ။
+
+journal.window.transcripts.social.target.unavailable = ကိုးကားထားသည့် ပို့စ် ဂျာနယ်ထဲတွင် မရှိပါ။
+
+journal.window.transcripts.social.target.redacted = ကိုးကားထားသည့် ပို့စ် ဤမြင်ကွင်းတွင် မပါဝင်ပါ။
+
+journal.window.transcripts.social.cw.note = အကြောင်းအရာ မှတ်ချက်: { $labels }
+
+journal.window.transcripts.social.cw.show = ပြ
+
+journal.window.transcripts.social.cw.hide = ဖျောက်
+
+journal.window.transcripts.social.alt.prefix = ပုံဖော်ပြစာ: { $alt }
+
+journal.window.transcripts.social.alt.none = ပုံဖော်ပြစာ မပါပါ
+
+journal.window.transcripts.social.no.text = ပို့စ်စာသား မပါပါ
+
+journal.window.transcripts.social.att.pending = ပူးတွဲဖိုင် ရောက်ရှိနေဆဲ
+
+journal.window.transcripts.social.att.missing = အကောင့် လက်ခံစက်မှ ပူးတွဲဖိုင် မရနိုင်ပါ
+
+journal.window.transcripts.social.att.unsupported = မပံ့ပိုးသည့် ပူးတွဲဖိုင် အမျိုးအစား
+
+journal.window.transcripts.social.article.meta.only = အများမြင် မှတ်တမ်းတွင် ဆောင်းပါး၏ ခေါင်းစဉ်နှင့် အသေးစိတ်အချက်အလက်များသာ ပါဝင်သည်။ ဆောင်းပါးစာသား အပြည့်အစုံ မပါဝင်ပါ။
+
+journal.window.transcripts.social.article.rich.unsupported = ဤဆောင်းပါး၏ စာသားပုံစံကို ဂျာနယ်က ဖတ်၍မရသေးပါ။ ခေါင်းစဉ်နှင့် အသေးစိတ်အချက်အလက်များကိုသာ ထည့်သွင်းထားသည်။
+
+journal.window.transcripts.social.edited = { $when } တွင် အပ်ဒိတ်လုပ်ထားသည်
+
+journal.window.transcripts.social.removed.upstream = မူရင်းကို နောက်ပိုင်းတွင် သင့်အကောင့်မှ ဖယ်ရှားလိုက်သော်လည်း ဂျာနယ်က ဤမိတ္တူကို ဆက်သိမ်းထားသည်။
+
+journal.window.transcripts.social.unliked.upstream = နောက်ပိုင်းတွင် Bluesky ၌ နှစ်သက်မှု ပြန်ဖြုတ်လိုက်သော်လည်း ဂျာနယ်က ဤအရာကို ဆက်သိမ်းထားသည်။
+
+journal.window.transcripts.social.unreposted.upstream = ပြန်မျှဝေမှုကို နောက်ပိုင်းတွင် Bluesky ၌ ဖယ်ရှားလိုက်သော်လည်း ဂျာနယ်က ဤအရာကို ဆက်သိမ်းထားသည်။
+
+journal.window.transcripts.social.filter.label = Bluesky နှင့် Atmosphere
+
+journal.window.transcripts.social.filter.all = အားလုံး
+
+journal.window.transcripts.social.filter.writing = ရေးသားချက်များသာ
+
+journal.window.transcripts.social.filter.reactions = တုံ့ပြန်မှုများ
+
+journal.window.transcripts.social.trash.note = Bluesky သို့မဟုတ် သင့်အကောင့်တွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ဖယ်ရှားလိုက်သည့် အရာများသည် အပြီးဖျက်ပြီးနောက်တွင်ပင် နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ။
