@@ -103,7 +103,7 @@ fn load(root: &Path, db: &Connection, id: &str) -> Option<Local> {
         return None;
     }
     let journal = solstone_core_journal_io::JournalRoot::open(root).ok()?;
-    let rel = dir.path().strip_prefix(root).ok()?.join(SNAPSHOT);
+    let rel = super::landing::relative_to_root(root, dir.path())?.join(SNAPSHOT);
     let raw = solstone_core_journal_io::read_relative_file_bounded(&journal, &rel, 2 * 1024 * 1024)
         .ok()??;
     let record: Record = serde_json::from_slice(&raw.bytes).ok()?;

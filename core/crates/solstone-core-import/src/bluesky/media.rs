@@ -141,9 +141,10 @@ pub fn owner_preview(root: &Path, id: &str) -> Option<Vec<u8>> {
     let transcript = segment_items::published_item(dir.path(), id)?;
     let rel = transcript.with_file_name("preview.jpg");
     let journal = solstone_core_journal_io::JournalRoot::open(root).ok()?;
+    let preview_rel = super::landing::relative_to_root(root, &rel)?;
     let file = solstone_core_journal_io::read_relative_file_bounded(
         &journal,
-        rel.strip_prefix(root).ok()?,
+        &preview_rel,
         4 * 1024 * 1024,
     )
     .ok()??;
@@ -236,9 +237,8 @@ fn forget(root: &Path, segment: &Path, id: &str) -> Result<()> {
     }
     let mut removed = Vec::new();
     for path in paths {
-        let rel = path
-            .strip_prefix(root)
-            .map_err(|_| Error::Storage)?
+        let rel = super::landing::relative_to_root(root, &path)
+            .ok_or(Error::Storage)?
             .to_str()
             .ok_or(Error::Storage)?
             .replace('\\', "/");

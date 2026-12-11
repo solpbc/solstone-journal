@@ -299,6 +299,9 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
             "solstone-core-import/src/audio_archive/publish.rs",
             "advance_stream",
         ),
+        // Bluesky record landing relocates and repairs only its own unbound
+        // import.bluesky.<sha256> stream when an edited record moves dates
+        ("solstone-core-import/src/bluesky/landing.rs", "land"),
         // Strava placement reads the fixed stream name import.strava
         ("solstone-core-import-sources/src/strava.rs", "place"),
         // Apple body repair reads the fixed stream name import.apple_health and

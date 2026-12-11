@@ -11,11 +11,22 @@ use solstone_core_journal_io::{
     write_text,
 };
 use solstone_core_segment::{ImportSource, Kind, SegmentDir, StreamHints, output_attempt};
+use std::collections::BTreeSet;
 use std::path::Path;
 
 pub const PREFIX: &str = "import.bluesky.";
 pub const SNAPSHOT: &str = "social.json";
 pub const PASSAGE: &str = "social_transcript.md";
+
+pub(super) fn relative_to_root(root: &Path, path: &Path) -> Option<std::path::PathBuf> {
+    path.strip_prefix(root)
+        .ok()
+        .map(Path::to_path_buf)
+        .or_else(|| {
+            let canonical = solstone_core_journal_io::realpath_non_strict(root).ok()?;
+            path.strip_prefix(&canonical).ok().map(Path::to_path_buf)
+        })
+}
 
 fn end(
     root: &Path,
@@ -40,6 +51,49 @@ fn end(
         disk_rel,
         parent_rel,
     })
+}
+
+fn marker_seq(dir: &Path, stream: &str) -> Result<u64> {
+    let marker = std::fs::read(dir.join("stream.json")).map_err(|_| Error::Storage)?;
+    let value: serde_json::Value = serde_json::from_slice(&marker).map_err(|_| Error::Storage)?;
+    if value["stream"].as_str() != Some(stream) {
+        return Err(Error::Storage);
+    }
+    value["seq"]
+        .as_u64()
+        .filter(|&seq| seq > 0)
+        .ok_or(Error::Storage)
+}
+
+fn check_tail_repair(outcome: solstone_core_segment::RepairOutcome) -> Result<()> {
+    match outcome {
+        solstone_core_segment::RepairOutcome::Repaired
+        | solstone_core_segment::RepairOutcome::Unchanged(
+            solstone_core_segment::UnchangedReason::AlreadyCurrent,
+        )
+        | solstone_core_segment::RepairOutcome::NoRecord => Ok(()),
+        _ => Err(Error::Storage),
+    }
+}
+
+fn finish_post_move_bookkeeping<'a>(
+    root: &Path,
+    old: &solstone_core_segment::RelocationEnd,
+    dest: &solstone_core_segment::RelocationEnd,
+    days: impl IntoIterator<Item = &'a str>,
+) -> Result<()> {
+    let mut status = Ok(());
+    for location in [old, dest] {
+        if solstone_core_indexer_store::todo::enqueue_path(root, &location.path).is_err() {
+            status = Err(Error::Storage);
+        }
+    }
+    for day in days {
+        if solstone_core_segment::touch_stream_health_marker(root, day).is_err() {
+            status = Err(Error::Storage);
+        }
+    }
+    status
 }
 
 /// The enclosing write transaction fences this mutation against disconnect.
@@ -92,36 +146,72 @@ pub(super) fn land(
             return Ok(());
         }
         if old.path != dest.path {
+            if solstone_core_segment::owner_deleted(&dest.path).map_err(|_| Error::Storage)? {
+                if old.path.join(SNAPSHOT).is_file() {
+                    db.execute(
+                        "UPDATE items SET epoch=?,removed=0 WHERE id=?",
+                        params![epoch, id],
+                    )?;
+                }
+                return Ok(());
+            }
             if old.path.exists() {
                 if !old.path.join(SNAPSHOT).is_file() {
                     return Ok(());
                 }
-                let marker =
-                    std::fs::read(old.path.join("stream.json")).map_err(|_| Error::Storage)?;
-                let seq = serde_json::from_slice::<serde_json::Value>(&marker)
-                    .map_err(|_| Error::Storage)?["seq"]
-                    .as_u64()
-                    .ok_or(Error::Storage)?;
-                solstone_core_segment::relocate_segment(&solstone_core_segment::Relocation {
-                    journal: root,
-                    source: &old,
-                    destination: &dest,
-                    successor: None,
-                    stream: &stream,
-                    sequence: seq,
-                    locks: LockOptions::default(),
-                })
-                .map_err(|_| Error::Storage)?;
+                let seq = marker_seq(&old.path, &stream)?;
+                let outcome =
+                    solstone_core_segment::relocate_segment(&solstone_core_segment::Relocation {
+                        journal: root,
+                        source: &old,
+                        destination: &dest,
+                        successor: None,
+                        stream: &stream,
+                        sequence: seq,
+                        locks: LockOptions::default(),
+                    })
+                    .map_err(|_| Error::Storage)?;
+                // Once the directory move succeeded, requeue search and mark
+                // mutated days before surfacing any post-move step failure.
+                let post_move = finish_post_move_bookkeeping(
+                    root,
+                    &old,
+                    &dest,
+                    outcome.mutated_days.iter().map(String::as_str),
+                );
+                outcome.events.map_err(|_| Error::Storage)?;
+                check_tail_repair(outcome.tail)?;
+                post_move?;
             } else if !dest.path.join(SNAPSHOT).is_file() {
                 return Ok(());
+            } else {
+                // The physical move already completed before an earlier attempt
+                // stopped. Validate the marker first, then finish event
+                // re-stamping, stream-tail repair, and post-move bookkeeping.
+                let seq = marker_seq(&dest.path, &stream)?;
+                let events = solstone_core_segment::restamp_relocated_events(root, &dest)
+                    .map_err(|_| Error::Storage);
+                let tail =
+                    check_tail_repair(solstone_core_segment::repair_stream_tail_from_markers(
+                        root,
+                        &stream,
+                        &solstone_core_segment::MarkerTail {
+                            last_day: &day,
+                            last_segment: &segment,
+                            max_seq: seq,
+                        },
+                        LockOptions::default(),
+                    ));
+                let post_move = finish_post_move_bookkeeping(
+                    root,
+                    &old,
+                    &dest,
+                    BTreeSet::from([old_day.as_str(), day.as_str()]),
+                );
+                events?;
+                tail?;
+                post_move?;
             }
-            // The physical move may already have completed before a previous
-            // attempt stopped. Requeue both locations on either recovery path.
-            for location in [&old, &dest] {
-                solstone_core_indexer_store::todo::enqueue_path(root, &location.path)?;
-            }
-            solstone_core_segment::touch_stream_health_marker(root, old_day)
-                .map_err(|_| Error::Storage)?;
         } else if cid == &record.cid {
             db.execute(
                 "UPDATE items SET epoch=?,removed=0 WHERE id=?",
