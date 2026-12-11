@@ -478,3 +478,113 @@ fn reader_cancellation_and_paired_truncation() {
         assert_eq!(item["participant_ids"], json!(["a"]));
     });
 }
+
+#[test]
+fn thumbnail_sources_have_live_authority() {
+    use solstone_core_entity::faceprints as fp;
+    use std::fs;
+    const DAY: &str = "20261010";
+    const STREAM: &str = "desk";
+    with_journal(|ctx| {
+        let root = ctx.journal_root;
+        let config = root.join("config/journal.json");
+        fs::write(&config, r#"{"faces":{"enabled":true}}"#).unwrap();
+        let mut jpeg = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+            .encode_image(&image::RgbImage::from_pixel(
+                200,
+                200,
+                image::Rgb([30, 60, 90]),
+            ))
+            .unwrap();
+        let encoder = fp::Encoder {
+            id: "synthetic".into(),
+            sha256: "0".repeat(64),
+            width: 128,
+        };
+        let faces: Vec<_> = (0..5)
+            .map(|i| {
+                let mut embedding = vec![0.; 128];
+                embedding[0] = 0.8;
+                embedding[i + 1] = 0.6;
+                let key = fp::FaceKey {
+                    day: DAY.into(),
+                    stream: STREAM.into(),
+                    stream_layout: "named".into(),
+                    segment_key: format!("{i:06}_300"),
+                    source_name: "screen.webm".into(),
+                    frame_id: i as u64,
+                    face_idx: 0,
+                };
+                let crop = format!(
+                    "{}-crops/{i}-0-test.jpg",
+                    fp::accumulation::source_prefix("screen.webm")
+                );
+                let path = fp::crop_path(root, &key, &crop).unwrap();
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(&path, &jpeg).unwrap();
+                fp::Face {
+                    embedding,
+                    metadata: fp::Metadata {
+                        schema_version: 1,
+                        key,
+                        activities: BTreeSet::new(),
+                        source: fp::Source::Anchored,
+                        label_text: None,
+                        quality: i as f32 / 10.,
+                        det_score: 1.,
+                        face_w: 100.,
+                        category: "meeting".into(),
+                        crop: Some(crop),
+                        added_at: "now".into(),
+                        rejected: false,
+                    },
+                }
+            })
+            .collect();
+        let coordinate = json!(["work", DAY, "beta-photo"]).to_string();
+        fp::reconcile(
+            root,
+            &coordinate,
+            &encoder,
+            &std::collections::BTreeMap::from([("alice".into(), faces.clone())]),
+        )
+        .unwrap();
+        fp::choose(root, "alice", &faces[4].metadata.key).unwrap();
+
+        let alice = get(ctx, "entities", json!({"q":"alice"}));
+        let person = &alice["items"][0]["ref"];
+        assert_eq!(
+            get(ctx, "media", json!({"ref":person}))["state"],
+            "ok",
+            "{alice}"
+        );
+        fs::write(&config, r#"{"faces":{"enabled":false}}"#).unwrap();
+        assert_ne!(
+            call(ctx, "journal.v1.media", json!({"ref":person}))["result"]["state"],
+            "ok"
+        );
+        let mut stream: Value =
+            serde_json::from_slice(&fs::read(root.join("streams/phone_calendar.json")).unwrap())
+                .unwrap();
+        stream["source"] = json!("screenshots");
+        stream["name"] = json!("desk");
+        fs::write(root.join("streams/desk.json"), stream.to_string()).unwrap();
+        let d = root.join("chronicle/20261010/desk/090000_300");
+        let frame = d.join("screenshot_screen.jpg");
+        fs::write(&frame, jpeg).unwrap();
+        let r = get(
+            ctx,
+            "transcriptLines",
+            json!({"from":"2026-10-10","to":"2026-10-10"}),
+        );
+        let screen = &r["items"][0]["screen_ref"];
+        assert!(screen.is_string(), "{r}");
+        assert_eq!(get(ctx, "media", json!({"ref":screen}))["state"], "ok");
+        fs::remove_file(&frame).unwrap();
+        assert_eq!(
+            call(ctx, "journal.v1.media", json!({"ref":screen}))["error"]["code"],
+            "not_available"
+        );
+    });
+}

@@ -539,4 +539,4 @@ fn page(
 }
 
 #[cfg(all(test, feature = "full-tests"))]
-mod tests;
+mod contract_tests;
