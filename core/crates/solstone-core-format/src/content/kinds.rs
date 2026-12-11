@@ -461,9 +461,8 @@ pub fn permission_words() -> impl Iterator<Item = &'static str> {
     permission_kinds().map(|spec| spec.stored_word)
 }
 
-/// All non-dev-gated permission words plus exact location precision, granted
-/// when an owner chooses the "everything" preset. `shared` crosses facet scope
-/// and remains opt-in under custom selection.
+/// Grants for the "everything" preset include exact location precision.
+/// Raw social media and cross-facet shared material require an explicit choice.
 #[must_use]
 pub fn everything_permission_words() -> Vec<String> {
     let mut words: Vec<String> = permission_kinds()
@@ -1052,7 +1051,7 @@ mod tests {
                 "missing {expected} in {everything:?}"
             );
         }
-        assert!(!everything.iter().any(|word| word == "shared"));
+        assert!(!everything.iter().any(|word| word == "shared" || word == "social"));
         assert_eq!(
             AdmittedCategory::Facets.kind_spec().permission_group(),
             PermissionGroup::Everyday
