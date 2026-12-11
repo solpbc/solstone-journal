@@ -1051,7 +1051,11 @@ mod tests {
                 "missing {expected} in {everything:?}"
             );
         }
-        assert!(!everything.iter().any(|word| word == "shared" || word == "social"));
+        assert!(
+            !everything
+                .iter()
+                .any(|word| word == "shared" || word == "social")
+        );
         assert_eq!(
             AdmittedCategory::Facets.kind_spec().permission_group(),
             PermissionGroup::Everyday
