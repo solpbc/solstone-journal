@@ -103,6 +103,7 @@ fn current_key_names_release_and_head_owners() {
                 PinOwner::Release("2.0.104".to_owned()),
                 PinOwner::Release("2.0.105".to_owned()),
                 PinOwner::Release("2.0.106".to_owned()),
+                PinOwner::Release("2.0.107".to_owned()),
                 PinOwner::Release("2.0.11".to_owned()),
                 PinOwner::Release("2.0.12".to_owned()),
                 PinOwner::Release("2.0.13".to_owned()),
