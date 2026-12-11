@@ -52,7 +52,7 @@ pub(crate) fn decode_frames_in(
     let mut scaler = None;
     let mut results = vec![None; ids.len()];
     let mut decoded_index = 0_i64;
-    visit_frames(locale, input, |frame, _| {
+    visit_frames(locale, input, None, |frame, _| {
         decoded_index += 1;
         for (position, _) in ids
             .iter()
@@ -73,6 +73,26 @@ pub fn frame_at(
     file: std::fs::File,
     offset_ms: u32,
 ) -> Result<Option<(u64, image::RgbImage)>, GrabFailure> {
+    extract_frame(file, offset_ms, None)
+}
+
+/// A tile may stop waiting while an unindexed recording is decoding.
+pub fn frame_at_bounded(
+    file: std::fs::File,
+    offset_ms: u32,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Option<(u64, image::RgbImage)>, GrabFailure> {
+    extract_frame(file, offset_ms, Some(cancelled))
+}
+
+fn extract_frame(
+    file: std::fs::File,
+    offset_ms: u32,
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<Option<(u64, image::RgbImage)>, GrabFailure> {
+    if cancelled.is_some_and(|stop| stop()) {
+        return Ok(None);
+    }
     let locale = solstone_core_cli_copy::ENGLISH;
     ffmpeg::init().map_err(|error| decode_error(locale, error))?;
     let io = ffmpeg::format::context::StreamIo::from_read_seek(file)
@@ -112,7 +132,7 @@ pub fn frame_at(
         let _ = input.seek(wanted_us, ..wanted_us);
     }
     let mut selected = None;
-    visit_frames(locale, input, |frame, base| {
+    visit_frames(locale, input, cancelled, |frame, base| {
         let seconds = frame.pts().expect("visit_frames checks pts") as f64 * f64::from(base);
         if seconds * 1000.0 > f64::from(offset_ms) + 0.000_001 {
             return Ok(true);
@@ -132,6 +152,7 @@ pub fn frame_at(
 fn visit_frames(
     locale: &str,
     mut input: ffmpeg::format::context::Input,
+    cancelled: Option<&dyn Fn() -> bool>,
     mut visit: impl FnMut(ffmpeg::frame::Video, ffmpeg::Rational) -> Result<bool, GrabFailure>,
 ) -> Result<(), GrabFailure> {
     let stream = input
@@ -152,7 +173,19 @@ fn visit_frames(
         .decoder()
         .video()
         .map_err(|error| decode_error(locale, error))?;
+    let mut packets = 0;
+    let mut frames = 0;
+    let within = |width: u32, height: u32| u64::from(width) * u64::from(height) <= 16_777_216;
+    if cancelled.is_some() && !within(decoder.width(), decoder.height()) {
+        return Err(GrabFailure::runtime("frame too large"));
+    }
     loop {
+        if let Some(stop) = cancelled {
+            packets += 1;
+            if stop() || packets > 4096 {
+                return Err(GrabFailure::runtime("frame read stopped"));
+            }
+        }
         let mut packet = ffmpeg::Packet::empty();
         let eof = match packet.read(&mut input) {
             Ok(()) if packet.stream() != index => continue,
@@ -174,6 +207,12 @@ fn visit_frames(
             let mut frame = ffmpeg::frame::Video::empty();
             match decoder.receive_frame(&mut frame) {
                 Ok(()) => {
+                    if let Some(stop) = cancelled {
+                        frames += 1;
+                        if stop() || frames > 512 || !within(frame.width(), frame.height()) {
+                            return Err(GrabFailure::runtime("frame read stopped"));
+                        }
+                    }
                     if frame.pts().is_some() && visit(frame, base)? {
                         return Ok(());
                     }

@@ -79,6 +79,29 @@ fn presence(
     Ok(())
 }
 
+/// Read the authoritative choice directly. The ordinary serving helper can
+/// repair photo.jpg, which a read-only tile must never do.
+pub(super) fn chosen(root: &Path, folder: &str, facet: &str) -> Option<([u8; 32], Vec<u8>)> {
+    use solstone_core_entity::faceprints as fp;
+    if !fp::enabled(root).ok()? {
+        return None;
+    }
+    let (archive, state) = fp::load_in_dir(root, folder).ok()?;
+    let photo = state.decision.photo?;
+    let face = archive?
+        .faces
+        .into_iter()
+        .find(|f| f.metadata.key == photo.face.metadata.key && !f.metadata.rejected)?;
+    let mut hash = Sha256::new();
+    hash.update(serde_json::to_vec(&face.metadata.key).ok()?);
+    hash.update(&photo.jpeg);
+    face.metadata
+        .activities
+        .iter()
+        .any(|v| serde_json::from_str::<[String; 3]>(v).is_ok_and(|keys| keys[0] == facet))
+        .then_some((hash.finalize().into(), photo.jpeg))
+}
+
 fn entities(
     ctx: &Context<'_>,
     q: &Query,
@@ -117,16 +140,16 @@ fn entities(
         {
             continue;
         }
-        let mut photo_dirs = vec![];
+        let mut photo = None;
         let mut facet_ids = vec![];
         let mut notes = BTreeSet::new();
         for (fid, dir, person) in &items {
             facet_ids.push(*fid);
             if photos
-                && solstone_core_entities::photos::has_photo_in_facet(root, &person.entity_dir, dir)
-                    .map_err(failed)?
+                && photo.is_none()
+                && let Some((hash, _)) = chosen(root, &person.entity_dir, dir)
             {
-                photo_dirs.push((*dir).clone())
+                photo = Some((person.entity_dir.clone(), (*dir).clone(), hash));
             }
             if q.op == "entity" {
                 let path = solstone_core_facets::facet_links::LinkDirs::for_facet(root, dir)
@@ -160,7 +183,7 @@ fn entities(
             }
         }
         let mut v = compact(
-            json!({"id":id,"name":name,"type":first.identity["type"].as_str(),"facets":facet_ids,"has_photo":!photo_dirs.is_empty()}),
+            json!({"id":id,"name":name,"type":first.identity["type"].as_str(),"facets":facet_ids,"has_photo":photo.is_some()}),
         );
         if q.op == "entity" {
             if let Some(description) = first.identity["description"].as_str() {
@@ -175,7 +198,7 @@ fn entities(
         } else {
             b.push(
                 Row::new(v)
-                    .source(Source::Person(photo_dirs, id.clone()))
+                    .source(Source::Person(photo))
                     .open(Target::Person { id }),
             );
         }

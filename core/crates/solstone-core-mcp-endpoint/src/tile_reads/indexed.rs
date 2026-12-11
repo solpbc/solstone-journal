@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use super::*;
-use crate::photo_picture::{self, PictureSize};
+use crate::photo_picture;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use image::ImageDecoder;
 use solstone_core_indexer_query::{ConnectionSearchRequest, search_connection_with_admissions};
@@ -261,38 +261,47 @@ pub(super) fn media(ctx: &Context<'_>, params: &Map<String, Value>) -> Read<Valu
     let raw = match row.source.ok_or_else(missing)? {
         Source::Photo(path, Some(_)) => photo_picture::read_photo(root, &path),
         Source::Photo(_, None) => None,
-        Source::Person(dirs, id) => dirs.iter().find_map(|dir| {
-            solstone_core_entities::photos::photo(root, &id, Some(dir))
-                .ok()?
-                .jpeg
-        }),
+        Source::Person(None) => None,
+        Source::Person(Some((folder, facet, hash))) => directory::chosen(root, &folder, &facet)
+            .and_then(|(actual, bytes)| (actual == hash).then_some(bytes)),
         Source::Screen {
             day,
             stream,
             segment,
             offset,
             display,
-            ..
+            version,
         } => {
-            let path = root.join(crate::source_release::segment_rel_dir(
-                &day, &stream, &segment,
-            ));
-            let address = crate::references::SegmentAddress {
-                day,
-                stream,
-                segment,
-                version: None,
-            };
-            crate::screen_picture::moment_picture(
-                root,
-                &path,
-                &address,
-                offset,
-                Some(&display),
-                PictureSize::Thumb,
-            )
-            .ok()
-            .and_then(|(_, bytes)| bytes)
+            let path = crate::source_release::segment_rel_dir(&day, &stream, &segment);
+            let dir = crate::screen_picture::open(root, Path::new(&path)).ok_or_else(missing)?;
+            let name = std::ffi::OsStr::new(&display);
+            dir.read_versioned(name, |file, actual| {
+                if actual != version || (ctx.cancelled)() {
+                    return None;
+                }
+                if display.starts_with("screenshot_screen.")
+                    && solstone_core_segment::is_screenshots_stream(root, &stream)
+                {
+                    use std::io::Read as _;
+                    let mut bytes = Vec::new();
+                    file.take(64 * 1024 * 1024 + 1)
+                        .read_to_end(&mut bytes)
+                        .ok()?;
+                    return (bytes.len() <= 64 * 1024 * 1024).then_some(bytes);
+                }
+                let (_, frame) = solstone_core_grab::frame_at_bounded(
+                    file.try_clone().ok()?,
+                    offset,
+                    ctx.cancelled,
+                )
+                .ok()??;
+                let mut encoded = vec![];
+                image::codecs::jpeg::JpegEncoder::new(&mut encoded)
+                    .encode_image(&frame)
+                    .ok()?;
+                Some(encoded)
+            })
+            .map_err(|_| missing())?
         }
     };
     let limit = req
@@ -309,7 +318,7 @@ pub(super) fn media(ctx: &Context<'_>, params: &Map<String, Value>) -> Read<Valu
     )
 }
 
-fn encode_jpeg_within(bytes: &[u8], limit: usize) -> Option<(Vec<u8>, u32, u32)> {
+pub(super) fn encode_jpeg_within(bytes: &[u8], limit: usize) -> Option<(Vec<u8>, u32, u32)> {
     let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
         .with_guessed_format()
         .ok()?;

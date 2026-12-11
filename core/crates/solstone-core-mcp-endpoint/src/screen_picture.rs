@@ -60,7 +60,7 @@ fn attached(picture: Picture, size: PictureSize) -> Reply {
     )
 }
 
-fn open(root: &Path, relative: &Path) -> Option<Arc<MediaDirectory>> {
+pub(crate) fn open(root: &Path, relative: &Path) -> Option<Arc<MediaDirectory>> {
     MediaDirectory::open(Arc::new(JournalRoot::open(root).ok()?), relative).ok()
 }
 
@@ -160,9 +160,9 @@ pub(crate) fn frame_source(
             },
         )
     });
-    let (stem, name) = files.first()?;
+    let (_, name) = files.first()?;
     Some((
-        (*stem).into(),
+        (*name).into(),
         dir.read_versioned(OsStr::new(name), |_, v| v).ok()?,
     ))
 }

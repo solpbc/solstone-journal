@@ -235,6 +235,17 @@ impl TileSessionTable {
         ))
     }
 
+    /// Reserve before queueing a blocking job. This grants no read authority.
+    pub fn reserve(&self, id: &str) -> Result<ReadPermit, TileError> {
+        self.sessions
+            .get(id)
+            .ok_or_else(|| {
+                TileError::new(TileReasonCode::SessionNotFound, "tile session not found")
+            })?
+            .begin_read()
+            .ok_or_else(|| TileError::new(TileReasonCode::SessionLimit, "tile busy"))
+    }
+
     #[must_use]
     pub fn len(&self) -> usize {
         self.sessions.len()

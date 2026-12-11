@@ -80,9 +80,14 @@ fn body(ctx: &Context<'_>, q: &Query, p: &Policy, b: &mut Batch) -> Read<()> {
     if let Some(date) = solstone_core_time::parse_day(&q.from).and_then(|d| d.yesterday().ok()) {
         days.insert(0, solstone_core_time::day_key(date))
     }
-    let (summaries, _) =
-        crate::body_source::week_totals_checked(ctx.journal_root, p, &days, ctx.cancelled)
-            .map_err(failed)?;
+    let (summaries, _) = crate::body_source::week_totals_checked(
+        ctx.journal_root,
+        p,
+        &days,
+        ctx.cancelled,
+        &mut b.partial,
+    )
+    .map_err(failed)?;
     for (day, v) in summaries {
         if day < q.from || day > q.to {
             continue;

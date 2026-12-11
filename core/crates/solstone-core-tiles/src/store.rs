@@ -318,19 +318,22 @@ impl RegistryStore {
         reg.diagnostic_initialized = true;
         let cid = &package.meta.manifest_cid;
         if reg.tiles.iter().any(|t| {
-            &t.active.manifest_cid == cid
+            (&t.active.manifest_cid == cid && t.is_suggested())
                 || t.pending
                     .as_ref()
                     .is_some_and(|p| &p.package.manifest_cid == cid)
         }) {
+            return Ok(());
+        }
+        if reg.tiles.iter().any(|t| &t.active.manifest_cid == cid) {
             return self.commit_registry(&reg);
         }
         let origin = TileOrigin::Bundled {
             filename_hint: "journal-diagnostics.tile".into(),
         };
-        match self.import_locked(reg.clone(), package, origin, false, false, now_ms) {
+        match self.import_locked(reg, package, origin, false, false, now_ms) {
             Ok(_) => Ok(()),
-            Err(e) if e.code == TileReasonCode::LibraryQuotaExceeded => self.commit_registry(&reg),
+            Err(e) if e.code == TileReasonCode::LibraryQuotaExceeded => Ok(()),
             Err(e) => Err(e),
         }
     }

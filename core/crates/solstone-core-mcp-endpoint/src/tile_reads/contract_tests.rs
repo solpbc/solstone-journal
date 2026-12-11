@@ -13,6 +13,10 @@ fn with_journal(f: impl FnOnce(&Context<'_>)) {
     let journal = crate::may_see_tests::journal();
     let root = journal.path();
     let bytes = include_bytes!("../../../../../contracts/tiles/journal-v1/v1.tile");
+    assert_eq!(
+        format!("{:x}", Sha256::digest(bytes)),
+        "6beb5384c1fac71355faa64ddf3fe037e6d7846f3dae34688adb73203a094172"
+    );
     let pkg = validate_car_package(bytes, 1024 * 1024).unwrap();
     let tile = RegistryStore::new(root)
         .import_owner_package(
@@ -440,6 +444,13 @@ fn wake_day_keeps_source_sleep_stages_and_visit() {
             night["stages_seconds"],
             json!({"core":1800,"unspecified":300})
         );
+        let body = window.join("body.jsonl");
+        let mut damaged = fs::read(&body).unwrap();
+        damaged.extend_from_slice(b"\n{bad\n");
+        fs::write(body, damaged).unwrap();
+        let mixed = get(ctx, "bodyDays", range.clone());
+        assert_eq!(mixed["coverage"], "partial", "{mixed}");
+        assert_eq!(&mixed["items"][0]["nights"][0], night);
         let d = root.join("chronicle/20261010/phone_mobile-segment/070000_300");
         fs::create_dir_all(&d).unwrap();
         fs::write(d.join("location.jsonl"),concat!(
@@ -552,6 +563,8 @@ fn thumbnail_sources_have_live_authority() {
         .unwrap();
         fp::choose(root, "alice", &faces[4].metadata.key).unwrap();
 
+        let projection = fp::entity_directory(root, "alice").unwrap().join(fp::PHOTO);
+        fs::remove_file(&projection).unwrap();
         let alice = get(ctx, "entities", json!({"q":"alice"}));
         let person = &alice["items"][0]["ref"];
         assert_eq!(
@@ -559,6 +572,15 @@ fn thumbnail_sources_have_live_authority() {
             "ok",
             "{alice}"
         );
+        assert!(!projection.exists());
+        fp::choose(root, "alice", &faces[3].metadata.key).unwrap();
+        assert_ne!(
+            call(ctx, "journal.v1.media", json!({"ref":person}))["result"]["state"],
+            "ok"
+        );
+        let changed = get(ctx, "entities", json!({"q":"alice"}));
+        let person = &changed["items"][0]["ref"];
+        assert_eq!(get(ctx, "media", json!({"ref":person}))["state"], "ok");
         fs::write(&config, r#"{"faces":{"enabled":false}}"#).unwrap();
         assert_ne!(
             call(ctx, "journal.v1.media", json!({"ref":person}))["result"]["state"],
@@ -581,7 +603,16 @@ fn thumbnail_sources_have_live_authority() {
         )
         .unwrap();
         let frame = d.join("screenshot_screen.jpg");
-        fs::write(&frame, jpeg).unwrap();
+        fs::write(&frame, &jpeg).unwrap();
+        assert!(indexed::encode_jpeg_within(&jpeg, 45056).is_some());
+        let sof = jpeg.windows(2).position(|b| b == [0xff, 0xc0]).unwrap();
+        jpeg[sof + 5..sof + 9].copy_from_slice(&[0x4e, 0x20, 0x4e, 0x20]);
+        assert!(indexed::encode_jpeg_within(&jpeg, 45056).is_none());
+        assert!(
+            solstone_core_grab::frame_at_bounded(tempfile::tempfile().unwrap(), 0, &|| true)
+                .unwrap()
+                .is_none()
+        );
         let r = get(
             ctx,
             "transcriptLines",

@@ -56,7 +56,7 @@ const JSON_BODY_LIMIT: usize = 64 * 1024;
 pub(crate) struct TilesAppState {
     journal_root: PathBuf,
     pins_cache: Arc<Mutex<PinRevisionCache>>,
-    sessions: Arc<Mutex<TileSessionTable>>,
+    sessions: Arc<tokio::sync::Mutex<TileSessionTable>>,
     codec: Arc<TileHandleCodec>,
     read_only: bool,
 }
@@ -67,7 +67,7 @@ impl TilesAppState {
         Self {
             journal_root,
             pins_cache,
-            sessions: Arc::new(Mutex::new(TileSessionTable::new())),
+            sessions: Arc::new(tokio::sync::Mutex::new(TileSessionTable::new())),
             codec: Arc::new(codec),
             read_only: false,
         }
@@ -80,9 +80,7 @@ impl TilesAppState {
     }
 
     fn invalidate_tile_sessions(&self, tile_id: &str) {
-        if let Ok(mut guard) = self.sessions.lock() {
-            guard.invalidate_tile(tile_id);
-        }
+        self.sessions.blocking_lock().invalidate_tile(tile_id);
     }
 }
 
@@ -986,15 +984,7 @@ async fn session_open(
     run_blocking(move || {
         let now = Timestamp::now();
         let sess = {
-            let Ok(mut guard) = state.sessions.lock() else {
-                return tile_error_response(
-                    &locale,
-                    TileError::new(
-                        TileReasonCode::StoreUnavailable,
-                        "session table lock poisoned",
-                    ),
-                );
-            };
+            let mut guard = state.sessions.blocking_lock();
             match guard.open(&state.journal_root, &parsed.tile_id, now.as_millisecond()) {
                 Ok(s) => s,
                 Err(err) => return tile_error_response(&locale, err),
@@ -1024,11 +1014,7 @@ async fn session_close(
     if let Err(resp) = check_basis(basis) {
         return *resp;
     }
-    let closed = state
-        .sessions
-        .lock()
-        .map(|mut guard| guard.close(&sid))
-        .unwrap_or(false);
+    let closed = state.sessions.lock().await.close(&sid);
     axum::Json(json!({ "ok": true, "closed": closed })).into_response()
 }
 
@@ -1070,6 +1056,21 @@ async fn session_data(
     .await
 }
 
+// Acquire on the async side. Waiting for a registry check must never occupy
+// an unbounded number of workers for a single tile.
+async fn reserve(
+    state: &TilesAppState,
+    sid: &str,
+    locale: &str,
+) -> Result<solstone_core_tiles::session::ReadPermit, Response> {
+    state
+        .sessions
+        .lock()
+        .await
+        .reserve(sid)
+        .map_err(|err| tile_error_response(locale, err))
+}
+
 async fn data_job(
     state: TilesAppState,
     sid: String,
@@ -1078,6 +1079,11 @@ async fn data_job(
     handler: impl solstone_core_tiles::envelope::TileOpHandler + 'static,
     deadline: tokio::time::Instant,
 ) -> Response {
+    let permit = match tokio::time::timeout_at(deadline, reserve(&state, &sid, &locale)).await {
+        Ok(Ok(permit)) => permit,
+        Ok(Err(response)) => return response,
+        Err(_) => return StatusCode::GATEWAY_TIMEOUT.into_response(),
+    };
     // Dropping the request future (including timeout) closes the receiver.
     // A queued job then does no work. Running readers yield between batches.
     let (cancel, _guard) = tokio::sync::oneshot::channel::<()>();
@@ -1091,12 +1097,6 @@ async fn data_job(
         let sess = match verify_session_live(&state, &sid, now.as_millisecond()) {
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
-        };
-        let Some(permit) = sess.begin_read() else {
-            return tile_error_response(
-                &locale,
-                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
-            );
         };
         let ctx = TileOpContext {
             journal_root: &state.journal_root,
@@ -1171,17 +1171,16 @@ async fn store_get_or_list(
         return *resp;
     }
     let locale = response_locale(locale).to_owned();
+    let permit = match reserve(&state, &sid, &locale).await {
+        Ok(permit) => permit,
+        Err(response) => return response,
+    };
     run_blocking(move || {
+        let _permit = permit;
         let now_ms = Timestamp::now().as_millisecond();
         let sess = match verify_session_live(&state, &sid, now_ms) {
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
-        };
-        let Some(_permit) = sess.begin_read() else {
-            return tile_error_response(
-                &locale,
-                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
-            );
         };
         let response = (|| {
             let kv = TileKvStore::new(&state.journal_root);
@@ -1220,16 +1219,15 @@ async fn store_get_path(
         return *resp;
     }
     let locale = response_locale(locale).to_owned();
+    let permit = match reserve(&state, &sid, &locale).await {
+        Ok(permit) => permit,
+        Err(response) => return response,
+    };
     run_blocking(move || {
+        let _permit = permit;
         let sess = match verify_session_live(&state, &sid, Timestamp::now().as_millisecond()) {
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
-        };
-        let Some(_permit) = sess.begin_read() else {
-            return tile_error_response(
-                &locale,
-                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
-            );
         };
         let response = {
             let kv = TileKvStore::new(&state.journal_root);
@@ -1297,16 +1295,15 @@ async fn store_put_inner(
             );
         }
     };
+    let permit = match reserve(&state, &sid, &locale).await {
+        Ok(permit) => permit,
+        Err(response) => return response,
+    };
     run_blocking(move || {
+        let _permit = permit;
         let sess = match verify_session_live(&state, &sid, Timestamp::now().as_millisecond()) {
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
-        };
-        let Some(_permit) = sess.begin_read() else {
-            return tile_error_response(
-                &locale,
-                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
-            );
         };
         let response = {
             let kv = TileKvStore::new(&state.journal_root);
@@ -1364,16 +1361,15 @@ async fn store_delete_inner(
         return *resp;
     }
     let locale = response_locale(locale).to_owned();
+    let permit = match reserve(&state, &sid, &locale).await {
+        Ok(permit) => permit,
+        Err(response) => return response,
+    };
     run_blocking(move || {
+        let _permit = permit;
         let sess = match verify_session_live(&state, &sid, Timestamp::now().as_millisecond()) {
             Ok(s) => s,
             Err(err) => return tile_error_response(&locale, err),
-        };
-        let Some(_permit) = sess.begin_read() else {
-            return tile_error_response(
-                &locale,
-                TileError::new(TileReasonCode::SessionLimit, "tile busy"),
-            );
         };
         let response = {
             let kv = TileKvStore::new(&state.journal_root);
@@ -1397,12 +1393,7 @@ fn verify_session_live(
     sid: &str,
     now_ms: i64,
 ) -> Result<solstone_core_tiles::TileSession, TileError> {
-    let Ok(mut guard) = state.sessions.lock() else {
-        return Err(TileError::new(
-            TileReasonCode::StoreUnavailable,
-            "session table lock poisoned",
-        ));
-    };
+    let mut guard = state.sessions.blocking_lock();
     guard.verify_live(&state.journal_root, sid, now_ms)
 }
 
@@ -1411,9 +1402,7 @@ fn kv_http_error(state: &TilesAppState, sid: &str, locale: &str, err: KvError) -
         KvError::Invalid(msg) => error_json(StatusCode::BAD_REQUEST, "invalid", &msg, "", None),
         KvError::Quota(msg) => error_json(StatusCode::PAYLOAD_TOO_LARGE, "quota", &msg, "", None),
         KvError::SessionStale => {
-            if let Ok(mut guard) = state.sessions.lock() {
-                guard.close(sid);
-            }
+            state.sessions.blocking_lock().close(sid);
             tile_error_response(locale, KvError::SessionStale.into_tile_error())
         }
         other => tile_error_response(locale, other.into_tile_error()),
@@ -1485,7 +1474,7 @@ mod tests {
         let sid = state
             .sessions
             .lock()
-            .unwrap()
+            .await
             .open(tmp.path(), &id, jiff::Timestamp::now().as_millisecond())
             .unwrap()
             .session_id;
@@ -1563,16 +1552,16 @@ mod tests {
             }
         }
         let (tmp, state, id) = test_state();
-        let open = || {
+        let open = || async {
             state
                 .sessions
                 .lock()
-                .unwrap()
+                .await
                 .open(tmp.path(), &id, jiff::Timestamp::now().as_millisecond())
                 .unwrap()
         };
         for expire in [false, true] {
-            let session = open();
+            let session = open().await;
             let (entered, mut ready) = tokio::sync::mpsc::unbounded_channel();
             let (done, mut cancelled) = tokio::sync::mpsc::unbounded_channel();
             let (tx, rx) = std::sync::mpsc::channel();
@@ -1598,7 +1587,16 @@ mod tests {
             ));
             ready.recv().await.unwrap();
             assert!(session.begin_read().is_none());
-            let other = open();
+            let busy = super::session_data(
+                axum::extract::State(state.clone()),
+                Some(axum::Extension(AccessBasis::Localhost)),
+                None,
+                axum::extract::Path(session.session_id.clone()),
+                data("sys.discover", json!({})),
+            )
+            .await;
+            assert_eq!(busy.status(), StatusCode::TOO_MANY_REQUESTS);
+            let other = open().await;
             let control = super::session_data(
                 axum::extract::State(state.clone()),
                 Some(axum::Extension(AccessBasis::Localhost)),
@@ -1615,7 +1613,7 @@ mod tests {
                 );
                 assert!(session.begin_read().is_none());
             } else {
-                state.sessions.lock().unwrap().close(&session.session_id);
+                state.sessions.lock().await.close(&session.session_id);
             }
             tx.send(()).unwrap();
             assert_eq!(cancelled.recv().await, Some(expire));

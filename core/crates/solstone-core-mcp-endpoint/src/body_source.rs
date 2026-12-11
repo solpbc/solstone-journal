@@ -1317,7 +1317,7 @@ pub(crate) fn week_totals(
     snapshot: &ConnectionReadSnapshot,
     days: &[String],
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
-    week_totals_checked(journal, snapshot, days, &|| false)
+    week_totals_checked(journal, snapshot, days, &|| false, &mut false)
 }
 
 pub(crate) fn week_totals_checked(
@@ -1325,6 +1325,7 @@ pub(crate) fn week_totals_checked(
     snapshot: &ConnectionReadSnapshot,
     days: &[String],
     cancelled: &dyn Fn() -> bool,
+    damaged: &mut bool,
 ) -> Result<(BTreeMap<String, Value>, Vec<String>), DispatchError> {
     let mut summaries = BTreeMap::new();
     let mut targets = Vec::new();
@@ -1369,6 +1370,7 @@ pub(crate) fn week_totals_checked(
                 let path = format!("chronicle/{segment_path}/{BODY_RECORDS_FILE}");
                 let Some(bytes) = crate::activity_admit::read_contained_source(journal, &path)
                 else {
+                    *damaged = true;
                     continue;
                 };
                 let text = std::str::from_utf8(&bytes)
@@ -1379,7 +1381,12 @@ pub(crate) fn week_totals_checked(
                 let mut used = false;
                 for row in text
                     .lines()
-                    .filter_map(|line| serde_json::from_str::<BodyRow>(line).ok())
+                    .filter(|line| !line.trim().is_empty())
+                    .filter_map(|line| {
+                        serde_json::from_str::<BodyRow>(line)
+                            .inspect_err(|_| *damaged = true)
+                            .ok()
+                    })
                 {
                     if row.kind == RowKind::Moved
                         || window.left_out.contains(&row.id)

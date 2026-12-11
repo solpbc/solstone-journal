@@ -221,7 +221,7 @@ enum Source {
         String,
         Option<solstone_core_journal_io::media::FileReadVersion>,
     ),
-    Person(Vec<String>, String),
+    Person(Option<(String, String, [u8; 32])>),
     Screen {
         day: String,
         stream: String,
