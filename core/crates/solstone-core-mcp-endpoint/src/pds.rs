@@ -166,6 +166,8 @@ fn prepare<B>(req: &mut Request<B>, host: &str, ip: IpAddr) -> io::Result<bool> 
         || !path.starts_with('/')
         || path.starts_with("//")
         || path.starts_with("/admin")
+        || path.starts_with("/account/signup")
+        || path.starts_with("/account/handle")
         || path.starts_with("/xrpc/com.atproto.admin.")
         || path.starts_with("/xrpc/com.atproto-crates.pds.admin.")
         || path.starts_with("/xrpc/com.atproto.server.createInvite")
@@ -336,6 +338,10 @@ mod tests {
         }
         for (authority, path) in [
             (host, "/app/home"),
+            (host, "/account/signup"),
+            (host, "/account/signup/passkey/finish"),
+            (host, "/account/handle"),
+            (host, "/xrpc/com.atproto.identity.updateHandle"),
             (host, "/mcp"),
             (host, "/xrpc/com.atproto.admin.getAccountInfo"),
             (host, "/xrpc/com.atproto.server.createAccount"),

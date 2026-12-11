@@ -409,6 +409,10 @@ fn run(args: &[OsString]) -> io::Result<String> {
         };
     };
     let _lock = lock_instance(&journal)?;
+    #[cfg(not(target_os = "ios"))]
+    if matches!(args.as_slice(), ["stop" | "detach"]) {
+        hosted::halt_listener(&journal)?;
+    }
     let engine = Engine::local()?;
     // Address all mutations by the immutable ID returned by the ownership check.
     let desc = engine.run(&[
@@ -434,9 +438,6 @@ fn run(args: &[OsString]) -> io::Result<String> {
         .ok_or_else(|| error("missing PDS hostname"))?;
     #[cfg(not(target_os = "ios"))]
     if hosted::managed(host) {
-        if matches!(args.as_slice(), ["stop" | "detach"]) {
-            hosted::halt_listener(&journal)?;
-        }
         match args.as_slice() {
             ["serve", "--confirm", expected, extra @ ..]
                 if *expected == host && matches!(extra, [] | ["--replace-account"]) =>

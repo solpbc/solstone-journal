@@ -73,6 +73,47 @@ index d84deab8..9cf9c657 100644
      /// An account that opts into PDS-managed rotation gets a rotation key
      /// even when the caller pre-allocated none.
      ///
+diff --git a/crates/atproto-pds/src/bin/pds.rs b/crates/atproto-pds/src/bin/pds.rs
+index 96d55674..60d53f5f 100644
+--- a/crates/atproto-pds/src/bin/pds.rs
++++ b/crates/atproto-pds/src/bin/pds.rs
+@@ -1512,6 +1512,36 @@ async fn main() -> anyhow::Result<()> {
+         info!("PlcService disabled (PDS_DID_PLC_URL unset)");
+         None
+     };
++    // A detached volume or an old snapshot must not resume a moved
++    // repository. Check before any listener or announcement starts. A
++    // deactivated inbound migration still needs its activation endpoints.
++    if std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++        let plc = plc_service
++            .as_ref()
++            .ok_or_else(|| anyhow::anyhow!("PLC directory required"))?;
++        let writers =
++            sqlx::query_scalar::<_, String>("SELECT did FROM account WHERE state='active'")
++                .fetch_all(account_manager.pool())
++                .await?;
++        for did in writers {
++            let key = account_manager.signing_key(&did).await?;
++            let public = atproto_identity::key::to_public(&key)?.to_string();
++            let log = atproto_identity::plc::fetch_audit_log(
++                plc.http_client(),
++                plc.directory_hostname(),
++                &did,
++            )
++            .await?;
++            let current = log.iter().rfind(|entry| !entry.nullified);
++            if !matches!(current.map(|e|&e.operation),
++                Some(atproto_identity::plc::Operation::PlcOperation {verification_methods,services,..})
++                if verification_methods.get("atproto")==Some(&public)
++                    && services.get("atproto_pds").is_some_and(|s|s.service_type=="AtprotoPersonalDataServer" && s.endpoint==plc.service_endpoint()))
++            {
++                anyhow::bail!("repository moved or signing authority changed");
++            }
++        }
++    }
+     // The reset reads the DID's PLC log and compares its `#atproto_pds` with
+     // the endpoint genesis publishes, so without a directory it cannot run.
+     if args.recovery_key_reset && plc_service.is_none() {
 diff --git a/crates/atproto-pds/src/handle.rs b/crates/atproto-pds/src/handle.rs
 index e314e249..322fab9f 100644
 --- a/crates/atproto-pds/src/handle.rs
@@ -195,10 +236,10 @@ index 37f056c4..e68beeb1 100644
      // Enforce single-use of the delegation token via its `jti` (the spec's
      // "Delegation token" section). Consumed before minting, so a replayed
 diff --git a/crates/atproto-pds/src/http/auth_handlers.rs b/crates/atproto-pds/src/http/auth_handlers.rs
-index 5316063a..d1cdf979 100644
+index 5316063a..62fd0637 100644
 --- a/crates/atproto-pds/src/http/auth_handlers.rs
 +++ b/crates/atproto-pds/src/http/auth_handlers.rs
-@@ -421,6 +421,44 @@ async fn create_account_inner(
+@@ -421,6 +421,59 @@ async fn create_account_inner(
      enforce_rate_limit(&state, &format!("createAccount:{}", input.handle)).await?;
      let manager = account_manager(&state)?;
  
@@ -228,7 +269,22 @@ index 5316063a..d1cdf979 100644
 +                    "account storage unavailable",
 +                )
 +            })?;
-+        if occupied != 0 {
++        let reserved = if input.did.is_some() {
++            let storage = |_| {
++                XrpcError::new(
++                    StatusCode::SERVICE_UNAVAILABLE,
++                    "InternalError",
++                    "account storage unavailable",
++                )
++            };
++            sqlx::query_scalar::<_,i64>("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='owner_genesis')")
++                .fetch_one(manager.pool()).await.map_err(storage)? != 0
++                && sqlx::query_scalar::<_,i64>("SELECT EXISTS(SELECT 1 FROM owner_genesis)")
++                    .fetch_one(manager.pool()).await.map_err(storage)? != 0
++        } else {
++            false
++        };
++        if occupied != 0 || reserved {
 +            return Err(XrpcError::new(
 +                StatusCode::CONFLICT,
 +                "AccountAlreadyExists",
@@ -243,17 +299,22 @@ index 5316063a..d1cdf979 100644
      // Handle syntax, before anything else looks at the string.
      //
      // `updateHandle` has always validated this and `createAccount` never did,
-@@ -795,6 +833,21 @@ async fn create_account_inner(
+@@ -795,6 +848,26 @@ async fn create_account_inner(
              Some(raw) => Some(parse_key(raw, "the supplied recovery key")?),
              None => None,
          };
 +        if _signup.is_some()
 +            && !supplied_recovery.as_ref().is_some_and(|key| {
-+                matches!(
-+                    key.key_type(),
-+                    atproto_identity::key::KeyType::P256Public
-+                        | atproto_identity::key::KeyType::K256Public
-+                )
++                key.bytes().len() == 33
++                    && match key.key_type() {
++                        atproto_identity::key::KeyType::P256Public => {
++                            p256::PublicKey::from_sec1_bytes(key.bytes()).is_ok()
++                        }
++                        atproto_identity::key::KeyType::K256Public => {
++                            k256::PublicKey::from_sec1_bytes(key.bytes()).is_ok()
++                        }
++                        _ => false,
++                    }
 +            })
 +        {
 +            return Err(XrpcError::new(
@@ -265,7 +326,7 @@ index 5316063a..d1cdf979 100644
          // Signed, and nothing anybody else can see has happened yet: the
          // keys are in memory, the DID is derived from an operation no
          // directory has been shown. Dropping this leaves no trace, which
-@@ -942,10 +995,24 @@ async fn finish_create_account(
+@@ -942,10 +1015,24 @@ async fn finish_create_account(
                      "PLC genesis is not configured on this PDS; supply `did` directly",
                  )
              })?;

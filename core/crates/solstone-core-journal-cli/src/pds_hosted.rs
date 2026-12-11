@@ -104,7 +104,17 @@ pub(super) fn halt_listener(root: &Path) -> io::Result<()> {
     if marker.try_exists()? {
         std::fs::remove_file(marker)?;
     }
-    listener_file(root)?.lock()
+    let listener = listener_file(root)?;
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        match listener.try_lock() {
+            Ok(()) => return Ok(()),
+            Err(std::fs::TryLockError::WouldBlock) if std::time::Instant::now() < deadline => {
+                std::thread::sleep(Duration::from_millis(50))
+            }
+            Err(_) => return Err(error("listener_stop_unconfirmed")),
+        }
+    }
 }
 
 pub(super) fn preview(root: &Path, args: &[&str]) -> Option<io::Result<String>> {

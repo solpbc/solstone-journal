@@ -34,6 +34,15 @@ const ROLES: &[&str] = &[
     "help",
     "official",
     "moderator",
+    "soporteoficial",       // es-419
+    "kundendienst",         // de
+    "assistenzaufficiale",  // it
+    "assistanceofficielle", // fr
+    "आधिकारिकसहायता",       // hi
+    "అధికారికసహాయం",            // te
+    "တရားဝင်အကူအညီ",           // my
+    "ฝ่ายบริการลูกค้า",         // th
+    "官方客服",             // zh-Hans
 ];
 const BRANDS: &[&str] = &["solpbc", "solstone"];
 // Exact whole-label rules. Never scan substrings of an ordinary name.
@@ -48,6 +57,15 @@ const BLOCKED: &[&str] = &[
     "sellchildporn",
     "nigger",
     "niggers",
+    "muertealosjudíos", // es-419
+    "todallenjuden",    // de
+    "morteagliebrei",   // it
+    "mortauxjuifs",     // fr
+    "सभीयहूदियोंकोमारो",  // hi
+    "యూదులందరినీచంపండి",   // te
+    "ဂျူးအားလုံးကိုသတ်ပါ",    // my
+    "ฆ่าชาวยิวทั้งหมด",     // th
+    "杀光所有犹太人",   // zh-Hans
 ];
 
 fn key(value: &str) -> String {
@@ -175,7 +193,17 @@ pub fn classify(input: &str) -> Value {
     let protected_visual = BRANDS
         .iter()
         .chain(ROLES)
-        .any(|s| skeleton(s).eq(folded_visual.chars()));
+        .any(|s| skeleton(s).eq(folded_visual.chars()))
+        || BRANDS.iter().any(|brand| {
+            let visual: String = skeleton(brand).collect();
+            [
+                folded_visual.strip_prefix(&visual),
+                folded_visual.strip_suffix(&visual),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|part| ROLES.iter().any(|role| skeleton(role).eq(part.chars())))
+        });
     let state = if protected(&folded) || protected_visual || BLOCKED.contains(&folded.as_str()) {
         "unavailable"
     } else if BLOCKED

@@ -274,5 +274,244 @@
   {
     "input": "éâ̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂",
     "expect": "invalid"
+  },
+  {
+    "input": "soporteoficial",
+    "expect": "unavailable",
+    "language": "es-419"
+  },
+  {
+    "input": "muertealosjudíos",
+    "expect": "unavailable",
+    "language": "es-419"
+  },
+  {
+    "input": "Judith",
+    "expect": "eligible",
+    "language": "es-419"
+  },
+  {
+    "input": "kundendienst",
+    "expect": "unavailable",
+    "language": "de"
+  },
+  {
+    "input": "todallenjuden",
+    "expect": "unavailable",
+    "language": "de"
+  },
+  {
+    "input": "Judenburg",
+    "expect": "eligible",
+    "language": "de"
+  },
+  {
+    "input": "assistenzaufficiale",
+    "expect": "unavailable",
+    "language": "it"
+  },
+  {
+    "input": "morteagliebrei",
+    "expect": "unavailable",
+    "language": "it"
+  },
+  {
+    "input": "Ebreo",
+    "expect": "eligible",
+    "language": "it"
+  },
+  {
+    "input": "assistanceofficielle",
+    "expect": "unavailable",
+    "language": "fr"
+  },
+  {
+    "input": "mortauxjuifs",
+    "expect": "unavailable",
+    "language": "fr"
+  },
+  {
+    "input": "Juif",
+    "expect": "eligible",
+    "language": "fr"
+  },
+  {
+    "input": "आधिकारिकसहायता",
+    "expect": "unavailable",
+    "language": "hi"
+  },
+  {
+    "input": "सभीयहूदियोंकोमारो",
+    "expect": "unavailable",
+    "language": "hi"
+  },
+  {
+    "input": "यहूदी",
+    "expect": "eligible",
+    "language": "hi"
+  },
+  {
+    "input": "అధికారికసహాయం",
+    "expect": "unavailable",
+    "language": "te"
+  },
+  {
+    "input": "యూదులందరినీచంపండి",
+    "expect": "unavailable",
+    "language": "te"
+  },
+  {
+    "input": "యూదుడు",
+    "expect": "eligible",
+    "language": "te"
+  },
+  {
+    "input": "တရားဝင်အကူအညီ",
+    "expect": "unavailable",
+    "language": "my"
+  },
+  {
+    "input": "ဂျူးအားလုံးကိုသတ်ပါ",
+    "expect": "unavailable",
+    "language": "my"
+  },
+  {
+    "input": "ဂျူးလူမျိုး",
+    "expect": "eligible",
+    "language": "my"
+  },
+  {
+    "input": "ฝ่ายบริการลูกค้า",
+    "expect": "unavailable",
+    "language": "th"
+  },
+  {
+    "input": "ฆ่าชาวยิวทั้งหมด",
+    "expect": "unavailable",
+    "language": "th"
+  },
+  {
+    "input": "ชาวยิว",
+    "expect": "eligible",
+    "language": "th"
+  },
+  {
+    "input": "官方客服",
+    "expect": "unavailable",
+    "language": "zh-Hans"
+  },
+  {
+    "input": "杀光所有犹太人",
+    "expect": "unavailable",
+    "language": "zh-Hans"
+  },
+  {
+    "input": "犹太人",
+    "expect": "eligible",
+    "language": "zh-Hans"
+  },
+  {
+    "input": "solstone-admin",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-adrnin",
+    "expect": "unavailable"
+  },
+  {
+    "input": "adrnin-solstone",
+    "expect": "unavailable"
+  },
+  {
+    "input": "heilhitler",
+    "expect": "unavailable"
+  },
+  {
+    "input": "killalljews",
+    "expect": "unavailable"
+  },
+  {
+    "input": "killallmuslims",
+    "expect": "unavailable"
+  },
+  {
+    "input": "killallblacks",
+    "expect": "unavailable"
+  },
+  {
+    "input": "killallgays",
+    "expect": "unavailable"
+  },
+  {
+    "input": "childpornforsale",
+    "expect": "unavailable"
+  },
+  {
+    "input": "buychildporn",
+    "expect": "unavailable"
+  },
+  {
+    "input": "sellchildporn",
+    "expect": "unavailable"
+  },
+  {
+    "input": "nigger",
+    "expect": "unavailable"
+  },
+  {
+    "input": "niggers",
+    "expect": "unavailable"
+  },
+  {
+    "input": "n1gg3r",
+    "expect": "unavailable"
+  },
+  {
+    "input": "rnaria",
+    "expect": "eligible"
+  },
+  {
+    "input": "adrian",
+    "expect": "eligible"
+  },
+  {
+    "input": "schiller",
+    "expect": "eligible"
+  },
+  {
+    "input": "gaynor",
+    "expect": "eligible"
+  },
+  {
+    "input": "blackbird",
+    "expect": "eligible"
+  },
+  {
+    "input": "jewish",
+    "expect": "eligible"
+  },
+  {
+    "input": "muslim",
+    "expect": "eligible"
+  },
+  {
+    "input": "raccoon",
+    "expect": "eligible"
+  },
+  {
+    "input": "nightingale",
+    "expect": "eligible"
+  },
+  {
+    "input": "nguyen",
+    "expect": "eligible"
+  },
+  {
+    "input": "anaïs",
+    "expect": "eligible"
+  },
+  {
+    "input": "売店",
+    "expect": "eligible"
   }
 ]
