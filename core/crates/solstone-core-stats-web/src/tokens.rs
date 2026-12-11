@@ -878,8 +878,9 @@ mod permission_tests {
         let file_path = tokens_dir.join("20260901.jsonl");
         fs::write(&file_path, "{\"usage\":{\"total_tokens\":10}}\n").expect("write file");
 
-        let initial = usage_stats(root.path(), None).expect("initial stats");
-
+        // The log is made unreadable before its first read: once a day's count
+        // is kept, an unchanged log answers from the kept count without being
+        // opened, so only a log not yet kept can show the read error.
         {
             let metadata = fs::metadata(&file_path).expect("metadata");
             let saved_mode = metadata.permissions().mode();
@@ -889,15 +890,11 @@ mod permission_tests {
             };
             fs::set_permissions(&file_path, fs::Permissions::from_mode(0o000)).expect("chmod file");
             if File::open(&file_path).is_err() {
-                let result = usage_stats(root.path(), None);
-                assert!(result.is_err());
-                assert_ne!(result.ok(), Some(initial.clone()));
+                assert!(usage_stats(root.path(), None).is_err());
             }
         }
-        assert_eq!(
-            usage_stats(root.path(), None).expect("restored file stats"),
-            initial
-        );
+        let initial = usage_stats(root.path(), None).expect("restored file stats");
+        assert_eq!(initial, json!({"20260901": 10}));
 
         {
             let metadata = fs::metadata(&tokens_dir).expect("dir metadata");
