@@ -238,6 +238,24 @@ impl Record {
         })
     }
 
+    pub(super) fn article_body(&self) -> Option<&str> {
+        let value = &self.value;
+        if let Some(body) = value["textContent"]
+            .as_str()
+            .filter(|text| !text.trim().is_empty())
+        {
+            return Some(body);
+        }
+        let content = &value["content"];
+        let text = &content["text"];
+        if content["$type"] == "at.markpub.markdown" && text["$type"] == "at.markpub.text" {
+            return text["markdown"]
+                .as_str()
+                .filter(|body| !body.trim().is_empty());
+        }
+        None
+    }
+
     /// Text used in journal search and historical processing. Target posts
     /// aren't copied into reactions. A local preview is resolved at read time.
     pub fn passage(&self) -> String {
@@ -277,10 +295,13 @@ impl Record {
             }
             Kind::Article => {
                 lines.push(format!("publishing account: {}", self.did));
-                for field in ["title", "description", "textContent"] {
+                for field in ["title", "description"] {
                     if let Some(text) = record[field].as_str() {
                         lines.push(text.to_owned());
                     }
+                }
+                if let Some(body) = self.article_body() {
+                    lines.push(body.to_owned());
                 }
                 for contributor in record["contributors"].as_array().into_iter().flatten() {
                     let did = contributor["did"].as_str().unwrap_or_default();
@@ -374,6 +395,32 @@ mod tests {
         assert!(post.passage().contains("a\nb"));
         assert!(article.passage().contains("editor: Lee (did:plc:editor)"));
         assert!(article.value.get("textContent").is_none());
+    }
+
+    #[test]
+    fn article_body_prefers_supplied_plaintext_and_recognizes_inline_markpub() {
+        let inline = json!({"$type":"at.markpub.markdown","text":{"$type":"at.markpub.text","markdown":"# Supplied body"}});
+        for (plain, content, expected) in [
+            ("Plain body", inline.clone(), Some("Plain body")),
+            ("   ", inline, Some("# Supplied body")),
+            (
+                "",
+                json!({"$type":"other.format","text":{"markdown":"invented body"}}),
+                None,
+            ),
+        ] {
+            let article = row(
+                Kind::Article,
+                json!({"title":"Article","textContent":plain,"content":content,"publishedAt":"2026-05-02T06:58:00Z"}),
+            );
+            let record = Record::read(ACCOUNT, Kind::Article, article).unwrap();
+            assert_eq!(record.article_body(), expected);
+            if let Some(body) = expected {
+                assert!(record.passage().contains(body));
+            } else {
+                assert!(!record.passage().contains("invented body"));
+            }
+        }
     }
 
     #[test]

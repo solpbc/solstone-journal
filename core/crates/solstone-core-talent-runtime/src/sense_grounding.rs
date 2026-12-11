@@ -1434,6 +1434,60 @@ mod tests {
     }
 
     #[test]
+    fn social_activity_names_the_observed_actor_publisher_and_writer() {
+        let j = journal();
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        let day = "20261208";
+        let segment = "111000_1";
+        let dir = j
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join(&stream)
+            .join(segment);
+        std::fs::create_dir_all(&dir).unwrap();
+        let prepared = PreparedTalent::new(
+            "sense".into(),
+            json!({"day":day,"segment":segment,"stream":stream})
+                .as_object()
+                .unwrap()
+                .clone(),
+        );
+        let ungrounded = json!({
+            "activity_summary":"Read a report from an unrelated firm.",
+            "facets":[{"facet":"work","activity":"Attended an unrelated meeting.","level":"high"}],
+            "meeting_detected":true, "speakers":["Sam"], "entities":[], "topics":["dashboard"],
+        });
+        let cases = [
+            (
+                "article",
+                json!({"title":"Orbits","contributors":[{"role":"writer","displayName":"Alex"}]}),
+                vec!["Orbits", "Alex"],
+            ),
+            (
+                "like",
+                json!({"subject":{"uri":"at://did:plc:sam/app.bsky.feed.post/p"}}),
+                vec!["did:plc:sam"],
+            ),
+        ];
+        for (kind, value, credited) in cases {
+            let record = json!({"did":"did:plc:reader","handle":"publisher.example","kind":kind,"value":value});
+            std::fs::write(dir.join("social.json"), record.to_string()).unwrap();
+            let output = ground(&prepared, j.path(), &ungrounded.to_string()).unwrap();
+            let out: Value = serde_json::from_str(&output).unwrap();
+            let activity = out["activity_summary"].as_str().unwrap();
+            assert!(activity.contains("publisher.example"));
+            for name in credited {
+                assert!(activity.contains(name), "{activity}");
+            }
+            assert_eq!(out["facets"][0]["activity"], activity);
+            assert_eq!(out["meeting_detected"], false);
+            assert_eq!(out["speakers"], json!([]));
+            assert_eq!(out["topics"], json!([]));
+        }
+    }
+
+    #[test]
     fn dedup_facets_collapses_repeated_slug_and_keeps_highest_level() {
         let j = tempfile::tempdir().unwrap();
         let prepared = PreparedTalent::new(

@@ -66,7 +66,7 @@ fn quote(v: &Value) -> Option<&Value> {
     target.get("uri")?;
     Some(target)
 }
-fn article_url(db: &Connection, v: &Value) -> Option<String> {
+pub(super) fn article_url(db: &Connection, v: &Value) -> Option<String> {
     let site = v["site"].as_str()?;
     let base = if site.starts_with("at://") {
         db.query_row("SELECT url FROM publications WHERE uri=?", [site], |r| {
@@ -167,7 +167,17 @@ fn thread(root: &Path, db: &Connection, local: &Local) -> Vec<Value> {
     else {
         return Vec::new();
     };
-    rows.flatten().filter_map(|id|load(root,db,&id)).map(|turn|json!({"uri":turn.record.uri,"day":turn.day,"published_at":turn.record.time,"account":turn.account(),"text":turn.record.value["text"],"local_ref":turn.coord(),"is_current":turn.record.uri==local.record.uri})).collect()
+    rows.flatten()
+        .filter_map(|id| load(root, db, &id))
+        .map(|turn| {
+            let author = turn.account();
+            json!({
+                "uri":turn.record.uri, "day":turn.day, "published_at":turn.record.time,
+                "account":author, "author":author, "text":turn.record.value["text"],
+                "local_ref":turn.coord(), "is_current":turn.record.uri == local.record.uri,
+            })
+        })
+        .collect()
 }
 fn summary(local: &Local, db: &Connection) -> Value {
     let author = match local.record.kind {
@@ -219,7 +229,7 @@ pub fn segment(root: &Path, day: &str, stream: &str, key: &str) -> Option<Value>
         .ok()
         .flatten()
     });
-    let body = v["textContent"].as_str();
+    let body = r.article_body();
     let body_state = if body.is_some() {
         "full"
     } else if v["content"].is_object() {

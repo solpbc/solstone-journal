@@ -1601,7 +1601,37 @@ mod tests {
         assert!(group_read_scopes(&["space:*?authority=*".into()]));
     }
 
-    fn hosted_flow(rejected: usize) {
+    #[test]
+    fn sharing_signout_and_source_disconnect_are_independent() {
+        use solstone_core_import::bluesky::{
+            repository::Kind,
+            store::{self, Selection},
+        };
+        let (dir, sharing) = hosted_flow(0);
+        let root = dir.path();
+        let did = "did:plc:alice1234567890123456";
+        let identity = solstone_core_oauth::atproto_client::ResolvedIdentity {
+            did: did.into(),
+            handle: Some("alice.test".into()),
+            pds: "https://pds.test".into(),
+        };
+        let choice = Selection {
+            kinds: [Kind::Post].into_iter().collect(),
+            since: None,
+            future_only: false,
+        };
+        assert!(!store::connected(root, did).unwrap());
+        store::confirm(root, &identity, choice.clone()).unwrap();
+        store::disconnect(root, did).unwrap();
+        assert_eq!(sharing.status().unwrap()["signed_in"], true);
+        assert!(photo_grant(root, did));
+        store::confirm(root, &identity, choice).unwrap();
+        sharing.sign_out().unwrap();
+        assert_eq!(sharing.status().unwrap()["signed_in"], false);
+        assert!(store::connected(root, did).unwrap());
+    }
+
+    fn hosted_flow(rejected: usize) -> (tempfile::TempDir, DashboardAccount) {
         use crate::space::tests::Routes;
         let dir = tempfile::tempdir().unwrap();
         let mut routes = vec![
@@ -1767,5 +1797,6 @@ mod tests {
             doc.registration.as_ref().map(|r| r.client_id.as_str()),
             Some(crate::HOSTED_CLIENT_ID)
         );
+        (dir, account)
     }
 }

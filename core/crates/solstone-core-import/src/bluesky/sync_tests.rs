@@ -444,6 +444,27 @@ fn selected_history_media_throttling_and_current_replay() {
         "[00:00:00.000 – 00:00:01.000] A sample caption"
     );
 
+    let article_id = identity_key(&format!(
+        "at://{}/site.standard.document/article",
+        pds.identity.did
+    ));
+    let (article_day, article_segment): (String, String) = db
+        .query_row(
+            "SELECT day, segment FROM items WHERE id=?",
+            [&article_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    let article_dir = solstone_core_segment::SegmentDir::resolve(
+        root,
+        &article_day,
+        &article_segment,
+        &format!("{}{article_id}", landing::PREFIX),
+    )
+    .unwrap();
+    let text = std::fs::read_to_string(article_dir.path().join(landing::PASSAGE)).unwrap();
+    assert!(text.contains("https://example.org/orbits"));
+
     let count = || {
         db.query_row("SELECT COUNT(*) FROM items", [], |r| r.get::<_, i64>(0))
             .unwrap()
@@ -496,6 +517,14 @@ fn future_selection_widens_across_collections_and_follows_the_proved_did() {
     };
     store::confirm(root, &pds.identity, choice).unwrap();
     pds.run(root).unwrap();
+    solstone_core_journal_config_write::mutate_journal_config(root, Default::default(), |config| {
+        config.insert("processing".to_string(), json!({"backfill_paused":true}));
+        solstone_core_journal_config_write::JournalConfigMutation {
+            changed: true,
+            value: (),
+        }
+    })
+    .unwrap();
     let date = jiff::Timestamp::now().to_string();
     let article = json!({"uri":format!("at://{did}/site.standard.document/shared"),"cid":"article-v1","value":{"$type":"site.standard.document","title":"Transit report","textContent":"An independent measurement","publishedAt":date}});
     let old = pds.post(

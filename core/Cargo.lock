@@ -7386,6 +7386,7 @@ dependencies = [
  "solstone-core-dns",
  "solstone-core-facets",
  "solstone-core-format",
+ "solstone-core-import",
  "solstone-core-journal-config",
  "solstone-core-journal-io",
  "solstone-core-oauth",

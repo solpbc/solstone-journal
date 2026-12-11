@@ -345,8 +345,14 @@ async fn cancel(
     RoutePath(id): RoutePath<String>,
 ) -> Response {
     run(move || {
-        let a = s.attempt(&id, b)?;
-        a.cancelled.store(true, Ordering::Release);
+        let owner = owner(b)?;
+        let mut slot = s.slot.lock().map_err(|_| storage())?;
+        let attempt = slot
+            .as_ref()
+            .filter(|a| a.owner == owner && a.id == id && a.live())
+            .ok_or_else(expired)?;
+        attempt.cancelled.store(true, Ordering::Release);
+        slot.take();
         Ok(json!({"state":"expired"}))
     })
     .await

@@ -153,9 +153,16 @@ pub(super) fn land(
             },
         )
         .map_err(|_| Error::Storage)?;
+        let mut original = record.passage();
+        if record.kind == super::repository::Kind::Article
+            && let Some(url) = super::reader::article_url(db, &record.value)
+        {
+            original.push_str("\n\n");
+            original.push_str(&url);
+        }
         write_text(
             &passage,
-            &record.passage(),
+            &original,
             AtomicWriteOptions { mode: Some(0o600) },
         )
         .map_err(|_| Error::Storage)?;
