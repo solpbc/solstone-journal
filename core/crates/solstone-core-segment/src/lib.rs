@@ -88,7 +88,7 @@ pub use identity::{
 pub use projection::project_stream_name;
 pub use relocate::{
     Relocation, RelocationEnd, RelocationError, RelocationOutcome, RelocationRefusal,
-    available_segment_key, relocate_segment, relocate_segment_for,
+    available_segment_key, relocate_segment, relocate_segment_for, restamp_relocated_events,
 };
 pub use segment_dir::{
     Arrival, GoneSegments, NamedKeyDirs, NamedSegmentState, NamedStreamActivitySegments,
