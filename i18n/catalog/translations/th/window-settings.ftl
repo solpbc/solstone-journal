@@ -6525,7 +6525,7 @@ journal.window.sources.bluesky.confirm.zero.note = ประเภทที่�
 
 journal.window.sources.bluesky.confirm.kinds.err = เลือกอย่างน้อยหนึ่งประเภทที่จะนำเข้า
 
-journal.window.sources.bluesky.confirm.unsupported.summary = อีก { $count } คอลเลกชันในบัญชีนี้จะไม่ได้นำเข้า
+journal.window.sources.bluesky.confirm.unsupported.summary = คอลเลกชันอื่นที่ไม่ได้นำเข้า ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = journal ของคุณจะข้ามคอลเลกชันเหล่านี้โดยไม่บันทึกไว้:
 
@@ -6563,7 +6563,7 @@ journal.window.sources.bluesky.confirm.action.cancel = ยกเลิกโด�
 
 journal.window.sources.bluesky.acct.details.summary = รายละเอียดบัญชี
 
-journal.window.sources.bluesky.acct.details.with.unsupported = รายละเอียดบัญชี · ไม่ได้นำเข้า { $count } คอลเลกชัน
+journal.window.sources.bluesky.acct.details.with.unsupported = รายละเอียดบัญชี · คอลเลกชันที่ไม่ได้นำเข้า ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = ติดตามรหัสถาวรนี้ต่อไปแม้คุณจะเปลี่ยนแฮนเดิลหรือย้ายโฮสต์
 
@@ -6611,7 +6611,7 @@ journal.window.sources.bluesky.state.attn.account.short = อ่านราย�
 
 journal.window.sources.bluesky.fact.in.journal = ใน journal ของคุณ
 
-journal.window.sources.bluesky.fact.counts = โพสต์ { $posts } · บทความ { $articles } · รีโพสต์ { $reposts } · ถูกใจ { $likes }
+journal.window.sources.bluesky.fact.counts = โพสต์ ({ $posts }) · บทความ ({ $articles }) · รีโพสต์ ({ $reposts }) · ถูกใจ ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = กำลังนำเข้า
 

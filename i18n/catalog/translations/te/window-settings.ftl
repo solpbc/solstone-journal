@@ -7629,7 +7629,7 @@ journal.window.sources.bluesky.confirm.zero.note = ప్రస్తుతం 0
 
 journal.window.sources.bluesky.confirm.kinds.err = తీసుకురావడానికి కనీసం ఒక రకాన్ని ఎంచుకోండి.
 
-journal.window.sources.bluesky.confirm.unsupported.summary = ఈ ఖాతాలోని మరో { $count } కలెక్షన్‌లు తీసుకురాబడవు
+journal.window.sources.bluesky.confirm.unsupported.summary = చేర్చని ఇతర సేకరణలు ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = మీ జర్నల్ ఈ కలెక్షన్‌లను సేవ్ చేయకుండా వదిలివేస్తుంది:
 
@@ -7667,7 +7667,7 @@ journal.window.sources.bluesky.confirm.action.cancel = చేర్చకుం�
 
 journal.window.sources.bluesky.acct.details.summary = ఖాతా వివరాలు
 
-journal.window.sources.bluesky.acct.details.with.unsupported = ఖాతా వివరాలు · { $count } కలెక్షన్‌లు తీసుకురాబడవు
+journal.window.sources.bluesky.acct.details.with.unsupported = ఖాతా వివరాలు · చేర్చని సేకరణలు ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = మీరు హ్యాండిల్ పేరు మార్చినా లేదా హోస్ట్ మారినా ఈ శాశ్వత IDని అనుసరిస్తుంది.
 
@@ -7715,7 +7715,7 @@ journal.window.sources.bluesky.state.attn.account.short = { $account } కోస
 
 journal.window.sources.bluesky.fact.in.journal = మీ జర్నల్‌లో
 
-journal.window.sources.bluesky.fact.counts = { $posts } పోస్ట్‌లు · { $articles } వ్యాసాలు · { $reposts } రీపోస్ట్‌లు · { $likes } లైక్‌లు
+journal.window.sources.bluesky.fact.counts = పోస్ట్‌లు ({ $posts }) · వ్యాసాలు ({ $articles }) · రీపోస్ట్‌లు ({ $reposts }) · లైక్‌లు ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = తీసుకొస్తున్నవి
 

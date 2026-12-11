@@ -267,7 +267,7 @@ pub fn segment(root: &Path, day: &str, stream: &str, key: &str) -> Option<Value>
     }
     let dir = solstone_core_segment::SegmentDir::resolve(root, day, key, stream).ok()?;
     let mut item = summary(&local, &db);
-    let fields = json!({"cid":r.cid,"account":local.account(),"author":author,"contributors":contributors,
+    let fields = json!({"local_ref":local.coord(),"cid":r.cid,"account":local.account(),"author":author,"contributors":contributors,
         "published_at":r.time,"edited_at":v["updatedAt"],"upstream_state":if !local.removed{"live"}else if matches!(r.kind,Kind::Like|Kind::Repost){"undone_upstream"}else{"removed_upstream"},
         "text":v["text"],"facets":v["facets"],"document_links":v["links"],"discussion":v.get("bskyPostRef").and_then(|r|reference(root,&db,r)),"links":links,"mentions":mentions,"tags":tags,"langs":v["langs"],"content_warnings":v["labels"]["values"],
         "publication_name":publication_name,"description":v["description"],"body_state":body_state,"body_text":body,"canonical_url":article_url(&db,v),

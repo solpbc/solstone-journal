@@ -6730,7 +6730,7 @@ journal.window.sources.bluesky.confirm.zero.note = 已勾选但目前为 0 项�
 
 journal.window.sources.bluesky.confirm.kinds.err = 至少选择一种要导入的内容。
 
-journal.window.sources.bluesky.confirm.unsupported.summary = 此账户中另有 { $count } 个集合不会导入
+journal.window.sources.bluesky.confirm.unsupported.summary = 未纳入的其他集合 ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = 你的 journal 会忽略以下集合，不会保存它们：
 
@@ -6768,7 +6768,7 @@ journal.window.sources.bluesky.confirm.action.cancel = 取消，不添加
 
 journal.window.sources.bluesky.acct.details.summary = 账户详细信息
 
-journal.window.sources.bluesky.acct.details.with.unsupported = 账户详细信息 · { $count } 个集合未导入
+journal.window.sources.bluesky.acct.details.with.unsupported = 账户详情 · 未纳入的集合 ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = 即使你更改用户名或更换托管服务器，也会继续对应这个永久 ID。
 
@@ -6816,7 +6816,7 @@ journal.window.sources.bluesky.state.attn.account.short = 无法从托管 { $acc
 
 journal.window.sources.bluesky.fact.in.journal = 在你的 journal 里
 
-journal.window.sources.bluesky.fact.counts = { $posts } 条帖子 · { $articles } 篇文章 · { $reposts } 次转发 · { $likes } 次点赞
+journal.window.sources.bluesky.fact.counts = 帖子 ({ $posts }) · 文章 ({ $articles }) · 转发 ({ $reposts }) · 点赞 ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = 导入的内容
 

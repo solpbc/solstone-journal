@@ -180,7 +180,7 @@
     // Three-part per-item source streams (`import.bluesky.<hash>`, `import.granola.<id>`)
     // share one source label in provenance.rs.
     if (raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length) {
-      return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.bluesky]]);
+      return IMPORT_SOURCE_LABELS.bluesky;
     }
     if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
       return render('journal.window.shared.date.format.imported.source.label', [['source_name', IMPORT_SOURCE_LABELS.granola]]);
@@ -247,8 +247,7 @@
       return says ? { what: says.what || null, imported: Boolean(says.imported) } : none;
     }
     if (!streamLabelsTable || fallbackStreams.has(raw)) {
-      if ((raw.startsWith('import.bluesky.') && raw.length > 'import.bluesky.'.length)
-        || (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length)) {
+      if (raw.startsWith('import.granola.') && raw.length > 'import.granola.'.length) {
         return { what: null, imported: true };
       }
       const parts = raw.split('.');

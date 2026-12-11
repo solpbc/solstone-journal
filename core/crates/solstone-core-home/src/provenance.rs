@@ -72,6 +72,7 @@ pub enum ProvenancePart {
     Import {
         source: String,
     },
+    Bluesky,
     Photos,
     Agent,
     Bound {
@@ -238,14 +239,15 @@ fn classify_record_with_origin(
     >,
     ledger_clients: &BTreeMap<String, ClientEntry>,
 ) -> (ProvenancePart, bool) {
+    if solstone_core_format::content::segment_items::social_stream(stem) {
+        return (ProvenancePart::Bluesky, false);
+    }
     // 1. Key import.<source> -> Import { source }
     if let Some(source) = stem.strip_prefix("import.") {
         return (
             ProvenancePart::Import {
                 source: if stem.starts_with(solstone_core_format::content::granola::STREAM_PREFIX) {
                     "granola".to_owned()
-                } else if stem.starts_with("import.bluesky.") {
-                    "bluesky".to_owned()
                 } else {
                     source.to_owned()
                 },
@@ -548,7 +550,6 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
                 ),
                 "apple_journal" => "Apple Journal".to_owned(),
                 "granola" => "Granola".to_owned(),
-                "bluesky" => "Bluesky".to_owned(),
                 "email" => "Email".to_owned(),
                 "ics" => "calendar".to_owned(),
                 "document" => "documents".to_owned(),
@@ -564,6 +565,7 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
             };
             format!("{words} · imported")
         }
+        ProvenancePart::Bluesky => "Bluesky".to_owned(),
         ProvenancePart::Photos => "photos".to_owned(),
         ProvenancePart::Agent => "your agent".to_owned(),
         ProvenancePart::Bound {
@@ -723,10 +725,10 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
                 true,
             ),
             "apple_journal" => ("Apple Journal".to_owned(), true),
-            "bluesky" => ("Bluesky".to_owned(), true),
             "document" => ("PDF".to_owned(), true),
             _ => (provenance_label(&row.part, parenthetical), false),
         },
+        ProvenancePart::Bluesky => ("Bluesky".to_owned(), true),
         ProvenancePart::Photos => ("photos".to_owned(), true),
         ProvenancePart::Bound {
             what: Some(WhatWord::Notes),
@@ -907,9 +909,7 @@ mod tests {
         for stem in [&a, &b] {
             assert_eq!(
                 classify_record(stem, &record, &BTreeMap::new(), &BTreeMap::new()),
-                ProvenancePart::Import {
-                    source: "bluesky".into()
-                }
+                ProvenancePart::Bluesky
             );
         }
         let table = StreamLabelTable {
@@ -917,24 +917,22 @@ mod tests {
             rows: vec![
                 StreamLabelRow {
                     name: a.clone(),
-                    part: ProvenancePart::Import {
-                        source: "bluesky".into(),
-                    },
+                    part: ProvenancePart::Bluesky,
                     owner_named: false,
                     created_at: 1,
                     folder_name: None,
                 },
                 StreamLabelRow {
                     name: b.clone(),
-                    part: ProvenancePart::Import {
-                        source: "bluesky".into(),
-                    },
+                    part: ProvenancePart::Bluesky,
                     owner_named: false,
                     created_at: 2,
                     folder_name: None,
                 },
             ],
         };
+        assert_eq!(rendered_stream_labels(&table).unwrap()[&a], "Bluesky");
+        assert!(!rendered_stream_says(&table).unwrap()[&a].imported);
         let agent = agent_stream_labels(&table);
         assert_eq!(agent.get(&a).map(String::as_str), Some("Bluesky"));
         assert_eq!(agent.get(&b).map(String::as_str), Some("Bluesky"));

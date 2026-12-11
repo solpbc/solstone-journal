@@ -7616,7 +7616,7 @@ journal.window.sources.bluesky.confirm.zero.note = eine ausgewählte Art mit der
 
 journal.window.sources.bluesky.confirm.kinds.err = wähle mindestens eine Art aus, die übernommen werden soll.
 
-journal.window.sources.bluesky.confirm.unsupported.summary = { $count } weitere Sammlungen in diesem Konto werden nicht übernommen
+journal.window.sources.bluesky.confirm.unsupported.summary = Weitere nicht übernommene Sammlungen ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = dein Journal ignoriert diese Sammlungen, ohne sie zu speichern:
 
@@ -7654,7 +7654,7 @@ journal.window.sources.bluesky.confirm.action.cancel = abbrechen, ohne es hinzuz
 
 journal.window.sources.bluesky.acct.details.summary = Kontodetails
 
-journal.window.sources.bluesky.acct.details.with.unsupported = Kontodetails · { $count } Sammlungen nicht übernommen
+journal.window.sources.bluesky.acct.details.with.unsupported = Kontodetails · nicht übernommene Sammlungen ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = folgt dieser dauerhaften ID, auch wenn du deinen Handle änderst oder den Host wechselst.
 
@@ -7702,7 +7702,7 @@ journal.window.sources.bluesky.state.attn.account.short = öffentliche Datensät
 
 journal.window.sources.bluesky.fact.in.journal = in deinem Journal
 
-journal.window.sources.bluesky.fact.counts = { $posts } Beiträge · { $articles } Artikel · { $reposts } Reposts · { $likes } Likes
+journal.window.sources.bluesky.fact.counts = Beiträge ({ $posts }) · Artikel ({ $articles }) · Reposts ({ $reposts }) · Likes ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = wird übernommen
 

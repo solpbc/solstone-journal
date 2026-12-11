@@ -7827,7 +7827,7 @@ journal.window.sources.bluesky.confirm.zero.note = un tipo marcado con 0 element
 
 journal.window.sources.bluesky.confirm.kinds.err = elige al menos un tipo para traer.
 
-journal.window.sources.bluesky.confirm.unsupported.summary = otras { $count } colecciones de esta cuenta no se traen
+journal.window.sources.bluesky.confirm.unsupported.summary = otras colecciones no incluidas ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = tu diario omite estas colecciones sin guardarlas:
 
@@ -7865,7 +7865,7 @@ journal.window.sources.bluesky.confirm.action.cancel = cancelar sin agregar
 
 journal.window.sources.bluesky.acct.details.summary = detalles de la cuenta
 
-journal.window.sources.bluesky.acct.details.with.unsupported = detalles de la cuenta · { $count } colecciones que no se traen
+journal.window.sources.bluesky.acct.details.with.unsupported = detalles de la cuenta · colecciones no incluidas ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = sigue este ID permanente aunque cambies tu identificador o cambies de servidor.
 
@@ -7913,7 +7913,7 @@ journal.window.sources.bluesky.state.attn.account.short = no se pudieron leer lo
 
 journal.window.sources.bluesky.fact.in.journal = en tu diario
 
-journal.window.sources.bluesky.fact.counts = { $posts } publicaciones · { $articles } artículos · { $reposts } republicaciones · { $likes } me gusta
+journal.window.sources.bluesky.fact.counts = publicaciones ({ $posts }) · artículos ({ $articles }) · republicaciones ({ $reposts }) · me gusta ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = qué se trae
 

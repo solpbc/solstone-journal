@@ -2057,7 +2057,7 @@
     function shouldOmitStreamType(stream, typeDesc) {
       if (!stream) return false;
       const says = window.JournalFormat.streamSays(stream);
-      if (says.imported) return true;
+      if (says.imported || isBlueskyStream(stream)) return true;
       return Boolean(says.what) && says.what === String(typeDesc || '').trim().toLowerCase();
     }
 
@@ -2287,6 +2287,7 @@
       } else if (think === 'awaiting') {
         el.classList.add('tr-seg-awaiting');
       }
+      if (isBlueskyStream(segment?.stream) || streams.some(isBlueskyStream)) el.classList.add('tr-seg-social');
       el.dataset.startMinute = startMin;
       el.dataset.endMinute = endMin;
       el.style.top = y(startMin) + 'px';
@@ -4154,6 +4155,20 @@
       return box;
     }
 
+    function socialTimestamp(instant, coord) {
+      // Keep the saved journal day and clock together, even if the owner has
+      // since changed zones. Ancillary timestamps have no saved day coordinate.
+      if (coord && /^\d{8}$/.test(coord.day) && /^\d{6}_\d+$/.test(coord.key)) {
+        return window.JournalFormat.day(coord.day) + ' · ' + coord.key.slice(0, 2) + ':' + coord.key.slice(2, 4);
+      }
+      const time = new Date(instant);
+      if (Number.isNaN(time.getTime())) return '';
+      return time.toLocaleString(window.JournalI18n.formatLocale, {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+        hourCycle: 'h23', timeZone: 'UTC', timeZoneName: 'short',
+      });
+    }
+
     function renderSocialSegment(data, target) {
       const i18n = window.JournalI18n;
       target.textContent = '';
@@ -4232,9 +4247,9 @@
         const headR = document.createElement('div');
         headR.className = 'tr-social-meta';
         const timeParts = [];
-        if (item.published_at) timeParts.push(signalTimestampLabel(item.published_at));
+        if (item.published_at) timeParts.push(socialTimestamp(item.published_at, item.local_ref));
         if (item.edited_at) {
-          timeParts.push(i18n.render('journal.window.transcripts.social.edited', [['when', signalTimestampLabel(item.edited_at)]]));
+          timeParts.push(i18n.render('journal.window.transcripts.social.edited', [['when', socialTimestamp(item.edited_at)]]));
         }
         if (timeParts.length) {
           headR.textContent = timeParts.join(' · ');
@@ -4532,8 +4547,7 @@
             const meta = document.createElement('span');
             meta.className = 'tr-social-meta';
             const parts = [socialActorLabel(turn.author || turn.account)];
-            if (turn.day) parts.push(window.JournalFormat ? window.JournalFormat.day(turn.day) : String(turn.day));
-            if (turn.published_at) parts.push(signalTimestampLabel(turn.published_at));
+            if (turn.published_at) parts.push(socialTimestamp(turn.published_at, turn.local_ref));
             meta.textContent = parts.filter(Boolean).join(' · ');
             li.appendChild(meta);
             if (typeof turn.text === 'string' && turn.text.trim()) {
@@ -8503,9 +8517,10 @@
       const legend = document.getElementById('trLegend');
       if (!legend) return;
       const drawn = new Set(allSegments.filter(seg => !isDateOnlyImport(seg)).map(pillKind));
-      for (const kind of ['audio', 'screen', 'markdown', 'browser', 'image']) {
+      for (const kind of ['audio', 'screen', 'browser', 'image', 'social']) {
         if (segmentsLane.querySelector('.tr-seg-' + kind)) drawn.add(kind);
       }
+      if (Array.from(segmentsLane.querySelectorAll('.tr-seg-markdown')).some(el => !el.classList.contains('tr-seg-social'))) drawn.add('markdown');
       for (const kind of ['sleep', 'workout']) {
         if (bodyEventsLane.querySelector('.tr-body-event-' + kind)) drawn.add(kind);
       }

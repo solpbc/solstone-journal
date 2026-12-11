@@ -7255,7 +7255,7 @@ journal.window.sources.bluesky.confirm.zero.note = un type coché avec 0 éléme
 
 journal.window.sources.bluesky.confirm.kinds.err = choisis au moins un type à recevoir.
 
-journal.window.sources.bluesky.confirm.unsupported.summary = { $count } autres collections de ce compte ne sont pas reçues
+journal.window.sources.bluesky.confirm.unsupported.summary = autres collections non incluses ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = ton journal ignore ces collections sans les enregistrer :
 
@@ -7293,7 +7293,7 @@ journal.window.sources.bluesky.confirm.action.cancel = annuler sans ajouter
 
 journal.window.sources.bluesky.acct.details.summary = détails du compte
 
-journal.window.sources.bluesky.acct.details.with.unsupported = détails du compte · { $count } collections non reçues
+journal.window.sources.bluesky.acct.details.with.unsupported = détails du compte · collections non incluses ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = suit cet ID permanent même si tu changes d’identifiant ou d’hébergeur.
 
@@ -7341,7 +7341,7 @@ journal.window.sources.bluesky.state.attn.account.short = impossible de lire les
 
 journal.window.sources.bluesky.fact.in.journal = dans ton journal
 
-journal.window.sources.bluesky.fact.counts = { $posts } publications · { $articles } articles · { $reposts } republications · { $likes } j’aime
+journal.window.sources.bluesky.fact.counts = publications ({ $posts }) · articles ({ $articles }) · republications ({ $reposts }) · mentions J’aime ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = ce qui entre
 

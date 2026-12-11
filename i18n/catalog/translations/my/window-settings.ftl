@@ -6552,7 +6552,7 @@ journal.window.sources.bluesky.confirm.zero.note = ယခု 0 ခုသာရ�
 
 journal.window.sources.bluesky.confirm.kinds.err = ထည့်သွင်းရန် အနည်းဆုံး အမျိုးအစားတစ်ခု ရွေးပါ။
 
-journal.window.sources.bluesky.confirm.unsupported.summary = ဤအကောင့်ရှိ အခြား စုစည်းမှု { $count } ခုကို ထည့်သွင်းမည် မဟုတ်ပါ
+journal.window.sources.bluesky.confirm.unsupported.summary = မထည့်သွင်းသည့် အခြားစုစည်းမှုများ ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = ဂျာနယ်က ဤစုစည်းမှုများကို မသိမ်းဘဲ ကျော်သွားသည်:
 
@@ -6590,7 +6590,7 @@ journal.window.sources.bluesky.confirm.action.cancel = မထည့်ဘဲ ပ
 
 journal.window.sources.bluesky.acct.details.summary = အကောင့် အသေးစိတ်
 
-journal.window.sources.bluesky.acct.details.with.unsupported = အကောင့် အသေးစိတ် · ထည့်မသွင်းသည့် စုစည်းမှု { $count } ခု
+journal.window.sources.bluesky.acct.details.with.unsupported = အကောင့် အသေးစိတ် · မထည့်သွင်းသည့် စုစည်းမှုများ ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = သုံးစွဲသူလိပ်စာ ပြောင်းလဲခြင်း သို့မဟုတ် လက်ခံစက် ပြောင်းရွှေ့ခြင်း လုပ်သော်လည်း ဤအမြဲတမ်း ID အတိုင်း ဆက်လိုက်မည်။
 
@@ -6638,7 +6638,7 @@ journal.window.sources.bluesky.state.attn.account.short = { $account } အတွ
 
 journal.window.sources.bluesky.fact.in.journal = ဂျာနယ်ထဲတွင်
 
-journal.window.sources.bluesky.fact.counts = ပို့စ် { $posts } ခု · ဆောင်းပါး { $articles } ပုဒ် · ပြန်မျှဝေမှု { $reposts } ခု · နှစ်သက်မှု { $likes } ခု
+journal.window.sources.bluesky.fact.counts = ပို့စ်များ ({ $posts }) · ဆောင်းပါးများ ({ $articles }) · ပြန်မျှဝေမှုများ ({ $reposts }) · နှစ်သက်မှုများ ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = ထည့်သွင်းနေသည့်အရာ
 

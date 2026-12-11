@@ -7004,7 +7004,7 @@ journal.window.sources.bluesky.confirm.zero.note = अभी 0 आइटम व�
 
 journal.window.sources.bluesky.confirm.kinds.err = लाने के लिए कम से कम एक प्रकार चुनें।
 
-journal.window.sources.bluesky.confirm.unsupported.summary = इस खाते के { $count } अन्य संग्रह नहीं लाए जाते
+journal.window.sources.bluesky.confirm.unsupported.summary = शामिल न किए गए अन्य संग्रह ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = आपका जर्नल इन संग्रहों को सहेजे बिना अनदेखा कर देता है:
 
@@ -7042,7 +7042,7 @@ journal.window.sources.bluesky.confirm.action.cancel = जोड़े बिन
 
 journal.window.sources.bluesky.acct.details.summary = खाते का विवरण
 
-journal.window.sources.bluesky.acct.details.with.unsupported = खाते का विवरण · { $count } संग्रह नहीं लाए गए
+journal.window.sources.bluesky.acct.details.with.unsupported = खाते का विवरण · शामिल न किए गए संग्रह ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = हैंडल या होस्ट बदलने पर भी यह इसी स्थायी ID से जुड़ा रहता है।
 
@@ -7090,7 +7090,7 @@ journal.window.sources.bluesky.state.attn.account.short = { $account } के �
 
 journal.window.sources.bluesky.fact.in.journal = आपके जर्नल में
 
-journal.window.sources.bluesky.fact.counts = { $posts } पोस्ट · { $articles } लेख · { $reposts } रीपोस्ट · { $likes } लाइक
+journal.window.sources.bluesky.fact.counts = पोस्ट ({ $posts }) · लेख ({ $articles }) · रीपोस्ट ({ $reposts }) · पसंद ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = लाया जा रहा है
 

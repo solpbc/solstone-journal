@@ -7822,7 +7822,7 @@ journal.window.sources.bluesky.confirm.zero.note = un tipo selezionato che ora h
 
 journal.window.sources.bluesky.confirm.kinds.err = scegli almeno un tipo da importare.
 
-journal.window.sources.bluesky.confirm.unsupported.summary = altre { $count } raccolte di questo account non vengono importate
+journal.window.sources.bluesky.confirm.unsupported.summary = altre raccolte non incluse ({ $count })
 
 journal.window.sources.bluesky.confirm.unsupported.body = il tuo diario ignora queste raccolte senza salvarle:
 
@@ -7860,7 +7860,7 @@ journal.window.sources.bluesky.confirm.action.cancel = annulla senza aggiungere
 
 journal.window.sources.bluesky.acct.details.summary = dettagli dell'account
 
-journal.window.sources.bluesky.acct.details.with.unsupported = dettagli dell'account · { $count } raccolte non importate
+journal.window.sources.bluesky.acct.details.with.unsupported = dettagli dell’account · raccolte non incluse ({ $count })
 
 journal.window.sources.bluesky.acct.did.note = segue questo ID permanente anche se cambi handle o sposti host.
 
@@ -7908,7 +7908,7 @@ journal.window.sources.bluesky.state.attn.account.short = non è stato possibile
 
 journal.window.sources.bluesky.fact.in.journal = nel tuo diario
 
-journal.window.sources.bluesky.fact.counts = { $posts } post · { $articles } articoli · { $reposts } repost · { $likes } mi piace
+journal.window.sources.bluesky.fact.counts = post ({ $posts }) · articoli ({ $articles }) · repost ({ $reposts }) · mi piace ({ $likes })
 
 journal.window.sources.bluesky.fact.bringing = cosa importa
 
