@@ -1723,7 +1723,7 @@
         actionHref: BLUESKY_HREF,
       });
     }
-    const subtitle = connected.length === 1 ? blueskyAccountLabel(connected[0]) : '';
+    const subtitle = '';
     const attnAccts = connected.filter((a) => a.state === 'needs_attention' || a.phase === 'needs_attention');
     if (attnAccts.length > 0) {
       const statusText = connected.length === 1

@@ -4552,8 +4552,11 @@
           card.appendChild(det);
         }
 
-        // Durable external link footer
-        const extHref = safeSocialHttpsUrl(item.canonical_url || item.source_url);
+        // Durable external link footer (avoid duplicating `open original` when target already rendered it on like/repost)
+        const targetHasExt = (kind === 'repost' || kind === 'like')
+          && item.target && typeof item.target === 'object'
+          && Boolean(safeSocialHttpsUrl(item.target.source_url));
+        const extHref = targetHasExt ? null : safeSocialHttpsUrl(item.canonical_url || item.source_url);
         if (extHref) {
           const footer = document.createElement('div');
           footer.className = 'tr-social-actions';
