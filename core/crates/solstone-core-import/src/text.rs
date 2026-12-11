@@ -791,6 +791,28 @@ struct StatedClock {
 
 mod export_turns;
 
+/// Caption tracks arrive with a known format. Keep their clock and supplied
+/// speakers without classifying the track as a recording of the journal owner.
+pub(crate) fn caption_passage(bytes: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    let reading = export_turns::read(text, &["webvtt_cues"])?;
+    reading
+        .turns
+        .into_iter()
+        .map(|turn| {
+            let ExportTime::Caption { start, end } = turn.export_time else {
+                return None;
+            };
+            let speaker = turn
+                .speaker
+                .map(|name| format!("{name}: "))
+                .unwrap_or_default();
+            Some(format!("[{start} – {end}] {speaker}{}", turn.text))
+        })
+        .collect::<Option<Vec<_>>>()
+        .map(|lines| lines.join("\n\n"))
+}
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 enum ExportTime {
     #[default]

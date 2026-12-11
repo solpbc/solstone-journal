@@ -62,7 +62,13 @@ pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Valu
             if segment_items::published_item(segment, &id).is_some() {
                 "ready"
             } else if let Some(result) = segment_items::read_state(segment, &id) {
-                if result.settled { "failed" } else { "pending" }
+                if result.state == "unsupported" {
+                    "unsupported"
+                } else if result.settled {
+                    "failed"
+                } else {
+                    "pending"
+                }
             } else if entry["kind"] == "video" {
                 let processed = std::fs::read_dir(segment)
                     .ok()
@@ -92,6 +98,14 @@ pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Valu
                 .is_file()
             {
                 entry["serve_url"] = json!(format!("/app/settings/api/bluesky/media/{id}"));
+            }
+            if entry["kind"] == "caption"
+                && let Some(text) =
+                    segment_items::read_file(segment, &format!("items/{id}/{name}"), 1024 * 1024)
+                && let Ok(text) = std::str::from_utf8(&text)
+            {
+                entry["lang"] = entry["caption"].clone();
+                entry["caption"] = json!(text);
             }
             entry["item_ref"] = json!(id);
             entry["transcript"] = json!(name);
@@ -165,7 +179,7 @@ pub(super) fn register(
                 "image/jpeg" | "image/png" | "image/webp" | "image/gif"
             ),
             "video" => mime == "video/mp4",
-            "caption" => mime == "text/vtt",
+            "caption" => mime == "text/vtt" && size <= 1024 * 1024,
             _ => false,
         };
         let state = if supported && size <= 100 * 1024 * 1024 {
@@ -313,47 +327,57 @@ pub(super) fn fetch(
             tx.commit()?;
             continue;
         }
-        let raw_name = if mime == "video/mp4" {
-            format!("social_{id}_screen.mp4")
-        } else {
-            segment_items::raw_attachment_filename(
-                &id,
-                if mime == "text/vtt" {
-                    "captions.txt"
-                } else {
-                    "image"
-                },
-                if mime == "text/vtt" {
-                    "text/plain"
-                } else {
-                    &mime
-                },
-            )
-            .ok_or(Error::Response)?
+        let nested = dir.path().join("items").join(&id);
+        let (output, content) = match mime.as_str() {
+            "text/vtt" => {
+                let Some(text) = crate::text::caption_passage(&response.body) else {
+                    tx.execute("UPDATE media SET state='unsupported' WHERE id=?", [&id])?;
+                    tx.commit()?;
+                    continue;
+                };
+                (nested.join("note_transcript.md"), text.into_bytes())
+            }
+            "video/mp4" => (
+                dir.path().join(format!("social_{id}_screen.mp4")),
+                response.body,
+            ),
+            _ => {
+                let name = segment_items::raw_attachment_filename(&id, "image", &mime)
+                    .ok_or(Error::Response)?;
+                (dir.path().join(name), response.body)
+            }
         };
-        let raw = dir.path().join(&raw_name);
         {
+            // A nested caption is part of the social snapshot. Claim its parent
+            // source before creating the item directory so Trash wins a concurrent move.
+            let claim = if mime == "text/vtt" {
+                dir.path().join(super::landing::SNAPSHOT)
+            } else {
+                output.clone()
+            };
             let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
-                [raw.clone()],
+                [claim],
                 LockOptions::default(),
             )
             .map_err(|_| Error::Storage)?;
             let _guard = claims.commit(dir.path()).map_err(|_| Error::Changed)?;
             if mime != "video/mp4" {
-                let dest = dir.path().join("items").join(&id);
-                solstone_core_journal_io::create_directory_with_mode(&dest, 0o700)
+                solstone_core_journal_io::create_directory_with_mode(&nested, 0o700)
                     .map_err(|_| Error::Storage)?;
+            }
+            if mime.starts_with("image/") {
+                let input = AttachmentInput {
+                    name: output
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .ok_or(Error::Storage)?
+                        .to_string(),
+                    mime,
+                    keep_original: false,
+                };
                 solstone_core_journal_io::write_json(
-                    dest.join(segment_items::INPUT_FILE),
-                    &AttachmentInput {
-                        name: raw_name.clone(),
-                        mime: if mime == "text/vtt" {
-                            "text/plain".into()
-                        } else {
-                            mime.clone()
-                        },
-                        keep_original: false,
-                    },
+                    nested.join(segment_items::INPUT_FILE),
+                    &input,
                     JsonWriteOptions {
                         mode: Some(0o600),
                         ..Default::default()
@@ -362,13 +386,13 @@ pub(super) fn fetch(
                 .map_err(|_| Error::Storage)?;
             }
             solstone_core_journal_io::atomic_replace(
-                &raw,
-                &response.body,
+                &output,
+                &content,
                 AtomicWriteOptions { mode: Some(0o600) },
             )
             .map_err(|_| Error::Storage)?;
         }
-        super::landing::publish(root, &item, &day, &segment, &stream, &[raw])?;
+        super::landing::publish(root, &item, &day, &segment, &stream, &[output])?;
         tx.execute("UPDATE media SET state='received' WHERE id=?", [id])?;
         tx.commit()?;
     }

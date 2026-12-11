@@ -253,8 +253,22 @@ fn paged_history_replay_identity_disconnect_and_removal() {
     assert_eq!(turn["parent"]["state"], "local_exact");
     assert_eq!(turn["thread_turns"].as_array().unwrap().len(), 2);
     let indexed_days = |uri: &str| {
-        use solstone_core_indexer_store::{open_index_reader, todo::drain_now};
-        assert_eq!(drain_now(root).unwrap().failed, 0);
+        use solstone_core_indexer_store::{
+            open_index_reader,
+            todo::{DrainOptions, drain},
+        };
+        assert_eq!(
+            drain(
+                root,
+                DrainOptions {
+                    force: true,
+                    ..Default::default()
+                }
+            )
+            .unwrap()
+            .failed,
+            0
+        );
         let index = open_index_reader(root).unwrap();
         let stream = format!("{}{}", landing::PREFIX, identity_key(uri));
         index
@@ -419,6 +433,17 @@ fn selected_history_media_throttling_and_current_replay() {
         )
         .unwrap();
     assert_eq!(received, 4);
+    let (id,day,key): (String,String,String) = db.query_row("SELECT items.id,day,segment FROM items JOIN media ON media.item=items.id WHERE mime='text/vtt'",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
+    let media_post =
+        reader::segment(root, &day, &format!("{}{id}", landing::PREFIX), &key).unwrap();
+    let caption = &media_post["attachments"][1];
+    assert_eq!(caption["lang"], "en");
+    assert_eq!(caption["state"], "ready");
+    assert_eq!(
+        caption["caption"],
+        "[00:00:00.000 – 00:00:01.000] A sample caption"
+    );
+
     let count = || {
         db.query_row("SELECT COUNT(*) FROM items", [], |r| r.get::<_, i64>(0))
             .unwrap()
