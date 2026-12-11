@@ -475,11 +475,12 @@ fn process_file(
     all_raw_attempts: &mut Vec<RawAttempt>,
     detail_lines: &mut Vec<String>,
     partial: &mut bool,
-) {
+) -> u64 {
     if use_cache {
         // Attribute access alone does not establish read access (notably on
         // Windows). A failed open must take the parser's live diagnostic path.
         let before_stamp = fs::File::open(path).ok().and_then(|_| file_stamp(path));
+        let bytes = before_stamp.as_ref().map_or(0, |stamp| stamp.len);
         let cached_hit = before_stamp.as_ref().and_then(|stamp| {
             with_observation_cache(|cache| {
                 cache
@@ -505,7 +506,7 @@ fn process_file(
             all_raw_attempts.extend(attempts);
             detail_lines.extend(lines);
             *partial |= file_partial;
-            return;
+            return bytes;
         }
 
         let parsed_at = expiry_now();
@@ -549,7 +550,9 @@ fn process_file(
                 *partial |= file_partial;
             }
         }
+        bytes
     } else {
+        let bytes = fs::metadata(path).map_or(0, |metadata| metadata.len());
         match parser(journal, path) {
             Ok(parsed) => {
                 all_raw_attempts.extend(parsed.attempts);
@@ -561,6 +564,7 @@ fn process_file(
                 *partial |= file_partial;
             }
         }
+        bytes
     }
 }
 
@@ -766,11 +770,16 @@ pub fn last_written_before(path: &Path, since: Timestamp) -> bool {
         .is_some_and(|modified| modified < since)
 }
 
+struct ObservationRead {
+    observations: IndexingObservations,
+    keepable: bool,
+}
+
 fn read_indexing_observations_with(
     journal: &Path,
     now: Timestamp,
     use_cache: bool,
-) -> IndexingObservations {
+) -> ObservationRead {
     if use_cache {
         with_observation_cache(|cache| cache.retain(|root, _| root.is_dir()));
     }
@@ -780,6 +789,7 @@ fn read_indexing_observations_with(
 
     let mut partial = false;
     let mut detail_lines = Vec::new();
+    let mut scanned_files: usize = 0;
 
     let (think_days, selected_days) = match day_dirs(journal) {
         Ok(dir_map) => {
@@ -814,6 +824,7 @@ fn read_indexing_observations_with(
                     };
                     let path = entry.path();
                     if path.extension().and_then(|ext| ext.to_str()) == Some("jsonl") {
+                        scanned_files += 1;
                         paths.push(path);
                     }
                 }
@@ -858,9 +869,11 @@ fn read_indexing_observations_with(
                         .file_stem()
                         .and_then(|x| x.to_str())
                         .is_some_and(|stem| stem.len() == 8)
-                    && !last_written_before(&path, window_start)
                 {
-                    paths.push(path);
+                    scanned_files += 1;
+                    if !last_written_before(&path, window_start) {
+                        paths.push(path);
+                    }
                 }
             }
             paths.sort();
@@ -897,9 +910,10 @@ fn read_indexing_observations_with(
     }
 
     let mut all_raw_attempts = Vec::new();
+    let mut scanned_bytes: u64 = 0;
 
     for path in health_files {
-        process_file(
+        scanned_bytes = scanned_bytes.saturating_add(process_file(
             journal,
             &path,
             use_cache,
@@ -907,11 +921,11 @@ fn read_indexing_observations_with(
             &mut all_raw_attempts,
             &mut detail_lines,
             &mut partial,
-        );
+        ));
     }
 
     for path in talent_files {
-        process_file(
+        scanned_bytes = scanned_bytes.saturating_add(process_file(
             journal,
             &path,
             use_cache,
@@ -919,17 +933,22 @@ fn read_indexing_observations_with(
             &mut all_raw_attempts,
             &mut detail_lines,
             &mut partial,
-        );
+        ));
     }
 
-    fold_indexing_attempts(
+    let observations = fold_indexing_attempts(
         all_raw_attempts,
         window_start_ms,
         window_end_ms,
         think_days,
         detail_lines,
         partial,
-    )
+    );
+    let keepable = scanned_files >= MIN_KEPT_READ_FILES || scanned_bytes >= MIN_KEPT_READ_BYTES;
+    ObservationRead {
+        observations,
+        keepable,
+    }
 }
 
 /// Read indexing observations from Think operational logs and Cortex talent summaries.
@@ -946,11 +965,16 @@ fn read_indexing_observations_with(
 /// - This landing does not retain index failures past inspected history and does not
 ///   make publication notification crash-atomic.
 pub fn read_indexing_observations(journal: &Path, now: Timestamp) -> IndexingObservations {
-    read_indexing_observations_with(journal, now, true)
+    read_indexing_observations_with(journal, now, true).observations
 }
 
 /// A read that takes this long is kept for pages to reuse.
 const EXPENSIVE_READ: Duration = Duration::from_millis(250);
+/// Minimum scanned log files or bytes before a slow read is kept. Empty or
+/// small journals that cross `EXPENSIVE_READ` due to cold paging or transient
+/// host contention are not expensive journals and keep reading fresh.
+const MIN_KEPT_READ_FILES: usize = 64;
+const MIN_KEPT_READ_BYTES: u64 = 256 * 1024;
 /// How long a kept read is served before one background read refreshes it.
 const REUSE_READ_FOR: Duration = Duration::from_secs(60);
 
@@ -978,22 +1002,24 @@ fn restore_generation(journal: &Path) -> u64 {
     solstone_core_journal_io::whole_journal_restore::whole_journal_restore_generation(journal)
 }
 
-/// Read and keep the observations when the read was expensive. A cheap read
-/// drops what was kept, so the next read is fresh again. A read that began
-/// before the kept one finished is older than it, and changes nothing.
+/// Read and keep the observations when the read was expensive. A cheap or
+/// below-floor read drops what was kept, so the next read is fresh again. A
+/// read that began before the kept one finished is older than it, and changes
+/// nothing.
 fn read_and_keep(
     journal: &Path,
-    read: impl FnOnce(&Path) -> IndexingObservations,
+    read: impl FnOnce(&Path) -> ObservationRead,
 ) -> std::sync::Arc<IndexingObservations> {
     let started = std::time::Instant::now();
     let generation = restore_generation(journal);
-    let observations = std::sync::Arc::new(read(journal));
+    let result = read(journal);
+    let observations = std::sync::Arc::new(result.observations);
     let mut kept = kept_reads().lock().unwrap_or_else(PoisonError::into_inner);
     let superseded = kept.get(journal).is_some_and(|entry| entry.at > started);
     if superseded {
         return observations;
     }
-    if started.elapsed() >= EXPENSIVE_READ {
+    if result.keepable && started.elapsed() >= EXPENSIVE_READ {
         kept.insert(
             journal.to_path_buf(),
             KeptRead {
@@ -1033,13 +1059,13 @@ pub fn read_indexing_observations_recent(
     now: Timestamp,
 ) -> std::sync::Arc<IndexingObservations> {
     recent_observations(journal, move |journal| {
-        read_indexing_observations(journal, now)
+        read_indexing_observations_with(journal, now, true)
     })
 }
 
 fn recent_observations(
     journal: &Path,
-    read: impl FnOnce(&Path) -> IndexingObservations + Send + 'static,
+    read: impl FnOnce(&Path) -> ObservationRead + Send + 'static,
 ) -> std::sync::Arc<IndexingObservations> {
     let served = {
         let kept = kept_reads().lock().unwrap_or_else(PoisonError::into_inner);
@@ -1102,18 +1128,25 @@ mod recent_read_tests {
         }
     }
 
+    fn keepable(outcomes: usize) -> ObservationRead {
+        ObservationRead {
+            observations: observations(outcomes),
+            keepable: true,
+        }
+    }
+
     /// A read that is expensive, returns `outcomes` once released, and
     /// records the thread it ran on.
     fn slow_read(
         outcomes: usize,
         ran_on: Arc<Mutex<Vec<std::thread::ThreadId>>>,
         release: Receiver<()>,
-    ) -> impl FnOnce(&Path) -> IndexingObservations + Send + 'static {
+    ) -> impl FnOnce(&Path) -> ObservationRead + Send + 'static {
         move |_| {
             ran_on.lock().unwrap().push(std::thread::current().id());
             let _ = release.recv_timeout(Duration::from_secs(30));
-            std::thread::sleep(EXPENSIVE_READ);
-            observations(outcomes)
+            std::thread::sleep(EXPENSIVE_READ + Duration::from_millis(50));
+            keepable(outcomes)
         }
     }
 
@@ -1180,7 +1213,7 @@ mod recent_read_tests {
     fn a_cheap_read_is_never_kept() {
         let journal = tempfile::tempdir().unwrap();
         for outcomes in [1, 2] {
-            let read = recent_observations(journal.path(), move |_| observations(outcomes));
+            let read = recent_observations(journal.path(), move |_| keepable(outcomes));
             assert_eq!(read.outcomes.len(), outcomes);
         }
         assert_eq!(kept(journal.path()), None);
@@ -1195,12 +1228,12 @@ mod recent_read_tests {
         release.send(()).unwrap();
         recent_observations(journal.path(), slow_read(3, Arc::default(), released));
         age(journal.path(), REUSE_READ_FOR * 2);
-        let served = recent_observations(journal.path(), |_| observations(4));
+        let served = recent_observations(journal.path(), |_| keepable(4));
         assert_eq!(served.outcomes.len(), 3);
         until("the cheap refresh drops the kept read", || {
             kept(journal.path()).is_none()
         });
-        let fresh = recent_observations(journal.path(), |_| observations(6));
+        let fresh = recent_observations(journal.path(), |_| keepable(6));
         assert_eq!(fresh.outcomes.len(), 6);
     }
 
@@ -1226,7 +1259,7 @@ mod recent_read_tests {
             .get_mut(journal.path())
             .unwrap()
             .generation += 1;
-        recent_observations(journal.path(), |_| observations(1));
+        recent_observations(journal.path(), |_| keepable(1));
         assert_eq!(kept(journal.path()), None);
         let (release, released) = channel();
         release.send(()).unwrap();
@@ -1275,6 +1308,189 @@ mod recent_read_tests {
         release.send(()).unwrap();
         let read = recent_observations(journal.path(), slow_read(4, Arc::default(), released));
         assert_eq!(read.outcomes.len(), 4);
+    }
+
+    #[test]
+    fn keepable_requires_enough_files_or_bytes_including_cached_and_skipped_logs() {
+        let now = Timestamp::from_second(1_800_000_000).unwrap();
+
+        // Empty journal is never keepable.
+        let empty = tempfile::tempdir().unwrap();
+        assert!(!read_indexing_observations_with(empty.path(), now, true).keepable);
+
+        // Single small health log stays below the floor.
+        let health_dir = empty.path().join("chronicle/20261005/health");
+        fs::create_dir_all(&health_dir).unwrap();
+        let failed_line = serde_json::json!({
+            "ts": 1_800_000_000_000i64 - 1000,
+            "event": "index.attempt",
+            "path": "20261005/test.md",
+            "outcome": "failed",
+        })
+        .to_string()
+            + "\n";
+        fs::write(health_dir.join("001.jsonl"), &failed_line).unwrap();
+        assert!(!read_indexing_observations_with(empty.path(), now, true).keepable);
+
+        // 63 small health logs stay below the file floor; 64 cross it.
+        for idx in 2..=63 {
+            fs::write(health_dir.join(format!("{idx:03}.jsonl")), "").unwrap();
+        }
+        assert!(!read_indexing_observations_with(empty.path(), now, true).keepable);
+        fs::write(health_dir.join("064.jsonl"), "").unwrap();
+        assert!(read_indexing_observations_with(empty.path(), now, true).keepable);
+
+        // Byte boundary: 262_143 B stays below the byte floor; 262_144 B crosses it
+        // on both the initial cold parse and a warm per-file cache hit.
+        let by_size = tempfile::tempdir().unwrap();
+        let size_health = by_size.path().join("chronicle/20261005/health");
+        fs::create_dir_all(&size_health).unwrap();
+        let log_path = size_health.join("indexer.jsonl");
+        fs::write(&log_path, vec![b'\n'; 262_143]).unwrap();
+        assert!(!read_indexing_observations_with(by_size.path(), now, true).keepable);
+        fs::write(&log_path, vec![b'\n'; 262_144]).unwrap();
+        assert!(read_indexing_observations_with(by_size.path(), now, true).keepable);
+        assert!(
+            read_indexing_observations_with(by_size.path(), now, true).keepable,
+            "warm per-file cache hit must preserve scanned byte count"
+        );
+
+        // Backdated talent day logs skipped by last_written_before still count toward
+        // scanned_files: 63 stay below the floor, 64 cross it, with outcomes empty.
+        let talents_only = tempfile::tempdir().unwrap();
+        let talents_dir = talents_only.path().join("talents");
+        fs::create_dir_all(&talents_dir).unwrap();
+        let (window_start_ms, _) = indexing_window_bounds(talents_only.path(), now);
+        let old_mtime =
+            filetime::FileTime::from_unix_time((window_start_ms / 1000) - (48 * 3600), 0);
+        let in_window_talent = serde_json::json!({
+            "ts": 1_800_000_000_000i64 - 1000,
+            "output_path": "20261005/old.md",
+            "indexing": { "outcome": "failed" },
+        })
+        .to_string()
+            + "\n";
+        for idx in 1..=63u32 {
+            let path = talents_dir.join(format!("2020{:04}.jsonl", idx));
+            let body = if idx == 1 {
+                in_window_talent.as_str()
+            } else {
+                ""
+            };
+            fs::write(&path, body).unwrap();
+            filetime::set_file_mtime(&path, old_mtime).unwrap();
+        }
+        let under = read_indexing_observations_with(talents_only.path(), now, true);
+        assert!(
+            under.observations.outcomes.is_empty(),
+            "backdated talent logs must be skipped by last_written_before"
+        );
+        assert!(!under.keepable);
+
+        let path64 = talents_dir.join("20200064.jsonl");
+        fs::write(&path64, "").unwrap();
+        filetime::set_file_mtime(&path64, old_mtime).unwrap();
+        let at_floor = read_indexing_observations_with(talents_only.path(), now, true);
+        assert!(
+            at_floor.observations.outcomes.is_empty(),
+            "backdated talent logs must remain skipped at the file floor"
+        );
+        assert!(at_floor.keepable);
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_slow_small_journal_read_is_never_kept_while_a_large_one_is() {
+        let now = Timestamp::from_second(1_800_000_000).unwrap();
+        let slow_sleep = EXPENSIVE_READ + Duration::from_millis(50);
+
+        // Negative: a slow read on an empty journal is never kept, so a subsequent
+        // failure log written into the same directory is observed immediately through
+        // the cached public entry point.
+        let empty = tempfile::tempdir().unwrap();
+        let started = std::time::Instant::now();
+        let first = recent_observations(empty.path(), move |p| {
+            std::thread::sleep(slow_sleep);
+            read_indexing_observations_with(p, now, true)
+        });
+        assert!(
+            started.elapsed() >= EXPENSIVE_READ,
+            "negative test must actually cross EXPENSIVE_READ"
+        );
+        assert!(first.outcomes.is_empty());
+        assert_eq!(kept(empty.path()), None);
+
+        let health_dir = empty.path().join("chronicle/20261005/health");
+        fs::create_dir_all(&health_dir).unwrap();
+        let record = serde_json::json!({
+            "ts": 1_800_000_000_000i64 - 1000,
+            "event": "index.attempt",
+            "path": "20261005/test.md",
+            "outcome": "failed",
+        });
+        fs::write(health_dir.join("001.jsonl"), record.to_string() + "\n").unwrap();
+        let after = read_indexing_observations_recent(empty.path(), now);
+        assert_eq!(after.outcomes.len(), 1);
+        assert_eq!(after.outcomes[0].outcome, "failed");
+        assert_eq!(kept(empty.path()), None);
+
+        // Positive real-reader twin (64 health logs): slow read IS kept.
+        let many_files = tempfile::tempdir().unwrap();
+        let many_dir = many_files.path().join("chronicle/20261005/health");
+        fs::create_dir_all(&many_dir).unwrap();
+        for idx in 1..=64 {
+            fs::write(many_dir.join(format!("{idx:03}.jsonl")), "").unwrap();
+        }
+        let started = std::time::Instant::now();
+        let _ = recent_observations(many_files.path(), move |p| {
+            std::thread::sleep(slow_sleep);
+            read_indexing_observations_with(p, now, true)
+        });
+        assert!(started.elapsed() >= EXPENSIVE_READ);
+        assert!(kept(many_files.path()).is_some());
+
+        // Positive real-reader twin (single 256 KiB log): slow read IS kept.
+        let large_file = tempfile::tempdir().unwrap();
+        let large_dir = large_file.path().join("chronicle/20261005/health");
+        fs::create_dir_all(&large_dir).unwrap();
+        fs::write(large_dir.join("indexer.jsonl"), vec![b'\n'; 262_144]).unwrap();
+        let started = std::time::Instant::now();
+        let _ = recent_observations(large_file.path(), move |p| {
+            std::thread::sleep(slow_sleep);
+            read_indexing_observations_with(p, now, true)
+        });
+        assert!(started.elapsed() >= EXPENSIVE_READ);
+        assert!(kept(large_file.path()).is_some());
+
+        // Drop on shrink: a slow refresh that falls below the floor clears the kept read.
+        let shrunk = tempfile::tempdir().unwrap();
+        let (release, released) = channel();
+        release.send(()).unwrap();
+        recent_observations(shrunk.path(), slow_read(3, Arc::default(), released));
+        assert_eq!(kept(shrunk.path()), Some((3, false)));
+        age(shrunk.path(), REUSE_READ_FOR * 2);
+        let crossed_threshold = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let crossed_in_refresh = Arc::clone(&crossed_threshold);
+        let served = recent_observations(shrunk.path(), move |_| {
+            let t0 = std::time::Instant::now();
+            std::thread::sleep(slow_sleep);
+            crossed_in_refresh.store(
+                t0.elapsed() >= EXPENSIVE_READ,
+                std::sync::atomic::Ordering::Release,
+            );
+            ObservationRead {
+                observations: observations(1),
+                keepable: false,
+            }
+        });
+        assert_eq!(served.outcomes.len(), 3);
+        until("the slow tiny refresh drops the kept read", || {
+            kept(shrunk.path()).is_none()
+        });
+        assert!(
+            crossed_threshold.load(std::sync::atomic::Ordering::Acquire),
+            "refresh must have crossed EXPENSIVE_READ"
+        );
     }
 }
 
@@ -2702,10 +2918,10 @@ mod tests {
             paths.sort();
             paths
         };
-        let observed = read_indexing_observations_with(dir.path(), now, false);
+        let observed = read_indexing_observations_with(dir.path(), now, false).observations;
         assert_eq!(paths(&observed), ["20200102/recent.md", "20200103/edge.md"]);
         assert_eq!(
-            read_indexing_observations_with(dir.path(), now, true),
+            read_indexing_observations_with(dir.path(), now, true).observations,
             observed
         );
     }

@@ -1187,6 +1187,13 @@ def _kill_process_group(proc: subprocess.Popen[bytes]) -> None:
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
+        drain_deadline = time.monotonic() + 2.0
+        while time.monotonic() < drain_deadline:
+            try:
+                os.killpg(proc.pid, 0)
+            except ProcessLookupError:
+                break
+            time.sleep(0.02)
     else:
         if proc.poll() is None:
             proc.terminate()
@@ -1195,6 +1202,87 @@ def _kill_process_group(proc: subprocess.Popen[bytes]) -> None:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=5)
+
+
+def _bind_isolated_installation(
+    *,
+    bin_dir: pathlib.Path,
+    home_dir: pathlib.Path,
+    journal_dir: pathlib.Path,
+    port: int,
+    accept_existing: bool = False,
+    timeout_s: float = 60.0,
+) -> tuple[list[str], dict[str, Any]]:
+    """Bind the extracted installation to an isolated temp HOME via `solstone journal setup`."""
+    if port in FORBIDDEN_PORTS:
+        raise PreconditionError(f"unsafe setup port: port={port}")
+    launcher = bin_dir / "solstone"
+    if not _is_regular_file(launcher):
+        return [f"solstone launcher missing or symlinked in {bin_dir}"], {}
+    env = _isolated_env(home_dir, journal_dir)
+    # Prepend extracted bin_dir and strip relative segments so setup's PATH guard
+    # resolves this candidate even on hosts with an existing solstone on PATH.
+    abs_path_entries = [
+        entry
+        for entry in env.get("PATH", "").split(os.pathsep)
+        if entry and os.path.isabs(entry)
+    ]
+    env["PATH"] = os.pathsep.join([str(bin_dir.resolve()), *abs_path_entries])
+    argv = [
+        str(launcher),
+        "journal",
+        "setup",
+        "--journal",
+        str(journal_dir),
+        "--port",
+        str(port),
+        "-y",
+        "--skip-models",
+        "--skip-brain",
+        "--skip-skills",
+        "--skip-service",
+        "--skip-wrapper",
+        "--skip-path",
+    ]
+    if accept_existing:
+        argv.append("--accept-existing-journal")
+    details: dict[str, Any] = {"argv": argv}
+    stdout_log = home_dir / f"setup-{port}-{'rebind' if accept_existing else 'fresh'}.stdout.log"
+    stderr_log = home_dir / f"setup-{port}-{'rebind' if accept_existing else 'fresh'}.stderr.log"
+    errors: list[str] = []
+    with stdout_log.open("wb") as out_fh, stderr_log.open("wb") as err_fh:
+        try:
+            proc = subprocess.Popen(
+                argv,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=out_fh,
+                stderr=err_fh,
+                start_new_session=(os.name == "posix"),
+            )
+        except OSError as exc:
+            return [f"failed launching solstone journal setup: {exc}"], details
+        try:
+            rc = proc.wait(timeout=timeout_s)
+            details["exit_code"] = rc
+            if rc != 0:
+                errors.append(
+                    f"solstone journal setup exited {rc} (accept_existing={accept_existing})"
+                )
+        except subprocess.TimeoutExpired:
+            details["exit_code"] = None
+            errors.append(
+                f"solstone journal setup timed out after {timeout_s}s (accept_existing={accept_existing})"
+            )
+        finally:
+            _kill_process_group(proc)
+    if errors:
+        for key, log_path in (("stdout_tail", stdout_log), ("stderr_tail", stderr_log)):
+            if log_path.is_file():
+                tail_text = log_path.read_text(encoding="utf-8", errors="replace")[-1000:]
+                if tail_text.strip():
+                    details[key] = tail_text
+    return errors, details
 
 
 def _run_supervisor_cycle(
@@ -1318,7 +1406,15 @@ def check_daemon_health(
         home_dir = root / "home"
         journal_dir = root / "journal"
         home_dir.mkdir()
-        journal_dir.mkdir()
+        setup_errors, setup_details = _bind_isolated_installation(
+            bin_dir=bin_dir,
+            home_dir=home_dir,
+            journal_dir=journal_dir,
+            port=p1,
+            accept_existing=False,
+        )
+        if setup_errors:
+            return "FAIL", {"setup": setup_details, "errors": setup_errors}
         errors, details = _run_supervisor_cycle(
             core_bin=core,
             home_dir=home_dir,
@@ -1328,6 +1424,7 @@ def check_daemon_health(
             probe_catalog=True,
             withheld_probe_tag=withheld_tag,
         )
+        details["setup"] = setup_details
     if errors:
         details["errors"] = errors
         return "FAIL", details
@@ -1377,17 +1474,19 @@ def check_upgrade_safety(
                 home_dir = root / "home"
                 journal_dir = root / "journal"
                 home_dir.mkdir()
-                journal_dir.mkdir()
-                errs1, d1 = _run_supervisor_cycle(
-                    core_bin=core,
+                setup1_errs, setup1_det = _bind_isolated_installation(
+                    bin_dir=bin_dir,
                     home_dir=home_dir,
                     journal_dir=journal_dir,
                     port=p1,
-                    direct_port=p2,
-                    probe_catalog=False,
+                    accept_existing=False,
                 )
-                errs2, d2 = (
-                    _run_supervisor_cycle(
+                details["setup_1"] = setup1_det
+                if setup1_errs:
+                    errors.extend(setup1_errs)
+                    d1, d2 = {}, {}
+                else:
+                    errs1, d1 = _run_supervisor_cycle(
                         core_bin=core,
                         home_dir=home_dir,
                         journal_dir=journal_dir,
@@ -1395,13 +1494,31 @@ def check_upgrade_safety(
                         direct_port=p2,
                         probe_catalog=False,
                     )
-                    if not errs1
-                    else ([], {})
-                )
+                    errors.extend(errs1)
+                    d2 = {}
+                    if not errs1:
+                        setup2_errs, setup2_det = _bind_isolated_installation(
+                            bin_dir=bin_dir,
+                            home_dir=home_dir,
+                            journal_dir=journal_dir,
+                            port=p1,
+                            accept_existing=True,
+                        )
+                        details["setup_2"] = setup2_det
+                        if setup2_errs:
+                            errors.extend(setup2_errs)
+                        else:
+                            errs2, d2 = _run_supervisor_cycle(
+                                core_bin=core,
+                                home_dir=home_dir,
+                                journal_dir=journal_dir,
+                                port=p1,
+                                direct_port=p2,
+                                probe_catalog=False,
+                            )
+                            errors.extend(errs2)
                 details["cycle_1"] = d1
                 details["cycle_2"] = d2
-                errors.extend(errs1)
-                errors.extend(errs2)
     elif require_live:
         errors.append("--require-live set but no host binary dir available for restart cycle")
 
