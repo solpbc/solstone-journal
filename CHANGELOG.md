@@ -16,6 +16,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in a large journal, your agent could wait over a minute to find places or calendar events for just a few days.
 - opening suggestions no longer starts dozens of background audio requests while "possible duplicate voices" is closed, and older recordings whose audio files are gone no longer show empty audio players. multi-name groups under "names to clarify" now start unchecked so you choose only the names that match one entry, automatic review times use the journal's date style, and group counts include commas in large numbers.
 - the items page keeps scanned past days in memory while your journal runs (re-checking whenever a day changes) so switching between documents, notes, transcripts, photos, and screenshots no longer re-scans your whole journal on every click. switching tabs keeps the tab bar visible instead of blanking the page, and tapping an item on a phone scrolls straight to its reader.
 - on a phone, overlapping activities now stack at full width so titles and times stay readable and easy to tap, the intro note drops its tall diagram so the day starts on screen, and the detail sheet keeps its actions below the scrollable text instead of cutting across lines. hiding an activity no longer places its notice over the sheet's close button or leaves the notice up after you unhide, and hiding or unhiding no longer reloads calendar months in the background while the picker is closed.
