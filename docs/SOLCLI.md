@@ -84,6 +84,19 @@ through the bridge started by `solstone link serve` in direct mode, the bridge
 status reports `no-endpoint`. for a direct bridge, open the journal's local
 network before pairing and keep it open while the bridge runs.
 
+### hosting an AT Protocol account
+
+`solstone journal pds` lists the hosting commands. the desktop that holds your journal needs the Docker CLI and a local Linux container engine. select a socket served by that engine. if the socket forwards to an engine on another computer, that computer holds the account and its online keys. on macOS and Windows the engine runs in a Linux VM. the personal data server (PDS) keeps account records, blobs and keys in its own volume. ordinary entries stay in your journal. to share an activity, sign in with Atmosphere in your journal.
+
+1. choose a stable public hostname. forward HTTPS and WebSocket traffic for that name to a dedicated loopback port. whoever terminates HTTPS can read the traffic. keep the computer awake while people or apps need the account.
+2. run `solstone journal pds install` to build the server, then `solstone journal pds init HOST PORT` and `solstone journal pds start`. from another network, open `https://HOST/xrpc/com.atproto.server.describeServer` and check that its DID is `did:web:HOST`.
+3. run `solstone journal pds invite` and use the code at `https://HOST/account/signup`. each code admits one account. under the advanced signup fields, supply the public part of an offline PLC recovery key. keep the private part offline. for the handle `alice.HOST`, publish a TXT record at `_atproto.alice.HOST` containing `did=` followed by the account's full DID. sign in with that handle from another client. you can add a passkey in account settings.
+4. for account email, run `solstone journal pds mail FROM` and supply the relay's `smtps://` URL on standard input. stop and start the PDS to apply it. if the relay settings prevent startup, stop the PDS and use `solstone journal pds mail off` or enter a corrected URL. to accept an incoming account move, run `solstone journal pds migrations on`, restart the PDS, and open `https://HOST/account/migrate`. after the move, run `solstone journal pds migrations off` and restart. the account portal also supports moving out.
+
+**backup and replacement.** the offline PLC key can recover your identity. an encrypted PDS snapshot holds account contents and online keys. stop the PDS, run `solstone journal pds backup AGE-RECIPIENT FILE`, then start it again. keep the private age identity file separate from the snapshot. to restore, stop the old PDS, install and initialize a new one with the same public hostname, and run `solstone journal pds restore AGE-IDENTITY FILE` before its first start. check the DID, records, blobs and Spaces after starting it. back up the journal separately.
+
+**upgrade on the same computer.** stop the PDS and take a snapshot. run `solstone journal pds detach` to keep the stopped container and its volume. install the new image, initialize with the original hostname and port, restore the snapshot and start. keep the old volume until you have checked the restored account and made a new write. run only one writer for each identity. moving the journal directory on the same computer preserves its association with the PDS.
+
 ### Adding a top-level public `solstone` command
 
 1. **Create `core/native-sol/think/native/<command>/authority.toml`** with the command

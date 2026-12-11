@@ -74,17 +74,28 @@ pub(crate) struct TlsStateDirectory {
 pub(super) fn bootstrap(
     journal_root: &Path,
 ) -> Result<Option<McpEndpointOwnerContext>, McpEndpointBootstrapError> {
+    bootstrap_route(journal_root, None)
+}
+
+pub(super) fn bootstrap_route(
+    journal_root: &Path,
+    pds_hostname: Option<String>,
+) -> Result<Option<McpEndpointOwnerContext>, McpEndpointBootstrapError> {
     let config =
         read_journal_config(journal_root).map_err(|_| McpEndpointBootstrapError::ConfigRead)?;
+    if pds_hostname.is_some() {
+        return bootstrap_enabled(journal_root, &config, pds_hostname).map(Some);
+    }
     match mcp_endpoint_capability(&config).map_err(|_| McpEndpointBootstrapError::Capability)? {
         McpEndpointCapability::Disabled => Ok(None),
-        McpEndpointCapability::Enabled => bootstrap_enabled(journal_root, &config).map(Some),
+        McpEndpointCapability::Enabled => bootstrap_enabled(journal_root, &config, None).map(Some),
     }
 }
 
 fn bootstrap_enabled(
     journal_root: &Path,
     config: &JournalConfigRead,
+    pds_hostname: Option<String>,
 ) -> Result<McpEndpointOwnerContext, McpEndpointBootstrapError> {
     let certificate_environment = mcp_endpoint_certificate_environment(config)
         .map_err(|_| McpEndpointBootstrapError::Capability)?;
@@ -93,12 +104,20 @@ fn bootstrap_enabled(
     let root = JournalRoot::open(journal_root).map_err(|_| McpEndpointBootstrapError::Endpoint)?;
     let committed = load_committed_identity(root.canonical_path())
         .map_err(|_| McpEndpointBootstrapError::Endpoint)?;
+    let root = if pds_hostname.is_some() {
+        let path = open_real_directory(&root.canonical_path().join("pds"))
+            .map_err(|_| McpEndpointBootstrapError::Endpoint)?;
+        JournalRoot::open_no_follow(&path).map_err(|_| McpEndpointBootstrapError::Endpoint)?
+    } else {
+        root
+    };
     let keypair =
         load_or_create_proof_key(&root).map_err(|_| McpEndpointBootstrapError::Endpoint)?;
     root.revalidate()
         .map_err(|_| McpEndpointBootstrapError::Endpoint)?;
     Ok(McpEndpointOwnerContext {
         _private: (),
+        pds_hostname,
         committed: Arc::new(committed),
         keypair: Arc::new(keypair),
         journal_root: Arc::new(root),

@@ -15,6 +15,7 @@ pub const ROOT_COMMANDS: &[&str] = &[
     "indexer",
     "about",
     "setup-copy",
+    "pds",
 ];
 pub(crate) struct LocalPath {
     pub(crate) group: &'static str,
@@ -77,6 +78,7 @@ pub(crate) enum Primitive {
     Indexer,
     About,
     SetupCopy,
+    Pds,
 }
 
 pub(crate) fn primitive_for(token: &str) -> Option<Primitive> {
@@ -88,6 +90,7 @@ pub(crate) fn primitive_for(token: &str) -> Option<Primitive> {
         "notify" => Some(Primitive::Notify),
         "indexer" => Some(Primitive::Indexer),
         "about" => Some(Primitive::About),
+        "pds" => Some(Primitive::Pds),
         "setup-copy" => Some(Primitive::SetupCopy),
         _ => None,
     }

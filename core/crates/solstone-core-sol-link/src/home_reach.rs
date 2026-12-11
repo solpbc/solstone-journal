@@ -211,6 +211,47 @@ pub fn sign_mcp_bridge_assertion(
     acme_account_uri: Option<&str>,
     replace_acme_account: bool,
 ) -> Result<HomeReachAssertion, HomeReachAssertionError> {
+    sign_bridge_assertion(
+        committed,
+        wall_unix_seconds,
+        pop_public_key,
+        acme_account_uri,
+        replace_acme_account,
+        None,
+    )
+}
+
+/// Bind a separate bridge proof to the address the owner confirmed.
+pub fn sign_pds_bridge_assertion(
+    committed: &CommittedIdentity,
+    wall: i64,
+    pop: &[u8; 32],
+    uri: Option<&str>,
+    replace: bool,
+    label: &str,
+) -> Result<HomeReachAssertion, HomeReachAssertionError> {
+    sign_bridge_assertion(committed, wall, pop, uri, replace, Some(label))
+}
+
+/// Bind a PDS action to the SHA-256 digest of the exact payload bytes.
+pub fn sign_pds_action(
+    committed: &CommittedIdentity,
+    wall: i64,
+    payload: &str,
+) -> Result<HomeReachAssertion, HomeReachAssertionError> {
+    let digest = ring::digest::digest(&ring::digest::SHA256, payload.as_bytes());
+    let id = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(digest);
+    sign_home_reach_assertion_inner("pds.identity", committed, wall, None, None, None, Some(&id))
+}
+
+fn sign_bridge_assertion(
+    committed: &CommittedIdentity,
+    wall_unix_seconds: i64,
+    pop_public_key: &[u8; 32],
+    acme_account_uri: Option<&str>,
+    replace_acme_account: bool,
+    pds_label: Option<&str>,
+) -> Result<HomeReachAssertion, HomeReachAssertionError> {
     let cnf_jkt = ed25519_jwk_thumbprint(pop_public_key);
     let replace = if acme_account_uri.is_some() && replace_acme_account {
         Some(true)
@@ -218,13 +259,17 @@ pub fn sign_mcp_bridge_assertion(
         None
     };
     sign_home_reach_assertion_inner(
-        "mcp.bridge.register",
+        if pds_label.is_some() {
+            "pds.bridge.register"
+        } else {
+            "mcp.bridge.register"
+        },
         committed,
         wall_unix_seconds,
         acme_account_uri,
         replace,
         Some(cnf_jkt.as_str()),
-        None,
+        pds_label,
     )
 }
 

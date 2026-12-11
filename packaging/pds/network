@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+set -euo pipefail
+# Run once per container boot. Replies on the port forwarded by the owner are
+# established connections. New connections may reach public peers or the
+# engine's resolver. Docker Desktop's host gateway is on a private subnet.
+# Published loopback traffic arrives via the bridge gateway. Enforce this
+# inside the namespace so the boundary also works on rootless desktop engines.
+gateway=$(ip -4 route show default | awk '$1 == "default" && $2 == "via" {print $3; exit}')
+[[ "$gateway" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]
+{
+  echo 'table inet pds { chain input { type filter hook input priority 0; policy drop;'
+  echo 'iifname "lo" accept'
+  echo 'ct state established,related accept'
+  echo "ip saddr $gateway tcp dport 4800 accept"
+  # Rancher Desktop on WSL translates host loopback through its virtual gateway.
+  # Resolve the engine-owned alias on that platform only, and admit one address.
+  if [[ "${PDS_WSL_GATEWAY:-false}" == true ]]; then
+    desktop=$(getent ahostsv4 gateway.docker.internal | awk 'NR == 1 {print $1}')
+    [[ "$desktop" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$ ]]
+    echo "ip saddr $desktop tcp dport 4800 accept"
+  fi
+  echo '}'
+  echo 'chain output { type filter hook output priority 0; policy drop;'
+  echo 'ct state established,related accept'
+  echo 'oifname "lo" accept'
+  while read -r kind address _; do
+    [[ "$kind" == nameserver ]] || continue
+    if [[ "$address" =~ ^[0-9.]+$ ]]; then family=ip
+    elif [[ "$address" =~ ^[a-fA-F0-9:]+$ ]]; then family=ip6
+    else exit 1
+    fi
+    echo "$family daddr $address udp dport 53 accept"
+    echo "$family daddr $address tcp dport 53 accept"
+  done < /etc/resolv.conf
+  # Docker's embedded resolver forwards from a root-owned socket inside this
+  # namespace. Its upstream may be a private DNS server absent from resolv.conf.
+  # The PDS runs as 65532 and cannot open sockets matching these rules.
+  echo 'meta skuid 0 udp dport 53 accept'
+  echo 'meta skuid 0 tcp dport 53 accept'
+  echo 'ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.0.2.0/24, 192.88.99.0/24, 192.168.0.0/16, 198.18.0.0/15, 198.51.100.0/24, 203.0.113.0/24, 224.0.0.0/3 } reject'
+  echo 'ip6 daddr != 2000::/3 reject'
+  echo 'ip6 daddr { 2001::/32, 2001:db8::/32, 2002::/16 } reject'
+  echo 'tcp dport { 80, 443, 465, 587, 2525 } accept'
+  echo '}'
+  echo '}'
+} | nft -f -
+exec setpriv --reuid=65532 --regid=65532 --clear-groups --inh-caps=-all \
+  --ambient-caps=-all --bounding-set=-all --no-new-privs /opt/pds/manage serve

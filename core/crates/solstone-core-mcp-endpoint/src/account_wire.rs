@@ -99,13 +99,27 @@ fn build_account_registration_request_replacing(
         .try_into()
         .map_err(|_| McpAccountWireError::SigningKeyLoad)?;
     let acme_account_uri = owner.cached_acme_account_uri();
-    let assertion = solstone_core_sol_link::home_reach::sign_mcp_bridge_assertion(
-        &owner.committed,
-        wall_unix_seconds,
-        &pop_public_key,
-        acme_account_uri.as_deref(),
-        replace_account,
-    )
+    let assertion = if let Some(hostname) = &owner.pds_hostname {
+        let label = hostname
+            .strip_suffix(".solstone.me")
+            .ok_or(McpAccountWireError::JsonSerialization)?;
+        solstone_core_sol_link::home_reach::sign_pds_bridge_assertion(
+            &owner.committed,
+            wall_unix_seconds,
+            &pop_public_key,
+            acme_account_uri.as_deref(),
+            replace_account,
+            label,
+        )
+    } else {
+        solstone_core_sol_link::home_reach::sign_mcp_bridge_assertion(
+            &owner.committed,
+            wall_unix_seconds,
+            &pop_public_key,
+            acme_account_uri.as_deref(),
+            replace_account,
+        )
+    }
     .map_err(|error| match error {
         solstone_core_sol_link::home_reach::HomeReachAssertionError::ExpirationOverflow => {
             McpAccountWireError::ExpirationOverflow
@@ -601,6 +615,8 @@ struct RegistrationJwtHeader {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RegistrationJwtPayload {
+    #[serde(default)]
+    purpose: Option<String>,
     iss: String,
     aud: String,
     sub: String,
@@ -971,7 +987,15 @@ async fn run_fixed_account_attempt<I: AccountAttemptIo, C: AccountClock>(
             _ => McpAccountError::Tls,
         })?;
     let (mut reader, mut writer) = tokio::io::split(tls);
-    write_account_request(&mut writer, request.body_bytes(), shutdown, deadline, clock).await?;
+    write_account_request(
+        &mut writer,
+        owner.pds_hostname.is_some(),
+        request.body_bytes(),
+        shutdown,
+        deadline,
+        clock,
+    )
+    .await?;
     let response = read_account_response(&mut reader, shutdown, deadline, clock).await?;
     // The service answered a request that carried the owner's click, so the
     // click is spent whatever it said; only a request that never got an answer
@@ -1068,13 +1092,19 @@ where
 
 async fn write_account_request<W: AsyncWrite + Unpin, C: AccountClock>(
     writer: &mut W,
+    pds: bool,
     body: &[u8],
     shutdown: &mut watch::Receiver<bool>,
     deadline: Instant,
     clock: &C,
 ) -> Result<(), McpAccountError> {
+    let path = if pds {
+        "/reach/pds/bridge-token"
+    } else {
+        ACCOUNT_REGISTRATION_PATH
+    };
     let head = format!(
-        "POST {ACCOUNT_REGISTRATION_PATH} HTTP/1.1\r\nHost: {ACCOUNT_ORIGIN_HOST}\r\nContent-Type: application/json\r\nAccept: application/json\r\nCache-Control: no-store\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "POST {path} HTTP/1.1\r\nHost: {ACCOUNT_ORIGIN_HOST}\r\nContent-Type: application/json\r\nAccept: application/json\r\nCache-Control: no-store\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     );
     await_account_phase(shutdown, deadline, clock, writer.write_all(head.as_bytes()))
@@ -1466,7 +1496,13 @@ fn validate_account_registration(
     if payload.sub != format!("home:{owner_instance_id}") {
         return Err(McpAccountRegistrationError::JwtSubject);
     }
-    if payload.hostname != wire.hostname {
+    if payload.purpose.as_deref() != owner.pds_hostname.as_ref().map(|_| "pds")
+        || owner
+            .pds_hostname
+            .as_ref()
+            .is_some_and(|host| host != &wire.hostname)
+        || payload.hostname != wire.hostname
+    {
         return Err(McpAccountRegistrationError::JwtHostname);
     }
     if wire.instance_id != owner_instance_id {
@@ -1713,7 +1749,7 @@ fn trim_cache_control_ows(value: &[u8]) -> Result<&[u8], McpAccountResponseWireE
     Ok(trimmed)
 }
 
-fn is_valid_hostname(hostname: &str) -> bool {
+pub(crate) fn is_valid_hostname(hostname: &str) -> bool {
     let bytes = hostname.as_bytes();
     bytes.len() == 20
         && bytes.ends_with(b".solstone.me")
@@ -5270,6 +5306,7 @@ mod tests {
             let (_sender, mut shutdown) = watch::channel(false);
             write_account_request(
                 &mut writer,
+                false,
                 br#"{"fixture":true}"#,
                 &mut shutdown,
                 Instant::now() + Duration::from_secs(1),

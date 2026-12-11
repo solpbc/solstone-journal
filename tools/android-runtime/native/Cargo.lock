@@ -6923,8 +6923,10 @@ dependencies = [
 name = "solstone-core-journal-cli"
 version = "2.0.107"
 dependencies = [
+ "getrandom 0.3.4",
  "jiff 1.0.0",
  "serde_json",
+ "sha2 0.10.9",
  "solstone-core-about",
  "solstone-core-callosum",
  "solstone-core-cli-boundary",
@@ -6949,6 +6951,8 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-trash",
  "solstone-core-window-catalog",
+ "tempfile",
+ "ureq",
  "windows-sys 0.61.2",
 ]
 

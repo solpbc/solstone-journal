@@ -15,6 +15,7 @@ mod local_ops;
 pub mod manifest;
 mod notify;
 mod notify_handler;
+mod pds;
 mod processes;
 mod recovery;
 mod runner;
@@ -529,6 +530,7 @@ pub fn dispatch(command: JournalCommand, spawner: &dyn ProcessSpawner) -> Outcom
                     }
                 }
             }
+            Some(manifest::Primitive::Pds) => pds::dispatch(&rest),
             Some(manifest::Primitive::SetupCopy) => run_setup_copy(&rest),
             None => dispatch_process(token, &rest, verbose, spawner),
         },
@@ -905,7 +907,7 @@ mod tests {
             .iter()
             .map(|path| path.join("\u{0}"))
             .collect::<BTreeSet<_>>();
-        assert_eq!(JOURNAL_COMMAND_COUNT, 61);
+        assert_eq!(JOURNAL_COMMAND_COUNT, 62);
         assert_eq!(paths.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(unique.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(JOURNAL_HOST_COMMAND_COUNT, 41);

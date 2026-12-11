@@ -86,15 +86,26 @@ struct LoadedKey {
 pub(super) fn bootstrap(
     journal_root: &Path,
 ) -> Result<Option<McpEndpointOwnerContext>, McpEndpointBootstrapError> {
+    bootstrap_route(journal_root, None)
+}
+
+pub(super) fn bootstrap_route(
+    journal_root: &Path,
+    pds_hostname: Option<String>,
+) -> Result<Option<McpEndpointOwnerContext>, McpEndpointBootstrapError> {
     use McpEndpointBootstrapError::{Capability, ConfigRead, Endpoint};
 
     let root =
         JournalRoot::open(journal_root).map_err(failed(SetupStep::JournalFolder, Endpoint))?;
     let config =
         read_journal_config_bound(&root).map_err(failed(SetupStep::Configuration, ConfigRead))?;
-    match mcp_endpoint_capability(&config).map_err(failed(SetupStep::Configuration, Capability))? {
-        McpEndpointCapability::Disabled => return Ok(None),
-        McpEndpointCapability::Enabled => {}
+    if pds_hostname.is_none() {
+        match mcp_endpoint_capability(&config)
+            .map_err(failed(SetupStep::Configuration, Capability))?
+        {
+            McpEndpointCapability::Disabled => return Ok(None),
+            McpEndpointCapability::Enabled => {}
+        }
     }
     let certificate_environment = mcp_endpoint_certificate_environment(&config)
         .map_err(failed(SetupStep::Configuration, Capability))?;
@@ -114,6 +125,22 @@ pub(super) fn bootstrap(
     checkpoint(OwnerBootstrapPrimitive::EffectiveUid)
         .map_err(failed(SetupStep::EndpointFolder, Endpoint))?;
     let owner = geteuid().as_raw();
+    let root = if pds_hostname.is_some() {
+        let folder = open_endpoint_folder(&root, owner, "pds")
+            .map_err(failed(SetupStep::EndpointFolder, Endpoint))?;
+        let nested = JournalRoot::open(&root.canonical_path().join("pds"))
+            .map_err(failed(SetupStep::EndpointFolder, Endpoint))?;
+        ensure_named_handle_binding(
+            &root,
+            OsStr::new("pds"),
+            &folder.file,
+            OwnerBootstrapPrimitive::DirectoryBindingCheckBeforeLock,
+        )
+        .map_err(failed(SetupStep::EndpointFolder, Endpoint))?;
+        nested
+    } else {
+        root
+    };
     let endpoint = create_or_open_endpoint_directory(&root, owner)
         .map_err(failed(SetupStep::EndpointFolder, Endpoint))?;
     ensure_named_handle_binding(
@@ -151,6 +178,7 @@ pub(super) fn bootstrap(
     .map_err(failed(SetupStep::Key, Endpoint))?;
     Ok(Some(McpEndpointOwnerContext {
         _private: (),
+        pds_hostname,
         committed: std::sync::Arc::new(committed),
         keypair: std::sync::Arc::new(keypair),
         journal_root: std::sync::Arc::new(root),
@@ -818,7 +846,15 @@ fn create_or_open_endpoint_directory(
     root: &JournalRoot,
     owner: u32,
 ) -> io::Result<EndpointDirectory> {
-    let name = OsStr::new(ENDPOINT_DIRECTORY);
+    open_endpoint_folder(root, owner, ENDPOINT_DIRECTORY)
+}
+
+fn open_endpoint_folder(
+    root: &JournalRoot,
+    owner: u32,
+    directory: &str,
+) -> io::Result<EndpointDirectory> {
+    let name = OsStr::new(directory);
     let mut created = false;
     let before = match probe(root, name, OwnerBootstrapPrimitive::DirectoryNoFollowProbe)? {
         Some(stat) => stat,

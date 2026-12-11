@@ -1,0 +1,294 @@
+diff --git a/crates/atproto-pds/src/account/manager.rs b/crates/atproto-pds/src/account/manager.rs
+index d84deab8..9cf9c657 100644
+--- a/crates/atproto-pds/src/account/manager.rs
++++ b/crates/atproto-pds/src/account/manager.rs
+@@ -778,6 +778,28 @@ impl AccountManager {
+     ///
+     /// Returns [`PdsError::Storage`] if the query fails.
+     pub async fn account_state(&self, did: &str) -> PdsResult<Option<AccountState>> {
++        Ok(self
++            .stored_account_state(did)
++            .await?
++            .and_then(|state| AccountState::parse(&state)))
++    }
++
++    /// Distinguish a remote member from a present account with an unreadable state.
++    pub(crate) async fn delegation_account_state(
++        &self,
++        did: &str,
++    ) -> PdsResult<Option<AccountState>> {
++        self.stored_account_state(did)
++            .await?
++            .map(|state| {
++                AccountState::parse(&state).ok_or_else(|| PdsError::Storage {
++                    reason: "member has an unrecognized account state".into(),
++                })
++            })
++            .transpose()
++    }
++
++    async fn stored_account_state(&self, did: &str) -> PdsResult<Option<String>> {
+         let row: Option<(String,)> = match self.accounts_pool.kind() {
+             AccountPoolKind::Sqlite => sqlx::query_as("SELECT state FROM account WHERE did = ?")
+                 .bind(did)
+@@ -799,7 +821,7 @@ impl AccountManager {
+                 unreachable!("AccountPool::Postgres without `postgres` feature")
+             }
+         };
+-        Ok(row.and_then(|(state,)| AccountState::parse(&state)))
++        Ok(row.map(|(state,)| state))
+     }
+ 
+     /// Transition an account's state. Validates the transition.
+@@ -2584,6 +2606,32 @@ mod tests {
+         assert!(actor_path.exists());
+     }
+ 
++    #[tokio::test(flavor = "multi_thread")]
++    async fn delegation_distinguishes_absent_and_unknown_account_state() {
++        let (manager, _dir, _tmp) = fresh_manager().await;
++        let did = "did:plc:alice";
++        assert_eq!(manager.delegation_account_state(did).await.unwrap(), None);
++        manager
++            .create_account(CreateAccountParams {
++                did,
++                handle: "alice.example",
++                password: "fixture password",
++                ..Default::default()
++            })
++            .await
++            .unwrap();
++        assert_eq!(
++            manager.delegation_account_state(did).await.unwrap(),
++            Some(AccountState::Active)
++        );
++        sqlx::query("UPDATE account SET state = 'future_state' WHERE did = ?")
++            .bind(did)
++            .execute(manager.pool())
++            .await
++            .unwrap();
++        assert!(manager.delegation_account_state(did).await.is_err());
++    }
++
+     /// An account that opts into PDS-managed rotation gets a rotation key
+     /// even when the caller pre-allocated none.
+     ///
+diff --git a/crates/atproto-pds/src/handle.rs b/crates/atproto-pds/src/handle.rs
+index e314e249..322fab9f 100644
+--- a/crates/atproto-pds/src/handle.rs
++++ b/crates/atproto-pds/src/handle.rs
+@@ -162,6 +162,9 @@ pub fn normalize_and_validate(handle: &str) -> Result<String, PdsError> {
+ /// resolution.
+ #[must_use]
+ pub fn is_service_domain(handle: &str, domains: &[String]) -> bool {
++    if let Ok(origin) = std::env::var("PDS_OWNER_ORIGIN") {
++        return handle.eq_ignore_ascii_case(&origin) && is_bare_service_domain(handle, domains);
++    }
+     service_domain_suffix(handle, domains).is_some()
+ }
+ 
+@@ -211,6 +214,12 @@ pub fn ensure_service_constraints(
+     domains: &[String],
+     allow_reserved: bool,
+ ) -> Result<(), PdsError> {
++    if let Ok(origin) = std::env::var("PDS_OWNER_ORIGIN") {
++        if handle.eq_ignore_ascii_case(&origin) && is_bare_service_domain(handle, domains) {
++            return Ok(());
++        }
++        return Err(PdsError::InvalidHandle { handle: handle.into(), reason: "outside this server's assigned name".into() });
++    }
+     // The service domain itself is not a name anyone may hold: it is where the
+     // server's own `.well-known` lives, and an account holding it would answer
+     // `resolveHandle` for the domain that issues every other handle.
+@@ -281,6 +290,16 @@ pub async fn prove_ownership(
+     did: &str,
+     handle: &str,
+ ) -> Result<(), PdsError> {
++    if std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++        if let Some(dns) = dns
++            && let Ok(records) = dns.resolve_txt(&format!("_atproto.{handle}")).await
++            && records.len() == 1 && records[0] == format!("did={did}") {
++            return Ok(());
++        }
++        return Err(PdsError::HandleOwnershipUnproven {
++            handle: handle.into(), did: did.into(), resolved: "no unique matching TXT".into(),
++        });
++    }
+     let resolved = match dns {
+         Some(dns) => resolve_handle(http, dns, handle).await,
+         None => resolve_handle_http(http, handle).await,
+diff --git a/crates/atproto-pds/src/host/space_sync.rs b/crates/atproto-pds/src/host/space_sync.rs
+index 37f056c4..e68beeb1 100644
+--- a/crates/atproto-pds/src/host/space_sync.rs
++++ b/crates/atproto-pds/src/host/space_sync.rs
+@@ -1341,9 +1341,8 @@ pub async fn confirm_registration(
+ /// Verify an `authorizeSpaceSync` delegation token for `space` and spend its
+ /// `jti`, returning the member it names.
+ ///
+-/// The member may be hosted here or anywhere: the local path is tried first,
+-/// and an issuer that is not an account here has its key resolved from its DID
+-/// document instead.
++/// An active local member uses the local key. A remote member uses the DID
++/// document, including one who has moved away from a now-deactivated account.
+ ///
+ /// # Errors
+ ///
+@@ -1361,27 +1360,39 @@ pub async fn spend_delegation_token(
+     // which key to resolve.
+     let unverified = peek_delegation_token(grant_jwt)?;
+ 
+-    let payload =
+-        match verify_local_delegation_token(manager, grant_jwt, &space.space_did, space).await {
+-            Ok(p) => p,
+-            Err(e) if e.status == StatusCode::NOT_FOUND && e.name == "AccountNotFound" => {
+-                tracing::debug!(
+-                    member = %unverified.iss,
+-                    "member not local; attempting cross-PDS DID-document resolution"
+-                );
+-                let plc_dir = ctx.plc_directory();
+-                let http = ctx.peer_client(crate::outbound::Redirects::Refused)?;
+-                crate::http::space_auth::verify_remote_delegation_token(
+-                    &http,
+-                    grant_jwt,
+-                    &space.space_did,
+-                    space,
+-                    plc_dir,
+-                )
+-                .await?
+-            }
+-            Err(e) => return Err(e),
+-        };
++    use crate::account::AccountState;
++    let state = manager
++        .delegation_account_state(&unverified.iss)
++        .await
++        .map_err(XrpcError::from)?;
++    let payload = match state {
++        Some(AccountState::Active) => {
++            verify_local_delegation_token(manager, grant_jwt, &space.space_did, space).await?
++        }
++        None | Some(AccountState::Deactivated) => {
++            // A migrated account retains a deactivated row and its old signing key.
++            // Accept its canonical key only if the same document names a different host.
++            let previous_origin = state
++                .map(|_| crate::config::public_origin(ctx.hostname.as_deref(), &ctx.service_did));
++            let http = ctx.peer_client(crate::outbound::Redirects::Refused)?;
++            crate::http::space_auth::verify_remote_delegation_token(
++                &http,
++                grant_jwt,
++                &space.space_did,
++                space,
++                ctx.plc_directory(),
++                previous_origin.as_deref(),
++            )
++            .await?
++        }
++        Some(AccountState::Takendown | AccountState::Suspended | AccountState::Deleted) => {
++            return Err(XrpcError::new(
++                StatusCode::BAD_REQUEST,
++                "InvalidDelegationToken",
++                "member account is unavailable",
++            ));
++        }
++    };
+ 
+     // Enforce single-use of the delegation token via its `jti` (the spec's
+     // "Delegation token" section). Consumed before minting, so a replayed
+diff --git a/crates/atproto-pds/src/http/auth_handlers.rs b/crates/atproto-pds/src/http/auth_handlers.rs
+index 5316063a..cacbfa40 100644
+--- a/crates/atproto-pds/src/http/auth_handlers.rs
++++ b/crates/atproto-pds/src/http/auth_handlers.rs
+@@ -421,6 +421,22 @@ async fn create_account_inner(
+     enforce_rate_limit(&state, &format!("createAccount:{}", input.handle)).await?;
+     let manager = account_manager(&state)?;
+ 
++    // The owner installation has one SQLite writer. Serialize before PLC
++    // creation so two invitations cannot publish two identities.
++    static SIGNUP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
++    let _signup = if let Ok(origin) = std::env::var("PDS_OWNER_ORIGIN") {
++        if input.did.is_none() && (!input.handle.eq_ignore_ascii_case(&origin) || input.recovery_key.is_none()) {
++            return Err(XrpcError::new(StatusCode::BAD_REQUEST, "InvalidRequest", "assigned address and recovery key required"));
++        }
++        let lock = SIGNUP.lock().await;
++        let occupied = sqlx::query_scalar::<_,i64>("SELECT EXISTS (SELECT 1 FROM account)")
++            .fetch_one(manager.pool()).await.map_err(|_| XrpcError::new(StatusCode::SERVICE_UNAVAILABLE, "InternalError", "account storage unavailable"))?;
++        if occupied != 0 {
++            return Err(XrpcError::new(StatusCode::CONFLICT, "AccountAlreadyExists", "account already configured"));
++        }
++        Some(lock)
++    } else { None };
++
+     // Handle syntax, before anything else looks at the string.
+     //
+     // `updateHandle` has always validated this and `createAccount` never did,
+diff --git a/crates/atproto-pds/src/http/space_auth.rs b/crates/atproto-pds/src/http/space_auth.rs
+index 88efe74a..6403ed3e 100644
+--- a/crates/atproto-pds/src/http/space_auth.rs
++++ b/crates/atproto-pds/src/http/space_auth.rs
+@@ -241,23 +241,29 @@ pub async fn verify_remote_delegation_token(
+     expected_authority_did: &str,
+     expected_space: &SpaceUri,
+     plc_directory_hostname: Option<&str>,
++    previous_origin: Option<&str>,
+ ) -> Result<DelegationToken, XrpcError> {
+     let unverified = peek_delegation_token(grant_jwt)?;
+ 
+-    let member_pub = remote_atproto_signing_key(http, &unverified.iss, plc_directory_hostname)
+-        .await
+-        .map_err(|e| {
+-            // The member's DID document could not be resolved, so the
+-            // token's signature cannot be checked. That is a fact about the
+-            // token presented, not about this request's authentication, and
+-            // the lexicon names one error for "this delegation token did not
+-            // work".
+-            XrpcError::new(
+-                StatusCode::BAD_REQUEST,
+-                "InvalidDelegationToken",
+-                format!("resolve member DID document for {}: {e}", unverified.iss),
+-            )
+-        })?;
++    let member_pub = remote_atproto_signing_key(
++        http,
++        &unverified.iss,
++        plc_directory_hostname,
++        previous_origin,
++    )
++    .await
++    .map_err(|e| {
++        // The member's DID document could not be resolved, so the
++        // token's signature cannot be checked. That is a fact about the
++        // token presented, not about this request's authentication, and
++        // the lexicon names one error for "this delegation token did not
++        // work".
++        XrpcError::new(
++            StatusCode::BAD_REQUEST,
++            "InvalidDelegationToken",
++            format!("resolve member DID document for {}: {e}", unverified.iss),
++        )
++    })?;
+     verify_delegation_token(
+         grant_jwt,
+         expected_authority_did,
+diff --git a/crates/atproto-pds/src/space/identity.rs b/crates/atproto-pds/src/space/identity.rs
+index 0c0f2c42..85e27519 100644
+--- a/crates/atproto-pds/src/space/identity.rs
++++ b/crates/atproto-pds/src/space/identity.rs
+@@ -43,8 +43,18 @@ pub(crate) async fn remote_atproto_signing_key(
+     http: &reqwest::Client,
+     did: &str,
+     plc_directory_hostname: Option<&str>,
++    previous_origin: Option<&str>,
+ ) -> anyhow::Result<KeyData> {
+     let document = fetch_remote_document(http, did, plc_directory_hostname).await?;
++    if let Some(previous_origin) = previous_origin {
++        let endpoint = space_host_endpoint(&document).map_err(anyhow::Error::msg)?;
++        let current = url::Url::parse(endpoint)?;
++        anyhow::ensure!(
++            current.scheme() == "https"
++                && current.origin() != url::Url::parse(previous_origin)?.origin(),
++            "deactivated member has no new public PDS origin"
++        );
++    }
+     let mb = document
+         .verification_method_multibase("atproto")
+         .ok_or_else(|| {
