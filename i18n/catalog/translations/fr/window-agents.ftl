@@ -4599,3 +4599,63 @@ journal.window.oauth.step.one = étape 1 sur 2
 journal.window.oauth.step.two = étape 2 sur 2
 
 journal.window.oauth.step.two.reconnect = étape 2 sur 2 · reconnexion
+
+journal.window.network.free.selector.hint = c’est ton choix, change à tout moment. dans les deux cas, la connexion entre tes appareils et ton journal est chiffrée de bout en bout ; rien sur le trajet ne peut la lire.
+
+journal.window.network.free.mode.hosted.desc = joins ton journal de n’importe où, via un relais qu’exploite { $slot1 } pour toi. gratuit, sans connexion à un compte.
+
+journal.window.network.free.turnon.surface = { $slot1 } exploite ce relais et en est responsable. la connexion est chiffrée de bout en bout ; le relais transmet des octets chiffrés qu’il ne peut pas lire. { $slot2 } voit qu’une connexion chiffrée a eu lieu.
+
+journal.window.network.free.active.surface = tes appareils joignent ton journal de n’importe où. { $slot1 } exploite ce relais et en est responsable. la connexion est chiffrée de bout en bout, et { $slot2 } voit qu’une connexion chiffrée a eu lieu.
+
+journal.window.network.free.detail.summary = comment cette connexion est protégée
+
+journal.window.network.free.detail.p1 = { $slot1 } exploite ce relais sur { $slot2 }. { $slot3 } et { $slot4 } peuvent voir les adresses réseau, le moment des échanges et le volume de données chiffrées transférées, et rien de leur contenu. le réseau privé ne demande pas de connexion à un compte.
+
+journal.window.network.free.detail.p2 = l’ordinateur où tourne ton journal doit quand même rester éveillé pour que les appareils puissent le joindre en ton absence.
+
+journal.window.network.free.detail.p3 = si les services de { $slot1 } sont injoignables pendant un moment, l’accès à distance peut se mettre en pause jusqu’à leur retour. l’accès via le réseau local et le VPN n’est pas affecté.
+
+journal.window.network.free.detail.p4 = désactiver le réseau privé arrête l’accès à distance et ton journal cesse de renouveler l’accès au relais.
+
+journal.window.network.free.already.away.note = tu as déjà associé un téléphone à la maison ? la prochaine fois qu’il se connectera sur ton Wi-Fi ou ton VPN, il sera joignable de n’importe où automatiquement. inutile de l’associer de nouveau.
+
+journal.window.network.free.turnon.cta = activer le réseau privé
+
+journal.window.network.free.turning.on.status = activation de ton réseau privé…
+
+journal.window.network.free.turning.on.detail = connexion au relais de { $slot1 }. aucune connexion à un compte requise.
+
+journal.window.network.free.pending.headline = en attente d’activation du réseau privé…
+
+journal.window.network.free.pending.detail = ton journal n’a pas encore pu joindre { $slot1 } et va continuer d’essayer. l’accès via le réseau local et le VPN n’est pas affecté. tu peux annuler pour le laisser désactivé.
+
+journal.window.network.free.enrollments.paused.headline = l’activation du réseau privé est actuellement en pause
+
+journal.window.network.free.enrollments.paused.detail = ton journal va continuer d’essayer, ou tu peux annuler pour le laisser désactivé. l’accès via le réseau local et le VPN n’est pas affecté.
+
+journal.window.network.free.cancel.cta = annuler
+
+journal.window.network.free.cancelled.headline = le réseau privé n’a pas été activé.
+
+journal.window.network.free.outage.status = ton réseau privé est en pause tant que les services de { $slot1 } sont injoignables. ton journal réessaie tout seul. l’accès via le réseau local et le VPN n’est pas affecté.
+
+journal.window.network.free.outage.body = l’accès à distance recommence à fonctionner tout seul dès le retour des services de { $slot1 }. il n’y a rien à reconfigurer.
+
+journal.window.network.free.paused.status = le réseau privé est en pause pour ce journal.
+
+journal.window.network.free.paused.body = { $slot1 } a mis en pause l’accès au relais pour ce journal. réactiver le réseau privé ne lèvera pas cette pause. l’accès via le réseau local et le VPN n’est pas affecté. contacte l’assistance si tu penses qu’il s’agit d’une erreur.
+
+journal.window.network.free.contact.support = contacter l’assistance
+
+journal.window.network.free.local.fail.headline = impossible de joindre ton journal
+
+journal.window.network.free.local.fail.detail = impossible de joindre ton journal pour activer le réseau privé. réessaie dans un instant.
+
+journal.window.network.free.disable.confirm = désactiver le réseau privé ? ton journal reste en sécurité, tes appareils restent associés et ils peuvent toujours joindre ton journal sur ton propre Wi-Fi ou VPN. le désactiver coupe l’accès de n’importe où, ferme les connexions relais actives et arrête le renouvellement de l’accès au relais par ton journal. tu peux le réactiver à tout moment.
+
+journal.window.network.free.disable.confirm.closed = désactiver le réseau privé ? ton journal reste en sécurité et tes appareils restent associés, même si les autres appareils ne pourront pas joindre ton journal tant que l’accès au réseau local est fermé. le désactiver coupe l’accès de n’importe où, ferme les connexions relais actives et arrête le renouvellement de l’accès au relais par ton journal. tu peux le réactiver à tout moment ou ouvrir l’accès au réseau local.
+
+journal.window.network.free.pair.local.closed.body = ton journal est fermé aux appareils sur ton réseau. ouvre-le pour associer des appareils sur le même Wi-Fi ou VPN, ou active le réseau privé pour les associer de n’importe où.
+
+journal.window.network.free.pair.network.expiry = l’appareil doit être sur ton réseau (ou ton VPN) pour s’associer. expire dans { $remaining_time }.

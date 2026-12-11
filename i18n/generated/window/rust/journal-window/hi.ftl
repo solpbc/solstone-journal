@@ -16147,65 +16147,65 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e657870697265642e627574746f6e = �
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6669656c642e6c6162656c2e796f75722e6e616d652e666f722e746869732e646576696365 = इस डिवाइस के लिए आपका दिया नाम
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6163746976652e73757266616365 = your devices reach your journal from anywhere. { "sol pbc" } runs this relay and is responsible for it. the connection is end-to-end encrypted, and { "sol pbc" } sees that there was an encrypted connection.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6163746976652e73757266616365 = आपके डिवाइस कहीं से भी आपके जर्नल तक पहुँचते हैं। { "sol pbc" } यह रिले चलाता है और इसके लिए ज़िम्मेदार है। कनेक्शन एंड-टू-एंड एन्क्रिप्टेड है, और { "sol pbc" } को दिखता है कि एक एन्क्रिप्टेड कनेक्शन बना था।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = already paired a phone at home? the next time it connects on your wifi or VPN, it gets reach from anywhere automatically. no need to pair again.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = क्या आपने घर पर पहले ही किसी फ़ोन की जोड़ी बना ली है? अगली बार जब वह आपके Wi-Fi या VPN से जुड़ेगा, तो उसे अपने आप कहीं से भी पहुँच मिल जाएगी। फिर से जोड़ी बनाने की ज़रूरत नहीं है।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c2e637461 = cancel
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c2e637461 = रद्द करें
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686561646c696e65 = private network wasn't turned on.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686561646c696e65 = निजी नेटवर्क चालू नहीं किया गया।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = contact support
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = सहायता टीम से संपर्क करें
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } operates this relay on { "Cloudflare" }. { "sol pbc" } and { "Cloudflare" } can see network addresses, timing, and how much encrypted data moved, and nothing inside. private network doesn't ask for a sign-in.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } यह रिले { "Cloudflare" } पर चलाता है। { "sol pbc" } और { "Cloudflare" } नेटवर्क पते, समय और कितना एन्क्रिप्टेड डेटा गुज़रा यह देख सकते हैं, और अंदर का कुछ नहीं। निजी नेटवर्क साइन-इन नहीं माँगता।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = the computer running your journal still needs to be awake for devices to reach it when you're away.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = जब आप बाहर हों तब डिवाइस आपके जर्नल तक पहुँच सकें, इसके लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है उसका स्लीप में न रहना अब भी ज़रूरी है।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7033 = if { "sol pbc" }'s services are unreachable for a while, remote reach may pause until they return. local network and VPN access aren't affected.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7033 = अगर { "sol pbc" } की सेवाओं तक कुछ देर के लिए पहुँच न हो पाए, तो उनके वापस आने तक दूर से पहुँच रुक सकती है। स्थानीय नेटवर्क और VPN की पहुँच पर इसका असर नहीं पड़ता।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7034 = turning private network off stops remote reach and stops your journal from renewing relay access.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7034 = निजी नेटवर्क बंद करने से दूर से पहुँच रुक जाती है और आपका जर्नल रिले की पहुँच को नया करना बंद कर देता है।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e73756d6d617279 = how this is protected
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e73756d6d617279 = इसे सुरक्षित कैसे रखा जाता है
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d = turn off private network? your journal stays safe, your devices stay paired, and they can still reach your journal on your own wifi or VPN. turning it off stops reach from anywhere, closes active relay connections, and stops your journal from renewing relay access. you can turn it back on anytime.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d = निजी नेटवर्क बंद करें? आपका जर्नल सुरक्षित रहता है, आपके डिवाइसों की जोड़ी बनी रहती है और वे अब भी आपके अपने Wi-Fi या VPN पर आपके जर्नल तक पहुँच सकते हैं। इसे बंद करने से कहीं से भी पहुँच रुक जाती है, सक्रिय रिले कनेक्शन बंद हो जाते हैं और आपका जर्नल रिले की पहुँच को नया करना बंद कर देता है। आप इसे कभी भी फिर चालू कर सकते हैं।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d2e636c6f736564 = turn off private network? your journal stays safe and your devices stay paired, though other devices won't reach your journal while local network access is closed. turning it off stops reach from anywhere, closes active relay connections, and stops your journal from renewing relay access. you can turn it back on anytime or open local network access.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d2e636c6f736564 = निजी नेटवर्क बंद करें? आपका जर्नल सुरक्षित रहता है और आपके डिवाइसों की जोड़ी बनी रहती है, हालाँकि स्थानीय नेटवर्क की पहुँच बंद रहने तक दूसरे डिवाइस आपके जर्नल तक नहीं पहुँच पाएँगे। इसे बंद करने से कहीं से भी पहुँच रुक जाती है, सक्रिय रिले कनेक्शन बंद हो जाते हैं और आपका जर्नल रिले की पहुँच को नया करना बंद कर देता है। आप इसे कभी भी फिर चालू कर सकते हैं या स्थानीय नेटवर्क की पहुँच खोल सकते हैं।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = your journal will keep trying, or you can cancel to keep it off. local network and VPN access aren't affected.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = आपका जर्नल कोशिश करता रहेगा, या आप इसे बंद रखने के लिए रद्द कर सकते हैं। स्थानीय नेटवर्क और VPN की पहुँच पर इसका असर नहीं पड़ता।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e686561646c696e65 = turning on private network is paused right now
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e686561646c696e65 = फ़िलहाल निजी नेटवर्क चालू करना रुका हुआ है
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e64657461696c = couldn't reach your journal to turn on private network. try again in a bit.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e64657461696c = निजी नेटवर्क चालू करने के लिए आपके जर्नल से कनेक्शन नहीं बन सका। थोड़ी देर में फिर कोशिश करें।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e686561646c696e65 = couldn't reach your journal
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e686561646c696e65 = आपके जर्नल से कनेक्शन नहीं बन सका
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = reach your journal from anywhere, through a relay { "sol pbc" } runs for you. free, with no sign-in.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = कहीं से भी अपने जर्नल तक पहुँचें, उस रिले के ज़रिए जिसे { "sol pbc" } आपके लिए चलाता है। मुफ़्त, और किसी साइन-इन की ज़रूरत नहीं।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e626f6479 = remote reach starts working again on its own once { "sol pbc" }'s services return. nothing to set up again.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e626f6479 = { "sol pbc" } की सेवाएँ लौटते ही दूर से पहुँच अपने आप फिर काम करने लगती है। फिर से कुछ सेट अप करने की ज़रूरत नहीं है।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e737461747573 = your private network is paused while { "sol pbc" }'s services are unreachable. your journal retries on its own. local network and VPN access aren't affected.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e737461747573 = { "sol pbc" } की सेवाओं तक पहुँच न होने तक आपका निजी नेटवर्क रुका हुआ है। आपका जर्नल अपने आप फिर कोशिश करता है। स्थानीय नेटवर्क और VPN की पहुँच पर इसका असर नहीं पड़ता।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6c6f63616c2e636c6f7365642e626f6479 = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or turn on private network to pair from anywhere.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6c6f63616c2e636c6f7365642e626f6479 = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है। उसी Wi-Fi या VPN के डिवाइसों से जोड़ी बनाने के लिए इसे खोलें, या कहीं से भी जोड़ी बनाने के लिए निजी नेटवर्क चालू करें।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6e6574776f726b2e657870697279 = the device needs to be on your network (or your VPN) to pair. expires in { $remaining_time }.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6e6574776f726b2e657870697279 = जोड़ी बनाने के लिए डिवाइस आपके नेटवर्क (या आपके VPN) पर होना चाहिए। { $remaining_time } में इसकी अवधि खत्म होगी।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e626f6479 = { "sol pbc" } has paused relay access for this journal. turning private network back on won't lift the pause. local network and VPN access aren't affected. contact support if you think this is a mistake.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e626f6479 = { "sol pbc" } ने इस जर्नल के लिए रिले की पहुँच रोक दी है। निजी नेटवर्क फिर से चालू करने पर भी यह रोक नहीं हटेगी। स्थानीय नेटवर्क और VPN की पहुँच पर इसका असर नहीं पड़ता। अगर आपको लगता है कि यह गलती से हुआ है, तो सहायता टीम से संपर्क करें।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e737461747573 = private network is paused for this journal.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e737461747573 = इस जर्नल के लिए निजी नेटवर्क रुका हुआ है।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = your journal couldn't reach { "sol pbc" } yet and will keep trying. local network and VPN access aren't affected. you can cancel to keep it off.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = आपका जर्नल अभी { "sol pbc" } तक नहीं पहुँच सका और कोशिश करता रहेगा। स्थानीय नेटवर्क और VPN की पहुँच पर इसका असर नहीं पड़ता। इसे बंद रखने के लिए आप रद्द कर सकते हैं।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e686561646c696e65 = waiting to turn on private network...
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e686561646c696e65 = निजी नेटवर्क चालू होने की प्रतीक्षा है…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e73656c6563746f722e68696e74 = your choice, switch anytime. either way, the connection between your devices and your journal is end-to-end encrypted; nothing in between can read it.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e73656c6563746f722e68696e74 = आपकी पसंद है, कभी भी बदलें। दोनों ही तरीकों में, आपके डिवाइसों और आपके जर्नल के बीच का कनेक्शन एंड-टू-एंड एन्क्रिप्टेड होता है; बीच में कोई भी चीज़ इसे पढ़ नहीं सकती।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = connecting to { "sol pbc" }'s relay. no sign-in needed.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = { "sol pbc" } के रिले से कनेक्ट हो रहा है। साइन-इन की ज़रूरत नहीं है।
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e737461747573 = turning on your private network...
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e737461747573 = आपका निजी नेटवर्क चालू हो रहा है…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e637461 = turn on private network
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e637461 = निजी नेटवर्क चालू करें
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e73757266616365 = { "sol pbc" } runs this relay and is responsible for it. the connection is end-to-end encrypted; the relay passes along encrypted bytes it can't read. { "sol pbc" } sees that there was an encrypted connection.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e73757266616365 = { "sol pbc" } यह रिले चलाता है और इसके लिए ज़िम्मेदार है। कनेक्शन एंड-टू-एंड एन्क्रिप्टेड है; रिले ऐसे एन्क्रिप्टेड बाइट्स आगे भेजता है जिन्हें वह पढ़ नहीं सकता। { "sol pbc" } को दिखता है कि एक एन्क्रिप्टेड कनेक्शन बना था।
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e68656164696e672e63616e2e742e72656163682e70616972696e672e73657276696365 = जोड़ी बनाने की सेवा तक पहुँच नहीं है
 

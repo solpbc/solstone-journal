@@ -7614,3 +7614,63 @@ journal.window.sources.folders.photos.review.empty = no quedan fotos por revisar
 journal.window.sources.folders.photos.review.loading = cargando fotos para revisar…
 
 journal.window.sources.folders.photos.review.show.more = mostrar más ({ $remaining } por ver)
+
+journal.window.network.free.selector.hint = tu elección, cambia cuando quieras. de cualquier forma, la conexión entre tus dispositivos y tu diario está cifrada de extremo a extremo; nada en medio puede leerla.
+
+journal.window.network.free.mode.hosted.desc = conéctate con tu diario desde cualquier lugar por un servidor de retransmisión que { $slot1 } opera para ti. gratis y sin iniciar sesión.
+
+journal.window.network.free.turnon.surface = { $slot1 } opera este servidor de retransmisión y es responsable de él. la conexión está cifrada de extremo a extremo; el servidor de retransmisión pasa bytes cifrados que no puede leer. { $slot2 } ve que hubo una conexión cifrada.
+
+journal.window.network.free.active.surface = tus dispositivos se conectan con tu diario desde cualquier lugar. { $slot1 } opera este servidor de retransmisión y es responsable de él. la conexión está cifrada de extremo a extremo, y { $slot2 } ve que hubo una conexión cifrada.
+
+journal.window.network.free.detail.summary = cómo se protege esto
+
+journal.window.network.free.detail.p1 = { $slot1 } opera este servidor de retransmisión en { $slot2 }. { $slot3 } y { $slot4 } pueden ver las direcciones de red, los tiempos de conexión y cuántos datos cifrados pasaron, y nada de su contenido. la red privada no pide iniciar sesión.
+
+journal.window.network.free.detail.p2 = la computadora donde funciona tu diario igual tiene que estar activa para que tus dispositivos se conecten con él cuando estás fuera.
+
+journal.window.network.free.detail.p3 = si los servicios de { $slot1 } no están accesibles por un tiempo, la conexión remota puede pausarse hasta que vuelvan. el acceso por la red local y por VPN no se ve afectado.
+
+journal.window.network.free.detail.p4 = desactivar la red privada detiene la conexión remota y hace que tu diario deje de renovar el acceso al servidor de retransmisión.
+
+journal.window.network.free.already.away.note = ¿ya vinculaste un teléfono en casa? la próxima vez que se conecte en tu wifi o VPN, obtiene conexión desde cualquier lugar automáticamente. no hace falta volver a vincular.
+
+journal.window.network.free.turnon.cta = activar red privada
+
+journal.window.network.free.turning.on.status = activando tu red privada…
+
+journal.window.network.free.turning.on.detail = conectando al servidor de retransmisión de { $slot1 }. no hace falta iniciar sesión.
+
+journal.window.network.free.pending.headline = esperando para activar la red privada…
+
+journal.window.network.free.pending.detail = tu diario todavía no pudo conectar con { $slot1 } y seguirá intentándolo. el acceso por la red local y por VPN no se ve afectado. puedes cancelar para dejarla desactivada.
+
+journal.window.network.free.enrollments.paused.headline = activar la red privada está en pausa en este momento
+
+journal.window.network.free.enrollments.paused.detail = tu diario seguirá intentándolo, o puedes cancelar para dejarla desactivada. el acceso por la red local y por VPN no se ve afectado.
+
+journal.window.network.free.cancel.cta = cancelar
+
+journal.window.network.free.cancelled.headline = no se activó la red privada.
+
+journal.window.network.free.outage.status = tu red privada está en pausa mientras los servicios de { $slot1 } no están accesibles. tu diario vuelve a intentar por su cuenta. el acceso por la red local y por VPN no se ve afectado.
+
+journal.window.network.free.outage.body = la conexión remota vuelve a funcionar por su cuenta en cuanto regresen los servicios de { $slot1 }. no hay nada que volver a configurar.
+
+journal.window.network.free.paused.status = la red privada está en pausa para este diario.
+
+journal.window.network.free.paused.body = { $slot1 } pausó el acceso al servidor de retransmisión para este diario. volver a activar la red privada no quitará la pausa. el acceso por la red local y por VPN no se ve afectado. contacta a soporte si crees que es un error.
+
+journal.window.network.free.contact.support = contactar a soporte
+
+journal.window.network.free.local.fail.headline = no se pudo conectar con tu diario
+
+journal.window.network.free.local.fail.detail = no se pudo conectar con tu diario para activar la red privada. vuelve a intentarlo en un momento.
+
+journal.window.network.free.disable.confirm = ¿desactivar la red privada? tu diario sigue a salvo, tus dispositivos siguen vinculados y aún pueden conectarse con tu diario por tu propia red wifi o VPN. desactivarla detiene la conexión desde cualquier lugar, cierra las conexiones activas del servidor de retransmisión y hace que tu diario deje de renovar el acceso al servidor de retransmisión. puedes volver a activarla cuando quieras.
+
+journal.window.network.free.disable.confirm.closed = ¿desactivar la red privada? tu diario sigue a salvo y tus dispositivos siguen vinculados, aunque otros dispositivos no podrán conectarse con tu diario mientras el acceso por la red local esté cerrado. desactivarla detiene la conexión desde cualquier lugar, cierra las conexiones activas del servidor de retransmisión y hace que tu diario deje de renovar el acceso al servidor de retransmisión. puedes volver a activarla cuando quieras o abrir el acceso por la red local.
+
+journal.window.network.free.pair.local.closed.body = tu diario está cerrado a los dispositivos de tu red. ábrelo para vincular dispositivos en el mismo wifi o VPN, o activa la red privada para vincular desde cualquier lugar.
+
+journal.window.network.free.pair.network.expiry = el dispositivo debe estar en tu red (o tu VPN) para vincularse. vence en { $remaining_time }.

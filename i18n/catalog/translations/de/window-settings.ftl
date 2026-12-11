@@ -7403,3 +7403,63 @@ journal.window.sources.folders.photos.review.empty = in diesem Tab sind keine Fo
 journal.window.sources.folders.photos.review.loading = Fotos zum Prüfen werden geladen…
 
 journal.window.sources.folders.photos.review.show.more = mehr anzeigen ({ $remaining } übrig)
+
+journal.window.network.free.selector.hint = deine Wahl, jederzeit wechseln. so oder so ist die Verbindung zwischen deinen Geräten und deinem Journal Ende-zu-Ende-verschlüsselt; nichts dazwischen kann sie lesen.
+
+journal.window.network.free.mode.hosted.desc = dein Journal von überall erreichen, über ein Relay, das { $slot1 } für dich betreibt. kostenlos und ohne Anmeldung.
+
+journal.window.network.free.turnon.surface = { $slot1 } betreibt dieses Relay und ist dafür verantwortlich. die Verbindung ist Ende-zu-Ende-verschlüsselt; das Relay leitet verschlüsselte Bytes weiter, die es nicht lesen kann. { $slot2 } sieht, dass es eine verschlüsselte Verbindung gab.
+
+journal.window.network.free.active.surface = deine Geräte erreichen dein Journal von überall. { $slot1 } betreibt dieses Relay und ist dafür verantwortlich. die Verbindung ist Ende-zu-Ende-verschlüsselt, und { $slot2 } sieht, dass es eine verschlüsselte Verbindung gab.
+
+journal.window.network.free.detail.summary = wie das geschützt ist
+
+journal.window.network.free.detail.p1 = { $slot1 } betreibt dieses Relay auf { $slot2 }. { $slot3 } und { $slot4 } können Netzwerkadressen, Zeitpunkte und die Menge der übertragenen verschlüsselten Daten sehen, und nichts darin. das private Netzwerk fragt nach keiner Anmeldung.
+
+journal.window.network.free.detail.p2 = der Computer, auf dem dein Journal läuft, muss weiterhin wach sein, damit Geräte es erreichen können, wenn du unterwegs bist.
+
+journal.window.network.free.detail.p3 = wenn die Dienste von { $slot1 } eine Zeit lang nicht erreichbar sind, kann der Fernzugriff pausieren, bis sie wieder da sind. der Zugriff über das lokale Netzwerk und über VPN ist davon nicht betroffen.
+
+journal.window.network.free.detail.p4 = das Ausschalten des privaten Netzwerks stoppt den Fernzugriff und stoppt die Erneuerung des Relay-Zugriffs durch dein Journal.
+
+journal.window.network.free.already.away.note = hast du schon ein Telefon zu Hause gekoppelt? beim nächsten Mal, wenn es sich über dein WLAN oder VPN verbindet, erhält es automatisch Zugriff von überall. du musst nicht erneut koppeln.
+
+journal.window.network.free.turnon.cta = privates Netzwerk einschalten
+
+journal.window.network.free.turning.on.status = dein privates Netzwerk wird eingeschaltet…
+
+journal.window.network.free.turning.on.detail = Verbindung zum Relay von { $slot1 } wird hergestellt. keine Anmeldung nötig.
+
+journal.window.network.free.pending.headline = wartet auf das Einschalten des privaten Netzwerks…
+
+journal.window.network.free.pending.detail = dein Journal konnte { $slot1 } noch nicht erreichen und versucht es weiter. der Zugriff über das lokale Netzwerk und über VPN ist davon nicht betroffen. du kannst abbrechen, um es ausgeschaltet zu lassen.
+
+journal.window.network.free.enrollments.paused.headline = das Einschalten des privaten Netzwerks ist gerade pausiert
+
+journal.window.network.free.enrollments.paused.detail = dein Journal versucht es weiter, oder du kannst abbrechen, um es ausgeschaltet zu lassen. der Zugriff über das lokale Netzwerk und über VPN ist davon nicht betroffen.
+
+journal.window.network.free.cancel.cta = abbrechen
+
+journal.window.network.free.cancelled.headline = das private Netzwerk wurde nicht eingeschaltet.
+
+journal.window.network.free.outage.status = dein privates Netzwerk ist pausiert, während die Dienste von { $slot1 } nicht erreichbar sind. dein Journal versucht es von selbst erneut. der Zugriff über das lokale Netzwerk und über VPN ist davon nicht betroffen.
+
+journal.window.network.free.outage.body = der Fernzugriff funktioniert von selbst wieder, sobald die Dienste von { $slot1 } zurück sind. du musst nichts neu einrichten.
+
+journal.window.network.free.paused.status = das private Netzwerk ist für dieses Journal pausiert.
+
+journal.window.network.free.paused.body = { $slot1 } hat den Relay-Zugriff für dieses Journal pausiert. das erneute Einschalten des privaten Netzwerks hebt die Pause nicht auf. der Zugriff über das lokale Netzwerk und über VPN ist davon nicht betroffen. wende dich an den Support, wenn du glaubst, dass das ein Irrtum ist.
+
+journal.window.network.free.contact.support = Support kontaktieren
+
+journal.window.network.free.local.fail.headline = dein Journal konnte nicht erreicht werden
+
+journal.window.network.free.local.fail.detail = dein Journal konnte nicht erreicht werden, um das private Netzwerk einzuschalten. versuch es gleich noch einmal.
+
+journal.window.network.free.disable.confirm = privates Netzwerk ausschalten? dein Journal bleibt sicher, deine Geräte bleiben gekoppelt, und sie können dein Journal weiterhin über dein eigenes WLAN oder VPN erreichen. das Ausschalten stoppt den Zugriff von überall, schließt aktive Relay-Verbindungen und stoppt die Erneuerung des Relay-Zugriffs durch dein Journal. du kannst es jederzeit wieder einschalten.
+
+journal.window.network.free.disable.confirm.closed = privates Netzwerk ausschalten? dein Journal bleibt sicher, und deine Geräte bleiben gekoppelt, obwohl andere Geräte dein Journal nicht erreichen, solange der Zugriff über das lokale Netzwerk geschlossen ist. das Ausschalten stoppt den Zugriff von überall, schließt aktive Relay-Verbindungen und stoppt die Erneuerung des Relay-Zugriffs durch dein Journal. du kannst es jederzeit wieder einschalten oder den Zugriff über das lokale Netzwerk öffnen.
+
+journal.window.network.free.pair.local.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne es, um Geräte im selben WLAN oder VPN zu koppeln, oder schalte das private Netzwerk ein, um von überall zu koppeln.
+
+journal.window.network.free.pair.network.expiry = das Gerät muss zum Koppeln in deinem Netzwerk (oder deinem VPN) sein. läuft in { $remaining_time } ab.

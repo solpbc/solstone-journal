@@ -4379,3 +4379,63 @@ journal.window.oauth.step.one = 第 1 步，共 2 步
 journal.window.oauth.step.two = 第 2 步，共 2 步
 
 journal.window.oauth.step.two.reconnect = 第 2 步，共 2 步 · 重新连接
+
+journal.window.network.free.selector.hint = 由你选择，随时可切换。无论哪种方式，你的设备和你的 journal 之间的连接都是端到端加密的；中间任何环节都无法读取。
+
+journal.window.network.free.mode.hosted.desc = 通过 { $slot1 } 为你运行的中继，从任何地方连上你的 journal。免费，且无需登录。
+
+journal.window.network.free.turnon.surface = { $slot1 } 运行这个中继并对其负责。连接经过端到端加密；中继转发它无法读取的加密字节。{ $slot2 } 能看到曾经有过一次加密连接。
+
+journal.window.network.free.active.surface = 你的设备可以从任何地方连上你的 journal。{ $slot1 } 运行这个中继并对其负责。连接经过端到端加密，且 { $slot2 } 能看到曾经有过一次加密连接。
+
+journal.window.network.free.detail.summary = 这是如何受保护的
+
+journal.window.network.free.detail.p1 = { $slot1 } 在 { $slot2 } 上运行这个中继。{ $slot3 } 和 { $slot4 } 能看到网络地址、连接时间以及传输了多少加密数据，而里面的内容一概看不到。专用网络不会要求登录。
+
+journal.window.network.free.detail.p2 = 当你外出时，运行你的 journal 的电脑仍需保持唤醒状态，设备才能连上它。
+
+journal.window.network.free.detail.p3 = 如果一段时间连不上 { $slot1 } 的服务，远程连接可能会暂停，直到服务恢复。本地网络和 VPN 访问不受影响。
+
+journal.window.network.free.detail.p4 = 关闭专用网络会停止远程连接，也会让你的 journal 停止续期中继访问权限。
+
+journal.window.network.free.already.away.note = 已经在家里配对过手机了吗？下次它在你的无线局域网或 VPN 上连接时，会自动获得从任何地方连接的能力。无需重新配对。
+
+journal.window.network.free.turnon.cta = 开启专用网络
+
+journal.window.network.free.turning.on.status = 正在开启你的专用网络…
+
+journal.window.network.free.turning.on.detail = 正在连接到 { $slot1 } 的中继。无需登录。
+
+journal.window.network.free.pending.headline = 正在等待开启专用网络…
+
+journal.window.network.free.pending.detail = 你的 journal 还连不上 { $slot1 }，会继续尝试。本地网络和 VPN 访问不受影响。你可以取消以保持关闭。
+
+journal.window.network.free.enrollments.paused.headline = 目前暂停开启专用网络
+
+journal.window.network.free.enrollments.paused.detail = 你的 journal 会继续尝试，你也可以取消以保持关闭。本地网络和 VPN 访问不受影响。
+
+journal.window.network.free.cancel.cta = 取消
+
+journal.window.network.free.cancelled.headline = 未开启专用网络。
+
+journal.window.network.free.outage.status = { $slot1 } 的服务无法连接期间，你的专用网络已暂停。你的 journal 会自行重试。本地网络和 VPN 访问不受影响。
+
+journal.window.network.free.outage.body = { $slot1 } 的服务恢复后，远程连接会自行重新工作。无需重新设置任何内容。
+
+journal.window.network.free.paused.status = 此 journal 的专用网络已暂停。
+
+journal.window.network.free.paused.body = { $slot1 } 已暂停此 journal 的中继访问权限。重新开启专用网络不会解除此暂停。本地网络和 VPN 访问不受影响。如果认为有误，请联系支持。
+
+journal.window.network.free.contact.support = 联系支持
+
+journal.window.network.free.local.fail.headline = 无法连上你的 journal
+
+journal.window.network.free.local.fail.detail = 无法连上你的 journal 以开启专用网络。稍后再试。
+
+journal.window.network.free.disable.confirm = 关闭专用网络？你的 journal 仍然安全，你的设备保持已配对，而且仍然可以通过你自己的无线局域网或 VPN 连上你的 journal。关闭后会停止从任何地方的连接，关闭当前的中继连接，并让你的 journal 停止续期中继访问权限。你可以随时重新开启。
+
+journal.window.network.free.disable.confirm.closed = 关闭专用网络？你的 journal 仍然安全，你的设备保持已配对，不过本地网络访问关闭期间，其他设备将无法连上你的 journal。关闭后会停止从任何地方的连接，关闭当前的中继连接，并让你的 journal 停止续期中继访问权限。你可以随时重新开启，或打开本地网络访问。
+
+journal.window.network.free.pair.local.closed.body = 你的 journal 不对你的网络上的设备开放。开放它即可配对同一无线局域网或 VPN 上的设备，或开启专用网络，以便从任何地方配对。
+
+journal.window.network.free.pair.network.expiry = 那台设备需要在你的网络（或你的 VPN）上才能配对。{ $remaining_time } 后过期。

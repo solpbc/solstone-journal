@@ -7609,3 +7609,63 @@ journal.window.sources.folders.photos.review.empty = nessuna foto rimasta da riv
 journal.window.sources.folders.photos.review.loading = caricamento delle foto da rivedere in corso…
 
 journal.window.sources.folders.photos.review.show.more = mostra altro (ancora { $remaining })
+
+journal.window.network.free.selector.hint = scegli tu, cambia quando vuoi. in entrambi i casi, la connessione tra i tuoi dispositivi e il tuo diario è cifrata end-to-end; niente in mezzo può leggerla.
+
+journal.window.network.free.mode.hosted.desc = connettiti al tuo diario da qualsiasi luogo tramite un relay che { $slot1 } gestisce per te. gratuito, senza dover accedere.
+
+journal.window.network.free.turnon.surface = { $slot1 } gestisce questo relay e ne è responsabile. la connessione è cifrata end-to-end; il relay inoltra byte cifrati che non può leggere. { $slot2 } vede che c'è stata una connessione cifrata.
+
+journal.window.network.free.active.surface = i tuoi dispositivi si connettono al tuo diario da qualsiasi luogo. { $slot1 } gestisce questo relay e ne è responsabile. la connessione è cifrata end-to-end e { $slot2 } vede che c'è stata una connessione cifrata.
+
+journal.window.network.free.detail.summary = come viene protetto
+
+journal.window.network.free.detail.p1 = { $slot1 } gestisce questo relay su { $slot2 }. { $slot3 } e { $slot4 } possono vedere gli indirizzi di rete, le tempistiche e quanti dati cifrati sono passati, e niente all'interno. la rete privata non chiede di accedere.
+
+journal.window.network.free.detail.p2 = il computer su cui gira il tuo diario deve comunque restare attivo affinché i dispositivi possano connettersi quando sei fuori.
+
+journal.window.network.free.detail.p3 = se i servizi di { $slot1 } non sono raggiungibili per un po', la connessione da remoto potrebbe mettersi in pausa finché non tornano disponibili. l'accesso dalla rete locale e da VPN non ne risente.
+
+journal.window.network.free.detail.p4 = disattivare la rete privata ferma la connessione da remoto e interrompe il rinnovo dell'accesso al relay da parte del tuo diario.
+
+journal.window.network.free.already.away.note = hai già abbinato un telefono a casa? la prossima volta che si connette alla tua rete wifi o VPN, ottiene automaticamente la connessione da qualsiasi luogo. non serve abbinarlo di nuovo.
+
+journal.window.network.free.turnon.cta = attiva rete privata
+
+journal.window.network.free.turning.on.status = attivazione della tua rete privata in corso…
+
+journal.window.network.free.turning.on.detail = connessione al relay di { $slot1 } in corso. non serve accedere.
+
+journal.window.network.free.pending.headline = in attesa di attivare la rete privata…
+
+journal.window.network.free.pending.detail = il tuo diario non è ancora riuscito a connettersi a { $slot1 } e continuerà a provare. l'accesso dalla rete locale e da VPN non ne risente. puoi annullare per lasciarla disattiva.
+
+journal.window.network.free.enrollments.paused.headline = l'attivazione della rete privata è al momento in pausa
+
+journal.window.network.free.enrollments.paused.detail = il tuo diario continuerà a provare, oppure puoi annullare per lasciarla disattiva. l'accesso dalla rete locale e da VPN non ne risente.
+
+journal.window.network.free.cancel.cta = annulla
+
+journal.window.network.free.cancelled.headline = la rete privata non è stata attivata.
+
+journal.window.network.free.outage.status = la tua rete privata è in pausa mentre i servizi di { $slot1 } non sono raggiungibili. il tuo diario riprova da solo. l'accesso dalla rete locale e da VPN non ne risente.
+
+journal.window.network.free.outage.body = la connessione da remoto riprende a funzionare da sola appena tornano disponibili i servizi di { $slot1 }. non c'è niente da riconfigurare.
+
+journal.window.network.free.paused.status = la rete privata è in pausa per questo diario.
+
+journal.window.network.free.paused.body = { $slot1 } ha messo in pausa l'accesso al relay per questo diario. riattivare la rete privata non toglierà la pausa. l'accesso dalla rete locale e da VPN non ne risente. contatta il supporto se pensi che si tratti di un errore.
+
+journal.window.network.free.contact.support = contatta il supporto
+
+journal.window.network.free.local.fail.headline = non è stato possibile connettersi al tuo diario
+
+journal.window.network.free.local.fail.detail = non è stato possibile connettersi al tuo diario per attivare la rete privata. riprova tra poco.
+
+journal.window.network.free.disable.confirm = vuoi disattivare la rete privata? il tuo diario resta al sicuro, i tuoi dispositivi restano abbinati e possono ancora connettersi al tuo diario tramite la tua rete wifi o la tua VPN. disattivarla interrompe la connessione da qualsiasi luogo, chiude le connessioni relay attive e interrompe il rinnovo dell'accesso al relay da parte del tuo diario. puoi riattivarla quando vuoi.
+
+journal.window.network.free.disable.confirm.closed = vuoi disattivare la rete privata? il tuo diario resta al sicuro e i tuoi dispositivi restano abbinati, anche se gli altri dispositivi non potranno connettersi al tuo diario finché l'accesso dalla rete locale è chiuso. disattivarla interrompe la connessione da qualsiasi luogo, chiude le connessioni relay attive e interrompe il rinnovo dell'accesso al relay da parte del tuo diario. puoi riattivarla quando vuoi o aprire l'accesso dalla rete locale.
+
+journal.window.network.free.pair.local.closed.body = il tuo diario è chiuso ai dispositivi sulla tua rete. aprilo per abbinare i dispositivi sulla stessa rete wifi o VPN, oppure attiva la rete privata per abbinarli da qualsiasi luogo.
+
+journal.window.network.free.pair.network.expiry = il dispositivo deve essere sulla tua rete (o sulla tua VPN) per abbinarsi. scade tra { $remaining_time }.

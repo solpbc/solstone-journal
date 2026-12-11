@@ -15207,65 +15207,65 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e657870697265642e627574746f6e = �
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6669656c642e6c6162656c2e796f75722e6e616d652e666f722e746869732e646576696365 = ဤစက်အတွက် ပေးမည့်အမည်
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6163746976652e73757266616365 = your devices reach your journal from anywhere. { "sol pbc" } runs this relay and is responsible for it. the connection is end-to-end encrypted, and { "sol pbc" } sees that there was an encrypted connection.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6163746976652e73757266616365 = စက်များက မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည်။ { "sol pbc" } က ဤရီလေးကို လည်ပတ်ပေးပြီး တာဝန်ယူထားသည်။ ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားပြီး ကုဒ်ဝှက်ထားသည့် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း { "sol pbc" } မြင်ရသည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = already paired a phone at home? the next time it connects on your wifi or VPN, it gets reach from anywhere automatically. no need to pair again.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e616c72656164792e617761792e6e6f7465 = အိမ်တွင် ဖုန်းတစ်လုံးကို တွဲချိတ်ပြီးသားလား။ နောက်တစ်ကြိမ် သင့် wifi သို့မဟုတ် VPN ပေါ်တွင် ချိတ်ဆက်သည့်အခါ မည်သည့်နေရာမှမဆို ချိတ်ဆက်နိုင်မှုကို အလိုအလျောက် ရရှိမည်။ ထပ်မံတွဲချိတ်ရန် မလိုပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c2e637461 = cancel
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c2e637461 = ပယ်ဖျက်
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686561646c696e65 = private network wasn't turned on.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e63616e63656c6c65642e686561646c696e65 = သီးသန့်ကွန်ရက်ကို မဖွင့်ခဲ့ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = contact support
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e636f6e746163742e737570706f7274 = ပံ့ပိုးကူညီမှုကို ဆက်သွယ်
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } operates this relay on { "Cloudflare" }. { "sol pbc" } and { "Cloudflare" } can see network addresses, timing, and how much encrypted data moved, and nothing inside. private network doesn't ask for a sign-in.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7031 = { "sol pbc" } က ဤရီလေးကို { "Cloudflare" } ပေါ်တွင် လည်ပတ်ပေးသည်။ { "sol pbc" } နှင့် { "Cloudflare" } က ကွန်ရက်လိပ်စာများ၊ ချိတ်ဆက်ချိန်နှင့် ကုဒ်ဝှက်ထားသည့် ဒေတာပမာဏ မည်မျှ ဖြတ်သန်းသည်ကို မြင်နိုင်ပြီး အတွင်းရှိ မည်သည့်အရာကိုမျှ မမြင်နိုင်ပါ။ သီးသန့်ကွန်ရက်က လက်မှတ်ထိုးဝင်ရန် မတောင်းပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = the computer running your journal still needs to be awake for devices to reach it when you're away.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7032 = အဝေးရောက်နေချိန်တွင် စက်များက ဂျာနယ်ကို ချိတ်ဆက်နိုင်ရန် ဂျာနယ်ဖွင့်ထားသည့် ကွန်ပျူတာက အိပ်မနေဘဲ ဖွင့်ထားရန် လိုသေးသည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7033 = if { "sol pbc" }'s services are unreachable for a while, remote reach may pause until they return. local network and VPN access aren't affected.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7033 = { "sol pbc" } ၏ ဝန်ဆောင်မှုများကို ခဏကြာ ချိတ်ဆက်မရလျှင် ၎င်းတို့ ပြန်ရောက်လာသည်အထိ အဝေးမှ ချိတ်ဆက်မှုကို ခဏရပ်ထားနိုင်သည်။ စက်တွင်းကွန်ရက်နှင့် VPN ဝင်ရောက်ခွင့်ကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7034 = turning private network off stops remote reach and stops your journal from renewing relay access.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e7034 = သီးသန့်ကွန်ရက်ကို ပိတ်ခြင်းက အဝေးမှ ချိတ်ဆက်မှုကို ရပ်တန့်စေပြီး ဂျာနယ်က ရီလေး ဝင်ရောက်ခွင့် သက်တမ်းတိုးခြင်းကိုလည်း ရပ်တန့်စေသည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e73756d6d617279 = how this is protected
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64657461696c2e73756d6d617279 = ကာကွယ်ထားပုံ
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d = turn off private network? your journal stays safe, your devices stay paired, and they can still reach your journal on your own wifi or VPN. turning it off stops reach from anywhere, closes active relay connections, and stops your journal from renewing relay access. you can turn it back on anytime.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d = သီးသန့်ကွန်ရက်ကို ပိတ်မည်လား။ ဂျာနယ်က ဘေးကင်းစွာ ဆက်ရှိမည်၊ စက်များက ဆက်တွဲထားမည်ဖြစ်ပြီး ကိုယ်ပိုင် wifi သို့မဟုတ် VPN မှတစ်ဆင့် ဂျာနယ်ကို ဆက်လက် ချိတ်ဆက်နိုင်သေးသည်။ ပိတ်လိုက်လျှင် မည်သည့်နေရာမှမဆို ချိတ်ဆက်မှု ရပ်သွားမည်၊ လက်ရှိ ရီလေး ချိတ်ဆက်မှုများကို ပိတ်မည်ဖြစ်ပြီး ဂျာနယ်က ရီလေး ဝင်ရောက်ခွင့် သက်တမ်းတိုးခြင်းကိုလည်း ရပ်တန့်စေမည်။ အချိန်မရွေး ပြန်ဖွင့်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d2e636c6f736564 = turn off private network? your journal stays safe and your devices stay paired, though other devices won't reach your journal while local network access is closed. turning it off stops reach from anywhere, closes active relay connections, and stops your journal from renewing relay access. you can turn it back on anytime or open local network access.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e64697361626c652e636f6e6669726d2e636c6f736564 = သီးသန့်ကွန်ရက်ကို ပိတ်မည်လား။ ဂျာနယ်က ဘေးကင်းစွာ ဆက်ရှိပြီး စက်များက ဆက်တွဲထားမည်ဖြစ်သော်လည်း စက်တွင်းကွန်ရက် ဝင်ရောက်ခွင့် ပိတ်ထားစဉ် အခြားစက်များက ဂျာနယ်ကို မချိတ်ဆက်နိုင်ပါ။ ပိတ်လိုက်လျှင် မည်သည့်နေရာမှမဆို ချိတ်ဆက်မှု ရပ်သွားမည်၊ လက်ရှိ ရီလေး ချိတ်ဆက်မှုများကို ပိတ်မည်ဖြစ်ပြီး ဂျာနယ်က ရီလေး ဝင်ရောက်ခွင့် သက်တမ်းတိုးခြင်းကိုလည်း ရပ်တန့်စေမည်။ အချိန်မရွေး ပြန်ဖွင့်နိုင်သည် သို့မဟုတ် စက်တွင်းကွန်ရက် ဝင်ရောက်ခွင့်ကို ဖွင့်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = your journal will keep trying, or you can cancel to keep it off. local network and VPN access aren't affected.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e64657461696c = ဂျာနယ်က ဆက်လက်ကြိုးစားနေမည်၊ သို့မဟုတ် ပိတ်ထားလိုလျှင် ပယ်ဖျက်နိုင်သည်။ စက်တွင်းကွန်ရက်နှင့် VPN ဝင်ရောက်ခွင့်ကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e686561646c696e65 = turning on private network is paused right now
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e656e726f6c6c6d656e74732e7061757365642e686561646c696e65 = သီးသန့်ကွန်ရက် ဖွင့်ခြင်းကို ယခု ခဏရပ်ထားသည်
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e64657461696c = couldn't reach your journal to turn on private network. try again in a bit.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e64657461696c = သီးသန့်ကွန်ရက် ဖွင့်ရန် ဂျာနယ်ကို ချိတ်ဆက်မရခဲ့ပါ။ ခဏနေ ပြန်စမ်းပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e686561646c696e65 = couldn't reach your journal
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6c6f63616c2e6661696c2e686561646c696e65 = ဂျာနယ်ကို ချိတ်ဆက်မရခဲ့ပါ
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = reach your journal from anywhere, through a relay { "sol pbc" } runs for you. free, with no sign-in.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6d6f64652e686f737465642e64657363 = { "sol pbc" } လည်ပတ်ပေးသည့် ရီလေးမှတစ်ဆင့် မည်သည့်နေရာမှမဆို ဂျာနယ်ကို ချိတ်ဆက်ပါ။ အခမဲ့ ဖြစ်ပြီး လက်မှတ်ထိုးဝင်ရန် မလိုပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e626f6479 = remote reach starts working again on its own once { "sol pbc" }'s services return. nothing to set up again.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e626f6479 = { "sol pbc" } ၏ ဝန်ဆောင်မှုများ ပြန်ရောက်သည်နှင့် အဝေးမှ ချိတ်ဆက်မှုက အလိုအလျောက် ပြန်အလုပ်လုပ်မည်။ မည်သည့်အရာကိုမျှ ပြန်လည် စီစဉ်သတ်မှတ်ရန် မလိုပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e737461747573 = your private network is paused while { "sol pbc" }'s services are unreachable. your journal retries on its own. local network and VPN access aren't affected.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e6f75746167652e737461747573 = { "sol pbc" } ၏ ဝန်ဆောင်မှုများကို ချိတ်ဆက်မရစဉ် သီးသန့်ကွန်ရက်ကို ခဏရပ်ထားသည်။ ဂျာနယ်က အလိုအလျောက် ပြန်စမ်းနေမည်။ စက်တွင်းကွန်ရက်နှင့် VPN ဝင်ရောက်ခွင့်ကို မထိခိုက်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6c6f63616c2e636c6f7365642e626f6479 = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or turn on private network to pair from anywhere.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6c6f63616c2e636c6f7365642e626f6479 = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်။ wifi သို့မဟုတ် VPN တူပေါ်ရှိ စက်များကို တွဲချိတ်ရန် ဖွင့်ပါ၊ သို့မဟုတ် မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6e6574776f726b2e657870697279 = the device needs to be on your network (or your VPN) to pair. expires in { $remaining_time }.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e706169722e6e6574776f726b2e657870697279 = တွဲချိတ်ရန် ထိုစက်က သင့်ကွန်ရက် (သို့မဟုတ် VPN) ပေါ်တွင် ရှိရမည်။ { $remaining_time } အကြာတွင် သက်တမ်းကုန်မည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e626f6479 = { "sol pbc" } has paused relay access for this journal. turning private network back on won't lift the pause. local network and VPN access aren't affected. contact support if you think this is a mistake.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e626f6479 = { "sol pbc" } က ဤဂျာနယ်အတွက် ရီလေး ဝင်ရောက်ခွင့်ကို ခဏရပ်ထားသည်။ သီးသန့်ကွန်ရက်ကို ပြန်ဖွင့်ရုံဖြင့် ဤခဏရပ်ထားမှု မပျက်ပြယ်ပါ။ စက်တွင်းကွန်ရက်နှင့် VPN ဝင်ရောက်ခွင့်ကို မထိခိုက်ပါ။ ဤသည်မှာ အမှားဖြစ်သည်ဟု ထင်လျှင် ပံ့ပိုးကူညီမှုကို ဆက်သွယ်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e737461747573 = private network is paused for this journal.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7061757365642e737461747573 = ဤဂျာနယ်အတွက် သီးသန့်ကွန်ရက်ကို ခဏရပ်ထားသည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = your journal couldn't reach { "sol pbc" } yet and will keep trying. local network and VPN access aren't affected. you can cancel to keep it off.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e64657461696c = ဂျာနယ်က { "sol pbc" } ကို မချိတ်ဆက်နိုင်သေးဘဲ ဆက်လက်ကြိုးစားနေမည်။ စက်တွင်းကွန်ရက်နှင့် VPN ဝင်ရောက်ခွင့်ကို မထိခိုက်ပါ။ ပိတ်ထားလိုလျှင် ပယ်ဖျက်နိုင်သည်။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e686561646c696e65 = waiting to turn on private network...
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e70656e64696e672e686561646c696e65 = သီးသန့်ကွန်ရက် ဖွင့်ရန် စောင့်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e73656c6563746f722e68696e74 = your choice, switch anytime. either way, the connection between your devices and your journal is end-to-end encrypted; nothing in between can read it.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e73656c6563746f722e68696e74 = ကြိုက်ရာရွေးပြီး အချိန်မရွေး ပြောင်းနိုင်သည်။ နှစ်နည်းလုံးတွင် စက်များနှင့် ဂျာနယ်ကြား ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားသဖြင့် ကြားထဲရှိ မည်သည့်အရာကမျှ ယင်းကို မဖတ်နိုင်ပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = connecting to { "sol pbc" }'s relay. no sign-in needed.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e64657461696c = { "sol pbc" } ၏ ရီလေးသို့ ချိတ်ဆက်နေသည်။ လက်မှတ်ထိုးဝင်ရန် မလိုပါ။
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e737461747573 = turning on your private network...
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e696e672e6f6e2e737461747573 = သီးသန့်ကွန်ရက်ကို ဖွင့်နေသည်…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e637461 = turn on private network
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e637461 = သီးသန့်ကွန်ရက် ဖွင့်
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e73757266616365 = { "sol pbc" } runs this relay and is responsible for it. the connection is end-to-end encrypted; the relay passes along encrypted bytes it can't read. { "sol pbc" } sees that there was an encrypted connection.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e667265652e7475726e6f6e2e73757266616365 = { "sol pbc" } က ဤရီလေးကို လည်ပတ်ပေးပြီး တာဝန်ယူထားသည်။ ချိတ်ဆက်မှုကို အစမှအဆုံး ကုဒ်ဝှက်ထားသည်။ ရီလေးက ၎င်း မဖတ်နိုင်သည့် ကုဒ်ဝှက်ထားသော ဘိုက်များကို ပို့ပေးသည်။ ကုဒ်ဝှက်ထားသည့် ချိတ်ဆက်မှု ရှိခဲ့ကြောင်း { "sol pbc" } မြင်ရသည်။
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e68656164696e672e63616e2e742e72656163682e70616972696e672e73657276696365 = တွဲချိတ်ဝန်ဆောင်မှုကို ချိတ်မရပါ
 

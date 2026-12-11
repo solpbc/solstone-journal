@@ -4379,3 +4379,63 @@ journal.window.oauth.step.one = ขั้นตอนที่ 1 จาก 2
 journal.window.oauth.step.two = ขั้นตอนที่ 2 จาก 2
 
 journal.window.oauth.step.two.reconnect = ขั้นตอนที่ 2 จาก 2 · เชื่อมต่อใหม่
+
+journal.window.network.free.selector.hint = คุณเลือกได้ เปลี่ยนได้ทุกเมื่อ ไม่ว่าจะแบบไหน การเชื่อมต่อระหว่างอุปกรณ์กับ journal ของคุณก็เข้ารหัสจากต้นทางถึงปลายทาง ไม่มีสิ่งใดระหว่างทางอ่านได้
+
+journal.window.network.free.mode.hosted.desc = เชื่อมต่อกับ journal ของคุณจากที่ไหนก็ได้ผ่านรีเลย์ที่ { $slot1 } ดำเนินการให้คุณ ใช้งานฟรี ไม่ต้องลงชื่อเข้าใช้
+
+journal.window.network.free.turnon.surface = { $slot1 } เป็นผู้ดำเนินการและรับผิดชอบรีเลย์นี้ การเชื่อมต่อเข้ารหัสจากต้นทางถึงปลายทาง รีเลย์ส่งต่อข้อมูลที่เข้ารหัสซึ่งรีเลย์อ่านไม่ได้ { $slot2 } เห็นว่ามีการเชื่อมต่อที่เข้ารหัส
+
+journal.window.network.free.active.surface = อุปกรณ์ของคุณเชื่อมต่อกับ journal ได้จากที่ไหนก็ได้ { $slot1 } เป็นผู้ดำเนินการและรับผิดชอบรีเลย์นี้ การเชื่อมต่อเข้ารหัสจากต้นทางถึงปลายทาง และ { $slot2 } เห็นว่ามีการเชื่อมต่อที่เข้ารหัส
+
+journal.window.network.free.detail.summary = วิธีปกป้องการเชื่อมต่อนี้
+
+journal.window.network.free.detail.p1 = { $slot1 } ดำเนินการรีเลย์นี้บน { $slot2 } { $slot3 } และ { $slot4 } เห็นที่อยู่เครือข่าย เวลาที่เชื่อมต่อ และปริมาณข้อมูลที่เข้ารหัสที่ส่งผ่าน แต่ไม่เห็นเนื้อหาภายใน เครือข่ายส่วนตัวไม่ขอให้ลงชื่อเข้าใช้
+
+journal.window.network.free.detail.p2 = เครื่องที่เปิด journal ของคุณยังต้องไม่พักเครื่อง เพื่อให้อุปกรณ์เชื่อมต่อได้เมื่อคุณไม่อยู่
+
+journal.window.network.free.detail.p3 = หากติดต่อบริการของ { $slot1 } ไม่ได้สักระยะ การเชื่อมต่อระยะไกลอาจพักไว้ชั่วคราวจนกว่าบริการจะกลับมา การเข้าถึงผ่านเครือข่ายภายในและ VPN จะไม่ได้รับผลกระทบ
+
+journal.window.network.free.detail.p4 = การปิดเครือข่ายส่วนตัวจะหยุดการเชื่อมต่อระยะไกล และหยุดไม่ให้ journal ต่ออายุการเข้าถึงรีเลย์
+
+journal.window.network.free.already.away.note = จับคู่โทรศัพท์ที่บ้านไว้แล้วใช่ไหม? ครั้งต่อไปที่เชื่อมต่อผ่าน wifi หรือ VPN ของคุณ เครื่องจะเชื่อมต่อจากที่ไหนก็ได้โดยอัตโนมัติ ไม่ต้องจับคู่ซ้ำ
+
+journal.window.network.free.turnon.cta = เปิดเครือข่ายส่วนตัว
+
+journal.window.network.free.turning.on.status = กำลังเปิดเครือข่ายส่วนตัวของคุณ…
+
+journal.window.network.free.turning.on.detail = กำลังเชื่อมต่อกับรีเลย์ของ { $slot1 } ไม่ต้องลงชื่อเข้าใช้
+
+journal.window.network.free.pending.headline = กำลังรอเปิดเครือข่ายส่วนตัว…
+
+journal.window.network.free.pending.detail = journal ของคุณยังติดต่อ { $slot1 } ไม่ได้และจะลองต่อไป การเข้าถึงผ่านเครือข่ายภายในและ VPN จะไม่ได้รับผลกระทบ คุณยกเลิกได้เพื่อให้ปิดอยู่ต่อไป
+
+journal.window.network.free.enrollments.paused.headline = ตอนนี้พักการเปิดใช้เครือข่ายส่วนตัวไว้ชั่วคราว
+
+journal.window.network.free.enrollments.paused.detail = journal ของคุณจะลองต่อไป หรือคุณยกเลิกได้เพื่อให้ปิดอยู่ต่อไป การเข้าถึงผ่านเครือข่ายภายในและ VPN จะไม่ได้รับผลกระทบ
+
+journal.window.network.free.cancel.cta = ยกเลิก
+
+journal.window.network.free.cancelled.headline = ไม่ได้เปิดเครือข่ายส่วนตัว
+
+journal.window.network.free.outage.status = เครือข่ายส่วนตัวของคุณพักอยู่ชั่วคราวขณะที่ติดต่อบริการของ { $slot1 } ไม่ได้ journal ของคุณจะลองใหม่เอง การเข้าถึงผ่านเครือข่ายภายในและ VPN จะไม่ได้รับผลกระทบ
+
+journal.window.network.free.outage.body = การเชื่อมต่อระยะไกลจะกลับมาทำงานเองเมื่อบริการของ { $slot1 } กลับมา ไม่ต้องตั้งค่าอะไรใหม่
+
+journal.window.network.free.paused.status = เครือข่ายส่วนตัวของ journal นี้ถูกพักไว้
+
+journal.window.network.free.paused.body = { $slot1 } ได้พักการเข้าถึงรีเลย์สำหรับ journal นี้ การเปิดเครือข่ายส่วนตัวใหม่จะไม่ยกเลิกการพักนี้ การเข้าถึงผ่านเครือข่ายภายในและ VPN จะไม่ได้รับผลกระทบ ติดต่อฝ่ายช่วยเหลือหากคิดว่าเป็นความผิดพลาด
+
+journal.window.network.free.contact.support = ติดต่อฝ่ายช่วยเหลือ
+
+journal.window.network.free.local.fail.headline = เชื่อมต่อกับ journal ของคุณไม่ได้
+
+journal.window.network.free.local.fail.detail = เชื่อมต่อกับ journal ของคุณเพื่อเปิดเครือข่ายส่วนตัวไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.network.free.disable.confirm = ปิดเครือข่ายส่วนตัวไหม? journal ของคุณยังปลอดภัย อุปกรณ์ยังจับคู่อยู่ และยังเชื่อมต่อกับ journal ผ่าน wifi หรือ VPN ของคุณเองได้ การปิดจะหยุดการเชื่อมต่อจากที่ไหนก็ได้ ปิดการเชื่อมต่อรีเลย์ที่ใช้งานอยู่ และหยุดไม่ให้ journal ต่ออายุการเข้าถึงรีเลย์ คุณเปิดใหม่ได้ทุกเมื่อ
+
+journal.window.network.free.disable.confirm.closed = ปิดเครือข่ายส่วนตัวไหม? journal ของคุณยังปลอดภัยและอุปกรณ์ยังจับคู่อยู่ แต่อุปกรณ์อื่นจะเชื่อมต่อกับ journal ไม่ได้ขณะที่ปิดการเข้าถึงผ่านเครือข่ายภายใน การปิดจะหยุดการเชื่อมต่อจากที่ไหนก็ได้ ปิดการเชื่อมต่อรีเลย์ที่ใช้งานอยู่ และหยุดไม่ให้ journal ต่ออายุการเข้าถึงรีเลย์ คุณเปิดใหม่ได้ทุกเมื่อหรือเปิดการเข้าถึงผ่านเครือข่ายภายในได้
+
+journal.window.network.free.pair.local.closed.body = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ เปิดให้อุปกรณ์บน wifi หรือ VPN เดียวกันจับคู่ หรือเปิดเครือข่ายส่วนตัวเพื่อจับคู่จากที่ไหนก็ได้
+
+journal.window.network.free.pair.network.expiry = อุปกรณ์นั้นต้องอยู่บนเครือข่ายหรือ VPN ของคุณเพื่อจับคู่ หมดอายุใน { $remaining_time }
