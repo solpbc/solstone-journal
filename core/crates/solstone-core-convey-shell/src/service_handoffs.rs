@@ -618,6 +618,8 @@ mod tests {
             portal_base_url: "https://synthetic.invalid".to_owned(),
             poll: portal.clone(),
         }))
+        // This fixture holds and resumes the legacy account portal handoff.
+        .layer(Extension(crate::FreePrivateNetworkOverride(false)))
         .layer(Extension(crate::SplRuntimeOverride {
             portal_base_url: "https://synthetic.invalid".to_owned(),
             poll: portal.clone(),
