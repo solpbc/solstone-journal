@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -244,11 +245,7 @@ fn open_index_connection(
     admit_scan_journal(checkpoint)?;
     let mut conn = Connection::open(db_path(journal))?;
     #[cfg(test)]
-    conn.trace_v2(
-        rusqlite::trace::TraceEventCodes::SQLITE_TRACE_STMT,
-        Some(statement_log::record),
-    )
-    .expect("install the statement trace");
+    statement_log::attach(&mut conn);
     admit_scan_journal(checkpoint)?;
     conn.execute_batch(
         "PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
@@ -268,7 +265,15 @@ pub(crate) mod statement_log {
         static LOG: RefCell<Option<Vec<String>>> = const { RefCell::new(None) };
     }
 
-    pub(super) fn record(event: rusqlite::trace::TraceEvent<'_>) {
+    pub(super) fn attach(conn: &mut rusqlite::Connection) {
+        conn.trace_v2(
+            rusqlite::trace::TraceEventCodes::SQLITE_TRACE_STMT,
+            Some(record),
+        )
+        .expect("install the statement trace");
+    }
+
+    fn record(event: rusqlite::trace::TraceEvent<'_>) {
         if let rusqlite::trace::TraceEvent::Stmt(statement, _) = event {
             LOG.with_borrow_mut(|log| {
                 if let Some(log) = log {
@@ -458,27 +463,32 @@ pub fn prune_chunks_by_stream(
     }
     let mut conn = open_index_admitted(journal, &admission, &|| Ok(()))?;
     let tx = conn.transaction()?;
-    let mut calendar_identities = std::collections::BTreeSet::new();
+    let mut calendar_identities = BTreeSet::new();
     for path in calendar_paths_in_stream(&tx, stream)? {
         calendar_identities.extend(forget_calendar_path(&tx, &path)?);
     }
-    let paths = {
-        let mut statement = tx.prepare(
-            "SELECT path FROM chunks WHERE stream=? UNION SELECT path FROM memory_originals WHERE stream=?",
-        )?;
+    let mut paths = {
+        let mut statement = tx.prepare("SELECT path FROM memory_originals WHERE stream=?")?;
         statement
-            .query_map(params![stream, stream], |row| row.get::<_, String>(0))?
-            .collect::<Result<Vec<_>, _>>()?
+            .query_map([stream], |row| row.get::<_, String>(0))?
+            .collect::<Result<BTreeSet<_>, _>>()?
     };
-    let chunk_rowids = {
-        let mut statement = tx.prepare("SELECT rowid FROM chunks WHERE stream=?")?;
-        statement
-            .query_map([stream], |row| row.get::<_, i64>(0))?
-            .collect::<Result<Vec<_>, _>>()?
+    let mut chunk_rowids = Vec::new();
+    {
+        let mut statement = tx.prepare("SELECT rowid, path FROM chunks WHERE stream=?")?;
+        let mut rows = statement.query([stream])?;
+        while let Some(row) = rows.next()? {
+            chunk_rowids.push(row.get::<_, i64>(0)?);
+            paths.insert(row.get::<_, String>(1)?);
+        }
+    }
+    let chunks = if chunk_rowids.is_empty() {
+        0
+    } else {
+        delete_activity_provenance(&tx, &chunk_rowids)?;
+        delete_chunk_source_rowids(&tx, &chunk_rowids)?;
+        tx.execute("DELETE FROM chunks WHERE stream=?", [stream])? as u64
     };
-    delete_activity_provenance(&tx, &chunk_rowids)?;
-    delete_chunk_source_rowids(&tx, &chunk_rowids)?;
-    let chunks = tx.execute("DELETE FROM chunks WHERE stream=?", [stream])? as u64;
     tx.execute("DELETE FROM memory_originals WHERE stream=?", [stream])?;
     let mut files = 0;
     for path in paths {
@@ -525,23 +535,24 @@ pub fn prune_by_paths(
     rels: &[&str],
 ) -> Result<Option<StreamPruneCounts>, StoreError> {
     let admission = IndexAdmission::acquire(journal, "prune-paths")?;
-    prune_by_paths_admitted(journal, rels, &admission)
+    prune_by_paths_admitted(journal, rels, &admission, PruneOrigin::Explicit)
 }
 
 pub(crate) fn prune_by_paths_admitted(
     journal: &Path,
     rels: &[&str],
     admission: &IndexAdmission,
+    origin: PruneOrigin,
 ) -> Result<Option<StreamPruneCounts>, StoreError> {
     if !db_path(journal).exists() {
         return Ok(None);
     }
     let mut conn = open_index_admitted(journal, admission, &|| Ok(()))?;
-    let Some(filter) = PruneFilter::new(&conn, rels)? else {
+    let Some(filter) = PruneFilter::new(&conn, rels, origin)? else {
         return Ok(Some(StreamPruneCounts::default()));
     };
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let mut calendar_identities = std::collections::BTreeSet::new();
+    let mut calendar_identities = BTreeSet::new();
     for path in filter.select::<String>(&tx, "SELECT DISTINCT path FROM calendar_notes")? {
         calendar_identities.extend(forget_calendar_path(&tx, &path)?);
     }
@@ -639,6 +650,8 @@ pub(crate) fn prune_authored_chat_paths_admitted(
         return Ok(None);
     }
     let mut conn = Connection::open(&path)?;
+    #[cfg(test)]
+    statement_log::attach(&mut conn);
     conn.execute_batch("PRAGMA busy_timeout=5000;")?;
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let chunk_rowids = {
@@ -649,12 +662,16 @@ pub(crate) fn prune_authored_chat_paths_admitted(
             .query_map([], |row| row.get::<_, i64>(0))?
             .collect::<Result<Vec<_>, _>>()?
     };
-    delete_activity_provenance(&tx, &chunk_rowids)?;
-    delete_chunk_source_rowids(&tx, &chunk_rowids)?;
-    let chunks = tx.execute(
-        &format!("DELETE FROM chunks WHERE {AUTHORED_CHAT_PATH_PREDICATE}"),
-        [],
-    )? as u64;
+    let chunks = if chunk_rowids.is_empty() {
+        0
+    } else {
+        delete_activity_provenance(&tx, &chunk_rowids)?;
+        delete_chunk_source_rowids(&tx, &chunk_rowids)?;
+        tx.execute(
+            &format!("DELETE FROM chunks WHERE {AUTHORED_CHAT_PATH_PREDICATE}"),
+            [],
+        )? as u64
+    };
     if chunk_classification_tables_exist(&tx)? {
         tx.execute(
             &format!(
@@ -1000,18 +1017,41 @@ fn prune_path_predicate(rel: &str) -> Option<PrunePathPredicate> {
     })
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum PruneOrigin {
+    /// The explicit prune API historically uses SQLite LIKE for descendants.
+    Explicit,
+    /// A filesystem probe establishes absence for the observed spelling only.
+    Reconciliation,
+}
+
 struct PruneFilter {
     predicate: &'static str,
     args: Vec<String>,
 }
 
 impl PruneFilter {
-    fn new(conn: &Connection, rels: &[&str]) -> Result<Option<Self>, StoreError> {
+    fn new(
+        conn: &Connection,
+        rels: &[&str],
+        origin: PruneOrigin,
+    ) -> Result<Option<Self>, StoreError> {
         let mut shapes = rels.iter().filter_map(|rel| prune_path_predicate(rel));
         let Some(first) = shapes.next() else {
             return Ok(None);
         };
         let Some(second) = shapes.next() else {
+            if matches!(origin, PruneOrigin::Reconciliation) {
+                // Slash and '0' are adjacent bytes. A binary range matches literal descendants.
+                let mut args = vec![first.shape1_exact];
+                let predicate = if let Some((exact, _)) = first.shape2 {
+                    args.push(exact);
+                    "path=?1 OR (path>=?1||'/' AND path<?1||'0') OR path=?2 OR (path>=?2||'/' AND path<?2||'0')"
+                } else {
+                    "path=?1 OR (path>=?1||'/' AND path<?1||'0')"
+                };
+                return Ok(Some(Self { predicate, args }));
+            }
             let mut args = vec![first.shape1_exact, first.shape1_prefix];
             let predicate = if let Some((exact, prefix)) = first.shape2 {
                 args.extend([exact, prefix]);
@@ -1029,8 +1069,12 @@ impl PruneFilter {
             .chain(shapes)
             .flat_map(|p| std::iter::once(p.shape1_exact).chain(p.shape2.map(|(exact, _)| exact)))
             .collect();
-        let prefixes: std::collections::HashSet<_> =
-            exact.iter().map(|key| key.to_ascii_lowercase()).collect();
+        let folded_prefixes = matches!(origin, PruneOrigin::Explicit).then(|| {
+            exact
+                .iter()
+                .map(|key| key.to_ascii_lowercase())
+                .collect::<std::collections::HashSet<_>>()
+        });
         conn.create_scalar_function(
             "pruned_path",
             1,
@@ -1043,10 +1087,13 @@ impl PruneFilter {
                 if exact.contains(&path) {
                     return Ok(true);
                 }
-                let folded = path.to_ascii_lowercase();
-                Ok(folded
+                let (path, prefixes) = match &folded_prefixes {
+                    Some(prefixes) => (path.to_ascii_lowercase(), prefixes),
+                    None => (path, &exact),
+                };
+                Ok(path
                     .match_indices('/')
-                    .any(|(i, _)| prefixes.contains(&folded[..i])))
+                    .any(|(i, _)| prefixes.contains(&path[..i])))
             },
         )?;
         Ok(Some(Self {
@@ -2142,6 +2189,110 @@ CREATE TABLE edge_files(path TEXT PRIMARY KEY, mtime INTEGER);
         fs::remove_dir_all(root).expect("cleanup stream prune root");
     }
 
+    fn full_chunk_scans(conn: &Connection, statements: &[String]) -> usize {
+        let mut scans = 0;
+        for sql in statements.iter().filter(|s| {
+            (s.starts_with("SELECT") || s.starts_with("DELETE")) && s.contains("FROM chunks WHERE")
+        }) {
+            let mut plan = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+            let details = plan.query_map([], |r| r.get::<_, String>(3)).unwrap();
+            scans += details
+                .map(Result::unwrap)
+                .filter(|detail| detail == "SCAN chunks VIRTUAL TABLE INDEX 0:")
+                .count();
+        }
+        scans
+    }
+
+    #[test]
+    fn stream_cleanup_scans_once_for_paths_and_ids_even_without_chunk_matches() {
+        let root = temp_root("stream-scans");
+        let db = open_index(&root).unwrap();
+        db.execute_batch("
+            INSERT INTO files(path) VALUES ('many.md'), ('original.md'), ('control.md');
+            INSERT INTO chunks(content,path,stream) VALUES
+                ('a','many.md','target'), ('b','many.md','target'),
+                ('c','no-file.md','target'), ('d','control.md','keep');
+            INSERT INTO chunk_sources(rowid,path,stream) SELECT rowid,path,stream FROM chunks;
+            INSERT INTO activity_membership SELECT rowid,1 FROM chunks;
+            INSERT INTO activity_provenance SELECT rowid,zeroblob(32),0 FROM chunks;
+            INSERT INTO memory_originals VALUES ('original.md','','memory-only','','',x'','','',0,'','','');
+        ").unwrap();
+        let (counts, sql) =
+            statement_log::capture(|| prune_chunks_by_stream(&root, "target").unwrap());
+        assert_eq!((counts.chunks, counts.files), (3, 1));
+        assert_eq!(full_chunk_scans(&db, &sql), 2);
+        for table in [
+            "chunks",
+            "chunk_sources",
+            "activity_membership",
+            "activity_provenance",
+        ] {
+            let survivor = db
+                .query_row(&format!("SELECT rowid FROM {table}"), [], |r| {
+                    r.get::<_, i64>(0)
+                })
+                .unwrap();
+            assert_eq!((count_rows(&db, table), survivor), (1, 4), "{table}");
+        }
+        let (counts, sql) =
+            statement_log::capture(|| prune_chunks_by_stream(&root, "memory-only").unwrap());
+        assert_eq!((counts.chunks, counts.files), (0, 1));
+        assert_eq!(full_chunk_scans(&db, &sql), 1);
+        assert_eq!(count_rows(&db, "memory_originals"), 0);
+        assert_eq!(count_path(&db, "files", "control.md"), 1);
+        drop(db);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn chat_cleanup_with_only_metadata_rolls_back_on_cancel_then_skips_an_empty_delete() {
+        let root = temp_root("chat-metadata");
+        let db = open_index(&root).unwrap();
+        let path = "20261201/chat/thread/chat.jsonl";
+        db.execute("INSERT INTO files(path) VALUES (?)", [path])
+            .unwrap();
+        replace_chunk_classification(
+            &db,
+            &ChunkClassification {
+                path: path.into(),
+                category: Some("facets"),
+                basis: Some("facet_owned"),
+                eligible: true,
+                unclassified: false,
+                facet_ids: vec!["work".into()],
+            },
+        )
+        .unwrap();
+        {
+            let permit = IndexAdmission::acquire(&root, "prune-authored-chat").unwrap();
+            let error =
+                prune_authored_chat_paths_admitted(&root, &permit, &|| Err("cancel".into()))
+                    .unwrap_err();
+            assert!(matches!(error, StoreError::WriterAdmission { .. }));
+        }
+        for table in [
+            "files",
+            "chunk_classification",
+            "chunk_classification_facets",
+        ] {
+            assert_eq!(count_path(&db, table, path), 1, "{table}");
+        }
+        let (counts, sql) =
+            statement_log::capture(|| prune_authored_chat_paths(&root).unwrap().unwrap());
+        assert_eq!((counts.chunks, counts.files), (0, 1));
+        assert_eq!(full_chunk_scans(&db, &sql), 1);
+        for table in [
+            "files",
+            "chunk_classification",
+            "chunk_classification_facets",
+        ] {
+            assert_eq!(count_path(&db, table, path), 0, "{table}");
+        }
+        drop(db);
+        fs::remove_dir_all(root).unwrap();
+    }
+
     fn count_rows(conn: &Connection, table: &str) -> i64 {
         conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
             row.get(0)
@@ -2183,20 +2334,21 @@ CREATE TABLE edge_files(path TEXT PRIMARY KEY, mtime INTEGER);
         let mut expected = std::collections::BTreeSet::new();
         for root in roots {
             expected.extend(
-                PruneFilter::new(&db, &[root])
+                PruneFilter::new(&db, &[root], PruneOrigin::Explicit)
                     .unwrap()
                     .unwrap()
                     .select::<String>(&db, select)
                     .unwrap(),
             );
         }
-        let actual: std::collections::BTreeSet<_> = PruneFilter::new(&db, &roots)
-            .unwrap()
-            .unwrap()
-            .select::<String>(&db, select)
-            .unwrap()
-            .into_iter()
-            .collect();
+        let actual: std::collections::BTreeSet<_> =
+            PruneFilter::new(&db, &roots, PruneOrigin::Explicit)
+                .unwrap()
+                .unwrap()
+                .select::<String>(&db, select)
+                .unwrap()
+                .into_iter()
+                .collect();
         assert_eq!(actual, expected);
     }
 

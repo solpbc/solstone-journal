@@ -622,9 +622,17 @@ pub fn inspect(journal: &Path) -> io::Result<TodoStatus> {
     Ok(status)
 }
 
+/// A missing component or a non-directory ancestor proves the child is absent.
+pub fn path_is_absent_error(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+    )
+}
+
 pub fn path_absent(journal: &Path, key: &str) -> bool {
     resolve_journal_path(journal, key).ok().is_some_and(
-        |path| matches!(fs::metadata(path), Err(error) if error.kind() == io::ErrorKind::NotFound),
+        |path| matches!(fs::metadata(path), Err(error) if path_is_absent_error(&error)),
     )
 }
 
