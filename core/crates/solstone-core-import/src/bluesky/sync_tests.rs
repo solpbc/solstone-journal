@@ -14,6 +14,7 @@ struct Pds {
     head: Mutex<String>,
     throttle_older: std::sync::atomic::AtomicBool,
     blob_available: std::sync::atomic::AtomicBool,
+    disconnect_on_page: Mutex<Option<std::path::PathBuf>>,
 }
 
 impl Pds {
@@ -28,6 +29,7 @@ impl Pds {
             head: Mutex::new("first".into()),
             throttle_older: Default::default(),
             blob_available: Default::default(),
+            disconnect_on_page: Default::default(),
         }
     }
     fn post(&self, key: &str, cid: &str, text: &str, date: &str) -> Value {
@@ -59,13 +61,17 @@ impl OAuthHttpClient for Pds {
                 .all(|(k, _)| !k.eq_ignore_ascii_case("authorization"))
         );
         if request.url.contains("getBlob") {
-            let ok = self
-                .blob_available
-                .load(std::sync::atomic::Ordering::Relaxed);
+            let blob = [CAPTIONS, PHOTO, VIDEO, SECOND_PHOTO]
+                .into_iter()
+                .find(|bytes| request.url.ends_with(&blob_cid(bytes)));
+            let ok = blob.is_some()
+                && self
+                    .blob_available
+                    .load(std::sync::atomic::Ordering::Relaxed);
             return Ok(HttpResponse {
                 status: if ok { 200 } else { 404 },
                 headers: vec![],
-                body: if ok { CAPTIONS.to_vec() } else { vec![] },
+                body: if ok { blob.unwrap().to_vec() } else { vec![] },
             });
         }
         if request.url.contains("cursor=older")
@@ -87,6 +93,9 @@ impl OAuthHttpClient for Pds {
             json!({"uri":format!("at://{}/site.standard.publication/press",self.identity.did),"value":{"$type":"site.standard.publication","url":"https://example.org","name":"Test Press"}})
         } else {
             assert!(request.url.contains("listRecords"));
+            if let Some(root) = self.disconnect_on_page.lock().unwrap().take() {
+                store::disconnect(&root, &self.identity.did).unwrap();
+            }
             let all = self.pages.lock().unwrap();
             let rows = all
                 .iter()
@@ -243,6 +252,23 @@ fn paged_history_replay_identity_disconnect_and_removal() {
     let turn = read(&reply);
     assert_eq!(turn["parent"]["state"], "local_exact");
     assert_eq!(turn["thread_turns"].as_array().unwrap().len(), 2);
+    let indexed_days = |uri: &str| {
+        use solstone_core_indexer_store::{open_index_reader, todo::drain_now};
+        assert_eq!(drain_now(root).unwrap().failed, 0);
+        let index = open_index_reader(root).unwrap();
+        let stream = format!("{}{}", landing::PREFIX, identity_key(uri));
+        index
+            .prepare("SELECT DISTINCT day FROM chunks WHERE stream=? ORDER BY day")
+            .unwrap()
+            .query_map([stream], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    };
+    assert_eq!(
+        indexed_days(original["uri"].as_str().unwrap()),
+        ["20260501"]
+    );
     let mut edited = original.clone();
     edited["cid"] = json!("v3");
     edited["value"]["text"] = json!("revised passage");
@@ -251,6 +277,7 @@ fn paged_history_replay_identity_disconnect_and_removal() {
     *pds.pages.lock().unwrap() = vec![reply.clone(), edited.clone()];
     pds.run(root).unwrap();
     assert_eq!(read(&edited)["text"], "revised passage");
+    assert_eq!(indexed_days(edited["uri"].as_str().unwrap()), ["20260503"]);
     assert_eq!(read(&reply)["parent"]["state"], "local_newer");
     assert!(read(&reply)["parent"]["text_preview"].is_null());
     *pds.head.lock().unwrap() = "third".into();
@@ -264,9 +291,23 @@ fn paged_history_replay_identity_disconnect_and_removal() {
 }
 
 const CAPTIONS: &[u8] = b"WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nA sample caption\n";
+const PHOTO: &[u8] = include_bytes!("../../tests/fixtures/creation-photo.png");
+const VIDEO: &[u8] = include_bytes!("../../tests/fixtures/creation-video.mp4");
+const SECOND_PHOTO: &[u8] = include_bytes!("../../../../fixtures/import_image.png");
+
+fn blob_cid(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    cid::Cid::new_v1(
+        0x55,
+        cid::multihash::Multihash::<64>::wrap(0x12, &Sha256::digest(bytes)).unwrap(),
+    )
+    .to_string()
+}
+fn blob(bytes: &[u8], mime: &str) -> Value {
+    json!({"$type":"blob","ref":{"$link":blob_cid(bytes)},"mimeType":mime,"size":bytes.len()})
+}
 #[test]
 fn selected_history_media_throttling_and_current_replay() {
-    use sha2::{Digest, Sha256};
     use std::sync::atomic::Ordering;
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();
@@ -283,14 +324,13 @@ fn selected_history_media_throttling_and_current_replay() {
         "Solar transit field notes",
         "2026-12-09T12:00:00Z",
     );
-    let cid = cid::Cid::new_v1(
-        0x55,
-        cid::multihash::Multihash::<64>::wrap(0x12, &Sha256::digest(CAPTIONS)).unwrap(),
-    )
-    .to_string();
     let target = json!({"uri":first["uri"],"cid":"first"});
-    quoted["value"]["embed"] = json!({"$type":"app.bsky.embed.recordWithMedia","record":{"record":target},"media":{"$type":"app.bsky.embed.video","captions":[{"lang":"en","file":{"ref":{"$link":cid},"mimeType":"text/vtt","size":CAPTIONS.len()}}]}});
+    quoted["value"]["embed"] = json!({"$type":"app.bsky.embed.recordWithMedia","record":{"record":target},"media":{"$type":"app.bsky.embed.images","images":[
+        {"alt":"Transit at sunrise","image":blob(PHOTO, "image/png")},
+        {"alt":"The second observation","image":blob(SECOND_PHOTO, "image/png")}] }});
     quoted["value"]["reply"] = json!({"parent":target,"root":target});
+    let mut silent = pds.post("silent", "silent-version", "", "2026-12-08T16:00:00Z");
+    silent["value"]["embed"] = json!({"$type":"app.bsky.embed.video","video":blob(VIDEO,"video/mp4"),"captions":[{"lang":"en","file":blob(CAPTIONS,"text/vtt")}]});
     let article = source(
         Kind::Article,
         "article",
@@ -311,7 +351,15 @@ fn selected_history_media_throttling_and_current_replay() {
         "repost",
         json!({"createdAt":date,"subject":{"uri":"at://did:plc:another/app.bsky.feed.post/external","cid":"absent"}}),
     );
-    *pds.pages.lock().unwrap() = vec![quoted.clone(), first.clone(), article, short, like, repost];
+    *pds.pages.lock().unwrap() = vec![
+        quoted.clone(),
+        first.clone(),
+        silent,
+        article,
+        short,
+        like,
+        repost,
+    ];
     let selection = Selection {
         kinds: Kind::ALL.into_iter().collect(),
         since: None,
@@ -352,28 +400,128 @@ fn selected_history_media_throttling_and_current_replay() {
     pds.run(root).unwrap();
     pds.run(root).unwrap();
     let account = store::status(root).unwrap()["accounts"][0].clone();
-    assert_eq!(account["counts"]["post"], 3);
+    assert_eq!(account["counts"]["post"], 4);
     assert_eq!(account["counts"]["article"], 2);
     assert_eq!(account["counts"]["like"], 1);
     assert_eq!(account["counts"]["repost"], 1);
-    assert_eq!(account["counts"]["media_missing"], 1);
+    assert_eq!(account["counts"]["media_missing"], 4);
     pds.blob_available.store(true, Ordering::Relaxed);
     pds.run(root).unwrap();
     assert_eq!(
         store::status(root).unwrap()["accounts"][0]["counts"]["media_missing"],
         0
     );
-    assert_eq!(
-        db.query_row("SELECT state FROM media", [], |r| r.get::<_, String>(0))
-            .unwrap(),
-        "received"
-    );
-    assert_eq!(
+    let received: i64 = db
+        .query_row(
+            "SELECT COUNT(*) FROM media WHERE state='received'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(received, 4);
+    let count = || {
         db.query_row("SELECT COUNT(*) FROM items", [], |r| r.get::<_, i64>(0))
-            .unwrap(),
-        7
-    );
+            .unwrap()
+    };
+    assert_eq!(count(), 8);
     if std::env::var_os("SOLSTONE_KEEP_BLUESKY_TEST_FIXTURE").is_some() {
         println!("synthetic journal fixture: {}", tmp.keep().display());
+        return;
     }
+    let item = identity_key(quoted["uri"].as_str().unwrap());
+    let (day, key): (String, String) = db
+        .query_row("SELECT day,segment FROM items WHERE id=?", [&item], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .unwrap();
+    let stream = format!("{}{item}", landing::PREFIX);
+    let segment = solstone_core_segment::SegmentDir::resolve(root, &day, &key, &stream).unwrap();
+    let before = reader::segment(root, &day, &stream, &key).unwrap();
+    assert_eq!(before["attachments"][0]["alt"], "Transit at sunrise");
+    assert_eq!(before["attachments"][1]["alt"], "The second observation");
+    quoted["value"]["embed"] = json!({"$type":"app.bsky.embed.record","record":target});
+    quoted["cid"] = json!("edited-gallery");
+    *pds.head.lock().unwrap() = "gallery-edit".into();
+    let mut rows = pds.pages.lock().unwrap();
+    let current = rows.iter_mut().find(|r| r["uri"] == quoted["uri"]).unwrap();
+    *current = quoted;
+    drop(rows);
+    pds.run(root).unwrap();
+    let after = reader::segment(root, &day, &stream, &key).unwrap();
+    assert!(after["attachments"].as_array().unwrap().is_empty());
+    assert!(std::fs::read_dir(segment.path()).unwrap().all(|e| {
+        let name = e.unwrap().file_name();
+        !name.to_str().is_some_and(|n| {
+            solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
+        })
+    }));
+    assert_eq!(count(), 8);
+}
+
+#[test]
+fn future_selection_widens_across_collections_and_follows_the_proved_did() {
+    let journal = tempfile::tempdir().unwrap();
+    let root = journal.path();
+    let mut pds = Pds::new("did:plc:publisher");
+    let did = pds.identity.did.clone();
+    let choice = Selection {
+        kinds: [Kind::Post, Kind::Article].into_iter().collect(),
+        future_only: true,
+        since: None,
+    };
+    store::confirm(root, &pds.identity, choice).unwrap();
+    pds.run(root).unwrap();
+    let date = jiff::Timestamp::now().to_string();
+    let article = json!({"uri":format!("at://{did}/site.standard.document/shared"),"cid":"article-v1","value":{"$type":"site.standard.document","title":"Transit report","textContent":"An independent measurement","publishedAt":date}});
+    let old = pds.post(
+        "shared",
+        "post-v1",
+        "From the archive",
+        "2020-02-11T02:03:04Z",
+    );
+    let like = json!({"uri":format!("at://{did}/app.bsky.feed.like/shared"),"cid":"like-v1","value":{"$type":"app.bsky.feed.like","createdAt":date,"subject":{"uri":old["uri"],"cid":"post-v1"}}});
+    *pds.pages.lock().unwrap() = vec![article.clone(), old.clone(), like];
+    *pds.head.lock().unwrap() = "new".into();
+    pds.run(root).unwrap();
+    let account = || store::status(root).unwrap()["accounts"][0].clone();
+    assert_eq!(account()["counts"]["article"], 1);
+    assert_eq!(account()["counts"]["post"], 0);
+    assert_eq!(account()["counts"]["like"], 0);
+    store::select(
+        root,
+        &did,
+        Selection {
+            kinds: Kind::ALL.into_iter().collect(),
+            since: None,
+            future_only: false,
+        },
+    )
+    .unwrap();
+    pds.identity.handle = Some("renamed.example".into());
+    pds.identity.pds = "https://new.example".into();
+    pds.run(root).unwrap();
+    pds.run(root).unwrap();
+    let a = account();
+    assert_eq!(a["did"], did);
+    assert_eq!(a["handle"], "renamed.example");
+    assert_eq!(a["pds"], "https://new.example");
+    assert_eq!(a["counts"]["post"], 1);
+    assert_eq!(a["counts"]["article"], 1);
+    assert_eq!(a["counts"]["like"], 1);
+    let mut invalid = old.clone();
+    invalid["uri"] = json!(format!("at://{did}/app.bsky.feed.post/unreadable"));
+    invalid["value"]["createdAt"] = json!("unknown");
+    pds.pages.lock().unwrap().push(invalid);
+    *pds.head.lock().unwrap() = "partial".into();
+    pds.run(root).unwrap();
+    assert_eq!(account()["phase"], "partial");
+    assert_eq!(account()["counts"]["unreadable"], 1);
+    let new = pds.post("after", "v1", "Arrived after disconnect", &date);
+    pds.pages.lock().unwrap().insert(0, new);
+    *pds.head.lock().unwrap() = "disconnect".into();
+    *pds.disconnect_on_page.lock().unwrap() = Some(root.into());
+    assert_eq!(pds.run(root), Err(Error::Changed));
+    let a = account();
+    assert_eq!(a["phase"], "disconnected");
+    assert_eq!(a["counts"]["post"], 1);
 }

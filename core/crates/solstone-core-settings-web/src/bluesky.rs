@@ -437,11 +437,10 @@ async fn check(
 ) -> Response {
     run(move || {
         owner(b)?;
-        if !store::accounts(&s.root)
-            .map_err(store_error)?
-            .contains(&c.did)
-        {
-            return Err((StatusCode::NOT_FOUND, "account"));
+        match store::can_check(&s.root, &c.did).map_err(store_error)? {
+            None => return Err((StatusCode::NOT_FOUND, "account")),
+            Some(false) => return Ok(json!({"accepted":false, "phase":"paused"})),
+            Some(true) => {}
         }
         start_sync(s.root, c.did)?;
         Ok(json!({"accepted":true}))

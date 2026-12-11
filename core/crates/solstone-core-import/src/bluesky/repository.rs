@@ -178,6 +178,8 @@ pub struct Record {
     pub uri: String,
     pub cid: String,
     pub did: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub handle: Option<String>,
     pub kind: Kind,
     pub time: String,
     pub value: Value,
@@ -227,6 +229,7 @@ impl Record {
         }
         Ok(Self {
             did: did.to_owned(),
+            handle: None,
             uri,
             cid,
             kind,
@@ -250,6 +253,9 @@ impl Record {
             format!("{kind} · {} · {}", self.did, self.time),
             self.uri.clone(),
         ];
+        if let Some(handle) = &self.handle {
+            lines.push(format!("@{handle}"));
+        }
         match self.kind {
             Kind::Post => {
                 if let Some(text) = record["text"].as_str() {
@@ -265,13 +271,12 @@ impl Record {
                     }
                 }
                 for role in ["parent", "root"] {
-                    if let Some(target) = record["reply"][role]["uri"].as_str() {
-                        lines.push(format!("{role}: {target}"));
-                    }
+                    append_reference(role, &record["reply"][role], &mut lines);
                 }
                 append_embed(&record["embed"], &mut lines);
             }
             Kind::Article => {
+                lines.push(format!("publishing account: {}", self.did));
                 for field in ["title", "description", "textContent"] {
                     if let Some(text) = record[field].as_str() {
                         lines.push(text.to_owned());
@@ -286,11 +291,8 @@ impl Record {
             }
             Kind::Repost | Kind::Like => {
                 let subject = &record["subject"];
-                lines.push(format!(
-                    "subject: {} ({})",
-                    subject["uri"].as_str().unwrap_or_default(),
-                    subject["cid"].as_str().unwrap_or_default()
-                ));
+                lines.push(format!("acting account: {}", self.did));
+                append_reference("subject", subject, &mut lines);
             }
         }
         lines.join("\n\n")
@@ -307,18 +309,23 @@ pub(super) fn valid_key(key: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b".-_~:".contains(&b))
 }
 
+fn append_reference(role: &str, reference: &Value, lines: &mut Vec<String>) {
+    if let Some(uri) = reference["uri"].as_str() {
+        lines.push(match reference["cid"].as_str() {
+            Some(cid) => format!("{role}: {uri} ({cid})"),
+            None => format!("{role}: {uri}"),
+        });
+    }
+}
+
 fn append_embed(embed: &Value, lines: &mut Vec<String>) {
     let media = if embed.get("media").is_some() {
         &embed["media"]
     } else {
         embed
     };
-    if let Some(quoted) = embed
-        .pointer("/record/uri")
-        .or_else(|| embed.pointer("/record/record/uri"))
-        .and_then(Value::as_str)
-    {
-        lines.push(format!("quote: {quoted}"));
+    if let Some(reference) = embed.get("record") {
+        append_reference("quote", reference.get("record").unwrap_or(reference), lines);
     }
     for image in media["images"].as_array().into_iter().flatten() {
         if let Some(alt) = image["alt"].as_str().filter(|s| !s.is_empty()) {

@@ -114,7 +114,8 @@ impl Pass<'_> {
         for row in page.records {
             let key = store::identity_key(row["uri"].as_str().unwrap_or(&row.to_string()));
             match Record::read(did, kind, row) {
-                Ok(record) => {
+                Ok(mut record) => {
+                    record.handle.clone_from(&self.repo.identity.handle);
                     landing::land(self.root, db, &record, self.selection, epoch)?;
                     db.execute(
                         "DELETE FROM unreadable WHERE did=? AND kind=? AND id=?",

@@ -175,7 +175,8 @@ pub(crate) fn advertised_resource_templates(
     let PermissionDecision::Snapshot(snapshot) = decision else {
         return json!({ "resourceTemplates": [] });
     };
-    let has_photos = snapshot.categories.contains(&AdmittedCategory::Photos);
+    let has_photo_source = snapshot.categories.contains(&AdmittedCategory::Photos)
+        || snapshot.categories.contains(&AdmittedCategory::Social);
     let has_screen_text = snapshot.categories.contains(&AdmittedCategory::ScreenText);
     let has_screenshots =
         has_screen_text && snapshot.categories.contains(&AdmittedCategory::Screenshots);
@@ -186,8 +187,8 @@ pub(crate) fn advertised_resource_templates(
         && snapshot.categories.contains(&AdmittedCategory::AudioMedia);
 
     let mut templates = Vec::new();
-    if has_photos || has_screenshots {
-        let (title, description) = match (has_photos, has_screenshots) {
+    if has_photo_source || has_screenshots {
+        let (title, description) = match (has_photo_source, has_screenshots) {
             (true, true) => (
                 "journal photo or screenshot",
                 "read a bounded JPEG for a journal photo or imported screenshot using a reference from search (or the picture.resource_uri returned by fetch). optional size is full (default, up to 1024 px) or thumb (up to 320 px).",
@@ -682,7 +683,8 @@ fn resource_scope_refusal(
 ) -> Option<(Reason, Option<AdmittedCategory>)> {
     match target {
         ParsedResourceUri::Entry { reference, .. } => {
-            let has_photos = snapshot.categories.contains(&AdmittedCategory::Photos);
+            let has_photo_source = snapshot.categories.contains(&AdmittedCategory::Photos)
+                || snapshot.categories.contains(&AdmittedCategory::Social);
             let has_screen_text = snapshot.categories.contains(&AdmittedCategory::ScreenText);
             let has_screenshots =
                 has_screen_text && snapshot.categories.contains(&AdmittedCategory::Screenshots);
@@ -692,11 +694,14 @@ fn resource_scope_refusal(
                 snapshot.generation,
             ) {
                 if crate::photo_picture::is_photo_description(&entry.path) {
-                    if !has_photos {
-                        return Some((
-                            kind_reason(AdmittedCategory::Photos),
-                            Some(AdmittedCategory::Photos),
-                        ));
+                    let kind =
+                        if solstone_core_format::content::segment_items::social_path(&entry.path) {
+                            AdmittedCategory::Social
+                        } else {
+                            AdmittedCategory::Photos
+                        };
+                    if !snapshot.categories.contains(&kind) {
+                        return Some((kind_reason(kind), Some(kind)));
                     }
                     return None;
                 }
@@ -716,7 +721,7 @@ fn resource_scope_refusal(
                     return None;
                 }
             }
-            if !has_photos && !has_screenshots {
+            if !has_photo_source && !has_screenshots {
                 return Some((Reason::OutsidePermission, None));
             }
             None

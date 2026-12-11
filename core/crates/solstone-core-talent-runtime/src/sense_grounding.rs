@@ -50,13 +50,112 @@ const MIN_PART: usize = 4;
 const MIN_MISHEARD: usize = 5;
 const FILLER: [&str; 6] = ["the", "and", "for", "inc", "llc", "app"];
 
+/// Publishing and reacting are observed actions. A facet description supplies
+/// neither the author of the article nor evidence that the owner read the post.
+fn ground_social_action(prepared: &PreparedTalent, journal: &Path, output: &mut Value) -> bool {
+    let value = |key| prepared.config.get(key).and_then(Value::as_str);
+    let (Some(day), Some(key), Some(stream)) = (value("day"), value("segment"), value("stream"))
+    else {
+        return false;
+    };
+    if !solstone_core_format::content::segment_items::social_stream(stream) {
+        return false;
+    }
+    let Some(record) = (|| {
+        let dir = solstone_core_segment::SegmentDir::resolve(journal, day, key, stream).ok()?;
+        let root = solstone_core_journal_io::JournalRoot::open(journal).ok()?;
+        let relative = dir.path().strip_prefix(journal).ok()?.join("social.json");
+        let raw =
+            solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 2 * 1024 * 1024)
+                .ok()??;
+        serde_json::from_slice::<Value>(&raw.bytes).ok()
+    })() else {
+        return false;
+    };
+    let locale = solstone_core_journal_config::read_output_language(journal)
+        .unwrap_or(solstone_core_window_catalog::ENGLISH);
+    let Some(summary) = social_action_text(&record, locale) else {
+        return false;
+    };
+    output["content_type"] = serde_json::json!("social");
+    output["activity_summary"] = serde_json::json!(summary);
+    for facet in output["facets"].as_array_mut().into_iter().flatten() {
+        facet["activity"] = serde_json::json!(summary);
+    }
+    output["meeting_detected"] = Value::Bool(false);
+    output["speakers"] = serde_json::json!([]);
+    if matches!(record["kind"].as_str(), Some("like" | "repost")) {
+        for field in ["quotes", "topics", "entities", "recommend"] {
+            output[field] = serde_json::json!([]);
+        }
+    } else if let Some(topics) = output["topics"].as_array_mut() {
+        let source = record["value"].to_string().to_lowercase();
+        topics.retain(|topic| {
+            topic
+                .as_str()
+                .is_some_and(|t| source.contains(&t.to_lowercase()))
+        });
+    }
+    true
+}
+
+fn social_action_text(record: &Value, locale: &str) -> Option<String> {
+    use solstone_core_window_catalog::strings;
+    let account = record["handle"].as_str().or(record["did"].as_str())?;
+    let value = &record["value"];
+    match record["kind"].as_str()? {
+        kind @ ("like" | "repost") => {
+            let uri = value["subject"]["uri"].as_str()?;
+            let (subject, _) = uri.strip_prefix("at://")?.split_once('/')?;
+            let message = if kind == "like" {
+                "journal.window.sources.bluesky.activity.like"
+            } else {
+                "journal.window.sources.bluesky.activity.repost"
+            };
+            Some(strings(
+                locale,
+                message,
+                [("account", account), ("subject", subject)],
+            ))
+        }
+        "article" => {
+            let title = value["title"].as_str()?;
+            let writers: Vec<_> = value["contributors"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|c| matches!(c["role"].as_str(), Some("author" | "writer")))
+                .filter_map(|c| c["displayName"].as_str().or(c["did"].as_str()))
+                .collect();
+            if writers.is_empty() {
+                Some(strings(
+                    locale,
+                    "journal.window.sources.bluesky.activity.article",
+                    [("account", account), ("title", title)],
+                ))
+            } else {
+                Some(strings(
+                    locale,
+                    "journal.window.sources.bluesky.activity.creditedArticle",
+                    [
+                        ("account", account),
+                        ("title", title),
+                        ("writer", &writers.join(", ")),
+                    ],
+                ))
+            }
+        }
+        _ => None,
+    }
+}
+
 /// The response with grounded entity sources and roles, or `None` when nothing changed.
 pub(crate) fn ground(prepared: &PreparedTalent, journal: &Path, response: &str) -> Option<String> {
     if prepared.name != "sense" {
         return None;
     }
     let mut output = serde_json::from_str::<Value>(response).ok()?;
-    let mut changed = false;
+    let mut changed = ground_social_action(prepared, journal, &mut output);
     let is_static_sense = prepared
         .config
         .get("_sense_static")

@@ -426,6 +426,14 @@ pub(crate) fn prepare_in(
             }
             None => instruction,
         };
+        let mut instruction = instruction;
+        if composed
+            .get("stream")
+            .and_then(Value::as_str)
+            .is_some_and(solstone_core_format::content::segment_items::social_stream)
+        {
+            instruction.push_str("\n\nThis source records an account publishing or reacting. Name the account that acted. Attribute an article to its publisher and its explicitly credited writers. A like or repost records that action alone. A cited account, a mention, or a facet description supplies no evidence of participation, authorship, reading, endorsement, or a meeting.");
+        }
         composed.insert("user_instruction".to_owned(), Value::String(instruction));
     }
     if let Some(output) = composed.get("output").and_then(Value::as_str)

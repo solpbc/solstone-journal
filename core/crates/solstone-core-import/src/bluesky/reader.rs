@@ -170,7 +170,21 @@ fn thread(root: &Path, db: &Connection, local: &Local) -> Vec<Value> {
     rows.flatten().filter_map(|id|load(root,db,&id)).map(|turn|json!({"uri":turn.record.uri,"day":turn.day,"published_at":turn.record.time,"account":turn.account(),"text":turn.record.value["text"],"local_ref":turn.coord(),"is_current":turn.record.uri==local.record.uri})).collect()
 }
 fn summary(local: &Local, db: &Connection) -> Value {
-    json!({"item_kind":local.display_kind(),"account_handle":local.handle,"title":local.record.value["title"],"source_url":local.source_url(db),"published_at":local.record.time,"uri":local.record.uri})
+    let author = match local.record.kind {
+        Kind::Article => local.record.value["contributors"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|c| matches!(c["role"].as_str(), Some("writer" | "author")))
+            .and_then(|c| c["displayName"].as_str().or_else(|| c["did"].as_str())),
+        Kind::Post => local.handle.as_deref().or(Some(&local.record.did)),
+        Kind::Repost | Kind::Like => local.record.value["subject"]["uri"]
+            .as_str()
+            .and_then(|s| s.strip_prefix("at://"))
+            .and_then(|s| s.split_once('/'))
+            .map(|(did, _)| did),
+    };
+    json!({"item_kind":local.display_kind(),"account_handle":local.handle,"author_label":author,"title":local.record.value["title"],"source_url":local.source_url(db),"published_at":local.record.time,"uri":local.record.uri})
 }
 pub fn search_summary(root: &Path, rel: &str) -> Option<Value> {
     let mut parts = rel.strip_prefix("chronicle/").unwrap_or(rel).split('/');

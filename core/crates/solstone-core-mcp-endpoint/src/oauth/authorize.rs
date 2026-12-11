@@ -1488,6 +1488,7 @@ mod tests {
         }
 
         for kind in [
+            "social",
             "messages",
             "screen_text",
             "screenshots",

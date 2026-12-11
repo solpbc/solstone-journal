@@ -226,6 +226,19 @@ pub fn connected(root: &Path, did: &str) -> Result<bool> {
     )?)
 }
 
+pub fn can_check(root: &Path, did: &str) -> Result<Option<bool>> {
+    let Some(db) = reader(root)? else {
+        return Ok(None);
+    };
+    Ok(db
+        .query_row(
+            "SELECT paused=0 FROM accounts WHERE did=? AND connected=1",
+            [did],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
 pub fn accounts(root: &Path) -> Result<Vec<String>> {
     let Some(db) = reader(root)? else {
         return Ok(vec![]);
@@ -265,7 +278,7 @@ pub fn status(root: &Path) -> Result<Value> {
         let count: i64 = counts.values().filter_map(Value::as_i64).sum();
         counts.insert("unreadable".into(), json!(unreadable));
         for (field, condition) in [("media_pending", "pending"), ("media_missing", "missing")] {
-            let n: i64 = db.query_row("SELECT COUNT(*) FROM media JOIN items ON items.id=media.item WHERE items.did=? AND media.state=?", params![did, condition], |r| r.get(0))?;
+            let n: i64 = db.query_row("SELECT COUNT(*) FROM media JOIN items ON items.id=media.item WHERE items.did=? AND items.held=0 AND media.state=?", params![did, condition], |r| r.get(0))?;
             counts.insert(field.into(), json!(n));
         }
         counts.insert("removed_by_owner".into(), json!(row.get::<_, i64>(12)?));

@@ -115,6 +115,13 @@ pub(super) fn land(
             } else if !dest.path.join(SNAPSHOT).is_file() {
                 return Ok(());
             }
+            // The physical move may already have completed before a previous
+            // attempt stopped. Requeue both locations on either recovery path.
+            for location in [&old, &dest] {
+                solstone_core_indexer_store::todo::enqueue_path(root, &location.path)?;
+            }
+            solstone_core_segment::touch_stream_health_marker(root, old_day)
+                .map_err(|_| Error::Storage)?;
         } else if cid == &record.cid {
             db.execute(
                 "UPDATE items SET epoch=?,removed=0 WHERE id=?",

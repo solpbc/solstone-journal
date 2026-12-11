@@ -60,6 +60,11 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
     fs::write(target_dir.join("social.json"), "{}").unwrap();
     let image = target_dir.join("items").join("c".repeat(64));
     fs::create_dir_all(&image).unwrap();
+    let mut preview = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new(&mut preview)
+        .encode_image(&image::RgbImage::from_pixel(8, 8, image::Rgb([4, 5, 6])))
+        .unwrap();
+    fs::write(image.join("preview.jpg"), preview).unwrap();
     fs::write(
         image.join("image_transcript.md"),
         "Eclipsephoto from the target",
@@ -86,7 +91,29 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
     assert_eq!(hits("heldquote"), json!([]));
     assert_eq!(hits("Eclipsephoto"), json!([]));
     grant(&["social"], ReadScope::WholeJournal);
-    assert_eq!(hits("Eclipsephoto").as_array().unwrap().len(), 1);
+    let photo_results = hits("Eclipsephoto");
+    let image_ref = &photo_results[0]["reference"];
+    let picture = dispatch_output(
+        &journal,
+        "fetch",
+        json!({"reference":image_ref,"size":"thumb"}),
+    );
+    let image_uri = picture.value["picture"]["resource_uri"].as_str().unwrap();
+    let read_picture = || {
+        crate::resources::dispatch_authenticated_resource_read(
+            journal.path(),
+            DispatchPrincipal {
+                connection: CONNECTION,
+                agent_identity: CONNECTION,
+            },
+            image_uri,
+            jiff::Timestamp::now(),
+        )
+    };
+    let bytes = read_picture().unwrap();
+    assert_eq!(bytes.mime_type, "image/jpeg");
+    assert_eq!(bytes.bytes, picture.images[0]);
+
     let result = hits("heldtarget");
     assert_eq!(result.as_array().unwrap().len(), 1);
     let fetch = probe(
@@ -105,6 +132,13 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
     assert_eq!(hits("heldquote").as_array().unwrap().len(), 1);
     assert_eq!(hits("Eclipsephoto"), json!([]));
     assert_eq!(hits("heldtarget"), json!([]));
+    assert!(probe(&journal, "fetch", json!({"reference":image_ref})).is_err());
+    assert!(read_picture().is_err());
+    grant(
+        &["photos", "documents", "transcripts"],
+        ReadScope::WholeJournal,
+    );
+    assert!(read_picture().is_err());
 }
 
 #[test]
