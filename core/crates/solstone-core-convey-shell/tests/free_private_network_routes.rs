@@ -167,7 +167,7 @@ async fn dark_mode_omits_free_fields_and_preserves_legacy_contract() {
 }
 
 #[tokio::test]
-async fn free_mode_fresh_journal_enable_disable_and_proactive_outage_projection() {
+async fn release_default_fresh_journal_enable_disable_and_proactive_outage_projection() {
     let journal = TempJournal::new();
     let now = Arc::new(AtomicI64::new(1_796_900_000));
     let status_store = RenewalStatusStore::new();
@@ -175,8 +175,9 @@ async fn free_mode_fresh_journal_enable_disable_and_proactive_outage_projection(
     let operations = Arc::new(OperationRegistry::default());
 
     let rt_now = Arc::clone(&now);
+    let issuance_count = Arc::new(AtomicUsize::new(0));
+    let issued = Arc::clone(&issuance_count);
     let app = router(journal.path().to_path_buf())
-        .layer(Extension(FreePrivateNetworkOverride(true)))
         .layer(Extension(NetworkOperationsOverride(Arc::clone(
             &operations,
         ))))
@@ -184,7 +185,8 @@ async fn free_mode_fresh_journal_enable_disable_and_proactive_outage_projection(
         .layer(Extension(RenewalWake(Arc::clone(&wake))))
         .layer(Extension(FreeSplRuntimeOverride {
             issuer: SERVICES_CREDENTIAL_ISSUER.to_owned(),
-            request_credential: Arc::new(|committed, _relay, prior, now_s| {
+            request_credential: Arc::new(move |committed, _relay, prior, now_s| {
+                issued.fetch_add(1, Ordering::SeqCst);
                 assert!(prior.is_none());
                 Ok(make_free_credential(
                     committed,
@@ -202,6 +204,12 @@ async fn free_mode_fresh_journal_enable_disable_and_proactive_outage_projection(
     assert_eq!(code, StatusCode::OK);
     assert_eq!(state["free_private_network"], true);
 
+    let (code, off) = req(app.clone(), Method::GET, "/app/network/api/private-link").await;
+    assert_eq!(code, StatusCode::OK);
+    assert_eq!(off["reach_condition"], "off");
+    assert_eq!(off["actions"]["enable"], true);
+    assert_eq!(issuance_count.load(Ordering::SeqCst), 0);
+
     // Fresh journal has no link/ca or link/state.json; POST /private-link/enable bootstraps identity and enables.
     assert!(!journal.path().join("link/ca/cert.pem").exists());
     let (code, enabled) = req(
@@ -211,6 +219,7 @@ async fn free_mode_fresh_journal_enable_disable_and_proactive_outage_projection(
     )
     .await;
     assert_eq!(code, StatusCode::OK, "unexpected reply: {enabled:?}");
+    assert_eq!(issuance_count.load(Ordering::SeqCst), 1);
     assert_eq!(enabled["state"], "enabled");
     assert_eq!(enabled["status"]["credential_mode"], "free");
     assert_eq!(enabled["status"]["actions"]["disable"], true);

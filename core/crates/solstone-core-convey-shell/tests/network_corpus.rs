@@ -202,7 +202,10 @@ async fn network_corpus_replays_gated_cases_without_native_deferrals() {
 
     for (phase, cases) in corpus["phases"].as_object().expect("phases are object") {
         let journal = journal_for_phase(phase);
-        let app = router(journal.0.clone());
+        // Replay the frozen legacy response shapes with their original feature setting.
+        let app = router(journal.0.clone()).layer(axum::Extension(
+            solstone_core_convey_shell::FreePrivateNetworkOverride(false),
+        ));
         for case in cases.as_array().expect("phase cases are an array") {
             let path = case["path"].as_str().expect("case path");
             let response = request(

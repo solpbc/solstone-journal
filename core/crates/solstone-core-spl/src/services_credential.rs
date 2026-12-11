@@ -19,8 +19,8 @@ use time::format_description::well_known::Rfc3339;
 use crate::private_link::{DEFAULT_RELAY_URL, relay_audience};
 use crate::relay_access::{DEVICE_RENEWAL_HEADER, build_isolated_ureq_agent, decode_base64url};
 
-/// Default rollout state for the free private network path.
-pub const FREE_PRIVATE_NETWORK_DEFAULT: bool = false;
+/// Offer the free private network on installs and upgrades. Owner intent controls activation.
+pub const FREE_PRIVATE_NETWORK_DEFAULT: bool = true;
 
 /// Canonical `iss` claim on services-issued relay credentials.
 pub const SERVICES_CREDENTIAL_ISSUER: &str = "services.solstone.app";

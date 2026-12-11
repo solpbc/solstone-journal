@@ -79,8 +79,8 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode, header};
 use serde_json::{Value, json};
 use solstone_core_convey_shell::{
-    NetworkOperationsOverride, SplDisableFailureOverride, SplEnrollment, SplPoll, SplPollOutcome,
-    SplRuntimeOverride, router,
+    FreePrivateNetworkOverride, NetworkOperationsOverride, SplDisableFailureOverride,
+    SplEnrollment, SplPoll, SplPollOutcome, SplRuntimeOverride, router,
 };
 use solstone_core_sol_link::service_identity::ServiceIdentity;
 use solstone_core_spl::EnrollError;
@@ -130,7 +130,12 @@ async fn request(app: axum::Router, method: Method, path: &str, body: Body) -> (
 }
 
 async fn post(root: &Path, path: &str, body: impl Into<Body>) -> (StatusCode, Value) {
-    request(router(root.to_path_buf()), Method::POST, path, body.into()).await
+    request(legacy_router(root), Method::POST, path, body.into()).await
+}
+
+// These routes exercise the portal subscription flow retained by the explicit rollback switch.
+fn legacy_router(root: &Path) -> axum::Router {
+    router(root.to_path_buf()).layer(Extension(FreePrivateNetworkOverride(false)))
 }
 
 fn write_token(root: &Path) {
@@ -219,7 +224,7 @@ fn overridden(
         outcome,
         calls: AtomicUsize::new(0),
     });
-    let app = router(root.to_path_buf())
+    let app = legacy_router(root)
         .layer(Extension(NetworkOperationsOverride(Arc::new(
             OperationRegistry::default(),
         ))))
@@ -578,7 +583,7 @@ async fn enable_busy_and_consent_preparation_failures_are_refusals() {
     let registry = Arc::new(OperationRegistry::default());
     registry.start_operation("spl", "spl_enable", None).unwrap();
     let (status, busy) = request(
-        router(root.clone()).layer(Extension(NetworkOperationsOverride(registry))),
+        legacy_router(&root).layer(Extension(NetworkOperationsOverride(registry))),
         Method::POST,
         "/app/network/private-link/enable",
         Body::empty(),
@@ -751,7 +756,7 @@ async fn enable_needs_subscription_keeps_waiting_and_turns_on_when_the_purchase_
         outcome: std::sync::Mutex::new(SplPollOutcome::Success(needs)),
         calls: AtomicUsize::new(0),
     });
-    let app = router(root.to_path_buf())
+    let app = legacy_router(root)
         .layer(Extension(NetworkOperationsOverride(Arc::new(
             OperationRegistry::default(),
         ))))
@@ -809,7 +814,7 @@ async fn enable_busy_keeps_original_signed_portal_url_until_terminal() {
         outcome: std::sync::Mutex::new(SplPollOutcome::Success(pending)),
         calls: AtomicUsize::new(0),
     });
-    let app = router(root.to_path_buf())
+    let app = legacy_router(root)
         .layer(Extension(NetworkOperationsOverride(Arc::new(
             OperationRegistry::default(),
         ))))
@@ -1103,7 +1108,7 @@ async fn disable_shape_failure_and_get_operation_are_exact() {
     registry
         .start_operation("spl", "spl_enable", Some("https://portal.test".to_owned()))
         .unwrap();
-    let app = router(root.clone()).layer(Extension(NetworkOperationsOverride(registry.clone())));
+    let app = legacy_router(&root).layer(Extension(NetworkOperationsOverride(registry.clone())));
     let (_, get) = request(
         app.clone(),
         Method::GET,
