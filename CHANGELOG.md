@@ -8,12 +8,17 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.0.107] - 2026-12-11
 
+### Added
+
+- the network page now offers private network, which lets your devices reach your journal from anywhere through a relay sol pbc runs, with no sign-in. if you haven't turned it on, it stays off until you do, and you can turn it off there.
+
 ### Changed
 
 - agents now receive shorter instructions from your journal when they connect, cutting what those instructions add to an agent's requests by roughly two-thirds without changing what your journal's tools can read or do.
 - when a connected agent lists your activities, each page now says how many activities and how many days it returned, whether more are available, and when the page is cut short.
 - in the whole-journal view on entities, each person or thing's page now leads with a profile header and tabs for moments, connections, facets, and manage, plus voice for people, putting notes first while loading other tabs when you open them. opening a whole-journal link to someone or something goes straight to their page without loading the full list first.
 - saved voice samples now play with their spoken line on both a person's voice tab in entities and each known voice card on speakers, where you can listen and remove a mismatched sample inline.
+- the tool list a connected agent receives from your journal is trimmed again, cutting what it adds to an agent's requests by about a fifth without changing what your journal's tools can read or do.
 
 ### Fixed
 
@@ -35,6 +40,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - the search page no longer keeps your journal busy while the index rebuilds. it checked the index's progress every few seconds by rereading a month of indexing records each time, which took up to several seconds per check on a large journal; it now reuses the status page's latest check, refreshed about once a minute.
 - opening a place on the map, or saving an edit to one, is faster: it no longer works out every place in your journal first. on one journal with about 400 places, each place took about 6 seconds to open.
 - the suggestions page, and its count on the more page, load much faster on journals with many suggestions that two speakers are the same person. your journal checked whether each recording was in the trash once for every suggestion that used it, and worked out the whole list just to count it. on one journal with about 8,000 of them, the suggestions page went from about 20 seconds to about 3, and the count on the more page, which could be missing there, now shows in under a second.
+- in the nine languages the dashboard follows (when it opens from an updated app or `solstone` command that passes your language), more of it now shows in your language instead of English, including photos in sources, the agents app, activities in facets, and parts of entities and transcripts.
+- on linux, `solstone journal setup` now refreshes an older `solstone` launcher without `--force`.
+- after your journal restarts, or your connection drops and comes back, the status pane and the today badge now refresh right away instead of waiting up to a minute.
 
 ## [2.0.106] - 2026-12-10
 
