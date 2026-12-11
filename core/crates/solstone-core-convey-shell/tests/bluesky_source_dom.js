@@ -262,6 +262,45 @@ function mkAccount(overrides) {
 }
 
 module.exports = async function blueskySourceCases(manifestDir) {
+  await test('browser sign-in resumes after returning from the provider tab', async () => {
+    const env = makeEnv(manifestDir);
+    let verified = false;
+    env.win.solstoneOAuthBroker = {
+      run: async options => {
+        await options.start({});
+        return { ok: true, strategy: 'journal_loopback' };
+      },
+    };
+    env.responders.push((url, method) => {
+      if (url === API + '/signin' && method === 'POST') {
+        return { status: 200, body: { attempt_id: 'loopback', authorize_url: 'https://bsky.social/' } };
+      }
+      if (url === API + '/signin/loopback') {
+        return { status: 200, body: verified
+          ? { state: 'signed_in', did: 'did:plc:owner', handle: 'owner.example' }
+          : { state: 'pending' } };
+      }
+      return undefined;
+    });
+    const view = env.mount(env.makeCtx().ctx);
+    await env.settle();
+    const input = env.root.querySelector('#bsky-handle-input');
+    input.value = 'owner.example';
+    input.fire({ type: 'input' });
+    env.root.querySelector('[data-action="start-signin"]').click();
+    await env.settle();
+    assert.ok(env.timers.size > 0, 'the browser keeps checking a pending loopback handoff');
+    env.doc.visibilityState = 'hidden';
+    env.doc.fire({ type: 'visibilitychange' });
+    assert.strictEqual(env.timers.size, 0);
+    verified = true;
+    env.doc.visibilityState = 'visible';
+    env.doc.fire({ type: 'visibilitychange' });
+    await env.flushOneTimer();
+    assert.ok(env.root.querySelector('[data-action="confirm-account"]'));
+    view.dispose();
+  });
+
   await test('ready state renders trust disclosure and handle input, starts sign-in, cancels cleanly', async () => {
     const env = makeEnv(manifestDir);
     env.responders.push((url, method) => {

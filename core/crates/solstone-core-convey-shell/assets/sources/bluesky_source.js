@@ -309,7 +309,7 @@
 
     function scheduleSigninPoll() {
       clearTimer('signinPollTimer');
-      if (ended() || state.step !== 'waiting' || !state.pendingAttempt) return;
+      if (ended() || state.step !== 'waiting' || !state.pendingAttempt || doc.visibilityState === 'hidden') return;
       const attempt = state.pendingAttempt;
       if (nowFn() - attempt.startedAt > SIGNIN_TTL_MS) {
         state.step = 'list';
@@ -515,8 +515,13 @@
           if (state.step === 'confirm') return;
           if (currentAttemptId && state.step === 'waiting') {
             const check = await apiRequest('/signin/' + encodeURIComponent(currentAttemptId), 'GET');
+            if (ended() || !state.pendingAttempt || state.pendingAttempt.id !== currentAttemptId) return;
             if (check && check.ok && check.body && check.body.state === 'signed_in') {
               enterVerifiedStep(check.body);
+              return;
+            }
+            if (result && result.ok) {
+              handleAttemptProgress(check && check.ok ? check.body : null, state.pendingAttempt);
               return;
             }
           }
@@ -1456,6 +1461,7 @@
           clearAllTimers();
         } else {
           scheduleSyncPollIfNeeded();
+          scheduleSigninPoll();
           schedulePreviewPollIfNeeded();
         }
       });
