@@ -449,6 +449,129 @@ fn directory_retries_then_prunes_declined_and_missing_paths_in_one_pass() {
 }
 
 #[test]
+fn a_directory_replaced_by_a_file_retires_its_old_search_results() {
+    let old = format!("{NOTE}/old.md");
+    let sibling = NOTE.replace("activity.md", "brief.md");
+    let parent = Path::new(NOTE).parent().unwrap();
+    for hint in [Path::new(&old), parent] {
+        let journal = Journal::new();
+        let replacement = journal.save(NOTE, "replacement kestrel");
+        let alternate = replacement.with_file_name("Activity.md");
+        let distinct = !alternate.try_exists().unwrap();
+        let alternate_child = format!(
+            "{}/old.md/.private/keep",
+            NOTE.replace("activity.md", "Activity.md")
+        );
+        if distinct {
+            journal.save(&alternate_child, "case-distinct sibling");
+        }
+        // Exercise the multi-root matcher during the directory sweep.
+        journal.save(&NOTE.replace("activity.md", "scratch_%.lock"), "unindexed");
+        let control = journal.save(&sibling, "retained heron");
+        enqueue_path(journal.path(), &control).unwrap();
+        if hint != parent {
+            enqueue_path(journal.path(), &replacement).unwrap();
+        }
+        drain_now(journal.path()).unwrap();
+        assert_eq!(chunks(journal.path(), NOTE).is_empty(), hint == parent);
+        let cached = open_index(journal.path()).unwrap();
+        cached
+            .execute(
+                "INSERT INTO chunks(content,path) VALUES ('old result',?)",
+                [&old],
+            )
+            .unwrap();
+        let legacy = format!("chronicle/{old}");
+        cached
+            .execute(
+                "INSERT INTO chunks(content,path) VALUES ('prefixed result',?)",
+                [&legacy],
+            )
+            .unwrap();
+        if distinct || hint == parent {
+            cached
+                .execute(
+                    "INSERT INTO chunks(content,path) VALUES ('alternate spelling',?)",
+                    [&alternate_child],
+                )
+                .unwrap();
+        }
+        drop(cached);
+        assert_eq!(chunks(journal.path(), &old), ["old result"]);
+
+        enqueue_path(journal.path(), hint).unwrap();
+        let report = drain_now(journal.path()).unwrap();
+        assert_eq!(
+            (report.processed, report.failed, report.remaining.keys.len()),
+            (1, 0, 0),
+            "{hint:?}"
+        );
+        assert!(chunks(journal.path(), &legacy).is_empty());
+        assert_eq!(
+            !chunks(journal.path(), &alternate_child).is_empty(),
+            distinct
+        );
+        assert!(chunks(journal.path(), &old).is_empty());
+        assert!(
+            chunks(journal.path(), NOTE)
+                .iter()
+                .any(|s| s.contains("replacement kestrel"))
+        );
+        assert!(
+            chunks(journal.path(), &sibling)
+                .iter()
+                .any(|s| s.contains("retained heron"))
+        );
+    }
+}
+
+#[test]
+fn a_directory_sweep_keeps_unreadable_cached_children_for_retry() {
+    let journal = Journal::new();
+    let source = journal.save(NOTE, "cached kestrel");
+    enqueue_path(journal.path(), &source).unwrap();
+    drain_now(journal.path()).unwrap();
+    fs::remove_file(&source).unwrap();
+    enqueue_path(journal.path(), Path::new(NOTE).parent().unwrap()).unwrap();
+    let report = with_reconcile_stat_error(&source, io::ErrorKind::PermissionDenied, || {
+        drain_now(journal.path()).unwrap()
+    });
+    assert_eq!(report.failed, 1);
+    assert_eq!(listed(journal.path())[0].attempts, 1);
+    assert!(!chunks(journal.path(), NOTE).is_empty());
+    assert_eq!(drain_now(journal.path()).unwrap().processed, 1);
+    assert!(chunks(journal.path(), NOTE).is_empty());
+}
+
+#[test]
+fn failed_deletion_below_a_file_survives_until_cleanup_commits() {
+    let journal = Journal::new();
+    let source = journal.save(NOTE, "old kestrel");
+    enqueue_path(journal.path(), &source).unwrap();
+    drain_now(journal.path()).unwrap();
+    let parent = source.parent().unwrap();
+    fs::remove_dir_all(parent).unwrap();
+    fs::write(parent, "replacement file").unwrap();
+    enqueue_path(journal.path(), &source).unwrap();
+    let db = open_index(journal.path()).unwrap();
+    db.execute_batch("CREATE TRIGGER refuse_delete BEFORE DELETE ON files BEGIN SELECT RAISE(ABORT,'fixture deletion refusal'); END;").unwrap();
+    for _ in 0..3 {
+        assert_eq!(drain_now(journal.path()).unwrap().failed, 1);
+    }
+    let status = inspect(journal.path()).unwrap();
+    assert_eq!(
+        (status.failed_deletions, status.keys),
+        (1, vec![NOTE.to_owned()])
+    );
+    assert_eq!(listed(journal.path())[0].attempts, 3);
+    assert!(!chunks(journal.path(), NOTE).is_empty());
+    db.execute_batch("DROP TRIGGER refuse_delete").unwrap();
+    assert_eq!(drain_now(journal.path()).unwrap().processed, 1);
+    assert_eq!(inspect(journal.path()).unwrap().failed_deletions, 0);
+    assert!(chunks(journal.path(), NOTE).is_empty());
+}
+
+#[test]
 fn non_notfound_stat_errors_keep_rows_then_drop_as_a_present_file_after_three_tries() {
     let journal = Journal::new();
     let source = journal.save(NOTE, "kestrel retained");

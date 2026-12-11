@@ -13,6 +13,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - search results could be hours out of date after you removed a person from a large journal.
+- search could keep showing files from a folder after you replaced that folder with a file.
 
 ## [2.0.107] - 2026-12-11
 

@@ -31,6 +31,7 @@ use solstone_core_indexer::entity_search::{
 };
 use solstone_core_indexer::metadata::extract_path_metadata;
 use solstone_core_indexer::stream::extract_stream;
+use solstone_core_indexer_todo::path_is_absent_error;
 use solstone_core_memory_original::{OriginalRead, read_original};
 
 use crate::StoreError;
@@ -49,11 +50,11 @@ use crate::chunk_sources::{
 use crate::classification::{FacetDeclarationSet, classify_source};
 use crate::classification_batch::{Counts, ResumeCount, classify_one_batch_checked};
 use crate::db::{
-    EDGES_SCHEMA_PATH, IndexBuildLifecycle, delete_chunk_classification, mark_index_build_complete,
-    open_index_admitted, prune_authored_chat_paths_admitted, read_chunk_classification_backfill,
-    read_entity_search_watermark, read_index_build_state, read_segment_aggregate_migration,
-    replace_chunk_classification, sqlite_table_exists, write_entity_search_watermark,
-    write_segment_aggregate_migration,
+    EDGES_SCHEMA_PATH, IndexBuildLifecycle, PruneOrigin, delete_chunk_classification,
+    mark_index_build_complete, open_index_admitted, prune_authored_chat_paths_admitted,
+    prune_by_paths_admitted, read_chunk_classification_backfill, read_entity_search_watermark,
+    read_index_build_state, read_segment_aggregate_migration, replace_chunk_classification,
+    sqlite_table_exists, write_entity_search_watermark, write_segment_aggregate_migration,
 };
 use crate::edge_refresh::STALE_EDGE_MTIME;
 use crate::generation::{ScanReceipt, WRITER_VERSION, record_scan};
@@ -1408,7 +1409,7 @@ pub fn rescan_file(journal: &Path, input: &Path) -> Result<RescanFileStatus, Sto
     )
 }
 
-/// Reconcile a hint against current disk state. Only NotFound permits pruning.
+/// Reconcile a hint against current disk state. An inconclusive stat error preserves cached rows.
 ///
 /// `edges` is shared by every path one writer admission serves, so the people
 /// are read once for all of them. A person changed meanwhile queues its own
@@ -1423,7 +1424,7 @@ pub(crate) fn reconcile_path_admitted(
 ) -> Result<&'static str, StoreError> {
     let outcome = reconcile_source(journal, rel, admission, checkpoint, hides, edges)?;
     if outcome != "indexed" {
-        crate::db::prune_by_paths_admitted(journal, &[rel], admission)?;
+        prune_by_paths_admitted(journal, &[rel], admission, PruneOrigin::Reconciliation)?;
     }
     Ok(outcome)
 }
@@ -1440,7 +1441,7 @@ fn reconcile_source(
 ) -> Result<&'static str, StoreError> {
     let path = resolve_journal_path(journal, rel)?;
     match reconcile_metadata(&path) {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok("removed"),
+        Err(error) if path_is_absent_error(&error) => Ok("removed"),
         Err(error) => Err(error.into()),
         Ok(metadata) if metadata.is_dir() => {
             reconcile_directory_admitted(journal, rel, &path, admission, checkpoint, hides, edges)?;
@@ -1571,8 +1572,8 @@ fn reconcile_directory_admitted(
         {
             continue;
         }
-        match fs::metadata(resolve_journal_path(journal, &current)?) {
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+        match reconcile_metadata(&resolve_journal_path(journal, &current)?) {
+            Err(error) if path_is_absent_error(&error) => {
                 prune.insert(current);
             }
             Err(error) => return Err(error.into()),
@@ -1582,7 +1583,7 @@ fn reconcile_directory_admitted(
     if !prune.is_empty() {
         crate::db::admit_scan_journal(checkpoint)?;
         let targets = prune.iter().map(String::as_str).collect::<Vec<_>>();
-        crate::db::prune_by_paths_admitted(journal, &targets, admission)?;
+        prune_by_paths_admitted(journal, &targets, admission, PruneOrigin::Reconciliation)?;
     }
     Ok(())
 }

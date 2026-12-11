@@ -535,19 +535,20 @@ pub fn prune_by_paths(
     rels: &[&str],
 ) -> Result<Option<StreamPruneCounts>, StoreError> {
     let admission = IndexAdmission::acquire(journal, "prune-paths")?;
-    prune_by_paths_admitted(journal, rels, &admission)
+    prune_by_paths_admitted(journal, rels, &admission, PruneOrigin::Explicit)
 }
 
 pub(crate) fn prune_by_paths_admitted(
     journal: &Path,
     rels: &[&str],
     admission: &IndexAdmission,
+    origin: PruneOrigin,
 ) -> Result<Option<StreamPruneCounts>, StoreError> {
     if !db_path(journal).exists() {
         return Ok(None);
     }
     let mut conn = open_index_admitted(journal, admission, &|| Ok(()))?;
-    let Some(filter) = PruneFilter::new(&conn, rels)? else {
+    let Some(filter) = PruneFilter::new(&conn, rels, origin)? else {
         return Ok(Some(StreamPruneCounts::default()));
     };
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -1016,18 +1017,41 @@ fn prune_path_predicate(rel: &str) -> Option<PrunePathPredicate> {
     })
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum PruneOrigin {
+    /// The explicit prune API historically uses SQLite LIKE for descendants.
+    Explicit,
+    /// A filesystem probe establishes absence for the observed spelling only.
+    Reconciliation,
+}
+
 struct PruneFilter {
     predicate: &'static str,
     args: Vec<String>,
 }
 
 impl PruneFilter {
-    fn new(conn: &Connection, rels: &[&str]) -> Result<Option<Self>, StoreError> {
+    fn new(
+        conn: &Connection,
+        rels: &[&str],
+        origin: PruneOrigin,
+    ) -> Result<Option<Self>, StoreError> {
         let mut shapes = rels.iter().filter_map(|rel| prune_path_predicate(rel));
         let Some(first) = shapes.next() else {
             return Ok(None);
         };
         let Some(second) = shapes.next() else {
+            if matches!(origin, PruneOrigin::Reconciliation) {
+                // Slash and '0' are adjacent bytes. A binary range matches literal descendants.
+                let mut args = vec![first.shape1_exact];
+                let predicate = if let Some((exact, _)) = first.shape2 {
+                    args.push(exact);
+                    "path=?1 OR (path>=?1||'/' AND path<?1||'0') OR path=?2 OR (path>=?2||'/' AND path<?2||'0')"
+                } else {
+                    "path=?1 OR (path>=?1||'/' AND path<?1||'0')"
+                };
+                return Ok(Some(Self { predicate, args }));
+            }
             let mut args = vec![first.shape1_exact, first.shape1_prefix];
             let predicate = if let Some((exact, prefix)) = first.shape2 {
                 args.extend([exact, prefix]);
@@ -1045,8 +1069,12 @@ impl PruneFilter {
             .chain(shapes)
             .flat_map(|p| std::iter::once(p.shape1_exact).chain(p.shape2.map(|(exact, _)| exact)))
             .collect();
-        let prefixes: std::collections::HashSet<_> =
-            exact.iter().map(|key| key.to_ascii_lowercase()).collect();
+        let folded_prefixes = matches!(origin, PruneOrigin::Explicit).then(|| {
+            exact
+                .iter()
+                .map(|key| key.to_ascii_lowercase())
+                .collect::<std::collections::HashSet<_>>()
+        });
         conn.create_scalar_function(
             "pruned_path",
             1,
@@ -1059,10 +1087,13 @@ impl PruneFilter {
                 if exact.contains(&path) {
                     return Ok(true);
                 }
-                let folded = path.to_ascii_lowercase();
-                Ok(folded
+                let (path, prefixes) = match &folded_prefixes {
+                    Some(prefixes) => (path.to_ascii_lowercase(), prefixes),
+                    None => (path, &exact),
+                };
+                Ok(path
                     .match_indices('/')
-                    .any(|(i, _)| prefixes.contains(&folded[..i])))
+                    .any(|(i, _)| prefixes.contains(&path[..i])))
             },
         )?;
         Ok(Some(Self {
@@ -2303,20 +2334,21 @@ CREATE TABLE edge_files(path TEXT PRIMARY KEY, mtime INTEGER);
         let mut expected = std::collections::BTreeSet::new();
         for root in roots {
             expected.extend(
-                PruneFilter::new(&db, &[root])
+                PruneFilter::new(&db, &[root], PruneOrigin::Explicit)
                     .unwrap()
                     .unwrap()
                     .select::<String>(&db, select)
                     .unwrap(),
             );
         }
-        let actual: std::collections::BTreeSet<_> = PruneFilter::new(&db, &roots)
-            .unwrap()
-            .unwrap()
-            .select::<String>(&db, select)
-            .unwrap()
-            .into_iter()
-            .collect();
+        let actual: std::collections::BTreeSet<_> =
+            PruneFilter::new(&db, &roots, PruneOrigin::Explicit)
+                .unwrap()
+                .unwrap()
+                .select::<String>(&db, select)
+                .unwrap()
+                .into_iter()
+                .collect();
         assert_eq!(actual, expected);
     }
 
