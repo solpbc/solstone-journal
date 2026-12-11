@@ -1,0 +1,16 @@
+{
+  "description": "Notice on a Standard.site article with an unsupported rich body format.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7ef9cd4f8ff370be6e3416e41e8171d4072957abb6f69d1b7ba61167c62f745e",
+  "max_length": 254,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Progress headline when target count is open.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "fetched",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5dabc061900105580cc4f57ba0930537a2ff5783db03fbd1d2c9b61c120eb944",
+  "max_length": 118,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

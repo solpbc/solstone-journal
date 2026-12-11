@@ -1,0 +1,21 @@
+{
+  "description": "Disconnect modal safety beat when other accounts remain connected.",
+  "context": "Journal window, /app/sources/bluesky disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c48fe4e76cb7f357013ee17cbe830a55619e4976dcc2a20b63a09adb6acca5d0",
+  "max_length": 282,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

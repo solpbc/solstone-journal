@@ -1,0 +1,16 @@
+{
+  "description": "Durable outbound link to a parent post not held in the journal.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c3e08e65fc3381216f45ad66b517ff16ac6039bba8c99ca437e5057db1d9ca9",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

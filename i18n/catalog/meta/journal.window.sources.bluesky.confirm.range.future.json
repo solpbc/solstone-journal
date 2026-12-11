@@ -1,0 +1,16 @@
+{
+  "description": "Label for the future-only history range option.",
+  "context": "Journal window, /app/sources/bluesky history choice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "85c1278419f18ed7e5d0b85f803628b7dc93bd1864195018a41848aa9bdb1a4d",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

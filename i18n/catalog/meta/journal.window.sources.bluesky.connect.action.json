@@ -1,0 +1,16 @@
+{
+  "description": "Primary submit button starting Bluesky/Atmosphere identity verification.",
+  "context": "Journal window, /app/sources/bluesky connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "859fb60e20e12401e3dc6f9677670885a0281093a9fdc337b4957fa6bc0ea8a5",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

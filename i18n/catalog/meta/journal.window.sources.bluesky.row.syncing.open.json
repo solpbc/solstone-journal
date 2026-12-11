@@ -1,0 +1,25 @@
+{
+  "description": "Row summary on /app/sources/ while syncing with an open target count.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "done",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dc509c64ea7c7295f29f608470fa213f27994506e82a7304d920febc83e14ab5",
+  "max_length": 138,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

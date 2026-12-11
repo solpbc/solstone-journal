@@ -1,0 +1,16 @@
+{
+  "description": "Activity log refusal reason when a connected agent lacks social media permission.",
+  "context": "Journal window, /app/agents/ activity log.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3d5c9ced07c3984a74ebdaf8edc21f9cac7b858d53689e8d54a052155004112",
+  "max_length": 162,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

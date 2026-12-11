@@ -1,0 +1,21 @@
+{
+  "description": "Notice counting unreadable records skipped during sync.",
+  "context": "Journal window, /app/sources/bluesky account card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "602c4178173b1d3dbc0259a52e0f59dc5a1758bc8082419385184ffea3a368ff",
+  "max_length": 146,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

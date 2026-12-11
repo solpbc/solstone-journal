@@ -1,0 +1,16 @@
+{
+  "description": "Status label for a missing or failed media attachment.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "956959db146e4211a8af291d0901b35f20c4c108c43970968553e93d54c343d4",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

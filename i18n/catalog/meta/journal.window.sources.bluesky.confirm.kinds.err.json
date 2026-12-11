@@ -1,0 +1,16 @@
+{
+  "description": "Validation message when all four kinds are unchecked.",
+  "context": "Journal window, /app/sources/bluesky confirmation and widen/narrow panels.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3cc090295ca2d8ea506da9ca51b50258b89acc622b1ab600c9ee584597c234f2",
+  "max_length": 114,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

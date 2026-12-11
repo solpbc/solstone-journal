@@ -1,0 +1,16 @@
+{
+  "description": "Recovery action starting verification again for an account needing attention.",
+  "context": "Journal window, /app/sources/bluesky account actions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "44d28e3048ceab5ca6e93e98f6a4e13ce7a7ad93e6ccbce5d928ed1bfbf385f8",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

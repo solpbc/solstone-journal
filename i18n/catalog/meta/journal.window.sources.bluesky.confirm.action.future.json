@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button when from now on only is selected.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be70cb44836fcc11dfc4a42c72714c4df4f01ba0f86bd9c425e396b5429a76bf",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

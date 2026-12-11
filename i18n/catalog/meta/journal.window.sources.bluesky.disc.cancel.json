@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button inside the disconnect modal.",
+  "context": "Journal window, /app/sources/bluesky disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2a7b8b7f3233999b77647ffba208d6f565f38cdb5e5380f4fa37060773219a69",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

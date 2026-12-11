@@ -1,0 +1,16 @@
+{
+  "description": "Fact value confirming identity-only verification.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2336facbdfa89b0acf3c0d2748563ede3ebec2f7ba5b312881bc8f4eb1fa10ff",
+  "max_length": 86,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

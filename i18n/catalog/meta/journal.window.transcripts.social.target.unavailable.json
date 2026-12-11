@@ -1,0 +1,16 @@
+{
+  "description": "Notice when a quoted, reposted, or liked post is not in the journal.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a4cc0fb3e6e8ef2c40ffbc52059fefec626abcda87845939e68cd406dce812d0",
+  "max_length": 124,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

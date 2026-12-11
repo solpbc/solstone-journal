@@ -1,0 +1,16 @@
+{
+  "description": "Submit button for manual redirect URL verification.",
+  "context": "Journal window, /app/sources/bluesky waiting step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dfa11298ce2aca65240a9e922d09100262832e102ca58baa3619f35bc421fd67",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

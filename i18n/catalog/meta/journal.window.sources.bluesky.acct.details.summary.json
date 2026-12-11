@@ -1,0 +1,16 @@
+{
+  "description": "Collapsed summary showing permanent ID on an account card.",
+  "context": "Journal window, /app/sources/bluesky account card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7118f77b8073270ed1cdf07a334c51350aa1442d58f29101cdf03f7044f556cd",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

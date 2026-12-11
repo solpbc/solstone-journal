@@ -1,0 +1,16 @@
+{
+  "description": "Kind tag for a repost action in transcripts and search.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "946ffd7122d75afa63d00fb64a4f68151f78dc25640836448a07873220764e84",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

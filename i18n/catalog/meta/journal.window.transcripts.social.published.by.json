@@ -1,0 +1,21 @@
+{
+  "description": "Attribution line naming the publishing account of a Standard.site article.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cd56ac77a8ce1717366c77ca3d36aff74f676ab18a4af988c1be895da5fbe24e",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

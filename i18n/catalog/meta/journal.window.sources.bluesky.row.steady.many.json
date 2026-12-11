@@ -1,0 +1,29 @@
+{
+  "description": "Row summary on /app/sources/ for multiple connected Bluesky accounts.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "accounts",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "23683dbb17235f2e5a817940dec0736313c4f05c181c9c7e8b934a8e7f13a75c",
+  "max_length": 204,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

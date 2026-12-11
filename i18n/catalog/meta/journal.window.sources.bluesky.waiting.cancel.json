@@ -1,0 +1,16 @@
+{
+  "description": "Button canceling a pending Bluesky sign-in attempt.",
+  "context": "Journal window, /app/sources/bluesky waiting step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c736d60dbe15706c64e65ece2560ab2f999a130d09dcd2a60f41e22b975bda10",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

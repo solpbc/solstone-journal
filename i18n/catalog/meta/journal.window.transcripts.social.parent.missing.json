@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a reply parent is absent from the journal.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88c67984df7df80e6447726ed3bb4527ca6e85bbf6f3cddf13bf5555e27dfc8d",
+  "max_length": 116,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

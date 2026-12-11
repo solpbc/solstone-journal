@@ -1,0 +1,16 @@
+{
+  "description": "Honest unknown count beside a selectable kind while count is null.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "91be2953c93d90ae7686ea635786bc962080381ec117854594cc0fb36f98685f",
+  "max_length": 104,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

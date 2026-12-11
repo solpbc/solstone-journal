@@ -1283,7 +1283,7 @@
 
     const EVERYDAY_GROUP_WORDS = new Set(['facets', 'entities', 'profile_pics', 'transcripts', 'audio_media', 'calendar', 'notes', 'documents']);
     const EVERYDAY_ORDER = ['facets', 'entities', 'transcripts', 'calendar', 'notes', 'documents'];
-    const SENSITIVE_ORDER = ['messages', 'screen_text', 'body', 'places', 'photos', 'transactions', 'shared'];
+    const SENSITIVE_ORDER = ['messages', 'screen_text', 'body', 'places', 'photos', 'transactions', 'social', 'shared'];
 
     function picker(connection) {
       const read = connection?.permission?.read;
@@ -2144,7 +2144,7 @@
         const preset = target.dataset.permPreset;
         const everydaySet = new Set((state?.permission_kinds || []).filter(k => k.checked_by_default).map(k => k.word));
         for (const box of view.querySelectorAll('input[name=category]')) {
-          const want = preset === 'everything' ? box.value !== 'shared' : everydaySet.has(box.value);
+          const want = preset === 'everything' ? (box.value !== 'shared' && box.value !== 'social') : everydaySet.has(box.value);
           box.checked = want;
         }
         const precisionRadio = view.querySelector(`input[name=places_precision][value=${preset === 'everything' ? 'full' : 'approx'}]`);

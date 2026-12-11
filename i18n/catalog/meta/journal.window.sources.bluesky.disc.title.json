@@ -1,0 +1,21 @@
+{
+  "description": "Disconnect confirmation modal heading.",
+  "context": "Journal window, /app/sources/bluesky disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b3f2d90124efca9d0c8200b2d491332a7e7eba9f0298519b68d5449ff2ba6ac6",
+  "max_length": 88,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

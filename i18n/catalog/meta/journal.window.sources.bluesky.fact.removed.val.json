@@ -1,0 +1,21 @@
+{
+  "description": "Fact value showing owner-deleted suppressed item count.",
+  "context": "Journal window, /app/sources/bluesky account facts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4b910d7372c3ff0c2f8263bc2602f23915730089571fe27d81ac996798485267",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

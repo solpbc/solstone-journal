@@ -1,0 +1,16 @@
+{
+  "description": "Text before status link separating fetch progress from older-history processing.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba4049fe518c538142b3b4b04a4de82c6e6b674d19bbb7e63f83d8c9f06349f0",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

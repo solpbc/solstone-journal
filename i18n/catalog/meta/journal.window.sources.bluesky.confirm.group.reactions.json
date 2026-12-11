@@ -1,0 +1,16 @@
+{
+  "description": "Group heading for reposts and likes.",
+  "context": "Journal window, /app/sources/bluesky kind selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1fd0d52af42f0e7398430f54e644da0e892877fb61a067b9b5f8d549f39ea3dd",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

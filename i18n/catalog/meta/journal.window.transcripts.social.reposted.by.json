@@ -1,0 +1,21 @@
+{
+  "description": "Attribution line naming the account that reposted.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5f6af72b9aa1d13d0a8630f6a2dd09644f5e7d252bbf77907b3c6f2e9c88a76c",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

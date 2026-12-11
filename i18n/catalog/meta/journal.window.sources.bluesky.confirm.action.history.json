@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button when bringing in history without an exact total count.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5ebd63ddf5903ea4cdd614918ba698550a8c4f9dd4f1c6cb058b8a934266b80a",
+  "max_length": 104,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

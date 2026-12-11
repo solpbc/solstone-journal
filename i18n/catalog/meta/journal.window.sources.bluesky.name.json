@@ -1,0 +1,16 @@
+{
+  "description": "Display name for the Bluesky and Atmosphere source in the catalog and sources list.",
+  "context": "Journal window, /app/sources/ catalog and sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9333591502c847a1e3a10482b58e95ac3824c70fa3677be6f731b3376a1a9961",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Notice when rate-limited with a known retry timestamp.",
+  "context": "Journal window, /app/sources/bluesky retrying state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f2a80923f8ff6439abe464236b3d123f219115f5d6544f37e2c072d2cacbf5a0",
+  "max_length": 244,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Short cause for the waiting-on-you strip when account records cannot be read.",
+  "context": "Journal window, /app/sources/ waiting-on-you strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c60ba18b9f3737488662548a8e0fd67e5858d00d2a3b310d0ce52acb92a570f4",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

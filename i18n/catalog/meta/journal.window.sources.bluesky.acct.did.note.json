@@ -1,0 +1,16 @@
+{
+  "description": "Explanation of permanent DID tracking inside account details.",
+  "context": "Journal window, /app/sources/bluesky account card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f531b31e6c61fbf05587e5490045c218b68bf818488296f46756e281a21a0cfc",
+  "max_length": 182,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

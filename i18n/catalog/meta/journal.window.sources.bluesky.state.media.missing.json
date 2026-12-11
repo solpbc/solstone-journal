@@ -1,0 +1,21 @@
+{
+  "description": "Notice counting media attachments that could not be fetched.",
+  "context": "Journal window, /app/sources/bluesky account card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2e115f00e5c6a1641bfb090ac366fc97774ac79e303ad134ecc08b8ae397e0ff",
+  "max_length": 254,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Visible alt text caption under an image attachment.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "alt",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0400343378fec4e79e7eba0ec9284e865810bd5cf5026c353cacb2b07a4af4d7",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Item count preview beside a selectable kind.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6222b2e38b7d4d4acf37264f8ad2f9a75ecfce4244a55369de717f4aa3e54bfc",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

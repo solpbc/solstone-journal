@@ -1,0 +1,16 @@
+{
+  "description": "Inline link from the Bluesky sync row to /app/health/ while older history processes.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "65872886992d8513901dcd6a07ff986c6eb025a5ca2da6c23db7e83807b3d3b9",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

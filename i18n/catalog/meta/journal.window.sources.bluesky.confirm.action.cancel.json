@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button discarding a verified account before saving.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "704677c6bbf8830a963b607748c1bb460ab564ef2b2a0df60f466097aa12630d",
+  "max_length": 82,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

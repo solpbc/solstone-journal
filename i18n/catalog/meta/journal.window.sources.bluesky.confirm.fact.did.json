@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for verified account DID.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c943854c2f55d3cd40e6ddc925508285787bc632df4c8bea919c1f386372c4e1",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

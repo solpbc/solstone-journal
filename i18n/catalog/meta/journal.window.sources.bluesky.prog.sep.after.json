@@ -1,0 +1,16 @@
+{
+  "description": "Text after status link explaining that today items continue while older processing is paused.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "530412cacd6615487d79ac3c1abb25fb4e5a42142593eff9f06d975645fc103c",
+  "max_length": 178,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

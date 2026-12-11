@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label for likes.",
+  "context": "Journal window, /app/sources/bluesky kind selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e6f77f0650af8a8d87c28e656285fe6905e8af39434c1be860dfe5320b70bcf",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

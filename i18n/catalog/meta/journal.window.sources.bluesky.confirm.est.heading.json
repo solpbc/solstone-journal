@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the 3-unit processing estimate band.",
+  "context": "Journal window, /app/sources/bluesky estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7bbe09878209af7c0eb1ff40d3fffb312f298906dec6910cbd568349052c3edb",
+  "max_length": 98,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

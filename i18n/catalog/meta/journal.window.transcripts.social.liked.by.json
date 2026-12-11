@@ -1,0 +1,21 @@
+{
+  "description": "Attribution line naming the account that liked.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a3547c45d179686c81cd963b0cef8c988b34b117e6bbb12063f01aaa6de0e4ed",
+  "max_length": 82,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

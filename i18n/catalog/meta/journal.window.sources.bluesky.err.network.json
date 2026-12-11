@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when the account host is unreachable during setup.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b348a93dbe942c6e26876a5e399f88a6b20c4f938d1601ac53112f3243ec8b0f",
+  "max_length": 198,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Attribution line naming the original author of a reposted or liked post.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "author",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "dc8094e903720cdd11d45a0fb5e236ee32f81b012274731530434aa34d29e8c2",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

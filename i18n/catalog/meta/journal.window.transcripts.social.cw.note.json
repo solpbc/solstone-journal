@@ -1,0 +1,21 @@
+{
+  "description": "Label for a self-labeled content warning fold.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "labels",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4cf51f1e9b73d8f37c14ed6d8291d97cd52e31fd95fa17c65f4c7bdb847652a4",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

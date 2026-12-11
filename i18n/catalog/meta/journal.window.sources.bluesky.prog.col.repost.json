@@ -1,0 +1,16 @@
+{
+  "description": "Active collection sublabel while fetching reposts.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "28fd5cf5873caeb5ed20ee55d3ee03f369d4f7b7c742ab74adf728ba36787373",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Page heading on /app/sources/bluesky.",
+  "context": "Journal window, /app/sources/bluesky detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26a6a593d7d8e58fe5fdb282b5f0de86a183affaccacec339a379712c813bb0e",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for verified account handle.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0ed0ca8b65436a42cb99ea5421cd11c4f61f426a9a1469c51280e8d4bcb63af0",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation banner note explaining nothing is saved until confirmed.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ed93b736b687825166cdb1ac1c06d5bfbc2f7a8018dad3cd7ae88b83feb03752",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

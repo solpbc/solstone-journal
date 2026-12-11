@@ -541,6 +541,7 @@ const permissionKinds = [
   ['calendar', 'calendar', true, null, 'everyday'],
   ['places', 'places', false, null, 'sensitive'],
   ['photos', 'photos', false, null, 'sensitive'],
+  ['social', 'social media', false, null, 'sensitive'],
 ].map(([word, label, checked_by_default, option_of = null, group = 'sensitive']) => ({
   word, label, checked_by_default, description: `description of ${label}`, option_of, group,
 }));
@@ -2299,11 +2300,12 @@ module.exports = async function agentsContractCases(manifestDir) {
     const workFacet = p.q('input[name="facet"][value="work"]');
     workFacet.checked = true;
 
-    // Quick preset "everything" checks all non-shared kinds including sensitive sub-options.
+    // Quick preset "everything" checks sensitive kinds except opt-in social and shared.
     p.press(p.q('[data-perm-preset="everything"]'));
     await settle();
     assert.ok(p.q('input[name="category"][value="body"]').checked, 'everything turns on body');
     assert.ok(p.q('input[name="category"][value="womens_health"]').checked, 'everything turns on cycle and pregnancy');
+    assert.ok(!p.q('input[name="category"][value="social"]').checked, 'everything leaves social media off');
     assert.ok(!p.byId('places-precision-field').classList.contains('hidden'), 'places precision reveals under everything');
 
     // Quick preset "everyday" resets back to everyday defaults and hides sensitive children.

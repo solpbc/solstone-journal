@@ -1,0 +1,16 @@
+{
+  "description": "Positive-confirmation note when an authored item was removed upstream.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ba5453f111f3f03f3c9fbeb277cdf4ff4ceabcf8ad1ed54831e4b749aae5178e",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

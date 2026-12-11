@@ -1,0 +1,21 @@
+{
+  "description": "Collapsed summary showing permanent ID and unsupported collection count on an account card.",
+  "context": "Journal window, /app/sources/bluesky account card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6f881f0c6df215b20a59253a1114cee645f6b872ac5a54d8b935f5b480562a9b",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

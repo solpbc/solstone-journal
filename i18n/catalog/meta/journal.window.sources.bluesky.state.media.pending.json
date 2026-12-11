@@ -1,0 +1,21 @@
+{
+  "description": "Notice counting media attachments still arriving.",
+  "context": "Journal window, /app/sources/bluesky account card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6917ce6434b8ae8b4f18023f650fa1952f49427b5a1aff65cd496f23cdcb3fd7",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

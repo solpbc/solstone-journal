@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for identity-only verification status.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "facc12910774bf0f3d4a18bbe0de9e59dc7a27b1ef44a7c374055843b67b5ae7",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

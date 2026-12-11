@@ -1,0 +1,16 @@
+{
+  "description": "Notice when a scan is partially complete.",
+  "context": "Journal window, /app/sources/bluesky partial state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f1ebe1bee397b23541a587225d708200ae2ba2a5ea48fedb37f94e1278f644e",
+  "max_length": 222,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

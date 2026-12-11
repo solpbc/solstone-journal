@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when OAuth scope does not match identity-only atproto.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c0b3da0276ee8b728ff65270bd4e2c63d6fa1254947749636858ea7a1c860579",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

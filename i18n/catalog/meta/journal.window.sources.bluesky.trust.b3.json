@@ -1,0 +1,16 @@
+{
+  "description": "Third detail bullet in the trust disclosure fold on /app/sources/bluesky.",
+  "context": "Journal window, /app/sources/bluesky trust disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8c37e1d13ae4c0e57bc664368a0bdf0bbae011db5afceb367ee99b71a8be5f2b",
+  "max_length": 396,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

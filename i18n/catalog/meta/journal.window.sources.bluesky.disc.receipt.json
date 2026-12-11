@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt banner after disconnecting an account.",
+  "context": "Journal window, /app/sources/bluesky post-disconnect receipt.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6c098a0b44b5b1140960c78032e80b2aa78a7616dd063c135ad4551b20452341",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

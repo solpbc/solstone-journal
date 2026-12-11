@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when /app/settings/api/bluesky fails to respond.",
+  "context": "Journal window, /app/sources/bluesky load error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "813ddb9c9fe1636b3b6109e49acab8b4276b2d5efc624f8dc8ade8e4e9a539e0",
+  "max_length": 144,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

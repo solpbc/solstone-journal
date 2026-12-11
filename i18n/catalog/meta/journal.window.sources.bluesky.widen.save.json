@@ -1,0 +1,16 @@
+{
+  "description": "Primary save button inside the inline change-what-comes-in panel.",
+  "context": "Journal window, /app/sources/bluesky widen/narrow panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a71194b6c3d7ccaa3e98306da062f083e64d8e3e1e4d848faaa9f029fc3bb450",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

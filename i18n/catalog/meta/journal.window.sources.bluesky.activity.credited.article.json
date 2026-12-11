@@ -1,0 +1,29 @@
+{
+  "description": "Grounded activity summary sentence for a Standard.site article with credited writers.",
+  "context": "Journal activity summary grounded in a Standard.site article record.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "writer",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0d07619293c01ddd5ccda2c669d845d496179d5545312830c5c2b51d61ff1194",
+  "max_length": 162,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Collapsed disclosure summary for the trust mechanism fold on /app/sources/bluesky.",
+  "context": "Journal window, /app/sources/bluesky trust disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71af583a754174e53a4e65cdaa7cd2686a414302f6a2f8759b84517a5a8dcf5c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

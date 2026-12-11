@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label for Bluesky posts, replies and quotes.",
+  "context": "Journal window, /app/sources/bluesky kind selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c7714b88a707cb6b9e3ed885b7c5b253871d4b1684f14d7b2c5cbaace18fbb27",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

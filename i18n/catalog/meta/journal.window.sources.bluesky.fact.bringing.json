@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for current kind and history selection.",
+  "context": "Journal window, /app/sources/bluesky account facts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f40db123a773d31ee7cd41b01cb3769381c12344c8988f351437f4348187627",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

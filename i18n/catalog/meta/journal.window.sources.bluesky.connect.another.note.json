@@ -1,0 +1,16 @@
+{
+  "description": "Note explaining multi-account independence under connect another account.",
+  "context": "Journal window, /app/sources/bluesky connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c390502973dc8957e48b02f53be12ffb0360a81ecb2962826520ee8571b134de",
+  "max_length": 208,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

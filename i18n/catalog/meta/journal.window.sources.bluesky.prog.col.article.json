@@ -1,0 +1,16 @@
+{
+  "description": "Active collection sublabel while fetching articles.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d8fe3f0e05436b1ef80508bebc5723c13561b5f858b3fb8f56192489ee2e2dd",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

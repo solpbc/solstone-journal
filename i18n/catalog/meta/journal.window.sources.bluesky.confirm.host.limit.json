@@ -1,0 +1,16 @@
+{
+  "description": "Public-host availability limit disclosed beside the history range choice.",
+  "context": "Journal window, /app/sources/bluesky history choice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "23c510429d196fbc52f64c27374c2010260a7fec28621b3425ee73748128529e",
+  "max_length": 346,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

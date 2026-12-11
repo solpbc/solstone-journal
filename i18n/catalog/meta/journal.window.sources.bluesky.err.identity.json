@@ -1,0 +1,21 @@
+{
+  "description": "Inline error when the verified DID mismatches the requested handle.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3ae71c06e273c23460a6b62b6bdad7893ef7db2a5bedd937bc4c218bf4b3b287",
+  "max_length": 214,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

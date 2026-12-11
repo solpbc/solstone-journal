@@ -1,0 +1,16 @@
+{
+  "description": "Exact-CID honesty notice when only a newer revision of the target is cached.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b11c6f9ba21e7b0e94647661828324f489f473363d2f713357fcef8e1fd89fdc",
+  "max_length": 244,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

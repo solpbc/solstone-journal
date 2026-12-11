@@ -1,0 +1,25 @@
+{
+  "description": "Grounded activity summary sentence for a Bluesky repost action.",
+  "context": "Journal activity summary grounded in a Bluesky repost record.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "subject",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f6131b51100b482f208d2bfc8e54a2382d914db33b9eaf582335edd05b5df77a",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
