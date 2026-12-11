@@ -471,21 +471,45 @@ class InstalledE2ETests(unittest.TestCase):
                         )
                     self.assertEqual(rc, 2)
 
-            # Synthetic host-runnable launcher + core binary proving exact CLI & supervisor argv
+            # Synthetic host-runnable launcher + core binary proving exact setup binding & supervisor argv
             bin_dir = root / "bin"
             bin_dir.mkdir()
             argv_log = root / "supervisor-argvs.jsonl"
+            setup_log = root / "setup-argvs.jsonl"
             (bin_dir / "solstone").write_text(
-                "#!/bin/sh\n"
-                'if [ "$1" = "--version" ]; then echo "solstone 2.0.106"; exit 0; fi\n'
-                'if [ "$1" = "--help" ]; then echo "usage: solstone"; exit 0; fi\n'
-                "exit 1\n",
+                f"#!{sys.executable}\n"
+                "import json, os, pathlib, sys\n"
+                "args = sys.argv[1:]\n"
+                'if args == ["--version"]:\n'
+                '    print("solstone 2.0.106")\n'
+                "    sys.exit(0)\n"
+                'if args == ["--help"]:\n'
+                '    print("usage: solstone")\n'
+                "    sys.exit(0)\n"
+                'if len(args) >= 2 and args[:2] == ["journal", "setup"]:\n'
+                f"    with open({str(setup_log)!r}, 'a', encoding='utf-8') as fh:\n"
+                "        fh.write(json.dumps(args) + '\\n')\n"
+                "    for req in ('--journal', '--port', '-y', '--skip-models', '--skip-brain', '--skip-skills', '--skip-service', '--skip-wrapper', '--skip-path'):\n"
+                "        if req not in args:\n"
+                "            sys.stderr.write(f'missing {req}\\n')\n"
+                "            sys.exit(2)\n"
+                "    jdir = pathlib.Path(args[args.index('--journal') + 1])\n"
+                "    accept = '--accept-existing-journal' in args\n"
+                "    if jdir.exists() and not accept:\n"
+                "        sys.stderr.write('journal already exists without --accept-existing-journal\\n')\n"
+                "        sys.exit(3)\n"
+                "    jdir.mkdir(parents=True, exist_ok=True)\n"
+                "    marker = pathlib.Path(os.environ['HOME']) / '.config' / 'solstone' / 'e2e-bound.marker'\n"
+                "    marker.parent.mkdir(parents=True, exist_ok=True)\n"
+                "    marker.write_text(str(jdir), encoding='utf-8')\n"
+                "    sys.exit(0)\n"
+                "sys.exit(1)\n",
                 encoding="utf-8",
             )
             os.chmod(bin_dir / "solstone", 0o755)
             (bin_dir / "solstone-core").write_text(
                 f"#!{sys.executable}\n"
-                "import http.server, json, signal, sys\n"
+                "import http.server, json, os, pathlib, signal, sys\n"
                 "args = sys.argv[1:]\n"
                 'if args == ["--version"]:\n'
                 '    print("solstone-core 2.0.106")\n'
@@ -494,6 +518,10 @@ class InstalledE2ETests(unittest.TestCase):
                 '    print("help ok")\n'
                 "    sys.exit(0)\n"
                 'if args and args[0] == "supervisor":\n'
+                "    marker = pathlib.Path(os.environ['HOME']) / '.config' / 'solstone' / 'e2e-bound.marker'\n"
+                "    if not marker.is_file():\n"
+                "        sys.stderr.write('saved binding: open storage directory: No such file or directory\\n')\n"
+                "        sys.exit(75)\n"
                 f"    with open({str(argv_log)!r}, 'a', encoding='utf-8') as fh:\n"
                 "        fh.write(json.dumps(args) + '\\n')\n"
                 "    port = int(args[-1])\n"
@@ -546,6 +574,16 @@ class InstalledE2ETests(unittest.TestCase):
             ]
             # 1 for daemon-health + 2 for upgrade-safety restart cycle
             self.assertEqual(len(sup_invocations), 3)
+            setup_invocations = [
+                json.loads(line)
+                for line in setup_log.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            # 1 fresh setup for daemon-health + 1 fresh + 1 --accept-existing-journal rebind for upgrade-safety
+            self.assertEqual(len(setup_invocations), 3)
+            self.assertNotIn("--accept-existing-journal", setup_invocations[0])
+            self.assertNotIn("--accept-existing-journal", setup_invocations[1])
+            self.assertIn("--accept-existing-journal", setup_invocations[2])
             for inv in sup_invocations:
                 self.assertIn("--direct-port", inv)
                 self.assertIn("--no-spl", inv)
@@ -789,6 +827,11 @@ class InstalledE2ETests(unittest.TestCase):
             bad_bin = root / "bad-sup-bin"
             bad_bin.mkdir()
             child_pid_file = root / "grandchild.pid"
+            (bad_bin / "solstone").write_text(
+                "#!/bin/sh\nexit 0\n",
+                encoding="utf-8",
+            )
+            os.chmod(bad_bin / "solstone", 0o755)
             (bad_bin / "solstone-core").write_text(
                 f"#!{sys.executable}\n"
                 "import http.server, subprocess, sys\n"
@@ -822,6 +865,126 @@ class InstalledE2ETests(unittest.TestCase):
                 bin_dir=None, port=None, direct_port=None, require_live=True,
             )
             self.assertEqual(v_req, "FAIL")
+
+            # 8. Failing `solstone journal setup` or missing launcher fails closed before supervisor launch
+            fail_setup_bin = root / "fail-setup-bin"
+            fail_setup_bin.mkdir()
+            sup_ran_flag = root / "sup-should-not-run.flag"
+            (fail_setup_bin / "solstone").write_text(
+                "#!/bin/sh\necho 'setup boom' >&2\nexit 1\n",
+                encoding="utf-8",
+            )
+            os.chmod(fail_setup_bin / "solstone", 0o755)
+            (fail_setup_bin / "solstone-core").write_text(
+                f"#!/bin/sh\ntouch {str(sup_ran_flag)!r}\nexit 0\n",
+                encoding="utf-8",
+            )
+            os.chmod(fail_setup_bin / "solstone-core", 0o755)
+            v_sfail, det_sfail = mod.check_daemon_health(
+                repo_root=repo, bin_dir=fail_setup_bin, port=None, direct_port=None, require_live=True
+            )
+            self.assertEqual(v_sfail, "FAIL", det_sfail)
+            self.assertIn("solstone journal setup exited 1", str(det_sfail["errors"]))
+            self.assertIn("setup boom", det_sfail.get("setup", {}).get("stderr_tail", ""))
+            self.assertFalse(sup_ran_flag.exists(), "supervisor launched despite failed setup")
+
+            no_launcher_bin = root / "no-launcher-bin"
+            no_launcher_bin.mkdir()
+            (no_launcher_bin / "solstone-core").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            os.chmod(no_launcher_bin / "solstone-core", 0o755)
+            v_nol, det_nol = mod.check_upgrade_safety(
+                platform="linux", manifest=md_up, served_dist_dir=None,
+                bin_dir=no_launcher_bin, port=None, direct_port=None, require_live=True,
+            )
+            self.assertEqual(v_nol, "FAIL", det_nol)
+            self.assertIn("solstone launcher missing or symlinked", str(det_nol["errors"]))
+
+            # 9. Symlinked launcher refused, shadowed/relative PATH sanitized, timeout reaps PGID fast
+            sym_bin = root / "sym-launcher-bin"
+            sym_bin.mkdir()
+            real_target = root / "real-solstone"
+            real_target.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            os.chmod(real_target, 0o755)
+            os.symlink(real_target, sym_bin / "solstone")
+            sym_home = root / "sym-home"
+            sym_home.mkdir()
+            sym_errs, _ = mod._bind_isolated_installation(
+                bin_dir=sym_bin,
+                home_dir=sym_home,
+                journal_dir=root / "sym-journal",
+                port=mod._alloc_ephemeral_port(set()),
+            )
+            self.assertTrue(any("missing or symlinked" in e for e in sym_errs), sym_errs)
+
+            # Shadowed host PATH (earlier dummy solstone + relative segment) gets bin_dir prepended
+            shadow_dir = root / "shadow-path"
+            shadow_dir.mkdir()
+            (shadow_dir / "solstone").write_text("#!/bin/sh\nexit 99\n", encoding="utf-8")
+            os.chmod(shadow_dir / "solstone", 0o755)
+            path_bin = root / "path-check-bin"
+            path_bin.mkdir()
+            captured_path_file = root / "captured-path.txt"
+            (path_bin / "solstone").write_text(
+                f"#!{sys.executable}\n"
+                "import os, sys\n"
+                f"open({str(captured_path_file)!r}, 'w', encoding='utf-8').write(os.environ.get('PATH', ''))\n"
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+            os.chmod(path_bin / "solstone", 0o755)
+            path_home = root / "path-home"
+            path_home.mkdir()
+            old_path = os.environ.get("PATH")
+            os.environ["PATH"] = os.pathsep.join([str(shadow_dir), "./rel-seg", old_path or ""])
+            try:
+                path_errs, _ = mod._bind_isolated_installation(
+                    bin_dir=path_bin,
+                    home_dir=path_home,
+                    journal_dir=root / "path-journal",
+                    port=mod._alloc_ephemeral_port(set()),
+                )
+            finally:
+                if old_path is None:
+                    os.environ.pop("PATH", None)
+                else:
+                    os.environ["PATH"] = old_path
+            self.assertEqual(path_errs, [])
+            seen_entries = captured_path_file.read_text(encoding="utf-8").split(os.pathsep)
+            self.assertEqual(seen_entries[0], str(path_bin.resolve()))
+            self.assertTrue(all(os.path.isabs(e) for e in seen_entries), seen_entries)
+
+            # Timeout kills PGID grandchild quickly and reports timed out
+            slow_bin = root / "slow-setup-bin"
+            slow_bin.mkdir()
+            setup_gpid_file = root / "setup-grandchild.pid"
+            (slow_bin / "solstone").write_text(
+                f"#!{sys.executable}\n"
+                "import subprocess, sys, time\n"
+                "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+                f"open({str(setup_gpid_file)!r}, 'w', encoding='utf-8').write(str(child.pid))\n"
+                "time.sleep(60)\n",
+                encoding="utf-8",
+            )
+            os.chmod(slow_bin / "solstone", 0o755)
+            slow_home = root / "slow-home"
+            slow_home.mkdir()
+            import time as _time
+            t0 = _time.monotonic()
+            t_errs, t_det = mod._bind_isolated_installation(
+                bin_dir=slow_bin,
+                home_dir=slow_home,
+                journal_dir=root / "slow-journal",
+                port=mod._alloc_ephemeral_port(set()),
+                timeout_s=0.4,
+            )
+            elapsed = _time.monotonic() - t0
+            self.assertLess(elapsed, 5.0, f"timeout cleanup took {elapsed:.2f}s")
+            self.assertTrue(any("timed out" in e for e in t_errs), t_errs)
+            self.assertIsNone(t_det.get("exit_code"))
+            self.assertTrue(setup_gpid_file.is_file(), "setup grandchild pid was not written")
+            sgpid = int(setup_gpid_file.read_text(encoding="utf-8").strip())
+            with self.assertRaises(ProcessLookupError):
+                os.kill(sgpid, 0)
 
 
 if __name__ == "__main__":
