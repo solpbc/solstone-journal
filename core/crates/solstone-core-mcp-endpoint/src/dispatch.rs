@@ -556,6 +556,7 @@ pub(crate) fn kind_reason(kind: AdmittedCategory) -> Reason {
         AdmittedCategory::Transcripts => Reason::ReadTranscripts,
         AdmittedCategory::AudioMedia => Reason::ReadAudioMedia,
         AdmittedCategory::Messages => Reason::ReadMessages,
+        AdmittedCategory::Social => Reason::ReadSocial,
         AdmittedCategory::Transactions => Reason::ReadTransactions,
         AdmittedCategory::Entities => Reason::ReadEntities,
         AdmittedCategory::ProfilePics => Reason::ReadProfilePics,

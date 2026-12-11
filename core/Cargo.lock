@@ -5963,6 +5963,7 @@ dependencies = [
 name = "solstone-core-import"
 version = "2.0.107"
 dependencies = [
+ "cid",
  "file-format",
  "getrandom 0.3.4",
  "jiff 1.0.0",
@@ -6790,6 +6791,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "solstone-core-auth-flow",
+ "solstone-core-dns",
  "solstone-core-journal-io",
  "solstone-core-sign-in-custody",
  "subtle",
@@ -7042,6 +7044,7 @@ dependencies = [
  "solstone-core-facets",
  "solstone-core-format",
  "solstone-core-home",
+ "solstone-core-import",
  "solstone-core-indexer-query",
  "solstone-core-indexer-store",
  "solstone-core-indexer-todo",

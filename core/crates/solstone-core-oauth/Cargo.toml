@@ -23,6 +23,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 solstone-core-auth-flow.workspace = true
+solstone-core-dns.workspace = true
 solstone-core-journal-io.workspace = true
 solstone-core-sign-in-custody.workspace = true
 subtle.workspace = true

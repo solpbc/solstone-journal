@@ -17,6 +17,7 @@ pub enum Kind {
     Transcripts,
     AudioMedia,
     Messages,
+    Social,
     Transactions,
     Notes,
     Documents,
@@ -152,6 +153,17 @@ pub const KINDS: &[KindSpec] = &[
         permission_copy: Some(PermissionCopy::catalog(
             "journal.window.agents.permission.kind.messages.label",
             "journal.window.agents.permission.kind.messages.description",
+        )),
+        checked_by_default: false,
+    },
+    KindSpec {
+        kind: Kind::Social,
+        stored_word: "social",
+        permission: Some(AdmittedCategory::Social),
+        query_alias: Some("Social"),
+        permission_copy: Some(PermissionCopy::catalog(
+            "journal.window.agents.permission.kind.social.label",
+            "journal.window.agents.permission.kind.social.description",
         )),
         checked_by_default: false,
     },
@@ -455,7 +467,7 @@ pub fn permission_words() -> impl Iterator<Item = &'static str> {
 #[must_use]
 pub fn everything_permission_words() -> Vec<String> {
     let mut words: Vec<String> = permission_kinds()
-        .filter(|spec| spec.kind != Kind::Shared)
+        .filter(|spec| !matches!(spec.kind, Kind::Shared | Kind::Social))
         .map(|spec| spec.stored_word.to_owned())
         .collect();
     record_profile_pics_choice(&mut words);
@@ -617,6 +629,9 @@ fn permission_for_spec(
     let IndexDisposition::Admitted { .. } = spec.disposition else {
         return None;
     };
+    if super::segment_items::social_path(path) && !path.contains("/talents/") {
+        return Some(AdmittedCategory::Social);
+    }
     if super::conversation::unresolved_markdown(path) {
         return Some(AdmittedCategory::Transcripts);
     }
@@ -713,6 +728,9 @@ pub fn additional_indexed_permission(path: &str) -> Option<AdmittedCategory> {
 /// The segment reader calls this only for a file already eligible on that
 /// route. A producer-marked speech file can have an arbitrary basename.
 pub fn segment_file_permission(path: &str) -> AdmittedCategory {
+    if super::segment_items::social_path(path) {
+        return AdmittedCategory::Social;
+    }
     if body_material::is_body_path(path)
         || path.ends_with("/body.jsonl")
         || path.ends_with("/workout.json")
@@ -739,6 +757,25 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn social_material_requires_its_own_explicit_grant() {
+        let coordinate = format!("20261211/import.bluesky.{}/120000_1", "a".repeat(64));
+        let image = format!("items/{}/image_transcript.md", "b".repeat(64));
+        for file in ["social_transcript.md", &image] {
+            let path = format!("{coordinate}/{file}");
+            assert_eq!(
+                agent_indexed_permission(None, &path),
+                Some(AdmittedCategory::Social)
+            );
+            assert_eq!(segment_file_permission(&path), AdmittedCategory::Social);
+        }
+        assert!(!default_permission_words().any(|word| word == "social"));
+        assert_eq!(
+            agent_indexed_permission(None, &format!("{coordinate}/social.json")),
+            None
+        );
+    }
 
     #[test]
     fn shared_memories_are_opt_in_only_in_builds_with_social_memory() {
@@ -957,6 +994,7 @@ mod tests {
                 (Kind::Transcripts, Some("transcripts")),
                 (Kind::AudioMedia, Some("audio_media")),
                 (Kind::Messages, Some("messages")),
+                (Kind::Social, Some("social")),
                 (Kind::Transactions, Some("transactions")),
                 (Kind::Entities, Some("entities")),
                 (Kind::ProfilePics, Some("profile_pics")),

@@ -752,6 +752,18 @@ fn run_sync(
         "oura" => crate::body_commands::sync_oura(&body_command(options), journal_path),
         "garmin" => crate::body_commands::sync_garmin(&body_command(options), journal_path),
         "plaud" => run_plaud_sync(journal_path, options),
+        "bluesky" => {
+            use solstone_core_import::bluesky::{store, sync};
+            let result = if options.save && !options.dry_run {
+                sync::all(journal_path).and_then(|()| store::status(journal_path))
+            } else {
+                store::status(journal_path)
+            };
+            match result {
+                Ok(status) => success(format!("{status}\n")),
+                Err(error) => failure("", error.code(), 1),
+            }
+        }
         "granola" => {
             let result = if options.save && !options.dry_run {
                 solstone_core_import::granola::sync(journal_path)

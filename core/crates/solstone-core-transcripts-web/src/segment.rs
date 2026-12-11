@@ -784,6 +784,9 @@ fn prepare_segment_localized_with(
             );
         }
     }
+    if let Some(item) = solstone_core_import::bluesky::reader::segment(root, day, stream, key) {
+        payload["social_items"] = json!([item]);
+    }
     if stream.starts_with(GRANOLA_STREAM_PREFIX)
         && let Some(note) = granola_context(&dir)
         && let Some(obj) = payload.as_object_mut()

@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+use super::{
+    landing::PREFIX,
+    repository::{Record, Repository},
+    store::{self, Error, Result},
+};
+use rusqlite::{Connection, params};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use solstone_core_format::content::segment_items::{self, AttachmentInput};
+use solstone_core_journal_io::{AtomicWriteOptions, JsonWriteOptions, LockOptions};
+use solstone_core_oauth::{atproto_client::xrpc_url, ssrf::HttpRequest};
+use std::path::Path;
+
+fn blobs(r: &Record) -> Vec<(&'static str, &Value, &Value)> {
+    let v = &r.value;
+    let embed = &v["embed"];
+    let m = embed.get("media").unwrap_or(embed);
+    let mut blobs = Vec::new();
+    for img in m["images"].as_array().into_iter().flatten() {
+        blobs.push(("image", &img["image"], img));
+    }
+    if let Some(video) = m.get("video") {
+        blobs.push(("video", video, m));
+    }
+    for track in m["captions"].as_array().into_iter().flatten() {
+        blobs.push(("caption", &track["file"], track));
+    }
+    if let Some(cover) = v.get("coverImage") {
+        blobs.push(("image", cover, cover));
+    }
+    if let Some(card) = m.get("external") {
+        blobs.push(("link_card", &card["thumb"], card));
+    }
+    blobs
+}
+pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Value> {
+    let mut entries=blobs(record).into_iter().map(|(kind,blob,context)|json!({
+        "kind":kind,"cid":blob.pointer("/ref/$link"),"alt":context["alt"],"caption":context["lang"],
+        "url":context["uri"],"title":context["title"],"description":context["description"],
+        "state":if blob.is_object(){"pending"}else if kind=="link_card"{"ready"}else{"unsupported"}
+    })).collect::<Vec<_>>();
+    for entry in &mut entries {
+        let Some(cid) = entry["cid"].as_str() else {
+            continue;
+        };
+        let id = store::identity_key(&format!("{}#{cid}", record.uri));
+        let state = db
+            .query_row("SELECT state FROM media WHERE id=?", [&id], |r| {
+                r.get::<_, String>(0)
+            })
+            .unwrap_or_else(|_| "unsupported".into());
+        let public_state = if state == "received" {
+            if segment_items::published_item(segment, &id).is_some() {
+                "ready"
+            } else if let Some(result) = segment_items::read_state(segment, &id) {
+                if result.settled { "failed" } else { "pending" }
+            } else if entry["kind"] == "video" {
+                let processed = std::fs::read_dir(segment)
+                    .ok()
+                    .into_iter()
+                    .flatten()
+                    .flatten()
+                    .any(|e| {
+                        e.file_name().to_str().is_some_and(|name| {
+                            name.starts_with(&format!("social_{id}")) && name.ends_with(".jsonl")
+                        })
+                    });
+                if processed { "ready" } else { "pending" }
+            } else {
+                "pending"
+            }
+        } else {
+            &state
+        };
+        entry["state"] = json!(public_state);
+        if let Some(path) = segment_items::published_item(segment, &id)
+            && let Some(name) = path.file_name().and_then(|n| n.to_str())
+        {
+            entry["item_ref"] = json!(id);
+            entry["transcript"] = json!(name);
+        }
+    }
+    let e = &record.value["embed"];
+    let m = e.get("media").unwrap_or(e);
+    if m.is_object() && entries.is_empty() && m["$type"] != "app.bsky.embed.record" {
+        entries.push(json!({"kind":"unsupported","state":"unsupported"}));
+    }
+    entries
+}
+pub(super) fn register(db: &Connection, id: &str, record: &Record) -> Result<()> {
+    let mut keep = std::collections::BTreeSet::new();
+    for (kind, blob, _) in blobs(record) {
+        let (Some(cid), Some(mime), Some(size)) = (
+            blob.pointer("/ref/$link").and_then(Value::as_str),
+            blob["mimeType"].as_str(),
+            blob["size"].as_u64(),
+        ) else {
+            continue;
+        };
+        if cid.parse::<cid::Cid>().is_err() {
+            continue;
+        }
+        let key = store::identity_key(&format!("{}#{cid}", record.uri));
+        keep.insert(key.clone());
+        let supported = match kind {
+            "image" | "link_card" => matches!(
+                mime,
+                "image/jpeg" | "image/png" | "image/webp" | "image/gif"
+            ),
+            "video" => mime == "video/mp4",
+            "caption" => mime == "text/vtt",
+            _ => false,
+        };
+        let state = if supported && size <= 100 * 1024 * 1024 {
+            "pending"
+        } else {
+            "unsupported"
+        };
+        db.execute(
+            "INSERT INTO media(id,item,cid,mime,bytes,state) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state WHERE media.state='superseded'",
+            params![key, id, cid, mime, size as i64, state],
+        )?;
+    }
+    let old = db
+        .prepare("SELECT id FROM media WHERE item=?")?
+        .query_map([id], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for key in old.into_iter().filter(|key| !keep.contains(key)) {
+        db.execute("UPDATE media SET state='superseded' WHERE id=?", [key])?;
+    }
+    Ok(())
+}
+pub(super) fn fetch(
+    root: &Path,
+    db: &mut Connection,
+    repo: &Repository<'_>,
+    generation: i64,
+) -> Result<()> {
+    let did = &repo.identity.did;
+    let rows=db.prepare("SELECT media.id,item,media.cid,mime,bytes,day,segment FROM media JOIN items ON items.id=media.item WHERE did=? AND state IN ('pending','missing') ORDER BY last_try,media.id LIMIT 64")?
+        .query_map([did],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?,r.get::<_,u32>(4)? as usize,r.get::<_,String>(5)?,r.get::<_,String>(6)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+    for (id, item, cid, mime, size, day, segment) in rows {
+        store::fence(db, did, generation)?;
+        let stream = format!("{PREFIX}{item}");
+        let dir = solstone_core_segment::SegmentDir::resolve(root, &day, &segment, &stream)
+            .map_err(|_| Error::Storage)?;
+        if !dir.path().join(super::landing::SNAPSHOT).is_file()
+            || solstone_core_segment::owner_deleted(dir.path()).map_err(|_| Error::Storage)?
+        {
+            continue;
+        }
+        let url = xrpc_url(
+            &repo.identity.pds,
+            "com.atproto.sync.getBlob",
+            &[("did", did), ("cid", &cid)],
+        );
+        let req = HttpRequest::get(url).with_max_body_bytes(size.max(16384));
+        let response = repo.http.send(&req);
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        store::fence(&tx, did, generation)?;
+        let timestamp = jiff::Timestamp::now().as_second();
+        tx.execute(
+            "UPDATE media SET last_try=? WHERE id=?",
+            params![timestamp, id],
+        )?;
+        let Ok(response) = response else {
+            tx.commit()?;
+            continue;
+        };
+        if response.status != 200 {
+            if matches!(response.status, 404 | 410) {
+                tx.execute("UPDATE media SET state='missing' WHERE id=?", [id])?;
+            }
+            tx.commit()?;
+            if response.status == 429 {
+                return Err(Error::Limited);
+            }
+            continue;
+        }
+        let hash = cid::multihash::Multihash::<64>::wrap(0x12, &Sha256::digest(&response.body))
+            .map_err(|_| Error::Response)?;
+        if size != response.body.len() || cid::Cid::new_v1(0x55, hash).to_string() != cid {
+            tx.execute("UPDATE media SET state='failed' WHERE id=?", [id])?;
+            tx.commit()?;
+            continue;
+        }
+        let raw_name = if mime == "video/mp4" {
+            format!("social_{id}_screen.mp4")
+        } else {
+            segment_items::raw_attachment_filename(
+                &id,
+                if mime == "text/vtt" {
+                    "captions.txt"
+                } else {
+                    "image"
+                },
+                if mime == "text/vtt" {
+                    "text/plain"
+                } else {
+                    &mime
+                },
+            )
+            .ok_or(Error::Response)?
+        };
+        let raw = dir.path().join(&raw_name);
+        {
+            let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
+                [raw.clone()],
+                LockOptions::default(),
+            )
+            .map_err(|_| Error::Storage)?;
+            let _guard = claims.commit(dir.path()).map_err(|_| Error::Changed)?;
+            if mime != "video/mp4" {
+                let dest = dir.path().join("items").join(&id);
+                solstone_core_journal_io::create_directory_with_mode(&dest, 0o700)
+                    .map_err(|_| Error::Storage)?;
+                solstone_core_journal_io::write_json(
+                    dest.join(segment_items::INPUT_FILE),
+                    &AttachmentInput {
+                        name: raw_name.clone(),
+                        mime: if mime == "text/vtt" {
+                            "text/plain".into()
+                        } else {
+                            mime.clone()
+                        },
+                        keep_original: false,
+                    },
+                    JsonWriteOptions {
+                        mode: Some(0o600),
+                        ..Default::default()
+                    },
+                )
+                .map_err(|_| Error::Storage)?;
+            }
+            solstone_core_journal_io::atomic_replace(
+                &raw,
+                &response.body,
+                AtomicWriteOptions { mode: Some(0o600) },
+            )
+            .map_err(|_| Error::Storage)?;
+        }
+        super::landing::publish(root, &item, &day, &segment, &stream, &[raw])?;
+        tx.execute("UPDATE media SET state='received' WHERE id=?", [id])?;
+        tx.commit()?;
+    }
+    Ok(())
+}

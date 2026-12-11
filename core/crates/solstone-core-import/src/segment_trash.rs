@@ -473,6 +473,8 @@ impl Kind for ImportSegments<'_> {
             stream: stream.clone(),
             segment: segment.clone(),
         };
+        crate::bluesky::landing::expire(journal, stream)
+            .map_err(|error| error.code().to_owned())?;
         crate::made_from::suppress_segment_photo_receipts(journal, &coord, Some(&held))?;
         crate::folder_erasure::prepare_permanent(journal, item, &held)
     }

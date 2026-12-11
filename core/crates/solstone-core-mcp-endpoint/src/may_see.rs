@@ -417,6 +417,13 @@ pub(crate) fn segment_shown_within(
     name: &str,
     segment: &Segment,
 ) -> Option<(BTreeSet<String>, Vec<String>)> {
+    if solstone_core_format::content::segment_items::social_stream(stream)
+        && !boundary
+            .categories()
+            .contains(&solstone_core_indexer_query::AdmittedCategory::Social)
+    {
+        return None;
+    }
     let classification = classify_source(
         journal_root,
         &segment_assignment_probe_path(day, stream, name),

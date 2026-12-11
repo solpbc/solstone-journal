@@ -31,6 +31,7 @@ path = "tests/import_text.rs"
 unsafe_code = "deny"
 
 [dependencies]
+cid = "0.11.3"
 solstone-core-https.workspace = true
 solstone-core-entity.workspace = true
 jiff.workspace = true

@@ -237,6 +237,17 @@ pub trait HandleDns: Send + Sync {
     fn txt(&self, name: &str) -> Option<Vec<String>>;
 }
 
+const TXT_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Asks the system resolvers for a handle's `_atproto` TXT record.
+pub struct SystemHandleDns;
+
+impl HandleDns for SystemHandleDns {
+    fn txt(&self, name: &str) -> Option<Vec<String>> {
+        solstone_core_dns::lookup_txt(name, TXT_TIMEOUT).ok()
+    }
+}
+
 /// Resolves handles by their HTTPS well-known file alone.
 pub struct NoHandleDns;
 

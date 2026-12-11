@@ -325,38 +325,7 @@ fn sign_in(out: &Output<'_>, net: &Net, journal: &Path, who: &str) -> Result<(),
     Ok(())
 }
 
-/// Validates a broker-supplied redirect URI against the redirect URIs registered
-/// in `https://solstone.app/oauth-client-metadata.json`:
-/// `app.solstone:/callback`, `http://127.0.0.1:<port>/callback`, or
-/// `http://[::1]:<port>/callback` (ephemeral non-privileged port `1024..=65535`).
-pub fn is_allowed_hosted_redirect_uri(uri: &str) -> bool {
-    if uri == "app.solstone:/callback" {
-        return true;
-    }
-    let Some(rest) = uri.strip_prefix("http://") else {
-        return false;
-    };
-    if rest.contains(['?', '#', '@', '\\']) || rest.bytes().any(|b| !b.is_ascii_graphic()) {
-        return false;
-    }
-    let Some((authority, path)) = rest.split_once('/') else {
-        return false;
-    };
-    if path != "callback" {
-        return false;
-    }
-    let port_str = if let Some(p) = authority.strip_prefix("127.0.0.1:") {
-        p
-    } else if let Some(p) = authority.strip_prefix("[::1]:") {
-        p
-    } else {
-        return false;
-    };
-    !port_str.is_empty()
-        && !port_str.starts_with('0')
-        && port_str.bytes().all(|b| b.is_ascii_digit())
-        && port_str.parse::<u16>().is_ok_and(|port| port >= 1024)
-}
+pub use solstone_core_oauth::callback::is_allowed_hosted_redirect_uri;
 
 struct Attempt {
     pending: PendingAuthorization,

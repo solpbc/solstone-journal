@@ -125,7 +125,7 @@ pub const IMPORTERS: &[ImporterRow] = &[
     },
 ];
 
-const BACKENDS: &[&str] = &["plaud", "oura", "granola", "garmin", "email"];
+const BACKENDS: &[&str] = &["plaud", "oura", "granola", "garmin", "email", "bluesky"];
 
 /// What a retired notes-folder form tells the owner instead of importing.
 pub const NOTES_FOLDER_IMPORT_RETIRED: &str = "importing a folder of notes is gone; an Obsidian vault comes into your journal when you turn it on in the solstone app on the computer where the vault lives";

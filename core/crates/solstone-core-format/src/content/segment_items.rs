@@ -107,6 +107,23 @@ pub fn valid_id(id: &str) -> bool {
             .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
 }
 
+/// Bluesky assigns one stream to each stable AT record.
+pub fn social_stream(stream: &str) -> bool {
+    stream.strip_prefix("import.bluesky.").is_some_and(valid_id)
+}
+
+pub fn attachment_stream(stream: &str) -> bool {
+    stream == "import.email" || social_stream(stream)
+}
+
+pub fn social_path(relative: &str) -> bool {
+    let mut parts = relative
+        .strip_prefix("chronicle/")
+        .unwrap_or(relative)
+        .split('/');
+    parts.next().is_some_and(crate::segment::is_date_key) && parts.next().is_some_and(social_stream)
+}
+
 /// Parse a reserved raw attachment filename (`att_<64-lowercase-hex>.<1..=10-lowercase-alnum>`).
 pub fn parse_raw_attachment_name(name: &str) -> Option<(&str, &str)> {
     let rest = name.strip_prefix(RAW_PREFIX)?;
@@ -240,7 +257,7 @@ pub fn coordinate(relative: &str) -> Option<(&str, &str)> {
     let id = parts.next()?;
     let file = parts.next()?;
     (parts.next().is_none()
-        && stream == "import.email"
+        && attachment_stream(stream)
         && items == ITEMS_DIR
         && crate::segment::is_date_key(day)
         && crate::segment::segment_key(segment).as_deref() == Some(segment)
@@ -249,11 +266,12 @@ pub fn coordinate(relative: &str) -> Option<(&str, &str)> {
     .then_some((id, file))
 }
 
-fn is_email_segment_dir(segment: &Path) -> bool {
+fn is_attachment_segment_dir(segment: &Path) -> bool {
     segment
         .parent()
         .and_then(Path::file_name)
-        .is_some_and(|stream| stream == "import.email")
+        .and_then(|stream| stream.to_str())
+        .is_some_and(attachment_stream)
 }
 
 fn read_regular_bounded(path: &Path, max_bytes: usize) -> Option<Vec<u8>> {
@@ -266,7 +284,7 @@ fn read_regular_bounded(path: &Path, max_bytes: usize) -> Option<Vec<u8>> {
 }
 
 fn item_dir_regular(segment: &Path, id: &str) -> Option<PathBuf> {
-    if !valid_id(id) || !is_email_segment_dir(segment) {
+    if !valid_id(id) || !is_attachment_segment_dir(segment) {
         return None;
     }
     let items = segment.join(ITEMS_DIR);
@@ -289,7 +307,7 @@ pub fn published_item(segment: &Path, id: &str) -> Option<PathBuf> {
 
 /// Return all non-symlink regular `att_<id>.<ext>` files directly under `segment`, sorted.
 pub fn find_all_raw_attachments(segment: &Path, id: &str) -> Vec<PathBuf> {
-    if !valid_id(id) || !is_email_segment_dir(segment) {
+    if !valid_id(id) || !is_attachment_segment_dir(segment) {
         return Vec::new();
     }
     let Ok(entries) = fs::read_dir(segment) else {
@@ -371,7 +389,7 @@ pub fn phase1_index_key(sent_key: &str, is_reply_to: bool, raw_index: usize) -> 
 
 /// Read `items/index.json` mapping legacy Phase 1 `(sent_key, side, raw_index)` to `attachment_id`.
 pub fn read_phase1_index(segment: &Path) -> BTreeMap<String, String> {
-    if !is_email_segment_dir(segment) {
+    if !is_attachment_segment_dir(segment) {
         return BTreeMap::new();
     }
     let items = segment.join(ITEMS_DIR);
@@ -425,7 +443,7 @@ pub fn raw_attachment_is_complete(file: &Path) -> bool {
     let Some(segment) = file.parent() else {
         return false;
     };
-    if !is_email_segment_dir(segment) {
+    if !is_attachment_segment_dir(segment) {
         return false;
     }
     if !live_parent(segment) {
@@ -446,7 +464,7 @@ pub fn raw_attachment_is_complete(file: &Path) -> bool {
 /// (immediately due) so no raw file can be stranded.
 pub fn pending_raw_attachments(segment: &Path) -> PendingRawAttachments {
     let mut out = PendingRawAttachments::default();
-    if !is_email_segment_dir(segment) || !live_parent(segment) {
+    if !is_attachment_segment_dir(segment) || !live_parent(segment) {
         return out;
     }
     let Ok(entries) = fs::read_dir(segment) else {
@@ -756,7 +774,7 @@ pub fn live_parent(segment: &Path) -> bool {
 }
 
 pub fn list(segment: &Path) -> io::Result<Vec<PathBuf>> {
-    if !is_email_segment_dir(segment) || !live_parent(segment) {
+    if !is_attachment_segment_dir(segment) || !live_parent(segment) {
         return Ok(Vec::new());
     }
     let items = segment.join(ITEMS_DIR);

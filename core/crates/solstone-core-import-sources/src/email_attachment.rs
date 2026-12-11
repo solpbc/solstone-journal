@@ -69,9 +69,10 @@ pub fn process_raw_email_attachment_with(
     if segment
         .parent()
         .and_then(Path::file_name)
-        .is_none_or(|stream| stream != "import.email")
+        .and_then(|stream| stream.to_str())
+        .is_none_or(|stream| !segment_items::attachment_stream(stream))
     {
-        return Err("attachment is outside import.email stream".to_owned());
+        return Err("attachment is outside an attachment stream".to_owned());
     }
     if !segment_items::live_parent(segment) {
         return Ok(true);

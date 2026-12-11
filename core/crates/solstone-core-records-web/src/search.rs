@@ -384,6 +384,9 @@ fn search_response_with_index_in(
                     "idx": hit.metadata.idx,
                     "score": hit.score,
                 });
+                if let Some(item)=solstone_core_import::bluesky::reader::search_summary(journal_root,&hit.metadata.path) {
+                    hit_obj["social_item"]=item;
+                }
                 if let Some((id, _)) = solstone_core_format::content::segment_items::coordinate(&hit.metadata.path) {
                     let mut parts = hit.metadata.path.trim_start_matches("chronicle/").split('/');
                     if let (Some(day), Some("import.email"), Some(key)) = (parts.next(), parts.next(), parts.next()) {

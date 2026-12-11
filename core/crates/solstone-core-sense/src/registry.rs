@@ -227,7 +227,8 @@ pub fn is_email_attachment_raw(path: &Path) -> bool {
         .parent()
         .and_then(Path::parent)
         .and_then(Path::file_name)
-        .is_some_and(|n| n == "import.email")
+        .and_then(|n| n.to_str())
+        .is_some_and(solstone_core_format::content::segment_items::attachment_stream)
 }
 
 /// Resolve an email-attachment handler invocation to the exact raw media path under this journal.
@@ -252,7 +253,9 @@ pub fn is_journal_email_attachment(journal: &Path, file: &Path) -> bool {
         && day
             .to_str()
             .is_some_and(|s| s.len() == 8 && s.bytes().all(|b| b.is_ascii_digit()))
-        && stream == "import.email"
+        && stream
+            .to_str()
+            .is_some_and(solstone_core_format::content::segment_items::attachment_stream)
         && segment
             .to_str()
             .is_some_and(|s| segment_key(s).as_deref() == Some(s))

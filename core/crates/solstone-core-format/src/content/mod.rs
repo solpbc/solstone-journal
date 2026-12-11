@@ -343,6 +343,7 @@ pub enum AdmittedCategory {
     /// sub-option of `transcripts`, never standalone content.
     AudioMedia,
     Messages,
+    Social,
     Transactions,
     Entities,
     Facets,
@@ -570,6 +571,22 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         condition: FileCondition::Path,
         segment: None,
     },
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.bluesky.*/*/items/*/document_transcript.md",
+        Kind::Social,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.bluesky.*/*/items/*/note_transcript.md",
+        Kind::Social,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.bluesky.*/*/items/*/image_transcript.md",
+        Kind::Social,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.bluesky.*/*/items/*/screenshot_transcript.md",
+        Kind::Social,
+    ),
     segment_items::spec(
         "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.email/*/items/*/document_transcript.md",
         Kind::Documents,
@@ -904,6 +921,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
             basis: ScopeBasis::FacetOwned,
         },
         segment: None,
+    },
+    FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.bluesky.*/*/social_transcript.md",
+        format: FileFormat::Content(Family::Markdown),
+        classification: ContentResolution::Indexed(Family::Markdown),
+        kind: KindAssignment::Settled(Kind::Social),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
     },
     // Deterministic transaction records (receipts, invoices, statements, order
     // confirmations). Searchable and fetchable under the `transactions` grant,

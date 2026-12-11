@@ -73,6 +73,7 @@ const NOTHING: ToolRequirement = ToolRequirement {
 pub(crate) const SEGMENT_KINDS: &[AdmittedCategory] = &[
     AdmittedCategory::Screenshots,
     AdmittedCategory::Transcripts,
+    AdmittedCategory::Social,
     AdmittedCategory::Messages,
     AdmittedCategory::Transactions,
     AdmittedCategory::Body,
@@ -108,6 +109,7 @@ const FACETS: ToolRequirement = ToolRequirement {
 /// The kinds an activity's segments can supply verbatim source passages from.
 pub(crate) const ACTIVITY_SOURCE_KINDS: &[AdmittedCategory] = &[
     AdmittedCategory::Transcripts,
+    AdmittedCategory::Social,
     AdmittedCategory::Messages,
     AdmittedCategory::ScreenText,
     AdmittedCategory::Body,
@@ -136,6 +138,7 @@ const SEARCH: ToolRequirement = ToolRequirement {
         #[cfg(feature = "social-memory-dev")]
         AdmittedCategory::Shared,
         AdmittedCategory::Transcripts,
+        AdmittedCategory::Social,
         AdmittedCategory::Messages,
         AdmittedCategory::Transactions,
         AdmittedCategory::ScreenText,
@@ -2413,6 +2416,7 @@ mod tests {
         let categories: BTreeSet<AdmittedCategory> = [
             AdmittedCategory::Transcripts,
             AdmittedCategory::AudioMedia,
+            AdmittedCategory::Social,
             AdmittedCategory::Messages,
             AdmittedCategory::Transactions,
             AdmittedCategory::Entities,
