@@ -15,7 +15,7 @@ solstone-core-indexer-todo.workspace = true
 solstone-core-entity.workspace = true
 jiff.workspace = true
 log.workspace = true
-rusqlite.workspace = true
+rusqlite = { workspace = true, features = ["functions"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

@@ -387,6 +387,68 @@ fn a_recreated_path_is_indexed_and_a_present_directory_drops_only_missing_childr
 }
 
 #[test]
+fn directory_retries_then_prunes_declined_and_missing_paths_in_one_pass() {
+    let journal = Journal::new();
+    let directory = "facets/work/entities";
+    let declined = format!("{directory}/aux_%.lock");
+    let gone = format!("chronicle/{directory}/gone.lock");
+    let retained = format!("{directory}/.staging/preserved");
+    journal.save(&declined, "lock");
+    journal.save(&retained, "outside discovery");
+    for i in 0..16 {
+        journal.save(&format!("{directory}/extra-{i}.lock"), "lock");
+    }
+    let conn = open_index(journal.path()).unwrap();
+    for path in [&declined, &gone, &retained] {
+        conn.execute(
+            "INSERT INTO chunks(content,path) VALUES ('raw legacy row',?)",
+            [path],
+        )
+        .unwrap();
+    }
+    drop(conn);
+    enqueue_path(journal.path(), Path::new(directory)).unwrap();
+    let checks = std::cell::Cell::new(0);
+    let stopped = drain_with_checkpoint(journal.path(), DrainOptions::default(), &|| {
+        if root(journal.path())
+            .join("claimed")
+            .read_dir()
+            .is_ok_and(|mut claims| claims.next().is_some())
+        {
+            checks.set(checks.get() + 1);
+        }
+        if checks.get() >= 4 {
+            Err("test stop".into())
+        } else {
+            Ok(())
+        }
+    })
+    .unwrap();
+    assert!(stopped.timed_out);
+    assert_eq!(listed(journal.path())[0].attempts, 0);
+    let note = journal.save(NOTE, "resume kestrel");
+    enqueue_path(journal.path(), &note).unwrap();
+    let (report, sql) = crate::db::statement_log::capture(|| drain_now(journal.path()).unwrap());
+    assert_eq!(
+        (report.processed, report.failed, report.remaining.keys.len()),
+        (2, 0, 0)
+    );
+    assert!(chunks(journal.path(), &declined).is_empty());
+    assert!(chunks(journal.path(), &gone).is_empty());
+    assert_eq!(chunks(journal.path(), &retained).len(), 1);
+    assert!(
+        chunks(journal.path(), NOTE)
+            .iter()
+            .any(|s| s.contains("resume kestrel"))
+    );
+    let scans = sql
+        .iter()
+        .filter(|s| s.starts_with("SELECT rowid FROM chunks WHERE"))
+        .count();
+    assert_eq!(scans, 1, "all declined files share a single FTS prune");
+}
+
+#[test]
 fn non_notfound_stat_errors_keep_rows_then_drop_as_a_present_file_after_three_tries() {
     let journal = Journal::new();
     let source = journal.save(NOTE, "kestrel retained");

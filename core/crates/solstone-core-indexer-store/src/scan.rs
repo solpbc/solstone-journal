@@ -1421,12 +1421,26 @@ pub(crate) fn reconcile_path_admitted(
     hides: &mut HideCache,
     edges: &mut EdgeResolver,
 ) -> Result<&'static str, StoreError> {
+    let outcome = reconcile_source(journal, rel, admission, checkpoint, hides, edges)?;
+    if outcome != "indexed" {
+        crate::db::prune_by_paths_admitted(journal, &[rel], admission)?;
+    }
+    Ok(outcome)
+}
+
+/// Classify the current source. A directory walk can prune its declined
+/// children together after indexing the files it accepts.
+fn reconcile_source(
+    journal: &Path,
+    rel: &str,
+    admission: &IndexAdmission,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+    hides: &mut HideCache,
+    edges: &mut EdgeResolver,
+) -> Result<&'static str, StoreError> {
     let path = resolve_journal_path(journal, rel)?;
     match reconcile_metadata(&path) {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            crate::db::prune_by_paths_admitted(journal, &[rel], admission)?;
-            Ok("removed")
-        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok("removed"),
         Err(error) => Err(error.into()),
         Ok(metadata) if metadata.is_dir() => {
             reconcile_directory_admitted(journal, rel, &path, admission, checkpoint, hides, edges)?;
@@ -1435,16 +1449,10 @@ pub(crate) fn reconcile_path_admitted(
         Ok(metadata) if metadata.is_file() => {
             match rescan_file_admitted(journal, Path::new(rel), admission, hides, edges)? {
                 RescanFileStatus::Indexed { .. } => Ok("indexed"),
-                RescanFileStatus::Declined => {
-                    crate::db::prune_by_paths_admitted(journal, &[rel], admission)?;
-                    Ok("declined")
-                }
+                RescanFileStatus::Declined => Ok("declined"),
             }
         }
-        Ok(_) => {
-            crate::db::prune_by_paths_admitted(journal, &[rel], admission)?;
-            Ok("declined")
-        }
+        Ok(_) => Ok("declined"),
     }
 }
 
@@ -1492,6 +1500,7 @@ fn reconcile_directory_admitted(
     hides: &mut HideCache,
     edges: &mut EdgeResolver,
 ) -> Result<(), StoreError> {
+    let mut prune = BTreeSet::new();
     let mut directories = vec![directory.to_path_buf()];
     while let Some(directory) = directories.pop() {
         for child in fs::read_dir(directory)? {
@@ -1506,40 +1515,74 @@ fn reconcile_directory_admitted(
             } else if metadata.is_file() {
                 let child_rel = relative_to_journal(journal, &child.path())
                     .ok_or_else(|| StoreError::OutsideJournal(child.path()))?;
-                reconcile_path_admitted(journal, &child_rel, admission, checkpoint, hides, edges)?;
+                if reconcile_source(journal, &child_rel, admission, checkpoint, hides, edges)?
+                    != "indexed"
+                {
+                    prune.insert(child_rel);
+                }
             }
         }
     }
     // Rows can survive a directory move or a file removed from the destination.
     // Enumerate stored paths, then stat each; a permission error never prunes.
+    if !crate::db::db_path(journal).try_exists()? {
+        return Ok(());
+    }
     let conn = open_index_admitted(journal, admission, checkpoint)?;
-    let prefix = format!("{rel}/");
-    let paired = if let Some(rel) = rel.strip_prefix("chronicle/") {
-        format!("{rel}/")
-    } else {
-        format!("chronicle/{rel}/")
-    };
+    let paired = rel
+        .strip_prefix("chronicle/")
+        .map(str::to_owned)
+        .unwrap_or_else(|| format!("chronicle/{rel}"));
+    // '/' and '0' are adjacent bytes. These ranges include only descendants
+    // and can use the path indexes. Legacy FTS-only rows cost one scan here.
     let paths = {
-        let mut statement =
-            conn.prepare("SELECT path FROM files UNION SELECT path FROM edge_files")?;
+        let range = "(path >= ?1 AND path < ?2) OR (path >= ?3 AND path < ?4)";
+        let mut statement = conn.prepare(&format!(
+            "SELECT path FROM files WHERE {range} UNION SELECT path FROM edge_files WHERE {range}
+             UNION SELECT path FROM chunks WHERE {range}"
+        ))?;
         statement
-            .query_map([], |row| row.get::<_, String>(0))?
+            .query_map(
+                params![
+                    format!("{rel}/"),
+                    format!("{rel}0"),
+                    format!("{paired}/"),
+                    format!("{paired}0")
+                ],
+                |row| row.get::<_, String>(0),
+            )?
             .collect::<Result<Vec<_>, _>>()?
     };
     drop(conn);
+    let dir_prefix = format!("{rel}/");
+    let paired_prefix = format!("{paired}/");
     for path in paths {
-        if !path.starts_with(&prefix) && !path.starts_with(&paired) {
+        crate::db::admit_scan_journal(checkpoint)?;
+        let suffix = path
+            .strip_prefix(&dir_prefix)
+            .or_else(|| path.strip_prefix(&paired_prefix))
+            .expect("the range selects descendants");
+        let current = format!("{rel}/{suffix}");
+        // A declined file may have replaced a directory in an earlier index.
+        if prune.contains(&current)
+            || current
+                .match_indices('/')
+                .any(|(i, _)| prune.contains(&current[..i]))
+        {
             continue;
         }
-        crate::db::admit_scan_journal(checkpoint)?;
-        let absolute = resolve_journal_path(journal, &path)?;
-        match fs::metadata(absolute) {
+        match fs::metadata(resolve_journal_path(journal, &current)?) {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                crate::db::prune_by_paths_admitted(journal, &[&path], admission)?;
+                prune.insert(current);
             }
             Err(error) => return Err(error.into()),
             Ok(_) => {}
         }
+    }
+    if !prune.is_empty() {
+        crate::db::admit_scan_journal(checkpoint)?;
+        let targets = prune.iter().map(String::as_str).collect::<Vec<_>>();
+        crate::db::prune_by_paths_admitted(journal, &targets, admission)?;
     }
     Ok(())
 }

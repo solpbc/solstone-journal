@@ -10,6 +10,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - connected agents are now nudged to read your photos, imported screenshots, and profile pics in batches instead of one image at a time, to help cut repeated per-image approval prompts when building photo-heavy pages.
 
+### Fixed
+
+- search results could be hours out of date after you removed a person from a large journal.
+
 ## [2.0.107] - 2026-12-11
 
 ### Added

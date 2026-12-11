@@ -537,31 +537,37 @@ pub(crate) fn prune_by_paths_admitted(
         return Ok(None);
     }
     let mut conn = open_index_admitted(journal, admission, &|| Ok(()))?;
+    let Some(filter) = PruneFilter::new(&conn, rels)? else {
+        return Ok(Some(StreamPruneCounts::default()));
+    };
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let mut counts = StreamPruneCounts::default();
     let mut calendar_identities = std::collections::BTreeSet::new();
-    for rel in rels {
-        let Some(pred) = prune_path_predicate(rel) else {
-            continue;
-        };
-        // Calendar rows go through their notes first: a listing row filed
-        // under a removed note is replaced from the latest surviving note.
-        for path in select_prune_predicate_paths(&tx, "calendar_notes", &pred)? {
-            calendar_identities.extend(forget_calendar_path(&tx, &path)?);
-        }
-        delete_chunk_classifications_by_predicate(&tx, &pred)?;
-        let chunk_rowids = select_prune_predicate_rowids(&tx, "chunks", &pred)?;
-        delete_activity_provenance(&tx, &chunk_rowids)?;
-        delete_chunk_source_rowids(&tx, &chunk_rowids)?;
-        counts.chunks += execute_prune_predicate(&tx, "chunks", &pred)?;
-        execute_prune_predicate(&tx, "memory_originals", &pred)?;
-        execute_prune_predicate(&tx, "chunk_group_offset", &pred)?;
-        execute_prune_predicate(&tx, "screen_text_source", &pred)?;
-        counts.files += execute_prune_predicate(&tx, "files", &pred)?;
-        execute_prune_predicate(&tx, "edges", &pred)?;
-        execute_prune_predicate(&tx, "edge_lookups", &pred)?;
-        execute_prune_predicate(&tx, "edge_files", &pred)?;
+    for path in filter.select::<String>(&tx, "SELECT DISTINCT path FROM calendar_notes")? {
+        calendar_identities.extend(forget_calendar_path(&tx, &path)?);
     }
+    let rowids = filter.select::<i64>(&tx, "SELECT rowid FROM chunks")?;
+    delete_activity_provenance(&tx, &rowids)?;
+    delete_chunk_source_rowids(&tx, &rowids)?;
+    let mut counts = StreamPruneCounts::default();
+    {
+        let mut delete = tx.prepare("DELETE FROM chunks WHERE rowid=?")?;
+        for id in rowids {
+            counts.chunks += delete.execute([id])? as u64;
+        }
+    }
+    for table in [
+        "chunk_classification_facets",
+        "chunk_classification",
+        "memory_originals",
+        "chunk_group_offset",
+        "screen_text_source",
+        "edges",
+        "edge_lookups",
+        "edge_files",
+    ] {
+        filter.delete(&tx, table)?;
+    }
+    counts.files = filter.delete(&tx, "files")?;
     let relisted = relist(&tx, journal, &calendar_identities)?;
     relisted.mark_for_reindex(&tx)?;
     for warning in relisted.warnings {
@@ -994,114 +1000,78 @@ fn prune_path_predicate(rel: &str) -> Option<PrunePathPredicate> {
     })
 }
 
-fn select_prune_predicate_rowids(
-    conn: &Connection,
-    table: &str,
-    pred: &PrunePathPredicate,
-) -> Result<Vec<i64>, StoreError> {
-    let rowids = match &pred.shape2 {
-        Some((shape2_exact, shape2_prefix)) => {
-            let sql = format!(
-                "SELECT rowid FROM {table} WHERE path = ?1 OR path LIKE ?2 ESCAPE ?5 OR path = ?3 OR path LIKE ?4 ESCAPE ?5"
-            );
-            let mut statement = conn.prepare(&sql)?;
-            statement
-                .query_map(
-                    params![
-                        &pred.shape1_exact,
-                        &pred.shape1_prefix,
-                        shape2_exact,
-                        shape2_prefix,
-                        "\\",
-                    ],
-                    |row| row.get::<_, i64>(0),
-                )?
-                .collect::<Result<Vec<_>, _>>()?
-        }
-        None => {
-            let sql =
-                format!("SELECT rowid FROM {table} WHERE path = ?1 OR path LIKE ?2 ESCAPE ?3");
-            let mut statement = conn.prepare(&sql)?;
-            statement
-                .query_map(
-                    params![&pred.shape1_exact, &pred.shape1_prefix, "\\"],
-                    |row| row.get::<_, i64>(0),
-                )?
-                .collect::<Result<Vec<_>, _>>()?
-        }
-    };
-    Ok(rowids)
+struct PruneFilter {
+    predicate: &'static str,
+    args: Vec<String>,
 }
 
-fn select_prune_predicate_paths(
-    conn: &Connection,
-    table: &str,
-    pred: &PrunePathPredicate,
-) -> Result<Vec<String>, StoreError> {
-    let (sql, values): (String, Vec<&str>) = match &pred.shape2 {
-        Some((shape2_exact, shape2_prefix)) => (
-            format!(
-                "SELECT DISTINCT path FROM {table} WHERE path = ?1 OR path LIKE ?2 ESCAPE ?5 OR path = ?3 OR path LIKE ?4 ESCAPE ?5"
-            ),
-            vec![
-                pred.shape1_exact.as_str(),
-                pred.shape1_prefix.as_str(),
-                shape2_exact.as_str(),
-                shape2_prefix.as_str(),
-                "\\",
-            ],
-        ),
-        None => (
-            format!("SELECT DISTINCT path FROM {table} WHERE path = ?1 OR path LIKE ?2 ESCAPE ?3"),
-            vec![
-                pred.shape1_exact.as_str(),
-                pred.shape1_prefix.as_str(),
-                "\\",
-            ],
-        ),
-    };
-    let mut statement = conn.prepare(&sql)?;
-    Ok(statement
-        .query_map(rusqlite::params_from_iter(values), |row| row.get(0))?
-        .collect::<Result<Vec<_>, _>>()?)
-}
+impl PruneFilter {
+    fn new(conn: &Connection, rels: &[&str]) -> Result<Option<Self>, StoreError> {
+        let mut shapes = rels.iter().filter_map(|rel| prune_path_predicate(rel));
+        let Some(first) = shapes.next() else {
+            return Ok(None);
+        };
+        let Some(second) = shapes.next() else {
+            let mut args = vec![first.shape1_exact, first.shape1_prefix];
+            let predicate = if let Some((exact, prefix)) = first.shape2 {
+                args.extend([exact, prefix]);
+                "path=?1 OR path LIKE ?2 ESCAPE '\\' OR path=?3 OR path LIKE ?4 ESCAPE '\\'"
+            } else {
+                "path=?1 OR path LIKE ?2 ESCAPE '\\'"
+            };
+            return Ok(Some(Self { predicate, args }));
+        };
+        // Test each stored path once, regardless of how many files in a
+        // directory were declined. '=' is byte-exact; SQLite LIKE on the
+        // slash-delimited prefix folds ASCII letters only.
+        let exact: std::collections::HashSet<String> = [first, second]
+            .into_iter()
+            .chain(shapes)
+            .flat_map(|p| std::iter::once(p.shape1_exact).chain(p.shape2.map(|(exact, _)| exact)))
+            .collect();
+        let prefixes: std::collections::HashSet<_> =
+            exact.iter().map(|key| key.to_ascii_lowercase()).collect();
+        conn.create_scalar_function(
+            "pruned_path",
+            1,
+            rusqlite::functions::FunctionFlags::SQLITE_UTF8
+                | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
+            move |ctx| {
+                let Some(path) = ctx.get::<Option<String>>(0)? else {
+                    return Ok(false);
+                };
+                if exact.contains(&path) {
+                    return Ok(true);
+                }
+                let folded = path.to_ascii_lowercase();
+                Ok(folded
+                    .match_indices('/')
+                    .any(|(i, _)| prefixes.contains(&folded[..i])))
+            },
+        )?;
+        Ok(Some(Self {
+            predicate: "pruned_path(path)",
+            args: vec![],
+        }))
+    }
 
-fn execute_prune_predicate(
-    conn: &Connection,
-    table: &str,
-    pred: &PrunePathPredicate,
-) -> Result<u64, StoreError> {
-    let count = match &pred.shape2 {
-        Some((shape2_exact, shape2_prefix)) => {
-            let sql = format!(
-                "DELETE FROM {table} WHERE path = ?1 OR path LIKE ?2 ESCAPE ?5 OR path = ?3 OR path LIKE ?4 ESCAPE ?5"
-            );
-            conn.execute(
-                &sql,
-                params![
-                    &pred.shape1_exact,
-                    &pred.shape1_prefix,
-                    shape2_exact,
-                    shape2_prefix,
-                    "\\",
-                ],
-            )? as u64
-        }
-        None => {
-            let sql = format!("DELETE FROM {table} WHERE path = ?1 OR path LIKE ?2 ESCAPE ?3");
-            conn.execute(&sql, params![&pred.shape1_exact, &pred.shape1_prefix, "\\"])? as u64
-        }
-    };
-    Ok(count)
-}
+    fn select<T: rusqlite::types::FromSql>(
+        &self,
+        conn: &Connection,
+        select: &str,
+    ) -> Result<Vec<T>, StoreError> {
+        let mut statement = conn.prepare(&format!("{select} WHERE {}", self.predicate))?;
+        Ok(statement
+            .query_map(rusqlite::params_from_iter(&self.args), |row| row.get(0))?
+            .collect::<Result<_, _>>()?)
+    }
 
-fn delete_chunk_classifications_by_predicate(
-    conn: &Connection,
-    pred: &PrunePathPredicate,
-) -> Result<(), StoreError> {
-    execute_prune_predicate(conn, "chunk_classification_facets", pred)?;
-    execute_prune_predicate(conn, "chunk_classification", pred)?;
-    Ok(())
+    fn delete(&self, conn: &Connection, table: &str) -> Result<u64, StoreError> {
+        Ok(conn.execute(
+            &format!("DELETE FROM {table} WHERE {}", self.predicate),
+            rusqlite::params_from_iter(&self.args),
+        )? as u64)
+    }
 }
 
 pub fn chunk_classification_tables_exist(conn: &Connection) -> Result<bool, StoreError> {
@@ -2186,6 +2156,48 @@ CREATE TABLE edge_files(path TEXT PRIMARY KEY, mtime INTEGER);
         assert_eq!(integrity, "ok");
         conn.execute("INSERT INTO chunks(chunks) VALUES('integrity-check')", [])
             .expect("fts integrity check");
+    }
+
+    #[test]
+    fn batched_prune_matches_individual_sql_predicates() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute("CREATE TABLE paths(path TEXT)", []).unwrap();
+        for path in [
+            "facets/MiX",
+            "facets/mix",
+            "facets/MIX/file",
+            "facets/mix_more/file",
+            "chronicle/facets/mix/file",
+            "facets/ß_%",
+            "facets/ß_%/x",
+            "facets/SS_%/x",
+            "facets/ß02/x",
+            "Ä/file",
+            "ä/file",
+            "chronicle/Ä",
+        ] {
+            db.execute("INSERT INTO paths VALUES (?)", [path]).unwrap();
+        }
+        let roots = ["facets/MiX", "facets/ß_%", "chronicle/Ä"];
+        let select = "SELECT path FROM paths";
+        let mut expected = std::collections::BTreeSet::new();
+        for root in roots {
+            expected.extend(
+                PruneFilter::new(&db, &[root])
+                    .unwrap()
+                    .unwrap()
+                    .select::<String>(&db, select)
+                    .unwrap(),
+            );
+        }
+        let actual: std::collections::BTreeSet<_> = PruneFilter::new(&db, &roots)
+            .unwrap()
+            .unwrap()
+            .select::<String>(&db, select)
+            .unwrap()
+            .into_iter()
+            .collect();
+        assert_eq!(actual, expected);
     }
 
     #[test]
