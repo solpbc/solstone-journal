@@ -2496,6 +2496,11 @@ fn run_convey(
     options: ConveyOptions,
     #[cfg(windows)] admitted: Option<&solstone_core_system::process::AdmittedWindowsLaunch>,
 ) -> ExitCode {
+    #[cfg(all(feature = "tiles-dev", feature = "journal-mcp-endpoint"))]
+    solstone_core_convey_shell::register_tile_reader(
+        solstone_core_mcp_endpoint::tile_reads::Journal,
+        cfg!(feature = "tiles-mcp-dev"),
+    );
     let fixed_now = match options.clock.as_deref() {
         Some(raw) => match raw.parse::<jiff::Timestamp>() {
             Ok(ts) => Some(ts),

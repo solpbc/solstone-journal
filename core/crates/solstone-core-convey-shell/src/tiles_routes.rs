@@ -50,6 +50,30 @@ use solstone_core_tiles::{
 
 use crate::window_catalog::{response_locale, text};
 
+use solstone_core_tiles::envelope::TileOpHandler;
+
+// The host supplies a stateless reader before constructing Convey. Enabling
+// the viewer alone must never enable the optional agent endpoint.
+static READER: std::sync::OnceLock<(Arc<dyn TileOpHandler>, bool)> = std::sync::OnceLock::new();
+
+pub fn register_tile_reader(reader: impl TileOpHandler + 'static, authoring: bool) {
+    READER.get_or_init(|| (Arc::new(reader), authoring));
+}
+
+fn reader() -> Arc<dyn TileOpHandler> {
+    #[cfg(test)]
+    {
+        Arc::new(solstone_core_mcp_endpoint::tile_reads::Journal)
+    }
+    #[cfg(not(test))]
+    {
+        READER.get().map_or_else(
+            || Arc::new(solstone_core_tiles::envelope::EmptyOpHandler) as Arc<dyn TileOpHandler>,
+            |r| r.0.clone(),
+        )
+    }
+}
+
 const JSON_BODY_LIMIT: usize = 64 * 1024;
 
 #[derive(Clone)]
@@ -306,7 +330,7 @@ async fn list_tiles(
         }
         axum::Json(json!({
             "pins_rev": snap.pins_rev,
-            "authoring": cfg!(feature = "tiles-mcp-dev"),
+            "authoring": READER.get().is_some_and(|r|r.1),
             "suggested": suggested,
             "installed": installed,
         }))
@@ -990,11 +1014,7 @@ async fn session_open(
                 Err(err) => return tile_error_response(&locale, err),
             }
         };
-        let ready = ready_payload(
-            &state.journal_root,
-            now,
-            solstone_core_mcp_endpoint::tile_reads::OPS,
-        );
+        let ready = ready_payload(&state.journal_root, now, reader().ops());
         axum::Json(json!({
             "session_id": sess.session_id,
             "tile_id": sess.tile_id,
@@ -1050,7 +1070,7 @@ async fn session_data(
         sid,
         locale,
         body,
-        solstone_core_mcp_endpoint::tile_reads::Journal,
+        reader(),
         tokio::time::Instant::now() + std::time::Duration::from_secs(12),
     )
     .await
@@ -1076,7 +1096,7 @@ async fn data_job(
     sid: String,
     locale: String,
     body: Bytes,
-    handler: impl solstone_core_tiles::envelope::TileOpHandler + 'static,
+    handler: Arc<dyn TileOpHandler>,
     deadline: tokio::time::Instant,
 ) -> Response {
     let permit = match tokio::time::timeout_at(deadline, reserve(&state, &sid, &locale)).await {
@@ -1109,7 +1129,7 @@ async fn data_job(
         if cancelled() {
             return StatusCode::GATEWAY_TIMEOUT.into_response();
         }
-        match dispatch_raw_message(&body, &ctx, &handler, &ConveyRecordOpenResolver) {
+        match dispatch_raw_message(&body, &ctx, handler.as_ref(), &ConveyRecordOpenResolver) {
             Ok(result) => {
                 let name =
                     serde_json::from_slice::<solstone_core_tiles::envelope::TileRequest>(&body)
@@ -1117,7 +1137,7 @@ async fn data_job(
                         .and_then(|r| {
                             solstone_core_tiles::envelope::BUILTIN_OPS
                                 .iter()
-                                .chain(solstone_core_mcp_endpoint::tile_reads::OPS)
+                                .chain(handler.ops())
                                 .copied()
                                 .find(|n| *n == r.op)
                         })
@@ -1625,7 +1645,7 @@ mod tests {
                 session.session_id.clone(),
                 "en-US".into(),
                 data("test.pause", json!({})),
-                handler,
+                Arc::new(handler),
                 deadline,
             ));
             ready.recv().await.unwrap();

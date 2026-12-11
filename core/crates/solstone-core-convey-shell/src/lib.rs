@@ -153,6 +153,8 @@ mod tiles_absent_tests;
 #[cfg(feature = "tiles-dev")]
 mod tiles_routes;
 pub use export::prepared_export_path;
+#[cfg(feature = "tiles-dev")]
+pub use tiles_routes::register_tile_reader;
 mod form_body_guard;
 mod items;
 #[cfg(feature = "host")]

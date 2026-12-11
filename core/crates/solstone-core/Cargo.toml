@@ -24,8 +24,8 @@ social-memory-dev = ["solstone-core-system/social-memory-dev", "solstone-core-fa
 social-memory-rig = ["social-memory-dev", "solstone-core-social-memory/rig"]
 # Journal tile storage, HTTP API, and status revision.
 # Omitted from core/distribution/shipped-core-features.txt while dark.
-tiles-dev = ["dep:solstone-core-tiles", "solstone-core-convey-shell/tiles-dev"]
-tiles-mcp-dev = ["tiles-dev", "journal-mcp-endpoint", "solstone-core-mcp-endpoint/tiles-dev", "solstone-core-convey-shell/tiles-mcp-dev"]
+tiles-dev = ["dep:solstone-core-tiles", "solstone-core-convey-shell/tiles-dev", "solstone-core-mcp-endpoint?/tile-reads"]
+tiles-mcp-dev = ["tiles-dev", "solstone-core-mcp-endpoint?/tiles-dev"]
 
 [lib]
 path = "src/lib.rs"
