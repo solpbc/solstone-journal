@@ -107,7 +107,7 @@ fn bootstrap_enabled(
     let root = if pds_hostname.is_some() {
         let path = open_real_directory(&root.canonical_path().join("pds"))
             .map_err(|_| McpEndpointBootstrapError::Endpoint)?;
-        JournalRoot::open_no_follow(&path).map_err(|_| McpEndpointBootstrapError::Endpoint)?
+        JournalRoot::open(&path).map_err(|_| McpEndpointBootstrapError::Endpoint)?
     } else {
         root
     };
