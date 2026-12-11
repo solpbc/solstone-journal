@@ -16,6 +16,7 @@ pub mod manifest;
 mod notify;
 mod notify_handler;
 mod pds;
+mod pds_policy;
 mod processes;
 mod recovery;
 mod runner;

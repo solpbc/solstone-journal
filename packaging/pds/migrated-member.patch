@@ -195,10 +195,10 @@ index 37f056c4..e68beeb1 100644
      // Enforce single-use of the delegation token via its `jti` (the spec's
      // "Delegation token" section). Consumed before minting, so a replayed
 diff --git a/crates/atproto-pds/src/http/auth_handlers.rs b/crates/atproto-pds/src/http/auth_handlers.rs
-index 5316063a..cacbfa40 100644
+index 5316063a..d1cdf979 100644
 --- a/crates/atproto-pds/src/http/auth_handlers.rs
 +++ b/crates/atproto-pds/src/http/auth_handlers.rs
-@@ -421,6 +421,22 @@ async fn create_account_inner(
+@@ -421,6 +421,44 @@ async fn create_account_inner(
      enforce_rate_limit(&state, &format!("createAccount:{}", input.handle)).await?;
      let manager = account_manager(&state)?;
  
@@ -206,21 +206,142 @@ index 5316063a..cacbfa40 100644
 +    // creation so two invitations cannot publish two identities.
 +    static SIGNUP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 +    let _signup = if let Ok(origin) = std::env::var("PDS_OWNER_ORIGIN") {
-+        if input.did.is_none() && (!input.handle.eq_ignore_ascii_case(&origin) || input.recovery_key.is_none()) {
-+            return Err(XrpcError::new(StatusCode::BAD_REQUEST, "InvalidRequest", "assigned address and recovery key required"));
++        if input.did.is_none()
++            && (!input.handle.eq_ignore_ascii_case(&origin)
++                || input.recovery_key.is_none()
++                || input.signing_key.is_some())
++        {
++            return Err(XrpcError::new(
++                StatusCode::BAD_REQUEST,
++                "InvalidRequest",
++                "assigned address and recovery key required",
++            ));
 +        }
 +        let lock = SIGNUP.lock().await;
-+        let occupied = sqlx::query_scalar::<_,i64>("SELECT EXISTS (SELECT 1 FROM account)")
-+            .fetch_one(manager.pool()).await.map_err(|_| XrpcError::new(StatusCode::SERVICE_UNAVAILABLE, "InternalError", "account storage unavailable"))?;
++        let occupied = sqlx::query_scalar::<_, i64>("SELECT EXISTS (SELECT 1 FROM account)")
++            .fetch_one(manager.pool())
++            .await
++            .map_err(|_| {
++                XrpcError::new(
++                    StatusCode::SERVICE_UNAVAILABLE,
++                    "InternalError",
++                    "account storage unavailable",
++                )
++            })?;
 +        if occupied != 0 {
-+            return Err(XrpcError::new(StatusCode::CONFLICT, "AccountAlreadyExists", "account already configured"));
++            return Err(XrpcError::new(
++                StatusCode::CONFLICT,
++                "AccountAlreadyExists",
++                "account already configured",
++            ));
 +        }
 +        Some(lock)
-+    } else { None };
++    } else {
++        None
++    };
 +
      // Handle syntax, before anything else looks at the string.
      //
      // `updateHandle` has always validated this and `createAccount` never did,
+@@ -795,6 +833,21 @@ async fn create_account_inner(
+             Some(raw) => Some(parse_key(raw, "the supplied recovery key")?),
+             None => None,
+         };
++        if _signup.is_some()
++            && !supplied_recovery.as_ref().is_some_and(|key| {
++                matches!(
++                    key.key_type(),
++                    atproto_identity::key::KeyType::P256Public
++                        | atproto_identity::key::KeyType::K256Public
++                )
++            })
++        {
++            return Err(XrpcError::new(
++                StatusCode::BAD_REQUEST,
++                "InvalidRequest",
++                "public recovery key required",
++            ));
++        }
+         // Signed, and nothing anybody else can see has happened yet: the
+         // keys are in memory, the DID is derived from an operation no
+         // directory has been shown. Dropping this leaves no trace, which
+@@ -942,10 +995,24 @@ async fn finish_create_account(
+                     "PLC genesis is not configured on this PDS; supply `did` directly",
+                 )
+             })?;
+-            let outcome = plc_service
+-                .commit_genesis(*prepared)
+-                .await
+-                .map_err(XrpcError::from)?;
++            let outcome = if std::env::var_os("PDS_OWNER_ORIGIN").is_some() {
++                use sha2::{Digest, Sha256};
++                // A fresh single-use invite may be needed after a crash between
++                // invitation consumption and account creation.
++                let intent = serde_json::json!([
++                    handle,
++                    input.email,
++                    input.recovery_key,
++                    plc_service.service_endpoint()
++                ]);
++                let hash = Sha256::digest(intent.to_string().as_bytes());
++                plc_service
++                    .owner_genesis(manager.pool(), *prepared, &hash)
++                    .await
++            } else {
++                plc_service.commit_genesis(*prepared).await
++            }
++            .map_err(XrpcError::from)?;
+             (
+                 outcome.did,
+                 Some(outcome.rotation_key_ref),
+diff --git a/crates/atproto-pds/src/http/identity_handlers.rs b/crates/atproto-pds/src/http/identity_handlers.rs
+index 903c90d3..d1e2c01a 100644
+--- a/crates/atproto-pds/src/http/identity_handlers.rs
++++ b/crates/atproto-pds/src/http/identity_handlers.rs
+@@ -348,6 +348,28 @@ async fn do_update_handle_inner(
+     } else {
+         format!("at://{new_handle}")
+     };
++    // On an interrupted owner rename PLC can be ahead of the local DB.
++    // Reconcile exactly that operation without publishing it a second time.
++    let mut already_public = false;
++    if std::env::var_os("PDS_OWNER_ORIGIN").is_some()
++        && let Operation::PlcOperation {
++            ref services,
++            ref also_known_as,
++            ..
++        } = last.operation
++    {
++        if !services
++            .get("atproto_pds")
++            .is_some_and(|s| s.endpoint == plc.service_endpoint())
++        {
++            return Err(XrpcError::new(
++                StatusCode::CONFLICT,
++                "InvalidPlcState",
++                "account has moved",
++            ));
++        }
++        already_public = also_known_as.first() == Some(&new_uri);
++    }
+     // The verification methods are carried forward as `signPlcOperation`
+     // carries them, so a handle change also publishes the account's
+     // `#atproto_kem` key when its document does not name it yet.
+@@ -403,9 +425,11 @@ async fn do_update_handle_inner(
+     // Both writes together, so the one `Err` below is the whole window in which
+     // the new name is reserved for a rename that did not happen.
+     let renamed = async {
+-        plc.submit_operation(did, &signed)
+-            .await
+-            .map_err(XrpcError::from)?;
++        if !already_public {
++            plc.submit_operation(did, &signed)
++                .await
++                .map_err(XrpcError::from)?;
++        }
+ 
+         // `set_handle` dispatches per backend.
+         manager.set_handle(did, new_handle).await.map_err(|e| {
 diff --git a/crates/atproto-pds/src/http/space_auth.rs b/crates/atproto-pds/src/http/space_auth.rs
 index 88efe74a..6403ed3e 100644
 --- a/crates/atproto-pds/src/http/space_auth.rs
@@ -269,6 +390,81 @@ index 88efe74a..6403ed3e 100644
      verify_delegation_token(
          grant_jwt,
          expected_authority_did,
+diff --git a/crates/atproto-pds/src/plc.rs b/crates/atproto-pds/src/plc.rs
+index f9986f29..3ebf4eae 100644
+--- a/crates/atproto-pds/src/plc.rs
++++ b/crates/atproto-pds/src/plc.rs
+@@ -625,6 +625,70 @@ impl PlcService {
+         Ok((did.to_string(), signed_op))
+     }
+ 
++    /// Persist a single-owner intent before the first public write. The
++    /// SQLite row holds opaque keystore references and public data only.
++    /// Retry the same operation or reconcile an ambiguous directory reply.
++    pub(crate) async fn owner_genesis(
++        &self,
++        pool: &sqlx::SqlitePool,
++        prepared: PreparedGenesis,
++        intent: &[u8],
++    ) -> PdsResult<PlcGenesisOutcome> {
++        let storage = || PdsError::Storage {
++            reason: "owner signup could not be resumed".into(),
++        };
++        sqlx::query("CREATE TABLE IF NOT EXISTS owner_genesis (
++            slot INTEGER PRIMARY KEY CHECK(slot=1), intent BLOB NOT NULL, did TEXT NOT NULL,
++            operation TEXT NOT NULL, rotation TEXT NOT NULL, signing TEXT NOT NULL, kem TEXT NOT NULL)")
++            .execute(pool).await.map_err(|_| storage())?;
++        let read = || {
++            sqlx::query_as::<_, (Vec<u8>, String, String, String, String, String)>(
++                "SELECT intent,did,operation,rotation,signing,kem FROM owner_genesis WHERE slot=1",
++            )
++            .fetch_optional(pool)
++        };
++        if read().await.map_err(|_| storage())?.is_none() {
++            let op = serde_json::to_string(&prepared.operation).map_err(|_| storage())?;
++            sqlx::query("INSERT OR IGNORE INTO owner_genesis VALUES (1,?,?,?,?,?,?)")
++                .bind(intent)
++                .bind(&prepared.did)
++                .bind(op)
++                .bind(self.key_store.put(&prepared.rotation_key).await?)
++                .bind(self.key_store.put(&prepared.signing_key).await?)
++                .bind(self.key_store.put(&prepared.kem_key).await?)
++                .execute(pool)
++                .await
++                .map_err(|_| storage())?;
++        }
++        let (saved, did, op, rotation_key_ref, signing_key_ref, kem_key_ref) =
++            read().await.map_err(|_| storage())?.ok_or_else(storage)?;
++        if saved != intent {
++            return Err(storage());
++        }
++        for key in [&rotation_key_ref, &signing_key_ref, &kem_key_ref] {
++            self.key_store.get(key).await?;
++        }
++        let op: Operation = serde_json::from_str(&op).map_err(|_| storage())?;
++        if let Err(submit_error) = self.submit_operation(&did, &op).await {
++            let log =
++                plc::fetch_audit_log(&self.http_client, &self.config.directory_hostname, &did)
++                    .await;
++            if !log.is_ok_and(|log| {
++                log.iter()
++                    .rfind(|e| !e.nullified)
++                    .is_some_and(|e| e.operation == op)
++            }) {
++                return Err(submit_error);
++            }
++        }
++        Ok(PlcGenesisOutcome {
++            did,
++            rotation_key_ref,
++            signing_key_ref,
++            kem_key_ref,
++        })
++    }
++
+     /// Submit an already-signed PLC `Operation` to the configured directory
+     /// for the given `did`. Used by `submitPlcOperation` to apply user-signed
+     /// updates (key rotations, service-endpoint changes).
 diff --git a/crates/atproto-pds/src/space/identity.rs b/crates/atproto-pds/src/space/identity.rs
 index 0c0f2c42..85e27519 100644
 --- a/crates/atproto-pds/src/space/identity.rs

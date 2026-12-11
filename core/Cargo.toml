@@ -173,6 +173,9 @@ license = "AGPL-3.0-only"
 unsafe_code = "forbid"
 
 [workspace.dependencies]
+idna = "=1.1.0"
+unicode-security = "=0.1.3"
+unicode-segmentation = "=1.13.3"
 solstone-core-https = { path = "crates/solstone-core-https" }
 fluent-bundle = "=0.16.0"
 solstone-core-local-endpoint = { path = "crates/solstone-core-local-endpoint" }

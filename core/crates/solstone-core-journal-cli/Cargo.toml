@@ -7,6 +7,10 @@ license.workspace = true
 publish = false
 
 [dependencies]
+idna.workspace = true
+unicode-security.workspace = true
+unicode-general-category.workspace = true
+unicode-segmentation.workspace = true
 solstone-core-https.workspace = true
 getrandom.workspace = true
 ureq.workspace = true

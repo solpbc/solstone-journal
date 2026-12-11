@@ -1,0 +1,278 @@
+[
+  {
+    "input": "Li",
+    "expect": "eligible"
+  },
+  {
+    "input": "Núñez",
+    "expect": "eligible"
+  },
+  {
+    "input": "Jörg",
+    "expect": "eligible"
+  },
+  {
+    "input": "Zoë",
+    "expect": "eligible"
+  },
+  {
+    "input": "anne-marie",
+    "expect": "eligible"
+  },
+  {
+    "input": "a1",
+    "expect": "eligible"
+  },
+  {
+    "input": "山田",
+    "expect": "eligible"
+  },
+  {
+    "input": "李雷",
+    "expect": "eligible"
+  },
+  {
+    "input": "प्रिया",
+    "expect": "eligible"
+  },
+  {
+    "input": "ప్రియా",
+    "expect": "eligible"
+  },
+  {
+    "input": "చంద్రశేఖర్",
+    "expect": "eligible"
+  },
+  {
+    "input": "สมชายใจดี",
+    "expect": "eligible"
+  },
+  {
+    "input": "မေမေ",
+    "expect": "eligible"
+  },
+  {
+    "input": "東京かな",
+    "expect": "eligible"
+  },
+  {
+    "input": "김민수",
+    "expect": "eligible"
+  },
+  {
+    "input": "مريم",
+    "expect": "eligible"
+  },
+  {
+    "input": "שלום",
+    "expect": "eligible"
+  },
+  {
+    "input": "தமிழ்ச்செல்வன்",
+    "expect": "eligible"
+  },
+  {
+    "input": "abcdefghijklmnopqrstuvwx",
+    "expect": "eligible"
+  },
+  {
+    "input": "sunshine",
+    "expect": "eligible"
+  },
+  {
+    "input": "sunshine",
+    "generated": "sunshine",
+    "expect": "unavailable"
+  },
+  {
+    "input": "raccoon",
+    "expect": "eligible"
+  },
+  {
+    "input": "cocoon",
+    "expect": "eligible"
+  },
+  {
+    "input": "Scunthorpe",
+    "expect": "eligible"
+  },
+  {
+    "input": "Matsushita",
+    "expect": "eligible"
+  },
+  {
+    "input": "jose",
+    "claimed": "xn--jos-dma",
+    "expect": "eligible"
+  },
+  {
+    "input": "JoSé",
+    "claimed": "xn--jos-dma",
+    "expect": "unavailable"
+  },
+  {
+    "input": "josé",
+    "claimed": "xn--jos-dma",
+    "expect": "unavailable"
+  },
+  {
+    "input": "xn--jos-dma",
+    "claimed": "xn--jos-dma",
+    "expect": "unavailable"
+  },
+  {
+    "input": "Ａｌｉｃｅ",
+    "claimed": "alice",
+    "expect": "unavailable"
+  },
+  {
+    "input": "李",
+    "expect": "invalid"
+  },
+  {
+    "input": "x",
+    "expect": "invalid"
+  },
+  {
+    "input": "abcdefghijklmnopqrstuvwxy",
+    "expect": "invalid"
+  },
+  {
+    "input": "alice。bob",
+    "expect": "invalid"
+  },
+  {
+    "input": "a.b",
+    "expect": "invalid"
+  },
+  {
+    "input": "te​st",
+    "expect": "invalid"
+  },
+  {
+    "input": "jo­se",
+    "expect": "invalid"
+  },
+  {
+    "input": "a‮bc",
+    "expect": "invalid"
+  },
+  {
+    "input": "ab--cd",
+    "expect": "invalid"
+  },
+  {
+    "input": "xn--a",
+    "expect": "invalid"
+  },
+  {
+    "input": "a_b",
+    "expect": "invalid"
+  },
+  {
+    "input": "a-",
+    "expect": "invalid"
+  },
+  {
+    "input": "a‌b",
+    "expect": "invalid"
+  },
+  {
+    "input": "🍵",
+    "expect": "invalid"
+  },
+  {
+    "input": "xn--k3h",
+    "expect": "invalid"
+  },
+  {
+    "input": "20",
+    "expect": "invalid"
+  },
+  {
+    "input": "مرحبا۱2",
+    "expect": "invalid"
+  },
+  {
+    "input": "раypal",
+    "expect": "invalid"
+  },
+  {
+    "input": "xn--ypal-43d9g",
+    "expect": "invalid"
+  },
+  {
+    "input": "support",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-support",
+    "expect": "unavailable"
+  },
+  {
+    "input": "supp0rt",
+    "expect": "unavailable"
+  },
+  {
+    "input": "rnaria",
+    "claimed": "maria",
+    "expect": "review"
+  },
+  {
+    "input": "аррӏе",
+    "claimed": "apple",
+    "expect": "review"
+  },
+  {
+    "input": "دی‌ماه",
+    "expect": "eligible"
+  },
+  {
+    "input": "abc🍵",
+    "expect": "invalid"
+  },
+  {
+    "input": "solstone-admin",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solpbc",
+    "expect": "unavailable"
+  },
+  {
+    "input": "supporter",
+    "expect": "eligible"
+  },
+  {
+    "input": "abcdef--gh",
+    "expect": "invalid"
+  },
+  {
+    "input": "heil-hitler",
+    "expect": "unavailable"
+  },
+  {
+    "input": "heilbronn",
+    "expect": "eligible"
+  },
+  {
+    "input": "kill-all-jews",
+    "expect": "unavailable"
+  },
+  {
+    "input": "child-porn-for-sale",
+    "expect": "unavailable"
+  },
+  {
+    "input": "éâ̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂",
+    "expect": "eligible"
+  },
+  {
+    "input": "éâ̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂̂",
+    "expect": "invalid"
+  }
+]

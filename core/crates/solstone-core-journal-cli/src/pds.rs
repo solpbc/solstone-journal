@@ -20,6 +20,15 @@ mod hosted;
 const REVISION: &str = include_str!("../../../../packaging/pds/REVISION");
 const USAGE: &str = "\
 solstone journal pds install
+solstone journal pds address | bindings
+solstone journal pds check-name LABEL | availability LABEL
+solstone journal pds reserve LABEL --confirm
+solstone journal pds review LABEL --confirm  (explanation on stdin)
+solstone journal pds serve --confirm HOST [--replace-account]
+solstone journal pds signup --confirm HOST | session  (JSON on stdin)
+solstone journal pds publish ATTEMPT --confirm | reclaim ATTEMPT --confirm  (access token on stdin)
+solstone journal pds domain DOMAIN [--confirm]  (access token on stdin)
+solstone journal pds withdraw ATTEMPT --confirm
 solstone journal pds init HOST PORT [--accept-migrations]
 solstone journal pds start | stop | status | invite | detach
 solstone journal pds migrations on|off
@@ -304,6 +313,9 @@ fn run(args: &[OsString]) -> io::Result<String> {
     if matches!(args.as_slice(), [] | ["--help" | "-h" | "help"]) {
         return Ok(USAGE.to_owned());
     }
+    if let ["check-name", label] = args.as_slice() {
+        return Ok(format!("{}\n", crate::pds_policy::classify(label)));
+    }
     if args.as_slice() == ["install"] {
         return install(&Engine::local()?);
     }
@@ -323,6 +335,10 @@ fn run(args: &[OsString]) -> io::Result<String> {
             || !matches!(flags, [] | ["--accept-migrations"])
         {
             return Err(error(USAGE));
+        }
+        #[cfg(not(target_os = "ios"))]
+        if *host == "solstone.me" || host.ends_with(".solstone.me") {
+            hosted::require_address(&journal, host, false)?;
         }
         let engine = Engine::local()?;
         let name =
@@ -418,22 +434,35 @@ fn run(args: &[OsString]) -> io::Result<String> {
         .ok_or_else(|| error("missing PDS hostname"))?;
     #[cfg(not(target_os = "ios"))]
     if hosted::managed(host) {
+        if matches!(args.as_slice(), ["stop" | "detach"]) {
+            hosted::halt_listener(&journal)?;
+        }
         match args.as_slice() {
             ["serve", "--confirm", expected, extra @ ..]
                 if *expected == host && matches!(extra, [] | ["--replace-account"]) =>
             {
+                let _listener = hosted::reserve_listener(&journal)?;
                 drop(_lock);
                 return hosted::serve(&engine, id, &journal, host, !extra.is_empty());
             }
             ["signup", "--confirm", expected] if *expected == host => {
+                hosted::require_address(&journal, host, true)?;
                 return hosted::session(&engine, id, host, "signup");
             }
             ["session"] => return hosted::session(&engine, id, host, "session"),
-            ["publish", attempt, "--confirm"] => {
-                return hosted::assign(&engine, id, &journal, host, attempt, false, true);
+            [verb @ ("publish" | "reclaim"), attempt, "--confirm"] => {
+                return hosted::assign(&engine, id, &journal, host, attempt, verb, true);
             }
             ["domain", domain, extra @ ..] if matches!(extra, [] | ["--confirm"]) => {
-                return hosted::assign(&engine, id, &journal, host, domain, true, !extra.is_empty());
+                return hosted::assign(
+                    &engine,
+                    id,
+                    &journal,
+                    host,
+                    domain,
+                    "domain",
+                    !extra.is_empty(),
+                );
             }
             _ => {}
         }
@@ -721,5 +750,29 @@ mod process_tests {
         );
         assert!(result.unwrap_err().to_string().contains("timed out"));
         assert!(start.elapsed() < std::time::Duration::from_secs(5));
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn classify_registration_names() {
+    let cases: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../../contracts/pds-handle-cases.json")).unwrap();
+    for c in cases {
+        let input = c["input"].as_str().unwrap();
+        let v = crate::pds_policy::classify(input);
+        let state = if v["label"].is_string()
+            && (v["label"] == c["claimed"] || v["label"] == c["generated"])
+        {
+            "unavailable"
+        } else if c["claimed"]
+            .as_str()
+            .is_some_and(|s| crate::pds_policy::classify(s)["skeleton"] == v["skeleton"])
+        {
+            "review"
+        } else {
+            v["state"].as_str().unwrap()
+        };
+        assert_eq!(state, c["expect"].as_str().unwrap(), "{input}");
     }
 }

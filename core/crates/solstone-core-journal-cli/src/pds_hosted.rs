@@ -5,6 +5,7 @@ use super::{Engine, error, output};
 use serde_json::{Value, json};
 use solstone_core_sol_link::{committed::load_committed_identity, home_reach::sign_pds_action};
 use std::{
+    fs::File,
     io::{self, Read, Write},
     path::Path,
     process::Stdio,
@@ -58,11 +59,66 @@ fn action(root: &Path, payload: Value) -> io::Result<Value> {
     Ok(result)
 }
 
+pub(super) fn require_address(root: &Path, host: &str, published: bool) -> io::Result<()> {
+    if !managed(host)
+        || action(
+            root,
+            json!({"action":if published {"ready"} else {"status"}}),
+        )?["hostname"]
+            != host
+    {
+        return Err(error("address_mismatch"));
+    }
+    if published {
+        let result = get(
+            &format!("https://{host}/xrpc/com.atproto.server.describeServer"),
+            "application/json",
+        )?;
+        if result["did"] != format!("did:web:{host}") || result["inviteCodeRequired"] != true {
+            return Err(error("endpoint_unavailable"));
+        }
+    }
+    Ok(())
+}
+
+// The lifecycle lock serializes starts and stops. A second lock spans the
+// entire serving future, including initial issuance and reconnections.
+fn listener_file(root: &Path) -> io::Result<File> {
+    File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(root.join("config/.pds-serve.lock"))
+}
+
+pub(super) fn reserve_listener(root: &Path) -> io::Result<File> {
+    let guard = listener_file(root)?;
+    guard.try_lock().map_err(|_| error("already_serving"))?;
+    File::create(root.join("config/.pds-running"))?;
+    Ok(guard)
+}
+
+pub(super) fn halt_listener(root: &Path) -> io::Result<()> {
+    let marker = root.join("config/.pds-running");
+    if marker.try_exists()? {
+        std::fs::remove_file(marker)?;
+    }
+    listener_file(root)?.lock()
+}
+
 pub(super) fn preview(root: &Path, args: &[&str]) -> Option<io::Result<String>> {
     let input = match args {
         ["address"] => json!({"action":"address"}),
         ["bindings"] => json!({"action":"status"}),
-        ["reserve", label] => json!({"action":"reserve","label":label}),
+        ["availability", label] => json!({"action":"availability","label":label}),
+        ["reserve", label, "--confirm"] => json!({"action":"reserve","label":label,"confirm":true}),
+        ["review", label, "--confirm"] => match read_input() {
+            Ok(reason) => {
+                json!({"action":"review","label":label,"confirm":true,"explanation":reason.trim()})
+            }
+            Err(e) => return Some(Err(e)),
+        },
         ["withdraw", attempt, "--confirm"] => {
             json!({"action":"withdraw","attempt":attempt,"confirm":true})
         }
@@ -106,6 +162,11 @@ pub(super) fn serve(
         tokio::pin!(process);
         tokio::select! {
             result=&mut process=>result?,
+            _=async {
+                while root.join("config/.pds-running").is_file(){
+                    tokio::time::sleep(Duration::from_millis(250)).await;
+                }
+            }=>{stop.send_replace(true);},
             result=tokio::signal::ctrl_c()=>{result?; stop.send_replace(true);}
         }
         Ok(String::new())
@@ -242,9 +303,10 @@ pub(super) fn assign(
     root: &Path,
     host: &str,
     choice: &str,
-    custom: bool,
+    verb: &str,
     confirm: bool,
 ) -> io::Result<String> {
+    let custom = verb == "domain";
     let token = read_input()?;
     let token = token.trim();
     if !token
@@ -258,21 +320,15 @@ pub(super) fn assign(
         .as_str()
         .ok_or_else(|| error("identity_unavailable"))?;
     let doc = document(host, did)?;
-    let request = |verb: &str| -> io::Result<Value> {
-        let proof = local(engine, id, "proof", choice, token)?;
+    let request = |verb: &str, attempt: &str, handle: Option<&str>| -> io::Result<Value> {
+        let proof = local(engine, id, "proof", attempt, token)?;
         action(
             root,
-            json!({"action":verb,"attempt":choice,"proof":proof["token"],"did":did,"confirm":true}),
+            json!({"action":verb,"attempt":attempt,"handle":handle,"proof":proof["token"],"did":did,"confirm":true}),
         )
     };
     let domain = if custom {
-        if !super::public_hostname(choice)
-            || choice == "solstone.me"
-            || choice.ends_with(".solstone.me")
-            || choice.len() > 244
-        {
-            return Err(error("invalid_domain"));
-        }
+        let choice = external_domain(choice)?;
         if !confirm {
             return Ok(format!(
                 "{}\n",
@@ -281,29 +337,91 @@ pub(super) fn assign(
         }
         choice.to_owned()
     } else {
-        let response = request("publish")?;
-        if response["state"] == "verified" {
-            return Ok(format!("{response}\n"));
-        }
+        let response = request(
+            if verb == "reclaim" {
+                "restore"
+            } else {
+                "publish"
+            },
+            choice,
+            None,
+        )?;
         response["handle"]
             .as_str()
             .ok_or_else(|| error("missing_handle"))?
             .to_owned()
     };
     check_domain(&domain, did)?;
-    if !preferred(&doc, &domain) {
+    if !preferred(&doc, &domain) || session["handle"] != domain {
         local(engine, id, "rename", &domain, token)?;
     }
     let updated = document(host, did)?;
-    if !preferred(&updated, &domain) {
+    let fresh = local(engine, id, "identity", "", token)?;
+    if fresh["did"] != did || fresh["handle"] != domain || !preferred(&updated, &domain) {
         return Err(error("identity_pending"));
     }
     check_domain(&domain, did)?;
     if custom {
+        let status = action(root, json!({"action":"status"}))?;
+        let rows = status["handles"]
+            .as_array()
+            .ok_or_else(|| error("invalid_state"))?;
+        let mut pending = false;
+        for row in rows
+            .iter()
+            .filter(|h| h["did"] == did && h["state"] == "active")
+        {
+            let attempt = row["attempt"]
+                .as_str()
+                .ok_or_else(|| error("missing_attempt"))?;
+            let result = request("park", attempt, Some(&domain))?;
+            pending = result["cleanup_pending"] == true;
+        }
         return Ok(format!(
             "{}\n",
-            json!({"state":"verified","handle":domain,"did":did})
+            json!({"state":"verified","handle":domain,"did":did,"cleanup_pending":pending})
         ));
     }
-    Ok(format!("{}\n", request("verify")?))
+    Ok(format!("{}\n", request("verify", choice, None)?))
+}
+
+fn external_domain(input: &str) -> io::Result<String> {
+    crate::pds_policy::external_domain(input).ok_or_else(|| error("invalid_domain"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn external_authorities_have_separate_rules() {
+        assert_eq!(
+            external_domain("support.BÜCHER.org").unwrap(),
+            "support.xn--bcher-kva.org"
+        );
+        assert_eq!(external_domain("a.example.org").unwrap(), "a.example.org");
+        for bad in [
+            "sub.solstone.me",
+            "a.b.SOLSTONE.me",
+            "solstone.me",
+            "solstone。me",
+            "example.123",
+            "a.local",
+            "name.org.",
+            "pаul.org",
+            "🎡.com",
+            "x\u{200b}y.org",
+        ] {
+            assert!(external_domain(bad).is_err(), "{bad}");
+        }
+    }
+    #[test]
+    fn serving_has_a_separate_lifetime() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir(root.path().join("config")).unwrap();
+        let guard = reserve_listener(root.path()).unwrap();
+        assert!(reserve_listener(root.path()).is_err());
+        drop(guard);
+        halt_listener(root.path()).unwrap();
+        assert!(!root.path().join("config/.pds-running").exists());
+    }
 }

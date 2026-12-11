@@ -167,6 +167,7 @@ fn prepare<B>(req: &mut Request<B>, host: &str, ip: IpAddr) -> io::Result<bool> 
         || path.starts_with("//")
         || path.starts_with("/admin")
         || path.starts_with("/xrpc/com.atproto.admin.")
+        || path.starts_with("/xrpc/com.atproto-crates.pds.admin.")
         || path.starts_with("/xrpc/com.atproto.server.createInvite")
         || path.starts_with("/xrpc/com.atproto.server.createAccount")
         || path.starts_with("/xrpc/com.atproto.identity.updateHandle")
@@ -198,7 +199,16 @@ fn prepare<B>(req: &mut Request<B>, host: &str, ip: IpAddr) -> io::Result<bool> 
     }) {
         return Err(reject());
     }
-    if headers.contains_key(header::COOKIE)
+    if headers.get_all(header::AUTHORIZATION).iter().count() > 1 {
+        return Err(reject());
+    }
+    let dpop = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("DPoP "))
+        && headers.contains_key("dpop");
+    if (headers.contains_key(header::COOKIE)
+        || (headers.contains_key(header::AUTHORIZATION) && !dpop))
         && let Some(origin) = headers.get(header::ORIGIN)
         && (headers.get_all(header::ORIGIN).iter().count() != 1
             || origin != format!("https://{host}").as_str())
@@ -313,11 +323,23 @@ mod tests {
         assert_eq!(req.headers()["x-forwarded-for"], "192.0.2.1");
         assert!(!req.headers().contains_key("forwarded"));
         assert!(!req.headers().contains_key("x-forwarded-host"));
+        for (auth, ok) in [("Bearer secret", false), ("DPoP proof", true)] {
+            let mut req = Request::builder()
+                .header("host", host)
+                .header("authorization", auth)
+                .header("dpop", "proof")
+                .header("origin", "https://client.example")
+                .uri("/xrpc/com.atproto.server.getSession")
+                .body(())
+                .unwrap();
+            assert_eq!(prepare(&mut req, host, ip).is_ok(), ok);
+        }
         for (authority, path) in [
             (host, "/app/home"),
             (host, "/mcp"),
             (host, "/xrpc/com.atproto.admin.getAccountInfo"),
             (host, "/xrpc/com.atproto.server.createAccount"),
+            (host, "/xrpc/com.atproto-crates.pds.admin.publishKemKey"),
             ("other.example", "/"),
             (host, "https://other.example/"),
         ] {
@@ -328,5 +350,141 @@ mod tests {
                 .unwrap();
             assert!(prepare(&mut req, host, ip).is_err());
         }
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod network_tests {
+    use super::*;
+    use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
+
+    fn pair(name: &str) -> (Arc<rustls::ServerConfig>, TlsConnector, String) {
+        let key = rcgen::KeyPair::generate().unwrap();
+        let cert = rcgen::CertificateParams::new(vec![name.into()])
+            .unwrap()
+            .self_signed(&key)
+            .unwrap();
+        let der = cert.der().clone();
+        let pin = base64::engine::general_purpose::STANDARD.encode(&der);
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let server = rustls::ServerConfig::builder_with_provider(provider.clone())
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![der.clone()],
+                rustls::pki_types::PrivatePkcs8KeyDer::from(key.serialize_der()).into(),
+            )
+            .unwrap();
+        let mut roots = RootCertStore::empty();
+        roots.add(der).unwrap();
+        let client = ClientConfig::builder_with_provider(provider)
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .unwrap()
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        (Arc::new(server), TlsConnector::from(Arc::new(client)), pin)
+    }
+
+    async fn head<R: AsyncRead + Unpin>(r: &mut R) -> String {
+        let mut bytes = Vec::new();
+        while !bytes.ends_with(b"\r\n\r\n") {
+            assert!(bytes.len() < 8192);
+            bytes.push(r.read_u8().await.unwrap());
+        }
+        String::from_utf8(bytes).unwrap()
+    }
+
+    #[tokio::test]
+    async fn loopback_requires_the_containers_certificate() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let (_, _, pin) = pair("localhost");
+        let (substitute, _, _) = pair("localhost");
+        let target = Destination::new(
+            "aaaaaaaa.solstone.me",
+            listener.local_addr().unwrap().port(),
+            &pin,
+        )
+        .unwrap();
+        let (_, result) = tokio::join!(
+            async {
+                let (stream, _) = listener.accept().await.unwrap();
+                assert!(TlsAcceptor::from(substitute).accept(stream).await.is_err());
+            },
+            target.connect()
+        );
+        assert!(result.is_err());
+    }
+
+    #[tokio::test]
+    async fn carrier_streams_a_large_blob_and_upgrades_the_feed() {
+        async fn exercise() {
+            let host = "aaaaaaaa.solstone.me";
+            let (tls, client, _) = pair(host);
+            let (local, _, pin) = pair("localhost");
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let target = Arc::new(
+                Destination::new(host, listener.local_addr().unwrap().port(), &pin).unwrap(),
+            );
+            let (guard, cancel) = watch::channel(());
+            let (mut wire, server) = tokio::io::duplex(16 * 1024);
+            let proxy = tokio::spawn(serve_stream(server, tls, target, cancel));
+            let repo = tokio::spawn(async move {
+                let acceptor = TlsAcceptor::from(local);
+                let mut up = acceptor
+                    .accept(listener.accept().await.unwrap().0)
+                    .await
+                    .unwrap();
+                let metadata = head(&mut up).await;
+                assert!(metadata.contains("x-forwarded-for: 198.51.100.12"));
+                assert!(!metadata.contains("127.0.0.1"));
+                for _ in 0..128 {
+                    let mut chunk = [0; 16384];
+                    up.read_exact(&mut chunk).await.unwrap();
+                    assert!(chunk.iter().all(|b| *b == 42));
+                }
+                up.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")
+                    .await
+                    .unwrap();
+                let mut up = acceptor
+                    .accept(listener.accept().await.unwrap().0)
+                    .await
+                    .unwrap();
+                assert!(head(&mut up).await.contains("upgrade: websocket"));
+                up.write_all(b"HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n\x82\x04feed").await.unwrap();
+                let mut reply = [0; 8];
+                up.read_exact(&mut reply).await.unwrap();
+                assert_eq!(&reply, b"\x82\x82\x00\x00\x00\x00ok");
+            });
+            wire.write_all(b"PROXY TCP4 198.51.100.12 127.0.0.1 4321 443\r\n")
+                .await
+                .unwrap();
+            let mut public = client
+                .connect(ServerName::try_from(host).unwrap(), wire)
+                .await
+                .unwrap();
+            public.write_all(format!("POST /xrpc/com.atproto.repo.uploadBlob HTTP/1.1\r\nHost: {host}\r\nX-Forwarded-For: 127.0.0.1\r\nContent-Length: 2097152\r\n\r\n").as_bytes()).await.unwrap();
+            for _ in 0..128 {
+                public.write_all(&[42; 16384]).await.unwrap();
+            }
+            public.flush().await.unwrap();
+            assert!(head(&mut public).await.starts_with("HTTP/1.1 200"));
+            assert_eq!(public.read_u16().await.unwrap(), u16::from_be_bytes(*b"{}"));
+            public.write_all(format!("GET /xrpc/com.atproto.sync.subscribeRepos HTTP/1.1\r\nHost: {host}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n").as_bytes()).await.unwrap();
+            public.flush().await.unwrap();
+            assert!(head(&mut public).await.starts_with("HTTP/1.1 101"));
+            let mut data = [0; 6];
+            public.read_exact(&mut data).await.unwrap();
+            assert_eq!(&data, b"\x82\x04feed");
+            public
+                .write_all(b"\x82\x82\x00\x00\x00\x00ok")
+                .await
+                .unwrap();
+            public.flush().await.unwrap();
+            repo.await.unwrap();
+            proxy.await.unwrap().unwrap();
+            drop(guard);
+        }
+        timeout(Duration::from_secs(20), exercise()).await.unwrap();
     }
 }
