@@ -124,6 +124,7 @@ fn continuations_and_handles() {
         other.session_id.push('x');
         let ctx2 = Context {
             session: &other,
+            cancelled: ctx.cancelled.clone(),
             ..*ctx
         };
         assert!(Journal.record(&ctx2, h).is_none());
