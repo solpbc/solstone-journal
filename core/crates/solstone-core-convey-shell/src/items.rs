@@ -12,7 +12,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
 
 use axum::extract::{Extension, Path as RoutePath, Query, State};
 use axum::http::{HeaderMap, StatusCode};
@@ -71,10 +72,39 @@ const INTERNAL_LIBRARY_PHOTO_FILES: [&str; 4] = [
     LIBRARY_PHOTO_RESULT,
 ];
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ConfigStamp {
+    streams: Vec<(String, Option<SystemTime>)>,
+    folders: Vec<(String, Option<SystemTime>)>,
+    imports: Vec<(String, Option<SystemTime>)>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DayStamp {
+    day_mtime: Option<SystemTime>,
+    stream_mtimes: Vec<(String, Option<SystemTime>)>,
+    segment_mtimes: Vec<(PathBuf, Option<SystemTime>, bool)>,
+}
+
 #[derive(Clone)]
+struct CachedDayScan {
+    stamp: DayStamp,
+    degraded: bool,
+    segments: Vec<ScannedSegment>,
+    rows: Vec<ScannedRow>,
+}
+
+#[derive(Default)]
+struct ItemsScanCache {
+    locale: String,
+    config_stamp: Option<ConfigStamp>,
+    days: HashMap<String, CachedDayScan>,
+}
+
 struct ItemsState {
     journal_root: PathBuf,
     fixed_now: Option<jiff::Timestamp>,
+    scan_cache: Mutex<ItemsScanCache>,
 }
 
 /// The items app's pages and read-only JSON routes, with an optional fixed clock.
@@ -88,6 +118,7 @@ pub fn router_with_clock(journal_root: PathBuf, fixed_now: Option<jiff::Timestam
         .with_state(Arc::new(ItemsState {
             journal_root,
             fixed_now,
+            scan_cache: Mutex::new(ItemsScanCache::default()),
         }))
 }
 
@@ -345,7 +376,7 @@ async fn list_route(
     spawn_blocking_response(OwnerReadRole::ItemsList, move || {
         let root = &state.journal_root;
         let today = current_owner_day(root, state.fixed_now);
-        let payload = build_list_response(
+        let payload = build_list_response_cached(
             root,
             &today,
             &scope,
@@ -355,6 +386,7 @@ async fn list_route(
             limit,
             offset,
             &locale_owned,
+            Some(&state.scan_cache),
         );
         Json(payload).into_response()
     })
@@ -1050,6 +1082,7 @@ enum RowDetail {
 }
 
 /// A live segment that yielded at least one row during a list scan.
+#[derive(Clone)]
 struct ScannedSegment {
     day: String,
     stream: String,
@@ -1058,6 +1091,7 @@ struct ScannedSegment {
 }
 
 /// A row from a list scan, with where it came from so it can be rebuilt.
+#[derive(Clone)]
 struct ScannedRow {
     row: ItemRow,
     seg_index: usize,
@@ -1104,6 +1138,115 @@ fn hydrate_page(
     out
 }
 
+fn dir_mtime(path: &Path) -> Option<SystemTime> {
+    fs::symlink_metadata(path).ok()?.modified().ok()
+}
+
+fn dir_child_mtimes(dir: &Path) -> Vec<(String, Option<SystemTime>)> {
+    let mut out = Vec::new();
+    let Ok(entries) = fs::read_dir(dir) else {
+        return out;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let mtime = entry.metadata().ok().and_then(|m| m.modified().ok());
+        out.push((name, mtime));
+    }
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out
+}
+
+fn compute_config_stamp(root: &Path) -> ConfigStamp {
+    ConfigStamp {
+        streams: dir_child_mtimes(&root.join("streams")),
+        folders: dir_child_mtimes(&root.join("config/folders")),
+        imports: dir_child_mtimes(&root.join("imports")),
+    }
+}
+
+fn cached_day_still_valid(root: &Path, day: &str, cached: &CachedDayScan) -> bool {
+    let day_dir = root.join("chronicle").join(day);
+    if dir_mtime(&day_dir) != cached.stamp.day_mtime {
+        return false;
+    }
+    if dir_child_mtimes(&day_dir) != cached.stamp.stream_mtimes {
+        return false;
+    }
+    for (seg_dir, expected_mtime, expected_live) in &cached.stamp.segment_mtimes {
+        if dir_mtime(seg_dir) != *expected_mtime || segment_is_live(seg_dir) != *expected_live {
+            return false;
+        }
+    }
+    true
+}
+
+fn scan_day_keys(root: &Path, ctx: &mut ScanContext, day: &str, locale: &str) -> CachedDayScan {
+    let day_dir = root.join("chronicle").join(day);
+    let day_mtime = dir_mtime(&day_dir);
+    let stream_mtimes = dir_child_mtimes(&day_dir);
+    let mut degraded = false;
+    let mut segments_out: Vec<ScannedSegment> = Vec::new();
+    let mut rows_out: Vec<ScannedRow> = Vec::new();
+    let mut segment_mtimes: Vec<(PathBuf, Option<SystemTime>, bool)> = Vec::new();
+
+    match iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day)) {
+        Ok(segments) => {
+            for seg in segments {
+                let seg_path = seg.path().to_path_buf();
+                let seg_mtime = dir_mtime(&seg_path);
+                let live = segment_is_live(&seg_path);
+                segment_mtimes.push((seg_path.clone(), seg_mtime, live));
+                let stream = stream_name_of(seg.stream());
+                if !live {
+                    continue;
+                }
+                let extracted = extract_segment_items(
+                    root,
+                    ctx,
+                    day,
+                    &stream,
+                    seg.key(),
+                    &seg_path,
+                    locale,
+                    RowDetail::Keys,
+                );
+                if extracted.is_empty() {
+                    continue;
+                }
+                let seg_index = segments_out.len();
+                segments_out.push(ScannedSegment {
+                    day: day.to_owned(),
+                    stream,
+                    key: seg.key().to_owned(),
+                    dir: seg_path,
+                });
+                for (position, item) in extracted.into_iter().enumerate() {
+                    rows_out.push(ScannedRow {
+                        row: item,
+                        seg_index,
+                        position,
+                    });
+                }
+            }
+        }
+        Err(_) => {
+            degraded = true;
+        }
+    }
+
+    CachedDayScan {
+        stamp: DayStamp {
+            day_mtime,
+            stream_mtimes,
+            segment_mtimes,
+        },
+        degraded,
+        segments: segments_out,
+        rows: rows_out,
+    }
+}
+
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 fn build_list_response(
     root: &Path,
@@ -1116,7 +1259,34 @@ fn build_list_response(
     offset: usize,
     locale: &str,
 ) -> Value {
-    build_list_response_scanning(
+    build_list_response_cached(
+        root,
+        today,
+        scope,
+        requested_kind,
+        requested_sub,
+        query_text,
+        limit,
+        offset,
+        locale,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_list_response_cached(
+    root: &Path,
+    today: &str,
+    scope: &ScopeQuery,
+    requested_kind: Option<&'static str>,
+    requested_sub: Option<&str>,
+    query_text: Option<&str>,
+    limit: usize,
+    offset: usize,
+    locale: &str,
+    scan_cache: Option<&Mutex<ItemsScanCache>>,
+) -> Value {
+    build_list_response_scanning_with_cache(
         root,
         today,
         scope,
@@ -1127,12 +1297,14 @@ fn build_list_response(
         offset,
         locale,
         RowDetail::Keys,
+        scan_cache,
     )
 }
 
 /// `scan_detail` is how rows are scanned when there is no search. Both
 /// details give the same response; `RowDetail::Keys` only does less work.
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 fn build_list_response_scanning(
     root: &Path,
     today: &str,
@@ -1144,6 +1316,35 @@ fn build_list_response_scanning(
     offset: usize,
     locale: &str,
     scan_detail: RowDetail,
+) -> Value {
+    build_list_response_scanning_with_cache(
+        root,
+        today,
+        scope,
+        requested_kind,
+        requested_sub,
+        query_text,
+        limit,
+        offset,
+        locale,
+        scan_detail,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_list_response_scanning_with_cache(
+    root: &Path,
+    today: &str,
+    scope: &ScopeQuery,
+    requested_kind: Option<&'static str>,
+    requested_sub: Option<&str>,
+    query_text: Option<&str>,
+    limit: usize,
+    offset: usize,
+    locale: &str,
+    scan_detail: RowDetail,
+    scan_cache: Option<&Mutex<ItemsScanCache>>,
 ) -> Value {
     let count_only = limit == 0 && matches!(scope, ScopeQuery::All) && query_text.is_none();
     let mut ctx = ScanContext::load(root, !count_only);
@@ -1207,52 +1408,107 @@ fn build_list_response_scanning(
     let mut folder_item_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut import_item_counts: BTreeMap<String, usize> = BTreeMap::new();
 
-    for day in &days {
-        let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
-        else {
-            ctx.degraded = true;
-            continue;
+    if detail == RowDetail::Keys
+        && let Some(cache_lock) = scan_cache
+    {
+        let config_stamp = compute_config_stamp(root);
+        let prior_days: HashMap<String, CachedDayScan> = {
+            let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+            if guard.locale == locale && guard.config_stamp.as_ref() == Some(&config_stamp) {
+                guard.days.clone()
+            } else {
+                guard.days.clear();
+                HashMap::new()
+            }
         };
-        for seg in segments {
-            let stream = stream_name_of(seg.stream());
-            if !segment_is_live(seg.path()) {
-                continue;
+        let mut updated_days: HashMap<String, CachedDayScan> = HashMap::with_capacity(days.len());
+
+        for day in &days {
+            let day_scan = if day.as_str() < today
+                && let Some(cached) = prior_days.get(day)
+                && cached_day_still_valid(root, day, cached)
+            {
+                cached.clone()
+            } else {
+                scan_day_keys(root, &mut ctx, day, locale)
+            };
+            if day_scan.degraded {
+                ctx.degraded = true;
             }
-            let extracted = extract_segment_items(
-                root,
-                &mut ctx,
-                day,
-                &stream,
-                seg.key(),
-                seg.path(),
-                locale,
-                detail,
-            );
-            if extracted.is_empty() {
-                continue;
-            }
-            let seg_index = scanned_segments.len();
-            scanned_segments.push(ScannedSegment {
-                day: day.clone(),
-                stream,
-                key: seg.key().to_owned(),
-                dir: seg.path().to_path_buf(),
-            });
-            for (position, item) in extracted.into_iter().enumerate() {
-                if item.source_kind == "folder"
-                    && let Some(fid) = &item.source_id
+            let seg_base = scanned_segments.len();
+            scanned_segments.extend(day_scan.segments.iter().cloned());
+            for row in &day_scan.rows {
+                if row.row.source_kind == "folder"
+                    && let Some(fid) = &row.row.source_id
                 {
                     *folder_item_counts.entry(fid.clone()).or_insert(0) += 1;
-                } else if item.source_kind == "import"
-                    && let Some(iid) = &item.source_id
+                } else if row.row.source_kind == "import"
+                    && let Some(iid) = &row.row.source_id
                 {
                     *import_item_counts.entry(iid.clone()).or_insert(0) += 1;
                 }
                 all_items.push(ScannedRow {
-                    row: item,
-                    seg_index,
-                    position,
+                    row: row.row.clone(),
+                    seg_index: seg_base + row.seg_index,
+                    position: row.position,
                 });
+            }
+            if day.as_str() < today {
+                updated_days.insert(day.clone(), day_scan);
+            }
+        }
+        let mut guard = cache_lock.lock().unwrap_or_else(|e| e.into_inner());
+        guard.locale = locale.to_owned();
+        guard.config_stamp = Some(config_stamp);
+        guard.days = updated_days;
+    } else {
+        for day in &days {
+            let Ok(segments) = iter_segments_skipping_unreadable_streams(root, PathOrDay::Day(day))
+            else {
+                ctx.degraded = true;
+                continue;
+            };
+            for seg in segments {
+                let stream = stream_name_of(seg.stream());
+                if !segment_is_live(seg.path()) {
+                    continue;
+                }
+                let extracted = extract_segment_items(
+                    root,
+                    &mut ctx,
+                    day,
+                    &stream,
+                    seg.key(),
+                    seg.path(),
+                    locale,
+                    detail,
+                );
+                if extracted.is_empty() {
+                    continue;
+                }
+                let seg_index = scanned_segments.len();
+                scanned_segments.push(ScannedSegment {
+                    day: day.clone(),
+                    stream,
+                    key: seg.key().to_owned(),
+                    dir: seg.path().to_path_buf(),
+                });
+                for (position, item) in extracted.into_iter().enumerate() {
+                    if item.source_kind == "folder"
+                        && let Some(fid) = &item.source_id
+                    {
+                        *folder_item_counts.entry(fid.clone()).or_insert(0) += 1;
+                    } else if item.source_kind == "import"
+                        && let Some(iid) = &item.source_id
+                    {
+                        *import_item_counts.entry(iid.clone()).or_insert(0) += 1;
+                    }
+                    all_items.push(ScannedRow {
+                        row: item,
+                        seg_index,
+                        position,
+                    });
+                }
             }
         }
     }
@@ -4974,5 +5230,77 @@ mod tests {
         assert_eq!(talk["snippet"], "Line 1 here.");
         assert_eq!(talk["facet"]["name"], "work");
         assert!(rows.iter().all(|r| r["title"] != "Silence"));
+    }
+
+    #[test]
+    fn list_scan_cache_matches_uncached_and_invalidates_on_tombstone() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let past_seg = root.join("chronicle/20261201/import.audio/120000_300");
+        fs::create_dir_all(&past_seg).unwrap();
+        fs::write(
+            past_seg.join("audio.jsonl"),
+            "{\"title\":\"Voice memo\"}\n{\"text\":\"hello cached world\"}\n",
+        )
+        .unwrap();
+        let today = "20261211";
+        let cache = Mutex::new(ItemsScanCache::default());
+
+        let first = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        let second = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        let uncached = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+        );
+        assert_eq!(first, second);
+        assert_eq!(second, uncached);
+        assert_eq!(second["counts"]["transcripts"], 1);
+        assert!(cache.lock().unwrap().days.contains_key("20261201"));
+
+        // Writing a tombstone inside the past day's segment invalidates that day immediately.
+        fs::write(past_seg.join("tombstone.json"), "{}").unwrap();
+        let after_delete = build_list_response_cached(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("transcripts"),
+            None,
+            None,
+            200,
+            0,
+            "en",
+            Some(&cache),
+        );
+        assert_eq!(after_delete["counts"]["transcripts"], 0);
+        assert!(after_delete["items"].as_array().unwrap().is_empty());
     }
 }

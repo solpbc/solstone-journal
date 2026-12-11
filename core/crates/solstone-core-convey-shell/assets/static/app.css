@@ -902,7 +902,8 @@ body.has-managed-dialog .workspace {
 
   .app-dock-link {
     width: 100%;
-    min-height: 46px;
+    min-height: 50px;
+    padding: 7px 4px 3px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -924,8 +925,8 @@ body.has-managed-dialog .workspace {
 
   #app-dock .app-chrome-badge {
     position: absolute;
-    top: 2px;
-    left: calc(50% + 4px);
+    top: 5px;
+    left: calc(50% + 6px);
     right: auto;
     min-width: 18px;
     height: 18px;
@@ -1155,14 +1156,14 @@ a.notification-card:active {
   line-height: 1;
   color: var(--ink-faint);
   cursor: pointer;
-  min-width: 28px;
-  min-height: 28px;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 4px;
   transition: background 0.2s, color 0.2s;
-  margin: -6px -6px -6px 0;
+  margin: -10px -10px -10px 0;
 }
 
 .notification-close:hover {
@@ -1234,14 +1235,17 @@ a.notification-card:active {
 }
 
 .notification-action {
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 8px 14px;
   border: 1px solid var(--hairline-2);
   border-radius: 999px;
   background: var(--cream-bright);
   color: var(--ink);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
 }
 
 .notification-action:hover {
@@ -1255,10 +1259,10 @@ a.notification-card:active {
 /* Responsive */
 @media (max-width: 768px) {
   .notification-center {
-    top: calc(var(--status-instrument-inset) + var(--status-instrument-size) + var(--chrome-gap));
-    right: var(--status-instrument-inset);
-    left: auto;
-    width: min(280px, calc(100vw - (2 * var(--status-instrument-inset))));
+    top: 8px;
+    right: 12px;
+    left: 12px;
+    width: auto;
   }
 
   .notification-card {

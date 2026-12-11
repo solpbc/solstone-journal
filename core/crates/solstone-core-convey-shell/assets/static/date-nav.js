@@ -453,7 +453,8 @@
     return request;
   }
 
-  function refresh() {
+  function refresh(options = {}) {
+    const lazy = Boolean(options && options.lazy);
     state.fetchGeneration += 1;
     state.monthCache.clear();
     state.monthError.clear();
@@ -462,11 +463,18 @@
     state.indexInflight = null;
     state.monthInflight.clear();
 
+    if (lazy && !state.open) {
+      updateLabels();
+      return Promise.resolve();
+    }
+
     const indexPromise = fetchIndex(true);
     let monthPromise = null;
     if (state.month) {
       monthPromise = fetchMonth(state.month, true);
-      prefetchAdjacentMonths(state.month);
+      if (state.open) {
+        prefetchAdjacentMonths(state.month);
+      }
     }
     updateLabels();
     if (state.open) {
@@ -580,7 +588,10 @@
     const previous = addMonths(month, -1);
     const next = addMonths(month, 1);
     if (previous) fetchMonth(previous).catch(() => {});
-    if (next) fetchMonth(next).catch(() => {});
+    const todayMonth = (window.JournalClock ? window.JournalClock.today() : dayString(new Date())).slice(0, 6);
+    if (next && (allowFutureDates() || !/^\d{6}$/.test(todayMonth) || next <= todayMonth)) {
+      fetchMonth(next).catch(() => {});
+    }
   }
 
   function getApp(shell, appName) {

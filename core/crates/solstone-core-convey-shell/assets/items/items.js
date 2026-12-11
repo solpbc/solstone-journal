@@ -350,6 +350,25 @@
     return box;
   }
 
+  function formatCount(value) {
+    const n = Number(value || 0);
+    if (!Number.isFinite(n)) return '0';
+    return n.toLocaleString(global.JournalI18n && global.JournalI18n.formatLocale);
+  }
+
+  function renderLoadingBox(doc, inline) {
+    const box = el(doc, 'div', inline ? 'items-state items-state--inline' : 'items-state');
+    if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
+      box.innerHTML = global.SurfaceState.loading({
+        text: t('journal.window.items.loading'),
+        busy: false,
+      });
+    } else {
+      box.appendChild(el(doc, 'p', '', t('journal.window.items.loading')));
+    }
+    return box;
+  }
+
   function render(doc, root, model, opts) {
     root.textContent = '';
 
@@ -365,17 +384,9 @@
     pinHost.setAttribute('hidden', '');
     root.appendChild(pinHost);
 
-    if (model.listStatus === 'loading') {
-      const box = el(doc, 'div', 'items-state');
-      if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
-        box.innerHTML = global.SurfaceState.loading({
-          text: t('journal.window.items.loading'),
-          busy: false,
-        });
-      } else {
-        box.appendChild(el(doc, 'p', '', t('journal.window.items.loading')));
-      }
-      root.appendChild(box);
+    const isReloading = model.listStatus === 'loading' && Boolean(model.payload);
+    if (model.listStatus === 'loading' && !model.payload) {
+      root.appendChild(renderLoadingBox(doc, false));
       return 'loading';
     }
 
@@ -393,10 +404,10 @@
 
     const payload = model.payload;
     const state = model.state;
-    const activeKind = payload.kind || 'documents';
-    const activeSub = payload.sub || 'all';
+    const activeKind = (isReloading && state.kind) ? state.kind : (payload.kind || 'documents');
+    const activeSub = isReloading ? (state.sub || 'all') : (payload.sub || 'all');
     const counts = payload.counts || {};
-    const subCounts = payload.sub_counts || {};
+    const subCounts = (isReloading && state.kind && state.kind !== payload.kind) ? {} : (payload.sub_counts || {});
     const items = model.items || [];
 
     if (
@@ -430,7 +441,7 @@
       fg.setAttribute('label', t('journal.window.items.scope.group.folders'));
       folders.forEach((f) => {
         const val = 'folder:' + f.id;
-        const opt = el(doc, 'option', '', `${f.name} (${f.count})`);
+        const opt = el(doc, 'option', '', `${f.name} (${formatCount(f.count)})`);
         opt.setAttribute('value', val);
         if (state.scope === val) opt.setAttribute('selected', '');
         fg.appendChild(opt);
@@ -444,7 +455,7 @@
       ig.setAttribute('label', t('journal.window.items.scope.group.imports'));
       imports.forEach((imp) => {
         const val = 'import:' + imp.id;
-        const opt = el(doc, 'option', '', `${imp.label} (${imp.count})`);
+        const opt = el(doc, 'option', '', `${imp.label} (${formatCount(imp.count)})`);
         opt.setAttribute('value', val);
         if (state.scope === val) opt.setAttribute('selected', '');
         ig.appendChild(opt);
@@ -509,15 +520,24 @@
       btn.setAttribute('data-kind', k);
       btn.setAttribute('aria-selected', k === activeKind ? 'true' : 'false');
       btn.appendChild(el(doc, 'span', '', kindLabel(k)));
-      btn.appendChild(el(doc, 'span', 'items-tab-count', String(counts[k] || 0)));
+      btn.appendChild(el(doc, 'span', 'items-tab-count', formatCount(counts[k])));
       btn.addEventListener('click', () => opts.setKind(k));
       kindBar.appendChild(btn);
       if (k === activeKind) activeKindBtn = btn;
     });
+    const syncKindBarEdge = () => {
+      if (typeof kindBar.scrollWidth === 'number' && typeof kindBar.clientWidth === 'number') {
+        const atEnd = kindBar.scrollWidth <= kindBar.clientWidth + 2
+          || (kindBar.scrollLeft + kindBar.clientWidth) >= kindBar.scrollWidth - 2;
+        kindBar.setAttribute('data-at-end', atEnd ? 'true' : 'false');
+      }
+    };
+    kindBar.addEventListener('scroll', syncKindBarEdge);
     root.appendChild(kindBar);
     if (activeKindBtn && typeof activeKindBtn.scrollIntoView === 'function') {
       activeKindBtn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     }
+    syncKindBarEdge();
 
     // Row 2: Sub-tabs for the active kind.
     const subList = SUBS[activeKind] || ['all'];
@@ -531,11 +551,18 @@
       btn.setAttribute('data-sub', s);
       btn.setAttribute('aria-selected', s === activeSub ? 'true' : 'false');
       btn.appendChild(el(doc, 'span', '', subLabel(activeKind, s)));
-      btn.appendChild(el(doc, 'span', 'items-sub-count', String(subCounts[s] || 0)));
+      if (!isReloading || Object.prototype.hasOwnProperty.call(subCounts, s)) {
+        btn.appendChild(el(doc, 'span', 'items-sub-count', formatCount(subCounts[s])));
+      }
       btn.addEventListener('click', () => opts.setSub(s));
       subBar.appendChild(btn);
     });
     root.appendChild(subBar);
+
+    if (isReloading) {
+      root.appendChild(renderLoadingBox(doc, true));
+      return 'content';
+    }
 
     if (items.length === 0) {
       root.appendChild(renderEmptyState(doc, payload, state, opts));
@@ -576,13 +603,13 @@
         cap.appendChild(el(doc, 'span', 'items-tile-title', item.title || ''));
         cap.appendChild(el(doc, 'span', 'items-tile-meta', [item.source_label, formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
         tile.appendChild(cap);
-        tile.addEventListener('click', () => opts.selectItem(item.id));
+        tile.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
         grid.appendChild(tile);
       });
       wrap.appendChild(grid);
       if (payload.has_more) {
         const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
-        const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', String(remaining)]]));
+        const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
         moreBtn.setAttribute('type', 'button');
         moreBtn.addEventListener('click', () => opts.loadMore());
         wrap.appendChild(moreBtn);
@@ -619,13 +646,13 @@
       if (item.snippet) {
         row.appendChild(el(doc, 'span', 'items-row-snippet', item.snippet));
       }
-      row.addEventListener('click', () => opts.selectItem(item.id));
+      row.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
       listCol.appendChild(row);
     });
 
     if (payload.has_more) {
       const remaining = Math.max(0, Number(payload.total_matching || 0) - items.length);
-      const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', String(remaining)]]));
+      const moreBtn = el(doc, 'button', 'items-more-btn', t('journal.window.items.show.more', [['remaining', formatCount(remaining)]]));
       moreBtn.setAttribute('type', 'button');
       moreBtn.addEventListener('click', () => opts.loadMore());
       listCol.appendChild(moreBtn);
@@ -812,11 +839,17 @@
         }
         commitState(Object.assign({}, state, { q: '', item: null }), 'replace', true);
       },
-      selectItem(id) {
+      selectItem(id, selectOpts) {
         selectedId = id;
         state = Object.assign({}, state, { item: id });
         ctx.history.replace(urlFor(state));
         fetchDetail(id);
+        if (id && selectOpts && selectOpts.scrollToReader && typeof global.innerWidth === 'number' && global.innerWidth <= 820) {
+          const target = root.querySelector('.items-inspector, .items-reader');
+          if (target && typeof target.scrollIntoView === 'function') {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
       },
       loadMore() {
         fetchList(true);

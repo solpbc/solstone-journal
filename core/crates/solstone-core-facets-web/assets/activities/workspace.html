@@ -625,6 +625,23 @@
   color: var(--ink-faint);
 }
 
+.act-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
+.act-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
 .act-panel-actions {
   position: sticky;
   /* Reach through .act-panel's bottom padding, so nothing scrolls into view below the bar. */
@@ -633,12 +650,14 @@
   padding-bottom: 1.5rem;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: auto;
   padding-top: 1rem;
   border-top: 1px solid var(--hairline);
   /* Opaque, so text scrolling behind the bar doesn't show through a translucent fill. */
   background: var(--cream-bright);
+  flex: 0 0 auto;
 }
 
 .act-btn {
@@ -933,6 +952,60 @@
     white-space: nowrap;
   }
 
+  .act-timeline-wrap {
+    display: block;
+  }
+
+  .act-time-axis,
+  .act-grid-lines,
+  .act-now-line {
+    display: none !important;
+  }
+
+  .act-columns {
+    height: auto !important;
+  }
+
+  .act-blocks {
+    position: static;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  .act-block,
+  .act-block-outline {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 52px;
+    padding: 10px 12px;
+    gap: 4px;
+    overflow: visible;
+  }
+
+  .act-block--short {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .act-block--short .act-block-line2 {
+    display: flex;
+  }
+
+  .act-block-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .act-panel {
     position: fixed;
     top: auto;
@@ -941,7 +1014,10 @@
     right: 0;
     width: 100%;
     height: auto;
-    max-height: 70vh;
+    max-height: 72vh;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
     background: var(--paper);
     border-left: none;
     border-top: 1px solid var(--hairline);
@@ -950,12 +1026,34 @@
     z-index: 100;
   }
 
+  .act-panel-top {
+    position: relative;
+    justify-content: flex-end;
+    padding: 10px 16px 6px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
   .act-panel-grab {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
     width: 36px;
     height: 4px;
     background: var(--hairline);
     border-radius: 2px;
-    margin: -0.5rem auto 0.5rem;
+    margin: 0;
+  }
+
+  .act-panel-scroll {
+    padding: 12px 16px 16px;
+  }
+
+  .act-panel-actions {
+    position: static;
+    margin: 0;
+    padding: 10px 16px 12px;
+    background: var(--paper);
   }
 }
 
@@ -1472,22 +1570,6 @@
         <p class="act-tip-body">{{journal.window.facets.activities.tip.body}}</p>
       </div>
       <button type="button" class="act-btn act-tip-dismiss" data-activities-tip-dismiss>{{journal.window.facets.activities.tip.dismiss}}</button>
-    </div>
-    <div class="act-tip-schematic" aria-hidden="true">
-      <div class="act-tip-box">
-        <span class="act-tip-box-label">{{journal.window.facets.activities.tip.schematic.segments}}</span>
-        <span class="act-tip-box-sub">{{journal.window.facets.activities.tip.schematic.segments.sub}}</span>
-      </div>
-      <span class="act-tip-arrow">→</span>
-      <div class="act-tip-box">
-        <span class="act-tip-box-label">{{journal.window.facets.activities.tip.schematic.activity}}</span>
-        <span class="act-tip-box-sub">{{journal.window.facets.activities.tip.schematic.activity.sub}}</span>
-      </div>
-      <span class="act-tip-arrow">→</span>
-      <div class="act-tip-box act-tip-box--accent">
-        <span class="act-tip-box-label">{{journal.window.facets.activities.tip.schematic.experience}}</span>
-        <span class="act-tip-box-sub">{{journal.window.facets.activities.tip.schematic.experience.sub}}</span>
-      </div>
     </div>
   </section>
   <div id="act-state-area" data-state-area></div>
@@ -2393,8 +2475,9 @@
 
     let phtml = '';
     if (mobile) {
-      phtml += `<div class="act-panel-grab"></div><button type="button" class="act-btn" data-copy-key="sheet-close" data-close-sheet style="align-self: flex-end;">${esc(STRINGS['sheet-close'])}</button>`;
+      phtml += `<div class="act-panel-top"><div class="act-panel-grab"></div><button type="button" class="act-btn" data-copy-key="sheet-close" data-close-sheet>${esc(STRINGS['sheet-close'])}</button></div>`;
     }
+    phtml += `<div class="act-panel-scroll">`;
 
     // Title
     phtml += `<div class="act-panel-header"><div class="act-panel-title-wrap"><h2 class="act-panel-title">${esc(item.title)}</h2></div>`;
@@ -2638,21 +2721,6 @@
       phtml += `<div class="act-panel-section"><a class="act-panel-exp-start-link" href="${esc(startHref)}" data-copy-key="start-experience">${esc(STRINGS['start-experience'])}</a></div>`;
     }
 
-    // Actions
-    phtml += `<div class="act-panel-actions">`;
-    if (!item.hidden) {
-      phtml += `<button type="button" class="act-btn" data-copy-key="action-correct" data-action-correct>${esc(STRINGS['action-correct'])}</button>`;
-      phtml += `<button type="button" class="act-btn" data-copy-key="action-edit" data-action-edit>${esc(STRINGS['action-edit'])}</button>`;
-      phtml += `<button type="button" class="act-btn" data-copy-key="action-hide" data-action-hide>${esc(STRINGS['action-hide'])}</button>`;
-    } else if (item.hidden_day) {
-      // Unhiding the activity alone would leave it hidden by its day, so the
-      // one action is the day's own unhide, on the body page.
-      phtml += `<a class="act-btn" data-copy-key="action-unhide-day" data-unhide-day href="/app/body/${encodeURIComponent(item.day || '')}">${esc(STRINGS['action-unhide-day'])}</a>`;
-    } else if (item.hidden_self || item.hidden_reason === 'owner' || item.hidden_reason === 'command') {
-      phtml += `<button type="button" class="act-btn" data-copy-key="action-unhide" data-action-unhide>${esc(STRINGS['action-unhide'])}</button>`;
-    }
-    phtml += `<span class="control-save-error" role="alert" data-control-save-error hidden></span>`;
-    phtml += `</div>`;
     if (state.confirmingGroupHideKey === itemKey(item) && isGroupedWorkout(item)) {
       const total = item.accounts.length;
       const others = total - 1;
@@ -2684,6 +2752,23 @@
       const role = (state.notice === 'history-undo-receipt' || state.notice === 'history-undo-receipt-body') ? 'status' : 'alert';
       phtml += `<p class="act-panel-status" role="${role}" data-copy-key="${state.notice}">${esc(STRINGS[state.notice])}</p>`;
     }
+    phtml += `</div>`;
+
+    // Actions
+    phtml += `<div class="act-panel-actions">`;
+    if (!item.hidden) {
+      phtml += `<button type="button" class="act-btn" data-copy-key="action-correct" data-action-correct>${esc(STRINGS['action-correct'])}</button>`;
+      phtml += `<button type="button" class="act-btn" data-copy-key="action-edit" data-action-edit>${esc(STRINGS['action-edit'])}</button>`;
+      phtml += `<button type="button" class="act-btn" data-copy-key="action-hide" data-action-hide>${esc(STRINGS['action-hide'])}</button>`;
+    } else if (item.hidden_day) {
+      // Unhiding the activity alone would leave it hidden by its day, so the
+      // one action is the day's own unhide, on the body page.
+      phtml += `<a class="act-btn" data-copy-key="action-unhide-day" data-unhide-day href="/app/body/${encodeURIComponent(item.day || '')}">${esc(STRINGS['action-unhide-day'])}</a>`;
+    } else if (item.hidden_self || item.hidden_reason === 'owner' || item.hidden_reason === 'command') {
+      phtml += `<button type="button" class="act-btn" data-copy-key="action-unhide" data-action-unhide>${esc(STRINGS['action-unhide'])}</button>`;
+    }
+    phtml += `<span class="control-save-error" role="alert" data-control-save-error hidden></span>`;
+    phtml += `</div>`;
 
     panelArea.innerHTML = phtml;
 
@@ -3992,7 +4077,11 @@
       state.outlineBlock = true;
       state.justHidden = state.includeHidden ? null : { item };
       if (!isGroupedWorkout(item)) {
-        window.AppServices?.notifications?.show?.({
+        if (state.hideNotifId != null) {
+          window.AppServices?.notifications?.dismiss?.(state.hideNotifId);
+          state.hideNotifId = null;
+        }
+        state.hideNotifId = window.AppServices?.notifications?.show?.({
           app: 'activities',
           title: STRINGS['hide-single-receipt'],
           dismissible: true,
@@ -4005,7 +4094,7 @@
               fetchView();
             },
           }],
-        });
+        }) ?? null;
       }
       await fetchView();
       if (!still(token)) return;
@@ -4021,6 +4110,11 @@
     try {
       await postRecord(item, 'unmute', control);
       if (!still(token)) return;
+      if (state.hideNotifId != null) {
+        window.AppServices?.notifications?.dismiss?.(state.hideNotifId);
+        state.hideNotifId = null;
+      }
+      window.AppServices?.notifications?.dismissApp?.('activities');
       state.outlineBlock = null;
       state.justHidden = null;
       await fetchView();
@@ -4033,7 +4127,7 @@
 
   function refreshDateNav() {
     const host = document.querySelector('[data-date-nav]');
-    if (host && typeof host.refresh === 'function') host.refresh();
+    if (host && typeof host.refresh === 'function') host.refresh({ lazy: true });
   }
 
   function selectBlock(id, facet) {
