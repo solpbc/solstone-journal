@@ -179,6 +179,16 @@ pub enum SnpVerifyError {
     PolicyReportVersion,
     #[error("SNP report VMPL is not allowed")]
     PolicyVmpl,
+    #[error("AMD endorsement hierarchy is outside platform policy")]
+    PolicyEndorsementFamily,
+    #[error("SNP report permits migration-agent association")]
+    PolicyMigrationAgent,
+    #[error("SNP platform reports SMT enabled")]
+    PolicySmtEnabled,
+    #[error("SNP platform alias check is incomplete")]
+    PolicyAliasCheckIncomplete,
+    #[error("signed VM configuration requires {0} to be true")]
+    PolicyConfigurationClaim(&'static str),
     #[error("SNP report policy allows DEBUG")]
     PolicyDebugEnabled,
     #[error("SNP report carries no ID key digest")]

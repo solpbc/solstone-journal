@@ -61,6 +61,9 @@ const SNP_OFF_COMMITTED_VERSION: usize = 0x1ec;
 const SNP_OFF_LAUNCH_TCB: usize = 0x1f0;
 const SNP_OFF_SIGNATURE: usize = 0x2a0;
 const SNP_SIGNED_PREFIX_LEN: usize = 0x2a0;
+const SNP_POLICY_MIGRATE_MA: u64 = 1 << 18;
+const SNP_PLATFORM_SMT_EN: u64 = 1 << 0;
+const SNP_PLATFORM_ALIAS_CHECK_COMPLETE: u64 = 1 << 5;
 const SNP_POLICY_DEBUG_BIT: u32 = 19;
 
 const SHA384_OID: &str = "2.16.840.1.101.3.4.2.2";
@@ -386,6 +389,38 @@ fn decode_jwk_component(value: Option<&Value>) -> Result<Vec<u8>, SnpVerifyError
     Ok(without_leading_zeros(&decoded))
 }
 
+// Shared by qualification and journal admission after the report signature and
+// runtime digest have been verified. PCR record mode only changes PCR appraisal.
+fn check_platform(
+    verified: &AmdReportVerification,
+    report: &SnpReport,
+    runtime: &Map<String, Value>,
+) -> Result<(), SnpVerifyError> {
+    if verified.root_product != "Genoa" {
+        return Err(SnpVerifyError::PolicyEndorsementFamily);
+    }
+    if report.policy & SNP_POLICY_MIGRATE_MA != 0 {
+        return Err(SnpVerifyError::PolicyMigrationAgent);
+    }
+    if report.platform_info & SNP_PLATFORM_SMT_EN != 0 {
+        return Err(SnpVerifyError::PolicySmtEnabled);
+    }
+    if report.platform_info & SNP_PLATFORM_ALIAS_CHECK_COMPLETE == 0 {
+        return Err(SnpVerifyError::PolicyAliasCheckIncomplete);
+    }
+    let config = runtime.get("vm-configuration").and_then(Value::as_object);
+    for claim in ["secure-boot", "tpm-enabled"] {
+        if config
+            .and_then(|object| object.get(claim))
+            .and_then(Value::as_bool)
+            != Some(true)
+        {
+            return Err(SnpVerifyError::PolicyConfigurationClaim(claim));
+        }
+    }
+    Ok(())
+}
+
 fn check_policy_with(report: &SnpReport, policy: &Policy) -> Result<(), SnpVerifyError> {
     if !policy.allowed_report_versions.contains(&report.version) {
         return Err(SnpVerifyError::PolicyReportVersion);
@@ -572,10 +607,12 @@ fn appraise_cpu_leg_at(
         "VCEK signed report bytes 0..0x29f".to_owned(),
     ));
 
-    check_policy_with(&report, policy).map_err(|source| CpuLegError::SnpVerify {
-        stage: CpuAppraisalStage::SnpPolicy,
-        source,
-    })?;
+    check_platform(&amd_verification, &report, &hcla.runtime)
+        .and_then(|()| check_policy_with(&report, policy))
+        .map_err(|source| CpuLegError::SnpVerify {
+            stage: CpuAppraisalStage::SnpPolicy,
+            source,
+        })?;
     if let Some(floor) = &policy.min_vcek_tcb {
         floor
             .check(&amd_verification.vcek_tcb, "vcek")
@@ -739,6 +776,8 @@ fn python_bool(value: bool) -> &'static str {
 /// Successful AMD chain and report-signature verification details.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AmdReportVerification {
+    // Identity of the embedded ARK/ASK pair used for signature verification.
+    root_product: &'static str,
     pub vcek_issuer_cn: String,
     /// The TCB the VCEK is certified for; equal to the report's reported TCB.
     pub vcek_tcb: TcbVersion,
@@ -828,6 +867,7 @@ pub fn verify_amd_chain_and_report(
         return Err(SnpVerifyError::VcekTcbMismatch);
     }
     Ok(AmdReportVerification {
+        root_product: root_pair.product,
         vcek_issuer_cn: vcek.issuer_cn.clone(),
         vcek_tcb,
     })
@@ -1414,6 +1454,110 @@ mod tests {
             verify_amd_chain_and_report(&fixture_report(), &refs, VALID_NOW_UNIX_SECONDS)
                 .expect("fixture AMD chain verifies");
         assert_eq!(verified.vcek_issuer_cn, "SEV-Genoa");
+        assert_eq!(verified.root_product, "Genoa");
+    }
+
+    fn authenticated_platform_fixture() -> (
+        super::AmdReportVerification,
+        SnpReport,
+        serde_json::Map<String, serde_json::Value>,
+    ) {
+        let hcla = parse_hcla(&fixture_bytes("hcl_report.bin")).unwrap();
+        let report = SnpReport::parse(&hcla.report).unwrap();
+        super::check_runtime_binding(&report, &hcla.runtime_json).unwrap();
+        let certificates = fixture_certificates();
+        let refs = certificates.each_ref().map(Vec::as_slice);
+        let verified = verify_amd_chain_and_report(&report, &refs, VALID_NOW_UNIX_SECONDS).unwrap();
+        super::check_platform(&verified, &report, &hcla.runtime).unwrap();
+        (verified, report, hcla.runtime)
+    }
+
+    #[test]
+    fn platform_requires_the_verified_genoa_hierarchy() {
+        let (mut verified, report, runtime) = authenticated_platform_fixture();
+        // Change only the result of chain verification at the policy boundary.
+        // The report CPUID and VCEK issuer name still match the Genoa fixture.
+        for product in ["Milan", "Turin"] {
+            verified.root_product = product;
+            assert_eq!(
+                super::check_platform(&verified, &report, &runtime),
+                Err(SnpVerifyError::PolicyEndorsementFamily),
+                "{product}"
+            );
+        }
+    }
+
+    #[test]
+    fn platform_appraises_individual_signed_bits() {
+        let (verified, report, runtime) = authenticated_platform_fixture();
+        let check = |policy, platform_info| {
+            super::check_platform(
+                &verified,
+                &SnpReport {
+                    policy,
+                    platform_info,
+                    ..report.clone()
+                },
+                &runtime,
+            )
+        };
+        // The guest can permit SMT while the machine actually has it off.
+        assert_eq!(
+            check(report.policy | (1 << 16), report.platform_info ^ (1 << 2)),
+            Ok(())
+        );
+        assert_eq!(
+            check(report.policy | (1 << 18), report.platform_info),
+            Err(SnpVerifyError::PolicyMigrationAgent)
+        );
+        assert_eq!(
+            check(report.policy, report.platform_info | 1),
+            Err(SnpVerifyError::PolicySmtEnabled)
+        );
+        assert_eq!(
+            check(report.policy, report.platform_info & !(1 << 5)),
+            Err(SnpVerifyError::PolicyAliasCheckIncomplete)
+        );
+    }
+
+    #[test]
+    fn platform_requires_both_literal_signed_configuration_booleans() {
+        use serde_json::json;
+        let (verified, report, mut runtime) = authenticated_platform_fixture();
+        let config = runtime["vm-configuration"].as_object().unwrap().clone();
+        for claim in ["secure-boot", "tpm-enabled"] {
+            for value in [
+                None,
+                Some(json!(false)),
+                Some(json!("true")),
+                Some(json!(1)),
+                Some(json!(null)),
+            ] {
+                let mut changed = config.clone();
+                if let Some(value) = value {
+                    changed.insert(claim.to_owned(), value);
+                } else {
+                    changed.remove(claim);
+                }
+                runtime.insert("vm-configuration".into(), changed.into());
+                assert_eq!(
+                    super::check_platform(&verified, &report, &runtime),
+                    Err(SnpVerifyError::PolicyConfigurationClaim(claim))
+                );
+            }
+        }
+        runtime.remove("vm-configuration");
+        runtime.insert("secure-boot".into(), json!(true));
+        runtime.insert("tpm-enabled".into(), json!(true));
+        assert_eq!(
+            super::check_platform(&verified, &report, &runtime),
+            Err(SnpVerifyError::PolicyConfigurationClaim("secure-boot"))
+        );
+        runtime.insert("vm-configuration".into(), json!(true));
+        assert_eq!(
+            super::check_platform(&verified, &report, &runtime),
+            Err(SnpVerifyError::PolicyConfigurationClaim("secure-boot"))
+        );
     }
 
     #[test]
