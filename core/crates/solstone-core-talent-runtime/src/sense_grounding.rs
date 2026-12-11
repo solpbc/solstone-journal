@@ -58,23 +58,7 @@ fn ground_social_action(prepared: &PreparedTalent, journal: &Path, output: &mut 
     else {
         return false;
     };
-    if !solstone_core_format::content::segment_items::social_stream(stream) {
-        return false;
-    }
-    let Some(record) = (|| {
-        let dir = solstone_core_segment::SegmentDir::resolve(journal, day, key, stream).ok()?;
-        let root = solstone_core_journal_io::JournalRoot::open(journal).ok()?;
-        let relative = dir.path().strip_prefix(journal).ok()?.join("social.json");
-        let raw =
-            solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 2 * 1024 * 1024)
-                .ok()??;
-        serde_json::from_slice::<Value>(&raw.bytes).ok()
-    })() else {
-        return false;
-    };
-    let locale = solstone_core_journal_config::read_output_language(journal)
-        .unwrap_or(solstone_core_window_catalog::ENGLISH);
-    let Some(summary) = social_action_text(&record, locale) else {
+    let Some((record, summary)) = observed_social_action(journal, day, key, stream) else {
         return false;
     };
     output["content_type"] = serde_json::json!("social");
@@ -97,6 +81,28 @@ fn ground_social_action(prepared: &PreparedTalent, journal: &Path, output: &mut 
         });
     }
     true
+}
+
+pub(crate) fn observed_social_action(
+    journal: &Path,
+    day: &str,
+    segment: &str,
+    stream: &str,
+) -> Option<(Value, String)> {
+    if !solstone_core_format::content::segment_items::social_stream(stream) {
+        return None;
+    }
+    let dir = solstone_core_segment::SegmentDir::resolve(journal, day, segment, stream).ok()?;
+    let root = solstone_core_journal_io::JournalRoot::open(journal).ok()?;
+    let relative = dir.path().strip_prefix(journal).ok()?.join("social.json");
+    let raw =
+        solstone_core_journal_io::read_relative_file_bounded(&root, &relative, 2 * 1024 * 1024)
+            .ok()??;
+    let record = serde_json::from_slice(&raw.bytes).ok()?;
+    let locale = solstone_core_journal_config::read_output_language(journal)
+        .unwrap_or(solstone_core_window_catalog::ENGLISH);
+    let summary = social_action_text(&record, locale)?;
+    Some((record, summary))
 }
 
 fn social_action_text(record: &Value, locale: &str) -> Option<String> {

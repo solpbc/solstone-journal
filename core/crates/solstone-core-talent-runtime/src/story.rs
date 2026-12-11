@@ -615,6 +615,24 @@ pub(crate) fn apply_story_cancellable(
         // asked to be written again from what it holds now.
         return Ok(());
     }
+    // A reaction or article records what one account did. A later Story must
+    // preserve that action and its byline when it publishes the activity.
+    let observed = record
+        .get("stream")
+        .and_then(Value::as_str)
+        .and_then(|stream| {
+            let [segment] = record.get("segments")?.as_array()?.as_slice() else {
+                return None;
+            };
+            crate::sense_grounding::observed_social_action(root, day, segment.as_str()?, stream)
+                .map(|(_, summary)| summary)
+        });
+    let grounded = observed.as_ref().map(|body| {
+        json!({
+            "body": body, "topics": [], "confidence": 1.0, "relations": []
+        })
+    });
+    let value = grounded.as_ref().unwrap_or(value);
     let entities = crate::detected_resolution_entities(root, facet, day)?;
     let owner = crate::JournalOwner::load(root)?;
     // In a spoken conversation, "you" rests on the owner's recognized voice.
@@ -738,7 +756,7 @@ pub(crate) fn apply_story_cancellable(
     // show an earlier one recognized, or belong to what came next. A line the
     // owner wrote or edited stays theirs.
     if record.get("source").and_then(Value::as_str) != Some("user")
-        && let Some(line) = value["body"].as_str().and_then(activity_line)
+        && let Some(line) = observed.or_else(|| value["body"].as_str().and_then(activity_line))
     {
         for field in ["title", "description"] {
             if !solstone_core_facets::activity_field_held(&record, field) {
@@ -1200,7 +1218,22 @@ mod tests {
 
         let root = tempfile::tempdir().unwrap();
         solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let stream = format!("import.bluesky.{}", "a".repeat(64));
+        let segment = root
+            .path()
+            .join("chronicle/20260101")
+            .join(&stream)
+            .join("190000_1");
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::write(
+            segment.join("social.json"),
+            json!({"kind":"article","handle":"publisher.test",
+            "value":{"title":"Orbits","contributors":[{"role":"writer","displayName":"Alex"}]}})
+            .to_string(),
+        )
+        .unwrap();
         for row in [
+            json!({"id":"article","activity":"social","segments":["190000_1"],"stream":stream}),
             json!({"id":"show","activity":"social","segments":["190000_300","190500_300"],
                 "description":"Discussed software architecture with a colleague."}),
             json!({"id":"edited","activity":"meeting","segments":["200000_300"],
@@ -1231,7 +1264,7 @@ mod tests {
             solstone_core_facets::observe_facet_write_identity(root.path(), "work").unwrap();
         let story = json!({"body":"You listened to a podcast episode about architecture. The hosts argued for monoliths.",
             "topics":["architecture"],"confidence":0.7,"relations":[]});
-        for id in ["show", "edited", "mine"] {
+        for id in ["show", "edited", "mine", "article"] {
             apply_story(
                 root.path(),
                 "conversation",
@@ -1249,6 +1282,13 @@ mod tests {
                 .unwrap()
         };
         let line = "Listened to a podcast episode about architecture.";
+        let article = read("article");
+        let title = article["title"].as_str().unwrap();
+        assert!(
+            title.contains("publisher.test") && title.contains("Orbits") && title.contains("Alex")
+        );
+        assert_eq!(article["story"]["body"], article["title"]);
+        assert_eq!(article["story"]["topics"], json!([]));
         assert_eq!(read("show")["title"], line);
         assert_eq!(read("show")["description"], line);
         // The owner's title holds, the rest of the story still lands.
