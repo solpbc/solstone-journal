@@ -2573,5 +2573,814 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.deepStrictEqual(root.querySelectorAll('.missing, '), []);
   });
 
+  // ---- BYO quota exhaustion and key/model recheck truthfulness
+
+  function googleFixture({
+    activeProvider = 'google',
+    activeModel = 'gemini-2.5-flash',
+    keyValidation = {
+      google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+    },
+    apiKeys = { google: true, anthropic: false, openai: false },
+    byoModels = { google: 'gemini-2.5-flash' },
+    brainState = 'ready',
+    brainReasonCode = null,
+    brainObservedAt = '2099-01-01T12:00:00Z',
+    activeLane = 'byo',
+  } = {}) {
+    const providers = clone(env.answers('byo_cloud').get('/app/thinking/api/providers'));
+    providers.active = { provider: activeProvider, model: activeModel };
+    providers.active_lane = Object.assign({}, providers.active_lane, { lane: activeLane });
+    providers.api_keys = Object.assign({ google: false, anthropic: false, openai: false }, apiKeys);
+    providers.byo_models = Object.assign({}, byoModels);
+    providers.key_validation = clone(keyValidation);
+    providers.brain = Object.assign({}, providers.brain, {
+      state: brainState,
+      reason_code: brainReasonCode,
+      identity: {
+        lane: activeLane === 'confidential' ? 'spp' : 'byo-cloud',
+        provider: activeProvider,
+        model: activeModel,
+      },
+      evidence: {
+        observed_at: brainObservedAt,
+        age_seconds: 5,
+        age_text: '5s',
+      },
+    });
+    const keys = clone(env.answers('byo_cloud').get('/app/thinking/api/keys'));
+    keys.api_keys = clone(providers.api_keys);
+    keys.key_validation = clone(keyValidation);
+    return { providers, keys };
+  }
+
+  async function bootByoModel(overrides, { phase = 'byo_cloud', provider = null } = {}) {
+    const p = await boot(env, '/app/thinking/', { phase, overrides });
+    await pressFrom(p, p.q('[data-lane="byo"]'), 500);
+    if (provider) {
+      if (p.byId('byoBackLink') && !p.byId('byoBackLink').hidden && p.byId('byoModelPanel').hidden === false) {
+        await pressFrom(p, 'byoBackLink', 200);
+      }
+      await pressFrom(p, p.q(`[data-byo-provider="${provider}"]`), 500);
+    }
+    return p;
+  }
+
+  await test('BYO key strip and paste status show quota exhaustion from probe_reason_code with negative twin', async () => {
+    const quota = googleFixture({
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: '2099-01-01T12:00:00Z' },
+      },
+    });
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': quota.providers,
+      'GET /app/thinking/api/keys': quota.keys,
+    });
+    const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+    const quotaText = t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, quotaText, 'model panel checkstrip reports quota exhaustion');
+
+    await pressFrom(p, 'byoDifferentKey', 500);
+    assert.strictEqual(p.byId('byoKeyStatus').textContent, quotaText, 'paste mode status reports quota exhaustion');
+    assert.strictEqual(p.byId('byoKeyStatus').getAttribute('data-tone'), 'error', 'paste mode quota status uses error tone');
+
+    // Negative twin: model_not_found from key probe still renders verified key in both modes.
+    const ok = googleFixture({
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+      },
+    });
+    const pOk = await bootByoModel({
+      'GET /app/thinking/api/providers': ok.providers,
+      'GET /app/thinking/api/keys': ok.keys,
+    });
+    const tOk = (id, args) => pOk.context.window.JournalI18n.render(id, args);
+    assert.notStrictEqual(
+      pOk.byId('byoKeyCheckstripText').textContent,
+      tOk('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]),
+      'model_not_found is not rendered as quota exhaustion',
+    );
+    await pressFrom(pOk, 'byoDifferentKey', 500);
+    assert.strictEqual(pOk.byId('byoKeyStatus').getAttribute('data-tone'), 'ok', 'healthy paste mode keeps ok tone');
+  });
+
+  await test('BYO key strip reflects active brain quota exhaustion, preserves it across unverified edits and candidate swaps, and isolates negative twins', async () => {
+    const fx = googleFixture({
+      activeProvider: 'google',
+      activeModel: 'gemini-2.5-pro',
+      apiKeys: { google: true, anthropic: true, openai: false },
+      byoModels: { google: 'gemini-2.5-pro', anthropic: 'claude-sonnet-4-5' },
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T11:00:00Z' },
+        anthropic: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T11:00:00Z' },
+      },
+      brainState: 'unhealthy',
+      brainReasonCode: 'provider_quota_exceeded',
+      brainObservedAt: '2099-01-01T12:00:00Z',
+    });
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-keys': {
+        success: true,
+        key_validation: fx.keys.key_validation,
+      },
+      'POST /app/thinking/api/validate-model': (_u, opts) => {
+        const body = JSON.parse(opts?.body || '{}');
+        if (body.model === 'gemini-2.5-flash') return { valid: true, provider: 'google', model: body.model };
+        return { valid: false, reason_code: 'provider_quota_exceeded', provider: 'google', model: body.model };
+      },
+    });
+    const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+    const geminiQuota = t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, geminiQuota, 'active brain quota exhaustion overrides model_not_found key validation');
+
+    // Editing #byoModelInput to an unverified string keeps the quota warning until verified.
+    p.byId('byoModelInput').value = 'gemini-2.5-pr';
+    p.doc.dispatch(p.byId('byoModelInput'), { type: 'input' });
+    await settle();
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, geminiQuota, 'unverified edit does not clear active brain quota banner');
+
+    // Validating candidate gemini-2.5-flash clears the strip for gemini-2.5-flash only;
+    // reverting to exhausted gemini-2.5-pro or entering paste mode restores the quota banner.
+    p.byId('byoModelInput').value = 'gemini-2.5-flash';
+    p.doc.dispatch(p.byId('byoModelInput'), { type: 'input' });
+    await pressFrom(p, 'byoCheckAgain', 500);
+    assert.notStrictEqual(p.byId('byoKeyCheckstripText').textContent, geminiQuota, 'validated candidate model clears strip while selected');
+
+    p.byId('byoModelInput').value = 'gemini-2.5-pro';
+    p.doc.dispatch(p.byId('byoModelInput'), { type: 'input' });
+    await settle();
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, geminiQuota, 'reverting to exhausted active model restores quota banner');
+
+    p.byId('byoModelInput').value = 'gemini-2.5-flash';
+    p.doc.dispatch(p.byId('byoModelInput'), { type: 'input' });
+    await settle();
+    await pressFrom(p, 'byoDifferentKey', 500);
+    assert.strictEqual(p.byId('byoKeyStatus').textContent, geminiQuota, 'entering paste mode restores active quota banner instead of leaking candidate verification');
+    assert.strictEqual(p.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
+
+    // Negative twin 1: non-active anthropic is unaffected by google brain quota exhaustion.
+    await pressFrom(p, 'byoBackLink', 500);
+    await pressFrom(p, p.q('[data-byo-provider="anthropic"]'), 500);
+    assert.notStrictEqual(
+      p.byId('byoKeyCheckstripText').textContent,
+      t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Claude']]),
+      'non-active provider is unaffected by active google quota exhaustion',
+    );
+
+    // Negative twin 2: non-quota brain failure (network_unreachable) does not display quota copy.
+    const netFx = googleFixture({
+      brainState: 'unhealthy',
+      brainReasonCode: 'network_unreachable',
+      brainObservedAt: '2099-01-01T12:00:00Z',
+    });
+    const pNet = await bootByoModel({
+      'GET /app/thinking/api/providers': netFx.providers,
+      'GET /app/thinking/api/keys': netFx.keys,
+    });
+    const tNet = (id, args) => pNet.context.window.JournalI18n.render(id, args);
+    assert.notStrictEqual(
+      pNet.byId('byoKeyCheckstripText').textContent,
+      tNet('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]),
+      'network_unreachable brain failure does not render quota copy',
+    );
+  });
+
+  await test('check again probes the selected model on 404 key probe, surfaces quota refusal across polls, and only refreshes active brain', async () => {
+    const activeFx = googleFixture({
+      brainState: 'ready',
+      brainReasonCode: null,
+      brainObservedAt: '2099-01-01T11:00:00Z',
+    });
+    let providersReads = 0;
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': () => {
+        providersReads += 1;
+        return clone(activeFx.providers);
+      },
+      'GET /app/thinking/api/keys': activeFx.keys,
+      'POST /app/thinking/api/validate-keys': {
+        success: true,
+        key_validation: {
+          google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:05:00Z' },
+        },
+      },
+      'POST /app/thinking/api/validate-model': {
+        valid: false,
+        provider: 'google',
+        model: 'gemini-2.5-flash',
+        reason_code: 'provider_quota_exceeded',
+      },
+      'POST /app/thinking/api/brain/check': () => {
+        activeFx.providers.brain.state = 'checking';
+        return { ok: true, brain: clone(activeFx.providers.brain) };
+      },
+    });
+    const readsBefore = providersReads;
+    await pressFrom(p, 'byoCheckAgain', 500);
+    const modelCalls = p.writes().filter((c) => c.url === '/app/thinking/api/validate-model');
+    assert.strictEqual(modelCalls.length, 1, 'check again probes the chosen model');
+    assert.deepStrictEqual(JSON.parse(modelCalls[0].body), { provider: 'google', model: 'gemini-2.5-flash' });
+
+    const brainCalls = p.writes().filter((c) => c.url === '/app/thinking/api/brain/check');
+    assert.strictEqual(brainCalls.length, 1, 'active model quota refusal refreshes brain state');
+
+    const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+    const expectedStrip = t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]);
+    const expectedStatus = t('journal.window.thinking.keys.model.failed.by.reason', [
+      ['provider_name', 'Gemini'],
+      ['reason', 'quota'],
+      ['model_name', 'gemini-2.5-flash'],
+    ]);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, expectedStrip, 'checkstrip shows quota exhaustion');
+    assert.strictEqual(p.byId('byoModelStatus').textContent, expectedStatus, 'model status explains quota refusal');
+    assert.strictEqual(p.byId('byoModelStatus').getAttribute('data-tone'), 'error');
+
+    // Advance past followBrainCheck poll interval (pollIntervalMs * 2 = 3000ms) and verify survival.
+    activeFx.providers.brain.state = 'unhealthy';
+    activeFx.providers.brain.reason_code = 'provider_quota_exceeded';
+    activeFx.providers.brain.evidence.observed_at = '2099-01-01T12:05:05Z';
+    await run(p, 4000);
+    assert.ok(providersReads > readsBefore, `follow-up GET api/providers poll ran (${providersReads} > ${readsBefore})`);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, expectedStrip, 'checkstrip remains on quota after poll');
+    assert.strictEqual(p.byId('byoModelStatus').textContent, expectedStatus, 'model status survives follow-up poll');
+
+    // Non-active provider: check again probes google model and shows quota, but never calls api/brain/check.
+    const nonActiveFx = googleFixture({
+      activeProvider: 'anthropic',
+      activeModel: 'claude-sonnet-4-5',
+      apiKeys: { google: true, anthropic: true, openai: false },
+      byoModels: { google: 'gemini-2.5-flash', anthropic: 'claude-sonnet-4-5' },
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+        anthropic: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+      },
+    });
+    const pNon = await bootByoModel({
+      'GET /app/thinking/api/providers': nonActiveFx.providers,
+      'GET /app/thinking/api/keys': nonActiveFx.keys,
+      'POST /app/thinking/api/validate-keys': {
+        success: true,
+        key_validation: nonActiveFx.keys.key_validation,
+      },
+      'POST /app/thinking/api/validate-model': {
+        valid: false,
+        provider: 'google',
+        model: 'gemini-2.5-flash',
+        reason_code: 'provider_quota_exceeded',
+      },
+      'POST /app/thinking/api/brain/check': { ok: true },
+    }, { provider: 'google' });
+    await pressFrom(pNon, 'byoCheckAgain', 500);
+    assert.strictEqual(pNon.writes().filter((c) => c.url === '/app/thinking/api/validate-model').length, 1);
+    assert.strictEqual(pNon.writes().filter((c) => c.url === '/app/thinking/api/brain/check').length, 0, 'non-active provider never triggers active brain refresh');
+    assert.strictEqual(
+      pNon.byId('byoKeyCheckstripText').textContent,
+      pNon.context.window.JournalI18n.render('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]),
+    );
+  });
+
+  await test('check again skips validate-model when validate-keys itself returns provider_quota_exceeded and triggers brain refresh only if active', async () => {
+    const activeFx = googleFixture({ brainState: 'ready', brainReasonCode: null });
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': activeFx.providers,
+      'GET /app/thinking/api/keys': activeFx.keys,
+      'POST /app/thinking/api/validate-keys': {
+        success: true,
+        key_validation: {
+          google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: '2099-01-01T12:10:00Z' },
+        },
+      },
+      'POST /app/thinking/api/validate-model': { valid: true },
+      'POST /app/thinking/api/brain/check': { ok: true, brain: activeFx.providers.brain },
+    });
+    await pressFrom(p, 'byoCheckAgain', 500);
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/thinking/api/validate-model').length, 0, 'skips redundant model probe when key probe already hit quota');
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/thinking/api/brain/check').length, 1, 'triggers brain check for active provider');
+    assert.strictEqual(
+      p.byId('byoKeyCheckstripText').textContent,
+      p.context.window.JournalI18n.render('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]),
+    );
+    assert.strictEqual(p.byId('byoModelStatus').textContent, '', 'does not misattribute unprobed model error');
+
+    // Non-active twin: no brain check.
+    const nonActiveFx = googleFixture({
+      activeProvider: 'anthropic',
+      activeModel: 'claude-sonnet-4-5',
+      apiKeys: { google: true, anthropic: true, openai: false },
+      byoModels: { google: 'gemini-2.5-flash', anthropic: 'claude-sonnet-4-5' },
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+        anthropic: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+      },
+    });
+    const pNon = await bootByoModel({
+      'GET /app/thinking/api/providers': nonActiveFx.providers,
+      'GET /app/thinking/api/keys': nonActiveFx.keys,
+      'POST /app/thinking/api/validate-keys': {
+        success: true,
+        key_validation: {
+          google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: '2099-01-01T12:10:00Z' },
+          anthropic: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:10:00Z' },
+        },
+      },
+      'POST /app/thinking/api/brain/check': { ok: true },
+    }, { provider: 'google' });
+    await pressFrom(pNon, 'byoCheckAgain', 500);
+    assert.strictEqual(pNon.writes().filter((c) => c.url === '/app/thinking/api/brain/check').length, 0);
+  });
+
+  await test('quota recovery works across skewed future server clocks, isolates brain supersession, and syncs key_validation on visibilitychange', async () => {
+    const T1 = '2099-01-01T12:00:00Z';
+    const T2 = '2099-01-01T12:05:00Z';
+    const T3 = '2099-01-01T12:10:00Z';
+    const fx = googleFixture({
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: T1 },
+      },
+      brainState: 'unhealthy',
+      brainReasonCode: 'provider_quota_exceeded',
+      brainObservedAt: T1,
+    });
+    let currentProviders = clone(fx.providers);
+    let providersReads = 0;
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': () => {
+        providersReads += 1;
+        return clone(currentProviders);
+      },
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-keys': {
+        success: true,
+        key_validation: {
+          google: { valid: true, probe_reason_code: 'model_not_found', timestamp: T1 },
+        },
+      },
+      'POST /app/thinking/api/validate-model': { valid: true, provider: 'google', model: 'gemini-2.5-flash' },
+      'POST /app/thinking/api/brain/check': () => ({ ok: true, brain: clone(currentProviders.brain) }),
+    });
+    const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+    const quotaText = t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, quotaText);
+
+    // Recheck succeeds while server clock is in 2099 and intermediate poll still reports unhealthy at T1.
+    const readsBefore = providersReads;
+    await pressFrom(p, 'byoCheckAgain', 500);
+    assert.notStrictEqual(p.byId('byoKeyCheckstripText').textContent, quotaText, 'verified model clears quota immediately even with 2099 server clock');
+    assert.strictEqual(p.byId('byoModelStatus').textContent, '');
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/thinking/api/brain/check').length, 1);
+
+    await run(p, 3500);
+    assert.ok(providersReads > readsBefore, 'intermediate poll at stale T1 ran');
+    assert.notStrictEqual(p.byId('byoKeyCheckstripText').textContent, quotaText, 'intermediate stale poll at T1 does not flip strip back to quota');
+
+    // A genuinely newer unhealthy observation at T2 flips the strip back to quota.
+    currentProviders.brain.evidence.observed_at = T2;
+    await run(p, 3500);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, quotaText, 'newer unhealthy observation at T2 restores quota warning');
+
+    // Isolated Signal 1 brain supersession: keep stale key_validation.probe_reason_code at T1,
+    // return brain ready at T3 > T1 without clearing key_validation.
+    const isoFx = googleFixture({
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: T1 },
+      },
+      brainState: 'unhealthy',
+      brainReasonCode: 'provider_quota_exceeded',
+      brainObservedAt: T1,
+    });
+    let isoProviders = clone(isoFx.providers);
+    const pIso = await bootByoModel({
+      'GET /app/thinking/api/providers': () => clone(isoProviders),
+      'GET /app/thinking/api/keys': isoFx.keys,
+    });
+    const tIso = (id, args) => pIso.context.window.JournalI18n.render(id, args);
+    const isoQuota = tIso('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]);
+    assert.strictEqual(pIso.byId('byoKeyCheckstripText').textContent, isoQuota);
+
+    isoProviders.brain.state = 'ready';
+    isoProviders.brain.reason_code = null;
+    isoProviders.brain.evidence.observed_at = T3;
+    pIso.doc.visibilityState = 'visible';
+    pIso.doc.dispatch(pIso.doc.body, { type: 'visibilitychange' });
+    await run(pIso, 1500);
+    assert.notStrictEqual(pIso.byId('byoKeyCheckstripText').textContent, isoQuota, 'ready brain at T3 > T1 supersedes stale key_validation probe_reason_code');
+
+    // visibilitychange (refreshChatGpt) syncing a newer key_validation with probe_reason_code flips strip to quota.
+    isoProviders.brain.state = 'ready';
+    isoProviders.brain.evidence.observed_at = T2;
+    isoProviders.key_validation = {
+      google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: T3 },
+    };
+    pIso.doc.visibilityState = 'visible';
+    pIso.doc.dispatch(pIso.doc.body, { type: 'visibilitychange' });
+    await run(pIso, 1500);
+    assert.strictEqual(pIso.byId('byoKeyCheckstripText').textContent, isoQuota, 'visibilitychange syncs newer key_validation probe_reason_code from api/providers');
+  });
+
+  await test('check again handles model_not_found, provider_key_invalid, key_missing across polls, focus landing, and check_not_started', async () => {
+    const T_SERVER = '2099-01-01T12:00:00Z';
+    const T_NEWER = '2099-01-01T12:30:00Z';
+
+    // 1. model_not_found keeps key strip verified and reports model absent in #byoModelStatus.
+    const fx1 = googleFixture();
+    const p1 = await bootByoModel({
+      'GET /app/thinking/api/providers': fx1.providers,
+      'GET /app/thinking/api/keys': fx1.keys,
+      'POST /app/thinking/api/validate-keys': { success: true, key_validation: fx1.keys.key_validation },
+      'POST /app/thinking/api/validate-model': { valid: false, provider: 'google', model: 'gemini-2.5-flash', reason_code: 'model_not_found' },
+    });
+    await pressFrom(p1, 'byoCheckAgain', 500);
+    const t1 = (id, args) => p1.context.window.JournalI18n.render(id, args);
+    assert.notStrictEqual(p1.byId('byoKeyCheckstripText').textContent, t1('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]));
+    assert.strictEqual(
+      p1.byId('byoModelStatus').textContent,
+      t1('journal.window.thinking.keys.model.absent', [['provider_name', 'Gemini'], ['model_name', 'gemini-2.5-flash']]),
+    );
+    assert.strictEqual(p1.byId('byoModelStatus').getAttribute('data-tone'), 'error');
+
+    // 2. provider_key_invalid from validate-model drops to paste mode, focuses #byoKeyInput,
+    // survives a poll at the same 2099 server timestamp, and clears when a newer server timestamp arrives.
+    const fx2 = googleFixture({
+      keyValidation: { google: { valid: true, probe_reason_code: 'model_not_found', timestamp: T_SERVER } },
+    });
+    let prov2 = clone(fx2.providers);
+    const p2 = await bootByoModel({
+      'GET /app/thinking/api/providers': () => clone(prov2),
+      'GET /app/thinking/api/keys': fx2.keys,
+      'POST /app/thinking/api/validate-keys': { success: true, key_validation: fx2.keys.key_validation },
+      'POST /app/thinking/api/validate-model': { valid: false, provider: 'google', model: 'gemini-2.5-flash', reason_code: 'provider_key_invalid' },
+    });
+    await pressFrom(p2, 'byoCheckAgain', 500);
+    const t2 = (id, args) => p2.context.window.JournalI18n.render(id, args);
+    const rejectedText = t2('journal.window.thinking.keys.failed.by.reason', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
+    assert.strictEqual(p2.byId('byoPastePanel').hidden, false, 'drops to paste mode');
+    assert.strictEqual(focusOn(p2), 'INPUT#byoKeyInput', 'focus lands on key input when check again hides');
+    assert.strictEqual(p2.byId('byoKeyStatus').textContent, rejectedText);
+    assert.strictEqual(p2.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
+
+    // Poll with same server timestamp T_SERVER must NOT overwrite back to ok/verified.
+    p2.doc.visibilityState = 'visible';
+    p2.doc.dispatch(p2.doc.body, { type: 'visibilitychange' });
+    await run(p2, 1500);
+    assert.strictEqual(p2.byId('byoKeyStatus').textContent, rejectedText, 'same server timestamp poll keeps rejected error');
+    assert.strictEqual(p2.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
+
+    // Poll with a newer server timestamp T_NEWER supersedes the local override.
+    prov2.key_validation = { google: { valid: true, probe_reason_code: 'model_not_found', timestamp: T_NEWER } };
+    p2.doc.visibilityState = 'visible';
+    p2.doc.dispatch(p2.doc.body, { type: 'visibilitychange' });
+    await run(p2, 1500);
+    assert.strictEqual(p2.byId('byoKeyStatus').getAttribute('data-tone'), 'ok', 'newer server timestamp clears local rejection override');
+
+    // 3. key_missing drops to paste mode, survives poll, and updates cleanly if a pasted draft fails check.
+    const fx3 = googleFixture({
+      keyValidation: { google: { valid: true, probe_reason_code: 'model_not_found', timestamp: T_SERVER } },
+    });
+    const p3 = await bootByoModel({
+      'GET /app/thinking/api/providers': fx3.providers,
+      'GET /app/thinking/api/keys': fx3.keys,
+      'POST /app/thinking/api/validate-keys': { success: true, key_validation: fx3.keys.key_validation },
+      'POST /app/thinking/api/validate-model': { valid: false, provider: 'google', model: 'gemini-2.5-flash', reason_code: 'key_missing' },
+      'POST /app/thinking/api/keys/check': { valid: false, reason_code: 'provider_key_invalid' },
+    });
+    await pressFrom(p3, 'byoCheckAgain', 500);
+    const t3 = (id, args) => p3.context.window.JournalI18n.render(id, args);
+    const missingText = t3('journal.window.thinking.keys.failed.by.reason', [['provider_name', 'Gemini'], ['reason', 'other']]);
+    assert.strictEqual(p3.byId('byoPastePanel').hidden, false);
+    assert.strictEqual(p3.byId('byoKeyStatus').textContent, missingText);
+    assert.strictEqual(p3.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
+    p3.doc.visibilityState = 'visible';
+    p3.doc.dispatch(p3.doc.body, { type: 'visibilitychange' });
+    await run(p3, 1500);
+    assert.strictEqual(p3.byId('byoKeyStatus').textContent, missingText, 'key_missing survives poll');
+
+    p3.byId('byoKeyInput').value = 'bad-draft-key';
+    await pressFrom(p3, 'byoSaveKey', 500);
+    const rejected3 = t3('journal.window.thinking.keys.failed.by.reason', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
+    assert.strictEqual(p3.byId('byoKeyStatus').textContent, rejected3);
+    p3.doc.visibilityState = 'visible';
+    p3.doc.dispatch(p3.doc.body, { type: 'visibilitychange' });
+    await run(p3, 1500);
+    assert.strictEqual(p3.byId('byoKeyStatus').textContent, rejected3, 'subsequent poll keeps rejected draft error instead of stale key_missing');
+
+    // 4. HTTP 200 {ok: false, error: 'check_not_started'} stops polling and surfaces visibly on #byoModelStatus.
+    const fx4 = googleFixture({
+      brainState: 'unhealthy',
+      brainReasonCode: 'provider_quota_exceeded',
+      brainObservedAt: T_SERVER,
+    });
+    let reads4 = 0;
+    const p4 = await bootByoModel({
+      'GET /app/thinking/api/providers': () => {
+        reads4 += 1;
+        return clone(fx4.providers);
+      },
+      'GET /app/thinking/api/keys': fx4.keys,
+      'POST /app/thinking/api/validate-keys': { success: true, key_validation: fx4.keys.key_validation },
+      'POST /app/thinking/api/validate-model': { valid: true, provider: 'google', model: 'gemini-2.5-flash' },
+      'POST /app/thinking/api/brain/check': { ok: false, error: 'check_not_started', brain: fx4.providers.brain },
+    });
+    const readsBefore4 = reads4;
+    await pressFrom(p4, 'byoCheckAgain', 500);
+    await run(p4, 7000);
+    assert.strictEqual(reads4, readsBefore4, 'check_not_started does not spin followBrainCheck poll loop');
+    assert.ok(p4.byId('byoModelStatus').textContent.length > 0, 'check_not_started surfaces visible error in #byoModelStatus');
+    assert.strictEqual(p4.byId('byoModelStatus').getAttribute('data-tone'), 'error');
+    assert.strictEqual(p4.byId('byoModelStatus').textContent.includes('check_not_started'), false, 'raw error code never leaks into copy');
+  });
+
+  await test('replacing an exhausted active key refreshes providers before render and surfaces refresh failures', async () => {
+    const fx = googleFixture({
+      brainState: 'unhealthy',
+      brainReasonCode: 'provider_quota_exceeded',
+      brainObservedAt: '2099-01-01T12:00:00Z',
+    });
+    const updatedProviders = clone(fx.providers);
+    updatedProviders.brain.state = 'unknown';
+    updatedProviders.brain.reason_code = 'brain_config_changed';
+    updatedProviders.key_validation = {
+      google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:20:00Z' },
+    };
+    let saved = false;
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': () => clone(saved ? updatedProviders : fx.providers),
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/keys/check': { valid: true, probe_reason_code: 'model_not_found' },
+      'PUT /app/thinking/api/keys': () => {
+        saved = true;
+        return {
+          success: true,
+          api_keys: fx.keys.api_keys,
+          key_validation: updatedProviders.key_validation,
+        };
+      },
+    });
+    await pressFrom(p, 'byoDifferentKey', 500);
+    p.byId('byoKeyInput').value = 'new-paid-google-key';
+    await pressFrom(p, 'byoSaveKey', 500);
+    const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+    assert.notStrictEqual(
+      p.byId('byoKeyCheckstripText').textContent,
+      t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]),
+      'new active key clears prior key quota exhaustion before showing model panel',
+    );
+
+    // Refresh failure (real HTTP 500) after PUT api/keys surfaces visibly instead of swallowing silently.
+    let savedFail = false;
+    const pFail = await bootByoModel({
+      'GET /app/thinking/api/providers': () => {
+        if (savedFail) return { error: 'refresh unavailable' };
+        return clone(fx.providers);
+      },
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/keys/check': { valid: true, probe_reason_code: 'model_not_found' },
+      'PUT /app/thinking/api/keys': () => {
+        savedFail = true;
+        return {
+          success: true,
+          api_keys: fx.keys.api_keys,
+          key_validation: updatedProviders.key_validation,
+        };
+      },
+    });
+    pFail.statuses.push([(call) => savedFail && call.method === 'GET' && call.url.startsWith('/app/thinking/api/providers'), 500]);
+    await pressFrom(pFail, 'byoDifferentKey', 500);
+    pFail.byId('byoKeyInput').value = 'new-paid-google-key';
+    await pressFrom(pFail, 'byoSaveKey', 500);
+    assert.strictEqual(pFail.byId('byoModelStatus').getAttribute('data-tone'), 'error', 'refreshProviders HTTP 500 error surfaces visibly');
+    assert.strictEqual(pFail.byId('byoModelStatus').textContent, 'refresh unavailable');
+  });
+
+  await test('saveByoModel preserves checking across polls, handles quota/rejected key uniformly, and preserves confidential restore receipt', async () => {
+    const fx = googleFixture({ brainState: 'ready', brainReasonCode: null });
+    const p = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-model': { valid: false, provider: 'google', model: 'gemini-2.5-flash', reason_code: 'provider_quota_exceeded' },
+      'POST /app/thinking/api/brain/check': { ok: true, brain: fx.providers.brain },
+    });
+    const isValidateModel = (call) => call.method === 'POST' && call.url === '/app/thinking/api/validate-model';
+    p.holds.push(isValidateModel);
+    p.press(p.byId('byoModelSave'));
+    await settle();
+    const held = p.calls.find((c) => isValidateModel(c) && !c.settled);
+    assert.ok(held, 'validate-model is in flight');
+
+    // Poll while validate-model is in flight must preserve checking copy.
+    p.doc.visibilityState = 'visible';
+    p.doc.dispatch(p.doc.body, { type: 'visibilitychange' });
+    await run(p, 1500);
+    const t = (id, args) => p.context.window.JournalI18n.render(id, args);
+    assert.strictEqual(
+      p.byId('byoModelStatus').textContent,
+      t('journal.window.thinking.keys.model.checking', [['model_name', 'gemini-2.5-flash']]),
+      'mid-probe poll preserves model checking copy',
+    );
+
+    held.answer({ valid: false, provider: 'google', model: 'gemini-2.5-flash', reason_code: 'provider_quota_exceeded' });
+    await run(p, 500);
+    assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]));
+    assert.strictEqual(p.writes().filter((c) => c.url === '/app/thinking/api/brain/check').length, 1, 'saveByoModel quota refusal triggers brain refresh on active model');
+    p.doc.visibilityState = 'visible';
+    p.doc.dispatch(p.doc.body, { type: 'visibilitychange' });
+    await run(p, 1500);
+    assert.strictEqual(
+      p.byId('byoModelStatus').textContent,
+      t('journal.window.thinking.keys.model.failed.by.reason', [
+        ['provider_name', 'Gemini'],
+        ['reason', 'quota'],
+        ['model_name', 'gemini-2.5-flash'],
+      ]),
+      'saveByoModel quota refusal survives poll',
+    );
+
+    // provider_key_invalid during saveByoModel drops to paste mode cleanly.
+    const pBad = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-model': { valid: false, provider: 'google', model: 'gemini-2.5-flash', reason_code: 'provider_key_invalid' },
+    });
+    await pressFrom(pBad, 'byoModelSave', 500);
+    assert.strictEqual(pBad.byId('byoPastePanel').hidden, false, 'provider_key_invalid from saveByoModel drops to paste mode');
+    assert.strictEqual(pBad.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
+
+    // PUT api/providers HTTP 500 replaces checking status with the save error and survives a poll.
+    const pPutFail = await bootByoModel({
+      'GET /app/thinking/api/providers': fx.providers,
+      'GET /app/thinking/api/keys': fx.keys,
+      'POST /app/thinking/api/validate-model': { valid: true, provider: 'google', model: 'gemini-2.5-flash' },
+      'PUT /app/thinking/api/providers': { error: 'settings write refused' },
+    });
+    pPutFail.statuses.push([(call) => call.method === 'PUT' && call.url === '/app/thinking/api/providers', 500]);
+    await pressFrom(pPutFail, 'byoModelSave', 500);
+    assert.strictEqual(pPutFail.byId('byoModelStatus').textContent, 'settings write refused', 'PUT api/providers failure surfaces visibly');
+    assert.strictEqual(pPutFail.byId('byoModelStatus').getAttribute('data-tone'), 'error');
+    pPutFail.doc.visibilityState = 'visible';
+    pPutFail.doc.dispatch(pPutFail.doc.body, { type: 'visibilitychange' });
+    await run(pPutFail, 1500);
+    assert.strictEqual(pPutFail.byId('byoModelStatus').textContent, 'settings write refused', 'PUT api/providers failure does not revert to checking on poll');
+    assert.strictEqual(pPutFail.byId('byoModelStatus').getAttribute('data-tone'), 'error');
+
+    // Confidential-active restore clears quota banner and preserves restored receipt across a poll.
+    const confFx = googleFixture({
+      activeLane: 'confidential',
+      activeProvider: 'local',
+      activeModel: 'private',
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: '2099-01-01T12:00:00Z' },
+      },
+      byoModels: { google: 'gemini-pro-latest' },
+    });
+    confFx.providers.configuration_guidance = {
+      id: 'choose_exact_gemini_model',
+      heading: 'choose an exact Gemini model',
+      google_model_resolution_targets: ['confidential_prior', 'remembered'],
+      action: { label: 'choose model', href: '/app/thinking/#byo-setup' },
+    };
+    const restoredProviders = clone(confFx.providers);
+    restoredProviders.byo_models = { google: 'gemini-2.5-flash' };
+    restoredProviders.configuration_guidance = null;
+    let restored = false;
+    const pConf = await bootByoModel({
+      'GET /app/thinking/api/providers': () => clone(restored ? restoredProviders : confFx.providers),
+      'GET /app/thinking/api/keys': confFx.keys,
+      'POST /app/thinking/api/validate-model': { valid: true, provider: 'google', model: 'gemini-2.5-flash' },
+      'PUT /app/thinking/api/providers': () => {
+        restored = true;
+        return clone(restoredProviders);
+      },
+    });
+    const guidanceLink = pConf.byId('byoConfigurationGuidance')?.querySelector('a');
+    assert.ok(guidanceLink, 'guidance link present');
+    pConf.press(guidanceLink);
+    await settle();
+    pConf.byId('byoModelInput').value = 'gemini-2.5-flash';
+    pConf.doc.dispatch(pConf.byId('byoModelInput'), { type: 'input' });
+    await pressFrom(pConf, 'byoModelSave', 500);
+    const tConf = (id, args) => pConf.context.window.JournalI18n.render(id, args);
+    const restoredText = tConf('journal.window.thinking.keys.model.restored', [['model_name', 'gemini-2.5-flash']]);
+    assert.notStrictEqual(
+      pConf.byId('byoKeyCheckstripText').textContent,
+      tConf('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]),
+      'restored model clears quota checkstrip',
+    );
+    assert.strictEqual(pConf.byId('byoModelStatus').textContent, restoredText);
+    assert.strictEqual(pConf.byId('byoModelStatus').getAttribute('data-tone'), 'ok');
+    pConf.doc.visibilityState = 'visible';
+    pConf.doc.dispatch(pConf.doc.body, { type: 'visibilitychange' });
+    await run(pConf, 1500);
+    assert.strictEqual(pConf.byId('byoModelStatus').textContent, restoredText, 'restored receipt survives poll');
+  });
+
+  await test('in-flight check again guards provider switches, mode switches, and mid-flight model edits', async () => {
+    const dualFx = googleFixture({
+      activeProvider: 'google',
+      activeModel: 'gemini-2.5-flash',
+      apiKeys: { google: true, anthropic: true, openai: false },
+      byoModels: { google: 'gemini-2.5-flash', anthropic: 'claude-sonnet-4-5' },
+      keyValidation: {
+        google: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+        anthropic: { valid: true, probe_reason_code: 'model_not_found', timestamp: '2099-01-01T12:00:00Z' },
+      },
+    });
+
+    // 1. Switching from google to anthropic (in model mode) while validate-keys is held and resolves invalid
+    // must NOT knock anthropic out of model mode or touch its status.
+    const p1 = await bootByoModel({
+      'GET /app/thinking/api/providers': dualFx.providers,
+      'GET /app/thinking/api/keys': dualFx.keys,
+    });
+    const isValidateKeys = (call) => call.method === 'POST' && call.url === '/app/thinking/api/validate-keys';
+    p1.holds.push(isValidateKeys);
+    p1.press(p1.byId('byoCheckAgain'));
+    await settle();
+    const heldKeys = p1.calls.find((c) => isValidateKeys(c) && !c.settled);
+    assert.ok(heldKeys, 'validate-keys is held');
+    await pressFrom(p1, 'byoBackLink', 200);
+    await pressFrom(p1, p1.q('[data-byo-provider="anthropic"]'), 200);
+    assert.strictEqual(p1.byId('byoModelPanel').hidden, false, 'anthropic is in model mode');
+    heldKeys.answer({
+      success: true,
+      key_validation: {
+        google: { valid: false, reason_code: 'provider_key_invalid', timestamp: '2099-01-01T12:05:00Z' },
+        anthropic: dualFx.keys.key_validation.anthropic,
+      },
+    });
+    await run(p1, 500);
+    assert.strictEqual(p1.byId('byoModelPanel').hidden, false, 'late google invalid does not kick anthropic out of model mode');
+    assert.strictEqual(p1.byId('byoModelStatus').textContent, '', 'late google invalid does not pollute anthropic status');
+
+    // 2. Switching to anthropic while google validate-model rejects HTTP 500 leaves anthropic status clean.
+    const p2 = await bootByoModel({
+      'GET /app/thinking/api/providers': dualFx.providers,
+      'GET /app/thinking/api/keys': dualFx.keys,
+      'POST /app/thinking/api/validate-keys': { success: true, key_validation: dualFx.keys.key_validation },
+    });
+    const isValidateModel = (call) => call.method === 'POST' && call.url === '/app/thinking/api/validate-model';
+    p2.holds.push(isValidateModel);
+    p2.press(p2.byId('byoCheckAgain'));
+    await settle();
+    const heldModel = p2.calls.find((c) => isValidateModel(c) && !c.settled);
+    assert.ok(heldModel, 'validate-model is held');
+    await pressFrom(p2, 'byoBackLink', 200);
+    await pressFrom(p2, p2.q('[data-byo-provider="anthropic"]'), 200);
+    heldModel.answer({ error: 'probe failed' }, 500);
+    await run(p2, 500);
+    assert.strictEqual(p2.byId('byoModelStatus').textContent, '', 'rejected google validate-model never overwrites anthropic status');
+
+    // 3. Clicking #byoDifferentKey (paste) or #byoBackLink (pick) on same provider while in flight does not yank back to model.
+    const p3 = await bootByoModel({
+      'GET /app/thinking/api/providers': dualFx.providers,
+      'GET /app/thinking/api/keys': dualFx.keys,
+      'POST /app/thinking/api/validate-model': { valid: true, provider: 'google', model: 'gemini-2.5-flash' },
+    });
+    p3.holds.push(isValidateKeys);
+    p3.press(p3.byId('byoCheckAgain'));
+    await settle();
+    const heldPaste = p3.calls.find((c) => isValidateKeys(c) && !c.settled);
+    await pressFrom(p3, 'byoDifferentKey', 200);
+    assert.strictEqual(p3.byId('byoPastePanel').hidden, false);
+    heldPaste.answer({ success: true, key_validation: dualFx.keys.key_validation });
+    await run(p3, 500);
+    assert.strictEqual(p3.byId('byoPastePanel').hidden, false, 'in-flight check does not yank paste mode back to model');
+    assert.strictEqual(p3.byId('byoModelPanel').hidden, true);
+
+    // 4. Editing #byoModelInput to model B while validate-keys is in flight and having validate-model reject HTTP 500
+    // (or having validate-keys itself reject HTTP 500) still renders the error visibly instead of blanking.
+    const p4 = await bootByoModel({
+      'GET /app/thinking/api/providers': dualFx.providers,
+      'GET /app/thinking/api/keys': dualFx.keys,
+      'POST /app/thinking/api/validate-model': { error: 'model check failed' },
+    });
+    p4.statuses.push([(call) => call.method === 'POST' && call.url === '/app/thinking/api/validate-model', 500]);
+    p4.holds.push(isValidateKeys);
+    p4.press(p4.byId('byoCheckAgain'));
+    await settle();
+    const heldEdit = p4.calls.find((c) => isValidateKeys(c) && !c.settled);
+    p4.byId('byoModelInput').value = 'gemini-2.5-pro';
+    p4.doc.dispatch(p4.byId('byoModelInput'), { type: 'input' });
+    heldEdit.answer({ success: true, key_validation: dualFx.keys.key_validation });
+    await run(p4, 500);
+    assert.strictEqual(p4.byId('byoModelStatus').getAttribute('data-tone'), 'error', 'HTTP 500 on edited model renders visibly');
+    assert.strictEqual(p4.byId('byoModelStatus').textContent, 'model check failed');
+
+    const p5 = await bootByoModel({
+      'GET /app/thinking/api/providers': dualFx.providers,
+      'GET /app/thinking/api/keys': dualFx.keys,
+    });
+    p5.holds.push(isValidateKeys);
+    p5.press(p5.byId('byoCheckAgain'));
+    await settle();
+    const heldKeyFail = p5.calls.find((c) => isValidateKeys(c) && !c.settled);
+    p5.byId('byoModelInput').value = 'gemini-2.5-pro';
+    p5.doc.dispatch(p5.byId('byoModelInput'), { type: 'input' });
+    heldKeyFail.answer({ error: 'key check unavailable' }, 500);
+    await run(p5, 500);
+    assert.strictEqual(p5.byId('byoModelStatus').getAttribute('data-tone'), 'error', 'HTTP 500 on validate-keys after model edit renders visibly');
+    assert.strictEqual(p5.byId('byoModelStatus').textContent, 'key check unavailable');
+  });
+
   return cases;
 };

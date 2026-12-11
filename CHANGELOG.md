@@ -18,6 +18,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - search results could be hours out of date after you removed a person from a large journal.
 - search could keep showing files from a folder after you replaced that folder with a file.
+- on thinking, your own model's key check could still say your key worked after a provider hit its usage limit. it now says the provider is out of quota, and clicking "check again" also checks your chosen model and updates thinking status.
 
 ## [2.0.107] - 2026-12-11
 
