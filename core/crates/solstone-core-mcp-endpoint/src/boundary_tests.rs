@@ -38,7 +38,11 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
     let quote = format!("import.bluesky.{}", "a".repeat(64));
     let target = format!("import.bluesky.{}", "b".repeat(64));
     for (stream, facet, phrase) in [
-        (&quote, "alpha", "heldquote"),
+        (
+            &quote,
+            "alpha",
+            "heldquote\n\nquote: at://did:plc:target/app.bsky.feed.post/one (old-version)",
+        ),
         (&target, "beta", "heldtarget"),
     ] {
         write_segment_file(
@@ -71,6 +75,48 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
     )
     .unwrap();
     solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    write_activity_line(
+        journal.path(),
+        "alpha",
+        DAY,
+        "quote-action",
+        "Published the observation",
+        100,
+        Some("social"),
+        Some(&[SEGMENT]),
+        None,
+        None,
+        Some(&quote),
+        None,
+        None,
+    );
+    for raw in [false, true] {
+        let mut permission = ReadPermission::default_whole_journal();
+        if raw {
+            permission.categories.push("social".into());
+        }
+        PermissionStore::open(journal.path())
+            .set_permission(CONNECTION, permission)
+            .unwrap();
+        let listed = probe(&journal, "list_activities", json!({"day": DAY})).unwrap();
+        let activity = listed["activities"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["title"] == "Published the observation")
+            .unwrap();
+        let sources = probe(
+            &journal,
+            "get_activity_sources",
+            json!({"reference":activity["reference"]}),
+        )
+        .unwrap();
+        assert_eq!(
+            sources["units"].to_string().contains("heldquote"),
+            raw,
+            "{sources}"
+        );
+    }
     let grant = |kinds: &[&str], scope: ReadScope| {
         PermissionStore::open(journal.path())
             .set_permission(
@@ -129,7 +175,17 @@ fn social_search_fetch_and_facet_scope_follow_the_saved_grant() {
             ids: vec![FACET_A.into()],
         },
     );
-    assert_eq!(hits("heldquote").as_array().unwrap().len(), 1);
+    let allowed = hits("heldquote");
+    assert_eq!(allowed.as_array().unwrap().len(), 1);
+    let passage = probe(
+        &journal,
+        "fetch",
+        json!({"reference":allowed[0]["reference"]}),
+    )
+    .unwrap();
+    let text = passage["text"].as_str().unwrap();
+    assert!(text.contains("old-version"));
+    assert!(!text.contains("heldtarget"));
     assert_eq!(hits("Eclipsephoto"), json!([]));
     assert_eq!(hits("heldtarget"), json!([]));
     assert!(probe(&journal, "fetch", json!({"reference":image_ref})).is_err());
