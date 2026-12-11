@@ -5162,3 +5162,89 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
     [many] { $count } de captures d’écran
    *[other] { $count } captures d’écran
     }
+
+journal.window.transcripts.social.kind.post = publication Bluesky
+
+journal.window.transcripts.social.kind.reply = réponse Bluesky
+
+journal.window.transcripts.social.kind.quote = citation Bluesky
+
+journal.window.transcripts.social.kind.repost = republié
+
+journal.window.transcripts.social.kind.like = aimé
+
+journal.window.transcripts.social.kind.article = article Standard.site
+
+journal.window.transcripts.social.reposted.by = republié par { $account }
+
+journal.window.transcripts.social.liked.by = aimé par { $account }
+
+journal.window.transcripts.social.originally.by = à l’origine par { $author }
+
+journal.window.transcripts.social.author.unavailable = auteur d’origine indisponible
+
+journal.window.transcripts.social.published.by = publié par { $account }
+
+journal.window.transcripts.social.written.by = écrit par { $byline }
+
+journal.window.transcripts.social.open.bluesky = ouvrir sur Bluesky
+
+journal.window.transcripts.social.open.original = ouvrir l’original
+
+journal.window.transcripts.social.open.current = ouvrir la publication actuelle
+
+journal.window.transcripts.social.open.article = ouvrir l’article d’origine
+
+journal.window.transcripts.social.open.parent = ouvrir la publication parente sur Bluesky
+
+journal.window.transcripts.social.open.local = voir dans ton journal
+
+journal.window.transcripts.social.thread.heading = fil ({ $count } publications dans ton journal)
+
+journal.window.transcripts.social.parent.missing = en réponse à une publication absente de ton journal
+
+journal.window.transcripts.social.target.newer = une version plus récente de cette publication est dans ton journal ; la version d’origine référencée ici n’est pas disponible.
+
+journal.window.transcripts.social.target.unavailable = la publication référencée n’est pas dans ton journal.
+
+journal.window.transcripts.social.target.redacted = la publication référencée n’est pas incluse dans cette vue.
+
+journal.window.transcripts.social.cw.note = note de contenu : { $labels }
+
+journal.window.transcripts.social.cw.show = afficher
+
+journal.window.transcripts.social.cw.hide = masquer
+
+journal.window.transcripts.social.alt.prefix = texte alternatif : { $alt }
+
+journal.window.transcripts.social.alt.none = aucun texte alternatif fourni
+
+journal.window.transcripts.social.no.text = aucun texte de publication
+
+journal.window.transcripts.social.att.pending = pièce jointe en cours de réception
+
+journal.window.transcripts.social.att.missing = pièce jointe indisponible auprès de l’hébergeur du compte
+
+journal.window.transcripts.social.att.unsupported = type de pièce jointe non pris en charge
+
+journal.window.transcripts.social.article.meta.only = seuls le titre et les détails de l’article figuraient dans l’enregistrement public. le texte complet de l’article n’était pas fourni.
+
+journal.window.transcripts.social.article.rich.unsupported = le texte de cet article est dans un format que ton journal ne sait pas encore lire ; seuls son titre et ses détails ont été reçus.
+
+journal.window.transcripts.social.edited = mis à jour { $when }
+
+journal.window.transcripts.social.removed.upstream = l’original a été retiré de ton compte par la suite ; ton journal a gardé cette copie.
+
+journal.window.transcripts.social.unliked.upstream = mention j’aime retirée par la suite sur Bluesky ; ton journal a gardé cet élément.
+
+journal.window.transcripts.social.unreposted.upstream = la republication a été retirée par la suite sur Bluesky ; ton journal a gardé cet élément.
+
+journal.window.transcripts.social.filter.label = Bluesky et Atmosphere
+
+journal.window.transcripts.social.filter.all = tout
+
+journal.window.transcripts.social.filter.writing = écrits seulement
+
+journal.window.transcripts.social.filter.reactions = réactions
+
+journal.window.transcripts.social.trash.note = rien ne change sur Bluesky ni sur ton compte. les éléments retirés ne reviennent pas lors d’une synchronisation ultérieure, même après leur effacement.

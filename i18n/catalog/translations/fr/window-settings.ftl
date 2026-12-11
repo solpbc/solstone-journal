@@ -7102,3 +7102,293 @@ journal.window.sources.folders.photos.review.empty = plus aucune photo à examin
 journal.window.sources.folders.photos.review.loading = chargement des photos à examiner…
 
 journal.window.sources.folders.photos.review.show.more = afficher plus (encore { $remaining })
+
+journal.window.sources.bluesky.activity.like = { $account } a aimé une publication de { $subject }.
+
+journal.window.sources.bluesky.activity.repost = { $account } a republié une publication de { $subject }.
+
+journal.window.sources.bluesky.activity.article = { $account } a publié "{ $title }".
+
+journal.window.sources.bluesky.activity.credited.article = { $account } a publié "{ $title }", attribué à { $writer }.
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = publications publiques, réponses, réactions et articles Standard.site de tes comptes Bluesky et Atmosphere
+
+journal.window.sources.bluesky.row.ready = connecte un compte Bluesky ou Atmosphere pour recevoir tes publications publiques, tes articles et tes réactions.
+
+journal.window.sources.bluesky.row.syncing.known = { $account } : réception de { $done } éléments sur { $total }.
+
+journal.window.sources.bluesky.row.syncing.open = { $account } : réception de { $done } éléments pour l’instant.
+
+journal.window.sources.bluesky.row.syncing.link = suivre l’historique plus ancien dans l’état du journal
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 élément · dernière vérification { $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · { $count } éléments dans ton journal · dernière vérification { $when }
+
+journal.window.sources.bluesky.row.steady.many = { $accounts } comptes · { $count } éléments dans ton journal · dernière vérification { $when }
+
+journal.window.sources.bluesky.row.paused = { $account } est en pause. les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.row.retrying = { $account } attend l’hébergeur du compte et réessaiera automatiquement.
+
+journal.window.sources.bluesky.row.attention.one = { $account } est à vérifier. rien de nouveau n’arrive ; les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.row.attention.many = { $attention } comptes sur { $total } sont à vérifier.
+
+journal.window.sources.bluesky.row.off = déconnecté. les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.row.action.connect = connecter Bluesky
+
+journal.window.sources.bluesky.row.action.manage = gérer Bluesky
+
+journal.window.sources.bluesky.row.action.open = ouvrir Bluesky
+
+journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
+
+journal.window.sources.bluesky.waiting.meta = { $reason } les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.page.title = Bluesky et Atmosphere
+
+journal.window.sources.bluesky.page.lede = reçois dans ton journal les publications publiques, réponses, citations, réactions et articles Standard.site des comptes que tu contrôles.
+
+journal.window.sources.bluesky.trust.surface = la connexion sert uniquement à prouver que tu contrôles ce compte. ton journal lit les publications publiques, les articles et les actions directement auprès de l’hébergeur de ton compte, et ne publie, n’aime ni ne modifie jamais rien sur ton compte. sol pbc n’intervient ni dans la connexion ni dans la synchronisation.
+
+journal.window.sources.bluesky.trust.summary = comment ça fonctionne
+
+journal.window.sources.bluesky.trust.b1 = ton journal demande uniquement une connexion d’identité pour vérifier que tu contrôles le compte ; le jeton de connexion n’est pas conservé pour la synchronisation.
+
+journal.window.sources.bluesky.trust.b2 = aucune autorisation n’est demandée pour publier, téléverser, envoyer des messages directs ou partager des expériences. le partage d’expériences reste séparé, et déconnecter l’un laisse l’autre fonctionner.
+
+journal.window.sources.bluesky.trust.b3 = une fois la vérification faite, ton journal lit les enregistrements publics directement auprès de l’hébergeur de ton compte à l’aide de son ID permanent, pour que ton historique reste regroupé même si tu changes d’identifiant ou d’hébergeur.
+
+journal.window.sources.bluesky.trust.b4 = l’hébergeur de ton compte voit les requêtes publiques que ton journal lui envoie. tout ce qui est reçu est conservé dans ton journal, qui le résume avec le modèle que tu as choisi.
+
+journal.window.sources.bluesky.connect.heading.first = connecter un compte
+
+journal.window.sources.bluesky.connect.heading.another = connecter un autre compte
+
+journal.window.sources.bluesky.connect.another.note = chaque compte connecté garde son propre choix d’historique, son état de synchronisation et ses commandes de pause.
+
+journal.window.sources.bluesky.connect.field.label = identifiant ou ID permanent
+
+journal.window.sources.bluesky.connect.field.placeholder = toi.bsky.social ou ton propre domaine
+
+journal.window.sources.bluesky.connect.field.hint = fonctionne avec les identifiants Bluesky, les domaines personnalisés et les comptes Atmosphere auto-hébergés (ou un ID did:plc / did:web).
+
+journal.window.sources.bluesky.connect.action = vérifier le compte dans le navigateur
+
+journal.window.sources.bluesky.waiting.heading = en attente de connexion
+
+journal.window.sources.bluesky.waiting.body = termine la connexion pour { $handle } dans ton navigateur, puis reviens ici. rien n’est enregistré tant que tu ne confirmes pas tes choix.
+
+journal.window.sources.bluesky.waiting.open = rouvrir la page de connexion
+
+journal.window.sources.bluesky.waiting.cancel = annuler la connexion
+
+journal.window.sources.bluesky.waiting.fallback.summary = la connexion n’est pas revenue automatiquement ?
+
+journal.window.sources.bluesky.waiting.fallback.body = colle l’adresse web complète vers laquelle ton navigateur a été redirigé après la connexion.
+
+journal.window.sources.bluesky.waiting.fallback.label = adresse web de redirection
+
+journal.window.sources.bluesky.waiting.fallback.submit = terminer la vérification
+
+journal.window.sources.bluesky.err.canceled = la connexion a été annulée. rien n’a été ajouté à ton journal.
+
+journal.window.sources.bluesky.err.scope = la connexion n’a pas renvoyé une autorisation limitée à l’identité, rien n’a donc été ajouté à ton journal. réessaie.
+
+journal.window.sources.bluesky.err.identity = le compte connecté ne correspondait pas à { $handle }. rien n’a été ajouté à ton journal.
+
+journal.window.sources.bluesky.err.notfound = impossible de trouver un compte Atmosphere pour { $handle }. vérifie l’orthographe ou essaie ton domaine complet.
+
+journal.window.sources.bluesky.err.unsupported = l’hébergeur de ce compte ne prend pas en charge la connexion Atmosphere standard.
+
+journal.window.sources.bluesky.err.expired = cette tentative de connexion a expiré. recommence pour vérifier le compte.
+
+journal.window.sources.bluesky.err.network = impossible de joindre l’hébergeur du compte pour l’instant. vérifie ta connexion et réessaie.
+
+journal.window.sources.bluesky.err.already = { $account } est déjà connecté à ton journal.
+
+journal.window.sources.bluesky.err.busy = une autre connexion Bluesky est déjà en cours. termine-la ou annule-la d’abord.
+
+journal.window.sources.bluesky.err.callback = cette adresse web ne correspond pas à cette tentative de connexion. colle l’adresse de redirection complète ou recommence.
+
+journal.window.sources.bluesky.err.load = impossible de charger les comptes Bluesky pour l’instant. réessaie.
+
+journal.window.sources.bluesky.confirm.verified.heading = compte vérifié
+
+journal.window.sources.bluesky.confirm.verified.note = rien n’a encore été ajouté à ton journal. choisis ci-dessous ce que tu veux recevoir.
+
+journal.window.sources.bluesky.confirm.fact.account = compte
+
+journal.window.sources.bluesky.confirm.fact.host = hébergeur du compte
+
+journal.window.sources.bluesky.confirm.fact.did = ID permanent
+
+journal.window.sources.bluesky.confirm.fact.signin = connexion
+
+journal.window.sources.bluesky.confirm.fact.signin.val = preuve d’identité vérifiée
+
+journal.window.sources.bluesky.confirm.kinds.heading = ce que tu veux recevoir
+
+journal.window.sources.bluesky.confirm.group.writing = tes écrits
+
+journal.window.sources.bluesky.confirm.group.reactions = tes réactions
+
+journal.window.sources.bluesky.kind.post = publications, réponses et citations
+
+journal.window.sources.bluesky.kind.article = articles Standard.site
+
+journal.window.sources.bluesky.kind.repost = republications
+
+journal.window.sources.bluesky.kind.like = mentions j’aime
+
+journal.window.sources.bluesky.kind.reaction.note = conservées comme ton action, séparées de l’auteur d’origine.
+
+journal.window.sources.bluesky.confirm.count.found = { $count } trouvés
+
+journal.window.sources.bluesky.confirm.count.unknown = nombre disponible après la première lecture
+
+journal.window.sources.bluesky.confirm.zero.note = un type coché avec 0 élément pour l’instant reste activé pour l’activité future.
+
+journal.window.sources.bluesky.confirm.kinds.err = choisis au moins un type à recevoir.
+
+journal.window.sources.bluesky.confirm.unsupported.summary = { $count } autres collections de ce compte ne sont pas reçues
+
+journal.window.sources.bluesky.confirm.unsupported.body = ton journal ignore ces collections sans les enregistrer :
+
+journal.window.sources.bluesky.confirm.range.heading = d’avant aujourd’hui
+
+journal.window.sources.bluesky.confirm.range.all.sub = tous les éléments encore présents dans les types que tu as choisis
+
+journal.window.sources.bluesky.confirm.range.future = à partir de maintenant seulement
+
+journal.window.sources.bluesky.confirm.range.future.sub = commence dès que tu confirmes ; les éléments plus anciens ou antidatés restent exclus
+
+journal.window.sources.bluesky.confirm.host.limit = l’hébergeur de ton compte ne conserve que ce qui existe actuellement. les publications supprimées avant la première lecture, les mentions j’aime retirées et les modifications antérieures entre deux vérifications ne peuvent pas être récupérées.
+
+journal.window.sources.bluesky.confirm.est.heading = ce que ton journal traitera avec ce choix
+
+journal.window.sources.bluesky.confirm.est.segments = { $count } segments
+
+journal.window.sources.bluesky.confirm.est.days = { $count } jours
+
+journal.window.sources.bluesky.confirm.est.thoughts = { $count } réflexions
+
+journal.window.sources.bluesky.confirm.est.gloss.before = l’historique plus ancien est traité du plus récent au plus ancien et laisse la priorité au travail d’aujourd’hui dans ton journal. tu peux le mettre en pause dans 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = l’estimation n’est pas encore connue
+
+journal.window.sources.bluesky.confirm.est.unknown.before = ton journal comptera les segments, les jours et les réflexions en lisant l’historique du compte. l’historique plus ancien laisse la priorité au travail d’aujourd’hui et peut être mis en pause dans 
+
+journal.window.sources.bluesky.confirm.action.history = ajouter le compte et recevoir l’historique
+
+journal.window.sources.bluesky.confirm.action.count = ajouter le compte et recevoir { $count } éléments
+
+journal.window.sources.bluesky.confirm.action.future = ajouter le compte et commencer à partir de maintenant
+
+journal.window.sources.bluesky.confirm.action.cancel = annuler sans ajouter
+
+journal.window.sources.bluesky.acct.details.summary = détails du compte
+
+journal.window.sources.bluesky.acct.details.with.unsupported = détails du compte · { $count } collections non reçues
+
+journal.window.sources.bluesky.acct.did.note = suit cet ID permanent même si tu changes d’identifiant ou d’hébergeur.
+
+journal.window.sources.bluesky.prog.known = réception de { $fetched } éléments sur { $target }
+
+journal.window.sources.bluesky.prog.open = réception des éléments ({ $fetched } pour l’instant)
+
+journal.window.sources.bluesky.prog.col.post = lecture des publications
+
+journal.window.sources.bluesky.prog.col.article = lecture des articles Standard.site
+
+journal.window.sources.bluesky.prog.col.repost = lecture des republications
+
+journal.window.sources.bluesky.prog.col.like = lecture des mentions j’aime
+
+journal.window.sources.bluesky.prog.sep.before = la récupération se fait ici ; le traitement de l’historique plus ancien s’exécute séparément et peut être mis en pause dans 
+
+journal.window.sources.bluesky.prog.sep.after = . les nouveaux éléments d’aujourd’hui continuent d’arriver pendant que le traitement plus ancien est en pause.
+
+journal.window.sources.bluesky.state.empty = connecté et à jour. ce compte a 0 élément correspondant pour l’instant.
+
+journal.window.sources.bluesky.state.partial = une partie de l’historique n’a pas encore fini d’arriver. les éléments déjà dans ton journal sont prêts à être lus.
+
+journal.window.sources.bluesky.state.media.pending = { $count } pièces jointes multimédias sont encore en cours de réception ou de traitement.
+
+journal.window.sources.bluesky.state.media.missing = { $count } pièces jointes multimédias n’ont pas pu être récupérées auprès de l’hébergeur du compte. leurs publications restent dans ton journal.
+
+journal.window.sources.bluesky.state.unreadable = { $count } enregistrements n’ont pas pu être lus et ont été ignorés.
+
+journal.window.sources.bluesky.state.ratelimit = l’hébergeur de ton compte a demandé à ton journal de ralentir. il continuera automatiquement après { $when }.
+
+journal.window.sources.bluesky.state.ratelimit.plain = l’hébergeur de ton compte a demandé à ton journal de ralentir. il continuera automatiquement.
+
+journal.window.sources.bluesky.state.offline = impossible de joindre { $pds } lors de la dernière vérification. ton journal réessaiera dès qu’il sera joignable.
+
+journal.window.sources.bluesky.state.paused = ce compte est en pause. rien de nouveau n’arrive ; les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.state.attn.host = impossible de joindre { $pds } lors des dernières vérifications. rien de nouveau n’arrive ; les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.state.attn.host.short = impossible de joindre { $pds } lors des dernières vérifications.
+
+journal.window.sources.bluesky.state.attn.account = impossible de lire les enregistrements publics de { $account } auprès de son hébergeur. vérifie que le compte est actif et joignable sur son hébergeur actuel, ou vérifie le compte à nouveau. les éléments déjà dans ton journal y restent.
+
+journal.window.sources.bluesky.state.attn.account.short = impossible de lire les enregistrements publics de { $account } auprès de son hébergeur.
+
+journal.window.sources.bluesky.fact.in.journal = dans ton journal
+
+journal.window.sources.bluesky.fact.counts = { $posts } publications · { $articles } articles · { $reposts } republications · { $likes } j’aime
+
+journal.window.sources.bluesky.fact.bringing = ce qui entre
+
+journal.window.sources.bluesky.fact.last.check = dernière vérification réussie
+
+journal.window.sources.bluesky.fact.last.check.none = pas encore terminée
+
+journal.window.sources.bluesky.fact.removed = supprimés par toi
+
+journal.window.sources.bluesky.fact.removed.val = { $count } éléments (ne reviendront pas lors d’une synchronisation ultérieure)
+
+journal.window.sources.bluesky.fact.since = depuis { $date }
+
+journal.window.sources.bluesky.action.check = vérifier maintenant
+
+journal.window.sources.bluesky.action.change = modifier ce qui entre
+
+journal.window.sources.bluesky.action.pause = mettre en pause
+
+journal.window.sources.bluesky.action.resume = reprendre
+
+journal.window.sources.bluesky.action.verify = vérifier le compte à nouveau
+
+journal.window.sources.bluesky.action.reconnect = reconnecter
+
+journal.window.sources.bluesky.widen.intro = élargir la période ou activer un type fait arriver ce qui manque. réduire la période ou désactiver un type s’applique uniquement à la nouvelle activité et conserve tout ce qui est déjà dans ton journal.
+
+journal.window.sources.bluesky.widen.save = enregistrer les modifications
+
+journal.window.sources.bluesky.widen.cancel = garder le choix actuel
+
+journal.window.sources.bluesky.footer.edits = les modifications apportées à une publication ou à un article déjà dans ton journal mettent l’élément à jour ici. les éléments supprimés ou annulés sur Bluesky ou sur l’hébergeur de ton compte restent dans ton journal une fois reçus.
+
+journal.window.sources.bluesky.footer.trash = pour supprimer une publication, un article ou une action de ton journal, ouvre l’élément à son jour dans les transcriptions et mets-le à la corbeille. les éléments supprimés ne reviennent pas lors d’une synchronisation ultérieure.
+
+journal.window.sources.bluesky.disc.title = déconnecter { $account } ?
+
+journal.window.sources.bluesky.disc.safe.one = tout ce qui a déjà été reçu de { $account } reste dans ton journal.
+
+journal.window.sources.bluesky.disc.safe.many = tout ce qui a déjà été reçu de { $account } reste dans ton journal, et tes autres comptes connectés ne sont pas touchés.
+
+journal.window.sources.bluesky.disc.changes = ton journal cessera de vérifier si { $account } a de nouvelles publications, de nouveaux articles ou de nouvelles réactions. le partage d’expériences reste séparé et n’est pas touché.
+
+journal.window.sources.bluesky.disc.reopen = tu peux reconnecter ce compte à tout moment plus tard.
+
+journal.window.sources.bluesky.disc.confirm = déconnecter { $account }
+
+journal.window.sources.bluesky.disc.cancel = garder connecté
+
+journal.window.sources.bluesky.disc.receipt = { $account } déconnecté. les éléments déjà dans ton journal y restent.

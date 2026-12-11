@@ -6577,3 +6577,293 @@ journal.window.sources.folders.photos.review.empty = 此标签页已没有待检
 journal.window.sources.folders.photos.review.loading = 正在加载待检查的照片…
 
 journal.window.sources.folders.photos.review.show.more = 显示更多（剩余 { $remaining } 张）
+
+journal.window.sources.bluesky.activity.like = { $account } 点赞了 { $subject } 的帖子。
+
+journal.window.sources.bluesky.activity.repost = { $account } 转发了 { $subject } 的帖子。
+
+journal.window.sources.bluesky.activity.article = { $account } 发布了“{ $title }”。
+
+journal.window.sources.bluesky.activity.credited.article = { $account } 发布了“{ $title }”，署名为 { $writer }。
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = 来自你的 Bluesky 和 Atmosphere 账户的公开帖子、回复、互动和 Standard.site 文章
+
+journal.window.sources.bluesky.row.ready = 连接 Bluesky 或 Atmosphere 账户，导入你的公开帖子、文章和互动。
+
+journal.window.sources.bluesky.row.syncing.known = { $account }：正在导入 { $done } / { $total } 项内容。
+
+journal.window.sources.bluesky.row.syncing.open = { $account }：正在导入，目前已获取 { $done } 项内容。
+
+journal.window.sources.bluesky.row.syncing.link = 在状态中查看较早历史
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 项内容 · 上次检查：{ $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · 你的 journal 里有 { $count } 项内容 · 上次检查：{ $when }
+
+journal.window.sources.bluesky.row.steady.many = { $accounts } 个账户 · 你的 journal 里有 { $count } 项内容 · 上次检查：{ $when }
+
+journal.window.sources.bluesky.row.paused = { $account } 已暂停。已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.row.retrying = { $account } 正在等待托管该账户的服务器响应，稍后会自动重试。
+
+journal.window.sources.bluesky.row.attention.one = { $account } 需要处理。目前没有新内容进来；已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.row.attention.many = { $total } 个账户中有 { $attention } 个需要处理。
+
+journal.window.sources.bluesky.row.off = 已断开连接。已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.row.action.connect = 连接 Bluesky
+
+journal.window.sources.bluesky.row.action.manage = 管理 Bluesky
+
+journal.window.sources.bluesky.row.action.open = 打开 Bluesky
+
+journal.window.sources.bluesky.waiting.title = Bluesky（{ $account }）
+
+journal.window.sources.bluesky.waiting.meta = { $reason }已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.page.title = Bluesky 和 Atmosphere
+
+journal.window.sources.bluesky.page.lede = 将你所控制账户中的公开帖子、回复、引用、互动和 Standard.site 文章导入你的 journal。
+
+journal.window.sources.bluesky.trust.surface = 登录仅用于证明你控制这个账户。你的 journal 直接从托管你账户的服务器读取公开帖子、文章和操作，绝不会在你的账户上发帖、点赞或更改任何内容。sol pbc 不参与登录和同步。
+
+journal.window.sources.bluesky.trust.summary = 如何运作
+
+journal.window.sources.bluesky.trust.b1 = 你的 journal 只请求身份登录以验证你控制该账户；登录令牌不会保留用于同步。
+
+journal.window.sources.bluesky.trust.b2 = 不会请求发帖、上传、发送私信或分享经历的权限。经历分享与此分开，断开其中任意一项都不会影响另一项继续运行。
+
+journal.window.sources.bluesky.trust.b3 = 验证完成后，你的 journal 会使用该账户的永久 ID 直接从托管你账户的服务器读取公开记录，因此即使你更改用户名或更换托管服务器，历史记录仍会保持连贯。
+
+journal.window.sources.bluesky.trust.b4 = 托管你账户的服务器会看到你的 journal 向它发出的公开请求。所有导入的内容都保存在你的 journal 里，由你的 journal 使用你选定的模型生成摘要。
+
+journal.window.sources.bluesky.connect.heading.first = 连接账户
+
+journal.window.sources.bluesky.connect.heading.another = 连接另一个账户
+
+journal.window.sources.bluesky.connect.another.note = 每个已连接的账户各自保留独立的历史选项、同步状态和暂停控制。
+
+journal.window.sources.bluesky.connect.field.label = 用户名或永久 ID
+
+journal.window.sources.bluesky.connect.field.placeholder = you.bsky.social 或你自己的域名
+
+journal.window.sources.bluesky.connect.field.hint = 支持 Bluesky 用户名、自定义域名和自行托管的 Atmosphere 账户（或 did:plc / did:web ID）。
+
+journal.window.sources.bluesky.connect.action = 在浏览器中验证账户
+
+journal.window.sources.bluesky.waiting.heading = 等待登录
+
+journal.window.sources.bluesky.waiting.body = 在浏览器中完成 { $handle } 的登录，然后回到这里。在你确认选择之前，不会保存任何内容。
+
+journal.window.sources.bluesky.waiting.open = 再次打开登录页面
+
+journal.window.sources.bluesky.waiting.cancel = 取消登录
+
+journal.window.sources.bluesky.waiting.fallback.summary = 登录后没有自动返回？
+
+journal.window.sources.bluesky.waiting.fallback.body = 粘贴浏览器在登录后跳转到的完整网址。
+
+journal.window.sources.bluesky.waiting.fallback.label = 跳转后的网址
+
+journal.window.sources.bluesky.waiting.fallback.submit = 完成验证
+
+journal.window.sources.bluesky.err.canceled = 登录已取消。没有向你的 journal 添加任何内容。
+
+journal.window.sources.bluesky.err.scope = 这次登录未返回仅限身份验证的权限，因此没有向你的 journal 添加任何内容。重试。
+
+journal.window.sources.bluesky.err.identity = 登录的账户与 { $handle } 不一致。没有向你的 journal 添加任何内容。
+
+journal.window.sources.bluesky.err.notfound = 找不到 { $handle } 对应的 Atmosphere 账户。检查拼写，或试试输入完整域名。
+
+journal.window.sources.bluesky.err.unsupported = 托管该账户的服务器不支持标准 Atmosphere 登录。
+
+journal.window.sources.bluesky.err.expired = 该次登录尝试已过期。重新开始以验证账户。
+
+journal.window.sources.bluesky.err.network = 现在连不上托管账户的服务器。检查网络连接后重试。
+
+journal.window.sources.bluesky.err.already = { $account } 已经连接到你的 journal。
+
+journal.window.sources.bluesky.err.busy = 另一个 Bluesky 登录正在进行中。先完成或取消该次登录。
+
+journal.window.sources.bluesky.err.callback = 该网址与此次登录尝试不一致。粘贴完整的跳转地址，或重新开始。
+
+journal.window.sources.bluesky.err.load = 现在无法加载 Bluesky 账户。重试。
+
+journal.window.sources.bluesky.confirm.verified.heading = 账户已验证
+
+journal.window.sources.bluesky.confirm.verified.note = 目前尚未向你的 journal 添加任何内容。在下方选择要导入的内容。
+
+journal.window.sources.bluesky.confirm.fact.account = 账户
+
+journal.window.sources.bluesky.confirm.fact.host = 托管账户的服务器
+
+journal.window.sources.bluesky.confirm.fact.did = 永久 ID
+
+journal.window.sources.bluesky.confirm.fact.signin = 登录
+
+journal.window.sources.bluesky.confirm.fact.signin.val = 身份证明已验证
+
+journal.window.sources.bluesky.confirm.kinds.heading = 要导入的内容
+
+journal.window.sources.bluesky.confirm.group.writing = 你的发文
+
+journal.window.sources.bluesky.confirm.group.reactions = 你的互动
+
+journal.window.sources.bluesky.kind.post = 帖子、回复和引用
+
+journal.window.sources.bluesky.kind.article = Standard.site 文章
+
+journal.window.sources.bluesky.kind.repost = 转发
+
+journal.window.sources.bluesky.kind.like = 点赞
+
+journal.window.sources.bluesky.kind.reaction.note = 仅作为你的操作保存，与原作者分开。
+
+journal.window.sources.bluesky.confirm.count.found = 找到 { $count } 项
+
+journal.window.sources.bluesky.confirm.count.unknown = 首次读取后显示数量
+
+journal.window.sources.bluesky.confirm.zero.note = 已勾选但目前为 0 项的种类会保持开启，用于导入今后的动态。
+
+journal.window.sources.bluesky.confirm.kinds.err = 至少选择一种要导入的内容。
+
+journal.window.sources.bluesky.confirm.unsupported.summary = 此账户中另有 { $count } 个集合不会导入
+
+journal.window.sources.bluesky.confirm.unsupported.body = 你的 journal 会忽略以下集合，不会保存它们：
+
+journal.window.sources.bluesky.confirm.range.heading = 今天之前
+
+journal.window.sources.bluesky.confirm.range.all.sub = 你所选种类中目前仍存在的全部内容
+
+journal.window.sources.bluesky.confirm.range.future = 仅从现在开始
+
+journal.window.sources.bluesky.confirm.range.future.sub = 从你确认的那一刻开始；更早的内容和回溯日期的内容都不会导入
+
+journal.window.sources.bluesky.confirm.host.limit = 托管你账户的服务器只保留目前存在的内容。首次读取前已删除的帖子、已取消点赞的内容，以及两次检查之间的较早更改都无法恢复。
+
+journal.window.sources.bluesky.confirm.est.heading = 此选择将处理的内容
+
+journal.window.sources.bluesky.confirm.est.segments = { $count } 段
+
+journal.window.sources.bluesky.confirm.est.days = { $count } 天
+
+journal.window.sources.bluesky.confirm.est.thoughts = { $count } 次思考
+
+journal.window.sources.bluesky.confirm.est.gloss.before = 较早的历史会按从新到旧的顺序处理，排在今天的 journal 工作之后。你可以随时暂停，入口在 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = 暂时无法估算
+
+journal.window.sources.bluesky.confirm.est.unknown.before = 你的 journal 在读取该账户的历史时，会统计段数、天数和思考次数。较早的历史排在今天的工作之后，你可以随时暂停，入口在 
+
+journal.window.sources.bluesky.confirm.action.history = 添加账户并导入历史内容
+
+journal.window.sources.bluesky.confirm.action.count = 添加账户并导入 { $count } 项内容
+
+journal.window.sources.bluesky.confirm.action.future = 添加账户并从现在开始
+
+journal.window.sources.bluesky.confirm.action.cancel = 取消，不添加
+
+journal.window.sources.bluesky.acct.details.summary = 账户详细信息
+
+journal.window.sources.bluesky.acct.details.with.unsupported = 账户详细信息 · { $count } 个集合未导入
+
+journal.window.sources.bluesky.acct.did.note = 即使你更改用户名或更换托管服务器，也会继续对应这个永久 ID。
+
+journal.window.sources.bluesky.prog.known = 正在导入 { $fetched } / { $target } 项内容
+
+journal.window.sources.bluesky.prog.open = 正在导入内容（目前已获取 { $fetched } 项）
+
+journal.window.sources.bluesky.prog.col.post = 正在读取帖子
+
+journal.window.sources.bluesky.prog.col.article = 正在读取 Standard.site 文章
+
+journal.window.sources.bluesky.prog.col.repost = 正在读取转发
+
+journal.window.sources.bluesky.prog.col.like = 正在读取点赞
+
+journal.window.sources.bluesky.prog.sep.before = 获取在此进行；较早历史的处理单独运行，可随时暂停，入口在 
+
+journal.window.sources.bluesky.prog.sep.after = 。暂停较早历史处理期间，今天的新内容仍会到达。
+
+journal.window.sources.bluesky.state.empty = 已连接且已是最新。此账户目前有 0 项符合条件的内容。
+
+journal.window.sources.bluesky.state.partial = 部分历史内容尚未全部到达。已在你的 journal 中的内容现在就可以查看。
+
+journal.window.sources.bluesky.state.media.pending = 仍有 { $count } 个媒体附件正在到达或处理中。
+
+journal.window.sources.bluesky.state.media.missing = 有 { $count } 个媒体附件无法从托管账户的服务器获取。对应的帖子仍保留在你的 journal 中。
+
+journal.window.sources.bluesky.state.unreadable = 有 { $count } 条记录无法读取，已跳过。
+
+journal.window.sources.bluesky.state.ratelimit = 托管你账户的服务器要求你的 journal 降低频率。它会在 { $when } 之后自动继续。
+
+journal.window.sources.bluesky.state.ratelimit.plain = 托管你账户的服务器要求你的 journal 降低频率。它会自动继续。
+
+journal.window.sources.bluesky.state.offline = 上次检查时连不上 { $pds }。能连上时，你的 journal 会重试。
+
+journal.window.sources.bluesky.state.paused = 此账户已暂停。目前没有新内容进来；已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.state.attn.host = 最近几次检查都连不上 { $pds }。目前没有新内容进来；已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.state.attn.host.short = 最近几次检查都连不上 { $pds }。
+
+journal.window.sources.bluesky.state.attn.account = 无法从托管 { $account } 的服务器读取公开记录。检查该账户在其当前服务器上是否处于有效且可访问的状态，或重新验证该账户。已在你的 journal 中的内容会保留。
+
+journal.window.sources.bluesky.state.attn.account.short = 无法从托管 { $account } 的服务器读取公开记录。
+
+journal.window.sources.bluesky.fact.in.journal = 在你的 journal 里
+
+journal.window.sources.bluesky.fact.counts = { $posts } 条帖子 · { $articles } 篇文章 · { $reposts } 次转发 · { $likes } 次点赞
+
+journal.window.sources.bluesky.fact.bringing = 导入的内容
+
+journal.window.sources.bluesky.fact.last.check = 上次成功检查
+
+journal.window.sources.bluesky.fact.last.check.none = 尚未完成
+
+journal.window.sources.bluesky.fact.removed = 你已删除
+
+journal.window.sources.bluesky.fact.removed.val = { $count } 项内容（不会在之后的同步中重新出现）
+
+journal.window.sources.bluesky.fact.since = 自 { $date } 起
+
+journal.window.sources.bluesky.action.check = 立即检查
+
+journal.window.sources.bluesky.action.change = 更改要导入的内容
+
+journal.window.sources.bluesky.action.pause = 暂停
+
+journal.window.sources.bluesky.action.resume = 继续
+
+journal.window.sources.bluesky.action.verify = 重新验证账户
+
+journal.window.sources.bluesky.action.reconnect = 重新连接
+
+journal.window.sources.bluesky.widen.intro = 扩大范围或打开某一种类会补齐缺少的内容。缩小范围或关闭某一种类仅适用于今后的动态，已在你的 journal 中的内容会全部保留。
+
+journal.window.sources.bluesky.widen.save = 保存更改
+
+journal.window.sources.bluesky.widen.cancel = 保留当前选择
+
+journal.window.sources.bluesky.footer.edits = 对已在你的 journal 中的帖子或文章所做的编辑会同步更新到这里。内容一旦导入，即使之后在 Bluesky 或托管你账户的服务器上被删除或撤销，仍会保留在你的 journal 中。
+
+journal.window.sources.bluesky.footer.trash = 要从你的 journal 中删除某条帖子、文章或操作，在转写中打开它所在的那一天，并将其移到回收站。已删除的内容不会在之后的同步中重新出现。
+
+journal.window.sources.bluesky.disc.title = 断开 { $account }？
+
+journal.window.sources.bluesky.disc.safe.one = 已经从 { $account } 导入的所有内容都会保留在你的 journal 中。
+
+journal.window.sources.bluesky.disc.safe.many = 已经从 { $account } 导入的所有内容都会保留在你的 journal 中，你连接的其他账户也不会受影响。
+
+journal.window.sources.bluesky.disc.changes = 你的 journal 将停止检查 { $account } 的新帖子、文章和互动。经历分享与此分开，不受影响。
+
+journal.window.sources.bluesky.disc.reopen = 你可以随时重新连接这个账户。
+
+journal.window.sources.bluesky.disc.confirm = 断开 { $account }
+
+journal.window.sources.bluesky.disc.cancel = 保持连接
+
+journal.window.sources.bluesky.disc.receipt = 已断开 { $account }。已在你的 journal 中的内容会保留。

@@ -3899,3 +3899,9 @@ journal.window.oauth.step.one = paso 1 de 2
 journal.window.oauth.step.two = paso 2 de 2
 
 journal.window.oauth.step.two.reconnect = paso 2 de 2 · reconectar
+
+journal.window.agents.permission.kind.social.label = redes sociales
+
+journal.window.agents.permission.kind.social.description = publicaciones públicas, respuestas, citas, republicaciones, me gusta y artículos de Standard.site de cuentas conectadas de Bluesky y Atmosphere, además de sus archivos adjuntos.
+
+journal.window.agents.activity.reason.read.social = esta conexión no tiene permiso para leer redes sociales

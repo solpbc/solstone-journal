@@ -4719,3 +4719,89 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
     [one] { $count } Bildschirmfoto
    *[other] { $count } Bildschirmfotos
     }
+
+journal.window.transcripts.social.kind.post = Bluesky-Beitrag
+
+journal.window.transcripts.social.kind.reply = Bluesky-Antwort
+
+journal.window.transcripts.social.kind.quote = Bluesky-Zitat
+
+journal.window.transcripts.social.kind.repost = repostet
+
+journal.window.transcripts.social.kind.like = geliked
+
+journal.window.transcripts.social.kind.article = Standard.site-Artikel
+
+journal.window.transcripts.social.reposted.by = repostet von { $account }
+
+journal.window.transcripts.social.liked.by = geliked von { $account }
+
+journal.window.transcripts.social.originally.by = ursprünglich von { $author }
+
+journal.window.transcripts.social.author.unavailable = ursprünglicher Autor nicht verfügbar
+
+journal.window.transcripts.social.published.by = veröffentlicht von { $account }
+
+journal.window.transcripts.social.written.by = geschrieben von { $byline }
+
+journal.window.transcripts.social.open.bluesky = auf Bluesky öffnen
+
+journal.window.transcripts.social.open.original = Original öffnen
+
+journal.window.transcripts.social.open.current = aktuellen Beitrag öffnen
+
+journal.window.transcripts.social.open.article = Originalartikel öffnen
+
+journal.window.transcripts.social.open.parent = übergeordneten Beitrag auf Bluesky öffnen
+
+journal.window.transcripts.social.open.local = in deinem Journal ansehen
+
+journal.window.transcripts.social.thread.heading = Thread ({ $count } Beiträge in deinem Journal)
+
+journal.window.transcripts.social.parent.missing = Antwort auf einen Beitrag, der nicht in deinem Journal ist
+
+journal.window.transcripts.social.target.newer = eine neuere Version dieses Beitrags ist in deinem Journal; die ursprüngliche Version, auf die hier verwiesen wird, ist nicht verfügbar.
+
+journal.window.transcripts.social.target.unavailable = der Beitrag, auf den verwiesen wird, ist nicht in deinem Journal.
+
+journal.window.transcripts.social.target.redacted = der Beitrag, auf den verwiesen wird, ist in dieser Ansicht nicht enthalten.
+
+journal.window.transcripts.social.cw.note = Inhaltshinweis: { $labels }
+
+journal.window.transcripts.social.cw.show = anzeigen
+
+journal.window.transcripts.social.cw.hide = ausblenden
+
+journal.window.transcripts.social.alt.prefix = Alt-Text: { $alt }
+
+journal.window.transcripts.social.alt.none = kein Alt-Text angegeben
+
+journal.window.transcripts.social.no.text = kein Beitragstext
+
+journal.window.transcripts.social.att.pending = Anhang trifft noch ein
+
+journal.window.transcripts.social.att.missing = Anhang vom Konto-Host nicht verfügbar
+
+journal.window.transcripts.social.att.unsupported = nicht unterstützter Anhangstyp
+
+journal.window.transcripts.social.article.meta.only = im öffentlichen Datensatz standen nur Titel und Details des Artikels. der vollständige Artikeltext war nicht enthalten.
+
+journal.window.transcripts.social.article.rich.unsupported = der Text dieses Artikels liegt in einem Format vor, das dein Journal noch nicht lesen kann; es wurden nur Titel und Details übernommen.
+
+journal.window.transcripts.social.edited = aktualisiert { $when }
+
+journal.window.transcripts.social.removed.upstream = das Original wurde später aus deinem Konto entfernt; dein Journal hat diese Kopie behalten.
+
+journal.window.transcripts.social.unliked.upstream = der Like wurde später auf Bluesky entfernt; dein Journal hat diesen Eintrag behalten.
+
+journal.window.transcripts.social.unreposted.upstream = der Repost wurde später auf Bluesky entfernt; dein Journal hat diesen Eintrag behalten.
+
+journal.window.transcripts.social.filter.label = Bluesky und Atmosphere
+
+journal.window.transcripts.social.filter.all = alle
+
+journal.window.transcripts.social.filter.writing = nur Texte
+
+journal.window.transcripts.social.filter.reactions = Reaktionen
+
+journal.window.transcripts.social.trash.note = auf Bluesky und in deinem Konto ändert sich nichts. entfernte Einträge kommen bei einem späteren Abgleich nicht zurück, selbst nachdem sie endgültig gelöscht wurden.

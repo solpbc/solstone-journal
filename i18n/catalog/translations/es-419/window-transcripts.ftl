@@ -5303,3 +5303,89 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
     [many] { $count } de capturas de pantalla
    *[other] { $count } capturas de pantalla
     }
+
+journal.window.transcripts.social.kind.post = publicación de Bluesky
+
+journal.window.transcripts.social.kind.reply = respuesta de Bluesky
+
+journal.window.transcripts.social.kind.quote = cita de Bluesky
+
+journal.window.transcripts.social.kind.repost = republicado
+
+journal.window.transcripts.social.kind.like = me gusta
+
+journal.window.transcripts.social.kind.article = artículo de Standard.site
+
+journal.window.transcripts.social.reposted.by = republicado por { $account }
+
+journal.window.transcripts.social.liked.by = le gustó a { $account }
+
+journal.window.transcripts.social.originally.by = originalmente de { $author }
+
+journal.window.transcripts.social.author.unavailable = autor original no disponible
+
+journal.window.transcripts.social.published.by = publicado por { $account }
+
+journal.window.transcripts.social.written.by = escrito por { $byline }
+
+journal.window.transcripts.social.open.bluesky = abrir en Bluesky
+
+journal.window.transcripts.social.open.original = abrir original
+
+journal.window.transcripts.social.open.current = abrir publicación actual
+
+journal.window.transcripts.social.open.article = abrir artículo original
+
+journal.window.transcripts.social.open.parent = abrir publicación respondida en Bluesky
+
+journal.window.transcripts.social.open.local = ver en tu diario
+
+journal.window.transcripts.social.thread.heading = hilo ({ $count } publicaciones en tu diario)
+
+journal.window.transcripts.social.parent.missing = en respuesta a una publicación que no está en tu diario
+
+journal.window.transcripts.social.target.newer = hay una versión más reciente de esta publicación en tu diario; la versión original referenciada aquí no está disponible.
+
+journal.window.transcripts.social.target.unavailable = la publicación referenciada no está en tu diario.
+
+journal.window.transcripts.social.target.redacted = la publicación referenciada no se incluye en esta vista.
+
+journal.window.transcripts.social.cw.note = aviso de contenido: { $labels }
+
+journal.window.transcripts.social.cw.show = mostrar
+
+journal.window.transcripts.social.cw.hide = ocultar
+
+journal.window.transcripts.social.alt.prefix = texto alternativo: { $alt }
+
+journal.window.transcripts.social.alt.none = sin texto alternativo
+
+journal.window.transcripts.social.no.text = publicación sin texto
+
+journal.window.transcripts.social.att.pending = el archivo adjunto todavía está llegando
+
+journal.window.transcripts.social.att.missing = archivo adjunto no disponible en el servidor de la cuenta
+
+journal.window.transcripts.social.att.unsupported = tipo de archivo adjunto no compatible
+
+journal.window.transcripts.social.article.meta.only = solo el título y los detalles del artículo estaban en el registro público. no se incluyó el texto completo del artículo.
+
+journal.window.transcripts.social.article.rich.unsupported = el texto de este artículo está en un formato que tu diario todavía no puede leer; solo se trajeron el título y los detalles.
+
+journal.window.transcripts.social.edited = actualizado: { $when }
+
+journal.window.transcripts.social.removed.upstream = después se eliminó el original de tu cuenta; tu diario conservó esta copia.
+
+journal.window.transcripts.social.unliked.upstream = después se quitó el me gusta en Bluesky; tu diario conservó este elemento.
+
+journal.window.transcripts.social.unreposted.upstream = después se eliminó la republicación en Bluesky; tu diario conservó este elemento.
+
+journal.window.transcripts.social.filter.label = Bluesky y Atmosphere
+
+journal.window.transcripts.social.filter.all = todo
+
+journal.window.transcripts.social.filter.writing = solo lo escrito
+
+journal.window.transcripts.social.filter.reactions = reacciones
+
+journal.window.transcripts.social.trash.note = nada cambia en Bluesky ni en tu cuenta. los elementos eliminados no vuelven en una sincronización posterior, ni siquiera después de borrarse.

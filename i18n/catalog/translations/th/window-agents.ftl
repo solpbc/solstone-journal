@@ -4439,3 +4439,9 @@ journal.window.network.free.disable.confirm.closed = ปิดเครือข
 journal.window.network.free.pair.local.closed.body = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ เปิดให้อุปกรณ์บน wifi หรือ VPN เดียวกันจับคู่ หรือเปิดเครือข่ายส่วนตัวเพื่อจับคู่จากที่ไหนก็ได้
 
 journal.window.network.free.pair.network.expiry = อุปกรณ์นั้นต้องอยู่บนเครือข่ายหรือ VPN ของคุณเพื่อจับคู่ หมดอายุใน { $remaining_time }
+
+journal.window.agents.permission.kind.social.label = โซเชียลมีเดีย
+
+journal.window.agents.permission.kind.social.description = โพสต์สาธารณะ การตอบกลับ โพสต์อ้างอิง รีโพสต์ การถูกใจ และบทความ Standard.site จากบัญชี Bluesky และ Atmosphere ที่เชื่อมต่อไว้ รวมถึงไฟล์แนบ
+
+journal.window.agents.activity.reason.read.social = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่านโซเชียลมีเดีย

@@ -4439,3 +4439,9 @@ journal.window.network.free.disable.confirm.closed = 关闭专用网络？你的
 journal.window.network.free.pair.local.closed.body = 你的 journal 不对你的网络上的设备开放。开放它即可配对同一无线局域网或 VPN 上的设备，或开启专用网络，以便从任何地方配对。
 
 journal.window.network.free.pair.network.expiry = 那台设备需要在你的网络（或你的 VPN）上才能配对。{ $remaining_time } 后过期。
+
+journal.window.agents.permission.kind.social.label = 社交媒体
+
+journal.window.agents.permission.kind.social.description = 来自已连接的 Bluesky 和 Atmosphere 账户的公开帖子、回复、引用、转发、点赞和 Standard.site 文章，以及其中的附件。
+
+journal.window.agents.activity.reason.read.social = 这个连接没有读取社交媒体的权限。

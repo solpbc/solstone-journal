@@ -3800,3 +3800,9 @@ journal.window.oauth.step.one = దశ 1 / 2
 journal.window.oauth.step.two = దశ 2 / 2
 
 journal.window.oauth.step.two.reconnect = దశ 2 / 2 · మళ్ళీ కనెక్ట్
+
+journal.window.agents.permission.kind.social.label = సోషల్ మీడియా
+
+journal.window.agents.permission.kind.social.description = కనెక్ట్ చేసిన Bluesky, Atmosphere ఖాతాల నుండి పబ్లిక్ పోస్ట్‌లు, రిప్లైలు, కోట్‌లు, రీపోస్ట్‌లు, లైక్‌లు, Standard.site వ్యాసాలు, వాటి జోడింపులు.
+
+journal.window.agents.activity.reason.read.social = ఈ కనెక్షన్‌కు సోషల్ మీడియా చదివే అనుమతి లేదు

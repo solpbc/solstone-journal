@@ -6399,3 +6399,293 @@ journal.window.sources.folders.photos.review.empty = ဤတဘ်တွင် �
 journal.window.sources.folders.photos.review.loading = ပြန်စစ်ရန် ဓာတ်ပုံများ ဖွင့်နေသည်…
 
 journal.window.sources.folders.photos.review.show.more = ထပ်ပြ ({ $remaining } ပုံ ကျန်သည်)
+
+journal.window.sources.bluesky.activity.like = { $account } က { $subject } ၏ ပို့စ်တစ်ခုကို နှစ်သက်ခဲ့သည်။
+
+journal.window.sources.bluesky.activity.repost = { $account } က { $subject } ၏ ပို့စ်တစ်ခုကို ပြန်မျှဝေခဲ့သည်။
+
+journal.window.sources.bluesky.activity.article = { $account } က "{ $title }" ကို ထုတ်ဝေခဲ့သည်။
+
+journal.window.sources.bluesky.activity.credited.article = { $account } က { $writer } အမည်ဖြင့် ဖော်ပြထားသည့် "{ $title }" ကို ထုတ်ဝေခဲ့သည်။
+
+journal.window.sources.bluesky.name = Bluesky
+
+journal.window.sources.bluesky.catalog.desc = သင့် Bluesky နှင့် Atmosphere အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ တုံ့ပြန်မှုများနှင့် Standard.site ဆောင်းပါးများ
+
+journal.window.sources.bluesky.row.ready = သင့်အများမြင် ပို့စ်များ၊ ဆောင်းပါးများနှင့် တုံ့ပြန်မှုများ ထည့်သွင်းရန် Bluesky သို့မဟုတ် Atmosphere အကောင့်တစ်ခုကို ချိတ်ဆက်ပါ။
+
+journal.window.sources.bluesky.row.syncing.known = { $account }: စုစုပေါင်း { $total } ခုအနက် { $done } ခု ထည့်သွင်းနေသည်။
+
+journal.window.sources.bluesky.row.syncing.open = { $account }: ထည့်သွင်းနေသည် (ယခုအထိ { $done } ခု)။
+
+journal.window.sources.bluesky.row.syncing.link = ယခင်မှတ်တမ်းကို အခြေအနေတွင် ဆက်ကြည့်
+
+journal.window.sources.bluesky.row.empty = { $account } · 0 ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
+
+journal.window.sources.bluesky.row.steady.one = { $account } · ဂျာနယ်ထဲတွင် { $count } ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
+
+journal.window.sources.bluesky.row.steady.many = အကောင့် { $accounts } ခု · ဂျာနယ်ထဲတွင် { $count } ခု · နောက်ဆုံး စစ်ဆေးချိန် { $when }
+
+journal.window.sources.bluesky.row.paused = { $account } ကို ခဏရပ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.row.retrying = { $account } သည် အကောင့်၏ လက်ခံစက်ကို စောင့်နေပြီး အလိုအလျောက် ထပ်စမ်းမည်။
+
+journal.window.sources.bluesky.row.attention.one = { $account } ကို စစ်ဆေးရန်လိုသည်။ အသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.row.attention.many = အကောင့် { $total } ခုအနက် { $attention } ခု စစ်ဆေးရန်လိုသည်။
+
+journal.window.sources.bluesky.row.off = ချိတ်ဆက်မှု ဖြတ်ထားသည်။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.row.action.connect = Bluesky ချိတ်ဆက်
+
+journal.window.sources.bluesky.row.action.manage = Bluesky စီမံ
+
+journal.window.sources.bluesky.row.action.open = Bluesky ဖွင့်
+
+journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
+
+journal.window.sources.bluesky.waiting.meta = { $reason } ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.page.title = Bluesky နှင့် Atmosphere
+
+journal.window.sources.bluesky.page.lede = သင်ထိန်းချုပ်သည့် အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ ကိုးကားပို့စ်များ၊ တုံ့ပြန်မှုများနှင့် Standard.site ဆောင်းပါးများကို ဂျာနယ်ထဲ ထည့်သွင်းပါ။
+
+journal.window.sources.bluesky.trust.surface = လက်မှတ်ထိုးဝင်ခြင်းသည် ဤအကောင့်ကို သင်ထိန်းချုပ်ကြောင်း သက်သေပြရုံသာ ဖြစ်သည်။ ဂျာနယ်က သင့်အကောင့်၏ လက်ခံစက်မှ အများမြင် ပို့စ်များ၊ ဆောင်းပါးများနှင့် လုပ်ဆောင်ချက်များကို တိုက်ရိုက်ဖတ်ပြီး သင့်အကောင့်တွင် ပို့စ်တင်ခြင်း၊ နှစ်သက်ခြင်း သို့မဟုတ် ပြောင်းလဲခြင်းကို မည်သည့်အခါမျှ မလုပ်ပါ။ လက်မှတ်ထိုးဝင်မှုနှင့် ထပ်တူညှိမှုတွင် sol pbc မပါဝင်ပါ။
+
+journal.window.sources.bluesky.trust.summary = အလုပ်လုပ်ပုံ
+
+journal.window.sources.bluesky.trust.b1 = အကောင့်ကို သင်ထိန်းချုပ်ကြောင်း အတည်ပြုရန် ဂျာနယ်က အထောက်အထား အတည်ပြု လက်မှတ်ထိုးဝင်မှုကိုသာ တောင်းဆိုသည်။ ထပ်တူညှိရန်အတွက် လက်မှတ်ထိုးဝင်ရန် တိုကင်ကို သိမ်းမထားပါ။
+
+journal.window.sources.bluesky.trust.b2 = ပို့စ်တင်ခြင်း၊ ဖိုင်တင်ခြင်း၊ တိုက်ရိုက်မက်ဆေ့ချ် ပို့ခြင်း သို့မဟုတ် အတွေ့အကြုံ မျှဝေခြင်းအတွက် ခွင့်ပြုချက် မတောင်းပါ။ အတွေ့အကြုံ မျှဝေခြင်းသည် သီးခြားရှိနေပြီး တစ်ခုကို ချိတ်ဆက်မှု ဖြတ်သော်လည်း ကျန်တစ်ခု ဆက်အလုပ်လုပ်မည်။
+
+journal.window.sources.bluesky.trust.b3 = အတည်ပြုပြီးသည်နှင့် ဂျာနယ်က အကောင့်၏ အမြဲတမ်း ID ကို သုံး၍ သင့်အကောင့်၏ လက်ခံစက်မှ အများမြင် မှတ်တမ်းများကို တိုက်ရိုက်ဖတ်သည်။ ထို့ကြောင့် သုံးစွဲသူလိပ်စာ ပြောင်းခြင်း သို့မဟုတ် လက်ခံစက် ပြောင်းခြင်း လုပ်သော်လည်း သင့်မှတ်တမ်းများ တစ်စုတည်း ဆက်ရှိနေမည်။
+
+journal.window.sources.bluesky.trust.b4 = ဂျာနယ်က ပေးပို့သည့် အများမြင် တောင်းဆိုချက်များကို သင့်အကောင့်၏ လက်ခံစက်က မြင်သည်။ ထည့်သွင်းထားသမျှ အားလုံး ဂျာနယ်ထဲတွင် သိမ်းထားပြီး သင်ရွေးထားသည့် မော်ဒယ်ကို သုံး၍ ဂျာနယ်က အနှစ်ချုပ်ပေးသည်။
+
+journal.window.sources.bluesky.connect.heading.first = အကောင့်တစ်ခု ချိတ်ဆက်
+
+journal.window.sources.bluesky.connect.heading.another = နောက်ထပ် အကောင့် ချိတ်ဆက်
+
+journal.window.sources.bluesky.connect.another.note = ချိတ်ဆက်ထားသည့် အကောင့်တစ်ခုစီတွင် ကိုယ်ပိုင် မှတ်တမ်းရွေးချယ်မှု၊ ထပ်တူညှိမှု အခြေအနေနှင့် ခဏရပ် ထိန်းချုပ်မှုများ သီးခြား ရှိသည်။
+
+journal.window.sources.bluesky.connect.field.label = သုံးစွဲသူလိပ်စာ သို့မဟုတ် အမြဲတမ်း ID
+
+journal.window.sources.bluesky.connect.field.placeholder = you.bsky.social သို့မဟုတ် သင့်ကိုယ်ပိုင် ဒိုမိန်း
+
+journal.window.sources.bluesky.connect.field.hint = Bluesky သုံးစွဲသူလိပ်စာများ၊ ကိုယ်ပိုင် ဒိုမိန်းများနှင့် ကိုယ်တိုင်လက်ခံထားသည့် Atmosphere အကောင့်များ (သို့မဟုတ် did:plc / did:web ID) နှင့် အလုပ်လုပ်သည်။
+
+journal.window.sources.bluesky.connect.action = ဘရောက်ဇာတွင် အကောင့် အတည်ပြု
+
+journal.window.sources.bluesky.waiting.heading = လက်မှတ်ထိုးဝင်ရန် စောင့်နေသည်
+
+journal.window.sources.bluesky.waiting.body = ဘရောက်ဇာတွင် { $handle } အတွက် လက်မှတ်ထိုးဝင်မှု အပြီးလုပ်ပြီး ဤနေရာသို့ ပြန်လာပါ။ သင့်ရွေးချယ်မှုများကို အတည်မပြုမချင်း မည်သည့်အရာမျှ မသိမ်းပါ။
+
+journal.window.sources.bluesky.waiting.open = လက်မှတ်ထိုးဝင်ရန် စာမျက်နှာ ပြန်ဖွင့်
+
+journal.window.sources.bluesky.waiting.cancel = လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်
+
+journal.window.sources.bluesky.waiting.fallback.summary = လက်မှတ်ထိုးဝင်ပြီးနောက် အလိုအလျောက် ပြန်မရောက်ပါသလား။
+
+journal.window.sources.bluesky.waiting.fallback.body = လက်မှတ်ထိုးဝင်ပြီးနောက် ဘရောက်ဇာက ပြန်ညွှန်းပေးသည့် ဝဘ်လိပ်စာ အပြည့်အစုံကို ကူးထည့်ပါ။
+
+journal.window.sources.bluesky.waiting.fallback.label = ပြန်ညွှန်းသည့် ဝဘ်လိပ်စာ
+
+journal.window.sources.bluesky.waiting.fallback.submit = အတည်ပြုမှု အပြီးလုပ်
+
+journal.window.sources.bluesky.err.canceled = လက်မှတ်ထိုးဝင်မှု ပယ်ဖျက်လိုက်သည်။ ဂျာနယ်ထဲသို့ မည်သည့်အရာမျှ မထည့်ခဲ့ပါ။
+
+journal.window.sources.bluesky.err.scope = လက်မှတ်ထိုးဝင်မှုမှ အထောက်အထား အတည်ပြုရန်သာ ခွင့်ပြုချက် ပြန်မရခဲ့သဖြင့် ဂျာနယ်ထဲသို့ မည်သည့်အရာမျှ မထည့်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.bluesky.err.identity = လက်မှတ်ထိုးဝင်ခဲ့သည့် အကောင့်သည် { $handle } နှင့် မကိုက်ညီပါ။ ဂျာနယ်ထဲသို့ မည်သည့်အရာမျှ မထည့်ခဲ့ပါ။
+
+journal.window.sources.bluesky.err.notfound = { $handle } အတွက် Atmosphere အကောင့် ရှာမတွေ့ပါ။ စာလုံးပေါင်းကို စစ်ပါ သို့မဟုတ် ဒိုမိန်းအပြည့်အစုံဖြင့် ထပ်စမ်းပါ။
+
+journal.window.sources.bluesky.err.unsupported = ထိုအကောင့် လက်ခံစက်သည် စံ Atmosphere လက်မှတ်ထိုးဝင်မှုကို မပံ့ပိုးပါ။
+
+journal.window.sources.bluesky.err.expired = ထိုလက်မှတ်ထိုးဝင်မှု သက်တမ်းကုန်သွားပြီ။ အကောင့်ကို အတည်ပြုရန် အစမှ ပြန်စပါ။
+
+journal.window.sources.bluesky.err.network = လောလောဆယ် အကောင့် လက်ခံစက်ကို ချိတ်ဆက်မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.sources.bluesky.err.already = { $account } သည် ဂျာနယ်နှင့် ချိတ်ဆက်ပြီးသား ဖြစ်သည်။
+
+journal.window.sources.bluesky.err.busy = အခြား Bluesky လက်မှတ်ထိုးဝင်မှုတစ်ခု လုပ်ဆောင်နေဆဲ ဖြစ်သည်။ ၎င်းကို ဦးစွာ အပြီးလုပ်ပါ သို့မဟုတ် ပယ်ဖျက်ပါ။
+
+journal.window.sources.bluesky.err.callback = ထိုဝဘ်လိပ်စာသည် ဤလက်မှတ်ထိုးဝင်မှုနှင့် မကိုက်ညီပါ။ ပြန်ညွှန်းသည့် လိပ်စာအပြည့်အစုံကို ကူးထည့်ပါ သို့မဟုတ် အစမှ ပြန်စပါ။
+
+journal.window.sources.bluesky.err.load = လောလောဆယ် Bluesky အကောင့်များကို ဖွင့်၍မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.sources.bluesky.confirm.verified.heading = အကောင့် အတည်ပြုပြီး
+
+journal.window.sources.bluesky.confirm.verified.note = ဂျာနယ်ထဲသို့ မည်သည့်အရာမျှ မထည့်ရသေးပါ။ ထည့်သွင်းမည့်အရာများကို အောက်တွင် ရွေးပါ။
+
+journal.window.sources.bluesky.confirm.fact.account = အကောင့်
+
+journal.window.sources.bluesky.confirm.fact.host = အကောင့် လက်ခံစက်
+
+journal.window.sources.bluesky.confirm.fact.did = အမြဲတမ်း ID
+
+journal.window.sources.bluesky.confirm.fact.signin = လက်မှတ်ထိုးဝင်မှု
+
+journal.window.sources.bluesky.confirm.fact.signin.val = အထောက်အထား အတည်ပြုပြီး
+
+journal.window.sources.bluesky.confirm.kinds.heading = ထည့်သွင်းမည့်အရာ
+
+journal.window.sources.bluesky.confirm.group.writing = သင့်ရေးသားချက်များ
+
+journal.window.sources.bluesky.confirm.group.reactions = သင့်တုံ့ပြန်မှုများ
+
+journal.window.sources.bluesky.kind.post = ပို့စ်များ၊ ပြန်ကြားချက်များနှင့် ကိုးကားပို့စ်များ
+
+journal.window.sources.bluesky.kind.article = Standard.site ဆောင်းပါးများ
+
+journal.window.sources.bluesky.kind.repost = ပြန်မျှဝေမှုများ
+
+journal.window.sources.bluesky.kind.like = နှစ်သက်မှုများ
+
+journal.window.sources.bluesky.kind.reaction.note = မူရင်းရေးသူနှင့် ခွဲခြား၍ သင့်လုပ်ဆောင်ချက်အဖြစ် သိမ်းထားသည်။
+
+journal.window.sources.bluesky.confirm.count.found = { $count } ခု တွေ့ရှိ
+
+journal.window.sources.bluesky.confirm.count.unknown = ပထမအကြိမ် ဖတ်ပြီးမှ အရေအတွက် သိရမည်
+
+journal.window.sources.bluesky.confirm.zero.note = ယခု 0 ခုသာရှိသော်လည်း အမှန်ခြစ်ထားသည့် အမျိုးအစားသည် နောင်လုပ်ဆောင်ချက်များအတွက် ဆက်ဖွင့်ထားမည်။
+
+journal.window.sources.bluesky.confirm.kinds.err = ထည့်သွင်းရန် အနည်းဆုံး အမျိုးအစားတစ်ခု ရွေးပါ။
+
+journal.window.sources.bluesky.confirm.unsupported.summary = ဤအကောင့်ရှိ အခြား စုစည်းမှု { $count } ခုကို ထည့်သွင်းမည် မဟုတ်ပါ
+
+journal.window.sources.bluesky.confirm.unsupported.body = ဂျာနယ်က ဤစုစည်းမှုများကို မသိမ်းဘဲ ကျော်သွားသည်:
+
+journal.window.sources.bluesky.confirm.range.heading = ယနေ့ မတိုင်မီက
+
+journal.window.sources.bluesky.confirm.range.all.sub = သင်ရွေးထားသည့် အမျိုးအစားများထဲမှ လက်ရှိ ရှိနေသည့် အရာတိုင်း
+
+journal.window.sources.bluesky.confirm.range.future = ယခုမှစ၍သာ
+
+journal.window.sources.bluesky.confirm.range.future.sub = သင်အတည်ပြုသည့် အချိန်မှစတင်မည်။ ပိုဟောင်းသည့် အရာများနှင့် ရက်စွဲနောက်ပြန်ထည့်ထားသည့် အရာများ မပါဝင်ပါ
+
+journal.window.sources.bluesky.confirm.host.limit = သင့်အကောင့်၏ လက်ခံစက်တွင် လက်ရှိ ရှိနေသည်များကိုသာ သိမ်းထားသည်။ ပထမအကြိမ် မဖတ်မီ ဖျက်လိုက်သည့် ပို့စ်များ၊ နှစ်သက်မှု ပြန်ဖြုတ်လိုက်သည့် အရာများနှင့် စစ်ဆေးမှုများအကြား ယခင်ပြောင်းလဲမှုများကို ပြန်ရယူ၍ မရပါ။
+
+journal.window.sources.bluesky.confirm.est.heading = ဤရွေးချယ်မှုမှ စီမံလုပ်ဆောင်မည့် အရာများ
+
+journal.window.sources.bluesky.confirm.est.segments = အပိုင်း { $count } ခု
+
+journal.window.sources.bluesky.confirm.est.days = { $count } ရက်
+
+journal.window.sources.bluesky.confirm.est.thoughts = စဉ်းစားချက် { $count } ခု
+
+journal.window.sources.bluesky.confirm.est.gloss.before = ယခင်မှတ်တမ်းကို အသစ်ဆုံး အရင် လုပ်ဆောင်ပြီး ယနေ့ ဂျာနယ်အလုပ်ကို ဦးစားပေးသည်။ ၎င်းကို ခဏရပ်ရန် သွားရမည့်နေရာမှာ 
+
+journal.window.sources.bluesky.confirm.est.unknown.title = ခန့်မှန်းချက် မသိရသေးပါ
+
+journal.window.sources.bluesky.confirm.est.unknown.before = အကောင့်၏ မှတ်တမ်းကို ဖတ်နေစဉ် ဂျာနယ်က အပိုင်းများ၊ ရက်များနှင့် စဉ်းစားချက်များကို ရေတွက်မည်။ ယခင်မှတ်တမ်းသည် ယနေ့အလုပ်ကို ဦးစားပေးပြီး ခဏရပ်ရန် သွားရမည့်နေရာမှာ 
+
+journal.window.sources.bluesky.confirm.action.history = အကောင့်ထည့်ပြီး ယခင်မှတ်တမ်း ထည့်သွင်း
+
+journal.window.sources.bluesky.confirm.action.count = အကောင့်ထည့်ပြီး { $count } ခု ထည့်သွင်း
+
+journal.window.sources.bluesky.confirm.action.future = အကောင့်ထည့်ပြီး ယခုမှ စတင်
+
+journal.window.sources.bluesky.confirm.action.cancel = မထည့်ဘဲ ပယ်ဖျက်
+
+journal.window.sources.bluesky.acct.details.summary = အကောင့် အသေးစိတ်
+
+journal.window.sources.bluesky.acct.details.with.unsupported = အကောင့် အသေးစိတ် · ထည့်မသွင်းသည့် စုစည်းမှု { $count } ခု
+
+journal.window.sources.bluesky.acct.did.note = သုံးစွဲသူလိပ်စာ ပြောင်းလဲခြင်း သို့မဟုတ် လက်ခံစက် ပြောင်းရွှေ့ခြင်း လုပ်သော်လည်း ဤအမြဲတမ်း ID အတိုင်း ဆက်လိုက်မည်။
+
+journal.window.sources.bluesky.prog.known = စုစုပေါင်း { $target } ခုအနက် { $fetched } ခု ထည့်သွင်းနေသည်
+
+journal.window.sources.bluesky.prog.open = အရာများ ထည့်သွင်းနေသည် (ယခုအထိ { $fetched } ခု)
+
+journal.window.sources.bluesky.prog.col.post = ပို့စ်များ ဖတ်နေသည်
+
+journal.window.sources.bluesky.prog.col.article = Standard.site ဆောင်းပါးများ ဖတ်နေသည်
+
+journal.window.sources.bluesky.prog.col.repost = ပြန်မျှဝေမှုများ ဖတ်နေသည်
+
+journal.window.sources.bluesky.prog.col.like = နှစ်သက်မှုများ ဖတ်နေသည်
+
+journal.window.sources.bluesky.prog.sep.before = ဒေတာရယူမှုကို ဤနေရာတွင် လုပ်ဆောင်သည်။ ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို သီးခြား လုပ်ဆောင်ပြီး 
+
+journal.window.sources.bluesky.prog.sep.after = တွင် ခဏရပ်နိုင်သည်။ ယခင်မှတ်တမ်း စီမံလုပ်ဆောင်မှုကို ခဏရပ်ထားစဉ် ယနေ့မှ အသစ်များ ဆက်ဝင်လာမည်။
+
+journal.window.sources.bluesky.state.empty = ချိတ်ဆက်ထားပြီး နောက်ဆုံးအခြေအနေအထိ ဖြစ်သည်။ ဤအကောင့်တွင် ယခုအထိ ကိုက်ညီသည့်အရာ 0 ခုသာ ရှိသည်။
+
+journal.window.sources.bluesky.state.partial = ယခင်မှတ်တမ်းအချို့ ရောက်ရှိမပြီးသေးပါ။ ဂျာနယ်ထဲ ရောက်ပြီးသား အရာများကို ဖတ်ရန် အဆင်သင့်ဖြစ်နေပြီ။
+
+journal.window.sources.bluesky.state.media.pending = မီဒီယာ ပူးတွဲဖိုင် { $count } ခု ရောက်ရှိနေဆဲ သို့မဟုတ် စီမံလုပ်ဆောင်နေဆဲ ဖြစ်သည်။
+
+journal.window.sources.bluesky.state.media.missing = အကောင့် လက်ခံစက်မှ မီဒီယာ ပူးတွဲဖိုင် { $count } ခုကို ရယူ၍မရခဲ့ပါ။ ၎င်းတို့၏ ပို့စ်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.state.unreadable = မှတ်တမ်း { $count } ခုကို ဖတ်၍မရသဖြင့် ကျော်သွားခဲ့သည်။
+
+journal.window.sources.bluesky.state.ratelimit = သင့်အကောင့်၏ လက်ခံစက်က ဂျာနယ်အား အရှိန်လျှော့ရန် တောင်းဆိုခဲ့သည်။ { $when } နောက်ပိုင်းတွင် အလိုအလျောက် ဆက်လုပ်မည်။
+
+journal.window.sources.bluesky.state.ratelimit.plain = သင့်အကောင့်၏ လက်ခံစက်က ဂျာနယ်အား အရှိန်လျှော့ရန် တောင်းဆိုခဲ့သည်။ အလိုအလျောက် ဆက်လုပ်မည်။
+
+journal.window.sources.bluesky.state.offline = နောက်ဆုံး စစ်ဆေးချိန်တွင် { $pds } ကို ချိတ်ဆက်မရခဲ့ပါ။ ပြန်ချိတ်ဆက်နိုင်သည့်အခါ ဂျာနယ်က ထပ်စမ်းမည်။
+
+journal.window.sources.bluesky.state.paused = ဤအကောင့်ကို ခဏရပ်ထားသည်။ အသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.state.attn.host = မကြာသေးမီ စစ်ဆေးမှုများတွင် { $pds } ကို ချိတ်ဆက်မရခဲ့ပါ။ အသစ် မဝင်ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.state.attn.host.short = မကြာသေးမီ စစ်ဆေးမှုများတွင် { $pds } ကို ချိတ်ဆက်မရခဲ့ပါ။
+
+journal.window.sources.bluesky.state.attn.account = { $account } အတွက် အများမြင် မှတ်တမ်းများကို ၎င်း၏ လက်ခံစက်မှ ဖတ်၍မရခဲ့ပါ။ အကောင့်သည် လက်ရှိ လက်ခံစက်တွင် အသုံးပြုနိုင်ဆဲဖြစ်ပြီး ချိတ်ဆက်နိုင်ကြောင်း စစ်ပါ သို့မဟုတ် အကောင့်ကို ပြန်လည်အတည်ပြုပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.state.attn.account.short = { $account } အတွက် အများမြင် မှတ်တမ်းများကို ၎င်း၏ လက်ခံစက်မှ ဖတ်၍မရခဲ့ပါ။
+
+journal.window.sources.bluesky.fact.in.journal = ဂျာနယ်ထဲတွင်
+
+journal.window.sources.bluesky.fact.counts = ပို့စ် { $posts } ခု · ဆောင်းပါး { $articles } ပုဒ် · ပြန်မျှဝေမှု { $reposts } ခု · နှစ်သက်မှု { $likes } ခု
+
+journal.window.sources.bluesky.fact.bringing = ထည့်သွင်းနေသည့်အရာ
+
+journal.window.sources.bluesky.fact.last.check = နောက်ဆုံး အောင်မြင်စွာ စစ်ဆေးချိန်
+
+journal.window.sources.bluesky.fact.last.check.none = မပြီးသေးပါ
+
+journal.window.sources.bluesky.fact.removed = သင်ဖျက်ထားသည်များ
+
+journal.window.sources.bluesky.fact.removed.val = { $count } ခု (နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ)
+
+journal.window.sources.bluesky.fact.since = { $date } မှစ၍
+
+journal.window.sources.bluesky.action.check = ယခု စစ်ဆေးပါ
+
+journal.window.sources.bluesky.action.change = ဝင်လာမည့်အရာ ပြောင်း
+
+journal.window.sources.bluesky.action.pause = ခဏရပ်
+
+journal.window.sources.bluesky.action.resume = ဆက်လုပ်
+
+journal.window.sources.bluesky.action.verify = အကောင့် ပြန်လည်အတည်ပြု
+
+journal.window.sources.bluesky.action.reconnect = ပြန်ချိတ်ဆက်
+
+journal.window.sources.bluesky.widen.intro = အပိုင်းအခြားကို ချဲ့ခြင်း သို့မဟုတ် အမျိုးအစားတစ်ခု ဖွင့်ခြင်းသည် မပါသေးသည်များကို ထည့်သွင်းပေးသည်။ ကျဉ်းခြင်း သို့မဟုတ် အမျိုးအစားတစ်ခု ပိတ်ခြင်းသည် နောက်ထပ် လုပ်ဆောင်ချက်အသစ်များအတွက်သာ သက်ရောက်ပြီး ဂျာနယ်ထဲ ရှိပြီးသား အားလုံးကို ဆက်သိမ်းထားသည်။
+
+journal.window.sources.bluesky.widen.save = ပြောင်းလဲမှုများ သိမ်း
+
+journal.window.sources.bluesky.widen.cancel = လက်ရှိ ရွေးချယ်မှုအတိုင်း ထား
+
+journal.window.sources.bluesky.footer.edits = ဂျာနယ်ထဲ ရှိပြီးသား ပို့စ် သို့မဟုတ် ဆောင်းပါးကို ပြင်ဆင်ပါက ဤနေရာတွင် အပ်ဒိတ်လုပ်ပေးသည်။ Bluesky သို့မဟုတ် သင့်အကောင့် လက်ခံစက်တွင် ဖျက်လိုက်သော သို့မဟုတ် ပြန်ရုပ်သိမ်းလိုက်သော အရာများသည် ဂျာနယ်ထဲ ထည့်သွင်းပြီးသည်နှင့် ဆက်ရှိနေမည်။
+
+journal.window.sources.bluesky.footer.trash = ဂျာနယ်ထဲမှ ပို့စ်၊ ဆောင်းပါး သို့မဟုတ် လုပ်ဆောင်ချက်တစ်ခုကို ဖျက်ရန် အသံမှ ကူးထားသည့်စာရှိ သက်ဆိုင်ရာရက်တွင် ဖွင့်ပြီး အမှိုက်ပုံးသို့ ရွှေ့ပါ။ ဖျက်လိုက်သည့် အရာများ နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ။
+
+journal.window.sources.bluesky.disc.title = { $account } နှင့် ချိတ်ဆက်မှု ဖြတ်မည်လား။
+
+journal.window.sources.bluesky.disc.safe.one = { $account } မှ ထည့်သွင်းပြီးသား အားလုံး ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
+
+journal.window.sources.bluesky.disc.safe.many = { $account } မှ ထည့်သွင်းပြီးသား အားလုံး ဂျာနယ်ထဲတွင် ဆက်ရှိမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသည့် အခြားအကောင့်များကို မထိခိုက်ပါ။
+
+journal.window.sources.bluesky.disc.changes = ဂျာနယ်က { $account } တွင် ပို့စ်၊ ဆောင်းပါးနှင့် တုံ့ပြန်မှု အသစ်များ စစ်ဆေးခြင်းကို ရပ်မည်။ အတွေ့အကြုံ မျှဝေခြင်းသည် သီးခြားရှိနေပြီး မထိခိုက်ပါ။
+
+journal.window.sources.bluesky.disc.reopen = ဤအကောင့်ကို နောက်မှ အချိန်မရွေး ပြန်ချိတ်ဆက်နိုင်သည်။
+
+journal.window.sources.bluesky.disc.confirm = { $account } နှင့် ချိတ်ဆက်မှု ဖြတ်
+
+journal.window.sources.bluesky.disc.cancel = ဆက်ချိတ်ဆက်ထား
+
+journal.window.sources.bluesky.disc.receipt = { $account } နှင့် ချိတ်ဆက်မှု ဖြတ်လိုက်ပြီ။ ဂျာနယ်ထဲ ရှိပြီးသား အရာများ ဆက်ရှိမည်။

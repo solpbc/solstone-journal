@@ -5165,3 +5165,89 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
     [many] { $count } di screenshot
    *[other] { $count } screenshot
     }
+
+journal.window.transcripts.social.kind.post = post Bluesky
+
+journal.window.transcripts.social.kind.reply = risposta Bluesky
+
+journal.window.transcripts.social.kind.quote = citazione Bluesky
+
+journal.window.transcripts.social.kind.repost = ripubblicato
+
+journal.window.transcripts.social.kind.like = mi piace
+
+journal.window.transcripts.social.kind.article = articolo Standard.site
+
+journal.window.transcripts.social.reposted.by = ripubblicato da { $account }
+
+journal.window.transcripts.social.liked.by = mi piace di { $account }
+
+journal.window.transcripts.social.originally.by = in origine di { $author }
+
+journal.window.transcripts.social.author.unavailable = autore originale non disponibile
+
+journal.window.transcripts.social.published.by = pubblicato da { $account }
+
+journal.window.transcripts.social.written.by = scritto da { $byline }
+
+journal.window.transcripts.social.open.bluesky = apri su Bluesky
+
+journal.window.transcripts.social.open.original = apri l'originale
+
+journal.window.transcripts.social.open.current = apri il post attuale
+
+journal.window.transcripts.social.open.article = apri l'articolo originale
+
+journal.window.transcripts.social.open.parent = apri il post precedente su Bluesky
+
+journal.window.transcripts.social.open.local = vedi nel tuo diario
+
+journal.window.transcripts.social.thread.heading = thread ({ $count } post nel tuo diario)
+
+journal.window.transcripts.social.parent.missing = in risposta a un post non presente nel tuo diario
+
+journal.window.transcripts.social.target.newer = nel tuo diario c'è una versione più recente di questo post; la versione originale a cui si fa riferimento qui non è disponibile.
+
+journal.window.transcripts.social.target.unavailable = il post a cui si fa riferimento non è nel tuo diario.
+
+journal.window.transcripts.social.target.redacted = il post a cui si fa riferimento non è incluso in questa vista.
+
+journal.window.transcripts.social.cw.note = nota sul contenuto: { $labels }
+
+journal.window.transcripts.social.cw.show = mostra
+
+journal.window.transcripts.social.cw.hide = nascondi
+
+journal.window.transcripts.social.alt.prefix = testo alternativo: { $alt }
+
+journal.window.transcripts.social.alt.none = nessun testo alternativo fornito
+
+journal.window.transcripts.social.no.text = nessun testo nel post
+
+journal.window.transcripts.social.att.pending = allegato ancora in arrivo
+
+journal.window.transcripts.social.att.missing = allegato non disponibile dall'host dell'account
+
+journal.window.transcripts.social.att.unsupported = tipo di allegato non supportato
+
+journal.window.transcripts.social.article.meta.only = nel record pubblico erano presenti solo il titolo e i dettagli dell'articolo. il testo completo dell'articolo non era incluso.
+
+journal.window.transcripts.social.article.rich.unsupported = il testo di questo articolo è in un formato che il tuo diario non può ancora leggere; sono stati importati solo il titolo e i dettagli.
+
+journal.window.transcripts.social.edited = aggiornato { $when }
+
+journal.window.transcripts.social.removed.upstream = l'originale è stato poi rimosso dal tuo account; il tuo diario ha conservato questa copia.
+
+journal.window.transcripts.social.unliked.upstream = il mi piace è stato poi rimosso su Bluesky; il tuo diario ha conservato questo elemento.
+
+journal.window.transcripts.social.unreposted.upstream = il repost è stato poi rimosso su Bluesky; il tuo diario ha conservato questo elemento.
+
+journal.window.transcripts.social.filter.label = Bluesky e Atmosphere
+
+journal.window.transcripts.social.filter.all = tutto
+
+journal.window.transcripts.social.filter.writing = solo ciò che scrivi
+
+journal.window.transcripts.social.filter.reactions = reazioni
+
+journal.window.transcripts.social.trash.note = su Bluesky e sul tuo account non cambia nulla. gli elementi rimossi non tornano con una sincronizzazione successiva, nemmeno dopo la cancellazione definitiva.

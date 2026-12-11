@@ -4659,3 +4659,9 @@ journal.window.network.free.disable.confirm.closed = désactiver le réseau priv
 journal.window.network.free.pair.local.closed.body = ton journal est fermé aux appareils sur ton réseau. ouvre-le pour associer des appareils sur le même Wi-Fi ou VPN, ou active le réseau privé pour les associer de n’importe où.
 
 journal.window.network.free.pair.network.expiry = l’appareil doit être sur ton réseau (ou ton VPN) pour s’associer. expire dans { $remaining_time }.
+
+journal.window.agents.permission.kind.social.label = réseaux sociaux
+
+journal.window.agents.permission.kind.social.description = publications publiques, réponses, citations, republications, mentions j’aime et articles Standard.site issus des comptes Bluesky et Atmosphere connectés, ainsi que leurs pièces jointes.
+
+journal.window.agents.activity.reason.read.social = cette connexion n’a pas l’autorisation de lire les réseaux sociaux

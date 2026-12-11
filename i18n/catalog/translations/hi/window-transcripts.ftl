@@ -4847,3 +4847,89 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
     [one] { $count } स्क्रीनशॉट
    *[other] { $count } स्क्रीनशॉट
     }
+
+journal.window.transcripts.social.kind.post = Bluesky पोस्ट
+
+journal.window.transcripts.social.kind.reply = Bluesky जवाब
+
+journal.window.transcripts.social.kind.quote = Bluesky कोट
+
+journal.window.transcripts.social.kind.repost = रीपोस्ट किया गया
+
+journal.window.transcripts.social.kind.like = लाइक किया गया
+
+journal.window.transcripts.social.kind.article = Standard.site लेख
+
+journal.window.transcripts.social.reposted.by = { $account } द्वारा रीपोस्ट किया गया
+
+journal.window.transcripts.social.liked.by = { $account } द्वारा लाइक किया गया
+
+journal.window.transcripts.social.originally.by = मूल रूप से { $author } द्वारा
+
+journal.window.transcripts.social.author.unavailable = मूल लेखक उपलब्ध नहीं
+
+journal.window.transcripts.social.published.by = { $account } द्वारा प्रकाशित
+
+journal.window.transcripts.social.written.by = { $byline } द्वारा लिखित
+
+journal.window.transcripts.social.open.bluesky = Bluesky पर खोलें
+
+journal.window.transcripts.social.open.original = मूल खोलें
+
+journal.window.transcripts.social.open.current = मौजूदा पोस्ट खोलें
+
+journal.window.transcripts.social.open.article = मूल लेख खोलें
+
+journal.window.transcripts.social.open.parent = मूल पोस्ट Bluesky पर खोलें
+
+journal.window.transcripts.social.open.local = अपने जर्नल में देखें
+
+journal.window.transcripts.social.thread.heading = थ्रेड (आपके जर्नल में { $count } पोस्ट)
+
+journal.window.transcripts.social.parent.missing = ऐसी पोस्ट का जवाब जो आपके जर्नल में नहीं है
+
+journal.window.transcripts.social.target.newer = इस पोस्ट का एक नया वर्शन आपके जर्नल में है; यहाँ संदर्भित मूल वर्शन उपलब्ध नहीं है।
+
+journal.window.transcripts.social.target.unavailable = संदर्भित पोस्ट आपके जर्नल में नहीं है।
+
+journal.window.transcripts.social.target.redacted = संदर्भित पोस्ट इस दृश्य में शामिल नहीं है।
+
+journal.window.transcripts.social.cw.note = सामग्री सूचना: { $labels }
+
+journal.window.transcripts.social.cw.show = दिखाएँ
+
+journal.window.transcripts.social.cw.hide = छिपाएँ
+
+journal.window.transcripts.social.alt.prefix = वैकल्पिक टेक्स्ट: { $alt }
+
+journal.window.transcripts.social.alt.none = कोई वैकल्पिक टेक्स्ट नहीं दिया गया
+
+journal.window.transcripts.social.no.text = पोस्ट में कोई टेक्स्ट नहीं
+
+journal.window.transcripts.social.att.pending = अटैचमेंट अभी आ रहा है
+
+journal.window.transcripts.social.att.missing = खाते के होस्ट से अटैचमेंट उपलब्ध नहीं
+
+journal.window.transcripts.social.att.unsupported = अटैचमेंट का यह प्रकार समर्थित नहीं है
+
+journal.window.transcripts.social.article.meta.only = सार्वजनिक रिकॉर्ड में सिर्फ़ लेख का शीर्षक और विवरण थे। लेख का पूरा टेक्स्ट उपलब्ध नहीं कराया गया था।
+
+journal.window.transcripts.social.article.rich.unsupported = इस लेख का टेक्स्ट ऐसे फ़ॉर्मेट में है जिसे आपका जर्नल अभी पढ़ नहीं सकता; सिर्फ़ इसका शीर्षक और विवरण लाए गए।
+
+journal.window.transcripts.social.edited = अपडेट किया गया: { $when }
+
+journal.window.transcripts.social.removed.upstream = मूल आइटम बाद में आपके खाते से हटा दिया गया; आपके जर्नल ने यह प्रति सहेजकर रखी।
+
+journal.window.transcripts.social.unliked.upstream = बाद में Bluesky पर लाइक हटा दिया गया; आपके जर्नल ने यह आइटम रखा।
+
+journal.window.transcripts.social.unreposted.upstream = रीपोस्ट बाद में Bluesky पर हटा दिया गया; आपके जर्नल ने यह आइटम रखा।
+
+journal.window.transcripts.social.filter.label = Bluesky और Atmosphere
+
+journal.window.transcripts.social.filter.all = सभी
+
+journal.window.transcripts.social.filter.writing = सिर्फ़ लेखन
+
+journal.window.transcripts.social.filter.reactions = प्रतिक्रियाएँ
+
+journal.window.transcripts.social.trash.note = Bluesky या आपके खाते पर कुछ नहीं बदलता। हटाए गए आइटम बाद के सिंक में वापस नहीं आएँगे, पूरी तरह मिटने के बाद भी नहीं।

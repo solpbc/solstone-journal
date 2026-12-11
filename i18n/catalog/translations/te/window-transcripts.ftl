@@ -4717,3 +4717,89 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
     [one] { $count } స్క్రీన్‌షాట్
    *[other] { $count } స్క్రీన్‌షాట్‌లు
     }
+
+journal.window.transcripts.social.kind.post = Bluesky పోస్ట్
+
+journal.window.transcripts.social.kind.reply = Bluesky రిప్లై
+
+journal.window.transcripts.social.kind.quote = Bluesky కోట్
+
+journal.window.transcripts.social.kind.repost = రీపోస్ట్ చేయబడింది
+
+journal.window.transcripts.social.kind.like = లైక్ చేయబడింది
+
+journal.window.transcripts.social.kind.article = Standard.site వ్యాసం
+
+journal.window.transcripts.social.reposted.by = { $account } రీపోస్ట్ చేశారు
+
+journal.window.transcripts.social.liked.by = { $account } లైక్ చేశారు
+
+journal.window.transcripts.social.originally.by = అసలు రచయిత: { $author }
+
+journal.window.transcripts.social.author.unavailable = అసలు రచయిత అందుబాటులో లేరు
+
+journal.window.transcripts.social.published.by = { $account } ప్రచురించారు
+
+journal.window.transcripts.social.written.by = రాసినవారు: { $byline }
+
+journal.window.transcripts.social.open.bluesky = Blueskyలో తెరవండి
+
+journal.window.transcripts.social.open.original = అసలుది తెరవండి
+
+journal.window.transcripts.social.open.current = ప్రస్తుత పోస్ట్ తెరవండి
+
+journal.window.transcripts.social.open.article = అసలు వ్యాసం తెరవండి
+
+journal.window.transcripts.social.open.parent = మూల పోస్ట్‌ను Blueskyలో తెరవండి
+
+journal.window.transcripts.social.open.local = మీ జర్నల్‌లో చూడండి
+
+journal.window.transcripts.social.thread.heading = థ్రెడ్ (మీ జర్నల్‌లో { $count } పోస్ట్‌లు)
+
+journal.window.transcripts.social.parent.missing = మీ జర్నల్‌లో లేని పోస్ట్‌కు రిప్లై
+
+journal.window.transcripts.social.target.newer = ఈ పోస్ట్ యొక్క కొత్త వెర్షన్ మీ జర్నల్‌లో ఉంది; ఇక్కడ ప్రస్తావించిన అసలు వెర్షన్ అందుబాటులో లేదు.
+
+journal.window.transcripts.social.target.unavailable = ప్రస్తావించిన పోస్ట్ మీ జర్నల్‌లో లేదు.
+
+journal.window.transcripts.social.target.redacted = ప్రస్తావించిన పోస్ట్ ఈ వీక్షణలో చేర్చబడలేదు.
+
+journal.window.transcripts.social.cw.note = కంటెంట్ గమనిక: { $labels }
+
+journal.window.transcripts.social.cw.show = చూపండి
+
+journal.window.transcripts.social.cw.hide = దాచండి
+
+journal.window.transcripts.social.alt.prefix = ఆల్ట్: { $alt }
+
+journal.window.transcripts.social.alt.none = ఆల్ట్ టెక్స్ట్ ఇవ్వబడలేదు
+
+journal.window.transcripts.social.no.text = పోస్ట్ వచనం లేదు
+
+journal.window.transcripts.social.att.pending = జోడింపు ఇంకా వస్తోంది
+
+journal.window.transcripts.social.att.missing = ఖాతా హోస్ట్ నుండి జోడింపు అందుబాటులో లేదు
+
+journal.window.transcripts.social.att.unsupported = మద్దతు లేని జోడింపు రకం
+
+journal.window.transcripts.social.article.meta.only = పబ్లిక్ రికార్డ్‌లో వ్యాసం శీర్షిక, వివరాలు మాత్రమే ఉన్నాయి. వ్యాసం పూర్తి వచనం ఇవ్వబడలేదు.
+
+journal.window.transcripts.social.article.rich.unsupported = ఈ వ్యాసం వచనం మీ జర్నల్ ఇంకా చదవలేని ఫార్మాట్‌లో ఉంది; దీని శీర్షిక, వివరాలు మాత్రమే తీసుకురాబడ్డాయి.
+
+journal.window.transcripts.social.edited = అప్‌డేట్ అయింది { $when }
+
+journal.window.transcripts.social.removed.upstream = అసలుది తర్వాత మీ ఖాతా నుండి తీసివేయబడింది; మీ జర్నల్ ఈ కాపీని ఉంచింది.
+
+journal.window.transcripts.social.unliked.upstream = తర్వాత Blueskyలో లైక్ తీసివేయబడింది; మీ జర్నల్ ఈ అంశాన్ని ఉంచింది.
+
+journal.window.transcripts.social.unreposted.upstream = తర్వాత Blueskyలో రీపోస్ట్ తీసివేయబడింది; మీ జర్నల్ ఈ అంశాన్ని ఉంచింది.
+
+journal.window.transcripts.social.filter.label = Bluesky, Atmosphere
+
+journal.window.transcripts.social.filter.all = అన్నీ
+
+journal.window.transcripts.social.filter.writing = రచనలు మాత్రమే
+
+journal.window.transcripts.social.filter.reactions = ప్రతిస్పందనలు
+
+journal.window.transcripts.social.trash.note = Blueskyలో గానీ మీ ఖాతాలో గానీ ఏదీ మారదు. తొలగించిన అంశాలు తుడిచివేయబడిన తర్వాత కూడా తర్వాతి సింక్‌లో తిరిగి రావు.

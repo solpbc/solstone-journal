@@ -4532,3 +4532,9 @@ journal.window.network.free.disable.confirm.closed = निजी नेटव�
 journal.window.network.free.pair.local.closed.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है। उसी Wi-Fi या VPN के डिवाइसों से जोड़ी बनाने के लिए इसे खोलें, या कहीं से भी जोड़ी बनाने के लिए निजी नेटवर्क चालू करें।
 
 journal.window.network.free.pair.network.expiry = जोड़ी बनाने के लिए डिवाइस आपके नेटवर्क (या आपके VPN) पर होना चाहिए। { $remaining_time } में इसकी अवधि खत्म होगी।
+
+journal.window.agents.permission.kind.social.label = सोशल मीडिया
+
+journal.window.agents.permission.kind.social.description = कनेक्ट किए गए Bluesky और Atmosphere खातों से सार्वजनिक पोस्ट, जवाब, कोट, रीपोस्ट, लाइक और Standard.site लेख, साथ ही उनके अटैचमेंट।
+
+journal.window.agents.activity.reason.read.social = इस कनेक्शन को सोशल मीडिया पढ़ने की अनुमति नहीं है

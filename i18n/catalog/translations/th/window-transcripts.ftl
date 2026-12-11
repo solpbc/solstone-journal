@@ -4261,3 +4261,89 @@ journal.window.transcripts.moment.stack.photos = { $count_quantity ->
 journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
    *[other] ภาพหน้าจอ { $count } ภาพ
     }
+
+journal.window.transcripts.social.kind.post = โพสต์ Bluesky
+
+journal.window.transcripts.social.kind.reply = การตอบกลับ Bluesky
+
+journal.window.transcripts.social.kind.quote = โพสต์อ้างอิง Bluesky
+
+journal.window.transcripts.social.kind.repost = รีโพสต์แล้ว
+
+journal.window.transcripts.social.kind.like = ถูกใจแล้ว
+
+journal.window.transcripts.social.kind.article = บทความ Standard.site
+
+journal.window.transcripts.social.reposted.by = รีโพสต์โดย { $account }
+
+journal.window.transcripts.social.liked.by = ถูกใจโดย { $account }
+
+journal.window.transcripts.social.originally.by = ต้นฉบับโดย { $author }
+
+journal.window.transcripts.social.author.unavailable = ไม่มีข้อมูลผู้เขียนต้นฉบับ
+
+journal.window.transcripts.social.published.by = เผยแพร่โดย { $account }
+
+journal.window.transcripts.social.written.by = เขียนโดย { $byline }
+
+journal.window.transcripts.social.open.bluesky = เปิดบน Bluesky
+
+journal.window.transcripts.social.open.original = เปิดต้นฉบับ
+
+journal.window.transcripts.social.open.current = เปิดโพสต์ปัจจุบัน
+
+journal.window.transcripts.social.open.article = เปิดบทความต้นฉบับ
+
+journal.window.transcripts.social.open.parent = เปิดโพสต์ที่ตอบกลับบน Bluesky
+
+journal.window.transcripts.social.open.local = ดูใน journal ของคุณ
+
+journal.window.transcripts.social.thread.heading = เธรด ({ $count } โพสต์ใน journal ของคุณ)
+
+journal.window.transcripts.social.parent.missing = กำลังตอบกลับโพสต์ที่ไม่ได้อยู่ใน journal ของคุณ
+
+journal.window.transcripts.social.target.newer = ใน journal ของคุณมีเวอร์ชันใหม่กว่าของโพสต์นี้ ไม่มีเวอร์ชันต้นฉบับที่อ้างถึงที่นี่
+
+journal.window.transcripts.social.target.unavailable = โพสต์ที่อ้างถึงไม่ได้อยู่ใน journal ของคุณ
+
+journal.window.transcripts.social.target.redacted = โพสต์ที่อ้างถึงไม่ได้รวมอยู่ในมุมมองนี้
+
+journal.window.transcripts.social.cw.note = หมายเหตุเนื้อหา: { $labels }
+
+journal.window.transcripts.social.cw.show = แสดง
+
+journal.window.transcripts.social.cw.hide = ซ่อน
+
+journal.window.transcripts.social.alt.prefix = คำอธิบายภาพ: { $alt }
+
+journal.window.transcripts.social.alt.none = ไม่มีคำอธิบายภาพ
+
+journal.window.transcripts.social.no.text = ไม่มีข้อความในโพสต์
+
+journal.window.transcripts.social.att.pending = กำลังนำเข้าไฟล์แนบ
+
+journal.window.transcripts.social.att.missing = ดึงไฟล์แนบจากโฮสต์บัญชีไม่ได้
+
+journal.window.transcripts.social.att.unsupported = ประเภทไฟล์แนบที่ยังไม่รองรับ
+
+journal.window.transcripts.social.article.meta.only = ในรายการข้อมูลสาธารณะมีเพียงชื่อเรื่องและรายละเอียดของบทความ ไม่ได้ระบุเนื้อหาบทความฉบับเต็มไว้
+
+journal.window.transcripts.social.article.rich.unsupported = เนื้อหาของบทความนี้อยู่ในรูปแบบที่ journal ของคุณยังอ่านไม่ได้ จึงนำเข้าเฉพาะชื่อเรื่องและรายละเอียด
+
+journal.window.transcripts.social.edited = อัปเดตเมื่อ { $when }
+
+journal.window.transcripts.social.removed.upstream = ต้นฉบับถูกลบออกจากบัญชีของคุณในภายหลัง journal ของคุณเก็บสำเนานี้ไว้
+
+journal.window.transcripts.social.unliked.upstream = เลิกถูกใจบน Bluesky ในภายหลัง journal ของคุณเก็บรายการนี้ไว้
+
+journal.window.transcripts.social.unreposted.upstream = รีโพสต์ถูกลบออกบน Bluesky ในภายหลัง journal ของคุณเก็บรายการนี้ไว้
+
+journal.window.transcripts.social.filter.label = Bluesky และ Atmosphere
+
+journal.window.transcripts.social.filter.all = ทั้งหมด
+
+journal.window.transcripts.social.filter.writing = เฉพาะงานเขียน
+
+journal.window.transcripts.social.filter.reactions = การโต้ตอบ
+
+journal.window.transcripts.social.trash.note = ไม่มีอะไรเปลี่ยนแปลงบน Bluesky หรือบัญชีของคุณ รายการที่นำออกแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป แม้จะลบถาวรไปแล้วก็ตาม
