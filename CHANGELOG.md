@@ -6,12 +6,19 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.107] - 2026-12-11
+
+### Added
+
+- the network page now offers private network, which lets your devices reach your journal from anywhere through a relay sol pbc runs, with no sign-in. if you haven't turned it on, it stays off until you do, and you can turn it off there.
+
 ### Changed
 
 - agents now receive shorter instructions from your journal when they connect, cutting what those instructions add to an agent's requests by roughly two-thirds without changing what your journal's tools can read or do.
 - when a connected agent lists your activities, each page now says how many activities and how many days it returned, whether more are available, and when the page is cut short.
 - in the whole-journal view on entities, each person or thing's page now leads with a profile header and tabs for moments, connections, facets, and manage, plus voice for people, putting notes first while loading other tabs when you open them. opening a whole-journal link to someone or something goes straight to their page without loading the full list first.
 - saved voice samples now play with their spoken line on both a person's voice tab in entities and each known voice card on speakers, where you can listen and remove a mismatched sample inline.
+- the tool list a connected agent receives from your journal is trimmed again, cutting what it adds to an agent's requests by about a fifth without changing what your journal's tools can read or do.
 
 ### Fixed
 
@@ -19,20 +26,23 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - sources shows paired devices and other syncs right away while photos finishes loading.
 - storage and media offload measure faster. media offload shows when it's loading, and storage retries cleanly if a measurement fails.
 - the today badge in the sidebar now counts overnight processing issues on every page instead of changing as you move between pages. status notices on the today page are set apart from attention items, and paired devices on the today page show their current name, matching status, sources, and network.
-- on the status page, extra integrity maintenance items tuck behind a "show more" button, unlisted facet folder cards show their folder path, and set-aside items that can't be tried again group by day and reason instead of listing every recording.
+- on the status page, extra integrity maintenance items tuck behind a control, unlisted facet folder cards show their folder path, and set-aside items that can't be tried again group by day and reason instead of listing every recording.
 - the route options on the agents page now appear as tabs instead of radio buttons. settings buttons and sidebar tabs are easier to tap, and vision guidance, redaction rules, and activity descriptions or instructions in settings now open for editing on a single tap or click instead of requiring a double-click.
 - backup hides its "set up backup" button while encrypted backup operated by sol pbc is working, and backup and status now use the journal's date style for dates and times.
 - connections on the today page and entities page no longer get crowded out by everyday words or short names matched inside contractions. your journal no longer counts transcript word matches as connections and clears older ones when it catches up. messages sent as "Me" now point to you instead of a separate person, self-references like "Me" or "I" are no longer added as people, and other pronouns or relationship words without a name are less likely to be added.
 - your journal no longer keeps skipping a photo after you unhide it, restore it from Recently Deleted in your Photos library, or put it back in a folder you've added. once your device reports the photo again, or includes it in a full rescan, it can go into your journal.
 - your journal no longer loses part of its list of the photos on your iphone, ipad or mac if it stops while saving a change. photos still on your device are no longer skipped when the device sends a change again after a dropped connection.
-- the items page opens faster, and so do its tabs, on journals with a long history. to show one page it read every transcript in your journal in full, and which facet each recording belonged to; it now reads those only for the items on the page. searching still reads everything. on one journal with about 97,000 items, once the page is open, switching tabs went from about 6.5 seconds to under 4.
+- the items page opens faster, and so do its tabs, on journals with a long history. to show one page it read every transcript in your journal in full, and which facet each recording belonged to; it now reads those only for the items on the page. searching still reads everything. on one journal with about 97,000 items, once the page is open, switching tabs went from about 6.5 seconds to about 4.
 - opening the today page does about half the work it did. the daily briefing worked out everything the today page shows just to keep its own part; it now reads only what the briefing shows.
 - with the location accuracy download installed, the map's list of places and the places on the year page load in about half the time or less. looking up each place's name read the same parts of the download over and over; places near each other are now looked up together. on one journal with about 400 places, the list went from about 7 seconds to about 3.
 - your journal does less reading in the background while it checks which days still need thinking. on every pass over your days it reread its own settings once for every recording, to work out today's date, and reread each source's details once per recording rather than once per day.
 - the stats page's day picker opens faster once you've opened it, on journals with a long history of thinking. it reread every day's usage log each time to find the days that had any; a past day's total is now kept while your journal runs, until its log changes.
 - the search page no longer keeps your journal busy while the index rebuilds. it checked the index's progress every few seconds by rereading a month of indexing records each time, which took up to several seconds per check on a large journal; it now reuses the status page's latest check, refreshed about once a minute.
-- opening a place on the map, or saving an edit to one, is faster: it no longer works out every place in your journal first. on one journal with about 400 places, each place took about 8 seconds to open.
+- opening a place on the map, or saving an edit to one, is faster: it no longer works out every place in your journal first. on one journal with about 400 places, each place took about 6 seconds to open.
 - the suggestions page, and its count on the more page, load much faster on journals with many suggestions that two speakers are the same person. your journal checked whether each recording was in the trash once for every suggestion that used it, and worked out the whole list just to count it. on one journal with about 8,000 of them, the suggestions page went from about 20 seconds to about 3, and the count on the more page, which could be missing there, now shows in under a second.
+- in the nine languages the dashboard follows (when it opens from an updated app or `solstone` command that passes your language), more of it now shows in your language instead of English, including photos in sources, the agents app, activities in facets, and parts of entities and transcripts.
+- on linux, `solstone journal setup` now refreshes an older `solstone` launcher without `--force`.
+- after your journal restarts, or your connection drops and comes back, the status pane and the today badge now refresh right away instead of waiting up to a minute.
 
 ## [2.0.106] - 2026-12-10
 
