@@ -1,0 +1,25 @@
+{
+  "description": "Progress headline with known target count.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "fetched",
+      "type": "string"
+    },
+    {
+      "name": "target",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3a38185ffea6deb0773aefec755834fa53220a711dafbe6a431a7618cf9d8656",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Needs-attention alert when the host has been unreachable across recent checks.",
+  "context": "Journal window, /app/sources/bluesky needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pds",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "17b5c5c079c2478f975cfcf8792936aca07b65665b245e9f62d0a89f5036ade4",
+  "max_length": 254,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

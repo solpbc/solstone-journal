@@ -1,0 +1,16 @@
+{
+  "description": "Kind tag for a Standard.site article in transcripts and search.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "69796169b9a0b29a60863f5b4b0b8edfa78ca2f81f6edfafd67231faae27b0fd",
+  "max_length": 82,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

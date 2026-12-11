@@ -1,0 +1,21 @@
+{
+  "description": "Inline error when the handle or DID cannot be resolved.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "da4f5814da21643377eec056aae13df90ab26ad1aac8160b430bd6c7ac8c4f4a",
+  "max_length": 232,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

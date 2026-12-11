@@ -1,0 +1,16 @@
+{
+  "description": "Subline explaining how likes and reposts are attributed.",
+  "context": "Journal window, /app/sources/bluesky kind selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4a3e05faf12e95be58ea2e6ac62d7d446fb263a3924b89182fbeaa7d16cb1e50",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

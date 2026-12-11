@@ -1,0 +1,16 @@
+{
+  "description": "Durable outbound link to the original post for a repost, like, or quote.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "50fc25b71bf5897760a6ec4f86a6df15fa35ac446ecf8fa736c346d8b9b3eae2",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Attention action button on /app/sources/ opening /app/sources/bluesky.",
+  "context": "Journal window, /app/sources/ waiting-on-you strip and sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "10d8bc1f0e7dfa79e2013d9706f1623795fb4562babe094973d8f30bb14fde72",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

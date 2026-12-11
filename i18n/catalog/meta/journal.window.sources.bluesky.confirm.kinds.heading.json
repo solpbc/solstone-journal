@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the four content-kind checkboxes.",
+  "context": "Journal window, /app/sources/bluesky confirmation and widen/narrow panels.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62ef8c81e7fdee8002e16eb0225e30456bad224dc4b17b8b19feda1caacda015",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

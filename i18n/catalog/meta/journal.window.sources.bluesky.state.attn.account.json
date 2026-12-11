@@ -1,0 +1,21 @@
+{
+  "description": "Needs-attention alert when public records cannot be read from the account host.",
+  "context": "Journal window, /app/sources/bluesky needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "332de90d98ea9fe31f8cc15157f8e615f851d10650889cb8589fda3a11b5f603",
+  "max_length": 426,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

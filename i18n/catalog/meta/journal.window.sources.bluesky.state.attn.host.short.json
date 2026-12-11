@@ -1,0 +1,21 @@
+{
+  "description": "Short cause for the waiting-on-you strip when the host is unreachable.",
+  "context": "Journal window, /app/sources/ waiting-on-you strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pds",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "450066e97740a9363dd12f5d0d9694960244fc724dd53e495dabb1455f988f96",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

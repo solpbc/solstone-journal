@@ -1,0 +1,16 @@
+{
+  "description": "Filter chip showing posts, replies, quotes, and articles only.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b3a42a0f0f93ccd6c2f821af4b451e1360cda361fcac510044eb6029b3ee867f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

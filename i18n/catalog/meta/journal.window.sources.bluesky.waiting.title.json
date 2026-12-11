@@ -1,0 +1,21 @@
+{
+  "description": "Waiting-on-you strip item title for a Bluesky account needing attention.",
+  "context": "Journal window, /app/sources/ waiting-on-you strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6125cd9e3040465d0f23e10094137b7e53df48ca2261b55cdb0b8ac1f9376336",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Consent label for social media in the agents and OAuth permission views.",
+  "context": "Journal window, OAuth authorize and /app/agents/ permission list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "08e90b52e02938dad8c04f03b722738bd02bcb1ab7b98a96152cb8ee59119b2a",
+  "max_length": 80,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Quiet boundary note routing per-item deletion to transcripts and trash.",
+  "context": "Journal window, /app/sources/bluesky footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4534f41cf42fabef71389e17842f451bd607905b12f6fce38a10a7a40e1a85b1",
+  "max_length": 362,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

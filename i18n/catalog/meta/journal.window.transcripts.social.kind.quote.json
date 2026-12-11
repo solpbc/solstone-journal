@@ -1,0 +1,16 @@
+{
+  "description": "Kind tag for a Bluesky quote post in transcripts and search.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b42bd47fa19d12756dca380e6bdbcde9840ced46b251407567a4792b5e1d94a9",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

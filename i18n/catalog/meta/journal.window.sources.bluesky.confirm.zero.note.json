@@ -1,0 +1,16 @@
+{
+  "description": "Note explaining that checking a zero-count kind enables future arrivals.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2916910010d4b71edbcd28227fbbc59c83b846260497e780bb2152e8a028205a",
+  "max_length": 162,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Action button on /app/sources/ for connected, paused, or disconnected Bluesky.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f77e6b7bad0fc1873d1d947e1569243476a096d0aae790036f99f6ac496c80c3",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

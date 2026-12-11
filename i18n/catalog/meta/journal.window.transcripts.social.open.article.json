@@ -1,0 +1,16 @@
+{
+  "description": "Durable outbound link to a Standard.site article.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8e491ba0413ccd5199526250bb91ffa39619124ccd7b413a446b22b80762853d",
+  "max_length": 82,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

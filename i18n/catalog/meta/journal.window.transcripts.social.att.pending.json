@@ -1,0 +1,16 @@
+{
+  "description": "Status label for a pending media attachment.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c6a6a03514c15bbf37b2681b884ea357deadcb071a5d764ebde2939f8876d747",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

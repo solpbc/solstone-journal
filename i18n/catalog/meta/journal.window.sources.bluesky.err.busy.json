@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when a second device starts sign-in while another attempt is open.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "278f1763cd91d476cb83869054f6de741810d98dae68444880ef982fd438eb12",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

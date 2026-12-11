@@ -1,0 +1,16 @@
+{
+  "description": "Kind tag for a like action in transcripts and search.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee1be660e4d065d0f67206e0dcf80cde0e18234452e37765e6b920439abbf56b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

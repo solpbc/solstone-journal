@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder inside the Bluesky/Atmosphere handle input.",
+  "context": "Journal window, /app/sources/bluesky connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7de497f7b81377f31fde6dc243f2b85c2973e5a298703bdb4fd55f0aefbccf3d",
+  "max_length": 108,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

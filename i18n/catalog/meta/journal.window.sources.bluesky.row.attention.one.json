@@ -1,0 +1,21 @@
+{
+  "description": "Row summary on /app/sources/ when one Bluesky account needs attention.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a233f8cba766c6637197d1390d18b51a0c4cb64359a0797933a71d2b13b1e2bb",
+  "max_length": 222,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

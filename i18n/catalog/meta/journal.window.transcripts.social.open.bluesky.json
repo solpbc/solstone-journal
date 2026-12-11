@@ -1,0 +1,16 @@
+{
+  "description": "Durable outbound link to a post on Bluesky.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71acb86101326e2ba7e16def36c6187b31a6391c46a437eeb1b1384aac8e59a0",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Headline shown when the processing estimate is null.",
+  "context": "Journal window, /app/sources/bluesky estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b97a3d49290f1d6cd307017edd6d6bc5ff936ced9a9eacd4a1ccda317ab50dcc",
+  "max_length": 88,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

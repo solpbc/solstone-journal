@@ -1,0 +1,16 @@
+{
+  "description": "Helper hint under the Bluesky/Atmosphere handle input.",
+  "context": "Journal window, /app/sources/bluesky connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "235a7794187f5e8b0986c5217950abacbd111be3235036b74c832568092a88fe",
+  "max_length": 254,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

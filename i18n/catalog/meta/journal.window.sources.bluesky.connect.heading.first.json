@@ -1,0 +1,16 @@
+{
+  "description": "Connect section heading when no Bluesky accounts are connected yet.",
+  "context": "Journal window, /app/sources/bluesky connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5ed46f59cca3e4ac927b2672a82b92085d2e21ca44a88bd9cfb7a02f280ce80a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

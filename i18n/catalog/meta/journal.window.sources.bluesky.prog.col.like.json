@@ -1,0 +1,16 @@
+{
+  "description": "Active collection sublabel while fetching likes.",
+  "context": "Journal window, /app/sources/bluesky syncing state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d5354bfc7864f996c2599ff18740d33d23ee59a2b7bd3903c7ad5e212ddd52b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

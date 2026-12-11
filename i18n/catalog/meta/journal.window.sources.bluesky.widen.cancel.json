@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button closing the inline change-what-comes-in panel.",
+  "context": "Journal window, /app/sources/bluesky widen/narrow panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3b0cf32ca5fe1ca2dd7e3c60bafb8310aa9b7134ad6955e3a1e10bb177d7c386",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

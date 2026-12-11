@@ -1,0 +1,16 @@
+{
+  "description": "Notice when an account is paused.",
+  "context": "Journal window, /app/sources/bluesky paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cce753628b19d24e5ab0d938b633eba97a8f75318de3392d1797fcf6b29c1ead",
+  "max_length": 210,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

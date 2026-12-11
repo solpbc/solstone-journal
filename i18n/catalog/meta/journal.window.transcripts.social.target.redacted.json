@@ -1,0 +1,16 @@
+{
+  "description": "Notice when a referenced post is excluded by current scope.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6489a1c20f2f682f016131dc04ab3f5c14e27fd15cdf1931e2100768e6f64d08",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

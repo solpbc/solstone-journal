@@ -1,0 +1,16 @@
+{
+  "description": "Notice on a Standard.site article when only title and metadata exist.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e31ed2e053b352367eed32e5498132e2354218a8c0566e6a2093004e9b0b68f5",
+  "max_length": 236,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

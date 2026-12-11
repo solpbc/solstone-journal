@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when a pasted redirect URL fails validation.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7620edcfb5c8f01107c06a6e479df10952efeca3c9a016aaa3e81abf7320e1c2",
+  "max_length": 238,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Fallback attribution when the original author cannot be identified.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0801395b76b71e1f186169b88cd7aed949685ff4e04344590448a22f590ea87e",
+  "max_length": 94,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

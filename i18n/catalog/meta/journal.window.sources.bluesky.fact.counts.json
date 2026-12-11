@@ -1,0 +1,33 @@
+{
+  "description": "Per-kind item count summary on an account card.",
+  "context": "Journal window, /app/sources/bluesky account facts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "posts",
+      "type": "string"
+    },
+    {
+      "name": "articles",
+      "type": "string"
+    },
+    {
+      "name": "reposts",
+      "type": "string"
+    },
+    {
+      "name": "likes",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fad6e1becd6d13806660476c59df483706e0d0c49874f2a62129145ca0bdc61c",
+  "max_length": 206,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

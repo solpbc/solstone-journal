@@ -1,0 +1,16 @@
+{
+  "description": "Field label for the Bluesky/Atmosphere handle or DID input.",
+  "context": "Journal window, /app/sources/bluesky connect form.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "042fb85c419ff31fa80edaa408fc3865b697ea2d3869c220339fef78cb1b0c05",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

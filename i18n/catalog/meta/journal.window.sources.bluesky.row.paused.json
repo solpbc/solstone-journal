@@ -1,0 +1,21 @@
+{
+  "description": "Row summary on /app/sources/ when the Bluesky account is paused.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "69f40255a08f409775aeb5ed38d5d23ce900b63e9c145465b59b5abee5430db9",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

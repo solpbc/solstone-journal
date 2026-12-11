@@ -1,0 +1,21 @@
+{
+  "description": "Disconnect modal explanation of what changes and sharing independence.",
+  "context": "Journal window, /app/sources/bluesky disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8efb8ec3c7898dc6951af3a2a6f72422779c0d8d2916c570c78d8472c7c648d6",
+  "max_length": 306,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Row summary on /app/sources/ for one connected Bluesky account with zero items.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9d72e2aefd5756eba7e1e04ffe5f665d68c67e529fe797d1a3fbb78302261fe9",
+  "max_length": 134,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

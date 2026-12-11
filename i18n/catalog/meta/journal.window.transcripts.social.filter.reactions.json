@@ -1,0 +1,16 @@
+{
+  "description": "Filter chip showing reposts and likes only.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8ea8d57654f37a6f89c8cf9dbf170450b53f86e1b3c8a47f157b6133b0282ffe",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

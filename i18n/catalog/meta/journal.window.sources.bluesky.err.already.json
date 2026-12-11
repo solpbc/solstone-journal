@@ -1,0 +1,21 @@
+{
+  "description": "Inline notice when the verified account is already connected.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3d05584ad33578ba01241f3b6e563179d96b32879ba66f134e9bc60b2008b55e",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

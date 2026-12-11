@@ -1,0 +1,16 @@
+{
+  "description": "Gloss sentence before the status link under the known estimate.",
+  "context": "Journal window, /app/sources/bluesky estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4aab10ac1f8a6a78a4eb24dfc9e7b174da13ddf219fd16c42e53500a47d22d64",
+  "max_length": 216,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

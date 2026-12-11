@@ -1,0 +1,16 @@
+{
+  "description": "Calm notice when a connected account has zero matching items.",
+  "context": "Journal window, /app/sources/bluesky empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f79ef730094883819abe8608cdaf2f333cd87d6c5590738b0d4da733710a1ab2",
+  "max_length": 174,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

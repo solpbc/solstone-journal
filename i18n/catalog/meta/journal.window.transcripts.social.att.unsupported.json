@@ -1,0 +1,16 @@
+{
+  "description": "Status label for an unsupported Bluesky embed type.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "41524a86090317cd617b040538f6873dc32232ed0cde3f413d3473473d18ff6d",
+  "max_length": 94,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

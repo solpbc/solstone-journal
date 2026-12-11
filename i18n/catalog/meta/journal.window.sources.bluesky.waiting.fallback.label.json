@@ -1,0 +1,16 @@
+{
+  "description": "Input label for pasting the redirect URL manually.",
+  "context": "Journal window, /app/sources/bluesky waiting step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22ba8696628faa3c3cc451f7fe3552b46b8fec89388f656a4f10a0f3849ff78c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

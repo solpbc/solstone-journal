@@ -1,0 +1,16 @@
+{
+  "description": "Intro text inside the inline change-what-comes-in panel.",
+  "context": "Journal window, /app/sources/bluesky widen/narrow panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8cd5ddf5cb861ffeafd77d24bd0766c909ccf82b0ec4726ff5038b3d91ec5c35",
+  "max_length": 384,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

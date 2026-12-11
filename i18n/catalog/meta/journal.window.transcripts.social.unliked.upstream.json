@@ -1,0 +1,16 @@
+{
+  "description": "Positive-confirmation note when a like was undone upstream.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "49ff07c544d442ab3498b463143a13b0605d4d8ac8774b712646cbbb2c83c4ad",
+  "max_length": 148,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

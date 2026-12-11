@@ -1,0 +1,16 @@
+{
+  "description": "Calm meta label on an image-only or media-only post with empty text.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a1fbe9b91bcfef58b26d6233110872a10e0837445ee50e45a81ccfe2fe56c2ad",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

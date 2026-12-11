@@ -1,0 +1,16 @@
+{
+  "description": "Disconnect modal reversibility line.",
+  "context": "Journal window, /app/sources/bluesky disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60780729f3174640ccdfac11a03bd2d0d55eb5697b0c963d1f4f6b588d094463",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

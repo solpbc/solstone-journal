@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for verified account PDS URL.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cdb5d13e6adbed51b287b8d4ab91d77bfd84353d81130ce0744cb36485bd8155",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

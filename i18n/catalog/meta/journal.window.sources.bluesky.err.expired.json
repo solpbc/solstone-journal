@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when a sign-in attempt times out or is no longer active.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc98809507694fdf6a98cb4938616fbd798fd0c2fbf88d04acd1170ae2352238",
+  "max_length": 168,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

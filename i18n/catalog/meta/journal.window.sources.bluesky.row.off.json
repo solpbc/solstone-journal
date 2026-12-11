@@ -1,0 +1,16 @@
+{
+  "description": "Row summary on /app/sources/ when Bluesky is disconnected.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7de542fab98eff256d72b9a353cfc1f3c25b74eef310cc5d446abc54643d115b",
+  "max_length": 138,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

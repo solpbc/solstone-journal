@@ -1,0 +1,16 @@
+{
+  "description": "Button re-opening the browser authorization page.",
+  "context": "Journal window, /app/sources/bluesky waiting step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ae0200a1e07763175005a2d446d0296a3eba0f6d41cbaa09e9d5c296f2f637ed",
+  "max_length": 86,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

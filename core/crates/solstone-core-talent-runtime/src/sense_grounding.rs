@@ -136,7 +136,7 @@ fn social_action_text(record: &Value, locale: &str) -> Option<String> {
             } else {
                 Some(strings(
                     locale,
-                    "journal.window.sources.bluesky.activity.creditedArticle",
+                    "journal.window.sources.bluesky.activity.credited.article",
                     [
                         ("account", account),
                         ("title", title),

@@ -1,0 +1,16 @@
+{
+  "description": "Body intro above the list of unsupported Atmosphere collection NSIDs.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c9321c94761a40ff7e2e3db60509ee894a118012ac37af7ef9b793a7db496af",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

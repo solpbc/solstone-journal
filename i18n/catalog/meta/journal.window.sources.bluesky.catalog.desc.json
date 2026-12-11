@@ -1,0 +1,16 @@
+{
+  "description": "Short catalog description for the Bluesky and Atmosphere source.",
+  "context": "Journal window and native + add more discovery sheet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c087d2c43934c08b3fa6858687188e7ba13439da3223297ed1496aa890255e06",
+  "max_length": 242,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when the PDS lacks standard ATProto OAuth metadata.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01cd2acad1c5571a262acd41b476d307ba26df9ba3bdbd704ac467d0ba25af37",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation note on both move-to-trash and erase steps for Bluesky items.",
+  "context": "Journal window, /app/transcripts/ delete segment modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8305bf8a406264661171597ee389678433a1d2da22d04830262358833554750",
+  "max_length": 280,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

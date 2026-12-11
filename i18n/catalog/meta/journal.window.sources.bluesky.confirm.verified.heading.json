@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation banner heading after identity proof succeeds.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc2d842841cc7ba727cccae79e0ba5b601c292950e73ad1a3970e4953f236fe3",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

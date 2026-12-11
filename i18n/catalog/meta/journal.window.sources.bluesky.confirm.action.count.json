@@ -1,0 +1,21 @@
+{
+  "description": "Confirm button when bringing in history with a known item count.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9a4e4d9db2b9b693daeb8a3999cee04c17ec4bd437e8796133c9dd9a8cc2707d",
+  "max_length": 122,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Summary heading for a locally held Bluesky thread fold.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cd0e78498d21bd77650e711548305704f705ff8d77699dea3a8a92689a6b98e0",
+  "max_length": 122,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

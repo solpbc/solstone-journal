@@ -1,0 +1,16 @@
+{
+  "description": "Internal link opening a locally held referenced post in transcripts.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6000a51c6379498061d5b7892cb459b730eddd2d42bc6ed0073172f75d962dbf",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

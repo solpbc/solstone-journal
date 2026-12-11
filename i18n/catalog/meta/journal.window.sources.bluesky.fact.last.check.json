@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for last successful sync timestamp.",
+  "context": "Journal window, /app/sources/bluesky account facts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fc8120ff2df1cc801c976925ff2b9047cd5eae1cda263c008988f07cd02c5a42",
+  "max_length": 82,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

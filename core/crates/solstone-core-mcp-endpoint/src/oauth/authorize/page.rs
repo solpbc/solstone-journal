@@ -33,6 +33,7 @@ const SENSITIVE_ORDER: &[&str] = &[
     "places",
     "photos",
     "transactions",
+    "social",
 ];
 
 fn inline_html(locale: &str, id: &str, name: &str, escaped: &str) -> String {

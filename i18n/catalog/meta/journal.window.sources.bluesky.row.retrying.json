@@ -1,0 +1,21 @@
+{
+  "description": "Row summary on /app/sources/ when the Bluesky account is rate-limited or retrying.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "19331878c850af8a0079d32f51b477d18568f67890ec9dd04c8d1353be0dc48c",
+  "max_length": 198,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Durable outbound link paired with a newer-version mismatch notice.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b1948795ce7834dd637dfbed6031bc14ca9cd4ad845073c97b89cf6fd305a47a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

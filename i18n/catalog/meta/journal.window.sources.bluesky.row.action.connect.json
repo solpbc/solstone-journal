@@ -1,0 +1,16 @@
+{
+  "description": "Primary action button on /app/sources/ for unconnected Bluesky.",
+  "context": "Journal window, /app/sources/ syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6d83e2b1285de98cf13077dda202bc4f27fb4ca3c7adb3367f13c3ce86ac605f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

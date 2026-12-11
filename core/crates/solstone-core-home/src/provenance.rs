@@ -244,6 +244,8 @@ fn classify_record_with_origin(
             ProvenancePart::Import {
                 source: if stem.starts_with(solstone_core_format::content::granola::STREAM_PREFIX) {
                     "granola".to_owned()
+                } else if stem.starts_with("import.bluesky.") {
+                    "bluesky".to_owned()
                 } else {
                     source.to_owned()
                 },
@@ -546,6 +548,7 @@ pub fn provenance_label(part: &ProvenancePart, parenthetical: Option<&str>) -> S
                 ),
                 "apple_journal" => "Apple Journal".to_owned(),
                 "granola" => "Granola".to_owned(),
+                "bluesky" => "Bluesky".to_owned(),
                 "email" => "Email".to_owned(),
                 "ics" => "calendar".to_owned(),
                 "document" => "documents".to_owned(),
@@ -720,6 +723,7 @@ fn agent_provenance_label(row: &StreamLabelRow, parenthetical: Option<&str>) -> 
                 true,
             ),
             "apple_journal" => ("Apple Journal".to_owned(), true),
+            "bluesky" => ("Bluesky".to_owned(), true),
             "document" => ("PDF".to_owned(), true),
             _ => (provenance_label(&row.part, parenthetical), false),
         },
@@ -893,6 +897,47 @@ mod tests {
                 }
             );
         }
+    }
+
+    #[test]
+    fn per_item_bluesky_streams_share_one_unified_source_identity() {
+        let record: solstone_core_segment::StreamRecord = serde_json::from_value(json!({"name":"any","kind":"import","host":null,"platform":null,"created_at":1,"last_day":null,"last_segment":null,"seq":1})).unwrap();
+        let a = format!("import.bluesky.{}", "a".repeat(64));
+        let b = format!("import.bluesky.{}", "b".repeat(64));
+        for stem in [&a, &b] {
+            assert_eq!(
+                classify_record(stem, &record, &BTreeMap::new(), &BTreeMap::new()),
+                ProvenancePart::Import {
+                    source: "bluesky".into()
+                }
+            );
+        }
+        let table = StreamLabelTable {
+            status: LabelTableStatus::Complete,
+            rows: vec![
+                StreamLabelRow {
+                    name: a.clone(),
+                    part: ProvenancePart::Import {
+                        source: "bluesky".into(),
+                    },
+                    owner_named: false,
+                    created_at: 1,
+                    folder_name: None,
+                },
+                StreamLabelRow {
+                    name: b.clone(),
+                    part: ProvenancePart::Import {
+                        source: "bluesky".into(),
+                    },
+                    owner_named: false,
+                    created_at: 2,
+                    folder_name: None,
+                },
+            ],
+        };
+        let agent = agent_stream_labels(&table);
+        assert_eq!(agent.get(&a).map(String::as_str), Some("Bluesky"));
+        assert_eq!(agent.get(&b).map(String::as_str), Some("Bluesky"));
     }
 
     fn make_journal() -> TempDir {

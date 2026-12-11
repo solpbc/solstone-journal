@@ -1,0 +1,16 @@
+{
+  "description": "Consent description for the social media permission.",
+  "context": "Journal window, OAuth authorize and /app/agents/ permission list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c5902bd9f0c38a13b6b95688294e543b1433fc0a5bef4abb1b36bb7768323055",
+  "max_length": 328,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

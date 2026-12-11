@@ -1,0 +1,21 @@
+{
+  "description": "Note showing when an edited post or article was updated.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "when",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "43f6e0a61d40a76e1fa5dc106b976008c78d5e4ef12d86557199026dd483341a",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

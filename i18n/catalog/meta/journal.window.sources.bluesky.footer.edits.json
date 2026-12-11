@@ -1,0 +1,16 @@
+{
+  "description": "Quiet boundary note explaining upstream edit and deletion behavior.",
+  "context": "Journal window, /app/sources/bluesky footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0fd366d754fe47f390a10e196ea6d44018871c463da082302e7de8979384673f",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

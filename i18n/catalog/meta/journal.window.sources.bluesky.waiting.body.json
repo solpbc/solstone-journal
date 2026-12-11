@@ -1,0 +1,21 @@
+{
+  "description": "Body shown while browser sign-in is pending.",
+  "context": "Journal window, /app/sources/bluesky waiting step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "550946002ce27847e7d6f70dcddaa1f740bb943b5bb742cf8eee5595aaafc3e2",
+  "max_length": 274,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

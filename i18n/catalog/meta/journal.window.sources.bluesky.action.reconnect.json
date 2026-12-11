@@ -1,0 +1,16 @@
+{
+  "description": "Action to reconnect a disconnected account.",
+  "context": "Journal window, /app/sources/bluesky account actions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b40c4220b3345bd4b00a8872b095f54de232ff7a698c4279b03ca88bc2148d64",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Screen-reader fallback alt text when an image has no alt text.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "56a3a93fc962572be36f3f96fe760b0d382aa4239467cb7a91f203aa63045b8f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

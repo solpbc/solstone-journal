@@ -1,0 +1,21 @@
+{
+  "description": "Collapsed disclosure summary listing unsupported Atmosphere collections.",
+  "context": "Journal window, /app/sources/bluesky confirmation step.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8995f06dceb596034f2aa27dd5f3d2b50a9015fc603664883f188c02d2fe6122",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

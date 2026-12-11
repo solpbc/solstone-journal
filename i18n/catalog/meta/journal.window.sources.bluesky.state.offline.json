@@ -1,0 +1,21 @@
+{
+  "description": "Notice when the account host was temporarily unreachable.",
+  "context": "Journal window, /app/sources/bluesky retrying state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "pds",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5a370ada2171d71496bb50e2d5ad9ba166a1e3cc687995c696c9180ac2a57b47",
+  "max_length": 222,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

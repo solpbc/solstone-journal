@@ -1,0 +1,16 @@
+{
+  "description": "Inline error when the owner cancels sign-in.",
+  "context": "Journal window, /app/sources/bluesky connect errors.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70096ac61416e59c53cefbb05b68768e23e87b7c36c0df38351c744e4e03019e",
+  "max_length": 152,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

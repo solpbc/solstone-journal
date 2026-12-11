@@ -1,0 +1,16 @@
+{
+  "description": "Page lede under the heading on /app/sources/bluesky.",
+  "context": "Journal window, /app/sources/bluesky detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2fdbb8c14896e710a39605b9234a3cbb3b6e4d7ec8dedb3474341b5655dc92d6",
+  "max_length": 276,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

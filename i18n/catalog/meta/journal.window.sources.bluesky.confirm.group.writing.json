@@ -1,0 +1,16 @@
+{
+  "description": "Group heading for posts and articles.",
+  "context": "Journal window, /app/sources/bluesky kind selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "57db56a7ccbf3084de1349e66edbcc3fdce5f23272175966d8d005847e295c3f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

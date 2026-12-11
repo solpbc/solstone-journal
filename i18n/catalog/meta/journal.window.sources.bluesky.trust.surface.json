@@ -1,0 +1,16 @@
+{
+  "description": "Surface trust disclosure paragraph on /app/sources/bluesky.",
+  "context": "Journal window, /app/sources/bluesky trust disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b456e399382b5543ec4783932ed59b4581ff8be0335ddcbc947334370b48942",
+  "max_length": 512,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Selection summary prefix when syncing from a specific start date.",
+  "context": "Journal window, /app/sources/bluesky account facts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7d3c206a58e6b7bca46efd1e927d832df5c451840e623043f9b2f7d03319d6da",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

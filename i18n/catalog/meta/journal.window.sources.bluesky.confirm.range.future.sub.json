@@ -1,0 +1,16 @@
+{
+  "description": "Subline under from now on only.",
+  "context": "Journal window, /app/sources/bluesky history choice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b22a3f330bc788ae9b866710e9a71ebdecc180daeeb0a917b4713d9b2d687d2",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

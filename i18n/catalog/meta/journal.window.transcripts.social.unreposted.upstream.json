@@ -1,0 +1,16 @@
+{
+  "description": "Positive-confirmation note when a repost was removed upstream.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8d503b2d605426b2a03053fab23d2cb402c943046e6370b4034f8c9fe99a457",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

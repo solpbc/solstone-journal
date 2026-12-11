@@ -1,0 +1,16 @@
+{
+  "description": "Button revealing content behind a content warning fold.",
+  "context": "Journal window, /app/transcripts/ reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d6107d74845dbea860a54c445485fb485a8e49381e8ea35476e2321bb7e216ae",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

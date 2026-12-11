@@ -1,0 +1,21 @@
+{
+  "description": "Byline naming credited writers on a Standard.site article.",
+  "context": "Journal window, /app/transcripts/ and /app/search/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "byline",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "074db0bd0cc6837dee373e7431521d0abfc958464ff0329815446a045b15b25c",
+  "max_length": 84,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

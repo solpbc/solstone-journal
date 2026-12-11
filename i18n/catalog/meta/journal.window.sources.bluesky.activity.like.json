@@ -1,0 +1,25 @@
+{
+  "description": "Grounded activity summary sentence for a Bluesky like action.",
+  "context": "Journal activity summary grounded in a Bluesky like record.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "account",
+      "type": "string"
+    },
+    {
+      "name": "subject",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d9f821ec7d4c2e171fdf3fa22b5b1b550473186c423b0344bab8e9c269364cd8",
+  "max_length": 124,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

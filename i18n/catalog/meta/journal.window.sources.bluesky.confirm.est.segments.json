@@ -1,0 +1,21 @@
+{
+  "description": "Segments unit in the Bluesky processing estimate.",
+  "context": "Journal window, /app/sources/bluesky estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bfafe822d0194a1e7d06fa7339d9f30c5492931b83731018f1afbee1415ef302",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
