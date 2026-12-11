@@ -4,3 +4,4 @@
 # that target runs the same solstone-core an owner runs.
 journal-mcp-endpoint
 social-memory-dev
+tiles-dev

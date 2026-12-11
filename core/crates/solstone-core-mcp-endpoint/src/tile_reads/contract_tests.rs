@@ -571,6 +571,15 @@ fn thumbnail_sources_have_live_authority() {
         stream["name"] = json!("desk");
         fs::write(root.join("streams/desk.json"), stream.to_string()).unwrap();
         let d = root.join("chronicle/20261010/desk/090000_300");
+        fs::write(
+            d.join("audio.jsonl"),
+            format!(
+                "{}\n{}\n",
+                json!({"source":"recording"}),
+                json!({"start":"09:00:02","text":"screen"})
+            ),
+        )
+        .unwrap();
         let frame = d.join("screenshot_screen.jpg");
         fs::write(&frame, jpeg).unwrap();
         let r = get(
@@ -579,7 +588,7 @@ fn thumbnail_sources_have_live_authority() {
             json!({"from":"2026-10-10","to":"2026-10-10"}),
         );
         let screen = &r["items"][0]["screen_ref"];
-        assert!(screen.is_string(), "{r}");
+        assert!(screen.is_string());
         assert_eq!(get(ctx, "media", json!({"ref":screen}))["state"], "ok");
         fs::remove_file(&frame).unwrap();
         assert_eq!(
