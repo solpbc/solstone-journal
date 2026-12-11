@@ -8516,7 +8516,8 @@
     function renderLegend() {
       const legend = document.getElementById('trLegend');
       if (!legend) return;
-      const drawn = new Set(allSegments.filter(seg => !isDateOnlyImport(seg)).map(pillKind));
+      const drawn = new Set(allSegments.filter(seg => !isDateOnlyImport(seg))
+        .map(seg => isBlueskyStream(seg.stream) ? 'social' : pillKind(seg)));
       for (const kind of ['audio', 'screen', 'browser', 'image', 'social']) {
         if (segmentsLane.querySelector('.tr-seg-' + kind)) drawn.add(kind);
       }

@@ -586,7 +586,7 @@ function createTranscriptsDOM(options = {}) {
   // until the day draws that kind.
   const legend = doc.createElement('div');
   legend.id = 'trLegend';
-  for (const kind of ['audio', 'screen', 'both', 'markdown', 'browser', 'image', 'sleep', 'workout']) {
+  for (const kind of ['audio', 'screen', 'both', 'markdown', 'social', 'browser', 'image', 'sleep', 'workout']) {
     const item = doc.createElement('span');
     item.setAttribute('data-legend-kind', kind);
     item.hidden = true;
@@ -6866,7 +6866,7 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
     },
   ];
   const env = await createEnvironment('https://journal.example/app/transcripts/20261209', 'analyzed', false, segs, {
-    journalFormat: seededJournalFormat({ [bskyStream]: 'Bluesky · imported' }, { [bskyStream]: { what: null, imported: true } }),
+    journalFormat: seededJournalFormat({ [bskyStream]: 'Bluesky' }, { [bskyStream]: { what: null, imported: false } }),
   });
   const i18n = env.window.JournalI18n;
 
@@ -6884,7 +6884,9 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
         source_url: 'https://bsky.app/profile/did:plc:alice/post/1',
         account: { did: 'did:plc:alice', handle: null },
         author: { did: 'did:plc:alice', handle: null },
-        published_at: '2026-12-09T12:00:00Z',
+        published_at: '2026-12-09T07:00:00Z',
+        local_ref: { day: '20261209', stream: bskyStream, key: '000000_1' },
+        edited_at: '2026-12-10T01:00:00Z',
         upstream_state: 'removed_upstream',
         text: '<img src=x onerror=alert(1)> hello quote',
         content_warnings: [{ val: 'spoiler' }],
@@ -6913,6 +6915,10 @@ test('Bluesky social cards render safely outside renderMarkdown, enforce exact-C
   const panel = env.doc.getElementById('trPanel');
   const card = panel.querySelector('.tr-social-card');
   assert.ok(card, 'social card rendered');
+  assert.ok(card.textContent.includes('00:00'), 'the saved midnight stays on its original journal day');
+  assert.ok(card.textContent.includes('UTC'), 'an edit without a stored day coordinate names its zone');
+  assert.ok(!getZoomPills(env.doc)[0].getAttribute('aria-label').includes('import'), 'synced writing has the same source name in the accessible rail');
+
   assert.strictEqual(panel.textContent.includes('DUPLICATE_RAW_MARKDOWN_SHOULD_NOT_SHOW'), false, 'raw social_transcript.md suppressed');
   // DID fallback never prints @null
   assert.ok(card.textContent.includes('did:plc:alice'));
@@ -6950,11 +6956,13 @@ test('Bluesky day-view filter separates writing vs reactions and Trash modals sh
   ];
   const env = await createEnvironment('https://journal.example/app/transcripts/20261209', 'analyzed', false, segs, {
     journalFormat: seededJournalFormat(
-      { [postStream]: 'Bluesky · imported', [likeStream]: 'Bluesky · imported' },
-      { [postStream]: { what: null, imported: true }, [likeStream]: { what: null, imported: true } },
+      { [postStream]: 'Bluesky', [likeStream]: 'Bluesky' },
+      { [postStream]: { what: null, imported: false }, [likeStream]: { what: null, imported: false } },
     ),
   });
   const i18n = env.window.JournalI18n;
+  assert.ok(shownKinds(env.doc).includes('social'), 'the legend names the connected source');
+  assert.ok(!shownKinds(env.doc).includes('markdown'), 'a social-only day has no file import in its legend');
   const bar = env.doc.getElementById('trSocialFilter');
   assert.strictEqual(bar.hidden, false, 'social filter bar shows when day has Bluesky segments');
   assert.strictEqual(getZoomPills(env.doc).length, 2, 'all mode shows both writing and reaction');
