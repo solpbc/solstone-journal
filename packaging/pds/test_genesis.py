@@ -133,7 +133,12 @@ def test(binary):
             assert claims["iss"]==result["did"] and claims["aud"]==aud and claims["lxm"]=="app.solstone.pds.claim"
             assert claims["exp"]-claims["iat"]<=120
             record={"$type":"app.bsky.feed.post","text":"synthetic","createdAt":"2026-12-11T00:00:00.000Z"}
+            space={"spaceType":"app.bsky.group","skey":"first","policy":{"$type":"com.atproto.memberspace.policy"}}
+            created=rpc("com.atproto.space.createSpace",space,bearer)
+            assert "space" in created,created
             for Directory.mode in ["moved","rotated"]:
+                refused=rpc("com.atproto.space.createSpace",dict(space,skey=Directory.mode),bearer)
+                assert refused.get("error")=="InvalidDidDoc",refused
                 refused=rpc("com.atproto.repo.createRecord",dict(repo=result["did"],collection="app.bsky.feed.post",record=record),bearer)
                 assert refused.get("error")=="InvalidDidDoc", refused.get("error")
             stop(server)

@@ -15,7 +15,9 @@ mod local_ops;
 pub mod manifest;
 mod notify;
 mod notify_handler;
+#[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
 mod pds;
+#[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
 mod pds_policy;
 mod processes;
 mod recovery;
@@ -531,6 +533,7 @@ pub fn dispatch(command: JournalCommand, spawner: &dyn ProcessSpawner) -> Outcom
                     }
                 }
             }
+            #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
             Some(manifest::Primitive::Pds) => pds::dispatch(&rest),
             Some(manifest::Primitive::SetupCopy) => run_setup_copy(&rest),
             None => dispatch_process(token, &rest, verbose, spawner),

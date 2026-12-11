@@ -15,6 +15,7 @@ pub const ROOT_COMMANDS: &[&str] = &[
     "indexer",
     "about",
     "setup-copy",
+    #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
     "pds",
 ];
 pub(crate) struct LocalPath {
@@ -78,6 +79,7 @@ pub(crate) enum Primitive {
     Indexer,
     About,
     SetupCopy,
+    #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
     Pds,
 }
 
@@ -90,6 +92,7 @@ pub(crate) fn primitive_for(token: &str) -> Option<Primitive> {
         "notify" => Some(Primitive::Notify),
         "indexer" => Some(Primitive::Indexer),
         "about" => Some(Primitive::About),
+        #[cfg(all(feature = "journal-pds", not(target_os = "ios")))]
         "pds" => Some(Primitive::Pds),
         "setup-copy" => Some(Primitive::SetupCopy),
         _ => None,
